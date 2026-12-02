@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, BookOpen, Info } from '../Icons';
+import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+
+/* ---------- GAME 3: PHỔ IR & MS ---------- */
+export default function IRGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
+  const [idx, setIdx] = useState(0);
+  const [hovered, setHovered] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const [showCheat, setShowCheat] = useState(false);
+  const [localScore, setLocalScore] = useState(0);
+  const timer = useGameTimer(300);
+
+  useEffect(() => { setIdx(0); setPicked(null); setHovered(null); }, [items.length]);
+  const spec = items[idx % Math.max(1, items.length)];
+
+  if (!spec) return <EmptyFilterState onReset={onResetFilter} />;
+
+  const wnToX = (wn) => 50 + ((4000 - wn) / 3600) * 620;
+  const tToY = (t) => 25 + ((100 - t) / 100) * 210;
+  const pts = [];
+  for (let wn = 4000; wn >= 400; wn -= 12) {
+    let tr = 94 - Math.sin(wn * 0.03) * 1.1;
+    spec.peaks.forEach(p => { const d = (wn - p.wn) / p.width; tr -= p.depth * Math.exp(-d * d * 1.4); });
+    if (wn < 1000) tr -= Math.abs(Math.sin(wn * 0.07)) * 14;
+    tr = Math.max(6, Math.min(96, tr));
+    pts.push(`${wn === 4000 ? 'M' : 'L'} ${wnToX(wn).toFixed(1)} ${tToY(tr).toFixed(1)}`);
+  }
+  const curvePath = pts.join(' ');
+
+  const handlePick = (opt) => {
+    if (picked) return;
+    setPicked(opt);
+    if (opt === spec.name) { playSound('correct', soundEnabled); setLocalScore(s => s + 20); onScore(20, true); }
+    else { playSound('wrong', soundEnabled); onScore(0, false); }
+  };
+
+  const jump = (i) => { setIdx(i); setPicked(null); setHovered(null); };
+
+  return (
+    <div className="space-y-4">
+      <GameHUD
+        label={`Lớp ${spec.grade} • ${getChapterLabel(spec.grade, spec.chapterId)}`}
+        title={`Phổ #${(idx % items.length) + 1} • M⁺ = ${spec.ms}`}
+        subtitle="(Đỉnh ion phân tử MS)"
+        timer={timer} score={localScore} streak={globalStreak}
+        selector={
+          <button onClick={() => setShowCheat(s => !s)} className="bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-white/20 cursor-pointer flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5" /> {showCheat ? 'Ẩn bảng tra' : 'Bảng tra IR'}
+          </button>
+        }
+      />
+
+      <TeacherPanel enabled={teacherMode} items={items} currentIndex={idx % items.length} onSelectIndex={jump} currentItem={spec} />
+
+      {showCheat && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-amber-950">
+          <div><b>–OH (Alcohol):</b> 3200–3600 (tù, rộng)</div>
+          <div><b>–OH (Acid):</b> 2500–3300 (rất rộng)</div>
+          <div><b>N–H (Amine I):</b> 3300–3500 (mũi đôi)</div>
+          <div><b>C–H (Aldehyde):</b> 2720 & 2820 (mũi đôi)</div>
+          <div><b>C=O:</b> 1700–1750 (rất mạnh, nhọn)</div>
+          <div><b>C–O (Ester/Alc):</b> 1050–1300 (mạnh)</div>
+        </div>
+      )}
+
+      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+        <div className="w-full overflow-x-auto">
+          <svg viewBox="0 0 700 275" className="w-full min-w-[520px] h-auto">
+            {[4000, 3500, 3000, 2500, 2000, 1500, 1000, 500].map(wn => (
+              <g key={wn}><line x1={wnToX(wn)} y1={25} x2={wnToX(wn)} y2={235} stroke="#E2E8F0" strokeDasharray="3 3" /><text x={wnToX(wn)} y={253} textAnchor="middle" fontSize="11" fill="#64748B">{wn}</text></g>
+            ))}
+            {[100, 50, 0].map(t => (
+              <g key={t}><line x1={50} y1={tToY(t)} x2={670} y2={tToY(t)} stroke="#E2E8F0" /><text x={42} y={tToY(t) + 4} textAnchor="end" fontSize="11" fill="#64748B">{t}%</text></g>
+            ))}
+            <text x={360} y={271} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1B263B">Số sóng (cm⁻¹)</text>
+            <rect x={50} y={25} width={620} height={210} fill="none" stroke="#94A3B8" strokeWidth={1.5} />
+            <path d={curvePath} fill="none" stroke="#1B263B" strokeWidth={2.2} strokeLinejoin="round" />
+            {spec.peaks.map((p, i) => {
+              const px = wnToX(p.wn), py = tToY(Math.max(10, 93 - p.depth)), act = hovered === i;
+              return (
+                <g key={i} onMouseEnter={() => setHovered(i)} onClick={() => setHovered(i)} className="cursor-pointer">
+                  <line x1={px} y1={25} x2={px} y2={py} stroke="#E84A27" strokeWidth={act ? 2 : 1} strokeDasharray="3 3" opacity={act ? 0.9 : 0.45} />
+                  <circle cx={px} cy={py} r={act ? 7 : 5} fill="#E84A27" stroke="#fff" strokeWidth={2} />
+                  <text x={px} y={Math.min(230, py + 17)} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#E84A27">{p.wn}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div className="mt-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs sm:text-sm flex items-center gap-2">
+          <Info className="w-4 h-4 text-[#E84A27] shrink-0" />
+          {hovered !== null && spec.peaks[hovered]
+            ? <span><b>Mũi {spec.peaks[hovered].wn} cm⁻¹ ({spec.peaks[hovered].label}):</b> {spec.peaks[hovered].note}</span>
+            : <span className="text-slate-500">Chạm hoặc di chuột vào các chấm đỏ trên phổ để soi số sóng & nhóm chức.</span>}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {spec.options.map(opt => {
+          const isP = picked === opt, isR = opt === spec.name;
+          let cls = 'bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+          if (picked) cls = isR ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : isP ? 'bg-red-50 border-red-400 text-red-900' : 'bg-white border-slate-200 text-slate-400';
+          return <button key={opt} onClick={() => handlePick(opt)} className={`p-4 rounded-2xl border-2 font-bold text-left transition cursor-pointer ${cls}`}>{opt}</button>;
+        })}
+      </div>
+
+      {picked && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <p className="text-sm text-slate-700"><b>Giải thích bản chất:</b> {spec.coreExplanation}</p>
+          <button onClick={() => jump((idx + 1) % items.length)} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5">Phổ tiếp <ArrowRight className="w-4 h-4" /></button>
+        </div>
+      )}
+
+      <QuickGuideCard steps={[
+        'Kết hợp phân tử khối M⁺ (từ phổ MS) với các mũi hấp thụ đặc trưng trên phổ IR.',
+        'Lớp 11 luyện Alcohol, Aldehyde, Ketone, Acid; Lớp 12 luyện Ester và Amine.'
+      ]} />
+    </div>
+  );
+}
+

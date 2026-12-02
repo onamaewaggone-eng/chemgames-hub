@@ -1,0 +1,163 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Trophy, RotateCcw, Users, CheckCircle2 } from '../Icons';
+import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import { playSound, useGameTimer } from '../../utils/helpers';
+
+/* ---------- GAME 7: BINGO 4.0 ---------- */
+function checkBingoWin(marked) {
+  const lines = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+  return lines.find(l => l.every(i => marked.includes(i))) || null;
+}
+
+export default function BingoGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
+  const [deckIdx, setDeckIdx] = useState(0);
+  const [mode, setMode] = useState('solo');
+  const [roomCode] = useState(() => `CH${Math.floor(1000 + Math.random() * 9000)}`);
+  const [copied, setCopied] = useState(false);
+  const [board, setBoard] = useState([]);
+  const [clues, setClues] = useState([]);
+  const [step, setStep] = useState(0);
+  const [marked, setMarked] = useState([]);
+  const [wrong, setWrong] = useState(null);
+  const [winLine, setWinLine] = useState(null);
+  const [localScore, setLocalScore] = useState(0);
+  const timer = useGameTimer(180);
+
+  useEffect(() => { setDeckIdx(0); }, [items.length]);
+  const deck = items[deckIdx % Math.max(1, items.length)];
+
+  const newGame = useCallback((d) => {
+    if (!d) return;
+    const arr = [...d.cards];
+    setBoard([...arr].sort(() => Math.random() - 0.5));
+    setClues([...arr].sort(() => Math.random() - 0.5));
+    setStep(0); setMarked([]); setWinLine(null); setWrong(null);
+  }, []);
+
+  useEffect(() => { newGame(deck); }, [deck?.id, newGame]);
+
+  if (!deck) return <EmptyFilterState onReset={onResetFilter} />;
+
+  const cur = clues[step];
+  const handleCell = (item, i) => {
+    if (winLine || marked.includes(i) || !cur) return;
+    if (item.c === cur.c) {
+      const nxt = [...marked, i]; setMarked(nxt);
+      const w = checkBingoWin(nxt);
+      if (w) { setWinLine(w); playSound('bingo', soundEnabled); setLocalScore(s => s + 50); onScore(50, true); }
+      else { playSound('correct', soundEnabled); setLocalScore(s => s + 10); onScore(10, true); setStep(s => s + 1); }
+    } else {
+      playSound('wrong', soundEnabled); onScore(0, false);
+      setWrong(i); setTimeout(() => setWrong(null), 350);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <GameHUD
+        label={`Bingo 4.0 • Lớp ${deck.grade}`}
+        title={winLine ? '🎉 BINGO!' : `Manh mối #${step + 1}`}
+        subtitle={`${marked.length}/16 ô`}
+        timer={timer} score={localScore} streak={globalStreak}
+        selector={
+          <div className="flex flex-wrap gap-1.5">
+            <select value={deckIdx % items.length} onChange={(e) => setDeckIdx(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer">
+              {items.map((d, i) => <option key={d.id} value={i} className="text-slate-900">{d.title}</option>)}
+            </select>
+            <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#E84A27] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
+              <Users className="w-3.5 h-3.5" /> {mode === 'solo' ? 'Phòng lớp' : 'Solo'}
+            </button>
+          </div>
+        }
+      />
+
+      <TeacherPanel enabled={teacherMode} items={items} currentIndex={deckIdx % items.length} onSelectIndex={setDeckIdx} currentItem={deck} />
+
+      {mode === 'room' && (
+        <div className="bg-indigo-950 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+              <div className="text-[10px] uppercase text-indigo-300 font-bold">Mã phòng lớp</div>
+              <div className="text-lg font-black tracking-widest text-amber-300">{roomCode}</div>
+            </div>
+            <div className="text-xs text-indigo-100">
+              <div className="font-bold">Chế độ Phòng đấu lớp học (Sẵn sàng)</div>
+              <div className="opacity-80">Giáo viên đọc manh mối trên màn chiếu — Học sinh bấm nhanh thẻ 4×4.</div>
+            </div>
+          </div>
+          <button onClick={() => newGame(deck)} className="bg-[#E84A27] hover:bg-[#d63e1d] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+            Trộn bảng mới
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+        {!winLine && cur ? (
+          <div className="bg-[#1B263B] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold">Manh mối hiện tại ({step + 1}/16)</div>
+              <div className="text-base sm:text-lg font-bold mt-0.5">{cur.q}</div>
+            </div>
+            <button
+              onClick={() => { setStep(s => (s + 1) % clues.length); playSound('click', soundEnabled); }}
+              className="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 cursor-pointer"
+            >
+              Đổi manh mối
+            </button>
+          </div>
+        ) : winLine ? (
+          <div className="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-emerald-900">
+              <Trophy className="w-7 h-7 text-amber-500 shrink-0" />
+              <div>
+                <div className="font-extrabold text-base">CHÚC MỪNG BINGO! (+50 điểm)</div>
+                <div className="text-xs text-emerald-700">Bạn đã hoàn thành 1 hàng 4 ô liên tiếp cực nhanh!</div>
+              </div>
+            </div>
+            <button onClick={() => newGame(deck)} className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
+              <RotateCcw className="w-4 h-4" /> Chơi ván mới
+            </button>
+          </div>
+        ) : null}
+
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {board.map((item, i) => {
+            const isM = marked.includes(i);
+            const isW = winLine?.includes(i);
+            const isErr = wrong === i;
+            return (
+              <button
+                key={`${item.c}_${i}`}
+                onClick={() => handleCell(item, i)}
+                className={`min-h-[68px] sm:min-h-[82px] p-2 rounded-2xl border-2 font-extrabold text-xs sm:text-sm md:text-base transition flex flex-col items-center justify-center text-center cursor-pointer select-none ${
+                  isW
+                    ? 'bg-amber-400 border-amber-600 text-[#1B263B] scale-[1.02] shadow-md'
+                    : isM
+                    ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
+                    : isErr
+                    ? 'bg-red-100 border-red-500 text-red-700'
+                    : 'bg-slate-50 hover:bg-white hover:border-[#1B263B] border-slate-200 text-[#1B263B]'
+                }`}
+              >
+                <span>{item.c}</span>
+                {isM && <CheckCircle2 className="w-4 h-4 mt-1 opacity-90" />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex justify-end">
+          <button onClick={() => newGame(deck)} className="text-xs font-bold text-slate-600 hover:text-[#1B263B] bg-slate-100 px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+            <RotateCcw className="w-3.5 h-3.5" /> Trộn lại bảng 4×4
+          </button>
+        </div>
+      </div>
+
+      <QuickGuideCard steps={[
+        'Đọc manh mối trên thanh xanh đậm và chọn đúng ô hóa chất/khái niệm tương ứng trên bảng 4×4.',
+        'Đánh dấu đủ 4 ô thẳng hàng (ngang, dọc hoặc chéo) để nổ BINGO và nhận thưởng +50 điểm!'
+      ]} />
+    </div>
+  );
+}
+

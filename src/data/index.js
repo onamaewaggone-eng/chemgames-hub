@@ -1,0 +1,21 @@
+import { DATA_GRADE_9 } from './grade9';
+import { DATA_GRADE_10 } from './grade10';
+import { DATA_GRADE_11 } from './grade11';
+import { DATA_GRADE_12 } from './grade12';
+import { DATA_NOMENCLATURE } from './nomenclatureData';
+
+export { TYPES, CURRICULUM_KNTT } from './curriculum';
+export { DATA_GRADE_9 } from './grade9';
+export { DATA_GRADE_10 } from './grade10';
+export { DATA_GRADE_11 } from './grade11';
+export { DATA_GRADE_12 } from './grade12';
+export { DATA_NOMENCLATURE, NOMENCLATURE_GROUPS } from './nomenclatureData';
+export { GAMES, GRADE_FILTERS, ELEMENT_META, CHARGE_CHIPS } from './constants';
+
+export const ALL_DATA = [
+  ...DATA_GRADE_9.filter(item => item.gameId !== 'nomenclature'),
+  ...DATA_GRADE_10.filter(item => item.gameId !== 'nomenclature'),
+  ...DATA_GRADE_11.filter(item => item.gameId !== 'nomenclature'),
+  ...DATA_GRADE_12.filter(item => item.gameId !== 'nomenclature'),
+  ...DATA_NOMENCLATURE,
+];

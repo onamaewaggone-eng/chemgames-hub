@@ -1,0 +1,1286 @@
+// ==================== MODULE 3: DATA_GRADE_11 ====================
+export const DATA_GRADE_11 = [
+  // Balance (14 PT — Vô cơ Nitrogen/Sulfur & Hữu cơ 11 KNTT)
+  {
+    id: 'bal_11_1', gameId: 'balance', grade: 11, chapterId: 'k11_c4', title: 'C₃H₈ + O₂ → CO₂ + H₂O',
+    reactants: [{ f: 'C₃H₈', a: { C: 3, H: 8 } }, { f: 'O₂', a: { O: 2 } }],
+    products: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'Cân C (3 CO₂) và H (4 H₂O).',
+      'Đếm tổng O bên phải = 3×2 + 4 = 10 → đặt 5 trước O₂.'
+    ],
+    coreExplanation: 'Khi đốt cháy hoàn toàn alkane (CₙH₂ₙ₊₂), số mol H₂O luôn lớn hơn số mol CO₂ và phản ứng tỏa nhiệt mạnh (ΔᵣH°₂₉₈ < 0).'
+  },
+  {
+    id: 'bal_11_2', gameId: 'balance', grade: 11, chapterId: 'k11_c5', title: 'C₂H₅OH + Na → C₂H₅ONa + H₂',
+    reactants: [{ f: 'C₂H₅OH', a: { C: 2, H: 6, O: 1 } }, { f: 'Na', a: { Na: 1 } }],
+    products: [{ f: 'C₂H₅ONa', a: { C: 2, H: 5, O: 1, Na: 1 } }, { f: 'H₂', a: { H: 2 } }],
+    stepByStepHint: [
+      '1 nhóm –OH chỉ sinh ra ½ phân tử H₂.',
+      'Nhân đôi toàn bộ phương trình: 2 C₂H₅OH + 2 Na → 2 C₂H₅ONa + H₂.'
+    ],
+    coreExplanation: 'Nguyên tử O có độ âm điện lớn kéo cặp e liên kết O–H về phía mình làm nguyên tử H trong nhóm –OH linh động, dễ bị kim loại kiềm Na thế.'
+  },
+  {
+    id: 'bal_11_3', gameId: 'balance', grade: 11, chapterId: 'k11_c2', title: 'N₂ + H₂ → NH₃ (Tổng hợp Haber–Bosch)',
+    reactants: [{ f: 'N₂', a: { N: 2 } }, { f: 'H₂', a: { H: 2 } }],
+    products: [{ f: 'NH₃', a: { N: 1, H: 3 } }],
+    stepByStepHint: [
+      'Phân tử N₂ có 2 nguyên tử N → đặt hệ số 2 trước NH₃.',
+      '2 NH₃ cần 6 nguyên tử H → đặt hệ số 3 trước H₂.'
+    ],
+    coreExplanation: 'Quy trình Haber–Bosch tổng hợp ammonia ở áp suất cao, nhiệt độ 400–450 °C, xúc tác Fe; là phản ứng thuận nghịch tỏa nhiệt (ΔᵣH°₂₉₈ = -91,8 kJ).'
+  },
+  {
+    id: 'bal_11_4', gameId: 'balance', grade: 11, chapterId: 'k11_c2', title: 'Al + HNO₃ → Al(NO₃)₃ + NO + H₂O',
+    reactants: [{ f: 'Al', a: { Al: 1 } }, { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } }],
+    products: [{ f: 'Al(NO₃)₃', a: { Al: 1, N: 3, O: 9 } }, { f: 'NO', a: { N: 1, O: 1 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'Al⁰ → Al⁺³ (+3e) và N⁺⁵ → N⁺² (-3e) → tỉ lệ mol Al : NO = 1 : 1.',
+      'Tổng N bên phải = 3 + 1 = 4 → đặt 4 HNO₃ và 2 H₂O.'
+    ],
+    coreExplanation: 'HNO₃ loãng oxi hóa Al lên mức +3; lưu ý Al và Fe bị thụ động hóa (không phản ứng) trong HNO₃ đặc, nguội.'
+  },
+  {
+    id: 'bal_11_5', gameId: 'balance', grade: 11, chapterId: 'k11_c2', title: 'C + HNO₃ → CO₂ + NO₂ + H₂O',
+    reactants: [{ f: 'C', a: { C: 1 } }, { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } }],
+    products: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'NO₂', a: { N: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'C⁰ → C⁺⁴ (+4e); N⁺⁵ → N⁺⁴ (-1e) → đặt 1 CO₂ và 4 NO₂.',
+      'Đặt 4 HNO₃ và 2 H₂O; kiểm tra O: 4×3 = 12 = 2 + 8 + 2.'
+    ],
+    coreExplanation: 'HNO₃ đặc, nóng có tính oxi hóa rất mạnh nên oxi hóa được phi kim (C, S, P) lên mức oxi hóa cao nhất và thường sinh khí NO₂ màu nâu đỏ.'
+  },
+  {
+    id: 'bal_11_6', gameId: 'balance', grade: 11, chapterId: 'k11_c2', title: 'Cu + H₂SO₄(đặc) → CuSO₄ + SO₂ + H₂O',
+    reactants: [{ f: 'Cu', a: { Cu: 1 } }, { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } }],
+    products: [{ f: 'CuSO₄', a: { Cu: 1, S: 1, O: 4 } }, { f: 'SO₂', a: { S: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'Cu⁰ → Cu⁺² (+2e); S⁺⁶ → S⁺⁴ (-2e) → tỉ lệ Cu : SO₂ = 1 : 1.',
+      'Tổng S bên phải = 1 + 1 = 2 → đặt 2 H₂SO₄ và 2 H₂O.'
+    ],
+    coreExplanation: 'Cu không tan trong H₂SO₄ loãng nhưng tan trong H₂SO₄ đặc, nóng nhờ tính oxi hóa mạnh của S⁺⁶ tạo dung dịch xanh lam CuSO₄ và khí SO₂ mùi hắc.'
+  },
+  {
+    id: 'bal_11_7', gameId: 'balance', grade: 11, chapterId: 'k11_c4', title: 'CH₄ + Cl₂ → CCl₄ + HCl (Thế alkane)',
+    reactants: [{ f: 'CH₄', a: { C: 1, H: 4 } }, { f: 'Cl₂', a: { Cl: 2 } }],
+    products: [{ f: 'CCl₄', a: { C: 1, Cl: 4 } }, { f: 'HCl', a: { H: 1, Cl: 1 } }],
+    stepByStepHint: [
+      '4 nguyên tử H trong CH₄ bị thế hết tạo 4 phân tử HCl.',
+      'Tổng Cl bên phải = 4 + 4 = 8 → đặt hệ số 4 trước Cl₂.'
+    ],
+    coreExplanation: 'Dưới tác dụng ánh sáng (askt), alkane tham gia phản ứng thế gốc tự do, thay thế từng nguyên tử H bằng nguyên tử halogen (Cl) và giải phóng HCl.'
+  },
+  {
+    id: 'bal_11_8', gameId: 'balance', grade: 11, chapterId: 'k11_c4', title: 'C₂H₂ + Br₂ → C₂H₂Br₄ (Cộng alkyne)',
+    reactants: [{ f: 'C₂H₂', a: { C: 2, H: 2 } }, { f: 'Br₂', a: { Br: 2 } }],
+    products: [{ f: 'C₂H₂Br₄', a: { C: 2, H: 2, Br: 4 } }],
+    stepByStepHint: [
+      'Sản phẩm C₂H₂Br₄ chứa 4 nguyên tử Br.',
+      'Đặt hệ số 2 trước Br₂ để đủ 4 Br.'
+    ],
+    coreExplanation: 'Liên kết ba C≡C của acetylene có 2 liên kết π kém bền nên cộng tối đa 2 phân tử Br₂ theo tỉ lệ 1 : 2 tạo dẫn xuất no 1,1,2,2-tetrabromoethane.'
+  },
+  {
+    id: 'bal_11_9', gameId: 'balance', grade: 11, chapterId: 'k11_c4', title: 'C₂H₂ + O₂ → CO₂ + H₂O (Đèn xì acetylene)',
+    reactants: [{ f: 'C₂H₂', a: { C: 2, H: 2 } }, { f: 'O₂', a: { O: 2 } }],
+    products: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'Đốt 1 C₂H₂ cần 2,5 O₂ (cho 2 CO₂ + 1 H₂O).',
+      'Nhân đôi toàn bộ hệ số để thành số nguyên: 2 C₂H₂ + 5 O₂ → 4 CO₂ + 2 H₂O.'
+    ],
+    coreExplanation: 'Acetylene cháy trong oxygen tỏa nhiệt cực lớn (~3000 °C) nên được ứng dụng trong đèn xì oxygen–acetylene để hàn và cắt kim loại.'
+  },
+  {
+    id: 'bal_11_10', gameId: 'balance', grade: 11, chapterId: 'k11_c4', title: 'C₇H₈ + HNO₃ → C₇H₅N₃O₆ + H₂O (Nitro hóa toluene)',
+    reactants: [{ f: 'C₇H₈', a: { C: 7, H: 8 } }, { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } }],
+    products: [{ f: 'C₇H₅N₃O₆', a: { C: 7, H: 5, N: 3, O: 6 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'C₇H₅N₃O₆ (TNT) có 3 nhóm –NO₂ nên đặt hệ số 3 trước HNO₃.',
+      '3 nguyên tử H của vòng benzene kết hợp 3 nhóm –OH từ HNO₃ tạo 3 H₂O.'
+    ],
+    coreExplanation: 'Nhóm –CH₃ đẩy electron làm hoạt hóa vòng benzene ở vị trí ortho và para, giúp toluene thế dễ hơn benzene tạo 2,4,6-trinitrotoluene (TNT).'
+  },
+  {
+    id: 'bal_11_11', gameId: 'balance', grade: 11, chapterId: 'k11_c5', title: 'C₃H₅(OH)₃ + Na → C₃H₅(ONa)₃ + H₂',
+    reactants: [{ f: 'C₃H₅(OH)₃', a: { C: 3, H: 8, O: 3 } }, { f: 'Na', a: { Na: 1 } }],
+    products: [{ f: 'C₃H₅(ONa)₃', a: { C: 3, H: 5, O: 3, Na: 3 } }, { f: 'H₂', a: { H: 2 } }],
+    stepByStepHint: [
+      '1 phân tử glycerol có 3 nhóm –OH nên tác dụng 3 Na sinh 3/2 H₂.',
+      'Nhân đôi toàn bộ phương trình: 2 C₃H₅(OH)₃ + 6 Na → 2 C₃H₅(ONa)₃ + 3 H₂.'
+    ],
+    coreExplanation: 'Số mol H₂ giải phóng bằng đúng một nửa số mol nhóm chức –OH tham gia phản ứng thế với kim loại kiềm Na.'
+  },
+  {
+    id: 'bal_11_12', gameId: 'balance', grade: 11, chapterId: 'k11_c5', title: 'C₆H₅OH + Br₂ → C₆H₂Br₃OH + HBr (Thế phenol)',
+    reactants: [{ f: 'C₆H₅OH', a: { C: 6, H: 6, O: 1 } }, { f: 'Br₂', a: { Br: 2 } }],
+    products: [{ f: 'C₆H₂Br₃OH', a: { C: 6, H: 3, O: 1, Br: 3 } }, { f: 'HBr', a: { H: 1, Br: 1 } }],
+    stepByStepHint: [
+      '3 nguyên tử H ở vị trí 2, 4, 6 của vòng phenol bị thay thế bởi 3 Br → tạo 3 HBr.',
+      'Tổng Br vế phải = 3 + 3 = 6 → đặt hệ số 3 trước Br₂.'
+    ],
+    coreExplanation: 'Ảnh hưởng của nhóm –OH làm tăng mật độ electron ở các vị trí ortho và para của vòng thơm, tạo kết tủa trắng 2,4,6-tribromophenol ngay ở nhiệt độ thường.'
+  },
+  {
+    id: 'bal_11_13', gameId: 'balance', grade: 11, chapterId: 'k11_c6', title: 'CH₃CHO + Cu(OH)₂ + NaOH → CH₃COONa + Cu₂O + H₂O',
+    reactants: [{ f: 'CH₃CHO', a: { C: 2, H: 4, O: 1 } }, { f: 'Cu(OH)₂', a: { Cu: 1, O: 2, H: 2 } }, { f: 'NaOH', a: { Na: 1, O: 1, H: 1 } }],
+    products: [{ f: 'CH₃COONa', a: { C: 2, H: 3, O: 2, Na: 1 } }, { f: 'Cu₂O', a: { Cu: 2, O: 1 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'Cu₂O có 2 nguyên tử Cu → đặt hệ số 2 trước Cu(OH)₂.',
+      'Đếm tổng H vế trái = 4 + 4 + 1 = 9; trừ 3 H trong CH₃COONa còn 6 H → đặt 3 H₂O.'
+    ],
+    coreExplanation: 'Aldehyde khử Cu(OH)₂ trong môi trường kiềm đun nóng tạo kết tủa đỏ gạch Cu₂O (Cu⁺² → Cu⁺¹), là phản ứng đặc trưng nhận biết nhóm –CHO.'
+  },
+  {
+    id: 'bal_11_14', gameId: 'balance', grade: 11, chapterId: 'k11_c6', title: 'CH₃COOH + CaCO₃ → (CH₃COO)₂Ca + CO₂ + H₂O',
+    reactants: [{ f: 'CH₃COOH', a: { C: 2, H: 4, O: 2 } }, { f: 'CaCO₃', a: { Ca: 1, C: 1, O: 3 } }],
+    products: [{ f: '(CH₃COO)₂Ca', a: { C: 4, H: 6, O: 4, Ca: 1 } }, { f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    stepByStepHint: [
+      'Muối (CH₃COO)₂Ca chứa 2 gốc acetate → đặt hệ số 2 trước CH₃COOH.',
+      'Các hệ số còn lại đều bằng 1 (kiểm tra nhanh: 8 H và 7 O ở hai vế).'
+    ],
+    coreExplanation: 'Carboxylic acid có tính acid mạnh hơn H₂CO₃ nên hòa tan được lớp cặn đá vôi CaCO₃ trong ấm đun nước tạo khí CO₂.'
+  },
+  // IR + MS (8 phổ lớp 11: Alcohol, Phenol, Aldehyde, Ketone, Carboxylic acid)
+  {
+    id: 'ir_11_ethanol', gameId: 'ir', grade: 11, chapterId: 'k11_c5', title: 'Ethanol (M⁺ = 46)',
+    name: 'Ethanol (CH₃CH₂OH)', ms: 46,
+    options: ['Ethanol (CH₃CH₂OH)', 'Propanone (CH₃COCH₃)', 'Acetic acid (CH₃COOH)', 'Ethylamine (CH₃CH₂NH₂)'],
+    peaks: [
+      { wn: 3340, depth: 62, width: 170, label: '–OH (tù, rộng)', note: 'Dao động O–H alcohol (3200–3600 cm⁻¹).' },
+      { wn: 2960, depth: 46, width: 55, label: 'C–H (no)', note: 'Dao động C–H gốc alkyl.' },
+      { wn: 1050, depth: 56, width: 45, label: 'C–O', note: 'Dao động C–O alcohol (1050–1300 cm⁻¹).' },
+    ],
+    stepByStepHint: [
+      'Thấy mũi tù rộng rất rõ vùng 3340 cm⁻¹ và KHÔNG có mũi C=O (~1715 cm⁻¹).',
+      'Đối chiếu đỉnh ion phân tử M⁺ = 46 → Ethanol (C₂H₅OH).'
+    ],
+    coreExplanation: 'Liên kết hydrogen liên phân tử giữa các nhóm –OH của alcohol làm dải hấp thụ O–H mở rộng và tù ở vùng 3200–3600 cm⁻¹.'
+  },
+  {
+    id: 'ir_11_propanone', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Propanone (M⁺ = 58)',
+    name: 'Propanone / Acetone (CH₃COCH₃)', ms: 58,
+    options: ['Ethanol (CH₃CH₂OH)', 'Propanone / Acetone (CH₃COCH₃)', 'Ethyl acetate (CH₃COOC₂H₅)', 'Propanal (CH₃CH₂CHO)'],
+    peaks: [
+      { wn: 2960, depth: 36, width: 50, label: 'C–H (no)', note: 'Dao động C–H nhóm –CH₃.' },
+      { wn: 1715, depth: 82, width: 32, label: 'C=O (mạnh)', note: 'Mũi C=O ketone ở ~1715 cm⁻¹.' },
+    ],
+    stepByStepHint: [
+      'Mũi nhọn mạnh 1715 cm⁻¹ báo hiệu nhóm carbonyl C=O.',
+      'Không có cặp mũi C–H aldehyde ở 2720–2820 cm⁻¹ và M⁺ = 58 → Propanone.'
+    ],
+    coreExplanation: 'Nhóm carbonyl (C=O) có độ phân cực lớn tạo mũi hấp thụ cường độ rất mạnh, sắc nhọn quanh 1715 cm⁻¹; ketone không có liên kết C–H gắn trực tiếp vào C=O.'
+  },
+  {
+    id: 'ir_11_acetic', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Acetic acid (M⁺ = 60)',
+    name: 'Acetic acid (CH₃COOH)', ms: 60,
+    options: ['Acetic acid (CH₃COOH)', 'Ethanol (CH₃CH₂OH)', 'Ethyl acetate (CH₃COOC₂H₅)', 'Propanal (CH₃CH₂CHO)'],
+    peaks: [
+      { wn: 3000, depth: 64, width: 320, label: '–OH acid (rất rộng)', note: 'Dải cực rộng 2500–3300 cm⁻¹ đặc trưng carboxylic acid.' },
+      { wn: 1715, depth: 80, width: 35, label: 'C=O', note: 'Mũi C=O mạnh vùng 1700–1725 cm⁻¹.' },
+    ],
+    stepByStepHint: [
+      'Tìm đồng thời 2 dấu hiệu: dải –OH trải cực rộng 2500–3300 cm⁻¹ và mũi C=O 1715 cm⁻¹.',
+      'Khớp M⁺ = 60 → Acetic acid (CH₃COOH).'
+    ],
+    coreExplanation: 'Carboxylic acid tạo liên kết hydrogen dạng dimer rất bền giữa hai nhóm –COOH nên dải hấp thụ O–H dịch về số sóng thấp và rộng bất thường (2500–3300 cm⁻¹).'
+  },
+  {
+    id: 'ir_11_propanal', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Propanal (M⁺ = 58)',
+    name: 'Propanal (CH₃CH₂CHO)', ms: 58,
+    options: ['Propanone (CH₃COCH₃)', 'Propanal (CH₃CH₂CHO)', 'Ethanol (CH₃CH₂OH)', 'Ethylamine (CH₃CH₂NH₂)'],
+    peaks: [
+      { wn: 2820, depth: 40, width: 28, label: 'C–H aldehyde (1)', note: 'Cặp mũi đôi Fermi của nhóm –CHO.' },
+      { wn: 2720, depth: 42, width: 28, label: 'C–H aldehyde (2)', note: 'Mũi 2720 cm⁻¹ giúp phân biệt aldehyde với ketone cùng M = 58!' },
+      { wn: 1725, depth: 80, width: 32, label: 'C=O aldehyde', note: 'Mũi C=O mạnh ở ~1725 cm⁻¹.' },
+    ],
+    stepByStepHint: [
+      'Cùng M⁺ = 58 với propanone nhưng soi vùng 2720–2820 cm⁻¹ có cặp mũi đôi C–H.',
+      'Kết hợp mũi C=O (1725 cm⁻¹) → xác nhận Propanal.'
+    ],
+    coreExplanation: 'Liên kết C–H trong nhóm –CHO bị nhóm C=O hút electron làm yếu đi so với C–H alkane, xuất hiện cặp mũi đặc trưng ở 2720 & 2820 cm⁻¹.'
+  },
+  {
+    id: 'ir_11_phenol', gameId: 'ir', grade: 11, chapterId: 'k11_c5', title: 'Phenol (M⁺ = 94)',
+    name: 'Phenol (C₆H₅OH)', ms: 94,
+    options: ['Phenol (C₆H₅OH)', 'Benzaldehyde (C₆H₅CHO)', 'Benzoic acid (C₆H₅COOH)', 'Butan-1-ol (C₄H₉OH)'],
+    peaks: [
+      { wn: 3350, depth: 66, width: 165, label: '–OH phenol (rộng)', note: 'Dao động O–H vùng 3200–3600 cm⁻¹, KHÔNG có mũi C=O.' },
+      { wn: 1600, depth: 52, width: 32, label: 'C=C vòng thơm', note: 'Mũi dao động khung vòng benzene (1600 & 1500 cm⁻¹).' },
+      { wn: 1230, depth: 64, width: 42, label: 'C–O phenol', note: 'Mũi C–O gắn vòng thơm mạnh quanh 1230 cm⁻¹.' },
+    ],
+    stepByStepHint: [
+      'Có dải –OH rộng ở 3350 cm⁻¹ và mũi vòng thơm 1600 cm⁻¹, hoàn toàn không có mũi C=O (~1700 cm⁻¹).',
+      'Khớp đỉnh ion phân tử M⁺ = 94 → Phenol (C₆H₅OH).'
+    ],
+    coreExplanation: 'Phenol có nhóm –OH liên kết trực tiếp với vòng benzene (tạo mũi C–O dịch lên ~1230 cm⁻¹ do liên hợp) và không chứa nhóm carbonyl C=O.'
+  },
+  {
+    id: 'ir_11_butanone', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Butanone (M⁺ = 72)',
+    name: 'Butanone (CH₃COCH₂CH₃)', ms: 72,
+    options: ['Butanone (CH₃COCH₂CH₃)', 'Butanal (CH₃CH₂CH₂CHO)', 'Butan-1-ol (C₄H₉OH)', 'Propanoic acid (C₂H₅COOH)'],
+    peaks: [
+      { wn: 2975, depth: 44, width: 55, label: 'C–H (alkyl)', note: 'Dao động C–H gốc hydrocarbon no, không có mũi 2720 cm⁻¹.' },
+      { wn: 1718, depth: 84, width: 30, label: 'C=O ketone', note: 'Mũi C=O cực mạnh và sắc nhọn tại 1718 cm⁻¹.' },
+      { wn: 1170, depth: 45, width: 40, label: 'C–C(=O)–C', note: 'Dao động khung ketone.' },
+    ],
+    stepByStepHint: [
+      'Cả butanone và butanal đều có M⁺ = 72 và mũi C=O (~1718 cm⁻¹).',
+      'Không có cặp mũi C–H aldehyde ở 2720–2820 cm⁻¹ và không có –OH → Butanone.'
+    ],
+    coreExplanation: 'Phổ MS cho biết phân tử khối M = 72 (C₄H₈O), còn phổ IR loại trừ nhóm –CHO (vắng cặp mũi 2720–2820 cm⁻¹) để khẳng định đồng phân ketone.'
+  },
+  {
+    id: 'ir_11_benzaldehyde', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Benzaldehyde (M⁺ = 106)',
+    name: 'Benzaldehyde (C₆H₅CHO)', ms: 106,
+    options: ['Benzaldehyde (C₆H₅CHO)', 'Phenol (C₆H₅OH)', 'Acetophenone (C₆H₅COCH₃)', 'Propanoic acid (C₂H₅COOH)'],
+    peaks: [
+      { wn: 2820, depth: 38, width: 26, label: 'C–H aldehyde (1)', note: 'Mũi C–H nhóm –CHO ở 2820 cm⁻¹.' },
+      { wn: 2735, depth: 40, width: 26, label: 'C–H aldehyde (2)', note: 'Mũi 2735 cm⁻¹ xác nhận chắc chắn chức aldehyde.' },
+      { wn: 1700, depth: 82, width: 32, label: 'C=O liên hợp', note: 'C=O liên hợp vòng thơm hơi hạ số sóng về ~1700 cm⁻¹.' },
+      { wn: 1595, depth: 50, width: 30, label: 'C=C thơm', note: 'Mũi khung vòng benzene.' },
+    ],
+    stepByStepHint: [
+      'Nhận diện cặp mũi đôi C–H đặc trưng aldehyde ở 2820 & 2735 cm⁻¹ kèm C=O mạnh 1700 cm⁻¹.',
+      'Khớp M⁺ = 106 (và mũi vòng thơm 1595 cm⁻¹) → Benzaldehyde.'
+    ],
+    coreExplanation: 'Sự liên hợp giữa nối đôi C=O và vòng benzene làm giảm nhẹ bậc liên kết C=O nên mũi hấp thụ dịch từ ~1725 cm⁻¹ xuống ~1700 cm⁻¹.'
+  },
+  {
+    id: 'ir_11_propanoic', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Propanoic acid (M⁺ = 74)',
+    name: 'Propanoic acid (CH₃CH₂COOH)', ms: 74,
+    options: ['Propanoic acid (CH₃CH₂COOH)', 'Butan-1-ol (C₄H₉OH)', 'Butanone (CH₃COCH₂CH₃)', 'Butanal (C₃H₇CHO)'],
+    peaks: [
+      { wn: 2980, depth: 66, width: 310, label: '–OH acid (cực rộng)', note: 'Dải O–H phủ trùm vùng 2500–3300 cm⁻¹ của –COOH.' },
+      { wn: 1712, depth: 82, width: 34, label: 'C=O acid', note: 'Mũi C=O cực mạnh quanh 1712 cm⁻¹.' },
+      { wn: 1240, depth: 58, width: 42, label: 'C–O acid', note: 'Dao động hóa trị C–O của nhóm carboxyl.' },
+    ],
+    stepByStepHint: [
+      'M⁺ = 74 có thể là C₄H₁₀O (alcohol) hoặc C₃H₆O₂ (acid/ester).',
+      'Sự có mặt đồng thời của dải –OH siêu rộng 2500–3300 cm⁻¹ và mũi C=O 1712 cm⁻¹ khẳng định Propanoic acid.'
+    ],
+    coreExplanation: 'Phổ IR phân biệt cực sắc giữa alcohol (–OH ở 3200–3600, không C=O) và carboxylic acid (–OH cực rộng 2500–3300 + C=O ~1712 cm⁻¹) dù có cùng phân tử khối M = 74.'
+  },
+  // Isomer / CTCT (12 bài lớp 11 — sâu & rộng: C₅–C₆, cis/trans, alkyne, arene, alcohol bậc 1–3, phenol, carbonyl, carboxylic acid)
+  {
+    id: 'iso_11_c5h12', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₅H₁₂ (Pentane – 3 ĐP)',
+    formula: 'C₅H₁₂', target: 3, C: 5, H: 12, O: 0, N: 0, acyclic: true,
+    desc: 'Săn đủ 3 đồng phân mạch carbon của pentane (C₅H₁₂).',
+    stepByStepHint: [
+      'Mạch thẳng 5C (pentane).',
+      'Mạch chính 4C + 1 nhánh –CH₃ ở C2 (2-methylbutane).',
+      'Mạch chính 3C + 2 nhánh –CH₃ cùng ở C2 (2,2-dimethylpropane).'
+    ],
+    coreExplanation: 'Alkane chỉ chứa liên kết đơn C–C, C–H (bậc bất bão hòa k = 0) nên chỉ có đồng phân mạch carbon (pentane, 2-methylbutane, 2,2-dimethylpropane).',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 130, y: 175 }, { id: 'c2', el: 'C', x: 230, y: 175 }, { id: 'c3', el: 'C', x: 330, y: 175 }, { id: 'c4', el: 'C', x: 230, y: 90 }, { id: 'c5', el: 'C', x: 230, y: 260 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'c5', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c6h14', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₆H₁₄ (Hexane – 5 ĐP nhánh)',
+    formula: 'C₆H₁₄', target: 5, C: 6, H: 14, O: 0, N: 0, acyclic: true,
+    desc: 'Săn đủ 5 đồng phân mạch carbon của hexane (C₆H₁₄) — mạch 6C, 5C và 4C.',
+    stepByStepHint: [
+      'Mạch thẳng 6C (1 ĐP): hexane.',
+      'Mạch chính 5C + 1 nhánh –CH₃ (2 ĐP): gắn ở C2 (2-methylpentane) và C3 (3-methylpentane).',
+      'Mạch chính 4C + 2 nhánh –CH₃ (2 ĐP): 2,2-dimethylbutane và 2,3-dimethylbutane.'
+    ],
+    coreExplanation: 'Càng tăng số nguyên tử carbon, số đồng phân mạch carbon của alkane tăng rất nhanh theo tổ hợp phân nhánh (C₄: 2, C₅: 3, C₆: 5 đồng phân).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 100, y: 185 }, { id: 'c2', el: 'C', x: 195, y: 185 },
+        { id: 'c3', el: 'C', x: 290, y: 185 }, { id: 'c4', el: 'C', x: 385, y: 185 },
+        { id: 'c5', el: 'C', x: 195, y: 95 }, { id: 'c6', el: 'C', x: 290, y: 95 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c3', to: 'c6', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_c4h8', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₄H₈ (Alkene – 3 ĐP cấu tạo)',
+    formula: 'C₄H₈ (alkene)', target: 3, C: 4, H: 8, O: 0, N: 0, acyclic: true,
+    desc: 'Săn đủ 3 đồng phân cấu tạo mạch hở (alkene) của C₄H₈.',
+    stepByStepHint: [
+      'Mạch thẳng 4C, đặt nối đôi ở đầu (but-1-ene) và ở giữa (but-2-ene).',
+      'Mạch nhánh 3C + 1 nhánh –CH₃, đặt 1 nối đôi (2-methylpropene).'
+    ],
+    coreExplanation: 'C₄H₈ có k = 1 (1 liên kết đôi C=C ở mạch hở) nên vừa có đồng phân vị trí liên kết đôi vừa có đồng phân mạch carbon.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 100, y: 175 }, { id: 'c2', el: 'C', x: 205, y: 175 }, { id: 'c3', el: 'C', x: 310, y: 175 }, { id: 'c4', el: 'C', x: 415, y: 175 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'double' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_but2ene_cis_trans', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'But-2-ene (Đồng phân cis / trans)',
+    formula: 'CH₃–CH=CH–CH₃ (cis/trans)', target: 1, C: 4, H: 8, O: 0, N: 0, acyclic: true, requireGroup: 'cis-trans-but2ene',
+    desc: 'Vẽ đúng đồng phân alkene duy nhất của C₄H₈ CÓ đồng phân hình học cis–trans (but-2-ene).',
+    stepByStepHint: [
+      'Điều kiện có đồng phân hình học ở C(ab)=C(cd): a ≠ b và c ≠ d.',
+      'Đặt mạch 4C thẳng và cho liên kết đôi C=C vào giữa (C2=C3) để mỗi C nối đôi gắn 1 H và 1 –CH₃.'
+    ],
+    coreExplanation: 'Liên kết π trong C=C cản trở sự quay tự do quanh trục C–C. Trong but-2-ene, mỗi C nối đôi đều gắn 2 nhóm khác nhau (–H ≠ –CH₃) nên tồn tại đồng phân cis (cùng phía) và trans (khác phía).',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 120, y: 125 }, { id: 'c2', el: 'C', x: 205, y: 205 }, { id: 'c3', el: 'C', x: 315, y: 205 }, { id: 'c4', el: 'C', x: 400, y: 125 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'double' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c4h6', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₄H₆ (Alkyne – 2 ĐP)',
+    formula: 'C₄H₆ (Alkyne)', target: 2, C: 4, H: 6, O: 0, N: 0, acyclic: true, requireGroup: 'alkyne',
+    desc: 'Săn đủ 2 đồng phân ALKYNE (có nối ba ≡) của C₄H₆: but-1-yne và but-2-yne.',
+    stepByStepHint: [
+      'Nối mạch thẳng 4C, nhấp 3 lần vào cặp C đầu mạch (C1≡C2) tạo but-1-yne.',
+      'Chuyển liên kết ba vào giữa mạch (C2≡C3) tạo but-2-yne.'
+    ],
+    coreExplanation: 'Alkyne chứa 1 liên kết ba C≡C (k = 2); riêng đồng phân alk-1-yne (but-1-yne) có nguyên tử H linh động ở đầu mạch nên tạo kết tủa vàng nhạt với AgNO₃/NH₃.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 100, y: 175 }, { id: 'c2', el: 'C', x: 205, y: 175 }, { id: 'c3', el: 'C', x: 310, y: 175 }, { id: 'c4', el: 'C', x: 415, y: 175 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'triple' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c5h8', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₅H₈ (Alkyne – 3 ĐP)',
+    formula: 'C₅H₈ (Alkyne)', target: 3, C: 5, H: 8, O: 0, N: 0, acyclic: true, requireGroup: 'alkyne',
+    desc: 'Săn đủ 3 đồng phân ALKYNE của C₅H₈ (pent-1-yne, pent-2-yne, 3-methylbut-1-yne).',
+    stepByStepHint: [
+      'Mạch thẳng 5C: đặt nối ba C≡C ở vị trí C1 (pent-1-yne) và C2 (pent-2-yne).',
+      'Mạch nhánh 4C + 1 nhánh –CH₃ ở C3, nối ba ở C1 (3-methylbut-1-yne; chú ý C nối ba không thể gắn thêm nhánh vì đủ hóa trị IV).'
+    ],
+    coreExplanation: 'Do mỗi C trong nối ba C≡C đã dùng hết 3 hóa trị nên chỉ còn tối đa 1 liên kết đơn nữa; từ C₅ trở đi alkyne mới bắt đầu xuất hiện đồng phân mạch nhánh.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 95, y: 185 }, { id: 'c2', el: 'C', x: 195, y: 185 },
+        { id: 'c3', el: 'C', x: 295, y: 185 }, { id: 'c4', el: 'C', x: 395, y: 185 },
+        { id: 'c5', el: 'C', x: 295, y: 95 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'triple' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'single' }, { id: 'e4', from: 'c3', to: 'c5', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_c8h10', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₈H₁₀ (Arene vòng thơm – 4 ĐP)',
+    formula: 'C₈H₁₀ (Arene)', target: 4, C: 8, H: 10, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Săn đủ 4 đồng phân ARENE (chứa vòng benzene 6 cạnh, 3 nối đôi xen kẽ) của C₈H₁₀.',
+    stepByStepHint: [
+      'Vẽ vòng lục giác 6C với 3 liên kết đôi xen kẽ 3 liên kết đơn (vòng benzene).',
+      '1 nhánh ethyl (–C₂H₅): ethylbenzene (1 ĐP).',
+      '2 nhánh methyl (–CH₃) ở các vị trí 1,2 (ortho-), 1,3 (meta-), 1,4 (para-xylene) → thêm 3 ĐP.'
+    ],
+    coreExplanation: 'Vòng thơm benzene có bậc bất bão hòa k = 4; với 2 nguyên tử C ngoài vòng tạo ra 1 đồng phân 1 nhánh (ethylbenzene) và 3 đồng phân vị trí tương đối o-, m-, p-xylene.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 210, y: 105 }, { id: 'c2', el: 'C', x: 285, y: 145 },
+        { id: 'c3', el: 'C', x: 285, y: 225 }, { id: 'c4', el: 'C', x: 210, y: 265 },
+        { id: 'c5', el: 'C', x: 135, y: 225 }, { id: 'c6', el: 'C', x: 135, y: 145 },
+        { id: 'c7', el: 'C', x: 365, y: 115 }, { id: 'c8', el: 'C', x: 435, y: 165 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'c7', type: 'single' }, { id: 'e8', from: 'c7', to: 'c8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_c3h8o', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', title: 'C₃H₈O (Alcohol/Ether – 3 ĐP)',
+    formula: 'C₃H₈O', target: 3, C: 3, H: 8, O: 1, N: 0, acyclic: true,
+    desc: 'Săn đủ 3 đồng phân cấu tạo của C₃H₈O (2 alcohol + 1 ether).',
+    stepByStepHint: [
+      'Gắn O đầu mạch C–C–C–O (propan-1-ol) và giữa mạch C–C(O)–C (propan-2-ol).',
+      'Chèn O vào giữa mạch C–O–C–C để tạo đồng phân ether.'
+    ],
+    coreExplanation: 'Với k = 0 và 1 nguyên tử O, thay đổi vị trí nguyên tử O (đầu mạch tạo nhóm –OH hay giữa 2 gốc C tạo –O–) sinh ra đồng phân vị trí nhóm chức và đồng phân loại nhóm chức.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 120, y: 175 }, { id: 'c2', el: 'C', x: 225, y: 175 }, { id: 'c3', el: 'C', x: 330, y: 175 }, { id: 'o1', el: 'O', x: 225, y: 90 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'o1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c4h10o', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', title: 'C₄H₁₀O (Alcohol bậc I–II–III · 4 ĐP)',
+    formula: 'C₄H₁₀O (Alcohol)', target: 4, C: 4, H: 10, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Săn đủ 4 đồng phân ALCOHOL của C₄H₁₀O (gồm đủ bậc I, bậc II và bậc III).',
+    stepByStepHint: [
+      'Mạch thẳng 4C: gắn –OH ở C1 (butan-1-ol, bậc I) và C2 (butan-2-ol, bậc II).',
+      'Mạch nhánh 3C + 1 –CH₃: gắn –OH vào C đầu mạch (2-methylpropan-1-ol, bậc I) và vào C giữa (2-methylpropan-2-ol, bậc III).'
+    ],
+    coreExplanation: 'Bậc của alcohol bằng bậc của nguyên tử carbon liên kết trực tiếp với nhóm –OH. Alcohol bậc I bị CuO oxi hóa thành aldehyde, bậc II thành ketone, còn bậc III không bị oxi hóa êm dịu.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 140, y: 185 }, { id: 'c2', el: 'C', x: 245, y: 185 },
+        { id: 'c3', el: 'C', x: 350, y: 185 }, { id: 'c4', el: 'C', x: 245, y: 270 },
+        { id: 'o1', el: 'O', x: 245, y: 95 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c2', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'o1', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_phenol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', title: 'Phenol (C₆H₅OH – 1 CTCT)',
+    formula: 'C₆H₅OH (Phenol)', target: 1, C: 6, H: 6, O: 1, N: 0, acyclic: false, requireGroup: 'phenol',
+    desc: 'Vẽ công thức cấu tạo Phenol: vòng benzene 6C (3 nối đôi xen kẽ) gắn trực tiếp nhóm –OH.',
+    stepByStepHint: [
+      'Tạo vòng 6 nguyên tử C khép kín với 3 liên kết đôi xen kẽ 3 liên kết đơn.',
+      'Gắn 1 nguyên tử O nối đơn trực tiếp vào 1 đỉnh C của vòng (hệ thống tự điền thành –OH).'
+    ],
+    coreExplanation: 'Do cặp electron tự do của O liên hợp với hệ π vòng thơm nên liên kết O–H phân cực hơn alcohol (phenol có tính acid yếu, tan trong NaOH) và vòng thơm dễ thế Br₂.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 215, y: 95 }, { id: 'c2', el: 'C', x: 290, y: 140 },
+        { id: 'c3', el: 'C', x: 290, y: 220 }, { id: 'c4', el: 'C', x: 215, y: 265 },
+        { id: 'c5', el: 'C', x: 140, y: 220 }, { id: 'c6', el: 'C', x: 140, y: 140 },
+        { id: 'o1', el: 'O', x: 375, y: 140 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'o1', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_c4h8o', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', title: 'C₄H₈O (Aldehyde & Ketone – 3 ĐP)',
+    formula: 'C₄H₈O (Carbonyl)', target: 3, C: 4, H: 8, O: 1, N: 0, acyclic: true, requireGroup: 'carbonyl',
+    desc: 'Săn đủ 3 đồng phân CARBONYL (chứa nối đôi C=O) của C₄H₈O: 2 aldehyde + 1 ketone.',
+    stepByStepHint: [
+      'Aldehyde (C=O ở đầu mạch): mạch thẳng 4C (butanal) và mạch nhánh 3C + 1 –CH₃ (2-methylpropanal).',
+      'Ketone (C=O ở giữa mạch): mạch thẳng 4C với C=O tại C2 (butanone).'
+    ],
+    coreExplanation: 'Với công thức CₙH₂ₙO (k = 1), đặt nối đôi C=O ở đầu mạch tạo aldehyde (–CHO, tráng bạc được), còn đặt ở giữa hai gốc hydrocarbon tạo ketone (–CO–, không tráng bạc).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 100, y: 195 }, { id: 'c2', el: 'C', x: 205, y: 195 },
+        { id: 'c3', el: 'C', x: 310, y: 195 }, { id: 'c4', el: 'C', x: 415, y: 195 },
+        { id: 'o1', el: 'O', x: 205, y: 100 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'o1', type: 'double' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_c4h8o2', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', title: 'C₄H₈O₂ (Carboxylic acid – 2 ĐP)',
+    formula: 'C₄H₈O₂ (Acid)', target: 2, C: 4, H: 8, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Săn đủ 2 đồng phân CARBOXYLIC ACID (chứa nhóm –COOH) của C₄H₈O₂.',
+    stepByStepHint: [
+      'Dựng nhóm –COOH ở đầu mạch (1 C nối đôi =O và nối đơn –OH).',
+      'Gắn gốc propyl thẳng (3C) → butanoic acid; gắn gốc isopropyl nhánh (3C) → 2-methylpropanoic acid.'
+    ],
+    coreExplanation: 'Số đồng phân carboxylic acid no, đơn chức, mạch hở (R–COOH) bằng đúng số gốc alkyl (R–) tương ứng; gốc –C₃H₇ có 2 dạng nên C₄H₈O₂ có 2 đồng phân acid.',
+    sample: () => ({
+      nodes: [
+        { id: 'c3', el: 'C', x: 110, y: 195 }, { id: 'c2', el: 'C', x: 210, y: 195 },
+        { id: 'c4', el: 'C', x: 210, y: 105 }, { id: 'c1', el: 'C', x: 315, y: 195 },
+        { id: 'o1', el: 'O', x: 315, y: 105 }, { id: 'o2', el: 'O', x: 420, y: 195 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c3', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c4', type: 'single' },
+        { id: 'e3', from: 'c2', to: 'c1', type: 'single' }, { id: 'e4', from: 'c1', to: 'o1', type: 'double' },
+        { id: 'e5', from: 'c1', to: 'o2', type: 'single' },
+      ],
+    }),
+  },
+  // Nomenclature (15 chất lớp 11 — chuẩn IUPAC tiếng Anh GDPT 2018)
+  {
+    id: 'nom_11_1', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: '2-methylbutane',
+    answer: '2-methylbutane', chips: ['2-', '3-', 'methyl', 'but', 'prop', 'ane'],
+    nodes: [{ id: 1, l: 'CH₃', x: 90, y: 110, m: true, c: '1' }, { id: 2, l: 'CH', x: 190, y: 110, m: true, c: '2' }, { id: 3, l: 'CH₂', x: 290, y: 110, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 390, y: 110, m: true, c: '4' }, { id: 5, l: 'CH₃', x: 190, y: 42, m: false }],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [2, 5, 1]],
+    stepByStepHint: [
+      'Chọn mạch C dài nhất có 4C (butane).',
+      'Đánh số từ đầu gần nhánh –CH₃ nhất → vị trí số 2.'
+    ],
+    coreExplanation: 'Quy tắc IUPAC ưu tiên mạch carbon dài nhất, sau đó đánh số sao cho chỉ số vị trí nhánh là nhỏ nhất.'
+  },
+  {
+    id: 'nom_11_2', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: '2,2-dimethylpropane',
+    answer: '2,2-dimethylpropane', chips: ['2,2-', '2-', 'di', 'methyl', 'prop', 'ane'],
+    nodes: [{ id: 1, l: 'CH₃', x: 130, y: 100, m: true, c: '1' }, { id: 2, l: 'C', x: 240, y: 100, m: true, c: '2' }, { id: 3, l: 'CH₃', x: 350, y: 100, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 240, y: 38, m: false }, { id: 5, l: 'CH₃', x: 240, y: 162, m: false }],
+    bonds: [[1, 2, 1], [2, 3, 1], [2, 4, 1], [2, 5, 1]],
+    stepByStepHint: [
+      'Mạch chính dài nhất là 3C (propane).',
+      'Có 2 nhánh –CH₃ cùng gắn ở C2 nên ghi lặp "2,2-dimethyl".'
+    ],
+    coreExplanation: 'Khi nhiều nhánh giống nhau cùng gắn vào 1 nguyên tử C, phải lặp lại chỉ số vị trí cách nhau bằng dấu phẩy và thêm tiền tố di-, tri-.'
+  },
+  {
+    id: 'nom_11_3', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: '2-methylbut-1-ene',
+    answer: '2-methylbut-1-ene', chips: ['2-', '3-', 'methyl', 'but', '-1-ene', '-2-ene'],
+    nodes: [{ id: 1, l: 'CH₂', x: 90, y: 110, m: true, c: '1' }, { id: 2, l: 'C', x: 190, y: 110, m: true, c: '2' }, { id: 3, l: 'CH₂', x: 290, y: 110, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 390, y: 110, m: true, c: '4' }, { id: 5, l: 'CH₃', x: 190, y: 42, m: false }],
+    bonds: [[1, 2, 2], [2, 3, 1], [3, 4, 1], [2, 5, 1]],
+    stepByStepHint: [
+      'Chọn mạch dài nhất chứa liên kết đôi (4C).',
+      'Đánh số từ đầu gần nối đôi nhất → nối đôi ở C1 (-1-ene), nhánh ở C2.'
+    ],
+    coreExplanation: 'Với alkene, mạch chính bắt buộc chứa liên kết đôi C=C và ưu tiên đánh số nhỏ nhất cho vị trí liên kết đôi trước nhánh alkyl.'
+  },
+  {
+    id: 'nom_11_4', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: 'but-2-yne',
+    answer: 'but-2-yne', chips: ['but', 'prop', '-1-yne', '-2-yne', '-2-ene'],
+    nodes: [{ id: 1, l: 'CH₃', x: 90, y: 95, m: true, c: '1' }, { id: 2, l: 'C', x: 190, y: 95, m: true, c: '2' }, { id: 3, l: 'C', x: 290, y: 95, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 390, y: 95, m: true, c: '4' }],
+    bonds: [[1, 2, 1], [2, 3, 3], [3, 4, 1]],
+    stepByStepHint: [
+      'Mạch thẳng 4C (but-) có liên kết ba (đuôi -yne).',
+      'Liên kết ba nằm giữa C2 và C3 → chỉ số 2.'
+    ],
+    coreExplanation: 'But-2-yne là alkyne không có nguyên tử H gắn trực tiếp vào C nối ba nên không tạo kết tủa vàng với dung dịch AgNO₃/NH₃.'
+  },
+  {
+    id: 'nom_11_5', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c5', title: 'propan-2-ol',
+    answer: 'propan-2-ol', chips: ['propan', 'butan', '-1-ol', '-2-ol', 'al'],
+    nodes: [{ id: 1, l: 'CH₃', x: 130, y: 110, m: true, c: '1' }, { id: 2, l: 'CH', x: 240, y: 110, m: true, c: '2' }, { id: 3, l: 'CH₃', x: 350, y: 110, m: true, c: '3' }, { id: 4, l: 'OH', x: 240, y: 42, m: false }],
+    bonds: [[1, 2, 1], [2, 3, 1], [2, 4, 1]],
+    stepByStepHint: [
+      'Mạch chính 3C (propan-), nhóm chức alcohol –OH (đuôi -ol).',
+      'Nhóm –OH gắn ở C số 2 → propan-2-ol.'
+    ],
+    coreExplanation: 'Nhóm –OH gắn vào C bậc II tạo alcohol bậc II; khi bị oxi hóa bởi CuO đun nóng tạo ketone (propanone).'
+  },
+  {
+    id: 'nom_11_6', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c6', title: '3-methylbutanal',
+    answer: '3-methylbutanal', chips: ['2-', '3-', 'methyl', 'butan', 'al', 'one'],
+    nodes: [{ id: 1, l: 'CH₃', x: 85, y: 110, m: true, c: '4' }, { id: 2, l: 'CH', x: 185, y: 110, m: true, c: '3' }, { id: 3, l: 'CH₂', x: 285, y: 110, m: true, c: '2' }, { id: 4, l: 'CHO', x: 385, y: 110, m: true, c: '1' }, { id: 5, l: 'CH₃', x: 185, y: 42, m: false }],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [2, 5, 1]],
+    stepByStepHint: [
+      'Đánh số 1 bắt buộc từ C của nhóm –CHO.',
+      'Mạch chính 4C (butanal), nhánh –CH₃ ở C3 → 3-methylbutanal.'
+    ],
+    coreExplanation: 'Nhóm aldehyde (–CHO) luôn nằm ở đầu mạch (vị trí số 1) nên không cần ghi số 1 trước đuôi -al.'
+  },
+  {
+    id: 'nom_11_7', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: '2,3-dimethylpentane',
+    answer: '2,3-dimethylpentane', chips: ['2,3-', '3,4-', 'di', 'methyl', 'pent', 'ane'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 65, y: 115, m: true, c: '1' }, { id: 2, l: 'CH', x: 160, y: 115, m: true, c: '2' },
+      { id: 3, l: 'CH', x: 255, y: 115, m: true, c: '3' }, { id: 4, l: 'CH₂', x: 350, y: 115, m: true, c: '4' },
+      { id: 5, l: 'CH₃', x: 445, y: 115, m: true, c: '5' }, { id: 6, l: 'CH₃', x: 160, y: 45, m: false },
+      { id: 7, l: 'CH₃', x: 255, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 1], [2, 6, 1], [3, 7, 1]],
+    stepByStepHint: [
+      'Mạch dài nhất gồm 5C (pentane) có 2 nhánh –CH₃.',
+      'Đánh số từ trái sang phải để bộ chỉ số nhánh là (2,3) nhỏ hơn (3,4) → 2,3-dimethylpentane.'
+    ],
+    coreExplanation: 'Khi alkane có nhiều nhánh, chọn chiều đánh số sao cho tổng (và chỉ số đầu tiên) vị trí các nhánh nhỏ nhất.'
+  },
+  {
+    id: 'nom_11_8', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: '3-methylpent-2-ene',
+    answer: '3-methylpent-2-ene', chips: ['3-', '2-', 'methyl', 'pent', '-2-ene', '-3-ene'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 65, y: 115, m: true, c: '1' }, { id: 2, l: 'CH', x: 160, y: 115, m: true, c: '2' },
+      { id: 3, l: 'C', x: 255, y: 115, m: true, c: '3' }, { id: 4, l: 'CH₂', x: 350, y: 115, m: true, c: '4' },
+      { id: 5, l: 'CH₃', x: 445, y: 115, m: true, c: '5' }, { id: 6, l: 'CH₃', x: 255, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 1], [3, 6, 1]],
+    stepByStepHint: [
+      'Chọn mạch chính 5C chứa nối đôi C=C và đánh số từ đầu gần nối đôi hơn (trái → phải).',
+      'Nối đôi ở C2 (-2-ene), nhánh –CH₃ ở C3 → 3-methylpent-2-ene.'
+    ],
+    coreExplanation: 'Trong danh pháp alkene theo chuẩn GDPT 2018, chỉ số vị trí nối đôi đặt ngay trước đuôi "-ene" và luôn ưu tiên đánh số nhỏ nhất cho nối đôi.'
+  },
+  {
+    id: 'nom_11_9', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', title: '3-methylbut-1-yne',
+    answer: '3-methylbut-1-yne', chips: ['3-', '2-', 'methyl', 'but', '-1-yne', '-3-yne'],
+    nodes: [
+      { id: 1, l: 'CH', x: 95, y: 115, m: true, c: '1' }, { id: 2, l: 'C', x: 195, y: 115, m: true, c: '2' },
+      { id: 3, l: 'CH', x: 295, y: 115, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 395, y: 115, m: true, c: '4' },
+      { id: 5, l: 'CH₃', x: 295, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 3], [2, 3, 1], [3, 4, 1], [3, 5, 1]],
+    stepByStepHint: [
+      'Đánh số 1 từ đầu gần liên kết ba C≡C nhất → mạch chính 4C (-1-yne).',
+      'Nhánh –CH₃ gắn ở C3 → 3-methylbut-1-yne.'
+    ],
+    coreExplanation: 'Liên kết ba được ưu tiên đánh số nhỏ nhất trước nhánh alkyl nên phải đánh từ trái sang phải (nối ba ở 1, nhánh ở 3).'
+  },
+  {
+    id: 'nom_11_10', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c5', title: '2-chlorobutane (Dẫn xuất halogen)',
+    answer: '2-chlorobutane', chips: ['2-', '3-', 'chloro', 'bromo', 'but', 'ane'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 95, y: 115, m: true, c: '1' }, { id: 2, l: 'CH', x: 195, y: 115, m: true, c: '2' },
+      { id: 3, l: 'CH₂', x: 295, y: 115, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 395, y: 115, m: true, c: '4' },
+      { id: 5, l: 'Cl', x: 195, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [2, 5, 1]],
+    stepByStepHint: [
+      'Mạch chính 4C (butane), nguyên tử thế là Cl (tiền tố "chloro").',
+      'Đánh số từ đầu gần nguyên tử Cl hơn → vị trí số 2 → 2-chlorobutane.'
+    ],
+    coreExplanation: 'Trong danh pháp thay thế dẫn xuất halogen, nguyên tử halogen (fluoro, chloro, bromo, iodo) được gọi như nhánh đặt trước tên hydrocarbon mạch chính.'
+  },
+  {
+    id: 'nom_11_11', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c5', title: '1-bromo-2-methylpropane',
+    answer: '1-bromo-2-methylpropane', chips: ['1-', '2-', 'bromo-', 'methyl', 'prop', 'ane'],
+    nodes: [
+      { id: 1, l: 'Br', x: 80, y: 115, m: false }, { id: 2, l: 'CH₂', x: 175, y: 115, m: true, c: '1' },
+      { id: 3, l: 'CH', x: 275, y: 115, m: true, c: '2' }, { id: 4, l: 'CH₃', x: 375, y: 115, m: true, c: '3' },
+      { id: 5, l: 'CH₃', x: 275, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [3, 5, 1]],
+    stepByStepHint: [
+      'Mạch chính 3C (propane), đánh số 1 từ đầu gắn Br (bộ vị trí 1,2 nhỏ hơn 2,3).',
+      'Xếp nhánh theo thứ tự chữ cái Alphabet: "b" (bromo) đứng trước "m" (methyl) → 1-bromo-2-methylpropane.'
+    ],
+    coreExplanation: 'Khi có đồng thời nhánh halogen và nhánh alkyl, gọi tên các nhóm thế theo thứ tự bảng chữ cái tiếng Anh (bromo trước methyl).'
+  },
+  {
+    id: 'nom_11_12', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c5', title: '2-methylpropan-2-ol (Alcohol bậc III)',
+    answer: '2-methylpropan-2-ol', chips: ['2-', 'methyl', 'propan', '-2-ol', '-1-ol', 'butan'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 130, y: 100, m: true, c: '1' }, { id: 2, l: 'C', x: 245, y: 100, m: true, c: '2' },
+      { id: 3, l: 'CH₃', x: 360, y: 100, m: true, c: '3' }, { id: 4, l: 'OH', x: 245, y: 38, m: false },
+      { id: 5, l: 'CH₃', x: 245, y: 162, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [2, 4, 1], [2, 5, 1]],
+    stepByStepHint: [
+      'Mạch chính dài nhất chứa C gắn –OH có 3C (propan-).',
+      'Cả nhánh –CH₃ và nhóm –OH đều gắn tại C2 → 2-methylpropan-2-ol.'
+    ],
+    coreExplanation: 'Đây là alcohol bậc III (tert-butyl alcohol): có tới 3 gốc methyl gắn vào C mang –OH nên không bị oxi hóa bởi CuO đun nóng.'
+  },
+  {
+    id: 'nom_11_13', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c6', title: 'pentan-2-one (Ketone)',
+    answer: 'pentan-2-one', chips: ['pentan', 'butan', '-2-one', '-4-one', '-2-ol'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 65, y: 115, m: true, c: '1' }, { id: 2, l: 'C', x: 160, y: 115, m: true, c: '2' },
+      { id: 3, l: 'CH₂', x: 255, y: 115, m: true, c: '3' }, { id: 4, l: 'CH₂', x: 350, y: 115, m: true, c: '4' },
+      { id: 5, l: 'CH₃', x: 445, y: 115, m: true, c: '5' }, { id: 6, l: 'O', x: 160, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 1], [2, 6, 2]],
+    stepByStepHint: [
+      'Mạch chính 5C (pentan-), chứa nhóm chức ketone (C=O giữa mạch → đuôi "-one").',
+      'Đánh số từ đầu gần C=O hơn → vị trí số 2 → pentan-2-one.'
+    ],
+    coreExplanation: 'Ketone có nhóm CH₃–CO– (methyl ketone như pentan-2-one) tham gia được phản ứng tạo kết tủa vàng iodoform (CHI₃) với I₂ trong NaOH.'
+  },
+  {
+    id: 'nom_11_14', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c6', title: '2-methylpropanoic acid',
+    answer: '2-methylpropanoic acid', chips: ['2-', '3-', 'methyl', 'propan', 'oic ', 'acid'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 105, y: 115, m: true, c: '3' }, { id: 2, l: 'CH', x: 205, y: 115, m: true, c: '2' },
+      { id: 3, l: 'C', x: 305, y: 115, m: true, c: '1' }, { id: 4, l: 'O', x: 305, y: 45, m: false },
+      { id: 5, l: 'OH', x: 405, y: 115, m: false }, { id: 6, l: 'CH₃', x: 205, y: 45, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 2], [3, 5, 1], [2, 6, 1]],
+    stepByStepHint: [
+      'Đánh số 1 bắt buộc từ nguyên tử C trong nhóm –COOH → mạch chính 3C (propanoic acid).',
+      'Nhánh –CH₃ gắn vào C số 2 → 2-methylpropanoic acid.'
+    ],
+    coreExplanation: 'Trong mọi carboxylic acid mạch hở, nguyên tử C của nhóm chức –COOH luôn được ưu tiên đánh số 1.'
+  },
+  {
+    id: 'nom_11_15', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c6', title: 'butanoic acid',
+    answer: 'butanoic acid', chips: ['propan', 'butan', 'pentan', 'oic ', 'acid'],
+    nodes: [
+      { id: 1, l: 'CH₃', x: 70, y: 115, m: true, c: '4' }, { id: 2, l: 'CH₂', x: 160, y: 115, m: true, c: '3' },
+      { id: 3, l: 'CH₂', x: 250, y: 115, m: true, c: '2' }, { id: 4, l: 'C', x: 340, y: 115, m: true, c: '1' },
+      { id: 5, l: 'O', x: 340, y: 45, m: false }, { id: 6, l: 'OH', x: 430, y: 115, m: false },
+    ],
+    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 2], [4, 6, 1]],
+    stepByStepHint: [
+      'Đếm tổng số C mạch thẳng tính cả C của nhóm –COOH: 4C (butan-).',
+      'Ghép đuôi carboxylic acid → butanoic acid (tên thường: butyric acid).'
+    ],
+    coreExplanation: 'Butanoic acid (C₃H₇COOH) là acid có trong bơ ôi, tạo liên kết hydrogen bền nên có nhiệt độ sôi cao hơn hẳn các alcohol và ester cùng khối lượng phân tử.'
+  },
+  // Bingo (1 bộ lớp 11)
+  {
+    id: 'bng_11_1', gameId: 'bingo', grade: 11, chapterId: 'k11_c2', title: 'Bộ Bingo Hóa 11 (16 ô)',
+    stepByStepHint: [
+      'Nắm chắc tính chất đặc trưng của N₂/NH₃/HNO₃/SO₂ và nguyên lí Le Chatelier.',
+      'Phân biệt các thuốc thử hữu cơ (Br₂, Cu(OH)₂, AgNO₃/NH₃).'
+    ],
+    coreExplanation: 'Hệ thống hóa nhanh Hóa vô cơ (Cân bằng, Nitrogen–Sulfur) và Hóa hữu cơ 11 (Hydrocarbon, Alcohol, Phenol, Carbonyl, Carboxylic acid).',
+    cards: [
+      { c: 'N₂', q: 'Khí trơ ở nhiệt độ thường do liên kết N≡N bền.' }, { c: 'NH₃', q: 'Khí mùi khai, có tính base yếu theo Brønsted–Lowry.' },
+      { c: 'HNO₃', q: 'Acid mạnh, có 1 liên kết cho–nhận N→O.' }, { c: 'SO₂', q: 'Khí vừa có tính khử, vừa có tính oxi hóa.' },
+      { c: 'Oleum', q: 'Sản phẩm hấp thụ SO₃ vào H₂SO₄ đặc (H₂SO₄·nSO₃).' }, { c: 'pH < 7', q: 'Môi trường dung dịch có tính acid.' },
+      { c: 'Le Chatelier', q: 'Nguyên lí dự đoán chiều chuyển dịch cân bằng.' }, { c: 'CH₄', q: 'Alkane đơn giản nhất, cấu trúc tứ diện đều.' },
+      { c: 'C₂H₄', q: 'Alkene làm mất màu Br₂, kích thích quả chín.' }, { c: 'C₂H₂', q: 'Alkyne tạo kết tủa vàng nhạt với AgNO₃/NH₃.' },
+      { c: 'C₆H₆', q: 'Benzene — arene vòng thơm 6 cạnh bền.' }, { c: 'Phenol', q: '–OH gắn trực tiếp vòng benzene, tạo kết tủa trắng với Br₂.' },
+      { c: 'Glycerol', q: 'Alcohol đa chức hòa tan Cu(OH)₂ thành phức xanh lam.' }, { c: 'HCHO', q: 'Aldehyde đơn giản nhất (formalin).' },
+      { c: 'Acetone', q: 'Ketone phổ biến nhất (propanone).' }, { c: 'HCOOH', q: 'Formic acid — acid duy nhất có phản ứng tráng bạc.' },
+    ],
+  },
+  // Drill (25 câu tốc độ & Đúng/Sai chuẩn KNTT 11 — Markovnikov, Zaitsev, mưa acid, phú dưỡng, H₂SO₄ đặc háo nước...)
+  {
+    id: 'drl_11_1', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: Tăng áp suất',
+    topic: 'Cân bằng Le Chatelier',
+    q: 'Xét cân bằng N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔᵣH°₂₉₈ < 0). Khi TĂNG áp suất, cân bằng chuyển dịch theo chiều nào?',
+    options: ['Chiều thuận (tạo thêm NH₃)', 'Chiều nghịch', 'Không chuyển dịch', 'Phản ứng dừng lại'], ans: 0,
+    stepByStepHint: [
+      'Đếm tổng hệ số chất khí 2 vế (trái: 1+3 = 4 mol; phải: 2 mol).',
+      'Tăng áp suất → cân bằng dịch sang chiều GIẢM số mol khí (chiều thuận).'
+    ],
+    coreExplanation: 'Theo nguyên lí Le Chatelier, hệ luôn chuyển dịch theo chiều chống lại tác động bên ngoài: tăng P thì hệ giảm số phân tử khí (4 → 2, chiều thuận).'
+  },
+  {
+    id: 'drl_11_2', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: Tăng nhiệt độ',
+    topic: 'Cân bằng Le Chatelier',
+    q: 'Với cân bằng tỏa nhiệt N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔᵣH°₂₉₈ = -91,8 kJ), khi TĂNG nhiệt độ cân bằng chuyển dịch theo chiều nào?',
+    options: ['Chiều thuận', 'Chiều nghịch (chiều thu nhiệt)', 'Không chuyển dịch', 'Chỉ tăng tốc độ chiều thuận'], ans: 1,
+    stepByStepHint: [
+      'ΔᵣH°₂₉₈ < 0 nghĩa là chiều thuận tỏa nhiệt, chiều nghịch thu nhiệt.',
+      'Tăng nhiệt độ → dịch chuyển theo chiều thu nhiệt (chiều nghịch).'
+    ],
+    coreExplanation: 'Tăng nhiệt độ làm cân bằng dịch chuyển theo chiều hấp thụ nhiệt lượng (ΔᵣH > 0) để làm giảm sự tăng nhiệt, tức chiều nghịch.'
+  },
+  {
+    id: 'drl_11_3', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Tính pH dung dịch HCl 0,01M',
+    topic: 'Tính pH',
+    q: 'Giá trị pH của dung dịch HCl nồng độ 0,01 M là bao nhiêu?',
+    options: ['pH = 1', 'pH = 2', 'pH = 12', 'pH = 0,01'], ans: 1,
+    stepByStepHint: [
+      'HCl là acid mạnh điện li hoàn toàn nên [H⁺] = 0,01 = 10⁻² M.',
+      'Tính pH = -lg[H⁺] = -lg(10⁻²) = 2.'
+    ],
+    coreExplanation: 'Acid mạnh phân li 100% trong nước tạo ion H⁺ (H₃O⁺); thang pH là hàm logarit âm cơ số 10 của nồng độ H⁺.'
+  },
+  {
+    id: 'drl_11_4', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Tính pH dung dịch NaOH 0,001M',
+    topic: 'Tính pH',
+    q: 'Giá trị pH của dung dịch NaOH nồng độ 0,001 M ở 25 °C là bao nhiêu?',
+    options: ['pH = 3', 'pH = 10', 'pH = 11', 'pH = 13'], ans: 2,
+    stepByStepHint: [
+      'NaOH điện li hoàn toàn → [OH⁻] = 10⁻³ M ⇒ pOH = 3.',
+      'Ở 25 °C, pH + pOH = 14 ⇒ pH = 11.'
+    ],
+    coreExplanation: 'Tích số ion của nước ở 25 °C là [H⁺][OH⁻] = 10⁻¹⁴ nên [H⁺] = 10⁻¹¹ M, suy ra pH = 11 (môi trường base mạnh).'
+  },
+  {
+    id: 'drl_11_5', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Chuẩn độ Acid – Base với Phenolphthalein',
+    topic: 'Ch. 1: Chuẩn độ dung dịch',
+    q: 'Khi chuẩn độ dung dịch HCl (dưới bình tam giác, có phenolphthalein) bằng dung dịch NaOH chuẩn từ burette, điểm kết thúc chuẩn độ được nhận biết khi dung dịch chuyển từ:',
+    options: ['Không màu sang hồng nhạt bền trong ~30 giây', 'Màu xanh sang màu đỏ', 'Màu hồng sang không màu', 'Không màu sang vàng đậm'], ans: 0,
+    stepByStepHint: [
+      'Phenolphthalein không màu ở pH < 8,2 và chuyển màu hồng ở môi trường base (pH > 8,2).',
+      'Khi nhỏ dư đúng 1 giọt NaOH tại điểm tương đương, dung dịch hóa hồng nhạt bền.'
+    ],
+    coreExplanation: 'Chuẩn độ dựa trên phản ứng trung hòa H⁺ + OH⁻ → H₂O; sự đổi màu đột ngột của chất chỉ thị gần điểm tương đương giúp tính chính xác nồng độ dung dịch chưa biết.'
+  },
+  {
+    id: 'drl_11_6', gameId: 'drill', grade: 11, chapterId: 'k11_c2', title: 'Nguyên nhân tính trơ của khí N₂',
+    topic: 'Ch. 2: Đơn chất Nitrogen',
+    q: 'Ở nhiệt độ thường, khí nitrogen (N₂) khá trơ về mặt hóa học là do nguyên nhân nào sau đây?',
+    options: ['Phân tử N₂ chứa liên kết ba N≡N có năng lượng liên kết rất lớn (945 kJ/mol)', 'Nitrogen có độ âm điện nhỏ nhất chu kì 2', 'Phân tử N₂ có liên kết ion bền', 'N₂ có khối lượng phân tử rất lớn'], ans: 0,
+    stepByStepHint: [
+      'Nhớ công thức cấu tạo của N₂: N≡N (1 liên kết σ và 2 liên kết π).',
+      'Liên kết ba rất ngắn và có năng lượng phá vỡ lên tới 945 kJ/mol.'
+    ],
+    coreExplanation: 'Cần năng lượng hoạt hóa rất lớn (nhiệt độ cao ~3000 °C hoặc tia lửa điện) mới bẻ gãy được liên kết ba N≡N, nên N₂ trơ ở điều kiện thường.'
+  },
+  {
+    id: 'drl_11_7', gameId: 'drill', grade: 11, chapterId: 'k11_c2', title: 'Hiện tượng Phú dưỡng (Eutrophication)',
+    topic: 'Ch. 2: Môi trường & Phú dưỡng',
+    q: 'Hiện tượng phú dưỡng ở ao, hồ (tảo nở hoa dày đặc, cá chết hàng loạt) chủ yếu do dư thừa hàm lượng hợp chất của hai nguyên tố dinh dưỡng nào?',
+    options: ['Nitrogen (N) và Phosphorus (P)', 'Carbon (C) và Sulfur (S)', 'Sodium (Na) và Potassium (K)', 'Iron (Fe) và Copper (Cu)'], ans: 0,
+    stepByStepHint: [
+      'Nguồn gây phú dưỡng là nước thải sinh hoạt, phân bón hóa học dư rửa trôi vào ao hồ.',
+      'Hai nguyên tố kích thích tảo sinh sôi ồ ạt là N (NO₃⁻, NH₄⁺) và P (PO₄³⁻).'
+    ],
+    coreExplanation: 'Dư thừa N và P làm tảo phát triển bùng phát che ánh sáng; khi tảo chết bị vi khuẩn phân hủy tiêu thụ cạn kiệt O₂ hòa tan trong nước gây chết sinh vật thủy sinh.'
+  },
+  {
+    id: 'drl_11_8', gameId: 'drill', grade: 11, chapterId: 'k11_c2', title: 'Tác nhân chính gây Mưa acid',
+    topic: 'Ch. 2: Mưa acid',
+    q: 'Hai loại khí thải công nghiệp nào là tác nhân chính gây ra hiện tượng mưa acid (nước mưa có pH < 5,6)?',
+    options: ['SO₂ và các oxide của nitrogen (NOₓ)', 'CH₄ và H₂', 'O₂ và N₂', 'He và Ar'], ans: 0,
+    stepByStepHint: [
+      'Đốt than đá, dầu mỏ và khí thải động cơ phát thải SO₂ và NOₓ.',
+      'Trong khí quyển, chúng bị oxi hóa và hòa tan vào nước mưa tạo H₂SO₄ và HNO₃.'
+    ],
+    coreExplanation: 'SO₂ và NO₂ phản ứng với O₂ và hơi nước trong khí quyển sinh ra các acid mạnh (H₂SO₄, HNO₃) làm hạ pH nước mưa xuống dưới 5,6, ăn mòn công trình và hủy hoại hệ sinh thái.'
+  },
+  {
+    id: 'drl_11_9', gameId: 'drill', grade: 11, chapterId: 'k11_c2', title: 'Tính háo nước của H₂SO₄ đặc',
+    topic: 'Ch. 2: Sulfuric acid đặc',
+    q: 'Nhỏ vài giọt H₂SO₄ đặc vào đường saccharose (C₁₂H₂₂O₁₁) thấy đường hóa đen, sau đó khối rắn xốp trào dâng kèm bọt khí. Hiện tượng hóa đen là do tính chất nào của H₂SO₄ đặc?',
+    options: ['Tính háo nước mạnh (tách nước tạo than C) rồi oxi hóa một phần C thành CO₂, SO₂', 'Tính base mạnh', 'Tính dễ bay hơi', 'Tính khử mạnh'], ans: 0,
+    stepByStepHint: [
+      'C₁₂H₂₂O₁₁ bị H₂SO₄ đặc rút toàn bộ H₂O thành carbon đen: C₁₂H₂₂O₁₁ → 12C + 11H₂O.',
+      'Sau đó H₂SO₄ đặc oxi hóa một phần C tạo khí CO₂ và SO₂ đẩy cột than trào lên.'
+    ],
+    coreExplanation: 'H₂SO₄ đặc có ái lực cực lớn với nước nên hút nước mạnh từ hợp chất hữu cơ (gây bỏng da rất sâu); khi pha loãng BẮT BUỘC rót từ từ H₂SO₄ đặc vào nước.'
+  },
+  {
+    id: 'drl_11_10', gameId: 'drill', grade: 11, chapterId: 'k11_c2', title: 'Đúng/Sai: Quy tắc pha loãng H₂SO₄ đặc',
+    topic: 'Đúng / Sai — An toàn phòng Lab',
+    q: 'Nhận định: "Để pha loãng H₂SO₄ đặc an toàn, ta rót từ từ NƯỚC vào bình đựng H₂SO₄ đặc và khuấy nhẹ." Nhận định này:',
+    options: ['Sai hoàn toàn — Phải rót từ từ H₂SO₄ đặc vào nước và khuấy đều', 'Đúng hoàn toàn', 'Đúng nếu dùng nước nóng', 'Cách nào cũng an toàn như nhau'], ans: 0,
+    stepByStepHint: [
+      'H₂SO₄ đặc nặng hơn nước và khi hòa tan tỏa nhiệt cực mạnh.',
+      'Nếu rót nước vào acid, nước nổi lên trên sôi đột ngột bắn tung tóe giọt acid gây bỏng nguy hiểm.'
+    ],
+    coreExplanation: 'Rót từ từ acid đặc (nặng hơn) xuống nước giúp acid chìm dần và khuếch tán nhiệt lượng ra toàn bộ khối nước có nhiệt dung lớn, đảm bảo an toàn tuyệt đối.'
+  },
+  {
+    id: 'drl_11_11', gameId: 'drill', grade: 11, chapterId: 'k11_c3', title: 'Phương pháp tách tinh dầu sả / chanh',
+    topic: 'Ch. 3: Tách & Tinh chế HCHC',
+    q: 'Để tách tinh dầu sả hoặc tinh dầu vỏ bưởi (nhẹ hơn nước, không tan trong nước) khỏi hỗn hợp nước sau chưng cất lôi cuốn hơi nước, người ta dùng kỹ thuật nào?',
+    options: ['Chiết lỏng – lỏng (bằng phễu chiết)', 'Kết tinh', 'Lọc qua giấy lọc thường', 'Cô cạn ở nhiệt độ cao'], ans: 0,
+    stepByStepHint: [
+      'Tinh dầu không tan trong nước và nhẹ hơn nước nên nổi thành lớp riêng phía trên.',
+      'Dùng phễu chiết mở khóa xả lớp nước phía dưới, thu lớp tinh dầu phía trên.'
+    ],
+    coreExplanation: 'Phương pháp chiết lỏng – lỏng tách các chất lỏng không trộn lẫn vào nhau dựa trên sự khác biệt về độ tan và khối lượng riêng.'
+  },
+  {
+    id: 'drl_11_12', gameId: 'drill', grade: 11, chapterId: 'k11_c4', title: 'Quy tắc Markovnikov: Cộng HBr vào Propene',
+    topic: 'Ch. 4: Quy tắc Markovnikov',
+    q: 'Theo quy tắc Markovnikov, sản phẩm CHÍNH của phản ứng cộng HBr vào propene (CH₂=CH–CH₃) là chất nào?',
+    options: ['CH₃–CHBr–CH₃ (2-bromopropane)', 'CH₂Br–CH₂–CH₃ (1-bromopropane)', 'CH₂Br–CHBr–CH₃', 'CH₃–CH₂–CH₃'], ans: 0,
+    stepByStepHint: [
+      'Quy tắc Markovnikov: Nguyên tử H (phần dương) ưu tiên cộng vào C nối đôi có NHIỀU H hơn (CH₂=).',
+      'Nguyên tử Br (phần âm) cộng vào C nối đôi có ÍT H hơn (=CH–) → tạo 2-bromopropane.'
+    ],
+    coreExplanation: 'Cơ chế cộng electrophile đi qua carbocation trung gian bậc II (CH₃–CH⁺–CH₃) bền vững hơn nhiều so với carbocation bậc I nên tạo sản phẩm chính 2-bromopropane.'
+  },
+  {
+    id: 'drl_11_13', gameId: 'drill', grade: 11, chapterId: 'k11_c4', title: 'Quy tắc Markovnikov: Hydrate hóa Propene',
+    topic: 'Ch. 4: Quy tắc Markovnikov',
+    q: 'Sản phẩm CHÍNH khi cho propene (CH₂=CH–CH₃) cộng H₂O (xúc tác H₃PO₄, t°) là alcohol nào?',
+    options: ['Propan-2-ol (CH₃–CH(OH)–CH₃)', 'Propan-1-ol (CH₃–CH₂–CH₂OH)', 'Ethanol', 'Propanal'], ans: 0,
+    stepByStepHint: [
+      'Tách H₂O thành H–OH: H gắn vào =CH₂ (nhiều H hơn), nhóm –OH gắn vào =CH– (ít H hơn).',
+      'Thu được sản phẩm chính là alcohol bậc II: propan-2-ol.'
+    ],
+    coreExplanation: 'Nhờ hiệu ứng đẩy electron của 2 nhóm –CH₃ làm bền hóa carbocation bậc II, phản ứng cộng nước vào alkene bất đối xứng tuân thủ chặt chẽ quy tắc Markovnikov.'
+  },
+  {
+    id: 'drl_11_14', gameId: 'drill', grade: 11, chapterId: 'k11_c4', title: 'Điều kiện có Đồng phân hình học (cis–trans)',
+    topic: 'Ch. 4: Đồng phân hình học',
+    q: 'Alkene nào sau đây CÓ đồng phân hình học (cis – trans)?',
+    options: ['Pent-2-ene (CH₃–CH=CH–CH₂–CH₃)', 'Propene (CH₂=CH–CH₃)', '2-methylpropene (CH₂=C(CH₃)₂)', 'But-1-ene (CH₂=CH–CH₂–CH₃)'], ans: 0,
+    stepByStepHint: [
+      'Điều kiện: mỗi nguyên tử C mang nối đôi C=C phải gắn 2 nguyên tử/nhóm nguyên tử KHÁC NHAU (a ≠ b và c ≠ d).',
+      'Các alk-1-ene có đầu =CH₂ (2 H giống nhau) nên bị loại ngay → chỉ còn pent-2-ene.'
+    ],
+    coreExplanation: 'Trong pent-2-ene, C2 gắn (–H, –CH₃) và C3 gắn (–H, –C₂H₅) đều khác nhau từng đôi một nên tạo được đồng phân cis và trans.'
+  },
+  {
+    id: 'drl_11_15', gameId: 'drill', grade: 11, chapterId: 'k11_c4', title: 'Oxi hóa Arene bằng KMnO₄ đun nóng',
+    topic: 'Ch. 4: Arene (Hydrocarbon thơm)',
+    q: 'Khi đun nóng với dung dịch KMnO₄, chất nào sau đây làm mất màu tím của KMnO₄ và xuất hiện kết tủa nâu đen MnO₂?',
+    options: ['Toluene (C₆H₅CH₃)', 'Benzene (C₆H₆)', 'Methane (CH₄)', 'Propane (C₃H₈)'], ans: 0,
+    stepByStepHint: [
+      'Benzene có vòng thơm cực bền nên không làm mất màu KMnO₄ dù đun nóng.',
+      'Toluene có nhánh –CH₃ gắn vào vòng thơm bị oxi hóa bởi KMnO₄ đun nóng thành muối potassium benzoate (C₆H₅COOK).'
+    ],
+    coreExplanation: 'Vòng thơm làm hoạt hóa liên kết C–H ở vị trí benzyl (nhóm –CH₃) khiến toluene bị oxi hóa bởi KMnO₄ khi đun nóng, giúp phân biệt toluene với benzene.'
+  },
+  {
+    id: 'drl_11_16', gameId: 'drill', grade: 11, chapterId: 'k11_c4', title: 'Cracking & Reforming trong lọc dầu',
+    topic: 'Ch. 4: Chế biến dầu mỏ',
+    q: 'Trong công nghiệp lọc dầu, quá trình biến đổi alkane mạch không nhánh thành alkane mạch nhánh hoặc hydrocarbon thơm nhằm tăng chỉ số octane của xăng gọi là gì?',
+    options: ['Reforming', 'Hydrogen hóa', 'Xà phòng hóa', 'Trùng ngưng'], ans: 0,
+    stepByStepHint: [
+      'Cracking là bẻ gãy mạch C dài thành mạch ngắn hơn.',
+      'Reforming là "tái cấu trúc" mạch thẳng thành mạch nhánh/vòng thơm mà giữ gần nguyên số C.'
+    ],
+    coreExplanation: 'Alkane mạch phân nhánh và arene cháy êm hơn trong động cơ đốt trong (chỉ số octane cao hơn) nên reforming giúp nâng cao chất lượng xăng thương phẩm.'
+  },
+  {
+    id: 'drl_11_17', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Quy tắc Zaitsev: Tách HBr từ 2-bromobutane',
+    topic: 'Ch. 5: Quy tắc Zaitsev',
+    q: 'Đun nóng 2-bromobutane (CH₃–CHBr–CH₂–CH₃) với KOH trong ethanol. Theo quy tắc Zaitsev, sản phẩm alkene CHÍNH thu được là:',
+    options: ['But-2-ene (CH₃–CH=CH–CH₃)', 'But-1-ene (CH₂=CH–CH₂–CH₃)', 'Butan-2-ol', 'But-2-yne'], ans: 0,
+    stepByStepHint: [
+      'Quy tắc Zaitsev: Nguyên tử Br tách ra cùng nguyên tử H ở nguyên tử C bên cạnh có BẬC CAO HƠN (ít H hơn).',
+      'C3 (–CH₂–) ít H hơn C1 (–CH₃) → nối đôi hình thành giữa C2 và C3 tạo but-2-ene.'
+    ],
+    coreExplanation: 'Alkene có nhiều nhóm thế alkyl gắn vào nối đôi C=C (but-2-ene) bền nhiệt động hơn alkene đầu mạch (but-1-ene) nên là sản phẩm tách chính.'
+  },
+  {
+    id: 'drl_11_18', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Quy tắc Zaitsev: Tách nước từ Butan-2-ol',
+    topic: 'Ch. 5: Quy tắc Zaitsev',
+    q: 'Đun nóng butan-2-ol với H₂SO₄ đặc ở 170 °C xảy ra phản ứng tách nước tạo sản phẩm alkene CHÍNH là:',
+    options: ['But-2-ene', 'But-1-ene', 'Dibutyl ether', 'Butanone'], ans: 0,
+    stepByStepHint: [
+      'Ở 170 °C (H₂SO₄ đặc), alcohol tách nước nội phân tử tạo alkene (140 °C mới tạo ether).',
+      'Áp dụng quy tắc Zaitsev: tách –OH ở C2 cùng H ở C3 (ít H hơn C1) → but-2-ene.'
+    ],
+    coreExplanation: 'Tương tự phản ứng tách HX của dẫn xuất halogen, phản ứng tách H₂O của alcohol bất đối xứng ưu tiên tạo alkene thế nhiều hơn (bền hơn) là but-2-ene.'
+  },
+  {
+    id: 'drl_11_19', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Đúng/Sai: Tác hại của dẫn xuất CFC',
+    topic: 'Đúng / Sai — Dẫn xuất halogen',
+    q: 'Nhận định: "Các hợp chất CFC (chlorofluorocarbon) từng dùng làm chất sinh hàn rất trơ ở tầng đối lưu nhưng khi lên tầng bình lưu tạo gốc tự do Cl• phá hủy tầng ozone." Nhận định này:',
+    options: ['Đúng', 'Sai — CFC giúp làm dày thêm tầng ozone', 'Sai — CFC tan hoàn toàn trong nước mưa ngay tầng mặt đất', 'Sai — CFC là hydrocarbon không chứa halogen'], ans: 0,
+    stepByStepHint: [
+      'Dưới tia UV ở tầng bình lưu, liên kết C–Cl trong CFC đứt tạo gốc Cl•.',
+      'Mỗi gốc Cl• xúc tác phân hủy hàng chục nghìn phân tử O₃ thành O₂.'
+    ],
+    coreExplanation: 'Do cơ chế dây chuyền phá hủy tầng ozone của gốc Cl•, Nghị định thư Montreal đã cấm sản xuất CFC và thay thế bằng các môi chất làm lạnh thân thiện hơn.'
+  },
+  {
+    id: 'drl_11_20', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Oxi hóa Alcohol bậc I và bậc II bằng CuO',
+    topic: 'Ch. 5: Alcohol',
+    q: 'Đun nóng propan-2-ol (CH₃–CH(OH)–CH₃) với bột CuO màu đen thu được sản phẩm hữu cơ chính là gì?',
+    options: ['Propanone (CH₃–CO–CH₃)', 'Propanal (CH₃–CH₂–CHO)', 'Propanoic acid', 'Propene'], ans: 0,
+    stepByStepHint: [
+      'Xác định bậc của propan-2-ol: nhóm –OH gắn ở C bậc II.',
+      'Alcohol bậc I + CuO (t°) → Aldehyde; Alcohol bậc II + CuO (t°) → Ketone.'
+    ],
+    coreExplanation: 'Nguyên tử C bậc II mang nhóm –OH chỉ còn 1 nguyên tử H nên khi bị CuO khử hiđro sẽ tạo nhóm C=O nằm giữa mạch (ketone: propanone).'
+  },
+  {
+    id: 'drl_11_21', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Tính acid rất yếu của Phenol',
+    topic: 'Ch. 5: Phenol',
+    q: 'Phát biểu nào sau đây ĐÚNG khi nói về tính acid của Phenol (C₆H₅OH)?',
+    options: ['Phenol tác dụng được với dung dịch NaOH nhưng KHÔNG làm đổi màu quỳ tím', 'Phenol làm quỳ tím hóa đỏ mạnh hơn HCl', 'Phenol tác dụng mạnh với NaHCO₃ giải phóng khí CO₂', 'Phenol hoàn toàn không phản ứng với NaOH'], ans: 0,
+    stepByStepHint: [
+      'So sánh lực acid: CH₃COOH > H₂CO₃ > C₆H₅OH > H₂O > C₂H₅OH.',
+      'Phenol yếu hơn cả H₂CO₃ nên không đẩy được CO₂ từ NaHCO₃ và không đổi màu quỳ, nhưng vẫn phản ứng với base mạnh NaOH.'
+    ],
+    coreExplanation: 'Phenol có hằng số phân li acid rất nhỏ (Kₐ ≈ 10⁻¹⁰) nên đủ phản ứng trung hòa với NaOH tạo sodium phenolate tan, nhưng quá yếu để đổi màu quỳ tím hay phản ứng với NaHCO₃.'
+  },
+  {
+    id: 'drl_11_22', gameId: 'drill', grade: 11, chapterId: 'k11_c6', title: 'Điều kiện phản ứng tạo Iodoform (CHI₃)',
+    topic: 'Ch. 6: Hợp chất Carbonyl',
+    q: 'Hợp chất carbonyl nào sau đây KHÔNG cho kết tủa vàng sáng iodoform (CHI₃) khi đun với I₂ trong dung dịch NaOH?',
+    options: ['Methanal (HCHO)', 'Ethanal (CH₃CHO)', 'Propanone (CH₃COCH₃)', 'Butanone (CH₃COCH₂CH₃)'], ans: 0,
+    stepByStepHint: [
+      'Điều kiện phản ứng iodoform: phân tử phải chứa nhóm methyl carbonyl (CH₃–CO–).',
+      'Ethanal, propanone và butanone đều có nhóm CH₃–CO–; riêng HCHO không có nhóm –CH₃.'
+    ],
+    coreExplanation: 'Các hợp chất chứa nhóm CH₃–CO– (acetaldehyde và mọi methyl ketone) bị halogen hóa ở nhóm –CH₃ rồi cắt mạch trong kiềm tạo kết tủa vàng CHI₃ có mùi đặc trưng.'
+  },
+  {
+    id: 'drl_11_23', gameId: 'drill', grade: 11, chapterId: 'k11_c6', title: 'Đúng/Sai: So sánh Aldehyde & Ketone',
+    topic: 'Đúng / Sai — Hợp chất Carbonyl',
+    q: 'Nhận định: "Khử aldehyde bằng NaBH₄ hoặc LiAlH₄ thu được alcohol bậc I, còn khử ketone thu được alcohol bậc II." Nhận định này:',
+    options: ['Đúng', 'Sai — Khử ketone thu được alcohol bậc III', 'Sai — Khử aldehyde thu được carboxylic acid', 'Sai — Ketone không bị khử bởi NaBH₄'], ans: 0,
+    stepByStepHint: [
+      'R–CHO + 2[H] → R–CH₂OH (alcohol bậc I).',
+      'R–CO–R\' + 2[H] → R–CH(OH)–R\' (alcohol bậc II).'
+    ],
+    coreExplanation: 'Phản ứng khử cộng H₂ vào nối đôi C=O chuyển hóa nhóm –CHO đầu mạch thành –CH₂OH (bậc I) và nhóm –CO– giữa mạch thành –CH(OH)– (bậc II).'
+  },
+  {
+    id: 'drl_11_24', gameId: 'drill', grade: 11, chapterId: 'k11_c6', title: 'Nhiệt độ sôi vượt trội của Carboxylic acid',
+    topic: 'Ch. 6: Carboxylic acid',
+    q: 'So sánh nhiệt độ sôi của 3 chất có phân tử khối gần bằng nhau: CH₃COOH (60), C₃H₇OH (60), CH₃CH₂CHO (58). Chất có nhiệt độ sôi CAO NHẤT là:',
+    options: ['CH₃COOH (118 °C)', 'C₃H₇OH (97 °C)', 'CH₃CH₂CHO (49 °C)', 'Cả 3 có nhiệt độ sôi bằng nhau'], ans: 0,
+    stepByStepHint: [
+      'Aldehyde không tạo được liên kết hydrogen liên phân tử nên sôi thấp nhất.',
+      'Carboxylic acid tạo liên kết hydrogen mạnh hơn alcohol (tạo dạng dimer vòng 2 liên kết H).'
+    ],
+    coreExplanation: 'Hai phân tử carboxylic acid liên kết chặt với nhau bằng 2 liên kết hydrogen tạo dạng dimer bền vững, làm nhiệt độ sôi cao hơn hẳn alcohol và aldehyde cùng phân tử khối.'
+  },
+  {
+    id: 'drl_11_25', gameId: 'drill', grade: 11, chapterId: 'k11_c6', title: 'Acid đặc biệt có phản ứng tráng bạc',
+    topic: 'Ch. 6: Carboxylic acid',
+    q: 'Carboxylic acid nào sau đây vừa làm đỏ quỳ tím, vừa có phản ứng tráng bạc với thuốc thử Tollens ([Ag(NH₃)₂]OH)?',
+    options: ['Formic acid (HCOOH)', 'Acetic acid (CH₃COOH)', 'Propanoic acid (C₂H₅COOH)', 'Oxalic acid (HOOC–COOH)'], ans: 0,
+    stepByStepHint: [
+      'Viết rõ công thức cấu tạo của HCOOH: H–C(=O)–OH.',
+      'Nhận thấy phân tử chứa đồng thời nhóm chức acid (–COOH) và cấu trúc giống aldehyde (H–C=O).'
+    ],
+    coreExplanation: 'Formic acid (methanoic acid) là carboxylic acid duy nhất có nguyên tử H gắn trực tiếp vào C=O nên thể hiện tính khử của aldehyde (tráng bạc và làm mất màu nước Br₂).'
+  },
+  // Game 10: Phòng Lab Nhận biết & Thuốc thử (8 bài lớp 11)
+  {
+    id: 'lab_11_1', gameId: 'lab', grade: 11, chapterId: 'k11_c4', title: 'Phân biệt But-1-yne và But-2-yne',
+    prompt: 'Phân biệt 2 ống nghiệm khí đồng phân alkyne: But-1-yne và But-2-yne.',
+    reagents: ['Dung dịch AgNO₃/NH₃', 'Nước Br₂', 'Quỳ tím', 'Dung dịch HCl'],
+    correctReagent: 'Dung dịch AgNO₃/NH₃',
+    tubes: [
+      { substance: 'But-1-yne', correctPhenom: 'Xuất hiện kết tủa vàng nhạt', visual: { liquid: '#FEFCE8', precip: '#FACC15', gas: false, mirror: false, badge: '↓ Vàng nhạt' } },
+      { substance: 'But-2-yne', correctPhenom: 'Không có hiện tượng xảy ra', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không ↓' } },
+    ],
+    phenomPool: ['Xuất hiện kết tủa vàng nhạt', 'Không có hiện tượng xảy ra', 'Tạo lớp bạc sáng bóng', 'Tạo phức xanh lam thẫm'],
+    stepByStepHint: [
+      'Cả 2 alkyne đều làm mất màu nước Br₂ nên không dùng nước Br₂ được.',
+      'But-1-yne là alk-1-yne (có liên kết ba đầu mạch ≡C–H) nên thế được bằng ion Ag⁺ trong AgNO₃/NH₃ tạo kết tủa vàng nhạt.'
+    ],
+    coreExplanation: 'Nguyên tử C lai hóa sp có độ âm điện lớn kéo cặp e liên kết C–H về phía mình làm H đầu mạch của alk-1-yne linh động, dễ bị thế bởi Ag⁺ tạo kết tủa vàng nhạt.'
+  },
+  {
+    id: 'lab_11_2', gameId: 'lab', grade: 11, chapterId: 'k11_c5', title: 'Phân biệt Glycerol và Ethanol',
+    prompt: 'Phân biệt 2 chất lỏng không màu mất nhãn: Glycerol và Ethanol.',
+    reagents: ['Cu(OH)₂ / OH⁻', 'Kim loại Na', 'Nước Br₂', 'Quỳ tím'],
+    correctReagent: 'Cu(OH)₂ / OH⁻',
+    tubes: [
+      { substance: 'Glycerol', correctPhenom: 'Hòa tan Cu(OH)₂ thành phức xanh lam thẫm', visual: { liquid: '#1D4ED8', precip: null, gas: false, mirror: false, badge: 'Phức xanh lam' } },
+      { substance: 'Ethanol', correctPhenom: 'Không hòa tan được Cu(OH)₂', visual: { liquid: '#E0F2FE', precip: '#38BDF8', gas: false, mirror: false, badge: 'Cu(OH)₂ không tan' } },
+    ],
+    phenomPool: ['Hòa tan Cu(OH)₂ thành phức xanh lam thẫm', 'Không hòa tan được Cu(OH)₂', 'Tạo kết tủa trắng', 'Sủi bọt khí không màu'],
+    stepByStepHint: [
+      'Cả ethanol và glycerol đều tác dụng với Na tạo khí H₂.',
+      'Glycerol là polyalcohol có các nhóm –OH liền kề nên hòa tan Cu(OH)₂ ở nhiệt độ thường tạo dung dịch màu xanh lam đặc trưng.'
+    ],
+    coreExplanation: 'Các nhóm –OH kề nhau trong phân tử glycerol phối trí với ion Cu²⁺ tạo phức chất vòng càng màu xanh lam đậm tan trong nước — phản ứng đặc trưng của polyalcohol.'
+  },
+  {
+    id: 'lab_11_3', gameId: 'lab', grade: 11, chapterId: 'k11_c5', title: 'Phân biệt Phenol và Ethanol',
+    prompt: 'Phân biệt 2 dung dịch mất nhãn: Phenol (C₆H₅OH) và Ethanol (C₂H₅OH).',
+    reagents: ['Nước Br₂', 'Cu(OH)₂', 'Dung dịch AgNO₃', 'Dung dịch BaCl₂'],
+    correctReagent: 'Nước Br₂',
+    tubes: [
+      { substance: 'Phenol', correctPhenom: 'Mất màu nước Br₂, tạo kết tủa trắng', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng' } },
+      { substance: 'Ethanol', correctPhenom: 'Không tạo kết tủa, giữ màu nâu đỏ Br₂', visual: { liquid: '#FED7AA', precip: null, gas: false, mirror: false, badge: 'Không phản ứng' } },
+    ],
+    phenomPool: ['Mất màu nước Br₂, tạo kết tủa trắng', 'Không tạo kết tủa, giữ màu nâu đỏ Br₂', 'Xuất hiện màu xanh tím', 'Tạo phức màu tím'],
+    stepByStepHint: [
+      'Nhóm –OH gắn trực tiếp vào vòng benzene làm tăng mạnh mật độ electron ở các vị trí ortho, para.',
+      'Do đó phenol phản ứng thế rất dễ với nước Br₂ ngay ở nhiệt độ thường tạo kết tủa trắng 2,4,6-tribromophenol.'
+    ],
+    coreExplanation: 'Cặp electron tự do trên nguyên tử O của nhóm –OH liên hợp vào vòng benzene làm vòng thơm giàu electron, dễ tham gia phản ứng thế bromine tạo kết tủa trắng.'
+  },
+  {
+    id: 'lab_11_4', gameId: 'lab', grade: 11, chapterId: 'k11_c6', title: 'Phân biệt Propanal và Propanone',
+    prompt: 'Phân biệt 2 hợp chất carbonyl đồng phân (M = 58): Propanal và Propanone.',
+    reagents: ['Thuốc thử Tollens [Ag(NH₃)₂]OH', 'Quỳ tím', 'Dung dịch BaCl₂', 'Dung dịch I₂'],
+    correctReagent: 'Thuốc thử Tollens [Ag(NH₃)₂]OH',
+    tubes: [
+      { substance: 'Propanal', correctPhenom: 'Tạo lớp bạc sáng bóng bám thành ống (tráng bạc)', visual: { liquid: '#E2E8F0', precip: '#CBD5E1', gas: false, mirror: true, badge: '✨ Gương bạc Ag' } },
+      { substance: 'Propanone', correctPhenom: 'Không có phản ứng tráng bạc', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không hiện tượng' } },
+    ],
+    phenomPool: ['Tạo lớp bạc sáng bóng bám thành ống (tráng bạc)', 'Không có hiện tượng xảy ra', 'Không có phản ứng tráng bạc', 'Tạo kết tủa trắng'],
+    stepByStepHint: [
+      'Propanal là aldehyde (có nhóm –CHO), còn propanone là ketone (nhóm –CO– giữa mạch).',
+      'Đun nóng nhẹ với thuốc thử Tollens: chỉ aldehyde bị oxi hóa tạo lớp bạc sáng bóng.'
+    ],
+    coreExplanation: 'Aldehyde có liên kết C–H trong nhóm –CHO nên dễ bị chất oxi hóa êm dịu như phức [Ag(NH₃)₂]⁺ oxi hóa thành muối ammonium và giải phóng kim loại Ag; ketone không có phản ứng này.'
+  },
+  {
+    id: 'lab_11_5', gameId: 'lab', grade: 11, chapterId: 'k11_c2', title: 'Nhận biết ion SO₄²⁻ (Na₂SO₄, Na₂CO₃, NaCl)',
+    prompt: 'Phân biệt 3 dung dịch muối không màu mất nhãn: Na₂SO₄, Na₂CO₃ và NaCl.',
+    reagents: ['Dung dịch BaCl₂ + HCl dư', 'Quỳ tím', 'Dung dịch NaOH', 'Nước Br₂'],
+    correctReagent: 'Dung dịch BaCl₂ + HCl dư',
+    tubes: [
+      { substance: 'Na₂SO₄', correctPhenom: 'Tạo kết tủa trắng BaSO₄ không tan trong HCl', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng BaSO₄' } },
+      { substance: 'Na₂CO₃', correctPhenom: 'Sủi bọt khí không màu (CO₂) khi thêm HCl', visual: { liquid: '#E0F2FE', precip: null, gas: true, mirror: false, badge: '↑ Khí CO₂' } },
+      { substance: 'NaCl', correctPhenom: 'Không kết tủa, không sủi bọt khí', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không hiện tượng' } },
+    ],
+    phenomPool: ['Tạo kết tủa trắng BaSO₄ không tan trong HCl', 'Sủi bọt khí không màu (CO₂) khi thêm HCl', 'Không kết tủa, không sủi bọt khí', 'Tạo kết tủa vàng đậm'],
+    stepByStepHint: [
+      'Nếu chỉ dùng BaCl₂ thì cả Na₂SO₄ (BaSO₄) và Na₂CO₃ (BaCO₃) đều tạo kết tủa trắng.',
+      'Thêm acid HCl dư: chỉ kết tủa BaSO₄ bền không tan, còn BaCO₃ tan và sủi bọt khí CO₂.'
+    ],
+    coreExplanation: 'Nhận biết chính xác ion SO₄²⁻ luôn cần dung dịch chứa Ba²⁺ kèm môi trường acid mạnh (HCl/HNO₃) để loại bỏ nhiễu từ các anion CO₃²⁻, SO₃²⁻.'
+  },
+  {
+    id: 'lab_11_6', gameId: 'lab', grade: 11, chapterId: 'k11_c2', title: 'Nhận biết ion NH₄⁺ (NH₄Cl và NaCl)',
+    prompt: 'Phân biệt 2 dung dịch muối không màu mất nhãn: NH₄Cl và NaCl.',
+    reagents: ['Dung dịch NaOH (đun nóng + quỳ ẩm)', 'Dung dịch AgNO₃', 'Dung dịch BaCl₂', 'Dung dịch HCl'],
+    correctReagent: 'Dung dịch NaOH (đun nóng + quỳ ẩm)',
+    tubes: [
+      { substance: 'NH₄Cl', correctPhenom: 'Có khí mùi khai (NH₃) làm xanh giấy quỳ tím ẩm', visual: { liquid: '#E0F2FE', precip: null, gas: true, mirror: false, badge: '↑ NH₃ mùi khai' } },
+      { substance: 'NaCl', correctPhenom: 'Không có khí mùi khai thoát ra', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không hiện tượng' } },
+    ],
+    phenomPool: ['Có khí mùi khai (NH₃) làm xanh giấy quỳ tím ẩm', 'Không có khí mùi khai thoát ra', 'Xuất hiện kết tủa trắng', 'Dung dịch hóa xanh lam'],
+    stepByStepHint: [
+      'Cả 2 muối đều chứa ion Cl⁻ nên AgNO₃ đều tạo kết tủa trắng AgCl.',
+      'Đun nóng với kiềm NaOH: ion NH₄⁺ phản ứng với OH⁻ giải phóng khí NH₃ mùi khai đặc trưng làm xanh quỳ ẩm.'
+    ],
+    coreExplanation: 'Theo phương trình ion rút gọn NH₄⁺ + OH⁻ —(t°)→ NH₃↑ + H₂O, đây là phản ứng chuẩn nhận biết mọi muối ammonium (và giải thích vì sao không bón phân đạm ammonium chung với vôi).'
+  },
+  {
+    id: 'lab_11_7', gameId: 'lab', grade: 11, chapterId: 'k11_c6', title: 'Phản ứng Iodoform: Ethanal vs Methanal',
+    prompt: 'Phân biệt 2 dung dịch aldehyde không màu: Ethanal (CH₃CHO) và Methanal (HCHO).',
+    reagents: ['I₂ trong dung dịch NaOH', 'Thuốc thử Tollens', 'Dung dịch BaCl₂', 'Quỳ tím'],
+    correctReagent: 'I₂ trong dung dịch NaOH',
+    tubes: [
+      { substance: 'CH₃CHO', correctPhenom: 'Xuất hiện kết tủa vàng sáng iodoform (CHI₃)', visual: { liquid: '#FEF9C3', precip: '#FACC15', gas: false, mirror: false, badge: '↓ Vàng CHI₃' } },
+      { substance: 'HCHO', correctPhenom: 'Không tạo kết tủa vàng iodoform', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không ↓ vàng' } },
+    ],
+    phenomPool: ['Xuất hiện kết tủa vàng sáng iodoform (CHI₃)', 'Không tạo kết tủa vàng iodoform', 'Tạo phức màu xanh lam', 'Sủi bọt khí CO₂'],
+    stepByStepHint: [
+      'Cả CH₃CHO và HCHO đều là aldehyde nên đều tráng bạc với Tollens.',
+      'Chỉ CH₃CHO có nhóm CH₃–CO– nên tham gia phản ứng tạo kết tủa vàng sáng CHI₃ với I₂/NaOH.'
+    ],
+    coreExplanation: 'Phản ứng iodoform (I₂/NaOH) chọn lọc nhận diện nhóm chức CH₃–CO– (acetaldehyde và các methyl ketone), tạo kết tủa tinh thể màu vàng sáng CHI₃ có mùi sát trùng đặc trưng.'
+  },
+  {
+    id: 'lab_11_8', gameId: 'lab', grade: 11, chapterId: 'k11_c6', title: 'Phân biệt CH₃COOH, CH₃CHO và C₂H₅OH',
+    prompt: 'Phân biệt 3 chất lỏng mất nhãn: Acetic acid (CH₃COOH), Ethanal (CH₃CHO) và Ethanol (C₂H₅OH).',
+    reagents: ['Cu(OH)₂ / OH⁻ (t° thường rồi đun nóng)', 'Dung dịch NaCl', 'Dung dịch BaCl₂', 'Dung dịch I₂'],
+    correctReagent: 'Cu(OH)₂ / OH⁻ (t° thường rồi đun nóng)',
+    tubes: [
+      { substance: 'CH₃COOH', correctPhenom: 'Hòa tan Cu(OH)₂ ngay ở t° thường thành dd xanh lam nhạt', visual: { liquid: '#38BDF8', precip: null, gas: false, mirror: false, badge: 'dd Xanh lam' } },
+      { substance: 'CH₃CHO', correctPhenom: 'Khi đun nóng tạo kết tủa đỏ gạch (Cu₂O)', visual: { liquid: '#FED7AA', precip: '#DC2626', gas: false, mirror: false, badge: '↓ Đỏ gạch Cu₂O' } },
+      { substance: 'C₂H₅OH', correctPhenom: 'Không hòa tan Cu(OH)₂ kể cả khi đun nóng', visual: { liquid: '#E0F2FE', precip: '#38BDF8', gas: false, mirror: false, badge: 'Không phản ứng' } },
+    ],
+    phenomPool: ['Hòa tan Cu(OH)₂ ngay ở t° thường thành dd xanh lam nhạt', 'Khi đun nóng tạo kết tủa đỏ gạch (Cu₂O)', 'Không hòa tan Cu(OH)₂ kể cả khi đun nóng', 'Tạo kết tủa trắng'],
+    stepByStepHint: [
+      'Ở nhiệt độ thường: CH₃COOH trung hòa base Cu(OH)₂ tạo dung dịch xanh lam (CH₃COO)₂Cu.',
+      'Đun nóng 2 ống còn lại: CH₃CHO khử Cu(OH)₂ tạo kết tủa đỏ gạch Cu₂O, còn ethanol không phản ứng.'
+    ],
+    coreExplanation: 'Cu(OH)₂/OH⁻ là thuốc thử đa năng bậc nhất Hóa hữu cơ 11: phân biệt được đồng thời acid (tan ở t° thường), aldehyde (đỏ gạch khi đun nóng) và alcohol đơn chức (không tan).'
+  },
+  // Game 11: Mô phỏng Cân bằng Le Chatelier (6 bài) & Acid–Base / pH (6 bài) = 12 bài lớp 11
+  {
+    id: 'eq_11_1', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: N₂ + 3H₂ ⇌ 2NH₃ (Tăng P)',
+    equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)', enthalpy: 'ΔᵣH°₂₉₈ = -91,8 kJ',
+    action: 'TĂNG áp suất của hệ phản ứng (nhiệt độ không đổi)',
+    correctShift: 'forward',
+    stepByStepHint: [
+      'Đếm tổng số mol phân tử khí mỗi vế: vế trái = 1 + 3 = 4 mol; vế phải = 2 mol.',
+      'Khi TĂNG áp suất, cân bằng chuyển dịch theo chiều làm GIẢM số mol khí (từ 4 → 2, tức chiều thuận).'
+    ],
+    coreExplanation: 'Theo nguyên lí Le Chatelier, tăng áp suất kích thích hệ dịch chuyển về phía ít phân tử khí hơn để tự giảm áp suất (tăng hiệu suất tổng hợp NH₃ trong công nghiệp).'
+  },
+  {
+    id: 'eq_11_2', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: 2NO₂ ⇌ N₂O₄ (Tăng T)',
+    equation: '2NO₂(g, nâu đỏ) ⇌ N₂O₄(g, không màu)', enthalpy: 'ΔᵣH°₂₉₈ = -58,0 kJ',
+    action: 'TĂNG nhiệt độ (ngâm ống nghiệm vào nước nóng)',
+    correctShift: 'reverse',
+    stepByStepHint: [
+      'ΔᵣH°₂₉₈ = -58 kJ < 0 ⇒ chiều thuận tỏa nhiệt, chiều nghịch thu nhiệt.',
+      'Khi TĂNG nhiệt độ, cân bằng chuyển dịch theo chiều thu nhiệt (chiều nghịch → màu nâu đỏ đậm lên).'
+    ],
+    coreExplanation: 'Tăng nhiệt độ làm hệ ưu tiên quá trình hấp thụ nhiệt lượng (ΔᵣH > 0) để chống lại sự tăng nhiệt, phân hủy N₂O₄ tạo thêm khí NO₂ màu nâu đỏ.'
+  },
+  {
+    id: 'eq_11_3', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: CaCO₃ ⇌ CaO + CO₂ (Tăng T)',
+    equation: 'CaCO₃(s) ⇌ CaO(s) + CO₂(g)', enthalpy: 'ΔᵣH°₂₉₈ = +179,2 kJ',
+    action: 'TĂNG nhiệt độ lò nung vôi',
+    correctShift: 'forward',
+    stepByStepHint: [
+      'ΔᵣH°₂₉₈ = +179,2 kJ > 0 ⇒ chiều thuận là chiều thu nhiệt.',
+      'Tăng nhiệt độ → cân bằng chuyển dịch theo chiều thu nhiệt (chiều thuận, sinh nhiều CaO và CO₂).'
+    ],
+    coreExplanation: 'Phản ứng nung đá vôi thu nhiệt mạnh (ΔᵣH°₂₉₈ > 0) nên cung cấp nhiệt độ cao làm cân bằng dịch sang chiều thuận để hấp thụ bớt nhiệt.'
+  },
+  {
+    id: 'eq_11_4', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: 2SO₂ + O₂ ⇌ 2SO₃ (Xúc tác)',
+    equation: '2SO₂(g) + O₂(g) ⇌ 2SO₃(g)', enthalpy: 'ΔᵣH°₂₉₈ = -198 kJ',
+    action: 'THÊM chất xúc tác V₂O₅ vào hệ đang cân bằng',
+    correctShift: 'none',
+    stepByStepHint: [
+      'Nhớ bản chất của chất xúc tác trong phản ứng thuận nghịch.',
+      'Chất xúc tác làm tăng tốc độ cả chiều thuận và chiều nghịch NHƯ NHAU ⇒ không làm chuyển dịch cân bằng.'
+    ],
+    coreExplanation: 'Chất xúc tác chỉ hạ năng lượng hoạt hóa giúp hệ nhanh đạt tới trạng thái cân bằng hơn, hoàn toàn không làm thay đổi hằng số cân bằng Kc hay thành phần cân bằng.'
+  },
+  {
+    id: 'eq_11_7', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: Ester hóa (Tăng nồng độ C₂H₅OH)',
+    equation: 'CH₃COOH(l) + C₂H₅OH(l) ⇌ CH₃COOC₂H₅(l) + H₂O(l)', enthalpy: 'Phản ứng ester hóa',
+    action: 'TĂNG nồng độ C₂H₅OH (lấy dư alcohol) hoặc hút bớt H₂O bằng H₂SO₄ đặc',
+    correctShift: 'forward',
+    stepByStepHint: [
+      'Tăng nồng độ chất tham gia (vế trái) hoặc giảm nồng độ sản phẩm (vế phải).',
+      'Hệ chuyển dịch theo chiều tiêu thụ bớt chất vừa thêm → chiều thuận (tăng hiệu suất tạo ester).'
+    ],
+    coreExplanation: 'Theo nguyên lí Le Chatelier, thêm dư một chất phản ứng (alcohol) hoặc loại bớt nước sản phẩm buộc cân bằng dịch sang phải để lập lại tỉ lệ hằng số cân bằng Kc.'
+  },
+  {
+    id: 'eq_11_8', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: H₂ + I₂ ⇌ 2HI (Tăng P)',
+    equation: 'H₂(g) + I₂(g) ⇌ 2HI(g)', enthalpy: 'ΔᵣH°₂₉₈ = -9,5 kJ',
+    action: 'TĂNG áp suất chung của bình kín (ở nhiệt độ không đổi)',
+    correctShift: 'none',
+    stepByStepHint: [
+      'Đếm tổng số mol khí hai vế: vế trái = 1 + 1 = 2 mol; vế phải = 2 mol.',
+      'Tổng số mol khí hai vế BẰNG NHAU (Δn = 0) ⇒ thay đổi áp suất KHÔNG làm chuyển dịch cân bằng.'
+    ],
+    coreExplanation: 'Áp suất chỉ ảnh hưởng đến cân bằng khi tổng số mol phân tử khí trước và sau phản ứng khác nhau; với H₂ + I₂ ⇌ 2HI thì cả hai vế đều có 2 mol khí.'
+  },
+  {
+    id: 'eq_11_5', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', title: 'Brønsted–Lowry: Cân bằng NH₃ + H₂O',
+    equation: 'NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)',
+    phValue: 11,
+    q1Label: 'Theo thuyết Brønsted–Lowry, chất nào đóng vai trò BASE ở chiều thuận?',
+    q1Options: ['NH₃ (nhận proton H⁺)', 'H₂O (nhường proton H⁺)', 'Cả hai đều là acid', 'Không chất nào'],
+    q1Ans: 0,
+    q2Label: 'Môi trường và khoảng giá trị pH của dung dịch NH₃ là gì?',
+    q2Options: ['Môi trường acid (pH < 7)', 'Môi trường trung tính (pH = 7)', 'Môi trường base (pH > 7)', 'pH = 0'],
+    q2Ans: 2,
+    stepByStepHint: [
+      'Theo Brønsted–Lowry: Acid là chất cho H⁺, Base là chất nhận H⁺.',
+      'NH₃ nhận H⁺ từ H₂O để thành NH₄⁺ (NH₃ là base) và giải phóng OH⁻ nên dung dịch có pH > 7.'
+    ],
+    coreExplanation: 'Cặp electron chưa liên kết trên nguyên tử N của NH₃ tạo liên kết cho–nhận với proton H⁺ từ nước, làm tăng nồng độ [OH⁻] nên dung dịch có tính base yếu (pH > 7).'
+  },
+  {
+    id: 'eq_11_6', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', title: 'Tính nhanh pH: Dung dịch Ba(OH)₂ 0,005 M',
+    equation: 'Ba(OH)₂ → Ba²⁺ + 2OH⁻   (C = 0,005 M ở 25 °C)',
+    phValue: 12,
+    q1Label: 'Nồng độ ion [OH⁻] trong dung dịch Ba(OH)₂ 0,005 M là bao nhiêu?',
+    q1Options: ['0,005 M (5×10⁻³ M)', '0,01 M (10⁻² M)', '0,0025 M', '0,1 M'],
+    q1Ans: 1,
+    q2Label: 'Giá trị pH của dung dịch Ba(OH)₂ 0,005 M ở 25 °C bằng bao nhiêu?',
+    q2Options: ['pH = 2', 'pH = 11', 'pH = 12', 'pH = 13'],
+    q2Ans: 2,
+    stepByStepHint: [
+      '1 phân tử Ba(OH)₂ điện li hoàn toàn cho 2 ion OH⁻ ⇒ [OH⁻] = 2 × 0,005 = 0,01 = 10⁻² M.',
+      'Tính pOH = -lg(10⁻²) = 2 ⇒ pH = 14 - pOH = 12.'
+    ],
+    coreExplanation: 'Cẩn thận bẫy hóa trị nhóm –OH: Ba(OH)₂ là base mạnh 2 nấc nên nồng độ OH⁻ gấp đôi nồng độ dung dịch, suy ra [H⁺] = 10⁻¹⁴ / 10⁻² = 10⁻¹² M (pH = 12).'
+  },
+  {
+    id: 'eq_11_9', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', title: 'Brønsted–Lowry: CH₃COOH + H₂O',
+    equation: 'CH₃COOH(aq) + H₂O(l) ⇌ CH₃COO⁻(aq) + H₃O⁺(aq)',
+    phValue: 3,
+    q1Label: 'Ở chiều thuận, chất nào là ACID (nhường proton H⁺) theo Brønsted–Lowry?',
+    q1Options: ['CH₃COOH', 'H₂O', 'CH₃COO⁻', 'H₃O⁺'],
+    q1Ans: 0,
+    q2Label: 'Dung dịch CH₃COOH 0,1 M (acid yếu) có giá trị pH nằm trong khoảng nào?',
+    q2Options: ['pH = 1', '1 < pH < 7 (khoảng 2,9)', 'pH = 7', 'pH > 7'],
+    q2Ans: 1,
+    stepByStepHint: [
+      'CH₃COOH nhường H⁺ cho H₂O tạo CH₃COO⁻ và H₃O⁺ nên CH₃COOH là acid.',
+      'Vì CH₃COOH chỉ điện li một phần (acid yếu) nên [H⁺] < 0,1 M ⇒ 1 < pH < 7.'
+    ],
+    coreExplanation: 'Acetic acid điện li không hoàn toàn trong nước nên ở cùng nồng độ 0,1 M, nồng độ [H⁺] nhỏ hơn HCl 0,1 M, do đó pH lớn hơn 1 nhưng vẫn nhỏ hơn 7.'
+  },
+  {
+    id: 'eq_11_10', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', title: 'Thủy phân muối Na₂CO₃ (CO₃²⁻ + H₂O)',
+    equation: 'CO₃²⁻(aq) + H₂O(l) ⇌ HCO₃⁻(aq) + OH⁻(aq)',
+    phValue: 11,
+    q1Label: 'Trong cân bằng thủy phân trên, ion CO₃²⁻ đóng vai trò gì theo thuyết Brønsted–Lowry?',
+    q1Options: ['Base (nhận proton H⁺ từ nước)', 'Acid (nhường proton H⁺)', 'Chất trung tính', 'Chất oxi hóa'],
+    q1Ans: 0,
+    q2Label: 'Dung dịch muối Na₂CO₃ (soda) làm quỳ tím chuyển sang màu gì?',
+    q2Options: ['Màu xanh (môi trường base, pH > 7)', 'Màu đỏ (môi trường acid, pH < 7)', 'Không đổi màu (pH = 7)', 'Mất màu hoàn toàn'],
+    q2Ans: 0,
+    stepByStepHint: [
+      'CO₃²⁻ nhận H⁺ của H₂O để chuyển thành HCO₃⁻ ⇒ CO₃²⁻ là base.',
+      'Quá trình thủy phân sinh ra ion OH⁻ nên dung dịch có pH > 7 (hóa xanh quỳ tím).'
+    ],
+    coreExplanation: 'Muối tạo bởi cation base mạnh (Na⁺) và anion gốc acid yếu (CO₃²⁻) bị thủy phân tạo ion OH⁻, giải thích tính kiềm tẩy dầu mỡ của dung dịch soda (Na₂CO₃).'
+  },
+  {
+    id: 'eq_11_11', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', title: 'Tính nhanh pH: Dung dịch H₂SO₄ 0,005 M',
+    equation: 'H₂SO₄ → 2H⁺ + SO₄²⁻   (C = 0,005 M)',
+    phValue: 2,
+    q1Label: 'Giả sử H₂SO₄ điện li hoàn toàn cả 2 nấc, nồng độ ion [H⁺] bằng bao nhiêu?',
+    q1Options: ['0,005 M', '0,01 M (10⁻² M)', '0,0025 M', '0,1 M'],
+    q1Ans: 1,
+    q2Label: 'Giá trị pH của dung dịch H₂SO₄ 0,005 M là bao nhiêu?',
+    q2Options: ['pH = 2', 'pH = 3', 'pH = 12', 'pH = 5'],
+    q2Ans: 0,
+    stepByStepHint: [
+      '1 phân tử H₂SO₄ tạo 2 ion H⁺ ⇒ [H⁺] = 2 × 0,005 = 0,01 = 10⁻² M.',
+      'Áp dụng pH = -lg[H⁺] = -lg(10⁻²) = 2.'
+    ],
+    coreExplanation: 'Luôn nhân hệ số số lượng ion H⁺ phân li từ công thức acid (H₂SO₄ nhân 2) trước khi lấy -lg để tránh sai lệch giá trị pH.'
+  },
+  {
+    id: 'eq_11_12', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', title: 'Pha loãng dung dịch HCl (pH = 2) gấp 10 lần',
+    equation: 'Thêm nước cất vào dd HCl (pH = 2) để thể tích tăng gấp 10 lần',
+    phValue: 3,
+    q1Label: 'Khi thể tích dung dịch tăng gấp 10 lần, nồng độ [H⁺] thay đổi thế nào?',
+    q1Options: ['Giảm 10 lần (từ 10⁻² M xuống 10⁻³ M)', 'Tăng 10 lần (lên 10⁻¹ M)', 'Không đổi', 'Giảm về 0 M'],
+    q1Ans: 0,
+    q2Label: 'Giá trị pH của dung dịch HCl sau khi pha loãng 10 lần bằng bao nhiêu?',
+    q2Options: ['pH = 1', 'pH = 3', 'pH = 12', 'pH = 20'],
+    q2Ans: 1,
+    stepByStepHint: [
+      'Ban đầu pH = 2 ⇒ [H⁺]₁ = 10⁻² M.',
+      'Pha loãng 10 lần ⇒ [H⁺]₂ = 10⁻² / 10 = 10⁻³ M ⇒ pH = 3 (tăng thêm 1 đơn vị).'
+    ],
+    coreExplanation: 'Do thang pH mang tính logarit cơ số 10, pha loãng dung dịch acid mạnh gấp 10 lần sẽ làm pH tăng đúng 1 đơn vị (tiến gần về 7); pha loãng base mạnh 10 lần làm pH giảm 1 đơn vị.'
+  },
+];
+
