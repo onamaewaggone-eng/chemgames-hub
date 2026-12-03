@@ -121,93 +121,654 @@ export const DATA_GRADE_9 = [
     ],
     coreExplanation: 'Phản ứng lên men rượu dưới tác dụng của enzyme (men rượu) chuyển hóa glucose thành ethylic alcohol và khí CO₂.'
   },
-  // Isomer / CTCT (6 chất cơ bản KHTN 9)
+  // Isomer / CTCT khai triển đầy đủ KHTN 9 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
+  // --- Bài 22: Giới thiệu về hợp chất hữu cơ (5 ví dụ) ---
   {
-    id: 'iso_9_ch4', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', title: 'CH₄ (Methane – 1 CTCT)',
+    id: 'iso_9_b22_ch4', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b22',
+    title: 'CH₄ (Methane – Bài 22)', substanceName: 'methane', exactMatch: true,
     formula: 'CH₄', target: 1, C: 1, H: 4, O: 0, N: 0, acyclic: true,
-    desc: 'Tạo cấu tạo của phân tử methane CH₄ (hệ thống tự điền 4 H đủ hóa trị IV).',
+    desc: 'Vẽ CTCT khai triển của methane (CH₄): 1 C liên kết đơn với 4 H.',
     stepByStepHint: [
-      'Đặt 1 nguyên tử C lên bảng vẽ.',
-      'Không cần nối thêm nguyên tử nào: C tự liên kết đơn với 4 H tạo CH₄.'
+      'Đặt 1 nguyên tử C (hóa trị IV) và 4 nguyên tử H (hóa trị I) lên bảng vẽ.',
+      'Dùng công cụ Đơn (—) nối C với từng nguyên tử H để C đủ 4 gạch liên kết.'
     ],
-    coreExplanation: 'Methane (CH₄) là alkane đơn giản nhất, chỉ chứa 4 liên kết đơn C–H bền vững nên không làm mất màu nước bromine.',
-    sample: () => ({ nodes: [{ id: 'c1', el: 'C', x: 250, y: 175 }], edges: [] }),
-  },
-  {
-    id: 'iso_9_c2h4', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', title: 'C₂H₄ (Ethylene – 1 CTCT)',
-    formula: 'C₂H₄', target: 1, C: 2, H: 4, O: 0, N: 0, acyclic: true,
-    desc: 'Vẽ công thức cấu tạo ethylene CH₂=CH₂ (nhấp 2 lần giữa 2 C để tạo nối đôi).',
-    stepByStepHint: [
-      'Đặt 2 nguyên tử C lên khung vẽ.',
-      'Nối đơn rồi nhấp lại cặp C–C lần nữa để nâng thành liên kết đôi C=C (tự điền thành CH₂=CH₂).'
-    ],
-    coreExplanation: 'Liên kết đôi C=C trong ethylene gồm 1 liên kết bền và 1 liên kết kém bền dễ đứt ra khi tham gia phản ứng cộng Br₂ và trùng hợp tạo PE.',
+    coreExplanation: 'Methane (CH₄) là hợp chất hữu cơ đơn giản nhất, phân tử gồm 1 C trung tâm tạo 4 liên kết đơn cộng hóa trị C–H bền vững.',
     sample: () => ({
-      nodes: [{ id: 'c1', el: 'C', x: 185, y: 175 }, { id: 'c2', el: 'C', x: 325, y: 175 }],
-      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'double' }],
+      nodes: [
+        { id: 'c1', el: 'C', x: 280, y: 200 },
+        { id: 'h1', el: 'H', x: 280, y: 115 }, { id: 'h2', el: 'H', x: 280, y: 285 },
+        { id: 'h3', el: 'H', x: 195, y: 200 }, { id: 'h4', el: 'H', x: 365, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'h1', type: 'single' }, { id: 'e2', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h3', type: 'single' }, { id: 'e4', from: 'c1', to: 'h4', type: 'single' },
+      ],
     }),
   },
   {
-    id: 'iso_9_c4h10', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', title: 'C₄H₁₀ (Butane – 2 CTCT)',
-    formula: 'C₄H₁₀', target: 2, C: 4, H: 10, O: 0, N: 0, acyclic: true,
-    desc: 'Săn đủ 2 công thức cấu tạo (mạch thẳng và mạch nhánh) của C₄H₁₀ (tự điền H).',
+    id: 'iso_9_b22_c2h6', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b22',
+    title: 'C₂H₆ (Ethane – Bài 22)', substanceName: 'ethane', exactMatch: true,
+    formula: 'C₂H₆', target: 1, C: 2, H: 6, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của ethane (C₂H₆): 2 C nối đơn với nhau, mỗi C gắn 3 H.',
     stepByStepHint: [
-      'Vẽ mạch thẳng gồm 4 nguyên tử C nối đơn liên tiếp (butane).',
-      'Cắt 1 nguyên tử C làm nhánh gắn vào C ở giữa mạch 3C (2-methylpropane).'
+      'Đặt 2 nguyên tử C và 6 nguyên tử H lên bảng vẽ.',
+      'Nối đơn C–C ở giữa, sau đó gắn mỗi nguyên tử C với 3 H cho đủ hóa trị IV.'
+    ],
+    coreExplanation: 'Các nguyên tử C có khả năng liên kết trực tiếp với nhau tạo mạch carbon; mỗi C luôn đảm bảo đúng hóa trị IV (4 liên kết).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 220, y: 200 }, { id: 'c2', el: 'C', x: 325, y: 200 },
+        { id: 'h1', el: 'H', x: 145, y: 200 }, { id: 'h2', el: 'H', x: 220, y: 115 }, { id: 'h3', el: 'H', x: 220, y: 285 },
+        { id: 'h4', el: 'H', x: 325, y: 115 }, { id: 'h5', el: 'H', x: 325, y: 285 }, { id: 'h6', el: 'H', x: 400, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' },
+        { id: 'e2', from: 'c1', to: 'h1', type: 'single' }, { id: 'e3', from: 'c1', to: 'h2', type: 'single' }, { id: 'e4', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e5', from: 'c2', to: 'h4', type: 'single' }, { id: 'e6', from: 'c2', to: 'h5', type: 'single' }, { id: 'e7', from: 'c2', to: 'h6', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b22_ch3cl', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b22',
+    title: 'CH₃Cl (Chloromethane – Dẫn xuất)', substanceName: 'chloromethane', exactMatch: true,
+    formula: 'CH₃Cl', target: 1, C: 1, H: 3, O: 0, N: 0, Cl: 1, acyclic: true,
+    desc: 'Vẽ CTCT khai triển dẫn xuất halogen chloromethane (CH₃Cl): 1 C gắn 3 H và 1 Cl.',
+    stepByStepHint: [
+      'Đặt 1 C (hóa trị IV), 3 H (hóa trị I) và 1 Cl (hóa trị I).',
+      'Nối đơn C với cả 3 H và 1 nguyên tử Cl.'
+    ],
+    coreExplanation: 'CH₃Cl là dẫn xuất của hydrocarbon thu được khi thay thế 1 nguyên tử H trong CH₄ bằng 1 nguyên tử Cl (hóa trị I).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 280, y: 200 },
+        { id: 'h1', el: 'H', x: 280, y: 115 }, { id: 'h2', el: 'H', x: 280, y: 285 },
+        { id: 'h3', el: 'H', x: 195, y: 200 }, { id: 'cl1', el: 'Cl', x: 375, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'h1', type: 'single' }, { id: 'e2', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h3', type: 'single' }, { id: 'e4', from: 'c1', to: 'cl1', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b22_ch3oh', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b22',
+    title: 'CH₃OH (Methanol – Dẫn xuất có O)', substanceName: 'methanol', exactMatch: true,
+    formula: 'CH₃OH', target: 1, C: 1, H: 4, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT khai triển methanol (CH₃OH): 1 C gắn 3 H và nhóm –O–H.',
+    stepByStepHint: [
+      'Đặt 1 C, 1 O và 4 H lên khung vẽ.',
+      'Nối đơn C–O–H, rồi gắn 3 H còn lại vào nguyên tử C.'
+    ],
+    coreExplanation: 'Hợp chất hữu cơ chứa thêm nguyên tố oxygen với hóa trị II; trong CH₃OH, O nối 1 gạch với C và 1 gạch với H tạo nhóm –OH.',
+    sample: () => ({
+      nodes: [
+        { id: 'h1', el: 'H', x: 140, y: 200 }, { id: 'c1', el: 'C', x: 220, y: 200 },
+        { id: 'h2', el: 'H', x: 220, y: 115 }, { id: 'h3', el: 'H', x: 220, y: 285 },
+        { id: 'o1', el: 'O', x: 320, y: 200 }, { id: 'h4', el: 'H', x: 400, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'h1', type: 'single' }, { id: 'e2', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h3', type: 'single' }, { id: 'e4', from: 'c1', to: 'o1', type: 'single' },
+        { id: 'e5', from: 'o1', to: 'h4', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b22_c2h6o', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b22',
+    title: 'C₂H₆O (2 CTCT khác nhau: C–C–O & C–O–C)', substanceName: 'ethanol hoặc dimethyl ether', exactMatch: false,
+    formula: 'C₂H₆O', target: 2, C: 2, H: 6, O: 1, N: 0, acyclic: true,
+    desc: 'Săn đủ 2 CTCT khai triển của C₂H₆O (C–C–O–H và C–O–C) để thấy sự khác biệt trật tự liên kết.',
+    stepByStepHint: [
+      'Cấu tạo #1 (Ethanol): nối mạch C–C–O–H và gắn đủ 5 H vào 2 nguyên tử C.',
+      'Cấu tạo #2 (Dimethyl ether): đặt O vào giữa 2 nguyên tử C (C–O–C), mỗi C gắn 3 H.'
+    ],
+    coreExplanation: 'Cùng công thức phân tử C₂H₆O nhưng thay đổi trật tự liên kết tạo ra 2 chất khác hẳn nhau: ethylic alcohol (lỏng, tác dụng Na) và dimethyl ether (khí, không tác dụng Na).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 165, y: 205 }, { id: 'c2', el: 'C', x: 265, y: 205 }, { id: 'o1', el: 'O', x: 365, y: 205 },
+        { id: 'h1', el: 'H', x: 90, y: 205 },  { id: 'h2', el: 'H', x: 165, y: 120 }, { id: 'h3', el: 'H', x: 165, y: 290 },
+        { id: 'h4', el: 'H', x: 265, y: 120 }, { id: 'h5', el: 'H', x: 265, y: 290 }, { id: 'h6', el: 'H', x: 445, y: 205 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h1', type: 'single' }, { id: 'e4', from: 'c1', to: 'h2', type: 'single' }, { id: 'e5', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e6', from: 'c2', to: 'h4', type: 'single' }, { id: 'e7', from: 'c2', to: 'h5', type: 'single' }, { id: 'e8', from: 'o1', to: 'h6', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 23: Alkane (6 mục: CH₄, C₂H₆, C₃H₈, butane, isobutane + săn 2 ĐP C₄H₁₀) ---
+  {
+    id: 'iso_9_ch4', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23',
+    title: 'CH₄ (Methane – CTCT khai triển)', substanceName: 'methane', exactMatch: true,
+    formula: 'CH₄', target: 1, C: 1, H: 4, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của methane CH₄: đặt 1 C, 4 H và nối 4 liên kết đơn C–H.',
+    stepByStepHint: [
+      'Đặt 1 nguyên tử C (hóa trị IV) và 4 nguyên tử H (hóa trị I) lên khung vẽ.',
+      'Chọn công cụ Đơn (—), nối lần lượt từng nguyên tử H với C sao cho C đủ 4 gạch liên kết.'
+    ],
+    coreExplanation: 'Methane (CH₄) là alkane đơn giản nhất, chỉ chứa 4 liên kết đơn C–H bền vững nên không làm mất màu nước bromine.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 280, y: 200 },
+        { id: 'h1', el: 'H', x: 280, y: 115 }, { id: 'h2', el: 'H', x: 280, y: 285 },
+        { id: 'h3', el: 'H', x: 195, y: 200 }, { id: 'h4', el: 'H', x: 365, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'h1', type: 'single' }, { id: 'e2', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h3', type: 'single' }, { id: 'e4', from: 'c1', to: 'h4', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b23_c2h6', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23',
+    title: 'C₂H₆ (Ethane – Alkane 2C)', substanceName: 'ethane', exactMatch: true,
+    formula: 'C₂H₆', target: 1, C: 2, H: 6, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của ethane (C₂H₆) thuộc dãy alkane.',
+    stepByStepHint: [
+      'Nối đơn 2 nguyên tử C (C–C).',
+      'Gắn vào mỗi nguyên tử C đúng 3 nguyên tử H (C=4, H=1).'
+    ],
+    coreExplanation: 'Ethane (C₂H₆) là đồng đẳng kế tiếp của methane trong dãy alkane CₙH₂ₙ₊₂, chỉ gồm liên kết đơn σ bền vững.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 220, y: 200 }, { id: 'c2', el: 'C', x: 325, y: 200 },
+        { id: 'h1', el: 'H', x: 145, y: 200 }, { id: 'h2', el: 'H', x: 220, y: 115 }, { id: 'h3', el: 'H', x: 220, y: 285 },
+        { id: 'h4', el: 'H', x: 325, y: 115 }, { id: 'h5', el: 'H', x: 325, y: 285 }, { id: 'h6', el: 'H', x: 400, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' },
+        { id: 'e2', from: 'c1', to: 'h1', type: 'single' }, { id: 'e3', from: 'c1', to: 'h2', type: 'single' }, { id: 'e4', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e5', from: 'c2', to: 'h4', type: 'single' }, { id: 'e6', from: 'c2', to: 'h5', type: 'single' }, { id: 'e7', from: 'c2', to: 'h6', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b23_c3h8', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23',
+    title: 'C₃H₈ (Propane – Khí gas hóa lỏng)', substanceName: 'propane', exactMatch: true,
+    formula: 'C₃H₈', target: 1, C: 3, H: 8, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của propane (C₃H₈): 3 C nối đơn liên tiếp và 8 H.',
+    stepByStepHint: [
+      'Nối đơn mạch thẳng C–C–C.',
+      'Gắn 3 H cho mỗi C đầu mạch và 2 H cho C ở giữa (tổng 8 H).'
+    ],
+    coreExplanation: 'Propane (C₃H₈) là thành phần chính của khí dầu mỏ hóa lỏng (LPG – bình gas đun nấu).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 190, y: 200 }, { id: 'c2', el: 'C', x: 285, y: 200 }, { id: 'c3', el: 'C', x: 380, y: 200 },
+        { id: 'h1', el: 'H', x: 115, y: 200 }, { id: 'h2', el: 'H', x: 190, y: 120 }, { id: 'h3', el: 'H', x: 190, y: 280 },
+        { id: 'h4', el: 'H', x: 285, y: 120 }, { id: 'h5', el: 'H', x: 285, y: 280 },
+        { id: 'h6', el: 'H', x: 380, y: 120 }, { id: 'h7', el: 'H', x: 380, y: 280 }, { id: 'h8', el: 'H', x: 455, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h1', type: 'single' }, { id: 'e4', from: 'c1', to: 'h2', type: 'single' }, { id: 'e5', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e6', from: 'c2', to: 'h4', type: 'single' }, { id: 'e7', from: 'c2', to: 'h5', type: 'single' },
+        { id: 'e8', from: 'c3', to: 'h6', type: 'single' }, { id: 'e9', from: 'c3', to: 'h7', type: 'single' }, { id: 'e10', from: 'c3', to: 'h8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b23_butane', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23',
+    title: 'Butane (C₄H₁₀ – mạch không nhánh)', substanceName: 'butane', exactMatch: true,
+    formula: 'C₄H₁₀', target: 1, C: 4, H: 10, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của butane (C₄H₁₀ mạch thẳng 4 C) đủ 10 H.',
+    stepByStepHint: [
+      'Nối thẳng 4 nguyên tử C liên tiếp nhau: C–C–C–C.',
+      'Điền 3 H vào 2 C đầu mạch và 2 H vào mỗi C ở giữa.'
+    ],
+    coreExplanation: 'Butane có mạch carbon không phân nhánh dài 4 C, dễ hóa lỏng dùng trong bật lửa ga và bếp ga du lịch.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 150, y: 200 }, { id: 'c2', el: 'C', x: 245, y: 200 },
+        { id: 'c3', el: 'C', x: 340, y: 200 }, { id: 'c4', el: 'C', x: 435, y: 200 },
+        { id: 'h1', el: 'H', x: 75, y: 200 },  { id: 'h2', el: 'H', x: 150, y: 115 }, { id: 'h3', el: 'H', x: 150, y: 285 },
+        { id: 'h4', el: 'H', x: 245, y: 115 }, { id: 'h5', el: 'H', x: 245, y: 285 },
+        { id: 'h6', el: 'H', x: 340, y: 115 }, { id: 'h7', el: 'H', x: 340, y: 285 },
+        { id: 'h8', el: 'H', x: 435, y: 115 }, { id: 'h9', el: 'H', x: 435, y: 285 }, { id: 'h10', el: 'H', x: 510, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' },
+        { id: 'e4', from: 'c1', to: 'h1', type: 'single' }, { id: 'e5', from: 'c1', to: 'h2', type: 'single' }, { id: 'e6', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'h4', type: 'single' }, { id: 'e8', from: 'c2', to: 'h5', type: 'single' },
+        { id: 'e9', from: 'c3', to: 'h6', type: 'single' }, { id: 'e10', from: 'c3', to: 'h7', type: 'single' },
+        { id: 'e11', from: 'c4', to: 'h8', type: 'single' }, { id: 'e12', from: 'c4', to: 'h9', type: 'single' }, { id: 'e13', from: 'c4', to: 'h10', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b23_isobutane', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23',
+    title: 'Isobutane / 2-methylpropane (C₄H₁₀ – mạch nhánh)', substanceName: '2-methylpropane (isobutane)', exactMatch: true,
+    formula: 'C₄H₁₀', target: 1, C: 4, H: 10, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của 2-methylpropane / isobutane (mạch chính 3 C + 1 nhánh –CH₃).',
+    stepByStepHint: [
+      'Tạo mạch chính 3 C (C1–C2–C3), gắn C thứ tư vào C giữa (C2).',
+      'Gắn 3 H cho mỗi C xung quanh (C1, C3, C nhánh) và 1 H cho C2 ở tâm.'
+    ],
+    coreExplanation: 'Isobutane (2-methylpropane) có mạch carbon phân nhánh nhưng cùng CTPT C₄H₁₀ với butane.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 170, y: 235 }, { id: 'c2', el: 'C', x: 275, y: 235 }, { id: 'c3', el: 'C', x: 380, y: 235 }, { id: 'c4', el: 'C', x: 275, y: 145 },
+        { id: 'h1', el: 'H', x: 95, y: 235 },  { id: 'h2', el: 'H', x: 170, y: 165 }, { id: 'h3', el: 'H', x: 170, y: 305 },
+        { id: 'h4', el: 'H', x: 380, y: 165 }, { id: 'h5', el: 'H', x: 380, y: 305 }, { id: 'h6', el: 'H', x: 455, y: 235 },
+        { id: 'h7', el: 'H', x: 275, y: 315 },
+        { id: 'h8', el: 'H', x: 275, y: 75 },  { id: 'h9', el: 'H', x: 208, y: 118 }, { id: 'h10', el: 'H', x: 342, y: 118 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' },
+        { id: 'e4', from: 'c1', to: 'h1', type: 'single' }, { id: 'e5', from: 'c1', to: 'h2', type: 'single' }, { id: 'e6', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e7', from: 'c3', to: 'h4', type: 'single' }, { id: 'e8', from: 'c3', to: 'h5', type: 'single' }, { id: 'e9', from: 'c3', to: 'h6', type: 'single' },
+        { id: 'e10', from: 'c2', to: 'h7', type: 'single' },
+        { id: 'e11', from: 'c4', to: 'h8', type: 'single' }, { id: 'e12', from: 'c4', to: 'h9', type: 'single' }, { id: 'e13', from: 'c4', to: 'h10', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_c4h10', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23',
+    title: 'C₄H₁₀ (Săn đủ 2 ĐP khai triển)', substanceName: 'butane hoặc 2-methylpropane', exactMatch: false,
+    formula: 'C₄H₁₀', target: 2, C: 4, H: 10, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ đủ 2 CTCT khai triển (mạch thẳng và mạch nhánh) của C₄H₁₀ với đủ 4 C và 10 H.',
+    stepByStepHint: [
+      'Cấu tạo #1 (mạch thẳng): nối 4 C liên tiếp bằng gạch đơn (—), rồi điền đủ 10 H xung quanh (C đầu gắn 3 H, C giữa gắn 2 H).',
+      'Cấu tạo #2 (mạch nhánh): lập mạch chính 3 C, gắn C thứ 4 vào C giữa rồi điền đủ 10 H để mọi C đều đạt hóa trị IV.'
     ],
     coreExplanation: 'Trong hợp chất hữu cơ, carbon luôn có hóa trị IV (4 liên kết cộng hóa trị). Thay đổi trật tự liên kết mạch C tạo ra đồng phân mạch carbon.',
     sample: () => ({
-      nodes: [{ id: 'c1', el: 'C', x: 110, y: 170 }, { id: 'c2', el: 'C', x: 210, y: 170 }, { id: 'c3', el: 'C', x: 310, y: 170 }, { id: 'c4', el: 'C', x: 210, y: 85 }],
-      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' }],
+      nodes: [
+        { id: 'c1', el: 'C', x: 150, y: 200 }, { id: 'c2', el: 'C', x: 245, y: 200 },
+        { id: 'c3', el: 'C', x: 340, y: 200 }, { id: 'c4', el: 'C', x: 435, y: 200 },
+        { id: 'h1', el: 'H', x: 75, y: 200 },  { id: 'h2', el: 'H', x: 150, y: 115 }, { id: 'h3', el: 'H', x: 150, y: 285 },
+        { id: 'h4', el: 'H', x: 245, y: 115 }, { id: 'h5', el: 'H', x: 245, y: 285 },
+        { id: 'h6', el: 'H', x: 340, y: 115 }, { id: 'h7', el: 'H', x: 340, y: 285 },
+        { id: 'h8', el: 'H', x: 435, y: 115 }, { id: 'h9', el: 'H', x: 435, y: 285 }, { id: 'h10', el: 'H', x: 510, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' },
+        { id: 'e4', from: 'c1', to: 'h1', type: 'single' }, { id: 'e5', from: 'c1', to: 'h2', type: 'single' }, { id: 'e6', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'h4', type: 'single' }, { id: 'e8', from: 'c2', to: 'h5', type: 'single' },
+        { id: 'e9', from: 'c3', to: 'h6', type: 'single' }, { id: 'e10', from: 'c3', to: 'h7', type: 'single' },
+        { id: 'e11', from: 'c4', to: 'h8', type: 'single' }, { id: 'e12', from: 'c4', to: 'h9', type: 'single' }, { id: 'e13', from: 'c4', to: 'h10', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 24: Alkene (5 ví dụ: C₂H₄, C₃H₆, but-1-ene, but-2-ene, methylpropene) ---
+  {
+    id: 'iso_9_c2h4', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24',
+    title: 'C₂H₄ (Ethylene – CTCT khai triển)', substanceName: 'ethylene (ethene)', exactMatch: true,
+    formula: 'C₂H₄', target: 1, C: 2, H: 4, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của ethylene CH₂=CH₂: nối đôi C=C và gắn mỗi C với 2 H.',
+    stepByStepHint: [
+      'Đặt 2 nguyên tử C và 4 nguyên tử H lên khung vẽ.',
+      'Chọn công cụ Đôi (=) để nối C=C, sau đó chọn Đơn (—) gắn mỗi C với 2 nguyên tử H.'
+    ],
+    coreExplanation: 'Liên kết đôi C=C trong ethylene gồm 1 liên kết bền và 1 liên kết kém bền dễ đứt ra khi tham gia phản ứng cộng Br₂ và trùng hợp tạo PE.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 225, y: 200 }, { id: 'c2', el: 'C', x: 335, y: 200 },
+        { id: 'h1', el: 'H', x: 160, y: 130 }, { id: 'h2', el: 'H', x: 160, y: 270 },
+        { id: 'h3', el: 'H', x: 400, y: 130 }, { id: 'h4', el: 'H', x: 400, y: 270 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' },
+        { id: 'e2', from: 'c1', to: 'h1', type: 'single' }, { id: 'e3', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e4', from: 'c2', to: 'h3', type: 'single' }, { id: 'e5', from: 'c2', to: 'h4', type: 'single' },
+      ],
     }),
   },
   {
-    id: 'iso_9_c2h5oh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', title: 'C₂H₅OH (Ethylic alcohol – 1 CTCT)',
-    formula: 'C₂H₅OH', target: 1, C: 2, H: 6, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
-    desc: 'Vẽ CTCT ethylic alcohol CH₃–CH₂–OH (chú ý gắn O ở đầu mạch để tạo nhóm –OH).',
+    id: 'iso_9_b24_c3h6', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24',
+    title: 'C₃H₆ (Propene – Alkene 3C)', substanceName: 'propene', exactMatch: true,
+    formula: 'C₃H₆', target: 1, C: 3, H: 6, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển của propene (CH₂=CH–CH₃) đủ 3 C, 6 H và 1 liên kết đôi C=C.',
     stepByStepHint: [
-      'Đặt 2 nguyên tử C và 1 nguyên tử O lên khung vẽ.',
-      'Nối mạch liên tiếp C–C–O (không đặt O vào giữa 2 C vì sẽ thành ether).'
+      'Nối 3 C liên tiếp với 1 nối đôi (C1=C2) và 1 nối đơn (C2–C3).',
+      'Gắn 2 H vào C1, 1 H vào C2 và 3 H vào C3.'
+    ],
+    coreExplanation: 'Propene (CH₂=CH–CH₃) là nguyên liệu sản xuất nhựa polypropylene (PP) phổ biến trong đời sống.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 185, y: 205 }, { id: 'c2', el: 'C', x: 280, y: 205 }, { id: 'c3', el: 'C', x: 375, y: 205 },
+        { id: 'h1', el: 'H', x: 125, y: 140 }, { id: 'h2', el: 'H', x: 125, y: 270 },
+        { id: 'h3', el: 'H', x: 280, y: 125 },
+        { id: 'h4', el: 'H', x: 375, y: 125 }, { id: 'h5', el: 'H', x: 375, y: 285 }, { id: 'h6', el: 'H', x: 450, y: 205 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h1', type: 'single' }, { id: 'e4', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e5', from: 'c2', to: 'h3', type: 'single' },
+        { id: 'e6', from: 'c3', to: 'h4', type: 'single' }, { id: 'e7', from: 'c3', to: 'h5', type: 'single' }, { id: 'e8', from: 'c3', to: 'h6', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b24_but1ene', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24',
+    title: 'But-1-ene (C₄H₈ – nối đôi đầu mạch)', substanceName: 'but-1-ene', exactMatch: true,
+    formula: 'C₄H₈', target: 1, C: 4, H: 8, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển but-1-ene (CH₂=CH–CH₂–CH₃): đặt nối đôi C=C ở đầu mạch.',
+    stepByStepHint: [
+      'Nối thẳng 4 C với nối đôi C1=C2 và các nối đơn C2–C3–C4.',
+      'Điền đủ 8 H: C1 (2 H), C2 (1 H), C3 (2 H), C4 (3 H).'
+    ],
+    coreExplanation: 'But-1-ene có liên kết đôi C=C nằm ở đầu mạch (giữa C1 và C2).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 140, y: 205 }, { id: 'c2', el: 'C', x: 235, y: 205 }, { id: 'c3', el: 'C', x: 330, y: 205 }, { id: 'c4', el: 'C', x: 425, y: 205 },
+        { id: 'h1', el: 'H', x: 82, y: 145 },  { id: 'h2', el: 'H', x: 82, y: 265 },
+        { id: 'h3', el: 'H', x: 235, y: 125 },
+        { id: 'h4', el: 'H', x: 330, y: 125 }, { id: 'h5', el: 'H', x: 330, y: 285 },
+        { id: 'h6', el: 'H', x: 425, y: 125 }, { id: 'h7', el: 'H', x: 425, y: 285 }, { id: 'h8', el: 'H', x: 498, y: 205 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' },
+        { id: 'e4', from: 'c1', to: 'h1', type: 'single' }, { id: 'e5', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e6', from: 'c2', to: 'h3', type: 'single' },
+        { id: 'e7', from: 'c3', to: 'h4', type: 'single' }, { id: 'e8', from: 'c3', to: 'h5', type: 'single' },
+        { id: 'e9', from: 'c4', to: 'h6', type: 'single' }, { id: 'e10', from: 'c4', to: 'h7', type: 'single' }, { id: 'e11', from: 'c4', to: 'h8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b24_but2ene', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24',
+    title: 'But-2-ene (C₄H₈ – nối đôi giữa mạch)', substanceName: 'but-2-ene', exactMatch: true,
+    formula: 'C₄H₈', target: 1, C: 4, H: 8, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển but-2-ene (CH₃–CH=CH–CH₃): đặt nối đôi C=C ở giữa mạch.',
+    stepByStepHint: [
+      'Nối thẳng 4 C với nối đôi ở giữa (C2=C3).',
+      'Điền đủ 8 H: C1 (3 H), C2 (1 H), C3 (1 H), C4 (3 H).'
+    ],
+    coreExplanation: 'Chuyển vị trí liên kết đôi C=C từ đầu mạch sang giữa mạch tạo đồng phân vị trí nối đôi but-2-ene.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 145, y: 205 }, { id: 'c2', el: 'C', x: 240, y: 205 }, { id: 'c3', el: 'C', x: 335, y: 205 }, { id: 'c4', el: 'C', x: 430, y: 205 },
+        { id: 'h1', el: 'H', x: 72, y: 205 },  { id: 'h2', el: 'H', x: 145, y: 125 }, { id: 'h3', el: 'H', x: 145, y: 285 },
+        { id: 'h4', el: 'H', x: 240, y: 125 }, { id: 'h5', el: 'H', x: 335, y: 125 },
+        { id: 'h6', el: 'H', x: 430, y: 125 }, { id: 'h7', el: 'H', x: 430, y: 285 }, { id: 'h8', el: 'H', x: 503, y: 205 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'double' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' },
+        { id: 'e4', from: 'c1', to: 'h1', type: 'single' }, { id: 'e5', from: 'c1', to: 'h2', type: 'single' }, { id: 'e6', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'h4', type: 'single' }, { id: 'e8', from: 'c3', to: 'h5', type: 'single' },
+        { id: 'e9', from: 'c4', to: 'h6', type: 'single' }, { id: 'e10', from: 'c4', to: 'h7', type: 'single' }, { id: 'e11', from: 'c4', to: 'h8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b24_methylpropene', gameId: 'isomer', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24',
+    title: '2-methylpropene (C₄H₈ – mạch nhánh)', substanceName: '2-methylpropene (isobutylene)', exactMatch: true,
+    formula: 'C₄H₈', target: 1, C: 4, H: 8, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ CTCT khai triển 2-methylpropene (CH₂=C(CH₃)₂): mạch chính 3 C chứa C=C và 1 nhánh C.',
+    stepByStepHint: [
+      'Vẽ mạch 3 C gồm C1=C2–C3 và gắn nhánh C thứ tư vào C2.',
+      'Chú ý C2 đã đủ 4 hóa trị (2+1+1) nên không gắn H; gắn 2 H vào C1 và 3 H vào mỗi nhóm –CH₃.'
+    ],
+    coreExplanation: '2-methylpropene là đồng phân mạch nhánh của C₄H₈, trong đó nguyên tử C trung tâm không còn nguyên tử H nào.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 160, y: 235 }, { id: 'c2', el: 'C', x: 265, y: 235 }, { id: 'c3', el: 'C', x: 370, y: 235 }, { id: 'c4', el: 'C', x: 265, y: 145 },
+        { id: 'h1', el: 'H', x: 100, y: 175 }, { id: 'h2', el: 'H', x: 100, y: 295 },
+        { id: 'h3', el: 'H', x: 370, y: 165 }, { id: 'h4', el: 'H', x: 370, y: 305 }, { id: 'h5', el: 'H', x: 445, y: 235 },
+        { id: 'h6', el: 'H', x: 265, y: 75 },  { id: 'h7', el: 'H', x: 198, y: 118 }, { id: 'h8', el: 'H', x: 332, y: 118 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' },
+        { id: 'e4', from: 'c1', to: 'h1', type: 'single' }, { id: 'e5', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e6', from: 'c3', to: 'h3', type: 'single' }, { id: 'e7', from: 'c3', to: 'h4', type: 'single' }, { id: 'e8', from: 'c3', to: 'h5', type: 'single' },
+        { id: 'e9', from: 'c4', to: 'h6', type: 'single' }, { id: 'e10', from: 'c4', to: 'h7', type: 'single' }, { id: 'e11', from: 'c4', to: 'h8', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 26: Ethylic alcohol (5 ví dụ: CH₃OH, C₂H₅OH, propan-1-ol, propan-2-ol, CH₃–O–CH₃) ---
+  {
+    id: 'iso_9_b26_ch3oh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26',
+    title: 'CH₃OH (Methyl alcohol – Methanol)', substanceName: 'methanol', exactMatch: true,
+    formula: 'CH₃OH', target: 1, C: 1, H: 4, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT khai triển methanol (CH₃OH): alcohol đơn giản nhất gồm 1 C, 1 O và 4 H.',
+    stepByStepHint: [
+      'Nối đơn C–O–H để tạo nhóm chức alcohol –OH.',
+      'Gắn 3 H còn lại vào nguyên tử C.'
+    ],
+    coreExplanation: 'Methanol (CH₃OH) cùng nhóm chức –OH như ethylic alcohol nhưng rất độc, không được dùng pha chế đồ uống.',
+    sample: () => ({
+      nodes: [
+        { id: 'h1', el: 'H', x: 140, y: 200 }, { id: 'c1', el: 'C', x: 220, y: 200 },
+        { id: 'h2', el: 'H', x: 220, y: 115 }, { id: 'h3', el: 'H', x: 220, y: 285 },
+        { id: 'o1', el: 'O', x: 320, y: 200 }, { id: 'h4', el: 'H', x: 400, y: 200 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'h1', type: 'single' }, { id: 'e2', from: 'c1', to: 'h2', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h3', type: 'single' }, { id: 'e4', from: 'c1', to: 'o1', type: 'single' },
+        { id: 'e5', from: 'o1', to: 'h4', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_c2h5oh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26',
+    title: 'C₂H₅OH (Ethylic alcohol – CTCT khai triển)', substanceName: 'ethylic alcohol (ethanol)', exactMatch: true,
+    formula: 'C₂H₅OH', target: 1, C: 2, H: 6, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT khai triển ethylic alcohol (2 C, 1 O, 6 H): mạch C–C–O–H đủ hóa trị C=4, O=2, H=1.',
+    stepByStepHint: [
+      'Đặt 2 nguyên tử C, 1 nguyên tử O và 6 nguyên tử H lên khung vẽ.',
+      'Dùng công cụ Đơn (—) nối khung C–C–O, gắn 1 H vào O (tạo nhóm –O–H) và 5 H còn lại vào 2 C.'
     ],
     coreExplanation: 'Nhóm chức –OH liên kết trực tiếp với gốc ethyl tạo nên tính chất đặc trưng của ethylic alcohol (như phản ứng giải phóng khí H₂ với Na).',
     sample: () => ({
-      nodes: [{ id: 'c1', el: 'C', x: 140, y: 175 }, { id: 'c2', el: 'C', x: 250, y: 175 }, { id: 'o1', el: 'O', x: 360, y: 175 }],
-      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'single' }],
+      nodes: [
+        { id: 'c1', el: 'C', x: 165, y: 205 }, { id: 'c2', el: 'C', x: 265, y: 205 }, { id: 'o1', el: 'O', x: 365, y: 205 },
+        { id: 'h1', el: 'H', x: 90, y: 205 },  { id: 'h2', el: 'H', x: 165, y: 120 }, { id: 'h3', el: 'H', x: 165, y: 290 },
+        { id: 'h4', el: 'H', x: 265, y: 120 }, { id: 'h5', el: 'H', x: 265, y: 290 }, { id: 'h6', el: 'H', x: 445, y: 205 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h1', type: 'single' }, { id: 'e4', from: 'c1', to: 'h2', type: 'single' }, { id: 'e5', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e6', from: 'c2', to: 'h4', type: 'single' }, { id: 'e7', from: 'c2', to: 'h5', type: 'single' }, { id: 'e8', from: 'o1', to: 'h6', type: 'single' },
+      ],
     }),
   },
   {
-    id: 'iso_9_ch3cooh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', title: 'CH₃COOH (Acetic acid – 1 CTCT)',
-    formula: 'CH₃COOH', target: 1, C: 2, H: 4, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
-    desc: 'Vẽ CTCT acetic acid CH₃–C(=O)–OH (gồm 1 nối đôi C=O và 1 nối đơn C–OH).',
+    id: 'iso_9_b26_propan1ol', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26',
+    title: 'Propan-1-ol (C₃H₇OH – nhóm –OH đầu mạch)', substanceName: 'propan-1-ol', exactMatch: true,
+    formula: 'C₃H₇OH', target: 1, C: 3, H: 8, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT khai triển propan-1-ol (CH₃–CH₂–CH₂–OH): nhóm –OH gắn vào C đầu mạch 3 C.',
     stepByStepHint: [
-      'Nối đơn 2 nguyên tử C với nhau.',
-      'Gắn vào C thứ hai 1 O bằng nối đôi (=) và 1 O còn lại bằng nối đơn (tự điền thành –OH).'
+      'Nối mạch liên tiếp C–C–C–O–H.',
+      'Điền 3 H vào C đầu trái, 2 H vào mỗi C còn lại.'
+    ],
+    coreExplanation: 'Propan-1-ol là alcohol no, đơn chức, mạch hở có nhóm –OH gắn ở nguyên tử C số 1.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 125, y: 205 }, { id: 'c2', el: 'C', x: 215, y: 205 }, { id: 'c3', el: 'C', x: 305, y: 205 },
+        { id: 'o1', el: 'O', x: 395, y: 205 }, { id: 'h8', el: 'H', x: 468, y: 205 },
+        { id: 'h1', el: 'H', x: 55, y: 205 },  { id: 'h2', el: 'H', x: 125, y: 130 }, { id: 'h3', el: 'H', x: 125, y: 280 },
+        { id: 'h4', el: 'H', x: 215, y: 130 }, { id: 'h5', el: 'H', x: 215, y: 280 },
+        { id: 'h6', el: 'H', x: 305, y: 130 }, { id: 'h7', el: 'H', x: 305, y: 280 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'o1', type: 'single' }, { id: 'e4', from: 'o1', to: 'h8', type: 'single' },
+        { id: 'e5', from: 'c1', to: 'h1', type: 'single' }, { id: 'e6', from: 'c1', to: 'h2', type: 'single' }, { id: 'e7', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e8', from: 'c2', to: 'h4', type: 'single' }, { id: 'e9', from: 'c2', to: 'h5', type: 'single' },
+        { id: 'e10', from: 'c3', to: 'h6', type: 'single' }, { id: 'e11', from: 'c3', to: 'h7', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b26_propan2ol', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26',
+    title: 'Propan-2-ol (C₃H₇OH – nhóm –OH giữa mạch)', substanceName: 'propan-2-ol', exactMatch: true,
+    formula: 'C₃H₇OH', target: 1, C: 3, H: 8, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT khai triển propan-2-ol (CH₃–CH(OH)–CH₃): gắn nhóm –O–H vào C ở giữa mạch 3 C.',
+    stepByStepHint: [
+      'Nối mạch C–C–C và gắn nhóm –O–H vào C ở giữa (C2).',
+      'Gắn 1 H vào C2 và 3 H vào mỗi C hai đầu (tổng 8 H).'
+    ],
+    coreExplanation: 'Propan-2-ol (rượu isopropyl dùng sát khuẩn) là đồng phân vị trí nhóm chức –OH của propan-1-ol.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 170, y: 235 }, { id: 'c2', el: 'C', x: 275, y: 235 }, { id: 'c3', el: 'C', x: 380, y: 235 },
+        { id: 'o1', el: 'O', x: 275, y: 145 }, { id: 'h8', el: 'H', x: 275, y: 75 },
+        { id: 'h1', el: 'H', x: 95, y: 235 },  { id: 'h2', el: 'H', x: 170, y: 160 }, { id: 'h3', el: 'H', x: 170, y: 310 },
+        { id: 'h4', el: 'H', x: 275, y: 315 },
+        { id: 'h5', el: 'H', x: 380, y: 160 }, { id: 'h6', el: 'H', x: 380, y: 310 }, { id: 'h7', el: 'H', x: 455, y: 235 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c2', to: 'o1', type: 'single' }, { id: 'e4', from: 'o1', to: 'h8', type: 'single' },
+        { id: 'e5', from: 'c1', to: 'h1', type: 'single' }, { id: 'e6', from: 'c1', to: 'h2', type: 'single' }, { id: 'e7', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e8', from: 'c2', to: 'h4', type: 'single' },
+        { id: 'e9', from: 'c3', to: 'h5', type: 'single' }, { id: 'e10', from: 'c3', to: 'h6', type: 'single' }, { id: 'e11', from: 'c3', to: 'h7', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b26_dm_ether', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26',
+    title: 'CH₃–O–CH₃ (Dimethyl ether – So sánh C₂H₅OH)', substanceName: 'dimethyl ether (methoxymethane)', exactMatch: true,
+    formula: 'CH₃OCH₃', target: 1, C: 2, H: 6, O: 1, N: 0, acyclic: true, requireGroup: 'ether',
+    desc: 'Vẽ CTCT khai triển dimethyl ether (CH₃–O–CH₃): đặt O nằm giữa 2 nguyên tử C.',
+    stepByStepHint: [
+      'Nối khung C–O–C (mỗi đầu nối đơn với O).',
+      'Gắn 3 H vào mỗi C; lúc này không có liên kết O–H nào nên không phản ứng với Na.'
+    ],
+    coreExplanation: 'Chính vì nguyên tử O nằm giữa 2 C mà không có nhóm –OH linh động nên CH₃–O–CH₃ khác hoàn toàn tính chất với C₂H₅OH.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 170, y: 205 }, { id: 'o1', el: 'O', x: 270, y: 205 }, { id: 'c2', el: 'C', x: 370, y: 205 },
+        { id: 'h1', el: 'H', x: 95, y: 205 },  { id: 'h2', el: 'H', x: 170, y: 125 }, { id: 'h3', el: 'H', x: 170, y: 285 },
+        { id: 'h4', el: 'H', x: 370, y: 125 }, { id: 'h5', el: 'H', x: 370, y: 285 }, { id: 'h6', el: 'H', x: 445, y: 205 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'o1', type: 'single' }, { id: 'e2', from: 'o1', to: 'c2', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'h1', type: 'single' }, { id: 'e4', from: 'c1', to: 'h2', type: 'single' }, { id: 'e5', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e6', from: 'c2', to: 'h4', type: 'single' }, { id: 'e7', from: 'c2', to: 'h5', type: 'single' }, { id: 'e8', from: 'c2', to: 'h6', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 27: Acetic acid (5 ví dụ: HCOOH, CH₃COOH, C₂H₅COOH, CH₃COOCH₃, CH₃COOC₂H₅) ---
+  {
+    id: 'iso_9_b27_hcooh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27',
+    title: 'HCOOH (Formic acid – Methanoic acid)', substanceName: 'formic acid (methanoic acid)', exactMatch: true,
+    formula: 'HCOOH', target: 1, C: 1, H: 2, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT khai triển của formic acid (HCOOH): 1 H gắn vào C của nhóm –C(=O)–O–H.',
+    stepByStepHint: [
+      'Đặt 1 C trung tâm, dùng Đôi (=) nối với O₁ và Đơn (—) nối O₂–H.',
+      'Nối đơn H còn lại trực tiếp vào nguyên tử C cho đủ hóa trị IV.'
+    ],
+    coreExplanation: 'Formic acid (HCOOH, có trong nọc kiến) là carboxylic acid đơn giản nhất nhưng vẫn mang đầy đủ nhóm –COOH.',
+    sample: () => ({
+      nodes: [
+        { id: 'h1', el: 'H', x: 145, y: 215 }, { id: 'c1', el: 'C', x: 235, y: 215 },
+        { id: 'o1', el: 'O', x: 235, y: 120 }, { id: 'o2', el: 'O', x: 335, y: 215 }, { id: 'h2', el: 'H', x: 415, y: 215 },
+      ],
+      edges: [
+        { id: 'e1', from: 'h1', to: 'c1', type: 'single' }, { id: 'e2', from: 'c1', to: 'o1', type: 'double' },
+        { id: 'e3', from: 'c1', to: 'o2', type: 'single' }, { id: 'e4', from: 'o2', to: 'h2', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_ch3cooh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27',
+    title: 'CH₃COOH (Acetic acid – CTCT khai triển)', substanceName: 'acetic acid (ethanoic acid)', exactMatch: true,
+    formula: 'CH₃COOH', target: 1, C: 2, H: 4, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT khai triển acetic acid (2 C, 2 O, 4 H): gồm nhóm –COOH (1 C=O, 1 –O–H) và 3 H ở –CH₃.',
+    stepByStepHint: [
+      'Nối đơn C–C, sau đó gắn 3 H vào nguyên tử C thứ nhất.',
+      'Trên C thứ hai: dùng công cụ Đôi (=) nối với O₁ (C=O), và dùng Đơn (—) nối C–O₂–H.'
     ],
     coreExplanation: 'Nhóm carboxyl (–COOH) kết hợp nhóm C=O hút electron mạnh làm liên kết O–H phân cực mạnh, quyết định tính acid của giấm ăn.',
     sample: () => ({
-      nodes: [{ id: 'c1', el: 'C', x: 145, y: 185 }, { id: 'c2', el: 'C', x: 255, y: 185 }, { id: 'o1', el: 'O', x: 255, y: 90 }, { id: 'o2', el: 'O', x: 365, y: 185 }],
-      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' }, { id: 'e3', from: 'c2', to: 'o2', type: 'single' }],
+      nodes: [
+        { id: 'c1', el: 'C', x: 165, y: 215 }, { id: 'c2', el: 'C', x: 275, y: 215 },
+        { id: 'o1', el: 'O', x: 275, y: 120 }, { id: 'o2', el: 'O', x: 375, y: 215 },
+        { id: 'h1', el: 'H', x: 90, y: 215 },  { id: 'h2', el: 'H', x: 165, y: 130 }, { id: 'h3', el: 'H', x: 165, y: 300 },
+        { id: 'h4', el: 'H', x: 455, y: 215 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' },
+        { id: 'e3', from: 'c2', to: 'o2', type: 'single' }, { id: 'e4', from: 'o2', to: 'h4', type: 'single' },
+        { id: 'e5', from: 'c1', to: 'h1', type: 'single' }, { id: 'e6', from: 'c1', to: 'h2', type: 'single' }, { id: 'e7', from: 'c1', to: 'h3', type: 'single' },
+      ],
     }),
   },
   {
-    id: 'iso_9_ch3cooc2h5', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', title: 'CH₃COOC₂H₅ (Ethyl acetate – 1 CTCT)',
-    formula: 'CH₃COOC₂H₅', target: 1, C: 4, H: 8, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
-    desc: 'Vẽ CTCT ester ethyl acetate CH₃–C(=O)–O–CH₂–CH₃ tạo từ phản ứng ester hóa.',
+    id: 'iso_9_b27_c2h5cooh', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27',
+    title: 'C₂H₅COOH (Propanoic acid – 3C)', substanceName: 'propanoic acid', exactMatch: true,
+    formula: 'C₂H₅COOH', target: 1, C: 3, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT khai triển propanoic acid (CH₃–CH₂–COOH): 3 C, 2 O và 6 H đủ hóa trị.',
     stepByStepHint: [
-      'Dựng phần gốc acid bên trái: C–C(=O)–O.',
-      'Nối tiếp gốc ethyl (–C–C) vào nguyên tử O cầu nối bên phải.'
+      'Nối mạch C1–C2–C3 bằng liên kết đơn.',
+      'Trên C3 lập nhóm –C(=O)–O–H; gắn 3 H vào C1 và 2 H vào C2.'
+    ],
+    coreExplanation: 'Propanoic acid là carboxylic acid no, đơn chức mạch 3 C kế tiếp acetic acid.',
+    sample: () => ({
+      nodes: [
+        { id: 'h1', el: 'H', x: 55, y: 215 },  { id: 'c1', el: 'C', x: 125, y: 215 },
+        { id: 'h2', el: 'H', x: 125, y: 135 }, { id: 'h3', el: 'H', x: 125, y: 295 },
+        { id: 'c2', el: 'C', x: 210, y: 215 }, { id: 'h4', el: 'H', x: 210, y: 135 }, { id: 'h5', el: 'H', x: 210, y: 295 },
+        { id: 'c3', el: 'C', x: 295, y: 215 }, { id: 'o1', el: 'O', x: 295, y: 125 },
+        { id: 'o2', el: 'O', x: 380, y: 215 }, { id: 'h6', el: 'H', x: 455, y: 215 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'o1', type: 'double' }, { id: 'e4', from: 'c3', to: 'o2', type: 'single' }, { id: 'e5', from: 'o2', to: 'h6', type: 'single' },
+        { id: 'e6', from: 'c1', to: 'h1', type: 'single' }, { id: 'e7', from: 'c1', to: 'h2', type: 'single' }, { id: 'e8', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e9', from: 'c2', to: 'h4', type: 'single' }, { id: 'e10', from: 'c2', to: 'h5', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_b27_ch3cooch3', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27',
+    title: 'CH₃COOCH₃ (Methyl acetate – Ester)', substanceName: 'methyl acetate', exactMatch: true,
+    formula: 'CH₃COOCH₃', target: 1, C: 3, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'methyl-acetate',
+    desc: 'Vẽ CTCT khai triển methyl acetate (CH₃–C(=O)–O–CH₃): ester tạo từ acetic acid và methanol.',
+    stepByStepHint: [
+      'Dựng phần gốc acetic bên trái: CH₃–C(=O)–O–.',
+      'Gắn vào O cầu nối nhóm –CH₃ (1 C và 3 H).'
+    ],
+    coreExplanation: 'Khi thay H của nhóm –COOH trong acetic acid bằng gốc hydrocarbon (–CH₃ hoặc –C₂H₅) ta thu được ester không còn tính acid.',
+    sample: () => ({
+      nodes: [
+        { id: 'h1', el: 'H', x: 65, y: 215 },  { id: 'c1', el: 'C', x: 135, y: 215 },
+        { id: 'h2', el: 'H', x: 135, y: 135 }, { id: 'h3', el: 'H', x: 135, y: 295 },
+        { id: 'c2', el: 'C', x: 225, y: 215 }, { id: 'o1', el: 'O', x: 225, y: 125 },
+        { id: 'o2', el: 'O', x: 315, y: 215 }, { id: 'c3', el: 'C', x: 405, y: 215 },
+        { id: 'h4', el: 'H', x: 405, y: 135 }, { id: 'h5', el: 'H', x: 405, y: 295 }, { id: 'h6', el: 'H', x: 480, y: 215 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' },
+        { id: 'e3', from: 'c2', to: 'o2', type: 'single' }, { id: 'e4', from: 'o2', to: 'c3', type: 'single' },
+        { id: 'e5', from: 'c1', to: 'h1', type: 'single' }, { id: 'e6', from: 'c1', to: 'h2', type: 'single' }, { id: 'e7', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e8', from: 'c3', to: 'h4', type: 'single' }, { id: 'e9', from: 'c3', to: 'h5', type: 'single' }, { id: 'e10', from: 'c3', to: 'h6', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_9_ch3cooc2h5', gameId: 'isomer', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27',
+    title: 'CH₃COOC₂H₅ (Ethyl acetate – CTCT khai triển)', substanceName: 'ethyl acetate', exactMatch: true,
+    formula: 'CH₃COOC₂H₅', target: 1, C: 4, H: 8, O: 2, N: 0, acyclic: true, requireGroup: 'ethyl-acetate',
+    desc: 'Vẽ CTCT khai triển ethyl acetate (4 C, 2 O, 8 H): mạch CH₃–C(=O)–O–CH₂–CH₃ đủ mọi gạch H.',
+    stepByStepHint: [
+      'Dựng phần gốc axit bên trái C–C(=O)–O và gắn 3 H vào C đầu tiên (–CH₃).',
+      'Nối tiếp cầu –O– với 2 C bên phải (–C–C) rồi điền nốt 5 H vào 2 C này.'
     ],
     coreExplanation: 'Phản ứng ester hóa giữa CH₃COOH và C₂H₅OH (xúc tác H₂SO₄ đặc, đun nóng) tách H₂O tạo ester CH₃COOC₂H₅ có mùi thơm dễ chịu, ít tan trong nước.',
     sample: () => ({
       nodes: [
-        { id: 'c1', el: 'C', x: 80, y: 185 }, { id: 'c2', el: 'C', x: 175, y: 185 },
-        { id: 'o1', el: 'O', x: 175, y: 95 }, { id: 'o2', el: 'O', x: 270, y: 185 },
-        { id: 'c3', el: 'C', x: 365, y: 185 }, { id: 'c4', el: 'C', x: 455, y: 185 },
+        { id: 'h1', el: 'H', x: 60, y: 220 },  { id: 'c1', el: 'C', x: 130, y: 220 },
+        { id: 'h2', el: 'H', x: 130, y: 140 }, { id: 'h3', el: 'H', x: 130, y: 300 },
+        { id: 'c2', el: 'C', x: 215, y: 220 }, { id: 'o1', el: 'O', x: 215, y: 135 },
+        { id: 'o2', el: 'O', x: 295, y: 220 }, { id: 'c3', el: 'C', x: 375, y: 220 },
+        { id: 'h4', el: 'H', x: 375, y: 140 }, { id: 'h5', el: 'H', x: 375, y: 300 },
+        { id: 'c4', el: 'C', x: 460, y: 220 },
+        { id: 'h6', el: 'H', x: 460, y: 140 }, { id: 'h7', el: 'H', x: 460, y: 300 }, { id: 'h8', el: 'H', x: 530, y: 220 },
       ],
       edges: [
         { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' },
         { id: 'e3', from: 'c2', to: 'o2', type: 'single' }, { id: 'e4', from: 'o2', to: 'c3', type: 'single' },
         { id: 'e5', from: 'c3', to: 'c4', type: 'single' },
+        { id: 'e6', from: 'c1', to: 'h1', type: 'single' }, { id: 'e7', from: 'c1', to: 'h2', type: 'single' }, { id: 'e8', from: 'c1', to: 'h3', type: 'single' },
+        { id: 'e9', from: 'c3', to: 'h4', type: 'single' }, { id: 'e10', from: 'c3', to: 'h5', type: 'single' },
+        { id: 'e11', from: 'c4', to: 'h6', type: 'single' }, { id: 'e12', from: 'c4', to: 'h7', type: 'single' }, { id: 'e13', from: 'c4', to: 'h8', type: 'single' },
       ],
     }),
   },

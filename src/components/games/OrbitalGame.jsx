@@ -72,6 +72,7 @@ export default function OrbitalGame({ items, onScore, soundEnabled, teacherMode,
   const [trendFeedback, setTrendFeedback] = useState(null);
 
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
   const curAo = aoItems[aoIdx % Math.max(1, aoItems.length)];
@@ -199,13 +200,17 @@ export default function OrbitalGame({ items, onScore, soundEnabled, teacherMode,
     }
 
     playSound('correct', soundEnabled);
-    setLocalScore(s => s + 20);
-    onScore(20, true);
+    const alreadyScored = scoredIds.has(curAo.id);
+    if (!alreadyScored) {
+      setScoredIds(prev => new Set(prev).add(curAo.id));
+      setLocalScore(s => s + 20);
+      onScore(20, true);
+    }
     setAoFeedback({
       ok: true,
       msgs: [
         `Xuất sắc! Đạt chuẩn Nguyên lý vững bền, Pauli & Quy tắc Hund cho ${curAo.symbol} (${curAo.configText}).`,
-        `Chốt nhanh chuẩn: ${curAo.outerE}e lớp ngoài cùng · ${curAo.unpairedE}e độc thân. (+20 điểm)`,
+        `Chốt nhanh chuẩn: ${curAo.outerE}e lớp ngoài cùng · ${curAo.unpairedE}e độc thân.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
       ],
     });
   };
@@ -235,9 +240,16 @@ export default function OrbitalGame({ items, onScore, soundEnabled, teacherMode,
     const isRight = curTrend.correctOrder.every((v, i) => selectedOrder[i] === v);
     if (isRight) {
       playSound('correct', soundEnabled);
-      setLocalScore(s => s + 15);
-      onScore(15, true);
-      setTrendFeedback({ ok: true, msg: `Chính xác! Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}. (+15 điểm)` });
+      const alreadyScored = scoredIds.has(curTrend.id);
+      if (!alreadyScored) {
+        setScoredIds(prev => new Set(prev).add(curTrend.id));
+        setLocalScore(s => s + 15);
+        onScore(15, true);
+      }
+      setTrendFeedback({
+        ok: true,
+        msg: `Chính xác! Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+15 điểm)'}`,
+      });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false);

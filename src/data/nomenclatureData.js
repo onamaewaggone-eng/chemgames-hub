@@ -83,6 +83,7 @@ export const DATA_NOMENCLATURE = [
     chips: ['iron', '(II) ', '(III) ', 'oxide', 'copper'],
     stepByStepHint: ['Fe có nhiều hóa trị (II, III); trong Fe₂O₃ sắt có hóa trị III.', 'Tên kim loại + (hóa trị) + oxide → iron(III) oxide.'],
     coreExplanation: 'Kim loại nhiều hóa trị (Fe, Cu, Cr...) phải kèm hóa trị bằng chữ số La Mã trong ngoặc đơn ngay sau tên kim loại.'
+    , misconception: 'Hay quên ghi số La Mã "(III)" cho kim loại nhiều hóa trị như Fe, hoặc ngược lại lại ghi nhầm số La Mã cho kim loại hóa trị cố định (Na, Ca, Al).'
   },
   {
     id: 'nom_8_ox4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide',
@@ -446,7 +447,8 @@ export const DATA_NOMENCLATURE = [
     bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [2, 5, 1]],
     drawSpec: { C: 5, H: 12, O: 0, N: 0, doubleBonds: 0, tripleBonds: 0 },
     stepByStepHint: ['Mạch chính dài nhất 4C (butane), đánh số từ đầu gần nhánh –CH₃ nhất → 2-methylbutane.', 'Tên thường (tổng 5C, 1 nhánh ở C2): isopentane.'],
-    coreExplanation: 'Quy tắc IUPAC ưu tiên mạch carbon dài nhất và chỉ số vị trí nhánh nhỏ nhất.'
+    coreExplanation: 'Quy tắc IUPAC ưu tiên mạch carbon dài nhất và chỉ số vị trí nhánh nhỏ nhất.',
+    misconception: 'Hay đánh số từ đầu xa nhánh (phải sang trái) dẫn tới gọi sai thành "3-methylbutane" thay vì chọn chỉ số vị trí nhỏ nhất là 2.'
   },
   {
     id: 'nom_11_alk2', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', topicId: 'g11_alkane',
@@ -527,7 +529,8 @@ export const DATA_NOMENCLATURE = [
     answer: 'cis-but-2-ene', altAnswers: ['(Z)-but-2-ene'],
     chips: ['cis-', 'trans-', 'but', '-1-ene', '-2-ene'],
     stepByStepHint: ['Hai nhóm –CH₃ của mạch chính nằm CÙNG MỘT PHÍA so với liên kết đôi C=C → tiền tố cis-.', 'Mạch 4C, nối đôi ở C2 → cis-but-2-ene.'],
-    coreExplanation: 'Đồng phân cis- có 2 phần mạch chính nằm cùng một phía mặt phẳng chứa liên kết đôi C=C (hình dạng chữ U).'
+    coreExplanation: 'Đồng phân cis- có 2 phần mạch chính nằm cùng một phía mặt phẳng chứa liên kết đôi C=C (hình dạng chữ U).',
+    misconception: 'Hay nhầm "cis-" (2 phần mạch chính nằm cùng phía dạng chữ U) với "trans-" (nằm chéo khác phía qua liên kết đôi C=C dạng chữ Z).'
   },
   {
     id: 'nom_11_ene_trans', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', topicId: 'g11_alkene',
@@ -546,7 +549,8 @@ export const DATA_NOMENCLATURE = [
     bonds: [[1, 2, 2], [2, 3, 1], [3, 4, 1], [2, 5, 1]],
     drawSpec: { C: 5, H: 10, O: 0, N: 0, doubleBonds: 1 },
     stepByStepHint: ['Mạch chính 4C chứa nối đôi, đánh số từ đầu gần nối đôi nhất (-1-ene), nhánh ở C2.'],
-    coreExplanation: 'Với alkene, luôn ưu tiên đánh số nhỏ nhất cho liên kết đôi C=C trước nhánh alkyl.'
+    coreExplanation: 'Với alkene, luôn ưu tiên đánh số nhỏ nhất cho liên kết đôi C=C trước nhánh alkyl.',
+    misconception: 'Thường quên ưu tiên liên kết đôi C=C trước nhánh alkyl, hoặc chọn nhầm mạch dài nhất nhưng không chứa liên kết đôi.'
   },
   {
     id: 'nom_11_ene2', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c4', topicId: 'g11_alkene',
@@ -774,7 +778,8 @@ export const DATA_NOMENCLATURE = [
     bonds: [[1, 2, 2], [2, 3, 1], [3, 4, 1]],
     drawSpec: { C: 3, H: 6, O: 1, N: 0, doubleBonds: 1 },
     stepByStepHint: ['Ưu tiên đánh số 1 từ C gắn –OH (hơn nối đôi!) → nối đôi ở C2 → prop-2-en-1-ol (allyl alcohol).'],
-    coreExplanation: 'Gốc CH₂=CH–CH₂– gọi là gốc allyl; nhóm chức –OH được ưu tiên đánh số nhỏ hơn liên kết đôi C=C.'
+    coreExplanation: 'Gốc CH₂=CH–CH₂– gọi là gốc allyl; nhóm chức –OH được ưu tiên đánh số nhỏ hơn liên kết đôi C=C.',
+    misconception: 'Hay đánh số 1 từ phía liên kết đôi C=C thành "prop-1-en-3-ol"; thực tế nhóm chức –OH được ưu tiên chỉ số nhỏ hơn nối đôi C=C.'
   },
   {
     id: 'nom_11_alc_bz', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c5', topicId: 'g11_alcohol',
@@ -782,7 +787,8 @@ export const DATA_NOMENCLATURE = [
     answer: 'benzyl alcohol', altAnswers: ['phenylmethanol'],
     chips: ['benzyl ', 'phenyl', 'methanol', 'alcohol', 'phenol'],
     stepByStepHint: ['Có cầu nối –CH₂– giữa vòng benzene và –OH nên là gốc BENZYL (C₆H₅–CH₂–), KHÔNG phải phenol!'],
-    coreExplanation: 'Benzyl alcohol (phenylmethanol) là alcohol thơm nên phản ứng với Na nhưng KHÔNG phản ứng với dung dịch NaOH.'
+    coreExplanation: 'Benzyl alcohol (phenylmethanol) là alcohol thơm nên phản ứng với Na nhưng KHÔNG phản ứng với dung dịch NaOH.',
+    misconception: 'Hay nhầm gốc benzyl (C₆H₅–CH₂–, có cầu CH₂) với phenyl (C₆H₅–, gắn trực tiếp) nên gọi nhầm sang phenol hoặc phenyl alcohol.'
   },
   {
     id: 'nom_11_alc3', gameId: 'nomenclature', grade: 11, chapterId: 'k11_c5', topicId: 'g11_alcohol',
@@ -972,7 +978,8 @@ export const DATA_NOMENCLATURE = [
     answer: 'phenyl acetate', altAnswers: ['phenyl ethanoate'],
     chips: ['phenyl ', 'benzyl ', 'acetate', 'benzoate'],
     stepByStepHint: ['Vòng benzene gắn TRỰC TIẾP vào nguyên tử O cầu nối → gốc PHENYL (không phải benzyl!).'],
-    coreExplanation: 'Phenyl acetate là ester của phenol nên phản ứng với NaOH theo tỉ lệ 1:2 tạo 2 muối (CH₃COONa, C₆H₅ONa) và H₂O.'
+    coreExplanation: 'Phenyl acetate là ester của phenol nên phản ứng với NaOH theo tỉ lệ 1:2 tạo 2 muối (CH₃COONa, C₆H₅ONa) và H₂O.',
+    misconception: 'Thường nhầm vòng benzene gắn trực tiếp nguyên tử O là gốc benzyl; nhớ phân biệt: phenyl (–C₆H₅) không có –CH₂–, còn benzyl (–CH₂–C₆H₅) có cầu –CH₂–.'
   },
   {
     id: 'nom_12_est7', gameId: 'nomenclature', grade: 12, chapterId: 'k12_c1', topicId: 'g12_ester',
@@ -1083,7 +1090,8 @@ export const DATA_NOMENCLATURE = [
     bonds: [[1, 2, 1], [2, 3, 1]],
     drawSpec: { C: 2, H: 7, O: 0, N: 1 },
     stepByStepHint: ['Mạch chính 1C (methanamine), nhánh –CH₃ gắn trên N ghi là N-methyl.'],
-    coreExplanation: 'Amine bậc II có nhóm thế gắn trực tiếp trên nguyên tử N được ký hiệu vị trí bằng N-.'
+    coreExplanation: 'Amine bậc II có nhóm thế gắn trực tiếp trên nguyên tử N được ký hiệu vị trí bằng N-.',
+    misconception: 'Hay quên tiền tố vị trí "N-" khi nhóm methyl gắn trên nguyên tử N của amine bậc II, dẫn tới nhầm với amine bậc I đánh số trên mạch C.'
   },
   {
     id: 'nom_12_am2b', gameId: 'nomenclature', grade: 12, chapterId: 'k12_c3', topicId: 'g12_amine',

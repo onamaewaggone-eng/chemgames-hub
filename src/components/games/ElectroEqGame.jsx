@@ -7,6 +7,7 @@ import { playSound, useGameTimer } from '../../utils/helpers';
 export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
   // Interactive states per mode
@@ -54,9 +55,16 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
 
     if (ok) {
       playSound('correct', soundEnabled);
-      setLocalScore(s => s + 20);
-      onScore(20, true);
-      setFeedback({ ok: true, msg: 'Chính xác tuyệt đối! (+20 điểm)' });
+      const alreadyScored = scoredIds.has(item.id);
+      if (!alreadyScored) {
+        setScoredIds(prev => new Set(prev).add(item.id));
+        setLocalScore(s => s + 20);
+        onScore(20, true);
+      }
+      setFeedback({
+        ok: true,
+        msg: alreadyScored ? 'Chính xác tuyệt đối! (Đã ghi nhận điểm bài này)' : 'Chính xác tuyệt đối! (+20 điểm)',
+      });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false);

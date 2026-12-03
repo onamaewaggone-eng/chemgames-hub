@@ -10,6 +10,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, g
   const item = items[idx % Math.max(1, items.length)];
   const [picked, setPicked] = useState(null);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(240);
 
   if (!item) return <EmptyFilterState onReset={onResetFilter} />;
@@ -21,8 +22,11 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, g
     setPicked(optIdx);
     if (optIdx === item.ans) {
       playSound('correct', soundEnabled);
-      setLocalScore(s => s + 15);
-      onScore(15, true);
+      if (!scoredIds.has(item.id)) {
+        setScoredIds(prev => new Set(prev).add(item.id));
+        setLocalScore(s => s + 15);
+        onScore(15, true);
+      }
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false);

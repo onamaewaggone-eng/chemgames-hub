@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Layers, BookOpen, Info } from '../Icons';
+import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 
 const OVERLAP_DEMOS = [
   {
@@ -127,8 +128,16 @@ export default function HybridLessonPanel({ onGoPractice }) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-            <div className="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-center">
-              <svg viewBox="0 0 360 175" className="w-full max-w-md h-auto">
+            <div className="lg:col-span-6">
+              <ZoomableSvgFrame
+                baseWidth={360}
+                baseHeight={175}
+                svgClassName="w-full max-w-md h-auto"
+                title={activeOv.label}
+                subtitle={`Ví dụ: ${activeOv.example}`}
+                resetKey={ovId}
+                testId="lesson-overlap-svg"
+              >
                 {/* Trục liên kết */}
                 <line x1="20" y1="88" x2="340" y2="88" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="5 4" />
                 <text x="335" y="78" textAnchor="end" fontSize="10" fontWeight="700" fill="#64748B">trục liên kết</text>
@@ -189,7 +198,7 @@ export default function HybridLessonPanel({ onGoPractice }) {
                     <text x="180" y="18" textAnchor="middle" fontSize="11" fontWeight="800" fill="#7C3AED">Xen phủ bên (π) — trên &amp; dưới trục</text>
                   </g>
                 )}
-              </svg>
+              </ZoomableSvgFrame>
             </div>
 
             <div className="lg:col-span-6 space-y-3">

@@ -1,369 +1,1572 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Check, Eye, CheckCircle2 } from '../Icons';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Eye,
+  Filter,
+  HelpCircle,
+  Hexagon,
+  Layers,
+  MousePointer2,
+  PenTool,
+  Presentation,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+  Volume2,
+} from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
-import { playSound, getBondOrder, countBondStats, useGameTimer, getChapterLabel } from '../../utils/helpers';
-import { ELEMENT_META } from '../../data/constants';
+import {
+  playSound,
+  getBondOrder,
+  countBondStats,
+  findClosestAtomPair,
+  useGameTimer,
+  getChapterLabel,
+  renderHintSteps,
+} from '../../utils/helpers';
+import { getLessonsByGrade, findLessonById } from '../../data/curriculumKNTT';
+import { speakEnglish } from '../shared/StructureView';
+import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
+import IsomerFreeDraw from './IsomerFreeDraw';
+import {
+  ORGANIC_ATOM_META,
+  BOND_TOOLS,
+  getOrganicValence,
+  getBondSum,
+  validateOrganicBondQuota,
+  computeCanonicalSignature,
+  hasRequiredFunctionalGroup,
+  getFunctionalGroupErrorMessage,
+  diagnoseStructureMismatch,
+  getCondensedAtomLabel,
+  createBenzeneRingTemplate,
+  isCollinearSingleCarbon,
+  autoLayoutMolecule,
+} from './isomerUtils';
 
-/* ---------- GAME 4: CTCT & ĐỒNG PHÂN (LỚP 9 · 11 · 12 — HỖ TRỢ C, O, N) ---------- */
-function computeCanonicalSignature(nodes, edges) {
-  let labels = {};
-  nodes.forEach(n => { labels[n.id] = n.el; });
-  for (let it = 0; it < 5; it++) {
-    const next = {};
-    nodes.forEach(n => {
-      const neigh = edges.filter(e => e.from === n.id || e.to === n.id).map(e => `${e.type}:${labels[e.from === n.id ? e.to : e.from]}`).sort().join(',');
-      next[n.id] = `${labels[n.id]}(${neigh})`;
-    });
-    labels = next;
-  }
-  return Object.values(labels).sort().join('|');
-}
+const MODE_TABS = [
+  { id: 'find', label: 'Tìm đồng phân', Icon: Layers },
+  { id: 'draw-name', label: 'Yêu cầu vẽ CTCT', Icon: PenTool },
+  { id: 'sandbox', label: 'Vẽ tự do (Sandbox)', Icon: Hexagon },
+];
 
-function getOrganicValence(el) {
-  if (el === 'C') return 4;
-  if (el === 'N') return 3;
-  if (el === 'O') return 2;
-  return 1;
-}
+const ISOMER_GRADES = [
+  { id: 'all', label: 'Tất cả' },
+  { id: '9', label: 'THCS 9' },
+  { id: '11', label: 'Lớp 11' },
+  { id: '12', label: 'Lớp 12' },
+];
 
-function hasRequiredFunctionalGroup(kind, nodes, edges) {
-  const neighborsOf = (id) => edges
-    .filter(e => e.from === id || e.to === id)
-    .map(e => ({ edge: e, node: nodes.find(n => n.id === (e.from === id ? e.to : e.from)) }))
-    .filter(x => x.node);
+export default function IsomerGame({
+  items,
+  onScore,
+  soundEnabled,
+  teacherMode,
+  globalStreak,
+  onResetFilter,
+  lockedGrade = null,
+  allowedGrades = [8, 9, 10, 11, 12],
+  gradeFilter = 'all',
+  onGradeChange,
+  lessonFilter = 'all',
+  onLessonChange,
+}) {
+  const [activeTab, setActiveTab] = useState('find'); // 'find' | 'draw-name' | 'sandbox'
+  const [localGrade, setLocalGrade] = useState(lockedGrade !== null ? String(lockedGrade) : gradeFilter || 'all');
+  const [localLesson, setLocalLesson] = useState(lessonFilter || 'all');
+  const [displayStyle, setDisplayStyle] = useState('condensed'); // 'condensed' | 'skeletal' (Lớp 11-12)
 
-  const findBenzeneRingIds = () => {
-    const cNodes = nodes.filter(n => n.el === 'C');
-    const adj = {};
-    cNodes.forEach(c => { adj[c.id] = []; });
-    edges.forEach(e => {
-      if (adj[e.from] && adj[e.to]) {
-        adj[e.from].push({ to: e.to, type: e.type });
-        adj[e.to].push({ to: e.from, type: e.type });
-      }
-    });
-    for (const start of cNodes) {
-      const dfs = (cur, path, lastType) => {
-        if (path.length === 6) {
-          const back = adj[cur].find(x => x.to === start.id);
-          if (back && ((lastType === 'single' && back.type === 'double') || (lastType === 'double' && back.type === 'single'))) {
-            return path;
-          }
-          return null;
-        }
-        for (const nb of adj[cur]) {
-          if (path.includes(nb.to)) continue;
-          if (nb.type !== 'single' && nb.type !== 'double') continue;
-          if (lastType && nb.type === lastType) continue;
-          const res = dfs(nb.to, [...path, nb.to], nb.type);
-          if (res) return res;
-        }
-        return null;
-      };
-      const ring = dfs(start.id, [start.id], null);
-      if (ring) return ring;
-    }
-    return null;
-  };
-
-  if (kind === 'alcohol') {
-    return nodes.some(o => o.el === 'O' && neighborsOf(o.id).length === 1 && neighborsOf(o.id)[0].node.el === 'C' && neighborsOf(o.id)[0].edge.type === 'single');
-  }
-  if (kind === 'alkyne') {
-    return edges.some(e => {
-      if (e.type !== 'triple') return false;
-      const n1 = nodes.find(n => n.id === e.from), n2 = nodes.find(n => n.id === e.to);
-      return n1?.el === 'C' && n2?.el === 'C';
-    });
-  }
-  if (kind === 'cis-trans-but2ene') {
-    return edges.some(e => {
-      if (e.type !== 'double') return false;
-      const nb1 = neighborsOf(e.from).filter(x => x.node.id !== e.to && x.node.el === 'C');
-      const nb2 = neighborsOf(e.to).filter(x => x.node.id !== e.from && x.node.el === 'C');
-      return nb1.length === 1 && nb2.length === 1;
-    });
-  }
-  if (kind === 'arene') {
-    return Boolean(findBenzeneRingIds());
-  }
-  if (kind === 'phenol') {
-    const ring = findBenzeneRingIds();
-    if (!ring) return false;
-    return nodes.some(o => o.el === 'O' && neighborsOf(o.id).length === 1 && ring.includes(neighborsOf(o.id)[0].node.id) && neighborsOf(o.id)[0].edge.type === 'single');
-  }
-  if (kind === 'carbonyl') {
-    return edges.some(e => {
-      if (e.type !== 'double') return false;
-      const n1 = nodes.find(n => n.id === e.from), n2 = nodes.find(n => n.id === e.to);
-      return (n1?.el === 'C' && n2?.el === 'O') || (n1?.el === 'O' && n2?.el === 'C');
-    });
-  }
-  if (kind === 'carboxylic-acid') {
-    return nodes.some(c => {
-      if (c.el !== 'C') return false;
-      const nb = neighborsOf(c.id);
-      const hasDoubleO = nb.some(x => x.node.el === 'O' && x.edge.type === 'double');
-      const hasOH = nb.some(x => x.node.el === 'O' && x.edge.type === 'single' && neighborsOf(x.node.id).length === 1);
-      return hasDoubleO && hasOH;
-    });
-  }
-  if (kind === 'ester') {
-    return nodes.some(c => {
-      if (c.el !== 'C') return false;
-      const nb = neighborsOf(c.id);
-      const hasDoubleO = nb.some(x => x.node.el === 'O' && x.edge.type === 'double');
-      const hasBridgeO = nb.some(x => x.node.el === 'O' && x.edge.type === 'single' && neighborsOf(x.node.id).some(y => y.node.id !== c.id && y.node.el === 'C'));
-      return hasDoubleO && hasBridgeO;
-    });
-  }
-  if (kind === 'triester') {
-    const esterCs = nodes.filter(c => {
-      if (c.el !== 'C') return false;
-      const nb = neighborsOf(c.id);
-      const hasDoubleO = nb.some(x => x.node.el === 'O' && x.edge.type === 'double');
-      const hasBridgeO = nb.some(x => x.node.el === 'O' && x.edge.type === 'single' && neighborsOf(x.node.id).some(y => y.node.id !== c.id && y.node.el === 'C'));
-      return hasDoubleO && hasBridgeO;
-    });
-    return esterCs.length === 3;
-  }
-  if (kind === 'dipeptide' || kind === 'tripeptide') {
-    const peptideBonds = nodes.filter(c => {
-      if (c.el !== 'C') return false;
-      const nb = neighborsOf(c.id);
-      const hasDoubleO = nb.some(x => x.node.el === 'O' && x.edge.type === 'double');
-      const hasAmideN = nb.some(x => x.node.el === 'N' && x.edge.type === 'single' && neighborsOf(x.node.id).length >= 2);
-      return hasDoubleO && hasAmideN;
-    }).length;
-    const hasCOOH = nodes.some(c => {
-      if (c.el !== 'C') return false;
-      const nb = neighborsOf(c.id);
-      return nb.some(x => x.node.el === 'O' && x.edge.type === 'double') &&
-        nb.some(x => x.node.el === 'O' && x.edge.type === 'single' && neighborsOf(x.node.id).length === 1);
-    });
-    const hasFreeNH2 = nodes.some(n => n.el === 'N' && neighborsOf(n.id).length === 1);
-    const reqBonds = kind === 'dipeptide' ? 1 : 2;
-    return peptideBonds === reqBonds && hasCOOH && hasFreeNH2;
-  }
-  if (kind === 'alpha-amino-acid') {
-    return nodes.some(c1 => {
-      if (c1.el !== 'C') return false;
-      const nb1 = neighborsOf(c1.id);
-      const hasDoubleO = nb1.some(x => x.node.el === 'O' && x.edge.type === 'double');
-      const hasOH = nb1.some(x => x.node.el === 'O' && x.edge.type === 'single' && neighborsOf(x.node.id).length === 1);
-      if (!hasDoubleO || !hasOH) return false;
-      const alphaC = nb1.find(x => x.node.el === 'C' && x.edge.type === 'single');
-      if (!alphaC) return false;
-      return neighborsOf(alphaC.node.id).some(y => y.node.el === 'N' && y.edge.type === 'single' && neighborsOf(y.node.id).length === 1);
-    });
-  }
-  return true;
-}
-
-export default function IsomerGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
   const [chIdx, setChIdx] = useState(0);
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
-  const [bondStart, setBondStart] = useState(null);
-  const [dragging, setDragging] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [tool, setTool] = useState('select');
+  const [lockValence, setLockValence] = useState(true);
+  const [pendingFrom, setPendingFrom] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [draggingNode, setDraggingNode] = useState(null);
+  const [placePos, setPlacePos] = useState(null);
+  const [dragToolPreview, setDragToolPreview] = useState(null);
   const [found, setFound] = useState([]);
   const [msg, setMsg] = useState(null);
+  const [showHint, setShowHint] = useState(false);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredSigs, setScoredSigs] = useState(() => new Set());
+  const [scoredNamedIds, setScoredNamedIds] = useState(() => new Set());
+
+  // Đề nhanh giáo viên trong Tab 2
+  const [teacherPromptDraft, setTeacherPromptDraft] = useState('');
+  const [activeCustomPrompt, setActiveCustomPrompt] = useState('');
+
   const timer = useGameTimer(300);
   const canvasRef = useRef(null);
+  const svgElRef = useRef(null);
+  const panDragRef = useRef(null);
+  const [canvasBase, setCanvasBase] = useState({ w: 600, h: 420 });
 
-  useEffect(() => { setChIdx(0); setNodes([]); setEdges([]); setFound([]); setMsg(null); }, [items.length]);
-  const ch = items[chIdx % Math.max(1, items.length)];
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 60 && r.height > 60) {
+        setCanvasBase({ w: Math.round(r.width), h: Math.round(r.height) });
+      }
+    };
+    syncSize();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncSize);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, [activeTab]);
 
-  if (!ch) return <EmptyFilterState onReset={onResetFilter} />;
+  const zoomPan = useSvgZoomPan({
+    baseWidth: canvasBase.w,
+    baseHeight: canvasBase.h,
+    svgRef: svgElRef,
+    wheelTargetRef: canvasRef,
+  });
 
-  const resetChallenge = (i) => { setChIdx(i); setNodes([]); setEdges([]); setBondStart(null); setFound([]); setMsg(null); };
-  const addAtom = (el) => {
+  // Đồng bộ filter khối & bài học từ App (Sidebar / URL)
+  useEffect(() => {
+    if (lockedGrade !== null && lockedGrade !== undefined) {
+      setLocalGrade(String(lockedGrade));
+    } else {
+      setLocalGrade(gradeFilter || 'all');
+    }
+  }, [lockedGrade, gradeFilter]);
+
+  useEffect(() => {
+    setLocalLesson(lessonFilter || 'all');
+  }, [lessonFilter]);
+
+  const effectiveGrade = lockedGrade !== null && lockedGrade !== undefined ? String(lockedGrade) : localGrade;
+
+  // Khả dụng các khối có phần hữu cơ được phép xem
+  const gradeOptions = useMemo(() => {
+    if (lockedGrade !== null && lockedGrade !== undefined) return [];
+    return ISOMER_GRADES.filter(
+      (g) => g.id === 'all' || (allowedGrades.includes(Number(g.id)) && [9, 11, 12].includes(Number(g.id))),
+    );
+  }, [lockedGrade, allowedGrades]);
+
+  // Danh sách bài học tầng 2 từ curriculumKNTT.js
+  const lessonGroups = useMemo(() => {
+    const gradesToLoad =
+      effectiveGrade !== 'all'
+        ? [Number(effectiveGrade)].filter((g) => [9, 11, 12].includes(g))
+        : [9, 11, 12].filter((g) => allowedGrades.includes(g));
+
+    const itemCountByLesson = {};
+    items.forEach((it) => {
+      if (it.lesson) {
+        itemCountByLesson[it.lesson] = (itemCountByLesson[it.lesson] || 0) + 1;
+      }
+    });
+
+    return gradesToLoad
+      .map((g) => {
+        const organicLessons = getLessonsByGrade(g, { organicOnly: true });
+        return {
+          grade: g,
+          label: g === 9 ? 'THCS 9 · SGK KNTT' : `Lớp ${g} · SGK KNTT`,
+          lessons: organicLessons.map((l) => ({
+            ...l,
+            count: itemCountByLesson[l.id] || 0,
+          })),
+        };
+      })
+      .filter((grp) => grp.lessons.length > 0);
+  }, [effectiveGrade, allowedGrades, items]);
+
+  // Lọc danh sách bài tập theo tầng 1 (khối) và tầng 2 (bài học)
+  const filteredItems = useMemo(() => {
+    return items.filter((it) => {
+      if (effectiveGrade !== 'all' && String(it.grade) !== effectiveGrade) return false;
+      if (localLesson !== 'all' && it.lesson !== localLesson) return false;
+      return true;
+    });
+  }, [items, effectiveGrade, localLesson]);
+
+  // Ở Tab 2 ưu tiên các bài có exactMatch hoặc tất cả bài đã lọc
+  const activeList = useMemo(() => {
+    if (activeTab !== 'draw-name') return filteredItems;
+    const named = filteredItems.filter((it) => it.exactMatch || it.substanceName);
+    return named.length > 0 ? named : filteredItems;
+  }, [filteredItems, activeTab]);
+
+  const itemsKey = useMemo(() => activeList.map((it) => it.id).join('|'), [activeList]);
+
+  useEffect(() => {
+    setChIdx(0);
+    setNodes([]);
+    setEdges([]);
+    setHistory([]);
+    setPendingFrom(null);
+    setSelected(null);
+    setPlacePos(null);
+    setFound([]);
+    setMsg(null);
+    setShowHint(false);
+    setActiveCustomPrompt('');
+  }, [itemsKey, activeTab]);
+
+  const ch = activeList[chIdx % Math.max(1, activeList.length)];
+  const isExpandedMode = ch?.grade === 9;
+  const isSkeletal = !isExpandedMode && displayStyle === 'skeletal';
+
+  const handleTier1GradeSelect = (gId) => {
+    if (lockedGrade !== null && lockedGrade !== undefined) return;
+    setLocalGrade(gId);
+    setLocalLesson('all');
+    if (onGradeChange) onGradeChange(gId);
+    if (onLessonChange) onLessonChange('all');
     playSound('click', soundEnabled);
-    const rect = canvasRef.current?.getBoundingClientRect();
-    setNodes(p => [...p, { id: `ct_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, el, x: 85 + (p.length * 76) % Math.max(240, (rect?.width || 460) - 130), y: 125 + (p.length % 2) * 65 }]);
+  };
+
+  const handleTier2LessonSelect = (lId) => {
+    setLocalLesson(lId);
+    if (onLessonChange) onLessonChange(lId);
+    playSound('click', soundEnabled);
+  };
+
+  const pushHistory = useCallback((n, e) => {
+    setHistory((prev) => [...prev.slice(-20), { nodes: n, edges: e }]);
+  }, []);
+
+  const deleteSelected = useCallback(() => {
+    if (!selected) return;
+    pushHistory(nodes, edges);
+    if (selected.kind === 'node') {
+      setNodes((p) => p.filter((n) => n.id !== selected.id));
+      setEdges((p) => p.filter((e) => e.from !== selected.id && e.to !== selected.id));
+    } else {
+      setEdges((p) => p.filter((e) => e.id !== selected.id));
+    }
+    setSelected(null);
+    setPendingFrom(null);
+    setMsg(null);
+    playSound('click', soundEnabled);
+  }, [selected, nodes, edges, pushHistory, soundEnabled]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape') {
+        setPendingFrom(null);
+        setSelected(null);
+        setPlacePos(null);
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selected && activeTab !== 'sandbox') {
+        e.preventDefault();
+        deleteSelected();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected, deleteSelected, activeTab]);
+
+  const resetChallenge = (i) => {
+    setChIdx(i);
+    setNodes([]);
+    setEdges([]);
+    setHistory([]);
+    setPendingFrom(null);
+    setSelected(null);
+    setPlacePos(null);
+    setFound([]);
+    setMsg(null);
+    setShowHint(false);
+    setActiveCustomPrompt('');
+    zoomPan.fitView();
+  };
+
+  const handleApplyTeacherPrompt = (e) => {
+    e.preventDefault();
+    const q = teacherPromptDraft.trim();
+    if (!q) {
+      setActiveCustomPrompt('');
+      return;
+    }
+    const lower = q.toLowerCase();
+    const matchedIdx = activeList.findIndex(
+      (it) =>
+        it.substanceName?.toLowerCase() === lower ||
+        it.title?.toLowerCase().includes(lower) ||
+        it.formula?.toLowerCase() === lower,
+    );
+    if (matchedIdx >= 0) {
+      resetChallenge(matchedIdx);
+      setActiveCustomPrompt(q);
+      setMsg({ ok: true, text: `Đã khớp chất "${activeList[matchedIdx].substanceName || activeList[matchedIdx].title}" trong ngân hàng để chấm tự động.` });
+    } else {
+      setNodes([]);
+      setEdges([]);
+      setMsg(null);
+      setActiveCustomPrompt(q);
+    }
+    playSound('click', soundEnabled);
+  };
+
+  const addAtom = (el, xOverride, yOverride) => {
+    playSound('click', soundEnabled);
+    const vcx = zoomPan.panX + zoomPan.viewW / 2;
+    const vcy = zoomPan.panY + zoomPan.viewH / 2;
+    const angle = (nodes.length * 1.15) % (Math.PI * 2);
+    const r = nodes.length === 0 ? 0 : 72 + (nodes.length % 3) * 28;
+    const x = Math.round(xOverride ?? placePos?.x ?? (vcx + Math.cos(angle) * r));
+    const y = Math.round(yOverride ?? placePos?.y ?? (vcy + Math.sin(angle) * r));
+    pushHistory(nodes, edges);
+    const nn = { id: `ct_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, el, x, y };
+    setNodes((p) => [...p, nn]);
+    setSelected({ kind: 'node', id: nn.id });
+    setPlacePos(null);
     setMsg(null);
   };
 
-  const getBondSum = (id) => edges.reduce((s, e) => (e.from === id || e.to === id ? s + getBondOrder(e.type) : s), 0);
+  const addQuickBenzeneRing = () => {
+    const vcx = zoomPan.panX + zoomPan.viewW / 2;
+    const vcy = zoomPan.panY + zoomPan.viewH / 2;
+    const cx = placePos?.x ?? Math.round(vcx);
+    const cy = placePos?.y ?? Math.round(vcy);
+    const tpl = createBenzeneRingTemplate(cx, cy, null, nodes, edges, { w: canvasBase.w, h: canvasBase.h });
+    pushHistory(nodes, edges);
+    setNodes((p) => [...p, ...tpl.newNodes]);
+    setEdges((p) => [...p, ...tpl.newEdges]);
+    setPlacePos(null);
+    setSelected(null);
+    setMsg(null);
+    playSound('snap', soundEnabled);
+  };
+
   const stats = countBondStats(edges);
 
-  const handleNodeClick = (e, node) => {
-    e.stopPropagation();
-    if (!bondStart) setBondStart(node.id);
-    else if (bondStart === node.id) setBondStart(null);
-    else {
-      playSound('snap', soundEnabled);
-      const ex = edges.find(ed => (ed.from === bondStart && ed.to === node.id) || (ed.to === bondStart && ed.from === node.id));
-      const cycle = ['single', 'double', 'triple'];
-      if (ex) {
-        const i = cycle.indexOf(ex.type);
-        if (i === cycle.length - 1) setEdges(p => p.filter(ed => ed.id !== ex.id));
-        else setEdges(p => p.map(ed => ed.id === ex.id ? { ...ed, from: bondStart, to: node.id, type: cycle[i + 1] } : ed));
-      } else {
-        setEdges(p => [...p, { id: `ce_${Date.now()}`, from: bondStart, to: node.id, type: 'single' }]);
+  const upsertEdge = (fromId, toId, type) => {
+    const ex = edges.find((ed) => (ed.from === fromId && ed.to === toId) || (ed.to === fromId && ed.from === toId));
+    const otherEdges = edges.filter((ed) => ed.id !== ex?.id);
+    const fromNode = nodes.find((n) => n.id === fromId);
+    const toNode = nodes.find((n) => n.id === toId);
+    if (lockValence) {
+      const check = validateOrganicBondQuota(fromNode, toNode, type, otherEdges);
+      if (!check.ok) {
+        playSound('wrong', soundEnabled);
+        setMsg({ ok: false, text: check.reason });
+        return false;
       }
-      setBondStart(null); setMsg(null);
     }
+    pushHistory(nodes, edges);
+    if (ex) {
+      setEdges(edges.map((ed) => (ed.id === ex.id ? { ...ed, from: fromId, to: toId, type } : ed)));
+      setSelected({ kind: 'edge', id: ex.id });
+    } else {
+      const ne = { id: `ce_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, from: fromId, to: toId, type };
+      setEdges([...edges, ne]);
+      setSelected({ kind: 'edge', id: ne.id });
+    }
+    playSound('snap', soundEnabled);
+    setMsg(null);
+    return true;
+  };
+
+  const removeNodeById = (nodeId) => {
+    pushHistory(nodes, edges);
+    setNodes((p) => p.filter((n) => n.id !== nodeId));
+    setEdges((p) => p.filter((e) => e.from !== nodeId && e.to !== nodeId));
+    if (selected?.id === nodeId) setSelected(null);
+    if (pendingFrom === nodeId) setPendingFrom(null);
+    playSound('click', soundEnabled);
+    setMsg(null);
+  };
+
+  const removeEdgeById = (edgeId) => {
+    pushHistory(nodes, edges);
+    setEdges((p) => p.filter((e) => e.id !== edgeId));
+    if (selected?.id === edgeId) setSelected(null);
+    playSound('click', soundEnabled);
+    setMsg(null);
+  };
+
+  const handleNodePointerDown = (e, node) => {
+    if (e.button === 1 || zoomPan.spacePressed) {
+      e.stopPropagation();
+      panDragRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        moved: true,
+      };
+      return;
+    }
+    e.stopPropagation();
+    if (e.button === 2) return;
+    setPlacePos(null);
+
+    if (tool === 'eraser') {
+      removeNodeById(node.id);
+      return;
+    }
+
+    if (['single', 'double', 'triple'].includes(tool) && !e.shiftKey) {
+      if (!pendingFrom) {
+        if (lockValence) {
+          const maxV = getOrganicValence(node.el);
+          const req = getBondOrder(tool);
+          if (maxV < req) {
+            playSound('wrong', soundEnabled);
+            setSelected({ kind: 'node', id: node.id });
+            setMsg({ ok: false, text: `Nguyên tử ${node.el} hóa trị ${maxV}, không thể tạo liên kết bậc ${req}!` });
+            return;
+          }
+        }
+        setPendingFrom(node.id);
+        setSelected({ kind: 'node', id: node.id });
+        playSound('click', soundEnabled);
+      } else if (pendingFrom === node.id) {
+        setPendingFrom(null);
+      } else {
+        upsertEdge(pendingFrom, node.id, tool);
+        setPendingFrom(null);
+      }
+      return;
+    }
+
+    setSelected({ kind: 'node', id: node.id });
+    const worldPt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+    setDraggingNode({
+      id: node.id,
+      offsetX: worldPt.x - node.x,
+      offsetY: worldPt.y - node.y,
+      origNodes: nodes,
+      origEdges: edges,
+      moved: false,
+    });
+  };
+
+  const handleEdgePointerDown = (e, edge) => {
+    e.stopPropagation();
+    if (e.button === 2) return;
+    setPlacePos(null);
+    setPendingFrom(null);
+
+    if (tool === 'eraser') {
+      removeEdgeById(edge.id);
+      return;
+    }
+    if (['single', 'double', 'triple'].includes(tool)) {
+      upsertEdge(edge.from, edge.to, tool);
+      return;
+    }
+    setSelected({ kind: 'edge', id: edge.id });
+  };
+
+  const handleEdgeDoubleClick = (e, edge) => {
+    e.stopPropagation();
+    if (tool === 'eraser') return;
+    const n1 = nodes.find((n) => n.id === edge.from);
+    const n2 = nodes.find((n) => n.id === edge.to);
+    const otherEdges = edges.filter((ed) => ed.id !== edge.id);
+    const ord = ['single', 'double', 'triple'];
+    const curIdx = ord.indexOf(edge.type);
+    let chosen = ord[(curIdx + 1) % ord.length];
+    if (lockValence) {
+      let valid = null;
+      for (let step = 1; step <= ord.length; step++) {
+        const cand = ord[(curIdx + step) % ord.length];
+        if (validateOrganicBondQuota(n1, n2, cand, otherEdges).ok) {
+          valid = cand;
+          break;
+        }
+      }
+      if (!valid) {
+        playSound('wrong', soundEnabled);
+        setMsg({ ok: false, text: `Không thể đổi bậc liên kết giữa ${n1?.el} và ${n2?.el} vì đã chạm hóa trị tối đa!` });
+        return;
+      }
+      chosen = valid;
+    }
+    pushHistory(nodes, edges);
+    setEdges((p) => p.map((ed) => (ed.id === edge.id ? { ...ed, type: chosen } : ed)));
+    setSelected({ kind: 'edge', id: edge.id });
+    playSound('snap', soundEnabled);
+    setMsg(null);
   };
 
   const handleSubmit = () => {
-    if (!nodes.length) return;
-    const over = nodes.find(n => getBondSum(n.id) > getOrganicValence(n.el));
-    if (over) { playSound('wrong', soundEnabled); return setMsg({ ok: false, text: `Nguyên tử ${over.el} vượt hóa trị (${getOrganicValence(over.el)})!` }); }
-    const vis = new Set([nodes[0].id]), q = [nodes[0].id];
+    if (!nodes.length || !ch) return;
+    const over = nodes.find((n) => getBondSum(n.id, edges) > getOrganicValence(n.el));
+    if (over) {
+      playSound('wrong', soundEnabled);
+      return setMsg({ ok: false, text: `Nguyên tử ${over.el} vượt hóa trị (${getOrganicValence(over.el)})!` });
+    }
+
+    const vis = new Set([nodes[0].id]);
+    const q = [nodes[0].id];
     while (q.length) {
       const cur = q.shift();
-      edges.forEach(e => { const nxt = e.from === cur ? e.to : e.to === cur ? e.from : null; if (nxt && !vis.has(nxt)) { vis.add(nxt); q.push(nxt); } });
+      edges.forEach((e) => {
+        const nxt = e.from === cur ? e.to : e.to === cur ? e.from : null;
+        if (nxt && !vis.has(nxt)) {
+          vis.add(nxt);
+          q.push(nxt);
+        }
+      });
     }
-    if (vis.size !== nodes.length) { playSound('wrong', soundEnabled); return setMsg({ ok: false, text: 'Phân tử phải nối liền thành một khối thống nhất!' }); }
-    if (ch.acyclic && edges.length >= nodes.length) { playSound('wrong', soundEnabled); return setMsg({ ok: false, text: 'Bài này chỉ tính đồng phân mạch hở (không tạo vòng)!' }); }
-
-    const cC = nodes.filter(n => n.el === 'C').length;
-    const oC = nodes.filter(n => n.el === 'O').length;
-    const nC = nodes.filter(n => n.el === 'N').length;
-    const hC = nodes.reduce((s, n) => s + (getOrganicValence(n.el) - getBondSum(n.id)), 0);
-    if (cC !== ch.C || oC !== ch.O || nC !== (ch.N || 0) || hC !== ch.H) {
+    if (vis.size !== nodes.length) {
       playSound('wrong', soundEnabled);
-      return setMsg({ ok: false, text: `Công thức hiện tại là C${cC}H${hC}${oC ? `O${oC}` : ''}${nC ? `N${nC}` : ''}, chưa khớp ${ch.formula}!` });
+      return setMsg({ ok: false, text: 'Phân tử phải nối liền thành một khối thống nhất (không để nguyên tử đứng rời)!' });
     }
-    if (ch.requireGroup && !hasRequiredFunctionalGroup(ch.requireGroup, nodes, edges)) {
+
+    // Kiểm tra chế độ đề tự nhập của Giáo viên (không trùng tên chất nào trong DB)
+    const isUnmatchedTeacherPrompt =
+      activeTab === 'draw-name' &&
+      activeCustomPrompt &&
+      !activeList.some(
+        (it) =>
+          it.id === ch.id &&
+          (it.substanceName?.toLowerCase() === activeCustomPrompt.toLowerCase() ||
+            it.title?.toLowerCase().includes(activeCustomPrompt.toLowerCase()) ||
+            it.formula?.toLowerCase() === activeCustomPrompt.toLowerCase()),
+      );
+
+    if (isUnmatchedTeacherPrompt) {
+      const under = isExpandedMode ? nodes.find((n) => getBondSum(n.id, edges) < getOrganicValence(n.el)) : null;
+      if (under) {
+        playSound('wrong', soundEnabled);
+        return setMsg({ ok: false, text: `Nguyên tử ${under.el} chưa đủ hóa trị (${getBondSum(under.id, edges)}/${getOrganicValence(under.el)})!` });
+      }
+      playSound('correct', soundEnabled);
+      return setMsg({ ok: true, text: `Cấu tạo cho đề "${activeCustomPrompt}" hợp lệ về mặt hóa trị và nối liền khối!` });
+    }
+
+    if (ch.acyclic && edges.length >= nodes.length) {
+      playSound('wrong', soundEnabled);
+      return setMsg({ ok: false, text: 'Bài này chỉ tính cấu tạo mạch hở (không tạo vòng)!' });
+    }
+
+    const cC = nodes.filter((n) => n.el === 'C').length;
+    const oC = nodes.filter((n) => n.el === 'O').length;
+    const nC = nodes.filter((n) => n.el === 'N').length;
+    const clC = nodes.filter((n) => n.el === 'Cl').length;
+    const brC = nodes.filter((n) => n.el === 'Br').length;
+    const hC = isExpandedMode
+      ? nodes.filter((n) => n.el === 'H').length
+      : nodes.reduce((s, n) => s + (getOrganicValence(n.el) - getBondSum(n.id, edges)), 0);
+
+    const reqO = ch.O || 0;
+    const reqN = ch.N || 0;
+    const reqCl = ch.Cl || 0;
+    const reqBr = ch.Br || 0;
+
+    if (cC !== ch.C || oC !== reqO || nC !== reqN || clC !== reqCl || brC !== reqBr || hC !== ch.H) {
       playSound('wrong', soundEnabled);
       return setMsg({
         ok: false,
-        text: ch.requireGroup === 'alcohol'
-          ? 'Chưa đúng nhóm chức ALCOHOL (–OH gắn vào C)! Tránh chèn O vào giữa 2 C (ether).'
-          : ch.requireGroup === 'alkyne'
-          ? 'Chưa đúng ALKYNE — phân tử phải chứa 1 liên kết ba C≡C!'
-          : ch.requireGroup === 'cis-trans-but2ene'
-          ? 'Chưa đúng but-2-ene! Liên kết đôi C=C phải nằm giữa mạch (CH₃–CH=CH–CH₃) mới có đồng phân cis–trans.'
-          : ch.requireGroup === 'arene'
-          ? 'Chưa có vòng benzene 6 cạnh (3 liên kết đôi xen kẽ 3 liên kết đơn)!'
-          : ch.requireGroup === 'phenol'
-          ? 'Chưa đúng cấu tạo Phenol — nhóm –OH phải gắn trực tiếp vào vòng benzene 6 cạnh (3 nối đôi xen kẽ)!'
-          : ch.requireGroup === 'carbonyl'
-          ? 'Chưa đúng hợp chất CARBONYL — phân tử phải chứa liên kết đôi C=O (aldehyde hoặc ketone)!'
-          : ch.requireGroup === 'carboxylic-acid'
-          ? 'Chưa đúng nhóm chức CARBOXYLIC ACID (–COOH gồm 1 nối đôi C=O và 1 nhóm –OH)!'
-          : ch.requireGroup === 'ester'
-          ? 'Chưa đúng nhóm chức ESTER (–COO– gắn 2 gốc C)! Kiểm tra lại để tránh vẽ nhầm carboxylic acid.'
-          : ch.requireGroup === 'triester'
-          ? 'Chưa đủ 3 nhóm chức ESTER gắn trên khung 3C của glycerol (–O–CH=O)!'
-          : ch.requireGroup === 'dipeptide'
-          ? 'Chưa đúng DIPEPTIDE — cần 1 liên kết peptide (–CO–NH–), 1 đầu –NH₂ và 1 đầu –COOH!'
-          : ch.requireGroup === 'tripeptide'
-          ? 'Chưa đúng TRIPEPTIDE — cần đủ 2 liên kết peptide (–CO–NH–), 1 đầu –NH₂ và 1 đầu –COOH!'
-          : 'Chưa đúng cấu tạo α-amino acid (nhóm –NH₂ phải gắn vào Cα ngay cạnh nhóm –COOH)!'
+        text: isExpandedMode
+          ? `CTCT khai triển hiện có ${cC} C, ${hC} H${reqO || oC ? `, ${oC} O` : ''}${reqN || nC ? `, ${nC} N` : ''}${reqCl || clC ? `, ${clC} Cl` : ''}${reqBr || brC ? `, ${brC} Br` : ''} — cần đặt đủ ${ch.C} C, ${ch.H} H${reqO ? `, ${reqO} O` : ''}${reqN ? `, ${reqN} N` : ''}${reqCl ? `, ${reqCl} Cl` : ''}${reqBr ? `, ${reqBr} Br` : ''} cho ${ch.formula}!`
+          : `Công thức hiện tại là C${cC}H${hC}${oC ? `O${oC}` : ''}${nC ? `N${nC}` : ''}${clC ? `Cl${clC}` : ''}${brC ? `Br${brC}` : ''}, chưa khớp ${ch.formula}!`,
       });
     }
+
+    if (isExpandedMode) {
+      const under = nodes.find((n) => getBondSum(n.id, edges) < getOrganicValence(n.el));
+      if (under) {
+        const used = getBondSum(under.id, edges);
+        const reqV = getOrganicValence(under.el);
+        playSound('wrong', soundEnabled);
+        return setMsg({
+          ok: false,
+          text: `Nguyên tử ${under.el} chưa đủ hóa trị (hiện có ${used}/${reqV} gạch liên kết)! Hãy nối thêm liên kết cho đủ C=4, O=2, H/Cl=1.`,
+        });
+      }
+    }
+
+    if (ch.requireGroup && !hasRequiredFunctionalGroup(ch.requireGroup, nodes, edges)) {
+      playSound('wrong', soundEnabled);
+      return setMsg({ ok: false, text: getFunctionalGroupErrorMessage(ch.requireGroup) });
+    }
+
     const sig = computeCanonicalSignature(nodes, edges);
-    if (found.some(f => f.sig === sig)) { playSound('wrong', soundEnabled); return setMsg({ ok: false, text: 'Đồng phân này đã tìm được rồi (chỉ xoay góc khác)!' }); }
-    playSound('correct', soundEnabled); setLocalScore(s => s + 20); onScore(20, true);
-    const nf = [...found, { sig }]; setFound(nf);
-    setMsg({ ok: true, text: nf.length === ch.target ? `Xuất sắc! Đã hoàn thành đủ ${ch.target}/${ch.target} cấu tạo của ${ch.formula}!` : `Đã lưu đồng phân #${nf.length}/${ch.target}!` });
+
+    // Tab 2: Chấm khớp chính xác chất mục tiêu theo tên
+    if (activeTab === 'draw-name') {
+      if (ch.exactMatch && ch.sample) {
+        const sampleGraph = ch.sample();
+        const targetSig = computeCanonicalSignature(sampleGraph.nodes, sampleGraph.edges);
+        if (sig !== targetSig) {
+          playSound('wrong', soundEnabled);
+          return setMsg({
+            ok: false,
+            text: diagnoseStructureMismatch(nodes, edges, sampleGraph.nodes, sampleGraph.edges),
+          });
+        }
+      }
+      playSound('correct', soundEnabled);
+      if (!scoredNamedIds.has(ch.id)) {
+        setScoredNamedIds((prev) => new Set(prev).add(ch.id));
+        setLocalScore((s) => s + 25);
+        onScore(25, true);
+      }
+      return setMsg({
+        ok: true,
+        text: `Chính xác! Bạn đã vẽ đúng cấu tạo của ${ch.substanceName || ch.title} (${ch.formula})!`,
+      });
+    }
+
+    // Tab 1: Tìm đồng phân
+    if (found.some((f) => f.sig === sig)) {
+      playSound('wrong', soundEnabled);
+      return setMsg({ ok: false, text: 'Cấu tạo này đã tìm được rồi (chỉ xoay góc khác)!' });
+    }
+    playSound('correct', soundEnabled);
+    const scoreKey = `${ch.id}::${sig}`;
+    if (!scoredSigs.has(scoreKey)) {
+      setScoredSigs((prev) => new Set(prev).add(scoreKey));
+      setLocalScore((s) => s + 20);
+      onScore(20, true);
+    }
+    const nf = [...found, { sig }];
+    setFound(nf);
+    setMsg({
+      ok: true,
+      text:
+        nf.length === ch.target
+          ? `Xuất sắc! Đã hoàn thành đủ ${ch.target}/${ch.target} cấu tạo của ${ch.formula}!`
+          : `Đã lưu đồng phân #${nf.length}/${ch.target}!`,
+    });
   };
 
-  const getLabel = (n) => {
-    const h = getOrganicValence(n.el) - getBondSum(n.id);
-    if (h < 0) return `${n.el}!`;
-    if (h === 0) return n.el;
-    if (n.el === 'O') return 'OH';
-    return h === 1 ? `${n.el}H` : `${n.el}H${h === 2 ? '₂' : h === 3 ? '₃' : '₄'}`;
+  const renderEdge = (edge) => {
+    const n1 = nodes.find((n) => n.id === edge.from);
+    const n2 = nodes.find((n) => n.id === edge.to);
+    if (!n1 || !n2) return null;
+    const dx = n2.x - n1.x;
+    const dy = n2.y - n1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const px = -uy;
+    const py = ux;
+
+    const lbl1 = getCondensedAtomLabel(n1, edges, { isExpanded: isExpandedMode, isSkeletal });
+    const lbl2 = getCondensedAtomLabel(n2, edges, { isExpanded: isExpandedMode, isSkeletal });
+    const r1 = lbl1 === '' ? 2 : isExpandedMode && n1.el === 'H' ? 16 : 21;
+    const r2 = lbl2 === '' ? 2 : isExpandedMode && n2.el === 'H' ? 16 : 21;
+    const x1 = n1.x + ux * r1;
+    const y1 = n1.y + uy * r1;
+    const x2 = n2.x - ux * r2;
+    const y2 = n2.y - uy * r2;
+
+    const blockedByMid = nodes.some((m) => {
+      if (m.id === n1.id || m.id === n2.id) return false;
+      const t = ((m.x - n1.x) * dx + (m.y - n1.y) * dy) / (len * len);
+      if (t <= 0.14 || t >= 0.86) return false;
+      return Math.hypot(m.x - (n1.x + t * dx), m.y - (n1.y + t * dy)) < 24;
+    });
+
+    const isSel = selected?.kind === 'edge' && selected.id === edge.id;
+    const stroke = isSel ? '#E84A27' : '#1B263B';
+    const order = getBondOrder(edge.type);
+    const offsets = order === 1 ? [0] : order === 2 ? [-4.2, 4.2] : [-5.8, 0, 5.8];
+    const strokeW = order === 1 ? 3.2 : order === 2 ? 2.7 : 2.3;
+    const curveAmp = blockedByMid ? 76 : 0;
+    const mx = (x1 + x2) / 2 + px * curveAmp;
+    const my = (y1 + y2) / 2 + py * curveAmp;
+
+    return (
+      <g
+        key={edge.id}
+        onPointerDown={(e) => handleEdgePointerDown(e, edge)}
+        onDoubleClick={(e) => handleEdgeDoubleClick(e, edge)}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          removeEdgeById(edge.id);
+        }}
+        className="cursor-pointer"
+      >
+        {blockedByMid ? (
+          <path d={`M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`} fill="none" stroke={isSel ? '#FED7AA' : 'transparent'} strokeWidth={18} strokeLinecap="round" />
+        ) : (
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={isSel ? '#FED7AA' : 'transparent'} strokeWidth={18} strokeLinecap="round" />
+        )}
+        {offsets.map((off, idx) =>
+          blockedByMid ? (
+            <path
+              key={idx}
+              d={`M ${x1 + px * off} ${y1 + py * off} Q ${mx + px * off} ${my + py * off} ${x2 + px * off} ${y2 + py * off}`}
+              fill="none"
+              stroke={stroke}
+              strokeWidth={strokeW}
+              strokeLinecap="round"
+            />
+          ) : (
+            <line
+              key={idx}
+              x1={x1 + px * off}
+              y1={y1 + py * off}
+              x2={x2 + px * off}
+              y2={y2 + py * off}
+              stroke={stroke}
+              strokeWidth={strokeW}
+              strokeLinecap="round"
+            />
+          ),
+        )}
+      </g>
+    );
   };
+
+  // Thanh 3 Tab + Bộ lọc 2 tầng
+  const renderTopControls = () => (
+    <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          {MODE_TABS.map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(id);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+                  active ? 'bg-[#E84A27] text-white shadow-xs' : 'text-slate-700 hover:bg-white'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" /> {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {activeTab !== 'sandbox' && (
+          <div className="text-xs font-semibold text-slate-500">
+            Đang lọc: <b className="text-[#1B263B]">{activeList.length}</b> bài tập
+          </div>
+        )}
+      </div>
+
+      {activeTab !== 'sandbox' && (
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          {/* Tầng 1: Khối lớp (ẩn khi lockedGrade !== null) */}
+          {gradeOptions.length > 0 && (
+            <div className="flex items-center gap-1 flex-wrap" data-testid="isomer-grade-filter">
+              <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
+                <Filter className="w-3 h-3" /> Khối:
+              </span>
+              {gradeOptions.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => handleTier1GradeSelect(g.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                    effectiveGrade === g.id
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Tầng 2: Bài học theo KNTT 2018 */}
+          <div className="flex items-center gap-1.5 flex-1 min-w-[230px]">
+            <span className="text-[11px] font-extrabold uppercase text-slate-400 shrink-0 flex items-center gap-1">
+              <BookOpen className="w-3 h-3" /> Bài học:
+            </span>
+            <select
+              data-testid="isomer-lesson-filter"
+              value={localLesson}
+              onChange={(e) => handleTier2LessonSelect(e.target.value)}
+              className="flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer max-w-[360px]"
+            >
+              <option value="all">Tất cả bài học Hữu cơ ({items.filter((it) => effectiveGrade === 'all' || String(it.grade) === effectiveGrade).length} bài)</option>
+              {lessonGroups.map((grp) => (
+                <optgroup key={grp.grade} label={grp.label}>
+                  {grp.lessons.map((les) => (
+                    <option key={les.id} value={les.id}>
+                      {les.code}: {les.title} ({les.count} mẫu)
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  if (activeTab === 'sandbox') {
+    return (
+      <div className="space-y-4">
+        {renderTopControls()}
+        <IsomerFreeDraw
+          gradeFilter={effectiveGrade}
+          lockedGrade={lockedGrade}
+          teacherMode={teacherMode}
+          soundEnabled={soundEnabled}
+        />
+        <QuickGuideCard
+          steps={[
+            'Lớp 9 (CTCT khai triển): tự đặt đủ nguyên tử C, H, O, Cl và nối đủ hóa trị; huy hiệu góc phải nhắc số liên kết còn thiếu.',
+            'Lớp 11–12 (ChemDraw): chạm trống để đặt nguyên tử hoặc vòng benzen; chạm đỉnh để tự động mọc mạch zig-zag 120° (hoặc 180° khi có nối ba).',
+            'Kéo nối đỉnh A → B để khép vòng kín; chạm trực tiếp lên cạnh nối để xoay vòng đơn → đôi → ba → đơn; chọn Tẩy để xóa nhanh.',
+            'Góc trên bên phải bảng vẽ tự động tính công thức phân tử (Đang vẽ: ...), độ bất bão hòa k và bật cảnh báo đỏ nếu vượt hóa trị.',
+          ]}
+        />
+      </div>
+    );
+  }
+
+  if (!ch) {
+    return (
+      <div className="space-y-4">
+        {renderTopControls()}
+        <div className="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-700">
+            Bài học này chưa có bài tập đồng phân cố định trong bộ lọc hiện tại (thường là bài lý thuyết / ôn tập).
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleTier2LessonSelect('all')}
+              className="bg-[#1B263B] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
+            >
+              Xem tất cả bài học
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('sandbox')}
+              className="bg-[#E84A27] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
+            >
+              Mở Vẽ tự do (Sandbox)
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const lessonMeta = ch.lesson ? findLessonById(ch.lesson) : null;
+  const hudTitle = activeTab === 'draw-name' ? (ch.substanceName || ch.title) : ch.formula;
+  const hudSubtitle = activeTab === 'draw-name' ? ch.formula : `(${found.length}/${ch.target})`;
+
+  const atomPalette = isExpandedMode
+    ? [
+        { el: 'H', sub: 'Hóa trị I' },
+        { el: 'C', sub: 'Hóa trị IV' },
+        ...((ch.O || 0) > 0 ? [{ el: 'O', sub: 'Hóa trị II' }] : []),
+        ...((ch.N || 0) > 0 ? [{ el: 'N', sub: 'Hóa trị III' }] : []),
+        ...((ch.Cl || 0) > 0 ? [{ el: 'Cl', sub: 'Hóa trị I' }] : []),
+        ...((ch.Br || 0) > 0 ? [{ el: 'Br', sub: 'Hóa trị I' }] : []),
+      ]
+    : [
+        { el: 'C', sub: 'Hóa trị IV' },
+        ...((ch.O || 0) > 0 ? [{ el: 'O', sub: 'Hóa trị II' }] : []),
+        ...((ch.N || 0) > 0 ? [{ el: 'N', sub: 'Hóa trị III' }] : []),
+        ...((ch.Cl || 0) > 0 ? [{ el: 'Cl', sub: 'Hóa trị I' }] : []),
+        ...((ch.Br || 0) > 0 ? [{ el: 'Br', sub: 'Hóa trị I' }] : []),
+      ];
+
+  const cPlaced = nodes.filter((n) => n.el === 'C').length;
+  const hPlaced = isExpandedMode
+    ? nodes.filter((n) => n.el === 'H').length
+    : nodes.reduce((s, n) => s + Math.max(0, getOrganicValence(n.el) - getBondSum(n.id, edges)), 0);
+  const oPlaced = nodes.filter((n) => n.el === 'O').length;
+  const nPlaced = nodes.filter((n) => n.el === 'N').length;
+  const clPlaced = nodes.filter((n) => n.el === 'Cl').length;
+  const brPlaced = nodes.filter((n) => n.el === 'Br').length;
+
+  const selectedEdge = selected?.kind === 'edge' ? edges.find((e) => e.id === selected.id) : null;
+  const displayPromptName = activeCustomPrompt || ch.substanceName || ch.title;
 
   return (
     <div className="space-y-4">
+      {renderTopControls()}
+
       <GameHUD
-        label={`Lớp ${ch.grade} • ${getChapterLabel(ch.grade, ch.chapterId)}`}
-        title={ch.formula}
-        subtitle={`(${found.length}/${ch.target})`}
-        timer={timer} score={localScore} streak={globalStreak}
+        label={`Lớp ${ch.grade} • ${lessonMeta ? `${lessonMeta.code}: ${lessonMeta.title}` : getChapterLabel(ch.grade, ch.chapterId)}`}
+        title={hudTitle}
+        subtitle={hudSubtitle}
+        timer={timer}
+        score={localScore}
+        streak={globalStreak}
         selector={
-          <select value={chIdx % items.length} onChange={(e) => resetChallenge(Number(e.target.value))} className="bg-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-2 border border-white/20 outline-none cursor-pointer">
-            {items.map((item, i) => <option key={item.id} value={i} className="text-slate-900">{i + 1}. [L{item.grade}] {item.title}</option>)}
+          <select
+            value={chIdx % activeList.length}
+            onChange={(e) => resetChallenge(Number(e.target.value))}
+            className="bg-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-2 border border-white/20 outline-none cursor-pointer max-w-[260px]"
+          >
+            {activeList.map((item, i) => (
+              <option key={item.id} value={i} className="text-slate-900">
+                {i + 1}. [L{item.grade}] {activeTab === 'draw-name' ? `${item.substanceName || item.title} (${item.formula})` : item.title}
+              </option>
+            ))}
           </select>
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={items} currentIndex={chIdx % items.length} onSelectIndex={resetChallenge} currentItem={ch} />
+      {/* Banner đề bài & Loa TTS ở Tab 2: Yêu cầu vẽ CTCT */}
+      {activeTab === 'draw-name' && (
+        <div className="bg-indigo-50/90 border-2 border-indigo-200 rounded-2xl p-3.5 shadow-xs space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
+                {activeCustomPrompt ? 'Đề Giáo viên yêu cầu vẽ CTCT' : 'Hãy vẽ đúng CTCT của hợp chất sau'}
+              </div>
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <span className="text-xl sm:text-2xl font-black text-[#1B263B]" data-testid="draw-name-prompt">
+                  {displayPromptName}
+                </span>
+                {!activeCustomPrompt && (
+                  <span className="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white text-indigo-700 border border-indigo-200">
+                    {ch.formula}
+                  </span>
+                )}
+              </div>
+              {!activeCustomPrompt && ch.title && (
+                <div className="text-xs text-slate-600 font-medium">{ch.title}</div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              data-testid="draw-name-tts-btn"
+              onClick={() => speakEnglish(displayPromptName)}
+              className="bg-white hover:bg-indigo-600 text-indigo-700 hover:text-white border-2 border-indigo-300 font-extrabold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-xs"
+            >
+              <Volume2 className="w-4 h-4" /> Phát âm tên (TTS)
+            </button>
+          </div>
+
+          {teacherMode && (
+            <form onSubmit={handleApplyTeacherPrompt} className="flex flex-wrap items-center gap-2 pt-2 border-t border-indigo-200/70">
+              <Presentation className="w-4 h-4 text-amber-700 shrink-0" />
+              <input
+                type="text"
+                value={teacherPromptDraft}
+                onChange={(e) => setTeacherPromptDraft(e.target.value)}
+                placeholder="GV nhập nhanh tên chất cần vẽ (vd: 2-methylbutane, benzene, ethanol)..."
+                className="flex-1 min-w-[220px] bg-white border border-indigo-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                className="bg-[#1B263B] text-white text-xs font-bold px-3.5 py-1.5 rounded-xl cursor-pointer"
+              >
+                Ra đề nhanh
+              </button>
+              {activeCustomPrompt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTeacherPromptDraft('');
+                    setActiveCustomPrompt('');
+                  }}
+                  className="bg-white text-slate-600 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer"
+                >
+                  Hủy đề GV
+                </button>
+              )}
+            </form>
+          )}
+        </div>
+      )}
+
+      <TeacherPanel enabled={teacherMode} items={activeList} currentIndex={chIdx % activeList.length} onSelectIndex={resetChallenge} currentItem={ch} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-9 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => addAtom('C')} className="bg-amber-50 border-2 border-amber-300 text-amber-900 font-extrabold px-4 py-1.5 rounded-xl cursor-pointer">+ C (IV)</button>
-            {ch.O > 0 && <button onClick={() => addAtom('O')} className="bg-red-50 border-2 border-red-300 text-red-600 font-extrabold px-4 py-1.5 rounded-xl cursor-pointer">+ O (II)</button>}
-            {ch.N > 0 && <button onClick={() => addAtom('N')} className="bg-blue-50 border-2 border-blue-300 text-blue-600 font-extrabold px-4 py-1.5 rounded-xl cursor-pointer">+ N (III)</button>}
-            {ch.sample && (
-              <button onClick={() => { const s = ch.sample(); setNodes(s.nodes); setEdges(s.edges); setMsg({ ok: true, text: `Đã hiện 1 cấu tạo mẫu của ${ch.formula}.` }); }} className="ml-auto bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-3 py-2 rounded-xl cursor-pointer flex items-center gap-1">
-                <Eye className="w-3.5 h-3.5" /> Xem 1 mẫu
+        {/* Cột công cụ bên trái */}
+        <div className="lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
+          <div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Nguyên tử (Bấm / Kéo)</div>
+            <div className={`grid ${atomPalette.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5`}>
+              {atomPalette.map(({ el, sub }) => {
+                const m = ORGANIC_ATOM_META[el] || ORGANIC_ATOM_META.C;
+                return (
+                  <button
+                    key={el}
+                    type="button"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', `atom:${el}`);
+                      window.__chemDragType = `atom:${el}`;
+                    }}
+                    onDragEnd={() => {
+                      setDragToolPreview(null);
+                      window.__chemDragType = null;
+                    }}
+                    onClick={() => addAtom(el)}
+                    className={`${m.bg} ${m.border} ${m.text} border-2 rounded-xl py-2 px-1.5 flex flex-col items-center justify-center cursor-grab`}
+                  >
+                    <span className="font-extrabold text-sm leading-none">{el}</span>
+                    <span className="text-[10px] font-bold opacity-80 mt-0.5">{sub}</span>
+                  </button>
+                );
+              })}
+              {!isExpandedMode && (ch.C >= 6 || ch.requireGroup === 'arene' || ch.requireGroup === 'phenol') && (
+                <button
+                  type="button"
+                  onClick={addQuickBenzeneRing}
+                  className="col-span-2 bg-orange-50 border-2 border-orange-200 text-[#E84A27] hover:bg-orange-100 rounded-xl py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer"
+                >
+                  <Hexagon className="w-3.5 h-3.5" /> + Đặt nhanh vòng benzen
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Liên kết (Kéo 2 NT / Bấm chọn)</div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {BOND_TOOLS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('text/plain', `bond:${t.id}`);
+                    window.__chemDragType = `bond:${t.id}`;
+                  }}
+                  onDragEnd={() => {
+                    setDragToolPreview(null);
+                    window.__chemDragType = null;
+                  }}
+                  onClick={() => {
+                    setTool(t.id);
+                    setPendingFrom(null);
+                  }}
+                  className={`rounded-xl py-1.5 px-1 border-2 flex flex-col items-center cursor-grab ${
+                    tool === t.id ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  <span className="text-base font-black leading-none">{t.sym}</span>
+                  <span className="text-[10px] font-bold mt-0.5">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Thao tác</div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setTool('select');
+                  setPendingFrom(null);
+                }}
+                className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center cursor-pointer ${
+                  tool === 'select' ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                <MousePointer2 className="w-4 h-4" />
+                <span className="text-[10px] font-bold mt-0.5">Chọn / Kéo</span>
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => {
+                  setTool('eraser');
+                  setPendingFrom(null);
+                }}
+                className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center cursor-pointer ${
+                  tool === 'eraser' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200'
+                }`}
+              >
+                <Trash2 className="w-4 h-4" />
+                <span className="text-[10px] font-bold mt-0.5">Xóa nhanh</span>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLockValence((v) => !v)}
+            className={`w-full rounded-xl px-3 py-2 text-xs font-bold border transition cursor-pointer ${
+              lockValence ? 'bg-teal-50 border-teal-300 text-teal-800' : 'bg-slate-50 border-slate-200 text-slate-500'
+            }`}
+          >
+            {lockValence ? '✓ Khóa hóa trị: BẬT' : 'Khóa hóa trị: TẮT'}
+          </button>
+
+          {activeTab === 'find' && (
+            <div className="pt-2 border-t border-slate-100 space-y-1.5">
+              <div className="text-[11px] font-extrabold uppercase text-slate-500">
+                Tiến độ ({found.length}/{ch.target})
+              </div>
+              {Array.from({ length: ch.target }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between ${
+                    found[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-dashed border-slate-200 text-slate-400'
+                  }`}
+                >
+                  <span>Cấu tạo #{i + 1}</span>
+                  {found[i] ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : 'Chưa tìm'}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Cột bảng vẽ chính */}
+        <div className="lg:col-span-9 space-y-3">
+          <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2 justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${
+                  isExpandedMode ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                }`}
+              >
+                {isExpandedMode ? 'Chế độ Lớp 9: CTCT khai triển (Tự nối đủ H)' : 'Chế độ Lớp 11–12: Tự điền H'}
+              </span>
+
+              {!isExpandedMode && (
+                <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" data-testid="isomer-display-toggle">
+                  <button
+                    type="button"
+                    onClick={() => setDisplayStyle('condensed')}
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition ${
+                      displayStyle === 'condensed' ? 'bg-indigo-600 text-white' : 'text-slate-600'
+                    }`}
+                  >
+                    Thu gọn (CH₃, CH₂...)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDisplayStyle('skeletal')}
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition ${
+                      displayStyle === 'skeletal' ? 'bg-indigo-600 text-white' : 'text-slate-600'
+                    }`}
+                  >
+                    Khung phân tử (Zig-zag)
+                  </button>
+                </div>
+              )}
+
+              <span className="text-xs font-semibold text-slate-600">
+                Hiện có: <b>C</b> {cPlaced}/{ch.C} · <b>H</b> {hPlaced}/{ch.H}
+                {(ch.O || 0) > 0 && (
+                  <>
+                    {' '}
+                    · <b>O</b> {oPlaced}/{ch.O}
+                  </>
+                )}
+                {(ch.N || 0) > 0 && (
+                  <>
+                    {' '}
+                    · <b>N</b> {nPlaced}/{ch.N}
+                  </>
+                )}
+                {(ch.Cl || 0) > 0 && (
+                  <>
+                    {' '}
+                    · <b>Cl</b> {clPlaced}/{ch.Cl}
+                  </>
+                )}
+                {(ch.Br || 0) > 0 && (
+                  <>
+                    {' '}
+                    · <b>Br</b> {brPlaced}/{ch.Br}
+                  </>
+                )}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
+                σ = {stats.sigma} · π = {stats.pi}
+              </span>
+              {ch.sample && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const s = ch.sample();
+                    pushHistory(nodes, edges);
+                    setNodes(s.nodes);
+                    setEdges(s.edges);
+                    setSelected(null);
+                    setPendingFrom(null);
+                    setPlacePos(null);
+                    setMsg({ ok: true, text: `Đã hiện cấu tạo mẫu của ${activeTab === 'draw-name' ? (ch.substanceName || ch.title) : ch.formula}.` });
+                  }}
+                  className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1"
+                >
+                  <Eye className="w-3.5 h-3.5" /> {activeTab === 'draw-name' ? 'Xem đáp án mẫu' : 'Xem 1 mẫu'}
+                </button>
+              )}
+            </div>
           </div>
 
           <div
             ref={canvasRef}
-            onPointerMove={(e) => {
-              if (!dragging || !canvasRef.current) return;
-              const rect = canvasRef.current.getBoundingClientRect();
-              setNodes(p => p.map(n => n.id === dragging ? { ...n, x: Math.max(30, Math.min(rect.width - 30, e.clientX - rect.left)), y: Math.max(30, Math.min(rect.height - 30, e.clientY - rect.top)) } : n));
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!canvasRef.current) return;
+              const dt = window.__chemDragType || '';
+              if (dt.startsWith('bond:')) {
+                const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+                setDragToolPreview({
+                  type: dt.slice(5),
+                  pair: findClosestAtomPair(pt.x, pt.y, nodes),
+                });
+              } else setDragToolPreview(null);
             }}
-            onPointerUp={() => setDragging(null)}
-            style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)', backgroundSize: '20px 20px' }}
-            className="w-full h-[355px] bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none touch-none"
-          >
-            <div className="absolute top-2.5 left-3 text-xs font-semibold text-slate-500 pointer-events-none">{ch.desc}</div>
-            <div className="absolute top-2.5 right-2.5 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 pointer-events-none">
-              Khung: σ = {stats.sigma} · π = {stats.pi}
-            </div>
-            <svg className="w-full h-full">
-              {edges.map(e => {
-                const n1 = nodes.find(n => n.id === e.from), n2 = nodes.find(n => n.id === e.to);
-                if (!n1 || !n2) return null;
-                const dx = n2.x - n1.x, dy = n2.y - n1.y, len = Math.hypot(dx, dy) || 1;
-                const ux = dx / len, uy = dy / len, px = -uy * 4.2, py = ux * 4.2, pad = 21;
-                const x1 = n1.x + ux * pad, y1 = n1.y + uy * pad, x2 = n2.x - ux * pad, y2 = n2.y - uy * pad;
-                return (
-                  <g key={e.id}>
-                    {e.type === 'single' && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1B263B" strokeWidth={3.2} />}
-                    {e.type === 'double' && (<><line x1={x1 + px} y1={y1 + py} x2={x2 + px} y2={y2 + py} stroke="#1B263B" strokeWidth={2.8} /><line x1={x1 - px} y1={y1 - py} x2={x2 - px} y2={y2 - py} stroke="#1B263B" strokeWidth={2.8} /></>)}
-                    {e.type === 'triple' && (<><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1B263B" strokeWidth={2.4} /><line x1={x1 + px * 1.4} y1={y1 + py * 1.4} x2={x2 + px * 1.4} y2={y2 + py * 1.4} stroke="#1B263B" strokeWidth={2.4} /><line x1={x1 - px * 1.4} y1={y1 - py * 1.4} x2={x2 - px * 1.4} y2={y2 - py * 1.4} stroke="#1B263B" strokeWidth={2.4} /></>)}
-                  </g>
+            onDragLeave={() => setDragToolPreview(null)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragToolPreview(null);
+              const payload = e.dataTransfer.getData('text/plain');
+              if (!payload || !canvasRef.current) return;
+              const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+              if (payload.startsWith('atom:')) addAtom(payload.slice(5), pt.x, pt.y);
+              else if (payload.startsWith('bond:')) {
+                const pair = findClosestAtomPair(pt.x, pt.y, nodes);
+                if (pair) upsertEdge(pair.a.id, pair.b.id, payload.slice(5));
+              }
+              window.__chemDragType = null;
+            }}
+            onPointerMove={(e) => {
+              if (panDragRef.current) {
+                const dx = e.clientX - panDragRef.current.lastX;
+                const dy = e.clientY - panDragRef.current.lastY;
+                const totalMove = Math.hypot(
+                  e.clientX - panDragRef.current.startX,
+                  e.clientY - panDragRef.current.startY,
                 );
-              })}
-              {nodes.map(n => {
-                const m = ELEMENT_META[n.el] || ELEMENT_META.C, isS = bondStart === n.id;
+                panDragRef.current.lastX = e.clientX;
+                panDragRef.current.lastY = e.clientY;
+                if (panDragRef.current.moved || totalMove > 6) {
+                  panDragRef.current.moved = true;
+                  setPlacePos(null);
+                  zoomPan.panByClientDelta(dx, dy);
+                }
+                return;
+              }
+              if (!draggingNode || !canvasRef.current) return;
+              const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+              setNodes((p) =>
+                p.map((n) =>
+                  n.id === draggingNode.id
+                    ? {
+                        ...n,
+                        x: Math.round(pt.x - draggingNode.offsetX),
+                        y: Math.round(pt.y - draggingNode.offsetY),
+                      }
+                    : n,
+                ),
+              );
+              if (!draggingNode.moved) {
+                setDraggingNode((d) => (d ? { ...d, moved: true } : null));
+              }
+            }}
+            onPointerUp={() => {
+              panDragRef.current = null;
+              if (draggingNode?.moved) {
+                pushHistory(draggingNode.origNodes, draggingNode.origEdges);
+              }
+              setDraggingNode(null);
+            }}
+            onPointerLeave={() => {
+              panDragRef.current = null;
+              if (draggingNode?.moved) {
+                pushHistory(draggingNode.origNodes, draggingNode.origEdges);
+              }
+              setDraggingNode(null);
+            }}
+            onPointerDown={(e) => {
+              if (e.button === 2) return;
+              setSelected(null);
+              setPendingFrom(null);
+              const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
+              panDragRef.current = {
+                startX: e.clientX,
+                startY: e.clientY,
+                lastX: e.clientX,
+                lastY: e.clientY,
+                moved: isImmediatePan,
+              };
+              if (!isImmediatePan && canvasRef.current) {
+                const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+                setPlacePos({
+                  x: Math.round(pt.x),
+                  y: Math.round(pt.y),
+                });
+              }
+            }}
+            style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)', backgroundSize: '20px 20px' }}
+            className="w-full h-[395px] sm:h-[420px] bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none touch-none overflow-hidden"
+          >
+            <div className="absolute top-2.5 left-3 right-3 text-xs font-semibold text-slate-500 pointer-events-none flex flex-wrap justify-between gap-2">
+              <span>{activeTab === 'draw-name' ? `Vẽ CTCT của: ${displayPromptName}` : ch.desc}</span>
+              {pendingFrom && (
+                <span className="text-[#E84A27] font-bold">
+                  Đang chọn công cụ {BOND_TOOLS.find((b) => b.id === tool)?.label}: bấm vào nguyên tử thứ 2 để nối!
+                </span>
+              )}
+            </div>
+
+            <div className="absolute bottom-2.5 right-2.5 z-10">
+              <SvgZoomControls
+                testId="isomer-zoom-controls"
+                zoomPercent={zoomPan.zoomPercent}
+                onZoomOut={zoomPan.zoomOut}
+                onReset100={zoomPan.reset100}
+                onZoomIn={zoomPan.zoomIn}
+                onFitView={() => zoomPan.fitView(nodes)}
+              />
+            </div>
+
+            <svg ref={svgElRef} viewBox={zoomPan.viewBox} className="w-full h-full" data-testid="isomer-canvas">
+              {dragToolPreview?.pair && (
+                <line
+                  x1={dragToolPreview.pair.a.x}
+                  y1={dragToolPreview.pair.a.y}
+                  x2={dragToolPreview.pair.b.x}
+                  y2={dragToolPreview.pair.b.y}
+                  stroke="#E84A27"
+                  strokeWidth={6}
+                  strokeDasharray="6 4"
+                  opacity={0.75}
+                />
+              )}
+
+              {placePos && (
+                <g className="pointer-events-none">
+                  <circle cx={placePos.x} cy={placePos.y} r={18} fill="#FFF7ED" fillOpacity={0.75} stroke="#E84A27" strokeWidth={1.8} strokeDasharray="4 3" />
+                  <line x1={placePos.x - 6} y1={placePos.y} x2={placePos.x + 6} y2={placePos.y} stroke="#E84A27" strokeWidth={1.8} />
+                  <line x1={placePos.x} y1={placePos.y - 6} x2={placePos.x} y2={placePos.y + 6} stroke="#E84A27" strokeWidth={1.8} />
+                </g>
+              )}
+
+              {edges.map(renderEdge)}
+
+              {nodes.map((n) => {
+                const m = ORGANIC_ATOM_META[n.el] || ORGANIC_ATOM_META.C;
+                const isPending = pendingFrom === n.id;
+                const isSel = selected?.kind === 'node' && selected.id === n.id;
+                const remVal = getOrganicValence(n.el) - getBondSum(n.id, edges);
+                const label = getCondensedAtomLabel(n, edges, { isExpanded: isExpandedMode, isSkeletal });
+
+                if (label === '' && isSkeletal) {
+                  const collinear = isCollinearSingleCarbon(n, nodes, edges);
+                  return (
+                    <g
+                      key={n.id}
+                      data-testid="skeletal-c-vertex"
+                      data-collinear={collinear ? 'true' : 'false'}
+                      onPointerDown={(e) => handleNodePointerDown(e, n)}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        removeNodeById(n.id);
+                      }}
+                      className={tool === 'select' ? 'cursor-grab' : 'cursor-pointer'}
+                    >
+                      {collinear && <title>Đỉnh carbon (hai liên kết đơn gần thẳng hàng)</title>}
+                      <circle cx={n.x} cy={n.y} r={15} fill="transparent" />
+                      <circle
+                        cx={n.x}
+                        cy={n.y}
+                        r={remVal < 0 ? 7 : isPending || isSel ? 6 : collinear ? 4.8 : 1.8}
+                        fill={remVal < 0 ? '#DC2626' : isPending ? '#F59E0B' : isSel ? '#E84A27' : '#1B263B'}
+                        stroke={remVal < 0 ? '#FEE2E2' : collinear ? '#FFFFFF' : 'none'}
+                        strokeWidth={remVal < 0 ? 2.5 : collinear ? 1.6 : 0}
+                      />
+                    </g>
+                  );
+                }
+
+                const radius = isExpandedMode && n.el === 'H' ? 16 : 21;
+                let badgeFill = '#94A3B8';
+                let badgeText = '✓';
+                if (remVal < 0) {
+                  badgeFill = '#DC2626';
+                  badgeText = '!';
+                } else if (remVal > 0) {
+                  badgeFill = '#0D9488';
+                  badgeText = String(remVal);
+                }
+
                 return (
-                  <g key={n.id} onPointerDown={(e) => { e.stopPropagation(); setDragging(n.id); }} onClick={(e) => handleNodeClick(e, n)} className="cursor-pointer">
-                    <circle cx={n.x} cy={n.y} r={21} fill={m.fill} stroke={isS ? '#E84A27' : m.hex} strokeWidth={isS ? 3.5 : 2} />
-                    <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={m.hex}>{getLabel(n)}</text>
+                  <g
+                    key={n.id}
+                    onPointerDown={(e) => handleNodePointerDown(e, n)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      removeNodeById(n.id);
+                    }}
+                    className={tool === 'select' ? 'cursor-grab' : 'cursor-pointer'}
+                  >
+                    <circle
+                      cx={n.x}
+                      cy={n.y}
+                      r={radius}
+                      fill={m.fill}
+                      stroke={isPending ? '#F59E0B' : isSel ? '#E84A27' : m.hex}
+                      strokeWidth={isPending || isSel ? 3.5 : 2}
+                    />
+                    <text
+                      x={n.x}
+                      y={n.y + 4.8}
+                      textAnchor="middle"
+                      fontSize={label.length >= 3 ? '11' : isExpandedMode ? (n.el === 'H' ? '13' : '15') : '12.5'}
+                      fontWeight="800"
+                      fill={m.hex}
+                    >
+                      {label}
+                    </text>
+
+                    {isExpandedMode && (
+                      <g transform={`translate(${n.x + radius - 2}, ${n.y + radius - 2})`}>
+                        <rect x={-9} y={-7} width={18} height={14} rx={7} fill={badgeFill} stroke="#FFFFFF" strokeWidth={1.3} />
+                        <text y={2.8} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#FFFFFF">
+                          {badgeText}
+                        </text>
+                      </g>
+                    )}
                   </g>
                 );
               })}
             </svg>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <button onClick={handleSubmit} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"><Check className="w-4 h-4" /> Nộp cấu tạo</button>
-            <button onClick={() => { setNodes([]); setEdges([]); setBondStart(null); setMsg(null); }} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Xóa khung</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSubmit}
+              data-testid="isomer-submit-btn"
+              className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+            >
+              <Check className="w-4 h-4" /> {activeTab === 'draw-name' ? 'Chấm CTCT' : 'Nộp cấu tạo'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!history.length) return;
+                const last = history[history.length - 1];
+                setNodes(last.nodes);
+                setEdges(last.edges);
+                setHistory((h) => h.slice(0, -1));
+                setSelected(null);
+                setPendingFrom(null);
+              }}
+              disabled={!history.length}
+              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-4 h-4" /> Hoàn tác
+            </button>
+            <button
+              type="button"
+              data-testid="isomer-autolayout-btn"
+              onClick={() => {
+                if (!nodes.length) return;
+                const rect = canvasRef.current?.getBoundingClientRect();
+                pushHistory(nodes, edges);
+                setNodes(autoLayoutMolecule(nodes, edges, { w: rect?.width || 580, h: rect?.height || 410 }));
+                setPendingFrom(null);
+                setPlacePos(null);
+                setMsg(null);
+                playSound('snap', soundEnabled);
+              }}
+              disabled={!nodes.length}
+              className="bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 text-indigo-700 font-bold px-3.5 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <Sparkles className="w-4 h-4" /> Làm đẹp hình
+            </button>
+            <button
+              type="button"
+              onClick={deleteSelected}
+              disabled={!selected}
+              title="Phím tắt: Delete hoặc Backspace"
+              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <Trash2 className="w-4 h-4" /> Xóa chọn (Del)
+            </button>
+            {selectedEdge && (
+              <div className="flex items-center gap-1 bg-orange-50 border border-orange-200 rounded-xl px-2 py-1">
+                <span className="text-[11px] font-bold text-orange-800 px-1">Đổi LK:</span>
+                {BOND_TOOLS.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => upsertEdge(selectedEdge.from, selectedEdge.to, b.id)}
+                    className={`px-2 py-1 rounded-lg text-xs font-extrabold cursor-pointer ${
+                      selectedEdge.type === b.id ? 'bg-[#E84A27] text-white' : 'bg-white text-slate-700 border border-orange-200'
+                    }`}
+                  >
+                    {b.sym}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                pushHistory(nodes, edges);
+                setNodes([]);
+                setEdges([]);
+                setPendingFrom(null);
+                setSelected(null);
+                setPlacePos(null);
+                setMsg(null);
+              }}
+              className="bg-white text-red-600 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer"
+            >
+              Xóa khung
+            </button>
+            {ch.stepByStepHint && (
+              <button
+                type="button"
+                onClick={() => setShowHint((h) => !h)}
+                className="ml-auto bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
+              >
+                <HelpCircle className="w-4 h-4" /> Gợi ý
+              </button>
+            )}
           </div>
-          {msg && <div className={`p-3.5 rounded-2xl border text-sm font-semibold ${msg.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>{msg.text}</div>}
-        </div>
 
-        <div className="lg:col-span-3 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
-          <div className="text-xs font-extrabold uppercase text-slate-500">Tiến độ ({found.length}/{ch.target})</div>
-          {Array.from({ length: ch.target }).map((_, i) => (
-            <div key={i} className={`p-3 rounded-xl border-2 text-xs font-bold flex items-center justify-between ${found[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-dashed border-slate-200 text-slate-400'}`}>
-              <span>Cấu tạo #{i + 1}</span>{found[i] ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : 'Chưa tìm'}
+          {msg && (
+            <div
+              data-testid="isomer-feedback"
+              className={`p-3.5 rounded-2xl border text-sm font-semibold flex items-start gap-2.5 ${
+                msg.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {msg.ok ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertTriangle className="w-5 h-5 shrink-0" />}
+              <span>{msg.text}</span>
             </div>
-          ))}
+          )}
+
+          {showHint && ch.stepByStepHint && (
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
+              <div className="font-bold mb-1">Gợi ý ({ch.formula}):</div>
+              {renderHintSteps(ch.stepByStepHint)}
+            </div>
+          )}
         </div>
       </div>
 
-      <QuickGuideCard steps={[
-        'Hệ thống tự điền H theo hóa trị chuẩn (C=4, N=3, O=2). Nhấp lần lượt 2 nguyên tử để nối đơn → đôi → ba → xóa.',
-        'Lớp 12 đã bổ sung đủ 4 bài trọng tâm: Ester C₃H₆O₂ (2 ĐP), Amine C₃H₉N (4 ĐP), Glycine (Gly) và Alanine (Ala).'
-      ]} />
+      <QuickGuideCard
+        steps={[
+          '3 chế độ học tập: "Tìm đồng phân" (vẽ đủ đồng phân theo CTPT), "Yêu cầu vẽ CTCT" (vẽ đúng tên IUPAC kèm phát âm TTS và phân tích lỗi), và "Vẽ tự do (Sandbox)".',
+          'Vẽ & chỉnh liên kết kiểu Lewis: chọn Đơn (—), Đôi (=), Ba (≡) rồi bấm 2 nguyên tử; dùng "Chọn / Kéo" (hoặc giữ Shift + kéo) để nắn đỉnh và "Làm đẹp hình" để tự sắp lại chuẩn góc 120°/180°.',
+          'Phân hóa theo khối lớp: Lớp 9 (CTCT khai triển) đặt đủ C, H, O, Cl; Lớp 11–12 hỗ trợ chuyển qua lại CTCT thu gọn (CH₃, CH₂...) và Khung phân tử Zig-zag (tự chấm tròn ở đỉnh C thẳng >160°).',
+          'Khi chấm "Yêu cầu vẽ CTCT", hệ thống tự chẩn đoán chi tiết: sai mạch chính, sai vị trí nhánh hay sai vị trí liên kết bội / nhóm chức.',
+        ]}
+      />
     </div>
   );
 }
-

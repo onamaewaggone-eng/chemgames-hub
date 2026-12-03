@@ -10,6 +10,7 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, glob
   const [picked, setPicked] = useState(null);
   const [showCheat, setShowCheat] = useState(false);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
   useEffect(() => { setIdx(0); setPicked(null); setHovered(null); }, [items.length]);
@@ -32,7 +33,14 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, glob
   const handlePick = (opt) => {
     if (picked) return;
     setPicked(opt);
-    if (opt === spec.name) { playSound('correct', soundEnabled); setLocalScore(s => s + 20); onScore(20, true); }
+    if (opt === spec.name) {
+      playSound('correct', soundEnabled);
+      if (!scoredIds.has(spec.id)) {
+        setScoredIds(prev => new Set(prev).add(spec.id));
+        setLocalScore(s => s + 20);
+        onScore(20, true);
+      }
+    }
     else { playSound('wrong', soundEnabled); onScore(0, false); }
   };
 

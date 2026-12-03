@@ -66,6 +66,7 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
   const [reacted, setReacted] = useState(false);
   const [result, setResult] = useState(null);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
   useEffect(() => {
@@ -96,8 +97,17 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
     setReacted(true);
     const allRight = lab.tubes.every(t => phenomMap[t.substance] === t.correctPhenom);
     if (allRight) {
-      playSound('correct', soundEnabled); setLocalScore(s => s + 20); onScore(20, true);
-      setResult({ ok: true, msg: `Thí nghiệm thành công rực rỡ! Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác. (+20 điểm)` });
+      playSound('correct', soundEnabled);
+      const alreadyScored = scoredIds.has(lab.id);
+      if (!alreadyScored) {
+        setScoredIds(prev => new Set(prev).add(lab.id));
+        setLocalScore(s => s + 20);
+        onScore(20, true);
+      }
+      setResult({
+        ok: true,
+        msg: `Thí nghiệm thành công rực rỡ! Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
+      });
     } else {
       playSound('wrong', soundEnabled); onScore(0, false);
       setResult({ ok: false, msg: 'Đúng thuốc thử nhưng có ống nghiệm ghép sai hiện tượng — quan sát hình ảnh phản ứng trên ống nghiệm và sửa lại!' });

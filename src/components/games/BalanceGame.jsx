@@ -12,6 +12,7 @@ export default function BalanceGame({ items, onScore, soundEnabled, teacherMode,
   const [status, setStatus] = useState(null);
   const [showHint, setShowHint] = useState(false);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
   useEffect(() => {
@@ -31,8 +32,19 @@ export default function BalanceGame({ items, onScore, soundEnabled, teacherMode,
     if (!balance.every(b => b.equal)) { playSound('wrong', soundEnabled); onScore(0, false); return setStatus({ type: 'err', msg: 'Số nguyên tử 2 vế chưa bằng nhau — kiểm tra các ô đỏ bên dưới!' }); }
     const g = gcdArray(coeffs);
     if (g > 1) { playSound('click', soundEnabled); return setStatus({ type: 'warn', msg: `Đã cân bằng nhưng chưa tối giản — chia tất cả hệ số cho ${g}!` }); }
-    playSound('correct', soundEnabled); setLocalScore(s => s + 15); onScore(15, true);
-    setStatus({ type: 'ok', msg: 'Chính xác! Hệ số nguyên dương tối giản. (+15 điểm)' });
+    playSound('correct', soundEnabled);
+    const alreadyScored = scoredIds.has(eq.id);
+    if (!alreadyScored) {
+      setScoredIds(prev => new Set(prev).add(eq.id));
+      setLocalScore(s => s + 15);
+      onScore(15, true);
+    }
+    setStatus({
+      type: 'ok',
+      msg: alreadyScored
+        ? 'Chính xác! Hệ số nguyên dương tối giản. (Đã ghi nhận điểm bài này)'
+        : 'Chính xác! Hệ số nguyên dương tối giản. (+15 điểm)',
+    });
   };
 
   return (

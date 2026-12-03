@@ -1,12 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CURRICULUM_KNTT } from '../data/curriculum';
+
+let sharedAudioCtx = null;
+
+function getAudioContext() {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = new AudioCtx();
+  }
+  if (sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
 
 export function playSound(type, enabled) {
   if (!enabled || typeof window === 'undefined') return;
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
     const tone = (freq, start, dur, wave = 'sine', vol = 0.08) => {
       const osc = ctx.createOscillator();
@@ -37,18 +51,25 @@ export function playSound(type, enabled) {
 
 export function gcd(a, b) { let x = Math.abs(a), y = Math.abs(b); while (y) { const t = y; y = x % y; x = t; } return x || 1; }
 export function gcdArray(arr) { return arr.reduce((a, b) => gcd(a, b), arr[0] || 1); }
-export function getBondOrder(type) { return type === 'double' ? 2 : type === 'triple' ? 3 : 1; }
+export function getBondOrder(type) {
+  if (type === 'ionic') return 0;
+  if (type === 'double') return 2;
+  if (type === 'triple' || type === 'double_dative') return 3;
+  return 1;
+}
 
 export function countBondStats(edges) {
-  let sigma = 0, pi = 0, dative = 0;
+  let sigma = 0, pi = 0, dative = 0, ionic = 0;
   edges.forEach(e => {
     const t = e.type || 'single';
-    if (t === 'single') sigma += 1;
+    if (t === 'ionic') ionic += 1;
+    else if (t === 'single') sigma += 1;
     else if (t === 'dative') { sigma += 1; dative += 1; }
     else if (t === 'double') { sigma += 1; pi += 1; }
     else if (t === 'triple') { sigma += 1; pi += 2; }
+    else if (t === 'double_dative') { sigma += 1; pi += 2; dative += 1; }
   });
-  return { sigma, pi, dative };
+  return { sigma, pi, dative, ionic };
 }
 
 export function findClosestAtomPair(x, y, nodes, maxDistToSeg = 58, maxAtomGap = 240) {
@@ -73,12 +94,51 @@ export function findClosestAtomPair(x, y, nodes, maxDistToSeg = 58, maxAtomGap =
 export function useGameTimer(initialSeconds = 300) {
   const [sec, setSec] = useState(initialSeconds);
   const [running, setRunning] = useState(true);
+  const remainingMsRef = useRef(initialSeconds * 1000);
+  const endTimeRef = useRef(Date.now() + initialSeconds * 1000);
+
   useEffect(() => {
-    if (!running || sec <= 0) return;
-    const id = setInterval(() => setSec(s => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(id);
-  }, [running, sec]);
-  const reset = () => { setSec(initialSeconds); setRunning(true); };
+    if (!running) {
+      setSec(Math.ceil(Math.max(0, remainingMsRef.current) / 1000));
+      return;
+    }
+
+    endTimeRef.current = Date.now() + remainingMsRef.current;
+
+    const sync = () => {
+      const rem = Math.max(0, endTimeRef.current - Date.now());
+      remainingMsRef.current = rem;
+      const nextSec = Math.ceil(rem / 1000);
+      setSec(prev => (prev !== nextSec ? nextSec : prev));
+      if (rem <= 0) {
+        setRunning(false);
+      }
+    };
+
+    sync();
+    const id = setInterval(sync, 250);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        sync();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      remainingMsRef.current = Math.max(0, endTimeRef.current - Date.now());
+    };
+  }, [running]);
+
+  const reset = useCallback(() => {
+    const ms = initialSeconds * 1000;
+    remainingMsRef.current = ms;
+    endTimeRef.current = Date.now() + ms;
+    setSec(initialSeconds);
+    setRunning(true);
+  }, [initialSeconds]);
+
   const formatted = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   return { sec, running, setRunning, reset, formatted };
 }

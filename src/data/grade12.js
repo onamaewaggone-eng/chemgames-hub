@@ -233,13 +233,30 @@ export const DATA_GRADE_12 = [
     ],
     coreExplanation: 'Ở trạng thái rắn, Glycine tồn tại dạng ion lưỡng cực H₃N⁺–CH₂–COO⁻ nên xuất hiện dải rộng liên kết hydrogen của –NH₃⁺ và mũi nhóm –COO⁻ ở ~1605 cm⁻¹.'
   },
-  // Isomer / CTCT (12 bài lớp 12: Ester C₃H₆O₂/C₄H₈O₂, Khung Triester chất béo, Amine C₃H₉N/C₄H₁₁N, Gly/Ala/Val/Lys/Glu, Dipeptide/Tripeptide)
+  // Isomer / CTCT Lớp 12 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
+  // --- Bài 1: Ester - Lipid (6 ví dụ) ---
   {
-    id: 'iso_12_c3h6o2', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', title: 'Ester C₃H₆O₂ (2 ĐP ester)',
+    id: 'iso_12_b1_c2h4o2', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1',
+    title: 'Ester C₂H₄O₂ (Methyl formate – HCOOCH₃)', substanceName: 'methyl formate', exactMatch: true,
+    formula: 'HCOOCH₃', target: 1, C: 2, H: 4, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
+    desc: 'Vẽ đúng CTCT thu gọn của methyl formate (H–C(=O)–O–CH₃): ester đơn giản nhất.',
+    stepByStepHint: [
+      'Dựng phần C(=O)–O của gốc formate (H–COO–).',
+      'Nối tiếp cầu –O– với 1 nguyên tử C (tự điền thành –CH₃).'
+    ],
+    coreExplanation: 'Methyl formate (HCOOCH₃) là ester đơn giản nhất, vẫn giữ cấu trúc H–COO– nên tham gia được phản ứng tráng bạc.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 175, y: 190 }, { id: 'o1', el: 'O', x: 175, y: 95 }, { id: 'o2', el: 'O', x: 275, y: 190 }, { id: 'c2', el: 'C', x: 375, y: 190 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'o1', type: 'double' }, { id: 'e2', from: 'c1', to: 'o2', type: 'single' }, { id: 'e3', from: 'o2', to: 'c2', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_12_c3h6o2', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1',
+    title: 'Ester C₃H₆O₂ (2 ĐP ester)', substanceName: 'methyl acetate hoặc ethyl formate', exactMatch: false,
     formula: 'C₃H₆O₂ (Ester)', target: 2, C: 3, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
     desc: 'Săn đủ 2 đồng phân ESTER của C₃H₆O₂: HCOOC₂H₅ và CH₃COOCH₃ (tự điền H).',
     stepByStepHint: [
-      'Vẽ khung nhóm ester C(=O)–O–C (nhấp lặp giữa C và O để tạo nối đôi =).',
+      'Vẽ khung nhóm ester C(=O)–O–C (dùng công cụ Đôi = cho C=O và Đơn — cho C–O).',
       'Gắn C thứ 3 vào đầu acid (CH₃COOCH₃) hoặc đầu alcohol (HCOOC₂H₅).'
     ],
     coreExplanation: 'Nhóm chức ester –COO– bất đối xứng (một bên C=O, một bên –O–) nên khi hoán đổi số C ở hai gốc R và R\' tạo ra các đồng phân ester khác nhau.',
@@ -256,7 +273,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_c4h8o2', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', title: 'Ester C₄H₈O₂ (4 ĐP ester)',
+    id: 'iso_12_c4h8o2', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1',
+    title: 'Ester C₄H₈O₂ (4 ĐP ester)', substanceName: 'ethyl acetate hoặc đồng phân ester C₄H₈O₂', exactMatch: false,
     formula: 'C₄H₈O₂ (Ester)', target: 4, C: 4, H: 8, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
     desc: 'Săn đủ 4 đồng phân ESTER của C₄H₈O₂ (HCOOC₃H₇ có 2 ĐP, CH₃COOC₂H₅, C₂H₅COOCH₃).',
     stepByStepHint: [
@@ -278,7 +296,50 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_triester', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', title: 'Khung Triester chất béo (Tristearin/Triolein)',
+    id: 'iso_12_b1_vinyl_acetate', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1',
+    title: 'Vinyl acetate (CH₃COOCH=CH₂)', substanceName: 'vinyl acetate', exactMatch: true,
+    formula: 'C₄H₆O₂', target: 1, C: 4, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
+    desc: 'Vẽ đúng CTCT của vinyl acetate (CH₃–C(=O)–O–CH=CH₂): ester tạo aldehyde khi thủy phân kiềm.',
+    stepByStepHint: [
+      'Dựng gốc acetate bên trái: CH₃–C(=O)–O–.',
+      'Nối tiếp cầu –O– với nhóm vinyl (–C=C với nối đôi C=C).'
+    ],
+    coreExplanation: 'Vinyl acetate khi thủy phân trong dung dịch NaOH không tạo alcohol mà tạo muối CH₃COONa và acetaldehyde (CH₃CHO) do alcohol không no CH₂=CH–OH không bền.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 95, y: 190 }, { id: 'c2', el: 'C', x: 185, y: 190 }, { id: 'o1', el: 'O', x: 185, y: 100 },
+        { id: 'o2', el: 'O', x: 275, y: 190 }, { id: 'c3', el: 'C', x: 365, y: 190 }, { id: 'c4', el: 'C', x: 455, y: 190 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' },
+        { id: 'e3', from: 'c2', to: 'o2', type: 'single' }, { id: 'e4', from: 'o2', to: 'c3', type: 'single' }, { id: 'e5', from: 'c3', to: 'c4', type: 'double' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_12_b1_methyl_acrylate', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1',
+    title: 'Methyl acrylate (CH₂=CHCOOCH₃)', substanceName: 'methyl acrylate', exactMatch: true,
+    formula: 'C₄H₆O₂', target: 1, C: 4, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
+    desc: 'Vẽ đúng CTCT của methyl acrylate (CH₂=CH–C(=O)–O–CH₃).',
+    stepByStepHint: [
+      'Dựng phần gốc axit acrylic bên trái: C=C–C(=O)–O (nối đôi nằm ở phía gốc acid).',
+      'Gắn nhóm –CH₃ vào cầu nối –O– bên phải.'
+    ],
+    coreExplanation: 'Methyl acrylate là ester của acrylic acid, có nối đôi C=C ở đầu acid nên làm mất màu Br₂ và trùng hợp tạo poly(methyl acrylate).',
+    sample: () => ({
+      nodes: [
+        { id: 'c4', el: 'C', x: 85, y: 190 }, { id: 'c3', el: 'C', x: 175, y: 190 }, { id: 'c2', el: 'C', x: 265, y: 190 },
+        { id: 'o1', el: 'O', x: 265, y: 100 }, { id: 'o2', el: 'O', x: 355, y: 190 }, { id: 'c1', el: 'C', x: 445, y: 190 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c4', to: 'c3', type: 'double' }, { id: 'e2', from: 'c3', to: 'c2', type: 'single' },
+        { id: 'e3', from: 'c2', to: 'o1', type: 'double' }, { id: 'e4', from: 'c2', to: 'o2', type: 'single' }, { id: 'e5', from: 'o2', to: 'c1', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_12_triester', gameId: 'isomer', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1',
+    title: 'Khung Triester chất béo (Tristearin/Triolein)', substanceName: 'C₃H₅(OOCH)₃ (Khung triester glycerol)', exactMatch: true,
     formula: 'C₃H₅(OOCH)₃ (C₆H₈O₆)', target: 1, C: 6, H: 8, O: 6, N: 0, acyclic: true, requireGroup: 'triester',
     desc: 'Dựng khung triester glycerol của Tristearin (C₁₇H₃₅COO)₃C₃H₅ & Triolein (C₁₇H₃₃COO)₃C₃H₅ bằng mô hình rút gọn 3 nhánh –O–CH=O.',
     stepByStepHint: [
@@ -301,8 +362,41 @@ export const DATA_GRADE_12 = [
       ],
     }),
   },
+
+  // --- Bài 8: Amine (5 ví dụ) ---
   {
-    id: 'iso_12_c3h9n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Amine C₃H₉N (4 ĐP amine)',
+    id: 'iso_12_b8_ch5n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8',
+    title: 'Methanamine (CH₃NH₂ – Methylamine)', substanceName: 'methanamine (methylamine)', exactMatch: true,
+    formula: 'CH₅N', target: 1, C: 1, H: 5, O: 0, N: 1, acyclic: true,
+    desc: 'Vẽ CTCT thu gọn của methanamine (CH₃–NH₂): amine no bậc I đơn giản nhất.',
+    stepByStepHint: [
+      'Đặt 1 nguyên tử C và 1 nguyên tử N.',
+      'Nối đơn C–N (hệ thống tự điền CH₃–NH₂).'
+    ],
+    coreExplanation: 'Methanamine (CH₃NH₂) là chất khí mùi khai giống ammonia, có lực base mạnh hơn NH₃ nên làm quỳ tím ẩm hóa xanh và làm dung dịch phenolphthalein hóa hồng.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 215, y: 185 }, { id: 'n1', el: 'N', x: 325, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'n1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_12_b8_c2h7n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8',
+    title: 'Amine C₂H₇N (2 ĐP: Bậc I & Bậc II)', substanceName: 'ethanamine hoặc N-methylmethanamine', exactMatch: false,
+    formula: 'C₂H₇N', target: 2, C: 2, H: 7, O: 0, N: 1, acyclic: true,
+    desc: 'Săn đủ 2 đồng phân AMINE của C₂H₇N (ethanamine bậc I và dimethylamine bậc II).',
+    stepByStepHint: [
+      'Amine bậc I: nối C–C–N (ethanamine CH₃CH₂NH₂).',
+      'Amine bậc II: nối C–N–C (dimethylamine CH₃NHCH₃).'
+    ],
+    coreExplanation: 'Với 2 nguyên tử C và 1 nguyên tử N, C₂H₇N có 1 đồng phân amine bậc I và 1 đồng phân amine bậc II.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 165, y: 185 }, { id: 'n1', el: 'N', x: 270, y: 185 }, { id: 'c2', el: 'C', x: 375, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'n1', type: 'single' }, { id: 'e2', from: 'n1', to: 'c2', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_12_c3h9n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8',
+    title: 'Amine C₃H₉N (4 ĐP amine)', substanceName: 'trimethylamine hoặc amine C₃H₉N', exactMatch: false,
     formula: 'C₃H₉N (Amine)', target: 4, C: 3, H: 9, O: 0, N: 1, acyclic: true,
     desc: 'Săn đủ 4 đồng phân AMINE của C₃H₉N (2 bậc I, 1 bậc II, 1 bậc III — tự điền H).',
     stepByStepHint: [
@@ -323,7 +417,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_c4h11n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Amine C₄H₁₁N (8 ĐP bậc I–II–III)',
+    id: 'iso_12_c4h11n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8',
+    title: 'Amine C₄H₁₁N (8 ĐP bậc I–II–III)', substanceName: 'N,N-dimethylethanamine hoặc amine C₄H₁₁N', exactMatch: false,
     formula: 'C₄H₁₁N (Amine)', target: 8, C: 4, H: 11, O: 0, N: 1, acyclic: true,
     desc: 'Săn đủ 8 đồng phân AMINE của C₄H₁₁N: 4 bậc I + 3 bậc II + 1 bậc III (tự điền H).',
     stepByStepHint: [
@@ -345,7 +440,35 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_gly', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Glycine (Gly · C₂H₅O₂N)',
+    id: 'iso_12_b8_aniline', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8',
+    title: 'Aniline (Benzenamine – C₆H₅NH₂)', substanceName: 'aniline (benzenamine)', exactMatch: true,
+    formula: 'C₆H₇N', target: 1, C: 6, H: 7, O: 0, N: 1, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ đúng CTCT của aniline (C₆H₅–NH₂): vòng benzene 6 C gắn trực tiếp nhóm –NH₂.',
+    stepByStepHint: [
+      'Dựng vòng benzene 6 C (3 liên kết đôi xen kẽ 3 liên kết đơn).',
+      'Gắn nguyên tử N nối đơn vào 1 đỉnh C của vòng (tự điền thành –NH₂).'
+    ],
+    coreExplanation: 'Trong aniline, cặp electron tự do của N liên hợp với vòng benzene khiến lực base rất yếu (không làm đổi màu quỳ tím) và làm vòng thơm dễ thế Br₂ tạo kết tủa trắng 2,4,6-tribromoaniline.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 215, y: 95 }, { id: 'c2', el: 'C', x: 290, y: 140 },
+        { id: 'c3', el: 'C', x: 290, y: 220 }, { id: 'c4', el: 'C', x: 215, y: 265 },
+        { id: 'c5', el: 'C', x: 140, y: 220 }, { id: 'c6', el: 'C', x: 140, y: 140 },
+        { id: 'n1', el: 'N', x: 375, y: 140 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'n1', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 9: Amino acid và peptide (7 ví dụ) ---
+  {
+    id: 'iso_12_gly', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Glycine (Gly · C₂H₅O₂N)', substanceName: 'glycine', exactMatch: true,
     formula: 'Gly (C₂H₅O₂N)', target: 1, C: 2, H: 5, O: 2, N: 1, acyclic: true, requireGroup: 'alpha-amino-acid',
     desc: 'Vẽ CTCT α-amino acid Glycine: H₂N–CH₂–COOH (2-aminoethanoic acid).',
     stepByStepHint: [
@@ -366,7 +489,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_ala', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Alanine (Ala · C₃H₇O₂N)',
+    id: 'iso_12_ala', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Alanine (Ala · C₃H₇O₂N)', substanceName: 'alanine', exactMatch: true,
     formula: 'Ala (C₃H₇O₂N)', target: 1, C: 3, H: 7, O: 2, N: 1, acyclic: true, requireGroup: 'alpha-amino-acid',
     desc: 'Vẽ CTCT α-amino acid Alanine: CH₃–CH(NH₂)–COOH (2-aminopropanoic acid).',
     stepByStepHint: [
@@ -388,7 +512,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_val', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Valine (Val · C₅H₁₁O₂N)',
+    id: 'iso_12_val', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Valine (Val · C₅H₁₁O₂N)', substanceName: 'valine', exactMatch: true,
     formula: 'Val (C₅H₁₁O₂N)', target: 1, C: 5, H: 11, O: 2, N: 1, acyclic: true, requireGroup: 'alpha-amino-acid',
     desc: 'Vẽ CTCT α-amino acid mạch nhánh Valine: (CH₃)₂CH–CH(NH₂)–COOH (M = 117).',
     stepByStepHint: [
@@ -412,7 +537,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_lys', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Lysine (Lys · C₆H₁₄O₂N₂)',
+    id: 'iso_12_lys', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Lysine (Lys · C₆H₁₄O₂N₂)', substanceName: 'lysine', exactMatch: true,
     formula: 'Lys (C₆H₁₄O₂N₂)', target: 1, C: 6, H: 14, O: 2, N: 2, acyclic: true, requireGroup: 'alpha-amino-acid',
     desc: 'Vẽ CTCT Lysine: H₂N–(CH₂)₄–CH(NH₂)–COOH (2,6-diaminohexanoic acid, M = 146).',
     stepByStepHint: [
@@ -438,7 +564,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_glu', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Glutamic acid (Glu · C₅H₉O₄N)',
+    id: 'iso_12_glu', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Glutamic acid (Glu · C₅H₉O₄N)', substanceName: 'glutamic acid', exactMatch: true,
     formula: 'Glu (C₅H₉O₄N)', target: 1, C: 5, H: 9, O: 4, N: 1, acyclic: true, requireGroup: 'alpha-amino-acid',
     desc: 'Vẽ CTCT Glutamic acid: HOOC–(CH₂)₂–CH(NH₂)–COOH (2-aminopentanedioic acid, M = 147).',
     stepByStepHint: [
@@ -463,7 +590,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_gly_gly', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Dipeptide Gly–Gly (C₄H₈O₃N₂)',
+    id: 'iso_12_gly_gly', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Dipeptide Gly–Gly (C₄H₈O₃N₂)', substanceName: 'Gly-Gly (dipeptide)', exactMatch: true,
     formula: 'Gly–Gly (C₄H₈O₃N₂)', target: 1, C: 4, H: 8, O: 3, N: 2, acyclic: true, requireGroup: 'dipeptide',
     desc: 'Vẽ CTCT dipeptide Gly–Gly: H₂N–CH₂–C(=O)–NH–CH₂–COOH (chứa 1 liên kết peptide –CO–NH–).',
     stepByStepHint: [
@@ -488,7 +616,8 @@ export const DATA_GRADE_12 = [
     }),
   },
   {
-    id: 'iso_12_gly_gly_gly', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', title: 'Tripeptide Gly–Gly–Gly (C₆H₁₁O₄N₃)',
+    id: 'iso_12_gly_gly_gly', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9',
+    title: 'Tripeptide Gly–Gly–Gly (C₆H₁₁O₄N₃)', substanceName: 'Gly-Gly-Gly (tripeptide)', exactMatch: true,
     formula: 'Gly–Gly–Gly (C₆H₁₁O₄N₃)', target: 1, C: 6, H: 11, O: 4, N: 3, acyclic: true, requireGroup: 'tripeptide',
     desc: 'Vẽ CTCT tripeptide Gly–Gly–Gly: H₂N–CH₂–CO–NH–CH₂–CO–NH–CH₂–COOH (2 liên kết peptide).',
     stepByStepHint: [

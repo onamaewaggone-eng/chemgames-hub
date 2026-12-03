@@ -4,12 +4,12 @@ import {
 } from '../components/Icons';
 
 export const GAMES = [
-  { id: 'lewis', num: 1, title: 'Công thức Lewis & e', short: '1. Lewis & Electron', icon: Atom, grades: [10], levelTag: 'THPT · Lớp 10', desc: 'Mũi tên cho–nhận (→) rõ nét, e lẻ (•) trùng màu nguyên tử, thêm HNO₃ và muối Al₂(SO₄)₃ (3 chế độ Ion / CTCT đếm nhanh σ, π).' },
+  { id: 'lewis', num: 1, title: 'Công thức Lewis & e', short: '1. Lewis & Electron', icon: Atom, grades: [10], levelTag: 'THPT · Lớp 10', desc: '3 chế độ CT electron · Lewis · CTCT, tia điện Ion (⚡), 53 phân tử/ion/muối phân theo 4 nhóm liên kết kèm sơ đồ ngoặc vuông ghi vở.' },
   { id: 'balance', num: 2, title: 'Cân bằng PT', short: '2. Cân bằng PT', icon: Scale, grades: [9, 10, 11, 12], levelTag: 'THCS 9 & THPT 10–12', desc: 'Phương trình phân theo chương trình KNTT lớp 9, 10 (Oxi hóa – khử), 11, 12 kèm bảng cân nguyên tử realtime.' },
   { id: 'ir', num: 3, title: 'Phổ IR & MS', short: '3. Phổ IR & MS', icon: Activity, grades: [11, 12], levelTag: 'THPT · Lớp 11–12', desc: 'Phổ hồng ngoại tương tác kết hợp đỉnh ion phân tử M⁺ (MS) chuẩn cấu trúc đề thi TN THPT.' },
-  { id: 'isomer', num: 4, title: 'CTCT & Đồng phân', short: '4. CTCT & Đồng phân', icon: Hexagon, grades: [9, 11, 12], levelTag: 'Lớp 9 · 11 · 12', desc: 'Săn đồng phân tự điền H (C, O, N), chống trùng bằng đồ thị: Alkane/Alkene/Alcohol (9, 11) + Ester C₃H₆O₂, Amine C₃H₉N, Gly, Ala (12).' },
+  { id: 'isomer', num: 4, title: 'CTCT & Đồng phân', short: '4. CTCT & Đồng phân', icon: Hexagon, grades: [9, 11, 12], levelTag: 'Lớp 9 · 11 · 12', desc: '3 chế độ: Tìm đồng phân, Yêu cầu vẽ CTCT (kèm phát âm TTS & bắt lỗi mạch/nhánh/nhóm chức) và Vẽ tự do (Sandbox ChemDraw zig-zag, vòng benzen, k).' },
   { id: 'nomenclature', num: 5, title: 'Danh pháp hóa học', short: '5. Danh pháp 8–12', icon: Type, grades: [8, 9, 10, 11, 12], levelTag: 'THCS 8–9 & THPT 10–12', desc: 'Full danh pháp Vô cơ (8, 10) & Hữu cơ (9, 11, 12) chuẩn SGK KNTT. Lọc nhiều chuyên đề & 4 kiểu chơi: Ghép thẻ, Gõ tên, Ghép cặp, Vẽ CTCT.' },
-  { id: 'hybridization', num: 6, title: 'Xen phủ & Lai hóa', short: '6. Xen phủ & Lai hóa', icon: Sparkles, grades: [10], badgeTag: '[Chuyên đề]', levelTag: 'Lớp 10 [Chuyên đề]', desc: '4 dạng tương tác: Máy xay lai hóa (sp/sp²/sp³), Máy va chạm orbital (s–s, s–p, p–p), Đếm σ–π & VSEPR kèm Bài giảng trực quan.' },
+  { id: 'hybridization', num: 6, title: 'Xen phủ & Lai hóa', short: '6. Xen phủ & Lai hóa', icon: Sparkles, grades: [10], badgeTag: '[Chuyên đề]', levelTag: 'Lớp 10 [Chuyên đề]', desc: 'Xen phủ σ/π (liên kết ba 2.5D, thử xoay 90°), Máy xay giọt nước + AO p dư, Đếm σ–π & VSEPR chống lộ đáp án kèm Zoom/Pan vector.' },
   { id: 'bingo', num: 7, title: 'Bingo 4.0', short: '7. Bingo 4.0', icon: Grid3X3, grades: [9, 10, 11, 12], levelTag: 'THCS 9 & THPT 10–12', desc: '4 bộ thẻ 4×4 bám sát SGK Kết nối tri thức lớp 9, 10, 11, 12 với chế độ Solo & Phòng lớp học.' },
   { id: 'drill', num: 8, title: 'Luyện nhanh trọng tâm', short: '8. Trọng tâm 9–12', icon: Zap, grades: [9, 10, 11, 12], levelTag: 'Lớp 9–12', desc: 'Chuyên đề trọng tâm: Dãy hoạt động (9), Số oxi hóa (10), Le Chatelier & pH (11), Pin Galvani & Quy tắc α (12).' },
   { id: 'orbital', num: 9, title: 'Ô lượng tử & Tuần hoàn', short: '9. Ô lượng tử & BTH', icon: LayoutGrid, grades: [10], levelTag: 'THPT · Lớp 10', desc: 'Tab A: Điền ô lượng tử 1s→3d (bắt lỗi Vững bền, Pauli, Hund) cho 14 nguyên tố. Tab B: Sắp xếp quy luật Bảng tuần hoàn.' },
@@ -32,15 +32,19 @@ export const ELEMENT_META = {
   N:  { z: 7,  valence: 5, config: '1s² 2s² 2p³',         hex: '#2563EB', fill: '#DBEAFE', bg: 'bg-blue-50',    border: 'border-blue-300',   text: 'text-blue-600' },
   O:  { z: 8,  valence: 6, config: '1s² 2s² 2p⁴',         hex: '#DC2626', fill: '#FEE2E2', bg: 'bg-red-50',     border: 'border-red-300',    text: 'text-red-600' },
   F:  { z: 9,  valence: 7, config: '1s² 2s² 2p⁵',         hex: '#0D9488', fill: '#CCFBF1', bg: 'bg-teal-50',    border: 'border-teal-300',   text: 'text-teal-700' },
-  Na: { z: 11, valence: 1, config: '1s² 2s² 2p⁶ 3s¹',     hex: '#7C3AED', fill: '#EDE9FE', bg: 'bg-violet-50',  border: 'border-violet-300', text: 'text-violet-700' },
-  Mg: { z: 12, valence: 2, config: '1s² 2s² 2p⁶ 3s²',     hex: '#BE185D', fill: '#FCE7F3', bg: 'bg-pink-50',    border: 'border-pink-300',   text: 'text-pink-700' },
-  Al: { z: 13, valence: 3, config: '1s² 2s² 2p⁶ 3s² 3p¹', hex: '#0891B2', fill: '#CFFAFE', bg: 'bg-cyan-50',    border: 'border-cyan-300',   text: 'text-cyan-700' },
-  P:  { z: 15, valence: 5, config: '1s² 2s² 2p⁶ 3s² 3p³', hex: '#EA580C', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-300', text: 'text-orange-600' },
-  S:  { z: 16, valence: 6, config: '1s² 2s² 2p⁶ 3s² 3p⁴', hex: '#D97706', fill: '#FEF9C3', bg: 'bg-yellow-50',  border: 'border-yellow-400', text: 'text-yellow-700' },
-  Cl: { z: 17, valence: 7, config: '1s² 2s² 2p⁶ 3s² 3p⁵', hex: '#16A34A', fill: '#DCFCE7', bg: 'bg-green-50',   border: 'border-green-300',  text: 'text-green-600' },
+  Na: { z: 11, valence: 1, config: '[Ne] 3s¹',            hex: '#7C3AED', fill: '#EDE9FE', bg: 'bg-violet-50',  border: 'border-violet-300', text: 'text-violet-700' },
+  Mg: { z: 12, valence: 2, config: '[Ne] 3s²',            hex: '#BE185D', fill: '#FCE7F3', bg: 'bg-pink-50',    border: 'border-pink-300',   text: 'text-pink-700' },
+  Al: { z: 13, valence: 3, config: '[Ne] 3s² 3p¹',        hex: '#0891B2', fill: '#CFFAFE', bg: 'bg-cyan-50',    border: 'border-cyan-300',   text: 'text-cyan-700' },
+  P:  { z: 15, valence: 5, config: '[Ne] 3s² 3p³',        hex: '#EA580C', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-300', text: 'text-orange-600' },
+  S:  { z: 16, valence: 6, config: '[Ne] 3s² 3p⁴',        hex: '#D97706', fill: '#FEF9C3', bg: 'bg-yellow-50',  border: 'border-yellow-400', text: 'text-yellow-700' },
+  Cl: { z: 17, valence: 7, config: '[Ne] 3s² 3p⁵',        hex: '#16A34A', fill: '#DCFCE7', bg: 'bg-green-50',   border: 'border-green-300',  text: 'text-green-600' },
+  K:  { z: 19, valence: 1, config: '[Ar] 4s¹',            hex: '#6D28D9', fill: '#F3E8FF', bg: 'bg-purple-50',  border: 'border-purple-300', text: 'text-purple-700' },
+  Ca: { z: 20, valence: 2, config: '[Ar] 4s²',            hex: '#DB2777', fill: '#FCE7F3', bg: 'bg-rose-50',    border: 'border-rose-300',   text: 'text-rose-700' },
+  Br: { z: 35, valence: 7, config: '[Ar] 3d¹⁰ 4s² 4p⁵',  hex: '#9A3412', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-400', text: 'text-orange-800' },
+  I:  { z: 53, valence: 7, config: '[Kr] 4d¹⁰ 5s² 5p⁵',  hex: '#4F46E5', fill: '#E0E7FF', bg: 'bg-indigo-50',  border: 'border-indigo-300', text: 'text-indigo-700' },
 };
 
 export const CHARGE_CHIPS = [
   { val: '+3', label: '³⁺' }, { val: '+2', label: '²⁺' }, { val: '+1', label: '⁺' },
-  { val: '-1', label: '⁻' }, { val: '-2', label: '²⁻' }, { val: '', label: '0' },
+  { val: '-1', label: '⁻' }, { val: '-2', label: '²⁻' }, { val: '-3', label: '³⁻' }, { val: '', label: '0' },
 ];

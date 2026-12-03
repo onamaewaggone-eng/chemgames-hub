@@ -21,6 +21,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
   const [wrong, setWrong] = useState(null);
   const [winLine, setWinLine] = useState(null);
   const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(180);
 
   useEffect(() => { setDeckIdx(0); }, [items.length]);
@@ -44,8 +45,30 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
     if (item.c === cur.c) {
       const nxt = [...marked, i]; setMarked(nxt);
       const w = checkBingoWin(nxt);
-      if (w) { setWinLine(w); playSound('bingo', soundEnabled); setLocalScore(s => s + 50); onScore(50, true); }
-      else { playSound('correct', soundEnabled); setLocalScore(s => s + 10); onScore(10, true); setStep(s => s + 1); }
+      const cellKey = `${deck.id}::${item.c}`;
+      const bingoKey = `${deck.id}::bingo`;
+      if (w) {
+        setWinLine(w);
+        playSound('bingo', soundEnabled);
+        if (!scoredIds.has(bingoKey)) {
+          setScoredIds(prev => {
+            const next = new Set(prev);
+            next.add(cellKey);
+            next.add(bingoKey);
+            return next;
+          });
+          setLocalScore(s => s + 50);
+          onScore(50, true);
+        }
+      } else {
+        playSound('correct', soundEnabled);
+        if (!scoredIds.has(cellKey)) {
+          setScoredIds(prev => new Set(prev).add(cellKey));
+          setLocalScore(s => s + 10);
+          onScore(10, true);
+        }
+        setStep(s => s + 1);
+      }
     } else {
       playSound('wrong', soundEnabled); onScore(0, false);
       setWrong(i); setTimeout(() => setWrong(null), 350);

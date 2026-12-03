@@ -1,21 +1,24 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, Suspense, lazy } from 'react';
 import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap,
 } from './components/Icons';
-import { ALL_DATA, GAMES, GRADE_FILTERS } from './data';
+import { ALL_DATA, GAMES, GRADE_FILTERS, findLessonById } from './data';
 import { playSound } from './utils/helpers';
-import LewisGame from './components/games/LewisGame';
-import BalanceGame from './components/games/BalanceGame';
-import IRGame from './components/games/IRGame';
-import IsomerGame from './components/games/IsomerGame';
-import NomenclatureGame from './components/games/NomenclatureGame';
-import HybridizationGame from './components/games/HybridizationGame';
-import BingoGame from './components/games/BingoGame';
-import DrillGame from './components/games/DrillGame';
-import OrbitalGame from './components/games/OrbitalGame';
-import LabGame from './components/games/LabGame';
-import ElectroEqGame from './components/games/ElectroEqGame';
+import ErrorBoundary from './components/ErrorBoundary';
+
+// Lazy load 11 trò chơi để giảm kích thước bundle khởi đầu
+const LewisGame = lazy(() => import('./components/games/LewisGame'));
+const BalanceGame = lazy(() => import('./components/games/BalanceGame'));
+const IRGame = lazy(() => import('./components/games/IRGame'));
+const IsomerGame = lazy(() => import('./components/games/IsomerGame'));
+const NomenclatureGame = lazy(() => import('./components/games/NomenclatureGame'));
+const HybridizationGame = lazy(() => import('./components/games/HybridizationGame'));
+const BingoGame = lazy(() => import('./components/games/BingoGame'));
+const DrillGame = lazy(() => import('./components/games/DrillGame'));
+const OrbitalGame = lazy(() => import('./components/games/OrbitalGame'));
+const LabGame = lazy(() => import('./components/games/LabGame'));
+const ElectroEqGame = lazy(() => import('./components/games/ElectroEqGame'));
 
 function getInitialParam(key, fallback, allowed) {
   if (typeof window === 'undefined') return fallback;
@@ -25,32 +28,148 @@ function getInitialParam(key, fallback, allowed) {
   return val;
 }
 
+function GameLoadingFallback({ title }) {
+  return (
+    <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-xs space-y-3 my-4">
+      <div className="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-[#E84A27] animate-spin" />
+      <div className="text-sm font-extrabold text-[#1B263B]">
+        Đang tải mô-đun {title || 'trò chơi'}...
+      </div>
+      <div className="text-xs text-slate-500">Vui lòng chờ trong giây lát</div>
+    </div>
+  );
+}
+
 /* ---------- APP SHELL & HUB DASHBOARD ---------- */
-export default function App() {
+export default function App({ initialAccess = null }) {
+  // Cấu hình phân quyền khối lớp chuẩn bị sẵn cho Auth (mặc định mở tất cả các lớp 8–12)
+  const [userAccess] = useState(() => ({
+    role: initialAccess?.role ?? 'teacher',
+    lockedGrade: initialAccess?.lockedGrade ?? null,
+    allowedGrades: Array.isArray(initialAccess?.allowedGrades) && initialAccess.allowedGrades.length > 0
+      ? initialAccess.allowedGrades.map(Number)
+      : [8, 9, 10, 11, 12],
+  }));
+
+  const lockedGradeNum = userAccess.lockedGrade !== null && userAccess.lockedGrade !== undefined
+    ? Number(userAccess.lockedGrade)
+    : null;
+
+  const effectiveAllowedGrades = useMemo(
+    () => (lockedGradeNum !== null ? [lockedGradeNum] : userAccess.allowedGrades),
+    [lockedGradeNum, userAccess.allowedGrades]
+  );
+
+  const visibleGradeFilters = useMemo(() => {
+    const allowedStrs = effectiveAllowedGrades.map(String);
+    if (lockedGradeNum !== null) {
+      return GRADE_FILTERS.filter(gf => gf.id === String(lockedGradeNum));
+    }
+    return GRADE_FILTERS.filter(gf => (
+      gf.id === 'all' ? effectiveAllowedGrades.length > 1 : allowedStrs.includes(gf.id)
+    ));
+  }, [lockedGradeNum, effectiveAllowedGrades]);
+
   const [activeGame, setActiveGame] = useState(() => getInitialParam('game', 'home', ['home', ...GAMES.map(g => g.id)]));
-  const [gradeFilter, setGradeFilter] = useState(() => getInitialParam('grade', 'all', ['all', '8', '9', '10', '11', '12']));
+
+  const [gradeFilter, setGradeFilter] = useState(() => {
+    if (lockedGradeNum !== null) return String(lockedGradeNum);
+    const allowedTokens = [
+      ...(effectiveAllowedGrades.length > 1 ? ['all'] : []),
+      ...effectiveAllowedGrades.map(String),
+    ];
+    return getInitialParam('grade', effectiveAllowedGrades.length > 1 ? 'all' : String(effectiveAllowedGrades[0]), allowedTokens);
+  });
+
+  const [lessonFilter, setLessonFilter] = useState(() => {
+    const raw = getInitialParam('lesson', 'all');
+    if (raw === 'all') return 'all';
+    const les = findLessonById(raw);
+    if (!les) return 'all';
+    if (lockedGradeNum !== null && les.grade !== lockedGradeNum) return 'all';
+    if (!effectiveAllowedGrades.includes(les.grade)) return 'all';
+    return raw;
+  });
+
   const [teacherMode, setTeacherMode] = useState(() => getInitialParam('teacher', '0', ['0', '1']) === '1');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [totalScore, setTotalScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [gameRetryKey, setGameRetryKey] = useState(0);
 
-  const getFilteredItems = useCallback((gameId, gradeOverride) => {
-    const gVal = gradeOverride ?? gradeFilter;
-    return ALL_DATA.filter(item => {
-      if (item.gameId !== gameId) return false;
-      if (gVal !== 'all' && String(item.grade) !== gVal) return false;
-      return true;
+  // Sync URL (?grade=...&game=...&lesson=...) bằng history.replaceState
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+
+    if (activeGame && activeGame !== 'home') params.set('game', activeGame);
+    else params.delete('game');
+
+    if (lockedGradeNum !== null) {
+      params.set('grade', String(lockedGradeNum));
+    } else if (gradeFilter && gradeFilter !== 'all') {
+      params.set('grade', gradeFilter);
+    } else {
+      params.delete('grade');
+    }
+
+    if (lessonFilter && lessonFilter !== 'all') params.set('lesson', lessonFilter);
+    else params.delete('lesson');
+
+    if (teacherMode) params.set('teacher', '1');
+    else params.delete('teacher');
+
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash || ''}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [activeGame, gradeFilter, lessonFilter, teacherMode, lockedGradeNum]);
+
+  // Học liệu hợp lệ theo phân quyền (lockedGrade / allowedGrades)
+  const allowedItems = useMemo(() => {
+    return ALL_DATA.filter(item => (
+      lockedGradeNum !== null
+        ? item.grade === lockedGradeNum
+        : effectiveAllowedGrades.includes(item.grade)
+    ));
+  }, [lockedGradeNum, effectiveAllowedGrades]);
+
+  // Nếu đang mở URL có ?game= không thuộc lớp được phép thì tự đưa về home
+  useEffect(() => {
+    if (activeGame === 'home') return;
+    const hasAny = allowedItems.some(item => item.gameId === activeGame);
+    if (!hasAny) setActiveGame('home');
+  }, [activeGame, allowedItems]);
+
+  const filteredByGame = useMemo(() => {
+    const map = {};
+    GAMES.forEach(g => {
+      map[g.id] = allowedItems.filter(item => {
+        if (item.gameId !== g.id) return false;
+        if (lockedGradeNum !== null) return item.grade === lockedGradeNum;
+        if (gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
+        return true;
+      });
     });
-  }, [gradeFilter]);
+    return map;
+  }, [allowedItems, gradeFilter, lockedGradeNum]);
 
   const handleGradeChange = (g) => {
+    if (lockedGradeNum !== null && g !== String(lockedGradeNum)) return;
     setGradeFilter(g);
-    if (activeGame !== 'home' && getFilteredItems(activeGame, g).length === 0) {
-      setActiveGame('home');
+    setLessonFilter('all');
+    if (activeGame !== 'home') {
+      const hasAny = allowedItems.some(item => item.gameId === activeGame && (g === 'all' || String(item.grade) === g));
+      if (!hasAny) {
+        setActiveGame('home');
+      }
     }
     playSound('click', soundEnabled);
   };
+
+  const handleLessonChange = useCallback((nextLesson) => {
+    setLessonFilter(nextLesson || 'all');
+  }, []);
 
   const handleScore = useCallback((pts, isCorrect) => {
     if (isCorrect) {
@@ -63,15 +182,15 @@ export default function App() {
 
   const gameCounts = useMemo(() => {
     const map = {};
-    GAMES.forEach(g => { map[g.id] = getFilteredItems(g.id).length; });
+    GAMES.forEach(g => { map[g.id] = (filteredByGame[g.id] || []).length; });
     return map;
-  }, [getFilteredItems]);
+  }, [filteredByGame]);
 
-  // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp (8, 9, 10, 11 hoặc 12)
+  // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp hoặc bị khóa lớp
   const visibleGames = useMemo(() => {
-    if (gradeFilter === 'all') return GAMES;
+    if (lockedGradeNum === null && gradeFilter === 'all') return GAMES;
     return GAMES.filter(g => (gameCounts[g.id] || 0) > 0);
-  }, [gradeFilter, gameCounts]);
+  }, [gradeFilter, gameCounts, lockedGradeNum]);
 
   const currentGameMeta = GAMES.find(g => g.id === activeGame);
 
@@ -101,8 +220,27 @@ export default function App() {
     return `Lớp ${g}`;
   };
 
-  const resetFilters = () => {
-    setGradeFilter('all');
+  const resetFilters = useCallback(() => {
+    if (lockedGradeNum !== null) {
+      setGradeFilter(String(lockedGradeNum));
+    } else {
+      setGradeFilter(effectiveAllowedGrades.length > 1 ? 'all' : String(effectiveAllowedGrades[0]));
+    }
+    setLessonFilter('all');
+  }, [lockedGradeNum, effectiveAllowedGrades]);
+
+  const commonGameProps = {
+    onScore: handleScore,
+    soundEnabled,
+    teacherMode,
+    globalStreak: streak,
+    onResetFilter: resetFilters,
+    lockedGrade: lockedGradeNum,
+    allowedGrades: effectiveAllowedGrades,
+    gradeFilter,
+    onGradeChange: handleGradeChange,
+    lessonFilter,
+    onLessonChange: handleLessonChange,
   };
 
   const renderSidebarContent = () => (
@@ -127,13 +265,16 @@ export default function App() {
         </button>
       </div>
 
-      {/* Bộ lọc 6 nút Khối lớp trên Sidebar */}
+      {/* Bộ lọc Khối lớp trên Sidebar (ẩn nút Tất cả và các lớp khác khi lockedGrade !== null) */}
       <div className="p-3 border-b border-white/10 space-y-2 bg-white/[0.03]">
-        <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-          <Filter className="w-3 h-3" /> Chọn khối lớp
+        <div className="flex items-center justify-between gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <span className="flex items-center gap-1.5"><Filter className="w-3 h-3" /> {lockedGradeNum !== null ? 'Khối lớp cố định' : 'Chọn khối lớp'}</span>
+          {lockedGradeNum !== null && (
+            <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px]">Đã khóa</span>
+          )}
         </div>
-        <div className="grid grid-cols-3 gap-1">
-          {GRADE_FILTERS.map(gf => (
+        <div className={`grid ${visibleGradeFilters.length === 1 ? 'grid-cols-1' : 'grid-cols-3'} gap-1`}>
+          {visibleGradeFilters.map(gf => (
             <button
               key={gf.id}
               onClick={() => handleGradeChange(gf.id)}
@@ -202,7 +343,7 @@ export default function App() {
 
       <div className="p-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
         <span>GDPT 2018 · KNTT</span>
-        <span className="text-slate-300 font-bold">{ALL_DATA.length} học liệu</span>
+        <span className="text-slate-300 font-bold">{allowedItems.length} học liệu</span>
       </div>
     </div>
   );
@@ -244,7 +385,7 @@ export default function App() {
               <div className="text-[11px] text-slate-500 font-semibold hidden sm:block">
                 {gradeFilter === 'all'
                   ? 'Đang xem tất cả các khối lớp (KHTN 8–9 & Hóa 10–11–12 • 11 trò chơi)'
-                  : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng)`}
+                  : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng${lockedGradeNum !== null ? ' · Khóa lớp' : ''})`}
               </div>
             </div>
           </div>
@@ -293,34 +434,39 @@ export default function App() {
               <div className="bg-[#1B263B] text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
                 <div className="relative z-10 max-w-3xl space-y-3">
                   <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-xs font-bold text-amber-300">
-                    <Sparkles className="w-3.5 h-3.5" /> Bản v4.9 (Full KNTT 8–12) • 11 Trò chơi GDPT 2018 – Kết nối tri thức
+                    <Sparkles className="w-3.5 h-3.5" /> Bản v4.9 (Full KNTT 8–12) • {visibleGames.length} Trò chơi GDPT 2018 – Kết nối tri thức
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
                     Học Hóa học 8–12 qua 11 trò chơi tương tác trực quan
                   </h2>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    Chọn khối lớp bên dưới để lọc nhanh học liệu (các game không thuộc lớp sẽ tự động ẩn). Bật <b className="text-amber-300">Chế độ Giáo viên</b> trên thanh tiêu đề để nhảy nhanh bất kỳ bài nào kèm Gợi ý từng bước và Giải thích bản chất.
+                    {lockedGradeNum !== null
+                      ? `Tài khoản đang mở chế độ riêng cho ${getGradeLabel(String(lockedGradeNum))}. `
+                      : 'Chọn khối lớp bên dưới để lọc nhanh học liệu (các game không thuộc lớp sẽ tự động ẩn). '}
+                    Bật <b className="text-amber-300">Chế độ Giáo viên</b> trên thanh tiêu đề để nhảy nhanh bất kỳ bài nào kèm Gợi ý từng bước và Giải thích bản chất.
                   </p>
                 </div>
               </div>
 
-              {/* Bộ lọc 6 nút gọn gàng trên Trang chủ */}
-              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
-                <span className="text-xs font-extrabold text-slate-500 uppercase mr-1">Khối lớp:</span>
-                {GRADE_FILTERS.map(gf => (
-                  <button
-                    key={gf.id}
-                    onClick={() => handleGradeChange(gf.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                      gradeFilter === gf.id
-                        ? 'bg-[#1B263B] text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    {gf.label}
-                  </button>
-                ))}
-              </div>
+              {/* Bộ lọc Khối lớp trên Trang chủ (tự ẩn Tất cả & lớp ngoài quyền khi lockedGrade != null) */}
+              {visibleGradeFilters.length > 1 && (
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-extrabold text-slate-500 uppercase mr-1">Khối lớp:</span>
+                  {visibleGradeFilters.map(gf => (
+                    <button
+                      key={gf.id}
+                      onClick={() => handleGradeChange(gf.id)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                        gradeFilter === gf.id
+                          ? 'bg-[#1B263B] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      {gf.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Lưới các trò chơi khả dụng */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -368,47 +514,54 @@ export default function App() {
             </div>
           )}
 
-          {activeGame === 'lewis' && (
-            <LewisGame items={getFilteredItems('lewis')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'balance' && (
-            <BalanceGame items={getFilteredItems('balance')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'ir' && (
-            <IRGame items={getFilteredItems('ir')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'isomer' && (
-            <IsomerGame items={getFilteredItems('isomer')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'nomenclature' && (
-            <NomenclatureGame
-              items={getFilteredItems('nomenclature')}
-              onScore={handleScore}
-              soundEnabled={soundEnabled}
-              teacherMode={teacherMode}
-              globalStreak={streak}
-              onResetFilter={resetFilters}
+          {activeGame !== 'home' && (
+            <ErrorBoundary
+              key={`${activeGame}_${gameRetryKey}`}
+              resetKey={`${activeGame}_${gameRetryKey}`}
+              label={getGameTitle(currentGameMeta)}
+              onReset={() => setGameRetryKey(k => k + 1)}
               onBackHome={() => setActiveGame('home')}
-              gradeFilter={gradeFilter}
-            />
-          )}
-          {activeGame === 'hybridization' && (
-            <HybridizationGame items={getFilteredItems('hybridization')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'bingo' && (
-            <BingoGame items={getFilteredItems('bingo')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'drill' && (
-            <DrillGame items={getFilteredItems('drill')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'orbital' && (
-            <OrbitalGame items={getFilteredItems('orbital')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'lab' && (
-            <LabGame items={getFilteredItems('lab')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
-          )}
-          {activeGame === 'electro_eq' && (
-            <ElectroEqGame items={getFilteredItems('electro_eq')} onScore={handleScore} soundEnabled={soundEnabled} teacherMode={teacherMode} globalStreak={streak} onResetFilter={resetFilters} />
+            >
+              <Suspense fallback={<GameLoadingFallback title={getGameTitle(currentGameMeta)} />}>
+                {activeGame === 'lewis' && (
+                  <LewisGame items={filteredByGame.lewis} {...commonGameProps} />
+                )}
+                {activeGame === 'balance' && (
+                  <BalanceGame items={filteredByGame.balance} {...commonGameProps} />
+                )}
+                {activeGame === 'ir' && (
+                  <IRGame items={filteredByGame.ir} {...commonGameProps} />
+                )}
+                {activeGame === 'isomer' && (
+                  <IsomerGame items={filteredByGame.isomer} {...commonGameProps} />
+                )}
+                {activeGame === 'nomenclature' && (
+                  <NomenclatureGame
+                    items={filteredByGame.nomenclature}
+                    onBackHome={() => setActiveGame('home')}
+                    {...commonGameProps}
+                  />
+                )}
+                {activeGame === 'hybridization' && (
+                  <HybridizationGame items={filteredByGame.hybridization} {...commonGameProps} />
+                )}
+                {activeGame === 'bingo' && (
+                  <BingoGame items={filteredByGame.bingo} {...commonGameProps} />
+                )}
+                {activeGame === 'drill' && (
+                  <DrillGame items={filteredByGame.drill} {...commonGameProps} />
+                )}
+                {activeGame === 'orbital' && (
+                  <OrbitalGame items={filteredByGame.orbital} {...commonGameProps} />
+                )}
+                {activeGame === 'lab' && (
+                  <LabGame items={filteredByGame.lab} {...commonGameProps} />
+                )}
+                {activeGame === 'electro_eq' && (
+                  <ElectroEqGame items={filteredByGame.electro_eq} {...commonGameProps} />
+                )}
+              </Suspense>
+            </ErrorBoundary>
           )}
         </main>
       </div>

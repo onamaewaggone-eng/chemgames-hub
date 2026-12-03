@@ -261,9 +261,26 @@ export const DATA_GRADE_11 = [
     ],
     coreExplanation: 'Phổ IR phân biệt cực sắc giữa alcohol (–OH ở 3200–3600, không C=O) và carboxylic acid (–OH cực rộng 2500–3300 + C=O ~1712 cm⁻¹) dù có cùng phân tử khối M = 74.'
   },
-  // Isomer / CTCT (12 bài lớp 11 — sâu & rộng: C₅–C₆, cis/trans, alkyne, arene, alcohol bậc 1–3, phenol, carbonyl, carboxylic acid)
+  // Isomer / CTCT Lớp 11 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
+  // --- Bài 15: Alkane (6 ví dụ) ---
   {
-    id: 'iso_11_c5h12', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₅H₁₂ (Pentane – 3 ĐP)',
+    id: 'iso_11_b15_c4h10', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
+    title: 'C₄H₁₀ (Butane – 2 ĐP)', substanceName: 'butane hoặc 2-methylpropane', exactMatch: false,
+    formula: 'C₄H₁₀', target: 2, C: 4, H: 10, O: 0, N: 0, acyclic: true,
+    desc: 'Săn đủ 2 đồng phân mạch carbon của butane (C₄H₁₀): mạch thẳng và mạch nhánh.',
+    stepByStepHint: [
+      'Mạch thẳng 4 C: butane (CH₃–CH₂–CH₂–CH₃).',
+      'Mạch chính 3 C + 1 nhánh –CH₃ ở C2: 2-methylpropane.'
+    ],
+    coreExplanation: 'Từ C₄H₁₀ trở đi, alkane bắt đầu xuất hiện đồng phân mạch carbon (không phân nhánh và phân nhánh).',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 105, y: 175 }, { id: 'c2', el: 'C', x: 205, y: 175 }, { id: 'c3', el: 'C', x: 305, y: 175 }, { id: 'c4', el: 'C', x: 405, y: 175 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c5h12', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
+    title: 'C₅H₁₂ (Pentane – 3 ĐP)', substanceName: 'pentane hoặc đồng phân C₅H₁₂', exactMatch: false,
     formula: 'C₅H₁₂', target: 3, C: 5, H: 12, O: 0, N: 0, acyclic: true,
     desc: 'Săn đủ 3 đồng phân mạch carbon của pentane (C₅H₁₂).',
     stepByStepHint: [
@@ -278,7 +295,53 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_c6h14', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₆H₁₄ (Hexane – 5 ĐP nhánh)',
+    id: 'iso_11_b15_2me_propane', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
+    title: '2-methylpropane (Isobutane)', substanceName: '2-methylpropane', exactMatch: true,
+    formula: 'C₄H₁₀', target: 1, C: 4, H: 10, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ đúng CTCT của 2-methylpropane (CH₃–CH(CH₃)–CH₃).',
+    stepByStepHint: [
+      'Lập mạch chính 3 C liên tiếp.',
+      'Gắn thêm 1 C làm nhánh tại vị trí C2 (nguyên tử C ở giữa).'
+    ],
+    coreExplanation: '2-methylpropane (isobutane) là đồng phân mạch nhánh của butane, có nhiệt độ sôi thấp hơn butane do diện tích tiếp xúc phân tử nhỏ hơn.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 145, y: 190 }, { id: 'c2', el: 'C', x: 245, y: 190 }, { id: 'c3', el: 'C', x: 345, y: 190 }, { id: 'c4', el: 'C', x: 245, y: 100 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b15_2me_butane', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
+    title: '2-methylbutane (Isopentane)', substanceName: '2-methylbutane', exactMatch: true,
+    formula: 'C₅H₁₂', target: 1, C: 5, H: 12, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ đúng CTCT của 2-methylbutane: mạch chính 4 C và nhánh –CH₃ ở C2.',
+    stepByStepHint: [
+      'Vẽ mạch chính 4 C (C1–C2–C3–C4).',
+      'Gắn 1 nhánh –CH₃ vào nguyên tử C2 (không gắn ở C1 vì sẽ kéo dài mạch thành pentane).'
+    ],
+    coreExplanation: '2-methylbutane (isopentane) là một trong 3 đồng phân của C₅H₁₂ với 1 mạch chính 4 C và 1 nhánh methyl.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 115, y: 190 }, { id: 'c2', el: 'C', x: 210, y: 190 }, { id: 'c3', el: 'C', x: 305, y: 190 }, { id: 'c4', el: 'C', x: 400, y: 190 }, { id: 'c5', el: 'C', x: 210, y: 100 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'c5', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b15_22dime_propane', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
+    title: '2,2-dimethylpropane (Neopentane)', substanceName: '2,2-dimethylpropane', exactMatch: true,
+    formula: 'C₅H₁₂', target: 1, C: 5, H: 12, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ đúng CTCT của 2,2-dimethylpropane: C trung tâm gắn 4 nhóm –CH₃ xung quanh.',
+    stepByStepHint: [
+      'Đặt 1 C trung tâm, dựng mạch chính 3 C.',
+      'Gắn thêm cả 2 C còn lại vào C ở giữa (C2) tạo hình chữ thập.'
+    ],
+    coreExplanation: '2,2-dimethylpropane (neopentane) chứa một C bậc IV ở trung tâm, khi thế Cl₂ theo tỉ lệ 1:1 chỉ cho duy nhất 1 sản phẩm thế monochloro.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 155, y: 185 }, { id: 'c2', el: 'C', x: 255, y: 185 }, { id: 'c3', el: 'C', x: 355, y: 185 }, { id: 'c4', el: 'C', x: 255, y: 95 }, { id: 'c5', el: 'C', x: 255, y: 275 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'c5', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c6h14', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
+    title: 'C₆H₁₄ (Hexane – 5 ĐP nhánh)', substanceName: '2,3-dimethylbutane hoặc đồng phân C₆H₁₄', exactMatch: false,
     formula: 'C₆H₁₄', target: 5, C: 6, H: 14, O: 0, N: 0, acyclic: true,
     desc: 'Săn đủ 5 đồng phân mạch carbon của hexane (C₆H₁₄) — mạch 6C, 5C và 4C.',
     stepByStepHint: [
@@ -300,8 +363,11 @@ export const DATA_GRADE_11 = [
       ],
     }),
   },
+
+  // --- Bài 16: Hydrocarbon không no (8 ví dụ) ---
   {
-    id: 'iso_11_c4h8', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₄H₈ (Alkene – 3 ĐP cấu tạo)',
+    id: 'iso_11_c4h8', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'C₄H₈ (Alkene – 3 ĐP cấu tạo)', substanceName: 'but-2-ene hoặc alkene C₄H₈', exactMatch: false,
     formula: 'C₄H₈ (alkene)', target: 3, C: 4, H: 8, O: 0, N: 0, acyclic: true,
     desc: 'Săn đủ 3 đồng phân cấu tạo mạch hở (alkene) của C₄H₈.',
     stepByStepHint: [
@@ -315,7 +381,38 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_but2ene_cis_trans', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'But-2-ene (Đồng phân cis / trans)',
+    id: 'iso_11_b16_c5h10', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'C₅H₁₀ (Alkene – 5 ĐP cấu tạo)', substanceName: 'pent-1-ene hoặc alkene C₅H₁₀', exactMatch: false,
+    formula: 'C₅H₁₀ (alkene)', target: 5, C: 5, H: 10, O: 0, N: 0, acyclic: true,
+    desc: 'Săn đủ 5 đồng phân cấu tạo mạch hở (alkene) của C₅H₁₀ (2 mạch thẳng + 3 mạch nhánh).',
+    stepByStepHint: [
+      'Mạch thẳng 5C (2 ĐP): pent-1-ene và pent-2-ene.',
+      'Mạch nhánh 4C + 1 nhánh –CH₃ (3 ĐP): 2-methylbut-1-ene, 3-methylbut-1-ene và 2-methylbut-2-ene.'
+    ],
+    coreExplanation: 'Khi giữ k = 1 và mạch hở với 5 nguyên tử C, C₅H₁₀ có 5 đồng phân cấu tạo alkene (trong đó pent-2-ene còn có đồng phân hình học cis/trans).',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 85, y: 185 }, { id: 'c2', el: 'C', x: 185, y: 185 }, { id: 'c3', el: 'C', x: 285, y: 185 }, { id: 'c4', el: 'C', x: 385, y: 185 }, { id: 'c5', el: 'C', x: 485, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b16_but1ene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'But-1-ene (CH₂=CH–CH₂–CH₃)', substanceName: 'but-1-ene', exactMatch: true,
+    formula: 'C₄H₈', target: 1, C: 4, H: 8, O: 0, N: 0, acyclic: true,
+    desc: 'Vẽ đúng CTCT của but-1-ene (nối đôi C=C ở đầu mạch 4 C).',
+    stepByStepHint: [
+      'Vẽ mạch thẳng 4 C.',
+      'Đặt liên kết đôi C1=C2 tại đầu mạch.'
+    ],
+    coreExplanation: 'But-1-ene có nối đôi C=C đầu mạch; khi cộng HBr tuân theo quy tắc Markovnikov cho sản phẩm chính 2-bromobutane.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 100, y: 175 }, { id: 'c2', el: 'C', x: 205, y: 175 }, { id: 'c3', el: 'C', x: 310, y: 175 }, { id: 'c4', el: 'C', x: 415, y: 175 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_but2ene_cis_trans', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'But-2-ene (Đồng phân cis / trans)', substanceName: 'but-2-ene', exactMatch: true,
     formula: 'CH₃–CH=CH–CH₃ (cis/trans)', target: 1, C: 4, H: 8, O: 0, N: 0, acyclic: true, requireGroup: 'cis-trans-but2ene',
     desc: 'Vẽ đúng đồng phân alkene duy nhất của C₄H₈ CÓ đồng phân hình học cis–trans (but-2-ene).',
     stepByStepHint: [
@@ -329,11 +426,12 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_c4h6', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₄H₆ (Alkyne – 2 ĐP)',
+    id: 'iso_11_c4h6', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'C₄H₆ (Alkyne – 2 ĐP)', substanceName: 'but-1-yne hoặc but-2-yne', exactMatch: false,
     formula: 'C₄H₆ (Alkyne)', target: 2, C: 4, H: 6, O: 0, N: 0, acyclic: true, requireGroup: 'alkyne',
     desc: 'Săn đủ 2 đồng phân ALKYNE (có nối ba ≡) của C₄H₆: but-1-yne và but-2-yne.',
     stepByStepHint: [
-      'Nối mạch thẳng 4C, nhấp 3 lần vào cặp C đầu mạch (C1≡C2) tạo but-1-yne.',
+      'Nối mạch thẳng 4C bằng công cụ Đơn (—), rồi chọn công cụ Ba (≡) nối C1≡C2 tạo but-1-yne.',
       'Chuyển liên kết ba vào giữa mạch (C2≡C3) tạo but-2-yne.'
     ],
     coreExplanation: 'Alkyne chứa 1 liên kết ba C≡C (k = 2); riêng đồng phân alk-1-yne (but-1-yne) có nguyên tử H linh động ở đầu mạch nên tạo kết tủa vàng nhạt với AgNO₃/NH₃.',
@@ -343,7 +441,38 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_c5h8', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₅H₈ (Alkyne – 3 ĐP)',
+    id: 'iso_11_b16_propyne', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'Propyne (CH≡C–CH₃)', substanceName: 'propyne', exactMatch: true,
+    formula: 'C₃H₄', target: 1, C: 3, H: 4, O: 0, N: 0, acyclic: true, requireGroup: 'alkyne',
+    desc: 'Vẽ đúng CTCT của propyne (CH≡C–CH₃): 3 C chứa 1 liên kết ba.',
+    stepByStepHint: [
+      'Đặt 3 nguyên tử C thành mạch thẳng.',
+      'Nối ba (≡) cặp C1≡C2 và nối đơn (—) cặp C2–C3.'
+    ],
+    coreExplanation: 'Propyne thuộc nhóm alk-1-yne, nguyên tử H gắn với C≡ có tính linh động nên tạo kết tủa vàng với dung dịch AgNO₃ trong NH₃.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 155, y: 175 }, { id: 'c2', el: 'C', x: 265, y: 175 }, { id: 'c3', el: 'C', x: 375, y: 175 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'triple' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b16_but1yne', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'But-1-yne (CH≡C–CH₂–CH₃)', substanceName: 'but-1-yne', exactMatch: true,
+    formula: 'C₄H₆', target: 1, C: 4, H: 6, O: 0, N: 0, acyclic: true, requireGroup: 'alkyne',
+    desc: 'Vẽ đúng CTCT của but-1-yne (nối ba C≡C ở vị trí đầu mạch 4 C).',
+    stepByStepHint: [
+      'Đặt mạch thẳng 4 C.',
+      'Chọn công cụ Ba (≡) nối C1≡C2 và Đơn (—) nối C2–C3–C4.'
+    ],
+    coreExplanation: 'Khác với but-2-yne, but-1-yne vẫn còn nhóm ≡C–H nên cho kết tủa vàng nhạt với AgNO₃/NH₃.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 100, y: 175 }, { id: 'c2', el: 'C', x: 205, y: 175 }, { id: 'c3', el: 'C', x: 310, y: 175 }, { id: 'c4', el: 'C', x: 415, y: 175 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'triple' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'c4', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c5h8', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16',
+    title: 'C₅H₈ (Alkyne – 3 ĐP)', substanceName: '3-methylbut-1-yne hoặc alkyne C₅H₈', exactMatch: false,
     formula: 'C₅H₈ (Alkyne)', target: 3, C: 5, H: 8, O: 0, N: 0, acyclic: true, requireGroup: 'alkyne',
     desc: 'Săn đủ 3 đồng phân ALKYNE của C₅H₈ (pent-1-yne, pent-2-yne, 3-methylbut-1-yne).',
     stepByStepHint: [
@@ -363,8 +492,159 @@ export const DATA_GRADE_11 = [
       ],
     }),
   },
+
+  // --- Bài 17: Arene (Hydrocarbon thơm) (7 ví dụ) ---
   {
-    id: 'iso_11_c8h10', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', title: 'C₈H₁₀ (Arene vòng thơm – 4 ĐP)',
+    id: 'iso_11_b17_benzene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'Benzene (C₆H₆)', substanceName: 'benzene', exactMatch: true,
+    formula: 'C₆H₆', target: 1, C: 6, H: 6, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ CTCT của benzene (C₆H₆): vòng lục giác 6 C với 3 liên kết đôi xen kẽ 3 liên kết đơn.',
+    stepByStepHint: [
+      'Đặt 6 C thành hình lục giác hoặc bấm + Vòng benzen ở chế độ ChemDraw.',
+      'Nối luân phiên đơn (—) và đôi (=) khép kín vòng 6 cạnh.'
+    ],
+    coreExplanation: 'Benzene là arene đơn giản nhất có 6 nguyên tử C đồng phẳng, vòng thơm bền vững nên dễ tham gia phản ứng thế hơn phản ứng cộng.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 260, y: 95 }, { id: 'c2', el: 'C', x: 335, y: 138 },
+        { id: 'c3', el: 'C', x: 335, y: 222 }, { id: 'c4', el: 'C', x: 260, y: 265 },
+        { id: 'c5', el: 'C', x: 185, y: 222 }, { id: 'c6', el: 'C', x: 185, y: 138 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b17_toluene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'Toluene (Methylbenzene – C₇H₈)', substanceName: 'toluene (methylbenzene)', exactMatch: true,
+    formula: 'C₇H₈', target: 1, C: 7, H: 8, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ CTCT của toluene (C₆H₅–CH₃): vòng benzene gắn 1 nhóm methyl –CH₃.',
+    stepByStepHint: [
+      'Dựng vòng benzene 6 C (3 nối đôi xen kẽ 3 nối đơn).',
+      'Gắn thêm 1 C bên ngoài nối đơn với 1 đỉnh vòng benzene.'
+    ],
+    coreExplanation: 'Nhóm –CH₃ đẩy electron làm hoạt hóa vòng benzene ở vị trí ortho và para, đồng thời bản thân nhóm –CH₃ bị KMnO₄ đun nóng oxi hóa.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 215, y: 100 }, { id: 'c2', el: 'C', x: 290, y: 143 },
+        { id: 'c3', el: 'C', x: 290, y: 227 }, { id: 'c4', el: 'C', x: 215, y: 270 },
+        { id: 'c5', el: 'C', x: 140, y: 227 }, { id: 'c6', el: 'C', x: 140, y: 143 },
+        { id: 'c7', el: 'C', x: 375, y: 143 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'c7', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b17_ethylbenzene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'Ethylbenzene (C₈H₁₀)', substanceName: 'ethylbenzene', exactMatch: true,
+    formula: 'C₈H₁₀', target: 1, C: 8, H: 10, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ đúng CTCT của ethylbenzene (vòng benzene gắn 1 nhánh ethyl –C₂H₅).',
+    stepByStepHint: [
+      'Dựng vòng benzene 6 C.',
+      'Gắn mạch 2 C (–CH₂–CH₃) vào 1 đỉnh của vòng.'
+    ],
+    coreExplanation: 'Ethylbenzene (C₆H₅–CH₂–CH₃) là nguyên liệu công nghiệp quan trọng để điều chế styrene (sản xuất nhựa PS).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 210, y: 105 }, { id: 'c2', el: 'C', x: 285, y: 145 },
+        { id: 'c3', el: 'C', x: 285, y: 225 }, { id: 'c4', el: 'C', x: 210, y: 265 },
+        { id: 'c5', el: 'C', x: 135, y: 225 }, { id: 'c6', el: 'C', x: 135, y: 145 },
+        { id: 'c7', el: 'C', x: 365, y: 115 }, { id: 'c8', el: 'C', x: 440, y: 160 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'c7', type: 'single' }, { id: 'e8', from: 'c7', to: 'c8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b17_oxylene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'o-xylene (1,2-dimethylbenzene)', substanceName: 'o-xylene', exactMatch: true,
+    formula: 'C₈H₁₀', target: 1, C: 8, H: 10, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ đúng CTCT của o-xylene: vòng benzene gắn 2 nhóm –CH₃ ở 2 đỉnh kề nhau (1,2).',
+    stepByStepHint: [
+      'Dựng vòng benzene 6 C.',
+      'Gắn 2 nguyên tử C (2 nhóm –CH₃) vào 2 đỉnh C liền kề nhau trên vòng (vị trí ortho: 1,2).'
+    ],
+    coreExplanation: 'Trên vòng benzene hai nhánh kề nhau ở vị trí 1,2 gọi là đồng phân ortho- (o-xylene).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 230, y: 105 }, { id: 'c2', el: 'C', x: 305, y: 145 },
+        { id: 'c3', el: 'C', x: 305, y: 225 }, { id: 'c4', el: 'C', x: 230, y: 265 },
+        { id: 'c5', el: 'C', x: 155, y: 225 }, { id: 'c6', el: 'C', x: 155, y: 145 },
+        { id: 'c7', el: 'C', x: 230, y: 38 },  { id: 'c8', el: 'C', x: 385, y: 115 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c1', to: 'c7', type: 'single' }, { id: 'e8', from: 'c2', to: 'c8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b17_pxylene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'p-xylene (1,4-dimethylbenzene)', substanceName: 'p-xylene', exactMatch: true,
+    formula: 'C₈H₁₀', target: 1, C: 8, H: 10, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ đúng CTCT của p-xylene: vòng benzene gắn 2 nhóm –CH₃ đối diện nhau (vị trí 1,4).',
+    stepByStepHint: [
+      'Dựng vòng benzene 6 C.',
+      'Gắn 2 nhánh –CH₃ ở 2 đỉnh đối xứng xuyên tâm qua vòng (C1 và C4).'
+    ],
+    coreExplanation: 'p-xylene (1,4-dimethylbenzene) có hai nhóm methyl ở vị trí đối nhau (para), độ đối xứng cao nên dễ kết tinh.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 245, y: 110 }, { id: 'c2', el: 'C', x: 320, y: 150 },
+        { id: 'c3', el: 'C', x: 320, y: 230 }, { id: 'c4', el: 'C', x: 245, y: 270 },
+        { id: 'c5', el: 'C', x: 170, y: 230 }, { id: 'c6', el: 'C', x: 170, y: 150 },
+        { id: 'c7', el: 'C', x: 245, y: 42 },  { id: 'c8', el: 'C', x: 245, y: 338 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c1', to: 'c7', type: 'single' }, { id: 'e8', from: 'c4', to: 'c8', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b17_styrene', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'Styrene (Phenylethylene – C₈H₈)', substanceName: 'styrene', exactMatch: true,
+    formula: 'C₈H₈', target: 1, C: 8, H: 8, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
+    desc: 'Vẽ đúng CTCT của styrene (C₆H₅–CH=CH₂): vòng benzene gắn nhóm vinyl (–CH=CH₂).',
+    stepByStepHint: [
+      'Dựng vòng benzene 6 C.',
+      'Gắn ra ngoài nhánh 2 C có 1 liên kết đôi C=C ở nhánh (vòng–CH=CH₂).'
+    ],
+    coreExplanation: 'Styrene vừa có vòng benzene bền vừa có liên kết đôi C=C ở nhánh nên làm mất màu dung dịch Br₂ ở điều kiện thường và trùng hợp tạo nhựa polystyrene (PS).',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 205, y: 110 }, { id: 'c2', el: 'C', x: 280, y: 150 },
+        { id: 'c3', el: 'C', x: 280, y: 230 }, { id: 'c4', el: 'C', x: 205, y: 270 },
+        { id: 'c5', el: 'C', x: 130, y: 230 }, { id: 'c6', el: 'C', x: 130, y: 150 },
+        { id: 'c7', el: 'C', x: 365, y: 150 }, { id: 'c8', el: 'C', x: 455, y: 150 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c2', to: 'c7', type: 'single' }, { id: 'e8', from: 'c7', to: 'c8', type: 'double' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_c8h10', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b17',
+    title: 'C₈H₁₀ (Arene vòng thơm – 4 ĐP)', substanceName: 'ethylbenzene hoặc o-/m-/p-xylene', exactMatch: false,
     formula: 'C₈H₁₀ (Arene)', target: 4, C: 8, H: 10, O: 0, N: 0, acyclic: false, requireGroup: 'arene',
     desc: 'Săn đủ 4 đồng phân ARENE (chứa vòng benzene 6 cạnh, 3 nối đôi xen kẽ) của C₈H₁₀.',
     stepByStepHint: [
@@ -388,8 +668,103 @@ export const DATA_GRADE_11 = [
       ],
     }),
   },
+
+  // --- Bài 19: Dẫn xuất halogen (5 ví dụ) ---
   {
-    id: 'iso_11_c3h8o', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', title: 'C₃H₈O (Alcohol/Ether – 3 ĐP)',
+    id: 'iso_11_b19_ch3cl', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b19',
+    title: 'CH₃Cl (Chloromethane)', substanceName: 'chloromethane', exactMatch: true,
+    formula: 'CH₃Cl', target: 1, C: 1, H: 3, O: 0, N: 0, Cl: 1, acyclic: true,
+    desc: 'Vẽ CTCT thu gọn của chloromethane (CH₃–Cl): 1 C nối đơn với 1 Cl.',
+    stepByStepHint: [
+      'Đặt 1 nguyên tử C và 1 nguyên tử Cl lên bảng vẽ.',
+      'Nối đơn C–Cl (hệ thống tự điền 3 H thành CH₃–Cl).'
+    ],
+    coreExplanation: 'Chloromethane (CH₃Cl) là dẫn xuất monohalogen đơn giản nhất thu được khi clo hóa methane.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 215, y: 185 }, { id: 'cl1', el: 'Cl', x: 325, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'cl1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b19_c2h5cl', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b19',
+    title: 'C₂H₅Cl (Chloroethane)', substanceName: 'chloroethane', exactMatch: true,
+    formula: 'C₂H₅Cl', target: 1, C: 2, H: 5, O: 0, N: 0, Cl: 1, acyclic: true,
+    desc: 'Vẽ CTCT thu gọn của chloroethane (CH₃–CH₂–Cl).',
+    stepByStepHint: [
+      'Đặt 2 nguyên tử C và 1 nguyên tử Cl.',
+      'Nối đơn C–C–Cl (tạo thành CH₃–CH₂–Cl).'
+    ],
+    coreExplanation: 'Chloroethane (C₂H₅Cl) có nhiệt độ sôi thấp (12,3 °C), bay hơi nhanh làm lạnh cục bộ nên được dùng làm thuốc xịt giảm đau chấn thương thể thao.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 165, y: 185 }, { id: 'c2', el: 'C', x: 265, y: 185 }, { id: 'cl1', el: 'Cl', x: 365, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'cl1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b19_c3h7cl', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b19',
+    title: 'C₃H₇Cl (Dẫn xuất – 2 ĐP vị trí)', substanceName: '1-chloropropane hoặc 2-chloropropane', exactMatch: false,
+    formula: 'C₃H₇Cl', target: 2, C: 3, H: 7, O: 0, N: 0, Cl: 1, acyclic: true,
+    desc: 'Săn đủ 2 đồng phân cấu tạo của C₃H₇Cl (1-chloropropane và 2-chloropropane).',
+    stepByStepHint: [
+      'Dựng mạch 3 C nối đơn (C–C–C).',
+      'Gắn Cl ở C1 (đầu mạch) và C2 (giữa mạch) để có 2 đồng phân vị trí nguyên tử halogen.'
+    ],
+    coreExplanation: 'Dẫn xuất halogen no C₃H₇Cl có 2 đồng phân vị trí nhóm thế Cl: bậc I (1-chloropropane) và bậc II (2-chloropropane).',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 145, y: 185 }, { id: 'c2', el: 'C', x: 245, y: 185 }, { id: 'c3', el: 'C', x: 345, y: 185 }, { id: 'cl1', el: 'Cl', x: 440, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'cl1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b19_c4h9cl', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b19',
+    title: 'C₄H₉Cl (Dẫn xuất – 4 ĐP)', substanceName: '2-chloro-2-methylpropane hoặc đồng phân C₄H₉Cl', exactMatch: false,
+    formula: 'C₄H₉Cl', target: 4, C: 4, H: 9, O: 0, N: 0, Cl: 1, acyclic: true,
+    desc: 'Săn đủ 4 đồng phân cấu tạo của C₄H₉Cl (2 đồng phân mạch thẳng + 2 đồng phân mạch nhánh).',
+    stepByStepHint: [
+      'Mạch thẳng 4 C: gắn Cl tại C1 (1-chlorobutane) và C2 (2-chlorobutane).',
+      'Mạch nhánh 3 C + 1 –CH₃: gắn Cl ở C đầu (1-chloro-2-methylpropane) và gắn ở C giữa (2-chloro-2-methylpropane).'
+    ],
+    coreExplanation: 'Số đồng phân gốc butyl –C₄H₉ là 4 nên dẫn xuất monohalogen C₄H₉Cl có đúng 4 đồng phân cấu tạo (tương tự alcohol C₄H₁₀O).',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 150, y: 195 }, { id: 'c2', el: 'C', x: 250, y: 195 }, { id: 'c3', el: 'C', x: 350, y: 195 }, { id: 'c4', el: 'C', x: 250, y: 275 }, { id: 'cl1', el: 'Cl', x: 250, y: 105 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'c4', type: 'single' }, { id: 'e4', from: 'c2', to: 'cl1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b19_vinylcl', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b19',
+    title: 'Vinyl chloride (CH₂=CH–Cl)', substanceName: 'vinyl chloride (chloroethene)', exactMatch: true,
+    formula: 'C₂H₃Cl', target: 1, C: 2, H: 3, O: 0, N: 0, Cl: 1, acyclic: true,
+    desc: 'Vẽ CTCT thu gọn của vinyl chloride (CH₂=CH–Cl): nối đôi C=C gắn trực tiếp Cl.',
+    stepByStepHint: [
+      'Đặt 2 nguyên tử C và 1 nguyên tử Cl.',
+      'Nối đôi C1=C2 và nối đơn C2–Cl.'
+    ],
+    coreExplanation: 'Vinyl chloride (chloroethene) là monomer dùng để trùng hợp tạo nhựa PVC (poly(vinyl chloride)); liên kết C(sp²)–Cl bền hơn dẫn xuất no nên khó bị thủy phân ở điều kiện thường.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 165, y: 185 }, { id: 'c2', el: 'C', x: 265, y: 185 }, { id: 'cl1', el: 'Cl', x: 365, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'cl1', type: 'single' }],
+    }),
+  },
+
+  // --- Bài 20: Alcohol (5 ví dụ) ---
+  {
+    id: 'iso_11_b20_c2h5oh', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20',
+    title: 'C₂H₅OH (Ethanol)', substanceName: 'ethanol', exactMatch: true,
+    formula: 'C₂H₅OH', target: 1, C: 2, H: 6, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT thu gọn của ethanol (CH₃–CH₂–OH).',
+    stepByStepHint: [
+      'Đặt 2 nguyên tử C và 1 nguyên tử O.',
+      'Nối đơn liên tiếp C–C–O (không chèn O vào giữa 2 C).'
+    ],
+    coreExplanation: 'Ethanol là alcohol no, đơn chức, bậc I, dễ tan vô hạn trong nước nhờ tạo liên kết hydrogen.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 165, y: 185 }, { id: 'c2', el: 'C', x: 265, y: 185 }, { id: 'o1', el: 'O', x: 365, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c3h8o', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20',
+    title: 'C₃H₈O (Alcohol/Ether – 3 ĐP)', substanceName: 'propan-1-ol hoặc đồng phân C₃H₈O', exactMatch: false,
     formula: 'C₃H₈O', target: 3, C: 3, H: 8, O: 1, N: 0, acyclic: true,
     desc: 'Săn đủ 3 đồng phân cấu tạo của C₃H₈O (2 alcohol + 1 ether).',
     stepByStepHint: [
@@ -403,7 +778,8 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_c4h10o', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', title: 'C₄H₁₀O (Alcohol bậc I–II–III · 4 ĐP)',
+    id: 'iso_11_c4h10o', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20',
+    title: 'C₄H₁₀O (Alcohol bậc I–II–III · 4 ĐP)', substanceName: '2-methylpropan-2-ol hoặc alcohol C₄H₁₀O', exactMatch: false,
     formula: 'C₄H₁₀O (Alcohol)', target: 4, C: 4, H: 10, O: 1, N: 0, acyclic: true, requireGroup: 'alcohol',
     desc: 'Săn đủ 4 đồng phân ALCOHOL của C₄H₁₀O (gồm đủ bậc I, bậc II và bậc III).',
     stepByStepHint: [
@@ -424,7 +800,46 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_phenol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', title: 'Phenol (C₆H₅OH – 1 CTCT)',
+    id: 'iso_11_b20_glycol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20',
+    title: 'Ethylene glycol (HO–CH₂–CH₂–OH)', substanceName: 'ethylene glycol (ethane-1,2-diol)', exactMatch: true,
+    formula: 'C₂H₆O₂', target: 1, C: 2, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT thu gọn ethylene glycol (HO–CH₂–CH₂–OH): alcohol 2 chức kề nhau.',
+    stepByStepHint: [
+      'Nối đơn 2 nguyên tử C (C–C).',
+      'Gắn vào mỗi nguyên tử C một nguyên tử O (tự điền thành –OH).'
+    ],
+    coreExplanation: 'Ethylene glycol có 2 nhóm –OH gắn vào 2 nguyên tử C kề nhau nên hòa tan Cu(OH)₂ tạo dung dịch phức màu xanh lam đậm.',
+    sample: () => ({
+      nodes: [{ id: 'o1', el: 'O', x: 120, y: 185 }, { id: 'c1', el: 'C', x: 215, y: 185 }, { id: 'c2', el: 'C', x: 310, y: 185 }, { id: 'o2', el: 'O', x: 405, y: 185 }],
+      edges: [{ id: 'e1', from: 'o1', to: 'c1', type: 'single' }, { id: 'e2', from: 'c1', to: 'c2', type: 'single' }, { id: 'e3', from: 'c2', to: 'o2', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b20_glycerol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20',
+    title: 'Glycerol (Propane-1,2,3-triol)', substanceName: 'glycerol (propane-1,2,3-triol)', exactMatch: true,
+    formula: 'C₃H₈O₃', target: 1, C: 3, H: 8, O: 3, N: 0, acyclic: true, requireGroup: 'alcohol',
+    desc: 'Vẽ CTCT thu gọn glycerol: 3 nguyên tử C nối đơn, mỗi C gắn 1 nhóm –OH.',
+    stepByStepHint: [
+      'Dựng mạch 3 C liên tiếp (C1–C2–C3).',
+      'Gắn mỗi C đúng 1 nguyên tử O nối đơn (tạo 3 nhóm –OH kề nhau).'
+    ],
+    coreExplanation: 'Glycerol là polyalcohol 3 chức rất nhớt, vị ngọt, hòa tan Cu(OH)₂ tạo phức xanh lam đặc trưng và tạo gốc triester của chất béo.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 165, y: 155 }, { id: 'c2', el: 'C', x: 265, y: 155 }, { id: 'c3', el: 'C', x: 365, y: 155 },
+        { id: 'o1', el: 'O', x: 165, y: 245 }, { id: 'o2', el: 'O', x: 265, y: 245 }, { id: 'o3', el: 'O', x: 365, y: 245 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c1', to: 'o1', type: 'single' }, { id: 'e4', from: 'c2', to: 'o2', type: 'single' }, { id: 'e5', from: 'c3', to: 'o3', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 21: Phenol (5 ví dụ) ---
+  {
+    id: 'iso_11_phenol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21',
+    title: 'Phenol (C₆H₅OH – 1 CTCT)', substanceName: 'phenol', exactMatch: true,
     formula: 'C₆H₅OH (Phenol)', target: 1, C: 6, H: 6, O: 1, N: 0, acyclic: false, requireGroup: 'phenol',
     desc: 'Vẽ công thức cấu tạo Phenol: vòng benzene 6C (3 nối đôi xen kẽ) gắn trực tiếp nhóm –OH.',
     stepByStepHint: [
@@ -448,7 +863,172 @@ export const DATA_GRADE_11 = [
     }),
   },
   {
-    id: 'iso_11_c4h8o', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', title: 'C₄H₈O (Aldehyde & Ketone – 3 ĐP)',
+    id: 'iso_11_b21_ocresol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21',
+    title: 'o-cresol (2-methylphenol)', substanceName: 'o-cresol (2-methylphenol)', exactMatch: true,
+    formula: 'C₇H₈O', target: 1, C: 7, H: 8, O: 1, N: 0, acyclic: false, requireGroup: 'phenol',
+    desc: 'Vẽ đúng CTCT o-cresol (2-methylphenol): nhóm –OH và nhóm –CH₃ kề nhau (vị trí 1,2) trên vòng benzene.',
+    stepByStepHint: [
+      'Dựng vòng benzene gắn nhóm –OH tại C1.',
+      'Gắn thêm nhánh –CH₃ vào C2 kề ngay cạnh C1.'
+    ],
+    coreExplanation: 'Cresol (CH₃C₆H₄OH) là dẫn xuất methyl của phenol; đồng phân o-cresol có nhóm –CH₃ ở vị trí ortho kề –OH.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 230, y: 105 }, { id: 'c2', el: 'C', x: 305, y: 145 },
+        { id: 'c3', el: 'C', x: 305, y: 225 }, { id: 'c4', el: 'C', x: 230, y: 265 },
+        { id: 'c5', el: 'C', x: 155, y: 225 }, { id: 'c6', el: 'C', x: 155, y: 145 },
+        { id: 'o1', el: 'O', x: 230, y: 40 },  { id: 'c7', el: 'C', x: 385, y: 115 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c1', to: 'o1', type: 'single' }, { id: 'e8', from: 'c2', to: 'c7', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b21_mcresol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21',
+    title: 'm-cresol (3-methylphenol)', substanceName: 'm-cresol (3-methylphenol)', exactMatch: true,
+    formula: 'C₇H₈O', target: 1, C: 7, H: 8, O: 1, N: 0, acyclic: false, requireGroup: 'phenol',
+    desc: 'Vẽ đúng CTCT m-cresol (3-methylphenol): nhóm –OH (C1) và –CH₃ (C3) cách nhau 1 đỉnh C trên vòng.',
+    stepByStepHint: [
+      'Dựng vòng benzene gắn nhóm –OH tại C1.',
+      'Đếm cách 1 đỉnh C rồi gắn nhánh –CH₃ vào vị trí meta (C3).'
+    ],
+    coreExplanation: 'm-cresol có nhóm –CH₃ ở vị trí số 3 so với nhóm –OH của phenol.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 230, y: 105 }, { id: 'c2', el: 'C', x: 305, y: 145 },
+        { id: 'c3', el: 'C', x: 305, y: 225 }, { id: 'c4', el: 'C', x: 230, y: 265 },
+        { id: 'c5', el: 'C', x: 155, y: 225 }, { id: 'c6', el: 'C', x: 155, y: 145 },
+        { id: 'o1', el: 'O', x: 230, y: 40 },  { id: 'c7', el: 'C', x: 385, y: 255 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c1', to: 'o1', type: 'single' }, { id: 'e8', from: 'c3', to: 'c7', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b21_pcresol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21',
+    title: 'p-cresol (4-methylphenol)', substanceName: 'p-cresol (4-methylphenol)', exactMatch: true,
+    formula: 'C₇H₈O', target: 1, C: 7, H: 8, O: 1, N: 0, acyclic: false, requireGroup: 'phenol',
+    desc: 'Vẽ đúng CTCT p-cresol (4-methylphenol): nhóm –OH (C1) và –CH₃ (C4) đối xứng nhau qua tâm vòng.',
+    stepByStepHint: [
+      'Dựng vòng benzene gắn nhóm –OH ở đỉnh C1.',
+      'Gắn nhóm –CH₃ vào đỉnh C4 đối diện với C1.'
+    ],
+    coreExplanation: 'p-cresol có nhóm –CH₃ nằm ở vị trí para (1,4) so với –OH.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 245, y: 110 }, { id: 'c2', el: 'C', x: 320, y: 150 },
+        { id: 'c3', el: 'C', x: 320, y: 230 }, { id: 'c4', el: 'C', x: 245, y: 270 },
+        { id: 'c5', el: 'C', x: 170, y: 230 }, { id: 'c6', el: 'C', x: 170, y: 150 },
+        { id: 'o1', el: 'O', x: 245, y: 42 },  { id: 'c7', el: 'C', x: 245, y: 338 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c1', to: 'o1', type: 'single' }, { id: 'e8', from: 'c4', to: 'c7', type: 'single' },
+      ],
+    }),
+  },
+  {
+    id: 'iso_11_b21_tribromophenol', gameId: 'isomer', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21',
+    title: '2,4,6-tribromophenol (Kết tủa trắng)', substanceName: '2,4,6-tribromophenol', exactMatch: true,
+    formula: 'C₆H₂Br₃OH', target: 1, C: 6, H: 3, O: 1, N: 0, Br: 3, acyclic: false, requireGroup: 'phenol',
+    desc: 'Vẽ CTCT 2,4,6-tribromophenol: vòng phenol mang thêm 3 nguyên tử Br ở vị trí ortho và para (2, 4, 6).',
+    stepByStepHint: [
+      'Dựng vòng benzene và gắn –OH tại C1.',
+      'Gắn 3 nguyên tử Br vào C2, C4 và C6 (2 vị trí ortho kề –OH và 1 vị trí para đối diện –OH).'
+    ],
+    coreExplanation: 'Nhóm –OH làm tăng mạnh mật độ electron ở các vị trí ortho (2,6) và para (4) trên vòng thơm, giúp phenol phản ứng dễ dàng với nước bromine tạo kết tủa trắng 2,4,6-tribromophenol.',
+    sample: () => ({
+      nodes: [
+        { id: 'c1', el: 'C', x: 255, y: 115 }, { id: 'c2', el: 'C', x: 330, y: 155 },
+        { id: 'c3', el: 'C', x: 330, y: 235 }, { id: 'c4', el: 'C', x: 255, y: 275 },
+        { id: 'c5', el: 'C', x: 180, y: 235 }, { id: 'c6', el: 'C', x: 180, y: 155 },
+        { id: 'o1', el: 'O', x: 255, y: 48 },
+        { id: 'br1', el: 'Br', x: 405, y: 120 }, { id: 'br2', el: 'Br', x: 255, y: 342 }, { id: 'br3', el: 'Br', x: 105, y: 120 },
+      ],
+      edges: [
+        { id: 'e1', from: 'c1', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' },
+        { id: 'e3', from: 'c3', to: 'c4', type: 'double' }, { id: 'e4', from: 'c4', to: 'c5', type: 'single' },
+        { id: 'e5', from: 'c5', to: 'c6', type: 'double' }, { id: 'e6', from: 'c6', to: 'c1', type: 'single' },
+        { id: 'e7', from: 'c1', to: 'o1', type: 'single' },
+        { id: 'e8', from: 'c2', to: 'br1', type: 'single' }, { id: 'e9', from: 'c4', to: 'br2', type: 'single' }, { id: 'e10', from: 'c6', to: 'br3', type: 'single' },
+      ],
+    }),
+  },
+
+  // --- Bài 23: Hợp chất carbonyl (5 ví dụ) ---
+  {
+    id: 'iso_11_b23_hcho', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23',
+    title: 'HCHO (Methanal / Formaldehyde)', substanceName: 'methanal (formaldehyde)', exactMatch: true,
+    formula: 'HCHO', target: 1, C: 1, H: 2, O: 1, N: 0, acyclic: true, requireGroup: 'carbonyl',
+    desc: 'Vẽ CTCT thu gọn của methanal (H–CH=O): 1 C nối đôi = với 1 O.',
+    stepByStepHint: [
+      'Đặt 1 nguyên tử C và 1 nguyên tử O.',
+      'Chọn Đôi (=) nối C=O (hệ thống tự điền 2 H thành H₂C=O).'
+    ],
+    coreExplanation: 'Methanal (HCHO) là aldehyde đơn giản nhất; dung dịch 37–40% trong nước gọi là formalin, phân tử có thể tạo tới 4 mol Ag khi tráng bạc.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 215, y: 185 }, { id: 'o1', el: 'O', x: 325, y: 185 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'o1', type: 'double' }],
+    }),
+  },
+  {
+    id: 'iso_11_b23_ch3cho', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23',
+    title: 'CH₃CHO (Ethanal / Acetaldehyde)', substanceName: 'ethanal (acetaldehyde)', exactMatch: true,
+    formula: 'CH₃CHO', target: 1, C: 2, H: 4, O: 1, N: 0, acyclic: true, requireGroup: 'carbonyl',
+    desc: 'Vẽ CTCT thu gọn của ethanal (CH₃–CH=O): 2 C và nhóm =O ở C đầu.',
+    stepByStepHint: [
+      'Nối đơn 2 nguyên tử C (C1–C2).',
+      'Dùng Đôi (=) nối C2 với O (tạo nhóm –CHO).'
+    ],
+    coreExplanation: 'Ethanal (CH₃CHO) vừa có phản ứng tráng bạc (tạo 2 Ag), vừa có phản ứng iodoform tạo kết tủa vàng CHI₃ với I₂/NaOH.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 165, y: 190 }, { id: 'c2', el: 'C', x: 270, y: 190 }, { id: 'o1', el: 'O', x: 375, y: 190 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' }],
+    }),
+  },
+  {
+    id: 'iso_11_b23_c2h5cho', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23',
+    title: 'C₂H₅CHO (Propanal – Aldehyde 3C)', substanceName: 'propanal', exactMatch: true,
+    formula: 'C₂H₅CHO', target: 1, C: 3, H: 6, O: 1, N: 0, acyclic: true, requireGroup: 'carbonyl',
+    desc: 'Vẽ đúng CTCT của propanal (CH₃–CH₂–CH=O): nối đôi C=O nằm ở đầu mạch 3 C.',
+    stepByStepHint: [
+      'Nối đơn mạch 3 C.',
+      'Nối đôi =O vào C đầu mạch (không đặt ở C giữa vì sẽ thành acetone).'
+    ],
+    coreExplanation: 'Propanal và propanone (acetone) là hai đồng phân nhóm chức khác nhau cùng CTPT C₃H₆O.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 135, y: 195 }, { id: 'c2', el: 'C', x: 235, y: 195 }, { id: 'c3', el: 'C', x: 335, y: 195 }, { id: 'o1', el: 'O', x: 335, y: 105 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'o1', type: 'double' }],
+    }),
+  },
+  {
+    id: 'iso_11_b23_acetone', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23',
+    title: 'CH₃COCH₃ (Propanone / Acetone)', substanceName: 'propanone (acetone)', exactMatch: true,
+    formula: 'CH₃COCH₃', target: 1, C: 3, H: 6, O: 1, N: 0, acyclic: true, requireGroup: 'carbonyl',
+    desc: 'Vẽ đúng CTCT của propanone / acetone (CH₃–C(=O)–CH₃): nối đôi C=O nằm ở C giữa mạch.',
+    stepByStepHint: [
+      'Nối đơn mạch 3 C.',
+      'Nối đôi =O vào nguyên tử C ở giữa (C2) để tạo nhóm ketone.'
+    ],
+    coreExplanation: 'Acetone (propanone) là ketone đơn giản nhất, dung môi hữu cơ phổ biến, không tráng bạc nhưng tham gia phản ứng tạo kết tủa vàng iodoform CHI₃.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 155, y: 205 }, { id: 'c2', el: 'C', x: 260, y: 205 }, { id: 'c3', el: 'C', x: 365, y: 205 }, { id: 'o1', el: 'O', x: 260, y: 110 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c2', to: 'o1', type: 'double' }],
+    }),
+  },
+  {
+    id: 'iso_11_c4h8o', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23',
+    title: 'C₄H₈O (Aldehyde & Ketone – 3 ĐP)', substanceName: 'butan-2-one hoặc carbonyl C₄H₈O', exactMatch: false,
     formula: 'C₄H₈O (Carbonyl)', target: 3, C: 4, H: 8, O: 1, N: 0, acyclic: true, requireGroup: 'carbonyl',
     desc: 'Săn đủ 3 đồng phân CARBONYL (chứa nối đôi C=O) của C₄H₈O: 2 aldehyde + 1 ketone.',
     stepByStepHint: [
@@ -468,8 +1048,56 @@ export const DATA_GRADE_11 = [
       ],
     }),
   },
+
+  // --- Bài 24: Carboxylic acid (5 ví dụ) ---
   {
-    id: 'iso_11_c4h8o2', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', title: 'C₄H₈O₂ (Carboxylic acid – 2 ĐP)',
+    id: 'iso_11_b24_hcooh', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b24',
+    title: 'HCOOH (Methanoic acid / Formic acid)', substanceName: 'methanoic acid (formic acid)', exactMatch: true,
+    formula: 'HCOOH', target: 1, C: 1, H: 2, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT thu gọn của methanoic acid (H–COOH): 1 C nối =O và –OH.',
+    stepByStepHint: [
+      'Đặt 1 C và 2 O.',
+      'Nối đôi (=) với O₁ và nối đơn (—) với O₂ (hệ thống tự điền 1 H ở C và 1 H ở O₂ thành HCOOH).'
+    ],
+    coreExplanation: 'Methanoic acid (HCOOH) vừa chứa nhóm chức –COOH (tính acid) vừa chứa phần –CHO nên có khả năng tham gia phản ứng tráng bạc.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 215, y: 205 }, { id: 'o1', el: 'O', x: 215, y: 110 }, { id: 'o2', el: 'O', x: 325, y: 205 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'o1', type: 'double' }, { id: 'e2', from: 'c1', to: 'o2', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b24_ch3cooh', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b24',
+    title: 'CH₃COOH (Ethanoic acid / Acetic acid)', substanceName: 'ethanoic acid (acetic acid)', exactMatch: true,
+    formula: 'CH₃COOH', target: 1, C: 2, H: 4, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT thu gọn của ethanoic acid (CH₃–COOH).',
+    stepByStepHint: [
+      'Nối đơn 2 C (C2–C1).',
+      'Trên C1 nối đôi (=) với O₁ và nối đơn (—) với O₂.'
+    ],
+    coreExplanation: 'Acetic acid (ethanoic acid) là acid hữu cơ quan trọng tạo vị chua đặc trưng (2–5%) của giấm ăn, nhiệt độ sôi cao (118 °C) nhờ tạo cặp dimer liên kết hydrogen bền.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 145, y: 195 }, { id: 'c2', el: 'C', x: 255, y: 195 }, { id: 'o1', el: 'O', x: 255, y: 100 }, { id: 'o2', el: 'O', x: 365, y: 195 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'o1', type: 'double' }, { id: 'e3', from: 'c2', to: 'o2', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_b24_c2h5cooh', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b24',
+    title: 'C₂H₅COOH (Propanoic acid)', substanceName: 'propanoic acid', exactMatch: true,
+    formula: 'C₂H₅COOH', target: 1, C: 3, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT thu gọn của propanoic acid (CH₃–CH₂–COOH).',
+    stepByStepHint: [
+      'Nối đơn mạch 3 C (C3–C2–C1).',
+      'Lập nhóm –COOH tại C1 (gắn =O và –OH).'
+    ],
+    coreExplanation: 'Propanoic acid là carboxylic acid no, đơn chức, mạch hở có 3 nguyên tử C.',
+    sample: () => ({
+      nodes: [{ id: 'c1', el: 'C', x: 115, y: 195 }, { id: 'c2', el: 'C', x: 215, y: 195 }, { id: 'c3', el: 'C', x: 315, y: 195 }, { id: 'o1', el: 'O', x: 315, y: 100 }, { id: 'o2', el: 'O', x: 420, y: 195 }],
+      edges: [{ id: 'e1', from: 'c1', to: 'c2', type: 'single' }, { id: 'e2', from: 'c2', to: 'c3', type: 'single' }, { id: 'e3', from: 'c3', to: 'o1', type: 'double' }, { id: 'e4', from: 'c3', to: 'o2', type: 'single' }],
+    }),
+  },
+  {
+    id: 'iso_11_c4h8o2', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b24',
+    title: 'C₃H₇COOH (C₄H₈O₂ – Acid 2 ĐP)', substanceName: '2-methylpropanoic acid hoặc butanoic acid', exactMatch: false,
     formula: 'C₄H₈O₂ (Acid)', target: 2, C: 4, H: 8, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
     desc: 'Săn đủ 2 đồng phân CARBOXYLIC ACID (chứa nhóm –COOH) của C₄H₈O₂.',
     stepByStepHint: [
@@ -488,6 +1116,21 @@ export const DATA_GRADE_11 = [
         { id: 'e3', from: 'c2', to: 'c1', type: 'single' }, { id: 'e4', from: 'c1', to: 'o1', type: 'double' },
         { id: 'e5', from: 'c1', to: 'o2', type: 'single' },
       ],
+    }),
+  },
+  {
+    id: 'iso_11_b24_acrylic', gameId: 'isomer', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b24',
+    title: 'Acrylic acid (CH₂=CH–COOH)', substanceName: 'acrylic acid (propenoic acid)', exactMatch: true,
+    formula: 'C₃H₄O₂', target: 1, C: 3, H: 4, O: 2, N: 0, acyclic: true, requireGroup: 'carboxylic-acid',
+    desc: 'Vẽ CTCT thu gọn của acrylic acid (CH₂=CH–COOH): vừa có nối đôi C=C vừa có nhóm –COOH.',
+    stepByStepHint: [
+      'Dựng mạch 3 C với nối đôi C3=C2 và nối đơn C2–C1.',
+      'Gắn nhóm –COOH tại C1 (=O và –OH).'
+    ],
+    coreExplanation: 'Acrylic acid (propenoic acid) là carboxylic acid không no có liên kết đôi C=C nên vừa có tính acid vừa tham gia phản ứng cộng Br₂ và trùng hợp.',
+    sample: () => ({
+      nodes: [{ id: 'c3', el: 'C', x: 120, y: 195 }, { id: 'c2', el: 'C', x: 220, y: 195 }, { id: 'c1', el: 'C', x: 320, y: 195 }, { id: 'o1', el: 'O', x: 320, y: 100 }, { id: 'o2', el: 'O', x: 425, y: 195 }],
+      edges: [{ id: 'e1', from: 'c3', to: 'c2', type: 'double' }, { id: 'e2', from: 'c2', to: 'c1', type: 'single' }, { id: 'e3', from: 'c1', to: 'o1', type: 'double' }, { id: 'e4', from: 'c1', to: 'o2', type: 'single' }],
     }),
   },
   // Nomenclature (15 chất lớp 11 — chuẩn IUPAC tiếng Anh GDPT 2018)
