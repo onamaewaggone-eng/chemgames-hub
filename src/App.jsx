@@ -527,7 +527,11 @@ export default function App({ initialAccess = null }) {
                   <LewisGame items={filteredByGame.lewis} {...commonGameProps} />
                 )}
                 {activeGame === 'balance' && (
-                  <BalanceGame items={filteredByGame.balance} {...commonGameProps} />
+                  <BalanceGame
+                    items={filteredByGame.balance}
+                    allAllowedItems={allowedItems.filter(it => it.gameId === 'balance')}
+                    {...commonGameProps}
+                  />
                 )}
                 {activeGame === 'ir' && (
                   <IRGame items={filteredByGame.ir} {...commonGameProps} />

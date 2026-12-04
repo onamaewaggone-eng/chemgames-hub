@@ -5,7 +5,7 @@ import {
 
 export const GAMES = [
   { id: 'lewis', num: 1, title: 'Công thức Lewis & e', short: '1. Lewis & Electron', icon: Atom, grades: [10], levelTag: 'THPT · Lớp 10', desc: '3 chế độ CT electron · Lewis · CTCT, tia điện Ion (⚡), 53 phân tử/ion/muối phân theo 4 nhóm liên kết kèm sơ đồ ngoặc vuông ghi vở.' },
-  { id: 'balance', num: 2, title: 'Cân bằng PT', short: '2. Cân bằng PT', icon: Scale, grades: [9, 10, 11, 12], levelTag: 'THCS 9 & THPT 10–12', desc: 'Phương trình phân theo chương trình KNTT lớp 9, 10 (Oxi hóa – khử), 11, 12 kèm bảng cân nguyên tử realtime.' },
+  { id: 'balance', num: 2, title: 'Cân bằng PT', short: '2. Cân bằng PT', icon: Scale, grades: [8, 9, 10, 11, 12], levelTag: 'THCS 8–9 & THPT 10–12', desc: '64 phương trình lớp 8–12 (KNTT), lọc theo Khối lớp & Dạng phản ứng, luyện Thăng bằng Electron từng bước và cân nguyên tử realtime.' },
   { id: 'ir', num: 3, title: 'Phổ IR & MS', short: '3. Phổ IR & MS', icon: Activity, grades: [11, 12], levelTag: 'THPT · Lớp 11–12', desc: 'Phổ hồng ngoại tương tác kết hợp đỉnh ion phân tử M⁺ (MS) chuẩn cấu trúc đề thi TN THPT.' },
   { id: 'isomer', num: 4, title: 'CTCT & Đồng phân', short: '4. CTCT & Đồng phân', icon: Hexagon, grades: [9, 11, 12], levelTag: 'Lớp 9 · 11 · 12', desc: '3 chế độ: Tìm đồng phân, Yêu cầu vẽ CTCT (kèm phát âm TTS & bắt lỗi mạch/nhánh/nhóm chức) và Vẽ tự do (Sandbox ChemDraw zig-zag, vòng benzen, k).' },
   { id: 'nomenclature', num: 5, title: 'Danh pháp hóa học', short: '5. Danh pháp 8–12', icon: Type, grades: [8, 9, 10, 11, 12], levelTag: 'THCS 8–9 & THPT 10–12', desc: 'Full danh pháp Vô cơ (8, 10) & Hữu cơ (9, 11, 12) chuẩn SGK KNTT. Lọc nhiều chuyên đề & 4 kiểu chơi: Ghép thẻ, Gõ tên, Ghép cặp, Vẽ CTCT.' },

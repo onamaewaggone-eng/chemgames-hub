@@ -7,6 +7,13 @@ export const CURRICULUM_TREE = {
     label: 'KHTN 8',
     chapters: [
       {
+        id: 'k8_c1',
+        code: 'Chương I',
+        label: 'Ch. I: Phản ứng hóa học',
+        title: 'Phản ứng hóa học',
+        lessons: [],
+      },
+      {
         id: 'k8_c2',
         code: 'Chương II',
         label: 'Ch. II: Acid – Base – pH – Oxide – Muối',
