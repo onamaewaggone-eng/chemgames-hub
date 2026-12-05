@@ -97,9 +97,15 @@ export function HybridAtomicSvgContent({ sCount, pCount }) {
           {/* 2 AO p thuần dư vuông góc nhau: 1 đứng dọc (đỏ), 1 nghiêng trước-sau (cam nét đứt) */}
           <PurePOrbital deg={-55} colorFill="#F59E0B" colorStroke="#D97706" frontBack={true} scale={0.95} />
           <PurePOrbital deg={-90} colorFill="#EF4444" colorStroke="#DC2626" frontBack={false} scale={1.02} />
-          {/* 2 giọt nước sp thẳng hàng 180° */}
-          <TeardropHybridLobe deg={180} scale={1.05} opacity={0.48} />
-          <TeardropHybridLobe deg={0} scale={1.05} opacity={0.48} />
+          {/* 2 giọt nước sp thẳng hàng 180° (màu tím lai hóa) */}
+          <TeardropHybridLobe deg={180} scale={1.05} opacity={0.52} />
+          <TeardropHybridLobe deg={0} scale={1.05} opacity={0.52} />
+          {/* Cung góc 180° đặc trưng */}
+          <path d="M -38 14 A 40 40 0 0 0 38 14" fill="none" stroke="#6D28D9" strokeWidth="1.8" strokeDasharray="3 2.5" />
+          <rect x="-20" y="34" width="40" height="17" rx="6" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.2" />
+          <text x="0" y="46" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#6D28D9">
+            180°
+          </text>
           <circle cx="0" cy="0" r="6.5" fill="#1B263B" stroke="#FFFFFF" strokeWidth="1.5" />
           <text x="0" y="-73" textAnchor="middle" fontSize="10" fontWeight="800" fill="#DC2626">
             AO p⊥ dư #1 (y)
@@ -107,23 +113,35 @@ export function HybridAtomicSvgContent({ sCount, pCount }) {
           <text x="58" y="-56" textAnchor="start" fontSize="9.5" fontWeight="800" fill="#B45309">
             AO p⊥ dư #2 (z)
           </text>
+          <text x="-112" y="-24" textAnchor="start" fontSize="9" fontWeight="800" fill="#6D28D9">
+            2 AO sp
+          </text>
         </g>
       )}
 
       {pCount === 2 && (
         <g transform="translate(140, 106)">
           {/* Mặt phẳng nghiêng sp² 120° */}
-          <ellipse cx="0" cy="0" rx="86" ry="30" fill="#F1F5F9" fillOpacity="0.65" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="4 3" />
+          <ellipse cx="0" cy="0" rx="88" ry="30" fill="#F5F3FF" fillOpacity="0.65" stroke="#C4B5FD" strokeWidth="1.3" strokeDasharray="4 3" />
           {/* Nhánh hướng ra sau */}
           <TeardropHybridLobe deg={-148} scale={0.88} opacity={0.28} dashed={true} />
           {/* 1 AO p thuần màu đỏ dựng thẳng đứng vuông góc mặt phẳng */}
           <PurePOrbital deg={-90} colorFill="#EF4444" colorStroke="#DC2626" frontBack={false} scale={1.06} />
           {/* 2 nhánh sp² còn lại */}
-          <TeardropHybridLobe deg={18} scale={1.02} opacity={0.46} />
-          <TeardropHybridLobe deg={142} scale={0.98} opacity={0.44} />
+          <TeardropHybridLobe deg={18} scale={1.02} opacity={0.5} />
+          <TeardropHybridLobe deg={142} scale={0.98} opacity={0.48} />
+          {/* Cung góc 120° giữa 2 nhánh sp² */}
+          <path d="M 32 10 A 34 34 0 0 1 -26 21" fill="none" stroke="#6D28D9" strokeWidth="1.8" strokeDasharray="3 2.5" />
+          <rect x="-18" y="29" width="40" height="17" rx="6" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.2" />
+          <text x="2" y="41" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#6D28D9">
+            120°
+          </text>
           <circle cx="0" cy="0" r="6.5" fill="#1B263B" stroke="#FFFFFF" strokeWidth="1.5" />
           <text x="0" y="-76" textAnchor="middle" fontSize="10" fontWeight="800" fill="#DC2626">
             1 AO p⊥ dư (tạo π)
+          </text>
+          <text x="76" y="-12" textAnchor="start" fontSize="9" fontWeight="800" fill="#6D28D9">
+            3 AO sp²
           </text>
         </g>
       )}
@@ -132,11 +150,17 @@ export function HybridAtomicSvgContent({ sCount, pCount }) {
         <g transform="translate(140, 106)">
           {/* 4 giọt nước phối cảnh tứ diện 2.5D: 1 nhánh sau nhạt, 2 nhánh phẳng, 1 nhánh trước đậm */}
           <TeardropHybridLobe deg={62} scale={0.82} opacity={0.22} dashed={true} strokeWidth={1.6} />
-          <TeardropHybridLobe deg={-90} scale={1.02} opacity={0.42} />
-          <TeardropHybridLobe deg={156} scale={1.0} opacity={0.42} />
-          <TeardropHybridLobe deg={22} scale={1.06} opacity={0.56} strokeWidth={2.6} />
+          <TeardropHybridLobe deg={-90} scale={1.02} opacity={0.45} />
+          <TeardropHybridLobe deg={156} scale={1.0} opacity={0.45} />
+          <TeardropHybridLobe deg={22} scale={1.06} opacity={0.58} strokeWidth={2.6} />
+          {/* Cung góc 109,5° đặc trưng của tứ diện đều */}
+          <path d="M 0 -30 A 30 30 0 0 1 28 11" fill="none" stroke="#6D28D9" strokeWidth="1.8" strokeDasharray="3 2.5" />
+          <rect x="28" y="-34" width="46" height="17" rx="6" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.2" />
+          <text x="51" y="-22" textAnchor="middle" fontSize="10" fontWeight="900" fill="#6D28D9">
+            109,5°
+          </text>
           <circle cx="0" cy="0" r="7" fill="#1B263B" stroke="#FFFFFF" strokeWidth="1.6" />
-          <text x="64" y="42" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#6D28D9">
+          <text x="68" y="42" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#6D28D9">
             nhánh trước
           </text>
           <text x="48" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fill="#7C3AED">
@@ -159,11 +183,11 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
     return (
       <g data-testid="blender-molecular-svg-content">
         <line x1="20" y1="102" x2="260" y2="102" stroke="#CBD5E1" strokeWidth="1.3" strokeDasharray="4 3" />
-        {/* 2 dải π₁ (tím trên-dưới) & π₂ (cam trước-sau) */}
-        <path d="M 105 56 Q 140 44 175 56 L 175 68 Q 140 58 105 68 Z" fill="#8B5CF6" fillOpacity="0.32" stroke="#7C3AED" strokeWidth="1.4" />
-        <path d="M 105 148 Q 140 160 175 148 L 175 136 Q 140 146 105 136 Z" fill="#8B5CF6" fillOpacity="0.32" stroke="#7C3AED" strokeWidth="1.4" />
-        <path d="M 94 74 Q 134 66 166 74" fill="none" stroke="#D97706" strokeWidth="3" strokeDasharray="4 2.5" />
-        <path d="M 114 130 Q 146 138 186 130" fill="none" stroke="#D97706" strokeWidth="3.2" />
+        {/* Đám mây π₁ (tím đặc liên tục trên-dưới) & π₂ (cam đặc liên tục trước-sau) */}
+        <path d="M 96 66 C 102 38, 178 38, 184 66 C 178 78, 152 70, 140 72 C 128 70, 102 78, 96 66 Z" fill="#8B5CF6" fillOpacity="0.4" stroke="#7C3AED" strokeWidth="1.5" />
+        <path d="M 96 138 C 102 166, 178 166, 184 138 C 178 126, 152 134, 140 132 C 128 134, 102 126, 96 138 Z" fill="#8B5CF6" fillOpacity="0.4" stroke="#7C3AED" strokeWidth="1.5" />
+        <path d="M 94 74 C 118 60, 152 60, 170 74 C 152 82, 118 82, 94 74 Z" fill="#F59E0B" fillOpacity="0.22" stroke="#D97706" strokeWidth="1.8" strokeDasharray="4 2.5" />
+        <path d="M 110 130 C 130 144, 166 144, 188 130 C 166 122, 130 122, 110 130 Z" fill="#F59E0B" fillOpacity="0.4" stroke="#B45309" strokeWidth="2.1" />
 
         {/* AO p⊥ trên 2 tâm */}
         <g transform="translate(105, 102)">
@@ -209,11 +233,11 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
         <line x1="20" y1="106" x2="260" y2="106" stroke="#CBD5E1" strokeWidth="1.3" strokeDasharray="4 3" />
         {key === 'CO2' && (
           <>
-            {/* Liên kết π trái (đứng dọc) & π phải (nghiêng trước-sau) */}
-            <path d="M 72 64 Q 106 52 140 64 L 140 74 Q 106 64 72 74 Z" fill="#8B5CF6" fillOpacity="0.32" stroke="#7C3AED" strokeWidth="1.3" />
-            <path d="M 72 148 Q 106 160 140 148 L 140 138 Q 106 148 72 138 Z" fill="#8B5CF6" fillOpacity="0.32" stroke="#7C3AED" strokeWidth="1.3" />
-            <path d="M 140 78 Q 174 66 208 78" fill="none" stroke="#D97706" strokeWidth="3" />
-            <path d="M 140 134 Q 174 146 208 134" fill="none" stroke="#D97706" strokeWidth="2.6" strokeDasharray="4 2.5" />
+            {/* Liên kết π trái (đám mây đặc đứng dọc) & π phải (đám mây đặc nghiêng trước-sau) */}
+            <path d="M 66 72 C 74 46, 138 46, 146 72 C 138 82, 114 76, 106 78 C 98 76, 74 82, 66 72 Z" fill="#8B5CF6" fillOpacity="0.4" stroke="#7C3AED" strokeWidth="1.4" />
+            <path d="M 66 140 C 74 166, 138 166, 146 140 C 138 130, 114 136, 106 134 C 98 136, 74 130, 66 140 Z" fill="#8B5CF6" fillOpacity="0.4" stroke="#7C3AED" strokeWidth="1.4" />
+            <path d="M 140 76 C 162 62, 194 62, 214 76 C 194 84, 162 84, 140 76 Z" fill="#F59E0B" fillOpacity="0.38" stroke="#B45309" strokeWidth="1.8" />
+            <path d="M 134 136 C 156 150, 188 150, 208 136 C 188 128, 156 128, 134 136 Z" fill="#F59E0B" fillOpacity="0.22" stroke="#D97706" strokeWidth="1.8" strokeDasharray="4 2.5" />
             <g transform="translate(140, 106)">
               <PurePOrbital deg={-90} scale={0.68} />
               <PurePOrbital deg={-52} colorFill="#F59E0B" colorStroke="#D97706" frontBack={true} scale={0.62} />
@@ -278,18 +302,18 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
     const rightSym = key === 'HCHO' ? 'O' : 'C';
     return (
       <g data-testid="blender-molecular-svg-content">
-        {/* Vùng xen phủ bên π trên và dưới */}
-        <path d="M 102 52 Q 140 38 178 52 L 178 65 Q 140 53 102 65 Z" fill="#8B5CF6" fillOpacity="0.34" stroke="#7C3AED" strokeWidth="1.4" />
-        <path d="M 102 156 Q 140 170 178 156 L 178 143 Q 140 155 102 143 Z" fill="#8B5CF6" fillOpacity="0.34" stroke="#7C3AED" strokeWidth="1.4" />
+        {/* Đám mây xen phủ bên π đặc liên tục trên và dưới */}
+        <path d="M 94 62 C 102 32, 178 32, 186 62 C 178 74, 152 66, 140 68 C 128 66, 102 74, 94 62 Z" fill="#8B5CF6" fillOpacity="0.42" stroke="#7C3AED" strokeWidth="1.5" />
+        <path d="M 94 146 C 102 176, 178 176, 186 146 C 178 134, 152 142, 140 140 C 128 142, 102 134, 94 146 Z" fill="#8B5CF6" fillOpacity="0.42" stroke="#7C3AED" strokeWidth="1.5" />
 
         <g transform="translate(102, 104)">
-          <PurePOrbital deg={-90} scale={0.75} />
+          <PurePOrbital deg={-82} scale={0.75} />
           <TeardropHybridLobe deg={0} scale={0.62} opacity={0.48} />
           <TeardropHybridLobe deg={-135} scale={0.62} opacity={0.45} />
           <TeardropHybridLobe deg={135} scale={0.62} opacity={0.45} />
         </g>
         <g transform="translate(178, 104)">
-          <PurePOrbital deg={-90} scale={0.75} />
+          <PurePOrbital deg={-98} scale={0.75} />
           <TeardropHybridLobe deg={180} scale={0.62} opacity={0.48} />
           {key === 'C2H4' && (
             <>
@@ -441,85 +465,90 @@ export function CollisionOrbitalSvgContent({
           </g>
         )}
 
-        {/* LỚP 3 (phía sau): π₂ theo trục z nghiêng ~35° (thùy sau nét đứt, thùy trước đậm) */}
+        {/* LỚP 3 (phía sau): π₂ theo trục z nghiêng ~35° — trái xanh dương, phải đỏ, nét đứt & mờ hơn cho nửa hướng ra sau */}
         {showPi2 && (
           <g data-testid="triple-layer-pi2">
-            {/* Dải xen phủ bên π₂ phía sau (trên-phải) */}
+            {/* Đám mây xen phủ bên π₂ phía sau (liên tục, nét đứt, độ mờ nhẹ) */}
             <path
-              d="M 232 82 C 262 74 298 74 362 82 L 352 94 C 296 88 264 88 222 94 Z"
+              d="M 218 86 C 242 62, 336 62, 366 84 C 350 96, 304 88, 270 90 C 246 89, 226 95, 218 86 Z"
               fill="#F59E0B"
-              fillOpacity="0.22"
+              fillOpacity="0.2"
               stroke="#D97706"
-              strokeWidth="1.5"
+              strokeWidth="1.6"
               strokeDasharray="5 3"
             />
-            {/* Thùy sau (hướng vào trong trang) của 2 nguyên tử */}
-            <g transform="translate(205, 112) rotate(-36)">
-              <ellipse cx="34" cy="0" rx="32" ry="13" fill="#FDE68A" fillOpacity="0.28" stroke="#D97706" strokeWidth="1.6" strokeDasharray="4 2.5" />
+            {/* Nửa thùy sau nguyên tử trái (Xanh dương, nét đứt, độ mờ nhẹ) */}
+            <g transform="translate(205, 112) rotate(-32)">
+              <ellipse cx="34" cy="0" rx="32" ry="13" fill="#3B82F6" fillOpacity="0.2" stroke="#2563EB" strokeWidth="1.6" strokeDasharray="4 2.5" />
             </g>
-            <g transform="translate(335, 112) rotate(-36)">
-              <ellipse cx="34" cy="0" rx="32" ry="13" fill="#FDE68A" fillOpacity="0.28" stroke="#D97706" strokeWidth="1.6" strokeDasharray="4 2.5" />
+            {/* Nửa thùy sau nguyên tử phải (Đỏ, nét đứt, độ mờ nhẹ) */}
+            <g transform="translate(335, 112) rotate(-40)">
+              <ellipse cx="34" cy="0" rx="32" ry="13" fill="#EF4444" fillOpacity="0.2" stroke="#DC2626" strokeWidth="1.6" strokeDasharray="4 2.5" />
             </g>
           </g>
         )}
 
-        {/* LỚP 1: Lõi σ dọc trục x (xanh dương) */}
+        {/* LỚP 1: Lõi σ dọc trục x (trái xanh dương, phải đỏ + vùng giao thoa ở giữa) */}
         {showSigma && (
           <g data-testid="triple-layer-sigma">
             <ellipse cx="242" cy="112" rx="36" ry="17" fill="#3B82F6" fillOpacity="0.34" stroke="#2563EB" strokeWidth="2.2" />
-            <ellipse cx="298" cy="112" rx="36" ry="17" fill="#3B82F6" fillOpacity="0.34" stroke="#2563EB" strokeWidth="2.2" />
-            <ellipse cx="270" cy="112" rx="22" ry="14" fill="#1D4ED8" fillOpacity="0.52" />
+            <ellipse cx="298" cy="112" rx="36" ry="17" fill="#EF4444" fillOpacity="0.34" stroke="#DC2626" strokeWidth="2.2" />
+            <ellipse cx="270" cy="112" rx="22" ry="14" fill="#6D28D9" fillOpacity="0.52" />
             <text x="270" y="116" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">
               lõi σ
             </text>
           </g>
         )}
 
-        {/* LỚP 2: Lớp π₁ thẳng đứng theo trục y (tím — trên & dưới) */}
+        {/* LỚP 2: Lớp π₁ thẳng đứng theo trục y (trái xanh dương, phải đỏ nghiêng vào nhau + đám mây đặc trên & dưới) */}
         {showPi1 && (
           <g data-testid="triple-layer-pi1">
-            {/* 2 dải giao thoa trên & dưới */}
+            {/* Đám mây electron đặc liên tục trên & dưới */}
             <path
-              d="M 205 46 C 242 32 298 32 335 46 L 335 66 C 298 56 242 56 205 66 Z"
+              d="M 196 66 C 210 30, 330 30, 344 66 C 330 78, 294 68, 270 70 C 246 68, 210 78, 196 66 Z"
               fill="#8B5CF6"
-              fillOpacity="0.34"
+              fillOpacity="0.4"
               stroke="#7C3AED"
               strokeWidth="1.8"
             />
             <path
-              d="M 205 178 C 242 192 298 192 335 178 L 335 158 C 298 168 242 168 205 158 Z"
+              d="M 196 158 C 210 194, 330 194, 344 158 C 330 146, 294 156, 270 154 C 246 156, 210 146, 196 158 Z"
               fill="#8B5CF6"
-              fillOpacity="0.34"
+              fillOpacity="0.4"
               stroke="#7C3AED"
               strokeWidth="1.8"
             />
-            <ellipse cx="205" cy="68" rx="17" ry="34" fill="#8B5CF6" fillOpacity="0.34" stroke="#6D28D9" strokeWidth="2.1" />
-            <ellipse cx="205" cy="156" rx="17" ry="34" fill="#8B5CF6" fillOpacity="0.28" stroke="#6D28D9" strokeWidth="2" />
-            <ellipse cx="335" cy="68" rx="17" ry="34" fill="#8B5CF6" fillOpacity="0.34" stroke="#6D28D9" strokeWidth="2.1" />
-            <ellipse cx="335" cy="156" rx="17" ry="34" fill="#8B5CF6" fillOpacity="0.28" stroke="#6D28D9" strokeWidth="2" />
+            <g transform="translate(205, 112) rotate(10)">
+              <ellipse cx="0" cy="-38" rx="17" ry="34" fill="#3B82F6" fillOpacity="0.38" stroke="#2563EB" strokeWidth="2.2" />
+              <ellipse cx="0" cy="38" rx="17" ry="34" fill="#3B82F6" fillOpacity="0.28" stroke="#2563EB" strokeWidth="2.1" />
+            </g>
+            <g transform="translate(335, 112) rotate(-10)">
+              <ellipse cx="0" cy="-38" rx="17" ry="34" fill="#EF4444" fillOpacity="0.38" stroke="#DC2626" strokeWidth="2.2" />
+              <ellipse cx="0" cy="38" rx="17" ry="34" fill="#EF4444" fillOpacity="0.28" stroke="#DC2626" strokeWidth="2.1" />
+            </g>
             <text x="270" y="28" textAnchor="middle" fontSize="11" fontWeight="900" fill="#6D28D9">
               π₁ (trục y: trên – dưới)
             </text>
           </g>
         )}
 
-        {/* LỚP 3 (phía trước): thùy trước & dải giao thoa trước của π₂ (cam đậm) */}
+        {/* LỚP 3 (phía trước): thùy trước nét liền đậm & đám mây đặc phía trước của π₂ (trái xanh dương, phải đỏ) */}
         {showPi2 && (
           <g>
-            <g transform="translate(205, 112) rotate(144)">
-              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill="#F59E0B" fillOpacity="0.46" stroke="#B45309" strokeWidth="2.4" />
-            </g>
-            <g transform="translate(335, 112) rotate(144)">
-              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill="#F59E0B" fillOpacity="0.46" stroke="#B45309" strokeWidth="2.4" />
-            </g>
             <path
-              d="M 178 142 C 232 154 274 154 308 142 L 318 130 C 276 140 232 140 188 130 Z"
+              d="M 176 142 C 204 168, 286 168, 322 140 C 306 128, 266 138, 240 136 C 212 138, 188 130, 176 142 Z"
               fill="#F59E0B"
-              fillOpacity="0.4"
+              fillOpacity="0.36"
               stroke="#B45309"
               strokeWidth="2"
             />
-            <text x="155" y="172" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#B45309">
+            <g transform="translate(205, 112) rotate(148)">
+              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill="#3B82F6" fillOpacity="0.46" stroke="#1D4ED8" strokeWidth="2.5" />
+            </g>
+            <g transform="translate(335, 112) rotate(140)">
+              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill="#EF4444" fillOpacity="0.46" stroke="#B91C1C" strokeWidth="2.5" />
+            </g>
+            <text x="155" y="176" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#B45309">
               π₂ (trục z: trước – sau)
             </text>
           </g>
@@ -559,32 +588,32 @@ export function CollisionOrbitalSvgContent({
         </g>
       )}
       {isPiMode && (
-        <text x="270" y="112" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#64748B" opacity="0.72">
-          lk σ (đã chiếm trục)
+        <text x="270" y="196" textAnchor="middle" fontSize="10" fontWeight="800" fill="#64748B">
+          nền mờ: lk σ (đã chiếm trục liên kết)
         </text>
       )}
 
-      {/* Hai dải giao thoa xen phủ bên (π) nối 2 thùy trên & 2 thùy dưới khi va chạm */}
+      {/* Đám mây electron đặc liên tục cho xen phủ bên (π) phía trên & phía dưới trục */}
       {collided && isPiMode && colAO1 === 'p' && colAO2 === 'p' && (
         <g data-testid="pi-side-overlap-bands">
           {!rotated90 ? (
             <>
               <path
-                d={`M ${xLeft} 44 C 254 32 286 32 ${xRight} 44 L ${xRight} 68 C 286 58 254 58 ${xLeft} 68 Z`}
+                d={`M ${xLeft - 14} 68 C ${xLeft + 2} 32, ${xRight - 2} 32, ${xRight + 14} 68 C ${xRight + 2} 79, ${xLeft + 48} 67, 270 69 C ${xRight - 48} 67, ${xLeft - 2} 79, ${xLeft - 14} 68 Z`}
                 fill="#8B5CF6"
-                fillOpacity="0.38"
+                fillOpacity="0.44"
                 stroke="#7C3AED"
                 strokeWidth="2"
               />
               <path
-                d={`M ${xLeft} 172 C 254 184 286 184 ${xRight} 172 L ${xRight} 148 C 286 158 254 158 ${xLeft} 148 Z`}
+                d={`M ${xLeft - 14} 148 C ${xLeft + 2} 184, ${xRight - 2} 184, ${xRight + 14} 148 C ${xRight + 2} 137, ${xLeft + 48} 149, 270 147 C ${xRight - 48} 149, ${xLeft - 2} 137, ${xLeft - 14} 148 Z`}
                 fill="#8B5CF6"
-                fillOpacity="0.38"
+                fillOpacity="0.44"
                 stroke="#7C3AED"
                 strokeWidth="2"
               />
               <text x="270" y="25" textAnchor="middle" fontSize="11" fontWeight="900" fill="#6D28D9">
-                vùng xen phủ bên (π)
+                đám mây electron giao thoa bên (π)
               </text>
             </>
           ) : (
@@ -599,7 +628,7 @@ export function CollisionOrbitalSvgContent({
         </g>
       )}
 
-      {/* Nguyên tử 1 (trái) */}
+      {/* Nguyên tử 1 (trái — Xanh dương) */}
       <g transform={`translate(${xLeft}, 108)`}>
         {colAO1 === 's' && <circle cx="0" cy="0" r="38" fill="#3B82F6" fillOpacity="0.34" stroke="#2563EB" strokeWidth="2.4" />}
         {colAO1 === 'p' && !isPiMode && (
@@ -609,10 +638,10 @@ export function CollisionOrbitalSvgContent({
           </>
         )}
         {colAO1 === 'p' && isPiMode && (
-          <>
+          <g transform={collided && !rotated90 ? 'rotate(11)' : undefined}>
             <ellipse cx="0" cy="-36" rx="18" ry="34" fill="#3B82F6" fillOpacity="0.38" stroke="#2563EB" strokeWidth="2.2" />
             <ellipse cx="0" cy="36" rx="18" ry="34" fill="#3B82F6" fillOpacity="0.28" stroke="#2563EB" strokeWidth="2.2" />
-          </>
+          </g>
         )}
         <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke="#1B263B" strokeWidth="2.4" />
         <text x="0" y="4.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1B263B">
@@ -620,7 +649,7 @@ export function CollisionOrbitalSvgContent({
         </text>
       </g>
 
-      {/* Nguyên tử 2 (phải — hỗ trợ hiệu ứng Thử xoay 90°) */}
+      {/* Nguyên tử 2 (phải — Đỏ, hỗ trợ hiệu ứng Thử xoay 90°) */}
       <g transform={`translate(${xRight}, 108)`}>
         {colAO2 === 's' && <circle cx="0" cy="0" r="38" fill="#EF4444" fillOpacity="0.34" stroke="#DC2626" strokeWidth="2.4" />}
         {colAO2 === 'p' && !isPiMode && (
@@ -630,10 +659,10 @@ export function CollisionOrbitalSvgContent({
           </>
         )}
         {colAO2 === 'p' && isPiMode && !rotated90 && (
-          <>
+          <g transform={collided ? 'rotate(-11)' : undefined}>
             <ellipse cx="0" cy="-36" rx="18" ry="34" fill="#EF4444" fillOpacity="0.38" stroke="#DC2626" strokeWidth="2.2" />
             <ellipse cx="0" cy="36" rx="18" ry="34" fill="#EF4444" fillOpacity="0.28" stroke="#DC2626" strokeWidth="2.2" />
-          </>
+          </g>
         )}
         {colAO2 === 'p' && isPiMode && rotated90 && (
           <g transform="rotate(-55)">

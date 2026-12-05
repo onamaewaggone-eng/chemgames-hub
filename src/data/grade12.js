@@ -1,7 +1,7 @@
 import { DATA_BALANCE_GRADE_12 } from './balancingData';
 
 // ==================== MODULE 3: DATA_GRADE_12 ====================
-export const DATA_GRADE_12 = [
+const RAW_DATA_GRADE_12 = [
   // Balance (16 PT — 10 Oxi hóa – Khử Ch. 5–8 + 6 Thường Hữu cơ/Nhiệt phân 12 KNTT)
   ...DATA_BALANCE_GRADE_12,
   // Phổ IR & MS (6 phổ lớp 12: Ester C₃H₆O₂/C₄H₈O₂, Amine bậc I/II/thơm, Amino acid)
@@ -96,6 +96,22 @@ export const DATA_GRADE_12 = [
     ],
     coreExplanation: 'Ở trạng thái rắn, Glycine tồn tại dạng ion lưỡng cực H₃N⁺–CH₂–COO⁻ nên xuất hiện dải rộng liên kết hydrogen của –NH₃⁺ và mũi nhóm –COO⁻ ở ~1605 cm⁻¹.'
   },
+  {
+    id: 'ir_12_methyl_acrylate', gameId: 'ir', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1', difficulty: 4,
+    title: 'Methyl acrylate (Ester không no · C₄H₆O₂ · M⁺ = 86)',
+    name: 'Methyl acrylate (CH₂=CH–COOCH₃)', ms: 86,
+    options: ['Methyl acrylate (CH₂=CH–COOCH₃)', 'Ethyl acetate (CH₃COOC₂H₅)', 'Propanoic acid (CH₃CH₂COOH)', 'Aniline (C₆H₅NH₂)'],
+    peaks: [
+      { wn: 1728, depth: 84, width: 32, label: 'C=O (ester)', note: 'Mũi C=O mạnh của ester không có dải rộng –OH acid.' },
+      { wn: 1635, depth: 50, width: 28, label: 'C=C (alkene)', note: 'Mũi nối đôi C=C mạch hở của gốc acrylate.' },
+      { wn: 1200, depth: 66, width: 42, label: 'C–O (ester)', note: 'Dao động C–O–C ester vùng 1150–1250 cm⁻¹.' },
+    ],
+    stepByStepHint: [
+      'Đỉnh M⁺ = 86 (chẵn, C₄H₆O₂ → độ bất bão hòa k = 2 = 1 C=O + 1 C=C).',
+      'Vắng dải –OH (2500–3600 cm⁻¹), có đồng thời mũi C=O (1728 cm⁻¹), C=C (1635 cm⁻¹) và C–O (1200 cm⁻¹) ⇒ Methyl acrylate.',
+    ],
+    coreExplanation: 'Phối hợp MS (M⁺ = 86 cho ester C₄H₆O₂ không no có 1 nối đôi C=C) và IR (C=O + C=C, không –OH) là dạng câu vận dụng phổ điển hình Hóa 12 KNTT.',
+  },
   // Isomer / CTCT Lớp 12 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
   // --- Bài 1: Ester - Lipid (6 ví dụ) ---
   {
@@ -185,7 +201,7 @@ export const DATA_GRADE_12 = [
     formula: 'C₄H₆O₂', target: 1, C: 4, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
     desc: 'Vẽ đúng CTCT của methyl acrylate (CH₂=CH–C(=O)–O–CH₃).',
     stepByStepHint: [
-      'Dựng phần gốc axit acrylic bên trái: C=C–C(=O)–O (nối đôi nằm ở phía gốc acid).',
+      'Dựng phần gốc acrylic acid bên trái: C=C–C(=O)–O (nối đôi nằm ở phía gốc acid).',
       'Gắn nhóm –CH₃ vào cầu nối –O– bên phải.'
     ],
     coreExplanation: 'Methyl acrylate là ester của acrylic acid, có nối đôi C=C ở đầu acid nên làm mất màu Br₂ và trùng hợp tạo poly(methyl acrylate).',
@@ -892,11 +908,11 @@ export const DATA_GRADE_12 = [
   {
     id: 'drl_12_19', gameId: 'drill', grade: 12, chapterId: 'k12_c4', title: 'Bản chất quá trình Lưu hóa cao su',
     topic: 'Ch. 4: Vật liệu Cao su',
-    q: 'Khi lưu hóa cao su (đun cao su với 1–3% lưu huỳnh ở ~150 °C), cấu trúc mạch polymer biến đổi thế nào?',
+    q: 'Khi lưu hóa cao su (đun cao su với 1–3% sulfur ở ~150 °C), cấu trúc mạch polymer biến đổi thế nào?',
     options: ['Chuyển từ mạch không nhánh sang cấu trúc mạng không gian nhờ các cầu nối disulfide (–S–S–)', 'Cắt ngắn mạch polymer thành các monomer isoprene', 'Chuyển từ mạng không gian sang mạch thẳng dễ nóng chảy', 'Tách toàn bộ nguyên tử carbon khỏi mạch'], ans: 0,
     stepByStepHint: [
       'Cao su thô mạch thẳng dễ biến dạng khi nóng và giòn khi lạnh.',
-      'Lưu huỳnh tạo cầu nối –S–S– gắn các mạch polyisoprene lại thành mạng không gian 3 chiều.'
+      'Sulfur tạo cầu nối –S–S– gắn các mạch polyisoprene lại thành mạng không gian 3 chiều.'
     ],
     coreExplanation: 'Cấu trúc mạng không gian sau lưu hóa giúp cao su đàn hồi tốt hơn, chịu nhiệt, lâu mài mòn và khó tan trong dung môi hữu cơ (dùng chế tạo lốp xe).'
   },
@@ -1020,6 +1036,205 @@ export const DATA_GRADE_12 = [
       'Tạo phức chất [Cu(NH₃)₄(H₂O)₂]²⁺ tan tốt, có màu xanh lam thẫm rất đặc trưng.'
     ],
     coreExplanation: 'Phản ứng thế phối tử (thay H₂O bằng NH₃ hoặc Cl⁻) làm thay đổi trường phối tử quanh ion kim loại chuyển tiếp dãy 1 (Cu²⁺), dẫn tới sự đổi màu sắc rõ rệt của dung dịch phức chất.'
+  },
+  {
+    id: 'drl_12_31', gameId: 'drill', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9', title: 'Điện di Amino acid trong môi trường acid mạnh (pH = 1)',
+    topic: 'Ch. 3: Amino acid & Điện di',
+    q: 'Đặt hỗn hợp 4 amino acid Gly, Ala, Glu và Lys vào bản điện di ở môi trường đệm acid mạnh có pH = 1,5. Khi đặt dưới điện trường một chiều, cả 4 chất di chuyển về phía nào?',
+    options: [
+      'Tất cả đều di chuyển về CỰC ÂM (Cathode) do cùng nhận H⁺ thành dạng cation (+)',
+      'Tất cả đều di chuyển về cực dương (Anode)',
+      'Gly và Ala đứng yên; chỉ Glu chạy về cực dương',
+      'Lys chạy về cực dương; Glu, Gly, Ala đứng yên',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Ở pH = 1,5 rất thấp (nhiều ion H⁺, thấp hơn điểm đẳng điện pI của cả Glu ≈ 3,2; Gly/Ala ≈ 6,0; Lys ≈ 9,7).',
+      'Nhóm –NH₂ của cả 4 amino acid bị proton hóa thành –NH₃⁺ (trong khi –COOH chưa phân li) ⇒ tất cả đều mang điện DƯƠNG.',
+    ],
+    coreExplanation: 'Quy tắc điện di theo pH: nếu pH < pI ⇒ amino acid tích điện dương (+) chạy về cực âm; nếu pH > pI ⇒ amino acid tích điện âm (−) chạy về cực dương. Với pH = 1,5 hay pH = 12, cả 4 chất đi cùng một hướng.'
+  },
+  {
+    id: 'drl_12_32', gameId: 'drill', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9', title: 'So sánh tốc độ điện di Amino acid ở pH = 12',
+    topic: 'Ch. 3: Amino acid & Điện di',
+    q: 'Trong dung dịch kiềm mạnh có pH = 12, đặt bản điện di gồm Gly, Ala, Glu và Lys. Phát biểu nào sau đây ĐÚNG về chiều di chuyển của các ion?',
+    options: [
+      'Cả 4 amino acid đều tồn tại dạng anion tích điện âm nên di chuyển về CỰC DƯƠNG (Anode)',
+      'Chỉ duy nhất Glu di chuyển về cực dương, còn Lys chạy về cực âm',
+      'Tất cả đều đứng yên không di chuyển vì đều ở dạng ion lưỡng cực',
+      'Cả 4 amino acid đều di chuyển về cực âm (Cathode)',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'pH = 12 lớn hơn điểm đẳng điện pI của cả Glu (3,2), Gly (6,0), Ala (6,0) và Lys (9,7).',
+      'OH⁻ dư lấy H⁺ từ nhóm –COOH thành –COO⁻ (cả –NH₃⁺ cũng về –NH₂) ⇒ tất cả mang điện ÂM và chạy về cực DƯƠNG.',
+    ],
+    coreExplanation: 'Ở pH cao (pH = 12), Glu có 2 nhóm –COO⁻ nên mang điện tích 2− và chạy về cực dương nhanh hơn Gly, Ala và Lys (chỉ mang điện tích 1−).'
+  },
+  {
+    id: 'drl_12_33', gameId: 'drill', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9', title: 'Điều kiện Phản ứng màu Biuret (Từ Tripeptide trở lên)',
+    topic: 'Ch. 3: Peptide & Phản ứng Biuret',
+    q: 'Cho các chất: (1) Gly–Ala, (2) Gly–Ala–Gly, (3) Ala–Val–Gly–Ala, (4) Albumin (lòng trắng trứng). Những chất nào CÓ phản ứng màu tím Biuret với Cu(OH)₂ trong môi trường kiềm?',
+    options: [
+      '(2), (3) và (4) — đều có từ 2 liên kết peptide (–CO–NH–) trở lên',
+      'Cả (1), (2), (3) và (4)',
+      'Chỉ có (4) Albumin, các peptide ngắn không phản ứng',
+      'Chỉ có (1) Gly–Ala và (2) Gly–Ala–Gly',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Dipeptide (1) Gly–Ala chỉ có ĐÚNG 1 liên kết peptide (–CO–NH–) nên KHÔNG cho phức tím Biuret.',
+      'Từ tripeptide (có ≥ 2 liên kết peptide) trở lên gồm (2), (3) và protein (4) mới tạo phức màu tím Biuret với Cu²⁺/OH⁻.',
+    ],
+    coreExplanation: 'Phản ứng màu Biuret đòi hỏi phân tử phải có tối thiểu hai nhóm –CO–NH– gần nhau để phối trí với ion Cu²⁺ trong kiềm, vì vậy dùng để phân biệt dipeptide (và amino acid đơn) với tripeptide trở lên.'
+  },
+  {
+    id: 'drl_12_34', gameId: 'drill', grade: 12, chapterId: 'k12_c8', title: 'Cấu tạo Cầu nội, Cầu ngoại & Số phối trí của Phức chất',
+    topic: 'Ch. 8: Đại cương Phức chất',
+    q: 'Xét phức chất [Co(NH₃)₅Cl]Cl₂. Thành phần nguyên tử trung tâm, phối tử (cầu nội) và số phối trí của nguyên tử trung tâm lần lượt là:',
+    options: [
+      'Trung tâm: Co³⁺; Phối tử: 5 NH₃ và 1 Cl⁻; Số phối trí = 6',
+      'Trung tâm: Co²⁺; Phối tử: 5 NH₃; Số phối trí = 5',
+      'Trung tâm: Co³⁺; Phối tử: 5 NH₃ và 3 Cl⁻; Số phối trí = 8',
+      'Trung tâm: Cl⁻; Phối tử: Co³⁺ và NH₃; Số phối trí = 3',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Phần trong ngoặc vuông [Co(NH₃)₅Cl]²⁺ là CẦU NỘI: gồm ion trung tâm và 5 NH₃ + 1 Cl⁻ (= 6 phối tử đơn càng) ⇒ số phối trí = 6.',
+      '2 Cl⁻ nằm ngoài ngoặc vuông thuộc CẦU NGOẠI (dễ tách ra thành ion tự do tạo ↓ AgCl với AgNO₃); trung hòa điện tích: Co³⁺.',
+    ],
+    coreExplanation: 'Trong biểu diễn phức chất, ngoặc vuông [...] phân định ranh giới cầu nội (liên kết cho–nhận bền giữa ion trung tâm với các phối tử) và cầu ngoại (liên kết ion dễ phân li trong nước).'
+  },
+  {
+    id: 'drl_12_35', gameId: 'drill', grade: 12, chapterId: 'k12_c8', title: 'Phản ứng thế phối tử [Cu(H₂O)₆]²⁺ bằng HCl đặc & NH₃',
+    topic: 'Ch. 8: Thế phối tử Phức chất',
+    q: 'Khi thêm dần dung dịch HCl đặc (nguồn ion Cl⁻) vào dung dịch CuSO₄ màu xanh lam nhạt chứa [Cu(H₂O)₆]²⁺, cân bằng [Cu(H₂O)₆]²⁺ + 4Cl⁻ ⇌ [CuCl₄]²⁻ + 6H₂O chuyển dịch làm dung dịch đổi sang màu gì và dạng hình học nào?',
+    options: [
+      'Màu vàng (hoặc xanh lục khi pha trộn), phức [CuCl₄]²⁻ có dạng TỨ DIỆN',
+      'Màu đỏ máu, phức bát diện',
+      'Kết tủa trắng không tan',
+      'Không màu, phức đường thẳng',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      '4 phối tử Cl⁻ thay thế 6 phối tử H₂O quanh Cu²⁺ tạo phức mới [CuCl₄]²⁻ có màu vàng.',
+      'Số phối trí giảm từ 6 (bát diện) xuống 4 (với ion halide lớn Cl⁻) nên [CuCl₄]²⁻ có dạng hình học tứ diện.',
+    ],
+    coreExplanation: 'Bản chất của nhiều phản ứng tạo màu trong dung dịch ion kim loại chuyển tiếp là sự thế phối tử H₂O trong phức aqua bằng các phối tử khác như NH₃ (cho [Cu(NH₃)₄(H₂O)₂]²⁺ xanh lam đậm) hoặc Cl⁻ (cho [CuCl₄]²⁻ vàng).'
+  },
+  {
+    id: 'drl_12_36', gameId: 'drill', grade: 12, chapterId: 'k12_c1', lesson: 'k12_b1', difficulty: 4,
+    title: 'Ester đặc biệt: Phenyl ester (tỉ lệ 1:2 NaOH) & Vinyl ester',
+    topic: 'Ch. 1: Bẫy Ester đặc biệt',
+    q: 'Thủy phân hoàn toàn hai ester CH₃COOC₆H₅ (phenyl acetate) và CH₃COOCH=CH₂ (vinyl acetate) bằng dung dịch NaOH dư đun nóng. Phát biểu nào sau đây ĐÚNG?',
+    options: [
+      'CH₃COOC₆H₅ phản ứng tỉ lệ mol 1 : 2 với NaOH tạo 2 muối và H₂O; CH₃COOCH=CH₂ phản ứng tỉ lệ 1 : 1 tạo muối CH₃COONa và aldehyde CH₃CHO',
+      'Cả hai ester đều phản ứng tỉ lệ 1 : 1 với NaOH và đều tạo thành alcohol',
+      'Thủy phân vinyl acetate trong NaOH sinh ra vinyl alcohol bền vững',
+      'Thủy phân phenyl acetate sinh ra phenol và CH₃COONa không phản ứng tiếp với NaOH',
+    ],
+    ans: 0,
+    misconception: 'Hai bẫy ester kinh điển bậc nhất Hóa 12: (1) Ester của phenol (RCOOC₆H₄R\') cần TỚI 2 NaOH tạo 2 muối + H₂O (không sinh alcohol/phenol tự do trong kiềm dư); (2) Ester gốc vinyl (RCOOCH=CH–R\') cho ALDEHYDE hoặc KETONE chứ không thu được alcohol không no kém bền.',
+    stepByStepHint: [
+      'CH₃COOC₆H₅ + 2NaOH —t°→ CH₃COONa + C₆H₅ONa + H₂O.',
+      'CH₃COOCH=CH₂ + NaOH —t°→ CH₃COONa + [CH₂=CH–OH] → CH₃COONa + CH₃CHO.',
+    ],
+    coreExplanation: 'Nhóm –OH gắn trên vòng thơm (tính acid, tác dụng NaOH) và nhóm –OH gắn trên C mang nối đôi (chuyển vị thành carbonyl) tạo nên sản phẩm xà phòng hóa đặc trưng.',
+  },
+  {
+    id: 'drl_12_37', gameId: 'drill', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8', difficulty: 3,
+    title: 'Bẫy Bậc Amine: Tert-butylamine (CH₃)₃C–NH₂ là amine bậc mấy?',
+    topic: 'Ch. 3: Bẫy bậc Amine',
+    q: 'Hợp chất (CH₃)₃C–OH là alcohol bậc III. Vậy amine (CH₃)₃C–NH₂ và amine (CH₃)₂NH lần lượt thuộc amine BẬC MẤY?',
+    options: [
+      '(CH₃)₃C–NH₂ là AMINE BẬC I; (CH₃)₂NH là amine bậc II',
+      '(CH₃)₃C–NH₂ là amine bậc III; (CH₃)₂NH là amine bậc II',
+      'Cả hai đều là amine bậc I',
+      '(CH₃)₃C–NH₂ là amine bậc IV; (CH₃)₂NH là amine bậc III',
+    ],
+    ans: 0,
+    misconception: 'Đừng nhầm cách xác định bậc alcohol (bậc của nguyên tử C mang nhóm –OH) sang bậc amine! Bậc amine được tính bằng SỐ NGUYÊN TỬ HYDROGEN của NH₃ ĐƯỢC THAY THẾ bởi gốc hydrocarbon (số gốc R gắn trực tiếp lên nguyên tử N).',
+    stepByStepHint: [
+      'Trong (CH₃)₃C–NH₂: nguyên tử N vẫn còn 2 H và chỉ liên kết với 1 nguyên tử C ⇒ AMINE BẬC I (như R–NH₂).',
+      'Trong (CH₃)₂NH: N liên kết với 2 gốc –CH₃ ⇒ amine bậc II; trong (CH₃)₃N: amine bậc III.',
+    ],
+    coreExplanation: 'Amine bậc I (R–NH₂), bậc II (R–NH–R\'), bậc III (R–N(R\')R"); việc nhánh hydrocarbon cồng kềnh như tert-butyl hay vòng phenyl không làm tăng bậc của nhóm –NH₂.',
+  },
+  {
+    id: 'drl_12_38', gameId: 'drill', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b9', difficulty: 4,
+    title: 'Thủy phân Peptide chứa Glu / Lys trong NaOH dư & HCl dư',
+    topic: 'Ch. 3: Thủy phân Peptide nâng cao',
+    q: 'Xét tripeptide X là Gly–Glu–Lys (trong đó Glu có 2 nhóm –COOH, 1 –NH₂; Lys có 1 –COOH, 2 –NH₂; Gly có 1 –COOH, 1 –NH₂). Để thủy phân hoàn toàn 1 mol X cần tối đa bao nhiêu mol NaOH (khi dùng NaOH dư) hoặc bao nhiêu mol HCl (khi dùng HCl dư)?',
+    options: [
+      '4 mol NaOH (tạo 2 mol H₂O) hoặc 4 mol HCl (cộng thêm 2 mol H₂O)',
+      '3 mol NaOH (tạo 1 mol H₂O) hoặc 3 mol HCl',
+      '3 mol NaOH (tạo 3 mol H₂O) hoặc 4 mol HCl',
+      '4 mol NaOH (tạo 1 mol H₂O) hoặc 3 mol HCl',
+    ],
+    ans: 0,
+    misconception: 'Công thức nhanh "n-peptide + n NaOH → n muối + 1 H₂O" CHỈ ĐÚNG khi mọi mắt xích đều có 1 –COOH và 1 –NH₂ (như Gly, Ala, Val)! Khi có thêm Glu (dư 1 –COOH tự do) phải cộng thêm 1 NaOH (và tạo thêm 1 H₂O thành 2 H₂O); khi thủy phân trong HCl dư thì đếm tổng số nhóm –NH₂ / nguyên tử N (Lys đóng góp 2 N ⇒ 1+1+2 = 4 HCl)!',
+    stepByStepHint: [
+      'Đếm với NaOH: có 2 liên kết peptide (tốn 2 OH⁻) + 1 –COOH đầu C (tốn 1 OH⁻ + 1 H₂O) + 1 –COOH nhánh bên của Glu (tốn 1 OH⁻ + 1 H₂O) ⇒ 4 NaOH và sinh 2 H₂O.',
+      'Đếm với HCl: thủy phân 2 liên kết peptide cần 2 H₂O, tạo 1 Gly + 1 Glu + 1 Lys với tổng số nguyên tử N = 1 + 1 + 2 = 4 ⇒ cần 4 HCl tạo muối ammonium.',
+    ],
+    coreExplanation: 'Hiểu bản chất đếm từng nhóm chức –COOH và nhóm –NH₂ trong mạch peptide giúp không bao giờ bị bẫy khi gặp Glu (acidic) hay Lys (basic).',
+  },
+  {
+    id: 'drl_12_39', gameId: 'drill', grade: 12, chapterId: 'k12_c6', difficulty: 3,
+    title: 'Điều kiện xảy ra Ăn mòn điện hóa học vs Ăn mòn hóa học',
+    topic: 'Ch. 6: Bẫy Ăn mòn kim loại',
+    q: 'Trường hợp nào sau đây xảy ra ĂN MÒN ĐIỆN HÓA HỌC (ăn mòn nhanh hơn nhiều so với ăn mòn hóa học)?',
+    options: [
+      'Thả thanh Zn nguyên chất vào dung dịch HCl có nhỏ thêm vài giọt dung dịch CuSO₄ (hoặc vỏ tàu thép gắn kẽm trong nước biển)',
+      'Đốt dây sắt tinh khiết trong bình khí O₂ khô ở nhiệt độ cao',
+      'Cho mảnh sắt tinh khiết vào dung dịch HCl loãng nguyên chất (không có tạp chất khác)',
+      'Nhúng thanh Cu nguyên chất vào dung dịch FeCl₃',
+    ],
+    ans: 0,
+    misconception: 'Không phải hễ nhúng kim loại vào acid là ăn mòn điện hóa! Sắt tinh khiết trong HCl loãng chỉ bị ăn mòn HÓA HỌC; phải nhỏ CuSO₄ để Cu bám lên Zn/Fe tạo 2 điện cực khác nhau tiếp xúc nhau cùng trong chất điện li HCl mới phát sinh dòng electron ăn mòn điện hóa!',
+    stepByStepHint: [
+      'Kiểm tra đủ 3 điều kiện đồng thời của ăn mòn điện hóa:',
+      '(1) Hai điện cực khác bản chất (ví dụ Zn–Cu hoặc Fe–C); (2) Tiếp xúc trực tiếp hoặc qua dây dẫn; (3) Cùng tiếp xúc dung dịch chất điện li.',
+    ],
+    coreExplanation: 'Khi nhỏ CuSO₄ vào HCl chứa Zn, Cu đẩy ra bám lên Zn tạo vô số pin điện hóa siêu nhỏ (Zn cực âm bị ăn mòn nhanh chóng), minh họa trực quan phương pháp bảo vệ điện hóa dùng Zn làm anode hy sinh cho vỏ tàu thép.',
+  },
+  {
+    id: 'drl_12_40', gameId: 'drill', grade: 12, chapterId: 'k12_c5', difficulty: 5,
+    title: 'Điện phân dung dịch hỗn hợp CuSO₄ + NaCl (Thứ tự phóng điện)',
+    topic: 'Ch. 5: Bẫy Điện phân hỗn hợp',
+    q: 'Tiến hành điện phân với điện cực trơ (có màng ngăn) dung dịch chứa a mol CuSO₄ và 3a mol NaCl. Giả sử dừng điện phân khi vừa có khí thoát ra ở CẢ HAI điện cực thì khí mới bắt đầu xuất hiện ở cực nào sau đây?',
+    options: [
+      'Giai đoạn đầu cathode bám Cu, anode thoát Cl₂; vì mol Cl⁻ = 3a > 2a nên hết Cu²⁺ trước rồi ở CATHODE bắt đầu thoát khí H₂ (trong khi anode vẫn thoát tiếp Cl₂)',
+      'Cả hai điện cực thoát khí H₂ và O₂ ngay từ giây đầu tiên',
+      'Anode hết Cl⁻ trước tạo O₂ trong khi cathode vẫn đang bám Cu',
+      'Kim loại Na kết tủa trước Cu ở cực âm',
+    ],
+    ans: 0,
+    misconception: 'Lỗi phổ biến là không tính mol e trao đổi ở từng điện cực! Tổng mol e do Cl⁻ cho tối đa = 3a (anode chỉ hết sau khi trao đổi 3a mol e), trong khi Cu²⁺ nhận tối đa 2a mol e (hết sớm hơn ở cathode ⇒ đến lượt H₂O điện phân ở cathode tạo H₂ trong lúc Cl₂ vẫn đang thoát ở anode!).',
+    stepByStepHint: [
+      'Cathode (-): Cu²⁺ + 2e → Cu (cần 2a mol e), sau đó 2H₂O + 2e → H₂↑ + 2OH⁻.',
+      'Anode (+): 2Cl⁻ → Cl₂↑ + 2e (cung cấp tới 3a mol e > 2a) nên Cl⁻ vẫn còn dư khi vừa hết Cu²⁺.',
+    ],
+    coreExplanation: 'Khi giải điện phân dung dịch hỗn hợp Cu²⁺/Na⁺ và Cl⁻/SO₄²⁻, luôn viết riêng nửa phản ứng ở Cathode và Anode rồi so sánh số mol electron nₑ = (I·t)/F.',
+  },
+  {
+    id: 'drl_12_41', gameId: 'drill', grade: 12, chapterId: 'k12_c7', difficulty: 3,
+    title: 'Quy luật ngược chiều Độ tan M(OH)₂ vs MSO₄ của kim loại nhóm IIA',
+    topic: 'Ch. 7: Quy luật độ tan Nhóm IIA',
+    q: 'Đi từ Mg²⁺ đến Ba²⁺ trong nhóm IIA (Mg, Ca, Sr, Ba), độ tan trong nước ở nhiệt độ thường của các hydroxide M(OH)₂ và muối sulfate MSO₄ biến đổi như thế nào?',
+    options: [
+      'Độ tan M(OH)₂ TĂNG dần (Mg(OH)₂ ↓ → Ba(OH)₂ tan tốt); nhưng độ tan MSO₄ lại GIẢM dần (MgSO₄ tan → BaSO₄ ↓)',
+      'Cả M(OH)₂ và MSO₄ đều tăng dần độ tan từ Mg đến Ba',
+      'Cả M(OH)₂ và MSO₄ đều giảm dần độ tan từ Mg đến Ba',
+      'Độ tan M(OH)₂ giảm dần; độ tan MSO₄ tăng dần',
+    ],
+    ans: 0,
+    misconception: 'Rất nhiều bạn nhầm chiều độ tan MSO₄ tăng giống M(OH)₂! Nhớ cặp đối lập nổi tiếng: Mg(OH)₂ kết tủa trắng, Ba(OH)₂ tan tốt tạo kiềm mạnh; ngược lại MgSO₄ tan tốt, CaSO₄ ít tan (thạch cao), BaSO₄ hầu như không tan.',
+    stepByStepHint: [
+      'So sánh cặp đối xứng để suy ra toàn dãy: Ba(OH)₂ TAN nhưng BaSO₄ KẾT TỦA.',
+      'Mg(OH)₂ KẾT TỦA nhưng MgSO₄ TAN ⇒ hai dãy biến thiên ngược chiều nhau.',
+    ],
+    coreExplanation: 'Sự ngược chiều giữa độ tan hydroxide (tăng) và sulfate (giảm) giải thích vì sao dùng Ba(OH)₂ (hoặc BaCl₂) nhận biết ion SO₄²⁻, còn dùng NaOH tách được ion Mg²⁺ ra khỏi nước cứng.',
   },
   // Game 10: Phòng Lab Nhận biết & Thuốc thử (8 bài lớp 12)
   {
@@ -1153,6 +1368,27 @@ export const DATA_GRADE_12 = [
     ],
     coreExplanation: 'Các ion kim loại chuyển tiếp dãy thứ nhất (Fe²⁺, Fe³⁺, Cu²⁺) có phân lớp 3d chưa bão hòa nên các hydroxide kết tủa với OH⁻ đều có màu sắc đặc trưng, dễ nhận biết bằng dung dịch kiềm.'
   },
+  {
+    id: 'lab_12_9', gameId: 'lab', grade: 12, chapterId: 'k12_c8', title: 'Thế phối tử Cu²⁺: Phân biệt dung dịch NH₃ và NaOH dư',
+    prompt: 'Dùng dung dịch chứa phức [Cu(H₂O)₆]²⁺ (CuSO₄ xanh lam nhạt) nhỏ từ từ đến dư để phân biệt 2 lọ dung dịch base mất nhãn: Dung dịch NH₃ đặc và Dung dịch NaOH.',
+    reagents: ['Dung dịch CuSO₄ nhỏ từ từ đến dư', 'Quỳ tím', 'Dung dịch NaCl', 'Nước cất'],
+    correctReagent: 'Dung dịch CuSO₄ nhỏ từ từ đến dư',
+    tubes: [
+      { substance: 'Dung dịch NH₃ dư', correctPhenom: 'Tạo ↓ xanh nhạt rồi TAN tạo phức [Cu(NH₃)₄(H₂O)₂]²⁺ xanh lam đậm', visual: { liquid: '#1E3A8A', precip: null, gas: false, mirror: false, badge: 'Phức xanh đậm' } },
+      { substance: 'Dung dịch NaOH dư', correctPhenom: 'Tạo ↓ xanh lam Cu(OH)₂ KHÔNG tan trong kiềm dư', visual: { liquid: '#DBEAFE', precip: '#2563EB', gas: false, mirror: false, badge: '↓ Cu(OH)₂' } },
+    ],
+    phenomPool: [
+      'Tạo ↓ xanh nhạt rồi TAN tạo phức [Cu(NH₃)₄(H₂O)₂]²⁺ xanh lam đậm',
+      'Tạo ↓ xanh lam Cu(OH)₂ KHÔNG tan trong kiềm dư',
+      'Tạo phức màu tím Biuret',
+      'Sủi bọt khí không màu',
+    ],
+    stepByStepHint: [
+      'Cả NH₃ và NaOH đều làm quỳ tím hóa xanh và đều tạo kết tủa Cu(OH)₂ ban đầu với Cu²⁺.',
+      'NH₃ dư tiếp tục xảy ra phản ứng thế phối tử hòa tan kết tủa thành phức [Cu(NH₃)₄(H₂O)₂]²⁺ xanh lam thẫm; NaOH dư thì không.',
+    ],
+    coreExplanation: 'Phản ứng thế 4 phân tử H₂O bằng 4 phân tử NH₃ tạo phức [Cu(NH₃)₄(H₂O)₂]²⁺ bền và tan tốt trong nước là phản ứng kinh điển minh họa sự chuyển hóa phức chất ở Hóa 12 KNTT.'
+  },
   // Game 11: Pin điện hóa (5 bài) + Điện phân (5 bài) + Phức chất (4 bài) = 14 bài lớp 12
   {
     id: 'el_12_1', gameId: 'electro_eq', mode: 'galvanic', grade: 12, chapterId: 'k12_c5', title: 'Pin Galvani: Zn – Cu (E°pin = 1,10 V)',
@@ -1214,6 +1450,19 @@ export const DATA_GRADE_12 = [
       'E°pin = E°(Ni²⁺/Ni) - E°(Al³⁺/Al) = (-0,26) - (-1,66) = +1,40 V.'
     ],
     coreExplanation: 'Ngay cả khi cả hai thế điện cực chuẩn đều mang giá trị âm, cặp có E° lớn hơn (-0,26 V) vẫn đóng vai trò Cathode (+) để sức điện động E°pin luôn dương.'
+  },
+  {
+    id: 'el_12_17', gameId: 'electro_eq', mode: 'galvanic', grade: 12, chapterId: 'k12_c5', difficulty: 3,
+    title: 'Pin Galvani: Fe – Cu (E°pin = 0,78 V)',
+    pairA: { metal: 'Fe', ion: 'Fe²⁺', e0: -0.44, label: 'E°(Fe²⁺/Fe) = -0,44 V' },
+    pairB: { metal: 'Cu', ion: 'Cu²⁺', e0: +0.34, label: 'E°(Cu²⁺/Cu) = +0,34 V' },
+    correctAnode: 'Fe', correctCathode: 'Cu', correctFlow: 'Fe → Cu',
+    ePinOptions: ['0,10 V', '0,78 V', '-0,78 V', '0,44 V'], correctEPin: '0,78 V',
+    stepByStepHint: [
+      'E°(Fe²⁺/Fe) = -0,44 V < E°(Cu²⁺/Cu) = +0,34 V ⇒ Fe là Anode (-) bị ăn mòn, Cu là Cathode (+).',
+      'Cẩn thận dấu âm: E°pin = (+0,34) - (-0,44) = +0,78 V (không lấy 0,34 - 0,44!).',
+    ],
+    coreExplanation: 'Pin Fe–Cu cũng mô phỏng cơ chế ăn mòn điện hóa khi nối sắt với đồng: sắt có thế điện cực nhỏ hơn trở thành cực âm (anode) bị oxi hóa trước thành Fe²⁺.',
   },
   {
     id: 'el_12_3', gameId: 'electro_eq', mode: 'electrolysis', grade: 12, chapterId: 'k12_c5', title: 'Điện phân dd NaCl (có màng ngăn)',
@@ -1333,5 +1582,132 @@ export const DATA_GRADE_12 = [
     ],
     coreExplanation: 'Nhờ cấu trúc vuông phẳng, [Pt(NH₃)₂Cl₂] tồn tại 2 đồng phân hình học cis và trans; trong đó đồng phân cis (cisplatin) là thuốc hóa trị ung thư nổi tiếng.'
   },
+  {
+    id: 'el_12_15', gameId: 'electro_eq', mode: 'complex', grade: 12, chapterId: 'k12_c8', title: 'Phức chất: [Cu(NH₃)₄(H₂O)₂]²⁺ (Bát diện xanh đậm)',
+    formula: '[Cu(NH₃)₄(H₂O)₂]²⁺', shape: 'octahedral', colorHex: '#1E3A8A',
+    centerLabel: 'Cu²⁺',
+    ligandLabels: ['H₂O', 'H₂O', 'NH₃', 'NH₃', 'NH₃', 'NH₃'],
+    centralOptions: ['Cu²⁺', 'NH₃', 'H₂O', 'Cu⁺'], correctCentral: 'Cu²⁺',
+    ligandOptions: ['4 NH₃ và 2 H₂O (6 phối tử)', '6 NH₃', '6 H₂O', '4 NH₃'], correctLigand: '4 NH₃ và 2 H₂O (6 phối tử)',
+    geomOptions: ['Bát diện (Octahedral)', 'Tứ diện (Tetrahedral)', 'Vuông phẳng (Square planar)', 'Đường thẳng (Linear)'], correctGeom: 'Bát diện (Octahedral)',
+    stepByStepHint: [
+      'Sau khi nhỏ dư NH₃ vào [Cu(H₂O)₆]²⁺, 4 phân tử NH₃ thế chỗ 4 phân tử H₂O quanh Cu²⁺.',
+      'Tổng số phối tử vẫn là 4 + 2 = 6 (cầu nội gồm 4 NH₃ và 2 H₂O) ⇒ dạng hình học Bát diện màu xanh lam thẫm.',
+    ],
+    coreExplanation: 'Trong thực tế, NH₃ chỉ thế thuận lợi 4 phối tử H₂O ở mặt phẳng xích đạo của phức aqua, tạo phức [Cu(NH₃)₄(H₂O)₂]²⁺ dạng bát diện có màu xanh lam thẫm đặc trưng (thuốc thử Schweizer).'
+  },
+  {
+    id: 'el_12_16', gameId: 'electro_eq', mode: 'electrolysis', grade: 12, chapterId: 'k12_c5', difficulty: 4,
+    title: 'Điện phân hỗn hợp CuSO₄ + NaCl (Giai đoạn 1)',
+    system: 'Điện phân dung dịch chứa hỗn hợp CuSO₄ và NaCl (điện cực trơ, khi Cu²⁺ và Cl⁻ đều đang còn dư)',
+    cathodeOptions: ['Kim loại Cu bám lên cực âm', 'Khí H₂ (và NaOH)', 'Kim loại Na', 'Khí O₂'],
+    correctCathode: 'Kim loại Cu bám lên cực âm',
+    anodeOptions: ['Khí Cl₂ (màu vàng lục)', 'Khí O₂ (và ion H⁺)', 'Khí SO₂', 'Khí H₂'],
+    correctAnode: 'Khí Cl₂ (màu vàng lục)',
+    overallEq: 'Cu²⁺ + 2Cl⁻ —(đpdd)→ Cu↓ + Cl₂↑   (giai đoạn 1)',
+    stepByStepHint: [
+      'Tại Cathode (-): Cu²⁺ có thế điện cực dương nên bị khử trước H₂O và Na⁺ → bám kim loại Cu.',
+      'Tại Anode (+): anion Cl⁻ không chứa O nên dễ bị oxi hóa hơn H₂O và SO₄²⁻ → thoát khí Cl₂.',
+    ],
+    coreExplanation: 'Trong giai đoạn đầu điện phân hỗn hợp CuSO₄ + NaCl, hai ion dễ điện phân nhất là Cu²⁺ (cathode) và Cl⁻ (anode) tham gia trước, làm màu xanh Cu²⁺ nhạt dần và có khí mùi hắc Cl₂.',
+  },
+  // Chương 8: 6 Cation kim loại chuyển tiếp dãy thứ nhất (Bẫy nhường e 4s trước 3d)
+  {
+    id: 'orb_12_ion_cr_3p', gameId: 'orbital', subTab: 'ao', grade: 12, chapterId: 'k12_c8',
+    topicId: 'k12_ion_ao', topicName: 'Ch. 8: Cấu hình & Ô lượng tử Ion', difficulty: 5,
+    title: 'Ô lượng tử Ion: Cation Chromium(III) (Cr³⁺ · Z = 24)',
+    symbol: 'Cr³⁺', name: 'Ion Chromium(III)', z: 24, charge: 3, ionGroup: 'transition_cation', compactCore: 'Ar', targetElectrons: 21,
+    configText: '[Ar] 3d³', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d³', dElectrons: 3, outerE: 11, unpairedE: 3,
+    stepByStepHint: [
+      'Nguyên tử Cr (Z = 24) có cấu hình đặc biệt [Ar] 3d⁵ 4s¹.',
+      'Khi tạo Cr³⁺ (nhường 3e): bứt 1e ở lớp ngoài cùng 4s¹ TRƯỚC, sau đó bứt thêm 2e ở 3d⁵ → còn [Ar] 3d³ (rải 3e ↑ đơn lẻ vào 3 ô 3d theo Quy tắc Hund, 4s trống).'
+    ],
+    coreExplanation: 'Cr³⁺ (24 − 3 = 21e) có cấu hình [Ar] 3d³ với 3 electron độc thân ở 3d (tổng lớp ngoài cùng n = 3 là 3s² 3p⁶ 3d³ = 11e). Mọi cation chuyển tiếp luôn mất electron ở 4s trước khi mất ở 3d.',
+    misconception: 'Bứt nhầm 3e từ 3d để lại [Ar] 3d² 4s¹, hoặc quên nhường 3e (điền đủ 24e).'
+  },
+  {
+    id: 'orb_12_ion_fe_2p', gameId: 'orbital', subTab: 'ao', grade: 12, chapterId: 'k12_c8',
+    topicId: 'k12_ion_ao', topicName: 'Ch. 8: Cấu hình & Ô lượng tử Ion', difficulty: 4,
+    title: 'Ô lượng tử Ion: Cation Iron(II) (Fe²⁺ · Z = 26)',
+    symbol: 'Fe²⁺', name: 'Ion Iron(II)', z: 26, charge: 2, ionGroup: 'transition_cation', compactCore: 'Ar', targetElectrons: 24,
+    configText: '[Ar] 3d⁶', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶', dElectrons: 6, outerE: 14, unpairedE: 4,
+    stepByStepHint: [
+      'Nguyên tử Fe (Z = 26) có cấu hình [Ar] 3d⁶ 4s².',
+      'Để tạo Fe²⁺ (nhường 2e): mất hoàn toàn 2e ở lớp ngoài cùng 4s² TRƯỚC, giữ nguyên phân lớp 3d⁶ (1 ô ghép đôi ↑↓ và 4 ô độc thân ↑ theo Hund).'
+    ],
+    coreExplanation: 'Fe²⁺ (26 − 2 = 24e) có cấu hình [Ar] 3d⁶ (ô 4s trống hoàn toàn), còn 4 electron độc thân trên 3d và 14e ở lớp ngoài cùng n = 3 (3s² 3p⁶ 3d⁶).',
+    misconception: 'Mắc bẫy lấy 2e ở 3d thành [Ar] 3d⁴ 4s² (nhường 3d trước 4s) hoặc quên trừ 2e.'
+  },
+  {
+    id: 'orb_12_ion_fe_3p', gameId: 'orbital', subTab: 'ao', grade: 12, chapterId: 'k12_c8',
+    topicId: 'k12_ion_ao', topicName: 'Ch. 8: Cấu hình & Ô lượng tử Ion', difficulty: 5,
+    title: 'Ô lượng tử Ion: Cation Iron(III) (Fe³⁺ · Z = 26)',
+    symbol: 'Fe³⁺', name: 'Ion Iron(III)', z: 26, charge: 3, ionGroup: 'transition_cation', compactCore: 'Ar', targetElectrons: 23,
+    configText: '[Ar] 3d⁵', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵', dElectrons: 5, outerE: 13, unpairedE: 5,
+    stepByStepHint: [
+      'Từ Fe ([Ar] 3d⁶ 4s²), nhường 3e để tạo Fe³⁺ (còn 23e).',
+      'Bứt 2e ở lớp ngoài cùng 4s² trước, sau đó bứt tiếp 1e ở 3d⁶ → thu được [Ar] 3d⁵ với cả 5 ô 3d đều có 1e độc thân (↑).'
+    ],
+    coreExplanation: 'Fe³⁺ ([Ar] 3d⁵) đạt phân lớp d bán bão hòa rất bền vững với 5 electron độc thân cùng chiều spin — giải thích vì sao Fe²⁺ dễ bị oxi hóa lên Fe³⁺ bền hơn trong không khí.',
+    misconception: 'Bứt nhầm 3e từ 3d tạo [Ar] 3d³ 4s² hoặc điền sai Quy tắc Hund trong 3d⁵.'
+  },
+  {
+    id: 'orb_12_ion_cu_p', gameId: 'orbital', subTab: 'ao', grade: 12, chapterId: 'k12_c8',
+    topicId: 'k12_ion_ao', topicName: 'Ch. 8: Cấu hình & Ô lượng tử Ion', difficulty: 4,
+    title: 'Ô lượng tử Ion: Cation Copper(I) (Cu⁺ · Z = 29)',
+    symbol: 'Cu⁺', name: 'Ion Copper(I)', z: 29, charge: 1, ionGroup: 'transition_cation', compactCore: 'Ar', targetElectrons: 28,
+    configText: '[Ar] 3d¹⁰', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰', dElectrons: 10, outerE: 18, unpairedE: 0,
+    stepByStepHint: [
+      'Chú ý nguyên tử Cu (Z = 29) có cấu hình đặc biệt [Ar] 3d¹⁰ 4s¹.',
+      'Khi tạo Cu⁺ (nhường 1e): mất đúng 1e ở phân lớp ngoài cùng 4s¹ → còn [Ar] 3d¹⁰ bão hòa (cả 5 ô 3d ghép đôi ↑↓, ô 4s trống).'
+    ],
+    coreExplanation: 'Cu⁺ (29 − 1 = 28e) có cấu hình [Ar] 3d¹⁰ bão hòa hoàn toàn (0 electron độc thân, 18e ở lớp ngoài cùng n = 3).',
+    misconception: 'Bứt nhầm 1e từ 3d hoặc xuất phát sai từ 3d⁹ 4s² rồi tạo [Ar] 3d⁹ 4s¹.'
+  },
+  {
+    id: 'orb_12_ion_cu_2p', gameId: 'orbital', subTab: 'ao', grade: 12, chapterId: 'k12_c8',
+    topicId: 'k12_ion_ao', topicName: 'Ch. 8: Cấu hình & Ô lượng tử Ion', difficulty: 4,
+    title: 'Ô lượng tử Ion: Cation Copper(II) (Cu²⁺ · Z = 29)',
+    symbol: 'Cu²⁺', name: 'Ion Copper(II)', z: 29, charge: 2, ionGroup: 'transition_cation', compactCore: 'Ar', targetElectrons: 27,
+    configText: '[Ar] 3d⁹', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁹', dElectrons: 9, outerE: 17, unpairedE: 1,
+    stepByStepHint: [
+      'Từ nguyên tử Cu ([Ar] 3d¹⁰ 4s¹), nhường 2e để tạo Cu²⁺ (còn 27e).',
+      'Mất 1e ở 4s¹ trước và mất tiếp 1e ở 3d¹⁰ → còn [Ar] 3d⁹ (4 ô ghép đôi ↑↓ và 1 ô độc thân ↑, ô 4s trống).'
+    ],
+    coreExplanation: 'Cu²⁺ (29 − 2 = 27e) có cấu hình [Ar] 3d⁹ với 1 electron độc thân ở phân lớp 3d (chính sự dịch chuyển electron d–d này góp phần tạo màu xanh lam đặc trưng của muối Cu²⁺ trong dung dịch).',
+    misconception: 'Giữ lại 1e trong ô 4s thành [Ar] 3d⁸ 4s¹ hoặc quên nhường 2e.'
+  },
+  {
+    id: 'orb_12_ion_zn_2p', gameId: 'orbital', subTab: 'ao', grade: 12, chapterId: 'k12_c8',
+    topicId: 'k12_ion_ao', topicName: 'Ch. 8: Cấu hình & Ô lượng tử Ion', difficulty: 4,
+    title: 'Ô lượng tử Ion: Cation Zinc (Zn²⁺ · Z = 30)',
+    symbol: 'Zn²⁺', name: 'Ion Zinc', z: 30, charge: 2, ionGroup: 'transition_cation', compactCore: 'Ar', targetElectrons: 28,
+    configText: '[Ar] 3d¹⁰', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰', dElectrons: 10, outerE: 18, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử Zn (Z = 30) có cấu hình [Ar] 3d¹⁰ 4s².',
+      'Nhường 2e ở lớp ngoài cùng 4s² tạo ion Zn²⁺ → còn [Ar] 3d¹⁰ (bão hòa cả 5 ô 3d, ô 4s trống hoàn toàn, 0e độc thân).'
+    ],
+    coreExplanation: 'Zn²⁺ (30 − 2 = 28e) giữ nguyên phân lớp 3d¹⁰ đã bão hòa sau khi mất 2e ở 4s², giải thích vì sao kẽm chỉ có một số oxi hóa bền +2 và muối Zn²⁺ không màu.',
+    misconception: 'Để lại electron trong ô 4s thành [Ar] 3d⁸ 4s² hoặc điền đủ 30e như nguyên tử Zn.'
+  },
 ];
+
+export const DATA_GRADE_12 = RAW_DATA_GRADE_12.map((it) => ({
+  ...it,
+  difficulty: Number.isInteger(it.difficulty)
+    ? it.difficulty
+    : it.gameId === 'bingo'
+      ? 2
+      : it.gameId === 'ir'
+        ? (it.id === 'ir_12_aniline' || it.id === 'ir_12_glycine' ? 4 : 3)
+        : it.gameId === 'lab'
+          ? (it.tubes?.length >= 3 ? 3 : 2)
+          : it.gameId === 'electro_eq'
+            ? (it.mode === 'complex' || it.id === 'el_12_10' ? 4 : 3)
+            : it.gameId === 'isomer'
+              ? (it.target >= 4 ? 4 : it.target >= 2 ? 3 : 2)
+              : it.topic?.includes('Đúng / Sai') || it.id === 'drl_12_34' || it.id === 'drl_12_35'
+                ? 3
+                : 2,
+}));
 

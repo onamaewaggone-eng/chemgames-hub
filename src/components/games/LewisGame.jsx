@@ -4,8 +4,12 @@ import {
   Eye, AlertTriangle, CheckCircle2, MousePointer2, Layers, Sparkles, Zap, Filter,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import SandboxModeBar from '../shared/SandboxModeBar';
+import { useReportWorksheetItems } from '../../utils/worksheetContext';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisNotebookCard from './LewisNotebookCard';
+import { analyzeLewisFormula, validateLewisStructure, buildOptimalLewisSolution, ELEMENTS_BY_SYMBOL } from '../../utils/chemEngine';
 import {
   playSound, getBondOrder, countBondStats, findClosestAtomPair,
   useGameTimer, getChapterLabel, renderHintSteps,
@@ -77,6 +81,139 @@ function parseCharge(chargeStr) {
   if (!chargeStr) return 0;
   const n = parseInt(chargeStr, 10);
   return Number.isNaN(n) ? 0 : n;
+}
+
+const CENTRAL_PRIORITY = ['C', 'P', 'S', 'N', 'Cl', 'Br', 'I', 'O', 'F'];
+
+const EXTRA_SANDBOX_META = {
+  Be: { z: 4, valence: 2, config: '1s² 2s²', hex: '#0F766E', fill: '#CCFBF1', bg: 'bg-teal-50', border: 'border-teal-300', text: 'text-teal-700' },
+  B:  { z: 5, valence: 3, config: '1s² 2s² 2p¹', hex: '#B45309', fill: '#FEF3C7', bg: 'bg-amber-50', border: 'border-amber-300', text: 'text-amber-800' },
+  Si: { z: 14, valence: 4, config: '[Ne] 3s² 3p²', hex: '#475569', fill: '#E2E8F0', bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700' },
+  Xe: { z: 54, valence: 8, config: '[Kr] 4d¹⁰ 5s² 5p⁶', hex: '#4338CA', fill: '#E0E7FF', bg: 'bg-indigo-50', border: 'border-indigo-300', text: 'text-indigo-700' },
+};
+
+function getLewisElMeta(el) {
+  if (ELEMENT_META[el]) return ELEMENT_META[el];
+  if (EXTRA_SANDBOX_META[el]) return EXTRA_SANDBOX_META[el];
+  const info = ELEMENTS_BY_SYMBOL[el];
+  return {
+    z: info?.Z || 0,
+    valence: info?.valence ?? 4,
+    config: '',
+    hex: '#334155',
+    fill: '#F1F5F9',
+    bg: 'bg-slate-100',
+    border: 'border-slate-300',
+    text: 'text-slate-700',
+  };
+}
+
+/**
+ * Chẩn đoán lỗi sai cụ thể trong Lewis / Electron / CTCT:
+ * - Đếm thiếu/thừa tổng số electron hóa trị
+ * - Chỉ rõ nguyên tử trung tâm (hoặc nguyên tử biên) đang THIẾU hay THỪA electron so với Octet 8e (Duet 2e với H)
+ */
+export function detectLewisMisconception(
+  mol,
+  nodesForCheck,
+  edges,
+  viewMode = 'lewis',
+  placedElectrons = 0,
+  saltMode = 'ion',
+) {
+  if (!mol || !Array.isArray(nodesForCheck) || nodesForCheck.length === 0) return null;
+
+  const isIonicMode = Boolean(mol.isIonic || (mol.isSalt && saltMode === 'ion'));
+  const nonIonic = (edges || []).filter((e) => e.type !== 'ionic');
+
+  const annotated = nodesForCheck.map((n) => {
+    const incident = nonIonic.filter((e) => e.from === n.id || e.to === n.id);
+    const shared = incident.reduce((s, e) => s + getBondOrder(e.type) * 2, 0);
+    const shell = shared + (n.loneE || 0);
+    return {
+      node: n,
+      el: n.el,
+      degree: incident.length,
+      shell,
+      isH: n.el === 'H',
+      isMetal: Boolean(ATOM_LIMITS[n.el]?.ionicMetal),
+    };
+  });
+
+  const nonMetalHeavy = annotated
+    .filter((a) => !a.isH && !a.isMetal)
+    .sort((a, b) => {
+      if (b.degree !== a.degree) return b.degree - a.degree;
+      const pa = CENTRAL_PRIORITY.indexOf(a.el);
+      const pb = CENTRAL_PRIORITY.indexOf(b.el);
+      return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+    });
+
+  const central = nonMetalHeavy[0] || null;
+  const targetCentralOctet = mol.formula === 'NO₂' ? 7 : 8;
+
+  if (isIonicMode) {
+    const ionicCount = (edges || []).filter((e) => e.type === 'ionic').length;
+    const expectedSparks = mol.isSalt
+      ? Object.entries(mol.atoms || {}).reduce(
+          (sum, [el, qty]) =>
+            ATOM_LIMITS[el]?.ionicMetal ? sum + qty * Math.abs(parseCharge(ATOM_LIMITS[el].ionCharge)) : sum,
+          0,
+        )
+      : Math.max(...Object.values(mol.atoms || { x: 1 }));
+    if (ionicCount !== expectedSparks) {
+      return `Chưa đủ tia điện Ion (⚡)! Trong ${mol.formula}, cần nối đủ ${expectedSparks} tia điện ⚡ giữa cation và tất cả các đầu mang điện âm (hiện có ${ionicCount}/${expectedSparks} tia ⚡), kèm gắn đủ điện tích ion.`;
+    }
+    if (mol.isSalt && central && central.shell !== targetCentralOctet) {
+      const diff = targetCentralOctet - central.shell;
+      return diff > 0
+        ? `Nguyên tử trung tâm gốc acid (${central.el}) hiện mới có ${central.shell}e — đang THIẾU ${diff}e so với Octet (${targetCentralOctet}e)! Hãy bổ sung liên kết hoặc cặp e tự do.`
+        : `Nguyên tử trung tâm gốc acid (${central.el}) hiện có ${central.shell}e — đang THỪA ${-diff}e vượt quá Octet (${targetCentralOctet}e)!`;
+    }
+    return `Chưa chuẩn cấu trúc ${mol.formula}! Hãy kiểm tra điện tích trên cation/anion, khung gốc acid Octet${viewMode !== 'ctct' ? ' và chấm đủ e tự do' : ''}.`;
+  }
+
+  let valenceMsg = '';
+  if (viewMode !== 'ctct' && typeof mol.totalValence === 'number' && placedElectrons !== mol.totalValence) {
+    const diff = mol.totalValence - placedElectrons;
+    valenceMsg =
+      diff > 0
+        ? `Đếm tổng số e hóa trị chưa đúng: hiện có ${placedElectrons}e (đang THIẾU ${diff}e so với chuẩn ${mol.totalValence}e). `
+        : `Đếm tổng số e hóa trị chưa đúng: hiện có ${placedElectrons}e (đang THỪA ${-diff}e so với chuẩn ${mol.totalValence}e). `;
+  }
+
+  if (central && central.shell !== targetCentralOctet) {
+    const diff = targetCentralOctet - central.shell;
+    const atomMsg =
+      diff > 0
+        ? `Nguyên tử trung tâm ${central.el} hiện mới có ${central.shell}e — đang THIẾU ${diff}e để đạt Octet (${targetCentralOctet}e)! Hãy tăng bậc liên kết (nối đôi/ba) hoặc chấm thêm e tự do.`
+        : `Nguyên tử trung tâm ${central.el} đang có ${central.shell}e — đang THỪA ${-diff}e vượt quá Octet (${targetCentralOctet}e)! Hãy giảm bớt bậc liên kết (hoặc dùng mũi tên cho–nhận →) / giảm e tự do.`;
+    return `${valenceMsg}${atomMsg}`.trim();
+  }
+
+  const badOuter = annotated.find((a) => {
+    if (a.isMetal) return false;
+    if (central && a.node.id === central.node.id) return false;
+    const target = a.isH ? 2 : 8;
+    return a.shell !== target;
+  });
+
+  if (badOuter) {
+    const target = badOuter.isH ? 2 : 8;
+    const diff = target - badOuter.shell;
+    const ruleName = badOuter.isH ? 'Duet (2e)' : 'Octet (8e)';
+    const atomMsg =
+      diff > 0
+        ? `Nguyên tử ${badOuter.el} hiện mới có ${badOuter.shell}e — đang THIẾU ${diff}e so với quy tắc ${ruleName}!`
+        : `Nguyên tử ${badOuter.el} đang có ${badOuter.shell}e — đang THỪA ${-diff}e vượt quá quy tắc ${ruleName}!`;
+    return `${valenceMsg}${atomMsg}`.trim();
+  }
+
+  if (valenceMsg) return valenceMsg.trim();
+  if (viewMode === 'ctct') {
+    return `Khung liên kết (bậc liên kết hoặc chiều mũi tên cho–nhận →) của ${mol.formula} chưa chính xác!`;
+  }
+  return `Đủ ${mol.totalValence}e nhưng cách nối liên kết (bậc liên kết hoặc chiều mũi tên cho–nhận →) chưa chuẩn.`;
 }
 
 // Tính hạn mức liên kết góp chung, cho–nhận & e tự do còn lại của 1 nguyên tử
@@ -346,8 +483,18 @@ function computeSmartLoneAngles(node, allNodes, edgeList, slotCount) {
 }
 
 /* ---------- GAME 1: CÔNG THỨC ELECTRON · LEWIS · CTCT & LIÊN KẾT ION ---------- */
-export default function LewisGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
-  const [sectionTab, setSectionTab] = useState('draw'); // 'draw' | 'compare'
+export default function LewisGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter, gradeFilter = '10' }) {
+  const {
+    filteredItems: curriculumItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
+
+  const [sectionTab, setSectionTab] = useState('draw'); // 'draw' | 'compare' | 'sandbox'
+  const [sandboxFormula, setSandboxFormula] = useState('SO4^2-');
+  const [sandboxActiveFormula, setSandboxActiveFormula] = useState('SO4^2-');
+  const [sandboxFcTable, setSandboxFcTable] = useState(null);
+  const [sandboxErrorText, setSandboxErrorText] = useState('');
   const [compareSubTab, setCompareSubTab] = useState('types');
   const [bondFilter, setBondFilter] = useState('all'); // 'all' | 'single' | 'multiple' | 'dative' | 'ionic'
   const [molIdx, setMolIdx] = useState(0);
@@ -362,6 +509,8 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
   const [showFC, setShowFC] = useState(false);
   const [enforceQuota, setEnforceQuota] = useState(true);
   const [autoLoneE, setAutoLoneE] = useState(Boolean(teacherMode));
+  const [sbEnforceQuota, setSbEnforceQuota] = useState(false);
+  const [sbAutoLoneE, setSbAutoLoneE] = useState(false);
   const [tool, setTool] = useState('select');
   const [pendingFrom, setPendingFrom] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -375,20 +524,23 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
   const [showHint, setShowHint] = useState(false);
 
   const filterCounts = useMemo(() => {
-    const map = { all: items.length, single: 0, multiple: 0, dative: 0, ionic: 0 };
-    items.forEach((it) => {
+    const map = { all: curriculumItems.length, single: 0, multiple: 0, dative: 0, ionic: 0 };
+    curriculumItems.forEach((it) => {
       if (it.bondGroup && map[it.bondGroup] !== undefined) {
         map[it.bondGroup] += 1;
       }
     });
     return map;
-  }, [items]);
+  }, [curriculumItems]);
 
   const filteredItems = useMemo(() => {
-    if (bondFilter === 'all') return items;
-    return items.filter((it) => it.bondGroup === bondFilter);
-  }, [items, bondFilter]);
+    if (bondFilter === 'all') return curriculumItems;
+    return curriculumItems.filter((it) => it.bondGroup === bondFilter);
+  }, [curriculumItems, bondFilter]);
 
+  useReportWorksheetItems(filteredItems);
+
+  const filterKey = useMemo(() => `${bondFilter}_${filteredItems.map((it) => it.id).join('|')}`, [bondFilter, filteredItems]);
   useEffect(() => {
     setMolIdx(0);
     setNodes([]);
@@ -399,7 +551,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     setPlacePos(null);
     setFeedback(null);
     setShowHint(false);
-  }, [bondFilter, items.length]);
+  }, [filterKey]);
 
   // Khi chuyển sang tab CTCT, tự động thoát công cụ chấm e tự do
   useEffect(() => {
@@ -408,7 +560,8 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     }
   }, [viewMode, tool]);
 
-  const mol = filteredItems[molIdx % Math.max(1, filteredItems.length)];
+  const safeMolIdx = filteredItems.length > 0 ? Math.min(molIdx, filteredItems.length - 1) : 0;
+  const mol = filteredItems[safeMolIdx];
 
   const timer = useGameTimer(300);
   const { setRunning: setTimerRunning } = timer;
@@ -419,9 +572,9 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
   }, [isTheoryMode, setTimerRunning]);
 
   const handleCompareScore = useCallback(
-    (pts, isCorrect) => {
+    (pts, isCorrect, meta = null) => {
       if (isCorrect) setLocalScore((s) => s + pts);
-      onScore(pts, isCorrect);
+      onScore(pts, isCorrect, meta);
     },
     [onScore],
   );
@@ -472,10 +625,78 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     setHistory((prev) => [...prev.slice(-20), { nodes: n, edges: e }]);
   }, []);
 
+  const isSandbox = sectionTab === 'sandbox';
+  const effectiveEnforceQuota = isSandbox ? sbEnforceQuota : enforceQuota;
+  const effectiveAutoLoneE = isSandbox ? sbAutoLoneE : autoLoneE;
+
+  const sandboxAnalysis = useMemo(
+    () => (isSandbox ? analyzeLewisFormula(sandboxActiveFormula) : null),
+    [isSandbox, sandboxActiveFormula],
+  );
+
+  const effectiveMol = useMemo(() => {
+    if (!isSandbox) return mol;
+    if (sandboxAnalysis?.valid) {
+      return {
+        id: `sb_lewis_${sandboxActiveFormula}`,
+        formula: sandboxAnalysis.formula,
+        name: `Tự do · Trung tâm ${sandboxAnalysis.centralElement}`,
+        atoms: sandboxAnalysis.atoms,
+        charge: sandboxAnalysis.charge,
+        totalValence: sandboxAnalysis.totalValence,
+        grade: 10,
+        chapterId: 'k10_c3',
+        isIonic: false,
+        isSalt: false,
+        stepByStepHint: [
+          `Tổng số e hóa trị V = ${sandboxAnalysis.totalValence}e (trung tâm ${sandboxAnalysis.centralElement}).`,
+          'Nối các liên kết giữa nguyên tử trung tâm và các nguyên tử biên, chấm cặp e tự do rồi kiểm tra Điện tích hình thức (FC).',
+        ],
+      };
+    }
+    return {
+      id: 'sb_lewis_invalid',
+      formula: sandboxActiveFormula || '?',
+      name: 'Công thức chưa hợp lệ',
+      atoms: {},
+      totalValence: 0,
+      grade: 10,
+      chapterId: 'k10_c3',
+      stepByStepHint: [],
+    };
+  }, [isSandbox, mol, sandboxAnalysis, sandboxActiveFormula]);
+
   const effectiveNodes = useMemo(() => {
-    if (!autoLoneE) return nodes;
+    if (!effectiveAutoLoneE) return nodes;
     return nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges).freeValenceE }));
-  }, [nodes, edges, autoLoneE]);
+  }, [nodes, edges, effectiveAutoLoneE]);
+
+  const buildSandboxScaffold = (rawInput) => {
+    const clean = String(rawInput ?? '').trim();
+    setSandboxFormula(clean);
+    setSandboxActiveFormula(clean);
+    const res = analyzeLewisFormula(clean);
+    setSandboxFcTable(null);
+    setFeedback(null);
+    setSelected(null);
+    setPendingFrom(null);
+    setPlacePos(null);
+    if (!res.valid) {
+      setSandboxErrorText(res.error || 'Công thức hóa học không hợp lệ.');
+      setNodes([]);
+      setEdges([]);
+      playSound('wrong', soundEnabled);
+      return;
+    }
+    setSandboxErrorText('');
+    const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
+    setNodes(fitSampleToCanvas(res.scaffoldNodes, rect));
+    setEdges([]);
+    setShowFC(true);
+    setViewMode('lewis');
+    zoomPan.fitView();
+    playSound('snap', soundEnabled);
+  };
 
   const deleteSelected = useCallback(() => {
     if (!selected) return;
@@ -494,7 +715,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (sectionTab !== 'draw') return;
+      if (sectionTab !== 'draw' && sectionTab !== 'sandbox') return;
       if (e.key === 'Escape') {
         setPendingFrom(null);
         setSelected(null);
@@ -525,9 +746,9 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     zoomPan.fitView();
   };
 
-  if (!mol) return <EmptyFilterState onReset={() => { setBondFilter('all'); if (onResetFilter) onResetFilter(); }} />;
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
-  const allowMetalBridge = Boolean(mol.isSalt && saltMode !== 'ion');
+  const allowMetalBridge = Boolean(mol?.isSalt && saltMode !== 'ion');
 
   const loadSample = (overrideSaltMode) => {
     pushHistory(nodes, edges);
@@ -549,6 +770,28 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
         ? `Đã hiện đáp án mẫu hợp chất Ion ${mol.formula} (${st.ionic} tia điện tĩnh điện ⚡, không có gạch cộng hóa trị).`
         : `Đã hiện đáp án mẫu ${mol.formula} (${st.sigma}σ, ${st.pi}π${st.dative ? `, ${st.dative} mũi tên →` : ''}).`,
     });
+    playSound('snap', soundEnabled);
+  };
+
+  const loadSandboxSample = () => {
+    const res = buildOptimalLewisSolution(sandboxActiveFormula);
+    if (!res.ok) {
+      playSound('wrong', soundEnabled);
+      setFeedback({ ok: false, msg: res.error || 'Chưa tạo được đáp án mẫu cho công thức này.' });
+      return;
+    }
+    pushHistory(nodes, edges);
+    const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
+    zoomPan.fitView();
+    setSbAutoLoneE(false);
+    setNodes(fitSampleToCanvas(res.nodes, rect));
+    setEdges(res.edges);
+    setSandboxFcTable(res.formalCharges || []);
+    setShowFC(true);
+    setPlacePos(null);
+    setPendingFrom(null);
+    setSelected(null);
+    setFeedback({ ok: true, msg: `Đáp án mẫu ${res.formula}: ${res.feedback}` });
     playSound('snap', soundEnabled);
   };
 
@@ -592,7 +835,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     const effFromNode = nodes.find((n) => n.id === targetFromId);
     const effToNode = nodes.find((n) => n.id === targetToId);
 
-    if (enforceQuota) {
+    if (effectiveEnforceQuota) {
       const check = validateBondQuota(effFromNode, effToNode, finalType, otherEdges, allowMetalBridge);
       if (!check.ok) {
         playSound('wrong', soundEnabled);
@@ -621,7 +864,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
       setSelected({ kind: 'edge', id: ne.id });
     }
 
-    if (enforceQuota) {
+    if (effectiveEnforceQuota) {
       setNodes((prev) =>
         prev.map((n) => {
           if (n.id !== targetFromId && n.id !== targetToId) return n;
@@ -637,14 +880,14 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
   };
 
   const adjustLoneE = (nodeId, delta) => {
-    if (viewMode === 'ctct') {
+    if (viewMode === 'ctct' && !isSandbox) {
       setFeedback({
         ok: false,
         msg: 'Tab "Công thức cấu tạo (CTCT)" không biểu diễn chấm electron tự do. Chuyển sang tab Công thức Lewis hoặc Công thức electron nếu muốn chấm e!',
       });
       return;
     }
-    if (autoLoneE) {
+    if (effectiveAutoLoneE) {
       setFeedback({
         ok: false,
         msg: 'Đang bật "Auto e tự do" (tự hiển thị & trừ e tự do theo liên kết). Tắt nút này nếu muốn tự chấm e thủ công!',
@@ -653,7 +896,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     }
     const target = nodes.find((n) => n.id === nodeId);
     if (!target) return;
-    if (enforceQuota && delta > 0) {
+    if (effectiveEnforceQuota && delta > 0) {
       const q = getAtomQuota(target, edges);
       if (target.loneE + delta > q.freeValenceE) {
         playSound('wrong', soundEnabled);
@@ -690,7 +933,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
 
     if (['single', 'double', 'triple', 'dative', 'ionic'].includes(tool)) {
       if (!pendingFrom) {
-        if (enforceQuota) {
+        if (effectiveEnforceQuota) {
           if (tool === 'ionic') {
             // Cho phép chọn bất kỳ ion kim loại hoặc phi kim để bắt đầu nối tia điện ⚡
           } else if (ATOM_LIMITS[node.el]?.ionicMetal && !(allowMetalBridge && tool === 'single')) {
@@ -768,13 +1011,33 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     effectiveNodes.reduce((s, n) => s + n.loneE, 0);
 
   const calcFormalCharge = (node) =>
-    (ELEMENT_META[node.el]?.valence || 0) -
+    getLewisElMeta(node.el).valence -
     node.loneE -
     edges
       .filter((e) => e.type !== 'ionic')
       .reduce((s, e) => (e.from === node.id || e.to === node.id ? s + getBondOrder(e.type) : s), 0);
 
   const handleCheck = () => {
+    if (isSandbox) {
+      if (!sandboxAnalysis?.valid) {
+        playSound('wrong', soundEnabled);
+        setFeedback({ ok: false, msg: sandboxAnalysis?.error || 'Công thức chưa hợp lệ.' });
+        return;
+      }
+      const res = validateLewisStructure(sandboxActiveFormula, { nodes: effectiveNodes, edges });
+      setSandboxFcTable(res.formalCharges || []);
+      if (res.ok) {
+        playSound('correct', soundEnabled);
+        onScore(20, true, { id: `sb_lewis_${sandboxActiveFormula}`, topic: 'Bài tập Tự do — Lewis', title: effectiveMol.formula });
+        setFeedback({ ok: true, msg: `${res.feedback} (+20 điểm)` });
+      } else {
+        playSound('wrong', soundEnabled);
+        onScore(0, false, { id: `sb_lewis_${sandboxActiveFormula}`, topic: 'Bài tập Tự do — Lewis', title: effectiveMol.formula, misconception: res.feedback });
+        setFeedback({ ok: false, msg: res.feedback });
+      }
+      return;
+    }
+
     const counts = {};
     effectiveNodes.forEach((n) => {
       counts[n.el] = (counts[n.el] || 0) + 1;
@@ -797,7 +1060,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     });
     if (accidentalCovalentMetal && (mol.isIonic || (mol.isSalt && saltMode === 'ion'))) {
       playSound('wrong', soundEnabled);
-      onScore(0, false);
+      onScore(0, false, { id: mol.id, topic: `${mol.formula} (${mol.name})`, title: mol.title });
       return setFeedback({
         ok: false,
         msg: `Nhắc nhẹ: Giữa cation kim loại và gốc acid / anion trong ${mol.formula} là LIÊN KẾT ION — hãy thay gạch nối cộng hóa trị bằng công cụ Tia điện Ion (⚡) và gắn đủ điện tích ion!`,
@@ -817,7 +1080,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(mol.id));
         setLocalScore((s) => s + 20);
-        onScore(20, true);
+        onScore(20, true, { id: mol.id, topic: `${mol.formula} (${mol.name})`, title: mol.title });
       }
       setFeedback({
         ok: true,
@@ -827,36 +1090,18 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false);
-      let failMsg;
-      if (mol.isIonic || (mol.isSalt && saltMode === 'ion')) {
-        const expectedSparks = mol.isSalt
-          ? Object.entries(mol.atoms).reduce(
-              (sum, [el, qty]) =>
-                ATOM_LIMITS[el]?.ionicMetal ? sum + qty * Math.abs(parseCharge(ATOM_LIMITS[el].ionCharge)) : sum,
-              0,
-            )
-          : Math.max(...Object.values(mol.atoms));
-        if (bondStats.ionic !== expectedSparks) {
-          failMsg = `Chưa đủ tia điện Ion (⚡)! Trong ${mol.formula}, cần nối đủ ${expectedSparks} tia điện ⚡ giữa cation và tất cả các đầu mang điện âm (hiện có ${bondStats.ionic}/${expectedSparks} tia ⚡), kèm gắn đủ điện tích ion.`;
-        } else {
-          failMsg = `Chưa chuẩn cấu trúc ${mol.formula}! Hãy kiểm tra điện tích trên cation/anion, khung gốc acid Octet${viewMode !== 'ctct' ? ' và chấm đủ e tự do' : ''}.`;
-        }
-      } else if (viewMode === 'ctct') {
-        failMsg = `Khung liên kết (bậc liên kết hoặc chiều mũi tên cho–nhận →) của ${mol.formula} chưa chính xác!`;
-      } else if (placedElectrons !== mol.totalValence) {
-        failMsg = `Tổng e hiện tại là ${placedElectrons}e (cần ${mol.totalValence}e). Hãy điền đủ e tự do quanh các nguyên tử!`;
-      } else {
-        failMsg = `Đủ ${mol.totalValence}e nhưng cách nối liên kết (hoặc chiều →) chưa chuẩn.`;
-      }
+      onScore(0, false, { id: mol.id, topic: `${mol.formula} (${mol.name})`, title: mol.title });
+      const failMsg =
+        detectLewisMisconception(mol, nodesForCheck, edges, viewMode, placedElectrons, saltMode) ||
+        `Cấu trúc ${mol.formula} chưa chính xác — hãy kiểm tra lại quy tắc Octet và tổng electron hóa trị.`;
       setFeedback({ ok: false, msg: failMsg });
     }
   };
 
   const renderLoneElectrons = (node) => {
-    if (viewMode === 'ctct') return null;
+    if (viewMode === 'ctct' && !isSandbox) return null;
     if (!node.loneE || node.loneE <= 0) return null;
-    const color = ELEMENT_META[node.el]?.hex || '#1B263B';
+    const color = getLewisElMeta(node.el).hex || '#1B263B';
     const slotCount = Math.ceil(node.loneE / 2);
     const angles = computeSmartLoneAngles(node, effectiveNodes, edges, slotCount);
     const els = [];
@@ -1033,7 +1278,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
           const otherEdges = edges.filter((ed) => ed.id !== edge.id);
           const curIdx = Math.max(0, ord.indexOf(edge.type));
           let chosenType = ord[(curIdx + 1) % ord.length];
-          if (enforceQuota) {
+          if (effectiveEnforceQuota) {
             let found = null;
             for (let step = 1; step <= ord.length; step++) {
               const cand = ord[(curIdx + step) % ord.length];
@@ -1112,20 +1357,28 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
   return (
     <div className="space-y-4">
       <GameHUD
-        label={`Lớp 10 • ${getChapterLabel(mol.grade, mol.chapterId)}`}
+        label={
+          isSandbox
+            ? 'Bài tập Tự do • Phân tích & Chấm Lewis + Điện tích hình thức (FC)'
+            : mol
+            ? `Lớp 10 • ${getChapterLabel(mol.grade, mol.chapterId)}`
+            : 'Lớp 10 • Liên kết hóa học'
+        }
         title={
-          sectionTab === 'draw'
-            ? mol.formula
-            : compareSubTab === 'practice'
-            ? 'Bài tập t°s, t°nc'
-            : 'Liên kết & t°s, t°nc'
+          sectionTab === 'compare'
+            ? compareSubTab === 'practice'
+              ? 'Bài tập t°s, t°nc'
+              : 'Liên kết & t°s, t°nc'
+            : effectiveMol?.formula || 'Công thức Lewis'
         }
         subtitle={
-          sectionTab === 'draw'
-            ? `(${mol.name})`
-            : compareSubTab === 'practice'
-            ? '(Sắp xếp & Bản chất · Đang bấm giờ)'
-            : '(Chế độ Lý thuyết — Không bấm giờ)'
+          sectionTab === 'compare'
+            ? compareSubTab === 'practice'
+              ? '(Sắp xếp & Bản chất · Đang bấm giờ)'
+              : '(Chế độ Lý thuyết — Không bấm giờ)'
+            : effectiveMol
+            ? `(${effectiveMol.name})`
+            : '(Chưa có chất khớp bộ lọc)'
         }
         timer={timer}
         hideTimer={isTheoryMode}
@@ -1134,6 +1387,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
         selector={
           <div className="flex flex-wrap items-center gap-1.5">
             <button
+              type="button"
               onClick={() => setSectionTab('draw')}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
                 sectionTab === 'draw' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200'
@@ -1142,6 +1396,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
               Vẽ e · Lewis · CTCT ({items.length})
             </button>
             <button
+              type="button"
               onClick={() => setSectionTab('compare')}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
                 sectionTab === 'compare' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200'
@@ -1152,6 +1407,34 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
           </div>
         }
       />
+
+      {sectionTab !== 'compare' && (
+        <SandboxModeBar
+          mode={isSandbox ? 'sandbox' : 'kntt'}
+          onChange={(m) => {
+            setShowHint(false);
+            setTool('select');
+            setHistory([]);
+            setSelected(null);
+            setPendingFrom(null);
+            setPlacePos(null);
+            setFeedback(null);
+            setSandboxFcTable(null);
+            if (m === 'sandbox') {
+              setSbEnforceQuota(false);
+              setSbAutoLoneE(false);
+              setSectionTab('sandbox');
+              buildSandboxScaffold(sandboxFormula);
+            } else {
+              setSectionTab('draw');
+              setNodes([]);
+              setEdges([]);
+            }
+            playSound('click', soundEnabled);
+          }}
+          testPrefix="lewis"
+        />
+      )}
 
       {sectionTab === 'compare' ? (
         <BondComparisonPanel
@@ -1165,7 +1448,58 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
         />
       ) : (
         <>
+          {isSandbox ? (
+            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3" data-testid="lewis-sandbox-bar">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  data-testid="lewis-sandbox-formula-input"
+                  value={sandboxFormula}
+                  onChange={(e) => setSandboxFormula(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') buildSandboxScaffold(sandboxFormula); }}
+                  placeholder="Nhập công thức: SO4^2-, NO2-, PCl5, SF6, XeF4, HCN, BF3..."
+                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-extrabold text-sm text-[#1B263B]"
+                />
+                <button
+                  type="button"
+                  data-testid="lewis-sandbox-build-btn"
+                  onClick={() => buildSandboxScaffold(sandboxFormula)}
+                  className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs sm:text-sm font-extrabold cursor-pointer transition shrink-0"
+                >
+                  Dựng khung phân tử
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {['SO4^2-', 'NO2-', 'PCl5', 'SF6', 'XeF4', 'HCN', 'BF3', 'NH4+'].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => buildSandboxScaffold(preset)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ${
+                      sandboxActiveFormula === preset ? 'bg-orange-50 border-[#E84A27] text-[#E84A27]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+                {sandboxAnalysis?.valid && (
+                  <span className="ml-auto px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-950">
+                    V = {sandboxAnalysis.totalValence}e hóa trị · Trung tâm: {sandboxAnalysis.centralElement}
+                  </span>
+                )}
+              </div>
+              {sandboxErrorText && (
+                <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                  {sandboxErrorText}
+                </div>
+              )}
+            </div>
+          ) : (
+            <CurriculumFilterBar {...filterProps} />
+          )}
+
           {/* Thanh thẻ lọc nhanh theo nhóm liên kết + Chọn chất + 3 Tab chế độ biểu diễn */}
+          {!isSandbox && (
           <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5" data-testid="lewis-filter-tabs">
               <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
@@ -1194,28 +1528,32 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-extrabold text-slate-500 uppercase pl-0.5">Chọn chất:</span>
-                <select
-                  data-testid="lewis-mol-select"
-                  value={molIdx % filteredItems.length}
-                  onChange={(e) => switchMol(Number(e.target.value))}
-                  className="bg-slate-50 text-[#1B263B] text-xs sm:text-sm font-extrabold rounded-xl px-3 py-1.5 border-2 border-slate-200 outline-none cursor-pointer max-w-[300px]"
-                >
-                  {filteredItems.map((m, i) => (
-                    <option key={m.id} value={i}>
-                      {i + 1}. {m.formula} — {m.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => switchMol((molIdx + 1) % filteredItems.length)}
-                  className="bg-[#E84A27] text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1"
-                >
-                  Chất tiếp <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              {filteredItems.length > 0 ? (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-extrabold text-slate-500 uppercase pl-0.5">Chọn chất:</span>
+                  <select
+                    data-testid="lewis-mol-select"
+                    value={safeMolIdx}
+                    onChange={(e) => switchMol(Number(e.target.value))}
+                    className="bg-slate-50 text-[#1B263B] text-xs sm:text-sm font-extrabold rounded-xl px-3 py-1.5 border-2 border-slate-200 outline-none cursor-pointer max-w-[300px]"
+                  >
+                    {filteredItems.map((m, i) => (
+                      <option key={m.id} value={i}>
+                        {i + 1}. {m.formula} — {m.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
+                    className="bg-[#E84A27] text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1"
+                  >
+                    Chất tiếp <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="text-xs font-bold text-slate-500">Không có phân tử nào khớp cả 2 bộ lọc.</div>
+              )}
 
               <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl" data-testid="lewis-viewmode-tabs">
                 {VIEW_MODES.map((vm) => (
@@ -1243,18 +1581,25 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
               </div>
             </div>
           </div>
+          )}
 
-          <TeacherPanel
-            enabled={teacherMode}
-            items={filteredItems}
-            currentIndex={molIdx % filteredItems.length}
-            onSelectIndex={switchMol}
-            currentItem={mol}
-          />
+          {!isSandbox && !mol ? (
+            <EmptyFilterState onReset={() => { setBondFilter('all'); resetCurriculumFilter(); }} />
+          ) : (
+            <>
+              {!isSandbox && (
+                <TeacherPanel
+                  enabled={teacherMode}
+                  items={filteredItems}
+                  currentIndex={safeMolIdx}
+                  onSelectIndex={switchMol}
+                  currentItem={mol}
+                />
+              )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs">
             <div className="flex flex-wrap items-center gap-1.5">
-              {mol.isSalt && (
+              {!isSandbox && mol?.isSalt && (
                 <div className="flex flex-wrap items-center gap-1 bg-cyan-50 border border-cyan-200 p-1 rounded-xl">
                   {[
                     { id: 'ion', label: 'Bản chất Ion (⚡)' },
@@ -1277,49 +1622,60 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                 </div>
               )}
 
-              {viewMode !== 'ctct' && (
+              {(isSandbox || viewMode !== 'ctct') && (
                 <button
                   type="button"
+                  data-testid={isSandbox ? 'lewis-sandbox-autolone-btn' : undefined}
                   onClick={() => {
-                    setAutoLoneE((a) => !a);
+                    if (isSandbox) setSbAutoLoneE((a) => !a);
+                    else setAutoLoneE((a) => !a);
                     playSound('click', soundEnabled);
                     setFeedback(null);
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                    autoLoneE ? 'bg-violet-600 text-white border-violet-600' : 'bg-slate-100 text-slate-600 border-slate-300'
+                    effectiveAutoLoneE ? 'bg-violet-600 text-white border-violet-600' : 'bg-slate-100 text-slate-600 border-slate-300'
                   }`}
                   title="BẬT: Tự động hiện và trừ e tự do (dành cho GV giảng nhanh). TẮT: Học sinh tự điền e tự do."
                 >
-                  Auto e tự do: {autoLoneE ? 'BẬT (GV)' : 'TẮT (HS)'}
+                  Auto e tự do: {effectiveAutoLoneE ? 'BẬT (GV)' : 'TẮT (HS)'}
                 </button>
               )}
 
               <button
                 type="button"
+                data-testid={isSandbox ? 'lewis-sandbox-quota-btn' : undefined}
                 onClick={() => {
-                  setEnforceQuota((q) => !q);
+                  if (isSandbox) setSbEnforceQuota((q) => !q);
+                  else setEnforceQuota((q) => !q);
                   playSound('click', soundEnabled);
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                  enforceQuota ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-100 text-slate-600 border-slate-300'
+                  effectiveEnforceQuota ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-100 text-slate-600 border-slate-300'
                 }`}
                 title="Chặn nối quá hạn mức hóa trị góp chung & số cặp e tự do cho–nhận (→)"
               >
-                Khóa hạn mức: {enforceQuota ? 'BẬT' : 'TẮT'}
+                Khóa hạn mức: {effectiveEnforceQuota ? 'BẬT' : 'TẮT'}
               </button>
+              {isSandbox && !effectiveEnforceQuota && (
+                <span className="text-[11px] font-bold text-slate-500 px-1">
+                  (Mở hạn mức giúp vẽ phân tử mở rộng Octet: PCl₅, SF₆, SO₄²⁻, XeF₄)
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowConfig((s) => !s)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1 ${
-                  showConfig ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" /> Cấu hình e
-              </button>
-              {viewMode !== 'ctct' && (
+              {!isSandbox && (
+                <button
+                  type="button"
+                  onClick={() => setShowConfig((s) => !s)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1 ${
+                    showConfig ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5" /> Cấu hình e
+                </button>
+              )}
+              {(isSandbox || viewMode !== 'ctct') && (
                 <button
                   type="button"
                   onClick={() => setShowFC((s) => !s)}
@@ -1330,17 +1686,20 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   FC
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => loadSample()}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer flex items-center gap-1"
-              >
-                <Eye className="w-3.5 h-3.5" /> Đáp án mẫu
-              </button>
+              {(!isSandbox || teacherMode) && (
+                <button
+                  type="button"
+                  data-testid={isSandbox ? 'lewis-sandbox-solve-btn' : undefined}
+                  onClick={() => (isSandbox ? loadSandboxSample() : loadSample())}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer flex items-center gap-1"
+                >
+                  <Eye className="w-3.5 h-3.5" /> Đáp án mẫu
+                </button>
+              )}
             </div>
           </div>
 
-          {showConfig && (
+          {!isSandbox && showConfig && mol && (
             <div
               data-testid="lewis-config-panel"
               className="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 space-y-2.5"
@@ -1417,8 +1776,8 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
               <div>
                 <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Nguyên tử (Bấm / Kéo)</div>
                 <div className="grid grid-cols-5 lg:grid-cols-3 gap-1.5">
-                  {Object.entries(ELEMENT_META).map(([el, m]) => {
-                    const lim = ATOM_LIMITS[el];
+                  {Object.entries(isSandbox ? { ...ELEMENT_META, ...EXTRA_SANDBOX_META } : ELEMENT_META).map(([el, m]) => {
+                    const lim = ATOM_LIMITS[el] || { normal: m.valence, dativeOut: 0 };
                     return (
                       <button
                         key={el}
@@ -1529,7 +1888,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                     { id: 'e1', label: '1e lẻ', sym: <span className="text-lg font-black leading-none">•</span> },
                     { id: 'e2', label: '1 cặp e', sym: <span className="text-lg font-black leading-none">••</span> },
                   ].map((t) => {
-                    const disabledByAuto = autoLoneE && t.id !== 'select';
+                    const disabledByAuto = effectiveAutoLoneE && t.id !== 'select';
                     return (
                       <button
                         key={t.id}
@@ -1679,19 +2038,20 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                     {bondStats.ionic > 0 && <>⚡ ion: {bondStats.ionic} · </>}
                     σ: {bondStats.sigma} · π: {bondStats.pi} · →: {bondStats.dative}
                   </span>
-                  {viewMode === 'ctct' ? (
+                  {!isSandbox && viewMode === 'ctct' ? (
                     <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
                       CTCT (ẩn e tự do)
                     </span>
                   ) : (
                     <span
+                      data-testid="lewis-e-counter"
                       className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${
-                        placedElectrons === mol.totalValence
+                        placedElectrons === effectiveMol.totalValence && effectiveMol.totalValence > 0
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-slate-100 text-slate-600 border-slate-200'
                       }`}
                     >
-                      e: {placedElectrons}/{mol.totalValence}
+                      e: {placedElectrons}/{effectiveMol.totalValence}
                     </span>
                   )}
                 </div>
@@ -1738,9 +2098,9 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                         <span className="text-slate-500 hidden sm:inline">|</span>
                         <div className="flex items-center gap-1">
                           <span className="text-slate-300 font-semibold">
-                            {selectedNode.loneE}e tự do{autoLoneE ? ' (Auto)' : ''}:
+                            {selectedNode.loneE}e tự do{effectiveAutoLoneE ? ' (Auto)' : ''}:
                           </span>
-                          {!autoLoneE && (
+                          {!effectiveAutoLoneE && (
                             <>
                               <button onClick={() => adjustLoneE(selectedNode.id, 1)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded font-bold cursor-pointer">
                                 +1e
@@ -1821,7 +2181,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
 
                   {edges.map(renderEdge)}
                   {effectiveNodes.map((node) => {
-                    const m = ELEMENT_META[node.el] || ELEMENT_META.C;
+                    const m = getLewisElMeta(node.el);
                     const isSel = selected?.kind === 'node' && selected.id === node.id;
                     const isPending = pendingFrom === node.id;
                     const fc = calcFormalCharge(node);
@@ -1852,7 +2212,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                         onContextMenu={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          if (viewMode !== 'ctct') adjustLoneE(node.id, -1);
+                          if (viewMode !== 'ctct' || isSandbox) adjustLoneE(node.id, -1);
                         }}
                         className="cursor-grab"
                       >
@@ -1869,7 +2229,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                           {node.el}
                         </text>
 
-                        {enforceQuota && (
+                        {effectiveEnforceQuota && (
                           <g transform={`translate(${node.x + 17}, ${node.y + 17})`}>
                             <rect x={-11} y={-8.5} width={22} height={17} rx={8.5} fill={badgeFill} stroke="#FFFFFF" strokeWidth={1.5} />
                             <text y={3.2} textAnchor="middle" fontSize="9" fontWeight="800" fill="#FFFFFF">
@@ -1947,7 +2307,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   type="button"
                   onClick={() => {
                     if (!selectedEdge || (selectedEdge.type !== 'dative' && selectedEdge.type !== 'double_dative')) return;
-                    if (enforceQuota) {
+                    if (effectiveEnforceQuota) {
                       const otherEdges = edges.filter((e) => e.id !== selectedEdge.id);
                       const newFrom = nodes.find((n) => n.id === selectedEdge.to);
                       const newTo = nodes.find((n) => n.id === selectedEdge.from);
@@ -1969,6 +2329,16 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                 >
                   <ArrowLeftRight className="w-4 h-4" /> Đổi chiều →
                 </button>
+                {isSandbox && (
+                  <button
+                    type="button"
+                    data-testid="lewis-sandbox-reset-btn"
+                    onClick={() => buildSandboxScaffold(sandboxActiveFormula)}
+                    className="bg-slate-100 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+                  >
+                    <RotateCcw className="w-4 h-4" /> Làm lại
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -2006,24 +2376,61 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
               )}
               {showHint && (
                 <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
-                  <div className="font-bold mb-1">Gợi ý ({mol.formula}):</div>
-                  {renderHintSteps(mol.stepByStepHint)}
+                  <div className="font-bold mb-1">Gợi ý ({effectiveMol.formula}):</div>
+                  {renderHintSteps(effectiveMol.stepByStepHint)}
+                </div>
+              )}
+
+              {isSandbox && sandboxFcTable && sandboxFcTable.length > 0 && (
+                <div
+                  data-testid="lewis-sandbox-fc-table"
+                  className="bg-white border border-slate-200 rounded-2xl p-3.5 overflow-x-auto space-y-2"
+                >
+                  <div className="text-xs font-extrabold uppercase text-[#1B263B]">
+                    Bảng Điện tích hình thức (FC = V − e tự do − Bậc liên kết)
+                  </div>
+                  <table className="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-100 text-slate-600 font-extrabold">
+                        <th className="px-2.5 py-1.5 rounded-l-lg">Nguyên tử</th>
+                        <th className="px-2.5 py-1.5">Lớp vỏ (e)</th>
+                        <th className="px-2.5 py-1.5">e tự do</th>
+                        <th className="px-2.5 py-1.5">Bậc LK</th>
+                        <th className="px-2.5 py-1.5 rounded-r-lg">FC</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sandboxFcTable.map((row) => (
+                        <tr key={row.id} className="border-t border-slate-100 font-bold text-[#1B263B]">
+                          <td className="px-2.5 py-1.5">{row.el}</td>
+                          <td className="px-2.5 py-1.5">{row.shellE}e</td>
+                          <td className="px-2.5 py-1.5">{row.loneE}</td>
+                          <td className="px-2.5 py-1.5">{row.bondOrderSum}</td>
+                          <td className={`px-2.5 py-1.5 font-black ${row.fc === 0 ? 'text-emerald-600' : row.fc > 0 ? 'text-blue-700' : 'text-[#E84A27]'}`}>
+                            {row.fc > 0 ? `+${row.fc}` : row.fc}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
 
               {/* Thẻ Tổng kết ghi vở – Bản chất liên kết (tự hiện cho nhóm LK ion & Muối) */}
-              <LewisNotebookCard mol={mol} />
+              {!isSandbox && mol && <LewisNotebookCard mol={mol} />}
             </div>
           </div>
 
-          <QuickGuideCard
-            steps={[
-              '3 chế độ đúng chuẩn SGK Hóa 10 KNTT: (1) Công thức electron, (2) Công thức Lewis (hiện gạch liên kết + chấm e tự do), (3) Công thức cấu tạo CTCT (chỉ hiện khung liên kết, tự ẩn e tự do).',
-              'Liên kết Ion (⚡): vẽ bằng 2 đường tia điện tĩnh điện đan xen kèm cực + / − (tuyệt đối không dùng nét đứt để tránh nhầm liên kết hydrogen). Với muối gốc acid (CaCO₃, Al₂(SO₄)₃...), nối tia điện ⚡ giữa cation kim loại và O⁻ của gốc acid.',
-              'Bài CO chuẩn SGK: vẽ 1 nối đôi (=) rồi chọn Cho–nhận (→) kéo từ O sang C (O→C); hệ thống chấm đúng cả dạng C=O + O→C lẫn :C⁻≡O⁺:.',
-              'Lọc nhanh 53 chất không trùng lặp theo 4 nhóm: LK đơn (18), LK đôi & ba (8), LK cho–nhận (12), LK ion & Muối (15) kèm thẻ Tổng kết ghi vở ngoặc vuông ở cuối trang.',
-            ]}
-          />
+              <QuickGuideCard
+                steps={[
+                  '3 chế độ đúng chuẩn SGK Hóa 10 KNTT: (1) Công thức electron, (2) Công thức Lewis (hiện gạch liên kết + chấm e tự do), (3) Công thức cấu tạo CTCT (chỉ hiện khung liên kết, tự ẩn e tự do).',
+                  'Liên kết Ion (⚡): vẽ bằng 2 đường tia điện tĩnh điện đan xen kèm cực + / − (tuyệt đối không dùng nét đứt để tránh nhầm liên kết hydrogen). Với muối gốc acid (CaCO₃, Al₂(SO₄)₃...), nối tia điện ⚡ giữa cation kim loại và O⁻ của gốc acid.',
+                  'Bài CO chuẩn SGK: vẽ 1 nối đôi (=) rồi chọn Cho–nhận (→) kéo từ O sang C (O→C); hệ thống chấm đúng cả dạng C=O + O→C lẫn :C⁻≡O⁺:.',
+                  'Lọc nhanh 53 chất không trùng lặp theo 4 nhóm: LK đơn (18), LK đôi & ba (8), LK cho–nhận (12), LK ion & Muối (15) kèm thẻ Tổng kết ghi vở ngoặc vuông ở cuối trang.',
+                ]}
+              />
+            </>
+          )}
         </>
       )}
     </div>

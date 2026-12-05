@@ -184,18 +184,34 @@ export default function HybridLessonPanel({ onGoPractice }) {
 
                 {ovId === 'pp_pi' && (
                   <g>
-                    <ellipse cx="145" cy="52" rx="22" ry="34" fill="#3B82F6" fillOpacity="0.35" stroke="#2563EB" strokeWidth="2.2" />
-                    <ellipse cx="145" cy="124" rx="22" ry="34" fill="#3B82F6" fillOpacity="0.25" stroke="#2563EB" strokeWidth="2.2" />
-                    <ellipse cx="215" cy="52" rx="22" ry="34" fill="#EF4444" fillOpacity="0.35" stroke="#DC2626" strokeWidth="2.2" />
-                    <ellipse cx="215" cy="124" rx="22" ry="34" fill="#EF4444" fillOpacity="0.25" stroke="#DC2626" strokeWidth="2.2" />
-                    {/* Hai vùng cầu nối π trên & dưới */}
-                    <path d="M 148 34 Q 180 22 212 34" fill="none" stroke="#7C3AED" strokeWidth="4" strokeDasharray="4 3" />
-                    <path d="M 148 142 Q 180 154 212 142" fill="none" stroke="#7C3AED" strokeWidth="4" strokeDasharray="4 3" />
+                    {/* Đám mây electron đặc liên tục phía trên & dưới trục liên kết */}
+                    <path
+                      d="M 134 52 C 146 18, 214 18, 226 52 C 214 64, 194 54, 180 56 C 166 54, 146 64, 134 52 Z"
+                      fill="#8B5CF6"
+                      fillOpacity="0.42"
+                      stroke="#7C3AED"
+                      strokeWidth="1.8"
+                    />
+                    <path
+                      d="M 134 124 C 146 158, 214 158, 226 124 C 214 112, 194 122, 180 120 C 166 122, 146 112, 134 124 Z"
+                      fill="#8B5CF6"
+                      fillOpacity="0.42"
+                      stroke="#7C3AED"
+                      strokeWidth="1.8"
+                    />
+                    <g transform="translate(145, 88) rotate(10)">
+                      <ellipse cx="0" cy="-36" rx="20" ry="34" fill="#3B82F6" fillOpacity="0.35" stroke="#2563EB" strokeWidth="2.2" />
+                      <ellipse cx="0" cy="36" rx="20" ry="34" fill="#3B82F6" fillOpacity="0.25" stroke="#2563EB" strokeWidth="2.2" />
+                    </g>
+                    <g transform="translate(215, 88) rotate(-10)">
+                      <ellipse cx="0" cy="-36" rx="20" ry="34" fill="#EF4444" fillOpacity="0.35" stroke="#DC2626" strokeWidth="2.2" />
+                      <ellipse cx="0" cy="36" rx="20" ry="34" fill="#EF4444" fillOpacity="0.25" stroke="#DC2626" strokeWidth="2.2" />
+                    </g>
                     <circle cx="145" cy="88" r="12" fill="#fff" stroke="#1B263B" strokeWidth="2" />
                     <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">C</text>
                     <circle cx="215" cy="88" r="12" fill="#fff" stroke="#1B263B" strokeWidth="2" />
                     <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">C</text>
-                    <text x="180" y="18" textAnchor="middle" fontSize="11" fontWeight="800" fill="#7C3AED">Xen phủ bên (π) — trên &amp; dưới trục</text>
+                    <text x="180" y="16" textAnchor="middle" fontSize="11" fontWeight="800" fill="#7C3AED">Đám mây xen phủ bên (π) — trên &amp; dưới trục</text>
                   </g>
                 )}
               </ZoomableSvgFrame>

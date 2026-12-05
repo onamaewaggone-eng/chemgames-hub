@@ -4,14 +4,15 @@ import {
 } from './Icons';
 import { getChapterLabel, renderHintSteps } from '../utils/helpers';
 
-export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem }) {
+export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
 
   useEffect(() => {
+    if (preserveOpen) return;
     setOpenHint(false);
     setOpenCore(false);
-  }, [currentItem?.id]);
+  }, [currentItem?.id, preserveOpen]);
 
   if (!enabled || !currentItem) return null;
 
@@ -108,10 +109,10 @@ export function GameHUD({ label, title, subtitle, selector, timer, score, streak
             <div className="text-2xl font-extrabold text-[#1B263B] tabular-nums">{timer.formatted}</div>
           </div>
           <div className="flex gap-1.5">
-            <button onClick={() => timer.setRunning(r => !r)} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title={timer.running ? 'Tạm dừng' : 'Tiếp tục'}>
+            <button onClick={() => timer.setRunning(r => !r)} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title={timer.running ? 'Tạm dừng' : 'Tiếp tục'} aria-label={timer.running ? 'Tạm dừng đồng hồ' : 'Tiếp tục đồng hồ'}>
               {timer.running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </button>
-            <button onClick={timer.reset} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title="Đặt lại đồng hồ">
+            <button onClick={timer.reset} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title="Đặt lại đồng hồ" aria-label="Đặt lại đồng hồ về ban đầu">
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>

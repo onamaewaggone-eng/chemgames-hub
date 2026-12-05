@@ -13,6 +13,10 @@ import {
   GraduationCap,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import SandboxModeBar from '../shared/SandboxModeBar';
+import { useReportWorksheetItems } from '../../utils/worksheetContext';
+import { analyzeVsepr } from '../../utils/chemEngine';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import HybridLessonPanel from './HybridLessonPanel';
 import {
@@ -181,8 +185,24 @@ export default function HybridizationGame({
   teacherMode,
   globalStreak,
   onResetFilter,
+  gradeFilter = '10',
 }) {
-  const [sectionTab, setSectionTab] = useState('practice'); // 'practice' | 'lesson'
+  const {
+    filteredItems: curriculumItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
+
+  const [sectionTab, setSectionTab] = useState('practice'); // 'practice' | 'lesson' | 'sandbox'
+  const [sbInputMode, setSbInputMode] = useState('mn'); // 'mn' | 'formula'
+  const [sbM, setSbM] = useState(3);
+  const [sbN, setSbN] = useState(1);
+  const [sbFormula, setSbFormula] = useState('NH3');
+  const [sbPredHyb, setSbPredHyb] = useState('');
+  const [sbPredGeom, setSbPredGeom] = useState('');
+  const [sbResult, setSbResult] = useState(null);
+  const [sbShowHint, setSbShowHint] = useState(false);
+
   const [selectedSubs, setSelectedSubs] = useState(() => new Set(ALL_SUB_IDS));
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
@@ -235,15 +255,15 @@ export default function HybridizationGame({
 
   const subCounts = useMemo(() => {
     const map = {};
-    items.forEach((it) => {
+    curriculumItems.forEach((it) => {
       const k = it.subCategory || it.mode;
       map[k] = (map[k] || 0) + 1;
     });
     return map;
-  }, [items]);
+  }, [curriculumItems]);
 
   const filteredItems = useMemo(() => {
-    const base = items.filter((it) => selectedSubs.has(it.subCategory));
+    const base = curriculumItems.filter((it) => selectedSubs.has(it.subCategory));
     if (shuffleSeed === 0) return base;
     const copy = [...base];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -251,7 +271,9 @@ export default function HybridizationGame({
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-  }, [items, selectedSubs, shuffleSeed]);
+  }, [curriculumItems, selectedSubs, shuffleSeed]);
+
+  useReportWorksheetItems(filteredItems);
 
   const resetInputs = () => {
     setBlendS(0);
@@ -284,7 +306,7 @@ export default function HybridizationGame({
   useEffect(() => {
     setIdx(0);
     resetInputs();
-  }, [selectedSubs, shuffleSeed, items.length]);
+  }, [selectedSubs, shuffleSeed, curriculumItems]);
 
   const dropdownSummary = useMemo(() => {
     if (selectedSubs.size === ALL_SUB_IDS.length) return `Tất cả (${filteredItems.length} bài)`;
@@ -328,6 +350,7 @@ export default function HybridizationGame({
   const selectAllSubs = () => {
     playSound('click', soundEnabled);
     setSelectedSubs(new Set(ALL_SUB_IDS));
+    resetCurriculumFilter();
   };
 
   const clearAllSubs = () => {
@@ -365,7 +388,7 @@ export default function HybridizationGame({
         if (!alreadyScored) {
           setScoredIds((prev) => new Set(prev).add(item.id));
           setLocalScore((s) => s + 20);
-          onScore(20, true);
+          onScore(20, true, { id: item.id, topic: item.title, title: item.title });
         }
         setFeedback({
           ok: true,
@@ -375,7 +398,7 @@ export default function HybridizationGame({
         playSound('wrong', soundEnabled);
         setProductTab('atomic');
         setMolTabUnlocked(false);
-        onScore(0, false);
+        onScore(0, false, { id: item.id, topic: item.title, title: item.title });
         const madeLabel =
           blendS === 1 && blendP >= 1 && blendP <= 3
             ? `${1 + blendP} AO ${blendP === 1 ? 'sp' : blendP === 2 ? 'sp²' : 'sp³'}`
@@ -406,7 +429,7 @@ export default function HybridizationGame({
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         setLocalScore((s) => s + 20);
-        onScore(20, true);
+        onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
@@ -414,7 +437,7 @@ export default function HybridizationGame({
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false);
+      onScore(0, false, { id: item.id, topic: item.title, title: item.title });
       const errs = [];
       if (colAO1 !== item.reqAO1) errs.push(`xem lại orbital chứa e độc thân của ${item.atom1.sym} (${item.atom1.config})`);
       if (colAO2 !== item.reqAO2) errs.push(`xem lại orbital chứa e độc thân của ${item.atom2.sym} (${item.atom2.config})`);
@@ -433,7 +456,7 @@ export default function HybridizationGame({
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         setLocalScore((s) => s + 15);
-        onScore(15, true);
+        onScore(15, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
@@ -441,7 +464,7 @@ export default function HybridizationGame({
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false);
+      onScore(0, false, { id: item.id, topic: item.title, title: item.title });
       setFeedback({
         ok: false,
         msg: `Chưa đúng (bạn chọn ${cntSigma} σ và ${cntPi} π). Mẹo: Liên kết đơn = 1 σ; Đôi = 1 σ + 1 π; Ba = 1 σ + 2 π!`,
@@ -460,7 +483,7 @@ export default function HybridizationGame({
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         setLocalScore((s) => s + 20);
-        onScore(20, true);
+        onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
@@ -468,7 +491,7 @@ export default function HybridizationGame({
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false);
+      onScore(0, false, { id: item.id, topic: item.title, title: item.title });
       setFeedback({
         ok: false,
         msg: 'Có ít nhất 1 ý chưa đúng — kiểm tra lại trạng thái lai hóa, hình học góc liên kết hoặc tổng liên kết σ, π!',
@@ -550,24 +573,61 @@ export default function HybridizationGame({
     vseprRevealed &&
     ['CH4', 'NH3', 'H2O'].includes(item.vseprKey);
 
+  const sbAnalysis = useMemo(
+    () => (sbInputMode === 'formula' ? analyzeVsepr(sbFormula) : analyzeVsepr(sbM, sbN)),
+    [sbInputMode, sbFormula, sbM, sbN],
+  );
+
+  const handleCheckSandboxVsepr = () => {
+    if (!sbAnalysis.valid) return;
+    if (!sbPredHyb || !sbPredGeom) {
+      playSound('wrong', soundEnabled);
+      setSbResult({ ok: false, msg: 'Hãy chọn cả trạng thái lai hóa và dạng hình học phân tử trước khi kiểm tra!' });
+      return;
+    }
+    const hybOk = sbPredHyb === sbAnalysis.hybridization;
+    const geomOk = sbPredGeom === sbAnalysis.geometry;
+    if (hybOk && geomOk) {
+      playSound('correct', soundEnabled);
+      onScore(20, true, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do — Lai hóa & VSEPR', title: sbAnalysis.formula });
+      setSbResult({ ok: true, msg: `Xuất sắc! ${sbAnalysis.formula} (${sbAnalysis.notation}): lai hóa ${sbAnalysis.hybridization}, dạng ${sbAnalysis.geometry}, góc liên kết ${sbAnalysis.angle}. (+20 điểm)` });
+    } else {
+      playSound('wrong', soundEnabled);
+      onScore(0, false, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do — Lai hóa & VSEPR', title: sbAnalysis.formula, misconception: `${sbAnalysis.formula} có SN = ${sbAnalysis.stericNumber} → ${sbAnalysis.hybridization} (${sbAnalysis.geometry})` });
+      setSbResult({
+        ok: false,
+        msg: `${!hybOk ? `Sai lai hóa (SN = m + n = ${sbAnalysis.bondingDomains} + ${sbAnalysis.lonePairs} = ${sbAnalysis.stericNumber} → ${sbAnalysis.hybridization}). ` : ''}${!geomOk ? `Sai hình học phân tử (có ${sbAnalysis.lonePairs} cặp e tự do trên trung tâm → ${sbAnalysis.geometry}, góc ${sbAnalysis.angle}).` : ''}`.trim(),
+      });
+    }
+  };
+
   return (
     <div className="space-y-4">
       <GameHUD
-        label={sectionTab === 'lesson' ? 'THPT · Lớp 10 [Chuyên đề] • Bài giảng trực quan' : modeBadgeTitle}
+        label={
+          sectionTab === 'lesson'
+            ? 'THPT · Lớp 10 [Chuyên đề] • Bài giảng trực quan'
+            : sectionTab === 'sandbox'
+            ? 'Bài tập Tự do • Bộ giải Lai hóa & VSEPR (sp → sp³d²)'
+            : modeBadgeTitle
+        }
         title={
           sectionTab === 'lesson'
             ? 'Bài giảng Lai hóa & Xen phủ'
+            : sectionTab === 'sandbox'
+            ? sbAnalysis.valid ? `VSEPR: ${sbAnalysis.formula} (${sbAnalysis.notation})` : 'VSEPR Tự do'
             : filteredItems.length
             ? `Câu ${(idx % filteredItems.length) + 1} / ${filteredItems.length}`
             : 'Chọn nội dung'
         }
-        subtitle={sectionTab === 'lesson' ? '(σ, π • sp/sp²/sp³ • VSEPR)' : item?.formula || ''}
+        subtitle={sectionTab === 'lesson' ? '(σ, π • sp/sp²/sp³ • VSEPR)' : sectionTab === 'sandbox' ? 'Dự đoán lai hóa, hình học & góc liên kết' : item?.formula || ''}
         timer={timer}
         score={localScore}
         streak={globalStreak}
         selector={
           <div className="flex flex-wrap gap-1.5">
             <button
+              type="button"
               onClick={() => setSectionTab('practice')}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
                 sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200'
@@ -576,6 +636,7 @@ export default function HybridizationGame({
               <Sparkles className="w-3.5 h-3.5" /> Luyện tập ({items.length})
             </button>
             <button
+              type="button"
               onClick={() => setSectionTab('lesson')}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
                 sectionTab === 'lesson' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200'
@@ -587,10 +648,303 @@ export default function HybridizationGame({
         }
       />
 
+      {sectionTab !== 'lesson' && (
+        <SandboxModeBar
+          mode={sectionTab === 'sandbox' ? 'sandbox' : 'kntt'}
+          onChange={(m) => {
+            setSectionTab(m === 'sandbox' ? 'sandbox' : 'practice');
+            setSbResult(null);
+            setSbPredHyb('');
+            setSbPredGeom('');
+            setSbShowHint(false);
+            setFeedback(null);
+            playSound('click', soundEnabled);
+          }}
+          testPrefix="hyb"
+        />
+      )}
+
       {sectionTab === 'lesson' ? (
         <HybridLessonPanel onGoPractice={() => setSectionTab('practice')} />
+      ) : sectionTab === 'sandbox' ? (
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4" data-testid="hyb-sandbox-panel">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => { setSbInputMode('mn'); setSbResult(null); setSbPredHyb(''); setSbPredGeom(''); }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
+                sbInputMode === 'mn' ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 text-slate-700 border-slate-200'
+              }`}
+            >
+              Nhập theo số nhóm (m, n)
+            </button>
+            <button
+              type="button"
+              onClick={() => { setSbInputMode('formula'); setSbResult(null); setSbPredHyb(''); setSbPredGeom(''); }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
+                sbInputMode === 'formula' ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 text-slate-700 border-slate-200'
+              }`}
+            >
+              Nhập công thức phân tử / ion
+            </button>
+          </div>
+
+          {sbInputMode === 'mn' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F4F6F9] p-4 rounded-2xl border border-slate-200">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#1B263B]">Số nhóm liên kết σ (m): {sbM}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={8}
+                    data-testid="hyb-sandbox-m-input"
+                    value={sbM}
+                    onChange={(e) => { setSbM(Number(e.target.value) || 0); setSbResult(null); }}
+                    className="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center text-xs font-extrabold text-[#1B263B]"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[2, 3, 4, 5, 6].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => { setSbM(v); setSbResult(null); }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black border cursor-pointer ${
+                        sbM === v ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      m = {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#1B263B]">Số cặp e tự do trên NT trung tâm (n): {sbN}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={5}
+                    data-testid="hyb-sandbox-n-input"
+                    value={sbN}
+                    onChange={(e) => { setSbN(Number(e.target.value) || 0); setSbResult(null); }}
+                    className="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center text-xs font-extrabold text-[#E84A27]"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[0, 1, 2, 3].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => { setSbN(v); setSbResult(null); }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black border cursor-pointer ${
+                        sbN === v ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      n = {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2 bg-[#F4F6F9] p-4 rounded-2xl border border-slate-200">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  data-testid="hyb-sandbox-formula-input"
+                  value={sbFormula}
+                  onChange={(e) => { setSbFormula(e.target.value); setSbResult(null); }}
+                  placeholder="Ví dụ: BeCl2, BF3, CH4, NH3, H2O, SO2, CO2, PCl5, SF6, XeF4..."
+                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] bg-white outline-none font-extrabold text-sm text-[#1B263B]"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['BeCl2', 'BF3', 'CH4', 'NH3', 'H2O', 'SO2', 'CO2', 'PCl5', 'SF6', 'XeF4'].map((fPreset) => (
+                  <button
+                    key={fPreset}
+                    type="button"
+                    onClick={() => { setSbFormula(fPreset); setSbResult(null); }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                      sbFormula === fPreset ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {fPreset}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {sbAnalysis.valid ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div className="lg:col-span-5">
+                {['BeCl2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'].includes(sbAnalysis.vseprKey) ? (
+                  <ZoomableSvgFrame
+                    baseWidth={340}
+                    baseHeight={230}
+                    svgClassName="w-full max-w-[270px] h-auto"
+                    containerClassName="bg-slate-50 border border-slate-200 rounded-2xl p-3 w-full"
+                    title={`Mô hình ${sbAnalysis.formula} (${sbAnalysis.notation})`}
+                    subtitle={sbResult?.ok ? `${sbAnalysis.hybridization} • ${sbAnalysis.angle}` : 'Dự đoán lai hóa & hình học'}
+                    resetKey={`sb_vsepr_${sbAnalysis.vseprKey}`}
+                  >
+                    <VseprMoleculeSvgContent
+                      vseprKey={sbAnalysis.vseprKey}
+                      angle={sbAnalysis.angle}
+                      revealed={Boolean(sbResult?.ok)}
+                    />
+                  </ZoomableSvgFrame>
+                ) : (
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2">
+                    <div className="text-2xl font-black text-[#1B263B]">{sbAnalysis.formula}</div>
+                    <div className="text-sm font-extrabold text-[#E84A27]">
+                      Công thức VSEPR: {sbAnalysis.notation} (SN = {sbAnalysis.stericNumber})
+                    </div>
+                    <div className="text-xs font-bold text-slate-600">
+                      {sbAnalysis.bondingDomains} nhóm liên kết σ + {sbAnalysis.lonePairs} cặp e tự do
+                    </div>
+                    {sbResult?.ok && (
+                      <div className="mt-2 inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                        {sbAnalysis.hybridization} · {sbAnalysis.geometry} · Góc {sbAnalysis.angle}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                <div>
+                  <div className="text-xs font-extrabold text-slate-500 mb-1.5">
+                    1. CHỌN TRẠNG THÁI LAI HÓA ({sbAnalysis.notation})
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {['sp', 'sp²', 'sp³', 'sp³d', 'sp³d²'].map((h) => (
+                      <button
+                        key={h}
+                        type="button"
+                        onClick={() => { setSbPredHyb(h); setSbResult(null); }}
+                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 cursor-pointer ${
+                          sbPredHyb === h ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {h}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-extrabold text-slate-500 mb-1.5">
+                    2. CHỌN DẠNG HÌNH HỌC PHÂN TỬ
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      'Thẳng (Linear)',
+                      'Tam giác phẳng (Trigonal planar)',
+                      'Chữ V / Gấp khúc (Bent)',
+                      'Tứ diện đều (Tetrahedral)',
+                      'Chóp tam giác (Trigonal pyramidal)',
+                      'Lưỡng chóp tam giác (Trigonal bipyramidal)',
+                      'Cầu bập bênh (Seesaw)',
+                      'Chữ T (T-shaped)',
+                      'Bát diện đều (Octahedral)',
+                      'Chóp vuông (Square pyramidal)',
+                      'Vuông phẳng (Square planar)',
+                    ].map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => { setSbPredGeom(g); setSbResult(null); }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border-2 cursor-pointer ${
+                          sbPredGeom === g ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    data-testid="hyb-sandbox-check-btn"
+                    onClick={handleCheckSandboxVsepr}
+                    className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Check className="w-4 h-4" /> Kiểm tra VSEPR
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="hyb-sandbox-reset-btn"
+                    onClick={() => {
+                      setSbPredHyb('');
+                      setSbPredGeom('');
+                      setSbResult(null);
+                      setSbShowHint(false);
+                      playSound('click', soundEnabled);
+                    }}
+                    className="bg-slate-100 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-xs"
+                  >
+                    <RotateCcw className="w-4 h-4" /> Làm lại
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setSbShowHint((h) => !h); playSound('click', soundEnabled); }}
+                    className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer"
+                  >
+                    Gợi ý SN
+                  </button>
+                  {teacherMode && (
+                    <button
+                      type="button"
+                      data-testid="hyb-sandbox-solve-btn"
+                      onClick={() => {
+                        setSbPredHyb(sbAnalysis.hybridization);
+                        setSbPredGeom(sbAnalysis.geometry);
+                        setSbResult({
+                          ok: true,
+                          msg: `Đáp án mẫu: ${sbAnalysis.hybridization} • ${sbAnalysis.geometry} • Góc ${sbAnalysis.angle}. (${sbAnalysis.explanation})`,
+                        });
+                        playSound('snap', soundEnabled);
+                      }}
+                      className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Eye className="w-4 h-4" /> Đáp án mẫu
+                    </button>
+                  )}
+                </div>
+
+                {sbShowHint && !sbResult && (
+                  <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900">
+                    <b>Gợi ý VSEPR:</b> Chỉ số không gian SN = m + n = {sbAnalysis.bondingDomains} + {sbAnalysis.lonePairs} = <b>{sbAnalysis.stericNumber}</b> (ký hiệu {sbAnalysis.notation}). Nếu n &gt; 0, lực đẩy cặp e tự do mạnh hơn làm góc liên kết ép nhỏ xuống!
+                  </div>
+                )}
+
+                {sbResult && (
+                  <div className={`p-4 rounded-2xl border text-xs sm:text-sm space-y-1 ${sbResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
+                    <div className="font-bold">{sbResult.msg}</div>
+                    {sbResult.ok && (
+                      <div className="text-xs">
+                        <b>Góc liên kết &amp; giải thích:</b> {sbAnalysis.angle} — {sbAnalysis.explanation} (Ví dụ: {sbAnalysis.examples})
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">
+              {sbAnalysis.error}
+            </div>
+          )}
+        </div>
       ) : (
         <>
+          <CurriculumFilterBar {...filterProps} />
+
           {/* Thanh lọc Nội dung đa tầng */}
           <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">

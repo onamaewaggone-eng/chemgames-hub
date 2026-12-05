@@ -1,7 +1,7 @@
 import { DATA_BALANCE_GRADE_11 } from './balancingData';
 
 // ==================== MODULE 3: DATA_GRADE_11 ====================
-export const DATA_GRADE_11 = [
+const RAW_DATA_GRADE_11 = [
   // Balance (16 PT — 8 Oxi hóa – Khử Nitrogen/Sulfur/Alkene + 8 Thường 11 KNTT)
   ...DATA_BALANCE_GRADE_11,
   // IR + MS (8 phổ lớp 11: Alcohol, Phenol, Aldehyde, Ketone, Carboxylic acid)
@@ -123,6 +123,22 @@ export const DATA_GRADE_11 = [
       'Sự có mặt đồng thời của dải –OH siêu rộng 2500–3300 cm⁻¹ và mũi C=O 1712 cm⁻¹ khẳng định Propanoic acid.'
     ],
     coreExplanation: 'Phổ IR phân biệt cực sắc giữa alcohol (–OH ở 3200–3600, không C=O) và carboxylic acid (–OH cực rộng 2500–3300 + C=O ~1712 cm⁻¹) dù có cùng phân tử khối M = 74.'
+  },
+  {
+    id: 'ir_11_benzyl_alcohol', gameId: 'ir', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20', difficulty: 4,
+    title: 'Benzyl alcohol (C₆H₅CH₂OH · M⁺ = 108) vs Anisole',
+    name: 'Benzyl alcohol (C₆H₅CH₂OH)', ms: 108,
+    options: ['Benzyl alcohol (C₆H₅CH₂OH)', 'Anisole (C₆H₅OCH₃)', 'Phenol (C₆H₅OH)', 'Benzaldehyde (C₆H₅CHO)'],
+    peaks: [
+      { wn: 3340, depth: 66, width: 170, label: '–OH alcohol (tù, rộng)', note: 'Dải O–H 3200–3600 cm⁻¹ giúp loại ngay ether (Anisole, M = 108)!' },
+      { wn: 1600, depth: 46, width: 32, label: 'C=C vòng thơm', note: 'Dao động khung vòng benzene C₆H₅–.' },
+      { wn: 1030, depth: 62, width: 42, label: 'C–O alcohol bậc I', note: 'Liên kết C–O gắn trên nhóm –CH₂– (gần 1050 cm⁻¹, thấp hơn C–O phenol 1230 cm⁻¹).' },
+    ],
+    stepByStepHint: [
+      'Đỉnh M⁺ = 108 khớp với công thức C₇H₈O (có thể là Benzyl alcohol, Cresol hoặc Anisole).',
+      'Thấy dải tù rộng –OH (3340 cm⁻¹) ⇒ loại Anisole (ether C₆H₅OCH₃); mũi C–O nằm quanh 1030 cm⁻¹ đặc trưng nhóm –CH₂OH.',
+    ],
+    coreExplanation: 'Cặp đồng phân cùng C₇H₈O (M⁺ = 108) thường ra đề TN THPT: Benzyl alcohol có dải –OH rộng ở 3200–3600 cm⁻¹, trong khi ether (Anisole) hoàn toàn vắng mũi này.',
   },
   // Isomer / CTCT Lớp 11 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
   // --- Bài 15: Alkane (6 ví dụ) ---
@@ -542,7 +558,7 @@ export const DATA_GRADE_11 = [
       'Đặt 1 nguyên tử C và 1 nguyên tử Cl lên bảng vẽ.',
       'Nối đơn C–Cl (hệ thống tự điền 3 H thành CH₃–Cl).'
     ],
-    coreExplanation: 'Chloromethane (CH₃Cl) là dẫn xuất monohalogen đơn giản nhất thu được khi clo hóa methane.',
+    coreExplanation: 'Chloromethane (CH₃Cl) là dẫn xuất monohalogen đơn giản nhất thu được khi cho methane tác dụng với chlorine.',
     sample: () => ({
       nodes: [{ id: 'c1', el: 'C', x: 215, y: 185 }, { id: 'cl1', el: 'Cl', x: 325, y: 185 }],
       edges: [{ id: 'e1', from: 'c1', to: 'cl1', type: 'single' }],
@@ -1437,7 +1453,7 @@ export const DATA_GRADE_11 = [
       'Xác định bậc của propan-2-ol: nhóm –OH gắn ở C bậc II.',
       'Alcohol bậc I + CuO (t°) → Aldehyde; Alcohol bậc II + CuO (t°) → Ketone.'
     ],
-    coreExplanation: 'Nguyên tử C bậc II mang nhóm –OH chỉ còn 1 nguyên tử H nên khi bị CuO khử hiđro sẽ tạo nhóm C=O nằm giữa mạch (ketone: propanone).'
+    coreExplanation: 'Nguyên tử C bậc II mang nhóm –OH chỉ còn 1 nguyên tử H nên khi bị CuO oxi hóa (tách hydrogen) tạo nhóm C=O nằm giữa mạch (ketone: propanone).'
   },
   {
     id: 'drl_11_21', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Tính acid rất yếu của Phenol',
@@ -1493,6 +1509,257 @@ export const DATA_GRADE_11 = [
       'Nhận thấy phân tử chứa đồng thời nhóm chức acid (–COOH) và cấu trúc giống aldehyde (H–C=O).'
     ],
     coreExplanation: 'Formic acid (methanoic acid) là carboxylic acid duy nhất có nguyên tử H gắn trực tiếp vào C=O nên thể hiện tính khử của aldehyde (tráng bạc và làm mất màu nước Br₂).'
+  },
+  {
+    id: 'drl_11_26', gameId: 'drill', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b1', title: 'Biểu thức Hằng số cân bằng Kc (Bỏ chất rắn)',
+    topic: 'Ch. 1: Hằng số cân bằng Kc',
+    q: 'Cho phản ứng thuận nghịch dị thể: C(s) + CO₂(g) ⇌ 2CO(g). Biểu thức hằng số cân bằng Kc ĐÚNG của phản ứng trên là biểu thức nào?',
+    options: [
+      'Kc = [CO]² / [CO₂]  (không đưa chất rắn C(s) vào Kc)',
+      'Kc = [CO]² / ([C]·[CO₂])',
+      'Kc = [CO] / [CO₂]',
+      'Kc = [C]·[CO₂] / [CO]²',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Biểu thức Kc chỉ chứa nồng độ mol ở trạng thái cân bằng của các CHẤT KHÍ và CHẤT TAN trong dung dịch.',
+      'Chất rắn nguyên chất như C(s), CaCO₃(s), CaO(s) không có mặt trong biểu thức hằng số cân bằng Kc.',
+    ],
+    coreExplanation: 'Nồng độ của chất rắn nguyên chất coi như hằng số không đổi nên được gộp sẵn vào Kc; với CaCO₃(s) ⇌ CaO(s) + CO₂(g) thì biểu thức đơn giản chỉ là Kc = [CO₂].'
+  },
+  {
+    id: 'drl_11_27', gameId: 'drill', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b1', title: 'Bản chất Kc & Tác dụng của Chất xúc tác',
+    topic: 'Ch. 1: Cân bằng hóa học & Kc',
+    q: 'Phát biểu nào sau đây ĐÚNG về hằng số cân bằng Kc và ảnh hưởng của chất xúc tác đối với cân bằng hóa học?',
+    options: [
+      'Kc chỉ phụ thuộc vào nhiệt độ & bản chất phản ứng; chất xúc tác KHÔNG làm chuyển dịch cân bằng',
+      'Thêm chất xúc tác làm giá trị hằng số cân bằng Kc tăng gấp đôi',
+      'Tăng nồng độ chất tham gia làm giá trị Kc tăng theo',
+      'Chất xúc tác chỉ làm tăng tốc độ phản ứng thuận, giữ nguyên tốc độ phản ứng nghịch',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Trong cùng phản ứng, hằng số Kc chỉ thay đổi khi thay đổi NHIỆT ĐỘ.',
+      'Xúc tác làm tăng tốc độ chiều thuận và chiều nghịch với hệ số NHƯ NHAU nên cân bằng chỉ được thiết lập nhanh hơn chứ KHÔNG dịch chuyển.',
+    ],
+    coreExplanation: 'Chú ý phân biệt giữa tốc độ phản ứng (có phụ thuộc xúc tác và nồng độ) với hằng số cân bằng Kc (chỉ phụ thuộc nhiệt độ) và vị trí cân bằng.'
+  },
+  {
+    id: 'drl_11_28', gameId: 'drill', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b2', title: 'Thuyết Brønsted–Lowry: Chất lưỡng tính & Cặp liên hợp',
+    topic: 'Ch. 1: Thuyết Brønsted–Lowry',
+    q: 'Theo thuyết acid–base của Brønsted–Lowry, dãy ion/phân tử nào sau đây đều có tính LƯỠNG TÍNH (vừa nhường được H⁺ vừa nhận được H⁺)?',
+    options: [
+      'HCO₃⁻, HSO₃⁻, H₂O',
+      'CO₃²⁻, SO₄²⁻, Cl⁻',
+      'HCl, HNO₃, H₂SO₄',
+      'NaOH, NH₃, CH₃COO⁻',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Chất lưỡng tính theo Brønsted–Lowry phải vừa có khả năng cho proton H⁺ (tính acid) vừa nhận proton H⁺ (tính base).',
+      'Ví dụ: HCO₃⁻ + OH⁻ → CO₃²⁻ + H₂O (acid) và HCO₃⁻ + H⁺ → H₂CO₃ (base).',
+    ],
+    coreExplanation: 'Theo Brønsted–Lowry, nước (H₂O) và các anion gốc acid yếu còn H phân li được (HCO₃⁻, HSO₃⁻, H₂PO₄⁻, HPO₄²⁻) đều là chất lưỡng tính, khác hẳn với CO₃²⁻ hay SO₄²⁻ chỉ nhận H⁺.'
+  },
+  {
+    id: 'drl_11_29', gameId: 'drill', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b16', title: 'Quy tắc Markovnikov: Cộng HCl vào 2-methylpropene',
+    topic: 'Ch. 4: Quy tắc Markovnikov',
+    q: 'Cho 2-methylpropene (CH₂=C(CH₃)₂) tác dụng với HCl. Theo quy tắc Markovnikov, sản phẩm CHÍNH thu được là chất nào?',
+    options: [
+      '2-chloro-2-methylpropane ((CH₃)₃C–Cl)',
+      '1-chloro-2-methylpropane (ClCH₂–CH(CH₃)₂)',
+      '1,2-dichloro-2-methylpropane',
+      '2-methylbutane',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'C=C gồm =CH₂ (2 nguyên tử H) và =C(CH₃)₂ (0 nguyên tử H).',
+      'Theo Markovnikov: H cộng vào =CH₂ (nhiều H hơn) thành –CH₃; Cl cộng vào =C(CH₃)₂ (ít H hơn) tạo dẫn xuất halogen bậc III bền.',
+    ],
+    coreExplanation: 'Carbocation trung gian bậc III (CH₃)₃C⁺ được bền hóa tối đa nhờ 3 nhóm –CH₃ đẩy electron, khiến 2-chloro-2-methylpropane chiếm tỉ lệ áp đảo.'
+  },
+  {
+    id: 'drl_11_30', gameId: 'drill', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20', title: 'Quy tắc Zaitsev: Tách nước từ 2-methylbutan-2-ol',
+    topic: 'Ch. 5: Quy tắc Zaitsev',
+    q: 'Đun nóng alcohol bậc III là 2-methylbutan-2-ol (CH₃–C(OH)(CH₃)–CH₂–CH₃) với H₂SO₄ đặc ở 170 °C. Theo quy tắc Zaitsev, sản phẩm alkene CHÍNH là:',
+    options: [
+      '2-methylbut-2-ene ((CH₃)₂C=CH–CH₃)',
+      '2-methylbut-1-ene (CH₂=C(CH₃)–CH₂–CH₃)',
+      '3-methylbut-1-ene',
+      'Pent-2-ene',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Nhóm –OH ở C2 có thể tách cùng H ở C1 (nhóm –CH₃, bậc I, nhiều H) hoặc H ở C3 (nhóm –CH₂–, bậc II, ít H hơn).',
+      'Theo quy tắc Zaitsev: tách H ở C bậc cao hơn (ít H hơn) là C3 → nối đôi hình thành giữa C2=C3 tạo 2-methylbut-2-ene.',
+    ],
+    coreExplanation: '2-methylbut-2-ene có 3 nhóm thế alkyl quanh nối đôi C=C nên bền nhiệt động hơn 2-methylbut-1-ene (chỉ có 2 nhóm thế alkyl).'
+  },
+  {
+    id: 'drl_11_31', gameId: 'drill', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b2', difficulty: 2,
+    title: 'Phân biệt Chất điện li mạnh, Chất điện li yếu & Chất không điện li',
+    topic: 'Bài 2: Sự điện li',
+    q: 'Dãy nào sau đây gồm toàn các CHẤT ĐIỆN LI YẾU trong dung dịch nước?',
+    options: [
+      'CH₃COOH, HF, H₂S, NH₃·H₂O',
+      'HCl, NaOH, NaCl, Ba(NO₃)₂',
+      'C₂H₅OH, C₁₂H₂₂O₁₁ (saccharose), C₆H₁₂O₆ (glucose)',
+      'H₂SO₄, HNO₃, KOH, NH₄Cl',
+    ],
+    ans: 0,
+    misconception: 'Cẩn thận bẫy "tan tốt trong nước là điện li mạnh"! Đường saccharose và ethanol tan vô hạn nhưng KHÔNG điện li (không phân li thành ion); ngược lại BaSO₄ tuy ít tan nhưng phần tan phân li 100% là chất điện li mạnh!',
+    stepByStepHint: [
+      'Chất điện li mạnh: acid mạnh (HCl, HNO₃, H₂SO₄, HClO₄), base tan mạnh (NaOH, KOH, Ba(OH)₂) và hầu hết muối tan.',
+      'Chất điện li yếu: acid yếu (CH₃COOH, HF, H₂S, H₂CO₃) và base yếu (NH₃ trong nước).',
+    ],
+    coreExplanation: 'Khả năng điện li (phân li thành ion) khác với độ tan: hợp chất phân tử không phân cực/hữu cơ trung tính (đường, cồn, urea) tan trong nước vẫn tồn tại dạng phân tử, không dẫn điện.',
+  },
+  {
+    id: 'drl_11_32', gameId: 'drill', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b2', difficulty: 3,
+    title: 'Thuyết Brønsted–Lowry: Môi trường pH của dung dịch Muối (Thủy phân ion)',
+    topic: 'Bài 2: Brønsted–Lowry & Thủy phân muối',
+    q: 'Theo thuyết Brønsted–Lowry, cặp dung dịch muối nào sau đây lần lượt làm quỳ tím hóa ĐỎ (pH < 7) và hóa XANH (pH > 7)?',
+    options: [
+      'NH₄Cl (hoặc FeCl₃) hóa đỏ; Na₂CO₃ (hoặc CH₃COONa) hóa xanh',
+      'Na₂CO₃ hóa đỏ; NH₄Cl hóa xanh',
+      'NaCl hóa đỏ; KNO₃ hóa xanh',
+      'FeCl₃ và Na₂CO₃ đều có pH = 7 không đổi màu quỳ',
+    ],
+    ans: 0,
+    misconception: 'Không phải mọi dung dịch muối đều trung tính pH = 7! Cation gốc base yếu (NH₄⁺, Fe³⁺, Al³⁺) nhường H⁺ cho nước là ACID (pH < 7); anion gốc acid yếu (CO₃²⁻, CH₃COO⁻, S²⁻) nhận H⁺ của nước tạo OH⁻ là BASE (pH > 7).',
+    stepByStepHint: [
+      'NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺ (tạo môi trường acid, pH < 7).',
+      'CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻ (tạo môi trường kiềm, pH > 7).',
+    ],
+    coreExplanation: 'Thuyết Brønsted–Lowry mở rộng khái niệm acid–base sang các ion: chỉ muối của acid mạnh và base mạnh (NaCl, KNO₃, Na₂SO₄) mới trung tính pH = 7.',
+  },
+  {
+    id: 'drl_11_33', gameId: 'drill', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b1', difficulty: 4,
+    title: 'Bẫy Hằng số cân bằng Kc: Chất rắn (s) và yếu tố ảnh hưởng',
+    topic: 'Bài 1: Hằng số cân bằng Kc',
+    q: 'Cho cân bằng dị thể: CaCO₃(s) ⇌ CaO(s) + CO₂(g). Biểu thức hằng số cân bằng Kc và yếu tố DUY NHẤT làm thay đổi giá trị Kc của một phản ứng cho trước là gì?',
+    options: [
+      'Kc = [CO₂]; Kc CHỈ phụ thuộc vào NHIỆT ĐỘ (T)',
+      'Kc = ([CaO]·[CO₂]) / [CaCO₃]; Kc tăng khi nén tăng áp suất',
+      'Kc = [CO₂]; thêm chất xúc tác làm giá trị Kc tăng lên',
+      'Kc = [CaO]·[CO₂]; thêm CaCO₃ rắn làm Kc tăng',
+    ],
+    ans: 0,
+    misconception: 'Hai lỗi sai kinh điển về Kc: (1) Đưa nồng độ chất rắn (s) vào biểu thức Kc; (2) Nghĩ tăng áp suất hoặc thêm nồng độ chất đầu làm Kc thay đổi — thực ra Kc là HẰNG SỐ chỉ phụ thuộc vào bản chất phản ứng và NHIỆT ĐỘ!',
+    stepByStepHint: [
+      'Quy ước KNTT: Nồng độ chất rắn nguyên chất không đổi nên lược bỏ khỏi Kc.',
+      'Thay đổi nồng độ hay áp suất chỉ làm hệ tự dịch chuyển để tỉ số quay về ĐÚNG hằng số Kc cũ (ở nhiệt độ không đổi).',
+    ],
+    coreExplanation: 'Không có chất rắn (s) trong biểu thức Kc; cũng đừng quên khi tính số giá trị Kc phải chia số mol lúc cân bằng (không phải ban đầu) cho thể tích bình V.',
+  },
+  {
+    id: 'drl_11_34', gameId: 'drill', grade: 11, chapterId: 'k11_c2', lesson: 'k11_b8', difficulty: 3,
+    title: 'Thụ động hóa Al, Fe, Cr trong H₂SO₄ đặc nguội & HNO₃ đặc nguội',
+    topic: 'Bài 8: Sulfuric acid đặc',
+    q: 'Vì sao có thể dùng bồn thép (chứa Fe) hoặc bình nhôm (Al) để đựng và vận chuyển acid H₂SO₄ ĐẶC (hoặc HNO₃ ĐẶC) ở nhiệt độ thường (nguội)?',
+    options: [
+      'Do Al, Fe (và Cr) bị THỤ ĐỘNG HÓA tạo lớp màng oxide bền bảo vệ ngăn acid tiếp xúc sâu vào kim loại',
+      'Vì Al và Fe là kim loại kém hoạt động đứng sau Cu',
+      'Vì H₂SO₄ đặc không có tính oxi hóa ở nhiệt độ thường',
+      'Vì nước trong H₂SO₄ đặc làm đông cứng bề mặt sắt',
+    ],
+    ans: 0,
+    misconception: 'Cẩn thận đừng lẫn: Al, Fe, Cr phản ứng MÃNH LIỆT với H₂SO₄ loãng và với H₂SO₄ đặc ĐUN NÓNG; chúng chỉ bị thụ động hóa trong H₂SO₄ đặc NGUỘI và HNO₃ đặc NGUỘI!',
+    stepByStepHint: [
+      'Nhớ bộ ba thụ động: Al, Fe, Cr trong H₂SO₄ đặc nguội hoặc HNO₃ đặc nguội.',
+      'Khi đun nóng, màng oxide bị phá hủy và kim loại phản ứng mạnh sinh khí SO₂ hoặc NO₂.',
+    ],
+    coreExplanation: 'Hiện tượng thụ động hóa tạo lớp màng oxide trơ rất mỏng và kín trên bề mặt giúp lưu trữ an toàn H₂SO₄ đặc (> 96%) trong bồn chứa bằng thép cacbon.',
+  },
+  {
+    id: 'drl_11_35', gameId: 'drill', grade: 11, chapterId: 'k11_c3', lesson: 'k11_b13', difficulty: 2,
+    title: 'Phân biệt Đồng đẳng vs Đồng phân (Bẫy C₂H₄O₂ và CH₃OH)',
+    topic: 'Bài 13: Đồng đẳng & Đồng phân',
+    q: 'Cặp chất nào sau đây thuộc cùng một DÃY ĐỒNG ĐẲNG (hơn kém nhau một hay nhiều nhóm –CH₂– và có tính chất hóa học tương tự nhau)?',
+    options: [
+      'CH₃OH và C₂H₅OH (cùng dãy alcohol no, đơn chức, mạch hở)',
+      'C₂H₅OH và CH₃OCH₃ (cùng công thức C₂H₆O)',
+      'CH₃COOH và HCOOCH₃ (cùng công thức C₂H₄O₂)',
+      'CH₃COOH và C₂H₅OH (cùng có nguyên tử oxygen)',
+    ],
+    ans: 0,
+    misconception: 'Không chỉ nhìn hơn kém CH₂! Phải cùng nhóm chức và cấu tạo tương tự mới là ĐỒNG ĐẲNG; còn cùng công thức phân tử nhưng khác cấu tạo (như CH₃COOH và HCOOCH₃) là ĐỒNG PHÂN.',
+    stepByStepHint: [
+      'Đồng đẳng: hơn kém k nhóm –CH₂– VÀ có cấu tạo hóa học tương tự (ví dụ đều là R–OH no, đơn chức).',
+      'C₂H₅OH vs CH₃OCH₃, hoặc CH₃COOH vs HCOOCH₃ cùng CTPT nên là đồng phân khác loại nhóm chức.',
+    ],
+    coreExplanation: 'Ví dụ bẫy kinh điển: C₂H₆ và CH₂=CH₂ không cùng dãy đồng đẳng; CH₃COOCH₃ là đồng đẳng với CH₃COOC₂H₅ chứ không phải đồng đẳng với CH₃COOH.',
+  },
+  {
+    id: 'drl_11_36', gameId: 'drill', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21', difficulty: 3,
+    title: 'Phân biệt Phenol (C₆H₅–OH) và Benzyl alcohol (C₆H₅–CH₂–OH)',
+    topic: 'Bài 21: Bẫy Phenol vs Alcohol thơm',
+    q: 'Cùng công thức gần giống nhau nhưng tính chất hóa học khác hẳn: điểm khác biệt ĐÚNG giữa Phenol (C₆H₅OH) và Benzyl alcohol (C₆H₅CH₂OH) là gì?',
+    options: [
+      'Phenol có nhóm –OH gắn trực tiếp vòng benzene nên tác dụng được với NaOH và tạo ↓ trắng với nước Br₂; Benzyl alcohol KHÔNG tác dụng NaOH và KHÔNG mất màu nước Br₂',
+      'Cả phenol và benzyl alcohol đều tác dụng mạnh với Na₂CO₃ giải phóng khí CO₂',
+      'Benzyl alcohol có tính acid mạnh hơn phenol nên hòa tan được trong NaOH',
+      'Phenol làm quỳ tím hóa đỏ chói ngay lập tức',
+    ],
+    ans: 0,
+    misconception: 'Rất hay nhầm vòng benzene luôn phản ứng NaOH! Trong C₆H₅–CH₂–OH, nhóm –CH₂– cách li làm mất hiệu ứng liên hợp nên benzyl alcohol mang tính chất của một alcohol bình thường (chỉ tác dụng Na, không tác dụng NaOH hay Br₂).',
+    stepByStepHint: [
+      'Trong phenol: –OH gắn trực tiếp C(sp²) của vòng benzene → H⁺ linh động yếu (tan trong NaOH, nhưng yếu hơn cả nấc 1 H₂CO₃ nên không làm đổi màu quỳ và không đẩy CO₂ khỏi muối carbonate).',
+      'Nhóm –OH còn hoạt hóa vòng benzene tại o, p giúp phenol thế dễ với nước Br₂.',
+    ],
+    coreExplanation: 'Phenol là acid rất yếu (pKₐ ≈ 10, yếu hơn H₂CO₃ nên sục CO₂ vào dung dịch C₆H₅ONa làm vẩn đục phenol trở lại); khác hẳn carboxylic acid tan dễ và sủi bọt khí với NaHCO₃.',
+  },
+  {
+    id: 'drl_11_37', gameId: 'drill', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20', difficulty: 4,
+    title: 'Bẫy Polyalcohol với Cu(OH)₂: Propane-1,2-diol vs Propane-1,3-diol',
+    topic: 'Bài 20: Bẫy Polyalcohol',
+    q: 'Nhỏ vài giọt dung dịch muối đồng tạo Cu(OH)₂ kết tủa xanh nhạt vào hai ống nghiệm chứa riêng rẽ propane-1,2-diol và propane-1,3-diol (t° thường). Hiện tượng đúng là:',
+    options: [
+      'Chỉ propane-1,2-diol (2 nhóm –OH liền kề) hòa tan Cu(OH)₂ tạo dung dịch xanh lam thẫm; propane-1,3-diol KHÔNG hòa tan được',
+      'Cả hai diol đều hòa tan Cu(OH)₂ vì đều có 2 nhóm –OH',
+      'Cả hai đều tạo kết tủa đỏ gạch Cu₂O ngay ở nhiệt độ thường',
+      'Chỉ propane-1,3-diol mới tạo phức xanh lam',
+    ],
+    ans: 0,
+    misconception: 'Không phải hễ có từ 2 nhóm –OH trở lên là hòa tan được Cu(OH)₂! Điều kiện BẮT BUỘC là phải có ít nhất 2 nhóm –OH gắn ở 2 C LIỀN KỀ nhau (tạo được vòng phức 5 cạnh bền với Cu²⁺).',
+    stepByStepHint: [
+      'Propane-1,2-diol: HO–CH₂–CH(OH)–CH₃ (hai nhóm –OH ở C1 và C2 kề nhau → hòa tan Cu(OH)₂).',
+      'Propane-1,3-diol: HO–CH₂–CH₂–CH₂–OH (cách nhau bởi nhóm –CH₂– ở giữa → KHÔNG phản ứng).',
+    ],
+    coreExplanation: 'Phản ứng tạo phức đồng xanh lam thẫm ở nhiệt độ thường là thuốc thử chuẩn phân biệt các polyalcohol có nhóm –OH kề nhau (ethylene glycol, glycerol, glucose, saccharose) với diol không kề hay alcohol đơn chức.',
+  },
+  {
+    id: 'drl_11_38', gameId: 'drill', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23', difficulty: 4,
+    title: 'Bẫy Tráng bạc HCHO (tỉ lệ 1 : 4 Ag) vs Aldehyde đơn chức (1 : 2 Ag)',
+    topic: 'Bài 23: Hợp chất Carbonyl',
+    q: 'Cho 1 mol methanal (HCHO) tác dụng hoàn toàn với lượng dư thuốc thử Tollens [Ag(NH₃)₂]OH đun nóng. Số mol kim loại Ag tối đa thu được là:',
+    options: ['4 mol Ag', '2 mol Ag', '1 mol Ag', '3 mol Ag'],
+    ans: 0,
+    misconception: 'Bẫy số mol bạc! Mọi aldehyde đơn chức RCHO (trừ HCHO) chỉ cho tỉ lệ 1 : 2 Ag; riêng HCHO (O=CH₂) có 2 nguyên tử H đều gắn trực tiếp trên C=O nên bị oxi hóa cả 2 nấc tới (NH₄)₂CO₃, cho tới 4 mol Ag!',
+    stepByStepHint: [
+      'PTHH: HCHO + 4[Ag(NH₃)₂]OH —t°→ (NH₄)₂CO₃ + 4Ag↓ + 6NH₃ + 2H₂O.',
+      'Chú ý tương tự cho hợp chất chứa H–COO– (HCOOH, HCOOR): cho 2 Ag; riêng hỗn hợp có HCHO phải nhân 4.',
+    ],
+    coreExplanation: 'Nắm chắc tỉ lệ mol bạc (HCHO: 4 Ag; RCHO hoặc HCOOH/HCOOR\' khác: 2 Ag) là chìa khóa giải nhanh bài tập aldehyde lớp 11.',
+  },
+  {
+    id: 'drl_11_39', gameId: 'drill', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23', difficulty: 4,
+    title: 'Phạm vi Phản ứng Iodoform (CHI₃): Cả Alcohol CH₃–CH(OH)–R!',
+    topic: 'Bài 23: Phản ứng Iodoform CHI₃',
+    q: 'Ngoài acetaldehyde (CH₃CHO) và các methyl ketone (CH₃–CO–R), chất nào dưới đây CŨNG tạo kết tủa vàng iodoform (CHI₃↓) khi đun với I₂ trong NaOH?',
+    options: [
+      'Ethanol (CH₃CH₂OH) và Propan-2-ol (CH₃–CH(OH)–CH₃)',
+      'Methanol (CH₃OH) và Propan-1-ol (CH₃CH₂CH₂OH)',
+      'Propanal (CH₃CH₂CHO) và Methanal (HCHO)',
+      'Phenol (C₆H₅OH) và Benzoic acid',
+    ],
+    ans: 0,
+    misconception: 'Đừng nghĩ chỉ mỗi aldehyde/ketone mới có phản ứng iodoform! Vì I₂/NaOH đóng vai trò chất oxi hóa nhẹ chuyển nhóm CH₃–CH(OH)– thành CH₃–CO– ngay trong bình phản ứng, nên các alcohol dạng CH₃–CH(OH)–R (gồm cả ethanol!) đều dương tính CHI₃↓.',
+    stepByStepHint: [
+      'Nhận diện nhóm mục tiêu tạo CHI₃: (1) CH₃–C(=O)–R (với R là H, C) hoặc (2) CH₃–CH(OH)–R (với R là H, C).',
+      'Ethanol chính là CH₃–CH(OH)–H; propan-2-ol có CH₃–CH(OH)–CH₃ ⇒ cả 2 đều cho ↓ vàng CHI₃!',
+    ],
+    coreExplanation: 'Đây là điểm nhấn mới rất hay ra đề trong SGK Hóa 11 KNTT: dùng I₂/NaOH nhận biết được cả ethanol và các ancol bậc II dạng methyl carbinol (khác biệt hẳn methanol hay propan-1-ol).',
   },
   // Game 10: Phòng Lab Nhận biết & Thuốc thử (8 bài lớp 11)
   {
@@ -1624,6 +1891,40 @@ export const DATA_GRADE_11 = [
       'Đun nóng 2 ống còn lại: CH₃CHO khử Cu(OH)₂ tạo kết tủa đỏ gạch Cu₂O, còn ethanol không phản ứng.'
     ],
     coreExplanation: 'Cu(OH)₂/OH⁻ là thuốc thử đa năng bậc nhất Hóa hữu cơ 11: phân biệt được đồng thời acid (tan ở t° thường), aldehyde (đỏ gạch khi đun nóng) và alcohol đơn chức (không tan).'
+  },
+  {
+    id: 'lab_11_9', gameId: 'lab', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20', difficulty: 4,
+    title: 'Bẫy OH liền kề: Phân biệt Propane-1,2-diol & Propane-1,3-diol',
+    prompt: 'Phân biệt 2 đồng phân diol không màu: Propane-1,2-diol (HO–CH₂–CH(OH)–CH₃) và Propane-1,3-diol (HO–CH₂–CH₂–CH₂–OH).',
+    reagents: ['Cu(OH)₂ / OH⁻ ở nhiệt độ thường', 'Kim loại Na', 'Nước Br₂', 'Quỳ tím'],
+    correctReagent: 'Cu(OH)₂ / OH⁻ ở nhiệt độ thường',
+    tubes: [
+      { substance: 'Propane-1,2-diol', correctPhenom: 'Hòa tan Cu(OH)₂ tạo dung dịch phức xanh lam thẫm', visual: { liquid: '#1D4ED8', precip: null, gas: false, mirror: false, badge: 'Phức xanh lam' } },
+      { substance: 'Propane-1,3-diol', correctPhenom: 'Không hòa tan Cu(OH)₂ (vẫn còn kết tủa xanh nhạt)', visual: { liquid: '#E0F2FE', precip: '#38BDF8', gas: false, mirror: false, badge: 'Không hòa tan' } },
+    ],
+    phenomPool: ['Hòa tan Cu(OH)₂ tạo dung dịch phức xanh lam thẫm', 'Không hòa tan Cu(OH)₂ (vẫn còn kết tủa xanh nhạt)', 'Tạo kết tủa trắng', 'Sủi bọt khí không màu'],
+    stepByStepHint: [
+      'Cả hai đều có 2 nhóm –OH nên tác dụng với Na cho cùng lượng khí H₂.',
+      'Chỉ có đồng phân chứa 2 nhóm –OH gắn ở 2 nguyên tử carbon KỀ NHAU (1,2-diol) mới hòa tan Cu(OH)₂.',
+    ],
+    coreExplanation: 'Hai nhóm –OH cách xa nhau ở vị trí 1,3 không khép được vòng càng chelate bền quanh ion Cu²⁺ nên propane-1,3-diol không hòa tan Cu(OH)₂ ở nhiệt độ thường.',
+  },
+  {
+    id: 'lab_11_10', gameId: 'lab', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21', difficulty: 3,
+    title: 'Phân biệt Phenol (C₆H₅OH) & Benzyl alcohol (C₆H₅CH₂OH)',
+    prompt: 'Phân biệt 2 ống nghiệm mất nhãn: Phenol (C₆H₅OH) và Benzyl alcohol (C₆H₅CH₂OH).',
+    reagents: ['Nước Br₂', 'Kim loại Na', 'Dung dịch NaCl', 'Quỳ tím'],
+    correctReagent: 'Nước Br₂',
+    tubes: [
+      { substance: 'Phenol (C₆H₅OH)', correctPhenom: 'Mất màu nước Br₂ và xuất hiện kết tủa trắng', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng 2,4,6-triBr' } },
+      { substance: 'Benzyl alcohol', correctPhenom: 'Không mất màu nước Br₂, không có kết tủa trắng', visual: { liquid: '#FED7AA', precip: null, gas: false, mirror: false, badge: 'Giữ màu Br₂' } },
+    ],
+    phenomPool: ['Mất màu nước Br₂ và xuất hiện kết tủa trắng', 'Không mất màu nước Br₂, không có kết tủa trắng', 'Sủi bọt khí CO₂', 'Tạo gương bạc Ag'],
+    stepByStepHint: [
+      'Cả phenol và benzyl alcohol đều tác dụng với Na tạo H₂.',
+      'Ở phenol, nhóm –OH gắn trực tiếp lên vòng benzene nên hoạt hóa vòng thế ngay Br₂ tạo ↓ trắng 2,4,6-tribromophenol; ở benzyl alcohol có cầu –CH₂– ngăn liên hợp nên không phản ứng.',
+    ],
+    coreExplanation: 'Sự có mặt của cầu –CH₂– làm benzyl alcohol mang tính chất của một alcohol thơm (trung tính với NaOH và trơ với nước Br₂), khác hoàn toàn với phenol.',
   },
   // Game 11: Mô phỏng Cân bằng Le Chatelier (6 bài) & Acid–Base / pH (6 bài) = 12 bài lớp 11
   {
@@ -1788,5 +2089,67 @@ export const DATA_GRADE_11 = [
     ],
     coreExplanation: 'Do thang pH mang tính logarit cơ số 10, pha loãng dung dịch acid mạnh gấp 10 lần sẽ làm pH tăng đúng 1 đơn vị (tiến gần về 7); pha loãng base mạnh 10 lần làm pH giảm 1 đơn vị.'
   },
+  {
+    id: 'eq_11_13', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b1', title: 'Le Chatelier: C(s) + H₂O(g) ⇌ CO(g) + H₂(g) (Thêm chất rắn C)',
+    equation: 'C(s) + H₂O(g) ⇌ CO(g) + H₂(g)', enthalpy: 'ΔᵣH°₂₉₈ = +131,3 kJ · Hệ dị thể có chất rắn',
+    action: 'THÊM thêm than rắn C(s) vào bình đang cân bằng (V, T không đổi)',
+    correctShift: 'none',
+    stepByStepHint: [
+      'Chất rắn nguyên chất C(s) có nồng độ hầu như không đổi và KHÔNG có mặt trong biểu thức Kc = ([CO]·[H₂]) / [H₂O].',
+      'Do đó việc thêm hay bớt lượng chất rắn C(s) hoàn toàn KHÔNG làm chuyển dịch cân bằng.',
+    ],
+    coreExplanation: 'Đây là bẫy rất hay gặp trong chương Cân bằng hóa học 11: thay đổi lượng chất rắn (C, CaCO₃, CaO...) không ảnh hưởng tới nồng độ khí hay áp suất riêng phần nên cân bằng không dịch chuyển.'
+  },
+  {
+    id: 'eq_11_14', gameId: 'electro_eq', mode: 'lechatelier', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b1', title: 'Le Chatelier: Tổng hợp NH₃ khi thêm xúc tác Fe',
+    equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)', enthalpy: 'ΔᵣH°₂₉₈ = -91,8 kJ',
+    action: 'THÊM bột sắt hoạt hóa (chất xúc tác) vào hệ đang ở trạng thái cân bằng',
+    correctShift: 'none',
+    stepByStepHint: [
+      'Xúc tác Fe làm giảm năng lượng hoạt hóa cho cả hai chiều thuận và nghịch như nhau.',
+      'Tốc độ thuận và tốc độ nghịch tăng lên cùng hệ số ⇒ cân bằng KHÔNG chuyển dịch và Kc không đổi.',
+    ],
+    coreExplanation: 'Chất xúc tác giúp quá trình sản xuất nhanh đạt trạng thái cân bằng hơn (tiết kiệm thời gian công nghiệp), nhưng không làm tăng hiệu suất cân bằng của phản ứng thuận nghịch.'
+  },
+  {
+    id: 'eq_11_15', gameId: 'electro_eq', mode: 'acidbase', grade: 11, chapterId: 'k11_c1', lesson: 'k11_b2', title: 'Brønsted–Lowry: Tính lưỡng tính của ion HCO₃⁻',
+    equation: '(1) HCO₃⁻ + H₂O ⇌ H₂CO₃ + OH⁻   |   (2) HCO₃⁻ + H₂O ⇌ CO₃²⁻ + H₃O⁺',
+    phValue: 8,
+    q1Label: 'Trong phương trình (1) khi tạo ra H₂CO₃ và OH⁻, ion HCO₃⁻ đóng vai trò gì theo Brønsted–Lowry?',
+    q1Options: ['Base (nhận proton H⁺ từ H₂O)', 'Acid (nhường proton H⁺)', 'Chất oxi hóa', 'Chất xúc tác'],
+    q1Ans: 0,
+    q2Label: 'Trong thực tế dung dịch NaHCO₃ loãng (baking soda) có tính kiềm nhẹ (pH ≈ 8,3) vì sao?',
+    q2Options: [
+      'Quá trình (1) nhận H⁺ tạo OH⁻ chiếm ưu thế hơn quá trình (2) nhường H⁺',
+      'Vì ion Na⁺ thủy phân rất mạnh tạo NaOH đặc',
+      'Vì HCO₃⁻ chỉ có tính acid mạnh',
+      'Vì CO₃²⁻ không bao giờ tồn tại',
+    ],
+    q2Ans: 0,
+    stepByStepHint: [
+      'Theo (1): HCO₃⁻ + H⁺ → H₂CO₃ nên HCO₃⁻ nhận H⁺ ⇒ đóng vai trò BASE.',
+      'Với dung dịch NaHCO₃, mức độ nhận H⁺ tạo OH⁻ trội hơn mức độ phân li H⁺ nên pH ≈ 8,3 > 7.',
+    ],
+    coreExplanation: 'HCO₃⁻ vừa nhận H⁺ (ở cân bằng 1) vừa nhường H⁺ (ở cân bằng 2) nên là ion lưỡng tính điển hình; chính tính kiềm nhẹ giúp baking soda trung hòa acid dạ dày êm dịu.'
+  },
 ];
+
+export const DATA_GRADE_11 = RAW_DATA_GRADE_11.map((it) => ({
+  ...it,
+  difficulty: Number.isInteger(it.difficulty)
+    ? it.difficulty
+    : it.gameId === 'bingo'
+      ? 2
+      : it.gameId === 'ir'
+        ? 3
+        : it.gameId === 'lab'
+          ? (it.tubes?.length >= 3 ? 3 : 2)
+          : it.gameId === 'electro_eq'
+            ? (it.id === 'eq_11_13' || it.id === 'eq_11_14' || it.id === 'eq_11_15' || it.mode === 'acidbase' ? 3 : 2)
+            : it.gameId === 'isomer'
+              ? (it.target >= 3 ? 4 : it.target >= 2 ? 3 : 2)
+              : it.topic?.includes('Đúng / Sai') || it.id === 'drl_11_29' || it.id === 'drl_11_30'
+                ? 3
+                : 2,
+}));
 

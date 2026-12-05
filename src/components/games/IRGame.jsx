@@ -1,10 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowRight, BookOpen, Info } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 
 /* ---------- GAME 3: PHỔ IR & MS ---------- */
-export default function IRGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
+export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+  const {
+    filteredItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter });
+
   const [idx, setIdx] = useState(0);
   const [hovered, setHovered] = useState(null);
   const [picked, setPicked] = useState(null);
@@ -13,44 +21,52 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, glob
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
-  useEffect(() => { setIdx(0); setPicked(null); setHovered(null); }, [items.length]);
-  const spec = items[idx % Math.max(1, items.length)];
+  const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+  useEffect(() => { setIdx(0); setPicked(null); setHovered(null); }, [filterKey]);
 
-  if (!spec) return <EmptyFilterState onReset={onResetFilter} />;
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
+
+  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
+  const spec = filteredItems[safeIdx];
 
   const wnToX = (wn) => 50 + ((4000 - wn) / 3600) * 620;
   const tToY = (t) => 25 + ((100 - t) / 100) * 210;
   const pts = [];
-  for (let wn = 4000; wn >= 400; wn -= 12) {
-    let tr = 94 - Math.sin(wn * 0.03) * 1.1;
-    spec.peaks.forEach(p => { const d = (wn - p.wn) / p.width; tr -= p.depth * Math.exp(-d * d * 1.4); });
-    if (wn < 1000) tr -= Math.abs(Math.sin(wn * 0.07)) * 14;
-    tr = Math.max(6, Math.min(96, tr));
-    pts.push(`${wn === 4000 ? 'M' : 'L'} ${wnToX(wn).toFixed(1)} ${tToY(tr).toFixed(1)}`);
+  if (spec) {
+    for (let wn = 4000; wn >= 400; wn -= 12) {
+      let tr = 94 - Math.sin(wn * 0.03) * 1.1;
+      spec.peaks.forEach(p => { const d = (wn - p.wn) / p.width; tr -= p.depth * Math.exp(-d * d * 1.4); });
+      if (wn < 1000) tr -= Math.abs(Math.sin(wn * 0.07)) * 14;
+      tr = Math.max(6, Math.min(96, tr));
+      pts.push(`${wn === 4000 ? 'M' : 'L'} ${wnToX(wn).toFixed(1)} ${tToY(tr).toFixed(1)}`);
+    }
   }
   const curvePath = pts.join(' ');
 
   const handlePick = (opt) => {
-    if (picked) return;
+    if (picked || !spec) return;
     setPicked(opt);
     if (opt === spec.name) {
       playSound('correct', soundEnabled);
       if (!scoredIds.has(spec.id)) {
         setScoredIds(prev => new Set(prev).add(spec.id));
         setLocalScore(s => s + 20);
-        onScore(20, true);
+        onScore(20, true, { id: spec.id, topic: spec.name || `M⁺ = ${spec.ms}`, title: spec.name });
       }
     }
-    else { playSound('wrong', soundEnabled); onScore(0, false); }
+    else { playSound('wrong', soundEnabled); onScore(0, false, { id: spec.id, topic: spec.name || `M⁺ = ${spec.ms}`, title: spec.name }); }
   };
 
-  const jump = (i) => { setIdx(i); setPicked(null); setHovered(null); };
+  const jump = (i) => {
+    const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
+    setIdx(nextIdx); setPicked(null); setHovered(null);
+  };
 
   return (
     <div className="space-y-4">
       <GameHUD
-        label={`Lớp ${spec.grade} • ${getChapterLabel(spec.grade, spec.chapterId)}`}
-        title={`Phổ #${(idx % items.length) + 1} • M⁺ = ${spec.ms}`}
+        label={spec ? `Lớp ${spec.grade} • ${getChapterLabel(spec.grade, spec.chapterId)}` : 'Phổ IR & MS'}
+        title={filteredItems.length ? `Phổ #${safeIdx + 1} / ${filteredItems.length} • M⁺ = ${spec.ms}` : '0 phổ'}
         subtitle="(Đỉnh ion phân tử MS)"
         timer={timer} score={localScore} streak={globalStreak}
         selector={
@@ -60,7 +76,22 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, glob
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={items} currentIndex={idx % items.length} onSelectIndex={jump} currentItem={spec} />
+      <CurriculumFilterBar {...filterProps} />
+
+      <QuickCustomQuestionBar
+        gameId="ir"
+        gameTitle="Phổ IR & MS"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={onScore}
+        soundEnabled={soundEnabled}
+      />
+
+      {!spec ? (
+        <EmptyFilterState onReset={resetCurriculumFilter} />
+      ) : (
+        <>
+          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={spec} />
 
       {showCheat && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-amber-950">
@@ -117,8 +148,10 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, glob
       {picked && (
         <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <p className="text-sm text-slate-700"><b>Giải thích bản chất:</b> {spec.coreExplanation}</p>
-          <button onClick={() => jump((idx + 1) % items.length)} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5">Phổ tiếp <ArrowRight className="w-4 h-4" /></button>
+          <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5">Phổ tiếp <ArrowRight className="w-4 h-4" /></button>
         </div>
+      )}
+        </>
       )}
 
       <QuickGuideCard steps={[

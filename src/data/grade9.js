@@ -1,7 +1,7 @@
 import { DATA_BALANCE_GRADE_9 } from './balancingData';
 
 // ==================== MODULE 3: DATA_GRADE_9 ====================
-export const DATA_GRADE_9 = [
+const RAW_DATA_GRADE_9 = [
   // Balance (12 PT — Vô cơ & Hữu cơ KHTN 9 KNTT)
   ...DATA_BALANCE_GRADE_9,
   // Isomer / CTCT khai triển đầy đủ KHTN 9 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
@@ -631,7 +631,7 @@ export const DATA_GRADE_9 = [
     formula: 'CH₃COOC₂H₅', target: 1, C: 4, H: 8, O: 2, N: 0, acyclic: true, requireGroup: 'ethyl-acetate',
     desc: 'Vẽ CTCT khai triển ethyl acetate (4 C, 2 O, 8 H): mạch CH₃–C(=O)–O–CH₂–CH₃ đủ mọi gạch H.',
     stepByStepHint: [
-      'Dựng phần gốc axit bên trái C–C(=O)–O và gắn 3 H vào C đầu tiên (–CH₃).',
+      'Dựng phần gốc acid bên trái C–C(=O)–O và gắn 3 H vào C đầu tiên (–CH₃).',
       'Nối tiếp cầu –O– với 2 C bên phải (–C–C) rồi điền nốt 5 H vào 2 C này.'
     ],
     coreExplanation: 'Phản ứng ester hóa giữa CH₃COOH và C₂H₅OH (xúc tác H₂SO₄ đặc, đun nóng) tách H₂O tạo ester CH₃COOC₂H₅ có mùi thơm dễ chịu, ít tan trong nước.',
@@ -1026,6 +1026,116 @@ export const DATA_GRADE_9 = [
     ],
     coreExplanation: 'Cấu trúc mạch đại phân tử bền vững khiến nhựa tổng hợp tồn tại hàng thế kỉ trong đất và biển; nguyên tắc 3R (Giảm thiểu – Tái sử dụng – Tái chế) là giải pháp bền vững nhất.'
   },
+  {
+    id: 'drl_9_21', gameId: 'drill', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', title: 'Chuyển hóa cơ bản: C₂H₅OH → CH₃COOH → CH₃COOC₂H₅',
+    topic: 'Ethylic alcohol & Acetic acid',
+    q: 'Trong sơ đồ chuyển hóa: C₂H₅OH —(1)→ CH₃COOH —(2)→ CH₃COOC₂H₅. Điều kiện tương ứng cho giai đoạn (1) và giai đoạn (2) lần lượt là gì?',
+    options: [
+      '(1) + O₂, men giấm (25–30 °C); (2) + C₂H₅OH, H₂SO₄ đặc, đun nóng',
+      '(1) + NaOH, đun nóng; (2) + H₂, Ni, t°',
+      '(1) + H₂SO₄ đặc ở 170 °C; (2) + Cl₂, ánh sáng',
+      '(1) Đốt cháy trong O₂ dư; (2) + CaCO₃',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Giai đoạn (1) lên men giấm: oxi hóa nhẹ ethylic alcohol bằng O₂ không khí nhờ men giấm tạo acetic acid.',
+      'Giai đoạn (2) phản ứng ester hóa: CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O (xúc tác H₂SO₄ đặc, t°).',
+    ],
+    coreExplanation: 'Đây là chuỗi phản ứng hữu cơ trọng tâm của Chương VIII KHTN 9 KNTT: từ tinh bột/đường lên men thành ethylic alcohol → lên men giấm thành acetic acid → ester hóa tạo ethyl acetate có mùi thơm hoa quả.'
+  },
+  {
+    id: 'drl_9_22', gameId: 'drill', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', title: 'Tẩy cặn ấm đun nước bằng Giấm ăn (CH₃COOH)',
+    topic: 'Acetic acid & Thực tiễn',
+    q: 'Để tẩy lớp cặn trắng CaCO₃ bám dưới đáy ấm đun nước, người ta dùng dung dịch giấm ăn (CH₃COOH) chứ KHÔNG dùng cồn (C₂H₅OH) vì sao?',
+    options: [
+      'CH₃COOH có tính acid đẩy được CO₂ ra khỏi CaCO₃, còn C₂H₅OH trung tính không phản ứng',
+      'C₂H₅OH tạo kết tủa CaCO₃ dày hơn',
+      'CH₃COOH nhẹ hơn nước nên nổi trên bề mặt',
+      'C₂H₅OH chỉ phản ứng với CaCO₃ khi có Cu(OH)₂',
+    ],
+    ans: 0,
+    stepByStepHint: [
+      'Cặn ấm nước chủ yếu là muối không tan CaCO₃ (và MgCO₃).',
+      '2CH₃COOH + CaCO₃ → (CH₃COO)₂Ca (tan) + CO₂↑ + H₂O; nhóm –OH của C₂H₅OH không có tính acid.',
+    ],
+    coreExplanation: 'Nhóm carboxyl (–COOH) tạo tính acid yếu cho acetic acid, mạnh hơn carbonic acid H₂CO₃ nên hòa tan sạch cặn carbonate thành muối acetate tan.'
+  },
+  {
+    id: 'drl_9_23', gameId: 'drill', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24', difficulty: 2,
+    title: 'So sánh Phản ứng thế Alkane vs Phản ứng cộng Alkene',
+    topic: 'Bài 23–24: Alkane & Alkene',
+    q: 'Phản ứng đặc trưng nhất giúp phân biệt Ethylene (C₂H₄) với Methane (CH₄) ở điều kiện thường là gì?',
+    options: [
+      'C₂H₄ tham gia phản ứng CỘNG làm mất màu dung dịch nước Br₂ ngay ở nhiệt độ thường; CH₄ chỉ THẾ khi có ánh sáng',
+      'CH₄ làm mất màu nước Br₂ nhanh hơn C₂H₄',
+      'Cả hai đều không tác dụng với dung dịch Br₂ và KMnO₄',
+      'Chỉ CH₄ có phản ứng cháy tỏa nhiệt với O₂',
+    ],
+    ans: 0,
+    misconception: 'Đừng nhầm phản ứng của methane với Cl₂ (cần ánh sáng, phản ứng thế) sang dung dịch Br₂ ở điều kiện thường!',
+    stepByStepHint: [
+      'Methane chỉ chứa liên kết đơn bền vững nên không tác dụng nước Br₂ ở điều kiện thường.',
+      'Ethylene chứa 1 liên kết đôi C=C kém bền dễ bẻ gãy tham gia phản ứng cộng: C₂H₄ + Br₂ → C₂H₄Br₂.',
+    ],
+    coreExplanation: 'Liên kết đôi C=C quyết định tính chất đặc trưng của alkene (phản ứng cộng H₂, Br₂, trùng hợp), khác hẳn liên kết đơn no của alkane (chỉ thế halogen khi chiếu sáng/đun nóng).',
+  },
+  {
+    id: 'drl_9_24', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b19', difficulty: 3,
+    title: 'Bẫy Kim loại kiềm (K, Na, Ca, Ba) vào dung dịch muối CuSO₄',
+    topic: 'Bài 19: Dãy hoạt động hóa học',
+    q: 'Thả mẩu kim loại Na (hoặc Ba) vào cốc chứa dung dịch CuSO₄ dư. Hiện tượng và kết tủa thu được là gì?',
+    options: [
+      'Kim loại tan, sủi bọt khí H₂ không màu và xuất hiện kết tủa xanh lam Cu(OH)₂ (nếu dùng Ba có thêm ↓ trắng BaSO₄)',
+      'Đẩy ngay kim loại Cu màu đỏ bám ra, không có bọt khí',
+      'Chỉ có bọt khí O₂ bay ra, không tạo kết tủa',
+      'Không xảy ra phản ứng hóa học nào',
+    ],
+    ans: 0,
+    misconception: 'Cảnh giác bẫy "kim loại đứng trước đẩy kim loại đứng sau"! K, Na, Ca, Ba tan trong nước trước tạo kiềm + H₂↑, sau đó kiềm mới phản ứng trao đổi tạo Cu(OH)₂↓.',
+    stepByStepHint: [
+      'Bước 1: 2Na + 2H₂O → 2NaOH + H₂↑ (sủi bọt khí không màu).',
+      'Bước 2: 2NaOH + CuSO₄ → Cu(OH)₂↓ (xanh lam) + Na₂SO₄.',
+    ],
+    coreExplanation: 'Quy tắc kim loại mạnh đẩy kim loại yếu ra khỏi dung dịch muối chỉ áp dụng từ Mg trở đi (không tan trực tiếp trong nước ở điều kiện thường).',
+  },
+  {
+    id: 'drl_9_25', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b29', difficulty: 4,
+    title: 'Bẫy Tỉ lệ tráng bạc khi Thủy phân Saccharose và Tinh bột',
+    topic: 'Bài 29–30: Carbohydrate',
+    q: 'Saccharose (C₁₂H₂₂O₁₁) ban đầu không tráng bạc, nhưng sau khi đun với acid loãng để thủy phân hoàn toàn thì 1 mol saccharose cho tối đa bao nhiêu mol Ag khi tác dụng Tollens?',
+    options: [
+      '4 mol Ag (vì sinh ra cả 1 mol glucose và 1 mol fructose)',
+      '2 mol Ag (vì tưởng chỉ sinh ra 1 mol glucose)',
+      '0 mol Ag (vì vẫn không phản ứng)',
+      '1 mol Ag',
+    ],
+    ans: 0,
+    misconception: 'Nhiều học sinh chỉ nhớ Glucose tráng bạc mà quên Fructose trong môi trường kiềm NH₃ (Tollens) cũng chuyển hóa thành Glucose nên 1 saccharose → 2 monosaccharide → 4 Ag!',
+    stepByStepHint: [
+      'Thủy phân 1 mol saccharose: C₁₂H₂₂O₁₁ + H₂O —(H⁺)→ C₆H₁₂O₆ (glucose) + C₆H₁₂O₆ (fructose).',
+      '1 mol glucose → 2 Ag và 1 mol fructose → 2 Ag ⇒ Tổng = 4 mol Ag.',
+    ],
+    coreExplanation: 'Trong khi 1 mol tinh bột [(C₆H₁₀O₅)ₙ] thủy phân mỗi mắt xích cho 1 glucose (2 Ag), thì 1 mol disaccharide saccharose cho đồng thời cả glucose và fructose nên thu được tới 4 mol Ag.',
+  },
+  {
+    id: 'drl_9_26', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b28', difficulty: 3,
+    title: 'So sánh Thủy phân Chất béo trong Acid vs trong Kiềm',
+    topic: 'Bài 28: Lipid & Chất béo',
+    q: 'Điểm khác nhau cốt lõi giữa phản ứng thủy phân chất béo trong môi trường ACID (H⁺) và trong môi trường KIỀM (NaOH — xà phòng hóa) là gì?',
+    options: [
+      'Thủy phân trong acid là phản ứng thuận nghịch (⇌) tạo acid béo; trong kiềm là phản ứng một chiều (→) tạo muối xà phòng',
+      'Cả hai đều chỉ tạo muối sodium và nước',
+      'Chỉ thủy phân trong môi trường acid mới sinh ra glycerol C₃H₅(OH)₃',
+      'Thủy phân trong kiềm cần ánh sáng mặt trời và không tạo glycerol',
+    ],
+    ans: 0,
+    misconception: 'Không nhầm lẫn phản ứng xà phòng hóa (một chiều, không còn nhóm –COOH tự do để tái ester hóa) với thủy phân thuận nghịch trong H⁺!',
+    stepByStepHint: [
+      'Cả hai phản ứng đều sinh ra sản phẩm chung là glycerol C₃H₅(OH)₃.',
+      'Trong NaOH dư, acid béo lập tức bị trung hòa hoàn toàn thành muối RCOONa (phản ứng 1 chiều).',
+    ],
+    coreExplanation: 'Chất béo là triester của glycerol và acid béo; thủy phân bằng kiềm NaOH/KOH gọi là phản ứng xà phòng hóa (1 chiều hoàn toàn, hiệu suất cao hơn thủy phân acid).',
+  },
   // Game 10: Phòng Lab Nhận biết & Thuốc thử (6 bài lớp 9)
   {
     id: 'lab_9_1', gameId: 'lab', grade: 9, chapterId: 'k9_c6', title: 'Phân biệt kim loại Al và Fe',
@@ -1125,4 +1235,19 @@ export const DATA_GRADE_9 = [
     coreExplanation: 'Nhóm –COOH của acetic acid phân li H⁺ đủ mạnh để đẩy H₂CO₃ (phân hủy thành CO₂↑ + H₂O) ra khỏi muối carbonate, còn nhóm –OH của alcohol trung tính nên không phản ứng.'
   },
 ];
+
+export const DATA_GRADE_9 = RAW_DATA_GRADE_9.map((it) => ({
+  ...it,
+  difficulty: Number.isInteger(it.difficulty)
+    ? it.difficulty
+    : it.gameId === 'bingo'
+      ? 2
+      : it.gameId === 'lab'
+        ? 2
+        : it.gameId === 'isomer'
+          ? (it.target >= 2 ? 3 : 2)
+          : it.topic?.includes('Đúng / Sai')
+            ? 3
+            : 2,
+}));
 

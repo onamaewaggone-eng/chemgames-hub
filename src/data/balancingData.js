@@ -68,10 +68,26 @@ export function validateOxidationInput(rawInput, expectedOx) {
   };
 }
 
+// Gán độ khó chuẩn hóa 1→5 cho ngân hàng phương trình cân bằng (không làm thay đổi số lượng item)
+function inferBalanceDifficulty(item) {
+  if (Number.isInteger(item.difficulty)) return item.difficulty;
+  const maxCoef = Math.max(...(item.answerCoeffs || [1]));
+  const sumCoef = (item.answerCoeffs || [1]).reduce((s, c) => s + c, 0);
+  if (!item.isRedox) {
+    if (item.grade <= 9) return maxCoef >= 4 || sumCoef >= 8 ? 2 : 1;
+    return maxCoef >= 4 || sumCoef >= 8 ? 3 : 2;
+  }
+  if (item.grade === 10 && maxCoef <= 6 && sumCoef <= 14) return 3;
+  if (maxCoef >= 8 || sumCoef >= 20 || (item.oxidizerChange && String(item.oxidizerChange.from).includes('/'))) return 5;
+  return 4;
+}
+
+const normalizeBalanceList = (arr) => arr.map((it) => ({ ...it, difficulty: inferBalanceDifficulty(it) }));
+
 // ============================================================================
 // LỚP 8 (6 PT — Chương II: Oxide, Acid, Base, Muối — Phản ứng thường)
 // ============================================================================
-export const DATA_BALANCE_GRADE_8 = [
+export const DATA_BALANCE_GRADE_8 = normalizeBalanceList([
   {
     id: 'bal_8_1',
     gameId: 'balance',
@@ -180,12 +196,12 @@ export const DATA_BALANCE_GRADE_8 = [
     ],
     coreExplanation: 'Acid mạnh HCl tác dụng với muối carbonate tạo muối mới, giải phóng khí CO₂ không màu làm đục nước vôi trong.',
   },
-];
+]);
 
 // ============================================================================
 // LỚP 9 (12 PT — Vô cơ & Hữu cơ KHTN 9 KNTT)
 // ============================================================================
-export const DATA_BALANCE_GRADE_9 = [
+export const DATA_BALANCE_GRADE_9 = normalizeBalanceList([
   {
     id: 'bal_9_1',
     gameId: 'balance',
@@ -402,12 +418,12 @@ export const DATA_BALANCE_GRADE_9 = [
     ],
     coreExplanation: 'Phản ứng lên men rượu dưới tác dụng của enzyme (men rượu) chuyển hóa glucose thành ethylic alcohol và khí CO₂.',
   },
-];
+]);
 
 // ============================================================================
 // LỚP 10 (14 PT — 12 Oxi hóa – Khử Ch. 4 & Ch. 7 + 2 Phản ứng thường Ch. 7)
 // ============================================================================
-export const DATA_BALANCE_GRADE_10 = [
+export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
   {
     id: 'bal_10_1',
     gameId: 'balance',
@@ -1027,7 +1043,6 @@ export const DATA_BALANCE_GRADE_10 = [
     grade: 10,
     chapterId: 'k10_c7',
     chapter: 'Ch. 7: Nguyên tố nhóm VIIA (Halogen)',
-    lesson: 'k10_c7',
     isRedox: false,
     title: 'HF + SiO₂ → SiF₄ + H₂O (Ăn mòn thủy tinh)',
     reactants: [{ f: 'HF', a: { H: 1, F: 1 } }, { f: 'SiO₂', a: { Si: 1, O: 2 } }],
@@ -1045,7 +1060,6 @@ export const DATA_BALANCE_GRADE_10 = [
     grade: 10,
     chapterId: 'k10_c7',
     chapter: 'Ch. 7: Nguyên tố nhóm VIIA (Halogen)',
-    lesson: 'k10_c7',
     isRedox: false,
     title: 'AgNO₃ + BaCl₂ → AgCl + Ba(NO₃)₂',
     reactants: [{ f: 'AgNO₃', a: { Ag: 1, N: 1, O: 3 } }, { f: 'BaCl₂', a: { Ba: 1, Cl: 2 } }],
@@ -1056,12 +1070,12 @@ export const DATA_BALANCE_GRADE_10 = [
     ],
     coreExplanation: 'Phản ứng trao đổi dùng dung dịch AgNO₃ để nhận biết ion Cl⁻ trong dung dịch thông qua kết tủa trắng AgCl.',
   },
-];
+]);
 
 // ============================================================================
 // LỚP 11 (16 PT — 8 Oxi hóa – Khử Chương Nitrogen–Sulfur & Alkene + 8 Thường)
 // ============================================================================
-export const DATA_BALANCE_GRADE_11 = [
+export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
   // --- 8 PHẢN ỨNG OXI HÓA – KHỬ LỚP 11 ---
   {
     id: 'bal_11_r1',
@@ -1275,7 +1289,7 @@ export const DATA_BALANCE_GRADE_11 = [
       'S⁻² → S⁰ + 2e (nhân 2); S⁺⁴ + 4e → S⁰ (nhân 1) → đặt 2 H₂S và 1 SO₂.',
       'Tổng S ở vế trái = 2 + 1 = 3 → đặt 3 S và 2 H₂O.',
     ],
-    coreExplanation: 'Phản ứng tạo kết tủa vàng S (xử lý khí thải H₂S/SO₂ công nghiệp và hình thành mỏ lưu huỳnh tự nhiên quanh miệng núi lửa).',
+    coreExplanation: 'Phản ứng tạo kết tủa vàng S (xử lý khí thải H₂S/SO₂ công nghiệp và hình thành mỏ sulfur tự nhiên quanh miệng núi lửa).',
   },
   {
     id: 'bal_11_r5',
@@ -1641,12 +1655,12 @@ export const DATA_BALANCE_GRADE_11 = [
     ],
     coreExplanation: 'Carboxylic acid có tính acid mạnh hơn H₂CO₃ nên hòa tan được lớp cặn đá vôi CaCO₃ trong ấm đun nước tạo khí CO₂.',
   },
-];
+]);
 
 // ============================================================================
 // LỚP 12 (16 PT — 10 Oxi hóa – Khử Chương 5, 6, 7, 8 + 6 Hữu cơ/Nhiệt phân thường)
 // ============================================================================
-export const DATA_BALANCE_GRADE_12 = [
+export const DATA_BALANCE_GRADE_12 = normalizeBalanceList([
   // --- 10 PHẢN ỨNG OXI HÓA – KHỬ LỚP 12 ---
   {
     id: 'bal_12_r1',
@@ -2248,7 +2262,7 @@ export const DATA_BALANCE_GRADE_12 = [
     ],
     coreExplanation: 'Muối hydrogencarbonate (NaHCO₃) kém bền nhiệt, dễ bị phân hủy sinh khí CO₂ giúp làm nở bánh và là công đoạn cuối của quy trình Solvay.',
   },
-];
+]);
 
 export const DATA_BALANCE = [
   ...DATA_BALANCE_GRADE_8,

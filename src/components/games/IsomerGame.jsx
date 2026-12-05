@@ -18,6 +18,8 @@ import {
   Volume2,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import {
   playSound,
   getBondOrder,
@@ -27,6 +29,7 @@ import {
   getChapterLabel,
   renderHintSteps,
 } from '../../utils/helpers';
+import { sortItemsByCurriculum } from '../../data/curriculum';
 import { getLessonsByGrade, findLessonById } from '../../data/curriculumKNTT';
 import { speakEnglish } from '../shared/StructureView';
 import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
@@ -65,6 +68,7 @@ export default function IsomerGame({
   onScore,
   soundEnabled,
   teacherMode,
+  isTeacher = false,
   globalStreak,
   onResetFilter,
   lockedGrade = null,
@@ -183,14 +187,22 @@ export default function IsomerGame({
       .filter((grp) => grp.lessons.length > 0);
   }, [effectiveGrade, allowedGrades, items]);
 
-  // Lọc danh sách bài tập theo tầng 1 (khối) và tầng 2 (bài học)
-  const filteredItems = useMemo(() => {
-    return items.filter((it) => {
-      if (effectiveGrade !== 'all' && String(it.grade) !== effectiveGrade) return false;
-      if (localLesson !== 'all' && it.lesson !== localLesson) return false;
-      return true;
-    });
+  // Lọc danh sách bài tập theo tầng 1 (khối) và tầng 2 (bài học) rồi chuẩn hóa qua CurriculumFilterBar
+  const baseFilteredItems = useMemo(() => {
+    return sortItemsByCurriculum(
+      items.filter((it) => {
+        if (effectiveGrade !== 'all' && String(it.grade) !== effectiveGrade) return false;
+        if (localLesson !== 'all' && it.lesson !== localLesson) return false;
+        return true;
+      }),
+    );
   }, [items, effectiveGrade, localLesson]);
+
+  const {
+    filteredItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(baseFilteredItems, { gradeFilter: effectiveGrade });
 
   // Ở Tab 2 ưu tiên các bài có exactMatch hoặc tất cả bài đã lọc
   const activeList = useMemo(() => {
@@ -223,6 +235,7 @@ export default function IsomerGame({
     if (lockedGrade !== null && lockedGrade !== undefined) return;
     setLocalGrade(gId);
     setLocalLesson('all');
+    resetCurriculumFilter();
     if (onGradeChange) onGradeChange(gId);
     if (onLessonChange) onLessonChange('all');
     playSound('click', soundEnabled);
@@ -230,6 +243,7 @@ export default function IsomerGame({
 
   const handleTier2LessonSelect = (lId) => {
     setLocalLesson(lId);
+    resetCurriculumFilter();
     if (onLessonChange) onLessonChange(lId);
     playSound('click', soundEnabled);
   };
@@ -611,7 +625,7 @@ export default function IsomerGame({
       if (!scoredNamedIds.has(ch.id)) {
         setScoredNamedIds((prev) => new Set(prev).add(ch.id));
         setLocalScore((s) => s + 25);
-        onScore(25, true);
+        onScore(25, true, { id: ch.id, topic: ch.substanceName || ch.title, title: ch.title });
       }
       return setMsg({
         ok: true,
@@ -629,7 +643,7 @@ export default function IsomerGame({
     if (!scoredSigs.has(scoreKey)) {
       setScoredSigs((prev) => new Set(prev).add(scoreKey));
       setLocalScore((s) => s + 20);
-      onScore(20, true);
+      onScore(20, true, { id: scoreKey, topic: `${ch.formula} (${ch.title})`, title: ch.title });
     }
     const nf = [...found, { sig }];
     setFound(nf);
@@ -805,6 +819,9 @@ export default function IsomerGame({
           </div>
         </div>
       )}
+      {activeTab !== 'sandbox' && (
+        <CurriculumFilterBar {...filterProps} title="Lọc nhanh bài học & độ khó (SGK KNTT)" className="pt-2 border-t border-slate-100 rounded-xl shadow-none border-0 p-0 sm:p-0" />
+      )}
     </div>
   );
 
@@ -841,7 +858,7 @@ export default function IsomerGame({
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={() => handleTier2LessonSelect('all')}
+              onClick={() => { handleTier2LessonSelect('all'); resetCurriculumFilter(); }}
               className="bg-[#1B263B] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
             >
               Xem tất cả bài học
@@ -895,6 +912,15 @@ export default function IsomerGame({
   return (
     <div className="space-y-4">
       {renderTopControls()}
+
+      <QuickCustomQuestionBar
+        gameId="isomer"
+        gameTitle="CTCT & Đồng phân"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={onScore}
+        soundEnabled={soundEnabled}
+      />
 
       <GameHUD
         label={`Lớp ${ch.grade} • ${lessonMeta ? `${lessonMeta.code}: ${lessonMeta.title}` : getChapterLabel(ch.grade, ch.chapterId)}`}

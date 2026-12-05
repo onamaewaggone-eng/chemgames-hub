@@ -135,7 +135,7 @@ export default function BondComparisonPanel({
       if (!alreadySolved) {
         if (onMarkSolved) onMarkSolved(currentQ.id);
         else setInternalSolvedIds(prev => new Set(prev).add(currentQ.id));
-        if (onScore) onScore(15, true);
+        if (onScore) onScore(15, true, { id: currentQ.id, topic: currentQ.tag || currentQ.metric, title: currentQ.tag });
       }
       setShowProof(true);
       setFeedback({
@@ -146,7 +146,7 @@ export default function BondComparisonPanel({
       });
     } else {
       playSound('wrong', soundEnabled);
-      if (onScore) onScore(0, false);
+      if (onScore) onScore(0, false, { id: currentQ.id, topic: currentQ.tag || currentQ.metric, title: currentQ.tag });
       setFeedback({
         ok: false,
         showMisconception: Boolean(currentQ.misconception),

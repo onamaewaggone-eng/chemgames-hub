@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Check, ArrowRight, Eye, FlaskConical } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer } from '../../utils/helpers';
 
 /* ---------- GAME 10: PHÒNG LAB NHẬN BIẾT & THUỐC THỬ (LỚP 9–12) ---------- */
@@ -59,7 +61,13 @@ function TestTubeSVG({ tube, reacted }) {
   );
 }
 
-export default function LabGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
+export default function LabGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+  const {
+    filteredItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter });
+
   const [idx, setIdx] = useState(0);
   const [pickedReagent, setPickedReagent] = useState('');
   const [phenomMap, setPhenomMap] = useState({});
@@ -69,15 +77,19 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
 
+  const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
   useEffect(() => {
     setIdx(0); setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null);
-  }, [items.length]);
+  }, [filterKey]);
 
-  const lab = items[idx % Math.max(1, items.length)];
-  if (!lab) return <EmptyFilterState onReset={onResetFilter} />;
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
+
+  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
+  const lab = filteredItems[safeIdx];
 
   const jump = (i) => {
-    setIdx(i); setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null);
+    const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
+    setIdx(nextIdx); setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null);
   };
 
   const handleCheck = () => {
@@ -86,7 +98,7 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
       return setResult({ ok: false, msg: 'Bước 1: Hãy chọn 1 thuốc thử phù hợp trước!' });
     }
     if (pickedReagent !== lab.correctReagent) {
-      playSound('wrong', soundEnabled); onScore(0, false);
+      playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
       return setResult({ ok: false, msg: `Thuốc thử "${pickedReagent}" chưa phân biệt rõ ràng các ống nghiệm này. Hãy chọn thuốc thử khác!` });
     }
     const allChosen = lab.tubes.every(t => phenomMap[t.substance]);
@@ -102,14 +114,14 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
       if (!alreadyScored) {
         setScoredIds(prev => new Set(prev).add(lab.id));
         setLocalScore(s => s + 20);
-        onScore(20, true);
+        onScore(20, true, { id: lab.id, topic: lab.title, title: lab.title });
       }
       setResult({
         ok: true,
         msg: `Thí nghiệm thành công rực rỡ! Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
       });
     } else {
-      playSound('wrong', soundEnabled); onScore(0, false);
+      playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
       setResult({ ok: false, msg: 'Đúng thuốc thử nhưng có ống nghiệm ghép sai hiện tượng — quan sát hình ảnh phản ứng trên ống nghiệm và sửa lại!' });
     }
   };
@@ -127,20 +139,37 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
   return (
     <div className="space-y-4">
       <GameHUD
-        label={`Phòng Lab Nhận biết • Lớp ${lab.grade}`}
-        title={`Thí nghiệm #${(idx % items.length) + 1} / ${items.length}`}
-        subtitle={lab.title}
+        label={lab ? `Phòng Lab Nhận biết • Lớp ${lab.grade}` : 'Phòng Lab Nhận biết'}
+        title={filteredItems.length ? `Thí nghiệm #${safeIdx + 1} / ${filteredItems.length}` : '0 thí nghiệm'}
+        subtitle={lab ? lab.title : 'Chọn bài học'}
         timer={timer} score={localScore} streak={globalStreak}
         selector={
-          <button onClick={() => jump((idx + 1) % items.length)} className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
-            Bài tiếp <ArrowRight className="w-4 h-4" />
-          </button>
+          filteredItems.length > 0 && (
+            <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
+              Bài tiếp <ArrowRight className="w-4 h-4" />
+            </button>
+          )
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={items} currentIndex={idx % items.length} onSelectIndex={jump} currentItem={lab} />
+      <CurriculumFilterBar {...filterProps} />
 
-      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
+      <QuickCustomQuestionBar
+        gameId="lab"
+        gameTitle="Lab Nhận biết & Thuốc thử"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={onScore}
+        soundEnabled={soundEnabled}
+      />
+
+      {!lab ? (
+        <EmptyFilterState onReset={resetCurriculumFilter} />
+      ) : (
+        <>
+          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={lab} />
+
+          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B]">{lab.prompt}</h3>
           <button onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
@@ -211,7 +240,9 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, glo
             {result.ok && <div className="text-xs"><b>Giải thích bản chất:</b> {lab.coreExplanation}</div>}
           </div>
         )}
-      </div>
+          </div>
+        </>
+      )}
 
       <QuickGuideCard steps={[
         'Bước 1 chọn thuốc thử duy nhất phân biệt được cả 2–3 ống nghiệm, Bước 2 chọn hiện tượng tương ứng bên dưới từng ống nghiệm.',

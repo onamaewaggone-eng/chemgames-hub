@@ -1,10 +1,103 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Check, ArrowRight, Eye } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer } from '../../utils/helpers';
 
+/**
+ * Phát hiện lỗi sai nhận thức (misconceptions) theo từng chế độ trong ElectroEqGame:
+ * Le Chatelier (xúc tác/chất rắn), Brønsted–Lowry & pH (×2 H⁺, 14−pOH), Pin Galvani, Điện phân, Phức chất.
+ */
+export function detectElectroEqMisconception(item, state = {}) {
+  if (!item) return null;
+  const {
+    shiftPick, abQ1, abQ2,
+    galAnode, galCathode, galFlow, galEPin,
+    elCat, elAn,
+    cxCentral, cxLigand, cxGeom,
+  } = state;
+
+  if (item.mode === 'lechatelier' && shiftPick && shiftPick !== item.correctShift) {
+    if (item.correctShift === 'none') {
+      return '⚠️ Chất xúc tác và chất rắn nguyên chất (C(s), CaCO₃(s)...) KHÔNG xuất hiện trong Kc nên KHÔNG làm chuyển dịch cân bằng!';
+    }
+    const txt = `${item.action || ''} ${item.enthalpy || ''}`;
+    if (/nhiệt|TĂNG nhiệt|GIẢM nhiệt|ΔᵣH/i.test(txt)) {
+      return '⚠️ Quy tắc Le Chatelier với nhiệt độ: Tăng T đẩy cân bằng theo chiều THU nhiệt (ΔᵣH > 0); Giảm T đẩy theo chiều TỎA nhiệt (ΔᵣH < 0).';
+    }
+    if (/áp suất/i.test(txt)) {
+      return '⚠️ Quy tắc áp suất: Tăng P đẩy cân bằng về phía có TỔNG SỐ MOL KHÍ NHỎ HƠN (không tính chất rắn/lỏng nguyên chất).';
+    }
+    return '⚠️ Khi thêm một chất tan/khí vào hệ, cân bằng dịch chuyển theo chiều LÀM GIẢM bớt lượng chất vừa thêm.';
+  }
+
+  if (item.mode === 'acidbase') {
+    if (abQ1 !== null && abQ1 !== item.q1Ans) {
+      if (/H₂SO₄|Ba\(OH\)₂|Ca\(OH\)₂/i.test(item.equation || '')) {
+        return '⚠️ Bẫy nấc điện li: H₂SO₄ phân li 2 ion H⁺ (và Ba(OH)₂ tạo 2 ion OH⁻) nên phải nhân 2 trước khi tính pH!';
+      }
+      return '⚠️ Theo Brønsted–Lowry: Acid là chất/ion NHƯỜNG proton H⁺, còn Base là chất/ion NHẬN proton H⁺.';
+    }
+    if (abQ2 !== null && abQ2 !== item.q2Ans) {
+      const hintAll = (item.stepByStepHint || []).join(' ');
+      if (/pOH|14\s*[-−]/i.test(hintAll)) {
+        return '⚠️ Coi chừng nhầm pOH thành pH! Dung dịch có môi trường kiềm (dư OH⁻) luôn phải lấy pH = 14 − pOH.';
+      }
+      if (/pha loãng/i.test(item.title || '')) {
+        return '⚠️ Thang pH là thang logarit thập phân: pha loãng acid mạnh 10 lần làm pH tăng đúng 1 đơn vị (tiến dần về 7).';
+      }
+      return '⚠️ Hãy đối chiếu lại giá trị pH đặc trưng của môi trường (acid pH < 7, trung tính pH = 7, kiềm pH > 7).';
+    }
+  }
+
+  if (item.mode === 'galvanic') {
+    if (galAnode === item.correctCathode || galCathode === item.correctAnode) {
+      return '⚠️ Ngược cực Pin Galvani! Cặp oxi hóa–khử có thế điện cực chuẩn E° NHỎ hơn luôn là CỰC ÂM — Anode (-) (xảy ra oxi hóa); E° lớn hơn là CỰC DƯƠNG — Cathode (+).';
+    }
+    if (galFlow && galFlow !== item.correctFlow) {
+      return '⚠️ Dòng electron ở mạch ngoài luôn di chuyển từ cực âm ANODE (-) sang cực dương CATHODE (+).';
+    }
+    if (galEPin && galEPin !== item.correctEPin) {
+      return '⚠️ Lỗi tính E°pin = E°(+) − E°(−): nhớ lấy thế cực dương trừ thế cực âm (trừ số âm thành phép CỘNG, E°pin luôn dương và KHÔNG nhân hệ số cân bằng!).';
+    }
+  }
+
+  if (item.mode === 'electrolysis') {
+    if (/nóng chảy/i.test(item.title || '') && elCat && elCat !== item.correctCathode) {
+      return '⚠️ Đây là điện phân NÓNG CHẢY (không có nước) nên cation kim loại mạnh (Na⁺, Al³⁺) bị khử trực tiếp thành kim loại ở Cathode (-)!';
+    }
+    if (elCat && elCat !== item.correctCathode) {
+      return '⚠️ Quy tắc tại Cathode (-): Cation kim loại sau Al (Cu²⁺, Ag⁺) bị khử trước; cation nhóm IA/IIA/Al³⁺ không điện phân trong nước nên H₂O bị khử sinh H₂↑ + OH⁻.';
+    }
+    if (elAn && elAn !== item.correctAnode) {
+      return '⚠️ Quy tắc tại Anode (+): Ion Cl⁻, Br⁻ nhường e dễ hơn H₂O để tạo Cl₂/Br₂; anion gốc acid có oxygen (SO₄²⁻, NO₃⁻) không bị điện phân nên H₂O nhường e sinh O₂↑ + H⁺.';
+    }
+  }
+
+  if (item.mode === 'complex') {
+    if (cxCentral && cxCentral !== item.correctCentral) {
+      return '⚠️ Nguyên tử trung tâm nằm đầu trong ngoặc vuông [...] là cation kim loại chuyển tiếp (nhớ cân bằng điện tích với các phối tử âm để xác định đúng số oxi hóa).';
+    }
+    if (cxLigand && cxLigand !== item.correctLigand) {
+      return '⚠️ Phối tử (Ligand) là toàn bộ các phân tử/anion liên kết cho–nhận bên TRONG ngoặc vuông [...] quanh nguyên tử trung tâm.';
+    }
+    if (cxGeom && cxGeom !== item.correctGeom) {
+      return '⚠️ Phân biệt hình học phức chất chuẩn KNTT: số phối trí 2 → Đường thẳng; 4 → Tứ diện (phổ biến với Cl⁻) hoặc Vuông phẳng (Pt²⁺); 6 → Bát diện.';
+    }
+  }
+
+  return null;
+}
+
 /* ---------- GAME 11: MÔ PHỎNG CÂN BẰNG (11) & PIN ĐIỆN – ĐIỆN PHÂN – PHỨC CHẤT (12) ---------- */
-export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
+export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+  const {
+    filteredItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter });
+
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
@@ -33,11 +126,19 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
     setFeedback(null);
   };
 
-  useEffect(() => { setIdx(0); resetLocal(); }, [items.length]);
-  const item = items[idx % Math.max(1, items.length)];
-  if (!item) return <EmptyFilterState onReset={onResetFilter} />;
+  const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+  useEffect(() => { setIdx(0); resetLocal(); }, [filterKey]);
 
-  const jump = (i) => { setIdx(i); resetLocal(); };
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
+
+  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
+  const item = filteredItems[safeIdx];
+
+  const jump = (i) => {
+    const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
+    setIdx(nextIdx);
+    resetLocal();
+  };
 
   const handleCheck = () => {
     let ok = false;
@@ -59,7 +160,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       if (!alreadyScored) {
         setScoredIds(prev => new Set(prev).add(item.id));
         setLocalScore(s => s + 20);
-        onScore(20, true);
+        onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
@@ -67,8 +168,18 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false);
-      setFeedback({ ok: false, msg: 'Có ít nhất 1 lựa chọn chưa đúng — kiểm tra lại hoặc bật Chế độ GV xem Gợi ý từng bước!' });
+      const misconception = detectElectroEqMisconception(item, {
+        shiftPick, abQ1, abQ2,
+        galAnode, galCathode, galFlow, galEPin,
+        elCat, elAn,
+        cxCentral, cxLigand, cxGeom,
+      });
+      onScore(0, false, { id: item.id, topic: item.title, title: item.title, misconception });
+      setFeedback({
+        ok: false,
+        misconception,
+        msg: 'Có ít nhất 1 lựa chọn chưa đúng — kiểm tra lại hoặc bật Chế độ GV xem Gợi ý từng bước!',
+      });
     }
   };
 
@@ -95,21 +206,38 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   return (
     <div className="space-y-4">
       <GameHUD
-        label={modeLabelMap[item.mode]}
-        title={`Bài #${(idx % items.length) + 1} / ${items.length}`}
-        subtitle={item.title}
+        label={item ? modeLabelMap[item.mode] : 'Cân bằng & Pin – Điện phân'}
+        title={filteredItems.length ? `Bài #${safeIdx + 1} / ${filteredItems.length}` : '0 bài'}
+        subtitle={item ? item.title : 'Chọn bài học'}
         timer={timer} score={localScore} streak={globalStreak}
         selector={
-          <div className="flex gap-1.5">
-            <select value={idx % items.length} onChange={(e) => jump(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer max-w-[200px]">
-              {items.map((it, i) => <option key={it.id} value={i} className="text-slate-900">#{i + 1} [L{it.grade}] {it.title}</option>)}
-            </select>
-            <button onClick={() => jump((idx + 1) % items.length)} className="bg-[#E84A27] text-white p-2 rounded-xl cursor-pointer"><ArrowRight className="w-4 h-4" /></button>
-          </div>
+          filteredItems.length > 0 && (
+            <div className="flex gap-1.5">
+              <select value={safeIdx} onChange={(e) => jump(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer max-w-[200px]">
+                {filteredItems.map((it, i) => <option key={it.id} value={i} className="text-slate-900">#{i + 1} [L{it.grade}] {it.title}</option>)}
+              </select>
+              <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white p-2 rounded-xl cursor-pointer"><ArrowRight className="w-4 h-4" /></button>
+            </div>
+          )
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={items} currentIndex={idx % items.length} onSelectIndex={jump} currentItem={item} />
+      <CurriculumFilterBar {...filterProps} />
+
+      <QuickCustomQuestionBar
+        gameId="electro_eq"
+        gameTitle="Cân bằng & Pin – Điện phân"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={onScore}
+        soundEnabled={soundEnabled}
+      />
+
+      {!item ? (
+        <EmptyFilterState onReset={resetCurriculumFilter} />
+      ) : (
+        <>
+          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={item} />
 
       {/* MODE 1: LE CHATELIER (LỚP 11) */}
       {item.mode === 'lechatelier' && (
@@ -315,15 +443,19 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               <svg viewBox="0 0 240 190" className="w-full max-w-[230px] h-auto">
                 {item.shape === 'octahedral' ? (
                   <g>
-                    {[[120,25],[120,165],[45,75],[195,75],[55,125],[185,125]].map(([lx, ly], k) => (
-                      <g key={k}>
-                        <line x1={lx} y1={ly} x2={120} y2={95} stroke="#2563EB" strokeWidth="2.5" strokeDasharray={k >= 2 && k <= 3 ? '4 3' : undefined} />
-                        <circle cx={lx} cy={ly} r={16} fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
-                        <text x={lx} y={ly + 4} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1E3A8A">H₂O</text>
-                      </g>
-                    ))}
+                    {[[120,25],[120,165],[45,75],[195,75],[55,125],[185,125]].map(([lx, ly], k) => {
+                      const lbl = item.ligandLabels?.[k] || 'H₂O';
+                      const isAmmonia = lbl === 'NH₃';
+                      return (
+                        <g key={k}>
+                          <line x1={lx} y1={ly} x2={120} y2={95} stroke={isAmmonia ? '#4338CA' : '#2563EB'} strokeWidth="2.5" strokeDasharray={k >= 2 && k <= 3 ? '4 3' : undefined} />
+                          <circle cx={lx} cy={ly} r={16} fill={isAmmonia ? '#E0E7FF' : '#DBEAFE'} stroke={isAmmonia ? '#4338CA' : '#2563EB'} strokeWidth="1.8" />
+                          <text x={lx} y={ly + 4} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={isAmmonia ? '#312E81' : '#1E3A8A'}>{lbl}</text>
+                        </g>
+                      );
+                    })}
                     <circle cx="120" cy="95" r="22" fill={item.colorHex} />
-                    <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Cu²⁺</text>
+                    <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">{item.centerLabel || 'Cu²⁺'}</text>
                   </g>
                 ) : item.shape === 'tetrahedral' ? (
                   <g>
@@ -403,14 +535,21 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         <button onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"><Check className="w-4 h-4" /> Kiểm tra</button>
         <button onClick={resetLocal} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Làm lại</button>
         <button onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"><Eye className="w-4 h-4" /> Đáp án mẫu</button>
-        <button onClick={() => jump((idx + 1) % items.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">Bài tiếp <ArrowRight className="w-4 h-4" /></button>
+        <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">Bài tiếp <ArrowRight className="w-4 h-4" /></button>
       </div>
 
       {feedback && (
-        <div className={`rounded-2xl p-4 border text-sm space-y-1 ${feedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
+        <div className={`rounded-2xl p-4 border text-sm space-y-1.5 ${feedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
           <div className="font-bold">{feedback.msg}</div>
+          {!feedback.ok && feedback.misconception && (
+            <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed">
+              {feedback.misconception}
+            </div>
+          )}
           {feedback.ok && <div className="text-xs"><b>Giải thích bản chất:</b> {item.coreExplanation}</div>}
         </div>
+      )}
+        </>
       )}
 
       <QuickGuideCard steps={[

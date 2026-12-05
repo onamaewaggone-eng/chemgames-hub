@@ -170,6 +170,23 @@ export const VSEPR_QUICK_TABLE = [
   },
 ];
 
+function inferHybridizationDifficulty(item) {
+  if (Number.isInteger(item.difficulty)) return item.difficulty;
+  if (item.mode === 'collision') {
+    if (item.subCategory === 'col_ss' || item.subCategory === 'col_sp') return 1;
+    if (item.subCategory === 'col_pp_sigma') return 2;
+    return 3;
+  }
+  if (item.mode === 'count') return item.subCategory === 'cnt_org' ? 4 : 2;
+  if (item.mode === 'blender') {
+    if (item.targetAtom && item.targetAtom.includes('số')) return 4;
+    if (item.subCategory === 'blend_sp') return 2;
+    return 3;
+  }
+  if (item.mode === 'vsepr') return (item.lonePairs || 0) >= 1 ? 5 : 4;
+  return 3;
+}
+
 export const DATA_HYBRIDIZATION = [
   // ==================== DẠNG 1: MÁY VA CHẠM ORBITAL (17 bài) ====================
   // --- 1A. Xen phủ s – s (3 bài) ---
@@ -1572,4 +1589,4 @@ export const DATA_HYBRIDIZATION = [
     ],
     coreExplanation: 'Khác với NH₃ (chóp tam giác, 107°), ion NH₄⁺ không còn cặp electron tự do nên 4 liên kết N–H đẩy nhau hoàn toàn đối xứng thành tứ diện đều (109,5°).',
   },
-];
+].map((it) => ({ ...it, difficulty: inferHybridizationDifficulty(it) }));

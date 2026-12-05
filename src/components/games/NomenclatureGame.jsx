@@ -4,9 +4,12 @@ import {
   BookOpen, Lightbulb, AlertTriangle, GraduationCap, Sparkles, LayoutGrid,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { StructureView, StructureZoomModal, speakEnglish } from '../shared/StructureView';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { DATA_NOMENCLATURE, NOMENCLATURE_GROUPS } from '../../data/nomenclatureData';
+import { sortItemsByCurriculum, getLessonOrder } from '../../data/curriculum';
+import { useReportWorksheetItems } from '../../utils/worksheetContext';
 import {
   NOMENCLATURE_LESSONS,
   LESSON_GRADES,
@@ -239,6 +242,7 @@ function LearnRulesPanel({
                           onClick={() => speakEnglish(ex.name)}
                           className="p-2 rounded-xl bg-white hover:bg-[#1B263B] hover:text-white text-[#1B263B] border border-slate-200 shadow-2xs shrink-0 transition cursor-pointer"
                           title={`Nghe phát âm: ${ex.name}`}
+                          aria-label={`Nghe phát âm tiếng Anh: ${ex.name}`}
                         >
                           <Volume2 className="w-4 h-4" />
                         </button>
@@ -372,6 +376,7 @@ function MiniDrawBoard({ item, onResult, soundEnabled }) {
           onClick={() => speakEnglish(item.answer)}
           className="p-2 rounded-xl bg-white hover:bg-[#1B263B] hover:text-white text-[#1B263B] border border-indigo-200 cursor-pointer"
           title="Nghe phát âm"
+          aria-label={`Nghe phát âm: ${item.answer}`}
         >
           <Volume2 className="w-4 h-4" />
         </button>
@@ -518,6 +523,7 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
                   onClick={() => speakEnglish(it.answer)}
                   className="mr-2 p-2 rounded-lg hover:bg-white text-slate-600 cursor-pointer shrink-0"
                   title="Nghe phát âm"
+                  aria-label={`Nghe phát âm: ${it.answer}`}
                 >
                   <Volume2 className="w-4 h-4" />
                 </button>
@@ -544,12 +550,17 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
 
 /* ---------- COMPONENT CHÍNH: GAME 5 DANH PHÁP HÓA HỌC ---------- */
 export default function NomenclatureGame({
-  items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter, onBackHome, gradeFilter = 'all', lockedGrade = null, allowedGrades = [8, 9, 10, 11, 12],
+  items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, onBackHome, gradeFilter = 'all', lockedGrade = null, allowedGrades = [8, 9, 10, 11, 12],
 }) {
   const availableGroups = useMemo(() => {
     const topicSet = new Set(items.map(i => i.topicId));
     return NOMENCLATURE_GROUPS
-      .map(g => ({ ...g, topics: g.topics.filter(t => topicSet.has(t.id)) }))
+      .map(g => ({
+        ...g,
+        topics: g.topics
+          .filter(t => topicSet.has(t.id))
+          .sort((a, b) => getLessonOrder(a.id) - getLessonOrder(b.id)),
+      }))
       .filter(g => g.topics.length > 0);
   }, [items]);
 
@@ -610,23 +621,31 @@ export default function NomenclatureGame({
   }, [openDropdown]);
 
   useEffect(() => {
-    setSelectedTopics(allTopicIds);
+    setSelectedTopics(prev => {
+      const valid = prev.filter(id => allTopicIds.includes(id));
+      return valid.length === 0 ? allTopicIds : valid;
+    });
+  }, [allTopicIds.join(',')]);
+
+  useEffect(() => {
     setActiveLessonId(defaultLessonForGrade);
     setIdx(0);
     setChips([]);
     setTyped('');
     setShowSol(false);
     setRes(null);
-  }, [allTopicIds.join(','), defaultLessonForGrade]);
+  }, [defaultLessonForGrade]);
 
   const filteredPool = useMemo(() => {
-    const base = items.filter(it => selectedTopics.includes(it.topicId));
+    const base = sortItemsByCurriculum(items.filter(it => selectedTopics.includes(it.topicId)));
     if (activeMode === 'draw') {
       const drawable = base.filter(it => Boolean(it.drawSpec));
       return drawable.length > 0 ? drawable : base;
     }
     return base;
   }, [items, selectedTopics, activeMode]);
+
+  useReportWorksheetItems(filteredPool);
 
   if (items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
@@ -673,16 +692,72 @@ export default function NomenclatureGame({
     playSound('click', soundEnabled);
   };
 
-  if (showSetup) {
-    const modeSummary = selectedModes.length === PLAY_MODES.length
-      ? 'Tất cả'
-      : PLAY_MODES.filter(m => selectedModes.includes(m.id)).map(m => m.label).join(', ');
-    const topicSummary = selectedTopics.length === allTopicIds.length
-      ? 'Tất cả'
-      : `Đã chọn ${selectedTopics.length}/${allTopicIds.length} phần`;
+  const modeSummary = selectedModes.length === PLAY_MODES.length
+    ? 'Tất cả'
+    : PLAY_MODES.filter(m => selectedModes.includes(m.id)).map(m => m.label).join(', ');
+  const topicSummary = selectedTopics.length === allTopicIds.length
+    ? 'Tất cả'
+    : `Đã chọn ${selectedTopics.length}/${allTopicIds.length} phần`;
 
-    return (
-      <>
+  const safeIdx = filteredPool.length > 0 ? Math.min(idx, filteredPool.length - 1) : 0;
+  const q = filteredPool[safeIdx];
+
+  const guess = activeMode === 'chips' ? chips.join('') : typed;
+  const jump = (i) => {
+    const clamped = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredPool.length - 1)));
+    setIdx(clamped);
+    setChips([]);
+    setTyped('');
+    setShowSol(false);
+    setRes(null);
+  };
+
+  const handleCheck = () => {
+    if (!q) return;
+    const normGuess = normalizeName(guess);
+    const validList = [q.answer, ...(q.altAnswers || [])].map(normalizeName);
+    if (validList.includes(normGuess)) {
+      playSound('correct', soundEnabled);
+      const alreadyScored = scoredIds.has(q.id);
+      if (!alreadyScored) {
+        setScoredIds(prev => new Set(prev).add(q.id));
+        setLocalScore(s => s + 20);
+        onScore(20, true, { id: q.id, topic: q.title, title: q.title });
+      }
+      setRes({
+        ok: true,
+        msg: alreadyScored
+          ? `Chính xác! Tên chuẩn: "${q.answer}". (Đã ghi nhận điểm câu này)`
+          : `Chính xác! Tên chuẩn: "${q.answer}". (+20 điểm)`,
+      });
+      setShowSol(true);
+    } else {
+      playSound('wrong', soundEnabled);
+      onScore(0, false, { id: q.id, topic: q.title, title: q.title });
+      const matchedMisconception = (q.misconceptions || []).find(
+        (m) => normalizeName(m.pattern) === normGuess
+      );
+      setRes({
+        ok: false,
+        msg: matchedMisconception
+          ? matchedMisconception.feedback
+          : `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại!`,
+      });
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <QuickCustomQuestionBar
+        gameId="nomenclature"
+        gameTitle="Danh pháp hóa học"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={onScore}
+        soundEnabled={soundEnabled}
+      />
+
+      {showSetup ? (
         <div className="max-w-4xl mx-auto bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-lg space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -824,48 +899,13 @@ export default function NomenclatureGame({
             </div>
           )}
         </div>
-
-        <StructureZoomModal data={zoomData} onClose={() => setZoomData(null)} soundEnabled={soundEnabled} />
-      </>
-    );
-  }
-
-  const q = filteredPool[idx % Math.max(1, filteredPool.length)];
-  if (!q) return <EmptyFilterState onReset={() => { setSetupTab('quiz'); setShowSetup(true); }} />;
-
-  const guess = activeMode === 'chips' ? chips.join('') : typed;
-  const jump = (i) => { setIdx(i); setChips([]); setTyped(''); setShowSol(false); setRes(null); };
-
-  const handleCheck = () => {
-    const normGuess = normalizeName(guess);
-    const validList = [q.answer, ...(q.altAnswers || [])].map(normalizeName);
-    if (validList.includes(normGuess)) {
-      playSound('correct', soundEnabled);
-      const alreadyScored = scoredIds.has(q.id);
-      if (!alreadyScored) {
-        setScoredIds(prev => new Set(prev).add(q.id));
-        setLocalScore(s => s + 20);
-        onScore(20, true);
-      }
-      setRes({
-        ok: true,
-        msg: alreadyScored
-          ? `Chính xác! Tên chuẩn: "${q.answer}". (Đã ghi nhận điểm câu này)`
-          : `Chính xác! Tên chuẩn: "${q.answer}". (+20 điểm)`,
-      });
-      setShowSol(true);
-    } else {
-      playSound('wrong', soundEnabled);
-      onScore(0, false);
-      setRes({ ok: false, msg: `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại!` });
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <GameHUD
-        label={`Lớp ${q.grade} • ${getChapterLabel(q.grade, q.chapterId)}`}
-        title={activeMode === 'match' ? `Ghép cặp (${filteredPool.length} chất)` : `Chất #${(idx % filteredPool.length) + 1} / ${filteredPool.length}`}
+      ) : !q ? (
+        <EmptyFilterState onReset={() => { setSetupTab('quiz'); setShowSetup(true); }} />
+      ) : (
+        <>
+          <GameHUD
+            label={`Lớp ${q.grade} • ${getChapterLabel(q.grade, q.chapterId)}`}
+        title={activeMode === 'match' ? `Ghép cặp (${filteredPool.length} chất)` : `Chất #${safeIdx + 1} / ${filteredPool.length}`}
         timer={timer} score={localScore} streak={globalStreak}
         selector={
           <div className="flex flex-wrap gap-1.5">
@@ -896,7 +936,7 @@ export default function NomenclatureGame({
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={filteredPool} currentIndex={idx % filteredPool.length} onSelectIndex={jump} currentItem={q} />
+      <TeacherPanel enabled={teacherMode} items={filteredPool} currentIndex={safeIdx} onSelectIndex={jump} currentItem={q} />
 
       {activeMode === 'match' ? (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
@@ -904,14 +944,16 @@ export default function NomenclatureGame({
             pool={filteredPool}
             soundEnabled={soundEnabled}
             onPairScore={(pts, ok, itemId) => {
+              const matchedItem = itemId ? filteredPool.find(p => p.id === itemId) : null;
+              const pairMeta = itemId ? { id: `match:${itemId}`, topic: matchedItem?.title || q.title, title: matchedItem?.title || q.title } : null;
               if (ok) {
                 if (itemId && !scoredMatchIds.has(itemId)) {
                   setScoredMatchIds(prev => new Set(prev).add(itemId));
                   setLocalScore(s => s + pts);
-                  onScore(pts, true);
+                  onScore(pts, true, pairMeta);
                 }
               } else {
-                onScore(pts, false);
+                onScore(pts, false, pairMeta);
               }
             }}
           />
@@ -930,7 +972,7 @@ export default function NomenclatureGame({
                   if (!alreadyScored) {
                     setScoredIds(prev => new Set(prev).add(drawKey));
                     setLocalScore(s => s + 25);
-                    onScore(25, true);
+                    onScore(25, true, { id: drawKey, topic: q.title, title: q.title });
                   }
                   setShowSol(true);
                   setRes({
@@ -938,7 +980,7 @@ export default function NomenclatureGame({
                     msg: alreadyScored ? `${msg.replace(' (+25 điểm)', '')} (Đã ghi nhận điểm câu này)` : msg,
                   });
                 } else {
-                  onScore(0, false);
+                  onScore(0, false, { id: drawKey, topic: q.title, title: q.title });
                   setRes({ ok, msg });
                 }
               }}
@@ -949,7 +991,7 @@ export default function NomenclatureGame({
             </div>
           )}
           <div className="flex justify-end">
-            <button onClick={() => jump((idx + 1) % filteredPool.length)} className="bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
+            <button onClick={() => jump((safeIdx + 1) % filteredPool.length)} className="bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
               Câu tiếp <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -974,6 +1016,7 @@ export default function NomenclatureGame({
                 disabled={quizZoom <= 75}
                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
                 title="Thu nhỏ CTCT"
+                aria-label="Thu nhỏ công thức cấu tạo"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -982,6 +1025,7 @@ export default function NomenclatureGame({
                 onClick={() => { setQuizZoom(100); playSound('click', soundEnabled); }}
                 className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-slate-700 tabular-nums cursor-pointer"
                 title="Đặt lại 100%"
+                aria-label="Đặt lại thu phóng công thức 100%"
               >
                 {quizZoom}%
               </button>
@@ -991,6 +1035,7 @@ export default function NomenclatureGame({
                 disabled={quizZoom >= 175}
                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
                 title="Phóng to CTCT"
+                aria-label="Phóng to công thức cấu tạo"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -1047,7 +1092,7 @@ export default function NomenclatureGame({
                     </button>
                   ))}
                   {chips.length > 0 && (
-                    <button onClick={() => setChips([])} className="ml-auto text-xs text-slate-400 hover:text-red-500 p-1 cursor-pointer" title="Xóa hết">
+                    <button onClick={() => setChips([])} className="ml-auto text-xs text-slate-400 hover:text-red-500 p-1 cursor-pointer" title="Xóa hết" aria-label="Xóa toàn bộ thẻ đã ghép">
                       <X className="w-4 h-4" />
                     </button>
                   )}
@@ -1081,7 +1126,7 @@ export default function NomenclatureGame({
               <button onClick={() => speakEnglish(q.answer)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5" title="Nghe phát âm tiếng Anh">
                 <Volume2 className="w-4 h-4" /> Đọc tên
               </button>
-              <button onClick={() => jump((idx + 1) % filteredPool.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
+              <button onClick={() => jump((safeIdx + 1) % filteredPool.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
                 Câu tiếp <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1108,10 +1153,12 @@ export default function NomenclatureGame({
         </>
       )}
 
-      <QuickGuideCard steps={[
-        'Bấm vào hình CTCT hoặc nút +/- để phóng to / thu nhỏ sắc nét ở cả phần Học quy tắc lẫn phần Vào thi.',
-        'Bấm nút "Quy tắc" màu tím bất cứ lúc nào để mở lại bài giảng kèm loa phát âm của đúng lớp đang làm.'
-      ]} />
+          <QuickGuideCard steps={[
+            'Bấm vào hình CTCT hoặc nút +/- để phóng to / thu nhỏ sắc nét ở cả phần Học quy tắc lẫn phần Vào thi.',
+            'Bấm nút "Quy tắc" màu tím bất cứ lúc nào để mở lại bài giảng kèm loa phát âm của đúng lớp đang làm.'
+          ]} />
+        </>
+      )}
 
       <StructureZoomModal data={zoomData} onClose={() => setZoomData(null)} soundEnabled={soundEnabled} />
     </div>

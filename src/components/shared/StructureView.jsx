@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { Eye, Volume2, Plus, Minus, RotateCcw, X } from '../Icons';
+import { useAccessibleModal } from './ModalShell';
 import { playSound } from '../../utils/helpers';
 
 /* ---------- CHUẨN HÓA TÊN HÓA HỌC ĐỂ ĐỌC PHÁT ÂM TIẾNG ANH CHUẨN ---------- */
@@ -484,20 +485,18 @@ export function StructureView({ item, showSol, compact = false, fullWidth = fals
 export function StructureZoomModal({ data, onClose, soundEnabled }) {
   const [zoom, setZoom] = useState(115);
   const [showSol, setShowSol] = useState(Boolean(data?.showSol));
+  const modalRef = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
     setZoom(115);
     setShowSol(Boolean(data?.showSol));
   }, [data]);
 
-  useEffect(() => {
-    if (!data) return;
-    const handleEsc = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [data, onClose]);
+  const isOpen = Boolean(data && data.item);
+  useAccessibleModal({ open: isOpen, onClose, containerRef: modalRef });
 
-  if (!data || !data.item) return null;
+  if (!isOpen) return null;
   const { item, name, altName, breakdown, revealAnswer = true } = data;
 
   const changeZoom = (delta) => {
@@ -507,15 +506,20 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6"
+      className="no-print fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 sm:px-5 py-3 bg-[#1B263B] text-white flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs sm:text-sm font-extrabold">
+          <div id={titleId} className="text-xs sm:text-sm font-extrabold">
             Xem phóng to công thức cấu tạo {revealAnswer && item.formula ? `· ${item.formula}` : ''}
           </div>
           <div className="flex items-center gap-1.5">
@@ -525,6 +529,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
               disabled={zoom <= 75}
               className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 cursor-pointer"
               title="Thu nhỏ (-25%)"
+              aria-label="Thu nhỏ công thức cấu tạo (-25%)"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -533,6 +538,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
               onClick={() => { setZoom(100); playSound('click', soundEnabled); }}
               className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-extrabold tabular-nums cursor-pointer flex items-center gap-1"
               title="Đặt lại 100%"
+              aria-label="Đặt lại mức thu phóng 100%"
             >
               {zoom}% <RotateCcw className="w-3 h-3" />
             </button>
@@ -542,6 +548,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
               disabled={zoom >= 225}
               className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 cursor-pointer"
               title="Phóng to (+25%)"
+              aria-label="Phóng to công thức cấu tạo (+25%)"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -563,6 +570,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
               onClick={onClose}
               className="ml-1 p-1.5 rounded-lg bg-white/15 hover:bg-red-500 text-white cursor-pointer"
               title="Đóng (Esc)"
+              aria-label="Đóng cửa sổ phóng to công thức cấu tạo"
             >
               <X className="w-4 h-4" />
             </button>

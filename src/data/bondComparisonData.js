@@ -797,7 +797,7 @@ export const PRACTICE_QUESTIONS = [
     ans: 0,
     evidence: [
       { formula: 'HO–CH₂–CH₂–OH', M: '62', value: 't°s = +197 °C', force: 'Có 2 nhóm –OH → tạo cả LK H nội phân tử & liên phân tử' },
-      { formula: 'DNA / Protein', M: 'Đại phân tử', value: 'Ổn định cấu trúc', force: 'LK H giữa các base nitơ (A–T, G–C) giữ vững xoắn kép' },
+      { formula: 'DNA / Protein', M: 'Đại phân tử', value: 'Ổn định cấu trúc', force: 'LK H giữa các base nitơ (nitrogenous base: A–T, G–C) giữ vững xoắn kép' },
       { formula: 'Cụm (NH₃)₃–₆', M: 'Cụm phân tử', value: 'Vòng LK Hydrogen', force: 'H(δ⁺) của NH₃ này hút cặp e tự do trên N của NH₃ kia' },
     ],
     stepByStepHint: [

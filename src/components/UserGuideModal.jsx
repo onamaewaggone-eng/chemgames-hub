@@ -1,0 +1,183 @@
+import React, { useEffect, useState } from 'react';
+import ModalShell from './shared/ModalShell';
+import { GAMES } from '../data/constants';
+import { BookOpen, GraduationCap, Users, Sparkles, CheckCircle2 } from './Icons';
+
+export default function UserGuideModal({ open, onClose, isTeacher = false }) {
+  const [activeTab, setActiveTab] = useState(isTeacher ? 'overview' : 'student');
+
+  useEffect(() => {
+    if (!isTeacher && activeTab === 'teacher') {
+      setActiveTab('student');
+    }
+  }, [isTeacher, activeTab]);
+
+  const tabs = [
+    { id: 'overview', label: '1. Tổng quan 14 trò chơi', Icon: Sparkles },
+    ...(isTeacher ? [{ id: 'teacher', label: '2. Hướng dẫn Giáo viên', Icon: GraduationCap }] : []),
+    { id: 'student', label: isTeacher ? '3. Hướng dẫn Học sinh' : '2. Hướng dẫn Học sinh', Icon: Users },
+  ];
+
+  return (
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title="📖 Hướng dẫn sử dụng ChemGames Hub v5.0"
+      subtitle="Chuẩn GDPT 2018 — SGK Kết nối tri thức với cuộc sống (Lớp 8–12)"
+      maxWidthClass="max-w-4xl"
+      testId="user-guide-modal"
+    >
+      {/* Thanh chuyển Tab */}
+      <div className="px-4 sm:px-5 pt-3 bg-white border-b border-slate-200 flex flex-wrap gap-1.5 shrink-0">
+        {tabs.map(({ id, label, Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-testid={`user-guide-tab-${id}`}
+              onClick={() => setActiveTab(id)}
+              className={`px-3.5 py-2 rounded-t-xl text-xs font-extrabold border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
+                active
+                  ? 'border-[#E84A27] text-[#E84A27] bg-orange-50/50'
+                  : 'border-transparent text-slate-600 hover:text-[#1B263B] hover:bg-slate-50'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Nội dung từng Tab */}
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#F4F6F9] space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        {activeTab === 'overview' && (
+          <div className="space-y-3" data-testid="guide-panel-overview">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5">
+              <div className="font-extrabold text-[#1B263B] flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4 text-[#E84A27]" />
+                <span>Hệ thống 14 trò chơi tương tác Hóa học 8–12</span>
+              </div>
+              <p className="text-xs text-slate-600">
+                Toàn bộ công thức hóa học, ion, thế điện cực E°, nhiệt động học (ΔᵣH°₂₉₈, ΔfH°₂₉₈) và thể tích khí đkc (24,79 L/mol ở 25 °C, 1 bar) tuân thủ chuẩn SGK Kết nối tri thức GDPT 2018.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {GAMES.map((g) => (
+                <div
+                  key={g.id}
+                  className="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-1 shadow-2xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
+                      {g.num}. {g.title}
+                    </span>
+                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">
+                      {g.levelTag}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{g.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'teacher' && isTeacher && (
+          <div className="space-y-3" data-testid="guide-panel-teacher">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+              <h3 className="font-black text-[#1B263B] text-sm">
+                1. Đăng nhập Giáo viên &amp; Chế độ Giáo viên (TeacherPanel)
+              </h3>
+              <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
+                <li>
+                  Đăng nhập bằng tài khoản/mật khẩu giáo viên (hoặc tùy chỉnh qua biến môi trường <code>VITE_ADMIN_USER</code>, <code>VITE_ADMIN_PASS</code>, <code>VITE_TEACHER_KEY</code> trong file <code>.env</code>).
+                </li>
+                <li>
+                  Bật nút <b>Chế độ GV: BẬT</b> trên thanh tiêu đề để hiện khung vàng <b>TeacherPanel</b> ngay trong từng trò chơi: nhảy nhanh bất kỳ câu nào theo mã số, mở <b>Gợi ý từng bước</b> và <b>Giải thích bản chất</b> ngay khi chiếu lên bảng.
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+              <h3 className="font-black text-[#1B263B] text-sm">
+                2. Bộ lọc bài học SGK KNTT &amp; Độ khó
+              </h3>
+              <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
+                <li>
+                  Thanh <b>Bài học (SGK KNTT)</b> sắp xếp đúng thứ tự Chương → Bài trong SGK 8–12 (không sắp theo bảng chữ cái), hỗ trợ <b>bấm chọn nhiều bài cùng lúc</b>.
+                </li>
+                <li>
+                  Kết hợp hàng lọc phụ <b>Độ khó</b> (<i>Cơ bản 1–2</i> / <i>Vận dụng 3</i> / <i>Nâng cao 4–5</i>) để phân hóa bài giảng ngay trên lớp.
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+              <h3 className="font-black text-[#1B263B] text-sm">
+                3. Copy link giao bài có thời hạn &amp; Khóa phạm vi
+              </h3>
+              <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
+                <li>
+                  Khi mở một trò chơi và chọn xong khối lớp, bấm <b>📋 Copy link giao bài</b> để chọn hạn dùng (<i>24 giờ / 48 giờ / 7 ngày / Không giới hạn</i>).
+                </li>
+                <li>
+                  Link gắn chữ ký bảo mật <code>lock=1&amp;sig=...&amp;exp=...</code> khóa cứng đúng game &amp; lớp cho học sinh, ẩn thanh điều hướng khác và chặn sửa URL hoặc nhấn nút Back trình duyệt.
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+              <h3 className="font-black text-[#1B263B] text-sm">
+                4. Chốt lỗi cuối buổi &amp; Xuất phiếu bài tập (In PDF)
+              </h3>
+              <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
+                <li>
+                  <b>📌 Chốt lỗi (N):</b> Tự động ghi nhận các câu trả lời sai trong phiên học theo từng mảng kiến thức kèm cảnh báo lỗi hay nhầm, hỗ trợ nút <b>📋 Copy nhận xét gửi Zalo</b> cho lớp/phụ huynh.
+                </li>
+                <li>
+                  <b>🖨️ Xuất phiếu:</b> Lấy đúng danh sách câu hỏi đang lọc hiện tại (5 / 10 / 15 / Tất cả), tùy chọn chừa dòng làm bài và kèm đáp án chi tiết rồi xuất thẳng sang bản in A4 / Lưu PDF.
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'student' && (
+          <div className="space-y-3" data-testid="guide-panel-student">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+              <h3 className="font-black text-[#1B263B] text-sm flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>Cách làm bài &amp; Nộp kết quả cho thầy Công Tiến</span>
+              </h3>
+              <ul className="space-y-2 text-xs text-slate-700 list-disc pl-5">
+                <li>
+                  <b>Mở link trực tiếp:</b> Chỉ cần bấm vào đường link bài tập thầy gửi (không cần đăng nhập tài khoản hay mật khẩu). Chú ý thời hạn làm bài hiển thị ở khung đầu trang.
+                </li>
+                <li>
+                  <b>Đọc cảnh báo lỗi sai đặc trưng:</b> Khi chọn nhầm đáp án hoặc cân bằng/tính toán sai, khung cảnh báo màu cam sẽ chỉ ra đúng bẫy hay nhầm (ví dụ: nhầm `22,4` với `24,79` L/mol, ngược dấu `ΔᵣH°₂₉₈`, quên hệ số `2` của `H₂SO₄`, ngược cực Pin Galvani...).
+                </li>
+                <li>
+                  <b>Gửi báo cáo qua Zalo:</b> Sau khi hoàn thành lượt chơi, bấm nút <b>📤 Nộp kết quả cho thầy</b> (ở đầu trang hoặc cuối trang) để tự động copy tóm tắt điểm số &amp; chủ đề cần ôn lại rồi dán trực tiếp vào Zalo gửi thầy.
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs shrink-0">
+        <span className="text-slate-500 font-semibold">ChemGames Hub v5.0 · design by CongTien99</span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 rounded-xl bg-[#1B263B] text-white font-extrabold cursor-pointer"
+        >
+          Đã hiểu
+        </button>
+      </div>
+    </ModalShell>
+  );
+}

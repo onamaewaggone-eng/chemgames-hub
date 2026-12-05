@@ -441,6 +441,15 @@ function buildNO3Group(k, cx, cy, mode, flipX = false) {
   };
 }
 
+function inferLewisDifficulty(item) {
+  if (Number.isInteger(item.difficulty)) return item.difficulty;
+  if (item.bondGroup === 'single') return (item.totalValence || 8) <= 8 ? 1 : 2;
+  if (item.bondGroup === 'multiple') return (item.totalValence || 10) >= 16 ? 3 : 2;
+  if (item.bondGroup === 'dative') return (item.totalValence || 8) <= 10 ? 3 : 4;
+  if (item.bondGroup === 'ionic') return item.radicalType ? 5 : 2;
+  return 2;
+}
+
 export const DATA_LEWIS = [
   // =========================================================================
   // NHÓM 1: LIÊN KẾT ĐƠN (18 CHẤT = 6 KHÔNG PHÂN CỰC + 12 PHÂN CỰC)
@@ -2209,4 +2218,4 @@ export const DATA_LEWIS = [
       };
     },
   }),
-];
+].map((it) => ({ ...it, difficulty: inferLewisDifficulty(it) }));

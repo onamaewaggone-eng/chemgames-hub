@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Trophy, RotateCcw, Users, CheckCircle2 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer } from '../../utils/helpers';
 
 /* ---------- GAME 7: BINGO 4.0 ---------- */
@@ -9,7 +11,13 @@ function checkBingoWin(marked) {
   return lines.find(l => l.every(i => marked.includes(i))) || null;
 }
 
-export default function BingoGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter }) {
+export default function BingoGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+  const {
+    filteredItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter });
+
   const [deckIdx, setDeckIdx] = useState(0);
   const [mode, setMode] = useState('solo');
   const [roomCode] = useState(() => `CH${Math.floor(1000 + Math.random() * 9000)}`);
@@ -24,8 +32,11 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(180);
 
-  useEffect(() => { setDeckIdx(0); }, [items.length]);
-  const deck = items[deckIdx % Math.max(1, items.length)];
+  const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+  useEffect(() => { setDeckIdx(0); }, [filterKey]);
+
+  const safeDeckIdx = filteredItems.length > 0 ? Math.min(deckIdx, filteredItems.length - 1) : 0;
+  const deck = filteredItems[safeDeckIdx];
 
   const newGame = useCallback((d) => {
     if (!d) return;
@@ -37,7 +48,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
 
   useEffect(() => { newGame(deck); }, [deck?.id, newGame]);
 
-  if (!deck) return <EmptyFilterState onReset={onResetFilter} />;
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const cur = clues[step];
   const handleCell = (item, i) => {
@@ -58,19 +69,19 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
             return next;
           });
           setLocalScore(s => s + 50);
-          onScore(50, true);
+          onScore(50, true, { id: cellKey, topic: cur.c, title: cur.c });
         }
       } else {
         playSound('correct', soundEnabled);
         if (!scoredIds.has(cellKey)) {
           setScoredIds(prev => new Set(prev).add(cellKey));
           setLocalScore(s => s + 10);
-          onScore(10, true);
+          onScore(10, true, { id: cellKey, topic: cur.c, title: cur.c });
         }
         setStep(s => s + 1);
       }
     } else {
-      playSound('wrong', soundEnabled); onScore(0, false);
+      playSound('wrong', soundEnabled); onScore(0, false, { id: `${deck.id}::${cur.c}`, topic: cur.c, title: cur.c });
       setWrong(i); setTimeout(() => setWrong(null), 350);
     }
   };
@@ -78,23 +89,40 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
   return (
     <div className="space-y-4">
       <GameHUD
-        label={`Bingo 4.0 • Lớp ${deck.grade}`}
+        label={deck ? `Bingo 4.0 • Lớp ${deck.grade}` : 'Bingo 4.0'}
         title={winLine ? '🎉 BINGO!' : `Manh mối #${step + 1}`}
         subtitle={`${marked.length}/16 ô`}
         timer={timer} score={localScore} streak={globalStreak}
         selector={
-          <div className="flex flex-wrap gap-1.5">
-            <select value={deckIdx % items.length} onChange={(e) => setDeckIdx(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer">
-              {items.map((d, i) => <option key={d.id} value={i} className="text-slate-900">{d.title}</option>)}
-            </select>
-            <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#E84A27] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
-              <Users className="w-3.5 h-3.5" /> {mode === 'solo' ? 'Phòng lớp' : 'Solo'}
-            </button>
-          </div>
+          filteredItems.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              <select value={safeDeckIdx} onChange={(e) => setDeckIdx(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer">
+                {filteredItems.map((d, i) => <option key={d.id} value={i} className="text-slate-900">{d.title}</option>)}
+              </select>
+              <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#E84A27] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
+                <Users className="w-3.5 h-3.5" /> {mode === 'solo' ? 'Phòng lớp' : 'Solo'}
+              </button>
+            </div>
+          )
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={items} currentIndex={deckIdx % items.length} onSelectIndex={setDeckIdx} currentItem={deck} />
+      <CurriculumFilterBar {...filterProps} title="Bộ thẻ theo lớp (SGK KNTT)" />
+
+      <QuickCustomQuestionBar
+        gameId="bingo"
+        gameTitle="Bingo 4.0"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={onScore}
+        soundEnabled={soundEnabled}
+      />
+
+      {!deck ? (
+        <EmptyFilterState onReset={resetCurriculumFilter} />
+      ) : (
+        <>
+          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeDeckIdx} onSelectIndex={setDeckIdx} currentItem={deck} />
 
       {mode === 'room' && (
         <div className="bg-indigo-950 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -175,6 +203,8 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, g
           </button>
         </div>
       </div>
+        </>
+      )}
 
       <QuickGuideCard steps={[
         'Đọc manh mối trên thanh xanh đậm và chọn đúng ô hóa chất/khái niệm tương ứng trên bảng 4×4.',

@@ -3,7 +3,7 @@ import { DATA_HYBRIDIZATION } from './hybridizationData';
 import { DATA_BALANCE_GRADE_10 } from './balancingData';
 
 // ==================== MODULE 3: DATA_GRADE_10 ====================
-export const DATA_GRADE_10 = [
+const RAW_DATA_GRADE_10 = [
   // Lewis (53 phân tử/ion/muối — Ch. 3 Liên kết hóa học KNTT)
   ...DATA_LEWIS,
   // Balance (14 PT — 12 Oxi hóa – khử Ch. 4 & Ch. 7 + 2 Thường Ch. 7)
@@ -305,6 +305,137 @@ export const DATA_GRADE_10 = [
     ],
     coreExplanation: 'Bán kính ion tăng nhanh từ F⁻ đến I⁻ làm lực hút hạt nhân với electron lớp ngoài cùng giảm mạnh, khiến ion I⁻ rất dễ nhường electron (tính khử mạnh nhất).'
   },
+  {
+    id: 'drl_10_26', gameId: 'drill', grade: 10, chapterId: 'k10_c6', title: 'Ảnh hưởng đồng thời áp suất & nồng độ đến tốc độ v',
+    topic: 'Ch. 6: Tốc độ phản ứng',
+    q: 'Cho phản ứng đơn giản: 2SO₂(g) + O₂(g) → 2SO₃(g) có biểu thức tốc độ v = k·C(SO₂)²·C(O₂). Nếu nén hỗn hợp khí sao cho thể tích bình phản ứng GIẢM 2 lần (ở nhiệt độ không đổi), tốc độ phản ứng tăng bao nhiêu lần?',
+    options: ['8 lần', '4 lần', '2 lần', '6 lần'], ans: 0,
+    stepByStepHint: [
+      'Khi thể tích bình giảm 2 lần (cùng số mol), nồng độ C = n/V của CẢ SO₂ và O₂ đều tăng 2 lần.',
+      'Thay C\' = 2·C vào biểu thức tốc độ: v\' / v = 2² × 2 = 4 × 2 = 8 lần.',
+    ],
+    coreExplanation: 'Khi tăng áp suất hệ khí bằng cách thu hẹp thể tích, nồng độ tất cả các chất khí cùng tăng theo tỉ lệ nghịch với thể tích, làm tốc độ phản ứng tăng theo tổng bậc phản ứng (2 + 1 = 3).'
+  },
+  {
+    id: 'drl_10_27', gameId: 'drill', grade: 10, chapterId: 'k10_c6', title: 'Định luật tác dụng khối lượng & Hệ số Van\'t Hoff γ',
+    topic: 'Ch. 6: Hệ số Van\'t Hoff γ',
+    q: 'Một phản ứng hóa học ở 25 °C kết thúc sau 40 phút. Biết hệ số nhiệt độ Van\'t Hoff γ = 2. Nếu thực hiện phản ứng đó ở 45 °C thì thời gian để phản ứng kết thúc là bao nhiêu phút?',
+    options: ['10 phút', '20 phút', '5 phút', '160 phút'], ans: 0,
+    stepByStepHint: [
+      'Tăng nhiệt độ từ 25 °C lên 45 °C (ΔT = 20 °C) làm tốc độ phản ứng tăng: v₂ / v₁ = 2^(20/10) = 4 lần.',
+      'Tốc độ tăng 4 lần ⇒ thời gian kết thúc giảm 4 lần: t₂ = 40 / 4 = 10 phút.',
+    ],
+    coreExplanation: 'Thời gian phản ứng tỉ lệ NGHỊCH với tốc độ phản ứng (v càng nhanh thì thời gian phản ứng càng ngắn): t₂ = t₁ / γ^((T₂ - T₁)/10).'
+  },
+  {
+    id: 'drl_10_28', gameId: 'drill', grade: 10, chapterId: 'k10_c3', lesson: 'k10_b10', difficulty: 4,
+    title: 'Ngoại lệ hiệu độ âm điện: AlCl₃ và HF',
+    topic: 'Ch. 3: Bẫy Liên kết hóa học',
+    q: 'Cho độ âm điện: Al (1,61), Cl (3,16), H (2,20), F (3,98). Nhận xét nào sau đây ĐÚNG về bản chất liên kết của AlCl₃ và HF?',
+    options: [
+      'Cả AlCl₃ (Δχ = 1,55 < 1,7) và HF (dù Δχ = 1,78 > 1,7) đều mang bản chất LIÊN KẾT CỘNG HÓA TRỊ phân cực',
+      'HF có Δχ = 1,78 ≥ 1,7 nên HF là hợp chất ion rắn ở điều kiện thường',
+      'AlCl₃ có liên kết ion thuần túy như NaCl',
+      'Mọi hợp chất hai nguyên tố có phi kim với kim loại đều là liên kết ion 100%',
+    ],
+    ans: 0,
+    misconception: 'Quy tắc Δχ = 1,7 chỉ mang tính kinh nghiệm tương đối! HF (chỉ gồm phi kim H–F, chất khí/lỏng) và AlCl₃ (Al³⁺ nhỏ hút mây e của Cl⁻, Δχ = 1,55, dễ thăng hoa ở 180 °C) đều là cộng hóa trị phân cực.',
+    stepByStepHint: [
+      'Với AlCl₃: Δχ = 3,16 − 1,61 = 1,55 < 1,7 ⇒ liên kết cộng hóa trị có cực.',
+      'Với HF: cấu tạo bởi hai phi kim H và F, thực nghiệm chứng minh là phân tử cộng hóa trị phân cực mạnh.',
+    ],
+    coreExplanation: 'Không áp dụng máy móc mốc Δχ = 1,7 mà bỏ qua bản chất kim loại/phi kim và nhiệt độ nóng chảy – bay hơi thực nghiệm (NaCl nóng chảy 801 °C, còn AlCl₃ thăng hoa ngay 180 °C).',
+  },
+  {
+    id: 'drl_10_29', gameId: 'drill', grade: 10, chapterId: 'k10_c3', lesson: 'k10_b11', difficulty: 3,
+    title: 'Điều kiện tạo Liên kết Hydrogen vs Tương tác van der Waals',
+    topic: 'Ch. 3: Hydrogen & van der Waals',
+    q: 'Dãy phân tử nào sau đây TẤT CẢ đều có khả năng tạo LIÊN KẾT HYDROGEN giữa các phân tử cùng loại với nhau?',
+    options: [
+      'HF, H₂O, NH₃, CH₃OH',
+      'HCl, H₂S, PH₃, CH₄',
+      'CH₃COCH₃ (acetone), (C₂H₅)₂O, HCl',
+      'H₂O, HF, HBr, CO₂',
+    ],
+    ans: 0,
+    misconception: 'Đừng nhầm HCl, H₂S hay CH₃OCH₃ có liên kết Hydrogen với nhau! Phải có nguyên tử H gắn TRỰC TIẾP vào nguyên tử F, O hoặc N có cặp e tự do.',
+    stepByStepHint: [
+      'Kiểm tra xem trong phân tử có liên kết H–F, H–O hoặc H–N hay không.',
+      'Acetone/ether chỉ có O nhưng không có H gắn trên O nên không tự tạo LK H giữa các phân tử cùng loại.',
+    ],
+    coreExplanation: 'Liên kết hydrogen liên phân tử đòi hỏi H linh động (đã gắn với F, O, N) hút cặp e tự do của F, O, N phân tử khác; còn HCl, H₂S, CH₄ chỉ tương tác với nhau bằng lực van der Waals.',
+  },
+  {
+    id: 'drl_10_30', gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 3,
+    title: 'Ngoại lệ số oxi hóa: Hydride kim loại (NaH) và OF₂',
+    topic: 'Ch. 4: Số oxi hóa ngoại lệ',
+    q: 'Số oxi hóa của nguyên tố H trong CaH₂ (calcium hydride) và của nguyên tố O trong OF₂ lần lượt là bao nhiêu?',
+    options: ['-1 và +2', '+1 và -2', '+1 và +2', '-1 và -2'],
+    ans: 0,
+    misconception: 'Cảnh giác thói quen luôn đặt H = +1 và O = -2! Trong hydride kim loại (NaH, CaH₂), kim loại đứng trước nên H mang -1; còn trong OF₂, F có độ âm điện lớn nhất (3,98 → luôn -1) nên O mang +2.',
+    stepByStepHint: [
+      'Trong CaH₂: Ca nhóm IIA luôn là +2 ⇒ (+2) + 2x = 0 ⇒ x = -1.',
+      'Trong OF₂: F luôn có số oxi hóa -1 trong mọi hợp chất ⇒ y + 2(-1) = 0 ⇒ y = +2.',
+    ],
+    coreExplanation: 'Quy tắc gốc xác định số oxi hóa ưu tiên kim loại kiềm (+1), kiềm thổ (+2) và Fluorine (-1) trước khi gán H = +1, O = -2.',
+  },
+  {
+    id: 'drl_10_31', gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 3,
+    title: 'Phân biệt "Chất khử" với "Quá trình khử" (Khử cho – O nhận)',
+    topic: 'Ch. 4: Oxi hóa – Khử',
+    q: 'Trong phản ứng Fe + CuSO₄ → FeSO₄ + Cu, phát biểu nào sau đây DIỄN ĐẠT ĐÚNG?',
+    options: [
+      'Fe là CHẤT KHỬ, xảy ra QUÁ TRÌNH OXI HÓA Fe thành Fe²⁺',
+      'Fe là chất khử, xảy ra quá trình khử Fe thành Fe²⁺',
+      'Cu²⁺ là chất oxi hóa, xảy ra quá trình oxi hóa Cu²⁺ thành Cu',
+      'Fe là chất bị khử, Cu²⁺ là chất bị oxi hóa',
+    ],
+    ans: 0,
+    misconception: 'Bẫy ngôn từ kinh điển: "Chất khử" thực hiện "Quá trình OXI HÓA" (bị oxi hóa); "Chất oxi hóa" thực hiện "Quá trình KHỬ" (bị khử) — luôn ngược tên giữa CHẤT và QUÁ TRÌNH!',
+    stepByStepHint: [
+      'Fe⁰ → Fe⁺² + 2e (nhường e, số oxi hóa tăng): Fe là CHẤT KHỬ (hay chất bị oxi hóa) → QUÁ TRÌNH OXI HÓA.',
+      'Cu⁺² + 2e → Cu⁰ (nhận e, số oxi hóa giảm): Cu²⁺ là CHẤT OXI HÓA (chất bị khử) → QUÁ TRÌNH KHỬ.',
+    ],
+    coreExplanation: 'Ghi nhớ cặp đối xứng: Chất khử ⟷ bị oxi hóa ⟷ Quá trình oxi hóa; Chất oxi hóa ⟷ bị khử ⟷ Quá trình khử.',
+  },
+  {
+    id: 'drl_10_32', gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 4,
+    title: 'Chiều ngược giữa Tính oxi hóa Halogen (F₂→I₂) và Lực acid HX',
+    topic: 'Ch. 7: Bẫy nhóm VIIA (Halogen)',
+    q: 'Nhận định nào ĐÚNG khi so sánh dãy đơn chất Halogen (F₂ → I₂) và dung dịch Hydrogen halide (HF → HI)?',
+    options: [
+      'Tính oxi hóa giảm dần (F₂ > Cl₂ > Br₂ > I₂), nhưng tính ACID của dung dịch HX lại TĂNG dần (HF yếu < HCl < HBr < HI); F₂ bốc cháy phản ứng mãnh liệt với H₂O',
+      'Vì F₂ mạnh nhất nên dung dịch HF là acid mạnh nhất dãy HX',
+      'Cả F₂ và I₂ đều đẩy được Cl⁻ ra khỏi dung dịch NaCl',
+      'HF ăn mòn thủy tinh vì HF có lực acid mạnh nhất',
+    ],
+    ans: 0,
+    misconception: 'Đừng suy luận sai kiểu "F mạnh nhất nên HF mạnh nhất"! Liên kết H–F quá bền (năng lượng liên kết lớn) nên HF rất khó phân li H⁺ (là acid YẾU), trái ngược hẳn chiều F₂ oxi hóa mãnh liệt nhất.',
+    stepByStepHint: [
+      'Trong nhóm VIIA từ trên xuống dưới: độ dài liên kết H–X tăng ⇒ H–X dễ đứt gãy tách H⁺ ⇒ tính acid tăng: HF < HCl < HBr < HI.',
+      'F₂ oxi hóa ngay H₂O giải phóng O₂ (2F₂ + 2H₂O → 4HF + O₂) nên F₂ không đẩy Cl₂ trong dung dịch nước.',
+    ],
+    coreExplanation: 'Tính acid của dãy hydrohalic acid (HF yếu → HI rất mạnh) ngược chiều với tính oxi hóa của đơn chất (F₂ → I₂), phụ thuộc vào độ bền liên kết H–X.',
+  },
+  {
+    id: 'drl_10_33', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 2,
+    title: 'Phân biệt Số khối đồng vị (A) và Nguyên tử khối trung bình (Ā)',
+    topic: 'Ch. 1: Đồng vị & Nguyên tử khối',
+    q: 'Trong tự nhiên, nguyên tố Cu gồm hai đồng vị ⁶³Cu và ⁶⁵Cu, có nguyên tử khối trung bình Ā = 63,54. Phát biểu nào ĐÚNG?',
+    options: [
+      'Đồng vị ⁶³Cu chiếm phần trăm số nguyên tử lớn hơn (khoảng 73%); không có nguyên tử Cu riêng lẻ nào có khối lượng đúng bằng 63,54 u',
+      'Mỗi nguyên tử đồng trong tự nhiên đều nặng chính xác 63,54 u',
+      'Số neutron trong hạt nhân của ⁶³Cu và ⁶⁵Cu bằng nhau',
+      'Hai đồng vị trên có số hiệu nguyên tử Z khác nhau nên tính chất hóa học khác hẳn nhau',
+    ],
+    ans: 0,
+    misconception: 'Nguyên tử khối trung bình Ā = 63,54 là giá trị thống kê trọng số của hỗn hợp nhiều đồng vị, nằm lệch về phía đồng vị chiếm tỉ lệ lớn hơn (⁶³Cu).',
+    stepByStepHint: [
+      'Các đồng vị có CÙNG số proton Z (cùng tính chất hóa học) nhưng KHÁC số neutron N.',
+      '63,54 gần 63 hơn 65 ⇒ % số nguyên tử ⁶³Cu = (65 − 63,54)/(65 − 63) × 100% = 73%.',
+    ],
+    coreExplanation: 'Số khối A = Z + N luôn là số nguyên cho từng nguyên tử đồng vị cụ thể; còn số lẻ trong bảng tuần hoàn là nguyên tử khối trung bình.',
+  },
   // Game 9: Vẽ Ô lượng tử (Tab A: 14 nguyên tố Z=6..29 gồm cả Cr, Cu) & Sắp xếp Quy luật BTH (Tab B: 8 bài)
   {
     id: 'orb_10_c', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Carbon (C · Z = 6)',
@@ -431,6 +562,137 @@ export const DATA_GRADE_10 = [
       'Đặt 1e (↑) ở ô 4s và điền đầy cả 5 ô 3d (↑↓) ⇒ 1e lớp ngoài cùng, 1e độc thân.'
     ],
     coreExplanation: 'Cu (Z = 29) có cấu hình đặc biệt [Ar] 3d¹⁰ 4s¹ vì phân lớp 3d¹⁰ bão hòa hoàn toàn tạo trạng thái đối xứng cầu rất bền vững về mặt năng lượng.'
+  },
+  // Tab A (Mở rộng Ion): 5 Cation nhóm A + 5 Anion nhóm A (Lớp 10, độ khó 2–3)
+  {
+    id: 'orb_10_ion_na_p', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Cation Sodium (Na⁺ · Z = 11)',
+    symbol: 'Na⁺', name: 'Ion Sodium', z: 11, charge: 1, ionGroup: 'cation_a', targetElectrons: 10,
+    configText: '1s² 2s² 2p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử Na (Z = 11) có 11e: 1s² 2s² 2p⁶ 3s¹.',
+      'Để tạo cation Na⁺, Na nhường đi 1e ở phân lớp ngoài cùng 3s¹ → còn 10e (1s² 2s² 2p⁶).'
+    ],
+    coreExplanation: 'Na⁺ có 11 − 1 = 10 electron, đạt cấu hình bền vững của khí hiếm Neon (1s² 2s² 2p⁶) với 8e lớp ngoài cùng (lớp 2) và 0e độc thân.',
+    misconception: 'Quên trừ 1e nhường đi của cation Na⁺ (điền nhầm 11e như nguyên tử Na trung hòa).'
+  },
+  {
+    id: 'orb_10_ion_mg_2p', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Cation Magnesium (Mg²⁺ · Z = 12)',
+    symbol: 'Mg²⁺', name: 'Ion Magnesium', z: 12, charge: 2, ionGroup: 'cation_a', targetElectrons: 10,
+    configText: '1s² 2s² 2p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử Mg (Z = 12) có cấu hình 1s² 2s² 2p⁶ 3s².',
+      'Tạo cation Mg²⁺ bằng cách nhường 2e lớp ngoài cùng (3s²) → còn 12 − 2 = 10e: 1s² 2s² 2p⁶.'
+    ],
+    coreExplanation: 'Ion Mg²⁺ có vỏ electron bền vững giống khí hiếm Ne (1s² 2s² 2p⁶), toàn bộ orbital đã ghép đôi (8e lớp ngoài cùng, 0e độc thân).',
+    misconception: 'Quên nhường 2 electron khi tạo cation Mg²⁺.'
+  },
+  {
+    id: 'orb_10_ion_al_3p', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Cation Aluminium (Al³⁺ · Z = 13)',
+    symbol: 'Al³⁺', name: 'Ion Aluminium', z: 13, charge: 3, ionGroup: 'cation_a', targetElectrons: 10,
+    configText: '1s² 2s² 2p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử Al (Z = 13) có cấu hình 1s² 2s² 2p⁶ 3s² 3p¹.',
+      'Nhường hết 3e lớp ngoài cùng (3s² 3p¹) để tạo Al³⁺ → còn 13 − 3 = 10e: 1s² 2s² 2p⁶.'
+    ],
+    coreExplanation: 'Ba ion Na⁺, Mg²⁺, Al³⁺ cùng là hệ đẳng electron (10e) giống cấu hình khí hiếm Ne (1s² 2s² 2p⁶), có 8e ở lớp ngoài cùng n = 2.',
+    misconception: 'Nhường thiếu electron (chỉ bỏ 3p¹ mà giữ lại 3s²) hoặc quên trừ 3e ở cation Al³⁺.'
+  },
+  {
+    id: 'orb_10_ion_k_p', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Cation Potassium (K⁺ · Z = 19)',
+    symbol: 'K⁺', name: 'Ion Potassium', z: 19, charge: 1, ionGroup: 'cation_a', targetElectrons: 18,
+    configText: '1s² 2s² 2p⁶ 3s² 3p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử K (Z = 19) có cấu hình 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹.',
+      'Nhường 1e ở phân lớp 4s¹ → K⁺ còn 18e: điền kín từ 1s² đến 3p⁶ (ô 4s để trống).'
+    ],
+    coreExplanation: 'K⁺ (18e) đạt cấu hình bền vững của khí hiếm Argon ([Ar] = 1s² 2s² 2p⁶ 3s² 3p⁶), có 8e ở lớp ngoài cùng n = 3 và 0e độc thân.',
+    misconception: 'Điền nhầm 19e vào cả phân lớp 4s¹ như nguyên tử K trung hòa.'
+  },
+  {
+    id: 'orb_10_ion_ca_2p', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Cation Calcium (Ca²⁺ · Z = 20)',
+    symbol: 'Ca²⁺', name: 'Ion Calcium', z: 20, charge: 2, ionGroup: 'cation_a', targetElectrons: 18,
+    configText: '1s² 2s² 2p⁶ 3s² 3p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử Ca (Z = 20) có cấu hình 1s² 2s² 2p⁶ 3s² 3p⁶ 4s².',
+      'Khi tạo Ca²⁺, Ca nhường 2e ở 4s² → còn 20 − 2 = 18e (1s² 2s² 2p⁶ 3s² 3p⁶, để trống 4s).'
+    ],
+    coreExplanation: 'Ca²⁺ mất toàn bộ phân lớp 4s² nên lớp ngoài cùng trở thành lớp 3 (3s² 3p⁶ có 8e), đạt cấu hình bền vững khí hiếm Ar.',
+    misconception: 'Quên bỏ 2e ở ô 4s khi tạo ion Ca²⁺.'
+  },
+  {
+    id: 'orb_10_ion_f_m', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Anion Fluoride (F⁻ · Z = 9)',
+    symbol: 'F⁻', name: 'Ion Fluoride', z: 9, charge: -1, ionGroup: 'anion_a', targetElectrons: 10,
+    configText: '1s² 2s² 2p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử F (Z = 9) có 9e: 1s² 2s² 2p⁵ (thiếu 1e để đạt octet).',
+      'F nhận thêm 1e vào ô độc thân còn lại ở phân lớp 2p → F⁻ có 9 + 1 = 10e (1s² 2s² 2p⁶).'
+    ],
+    coreExplanation: 'Khi nhận 1e tạo anion F⁻, phân lớp 2p⁵ ghép đủ cặp thành 2p⁶ bão hòa bền vững (8e lớp ngoài cùng, 0e độc thân).',
+    misconception: 'Hiểu nhầm điện tích âm (−1) là trừ đi 1e thành 8e hoặc giữ nguyên 9e.'
+  },
+  {
+    id: 'orb_10_ion_o_2m', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Anion Oxide (O²⁻ · Z = 8)',
+    symbol: 'O²⁻', name: 'Ion Oxide', z: 8, charge: -2, ionGroup: 'anion_a', targetElectrons: 10,
+    configText: '1s² 2s² 2p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử O (Z = 8) có cấu hình 1s² 2s² 2p⁴ (còn 2e độc thân ở 2p).',
+      'Nhận thêm 2e lấp đầy phân lớp 2p → O²⁻ có 8 + 2 = 10e (1s² 2s² 2p⁶).'
+    ],
+    coreExplanation: 'Anion O²⁻ nhận thêm 2 electron vào phân lớp 2p để đạt cấu hình khí hiếm Ne bền vững (8e lớp ngoài cùng, không còn e độc thân).',
+    misconception: 'Quên cộng thêm 2 electron nhận vào (chỉ điền 8e như nguyên tử O hoặc trừ nhầm thành 6e).'
+  },
+  {
+    id: 'orb_10_ion_n_3m', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 3,
+    title: 'Ô lượng tử Ion: Anion Nitride (N³⁻ · Z = 7)',
+    symbol: 'N³⁻', name: 'Ion Nitride', z: 7, charge: -3, ionGroup: 'anion_a', targetElectrons: 10,
+    configText: '1s² 2s² 2p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử N (Z = 7) có 5e lớp ngoài cùng (2s² 2p³).',
+      'N nhận thêm 3e vào phân lớp 2p để đạt octet → N³⁻ có 7 + 3 = 10e (1s² 2s² 2p⁶).'
+    ],
+    coreExplanation: 'Anion N³⁻ hoàn thiện phân lớp 2p³ thành 2p⁶ (10e giống Ne), nhờ đó có 8 electron lớp ngoài cùng và 0 electron độc thân.',
+    misconception: 'Điền theo nguyên tử N trung hòa (7e) hoặc tính sai 7 − 3 = 4e.'
+  },
+  {
+    id: 'orb_10_ion_cl_m', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 2,
+    title: 'Ô lượng tử Ion: Anion Chloride (Cl⁻ · Z = 17)',
+    symbol: 'Cl⁻', name: 'Ion Chloride', z: 17, charge: -1, ionGroup: 'anion_a', targetElectrons: 18,
+    configText: '1s² 2s² 2p⁶ 3s² 3p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử Cl (Z = 17) có cấu hình 1s² 2s² 2p⁶ 3s² 3p⁵.',
+      'Nhận thêm 1e lấp đầy ô cuối của phân lớp 3p → Cl⁻ có 17 + 1 = 18e (1s² 2s² 2p⁶ 3s² 3p⁶).'
+    ],
+    coreExplanation: 'Anion Cl⁻ đạt cấu hình bão hòa khí hiếm Argon (3s² 3p⁶) với 8e lớp ngoài cùng n = 3 và 0 electron độc thân.',
+    misconception: 'Quên cộng 1e nhận vào ở anion Cl⁻ (giữ nguyên 17e với 3p⁵).'
+  },
+  {
+    id: 'orb_10_ion_s_2m', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    topicId: 'k10_ion_ao', topicName: 'Ch. 1: Cấu hình & Ô lượng tử Ion', difficulty: 3,
+    title: 'Ô lượng tử Ion: Anion Sulfide (S²⁻ · Z = 16)',
+    symbol: 'S²⁻', name: 'Ion Sulfide', z: 16, charge: -2, ionGroup: 'anion_a', targetElectrons: 18,
+    configText: '1s² 2s² 2p⁶ 3s² 3p⁶', outerE: 8, unpairedE: 0,
+    stepByStepHint: [
+      'Nguyên tử S (Z = 16) có cấu hình 1s² 2s² 2p⁶ 3s² 3p⁴ (có 2e độc thân ở 3p).',
+      'Nhận thêm 2e vào 3p → S²⁻ có 16 + 2 = 18e (1s² 2s² 2p⁶ 3s² 3p⁶).'
+    ],
+    coreExplanation: 'S²⁻ nhận 2 electron để ghép đôi nốt 2 ô 3p, tạo vỏ 18e bền vững giống khí hiếm Ar (cũng đẳng electron với Cl⁻, K⁺, Ca²⁺).',
+    misconception: 'Quên nhận 2e cho anion S²⁻ hoặc xếp nhầm electron sang 4s.'
   },
   // Tab B: 8 bài sắp xếp Quy luật Bảng tuần hoàn
   {
@@ -630,4 +892,29 @@ export const DATA_GRADE_10 = [
     coreExplanation: 'Kết hợp nhận biết tính acid (H⁺) bằng quỳ tím và độ tan đặc biệt của muối silver halide (AgF tan, AgCl kết tủa trắng) giúp phân biệt trọn vẹn cả 3 dung dịch.'
   },
 ];
+
+export const DATA_GRADE_10 = RAW_DATA_GRADE_10.map((it) => {
+  const next = { ...it };
+  if (next.gameId === 'orbital') {
+    const isTrend = next.subTab === 'trend';
+    next.topicId = next.topicId || (isTrend ? 'k10_trend' : 'k10_ao');
+    next.topicName = next.topicName || (isTrend ? 'Ch. 2: Bảng tuần hoàn & Quy luật biến thiên' : 'Ch. 1: Cấu tạo nguyên tử & Ô lượng tử (AO)');
+    if (!Number.isInteger(next.difficulty)) {
+      next.difficulty = isTrend
+        ? (next.id === 'trd_10_3' || next.id === 'trd_10_4' || next.id === 'trd_10_7' || next.id === 'trd_10_8' ? 3 : 2)
+        : (next.z >= 24 ? 4 : next.z >= 15 ? 2 : 1);
+    }
+  } else if (!Number.isInteger(next.difficulty)) {
+    next.difficulty = next.gameId === 'bingo'
+      ? 2
+      : next.gameId === 'lab'
+        ? (next.tubes?.length >= 3 ? 3 : 2)
+        : next.topic?.includes('Đúng / Sai') || next.id === 'drl_10_3' || next.id === 'drl_10_10' || next.id === 'drl_10_26'
+          ? 3
+          : next.chapterId === 'k10_c5' || next.chapterId === 'k10_c6'
+            ? 3
+            : 2;
+  }
+  return next;
+});
 

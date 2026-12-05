@@ -1,0 +1,315 @@
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { Filter, BookOpen, Layers, RotateCcw } from './Icons';
+import { getLessonMeta, sortItemsByCurriculum } from '../data/curriculum';
+import { useReportWorksheetItems } from '../utils/worksheetContext';
+
+export const DIFFICULTY_BUCKETS = [
+  { id: 'all', label: 'Tất cả độ khó', match: () => true },
+  { id: 'basic', label: 'Cơ bản (1–2)', match: (d) => d <= 2 },
+  { id: 'apply', label: 'Vận dụng (3)', match: (d) => d === 3 },
+  { id: 'advanced', label: 'Nâng cao (4–5)', match: (d) => d >= 4 },
+];
+
+/**
+ * Nhóm danh sách câu hỏi theo Bài học / Chủ đề đúng thứ tự tiến trình SGK KNTT (không sắp ABC).
+ */
+export function computeCurriculumGroups(items) {
+  const sorted = sortItemsByCurriculum(items || []);
+  const map = new Map();
+  for (const it of sorted) {
+    const meta = getLessonMeta(it);
+    if (!map.has(meta.key)) {
+      map.set(meta.key, {
+        key: meta.key,
+        label: meta.label,
+        order: meta.order,
+        grade: meta.grade,
+        count: 0,
+      });
+    }
+    map.get(meta.key).count += 1;
+  }
+  return Array.from(map.values()).sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Giữ lại các lựa chọn bài học còn hợp lệ khi dữ liệu thay đổi cùng khối lớp;
+ * chỉ trả về mảng rỗng (= Tất cả bài) nếu toàn bộ lựa chọn cũ không còn tồn tại (ví dụ đổi khối lớp).
+ */
+export function reconcileSelectedLessons(prevKeys, validKeys) {
+  if (!Array.isArray(prevKeys) || prevKeys.length === 0) return [];
+  const validSet = validKeys instanceof Set ? validKeys : new Set(validKeys || []);
+  const next = prevKeys.filter((k) => validSet.has(k));
+  if (next.length === prevKeys.length && next.every((v, i) => v === prevKeys[i])) {
+    return prevKeys;
+  }
+  return next;
+}
+
+/**
+ * Lọc danh sách đã sắp xếp theo bài học (multi-select) và độ khó.
+ */
+export function filterItemsBySelection(items, { selectedLessons = [], diffBucket = 'all' } = {}) {
+  const sorted = sortItemsByCurriculum(items || []);
+  const activeLessons = Array.isArray(selectedLessons) ? selectedLessons : [];
+  const lessonSet = activeLessons.length > 0 ? new Set(activeLessons) : null;
+  const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
+
+  return sorted.filter((it) => {
+    if (lessonSet) {
+      const meta = getLessonMeta(it);
+      if (!lessonSet.has(meta.key)) return false;
+    }
+    if (diffBucket !== 'all') {
+      const diff = Number(it?.difficulty) || 2;
+      if (!bucket.match(diff)) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Hook quản lý lọc bài học chuẩn SGK KNTT 8–12 (multi-select + độ khó) cho mọi trò chơi.
+ */
+export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorksheet = true } = {}) {
+  const [selectedLessons, setSelectedLessons] = useState([]);
+  const [diffBucket, setDiffBucket] = useState('all');
+
+  const sortedItems = useMemo(() => sortItemsByCurriculum(items || []), [items]);
+  const groups = useMemo(() => computeCurriculumGroups(sortedItems), [sortedItems]);
+
+  const validGroupKeys = useMemo(() => groups.map((g) => g.key), [groups]);
+
+  // Bảo toàn lựa chọn bài học khi items re-render cùng khối lớp; reset sạch khi đổi gradeFilter khiến lựa chọn hết hợp lệ
+  useEffect(() => {
+    setSelectedLessons((prev) => reconcileSelectedLessons(prev, validGroupKeys));
+  }, [gradeFilter, validGroupKeys]);
+
+  // Đếm độ khó trên tập đang lọc bài học để học sinh thấy chính xác số câu từng mức
+  const lessonOnlyItems = useMemo(
+    () => filterItemsBySelection(sortedItems, { selectedLessons, diffBucket: 'all' }),
+    [sortedItems, selectedLessons],
+  );
+
+  const diffCounts = useMemo(() => {
+    const counts = { all: lessonOnlyItems.length, basic: 0, apply: 0, advanced: 0 };
+    lessonOnlyItems.forEach((it) => {
+      const d = Number(it?.difficulty) || 2;
+      if (d <= 2) counts.basic += 1;
+      else if (d === 3) counts.apply += 1;
+      else counts.advanced += 1;
+    });
+    return counts;
+  }, [lessonOnlyItems]);
+
+  const availableBuckets = useMemo(
+    () => DIFFICULTY_BUCKETS.filter((b) => b.id !== 'all' && diffCounts[b.id] > 0),
+    [diffCounts],
+  );
+
+  const hasMultipleDifficulties = availableBuckets.length > 1;
+
+  useEffect(() => {
+    if (diffBucket !== 'all' && diffCounts[diffBucket] === 0 && !hasMultipleDifficulties) {
+      setDiffBucket('all');
+    }
+  }, [diffBucket, diffCounts, hasMultipleDifficulties]);
+
+  const filteredItems = useMemo(
+    () => filterItemsBySelection(sortedItems, { selectedLessons, diffBucket }),
+    [sortedItems, selectedLessons, diffBucket],
+  );
+
+  useReportWorksheetItems(reportWorksheet ? filteredItems : undefined);
+
+  const toggleLesson = useCallback((key) => {
+    setSelectedLessons((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  }, []);
+
+  const selectAllLessons = useCallback(() => {
+    setSelectedLessons([]);
+  }, []);
+
+  const resetCurriculumFilter = useCallback(() => {
+    setSelectedLessons([]);
+    setDiffBucket('all');
+  }, []);
+
+  const showGradePrefix = useMemo(() => {
+    const gSet = new Set(groups.map((g) => g.grade));
+    return gradeFilter === 'all' && gSet.size > 1;
+  }, [groups, gradeFilter]);
+
+  return {
+    sortedItems,
+    filteredItems,
+    groups,
+    selectedLessons,
+    isAllLessons: selectedLessons.length === 0,
+    toggleLesson,
+    selectAllLessons,
+    diffBucket,
+    setDiffBucket,
+    diffCounts,
+    hasMultipleDifficulties,
+    showGradePrefix,
+    resetCurriculumFilter,
+    filterProps: {
+      groups,
+      totalCount: sortedItems.length,
+      filteredCount: filteredItems.length,
+      selectedLessons,
+      onToggleLesson: toggleLesson,
+      onSelectAllLessons: selectAllLessons,
+      diffBucket,
+      onSelectDiff: setDiffBucket,
+      diffCounts,
+      hasMultipleDifficulties,
+      showGradePrefix,
+      onReset: resetCurriculumFilter,
+    },
+  };
+}
+
+/**
+ * Thanh lọc Bài học & Độ khó chuẩn SGK KNTT 8–12 dùng chung cho các trò chơi ChemGames Hub.
+ */
+export default function CurriculumFilterBar({
+  groups = [],
+  totalCount = 0,
+  filteredCount = 0,
+  selectedLessons = [],
+  onToggleLesson,
+  onSelectAllLessons,
+  diffBucket = 'all',
+  onSelectDiff,
+  diffCounts = {},
+  hasMultipleDifficulties = false,
+  showGradePrefix = false,
+  onReset,
+  title = 'Bài học (SGK KNTT)',
+  showDifficulty = true,
+  className = '',
+}) {
+  const [mobileOpen, setMobileOpen] = useState(true);
+  const showLessonRow = groups.length > 1;
+  const showDiffRow = showDifficulty && hasMultipleDifficulties;
+
+  if (!showLessonRow && !showDiffRow) return null;
+
+  const isFiltered = selectedLessons.length > 0 || diffBucket !== 'all';
+
+  return (
+    <div
+      data-testid="curriculum-filter-bar"
+      className={`bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200 shadow-xs space-y-2.5 ${className}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-extrabold text-[#1B263B]">
+          <span className="flex items-center gap-1.5 uppercase tracking-wider">
+            <BookOpen className="w-3.5 h-3.5 text-[#E84A27]" /> {title}
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold tabular-nums">
+            {filteredCount}/{totalCount} câu
+          </span>
+          {selectedLessons.length > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
+              Đang chọn {selectedLessons.length} bài
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {isFiltered && onReset && (
+            <button
+              type="button"
+              data-testid="curriculum-filter-reset"
+              onClick={onReset}
+              className="text-[11px] font-bold text-[#E84A27] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" /> Đặt lại lọc
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="curriculum-filter-mobile-toggle"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="sm:hidden px-2.5 py-1 rounded-lg bg-slate-100 text-[#1B263B] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+          >
+            <Filter className="w-3 h-3" /> {mobileOpen ? 'Thu gọn' : 'Mở bộ lọc'}
+          </button>
+        </div>
+      </div>
+
+      <div className={`${mobileOpen ? 'block' : 'hidden sm:block'} space-y-2`}>
+        {showLessonRow && (
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="curriculum-lesson-chips">
+            <button
+              type="button"
+              data-testid="curriculum-lesson-all"
+              onClick={onSelectAllLessons}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                selectedLessons.length === 0
+                  ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              Tất cả bài ({totalCount})
+            </button>
+            {groups.map((grp) => {
+              const active = selectedLessons.includes(grp.key);
+              const chipLabel = showGradePrefix ? `[L${grp.grade}] ${grp.label}` : grp.label;
+              return (
+                <button
+                  key={grp.key}
+                  type="button"
+                  data-testid={`curriculum-lesson-chip-${grp.key}`}
+                  onClick={() => onToggleLesson(grp.key)}
+                  title="Bấm để lọc (có thể chọn nhiều bài cùng lúc)"
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    active
+                      ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {chipLabel} ({grp.count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {showDiffRow && (
+          <div
+            className={`flex flex-wrap items-center gap-1.5 ${showLessonRow ? 'pt-2 border-t border-slate-100' : ''}`}
+            data-testid="curriculum-diff-pills"
+          >
+            <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
+              <Layers className="w-3 h-3 text-[#F59E0B]" /> Độ khó:
+            </span>
+            {DIFFICULTY_BUCKETS.map((b) => {
+              const count = diffCounts[b.id] ?? 0;
+              if (b.id !== 'all' && count === 0) return null;
+              const active = diffBucket === b.id;
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  data-testid={`curriculum-diff-pill-${b.id}`}
+                  onClick={() => onSelectDiff(b.id)}
+                  className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                    active
+                      ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {b.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
