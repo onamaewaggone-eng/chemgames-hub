@@ -471,6 +471,60 @@ export function getAcceptorLonePairInfo(yNode, edges) {
   };
 }
 
+export const SP3_RING_STRAIN_MSG =
+  'Hai phân tử có nguyên tử O/N lai hóa sp³ không thể tự khép vòng 2 liên kết hydrogen với nhau do sức căng góc liên kết lớn — hãy nối sang một phân tử thứ 3 để mở rộng mạng lưới!';
+
+/**
+ * Nhận diện tập hợp các nguyên tử thuộc nhóm chức carboxylic acid (–COOH: O=C–O–H) trong 1 phân tử.
+ * Chỉ khi CẢ HAI phân tử đều tương tác qua nhóm –COOH (như CH₃COOH, HCOOH) mới tạo được vòng dimer đôi 8 cạnh.
+ */
+export function getCarboxylicAcidAtomIds(molNodeIds, nodes, edges) {
+  const carboxylAtomIds = new Set();
+  if (!molNodeIds || molNodeIds.size === 0) return carboxylAtomIds;
+
+  const nodeById = new Map((nodes || []).map((n) => [n.id, n]));
+  const covEdges = (edges || []).filter(
+    (e) => isCovalentEdge(e) && molNodeIds.has(e.from) && molNodeIds.has(e.to),
+  );
+
+  for (const nid of molNodeIds) {
+    const cNode = nodeById.get(nid);
+    if (!cNode || cNode.el !== 'C') continue;
+
+    const inc = covEdges.filter((e) => e.from === cNode.id || e.to === cNode.id);
+    const doubleOs = inc
+      .filter((e) => e.type === 'double')
+      .map((e) => nodeById.get(e.from === cNode.id ? e.to : e.from))
+      .filter((n) => n && n.el === 'O');
+    if (doubleOs.length === 0) continue;
+
+    const singleOs = inc
+      .filter((e) => e.type === 'single')
+      .map((e) => nodeById.get(e.from === cNode.id ? e.to : e.from))
+      .filter((n) => n && n.el === 'O' && !doubleOs.some((d) => d.id === n.id));
+
+    for (const oHyd of singleOs) {
+      const hAttached = covEdges
+        .filter((e) => e.type === 'single' && (e.from === oHyd.id || e.to === oHyd.id))
+        .map((e) => nodeById.get(e.from === oHyd.id ? e.to : e.from))
+        .filter((n) => n && n.el === 'H');
+
+      if (hAttached.length > 0) {
+        carboxylAtomIds.add(cNode.id);
+        doubleOs.forEach((d) => carboxylAtomIds.add(d.id));
+        carboxylAtomIds.add(oHyd.id);
+        hAttached.forEach((h) => carboxylAtomIds.add(h.id));
+      }
+    }
+  }
+
+  return carboxylAtomIds;
+}
+
+export function hasCarboxylicAcidGroup(molNodeIds, nodes, edges) {
+  return getCarboxylicAcidAtomIds(molNodeIds, nodes, edges).size > 0;
+}
+
 /**
  * Kiểm tra toàn diện điều kiện tạo Liên kết Hydrogen (···) giữa 2 nguyên tử bất kỳ (hỗ trợ kéo theo cả 2 chiều H ↔ F/O/N).
  * Trả về { ok: boolean, donorH, acceptorY, isIntramolecular, reason }.
@@ -604,6 +658,52 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
       acceptorY,
       reason: accInfo.reason,
     };
+  }
+
+  // 8. Chặn tạo vòng đôi 2 liên kết hydrogen giữa cùng 1 cặp phân tử không phải dimer carboxylic acid (–COOH)
+  if (!isIntramolecular) {
+    const molDonor = findConnectedMoleculeIds(donorH.id, edges);
+    const molAcceptor = findConnectedMoleculeIds(acceptorY.id, edges);
+    const existingPairHBonds = (edges || []).filter(
+      (e) =>
+        e.type === 'hbond' &&
+        ((molDonor.has(e.from) && molAcceptor.has(e.to)) ||
+          (molAcceptor.has(e.from) && molDonor.has(e.to))),
+    );
+
+    if (existingPairHBonds.length >= 1) {
+      const donorCoohIds = getCarboxylicAcidAtomIds(molDonor, nodes, edges);
+      const acceptorCoohIds = getCarboxylicAcidAtomIds(molAcceptor, nodes, edges);
+      const isValidCarboxylicDimer =
+        donorCoohIds.size > 0 &&
+        acceptorCoohIds.size > 0 &&
+        donorCoohIds.has(donorH.id) &&
+        acceptorCoohIds.has(acceptorY.id) &&
+        existingPairHBonds.every(
+          (e) =>
+            (donorCoohIds.has(e.from) && acceptorCoohIds.has(e.to)) ||
+            (acceptorCoohIds.has(e.from) && donorCoohIds.has(e.to)),
+        );
+
+      if (!isValidCarboxylicDimer) {
+        return {
+          ok: false,
+          donorH,
+          acceptorY,
+          reason: SP3_RING_STRAIN_MSG,
+        };
+      }
+
+      if (existingPairHBonds.length >= 2) {
+        return {
+          ok: false,
+          donorH,
+          acceptorY,
+          reason:
+            'Hai phân tử carboxylic acid (–COOH) chỉ tạo tối đa 2 liên kết hydrogen đối xứng khép vòng dimer 8 cạnh — hãy nối sang phân tử khác nếu muốn mở rộng!',
+        };
+      }
+    }
   }
 
   return {
@@ -1032,11 +1132,11 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 3,
     keyTakeaway:
-      'Phân tử C₂H₅OH vừa dùng H(δ⁺) của –OH nối với O của H₂O, vừa dùng cặp e riêng trên O(δ⁻) nhận H(δ⁺) của H₂O → đan xen bền vững giúp rượu tan vô hạn trong nước!',
+      'Phân tử C₂H₅OH vừa dùng cặp e riêng trên O(δ⁻) nhận H(δ⁺) của phân tử H₂O thứ nhất, vừa dùng H(δ⁺) của nhóm –OH nối sang O(δ⁻) của phân tử H₂O thứ hai tạo chuỗi mở bền vững (không khép vòng đôi trên cùng 1 phân tử H₂O) giúp rượu tan vô hạn!',
     stepByStepHint: [
-      'Trên khung vẽ có 1 phân tử C₂H₅OH và 2 phân tử H₂O.',
-      'Nối H(δ⁺) của nhóm –OH trong C₂H₅OH sang cặp e riêng (••) trên O của phân tử H₂O phía dưới-phải.',
-      'Nối tiếp H(δ⁺) của phân tử H₂O phía trên-phải vào cặp e riêng (••) trên nguyên tử O của C₂H₅OH!',
+      'Trên khung vẽ có 1 phân tử C₂H₅OH và 2 phân tử H₂O riêng biệt xếp dạng chuỗi mở.',
+      'Nối H(δ⁺) của phân tử H₂O phía trên-phải vào cặp e riêng (••) trên nguyên tử O(δ⁻) của C₂H₅OH (đây là kiểu bền nhất: O(ethanol) ··· H(nước)).',
+      'Nối tiếp H(δ⁺) của nhóm –OH trong C₂H₅OH sang cặp e riêng (••) trên O của phân tử H₂O thứ hai ở phía dưới-phải (chú ý không khép vòng 2 liên kết H vào cùng 1 phân tử H₂O)!',
     ],
     coreExplanation:
       'Trong dung dịch rượu – nước tồn tại đồng thời 4 kiểu liên kết hydrogen (rượu–rượu, nước–nước, rượu–nước và nước–rượu). Sự hình thành liên kết hydrogen mạnh giữa C₂H₅OH và H₂O giải thích vì sao ethylic alcohol tan vô hạn trong nước.',
@@ -2024,6 +2124,158 @@ export function buildSingleMoleculeForHBond(rawFormula, uidPrefix = 'mix_0') {
  * - mode === 'replace': Xóa bảng cũ, xếp lưới / vòng tròn căn giữa Canvas.
  * - mode === 'append': Giữ nguyên các phân tử hiện có, đặt các phân tử mới vào vùng trống bên cạnh.
  */
+/**
+ * Tự động tìm và nối sơ đồ mẫu dạng chuỗi / mạng lưới mở hợp lệ cho bất kỳ tập hợp phân tử nào trên bảng
+ * (tuân thủ nghiêm ngặt quy tắc tối đa 1 LK H giữa 2 phân tử sp³, chỉ khép vòng đôi cho dimer –COOH).
+ */
+export function buildAutoValidHBondSample(nodes, edges) {
+  const baseEdges = (edges || []).filter((e) => e.type !== 'hbond').map((e) => ({ ...e }));
+  const clonedNodes = (nodes || []).map((n) => ({
+    ...n,
+    loneE: getEffectiveLoneElectrons(n, baseEdges, true),
+  }));
+  const currentEdges = [...baseEdges];
+
+  // Thu thập tất cả cặp ứng viên (donorH, acceptorY) khả dĩ, ưu tiên khoảng cách gần nhau trong không gian
+  const donors = clonedNodes.filter((n) => n.el === 'H' && getHydrogenDonorInfo(n, clonedNodes, baseEdges).isPolarDonor);
+  const acceptors = clonedNodes.filter((n) => HBOND_SET.has(n.el));
+
+  const candidates = [];
+  for (const h of donors) {
+    for (const y of acceptors) {
+      const dist = Math.hypot(h.x - y.x, h.y - y.y);
+      candidates.push({ h, y, dist });
+    }
+  }
+  candidates.sort((a, b) => a.dist - b.dist);
+
+  let seq = 1;
+  for (const cand of candidates) {
+    const chk = validateHydrogenBond(cand.h, cand.y, clonedNodes, currentEdges);
+    if (chk.ok) {
+      currentEdges.push({
+        id: `hb_auto_${seq++}`,
+        from: chk.donorH.id,
+        to: chk.acceptorY.id,
+        type: 'hbond',
+      });
+    }
+  }
+
+  return { nodes: clonedNodes, edges: currentEdges };
+}
+
+/**
+ * Sinh metadata hướng dẫn động ("Hướng dẫn từng bước", "Bản chất Hóa học" & hàm kiểm tra)
+ * khớp chính xác với hỗn hợp phân tử đang vẽ trên Canvas (không bao giờ bị kẹt ở text mặc định của H₂O).
+ */
+export function buildMixtureSceneMetadata(summaryLabel, nodes, edges) {
+  const baseEdges = (edges || []).filter((e) => e.type !== 'hbond');
+  const samplePreview = buildAutoValidHBondSample(nodes, baseEdges);
+  const maxValidHBonds = samplePreview.edges.filter((e) => e.type === 'hbond').length;
+  const canFormHBond = maxValidHBonds > 0;
+
+  // Đếm số phân tử rời nhau trên bảng vẽ
+  const visited = new Set();
+  const molSets = [];
+  for (const n of nodes || []) {
+    if (visited.has(n.id)) continue;
+    const comp = findConnectedMoleculeIds(n.id, baseEdges);
+    comp.forEach((id) => visited.add(id));
+    molSets.push(comp);
+  }
+  const molCount = molSets.length;
+  const carboxylicCount = molSets.filter((m) => hasCarboxylicAcidGroup(m, nodes, baseEdges)).length;
+
+  const hasAlcohol = /(CH₃OH|C₂H₅OH|OH)/i.test(summaryLabel) && /C/.test(summaryLabel) && carboxylicCount === 0;
+  const hasWater = /H₂O/i.test(summaryLabel);
+  const hasAmmonia = /NH₃/i.test(summaryLabel);
+
+  let keyTakeaway = '';
+  let stepByStepHint = [];
+  let coreExplanation = '';
+
+  if (!canFormHBond) {
+    keyTakeaway =
+      molCount <= 1
+        ? `Trên bảng mới có 1 phân tử (${summaryLabel}) không tạo được LK H nội phân tử — hãy bấm "+ Thêm vào bảng hiện tại" hoặc "Nhân bản" để ghép thêm phân tử khác!`
+        : `Tổ hợp (${summaryLabel}) hiện không thỏa điều kiện cần & đủ để tạo liên kết hydrogen (thiếu H(δ⁺) gắn trực tiếp F, O, N hoặc thiếu nguyên tử F, O, N còn cặp e riêng).`;
+    stepByStepHint = [
+      `Quan sát các phân tử trong hệ (${summaryLabel}): kiểm tra xem có nguyên tử H nào gắn trực tiếp với F, O, N hay không.`,
+      'Thử kéo công cụ Liên kết Hydrogen (···) giữa các phân tử để đọc chẩn đoán hóa học cụ thể.',
+      'Bấm "Xác nhận Đối chứng (0 LK H)" hoặc thêm phân tử mới (như H₂O, NH₃, C₂H₅OH) vào bảng.',
+    ];
+    coreExplanation = `Để hình thành liên kết hydrogen bắt buộc phải có đồng thời đầu cho H(δ⁺) liên kết trực tiếp với F, O, N và đầu nhận là cặp electron tự do (••) trên nguyên tử F, O, N khác.`;
+  } else if (molCount === 2 && carboxylicCount < 2) {
+    keyTakeaway = `Hệ 2 phân tử (${summaryLabel}): Giữa 2 phân tử có O/N/F lai hóa sp³ CHỈ nối được tối đa 1 liên kết hydrogen dạng mở (không tự khép vòng đôi do sức căng góc liên kết). Muốn nối tiếp liên kết thứ 2, hãy thêm hoặc nhân bản phân tử thứ 3!`;
+    stepByStepHint = [
+      `Xác định đầu H(δ⁺) linh động và cặp electron tự do (••) trên F, O, N trong 2 phân tử (${summaryLabel}).`,
+      'Dùng công cụ Liên kết Hydrogen (···) nối 1 cầu liên kết hydrogen duy nhất giữa 2 phân tử này.',
+      'Nếu muốn biểu diễn mạng lưới nhiều liên kết hydrogen (cả chiều cho và chiều nhận), hãy bấm "+ H₂O" → "Thêm vào bảng hiện tại" (hoặc Nhân bản) để có từ 3 phân tử trở lên!',
+    ];
+    coreExplanation =
+      hasAlcohol && hasWater
+        ? `Trong dung dịch rượu – nước (${summaryLabel}) tồn tại 4 kiểu liên kết hydrogen (bền nhất là O(rượu) ··· H(nước) do gốc alkyl đẩy e làm O rượu giàu δ⁻ hơn). Lưu ý bản chất cấu trúc: 1 phân tử rượu và 1 phân tử H₂O không khép vòng 6 cạnh 2 liên kết H với nhau mà nối thành chuỗi/mạng lưới mở qua nhiều phân tử!`
+        : hasAmmonia && hasWater
+        ? `Trong dung dịch NH₃ + H₂O tồn tại 4 kiểu liên kết hydrogen, trong đó bền nhất là O–H(nước) ··· N(NH₃). Hai phân tử sp³ chỉ nối 1 liên kết hydrogen với nhau theo dạng chuỗi/mạng mở.`
+        : `Giữa hai phân tử sp³ (${summaryLabel}) chỉ hình thành 1 liên kết hydrogen đơn lẻ; mạng lưới đa liên kết luôn mở rộng sang phân tử thứ 3, thứ 4 thay vì khép vòng đôi căng góc.`;
+  } else {
+    keyTakeaway =
+      carboxylicCount >= 2
+        ? `Hỗn hợp (${summaryLabel}): Hai phân tử carboxylic acid (–COOH) có thể ghép đôi tạo vòng dimer 8 cạnh (2 LK H đối xứng); các phân tử sp³ khác nối theo dạng chuỗi/mạng lưới mở.`
+        : `Hỗn hợp ${molCount} phân tử (${summaryLabel}): Nối các cầu liên kết hydrogen (···) từ H(δ⁺) sang cặp e riêng (••) của F, O, N theo dạng chuỗi / mạng lưới mở (tối đa 1 LK H giữa mỗi cặp phân tử sp³).`;
+    stepByStepHint = [
+      `Quan sát ${molCount} phân tử của hỗn hợp (${summaryLabel}) trên bảng vẽ kèm nhãn phân cực δ⁺ / δ⁻.`,
+      'Chọn công cụ Liên kết Hydrogen (···), kéo từ H(δ⁺) (gắn trực tiếp F, O, N) tới cặp electron riêng (••) còn trống trên F, O, N của phân tử kế cận.',
+      carboxylicCount >= 2
+        ? 'Với 2 phân tử có nhóm –COOH, bạn có thể khép vòng dimer 8 cạnh qua 2 cầu O–H ··· O=C đối xứng.'
+        : 'Mở rộng liên kết sang các phân tử thứ 3, thứ 4 tạo chuỗi/mạng lưới mở (không khép vòng 2 liên kết H trên cùng 1 cặp phân tử sp³).',
+    ];
+    coreExplanation =
+      hasAlcohol && hasWater
+        ? `Trong hỗn hợp (${summaryLabel}), phân tử alcohol vừa nhận H(δ⁺) của phân tử H₂O này vào cặp e riêng trên O(δ⁻) (kiểu O(alcohol)···H(nước) bền nhất), vừa cho H(δ⁺) của nhóm –OH sang O của phân tử H₂O khác tạo mạng lưới mở bền vững giúp tan vô hạn.`
+        : `Mạng lưới liên kết hydrogen trong hệ (${summaryLabel}) hình thành do lực hút tĩnh điện giữa H(δ⁺) linh động và cặp electron riêng (••) trên nguyên tử âm điện F, O, N theo đúng định hướng không gian ít sức căng nhất.`;
+  }
+
+  return {
+    id: `custom_mix_${summaryLabel}`,
+    isCustomMixture: true,
+    formula: summaryLabel,
+    name: 'Hỗn hợp phân tử tự chọn',
+    boilingPoint: canFormHBond ? 'Tương tác LK Hydrogen' : 'Chỉ có lực van der Waals',
+    stateAt25C: `${molCount} phân tử trên bảng`,
+    canFormHBond,
+    keyTakeaway,
+    stepByStepHint,
+    coreExplanation,
+    validate: (curNodes, curEdges) => {
+      const chk = validateAllCurrentHBonds(curNodes, curEdges);
+      if (!chk.ok) return { ok: false, reason: chk.reason };
+      const curPreview = buildAutoValidHBondSample(curNodes, curEdges);
+      const possibleCount = curPreview.edges.filter((e) => e.type === 'hbond').length;
+      if (possibleCount === 0) {
+        if (chk.count > 0) {
+          return { ok: false, reason: 'Hệ hiện tại không thỏa điều kiện tạo liên kết hydrogen!' };
+        }
+        return {
+          ok: true,
+          label: `Xác nhận chuẩn xác: Hệ (${summaryLabel}) không tạo được liên kết hydrogen (0 LK H)`,
+        };
+      }
+      if (chk.count < 1) {
+        return {
+          ok: false,
+          reason: `Hãy dùng công cụ Liên kết Hydrogen (···) nối ít nhất 1 liên kết hydrogen hợp lệ trong hỗn hợp (${summaryLabel}) trước khi kiểm tra!`,
+        };
+      }
+      return {
+        ok: true,
+        label: `Mô hình liên kết hydrogen của (${summaryLabel}) hoàn toàn hợp lệ (${chk.count} liên kết H chuẩn hóa học)`,
+      };
+    },
+  };
+}
+
 export function buildHBondMixtureScene(
   rawInput,
   {
@@ -2121,6 +2373,7 @@ export function buildHBondMixtureScene(
       addedNodeIds,
       summaryLabel: labelParts.join(' + '),
       totalAdded: count,
+      sceneMeta: buildMixtureSceneMetadata(labelParts.join(' + '), placedNodes, placedEdges),
     };
   }
 
@@ -2150,13 +2403,20 @@ export function buildHBondMixtureScene(
     placedEdges.push(...u.edges);
   });
 
+  const mergedNodes = [...existingNodes, ...placedNodes];
+  const mergedEdges = [...existingEdges, ...placedEdges];
   return {
     ok: true,
-    nodes: [...existingNodes, ...placedNodes],
-    edges: [...existingEdges, ...placedEdges],
+    nodes: mergedNodes,
+    edges: mergedEdges,
     addedNodeIds,
     summaryLabel: labelParts.join(' + '),
     totalAdded: count,
+    sceneMeta: buildMixtureSceneMetadata(
+      `Bảng hiện tại (+ ${labelParts.join(' + ')})`,
+      mergedNodes,
+      mergedEdges,
+    ),
   };
 }
 

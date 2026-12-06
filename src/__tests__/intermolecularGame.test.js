@@ -299,6 +299,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     // 1. Mặc định thu gọn: chỉ hiện tiêu đề, tóm tắt gọn & các nút mở rộng + PhaseBreakDiagram
     const compactHtml = renderTheory();
     expect(compactHtml).toContain('data-testid="inter-theory-panel"');
+    expect(compactHtml).toContain('data-testid="inter-solubility-card"');
     expect(compactHtml).toContain('data-testid="phase-break-diagram"');
     expect(compactHtml).toContain('data-testid="toggle-cond-trap"');
     expect(compactHtml).toContain('data-testid="toggle-water-net"');
@@ -345,13 +346,23 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       expect(h).not.toMatch(LATEX_RE);
     }
 
-    // 4. Mở rộng Thẻ 4: 4 kiểu C₂H₅OH / H₂O kèm CTCT SVG từng cặp & giải thích đẩy e
+    // 4. Mở rộng Thẻ 4: 4 kiểu C₂H₅OH + H₂O kèm CTCT SVG từng cặp, giải thích đẩy e (+I), mở rộng NH₃ + H₂O & nút mở nhanh sang Tab 3 Module 5
+    const compactWithJumpHtml = renderToStaticMarkup(
+      React.createElement(IntermolecularTheoryPanel, {
+        onStartPractice: () => {},
+        onOpenHBondModel: () => {},
+        soundEnabled: false,
+      }),
+    );
+    expect(compactWithJumpHtml).toContain('data-testid="inter-open-etoh-h2o-model-btn"');
+
     for (const pairId of ['best', 'weakest', 'ww', 'cc']) {
       const h = renderTheory({ ethanolPairId: pairId });
       expect(h).toContain(`data-testid="svg-c2h5oh-pair-${pairId}"`);
       expect(h).toContain('đẩy electron');
       expect(h).toContain('H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)');
-      expect(h).toContain('H(cồn, δ⁺ nhỏ)···O(nước, δ⁻ nhỏ hơn)');
+      expect(h).toContain('O(ethanol)···H(ethanol)');
+      expect(h).toContain('O–H(nước) ··· N(NH₃)');
       expect(h).not.toMatch(LATEX_RE);
     }
 
@@ -393,5 +404,56 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(tablesHtml).toContain('801 °C');
     expect(tablesHtml).toContain('2852 °C');
     expect(tablesHtml).toContain('-162 °C');
+  });
+
+  it('bổ sung không trùng lặp 5 câu còn thiếu ở DATA_INTERMOLECULAR (Dạng A, B, C) và chuẩn hóa độ bền 4 kiểu LK H', () => {
+    const ids = DATA_INTERMOLECULAR.map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    // Dạng A: 3 nguyên tử H gốc CH₃– trong CH₃COOH không tham gia LK H
+    const saAcetic = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sa_10');
+    expect(saAcetic).toBeDefined();
+    expect(evaluateIntermolecularAnswer(saAcetic, '3').ok).toBe(true);
+    expect(evaluateIntermolecularAnswer(saAcetic, '4').ok).toBe(false);
+
+    // Dạng A: 4 kiểu LK H trong C₂H₅OH + H₂O (Bền nhất: O(ethanol)···H(nước), Kém bền nhất: O(ethanol)···H(ethanol)) & NH₃ + H₂O
+    const mcEtoh = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_05');
+    expect(mcEtoh.options[0]).toContain('O(ethanol)···H(nước)');
+    expect(mcEtoh.options[0]).toContain('O(ethanol)···H(ethanol)');
+
+    const mcNh3 = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_19');
+    expect(mcNh3).toBeDefined();
+    expect(mcNh3.options[0]).toContain('O–H(nước) ··· N(NH₃)');
+
+    // Dạng B: Nhóm VA đơn điệu logic (không có SbH₃) & M ≈ 44–46 (C₃H₈ < CH₃OCH₃ < C₂H₅OH)
+    const sortVa = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sort_16');
+    expect(sortVa.answer).toEqual(['PH₃', 'AsH₃', 'NH₃']);
+    expect(evaluateIntermolecularAnswer(sortVa, ['PH₃', 'AsH₃', 'NH₃']).ok).toBe(true);
+
+    const sortM46 = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sort_17');
+    expect(sortM46.answer).toEqual(['C₃H₈', 'CH₃OCH₃', 'C₂H₅OH']);
+    expect(evaluateIntermolecularAnswer(sortM46, ['C₃H₈', 'CH₃OCH₃', 'C₂H₅OH']).ok).toBe(true);
+
+    // Dạng C: Đúng/Sai 4 ý so sánh đồng thời t°s & độ tan C₂H₆, CH₃OCH₃ (nhận LK H từ nước), C₂H₅OH
+    const tfSol = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_tf_08');
+    expect(tfSol).toBeDefined();
+    expect(evaluateIntermolecularAnswer(tfSol, { a: true, b: true, c: true, d: false })).toMatchObject({
+      ok: true,
+      correctCount: 4,
+    });
+
+    // Dạng đếm số chất tan tốt trong nước & quy tắc hòa tan I₂ ("Giống nhau hòa tan nhau")
+    const saSol4 = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sa_11');
+    expect(saSol4).toBeDefined();
+    expect(evaluateIntermolecularAnswer(saSol4, '4').ok).toBe(true);
+    expect(evaluateIntermolecularAnswer(saSol4, '3').ok).toBe(false);
+
+    const saSol3 = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sa_12');
+    expect(saSol3).toBeDefined();
+    expect(evaluateIntermolecularAnswer(saSol3, '3').ok).toBe(true);
+
+    const mcIodine = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_20');
+    expect(mcIodine).toBeDefined();
+    expect(mcIodine.options[0]).toContain('CCl₄');
   });
 });

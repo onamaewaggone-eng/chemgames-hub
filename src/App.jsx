@@ -211,6 +211,7 @@ function AppShell({
   const [streak, setStreak] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [gameRetryKey, setGameRetryKey] = useState(0);
+  const [lewisNavTarget, setLewisNavTarget] = useState(null);
   const [copyToast, setCopyToast] = useState(false);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
   const [reportToast, setReportToast] = useState('');
@@ -2040,7 +2041,11 @@ function AppShell({
               >
               <Suspense fallback={<GameLoadingFallback title={getGameTitle(currentGameMeta)} />}>
                 {activeGame === 'lewis' && (
-                  <LewisGame items={filteredByGame.lewis} {...commonGameProps} />
+                  <LewisGame
+                    items={filteredByGame.lewis}
+                    initialNavigation={lewisNavTarget}
+                    {...commonGameProps}
+                  />
                 )}
                 {activeGame === 'balance' && (
                   <BalanceGame
@@ -2090,7 +2095,19 @@ function AppShell({
                   <PeriodicTrendGame items={filteredByGame.periodic_trend} {...commonGameProps} />
                 )}
                 {activeGame === 'intermolecular' && (
-                  <IntermolecularGame items={filteredByGame.intermolecular} {...commonGameProps} />
+                  <IntermolecularGame
+                    items={filteredByGame.intermolecular}
+                    onOpenHBondModel={
+                      !accessState.isScopedStudent || !accessState.allowedGame || accessState.allowedGame === 'lewis'
+                        ? (presetId = 'hbond_etoh_h2o') => {
+                            setLewisNavTarget({ tab: 'hbond', presetId, ts: Date.now() });
+                            setActiveGame('lewis');
+                            playSound('click', soundEnabled);
+                          }
+                        : null
+                    }
+                    {...commonGameProps}
+                  />
                 )}
                 {activeGame === 'thermo_kinetics' && (
                   <ThermoKineticsGame items={filteredByGame.thermo_kinetics} {...commonGameProps} />

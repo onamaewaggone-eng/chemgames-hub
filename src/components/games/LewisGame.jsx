@@ -489,14 +489,39 @@ function computeSmartLoneAngles(node, allNodes, edgeList, slotCount) {
 }
 
 /* ---------- GAME 1: CÔNG THỨC ELECTRON · LEWIS · CTCT & LIÊN KẾT ION ---------- */
-export default function LewisGame({ items, onScore, soundEnabled, teacherMode, globalStreak, onResetFilter, gradeFilter = '10' }) {
+export default function LewisGame({
+  items,
+  onScore,
+  soundEnabled,
+  teacherMode,
+  globalStreak,
+  onResetFilter,
+  gradeFilter = '10',
+  initialNavigation = null,
+}) {
   const {
     filteredItems: curriculumItems,
     resetCurriculumFilter,
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
 
-  const [sectionTab, setSectionTab] = useState('draw'); // 'draw' | 'compare' | 'sandbox'
+  const [sectionTab, setSectionTab] = useState(() => initialNavigation?.tab || 'draw'); // 'draw' | 'compare' | 'hbond' | 'sandbox'
+  const [hbondTargetPreset, setHbondTargetPreset] = useState(() =>
+    initialNavigation?.presetId
+      ? { presetId: initialNavigation.presetId, ts: initialNavigation.ts || 1 }
+      : null,
+  );
+
+  useEffect(() => {
+    if (!initialNavigation?.tab) return;
+    setSectionTab(initialNavigation.tab);
+    if (initialNavigation.presetId) {
+      setHbondTargetPreset({
+        presetId: initialNavigation.presetId,
+        ts: initialNavigation.ts || Date.now(),
+      });
+    }
+  }, [initialNavigation?.tab, initialNavigation?.presetId, initialNavigation?.ts]);
   const [sandboxFormula, setSandboxFormula] = useState('SO4^2-');
   const [sandboxActiveFormula, setSandboxActiveFormula] = useState('SO4^2-');
   const [sandboxFcTable, setSandboxFcTable] = useState(null);
@@ -1511,6 +1536,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
           teacherMode={teacherMode}
           scoredIds={scoredIds}
           onMarkScored={handleMarkHBondScored}
+          requestedPreset={hbondTargetPreset}
         />
       ) : sectionTab === 'compare' ? (
         <BondComparisonPanel
@@ -1521,7 +1547,12 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
           onMarkSolved={handleMarkCompareSolved}
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
-          onOpenHBondTab={() => setSectionTab('hbond')}
+          onOpenHBondTab={(targetPresetId) => {
+            if (typeof targetPresetId === 'string' && targetPresetId) {
+              setHbondTargetPreset({ presetId: targetPresetId, ts: Date.now() });
+            }
+            setSectionTab('hbond');
+          }}
         />
       ) : (
         <>

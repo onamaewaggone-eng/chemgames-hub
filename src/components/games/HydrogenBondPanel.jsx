@@ -32,6 +32,7 @@ import {
   computeAtomPartialCharges,
   findNearestHBondSnapTarget,
   buildHBondMixtureScene,
+  buildAutoValidHBondSample,
 } from '../../data/hydrogenBondData';
 import {
   playSound,
@@ -88,9 +89,21 @@ export default function HydrogenBondPanel({
   teacherMode,
   scoredIds,
   onMarkScored,
+  requestedPreset = null,
 }) {
-  const [groupFilter, setGroupFilter] = useState('intermolecular');
-  const [presetId, setPresetId] = useState(HBOND_PRESETS[0].id);
+  const initialMatchedPreset = useMemo(() => {
+    const pid = requestedPreset?.presetId;
+    return pid ? HBOND_PRESETS.find((p) => p.id === pid) || null : null;
+  }, [requestedPreset?.presetId]);
+
+  const [groupFilter, setGroupFilter] = useState(
+    () => initialMatchedPreset?.group || 'intermolecular',
+  );
+  const [presetId, setPresetId] = useState(
+    () => initialMatchedPreset?.id || HBOND_PRESETS[0].id,
+  );
+  const [customSceneMeta, setCustomSceneMeta] = useState(null);
+  const [presetReloadTick, setPresetReloadTick] = useState(0);
 
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
@@ -104,14 +117,32 @@ export default function HydrogenBondPanel({
 
   // Công cụ thao tác trên Canvas: 'hbond' | 'marquee' | 'select' | 'pan' | 'single' | 'double' | 'triple' | 'dative' | 'e2'
   const [tool, setTool] = useState('hbond');
-  const [mixInput, setMixInput] = useState('2 H₂O + NH₃ + HF');
+  const [mixInput, setMixInput] = useState(() =>
+    initialMatchedPreset?.id === 'hbond_etoh_h2o' ? '2 H₂O + C₂H₅OH' : '2 H₂O + NH₃ + HF',
+  );
   const [selected, setSelected] = useState(null); // { kind: 'node' | 'edge', id }
   const [pendingFromId, setPendingFromId] = useState(null);
   const [hbondDrag, setHbondDrag] = useState(null); // { fromId, x, y, snap }
   const [draggingNode, setDraggingNode] = useState(null);
   const [placePos, setPlacePos] = useState(null);
   const [feedback, setFeedback] = useState(null);
-  const [showHint, setShowHint] = useState(false);
+  const [showHint, setShowHint] = useState(() => Boolean(initialMatchedPreset));
+
+  useEffect(() => {
+    const pid = requestedPreset?.presetId;
+    if (!pid) return;
+    const found = HBOND_PRESETS.find((p) => p.id === pid);
+    if (found) {
+      setCustomSceneMeta(null);
+      setGroupFilter(found.group);
+      setPresetId(found.id);
+      setPresetReloadTick((t) => t + 1);
+      setShowHint(true);
+      if (found.id === 'hbond_etoh_h2o') {
+        setMixInput('2 H₂O + C₂H₅OH');
+      }
+    }
+  }, [requestedPreset?.presetId, requestedPreset?.ts]);
 
   const canvasRef = useRef(null);
   const svgElRef = useRef(null);
@@ -156,6 +187,9 @@ export default function HydrogenBondPanel({
     () => HBOND_PRESETS.find((p) => p.id === presetId) || presetsInGroup[0] || HBOND_PRESETS[0],
     [presetId, presetsInGroup],
   );
+
+  // Đối tượng hiển thị hướng dẫn & kiểm tra thực tế đang đồng bộ 100% với phân tử trên Canvas
+  const activeScene = customSceneMeta || activePreset;
 
   // Đồng bộ cặp electron tự do hiệu dụng trên từng nguyên tử
   const effectiveNodes = useMemo(() => {
@@ -209,9 +243,10 @@ export default function HydrogenBondPanel({
     [canvasBase.w, canvasBase.h, cluster, zoomPan],
   );
 
-  // Tự nạp khung bài tập (hoặc sơ đồ mẫu khi bật Chế độ GV) mỗi khi đổi chất
+  // Tự nạp khung bài tập (hoặc sơ đồ mẫu khi bật Chế độ GV) mỗi khi đổi chất mẫu hoặc nhận Deep-link
   useEffect(() => {
     if (!activePreset) return;
+    setCustomSceneMeta(null);
     if (teacherMode) {
       applyScene(
         activePreset.sample,
@@ -220,14 +255,15 @@ export default function HydrogenBondPanel({
     } else {
       applyScene(activePreset.scaffold);
     }
-    setShowHint(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePreset.id, teacherMode]);
+  }, [activePreset.id, teacherMode, presetReloadTick]);
 
   const switchGroup = (gid) => {
+    setCustomSceneMeta(null);
     setGroupFilter(gid);
     const first = HBOND_PRESETS.find((p) => p.group === gid);
     if (first) setPresetId(first.id);
+    setPresetReloadTick((t) => t + 1);
     playSound('click', soundEnabled);
   };
 
@@ -255,6 +291,7 @@ export default function HydrogenBondPanel({
       pushHistory(nodes, edges);
       setNodes(res.nodes);
       setEdges(res.edges);
+      setCustomSceneMeta(res.sceneMeta || null);
       setSelected(null);
       setPendingFromId(null);
       setHbondDrag(null);
@@ -561,17 +598,24 @@ export default function HydrogenBondPanel({
   };
 
   const handleCheckPreset = () => {
-    if (!activePreset) return;
-    const res = activePreset.validate(effectiveNodes, edges);
+    if (!activeScene) return;
+    const res = activeScene.validate(effectiveNodes, edges);
     if (res.ok) {
       playSound('correct', soundEnabled);
-      const already = scoredIds.has(activePreset.id);
+      if (activeScene.isCustomMixture) {
+        setFeedback({
+          ok: true,
+          msg: `Chính xác! ${res.label}.`,
+        });
+        return;
+      }
+      const already = scoredIds.has(activeScene.id);
       if (!already) {
-        onMarkScored(activePreset.id);
+        onMarkScored(activeScene.id);
         onScore(20, true, {
-          id: activePreset.id,
-          topic: `Liên kết Hydrogen — ${activePreset.formula}`,
-          title: activePreset.name,
+          id: activeScene.id,
+          topic: `Liên kết Hydrogen — ${activeScene.formula}`,
+          title: activeScene.name,
         });
       }
       setFeedback({
@@ -582,12 +626,14 @@ export default function HydrogenBondPanel({
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, {
-        id: activePreset.id,
-        topic: `Liên kết Hydrogen — ${activePreset.formula}`,
-        title: activePreset.name,
-        misconception: res.reason,
-      });
+      if (!activeScene.isCustomMixture) {
+        onScore(0, false, {
+          id: activeScene.id,
+          topic: `Liên kết Hydrogen — ${activeScene.formula}`,
+          title: activeScene.name,
+          misconception: res.reason,
+        });
+      }
       setFeedback({ ok: false, msg: res.reason });
     }
   };
@@ -839,7 +885,7 @@ export default function HydrogenBondPanel({
         {/* Các thẻ chọn nhanh chất trong nhóm */}
         <div className="flex flex-wrap items-center gap-1.5" data-testid="hbond-preset-pills">
           {presetsInGroup.map((item) => {
-            const active = item.id === activePreset.id;
+            const active = !customSceneMeta && item.id === activePreset.id;
             const solved = scoredIds.has(item.id);
             return (
               <button
@@ -847,7 +893,9 @@ export default function HydrogenBondPanel({
                 type="button"
                 data-testid={`hbond-preset-${item.id}`}
                 onClick={() => {
+                  setCustomSceneMeta(null);
                   setPresetId(item.id);
+                  setPresetReloadTick((t) => t + 1);
                   playSound('click', soundEnabled);
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1.5 cursor-pointer transition ${
@@ -876,6 +924,7 @@ export default function HydrogenBondPanel({
               type="button"
               data-testid="hbond-load-single-btn"
               onClick={() => {
+                setCustomSceneMeta(null);
                 applyScene(
                   activePreset.singleUnit,
                   `Đã đặt 1 phân tử gốc ${activePreset.formula} — hãy dùng Khoanh vùng + Nhân bản (Ctrl+C/V) + Xoay / Lật để tự ghép mạng lưới!`,
@@ -892,10 +941,19 @@ export default function HydrogenBondPanel({
               type="button"
               data-testid="hbond-load-scaffold-btn"
               onClick={() => {
-                applyScene(
-                  activePreset.scaffold,
-                  `Đã dựng sẵn các phân tử ${activePreset.formula} — hãy dùng công cụ Liên kết Hydrogen (···) để nối đúng vị trí!`,
-                );
+                if (customSceneMeta) {
+                  pushHistory(nodes, edges);
+                  setEdges((prev) => prev.filter((e) => e.type !== 'hbond'));
+                  setFeedback({
+                    ok: true,
+                    msg: `Đã xóa các nét ··· để luyện nối lại trên hỗn hợp (${activeScene.formula})!`,
+                  });
+                } else {
+                  applyScene(
+                    activePreset.scaffold,
+                    `Đã dựng sẵn các phân tử ${activePreset.formula} — hãy dùng công cụ Liên kết Hydrogen (···) để nối đúng vị trí!`,
+                  );
+                }
                 setTool('hbond');
                 playSound('click', soundEnabled);
               }}
@@ -907,12 +965,26 @@ export default function HydrogenBondPanel({
               type="button"
               data-testid="hbond-load-sample-btn"
               onClick={() => {
-                applyScene(
-                  activePreset.sample,
-                  activePreset.canFormHBond
-                    ? `Đã tải sơ đồ mẫu ${activePreset.formula}: ${activePreset.keyTakeaway}`
-                    : `Sơ đồ đối chứng ${activePreset.formula} (0 liên kết hydrogen): ${activePreset.keyTakeaway}`,
-                );
+                if (customSceneMeta) {
+                  pushHistory(nodes, edges);
+                  const autoSample = buildAutoValidHBondSample(effectiveNodes, edges);
+                  const hCount = autoSample.edges.filter((e) => e.type === 'hbond').length;
+                  setEdges(autoSample.edges);
+                  setFeedback({
+                    ok: true,
+                    msg:
+                      hCount > 0
+                        ? `Đã tải sơ đồ mẫu dạng chuỗi/mạng mở chuẩn hóa học (${hCount} liên kết H) cho hỗn hợp (${activeScene.formula})!`
+                        : `Sơ đồ đối chứng (${activeScene.formula}): 0 liên kết hydrogen.`,
+                  });
+                } else {
+                  applyScene(
+                    activePreset.sample,
+                    activePreset.canFormHBond
+                      ? `Đã tải sơ đồ mẫu ${activePreset.formula}: ${activePreset.keyTakeaway}`
+                      : `Sơ đồ đối chứng ${activePreset.formula} (0 liên kết hydrogen): ${activePreset.keyTakeaway}`,
+                  );
+                }
                 playSound('snap', soundEnabled);
               }}
               className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer flex items-center gap-1 shadow-xs"
@@ -922,20 +994,23 @@ export default function HydrogenBondPanel({
           </div>
         </div>
 
-        {/* Thẻ tóm tắt kiến thức & t°s của chất đang chọn */}
-        <div className="bg-amber-50/75 border border-amber-200 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
+        {/* Thẻ tóm tắt kiến thức & t°s của chất / hỗn hợp đang chọn */}
+        <div
+          data-testid="hbond-active-summary"
+          className="bg-amber-50/75 border border-amber-200 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs"
+        >
           <div className="space-y-0.5">
             <div className="font-extrabold text-[#1B263B] text-sm">
-              {activePreset.formula} — {activePreset.name}
+              {activeScene.formula} — {activeScene.name}
             </div>
-            <p className="text-slate-700 font-medium leading-relaxed">{activePreset.keyTakeaway}</p>
+            <p className="text-slate-700 font-medium leading-relaxed">{activeScene.keyTakeaway}</p>
           </div>
           <div className="flex flex-wrap md:flex-col items-end gap-1.5 shrink-0">
             <span className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-extrabold text-amber-950">
-              t°s: {activePreset.boilingPoint}
+              {customSceneMeta ? activeScene.boilingPoint : `t°s: ${activeScene.boilingPoint}`}
             </span>
             <span className="px-2.5 py-0.5 rounded-lg bg-[#1B263B] text-white font-bold text-[11px]">
-              Ở 25 °C: {activePreset.stateAt25C}
+              {customSceneMeta ? activeScene.stateAt25C : `Ở 25 °C: ${activeScene.stateAt25C}`}
             </span>
           </div>
         </div>
@@ -952,7 +1027,7 @@ export default function HydrogenBondPanel({
             Bộ trộn Hỗn hợp Chất tự do (hỗ trợ gõ hệ số &amp; nhiều chất cùng lúc)
           </span>
           <span className="text-[11px] font-semibold text-slate-500">
-            Ví dụ: <b>H2O + NH3 + HF</b>, <b>2 H2O, C2H5OH</b>, <b>CH3COOH + H2O</b>, <b>NF3 + H2O</b>
+            Ví dụ: <b>H2O + NH3 + HF</b>, <b>2 H2O + C2H5OH</b>, <b>2 H2O + CH3OH</b>, <b>2 CH3COOH</b>
           </span>
         </div>
 
@@ -1546,7 +1621,7 @@ export default function HydrogenBondPanel({
               className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
             >
               <Check className="w-4 h-4" />
-              {activePreset.canFormHBond ? 'Kiểm tra Liên kết H' : 'Xác nhận Đối chứng (0 LK H)'}
+              {activeScene.canFormHBond ? 'Kiểm tra Liên kết H' : 'Xác nhận Đối chứng (0 LK H)'}
             </button>
 
             <button
@@ -1596,10 +1671,12 @@ export default function HydrogenBondPanel({
             <button
               type="button"
               onClick={() => {
+                setCustomSceneMeta(null);
                 const curIdx = HBOND_PRESETS.findIndex((p) => p.id === activePreset.id);
                 const next = HBOND_PRESETS[(curIdx + 1) % HBOND_PRESETS.length];
                 setGroupFilter(next.group);
                 setPresetId(next.id);
+                setPresetReloadTick((t) => t + 1);
                 playSound('click', soundEnabled);
               }}
               className="bg-[#1B263B] text-white font-bold px-3.5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1"
@@ -1627,15 +1704,18 @@ export default function HydrogenBondPanel({
           )}
 
           {showHint && (
-            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950 space-y-2">
+            <div
+              data-testid="hbond-hint-box"
+              className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950 space-y-2"
+            >
               <div>
                 <div className="font-bold text-indigo-900 mb-1">
-                  Hướng dẫn từng bước ({activePreset.formula}):
+                  Hướng dẫn từng bước ({activeScene.formula}):
                 </div>
-                {renderHintSteps(activePreset.stepByStepHint)}
+                {renderHintSteps(activeScene.stepByStepHint)}
               </div>
               <div className="pt-2 border-t border-indigo-200/80 text-xs sm:text-sm">
-                <b className="text-emerald-800">Bản chất Hóa học:</b> {activePreset.coreExplanation}
+                <b className="text-emerald-800">Bản chất Hóa học:</b> {activeScene.coreExplanation}
               </div>
             </div>
           )}

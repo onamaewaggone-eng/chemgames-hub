@@ -5,6 +5,7 @@ import {
 } from '../Icons';
 import { playSound, renderHintSteps } from '../../utils/helpers';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
+import { PentaneVsNeopentaneSvg } from './IntermolecularTheorySvgs';
 import {
   BOILING_SERIES,
   MELTING_COMPARE,
@@ -13,6 +14,8 @@ import {
   PRACTICE_QUESTIONS,
   BOND_COMPARISON_THEME,
   HBOND_EXCEPTIONS_SYNC,
+  SOLUTION_4TYPES_HBOND_DATA,
+  VDW_AND_SOLUBILITY_VISUAL_DATA,
 } from '../../data/bondComparisonData';
 
 const formatTempLabel = (bp) => {
@@ -44,6 +47,7 @@ export default function BondComparisonPanel({
   const [activeMp, setActiveMp] = useState('MgO');
   const [showDetail, setShowDetail] = useState(Boolean(initialDetailOpen));
   const [showOctetDeepDive, setShowOctetDeepDive] = useState(Boolean(initialDetailOpen));
+  const [active4TypeId, setActive4TypeId] = useState('best');
 
   // State cho Tab 4: Bài tập phân mức
   const [levelFilter, setLevelFilter] = useState('all'); // 'all' | 'ion' | 'vdw' | 'hbond' | 'mixed'
@@ -443,7 +447,7 @@ export default function BondComparisonPanel({
                   type="button"
                   data-testid="tab2-jump-to-hbond-btn"
                   onClick={() => {
-                    onOpenHBondTab();
+                    onOpenHBondTab('hbond_nh3');
                     playSound('click', soundEnabled);
                   }}
                   className="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition"
@@ -465,6 +469,270 @@ export default function BondComparisonPanel({
                   <p className="text-slate-700 leading-relaxed">{ex.detail}</p>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Thẻ minh họa trực quan: 4 Kiểu Liên Kết Hydrogen trong Dung Dịch (C₂H₅OH + H₂O & NH₃ + H₂O) */}
+          {(() => {
+            const activePair =
+              SOLUTION_4TYPES_HBOND_DATA.pairs.find((p) => p.id === active4TypeId) ||
+              SOLUTION_4TYPES_HBOND_DATA.pairs[0];
+            const accIsEthanol = activePair.id === 'best' || activePair.id === 'cc';
+            const donIsEthanol = activePair.id === 'aw' || activePair.id === 'cc';
+            const strokeDot =
+              activePair.id === 'best'
+                ? '#059669'
+                : activePair.id === 'cc'
+                ? '#E11D48'
+                : '#0284C7';
+
+            return (
+              <div
+                data-testid="tab2-4types-hbond-card"
+                className="bg-indigo-50/70 rounded-2xl p-4 border-2 border-indigo-200 shadow-xs space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 text-xs font-black uppercase">
+                      Trực quan hóa 4 Kiểu Liên kết Hydrogen trong Dung dịch
+                    </span>
+                    <h4 className="text-sm sm:text-base font-black text-[#1B263B] mt-1">
+                      {SOLUTION_4TYPES_HBOND_DATA.title}
+                    </h4>
+                  </div>
+                  {onOpenHBondTab && (
+                    <button
+                      type="button"
+                      data-testid="tab2-open-etoh-h2o-model-btn"
+                      onClick={() => {
+                        onOpenHBondTab('hbond_etoh_h2o');
+                        playSound('click', soundEnabled);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition shadow-2xs"
+                    >
+                      Ghép nối C₂H₅OH ··· H₂O ở Tab 3 <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <p className="text-xs text-slate-700 font-medium leading-relaxed">
+                  {SOLUTION_4TYPES_HBOND_DATA.subtitle}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                  {SOLUTION_4TYPES_HBOND_DATA.pairs.map((p) => {
+                    const isSel = p.id === activePair.id;
+                    const badgeCls =
+                      p.id === 'best'
+                        ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                        : p.id === 'cc'
+                        ? 'bg-rose-100 text-rose-900 border-rose-300'
+                        : 'bg-sky-100 text-sky-900 border-sky-300';
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        data-testid={`tab2-4types-btn-${p.id}`}
+                        onClick={() => {
+                          setActive4TypeId(p.id);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`text-left rounded-xl p-2.5 border-2 transition cursor-pointer space-y-1 ${
+                          isSel
+                            ? 'bg-white border-[#1B263B] shadow-xs'
+                            : 'bg-white/80 border-indigo-100 hover:border-indigo-300'
+                        }`}
+                      >
+                        <span className={`inline-block px-2 py-0.5 rounded-md border text-[10.5px] font-black ${badgeCls}`}>
+                          {p.rankTag}
+                        </span>
+                        <div className="font-black text-[#1B263B]">{p.formula}</div>
+                        <div className="text-[11px] font-semibold text-slate-600">{p.deltaSummary}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Sơ đồ SVG phân tích hiệu ứng đẩy electron (+I), δ⁻/δ⁺ và cản trở không gian */}
+                <div className="bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
+                  <svg
+                    viewBox="0 0 500 132"
+                    data-testid={`tab2-4types-svg-${activePair.id}`}
+                    className="w-full max-w-2xl mx-auto h-auto"
+                  >
+                    {/* Bên trái: Nguyên tử O nhận liên kết Hydrogen */}
+                    {accIsEthanol ? (
+                      <g>
+                        <rect x="16" y="54" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+                        <text x="46" y="72" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">C₂H₅–</text>
+                        <line x1="78" y1="68" x2="116" y2="68" stroke="#D97706" strokeWidth="2.8" />
+                        <polygon points="114,63 124,68 114,73" fill="#D97706" />
+                        <text x="99" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e (+I)</text>
+                        <line x1="142" y1="82" x2="142" y2="108" stroke="#1B263B" strokeWidth="2.4" />
+                        <text x="142" y="121" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#334155">H</text>
+                      </g>
+                    ) : (
+                      <g>
+                        <line x1="94" y1="46" x2="128" y2="62" stroke="#1B263B" strokeWidth="2.6" />
+                        <line x1="94" y1="92" x2="128" y2="74" stroke="#1B263B" strokeWidth="2.6" />
+                        <circle cx="84" cy="42" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
+                        <text x="84" y="46" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+                        <circle cx="84" cy="96" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
+                        <text x="84" y="100" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+                      </g>
+                    )}
+
+                    <circle cx="142" cy="68" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+                    <text x="142" y="73" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
+                    <circle cx="163" cy="63" r="2.8" fill="#DC2626" />
+                    <circle cx="163" cy="73" r="2.8" fill="#DC2626" />
+                    <text x="142" y="43" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
+                      {accIsEthanol ? 'δ⁻ giàu e hơn' : 'δ⁻ (O nước)'}
+                    </text>
+
+                    {/* Cầu Liên kết Hydrogen ··· */}
+                    <line
+                      x1="172"
+                      y1="68"
+                      x2="286"
+                      y2="68"
+                      stroke={strokeDot}
+                      strokeWidth="4"
+                      strokeDasharray="2 7"
+                      strokeLinecap="round"
+                    />
+                    <rect x="176" y="14" width="148" height="20" rx="10" fill="#F8FAFC" stroke={strokeDot} strokeWidth="1.4" />
+                    <text x="250" y="27.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={strokeDot}>
+                      {activePair.rankTag}: {activePair.formula}
+                    </text>
+
+                    {/* Bên phải: Nguyên tử H(δ⁺) linh động cho liên kết Hydrogen */}
+                    <circle cx="304" cy="68" r="12.5" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
+                    <text x="304" y="72.5" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">H</text>
+                    <text x="304" y="46" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
+                      {donIsEthanol ? 'δ⁺ kém hơn' : 'δ⁺ mạnh hơn'}
+                    </text>
+
+                    <line x1="317" y1="68" x2="352" y2="68" stroke="#1B263B" strokeWidth="2.8" />
+                    <circle cx="368" cy="68" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+                    <text x="368" y="73" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
+
+                    {donIsEthanol ? (
+                      <g>
+                        <line x1="424" y1="68" x2="388" y2="68" stroke="#D97706" strokeWidth="2.8" />
+                        <polygon points="390,63 381,68 390,73" fill="#D97706" />
+                        <text x="406" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e (+I)</text>
+                        <rect x="426" y="54" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+                        <text x="456" y="72" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">–C₂H₅</text>
+                      </g>
+                    ) : (
+                      <g>
+                        <line x1="382" y1="74" x2="418" y2="96" stroke="#1B263B" strokeWidth="2.6" />
+                        <circle cx="428" cy="100" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
+                        <text x="428" y="104" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+                      </g>
+                    )}
+                  </svg>
+
+                  <p className="text-xs text-slate-700 font-semibold leading-relaxed">
+                    • <b>{activePair.formula}:</b> {activePair.explanation}
+                  </p>
+                </div>
+
+                <div className="bg-white/90 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs text-indigo-950 leading-relaxed">
+                  <b>💡 {SOLUTION_4TYPES_HBOND_DATA.ammoniaNote}</b>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Thẻ minh họa 1: Ảnh hưởng của Tương tác van der Waals (Dãy Halogen F₂ → I₂ & Diện tích tiếp xúc C₅H₁₂) */}
+          <div
+            data-testid="tab2-vdw-influence-card"
+            className="bg-slate-50/90 rounded-2xl p-4 border-2 border-slate-200 shadow-xs space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-900 text-xs font-black uppercase">
+                  Trực quan hóa Tương tác van der Waals
+                </span>
+                <h4 className="text-sm sm:text-base font-black text-[#1B263B] mt-1">
+                  Ảnh hưởng của Khối lượng phân tử / Số electron (F₂ → I₂) &amp; Diện tích tiếp xúc bề mặt (C₅H₁₂)
+                </h4>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              {VDW_AND_SOLUBILITY_VISUAL_DATA.halogens.map((h) => {
+                const st = BOND_COMPARISON_THEME.seriesStyles[h.formula] || { color: '#1B263B' };
+                return (
+                  <div key={h.formula} className="bg-white rounded-xl p-3 border border-slate-200 space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-black text-sm text-[#1B263B]">{h.formula}</span>
+                      <span className="text-[11px] font-bold text-slate-500">M = {h.M} · {h.eCount}e</span>
+                    </div>
+                    <div className="font-extrabold" style={{ color: st.color }}>t°s = {h.bp}</div>
+                    <div className="text-[11px] font-semibold text-slate-600">{h.state}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+              <PentaneVsNeopentaneSvg />
+              <p className="text-xs text-slate-700 font-semibold leading-relaxed">
+                • {VDW_AND_SOLUBILITY_VISUAL_DATA.contactAreaNote}
+              </p>
+            </div>
+          </div>
+
+          {/* Thẻ minh họa 2: Sơ đồ Phân loại 3 nhóm Độ tan trong nước ("Like dissolves like") */}
+          <div
+            data-testid="tab2-solubility-card"
+            className="bg-emerald-50/60 rounded-2xl p-4 border-2 border-emerald-200 shadow-xs space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-black uppercase">
+                  Sơ đồ Phân loại Độ tan trong nước
+                </span>
+                <h4 className="text-sm sm:text-base font-black text-[#1B263B] mt-1">
+                  Chất phân cực tan tốt trong dung môi phân cực (&quot;Giống nhau thì hòa tan nhau&quot;)
+                </h4>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              {VDW_AND_SOLUBILITY_VISUAL_DATA.solubilityGroups.map((grp, idx) => {
+                const badgeCls =
+                  idx === 0
+                    ? 'bg-emerald-600 text-white'
+                    : idx === 1
+                    ? 'bg-sky-600 text-white'
+                    : 'bg-slate-600 text-white';
+                return (
+                  <div key={grp.id} className="bg-white rounded-xl p-3 border border-emerald-200/80 space-y-2">
+                    <span className={`inline-block px-2 py-0.5 rounded-md text-[10.5px] font-black ${badgeCls}`}>
+                      {grp.badge}
+                    </span>
+                    <div className="font-black text-[#1B263B]">{grp.title}</div>
+                    <div className="flex flex-wrap gap-1">
+                      {grp.substances.map((sub) => (
+                        <span
+                          key={sub}
+                          className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 font-extrabold text-[#1B263B]"
+                        >
+                          {sub}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">{grp.mechanism}</p>
+                    <div className="pt-1 border-t border-slate-100 text-[11px] font-semibold text-slate-600 leading-relaxed">
+                      💡 {grp.note}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

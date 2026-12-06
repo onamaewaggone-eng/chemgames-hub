@@ -15,11 +15,16 @@ import {
   parseMixtureSpecs,
   buildSingleMoleculeForHBond,
   buildHBondMixtureScene,
+  buildAutoValidHBondSample,
+  findConnectedMoleculeIds,
+  SP3_RING_STRAIN_MSG,
   getHydrogenDonorInfo,
 } from '../data/hydrogenBondData';
 import {
   BOILING_SERIES,
   HBOND_EXCEPTIONS_SYNC,
+  SOLUTION_4TYPES_HBOND_DATA,
+  VDW_AND_SOLUBILITY_VISUAL_DATA,
   PRACTICE_QUESTIONS,
 } from '../data/bondComparisonData';
 import { findLessonById } from '../data/curriculumKNTT';
@@ -261,11 +266,131 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
     expect(PRACTICE_QUESTIONS.find((q) => q.id === 'hb_11')).toBeDefined();
 
     const tab2Html = renderToStaticMarkup(
-      React.createElement(BondComparisonPanel, { soundEnabled: false }),
+      React.createElement(BondComparisonPanel, {
+        soundEnabled: false,
+        onOpenHBondTab: () => {},
+      }),
     );
     expect(tab2Html).toContain('data-testid="tab2-hbond-exceptions-card"');
+    expect(tab2Html).toContain('data-testid="tab2-4types-hbond-card"');
+    expect(tab2Html).toContain('data-testid="tab2-vdw-influence-card"');
+    expect(tab2Html).toContain('data-testid="tab2-solubility-card"');
+    expect(tab2Html).toContain('data-testid="tab2-open-etoh-h2o-model-btn"');
     expect(tab2Html).toContain('−33,3 °C');
     expect(tab2Html).toContain('CH₃COOH');
     expect(tab2Html).toContain('Br₂');
+    expect(tab2Html).toContain('O(ethanol) ··· H(nước)');
+    expect(tab2Html).toContain('O(ethanol) ··· H(ethanol)');
+
+    // Kiểm tra chống trùng ID, đủ các câu bổ sung mới và 0 LaTeX/HEX trong dữ liệu Hóa học thuần
+    const qIds = PRACTICE_QUESTIONS.map((q) => q.id);
+    expect(new Set(qIds).size).toBe(qIds.length);
+    for (const newId of ['hb_12', 'mix_17', 'hb_13', 'mix_18', 'hb_14', 'mix_19', 'mix_20', 'vdw_11']) {
+      const q = PRACTICE_QUESTIONS.find((item) => item.id === newId);
+      expect(q, `Thiếu câu ${newId}`).toBeDefined();
+      expect(JSON.stringify(q)).not.toMatch(LATEX_OR_HEX_REGEX);
+    }
+    expect(JSON.stringify(SOLUTION_4TYPES_HBOND_DATA)).not.toMatch(LATEX_OR_HEX_REGEX);
+    expect(JSON.stringify(VDW_AND_SOLUBILITY_VISUAL_DATA)).not.toMatch(LATEX_OR_HEX_REGEX);
+
+    // Điều hướng mở nhanh từ Tab 2 / Module 6 vào thẳng Tab 3 với preset hbond_etoh_h2o
+    const deepLinkedHtml = renderToStaticMarkup(
+      React.createElement(LewisGame, {
+        items: DATA_LEWIS,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        onResetFilter: () => {},
+        gradeFilter: '10',
+        initialNavigation: { tab: 'hbond', presetId: 'hbond_etoh_h2o', ts: 1 },
+      }),
+    );
+    expect(deepLinkedHtml).toContain('C₂H₅OH ··· H₂O');
+    expect(deepLinkedHtml).toContain('Tan vô hạn');
+    expect(deepLinkedHtml).toContain('data-testid="hbond-hint-box"');
+    expect(deepLinkedHtml).toContain('Hướng dẫn từng bước (C₂H₅OH ··· H₂O):');
+    expect(deepLinkedHtml).not.toContain('Hướng dẫn từng bước (H₂O):');
+  });
+
+  it('chặn khép vòng đôi 2 LK Hydrogen trên cùng cặp phân tử sp³ (CH₃OH + H₂O, 2 H₂O, C₂H₅OH + H₂O), chỉ cho phép dimer vòng đôi ở –COOH (CH₃COOH, HCOOH) và đồng bộ sceneMeta hỗn hợp', () => {
+    // 1. CH₃OH + H₂O: nối LK H thứ nhất hợp lệ, cố nối LK H thứ hai khép vòng đôi trên cùng cặp bị chặn đúng thông báo
+    const mixMeoh = buildHBondMixtureScene('CH3OH + H2O', { mode: 'replace' });
+    expect(mixMeoh.ok).toBe(true);
+    expect(mixMeoh.sceneMeta.formula).toBe('CH₃OH + H₂O');
+    expect(JSON.stringify(mixMeoh.sceneMeta.stepByStepHint)).toContain('CH₃OH + H₂O');
+    expect(mixMeoh.sceneMeta.coreExplanation).toContain('CH₃OH + H₂O');
+
+    // Tách 2 phân tử CH₃OH (có C) và H₂O (không có C)
+    const meohH = mixMeoh.nodes.find((n) => {
+      if (n.el !== 'H' || !getHydrogenDonorInfo(n, mixMeoh.nodes, mixMeoh.edges).isPolarDonor) return false;
+      const mol = findConnectedMoleculeIds(n.id, mixMeoh.edges);
+      return mixMeoh.nodes.some((x) => mol.has(x.id) && x.el === 'C');
+    });
+    const meohO = mixMeoh.nodes.find((n) => {
+      if (n.el !== 'O') return false;
+      const mol = findConnectedMoleculeIds(n.id, mixMeoh.edges);
+      return mixMeoh.nodes.some((x) => mol.has(x.id) && x.el === 'C');
+    });
+    const waterO = mixMeoh.nodes.find((n) => n.el === 'O' && n.id !== meohO.id);
+    const waterH = mixMeoh.nodes.find((n) => {
+      if (n.el !== 'H' || n.id === meohH.id) return false;
+      const mol = findConnectedMoleculeIds(n.id, mixMeoh.edges);
+      return mol.has(waterO.id);
+    });
+
+    const firstBond = validateHydrogenBond(waterH, meohO, mixMeoh.nodes, mixMeoh.edges);
+    expect(firstBond.ok).toBe(true);
+
+    const edgesAfterFirst = [
+      ...mixMeoh.edges,
+      { id: 'hb_test_1', from: waterH.id, to: meohO.id, type: 'hbond' },
+    ];
+    const secondCyclicBond = validateHydrogenBond(meohH, waterO, mixMeoh.nodes, edgesAfterFirst);
+    expect(secondCyclicBond.ok).toBe(false);
+    expect(secondCyclicBond.reason).toBe(SP3_RING_STRAIN_MSG);
+
+    // 2. 2 phân tử H₂O trong hbond_h2o_net: không cho phép nối vòng đôi giữa w0 và w1
+    const h2oScaf = HBOND_PRESETS.find((p) => p.id === 'hbond_h2o_net').scaffold();
+    const w1h1 = h2oScaf.nodes.find((n) => n.id === 'w1_h1');
+    const w0o = h2oScaf.nodes.find((n) => n.id === 'w0_o');
+    const w0h1 = h2oScaf.nodes.find((n) => n.id === 'w0_h1');
+    const w1o = h2oScaf.nodes.find((n) => n.id === 'w1_o');
+
+    expect(validateHydrogenBond(w1h1, w0o, h2oScaf.nodes, h2oScaf.edges).ok).toBe(true);
+    const badH2oRing = validateHydrogenBond(w0h1, w1o, h2oScaf.nodes, [
+      ...h2oScaf.edges,
+      { id: 'hb_w10', from: 'w1_h1', to: 'w0_o', type: 'hbond' },
+    ]);
+    expect(badH2oRing.ok).toBe(false);
+    expect(badH2oRing.reason).toBe(SP3_RING_STRAIN_MSG);
+
+    // 3. Ngoại lệ HCOOH + HCOOH (carboxylic acid –COOH): cho phép tạo đủ 2 liên kết H khép vòng dimer 8 cạnh
+    const formicMix = buildHBondMixtureScene('2 HCOOH', { mode: 'replace' });
+    expect(formicMix.ok).toBe(true);
+    const formicSample = buildAutoValidHBondSample(formicMix.nodes, formicMix.edges);
+    const formicHBonds = formicSample.edges.filter((e) => e.type === 'hbond');
+    expect(formicHBonds).toHaveLength(2);
+    expect(formicMix.sceneMeta.validate(formicSample.nodes, formicSample.edges).ok).toBe(true);
+
+    // 4. Kiểm tra mọi sơ đồ mẫu (H₂O, C₂H₅OH, C₂H₅OH···H₂O, NH₃, HF và auto-sample CH₃OH + 2 H₂O) đều là chuỗi/mạng mở (tối đa 1 LK H / cặp phân tử)
+    const openPresetIds = ['hbond_h2o_net', 'hbond_etoh_pure', 'hbond_etoh_h2o', 'hbond_nh3', 'hbond_hf'];
+    for (const pid of openPresetIds) {
+      const sample = HBOND_PRESETS.find((p) => p.id === pid).sample();
+      const pairCounts = new Map();
+      for (const he of sample.edges.filter((e) => e.type === 'hbond')) {
+        const m1 = [...findConnectedMoleculeIds(he.from, sample.edges)].sort().join(',');
+        const m2 = [...findConnectedMoleculeIds(he.to, sample.edges)].sort().join(',');
+        const key = [m1, m2].sort().join('||');
+        pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+      }
+      for (const [, c] of pairCounts) {
+        expect(c, `Preset ${pid} không được khép vòng đôi`).toBe(1);
+      }
+    }
+
+    const meohOpen3 = buildHBondMixtureScene('CH3OH + 2 H2O', { mode: 'replace' });
+    const meohAuto = buildAutoValidHBondSample(meohOpen3.nodes, meohOpen3.edges);
+    expect(meohOpen3.sceneMeta.validate(meohAuto.nodes, meohAuto.edges).ok).toBe(true);
   });
 });

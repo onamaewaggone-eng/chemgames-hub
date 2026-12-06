@@ -236,31 +236,31 @@ const HYDROGEN_STRUCTURE_EXAMPLES = [
 const ETHANOL_WATER_PAIRS = [
   {
     id: 'best',
-    chipLabel: '✓ Bền nhất: H(nước)···O(cồn)',
+    chipLabel: '✓ Bền nhất: O(ethanol)···H(nước)',
     cls: 'bg-emerald-50 border-emerald-300 text-emerald-900',
     activeCls: 'ring-2 ring-emerald-600 bg-emerald-100',
-    explain: 'Ghép đầu dương mạnh nhất H(nước, δ⁺ lớn) với đầu âm giàu electron nhất O(cồn, δ⁻ lớn do gốc –C₂H₅ đẩy electron về phía O) → lực hút tĩnh điện bền nhất.',
-  },
-  {
-    id: 'weakest',
-    chipLabel: '✕ Kém bền nhất: H(cồn)···O(nước)',
-    cls: 'bg-rose-50 border-rose-300 text-rose-900',
-    activeCls: 'ring-2 ring-rose-600 bg-rose-100',
-    explain: 'Gốc –C₂H₅ đẩy electron làm H trên nhóm –OH của cồn kém phân cực (δ⁺ nhỏ) kết hợp với O(nước, δ⁻ nhỏ hơn O(cồn)) → yếu nhất trong 4 kiểu.',
+    explain: 'Ghép đầu âm giàu electron nhất O(ethanol, δ⁻ lớn do gốc –C₂H₅ đẩy electron +I về phía O) với đầu dương mạnh nhất H(nước, δ⁺ lớn) → lực hút tĩnh điện bền nhất.',
   },
   {
     id: 'ww',
-    chipLabel: '• H(nước)···O(nước)',
+    chipLabel: '• Bền nhì: O(nước)···H(nước)',
     cls: 'bg-white border-indigo-200 text-indigo-950',
     activeCls: 'ring-2 ring-[#1B263B] bg-sky-50',
-    explain: 'Liên kết giữa hai phân tử H₂O giúp tạo mạng 3 chiều tới 4 liên kết hydrogen quanh mỗi phân tử → đẩy t°s(H₂O) = 100 °C > t°s(C₂H₅OH) = 78,3 °C (dù M = 18 < 46).',
+    explain: 'Không bị cản trở không gian và tạo mạng 3 chiều tới 4 liên kết hydrogen quanh mỗi phân tử → đẩy t°s(H₂O) = 100 °C > t°s(C₂H₅OH) = 78,3 °C (dù M = 18 < 46).',
+  },
+  {
+    id: 'weakest',
+    chipLabel: '• Trung bình yếu: O(nước)···H(ethanol)',
+    cls: 'bg-white border-indigo-200 text-indigo-950',
+    activeCls: 'ring-2 ring-[#1B263B] bg-violet-50',
+    explain: 'Gốc –C₂H₅ đẩy electron (+I) làm H trên nhóm –OH của ethanol kém phân cực (δ⁺ nhỏ) nên hút O(nước, δ⁻ vừa) yếu hơn chiều ngược lại.',
   },
   {
     id: 'cc',
-    chipLabel: '• H(cồn)···O(cồn)',
-    cls: 'bg-white border-indigo-200 text-indigo-950',
-    activeCls: 'ring-2 ring-[#1B263B] bg-violet-50',
-    explain: 'Mỗi phân tử C₂H₅OH chỉ có 1 H linh động và nhóm –C₂H₅ lớn cản trở nên không tạo được mạng dày như nước → t°s(C₂H₅OH) = 78,3 °C (khi chưng cất rượu, cồn bay hơi trước).',
+    chipLabel: '✕ Kém bền nhất: O(ethanol)···H(ethanol)',
+    cls: 'bg-rose-50 border-rose-300 text-rose-900',
+    activeCls: 'ring-2 ring-rose-600 bg-rose-100',
+    explain: 'Nguyên tử H của nhóm –OH trong ethanol kém linh động hơn H của nước, đồng thời hai gốc –C₂H₅ cồng kềnh ở cả hai đầu gây cản trở không gian mạnh → kém bền nhất (khi chưng cất rượu, cồn bay hơi trước ở 78,3 °C).',
   },
 ];
 
@@ -273,6 +273,7 @@ const VANDERWAALS_SUBTABS = [
 /* ==================== TAB 1: LÝ THUYẾT TRỰC QUAN (BÀI 11–13 CHƯƠNG 3) ==================== */
 export function IntermolecularTheoryPanel({
   onStartPractice,
+  onOpenHBondModel = null,
   soundEnabled = true,
   initialExpanded = {},
 }) {
@@ -489,15 +490,28 @@ export function IntermolecularTheoryPanel({
           )}
         </div>
 
-        {/* Thẻ 4: 4 kiểu trong dung dịch C₂H₅OH / H₂O */}
+        {/* Thẻ 4: 4 kiểu trong dung dịch C₂H₅OH + H₂O & mở rộng NH₃ + H₂O */}
         <div className="bg-indigo-50/75 rounded-2xl border border-indigo-200 p-4 text-xs space-y-2.5 text-indigo-950">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-extrabold text-sm">
-              Thẻ 4: 4 kiểu liên kết hydrogen trong dung dịch C₂H₅OH / H₂O
+            <div>
+              <div className="font-extrabold text-sm">
+                Thẻ 4: 4 kiểu liên kết hydrogen trong dung dịch (C₂H₅OH + H₂O)
+              </div>
+              <div className="text-[11px] font-bold text-indigo-700">
+                Bấm chọn từng kiểu để xem CTCT chiều đẩy electron (+I), điện tích δ⁺/δ⁻ &amp; cản trở không gian ▾
+              </div>
             </div>
-            <span className="text-[11px] font-bold text-indigo-700">
-              Bấm chọn từng kiểu để xem CTCT chiều đẩy electron &amp; độ bền ▾
-            </span>
+            {onOpenHBondModel && (
+              <button
+                type="button"
+                data-testid="inter-open-etoh-h2o-model-btn"
+                onClick={() => onOpenHBondModel('hbond_etoh_h2o')}
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition shadow-2xs"
+              >
+                <span>Thực hành ghép nối C₂H₅OH ··· H₂O ở Module 5 (Tab 3)</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-bold">
             {ETHANOL_WATER_PAIRS.map((pair) => {
@@ -527,12 +541,12 @@ export function IntermolecularTheoryPanel({
               <EthanolWaterPairSvg pairId={activePair.id} />
               <div className="font-semibold text-[#1B263B]">• {activePair.explain}</div>
               <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
-                <div className="font-black text-indigo-950">💡 Giải thích TẠI SAO có thứ tự độ bền trên:</div>
+                <div className="font-black text-indigo-950">💡 Giải thích bản chất điện tích δ⁺/δ⁻ &amp; mở rộng sang dung dịch NH₃ + H₂O:</div>
                 <div>
-                  • Gốc <b>–C₂H₅</b> có hiệu ứng <b>đẩy electron</b> về phía O → làm <b>O(cồn) giàu điện tích âm hơn (δ⁻ lớn)</b> nhưng làm <b>H(cồn) kém linh động hơn (δ⁺ nhỏ)</b> so với H₂O.
+                  • <b>Dung dịch C₂H₅OH + H₂O:</b> Gốc <b>–C₂H₅</b> đẩy electron (+I) làm nguyên tử O của ethanol giàu mật độ electron (<b>δ⁻ lớn hơn O nước</b>), còn H của –OH kém phân cực dương hơn H của nước ⇒ <b>Bền nhất</b>: <b>H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)</b>; <b>Kém bền nhất</b>: <b>O(ethanol)···H(ethanol)</b> do H(cồn) kém linh động và gốc –C₂H₅ cồng kềnh gây cản trở không gian.
                 </div>
                 <div>
-                  • Lực hút tĩnh điện <b>δ⁺ ↔ δ⁻</b> ⇒ <b>Bền nhất</b>: <b>H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)</b>; <b>Kém bền nhất</b>: <b>H(cồn, δ⁺ nhỏ)···O(nước, δ⁻ nhỏ hơn)</b>. Thực nghiệm: <b>t°s(H₂O) = 100 °C &gt; t°s(C₂H₅OH) = 78,3 °C</b> (dù M = 46 &gt; 18) nên khi chưng cất rượu, cồn bay hơi trước.
+                  • <b>Mở rộng dung dịch NH₃ + H₂O:</b> Tồn tại đủ 4 kiểu liên kết hydrogen, trong đó <b>Bền nhất là O–H(nước) ··· N(NH₃)</b> vì liên kết O–H phân cực δ⁺ mạnh hơn N–H và cặp e riêng trên N cho mật độ âm tập trung mạnh.
                 </div>
               </div>
             </div>
@@ -599,12 +613,24 @@ export function IntermolecularTheoryPanel({
         </div>
 
         {openVdwTabId === 'vdw_mass' && (
-          <div className="p-4 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2" data-testid="detail-vdw_mass">
+          <div className="p-4 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_mass">
             <div className="font-extrabold text-[#1B263B]">
               Quy luật 1 — Tăng theo khối lượng phân tử (M) &amp; tổng số electron:
             </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {INTERMOLECULAR_THEORY_TABLES.halogens.map((h) => (
+                <div key={h.formula} className="bg-white rounded-xl p-2.5 border border-slate-200 space-y-0.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-black text-sm text-[#1B263B]">{h.formula}</span>
+                    <span className="text-[10.5px] font-bold text-slate-500">M = {h.m} · {h.eCount}e</span>
+                  </div>
+                  <div className="font-extrabold text-[#E84A27]">t°s = {h.bp}</div>
+                  <div className="text-[11px] text-slate-600">{h.state}</div>
+                </div>
+              ))}
+            </div>
             <div>
-              • <b>Halogen:</b> F₂ (M=38, 18e, -188 °C, khí) &lt; Cl₂ (M=71, 34e, -34 °C, khí) &lt; Br₂ (M=160, 70e, 59 °C, lỏng) &lt; I₂ (M=254, 106e, 185 °C, rắn).
+              • <b>Halogen:</b> F₂ (M=38,0; 18e; -188 °C / -188,1 °C, khí) &lt; Cl₂ (M=70,9; 34e; -34,1 °C, khí) &lt; Br₂ (M=159,8; 70e; 59,2 °C, lỏng) &lt; I₂ (M=253,8; 106e; 185 °C / 185,5 °C, rắn).
             </div>
             <div>
               • <b>Khí hiếm:</b> He (2e, -269 °C) &lt; Ne (10e, -246 °C) &lt; Ar (18e, -186 °C) &lt; Kr (36e, -152 °C) &lt; Xe (54e, -108 °C) &lt; Rn (86e, -62 °C).
@@ -622,7 +648,7 @@ export function IntermolecularTheoryPanel({
             </div>
             <PentaneVsNeopentaneSvg />
             <div>
-              • <b>C₅H₁₂ (M = 72):</b> <b>pentane</b> mạch thẳng dài nhiều điểm tiếp xúc (<b>36 °C</b>) &gt; <b>neopentane</b> dạng hình cầu (<b>9,5 °C</b>).
+              • <b>C₅H₁₂ (M = 72):</b> <b>pentane</b> mạch thẳng dài nhiều điểm tiếp xúc (<b>36 °C / 36,1 °C</b>) &gt; <b>neopentane</b> dạng hình cầu gọn ít tiếp xúc (<b>9,5 °C</b>).
             </div>
             <div>
               • <b>C₄H₁₀ (M = 58):</b> <b>butane (-0,5 °C) &gt; isobutane (-11,7 °C)</b> (mạch thẳng tiếp xúc lớn hơn mạch nhánh).
@@ -649,7 +675,64 @@ export function IntermolecularTheoryPanel({
         )}
       </div>
 
-      {/* 2B. SƠ ĐỒ CẤU TRÚC & VỊ TRÍ ĐỨT GÃY KHI NÓNG CHẢY / SÔI (ĐỒNG BỘ VỚI LEWISGAME) */}
+      {/* 2B. SƠ ĐỒ PHÂN LOẠI 3 NHÓM ĐỘ TAN TRONG NƯỚC (LIKE DISSOLVES LIKE) */}
+      <div
+        data-testid="inter-solubility-card"
+        className="bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
+            <span className="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs font-black">
+              ★
+            </span>
+            <span>Sơ đồ Phân loại Độ tan trong nước (Chất phân cực tan tốt trong dung môi phân cực)</span>
+          </div>
+          <span className="text-xs font-extrabold text-emerald-700">
+            Quy tắc vàng: &quot;Giống nhau thì hòa tan nhau&quot;
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          {INTERMOLECULAR_THEORY_TABLES.solubilityGroups.map((grp, idx) => {
+            const boxStyle =
+              idx === 0
+                ? 'bg-emerald-50/75 border-emerald-200 text-emerald-950'
+                : idx === 1
+                ? 'bg-sky-50/75 border-sky-200 text-sky-950'
+                : 'bg-slate-50 border-slate-200 text-slate-900';
+            const badgeStyle =
+              idx === 0
+                ? 'bg-emerald-600 text-white'
+                : idx === 1
+                ? 'bg-sky-600 text-white'
+                : 'bg-slate-600 text-white';
+            return (
+              <div key={grp.id} className={`rounded-2xl p-3.5 border space-y-2 ${boxStyle}`}>
+                <span className={`inline-block px-2.5 py-0.5 rounded-lg text-[10.5px] font-black ${badgeStyle}`}>
+                  {grp.badge}
+                </span>
+                <div className="font-black text-sm text-[#1B263B]">{grp.title}</div>
+                <div className="flex flex-wrap gap-1">
+                  {grp.substances.map((sub) => (
+                    <span
+                      key={sub}
+                      className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-extrabold text-[#1B263B]"
+                    >
+                      {sub}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-slate-700 leading-relaxed">{grp.mechanism}</p>
+                <div className="pt-1 border-t border-slate-200/70 text-[11px] font-semibold text-slate-600 leading-relaxed">
+                  💡 {grp.note}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2C. SƠ ĐỒ CẤU TRÚC & VỊ TRÍ ĐỨT GÃY KHI NÓNG CHẢY / SÔI (ĐỒNG BỘ VỚI LEWISGAME) */}
       <PhaseBreakDiagram
         formula={activeBreakFormula}
         onSelectFormula={(f) => {
@@ -809,6 +892,7 @@ export default function IntermolecularGame({
   globalStreak = 0,
   onResetFilter,
   gradeFilter = 'all',
+  onOpenHBondModel = null,
 }) {
   const {
     filteredItems: curriculumItems,
@@ -1053,6 +1137,7 @@ export default function IntermolecularGame({
         <IntermolecularTheoryPanel
           soundEnabled={soundEnabled}
           onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+          onOpenHBondModel={onOpenHBondModel}
         />
       ) : (
         <>

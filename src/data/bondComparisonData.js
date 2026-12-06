@@ -200,8 +200,8 @@ export const PRACTICE_LEVELS = [
   {
     id: 'all',
     label: 'Tất cả',
-    shortNote: 'Lộ trình 36 câu từ dễ đến khó: Ion → CHT & vdW → Liên kết Hydrogen → Hỗn hợp Chương 3 KNTT.',
-    detailNote: 'Lộ trình đầy đủ 36 câu từ dễ đến khó: Ion → CHT, Phân cực & vdW → Liên kết Hydrogen → Hỗn hợp & Bẫy thi Chương 3 KNTT.',
+    shortNote: 'Lộ trình 53 câu từ dễ đến khó: Ion → CHT & vdW → Liên kết Hydrogen → Hỗn hợp Chương 3 KNTT.',
+    detailNote: 'Lộ trình đầy đủ 53 câu từ dễ đến khó: Ion → CHT, Phân cực & vdW → Liên kết Hydrogen → Hỗn hợp & Bẫy thi Chương 3 KNTT.',
   },
   {
     id: 'ion',
@@ -797,8 +797,8 @@ export const PRACTICE_QUESTIONS = [
     evidence: [
       { formula: '5 H gắn vào C', M: 'Nhóm C₂H₅–', value: 'Không tạo LK H', force: 'Liên kết C–H kém phân cực (Δχ = 0,35) → H không linh động' },
       { formula: '1 H gắn vào O', M: 'Nhóm –OH', value: 'Tạo LK H', force: 'Liên kết O–H phân cực mạnh → H linh động' },
-      { formula: 'H(H₂O) ··· O(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Bền nhất (SBT KNTT)', force: 'C₂H₅– đẩy e làm O(cồn) giàu e hơn, H(nước) linh động hơn' },
-      { formula: 'H(C₂H₅OH) ··· O(H₂O)', M: 'Dung dịch cồn', value: 'Kém bền nhất', force: 'H(cồn) kém linh động hơn H(nước)' },
+      { formula: 'H(H₂O) ··· O(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Bền nhất', force: 'C₂H₅– đẩy e (+I) làm O(ethanol) giàu δ⁻ hơn, H(nước) phân cực δ⁺ mạnh hơn' },
+      { formula: 'O(C₂H₅OH) ··· H(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Kém bền nhất', force: 'H(ethanol) kém linh động hơn H(nước) và gốc C₂H₅– cồng kềnh gây cản trở không gian' },
     ],
     stepByStepHint: [
       'Trong CH₃–CH₂–O–H chỉ có duy nhất 1 nguyên tử H gắn vào O; 5 nguyên tử H còn lại gắn vào C.',
@@ -1275,7 +1275,289 @@ export const PRACTICE_QUESTIONS = [
     ],
     coreExplanation: 'Liên kết Hydrogen nội phân tử làm phân tử "tự bão hòa" nội bộ, ít liên kết với các phân tử xung quanh và với nước → giảm cả nhiệt độ sôi lẫn độ tan trong nước so với đồng phân para.',
   },
+  {
+    id: 'hb_12',
+    level: 'hbond',
+    type: 'mcq',
+    metric: 't°s',
+    tag: 'Mức 3 · H không tham gia (CH₃COOH) & 4 kiểu LK H trong dung dịch NH₃ + H₂O',
+    prompt: 'Xét phân tử acetic acid (CH₃COOH) và dung dịch ammonia trong nước (NH₃ + H₂O). Phát biểu nào sau đây ĐÚNG?',
+    options: [
+      'Trong CH₃COOH có 3 nguyên tử H (gốc CH₃–) không tham gia LK Hydrogen; trong dung dịch NH₃ + H₂O có 4 kiểu LK Hydrogen, bền nhất là O–H(nước) ··· N(NH₃)',
+      'Cả 4 nguyên tử H trong phân tử CH₃COOH đều linh động và tham gia tạo liên kết Hydrogen',
+      'Dung dịch NH₃ + H₂O chỉ có đúng 2 kiểu liên kết Hydrogen chéo giữa NH₃ và H₂O',
+      'Trong dung dịch NH₃ + H₂O, kiểu liên kết N–H(NH₃) ··· N(NH₃) bền hơn O–H(nước) ··· N(NH₃)',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: '3 H gốc CH₃– (CH₃COOH)', M: 'Liên kết C–H', value: 'Không tạo LK H', force: 'C–H hầu như không phân cực (Δχ = 0,35) → chỉ 1 H ở –COOH tham gia' },
+      { formula: 'O–H(H₂O) ··· N(NH₃)', M: 'Chéo 1 (NH₃ + H₂O)', value: 'Bền nhất', force: 'O–H phân cực δ⁺ mạnh hơn N–H; cặp e tự do trên N giàu mật độ âm, cho e mạnh' },
+      { formula: '4 kiểu trong dd NH₃', M: '2 cùng + 2 khác loại', value: 'Đủ 4 kiểu', force: 'O–H···O, N–H···N, O–H(nước)···N(NH₃) và N–H(NH₃)···O(nước)' },
+    ],
+    stepByStepHint: [
+      'Trong CH₃–C(=O)–O–H, tách riêng 3 nguyên tử H gắn với C (không tham gia LK H) và 1 nguyên tử H gắn với O (có tham gia).',
+      'Trong dung dịch NH₃ + H₂O: χ(O) = 3,44 > χ(N) = 3,04 nên H của nước mang δ⁺ lớn nhất, còn nguyên tử N của NH₃ có khả năng nhận proton/nhận LK H mạnh nhất ⇒ O–H(nước) ··· N(NH₃) bền nhất.',
+    ],
+    coreExplanation: 'Tương tự 5 nguyên tử H của gốc C₂H₅– trong ethanol, 3 nguyên tử H của gốc CH₃– trong CH₃COOH không tham gia liên kết Hydrogen. Trong dung dịch NH₃ + H₂O tồn tại 4 kiểu liên kết Hydrogen và O–H(nước) ··· N(NH₃) là kiểu bền nhất.',
+    misconception: 'Đếm nhầm cả 4 nguyên tử H của CH₃COOH đều tạo liên kết Hydrogen hoặc bỏ sót các kiểu liên kết cùng loại trong dung dịch NH₃.',
+  },
+  {
+    id: 'mix_17',
+    level: 'mixed',
+    type: 'sort',
+    metric: 't°s',
+    tag: 'Mức 4 · Hydride nhóm VA đơn điệu (PH₃ – AsH₃ – NH₃)',
+    prompt: 'Sắp xếp 3 hợp chất hydride nhóm VA sau theo chiều NHIỆT ĐỘ SÔI (t°s) TĂNG DẦN:',
+    pool: [
+      { formula: 'NH₃', M: '17', sub: 'M = 17', value: '−33,3 °C', force: 'Có liên kết Hydrogen liên phân tử → cao vượt trội' },
+      { formula: 'PH₃', M: '34', sub: 'M = 34', value: '−87,7 °C', force: 'Không có LK H · M nhỏ hơn AsH₃ → vdW yếu nhất' },
+      { formula: 'AsH₃', M: '78', sub: 'M = 78', value: '−62,5 °C', force: 'Không có LK H · M lớn hơn PH₃ → vdW mạnh hơn PH₃' },
+    ],
+    correctOrder: ['PH₃', 'AsH₃', 'NH₃'],
+    stepByStepHint: [
+      'Bước 1: Trong 3 chất PH₃, AsH₃, NH₃ chỉ có NH₃ (N ở chu kì 2, bán kính nhỏ, χ = 3,04) tạo được liên kết Hydrogen nên sôi cao nhất (−33,3 °C).',
+      'Bước 3: PH₃ và AsH₃ không có liên kết Hydrogen nên xếp theo phân tử khối M tăng dần: PH₃ (34) < AsH₃ (78).',
+    ],
+    coreExplanation: 'Theo đúng quy luật liên kết Hydrogen thắng tương tác van der Waals ở các nguyên tố đầu nhóm: PH₃ (−87,7 °C) < AsH₃ (−62,5 °C) ≪ NH₃ (−33,3 °C).',
+    misconception: 'Xếp NH₃ thấp nhất vì thấy M(NH₃) = 17 nhỏ hơn PH₃ (34) và AsH₃ (78).',
+  },
+  {
+    id: 'hb_13',
+    level: 'hbond',
+    type: 'mcq',
+    metric: 'Độ tan',
+    tag: 'Mức 3 · So sánh đồng thời t°s & Độ tan trong nước (NH₃ vs CH₄)',
+    prompt: 'NH₃ (M = 17) và CH₄ (M = 16) có phân tử khối xấp xỉ nhau, nhưng NH₃ sôi ở −33,3 °C và tan rất nhiều trong nước (~700 thể tích NH₃ / 1 thể tích H₂O ở 20 °C), còn CH₄ sôi ở −161,5 °C và hầu như không tan trong nước. Nguyên nhân là:',
+    options: [
+      'NH₃ phân cực và tạo được liên kết Hydrogen giữa các phân tử NH₃ cũng như với H₂O; còn CH₄ không phân cực, chỉ có tương tác van der Waals rất yếu và không tạo LK Hydrogen với nước',
+      'NH₃ là hợp chất ion rắn dễ phân li hoàn toàn còn CH₄ là chất cộng hóa trị',
+      'Phân tử khối của NH₃ lớn hơn CH₄ gấp nhiều lần nên lực van der Waals áp đảo',
+      'CH₄ tạo liên kết Hydrogen nội phân tử bền nên không tan trong nước',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'NH₃', M: '17', value: 't°s = −33,3 °C · Tan cực tốt', force: 'Tự tạo LK H (N–H···N) và tạo 4 kiểu LK H với dung môi H₂O' },
+      { formula: 'CH₄', M: '16', value: 't°s = −161,5 °C · Rất ít tan', force: 'Tứ diện đều không cực (0 cặp e riêng) → chỉ có vdW, không tạo LK H với H₂O' },
+    ],
+    stepByStepHint: [
+      'Cùng M ≈ 16–17 (cùng 10 electron), sự khác biệt nằm ở nguyên tử trung tâm N (còn 1 cặp e riêng, χ = 3,04) và C (0 cặp e riêng, χ = 2,55).',
+      'Chất vừa tự tạo LK Hydrogen vừa tạo LK Hydrogen với H₂O sẽ đồng thời có t°s cao hơn hẳn và độ tan trong nước vượt trội.',
+    ],
+    coreExplanation: 'Liên kết Hydrogen giải thích đồng thời cả hai dị thường của NH₃ so với CH₄: (1) LK H giữa các phân tử NH₃ nâng t°s lên −33,3 °C; (2) LK H bền giữa NH₃ và H₂O giúp khí ammonia tan cực mạnh trong nước.',
+  },
+  {
+    id: 'mix_18',
+    level: 'mixed',
+    type: 'mcq',
+    metric: 'Độ tan',
+    tag: 'Mức 4 · Độ tan 3 nấc: C₂H₆ vs CH₃OCH₃ (nhận LK H) vs C₂H₅OH',
+    prompt: 'Khi so sánh khả năng hòa tan trong nước ở 25 °C của ethane (C₂H₆), dimethyl ether (CH₃OCH₃) và ethanol (C₂H₅OH), nhận định nào sau đây ĐÚNG và ĐẦY ĐỦ bản chất nhất?',
+    options: [
+      'C₂H₅OH tan vô hạn (vừa cho vừa nhận LK H với nước) > CH₃OCH₃ tan một phần (không tự tạo LK H nhưng nguyên tử O còn cặp e riêng nhận được LK H từ H₂O) > C₂H₆ hầu như không tan',
+      'CH₃OCH₃ và C₂H₆ đều hoàn toàn không tan trong nước vì cả hai đều không thể tạo bất kỳ liên kết Hydrogen nào với H₂O',
+      'CH₃OCH₃ và C₂H₅OH đều tan vô hạn và có nhiệt độ sôi bằng nhau vì là đồng phân cùng M = 46',
+      'C₂H₆ tan tốt hơn CH₃OCH₃ vì C₂H₆ có phân tử khối nhỏ hơn',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'C₂H₅OH', M: '46', value: 't°s = +78,3 °C · Tan vô hạn', force: 'Nhóm –OH vừa cho H(δ⁺) vừa nhận LK H qua O(δ⁻) với H₂O' },
+      { formula: 'CH₃OCH₃', M: '46', value: 't°s = −24,8 °C · Tan một phần (~7,4 g/100 mL)', force: 'Không có H linh động nhưng O còn 2 cặp e riêng nhận được H(δ⁺) của H₂O!' },
+      { formula: 'C₂H₆', M: '30', value: 't°s = −88,6 °C · Hầu như không tan', force: 'Không phân cực, không có cặp e riêng → không tạo LK H với H₂O' },
+    ],
+    stepByStepHint: [
+      'Phân biệt rõ "tự tạo LK H giữa các phân tử cùng loại" với "nhận LK H từ phân tử H₂O"!',
+      'CH₃–O–CH₃ không có H gắn trên O nên t°s thấp (−24,8 °C), NHƯNG nguyên tử O vẫn còn 2 cặp electron tự do nên nhận được cầu O(ether) ··· H–O–H từ nước → tan một phần!',
+    ],
+    coreExplanation: 'Đây là điểm phân loại học sinh giỏi rất hay: CH₃OCH₃ không tự tạo LK H với chính nó (nên t°s = −24,8 °C ≪ C₂H₅OH 78,3 °C), nhưng vẫn tạo được LK H với H₂O ở vai trò chất nhận cặp e riêng nên tan một phần trong nước, vượt xa C₂H₆ không tan.',
+    misconception: 'Ngộ nhận rằng chất không tự tạo được liên kết Hydrogen với nhau (như ether, aldehyde, ketone mạch ngắn) thì cũng không thể tạo liên kết Hydrogen với nước.',
+  },
+  {
+    id: 'hb_14',
+    level: 'hbond',
+    type: 'mcq',
+    metric: 'Độ tan',
+    tag: 'Mức 3 · Độ tan dãy đồng đẳng Alcohol (CH₃OH, C₂H₅OH vs C₅H₁₁OH)',
+    prompt: 'Vì sao methanol (CH₃OH) và ethanol (C₂H₅OH) tan vô hạn trong nước, nhưng pentan-1-ol (C₅H₁₁OH) chỉ tan rất ít trong nước (~2,2 g/100 g nước ở 25 °C)?',
+    options: [
+      'Khi gốc hydrocarbon kỵ nước (–C₅H₁₁) tăng lớn dần, tính kỵ nước không phân cực lấn át khả năng tạo liên kết Hydrogen của nhóm –OH ưa nước với H₂O',
+      'Vì phân tử C₅H₁₁OH không còn nhóm –OH nên mất hoàn toàn khả năng tạo liên kết Hydrogen',
+      'Vì nhiệt độ sôi của C₅H₁₁OH thấp hơn CH₃OH và C₂H₅OH nên dễ tách lớp khỏi nước',
+      'Vì C₅H₁₁OH là hợp chất ion không phân li trong dung môi phân cực',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'CH₃OH / C₂H₅OH', M: '32 / 46', value: 'Tan vô hạn / H₂O', force: 'Gốc CH₃–, C₂H₅– nhỏ → nhóm –OH tạo LK H với nước chiếm ưu thế' },
+      { formula: 'C₅H₁₁OH (Pentanol)', M: '88', value: 'Ít tan (~2,2 g/100 g H₂O)', force: 'Gốc –C₅H₁₁ kỵ nước cồng kềnh cản trở & phá vỡ mạng LK H của nước (dù t°s = +138 °C cao hơn!)' },
+    ],
+    stepByStepHint: [
+      'Mỗi phân tử alcohol R–OH gồm 2 phần đối lập: đầu –OH ưa nước (tạo LK H với H₂O) và gốc hydrocarbon R– kỵ nước.',
+      'Chú ý chiều ngược nhau trong dãy đồng đẳng R–OH: mạch C càng dài thì t°s TĂNG (do vdW tăng), nhưng độ tan trong nước GIẢM mạnh (do gốc kỵ nước R– lớn dần)!',
+    ],
+    coreExplanation: 'Từ C₁–C₃ alcohol tan vô hạn trong nước; từ C₄–C₅ (như C₅H₁₁OH) trở đi gốc hydrocarbon kỵ nước lớn làm giảm mạnh vai trò của nhóm –OH nên độ tan giảm nhanh (dù nhiệt độ sôi vẫn tăng đều theo M).',
+  },
+  {
+    id: 'mix_19',
+    level: 'mixed',
+    type: 'mcq',
+    metric: 'Độ tan',
+    tag: 'Mức 4 · Đếm chất tan tốt trong nước (LK Hydrogen + Điện li HCl)',
+    prompt: 'Cho dãy 5 chất: CH₃OH, HF, NH₃, CH₄ và HCl. Ở điều kiện thường, có bao nhiêu chất TAN TỐT trong nước?',
+    options: [
+      '4 chất (gồm CH₃OH, HF, NH₃ tạo liên kết Hydrogen với nước và HCl phân cực mạnh, điện li hoàn toàn ra ion H⁺, Cl⁻; loại CH₄ không phân cực)',
+      '3 chất (chỉ gồm CH₃OH, HF và NH₃ vì HCl không tạo được liên kết Hydrogen)',
+      '5 chất (cả 5 chất đều chứa nguyên tử H nên đều tạo liên kết Hydrogen với nước)',
+      '2 chất (chỉ gồm HF và HCl vì là các acid vô cơ)',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'CH₃OH, HF, NH₃', M: 'Nhóm 1', value: 'Tan rất tốt / Vô hạn', force: 'Tạo liên kết Hydrogen trực tiếp với dung môi H₂O' },
+      { formula: 'HCl', M: 'Nhóm 2 (36,5)', value: 'Tan cực tốt (~500 V/1 V nước)', force: 'Phân tử phân cực mạnh & điện li hoàn toàn thành H⁺ (H₃O⁺) + Cl⁻' },
+      { formula: 'CH₄', M: 'Nhóm 3 (16)', value: 'Hầu như không tan', force: 'Phân tử không phân cực → không chen vào mạng LK H của nước' },
+    ],
+    stepByStepHint: [
+      'Đừng chỉ tìm chất tạo liên kết Hydrogen! Trong nước (dung môi phân cực mạnh), các phân tử HX mạnh như HCl, HBr, HI tuy không có LK H nhưng phân cực mạnh và bị điện li hoàn toàn thành ion nên tan cực tốt.',
+      'Loại duy nhất CH₄ (tứ diện đều không phân cực) → còn 4 chất tan tốt.',
+    ],
+    coreExplanation: 'Quy tắc "Chất phân cực tan tốt trong dung môi phân cực": CH₃OH, HF, NH₃ tan tốt nhờ liên kết Hydrogen với nước; HCl tan rất tốt nhờ phân cực mạnh và điện li ra ion; chỉ CH₄ không phân cực nên rất ít tan.',
+    misconception: 'Thấy HCl không có liên kết Hydrogen nên loại nhầm HCl khỏi nhóm chất tan tốt trong nước!',
+  },
+  {
+    id: 'mix_20',
+    level: 'mixed',
+    type: 'mcq',
+    metric: 'Độ tan',
+    tag: 'Mức 4 · Đếm chất tan tốt (Trộn Vô cơ & Hữu cơ)',
+    prompt: 'Cho dãy các chất: C₂H₅OH, HBr, N₂, CH₃COOH, C₂H₆. Số chất TAN TỐT trong nước ở điều kiện thường là:',
+    options: [
+      '3 chất (gồm C₂H₅OH, CH₃COOH tạo liên kết Hydrogen với H₂O và HBr phân cực mạnh, điện li ra ion; loại N₂ và C₂H₆ không phân cực)',
+      '2 chất (chỉ gồm C₂H₅OH và CH₃COOH vì có nhóm –OH)',
+      '4 chất (gồm C₂H₅OH, HBr, CH₃COOH và C₂H₆)',
+      '1 chất (chỉ có HBr là chất vô cơ tan được trong nước)',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'C₂H₅OH & CH₃COOH', M: '46 & 60', value: 'Tan vô hạn / H₂O', force: 'Nhóm –OH / –COOH tạo liên kết Hydrogen bền với H₂O' },
+      { formula: 'HBr', M: '81', value: 'Tan rất tốt', force: 'Phân cực mạnh & điện li hoàn toàn thành H⁺ + Br⁻ trong nước' },
+      { formula: 'N₂ & C₂H₆', M: '28 & 30', value: 'Rất ít tan / Không tan', force: 'Phân tử không phân cực (chỉ có lực van der Waals yếu)' },
+    ],
+    stepByStepHint: [
+      'Phân loại 5 chất vào 3 nhóm độ tan: Nhóm 1 (tạo LK H với nước), Nhóm 2 (phân cực mạnh & điện li), Nhóm 3 (không phân cực).',
+      'N₂ và C₂H₆ thuộc Nhóm 3 không phân cực → loại; còn lại C₂H₅OH, CH₃COOH và HBr (3 chất).',
+    ],
+    coreExplanation: 'Trong dãy trộn lẫn vô cơ và hữu cơ: C₂H₅OH và CH₃COOH tan vô hạn nhờ liên kết Hydrogen với nước, HBr tan tốt nhờ điện li hoàn toàn tạo dung dịch acid, còn N₂ và C₂H₆ không phân cực nên rất ít tan.',
+    misconception: 'Quên tính tan rất lớn của khí HBr trong nước hoặc nhầm hydrocarbon C₂H₆ tan trong nước.',
+  },
+  {
+    id: 'vdw_11',
+    level: 'vdw',
+    type: 'mcq',
+    metric: 'Độ tan',
+    tag: 'Mức 2 · Quy tắc "Giống nhau hòa tan nhau" với Iodine (I₂)',
+    prompt: 'Vì sao tinh thể iodine (I₂) hầu như không tan trong nước nhưng lại tan rất tốt trong CCl₄, benzene hoặc hexane/xăng?',
+    options: [
+      'I₂ là phân tử không phân cực (Δχ = 0) nên không phá vỡ được mạng LK Hydrogen của dung môi phân cực H₂O, nhưng tương tác van der Waals tốt với các dung môi không phân cực như CCl₄, hexane/xăng',
+      'Vì I₂ tạo được liên kết Hydrogen bền vững với CCl₄ và các alkane trong xăng',
+      'Vì I₂ là hợp chất ion chỉ phân li thành I⁺ và I⁻ trong dung môi không phân cực',
+      'Vì phân tử khối của I₂ nhỏ hơn nước nên nổi lên trên mặt nước',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'I₂ + H₂O (phân cực)', M: '253,8 + 18', value: 'Rất ít tan (~0,03 g/100 g)', force: 'I₂ không cực không chen vào được mạng 4 LK Hydrogen của H₂O' },
+      { formula: 'I₂ + CCl₄ / Hexane', M: 'Không cực + Không cực', value: 'Tan tốt (dd màu tím)', force: 'Tương đồng bản chất không phân cực → hút nhau tốt bằng lực vdW' },
+    ],
+    stepByStepHint: [
+      'Xét tính phân cực: I₂ gồm 2 nguyên tử giống hệt nhau (Δχ = 0 → không phân cực); CCl₄ (tứ diện đều) và hexane/xăng (hydrocarbon) cũng là dung môi không phân cực.',
+      'Theo quy tắc "Giống nhau thì hòa tan nhau": chất không phân cực tan tốt trong dung môi không phân cực, ít tan trong dung môi phân cực mạnh như nước.',
+    ],
+    coreExplanation: 'I₂ không phân cực nên hầu như không tan trong nước (dung môi phân cực mạnh có LK Hydrogen), nhưng tan tốt trong CCl₄, benzene, hexane/xăng (dung môi không phân cực) nhờ tương tác van der Waals tương đồng.',
+    misconception: 'Ngộ nhận CCl₄ là dung môi phân cực vì thấy liên kết C–Cl phân cực mà quên đối xứng tứ diện đều làm tổng momen lưỡng cực của CCl₄ bằng 0.',
+  },
 ];
+
+// Dữ liệu thuần Hóa học cho thẻ trực quan "4 Kiểu Liên Kết Hydrogen trong Dung Dịch (C₂H₅OH + H₂O & NH₃ + H₂O)"
+export const SOLUTION_4TYPES_HBOND_DATA = {
+  title: '4 Kiểu Liên Kết Hydrogen trong Dung Dịch (C₂H₅OH + H₂O)',
+  subtitle:
+    'Trong hỗn hợp rượu ethylic và nước tồn tại đồng thời 4 kiểu liên kết Hydrogen (2 kiểu cùng loại + 2 kiểu khác loại) giúp C₂H₅OH tan vô hạn:',
+  pairs: [
+    {
+      id: 'best',
+      rankTag: 'Bền nhất',
+      formula: 'O(ethanol) ··· H(nước)',
+      svgPairId: 'best',
+      deltaSummary: 'δ⁻ lớn nhất (O ethanol) ↔ δ⁺ lớn nhất (H nước)',
+      explanation:
+        'Gốc C₂H₅– đẩy electron (+I) làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của H₂O phân cực dương (δ⁺) mạnh hơn H của ethanol → lực hút tĩnh điện mạnh nhất!',
+    },
+    {
+      id: 'ww',
+      rankTag: 'Bền nhì (Mạng 4 LK H)',
+      formula: 'O(nước) ··· H(nước)',
+      svgPairId: 'ww',
+      deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ lớn (H nước)',
+      explanation:
+        'Không bị cản trở không gian và tạo mạng không gian 3D tối đa 4 liên kết Hydrogen/phân tử → giữ t°s(H₂O) = 100,0 °C cao hơn C₂H₅OH (78,3 °C).',
+    },
+    {
+      id: 'aw',
+      rankTag: 'Trung bình yếu',
+      formula: 'O(nước) ··· H(ethanol)',
+      svgPairId: 'weakest',
+      deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ nhỏ (H ethanol)',
+      explanation:
+        'Do gốc C₂H₅– đẩy electron (+I) làm giảm độ phân cực dương trên nguyên tử H của nhóm –OH ethanol, khiến lực hút với O(nước) yếu hơn chiều ngược lại.',
+    },
+    {
+      id: 'cc',
+      rankTag: 'Kém bền nhất',
+      formula: 'O(ethanol) ··· H(ethanol)',
+      svgPairId: 'cc',
+      deltaSummary: 'H(ethanol) kém linh động + cản trở không gian –C₂H₅',
+      explanation:
+        'Nguyên tử H của nhóm –OH trong ethanol kém linh động hơn H của nước, đồng thời hai gốc hydrocarbon C₂H₅– cồng kềnh ở cả hai đầu gây cản trở không gian mạnh làm liên kết kém bền nhất.',
+    },
+  ],
+  ammoniaNote:
+    'Mở rộng tương tự cho dung dịch NH₃ + H₂O: Tồn tại đủ 4 kiểu liên kết Hydrogen [O–H(nước)···O(nước), N–H(NH₃)···N(NH₃), O–H(nước)···N(NH₃), N–H(NH₃)···O(nước)], trong đó BỀN NHẤT là O–H(nước) ··· N(NH₃) vì liên kết O–H phân cực δ⁺ mạnh hơn N–H và cặp e riêng trên N cho mật độ âm tập trung mạnh.',
+};
+
+// Dữ liệu thuần Hóa học cho 2 thẻ trực quan bổ sung: (1) Tương tác van der Waals & (2) Phân loại 3 nhóm Độ tan trong nước
+export const VDW_AND_SOLUBILITY_VISUAL_DATA = {
+  halogens: [
+    { formula: 'F₂', M: '38,0', eCount: 18, state: 'Khí (vàng lục nhạt)', bp: '−188,1 °C' },
+    { formula: 'Cl₂', M: '70,9', eCount: 34, state: 'Khí (vàng lục)', bp: '−34,1 °C' },
+    { formula: 'Br₂', M: '159,8', eCount: 70, state: 'Lỏng (nâu đỏ)', bp: '+59,2 °C' },
+    { formula: 'I₂', M: '253,8', eCount: 106, state: 'Rắn (tím đen)', bp: '+185,5 °C' },
+  ],
+  contactAreaNote:
+    'Cùng CTPT C₅H₁₂ (M = 72, 42e): Pentane mạch thẳng có diện tích tiếp xúc bề mặt lớn (t°s = 36,1 °C) > Neopentane mạch nhánh gọn dạng cầu có diện tích tiếp xúc nhỏ (t°s = 9,5 °C).',
+  solubilityGroups: [
+    {
+      id: 'hbond_soluble',
+      badge: 'Nhóm 1 · Tạo LK Hydrogen với H₂O',
+      title: 'Tan rất tốt / Vô hạn trong nước',
+      substances: ['CH₃OH', 'C₂H₅OH', 'CH₃COOH', 'NH₃', 'HF'],
+      mechanism: 'Tạo liên kết Hydrogen liên phân tử bền vững trực tiếp với dung môi phân cực H₂O.',
+      note: 'Lưu ý: Alcohol gốc R dài như C₅H₁₁OH (pentanol) ít tan do gốc kỵ nước lớn dần; CH₃OCH₃ nhận LK H từ H₂O nên tan một phần.',
+    },
+    {
+      id: 'ionize_soluble',
+      badge: 'Nhóm 2 · Phân cực mạnh & Điện li ra ion',
+      title: 'Tan rất tốt trong nước (dù không có LK H)',
+      substances: ['HCl', 'HBr', 'HI'],
+      mechanism: 'Phân tử phân cực mạnh, khi hòa vào H₂O bị điện li hoàn toàn thành ion H⁺ (H₃O⁺) và X⁻ được nước hydrat hóa.',
+      note: 'Bẫy đếm chất tan: Tuyệt đối không loại HCl, HBr, HI khi đề hỏi số chất tan tốt trong nước!',
+    },
+    {
+      id: 'nonpolar_insoluble',
+      badge: 'Nhóm 3 · Không phân cực (chỉ có vdW)',
+      title: 'Ít tan / Không tan trong nước',
+      substances: ['CH₄', 'C₂H₆', 'N₂', 'O₂', 'H₂', 'C₆H₆', 'I₂'],
+      mechanism: 'Phân tử không phân cực, không chen vào phá vỡ được mạng liên kết Hydrogen bền chặt của nước.',
+      note: 'Quy tắc "Giống nhau hòa tan nhau": I₂ hầu như không tan trong H₂O nhưng tan tốt trong CCl₄, hexane hoặc xăng.',
+    },
+  ],
+};
 
 // ==================== OBJECT THEME TRÌNH BÀY RIÊNG BIỆT (PRESENTATION ONLY) ====================
 export const BOND_COMPARISON_THEME = {
