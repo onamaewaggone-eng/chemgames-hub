@@ -1,7 +1,7 @@
 // ==================== ENGINE BÚT VẼ, LASER POINTER & ĐỒNG BỘ 2 CHIỀU (CHUẨN HÓA TỌA ĐỘ 0–1) ====================
 
 export const ANNOTATE_CHANNEL_NAME = 'chemgames-annotate-v1';
-export const LASER_TTL_MS = 1800;
+export const LASER_TTL_MS = 1600;
 export const HIGHLIGHT_ALPHA = 0.32;
 export const SPOTLIGHT_DIM_COLOR = 'rgba(15, 23, 42, 0.65)';
 export const SPOTLIGHT_RADIUS_PX = 96;
@@ -17,6 +17,45 @@ export const ANNOTATE_WIDTH_PRESETS = [
   { id: 'thin', label: 'Mảnh', width: 2.5 },
   { id: 'bold', label: 'Đậm', width: 5.5 },
 ];
+
+export const LASER_MODE_OPTIONS = [
+  { id: 'hover', label: 'Theo chuột' },
+  { id: 'hold', label: 'Nhấn giữ' },
+];
+
+export const ANNOTATE_SIZE_PRESETS = [
+  {
+    id: 'sm',
+    shortLabel: 'S',
+    label: 'Nhỏ',
+    laserRadius: 6,
+    laserTailWidth: 3.5,
+    penWidth: 2.5,
+    highlightWidth: 14,
+  },
+  {
+    id: 'md',
+    shortLabel: 'M',
+    label: 'Vừa',
+    laserRadius: 11,
+    laserTailWidth: 6,
+    penWidth: 5,
+    highlightWidth: 22,
+  },
+  {
+    id: 'lg',
+    shortLabel: 'L',
+    label: 'To',
+    laserRadius: 18,
+    laserTailWidth: 10,
+    penWidth: 9,
+    highlightWidth: 34,
+  },
+];
+
+export function getAnnotateSizePreset(sizeId = 'md') {
+  return ANNOTATE_SIZE_PRESETS.find((s) => s.id === sizeId) || ANNOTATE_SIZE_PRESETS[1];
+}
 
 export const ANNOTATE_TOOLS = [
   { id: 'laser', shortcut: 'L', label: 'Laser' },
@@ -315,11 +354,60 @@ export function applyAnnotateEvent(prevState, rawEvent) {
 }
 
 /**
- * Loại bỏ các vết Laser đã hết thời gian mờ dần (~1,8 giây).
+ * Loại bỏ các vết Laser đã hết thời gian mờ dần (~1,6 giây).
  */
 export function pruneExpiredLasers(lasers = [], nowMs = Date.now(), ttlMs = LASER_TTL_MS) {
   if (!Array.isArray(lasers) || lasers.length === 0) return [];
   return lasers.filter((l) => nowMs - (Number(l.ts) || 0) < ttlMs);
+}
+
+/**
+ * Quyết định con trỏ di chuyển có kích hoạt Laser hay không theo chế độ "Theo chuột" (hover) hoặc "Nhấn giữ" (hold).
+ */
+export function shouldAcceptLaserMove({
+  enabled = false,
+  tool = 'pen',
+  laserMode = 'hover',
+  pointerType = 'mouse',
+  activePointerId = null,
+  eventPointerId = null,
+} = {}) {
+  if (!enabled || tool !== 'laser') return false;
+  if (laserMode === 'hover') {
+    if (pointerType === 'touch') {
+      return activePointerId !== null && activePointerId === eventPointerId;
+    }
+    return true;
+  }
+  return activePointerId !== null && activePointerId === eventPointerId;
+}
+
+/**
+ * Loại bỏ các điểm đuôi Laser hover đã quá hạn ttlMs.
+ */
+export function pruneHoverLaserSamples(samples = [], nowMs = Date.now(), ttlMs = LASER_TTL_MS) {
+  if (!Array.isArray(samples) || samples.length === 0) return [];
+  return samples.filter((s) => nowMs - (Number(s?.ts) || 0) < ttlMs);
+}
+
+/**
+ * Thêm điểm mới vào vệt đuôi Laser di theo chuột (kèm timestamp riêng từng điểm để mờ dần mượt mà ~1,6s).
+ */
+export function pushHoverLaserSample(
+  samples = [],
+  normPoint = [0, 0],
+  nowMs = Date.now(),
+  { ttlMs = LASER_TTL_MS, maxPoints = 36 } = {},
+) {
+  const fresh = pruneHoverLaserSamples(samples, nowMs, ttlMs);
+  const next = [
+    ...fresh,
+    {
+      pt: [roundCoord(normPoint[0]), roundCoord(normPoint[1])],
+      ts: Number(nowMs) || Date.now(),
+    },
+  ];
+  return next.length > maxPoints ? next.slice(next.length - maxPoints) : next;
 }
 
 /**

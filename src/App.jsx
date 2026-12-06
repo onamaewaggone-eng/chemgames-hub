@@ -1213,32 +1213,6 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
         <TeacherSessionContext.Provider value={teacherSessionValue}>
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto min-w-0">
           <div ref={annotateContentRef} className="relative">
-          <Suspense fallback={null}>
-            <ChemAnnotateOverlay
-              contentRef={annotateContentRef}
-              questionId={activeAnnotateQuestionId}
-              enabled={annotateEnabled && canUseAnnotateButton}
-              onToggleEnabled={setAnnotateEnabled}
-              author={annotateAuthor}
-              onEmitStroke={onAnnotateEmit}
-              externalStroke={externalAnnotateStroke}
-              onRaiseHandSync={(evt) => {
-                if (evt?.meta?.active) {
-                  setRaisedHandAlert(evt);
-                } else {
-                  setRaisedHandAlert(null);
-                }
-              }}
-              onAllowStudentDrawSync={(allowed) => {
-                setAllowStudentAnnotate(Boolean(allowed));
-                if (!allowed && !accessState.isTeacher && !accessState.isGuestPreview) {
-                  setAnnotateEnabled(false);
-                }
-              }}
-              externalRaiseHandTrigger={raiseHandEventTrigger}
-              externalAllowStudentDrawEvent={allowDrawEventTrigger}
-            />
-          </Suspense>
           {copyToast && (
             <div className="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-xs">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -1877,6 +1851,34 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
         </footer>
       </div>
     </div>
+
+    {/* Lớp phủ Bút vẽ & Laser Pointer toàn màn hình ứng dụng (trên Sidebar/Header z-30, dưới các Modal z-50) */}
+    <Suspense fallback={null}>
+      <ChemAnnotateOverlay
+        contentRef={annotateContentRef}
+        questionId={activeAnnotateQuestionId}
+        enabled={annotateEnabled && canUseAnnotateButton}
+        onToggleEnabled={setAnnotateEnabled}
+        author={annotateAuthor}
+        onEmitStroke={onAnnotateEmit}
+        externalStroke={externalAnnotateStroke}
+        onRaiseHandSync={(evt) => {
+          if (evt?.meta?.active) {
+            setRaisedHandAlert(evt);
+          } else {
+            setRaisedHandAlert(null);
+          }
+        }}
+        onAllowStudentDrawSync={(allowed) => {
+          setAllowStudentAnnotate(Boolean(allowed));
+          if (!allowed && !accessState.isTeacher && !accessState.isGuestPreview) {
+            setAnnotateEnabled(false);
+          }
+        }}
+        externalRaiseHandTrigger={raiseHandEventTrigger}
+        externalAllowStudentDrawEvent={allowDrawEventTrigger}
+      />
+    </Suspense>
 
     <SessionRecapModal
       open={recapOpen && accessState.isTeacher}

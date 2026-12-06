@@ -3,9 +3,10 @@ import { Move, PenTool, RotateCcw, Trash2, X } from './Icons';
 import {
   ANNOTATE_CHANNEL_NAME,
   ANNOTATE_COLORS,
+  ANNOTATE_SIZE_PRESETS,
   ANNOTATE_TOOLS,
-  ANNOTATE_WIDTH_PRESETS,
   HIGHLIGHT_ALPHA,
+  LASER_MODE_OPTIONS,
   LASER_TTL_MS,
   SPOTLIGHT_DIM_COLOR,
   SPOTLIGHT_RADIUS_PX,
@@ -16,9 +17,13 @@ import {
   createStrokeId,
   denormalizePoint,
   findHitStrokeId,
+  getAnnotateSizePreset,
   isEditableEventTarget,
   normalizePoint,
   pruneExpiredLasers,
+  pruneHoverLaserSamples,
+  pushHoverLaserSample,
+  shouldAcceptLaserMove,
 } from '../utils/annotateEngine';
 
 function drawSmoothPoints(ctx, points, widthPx, heightPx) {
@@ -42,12 +47,42 @@ function drawSmoothPoints(ctx, points, widthPx, heightPx) {
   ctx.stroke();
 }
 
+function drawLaserHead(ctx, x, y, radiusPx, color, alpha = 1) {
+  const r = Math.max(4, Number(radiusPx) || 11);
+  ctx.save();
+  // Vòng hào quang mờ rộng giúp HS nhìn rõ trên điện thoại / Zoom
+  ctx.globalAlpha = alpha * 0.28;
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = Math.max(16, r * 2);
+  ctx.beginPath();
+  ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Đầu chấm Laser sắc nét theo đúng size (6px / 11px / 18px)
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tâm trắng rực tạo độ tương phản cao trên mọi nền tối/sáng
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(2, r * 0.36), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export default function ChemAnnotateOverlay({
   contentRef,
   questionId = 'home',
   enabled = false,
   onToggleEnabled,
   author = 'teacher',
+  defaultTool = 'pen',
+  defaultLaserMode = 'hover',
+  defaultSizeId = 'md',
   onEmitStroke,
   externalStroke = null,
   onRaiseHandSync,
@@ -63,24 +98,30 @@ export default function ChemAnnotateOverlay({
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const [tool, setTool] = useState('pen'); // 'laser' | 'pen' | 'highlight' | 'spotlight' | 'erase'
+  const [tool, setTool] = useState(defaultTool); // 'laser' | 'pen' | 'highlight' | 'spotlight' | 'erase'
+  const [sizeId, setSizeId] = useState(defaultSizeId); // 'sm' (Nhỏ) | 'md' (Vừa) | 'lg' (To)
+  const [laserMode, setLaserMode] = useState(defaultLaserMode); // 'hover' (Theo chuột) | 'hold' (Nhấn giữ)
   const [penColor, setPenColor] = useState('#DC2626');
-  const [penWidth, setPenWidth] = useState(2.5);
   const [laserColor, setLaserColor] = useState('#E84A27');
   const [collapsed, setCollapsed] = useState(false);
+
+  const activeSize = useMemo(() => getAnnotateSizePreset(sizeId), [sizeId]);
 
   // Vị trí kéo thả của thanh toolbar nổi
   const [toolbarOffset, setToolbarOffset] = useState({ x: 0, y: 0 });
   const dragRef = useRef(null);
 
-  // Nét vẽ đang kéo (live preview trước khi chốt stroke)
+  // Nét vẽ & Laser đang hoạt động (live preview trước khi chốt)
   const activeStrokeRef = useRef(null);
   const activePointerIdRef = useRef(null);
+  const hoverLaserSamplesRef = useRef([]);
+  const hoverCursorRef = useRef(null);
+  const hoverStrokeIdRef = useRef(createStrokeId('hoverlaser'));
   const lastEmitMsRef = useRef(0);
   const rafRef = useRef(null);
 
-  // Kích thước thực của vùng nội dung bài tập (scrollWidth × scrollHeight)
-  const [canvasDims, setCanvasDims] = useState({ cssWidth: 800, cssHeight: 500, pixelWidth: 800, pixelHeight: 500, dpr: 1 });
+  // Kích thước toàn màn hình ứng dụng (viewport CSS × devicePixelRatio)
+  const [canvasDims, setCanvasDims] = useState({ cssWidth: 1280, cssHeight: 720, pixelWidth: 1280, pixelHeight: 720, dpr: 1 });
 
   const emitAndApply = useCallback((rawEvent) => {
     const evt = { ...rawEvent, senderId: instanceIdRef.current };
@@ -160,12 +201,13 @@ export default function ChemAnnotateOverlay({
     emitAndApply(evt);
   }, [externalAllowStudentDrawEvent, questionId, emitAndApply]);
 
-  // Đo kích thước khung bài tập (scrollWidth × scrollHeight + DPR)
+  // Đo kích thước toàn bộ viewport ứng dụng (full-app fixed overlay + DPR Retina/2K)
   const syncDimensions = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const docEl = typeof document !== 'undefined' ? document.documentElement : null;
     const container = contentRef?.current;
-    if (!container || typeof window === 'undefined') return;
-    const w = Math.max(container.scrollWidth || 0, container.clientWidth || 0, 1);
-    const h = Math.max(container.scrollHeight || 0, container.clientHeight || 0, 1);
+    const w = Math.max(window.innerWidth || 0, docEl?.clientWidth || 0, container?.clientWidth || 0, 1);
+    const h = Math.max(window.innerHeight || 0, docEl?.clientHeight || 0, container?.clientHeight || 0, 1);
     const next = computeHiDpiCanvasSize(w, h, window.devicePixelRatio || 1);
     setCanvasDims((prev) => (
       prev.cssWidth === next.cssWidth &&
@@ -180,19 +222,19 @@ export default function ChemAnnotateOverlay({
     syncDimensions();
     if (typeof window === 'undefined') return undefined;
     window.addEventListener('resize', syncDimensions);
-    const container = contentRef?.current;
+    const docEl = typeof document !== 'undefined' ? document.documentElement : null;
     let observer = null;
-    if (container && typeof ResizeObserver === 'function') {
+    if (docEl && typeof ResizeObserver === 'function') {
       observer = new ResizeObserver(() => syncDimensions());
-      observer.observe(container);
+      observer.observe(docEl);
     }
-    const tick = window.setInterval(syncDimensions, 650);
+    const tick = window.setInterval(syncDimensions, 800);
     return () => {
       window.removeEventListener('resize', syncDimensions);
       observer?.disconnect();
       window.clearInterval(tick);
     };
-  }, [syncDimensions, contentRef, questionId]);
+  }, [syncDimensions, questionId]);
 
   const activeQuestionKey = String(questionId || 'home');
   const currentStrokes = useMemo(
@@ -318,7 +360,7 @@ export default function ChemAnnotateOverlay({
       ctx.restore();
     }
 
-    // Vẽ Laser Pointer kèm đuôi mờ dần sau ~1.8 giây
+    // Vẽ Laser Pointer kèm đuôi mờ dần sau ~1,6 giây (từ đồng bộ / nhấn giữ + hover di chuột)
     const activeLasers = [
       ...pruneExpiredLasers(stateRef.current.lasers.filter((l) => l.questionId === activeQuestionKey), nowMs, LASER_TTL_MS),
       ...(activeStrokeRef.current?.type === 'laser' ? [activeStrokeRef.current] : []),
@@ -329,78 +371,273 @@ export default function ChemAnnotateOverlay({
       const alpha = Math.max(0, 1 - age / LASER_TTL_MS);
       if (alpha <= 0 || !laser.points?.length) continue;
 
+      const tailWidth = Number(laser.width) || activeSize.laserTailWidth;
+      const headRadius = Number(laser.meta?.laserRadius) || activeSize.laserRadius;
+
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = laser.color || '#E84A27';
       ctx.fillStyle = laser.color || '#E84A27';
       ctx.shadowColor = laser.color || '#E84A27';
-      ctx.shadowBlur = 14;
-      ctx.globalAlpha = alpha * 0.88;
-      ctx.lineWidth = 5;
+      ctx.shadowBlur = Math.max(12, headRadius * 1.4);
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.lineWidth = tailWidth;
       drawSmoothPoints(ctx, laser.points, cssWidth, cssHeight);
+      ctx.restore();
 
       const head = laser.points[laser.points.length - 1];
       const [hx, hy] = denormalizePoint(head[0], head[1], cssWidth, cssHeight);
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.arc(hx, hy, 6.5, 0, Math.PI * 2);
-      ctx.fill();
+      drawLaserHead(ctx, hx, hy, headRadius, laser.color || '#E84A27', alpha);
+    }
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.shadowBlur = 0;
-      ctx.beginPath();
-      ctx.arc(hx, hy, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+    // Vẽ Laser ở chế độ "Theo chuột" (đuôi sáng mờ dần từng đoạn theo thời gian ~1,6s + chấm tròn thay con trỏ)
+    const freshHover = pruneHoverLaserSamples(hoverLaserSamplesRef.current, nowMs, LASER_TTL_MS);
+    hoverLaserSamplesRef.current = freshHover;
+
+    if (freshHover.length >= 2) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = laserColor;
+      ctx.shadowColor = laserColor;
+      ctx.shadowBlur = Math.max(12, activeSize.laserRadius * 1.4);
+
+      for (let i = 1; i < freshHover.length; i += 1) {
+        const s0 = freshHover[i - 1];
+        const s1 = freshHover[i];
+        const segAlpha = Math.max(0, 1 - Math.max(0, nowMs - s1.ts) / LASER_TTL_MS);
+        if (segAlpha <= 0.02) continue;
+
+        const [x0, y0] = denormalizePoint(s0.pt[0], s0.pt[1], cssWidth, cssHeight);
+        const [x1, y1] = denormalizePoint(s1.pt[0], s1.pt[1], cssWidth, cssHeight);
+        const progress = i / (freshHover.length - 1);
+        ctx.globalAlpha = segAlpha * 0.85;
+        ctx.lineWidth = Math.max(1.5, activeSize.laserTailWidth * (0.28 + 0.72 * progress));
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
+    if (enabled && tool === 'laser' && laserMode === 'hover' && hoverCursorRef.current?.pt) {
+      const [cx, cy] = denormalizePoint(
+        hoverCursorRef.current.pt[0],
+        hoverCursorRef.current.pt[1],
+        cssWidth,
+        cssHeight,
+      );
+      drawLaserHead(ctx, cx, cy, activeSize.laserRadius, laserColor, 1);
+    }
+
     ctx.restore();
-  }, [canvasDims, currentStrokes, currentSpotlight, activeQuestionKey]);
+  }, [canvasDims, currentStrokes, currentSpotlight, activeQuestionKey, activeSize, laserColor, enabled, tool, laserMode]);
 
-  // Vòng lặp animation mượt cho Laser Pointer (tự dừng ngay khi hết laser)
-  useEffect(() => {
-    renderCanvas(Date.now());
-    const hasLasers = state.lasers.some((l) => l.questionId === activeQuestionKey);
-    if (!hasLasers) return undefined;
-
-    let cancelled = false;
+  const startLaserAnimationLoop = useCallback(() => {
+    if (typeof window === 'undefined' || rafRef.current) return;
     const step = () => {
-      if (cancelled) return;
       const now = Date.now();
-      const kept = pruneExpiredLasers(stateRef.current.lasers, now, LASER_TTL_MS);
+      const keptSynced = pruneExpiredLasers(stateRef.current.lasers, now, LASER_TTL_MS);
+      hoverLaserSamplesRef.current = pruneHoverLaserSamples(hoverLaserSamplesRef.current, now, LASER_TTL_MS);
       renderCanvas(now);
-      if (kept.length !== stateRef.current.lasers.length) {
+
+      if (keptSynced.length !== stateRef.current.lasers.length) {
         setState((prev) => ({
           ...prev,
           lasers: pruneExpiredLasers(prev.lasers, now, LASER_TTL_MS),
         }));
       }
-      if (kept.some((l) => l.questionId === activeQuestionKey) || activeStrokeRef.current?.type === 'laser') {
+
+      const needsNextFrame =
+        keptSynced.some((l) => l.questionId === activeQuestionKey) ||
+        activeStrokeRef.current?.type === 'laser' ||
+        hoverLaserSamplesRef.current.length > 0 ||
+        (enabled && tool === 'laser' && laserMode === 'hover' && hoverCursorRef.current !== null);
+
+      if (needsNextFrame) {
         rafRef.current = window.requestAnimationFrame(step);
+      } else {
+        rafRef.current = null;
       }
     };
     rafRef.current = window.requestAnimationFrame(step);
-    return () => {
-      cancelled = true;
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-    };
-  }, [state.lasers, currentStrokes, currentSpotlight, activeQuestionKey, renderCanvas]);
+  }, [activeQuestionKey, enabled, tool, laserMode, renderCanvas]);
 
-  const getNormalizedPointer = (e) => {
+  // Đồng bộ render và tự dừng Animation Loop khi hết tia Laser
+  useEffect(() => {
+    renderCanvas(Date.now());
+    const hasLasers = state.lasers.some((l) => l.questionId === activeQuestionKey) || hoverLaserSamplesRef.current.length > 0;
+    if (hasLasers) {
+      startLaserAnimationLoop();
+    }
+  }, [state.lasers, currentStrokes, currentSpotlight, activeQuestionKey, sizeId, laserColor, laserMode, enabled, tool, renderCanvas, startLaserAnimationLoop]);
+
+  useEffect(() => () => {
+    if (rafRef.current && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const getNormalizedPointer = useCallback((e) => {
     const canvas = canvasRef.current;
-    const container = contentRef?.current;
-    const rect = canvas?.getBoundingClientRect?.() || container?.getBoundingClientRect?.() || { left: 0, top: 0 };
+    const rect = canvas?.getBoundingClientRect?.();
+    const hasRect = rect && rect.width > 0 && rect.height > 0;
     return normalizePoint(e.clientX, e.clientY, {
-      left: rect.left,
-      top: rect.top,
-      scrollWidth: canvasDims.cssWidth,
-      scrollHeight: canvasDims.cssHeight,
+      left: hasRect ? rect.left : 0,
+      top: hasRect ? rect.top : 0,
+      scrollLeft: 0,
+      scrollTop: 0,
+      scrollWidth: hasRect ? rect.width : canvasDims.cssWidth,
+      scrollHeight: hasRect ? rect.height : canvasDims.cssHeight,
     });
-  };
+  }, [canvasDims.cssWidth, canvasDims.cssHeight]);
+
+  // Lắng nghe pointermove / pointerdown trên window khi bật Laser để chạy liên tục toàn màn hình (không ngắt khi qua toolbar)
+  useEffect(() => {
+    if (!enabled || tool !== 'laser' || typeof window === 'undefined') {
+      hoverCursorRef.current = null;
+      hoverLaserSamplesRef.current = [];
+      return undefined;
+    }
+
+    const onWindowPointerDown = (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      const inToolbar = Boolean(e.target?.closest?.('[data-testid="chem-annotate-toolbar"]'));
+      if (inToolbar) return;
+
+      activePointerIdRef.current = e.pointerId;
+      const pt = getNormalizedPointer(e);
+      const now = Date.now();
+
+      if (laserMode === 'hover') {
+        hoverCursorRef.current = { pt, ts: now };
+        hoverLaserSamplesRef.current = pushHoverLaserSample(hoverLaserSamplesRef.current, pt, now, { ttlMs: LASER_TTL_MS });
+        renderCanvas(now);
+        startLaserAnimationLoop();
+        return;
+      }
+
+      // Chế độ "Nhấn giữ"
+      activeStrokeRef.current = createAnnotateEvent({
+        type: 'laser',
+        questionId: activeQuestionKey,
+        points: [pt],
+        color: laserColor,
+        width: activeSize.laserTailWidth,
+        author,
+        ts: now,
+        meta: { laserRadius: activeSize.laserRadius },
+      });
+      renderCanvas(now);
+      startLaserAnimationLoop();
+    };
+
+    const onWindowPointerMove = (e) => {
+      const ok = shouldAcceptLaserMove({
+        enabled,
+        tool,
+        laserMode,
+        pointerType: e.pointerType || 'mouse',
+        activePointerId: activePointerIdRef.current,
+        eventPointerId: e.pointerId,
+      });
+      if (!ok) return;
+
+      const pt = getNormalizedPointer(e);
+      const now = Date.now();
+
+      if (laserMode === 'hover') {
+        hoverCursorRef.current = { pt, ts: now };
+        hoverLaserSamplesRef.current = pushHoverLaserSample(hoverLaserSamplesRef.current, pt, now, { ttlMs: LASER_TTL_MS });
+        renderCanvas(now);
+        startLaserAnimationLoop();
+
+        if (now - lastEmitMsRef.current >= 40) {
+          lastEmitMsRef.current = now;
+          const hoverEvt = createAnnotateEvent({
+            type: 'laser',
+            questionId: activeQuestionKey,
+            strokeId: hoverStrokeIdRef.current,
+            points: hoverLaserSamplesRef.current.map((s) => s.pt),
+            color: laserColor,
+            width: activeSize.laserTailWidth,
+            author,
+            ts: now,
+            meta: { laserRadius: activeSize.laserRadius },
+          });
+          try {
+            channelRef.current?.postMessage({ ...hoverEvt, senderId: instanceIdRef.current });
+          } catch {
+            /* ignore */
+          }
+          onEmitStroke?.({ ...hoverEvt, senderId: instanceIdRef.current });
+        }
+        return;
+      }
+
+      if (!activeStrokeRef.current) return;
+      const pts = activeStrokeRef.current.points;
+      if (pts.length > 28) pts.shift();
+      pts.push(pt);
+      activeStrokeRef.current.ts = now;
+      activeStrokeRef.current.width = activeSize.laserTailWidth;
+      activeStrokeRef.current.meta = { laserRadius: activeSize.laserRadius };
+
+      if (now - lastEmitMsRef.current >= 40) {
+        lastEmitMsRef.current = now;
+        try {
+          channelRef.current?.postMessage({ ...activeStrokeRef.current, senderId: instanceIdRef.current });
+        } catch {
+          /* ignore */
+        }
+      }
+      renderCanvas(now);
+      startLaserAnimationLoop();
+    };
+
+    const onWindowPointerUp = (e) => {
+      if (activePointerIdRef.current !== e.pointerId) return;
+      activePointerIdRef.current = null;
+      if (laserMode === 'hold') {
+        const finished = activeStrokeRef.current;
+        activeStrokeRef.current = null;
+        if (finished && finished.points?.length > 0) {
+          emitAndApply(finished);
+        }
+      }
+    };
+
+    const onWindowMouseOut = (e) => {
+      if (!e.relatedTarget && laserMode === 'hover') {
+        hoverCursorRef.current = null;
+        renderCanvas(Date.now());
+      }
+    };
+
+    window.addEventListener('pointerdown', onWindowPointerDown);
+    window.addEventListener('pointermove', onWindowPointerMove);
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerUp);
+    window.addEventListener('mouseout', onWindowMouseOut);
+
+    return () => {
+      window.removeEventListener('pointerdown', onWindowPointerDown);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerUp);
+      window.removeEventListener('mouseout', onWindowMouseOut);
+    };
+  }, [enabled, tool, laserMode, laserColor, activeSize, activeQuestionKey, author, getNormalizedPointer, renderCanvas, startLaserAnimationLoop, emitAndApply, onEmitStroke]);
 
   const handlePointerDown = (e) => {
     if (!enabled) return;
+    if (tool === 'laser') {
+      if (e.pointerType !== 'mouse') e.preventDefault();
+      return;
+    }
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
     e.currentTarget?.setPointerCapture?.(e.pointerId);
@@ -436,13 +673,12 @@ export default function ChemAnnotateOverlay({
       return;
     }
 
-    const strokeColor = tool === 'laser' ? laserColor : penColor;
-    const strokeWidth = tool === 'highlight' ? 18 : tool === 'laser' ? 5 : penWidth;
+    const strokeWidth = tool === 'highlight' ? activeSize.highlightWidth : activeSize.penWidth;
     activeStrokeRef.current = createAnnotateEvent({
       type: tool,
       questionId: activeQuestionKey,
       points: [pt],
-      color: strokeColor,
+      color: penColor,
       width: strokeWidth,
       author,
     });
@@ -450,7 +686,7 @@ export default function ChemAnnotateOverlay({
   };
 
   const handlePointerMove = (e) => {
-    if (!enabled) return;
+    if (!enabled || tool === 'laser') return;
     const pt = getNormalizedPointer(e);
 
     if (tool === 'spotlight') {
@@ -490,25 +726,13 @@ export default function ChemAnnotateOverlay({
     }
 
     if (!activeStrokeRef.current) return;
-    const pts = activeStrokeRef.current.points;
-    if (activeStrokeRef.current.type === 'laser' && pts.length > 26) {
-      pts.shift();
-    }
-    pts.push(pt);
+    activeStrokeRef.current.points.push(pt);
     activeStrokeRef.current.ts = Date.now();
-
-    if (activeStrokeRef.current.type === 'laser' && Date.now() - lastEmitMsRef.current >= 40) {
-      lastEmitMsRef.current = Date.now();
-      try {
-        channelRef.current?.postMessage({ ...activeStrokeRef.current, senderId: instanceIdRef.current });
-      } catch {
-        /* ignore */
-      }
-    }
     renderCanvas(Date.now());
   };
 
   const finalizeActiveStroke = (e) => {
+    if (tool === 'laser') return;
     if (activePointerIdRef.current !== e.pointerId) return;
     e.currentTarget?.releasePointerCapture?.(e.pointerId);
     activePointerIdRef.current = null;
@@ -569,6 +793,8 @@ export default function ChemAnnotateOverlay({
     window.addEventListener('pointerup', onUp);
   };
 
+  const isHoverLaserActive = enabled && tool === 'laser' && laserMode === 'hover';
+
   return (
     <>
       <canvas
@@ -580,16 +806,17 @@ export default function ChemAnnotateOverlay({
         onPointerCancel={finalizeActiveStroke}
         onPointerLeave={handlePointerLeave}
         style={{
-          width: `${canvasDims.cssWidth}px`,
-          height: `${canvasDims.cssHeight}px`,
           pointerEvents: enabled ? 'auto' : 'none',
           touchAction: enabled ? 'none' : 'auto',
+          cursor: isHoverLaserActive ? 'none' : undefined,
         }}
-        className={`absolute top-0 left-0 z-20 ${
+        className={`fixed inset-0 w-screen h-screen z-40 ${
           enabled
-            ? tool === 'erase'
-              ? 'cursor-cell'
-              : 'cursor-crosshair'
+            ? isHoverLaserActive
+              ? 'cursor-none'
+              : tool === 'erase'
+                ? 'cursor-cell'
+                : 'cursor-crosshair'
             : ''
         }`}
       />
@@ -600,7 +827,7 @@ export default function ChemAnnotateOverlay({
           style={{
             transform: `translate3d(${toolbarOffset.x}px, ${toolbarOffset.y}px, 0)`,
           }}
-          className="no-print fixed bottom-4 right-4 z-30 bg-[#1B263B]/95 backdrop-blur text-white rounded-2xl border border-white/20 shadow-2xl p-2.5 max-w-[calc(100vw-2rem)] space-y-2 text-xs"
+          className="no-print fixed bottom-4 right-4 z-[45] bg-[#1B263B]/95 backdrop-blur text-white rounded-2xl border border-white/20 shadow-2xl p-2.5 max-w-[calc(100vw-2rem)] space-y-2 text-xs"
         >
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/15">
             <button
@@ -662,26 +889,51 @@ export default function ChemAnnotateOverlay({
                 })}
               </div>
 
-              {/* Chọn màu & nét vẽ */}
+              {/* Chọn màu, chế độ Laser ("Theo chuột" / "Nhấn giữ") & Kích thước (Nhỏ / Vừa / To) */}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {tool === 'laser' ? (
-                    [
-                      { id: 'laser-red', label: 'Đỏ', hex: '#E84A27' },
-                      { id: 'laser-blue', label: 'Xanh', hex: '#38BDF8' },
-                    ].map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setLaserColor(c.hex)}
-                        className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                          laserColor === c.hex ? 'border-white bg-white/20' : 'border-white/15 bg-white/5'
-                        }`}
-                      >
-                        <span className="inline-block w-2.5 h-2.5 rounded-full mr-1" style={{ backgroundColor: c.hex }} />
-                        {c.label}
-                      </button>
-                    ))
+                    <>
+                      {[
+                        { id: 'laser-red', label: 'Đỏ', hex: '#E84A27' },
+                        { id: 'laser-blue', label: 'Xanh', hex: '#38BDF8' },
+                      ].map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setLaserColor(c.hex)}
+                          className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                            laserColor === c.hex ? 'border-white bg-white/20' : 'border-white/15 bg-white/5'
+                          }`}
+                        >
+                          <span className="inline-block w-2.5 h-2.5 rounded-full mr-1" style={{ backgroundColor: c.hex }} />
+                          {c.label}
+                        </button>
+                      ))}
+
+                      <div className="flex items-center gap-1 ml-1 border-l border-white/15 pl-2">
+                        {LASER_MODE_OPTIONS.map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            data-testid={`annotate-laser-mode-${m.id}`}
+                            onClick={() => setLaserMode(m.id)}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                              laserMode === m.id
+                                ? 'bg-amber-400 text-[#1B263B]'
+                                : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                            }`}
+                            title={
+                              m.id === 'hover'
+                                ? 'Di chuyển chuột là hiện tia Laser (không cần nhấn giữ)'
+                                : 'Chỉ hiện tia Laser khi bấm giữ chuột / bút cảm ứng'
+                            }
+                          >
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <>
                       {ANNOTATE_COLORS.map((c) => (
@@ -698,24 +950,31 @@ export default function ChemAnnotateOverlay({
                           style={{ backgroundColor: c.hex }}
                         />
                       ))}
-
-                      {tool === 'pen' && (
-                        <div className="flex items-center gap-1 ml-1 border-l border-white/15 pl-2">
-                          {ANNOTATE_WIDTH_PRESETS.map((w) => (
-                            <button
-                              key={w.id}
-                              type="button"
-                              onClick={() => setPenWidth(w.width)}
-                              className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                                penWidth === w.width ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/10 text-slate-200'
-                              }`}
-                            >
-                              {w.label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </>
+                  )}
+
+                  {(tool === 'laser' || tool === 'pen' || tool === 'highlight') && (
+                    <div
+                      data-testid="annotate-size-selector"
+                      className="flex items-center gap-1 ml-1 border-l border-white/15 pl-2"
+                    >
+                      {ANNOTATE_SIZE_PRESETS.map((sz) => (
+                        <button
+                          key={sz.id}
+                          type="button"
+                          data-testid={`annotate-size-${sz.id}`}
+                          onClick={() => setSizeId(sz.id)}
+                          title={`Kích thước ${sz.label} (${sz.shortLabel}): Laser ${sz.laserRadius}px · Bút ${sz.penWidth}px · Dạ quang ${sz.highlightWidth}px`}
+                          className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                            sizeId === sz.id
+                              ? 'bg-emerald-400 text-[#1B263B]'
+                              : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                          }`}
+                        >
+                          {sz.label}
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
 

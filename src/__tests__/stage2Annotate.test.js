@@ -10,6 +10,8 @@ import ChemAnnotateOverlay from '../components/ChemAnnotateOverlay';
 import {
   ANNOTATE_CHANNEL_NAME,
   ANNOTATE_COLORS,
+  ANNOTATE_SIZE_PRESETS,
+  LASER_MODE_OPTIONS,
   LASER_TTL_MS,
   applyAnnotateEvent,
   computeHiDpiCanvasSize,
@@ -17,9 +19,13 @@ import {
   createInitialAnnotateState,
   denormalizePoint,
   findHitStrokeId,
+  getAnnotateSizePreset,
   isEditableEventTarget,
   normalizePoint,
   pruneExpiredLasers,
+  pruneHoverLaserSamples,
+  pushHoverLaserSample,
+  shouldAcceptLaserMove,
 } from '../utils/annotateEngine';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -211,7 +217,9 @@ describe('Giai đoạn 2 — Công cụ Bút vẽ, Laser Pointer & Đồng bộ 
     );
     expect(onHtml).toContain('pointer-events:auto');
     expect(onHtml).toContain('touch-action:none');
+    expect(onHtml).toContain('fixed inset-0 w-screen h-screen z-40');
     expect(onHtml).toContain('data-testid="chem-annotate-toolbar"');
+    expect(onHtml).toContain('z-[45]');
     expect(onHtml).toContain('[L]');
     expect(onHtml).toContain('[P]');
     expect(onHtml).toContain('[H]');
@@ -240,5 +248,140 @@ describe('Giai đoạn 2 — Công cụ Bút vẽ, Laser Pointer & Đồng bộ 
     expect(appCode).toContain('onEmitStroke={onAnnotateEmit}');
     expect(appCode).toContain('externalStroke={externalAnnotateStroke}');
     expect(appCode).toContain('useActiveQuestionId');
+  });
+
+  it('5. Chế độ Laser "Theo chuột" (hover không cần pointerdown), chuyển sang "Nhấn giữ" & lắng nghe toàn màn hình', () => {
+    expect(LASER_MODE_OPTIONS).toEqual([
+      { id: 'hover', label: 'Theo chuột' },
+      { id: 'hold', label: 'Nhấn giữ' },
+    ]);
+
+    // Mặc định "Theo chuột": di chuyển chuột (pointermove khi activePointerId = null) vẫn kích hoạt Laser
+    expect(
+      shouldAcceptLaserMove({
+        enabled: true,
+        tool: 'laser',
+        laserMode: 'hover',
+        pointerType: 'mouse',
+        activePointerId: null,
+        eventPointerId: 1,
+      }),
+    ).toBe(true);
+
+    // Chế độ "Nhấn giữ": không nhấn pointerdown -> pointermove không kích hoạt Laser
+    expect(
+      shouldAcceptLaserMove({
+        enabled: true,
+        tool: 'laser',
+        laserMode: 'hold',
+        pointerType: 'mouse',
+        activePointerId: null,
+        eventPointerId: 1,
+      }),
+    ).toBe(false);
+
+    // Chế độ "Nhấn giữ": khi đang giữ chuột/bút (activePointerId khớp) -> kích hoạt bình thường
+    expect(
+      shouldAcceptLaserMove({
+        enabled: true,
+        tool: 'laser',
+        laserMode: 'hold',
+        pointerType: 'mouse',
+        activePointerId: 2,
+        eventPointerId: 2,
+      }),
+    ).toBe(true);
+
+    // Cảm ứng (touch) trong mode hover vẫn cần chạm giữ
+    expect(
+      shouldAcceptLaserMove({
+        enabled: true,
+        tool: 'laser',
+        laserMode: 'hover',
+        pointerType: 'touch',
+        activePointerId: null,
+        eventPointerId: 3,
+      }),
+    ).toBe(false);
+
+    // Tắt overlay hoặc khác công cụ Laser -> bỏ qua
+    expect(shouldAcceptLaserMove({ enabled: false, tool: 'laser', laserMode: 'hover' })).toBe(false);
+    expect(shouldAcceptLaserMove({ enabled: true, tool: 'pen', laserMode: 'hover' })).toBe(false);
+
+    // Đuôi Laser hover tự mờ từng điểm theo LASER_TTL_MS (~1,6s)
+    const t0 = 2_000_000;
+    let samples = [];
+    samples = pushHoverLaserSample(samples, [0.1, 0.1], t0);
+    samples = pushHoverLaserSample(samples, [0.3, 0.25], t0 + 500);
+    samples = pushHoverLaserSample(samples, [0.6, 0.45], t0 + 1700);
+    expect(samples).toHaveLength(2); // Điểm t0 đã hết hạn 1600ms, giữ lại điểm +500ms & +1700ms
+    expect(pruneHoverLaserSamples(samples, t0 + 500 + LASER_TTL_MS, LASER_TTL_MS)).toHaveLength(1);
+
+    // UI Laser Hover ẩn con trỏ dấu cộng mặc định (cursor:none) và hiển thị nút "Theo chuột" / "Nhấn giữ"
+    const hoverHtml = renderToStaticMarkup(
+      React.createElement(ChemAnnotateOverlay, {
+        enabled: true,
+        defaultTool: 'laser',
+        defaultLaserMode: 'hover',
+        defaultSizeId: 'md',
+      }),
+    );
+    expect(hoverHtml).toContain('cursor:none');
+    expect(hoverHtml).toContain('data-testid="annotate-laser-mode-hover"');
+    expect(hoverHtml).toContain('data-testid="annotate-laser-mode-hold"');
+    expect(hoverHtml).toContain('Theo chuột');
+    expect(hoverHtml).toContain('Nhấn giữ');
+    expect(hoverHtml).not.toMatch(LATEX_RE);
+
+    // UI Laser "Nhấn giữ" dùng lại con trỏ crosshair tiêu chuẩn
+    const holdHtml = renderToStaticMarkup(
+      React.createElement(ChemAnnotateOverlay, {
+        enabled: true,
+        defaultTool: 'laser',
+        defaultLaserMode: 'hold',
+      }),
+    );
+    expect(holdHtml).toContain('cursor-crosshair');
+    expect(holdHtml).not.toContain('cursor:none');
+
+    // Lắng nghe sự kiện trên window để tia Laser trượt mượt ngang qua cả toolbar
+    const overlaySrc = readFileSync(resolve(ROOT, 'src/components/ChemAnnotateOverlay.jsx'), 'utf8');
+    expect(overlaySrc).toContain("window.addEventListener('pointermove', onWindowPointerMove)");
+    expect(overlaySrc).toContain("window.addEventListener('pointerdown', onWindowPointerDown)");
+  });
+
+  it('6. Bộ chọn Kích thước (Nhỏ / Vừa / To) cập nhật đúng bán kính Laser & độ dày nét Bút vẽ / Dạ quang', () => {
+    expect(ANNOTATE_SIZE_PRESETS.map((s) => s.id)).toEqual(['sm', 'md', 'lg']);
+
+    const sm = getAnnotateSizePreset('sm');
+    const md = getAnnotateSizePreset('md');
+    const lg = getAnnotateSizePreset('lg');
+
+    expect(sm).toMatchObject({ label: 'Nhỏ', laserRadius: 6, penWidth: 2.5, highlightWidth: 14 });
+    expect(md).toMatchObject({ label: 'Vừa', laserRadius: 11, penWidth: 5, highlightWidth: 22 });
+    expect(lg).toMatchObject({ label: 'To', laserRadius: 18, penWidth: 9, highlightWidth: 34 });
+
+    expect(sm.laserTailWidth).toBeLessThan(md.laserTailWidth);
+    expect(md.laserTailWidth).toBeLessThan(lg.laserTailWidth);
+    expect(sm.penWidth).toBeLessThan(md.penWidth);
+    expect(md.penWidth).toBeLessThan(lg.penWidth);
+    expect(sm.highlightWidth).toBeLessThan(md.highlightWidth);
+    expect(md.highlightWidth).toBeLessThan(lg.highlightWidth);
+
+    const toolbarWithSizeHtml = renderToStaticMarkup(
+      React.createElement(ChemAnnotateOverlay, {
+        enabled: true,
+        defaultTool: 'laser',
+        defaultSizeId: 'lg',
+      }),
+    );
+    expect(toolbarWithSizeHtml).toContain('data-testid="annotate-size-selector"');
+    expect(toolbarWithSizeHtml).toContain('data-testid="annotate-size-sm"');
+    expect(toolbarWithSizeHtml).toContain('data-testid="annotate-size-md"');
+    expect(toolbarWithSizeHtml).toContain('data-testid="annotate-size-lg"');
+    expect(toolbarWithSizeHtml).toContain('Nhỏ');
+    expect(toolbarWithSizeHtml).toContain('Vừa');
+    expect(toolbarWithSizeHtml).toContain('To');
+    expect(toolbarWithSizeHtml).not.toMatch(LATEX_RE);
   });
 });
