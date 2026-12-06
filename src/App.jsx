@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useCallback, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, Suspense, lazy } from 'react';
 import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
-  Printer, ClipboardList, BookOpen, Table2, RotateCcw,
+  Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool,
 } from './components/Icons';
 import {
   ALL_DATA,
@@ -40,9 +40,10 @@ import SessionRecapModal, { recordSessionMistake } from './components/SessionRec
 import WorksheetPrintModal from './components/WorksheetPrintModal';
 import UserGuideModal from './components/UserGuideModal';
 import ProgressBackupModal from './components/ProgressBackupModal';
-import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems } from './utils/worksheetContext';
+import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems, useActiveQuestionId } from './utils/worksheetContext';
 
 const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'));
+const ChemAnnotateOverlay = lazy(() => import('./components/ChemAnnotateOverlay'));
 
 // Lazy load 16 trò chơi để giảm kích thước bundle khởi đầu
 const LewisGame = lazy(() => import('./components/games/LewisGame'));
@@ -83,8 +84,10 @@ function GameLoadingFallback({ title }) {
 }
 
 /* ---------- APP SHELL & HUB DASHBOARD ---------- */
-function AppShell({ initialAccess = null }) {
+function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotateStroke = null }) {
   const liveWorksheetItems = useActiveWorksheetItems();
+  const liveQuestionId = useActiveQuestionId();
+  const annotateContentRef = useRef(null);
   // Quản lý phân quyền truy cập theo URL (Giáo viên / Mã lớp 6 ký tự / Link giao bài / Xem thử / Khóa)
   const [accessState, setAccessState] = useState(() => (
     initialAccess
@@ -202,6 +205,14 @@ function AppShell({ initialAccess = null }) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [periodicTableOpen, setPeriodicTableOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+
+  // Trạng thái Bút giảng bài, Giơ tay & Đồng bộ 2 chiều ChemAnnotateOverlay
+  const [annotateEnabled, setAnnotateEnabled] = useState(false);
+  const [raisedHandAlert, setRaisedHandAlert] = useState(null);
+  const [studentHandRaised, setStudentHandRaised] = useState(false);
+  const [allowStudentAnnotate, setAllowStudentAnnotate] = useState(false);
+  const [raiseHandEventTrigger, setRaiseHandEventTrigger] = useState(null);
+  const [allowDrawEventTrigger, setAllowDrawEventTrigger] = useState(null);
 
   const effectiveTeacherMode =
     accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent
@@ -563,9 +574,39 @@ function AppShell({ initialAccess = null }) {
     return res;
   };
 
+  const activeAnnotateQuestionId = activeGame === 'home' ? 'home' : (liveQuestionId || `${activeGame}::${gradeFilter}`);
+  const canUseAnnotateButton = accessState.isTeacher || accessState.isGuestPreview || allowStudentAnnotate;
+  const annotateAuthor = accessState.isTeacher ? 'teacher' : 'student';
+
+  const handleToggleRaiseHand = () => {
+    const nextActive = !studentHandRaised;
+    setStudentHandRaised(nextActive);
+    setRaiseHandEventTrigger({
+      author: 'student',
+      meta: { active: nextActive, allowStudentAnnotate },
+      nonce: Date.now(),
+    });
+    playSound('click', soundEnabled);
+  };
+
+  const handleToggleAllowStudentDraw = () => {
+    const nextAllow = !allowStudentAnnotate;
+    setAllowStudentAnnotate(nextAllow);
+    setAllowDrawEventTrigger({
+      active: Boolean(raisedHandAlert?.active),
+      allowStudentAnnotate: nextAllow,
+      nonce: Date.now(),
+    });
+    playSound('click', soundEnabled);
+  };
+
   const handleLogout = () => {
     setTeacherMode(false);
     setWrongReviewMode(false);
+    setAnnotateEnabled(false);
+    setAllowStudentAnnotate(false);
+    setStudentHandRaised(false);
+    setRaisedHandAlert(null);
     setSharePopoverOpen(false);
     setActiveGame('home');
     setGradeFilter('all');
@@ -868,6 +909,59 @@ function AppShell({ initialAccess = null }) {
               </div>
             )}
 
+            {/* Thông báo khi có học sinh Giơ tay / Cần hỗ trợ (Giáo viên) */}
+            {accessState.isTeacher && raisedHandAlert?.active && (
+              <div
+                data-testid="teacher-raise-hand-alert"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold animate-pulse"
+              >
+                <span>✋ Có HS giơ tay!</span>
+                <button
+                  type="button"
+                  data-testid="teacher-allow-student-draw-btn"
+                  onClick={handleToggleAllowStudentDraw}
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-black cursor-pointer transition ${
+                    allowStudentAnnotate
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-[#1B263B] text-white hover:bg-[#E84A27]'
+                  }`}
+                >
+                  {allowStudentAnnotate ? 'Đang mở bút HS' : 'Cho HS vẽ chỉ chỗ sai'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRaisedHandAlert(null)}
+                  aria-label="Ẩn thông báo giơ tay"
+                  className="p-0.5 text-amber-800 hover:text-red-700 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* Nút bật/tắt nhanh Bút giảng bài / Laser Pointer */}
+            {canUseAnnotateButton && (
+              <button
+                type="button"
+                data-testid="toggle-annotate-btn"
+                onClick={() => {
+                  setAnnotateEnabled((v) => !v);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer flex items-center gap-1 ${
+                  annotateEnabled
+                    ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                    : 'bg-slate-50 hover:bg-orange-50 text-[#1B263B] border-slate-200 hover:border-orange-300'
+                }`}
+                title="Bật/tắt Bút giảng bài & Laser Pointer (phím tắt L, P, H, S, E, Ctrl+Z, Esc)"
+              >
+                <PenTool className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">
+                  {accessState.isTeacher || accessState.isGuestPreview ? 'Bút giảng bài' : 'Bút chỉ chỗ sai'}
+                </span>
+              </button>
+            )}
+
             {/* Nút mở nhanh Bảng tuần hoàn tra cứu ở mọi màn hình */}
             <button
               type="button"
@@ -965,10 +1059,70 @@ function AppShell({ initialAccess = null }) {
         {/* Workspace */}
         <TeacherSessionContext.Provider value={teacherSessionValue}>
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto min-w-0">
+          <div ref={annotateContentRef} className="relative">
+          <Suspense fallback={null}>
+            <ChemAnnotateOverlay
+              contentRef={annotateContentRef}
+              questionId={activeAnnotateQuestionId}
+              enabled={annotateEnabled && canUseAnnotateButton}
+              onToggleEnabled={setAnnotateEnabled}
+              author={annotateAuthor}
+              onEmitStroke={onAnnotateEmit}
+              externalStroke={externalAnnotateStroke}
+              onRaiseHandSync={(evt) => {
+                if (evt?.meta?.active) {
+                  setRaisedHandAlert(evt);
+                } else {
+                  setRaisedHandAlert(null);
+                }
+              }}
+              onAllowStudentDrawSync={(allowed) => {
+                setAllowStudentAnnotate(Boolean(allowed));
+                if (!allowed && !accessState.isTeacher && !accessState.isGuestPreview) {
+                  setAnnotateEnabled(false);
+                }
+              }}
+              externalRaiseHandTrigger={raiseHandEventTrigger}
+              externalAllowStudentDrawEvent={allowDrawEventTrigger}
+            />
+          </Suspense>
           {copyToast && (
             <div className="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-xs">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Đã copy link giao bài (hạn dùng: {copyToast})! Học sinh mở link sẽ được khóa đúng game và lớp đang chọn.</span>
+            </div>
+          )}
+
+          {!accessState.isTeacher && activeGame !== 'home' && (
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                data-testid="raise-hand-btn"
+                onClick={handleToggleRaiseHand}
+                className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
+                  studentHandRaised
+                    ? 'bg-amber-400 border-amber-500 text-[#1B263B] animate-pulse'
+                    : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
+                }`}
+                title="Báo hiệu cho giáo viên biết bạn cần hỗ trợ ở câu này"
+              >
+                <span>✋ {studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
+              </button>
+              {allowStudentAnnotate && (
+                <button
+                  type="button"
+                  data-testid="student-point-issue-btn"
+                  onClick={() => setAnnotateEnabled((v) => !v)}
+                  className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
+                    annotateEnabled
+                      ? 'bg-[#E84A27] border-[#E84A27] text-white'
+                      : 'bg-[#1B263B] border-[#1B263B] text-white hover:bg-[#E84A27]'
+                  }`}
+                >
+                  <PenTool className="w-3.5 h-3.5" />
+                  <span>{annotateEnabled ? 'Đang bật bút chỉ chỗ sai' : 'Bật bút chỉ chỗ chưa hiểu'}</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -1249,6 +1403,39 @@ function AppShell({ initialAccess = null }) {
             </ErrorBoundary>
           )}
 
+          {!accessState.isTeacher && activeGame !== 'home' && (
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                data-testid="raise-hand-btn"
+                onClick={handleToggleRaiseHand}
+                className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
+                  studentHandRaised
+                    ? 'bg-amber-400 border-amber-500 text-[#1B263B] animate-pulse'
+                    : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
+                }`}
+                title="Báo hiệu cho giáo viên biết bạn cần hỗ trợ ở câu này"
+              >
+                <span>✋ {studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
+              </button>
+              {allowStudentAnnotate && (
+                <button
+                  type="button"
+                  data-testid="student-point-issue-btn"
+                  onClick={() => setAnnotateEnabled((v) => !v)}
+                  className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
+                    annotateEnabled
+                      ? 'bg-[#E84A27] border-[#E84A27] text-white'
+                      : 'bg-[#1B263B] border-[#1B263B] text-white hover:bg-[#E84A27]'
+                  }`}
+                >
+                  <PenTool className="w-3.5 h-3.5" />
+                  <span>{annotateEnabled ? 'Đang bật bút chỉ chỗ sai' : 'Bật bút chỉ chỗ chưa hiểu'}</span>
+                </button>
+              )}
+            </div>
+          )}
+
           {accessState.isScopedStudent && activeGame !== 'home' && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-xs">
               <div className="text-xs font-bold text-slate-600">
@@ -1264,6 +1451,7 @@ function AppShell({ initialAccess = null }) {
               </button>
             </div>
           )}
+          </div>
         </main>
         </TeacherSessionContext.Provider>
 
@@ -1334,10 +1522,18 @@ function AppShell({ initialAccess = null }) {
   );
 }
 
-export default function App({ initialAccess = null }) {
+export default function App({
+  initialAccess = null,
+  onAnnotateEmit = null,
+  externalAnnotateStroke = null,
+}) {
   return (
     <WorksheetProvider>
-      <AppShell initialAccess={initialAccess} />
+      <AppShell
+        initialAccess={initialAccess}
+        onAnnotateEmit={onAnnotateEmit}
+        externalAnnotateStroke={externalAnnotateStroke}
+      />
     </WorksheetProvider>
   );
 }

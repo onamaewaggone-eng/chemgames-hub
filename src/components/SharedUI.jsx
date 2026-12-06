@@ -6,7 +6,7 @@ import { getChapterLabel, renderHintSteps } from '../utils/helpers';
 import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
 import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
 import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
-import { useTeacherSessionInfo } from '../utils/worksheetContext';
+import { useReportActiveQuestionId, useTeacherSessionInfo } from '../utils/worksheetContext';
 
 export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
   const [openHint, setOpenHint] = useState(false);
@@ -17,6 +17,7 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
   const [studentNameInput, setStudentNameInput] = useState('');
 
   const teacherSession = useTeacherSessionInfo();
+  useReportActiveQuestionId(currentItem?.id || null);
 
   const [roomGrade, setRoomGrade] = useState(() => (currentItem?.grade ? String(currentItem.grade) : '10'));
   const [roomChapters, setRoomChapters] = useState(() => (currentItem?.chapterId ? [currentItem.chapterId] : []));

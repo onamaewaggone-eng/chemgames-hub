@@ -3,16 +3,19 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 const WorksheetContext = createContext({
   activeItems: null,
   reportActiveItems: () => {},
+  activeQuestionId: null,
+  reportActiveQuestionId: () => {},
 });
 
 export const TeacherSessionContext = createContext(null);
 
 /**
- * Lưu danh sách câu hỏi đang được lọc thực tế trong trò chơi đang mở
- * để Xuất phiếu bài tập / In PDF luôn bám sát bộ lọc hiện tại của giáo viên.
+ * Lưu danh sách câu hỏi đang được lọc thực tế và ID câu hỏi đang hiển thị trong trò chơi
+ * để Xuất phiếu bài tập & Bút vẽ ChemAnnotateOverlay neo đúng questionId.
  */
 export function WorksheetProvider({ children }) {
   const [activeItems, setActiveItems] = useState(null);
+  const [activeQuestionId, setActiveQuestionId] = useState(null);
 
   const reportActiveItems = useCallback((nextItems) => {
     setActiveItems((prev) => {
@@ -31,8 +34,17 @@ export function WorksheetProvider({ children }) {
     });
   }, []);
 
+  const reportActiveQuestionId = useCallback((nextId) => {
+    setActiveQuestionId((prev) => {
+      const normalized = nextId ? String(nextId) : null;
+      return prev === normalized ? prev : normalized;
+    });
+  }, []);
+
   return (
-    <WorksheetContext.Provider value={{ activeItems, reportActiveItems }}>
+    <WorksheetContext.Provider
+      value={{ activeItems, reportActiveItems, activeQuestionId, reportActiveQuestionId }}
+    >
       {children}
     </WorksheetContext.Provider>
   );
@@ -53,8 +65,22 @@ export function useReportWorksheetItems(items) {
   }, [reportActiveItems, items === undefined]);
 }
 
+export function useReportActiveQuestionId(questionId) {
+  const { reportActiveQuestionId } = useContext(WorksheetContext);
+
+  useEffect(() => {
+    reportActiveQuestionId(questionId || null);
+  }, [questionId, reportActiveQuestionId]);
+
+  useEffect(() => () => reportActiveQuestionId(null), [reportActiveQuestionId]);
+}
+
 export function useActiveWorksheetItems() {
   return useContext(WorksheetContext).activeItems;
+}
+
+export function useActiveQuestionId() {
+  return useContext(WorksheetContext).activeQuestionId;
 }
 
 export function useTeacherSessionInfo() {
