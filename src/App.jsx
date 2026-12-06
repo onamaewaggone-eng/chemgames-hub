@@ -43,6 +43,13 @@ import {
   calcSpeedrunQuestionPoints,
   encodeSpeedrunScoreCode,
 } from './utils/speedrunScore';
+import {
+  createLiveRoomSession,
+  readActiveRoomCode,
+  persistActiveRoomCode,
+  clearActiveRoomCode,
+  formatLiveSyncStatusBadge,
+} from './utils/liveRoomSync';
 import ErrorBoundary from './components/ErrorBoundary';
 import AccessGate from './components/AccessGate';
 import SessionRecapModal, { recordSessionMistake } from './components/SessionRecapModal';
@@ -94,7 +101,11 @@ function GameLoadingFallback({ title }) {
 }
 
 /* ---------- APP SHELL & HUB DASHBOARD ---------- */
-function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotateStroke = null }) {
+function AppShell({
+  initialAccess = null,
+  onAnnotateEmit: propOnAnnotateEmit = null,
+  externalAnnotateStroke: propExternalAnnotateStroke = null,
+}) {
   const liveWorksheetItems = useActiveWorksheetItems();
   const liveQuestionId = useActiveQuestionId();
   const annotateContentRef = useRef(null);
@@ -240,6 +251,43 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
   const [allowStudentAnnotate, setAllowStudentAnnotate] = useState(false);
   const [raiseHandEventTrigger, setRaiseHandEventTrigger] = useState(null);
   const [allowDrawEventTrigger, setAllowDrawEventTrigger] = useState(null);
+
+  // Đồng bộ WebRTC P2P Zero-Config theo mã phòng 6 ký tự
+  const [activeLiveRoomCode, setActiveLiveRoomCode] = useState(() => (
+    accessState.isRoomStudent && accessState.roomCode
+      ? accessState.roomCode
+      : readActiveRoomCode()
+  ));
+  const [followTeacherNav, setFollowTeacherNav] = useState(true);
+  const [liveSyncStatus, setLiveSyncStatus] = useState(() => {
+    const initCode = accessState.isRoomStudent && accessState.roomCode ? accessState.roomCode : readActiveRoomCode();
+    const role = accessState.isTeacher ? 'teacher' : 'student';
+    return {
+      status: initCode ? 'waiting' : 'offline',
+      roomCode: initCode,
+      peerCount: 0,
+      role,
+      label: formatLiveSyncStatusBadge({
+        status: initCode ? 'waiting' : 'offline',
+        roomCode: initCode,
+        peerCount: 0,
+        role,
+      }),
+    };
+  });
+  const [liveAnnotateEvent, setLiveAnnotateEvent] = useState(null);
+  const [syncedQuestionTarget, setSyncedQuestionTarget] = useState(null);
+  const liveSessionRef = useRef(null);
+  const followTeacherNavRef = useRef(followTeacherNav);
+  followTeacherNavRef.current = followTeacherNav;
+  const allowStudentAnnotateRef = useRef(allowStudentAnnotate);
+  allowStudentAnnotateRef.current = allowStudentAnnotate;
+  const latestNavStateRef = useRef({
+    gameId: activeGame,
+    gradeFilter,
+    lessonFilter,
+    questionId: null,
+  });
 
   const effectiveTeacherMode =
     accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent
@@ -708,6 +756,10 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
       setActiveGame(res.accessState.allowedGame || 'home');
       setGradeFilter(res.accessState.allowedGrade || 'all');
       setLessonFilter('all');
+      if (res.accessState.roomCode) {
+        persistActiveRoomCode(res.accessState.roomCode);
+        setActiveLiveRoomCode(res.accessState.roomCode);
+      }
       playSound('correct', soundEnabled);
     } else {
       playSound('wrong', soundEnabled);
@@ -715,9 +767,130 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
     return res;
   };
 
+  const handleActivateRoomCode = useCallback((code) => {
+    if (!code) return;
+    const saved = persistActiveRoomCode(code);
+    if (saved) {
+      setActiveLiveRoomCode(saved);
+    }
+  }, []);
+
+  const handleCloseLiveRoom = useCallback(() => {
+    clearActiveRoomCode();
+    setActiveLiveRoomCode('');
+    liveSessionRef.current?.close();
+    liveSessionRef.current = null;
+    setLiveSyncStatus({
+      status: 'offline',
+      roomCode: '',
+      peerCount: 0,
+      role: accessState.isTeacher ? 'teacher' : 'student',
+      label: formatLiveSyncStatusBadge({ status: 'offline' }),
+    });
+  }, [accessState.isTeacher]);
+
   const activeAnnotateQuestionId = activeGame === 'home' ? 'home' : (liveQuestionId || `${activeGame}::${gradeFilter}`);
   const canUseAnnotateButton = accessState.isTeacher || accessState.isGuestPreview || allowStudentAnnotate;
   const annotateAuthor = accessState.isTeacher ? 'teacher' : 'student';
+  latestNavStateRef.current = {
+    gameId: activeGame,
+    gradeFilter,
+    lessonFilter,
+    questionId: liveQuestionId || null,
+  };
+
+  // Vòng đời phòng WebRTC P2P theo activeLiveRoomCode
+  useEffect(() => {
+    if (accessState.isLocked || !activeLiveRoomCode) {
+      liveSessionRef.current?.close();
+      liveSessionRef.current = null;
+      setLiveSyncStatus({
+        status: 'offline',
+        roomCode: '',
+        peerCount: 0,
+        role: accessState.isTeacher ? 'teacher' : 'student',
+        label: formatLiveSyncStatusBadge({ status: 'offline' }),
+      });
+      return undefined;
+    }
+
+    let disposed = false;
+    const role = accessState.isTeacher ? 'teacher' : 'student';
+
+    createLiveRoomSession({
+      roomCode: activeLiveRoomCode,
+      role,
+      onStatusChange: (nextStatus) => {
+        if (!disposed) setLiveSyncStatus(nextStatus);
+      },
+      onAnnotateEvent: (evt) => {
+        if (disposed || !evt) return;
+        setLiveAnnotateEvent({ ...evt, _rxAt: Date.now() });
+      },
+      onNavigationSync: (navPacket) => {
+        if (disposed || accessState.isTeacher || !followTeacherNavRef.current) return;
+        if (navPacket.gameId && (navPacket.gameId === 'home' || GAMES.some((g) => g.id === navPacket.gameId))) {
+          setActiveGame(navPacket.gameId);
+        }
+        if (lockedGradeNum === null && navPacket.gradeFilter) {
+          setGradeFilter(navPacket.gradeFilter);
+        }
+        if (navPacket.lessonFilter) {
+          setLessonFilter(navPacket.lessonFilter);
+        }
+        if (navPacket.questionId) {
+          setSyncedQuestionTarget({
+            questionId: navPacket.questionId,
+            seq: navPacket.seq || Date.now(),
+          });
+        }
+      },
+      onHelloPeer: () => {
+        if (disposed || !accessState.isTeacher) return;
+        if (followTeacherNavRef.current) {
+          liveSessionRef.current?.sendNavigation(latestNavStateRef.current);
+        }
+        if (allowStudentAnnotateRef.current) {
+          liveSessionRef.current?.sendAnnotate({
+            type: 'raise_hand',
+            questionId: latestNavStateRef.current.questionId || 'home',
+            author: 'teacher',
+            meta: { active: false, allowStudentAnnotate: true },
+          });
+        }
+      },
+    }).then((session) => {
+      if (disposed) {
+        session?.close?.();
+        return;
+      }
+      liveSessionRef.current = session;
+    });
+
+    return () => {
+      disposed = true;
+      liveSessionRef.current?.close?.();
+      liveSessionRef.current = null;
+    };
+  }, [accessState.isLocked, accessState.isTeacher, activeLiveRoomCode, lockedGradeNum]);
+
+  // Giáo viên tự động đẩy trạng thái game/chương/câu hiện tại sang máy Học sinh khi bật Đồng bộ màn hình bài tập
+  useEffect(() => {
+    if (!accessState.isTeacher || !followTeacherNav || !activeLiveRoomCode) return;
+    liveSessionRef.current?.sendNavigation({
+      gameId: activeGame,
+      gradeFilter,
+      lessonFilter,
+      questionId: liveQuestionId || null,
+    });
+  }, [accessState.isTeacher, followTeacherNav, activeLiveRoomCode, activeGame, gradeFilter, lessonFilter, liveQuestionId]);
+
+  const onAnnotateEmit = useCallback((evt) => {
+    liveSessionRef.current?.sendAnnotate(evt);
+    propOnAnnotateEmit?.(evt);
+  }, [propOnAnnotateEmit]);
+
+  const externalAnnotateStroke = propExternalAnnotateStroke || liveAnnotateEvent;
 
   const handleToggleRaiseHand = () => {
     const nextActive = !studentHandRaised;
@@ -742,12 +915,14 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
   };
 
   const handleLogout = () => {
+    handleCloseLiveRoom();
     setTeacherMode(false);
     setWrongReviewMode(false);
     setAnnotateEnabled(false);
     setAllowStudentAnnotate(false);
     setStudentHandRaised(false);
     setRaisedHandAlert(null);
+    setSyncedQuestionTarget(null);
     setSharePopoverOpen(false);
     setActiveGame('home');
     setGradeFilter('all');
@@ -769,8 +944,11 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
       sessionStartMs,
       gradeFilter,
       activeGame,
+      syncedQuestionTarget,
+      onActivateRoomCode: handleActivateRoomCode,
+      liveSyncBadge: liveSyncStatus.label,
     }),
-    [sessionStats, sessionStartMs, gradeFilter, activeGame],
+    [sessionStats, sessionStartMs, gradeFilter, activeGame, syncedQuestionTarget, handleActivateRoomCode, liveSyncStatus.label],
   );
 
   if (accessState.isLocked) {
@@ -1076,6 +1254,57 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
                   className="p-0.5 text-amber-800 hover:text-red-700 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* Trạng thái phòng P2P Live & nút bật/tắt Đồng bộ màn hình bài tập */}
+            {(activeLiveRoomCode || accessState.isRoomStudent) && (
+              <div className="flex items-center gap-1.5">
+                <span
+                  data-testid="live-sync-status-badge"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border ${
+                    liveSyncStatus.status === 'connected'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : liveSyncStatus.status === 'waiting'
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : 'bg-slate-100 border-slate-200 text-slate-600'
+                  }`}
+                  title={activeLiveRoomCode ? `Kênh P2P: chemgames-live-${activeLiveRoomCode}` : 'Chế độ cục bộ'}
+                >
+                  <span>{liveSyncStatus.label}</span>
+                  {accessState.isTeacher && activeLiveRoomCode && (
+                    <button
+                      type="button"
+                      onClick={handleCloseLiveRoom}
+                      aria-label="Đóng phòng đồng bộ P2P"
+                      title="Đóng kênh đồng bộ 1-1"
+                      className="ml-0.5 text-slate-500 hover:text-red-600 cursor-pointer font-black"
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
+
+                <button
+                  type="button"
+                  data-testid="toggle-sync-navigation-btn"
+                  onClick={() => {
+                    setFollowTeacherNav((v) => !v);
+                    playSound('click', soundEnabled);
+                  }}
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                    followTeacherNav
+                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                  title={
+                    accessState.isTeacher
+                      ? 'Tự động đồng bộ màn hình bài tập của Học sinh theo câu/trò chơi bạn đang mở'
+                      : 'Tự động chuyển bài tập theo màn hình Giáo viên'
+                  }
+                >
+                  <span>🔗 Đồng bộ màn hình bài tập</span>
                 </button>
               </div>
             )}
@@ -1860,6 +2089,7 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
         enabled={annotateEnabled && canUseAnnotateButton}
         onToggleEnabled={setAnnotateEnabled}
         author={annotateAuthor}
+        liveSyncStatus={liveSyncStatus}
         onEmitStroke={onAnnotateEmit}
         externalStroke={externalAnnotateStroke}
         onRaiseHandSync={(evt) => {

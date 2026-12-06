@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb, Copy, Check, ClipboardList,
 } from './Icons';
@@ -7,6 +7,7 @@ import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
 import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
 import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
 import { parseClassLeaderboardText } from '../utils/speedrunScore';
+import { persistActiveRoomCode } from '../utils/liveRoomSync';
 import { useReportActiveQuestionId, useTeacherSessionInfo } from '../utils/worksheetContext';
 
 export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
@@ -21,6 +22,21 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
 
   const teacherSession = useTeacherSessionInfo();
   useReportActiveQuestionId(currentItem?.id || null);
+
+  // Tự động đồng bộ câu hỏi trên máy Học sinh khi nhận gói syncNavigation từ Giáo viên (qua WebRTC P2P)
+  const lastNavSeqRef = useRef(0);
+  const syncedQuestionTarget = teacherSession?.syncedQuestionTarget;
+  useEffect(() => {
+    if (!syncedQuestionTarget?.questionId || !Array.isArray(items) || items.length === 0) return;
+    if (syncedQuestionTarget.seq && syncedQuestionTarget.seq === lastNavSeqRef.current) return;
+    const targetIdx = items.findIndex((it) => it?.id === syncedQuestionTarget.questionId);
+    if (targetIdx >= 0) {
+      lastNavSeqRef.current = syncedQuestionTarget.seq || Date.now();
+      if (targetIdx !== currentIndex && typeof onSelectIndex === 'function') {
+        onSelectIndex(targetIdx);
+      }
+    }
+  }, [syncedQuestionTarget, items, currentIndex, onSelectIndex]);
 
   const [roomGrade, setRoomGrade] = useState(() => (currentItem?.grade ? String(currentItem.grade) : '10'));
   const [roomChapters, setRoomChapters] = useState(() => (currentItem?.chapterId ? [currentItem.chapterId] : []));
@@ -57,6 +73,13 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
     () => (roomCode ? buildRoomJoinUrl({ code: roomCode }) : ''),
     [roomCode],
   );
+
+  // Khi Giáo viên mở/tạo Mã phòng 6 ký tự trên TeacherPanel -> tự động khởi tạo phòng P2P WebRTC
+  useEffect(() => {
+    if (!openRoomGen || !roomCode) return;
+    persistActiveRoomCode(roomCode);
+    teacherSession?.onActivateRoomCode?.(roomCode);
+  }, [openRoomGen, roomCode]);
 
   const classLeaderboard = useMemo(
     () => parseClassLeaderboardText(leaderboardPaste),
@@ -280,14 +303,22 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B263B] text-white rounded-xl p-3">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] uppercase font-bold text-slate-300">Mã lớp:</span>
-              <span
-                data-testid="generated-room-code"
-                className="font-mono text-xl font-black tracking-[0.22em] text-amber-300 select-all"
+            <div className="space-y-1">
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] uppercase font-bold text-slate-300">Mã lớp:</span>
+                <span
+                  data-testid="generated-room-code"
+                  className="font-mono text-xl font-black tracking-[0.22em] text-amber-300 select-all"
+                >
+                  {roomCode}
+                </span>
+              </div>
+              <div
+                data-testid="teacher-live-room-status"
+                className="text-[11px] font-bold text-slate-200"
               >
-                {roomCode}
-              </span>
+                {teacherSession?.liveSyncBadge || `🟡 Đang chờ HS vào mã ${roomCode}...`}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

@@ -1,6 +1,7 @@
 // ==================== QUẢN LÝ PHÂN QUYỀN TRUY CẬP THEO URL (SCOPED ACCESS LINK & ROOM CODE 6 KÝ TỰ) ====================
 import { GAMES } from '../data/constants';
 import { CURRICULUM_TREE } from '../data/curriculumKNTT';
+import { persistActiveRoomCode, clearActiveRoomCode } from './liveRoomSync';
 
 export const TEACHER_SECRET =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_TEACHER_KEY) ||
@@ -405,6 +406,7 @@ export function resolveAccessState(
         guest: decoded.guest,
       };
       safeStorageSet(storage, STORAGE_ROOM_KEY, JSON.stringify(roomSession));
+      persistActiveRoomCode(decoded.code, storage);
       safeStorageRemove(storage, STORAGE_SCOPED_KEY);
       safeStorageRemove(storage, STORAGE_GUEST_KEY);
       return buildAccessResult({
@@ -457,6 +459,7 @@ export function resolveAccessState(
       if (parsed && parsed.code) {
         const verified = decodeRoomCode(parsed.code);
         if (verified.valid) {
+          persistActiveRoomCode(verified.code, storage);
           return buildAccessResult({
             isRoomStudent: true,
             isGuestPreview: Boolean(verified.guest),
@@ -570,6 +573,7 @@ export function unlockWithRoomCode(rawCode, storage = getDefaultStorage()) {
     guest: decoded.guest,
   };
   safeStorageSet(storage, STORAGE_ROOM_KEY, JSON.stringify(roomSession));
+  persistActiveRoomCode(decoded.code, storage);
   safeStorageRemove(storage, STORAGE_TEACHER_KEY);
   safeStorageRemove(storage, STORAGE_SCOPED_KEY);
   safeStorageRemove(storage, STORAGE_GUEST_KEY);
@@ -594,6 +598,7 @@ export function logoutTeacherAccess(storage = getDefaultStorage()) {
   safeStorageRemove(storage, STORAGE_SCOPED_KEY);
   safeStorageRemove(storage, STORAGE_GUEST_KEY);
   safeStorageRemove(storage, STORAGE_ROOM_KEY);
+  clearActiveRoomCode(storage);
 }
 
 /**

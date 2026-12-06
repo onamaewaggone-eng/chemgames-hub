@@ -83,6 +83,7 @@ export default function ChemAnnotateOverlay({
   defaultTool = 'pen',
   defaultLaserMode = 'hover',
   defaultSizeId = 'md',
+  liveSyncStatus = null,
   onEmitStroke,
   externalStroke = null,
   onRaiseHandSync,
@@ -360,9 +361,15 @@ export default function ChemAnnotateOverlay({
       ctx.restore();
     }
 
-    // Vẽ Laser Pointer kèm đuôi mờ dần sau ~1,6 giây (từ đồng bộ / nhấn giữ + hover di chuột)
+    // Vẽ Laser Pointer kèm đuôi mờ dần sau ~1,6 giây (từ đồng bộ P2P / nhấn giữ + hover di chuột)
     const activeLasers = [
-      ...pruneExpiredLasers(stateRef.current.lasers.filter((l) => l.questionId === activeQuestionKey), nowMs, LASER_TTL_MS),
+      ...pruneExpiredLasers(
+        stateRef.current.lasers.filter(
+          (l) => l.questionId === activeQuestionKey || l.meta?.globalLaser || l.meta?.remoteP2P,
+        ),
+        nowMs,
+        LASER_TTL_MS,
+      ),
       ...(activeStrokeRef.current?.type === 'laser' ? [activeStrokeRef.current] : []),
     ];
 
@@ -371,8 +378,9 @@ export default function ChemAnnotateOverlay({
       const alpha = Math.max(0, 1 - age / LASER_TTL_MS);
       if (alpha <= 0 || !laser.points?.length) continue;
 
-      const tailWidth = Number(laser.width) || activeSize.laserTailWidth;
-      const headRadius = Number(laser.meta?.laserRadius) || activeSize.laserRadius;
+      const remotePreset = laser.meta?.size ? getAnnotateSizePreset(laser.meta.size) : null;
+      const tailWidth = Number(laser.width) || remotePreset?.laserTailWidth || activeSize.laserTailWidth;
+      const headRadius = Number(laser.meta?.laserRadius) || remotePreset?.laserRadius || activeSize.laserRadius;
 
       ctx.save();
       ctx.lineCap = 'round';
@@ -451,7 +459,7 @@ export default function ChemAnnotateOverlay({
       }
 
       const needsNextFrame =
-        keptSynced.some((l) => l.questionId === activeQuestionKey) ||
+        keptSynced.some((l) => l.questionId === activeQuestionKey || l.meta?.globalLaser || l.meta?.remoteP2P) ||
         activeStrokeRef.current?.type === 'laser' ||
         hoverLaserSamplesRef.current.length > 0 ||
         (enabled && tool === 'laser' && laserMode === 'hover' && hoverCursorRef.current !== null);
@@ -468,7 +476,9 @@ export default function ChemAnnotateOverlay({
   // Đồng bộ render và tự dừng Animation Loop khi hết tia Laser
   useEffect(() => {
     renderCanvas(Date.now());
-    const hasLasers = state.lasers.some((l) => l.questionId === activeQuestionKey) || hoverLaserSamplesRef.current.length > 0;
+    const hasLasers =
+      state.lasers.some((l) => l.questionId === activeQuestionKey || l.meta?.globalLaser || l.meta?.remoteP2P) ||
+      hoverLaserSamplesRef.current.length > 0;
     if (hasLasers) {
       startLaserAnimationLoop();
     }
@@ -555,7 +565,7 @@ export default function ChemAnnotateOverlay({
         renderCanvas(now);
         startLaserAnimationLoop();
 
-        if (now - lastEmitMsRef.current >= 40) {
+        if (now - lastEmitMsRef.current >= 35) {
           lastEmitMsRef.current = now;
           const hoverEvt = createAnnotateEvent({
             type: 'laser',
@@ -566,7 +576,13 @@ export default function ChemAnnotateOverlay({
             width: activeSize.laserTailWidth,
             author,
             ts: now,
-            meta: { laserRadius: activeSize.laserRadius },
+            meta: {
+              laserRadius: activeSize.laserRadius,
+              size: sizeId,
+              nx: pt[0],
+              ny: pt[1],
+              globalLaser: true,
+            },
           });
           try {
             channelRef.current?.postMessage({ ...hoverEvt, senderId: instanceIdRef.current });
@@ -584,15 +600,23 @@ export default function ChemAnnotateOverlay({
       pts.push(pt);
       activeStrokeRef.current.ts = now;
       activeStrokeRef.current.width = activeSize.laserTailWidth;
-      activeStrokeRef.current.meta = { laserRadius: activeSize.laserRadius };
+      activeStrokeRef.current.meta = {
+        laserRadius: activeSize.laserRadius,
+        size: sizeId,
+        nx: pt[0],
+        ny: pt[1],
+        globalLaser: true,
+      };
 
-      if (now - lastEmitMsRef.current >= 40) {
+      if (now - lastEmitMsRef.current >= 35) {
         lastEmitMsRef.current = now;
+        const holdEvt = { ...activeStrokeRef.current, senderId: instanceIdRef.current };
         try {
-          channelRef.current?.postMessage({ ...activeStrokeRef.current, senderId: instanceIdRef.current });
+          channelRef.current?.postMessage(holdEvt);
         } catch {
           /* ignore */
         }
+        onEmitStroke?.(holdEvt);
       }
       renderCanvas(now);
       startLaserAnimationLoop();
@@ -630,7 +654,7 @@ export default function ChemAnnotateOverlay({
       window.removeEventListener('pointercancel', onWindowPointerUp);
       window.removeEventListener('mouseout', onWindowMouseOut);
     };
-  }, [enabled, tool, laserMode, laserColor, activeSize, activeQuestionKey, author, getNormalizedPointer, renderCanvas, startLaserAnimationLoop, emitAndApply, onEmitStroke]);
+  }, [enabled, tool, laserMode, laserColor, activeSize, sizeId, activeQuestionKey, author, getNormalizedPointer, renderCanvas, startLaserAnimationLoop, emitAndApply, onEmitStroke]);
 
   const handlePointerDown = (e) => {
     if (!enabled) return;
@@ -830,16 +854,25 @@ export default function ChemAnnotateOverlay({
           className="no-print fixed bottom-4 right-4 z-[45] bg-[#1B263B]/95 backdrop-blur text-white rounded-2xl border border-white/20 shadow-2xl p-2.5 max-w-[calc(100vw-2rem)] space-y-2 text-xs"
         >
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/15">
-            <button
-              type="button"
-              onPointerDown={handleDragStart}
-              className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300 cursor-grab active:cursor-grabbing select-none"
-              title="Kéo để di chuyển thanh công cụ"
-            >
-              <Move className="w-3.5 h-3.5" />
-              <PenTool className="w-3.5 h-3.5" />
-              <span>Bút giảng bài ({currentStrokes.length} nét)</span>
-            </button>
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onPointerDown={handleDragStart}
+                className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300 cursor-grab active:cursor-grabbing select-none shrink-0"
+                title="Kéo để di chuyển thanh công cụ"
+              >
+                <Move className="w-3.5 h-3.5" />
+                <PenTool className="w-3.5 h-3.5" />
+                <span>Bút giảng bài ({currentStrokes.length} nét)</span>
+              </button>
+              <span
+                data-testid="annotate-live-status"
+                className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-slate-100 truncate max-w-[190px]"
+                title="Trạng thái đồng bộ P2P WebRTC theo mã phòng 6 ký tự"
+              >
+                {liveSyncStatus?.label || '⚪ Ngoại tuyến / Cục bộ'}
+              </span>
+            </div>
 
             <div className="flex items-center gap-1">
               <button
