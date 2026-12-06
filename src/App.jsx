@@ -19,7 +19,8 @@ import {
   resolveAccessState,
   unlockWithTeacherCode,
   unlockWithCredentials,
-  logoutTeacherAccess,
+  exitAccessSession,
+  buildAccessResult,
   buildStudentShareUrl,
   SHARE_EXPIRY_OPTIONS,
   formatStudentZaloReport,
@@ -75,15 +76,16 @@ function AppShell({ initialAccess = null }) {
   // Quản lý phân quyền truy cập theo URL (Giáo viên / Link giao bài học sinh / Khóa truy cập)
   const [accessState, setAccessState] = useState(() => (
     initialAccess
-      ? {
-          isTeacher: (initialAccess.role ?? 'teacher') === 'teacher',
+      ? buildAccessResult({
+          isTeacher: (initialAccess.role ?? (initialAccess.isGuestPreview ? 'guest' : 'teacher')) === 'teacher',
           isScopedStudent: Boolean(initialAccess.isScopedStudent),
+          isGuestPreview: Boolean(initialAccess.isGuestPreview),
           isLocked: Boolean(initialAccess.isLocked),
           isExpired: Boolean(initialAccess.isExpired),
           allowedGame: initialAccess.allowedGame ?? null,
           allowedGrade: initialAccess.lockedGrade ? String(initialAccess.lockedGrade) : null,
           expiresAt: initialAccess.expiresAt ?? null,
-        }
+        })
       : resolveAccessState()
   ));
 
@@ -155,7 +157,9 @@ function AppShell({ initialAccess = null }) {
   });
 
   const [teacherMode, setTeacherMode] = useState(() => (
-    accessState.isScopedStudent ? false : getInitialParam('teacher', '0', ['0', '1']) === '1'
+    accessState.isScopedStudent || accessState.isGuestPreview
+      ? false
+      : getInitialParam('teacher', '0', ['0', '1']) === '1'
   ));
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [totalScore, setTotalScore] = useState(0);
@@ -175,7 +179,8 @@ function AppShell({ initialAccess = null }) {
   const [worksheetOpen, setWorksheetOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
-  const effectiveTeacherMode = accessState.isScopedStudent ? false : teacherMode;
+  const effectiveTeacherMode =
+    accessState.isScopedStudent || accessState.isGuestPreview ? false : teacherMode;
 
   // Khóa cứng học sinh ở đúng game & lớp được giao (chặn sửa state & chặn nút Back)
   useEffect(() => {
@@ -485,15 +490,7 @@ function AppShell({ initialAccess = null }) {
         ? unlockWithCredentials(payload.username, payload.password)
         : unlockWithTeacherCode(payload);
     if (ok) {
-      setAccessState({
-        isTeacher: true,
-        isScopedStudent: false,
-        isLocked: false,
-        isExpired: false,
-        allowedGame: null,
-        allowedGrade: null,
-        expiresAt: null,
-      });
+      setAccessState(buildAccessResult({ isTeacher: true, isLocked: false }));
       playSound('correct', soundEnabled);
     } else {
       playSound('wrong', soundEnabled);
@@ -502,7 +499,6 @@ function AppShell({ initialAccess = null }) {
   };
 
   const handleLogout = () => {
-    logoutTeacherAccess();
     setTeacherMode(false);
     setSharePopoverOpen(false);
     setActiveGame('home');
@@ -513,18 +509,7 @@ function AppShell({ initialAccess = null }) {
     setRecapOpen(false);
     setWorksheetOpen(false);
     setGuideOpen(false);
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', window.location.pathname + (window.location.hash || ''));
-    }
-    setAccessState({
-      isTeacher: false,
-      isScopedStudent: false,
-      isLocked: true,
-      isExpired: false,
-      allowedGame: null,
-      allowedGrade: null,
-      expiresAt: null,
-    });
+    setAccessState(exitAccessSession());
     playSound('click', soundEnabled);
   };
 
@@ -798,8 +783,8 @@ function AppShell({ initialAccess = null }) {
               </div>
             )}
 
-            {/* Nút bật/tắt Teacher Mode (ẩn hoàn toàn khi học sinh mở link giao bài) */}
-            {!accessState.isScopedStudent && (
+            {/* Nút bật/tắt Teacher Mode (ẩn khi học sinh mở link giao bài hoặc khách xem thử) */}
+            {!accessState.isScopedStudent && !accessState.isGuestPreview && (
               <button
                 onClick={() => { setTeacherMode(t => !t); playSound('click', soundEnabled); }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer flex items-center gap-1.5 ${
@@ -845,6 +830,27 @@ function AppShell({ initialAccess = null }) {
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Đăng xuất</span>
               </button>
+            )}
+
+            {accessState.isGuestPreview && (
+              <div className="flex items-center gap-1.5" data-testid="guest-preview-controls">
+                <span
+                  data-testid="guest-preview-badge"
+                  className="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold"
+                >
+                  Xem thử (Khách)
+                </span>
+                <button
+                  type="button"
+                  data-testid="exit-guest-preview-btn"
+                  onClick={handleLogout}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+                  title="Thoát chế độ xem thử, xóa phiên và khóa lại bằng mật khẩu"
+                >
+                  <LogOut className="w-3.5 h-3.5 shrink-0" />
+                  <span>Thoát chế độ xem thử / Khóa lại</span>
+                </button>
+              </div>
             )}
           </div>
         </header>
@@ -918,7 +924,15 @@ function AppShell({ initialAccess = null }) {
                     {lockedGradeNum !== null
                       ? `Tài khoản đang mở chế độ riêng cho ${getGradeLabel(String(lockedGradeNum))}. `
                       : 'Chọn khối lớp bên dưới để lọc nhanh học liệu (các game không thuộc lớp sẽ tự động ẩn). '}
-                    Bật <b className="text-amber-300">Chế độ Giáo viên</b> trên thanh tiêu đề để nhảy nhanh bất kỳ bài nào kèm Gợi ý từng bước và Giải thích bản chất.
+                    {accessState.isGuestPreview ? (
+                      <>
+                        Đang truy cập ở <b className="text-amber-300">Chế độ Xem thử Công khai (Khách)</b>: trải nghiệm đầy đủ các trò chơi và học liệu KNTT theo chuẩn học sinh (không mở đáp án Giáo viên).
+                      </>
+                    ) : (
+                      <>
+                        Bật <b className="text-amber-300">Chế độ Giáo viên</b> trên thanh tiêu đề để nhảy nhanh bất kỳ bài nào kèm Gợi ý từng bước và Giải thích bản chất.
+                      </>
+                    )}
                   </p>
                 </div>
               </div>

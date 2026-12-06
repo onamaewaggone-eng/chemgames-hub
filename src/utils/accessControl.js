@@ -12,8 +12,14 @@ export const ADMIN_PASS =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_ADMIN_PASS) ||
   'Tien@1999';
 
+export const PREVIEW_SECRET =
+  (typeof import.meta !== 'undefined' && import.meta.env && String(import.meta.env.VITE_PREVIEW_KEY || '').trim()) ||
+  '';
+
 const STORAGE_TEACHER_KEY = 'chemgames_teacher_key';
 const STORAGE_SCOPED_KEY = 'chemgames_scoped_access';
+export const STORAGE_GUEST_KEY = 'chemgames_guest_preview';
+const DISABLED_PREVIEW_VALUES = new Set(['false', 'off', 'disabled']);
 
 function safeStorageGet(storage, key) {
   try {
@@ -131,13 +137,57 @@ export function buildStudentShareUrl({
   return `${baseOrigin}${basePath}?${params.toString()}`;
 }
 
+export function buildAccessResult(overrides = {}) {
+  return {
+    isTeacher: false,
+    isScopedStudent: false,
+    isGuestPreview: false,
+    isLocked: true,
+    isExpired: false,
+    allowedGame: null,
+    allowedGrade: null,
+    expiresAt: null,
+    ...overrides,
+  };
+}
+
+function resolveGuestPreviewCheck(params, previewKey = PREVIEW_SECRET) {
+  const configuredKey = String(previewKey || '').trim();
+  if (DISABLED_PREVIEW_VALUES.has(configuredKey.toLowerCase())) {
+    return { disabled: true, hasGuestParam: false, matched: false, expectedToken: null };
+  }
+  const urlGuest = params.get('guest');
+  const urlPreview = params.get('preview');
+  const hasGuestParam = urlGuest !== null || urlPreview !== null;
+  if (configuredKey) {
+    return {
+      disabled: false,
+      hasGuestParam,
+      matched: urlPreview === configuredKey,
+      expectedToken: configuredKey,
+    };
+  }
+  return {
+    disabled: false,
+    hasGuestParam,
+    matched: urlGuest === '1' || urlPreview === '1',
+    expectedToken: 'default_guest_preview',
+  };
+}
+
 /**
  * Xác định trạng thái truy cập từ URL + sessionStorage:
- * 1. isTeacher = true (có ?key=<TEACHER_SECRET> hợp lệ hoặc đã đăng nhập qua sessionStorage)
- * 2. isScopedStudent = true (có ?game=...&lock=1&sig=... hợp lệ và còn hạn exp nếu có)
- * 3. isLocked = true (chưa đăng nhập, sai chữ ký hoặc link hết hạn với isExpired = true)
+ * 1. isScopedStudent = true (có ?game=...&lock=1&sig=... hợp lệ và còn hạn exp nếu có)
+ * 2. isTeacher = true (có ?key=<TEACHER_SECRET> hợp lệ hoặc đã đăng nhập qua sessionStorage)
+ * 3. isGuestPreview = true (có ?guest=1 / ?preview=1 hoặc ?preview=<VITE_PREVIEW_KEY> hợp lệ, lưu tạm trong sessionStorage)
+ * 4. isLocked = true (chưa đăng nhập, sai chữ ký hoặc link hết hạn với isExpired = true)
  */
-export function resolveAccessState(search, storage = getDefaultStorage(), nowMs = Date.now()) {
+export function resolveAccessState(
+  search,
+  storage = getDefaultStorage(),
+  nowMs = Date.now(),
+  previewKey = PREVIEW_SECRET,
+) {
   const rawSearch =
     search !== undefined
       ? search
@@ -159,27 +209,11 @@ export function resolveAccessState(search, storage = getDefaultStorage(), nowMs 
       if (urlExp !== null) {
         expMs = parseExpTimestampMs(urlExp);
         if (!expMs) {
-          return {
-            isTeacher: false,
-            isScopedStudent: false,
-            isLocked: true,
-            isExpired: false,
-            allowedGame: null,
-            allowedGrade: null,
-            expiresAt: null,
-          };
+          return buildAccessResult();
         }
         if (nowMs >= expMs) {
           safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-          return {
-            isTeacher: false,
-            isScopedStudent: false,
-            isLocked: true,
-            isExpired: true,
-            allowedGame: null,
-            allowedGrade: null,
-            expiresAt: expMs,
-          };
+          return buildAccessResult({ isExpired: true, expiresAt: expMs });
         }
       }
 
@@ -187,26 +221,17 @@ export function resolveAccessState(search, storage = getDefaultStorage(), nowMs 
       const scoped = { allowedGame: urlGame, allowedGrade: normalizedGrade, expiresAt: expMs };
       safeStorageSet(storage, STORAGE_SCOPED_KEY, JSON.stringify(scoped));
       safeStorageRemove(storage, STORAGE_TEACHER_KEY);
-      return {
-        isTeacher: false,
+      safeStorageRemove(storage, STORAGE_GUEST_KEY);
+      return buildAccessResult({
         isScopedStudent: true,
         isLocked: false,
-        isExpired: false,
         allowedGame: scoped.allowedGame,
         allowedGrade: scoped.allowedGrade,
         expiresAt: scoped.expiresAt,
-      };
+      });
     }
     // Học sinh tự sửa tham số lock=1, exp hoặc sig sai -> khóa ngay
-    return {
-      isTeacher: false,
-      isScopedStudent: false,
-      isLocked: true,
-      isExpired: false,
-      allowedGame: null,
-      allowedGrade: null,
-      expiresAt: null,
-    };
+    return buildAccessResult();
   }
 
   // 2. Kiểm tra mã giáo viên từ URL hoặc sessionStorage
@@ -214,41 +239,35 @@ export function resolveAccessState(search, storage = getDefaultStorage(), nowMs 
     if (urlKey === TEACHER_SECRET) {
       safeStorageSet(storage, STORAGE_TEACHER_KEY, urlKey);
       safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-      return {
-        isTeacher: true,
-        isScopedStudent: false,
-        isLocked: false,
-        isExpired: false,
-        allowedGame: null,
-        allowedGrade: null,
-        expiresAt: null,
-      };
+      safeStorageRemove(storage, STORAGE_GUEST_KEY);
+      return buildAccessResult({ isTeacher: true, isLocked: false });
     }
-    return {
-      isTeacher: false,
-      isScopedStudent: false,
-      isLocked: true,
-      isExpired: false,
-      allowedGame: null,
-      allowedGrade: null,
-      expiresAt: null,
-    };
+    return buildAccessResult();
   }
 
   const storedTeacher = safeStorageGet(storage, STORAGE_TEACHER_KEY);
   if (storedTeacher === TEACHER_SECRET) {
-    return {
-      isTeacher: true,
-      isScopedStudent: false,
-      isLocked: false,
-      isExpired: false,
-      allowedGame: null,
-      allowedGrade: null,
-      expiresAt: null,
-    };
+    return buildAccessResult({ isTeacher: true, isLocked: false });
   }
 
-  // 3. Khôi phục phiên học sinh đã mở link giao bài hợp lệ trước đó (nếu chưa hết hạn)
+  // 3. Kiểm tra link xem thử công khai (?guest=1 / ?preview=1 hoặc ?preview=<VITE_PREVIEW_KEY>)
+  const guestCheck = resolveGuestPreviewCheck(params, previewKey);
+  if (guestCheck.hasGuestParam) {
+    if (!guestCheck.disabled && guestCheck.matched) {
+      safeStorageSet(storage, STORAGE_GUEST_KEY, guestCheck.expectedToken);
+      safeStorageRemove(storage, STORAGE_SCOPED_KEY);
+      return buildAccessResult({ isGuestPreview: true, isLocked: false });
+    }
+    return buildAccessResult();
+  }
+
+  // 4. Khôi phục phiên xem thử từ sessionStorage trong cùng tab (refresh / chuyển trang giữ phiên, tab mới sạch sẽ bị khóa)
+  const storedGuest = safeStorageGet(storage, STORAGE_GUEST_KEY);
+  if (!guestCheck.disabled && storedGuest && storedGuest === guestCheck.expectedToken) {
+    return buildAccessResult({ isGuestPreview: true, isLocked: false });
+  }
+
+  // 5. Khôi phục phiên học sinh đã mở link giao bài hợp lệ trước đó (nếu chưa hết hạn)
   const storedScopedRaw = safeStorageGet(storage, STORAGE_SCOPED_KEY);
   if (storedScopedRaw) {
     try {
@@ -256,41 +275,23 @@ export function resolveAccessState(search, storage = getDefaultStorage(), nowMs 
       if (parsed && parsed.allowedGame) {
         if (parsed.expiresAt && nowMs >= Number(parsed.expiresAt)) {
           safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-          return {
-            isTeacher: false,
-            isScopedStudent: false,
-            isLocked: true,
-            isExpired: true,
-            allowedGame: null,
-            allowedGrade: null,
-            expiresAt: Number(parsed.expiresAt),
-          };
+          return buildAccessResult({ isExpired: true, expiresAt: Number(parsed.expiresAt) });
         }
-        return {
-          isTeacher: false,
+        return buildAccessResult({
           isScopedStudent: true,
           isLocked: false,
-          isExpired: false,
           allowedGame: parsed.allowedGame,
           allowedGrade: parsed.allowedGrade || null,
           expiresAt: parsed.expiresAt || null,
-        };
+        });
       }
     } catch {
       /* ignore */
     }
   }
 
-  // 4. Mặc định khóa truy cập khi không có key hoặc link giao bài hợp lệ
-  return {
-    isTeacher: false,
-    isScopedStudent: false,
-    isLocked: true,
-    isExpired: false,
-    allowedGame: null,
-    allowedGrade: null,
-    expiresAt: null,
-  };
+  // 6. Mặc định khóa truy cập khi không có key, preview hay link giao bài hợp lệ
+  return buildAccessResult();
 }
 
 /**
@@ -321,6 +322,7 @@ export function unlockWithTeacherCode(code, storage = getDefaultStorage()) {
   if (cleaned === TEACHER_SECRET) {
     safeStorageSet(storage, STORAGE_TEACHER_KEY, cleaned);
     safeStorageRemove(storage, STORAGE_SCOPED_KEY);
+    safeStorageRemove(storage, STORAGE_GUEST_KEY);
     return true;
   }
   return false;
@@ -332,6 +334,7 @@ export function unlockWithCredentials(username, password, storage = getDefaultSt
   if (cleanUser === ADMIN_USER && cleanPass === ADMIN_PASS) {
     safeStorageSet(storage, STORAGE_TEACHER_KEY, TEACHER_SECRET);
     safeStorageRemove(storage, STORAGE_SCOPED_KEY);
+    safeStorageRemove(storage, STORAGE_GUEST_KEY);
     return true;
   }
   return false;
@@ -340,4 +343,21 @@ export function unlockWithCredentials(username, password, storage = getDefaultSt
 export function logoutTeacherAccess(storage = getDefaultStorage()) {
   safeStorageRemove(storage, STORAGE_TEACHER_KEY);
   safeStorageRemove(storage, STORAGE_SCOPED_KEY);
+  safeStorageRemove(storage, STORAGE_GUEST_KEY);
+}
+
+/**
+ * Thoát chế độ xem thử / phiên truy cập hiện tại: xóa sessionStorage, dọn query URL và trả về trạng thái khóa.
+ */
+export function exitAccessSession(
+  storage = getDefaultStorage(),
+  win = typeof window !== 'undefined' ? window : null,
+) {
+  logoutTeacherAccess(storage);
+  if (win && win.history && typeof win.history.replaceState === 'function') {
+    const pathname = win.location?.pathname || '/';
+    const hash = win.location?.hash || '';
+    win.history.replaceState(null, '', `${pathname}${hash}`);
+  }
+  return buildAccessResult();
 }
