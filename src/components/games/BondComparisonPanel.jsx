@@ -4,6 +4,7 @@ import {
   AlertTriangle, ArrowRight, RotateCcw, HelpCircle, Lightbulb, Eye, BookOpen,
 } from '../Icons';
 import { playSound, renderHintSteps } from '../../utils/helpers';
+import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import {
   BOILING_SERIES,
   MELTING_COMPARE,
@@ -28,6 +29,7 @@ export default function BondComparisonPanel({
   onMarkSolved,
   soundEnabled = true,
   teacherMode = false,
+  initialDetailOpen = false,
 }) {
   const [internalSubTab, setInternalSubTab] = useState('types');
   const subTab = controlledSubTab ?? internalSubTab;
@@ -38,6 +40,8 @@ export default function BondComparisonPanel({
 
   const [seriesKey, setSeriesKey] = useState('hx');
   const [activeMp, setActiveMp] = useState('MgO');
+  const [showDetail, setShowDetail] = useState(Boolean(initialDetailOpen));
+  const [showOctetDeepDive, setShowOctetDeepDive] = useState(Boolean(initialDetailOpen));
 
   // State cho Tab 4: Bài tập phân mức
   const [levelFilter, setLevelFilter] = useState('all'); // 'all' | 'ion' | 'vdw' | 'hbond' | 'mixed'
@@ -106,6 +110,9 @@ export default function BondComparisonPanel({
     if (metric === 'E_b') return 'Năng lượng liên kết CHT (E_b)';
     if (metric === 'Phân cực') return 'Phân tử phân cực vs Không cực';
     if (metric === 'Độ tan') return 'Độ tan & Phân cực';
+    if (metric === 'Octet / Δχ') return 'Ngoại lệ Octet & Thang Δχ';
+    if (metric === 'Liên kết Ion') return 'Hợp chất Ion & Mạng tinh thể';
+    if (metric === 'Cặp e tự do') return 'Đếm cặp electron tự do';
     return 'Ứng dụng thực tế';
   };
 
@@ -417,6 +424,71 @@ export default function BondComparisonPanel({
             </div>
           </div>
 
+          {/* Bẫy trọng tâm Chương 3 KNTT (Click-to-Expand) */}
+          <div className="bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-xs space-y-2.5">
+            <button
+              type="button"
+              data-testid="ch3-octet-rules-toggle"
+              onClick={() => {
+                setShowOctetDeepDive((v) => !v);
+                playSound('click', soundEnabled);
+              }}
+              className="w-full flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer"
+            >
+              <div>
+                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-black uppercase">
+                  Trọng tâm bẫy thi Chương 3 KNTT
+                </span>
+                <h4 className="text-sm font-black text-[#1B263B] mt-1">
+                  Ngoại lệ Octet / Duet • Muối Ion toàn phi kim • Bẫy Δχ (HF, NaH) • Liên kết cực vs Phân tử cực
+                </h4>
+              </div>
+              <span className="text-xs font-extrabold text-[#E84A27] shrink-0">
+                {showOctetDeepDive ? 'Thu gọn ▲' : 'Bấm xem chi tiết ▼'}
+              </span>
+            </button>
+
+            {showOctetDeepDive && (
+              <div data-testid="ch3-octet-deep-dive" className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-amber-100 text-xs">
+                <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1">
+                  <div className="font-black text-amber-950">1. Quy tắc Duet &amp; 3 nhóm ngoại lệ Octet</div>
+                  <p className="text-slate-700 leading-relaxed">
+                    • <b>Duet (2e):</b> H, He, Li⁺, Be²⁺ đạt cấu hình bền 1s².<br />
+                    • <b>Thiếu octet (&lt; 8e):</b> BeH₂ (4e quanh Be), BH₃ / BF₃ (6e quanh B).<br />
+                    • <b>Mở rộng octet (&gt; 8e, từ chu kì 3 trở đi có AO d):</b> PCl₅ (10e quanh P), SF₆ (12e quanh S).<br />
+                    • <b>Số electron lẻ:</b> NO (N có 7e lớp ngoài), NO₂.
+                  </p>
+                </div>
+
+                <div className="bg-violet-50/70 border border-violet-200 rounded-xl p-3 space-y-1">
+                  <div className="font-black text-violet-950">2. Muối Ion chỉ gồm Phi kim &amp; Bẫy thang Δχ</div>
+                  <p className="text-slate-700 leading-relaxed">
+                    • <b>Muối ammonium không chứa kim loại</b> (NH₄Cl, NH₄NO₃, (NH₄)₂SO₄) vẫn là <b>hợp chất ion</b> (tạo bởi cation NH₄⁺ và anion Cl⁻/NO₃⁻/SO₄²⁻; bên trong chứa thêm CHT phân cực và LK cho–nhận N→H⁺).<br />
+                    • <b>Ngoại lệ Δχ:</b> HF (Δχ = 1,78 ≥ 1,7) vẫn là <b>CHT phân cực</b>; NaH (Δχ = 1,27 &lt; 1,7) vẫn là <b>hợp chất ion</b> (Na⁺H⁻).
+                  </p>
+                </div>
+
+                <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1">
+                  <div className="font-black text-sky-950">3. Liên kết phân cực ≠ Phân tử phân cực</div>
+                  <p className="text-slate-700 leading-relaxed">
+                    • <b>Phân tử đối xứng (triệt tiêu momen):</b> CO₂ (thẳng), CS₂ (thẳng), BF₃ (tam giác phẳng), CCl₄ / CH₄ (tứ diện đều) → <b>KHÔNG phân cực</b> dù chứa LK cực.<br />
+                    • <b>Phân tử bất đối xứng:</b> SO₂, H₂O, O₃ (góc), NH₃ (chóp), CH₃Cl / CHCl₃ → <b>phân cực</b>.
+                  </p>
+                </div>
+
+                <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-1">
+                  <div className="font-black text-emerald-950">4. Đếm nhanh cặp e tự do trên nguyên tử trung tâm</div>
+                  <p className="text-slate-700 leading-relaxed">
+                    • Công thức nhanh: <b>Số cặp e tự do = (Số e hóa trị − Số e góp liên kết) / 2</b>.<br />
+                    • <b>0 cặp e tự do:</b> CH₄, CCl₄, CO₂ (trên C), BF₃.<br />
+                    • <b>1 cặp e tự do:</b> NH₃ (trên N), SO₂ (trên S).<br />
+                    • <b>2 cặp e tự do:</b> H₂O (trên O) • <b>HF (trên F):</b> có 3 cặp e tự do!
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="bg-[#1B263B] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-extrabold text-amber-300 uppercase">Thứ tự độ bền tương tác:</span>
             <div className="flex flex-wrap items-center gap-1.5 font-extrabold">
@@ -429,30 +501,40 @@ export default function BondComparisonPanel({
               <span className="bg-violet-600 px-2.5 py-1 rounded-lg">Liên kết Ion (600–4000 kJ/mol)</span>
             </div>
           </div>
+
+          <PhaseBreakDiagram
+            formula={activeMp}
+            onSelectFormula={(f) => { setActiveMp(f); playSound('click', soundEnabled); }}
+          />
         </div>
       )}
 
       {/* TAB 2: SO SÁNH NHIỆT ĐỘ NÓNG CHẢY MgO vs MgF2 vs NaCl & BÁN KÍNH ION */}
       {subTab === 'mgo' && (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-[#1B263B]">Vì sao MgO (M=40) nóng chảy ở 2852 °C, gấp hơn đôi MgF₂ (M=62, 1263 °C) và gấp 3,5 lần NaCl (801 °C)?</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Bấm vào từng thanh chất bên dưới để xem giải thích lực hút tĩnh điện Coulomb (F ∝ |q₁ · q₂| / r²).</p>
+              <h3 className="text-base sm:text-lg font-black text-[#1B263B]">
+                So sánh t°nc, t°s: MgO (2852 °C) ≫ MgF₂ (1263 °C) &gt; NaCl (801 °C) &gt; H₂O (0 °C) &gt; CH₄ (−182 °C)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Bấm chọn 1 chất để xem sơ đồ lực bị cắt và mở rộng giải thích lực hút tĩnh điện Coulomb.
+              </p>
             </div>
             <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-900">
               Quy tắc vàng Ion: |q₁ · q₂| càng lớn, bán kính ion r càng nhỏ → t°nc càng cao (KHÔNG xét M)!
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {MELTING_COMPARE.map(item => {
               const isSel = activeMp === item.formula;
               const style = BOND_COMPARISON_THEME.meltingStyles[item.formula] || { color: '#64748B', barPct: 10 };
               return (
                 <button
                   key={item.formula}
-                  onClick={() => setActiveMp(item.formula)}
+                  data-testid={`mgo-bar-${item.formula}`}
+                  onClick={() => { setActiveMp(item.formula); playSound('click', soundEnabled); }}
                   className={`w-full text-left p-3 rounded-2xl border-2 transition cursor-pointer ${
                     isSel ? 'bg-slate-50 border-[#1B263B] shadow-xs' : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
@@ -460,17 +542,13 @@ export default function BondComparisonPanel({
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-base font-black text-[#1B263B] min-w-[54px]">{item.formula}</span>
-                      <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-100">
-                        M = {formatTempText(item.M)}
-                      </span>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">{item.type}</span>
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-500">{item.ions}</span>
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">{item.type}</span>
                     </div>
                     <div className="text-sm font-black tabular-nums" style={{ color: style.color }}>
                       t°nc = {formatTempText(item.mp)} °C <span className="text-xs font-semibold text-slate-400">· t°s = {formatTempText(item.bp)} °C</span>
                     </div>
                   </div>
-                  <div className="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${style.barPct}%`, backgroundColor: style.color }}
@@ -481,44 +559,70 @@ export default function BondComparisonPanel({
             })}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-6 bg-[#1B263B] text-white rounded-2xl p-4 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-lg font-black text-amber-300">{selectedMpObj.formula} (M = {formatTempText(selectedMpObj.M)}) — {selectedMpObj.ions}</span>
-                <span className="text-xs font-extrabold bg-white/15 px-2.5 py-1 rounded-lg shrink-0">{selectedMpObj.qProd}</span>
-              </div>
-              <div className="text-xs text-slate-300 font-semibold">{selectedMpObj.ratio}</div>
-              <p className="text-sm text-slate-100 leading-relaxed pt-1 flex items-start gap-2">
-                <span>{selectedMpObj.shortNote}</span>
-                <span
-                  className="inline-flex items-center shrink-0 text-amber-300 cursor-help mt-0.5"
-                  title={selectedMpObj.detailNote}
-                  aria-label={selectedMpObj.detailNote}
-                >
-                  <Info className="w-4 h-4" />
-                </span>
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">{selectedMpObj.detailNote}</p>
+          <PhaseBreakDiagram
+            formula={activeMp}
+            onSelectFormula={(f) => { setActiveMp(f); playSound('click', soundEnabled); }}
+          />
+
+          {/* Thanh tóm tắt 1 dòng + Nút Click-to-Expand chi tiết & so sánh */}
+          <div className="rounded-2xl bg-[#F4F6F9] border border-slate-200 p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#1B263B] min-w-0">
+                <b>{selectedMpObj.formula}:</b> {selectedMpObj.shortNote}
+              </span>
+              <button
+                type="button"
+                data-testid="mgo-detail-toggle"
+                onClick={() => {
+                  setShowDetail(prev => !prev);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer transition shrink-0 ${
+                  showDetail
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+                }`}
+              >
+                {showDetail ? '▴ Thu gọn giải thích chi tiết' : '📖 Xem giải thích & so sánh chi tiết ▾'}
+              </button>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-800">
-              <div className="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 space-y-1.5">
-                <div className="font-black text-pink-900 uppercase">So sánh Điện tích: MgO vs MgF₂</div>
-                <ul className="space-y-1 list-disc list-inside leading-relaxed">
-                  <li>O²⁻ (2−) cho tích điện tích <b>2×2 = 4</b>, gấp đôi F⁻ (<b>2×1 = 2</b>).</li>
-                  <li>MgO (1:1) xếp khít chặt; MgF₂ (1:2) nhiều anion F⁻ làm tăng lực đẩy F⁻–F⁻.</li>
-                </ul>
-              </div>
-              <div className="bg-violet-50/70 border border-violet-200 rounded-2xl p-3.5 space-y-1.5">
-                <div className="font-black text-violet-900 uppercase">So sánh Bán kính (Cùng 1:1): Dãy NaX</div>
-                <div className="font-bold text-violet-950">
-                  NaF (993 °C) &gt; NaCl (801 °C) &gt; NaBr (747 °C) &gt; NaI (661 °C)
+            {showDetail && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1" data-testid="mgo-detail-panel">
+                <div className="lg:col-span-6 bg-[#1B263B] text-white rounded-2xl p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-lg font-black text-amber-300">
+                      {selectedMpObj.formula} (M = {formatTempText(selectedMpObj.M)}) — {selectedMpObj.ions}
+                    </span>
+                    <span className="text-xs font-extrabold bg-white/15 px-2.5 py-1 rounded-lg shrink-0">
+                      {selectedMpObj.qProd}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-300 font-semibold">{selectedMpObj.ratio}</div>
+                  <p className="text-sm text-slate-100 leading-relaxed pt-1">{selectedMpObj.shortNote}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{selectedMpObj.detailNote}</p>
                 </div>
-                <p className="leading-relaxed">
-                  Bán kính ion giảm từ I⁻ → F⁻ làm khoảng cách 2 tâm ion ngắn lại → hút tĩnh điện chặt hơn (ngược chiều tăng M!).
-                </p>
+
+                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-800">
+                  <div className="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 space-y-1.5">
+                    <div className="font-black text-pink-900 uppercase">So sánh Điện tích: MgO vs MgF₂</div>
+                    <ul className="space-y-1 list-disc list-inside leading-relaxed">
+                      <li>O²⁻ (2−) cho tích điện tích <b>2×2 = 4</b>, gấp đôi F⁻ (<b>2×1 = 2</b>).</li>
+                      <li>MgO (1:1) xếp khít chặt; MgF₂ (1:2) nhiều anion F⁻ làm tăng lực đẩy F⁻–F⁻.</li>
+                    </ul>
+                  </div>
+                  <div className="bg-violet-50/70 border border-violet-200 rounded-2xl p-3.5 space-y-1.5">
+                    <div className="font-black text-violet-900 uppercase">So sánh Bán kính (Cùng 1:1): Dãy NaX</div>
+                    <div className="font-bold text-violet-950">
+                      NaF (993 °C) &gt; NaCl (801 °C) &gt; NaBr (747 °C) &gt; NaI (661 °C)
+                    </div>
+                    <p className="leading-relaxed">
+                      Bán kính ion giảm từ I⁻ → F⁻ làm khoảng cách 2 tâm ion ngắn lại → hút tĩnh điện chặt hơn (ngược chiều tăng M!).
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -667,6 +771,11 @@ export default function BondComparisonPanel({
               </div>
             </div>
           </div>
+
+          <PhaseBreakDiagram
+            formula={activeMp}
+            onSelectFormula={(f) => { setActiveMp(f); playSound('click', soundEnabled); }}
+          />
         </div>
       )}
 

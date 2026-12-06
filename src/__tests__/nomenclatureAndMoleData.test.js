@@ -121,7 +121,7 @@ describe('Part B: DATA_MOLE & hub integration', () => {
     const moleMeta = GAMES.find((g) => g.id === 'mole');
     expect(moleMeta).toBeDefined();
     expect(moleMeta.title).toBe('Tính toán Hóa học');
-    expect(moleMeta.short).toBe('Mol – Nồng độ');
+    expect(moleMeta.short).toBe('1. Mol – Nồng độ');
     expect(moleMeta.levelTag).toBe('KHTN 8 – Hóa 12');
 
     const moleItemsInAll = ALL_DATA.filter((x) => x.gameId === 'mole');

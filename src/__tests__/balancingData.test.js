@@ -16,16 +16,16 @@ import { gcd, gcdArray } from '../utils/helpers';
 const LATEX_OR_HEX_REGEX = /\\frac|\\rightarrow|\\text|[$]|#[0-9a-fA-F]{3,6}\b/;
 
 describe('DATA_BALANCE integrity & curriculum standards (Grades 8–12)', () => {
-  it('has expected grade counts and unique IDs with 64 equations total', () => {
+  it('has expected grade counts and unique IDs with 72 equations total', () => {
     expect(BALANCE_GRADE_PILLS.map((p) => p.id)).toEqual(['all', '8', '9', '10', '11', '12']);
     expect(BALANCE_TYPE_PILLS.map((p) => p.id)).toEqual(['all', 'normal', 'redox']);
 
     expect(DATA_BALANCE_GRADE_8).toHaveLength(6);
     expect(DATA_BALANCE_GRADE_9).toHaveLength(12);
-    expect(DATA_BALANCE_GRADE_10).toHaveLength(14);
+    expect(DATA_BALANCE_GRADE_10).toHaveLength(22);
     expect(DATA_BALANCE_GRADE_11).toHaveLength(16);
     expect(DATA_BALANCE_GRADE_12).toHaveLength(16);
-    expect(DATA_BALANCE).toHaveLength(64);
+    expect(DATA_BALANCE).toHaveLength(72);
 
     const ids = DATA_BALANCE.map((eq) => eq.id);
     expect(new Set(ids).size).toBe(DATA_BALANCE.length);
@@ -83,9 +83,9 @@ describe('DATA_BALANCE integrity & curriculum standards (Grades 8–12)', () => 
     }
   });
 
-  it('has 30 redox equations (Grades 10–12) with valid GDPT 2018 redoxData and balanced electron transfer', () => {
+  it('has 38 redox equations (Grades 10–12) with valid GDPT 2018 redoxData and balanced electron transfer', () => {
     const redoxEqs = DATA_BALANCE.filter((eq) => eq.isRedox);
-    expect(redoxEqs).toHaveLength(30);
+    expect(redoxEqs).toHaveLength(38);
 
     for (const eq of redoxEqs) {
       expect([10, 11, 12]).toContain(eq.grade);

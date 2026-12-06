@@ -24,10 +24,37 @@ export function computeCurriculumGroups(items) {
         label: meta.label,
         order: meta.order,
         grade: meta.grade,
+        chapterId: meta.chapterId || '',
+        chapterLabel: meta.chapterLabel || meta.label,
+        chapterOrder: meta.chapterOrder || meta.order,
         count: 0,
       });
     }
     map.get(meta.key).count += 1;
+  }
+  return Array.from(map.values()).sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Nhóm các bài học/chủ đề thành các Chương SGK KNTT đúng tiến trình (Ch. 1 → Ch. 7...).
+ */
+export function computeChapterGroups(groups) {
+  const map = new Map();
+  for (const grp of groups || []) {
+    const chId = grp.chapterId || grp.key;
+    if (!map.has(chId)) {
+      map.set(chId, {
+        chapterId: chId,
+        label: grp.chapterLabel || grp.label,
+        order: grp.chapterOrder ?? grp.order,
+        grade: grp.grade,
+        lessonKeys: [],
+        count: 0,
+      });
+    }
+    const entry = map.get(chId);
+    entry.lessonKeys.push(grp.key);
+    entry.count += grp.count || 0;
   }
   return Array.from(map.values()).sort((a, b) => a.order - b.order);
 }
@@ -77,6 +104,7 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
 
   const sortedItems = useMemo(() => sortItemsByCurriculum(items || []), [items]);
   const groups = useMemo(() => computeCurriculumGroups(sortedItems), [sortedItems]);
+  const chapterGroups = useMemo(() => computeChapterGroups(groups), [groups]);
 
   const validGroupKeys = useMemo(() => groups.map((g) => g.key), [groups]);
 
@@ -126,6 +154,22 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
     setSelectedLessons((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   }, []);
 
+  const toggleChapter = useCallback((lessonKeys = []) => {
+    const keys = Array.isArray(lessonKeys) ? lessonKeys : [];
+    if (keys.length === 0) return;
+    setSelectedLessons((prev) => {
+      const allActive = keys.every((k) => prev.includes(k));
+      if (allActive) {
+        return prev.filter((k) => !keys.includes(k));
+      }
+      const next = [...prev];
+      keys.forEach((k) => {
+        if (!next.includes(k)) next.push(k);
+      });
+      return next;
+    });
+  }, []);
+
   const selectAllLessons = useCallback(() => {
     setSelectedLessons([]);
   }, []);
@@ -144,9 +188,11 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
     sortedItems,
     filteredItems,
     groups,
+    chapterGroups,
     selectedLessons,
     isAllLessons: selectedLessons.length === 0,
     toggleLesson,
+    toggleChapter,
     selectAllLessons,
     diffBucket,
     setDiffBucket,
@@ -156,10 +202,12 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
     resetCurriculumFilter,
     filterProps: {
       groups,
+      chapterGroups,
       totalCount: sortedItems.length,
       filteredCount: filteredItems.length,
       selectedLessons,
       onToggleLesson: toggleLesson,
+      onToggleChapter: toggleChapter,
       onSelectAllLessons: selectAllLessons,
       diffBucket,
       onSelectDiff: setDiffBucket,
@@ -176,10 +224,12 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
  */
 export default function CurriculumFilterBar({
   groups = [],
+  chapterGroups = null,
   totalCount = 0,
   filteredCount = 0,
   selectedLessons = [],
   onToggleLesson,
+  onToggleChapter,
   onSelectAllLessons,
   diffBucket = 'all',
   onSelectDiff,
@@ -192,10 +242,26 @@ export default function CurriculumFilterBar({
   className = '',
 }) {
   const [mobileOpen, setMobileOpen] = useState(true);
-  const showLessonRow = groups.length > 1;
+  const resolvedChapters = useMemo(
+    () => (Array.isArray(chapterGroups) && chapterGroups.length > 0 ? chapterGroups : computeChapterGroups(groups)),
+    [chapterGroups, groups],
+  );
+  const showChapterRow = resolvedChapters.length > 1;
+  const multiLessonChapterIds = useMemo(() => {
+    const set = new Set();
+    resolvedChapters.forEach((ch) => {
+      if ((ch.lessonKeys || []).length > 1) set.add(ch.chapterId);
+    });
+    return set;
+  }, [resolvedChapters]);
+  const visibleSubLessons = useMemo(() => {
+    if (!showChapterRow) return groups;
+    return groups.filter((g) => multiLessonChapterIds.has(g.chapterId || g.key));
+  }, [showChapterRow, groups, multiLessonChapterIds]);
+  const showLessonRow = (!showChapterRow && groups.length > 1) || (showChapterRow && visibleSubLessons.length > 1);
   const showDiffRow = showDifficulty && hasMultipleDifficulties;
 
-  if (!showLessonRow && !showDiffRow) return null;
+  if (!showChapterRow && !showLessonRow && !showDiffRow) return null;
 
   const isFiltered = selectedLessons.length > 0 || diffBucket !== 'all';
 
@@ -242,8 +308,11 @@ export default function CurriculumFilterBar({
       </div>
 
       <div className={`${mobileOpen ? 'block' : 'hidden sm:block'} space-y-2`}>
-        {showLessonRow && (
-          <div className="flex flex-wrap items-center gap-1.5" data-testid="curriculum-lesson-chips">
+        {showChapterRow && (
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="curriculum-chapter-chips">
+            <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-0.5">
+              Chương:
+            </span>
             <button
               type="button"
               data-testid="curriculum-lesson-all"
@@ -256,7 +325,64 @@ export default function CurriculumFilterBar({
             >
               Tất cả bài ({totalCount})
             </button>
-            {groups.map((grp) => {
+            {resolvedChapters.map((ch) => {
+              const keys = ch.lessonKeys || [];
+              const allActive = keys.length > 0 && keys.every((k) => selectedLessons.includes(k));
+              const partialActive = !allActive && keys.some((k) => selectedLessons.includes(k));
+              const chLabel = showGradePrefix ? `[L${ch.grade}] ${ch.label}` : ch.label;
+              const handleClick = () => {
+                if (onToggleChapter) {
+                  onToggleChapter(keys);
+                } else if (keys[0] && onToggleLesson) {
+                  onToggleLesson(keys[0]);
+                }
+              };
+              return (
+                <button
+                  key={ch.chapterId}
+                  type="button"
+                  data-testid={`curriculum-chapter-chip-${ch.chapterId}`}
+                  onClick={handleClick}
+                  title="Bấm để lọc cả chương (có thể chọn nhiều chương)"
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    allActive
+                      ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                      : partialActive
+                        ? 'bg-orange-50 text-[#E84A27] border-[#E84A27]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {chLabel} ({ch.count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {showLessonRow && (
+          <div
+            className={`flex flex-wrap items-center gap-1.5 ${showChapterRow ? 'pt-2 border-t border-slate-100' : ''}`}
+            data-testid="curriculum-lesson-chips"
+          >
+            {!showChapterRow ? (
+              <button
+                type="button"
+                data-testid="curriculum-lesson-all"
+                onClick={onSelectAllLessons}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                  selectedLessons.length === 0
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                Tất cả bài ({totalCount})
+              </button>
+            ) : (
+              <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-0.5">
+                Bài chi tiết:
+              </span>
+            )}
+            {visibleSubLessons.map((grp) => {
               const active = selectedLessons.includes(grp.key);
               const chipLabel = showGradePrefix ? `[L${grp.grade}] ${grp.label}` : grp.label;
               return (
@@ -281,7 +407,7 @@ export default function CurriculumFilterBar({
 
         {showDiffRow && (
           <div
-            className={`flex flex-wrap items-center gap-1.5 ${showLessonRow ? 'pt-2 border-t border-slate-100' : ''}`}
+            className={`flex flex-wrap items-center gap-1.5 ${showChapterRow || showLessonRow ? 'pt-2 border-t border-slate-100' : ''}`}
             data-testid="curriculum-diff-pills"
           >
             <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">

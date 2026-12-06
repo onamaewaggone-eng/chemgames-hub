@@ -159,13 +159,13 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     const metalMeta = GAMES.find((g) => g.id === 'metal');
     expect(metalMeta).toBeDefined();
     expect(metalMeta.title).toBe('Kim loại & Phi kim');
-    expect(metalMeta.short).toBe('Kim loại – Phi kim');
+    expect(metalMeta.short).toBe('6. Kim loại – Phi kim');
     expect(metalMeta.levelTag).toBe('KHTN 9 – Hóa 12');
 
     const ptMeta = GAMES.find((g) => g.id === 'periodic_trend');
     expect(ptMeta).toBeDefined();
     expect(ptMeta.title).toBe('Quy luật Tuần hoàn');
-    expect(ptMeta.short).toBe('Bảng tuần hoàn');
+    expect(ptMeta.short).toBe('9. Bảng tuần hoàn');
     expect(ptMeta.levelTag).toBe('Hóa học 10');
 
     expect(ALL_DATA.filter((x) => x.gameId === 'metal').length).toBe(DATA_METAL.length);

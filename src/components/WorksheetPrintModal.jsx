@@ -12,7 +12,7 @@ const COUNT_OPTIONS = [
 ];
 
 /**
- * Chuẩn hóa nội dung từng item thuộc bất kỳ 1 trong 14 trò chơi sang định dạng phiếu bài tập A4 (Unicode chuẩn).
+ * Chuẩn hóa nội dung từng item thuộc bất kỳ 1 trong 15 trò chơi sang định dạng phiếu bài tập A4 (Unicode chuẩn).
  */
 export function formatWorksheetQuestion(item) {
   if (!item) {
@@ -156,6 +156,28 @@ export function formatWorksheetQuestion(item) {
     promptText = `${item.title}: Nêu định nghĩa hoặc công thức tương ứng cho các thẻ khái niệm trọng tâm.`;
     answerText = pairs;
     workLinesCount = 4;
+  } else if (item.gameId === 'intermolecular' || item.gameId === 'thermo_kinetics') {
+    if (item.mode === 'order') {
+      promptText = `${item.question} (Các chất: ${(item.substances || []).join(', ')})`;
+      const bpSummary = (item.xrayData || []).map((x) => `${x.sym}: ${x.value}`).join(', ');
+      answerText = `${(item.answer || []).join(' < ')}${bpSummary ? ` (${bpSummary})` : ''}`;
+      workLinesCount = 2;
+    } else if (item.mode === 'choice') {
+      promptText = item.question || item.title;
+      choices = Array.isArray(item.options) ? item.options : [];
+      const ansIdx = Number.isInteger(item.ans) ? item.ans : 0;
+      answerText = choices[ansIdx] ? `${LETTERS[ansIdx]}. ${choices[ansIdx]}` : '';
+      workLinesCount = 1;
+    } else if (item.mode === 'true_false') {
+      promptText = item.question || item.title;
+      choices = (item.statements || []).map((st) => `${st.id}) ${st.text}`);
+      answerText = (item.statements || []).map((st) => `${st.id}) ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' | ');
+      workLinesCount = 1;
+    } else if (item.mode === 'short_answer') {
+      promptText = item.question || item.title;
+      answerText = `${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}`;
+      workLinesCount = 2;
+    }
   }
 
   return {

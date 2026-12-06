@@ -800,6 +800,23 @@ export const DATA_LEWIS = [
     explanation: 'Vì F có độ âm điện lớn hơn O (3,98 > 3,44) nên trong OF₂ cặp electron chung lệch về phía F (O mang số oxi hóa dương +2 hiếm gặp!).',
     labelOk: 'Chuẩn Octet (F–O–F · O có 2 cặp e tự do, mỗi F có 3 cặp e tự do)',
   }),
+  makeStarSingleItem({
+    id: 'lew_10_scl2',
+    formula: 'SCl₂',
+    name: 'Sulfur dichloride · LK đơn phân cực',
+    centerEl: 'S',
+    termEl: 'Cl',
+    termQty: 2,
+    centerLone: 4,
+    termLone: 6,
+    totalValence: 20,
+    hint: [
+      'Tổng e hóa trị = 6 (S) + 2×7 (Cl) = 20e.',
+      'Đặt S ở giữa nối đơn với 2 Cl (4e); điền mỗi Cl 6e tự do (12e) và S còn 2 cặp e tự do (4e).',
+    ],
+    explanation: 'Tương tự H₂O và OF₂, phân tử SCl₂ có cấu trúc dạng chữ V (~103°) do nguyên tử trung tâm S còn 2 cặp electron tự do.',
+    labelOk: 'Chuẩn Octet (Cl–S–Cl · S có 2 cặp e tự do, mỗi Cl có 3 cặp e tự do)',
+  }),
 
   // =========================================================================
   // NHÓM 2: LIÊN KẾT ĐÔI & BA (8 CHẤT)
@@ -1696,6 +1713,63 @@ export const DATA_LEWIS = [
         : null;
     },
   },
+  {
+    id: 'lew_10_hclo4',
+    gameId: 'lewis',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b10',
+    bondGroup: 'dative',
+    title: 'HClO₄ (Perchloric acid · 3 mũi tên Cl→O)',
+    formula: 'HClO₄',
+    name: 'Perchloric acid (H–O–Cl(→O)₃)',
+    atoms: { H: 1, Cl: 1, O: 4 },
+    totalValence: 32,
+    stepByStepHint: [
+      'Tổng e hóa trị = 1 (H) + 7 (Cl) + 4×6 (O) = 32e.',
+      'Đặt Cl ở giữa nối đơn với nhóm –O–H (O có 4e tự do), rồi dùng 3 mũi tên Cl→O nối 3 O còn lại (chuẩn Octet, mỗi O nhận có 6e tự do) hoặc 3 nối đôi Cl=O.',
+    ],
+    coreExplanation: 'HClO₄ là acid vô cơ mạnh nhất trong dãy oxoacid của chlorine (Cl đạt số oxi hóa cao nhất +7), gồm 1 nhóm H–O–Cl và 3 liên kết cho–nhận Cl→O theo chuẩn Octet.',
+    sample: () => ({
+      nodes: [
+        { id: 'h1', el: 'H', x: 105, y: 215, loneE: 0, charge: '' },
+        { id: 'o1', el: 'O', x: 195, y: 215, loneE: 4, charge: '' },
+        { id: 'cl1', el: 'Cl', x: 300, y: 215, loneE: 0, charge: '' },
+        { id: 'o2', el: 'O', x: 300, y: 112, loneE: 6, charge: '' },
+        { id: 'o3', el: 'O', x: 405, y: 215, loneE: 6, charge: '' },
+        { id: 'o4', el: 'O', x: 300, y: 318, loneE: 6, charge: '' },
+      ],
+      edges: [
+        { id: 'e1', from: 'h1', to: 'o1', type: 'single' },
+        { id: 'e2', from: 'o1', to: 'cl1', type: 'single' },
+        { id: 'e3', from: 'cl1', to: 'o2', type: 'dative' },
+        { id: 'e4', from: 'cl1', to: 'o3', type: 'dative' },
+        { id: 'e5', from: 'cl1', to: 'o4', type: 'dative' },
+      ],
+    }),
+    validate: (nodes, edges, viewMode = 'lewis') => {
+      const Cl = nodes.find((n) => n.el === 'Cl');
+      const H = nodes.find((n) => n.el === 'H');
+      const Os = nodes.filter((n) => n.el === 'O');
+      if (!Cl || !H || Os.length !== 4 || edges.length !== 5) return null;
+      if (viewMode !== 'ctct' && (Cl.loneE !== 0 || H.loneE !== 0)) return null;
+      const ohO = Os.find(
+        (o) =>
+          (viewMode === 'ctct' || o.loneE === 4) &&
+          hasEdgeBetween(edges, Cl.id, o.id, 'single') &&
+          hasEdgeBetween(edges, H.id, o.id, 'single'),
+      );
+      if (!ohO) return null;
+      const termOs = Os.filter((o) => o.id !== ohO.id);
+      if (termOs.every((o) => hasDirectedEdge(edges, Cl.id, o.id, 'dative') && (viewMode === 'ctct' || o.loneE === 6))) {
+        return 'Chuẩn Octet HClO₄ (3 mũi tên Cl→O · 5σ, 0π)';
+      }
+      if (termOs.every((o) => hasEdgeBetween(edges, Cl.id, o.id, 'double') && (viewMode === 'ctct' || o.loneE === 4))) {
+        return 'Mở rộng Octet HClO₄ (3 nối đôi Cl=O · 5σ, 3π)';
+      }
+      return null;
+    },
+  },
 
   // =========================================================================
   // NHÓM 4: LIÊN KẾT ION & MUỐI (15 CHẤT = 7 MUỐI KHÔNG OXI/OXIDE + 8 MUỐI GỐC ACID)
@@ -2218,4 +2292,161 @@ export const DATA_LEWIS = [
       };
     },
   }),
+  {
+    id: 'lew_10_naclo',
+    gameId: 'lewis',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b9',
+    bondGroup: 'ionic',
+    isSalt: true,
+    title: 'NaClO (Sodium hypochlorite · [Na]⁺[O⁻–Cl])',
+    formula: 'NaClO',
+    name: 'Sodium hypochlorite · [Na]⁺ + [Cl–O]⁻',
+    atoms: { Na: 1, Cl: 1, O: 1 },
+    totalValence: 14,
+    notebookMeta: {
+      cationCoef: 1,
+      cationEl: 'Na',
+      cationCharge: '⁺',
+      anionCoef: 1,
+      radicalType: 'ClO',
+      anionCharge: '⁻',
+      summaryNote: 'Giữa [Na]⁺ và [O⁻–Cl]: 1 tia liên kết ion · Bên trong anion [ClO]⁻: 1 liên kết đơn O–Cl (1σ, 0π)',
+    },
+    stepByStepHint: [
+      'Tổng e hóa trị = 1 (Na) + 6 (O) + 7 (Cl) = 14e.',
+      'Đặt Na⁺ (0e, điện tích ⁺) nối 1 tia điện Ion (⚡) với O⁻ (6e tự do, điện tích ⁻); O⁻ nối đơn với Cl (6e tự do).',
+    ],
+    coreExplanation: 'Nước Javel (chứa muối NaClO) có chứa cation Na⁺ liên kết ion với anion hypochlorite [O⁻–Cl], trong đó Cl có số oxi hóa +1 gây tính tẩy màu và sát khuẩn mạnh.',
+    sample: (mode = 'ion') => {
+      const isIon = mode === 'ion';
+      return {
+        nodes: [
+          { id: 'na1', el: 'Na', x: 165, y: 215, loneE: 0, charge: isIon ? '+1' : '' },
+          { id: 'o1', el: 'O', x: 300, y: 215, loneE: isIon ? 6 : 4, charge: isIon ? '-1' : '' },
+          { id: 'cl1', el: 'Cl', x: 425, y: 215, loneE: 6, charge: '' },
+        ],
+        edges: [
+          { id: 'ei1', from: 'na1', to: 'o1', type: isIon ? 'ionic' : 'single' },
+          { id: 'ec1', from: 'o1', to: 'cl1', type: 'single' },
+        ],
+      };
+    },
+    validate: (nodes, edges, viewMode = 'lewis') => {
+      const Na = nodes.find((n) => n.el === 'Na');
+      const O = nodes.find((n) => n.el === 'O');
+      const Cl = nodes.find((n) => n.el === 'Cl');
+      if (!Na || !O || !Cl || edges.length !== 2) return null;
+      const cov = nonIonicEdgesOf(edges);
+      const ionE = ionicEdgesOf(edges);
+      const oClOk = hasEdgeBetween(cov, O.id, Cl.id, 'single') && (viewMode === 'ctct' || Cl.loneE === 6);
+      if (!oClOk) return null;
+
+      if (ionE.length === 1 && cov.length === 1) {
+        const sparkOk =
+          Na.charge === '+1' &&
+          O.charge === '-1' &&
+          (viewMode === 'ctct' || (Na.loneE === 0 && O.loneE === 6)) &&
+          hasEdgeBetween(ionE, Na.id, O.id, 'ionic');
+        return sparkOk ? 'Chính xác NaClO chuẩn Bản chất Ion (1 tia ⚡ từ Na⁺ tới O⁻–Cl)' : null;
+      }
+      if (ionE.length === 0 && cov.length === 2) {
+        const bridgeOk =
+          hasEdgeBetween(cov, Na.id, O.id, 'single') &&
+          (viewMode === 'ctct' || (Na.loneE === 0 && O.loneE === 4));
+        return bridgeOk ? 'Chính xác CTCT quy ước Na–O–Cl (bản chất giữa Na⁺ và O⁻ là liên kết ion ⚡)' : null;
+      }
+      return null;
+    },
+  },
+  {
+    id: 'lew_10_na2o2',
+    gameId: 'lewis',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b9',
+    bondGroup: 'ionic',
+    isSalt: true,
+    title: 'Na₂O₂ (Sodium peroxide · 2[Na]⁺[O⁻–O⁻])',
+    formula: 'Na₂O₂',
+    name: 'Sodium peroxide · 2Na⁺ + [O–O]²⁻',
+    atoms: { Na: 2, O: 2 },
+    totalValence: 14,
+    notebookMeta: {
+      cationCoef: 2,
+      cationEl: 'Na',
+      cationCharge: '⁺',
+      anionCoef: 1,
+      radicalType: 'O2_peroxide',
+      anionCharge: '²⁻',
+      summaryNote: 'Giữa 2[Na]⁺ và cầu peroxide [O⁻–O⁻]: 2 tia liên kết ion · Bên trong [O₂]²⁻: 1 liên kết đơn O–O (1σ, 0π)',
+    },
+    stepByStepHint: [
+      'Tổng e hóa trị = 2×1 (Na) + 2×6 (O) = 14e.',
+      'Hai nguyên tử O nối đơn với nhau thành cầu peroxide [⁻O–O⁻]²⁻ (mỗi O mang 6e tự do, điện tích ⁻); mỗi Na⁺ (0e, điện tích ⁺) nối 1 tia điện ⚡ tới mỗi O⁻.',
+    ],
+    coreExplanation: 'Na₂O₂ dùng trong bình lặn và tàu ngầm để tái tạo O₂ từ CO₂; chứa anion peroxide [⁻O–O⁻]²⁻ liên kết ion với 2 cation Na⁺ (số oxi hóa của O bằng -1).',
+    sample: (mode = 'ion') => {
+      const isIon = mode === 'ion';
+      const bridgeType = isIon ? 'ionic' : 'single';
+      return {
+        nodes: [
+          { id: 'na1', el: 'Na', x: 115, y: 215, loneE: 0, charge: isIon ? '+1' : '' },
+          { id: 'o1', el: 'O', x: 245, y: 215, loneE: isIon ? 6 : 4, charge: isIon ? '-1' : '' },
+          { id: 'o2', el: 'O', x: 355, y: 215, loneE: isIon ? 6 : 4, charge: isIon ? '-1' : '' },
+          { id: 'na2', el: 'Na', x: 485, y: 215, loneE: 0, charge: isIon ? '+1' : '' },
+        ],
+        edges: [
+          { id: 'ei1', from: 'na1', to: 'o1', type: bridgeType },
+          { id: 'ec1', from: 'o1', to: 'o2', type: 'single' },
+          { id: 'ei2', from: 'na2', to: 'o2', type: bridgeType },
+        ],
+      };
+    },
+    validate: (nodes, edges, viewMode = 'lewis') => {
+      const Nas = nodes.filter((n) => n.el === 'Na');
+      const Os = nodes.filter((n) => n.el === 'O');
+      if (Nas.length !== 2 || Os.length !== 2 || edges.length !== 3) return null;
+      const cov = nonIonicEdgesOf(edges);
+      const ionE = ionicEdgesOf(edges);
+      const oBond = hasEdgeBetween(cov, Os[0].id, Os[1].id, 'single');
+      if (!oBond) return null;
+
+      if (ionE.length === 2 && cov.length === 1) {
+        const naOk = Nas.every(
+          (na) =>
+            na.charge === '+1' &&
+            (viewMode === 'ctct' || na.loneE === 0) &&
+            ionE.filter((e) => e.from === na.id || e.to === na.id).length === 1,
+        );
+        const oOk = Os.every(
+          (o) =>
+            o.charge === '-1' &&
+            (viewMode === 'ctct' || o.loneE === 6) &&
+            ionE.filter((e) => e.from === o.id || e.to === o.id).length === 1,
+        );
+        const pairOk = ionE.every((e) => {
+          const a = nodes.find((n) => n.id === e.from);
+          const b = nodes.find((n) => n.id === e.to);
+          return (a?.el === 'Na' && b?.el === 'O') || (a?.el === 'O' && b?.el === 'Na');
+        });
+        return naOk && oOk && pairOk
+          ? 'Chính xác Na₂O₂ chuẩn Bản chất Ion (2 tia ⚡ + cầu đơn peroxide O–O)'
+          : null;
+      }
+      if (ionE.length === 0 && cov.length === 3) {
+        const naCovOk = Nas.every(
+          (na) =>
+            (viewMode === 'ctct' || na.loneE === 0) &&
+            cov.filter((e) => e.from === na.id || e.to === na.id).length === 1,
+        );
+        const oCovOk = Os.every((o) => viewMode === 'ctct' || o.loneE === 4);
+        return naCovOk && oCovOk
+          ? 'Chính xác CTCT quy ước Na–O–O–Na (bản chất là 2 cation Na⁺ và anion [O–O]²⁻)'
+          : null;
+      }
+      return null;
+    },
+  },
 ].map((it) => ({ ...it, difficulty: inferLewisDifficulty(it) }));

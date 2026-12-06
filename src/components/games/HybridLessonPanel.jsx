@@ -228,6 +228,7 @@ export default function HybridLessonPanel({ onGoPractice }) {
                 <div className="font-extrabold">Quy tắc đếm nhanh σ và π:</div>
                 <div>• Liên kết đơn (—): <b>1 σ</b> · Liên kết đôi (=): <b>1 σ + 1 π</b> · Liên kết ba (≡): <b>1 σ + 2 π</b>.</div>
                 <div>• Mẹo phân tử <b>mạch hở</b>: Tổng số liên kết σ = <b>(Tổng số nguyên tử) − 1</b>.</div>
+                <div>• Ví dụ đối chiếu Chương 3: <b>H₂O₂</b> (3 σ, 0 π), <b>propadiene</b> CH₂=C=CH₂ (6 σ, 2 π), <b>vinylacetylene</b> CH₂=CH–C≡CH (7 σ, 3 π), <b>but-2-yne</b> CH₃–C≡C–CH₃ (9 σ, 2 π).</div>
               </div>
             </div>
           </div>

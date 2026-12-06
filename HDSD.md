@@ -5,22 +5,26 @@
 
 ---
 
-## 1. Tổng quan 14 trò chơi tương tác (896 học liệu)
+## 1. Tổng quan 16 trò chơi tương tác (1030+ học liệu KNTT 8–12)
 
-1. **Công thức Lewis & e (Lớp 10)**: Luyện 3 cách biểu diễn (Electron, Lewis, CTCT), liên kết đơn/đôi/ba/cho–nhận (`CO`, `NH₄⁺`, `HNO₃`, `H₂SO₄`) và tia điện liên kết ion (`⚡`) kèm thẻ ghi vở.
-2. **Cân bằng PT (Lớp 8–12)**: 64 phương trình phân theo khối lớp & dạng phản ứng (Thường / Oxi hóa – khử), có bước thăng bằng electron từng bước và cân nguyên tử realtime.
-3. **Phổ IR & MS (Lớp 11–12)**: Soi đỉnh ion phân tử `M⁺` (MS) kết hợp các mũi hấp thụ đặc trưng (`–OH`, `C=O`, `C–H aldehyde`, `N–H`) để nhận diện hợp chất hữu cơ.
-4. **CTCT & Đồng phân (Lớp 9, 11, 12)**: 3 chế độ (Tìm đồng phân, Yêu cầu vẽ CTCT kèm phát âm, Vẽ tự do ChemDraw Sandbox zig-zag & vòng benzene) hỗ trợ cả công thức khai triển lớp 9 và khung xương lớp 11–12.
-5. **Danh pháp hóa học 8–12**: Full danh pháp vô cơ (Oxide, Acid, Base, Muối) và hữu cơ IUPAC tiếng Anh GDPT 2018 qua 4 kiểu chơi (Ghép thẻ, Gõ tên, Vẽ CTCT, Ghép cặp).
-6. **Xen phủ & Lai hóa (Lớp 10 · Chuyên đề)**: Mô phỏng xen phủ trục `σ`, xen phủ bên `π`, máy xay lai hóa `sp/sp²/sp³`, đếm `σ–π` và bảng dựng hình học VSEPR (`180°`, `120°`, `109,5°`, `107°`, `104,5°`).
-7. **Bingo 4.0 (Lớp 9–12)**: Bảng 4×4 bám sát trọng tâm SGK mỗi khối lớp với chế độ Solo và Phòng đấu lớp học.
-8. **Luyện nhanh trọng tâm 8–12**: Trắc nghiệm tốc độ phủ kín độ tan `S`, phân bón, dãy hoạt động, enthalpy `ΔᵣH°₂₉₈`, hằng số cân bằng `Kc`, Brønsted–Lowry, Markovnikov/Zaitsev, điện di amino acid, Biuret, pin điện và phức chất.
-9. **Ô lượng tử & Tuần hoàn (Lớp 10 & 12)**: Điền ô lượng tử `1s → 3d` cho 14 nguyên tử trung hòa (gồm ngoại lệ `Cr`, `Cu`) & 16 ion (Cation/Anion nhóm A lớp 10 và Cation kim loại chuyển tiếp `Fe²⁺`, `Fe³⁺`, `Cu⁺`, `Cu²⁺`, `Cr³⁺`, `Zn²⁺` lớp 12 với lõi rút gọn `[Ar]` và bắt lỗi mất e ở `4s` trước `3d`), cùng Tab B sắp xếp quy luật bảng tuần hoàn.
-10. **Lab Nhận biết & Thuốc thử (Lớp 8–12)**: Phòng thí nghiệm ảo 2–3 ống nghiệm trực quan màu dung dịch, kết tủa, sủi khí và tráng gương bạc `Ag`.
-11. **Cân bằng & Pin – Điện phân (Lớp 11–12)**: Mô phỏng cân nghiêng Le Chatelier (có bẫy chất rắn & xúc tác), Brønsted–Lowry/pH, pin Galvani (`E°pin`), điện phân và hình học phức chất (`[Cu(H₂O)₆]²⁺`, `[Cu(NH₃)₄(H₂O)₂]²⁺`...).
-12. **Tính toán Hóa học (Mol – Nồng độ, Lớp 8–12)**: Điều kiện chuẩn `đkc = 24,79 L/mol` (`25 °C, 1 bar`), độ tan `S`, `C%` & `C_M`, `ΔᵣH°₂₉₈`, Van't Hoff `γ`, `Kc`, pH, chuẩn độ `H₂SO₄`/`KMnO₄`, ester hóa/xà phòng hóa và điện phân qua 3 chế độ chơi (Trắc nghiệm, Điền số, Giải từng bước).
-13. **Kim loại & Phi kim (Lớp 9, 10, 12)**: Dãy hoạt động hóa học, thế điện cực chuẩn `E°`, Halogen, Kiềm – Kiềm thổ, Nhôm – Sắt qua trắc nghiệm, sắp xếp thứ tự và chuỗi chuyển hóa.
-14. **Quy luật Tuần hoàn (Lớp 10)**: Thử thách 2 pha đặt nguyên tố vào lưới Chu kỳ × Nhóm, chốt thứ tự tăng/giảm (`χ`, `R`, tính kim loại/phi kim, tính acid/base) kèm bảng X-Ray đa thông số.
+> Danh sách 16 trò chơi được sắp xếp theo mạch kiến thức từ cơ bản đến nâng cao chuẩn SGK KNTT (từ nền tảng KHTN 8 → KHTN 9 → Hóa 10 Ch. 1–7 → Hóa 11–12). Khi chọn lọc riêng một khối lớp (8, 9, 10, 11, 12), giao diện tự động xếp các game theo **chương học sớm nhất** của khối lớp đó.
+
+1. **Tính toán Hóa học (Mol – Nồng độ, Lớp 8–12)**: Điều kiện chuẩn `đkc = 24,79 L/mol` (`25 °C, 1 bar`), độ tan `S`, `C%` & `C_M`, `ΔᵣH°₂₉₈`, Van't Hoff `γ`, `Kc`, pH, chuẩn độ `H₂SO₄`/`KMnO₄`, ester hóa/xà phòng hóa và điện phân qua 3 chế độ chơi (Trắc nghiệm, Điền số, Giải từng bước).
+2. **Luyện nhanh trọng tâm (Lớp 8–12)**: Trắc nghiệm tốc độ phủ kín độ tan `S`, phân bón, dãy hoạt động, enthalpy `ΔᵣH°₂₉₈`, hằng số cân bằng `Kc`, Brønsted–Lowry, Markovnikov/Zaitsev, điện di amino acid, Biuret, pin điện và phức chất.
+3. **Danh pháp hóa học (Lớp 8–12)**: Full danh pháp vô cơ (Oxide, Acid, Base, Muối) và hữu cơ IUPAC tiếng Anh GDPT 2018 qua 4 kiểu chơi (Ghép thẻ, Gõ tên, Vẽ CTCT, Ghép cặp).
+4. **Cân bằng PT (Lớp 8–12)**: 64 phương trình phân theo khối lớp & dạng phản ứng (Thường / Oxi hóa – khử), có bước thăng bằng electron từng bước và cân nguyên tử realtime.
+5. **Lab Nhận biết & Thuốc thử (Lớp 8–12)**: Phòng thí nghiệm ảo 2–3 ống nghiệm trực quan màu dung dịch, kết tủa, sủi khí và tráng gương bạc `Ag`.
+6. **Kim loại & Phi kim (Lớp 9, 10, 12)**: Dãy hoạt động hóa học, thế điện cực chuẩn `E°`, Halogen, Kiềm – Kiềm thổ, Nhôm – Sắt qua trắc nghiệm, sắp xếp thứ tự và chuỗi chuyển hóa.
+7. **CTCT & Đồng phân (Lớp 9, 11, 12)**: 3 chế độ (Tìm đồng phân, Yêu cầu vẽ CTCT kèm phát âm, Vẽ tự do ChemDraw Sandbox zig-zag & vòng benzene) hỗ trợ cả công thức khai triển lớp 9 và khung xương lớp 11–12.
+8. **Ô lượng tử & Tuần hoàn (Lớp 10 & 12)**: Điền ô lượng tử `1s → 3d` cho 14 nguyên tử trung hòa (gồm ngoại lệ `Cr`, `Cu`) & 16 ion (Cation/Anion nhóm A lớp 10 và Cation kim loại chuyển tiếp `Fe²⁺`, `Fe³⁺`, `Cu⁺`, `Cu²⁺`, `Cr³⁺`, `Zn²⁺` lớp 12 với lõi rút gọn `[Ar]` và bắt lỗi mất e ở `4s` trước `3d`), cùng Tab B sắp xếp quy luật bảng tuần hoàn.
+9. **Quy luật Tuần hoàn (Lớp 10)**: Thử thách 2 pha đặt nguyên tố vào lưới Chu kỳ × Nhóm, chốt thứ tự tăng/giảm (`χ`, `R`, tính kim loại/phi kim, tính acid/base) kèm bảng X-Ray đa thông số.
+10. **Công thức Lewis & e (Lớp 10)**: Luyện 3 cách biểu diễn (Electron, Lewis, CTCT), liên kết đơn/đôi/ba/cho–nhận (`CO`, `NH₄⁺`, `HNO₃`, `H₂SO₄`) và tia điện liên kết ion (`⚡`) kèm thẻ ghi vở.
+11. **LK Hydrogen & van der Waals (Lớp 10)**: Tab Lý thuyết trực quan (cấu trúc rỗng nước đá, 4 kiểu LK H trong dung dịch `C₂H₅OH / H₂O`, lực van der Waals và bảng `t° sôi / t° nc`) kết hợp Bài tập luyện tập 4 dạng: Sắp xếp t° sôi/nóng chảy (bảng X-Ray thực nghiệm), Trắc nghiệm, Đúng/Sai chuẩn 2025 và Trả lời ngắn.
+12. **Xen phủ & Lai hóa (Lớp 10 · Chuyên đề)**: Mô phỏng xen phủ trục `σ`, xen phủ bên `π`, máy xay lai hóa `sp/sp²/sp³`, đếm `σ–π` và bảng dựng hình học VSEPR (`180°`, `120°`, `109,5°`, `107°`, `104,5°`).
+13. **Năng lượng & Tốc độ PƯ (Lớp 10 — Ch. 5 & Ch. 6)**: Tab Lý thuyết trực quan thu gọn mặc định (giản đồ SVG phản ứng tỏa nhiệt `ΔᵣH°₂₉₈ < 0` / thu nhiệt `ΔᵣH°₂₉₈ > 0`, công thức `ΔfH°` vs `E_b`, tốc độ `v_tb`, Van't Hoff `γ`, hàng rào `E_a` có xúc tác vs không xúc tác và bẫy tia lửa điện) kết hợp Bài tập luyện tập 3 dạng: Trắc nghiệm, Đúng/Sai 4 ý và Tính toán trả lời ngắn thực tiễn (lon tự nóng `CaO`, túi chườm lạnh `NH₄NO₃`, bình gas `12 kg`).
+14. **Bingo 4.0 (Lớp 9–12)**: Bảng 4×4 bám sát trọng tâm SGK mỗi khối lớp với chế độ Solo và Phòng đấu lớp học.
+15. **Cân bằng & Pin – Điện phân (Lớp 11–12)**: Mô phỏng cân nghiêng Le Chatelier (có bẫy chất rắn & xúc tác), Brønsted–Lowry/pH, pin Galvani (`E°pin`), điện phân và hình học phức chất (`[Cu(H₂O)₆]²⁺`, `[Cu(NH₃)₄(H₂O)₂]²⁺`...).
+16. **Phổ IR & MS (Lớp 11–12)**: Soi đỉnh ion phân tử `M⁺` (MS) kết hợp các mũi hấp thụ đặc trưng (`–OH`, `C=O`, `C–H aldehyde`, `N–H`) để nhận diện hợp chất hữu cơ.
 
 ---
 
@@ -33,8 +37,9 @@
   - Mở nhanh **Gợi ý từng bước** và **Giải thích bản chất** khi chiếu giảng trực tiếp trên lớp.
 
 ### 2.2. Dùng Bộ lọc bài học KNTT & Độ khó
-- Hầu hết 14 trò chơi đều trang bị thanh **Bài học (SGK KNTT)** sắp xếp đúng tiến độ **Khối 8→12 → Chương → Bài SGK** (không đảo thứ tự theo bảng chữ cái).
-- Bấm chọn **nhiều bài học cùng lúc** (`multi-select`) để ôn tập liên bài, kết hợp chọn **Độ khó** (`Cơ bản 1–2`, `Vận dụng 3`, `Nâng cao 4–5`) phù hợp đối tượng học sinh.
+- Toàn bộ 16 trò chơi đều trang bị thanh lọc **Bài học (SGK KNTT)** hoặc chủ đề chuyên biệt sắp xếp đúng tiến độ **Khối 8→12 → Chương → Bài SGK** (riêng Hóa học 10 hiển thị hàng chip lọc nhanh theo đúng **7 Chương SGK: Ch. 1 → Ch. 7**, khi một chương có nhiều bài sẽ hiển thị thêm hàng **Bài chi tiết** ở bên dưới).
+- Bấm chọn **nhiều chương hoặc nhiều bài học cùng lúc** (`multi-select`) để ôn tập liên bài/liên chương, kết hợp chọn **Độ khó** (`Cơ bản 1–2`, `Vận dụng 3`, `Nâng cao 4–5`) phù hợp đối tượng học sinh.
+- Khi lọc riêng một khối lớp ở Sidebar hoặc Trang chủ (`THCS 8`, `THCS 9`, `Lớp 10`, `Lớp 11`, `Lớp 12`), danh sách trò chơi sẽ tự động sắp xếp theo **chương học xuất hiện sớm nhất** trong chương trình của lớp đó (VD ở Lớp 10: Ch. 1 → Ch. 2 → Ch. 3 → Ch. 4 → Ch. 5–6 → Ch. 7).
 
 ### 2.3. Copy link giao bài có thời hạn (`exp` + `sig`)
 - Chọn đúng trò chơi và khối lớp cần giao → bấm **📋 Copy link giao bài** trên Header → chọn thời hạn (`24 giờ`, `48 giờ`, `7 ngày` hoặc `Không giới hạn`).

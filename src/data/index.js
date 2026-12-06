@@ -7,6 +7,8 @@ import { DATA_NOMENCLATURE } from './nomenclatureData';
 import { DATA_MOLE } from './moleData';
 import { DATA_METAL } from './metalData';
 import { DATA_PERIODIC_TREND } from './periodicTrendData';
+import { DATA_INTERMOLECULAR } from './intermolecularData';
+import { DATA_THERMO_KINETICS } from './thermoKineticsData';
 
 export {
   TYPES,
@@ -16,6 +18,10 @@ export {
   getLessonOrder,
   getLessonLabel,
   sortItemsByCurriculum,
+  getGameCurriculumProgress,
+  sortGamesByCurriculum,
+  stripGameNumberPrefix,
+  getGameDisplayShort,
 } from './curriculum';
 export { CURRICULUM_TREE, getChaptersByGrade, getLessonsByGrade, findLessonById } from './curriculumKNTT';
 export { DATA_GRADE_8 } from './grade8';
@@ -32,6 +38,15 @@ export {
   PERIODIC_GROUPS,
   PERIODIC_TREND_TOPICS,
 } from './periodicTrendData';
+export {
+  DATA_INTERMOLECULAR,
+  INTERMOLECULAR_MODES,
+  INTERMOLECULAR_THEORY_TABLES,
+} from './intermolecularData';
+export {
+  DATA_THERMO_KINETICS,
+  THERMO_KINETICS_MODES,
+} from './thermoKineticsData';
 export { DATA_LEWIS, LEWIS_FILTER_TABS } from './lewisData';
 export {
   DATA_BALANCE,
@@ -60,4 +75,6 @@ export const ALL_DATA = [
   ...DATA_MOLE,
   ...DATA_METAL,
   ...DATA_PERIODIC_TREND,
+  ...DATA_INTERMOLECULAR,
+  ...DATA_THERMO_KINETICS,
 ];

@@ -246,7 +246,8 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, isT
 
       <QuickGuideCard steps={[
         'Bước 1 chọn thuốc thử duy nhất phân biệt được cả 2–3 ống nghiệm, Bước 2 chọn hiện tượng tương ứng bên dưới từng ống nghiệm.',
-        'Bấm "Nhỏ thuốc thử & Kiểm tra" để quan sát trực quan màu dung dịch, kết tủa, bọt khí hoặc gương bạc xuất hiện ngay trên ống nghiệm.'
+        'Bấm "Nhỏ thuốc thử & Kiểm tra" để quan sát trực quan màu dung dịch, kết tủa, bọt khí hoặc gương bạc xuất hiện ngay trên ống nghiệm.',
+        'Mẹo Chương 7 Halogen: nhớ AgF tan — AgCl trắng — AgBr vàng nhạt — AgI vàng đậm; dùng nước Cl₂ + Hexane (tầng nâu đỏ Br₂ vs tầng tím I₂) khi không có AgNO₃, và Cl₂ khô không tẩy giấy khô.'
       ]} />
     </div>
   );

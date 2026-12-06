@@ -72,6 +72,42 @@ function renderAnionInterior(meta) {
     );
   }
 
+  if (meta.radicalType === 'ClO') {
+    const leftX = cx - 44;
+    const rightX = cx + 44;
+    return (
+      <g>
+        <line x1={leftX + 18} y1={cy} x2={rightX - 18} y2={cy} stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
+        <BondTag x={cx} y={cy - 18} text="σ" />
+        <circle cx={leftX} cy={cy} r={18} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.9" />
+        <text x={leftX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">O⁻</text>
+        <circle cx={rightX} cy={cy} r={18} fill="#ECFDF5" stroke="#16A34A" strokeWidth="1.9" />
+        <text x={rightX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#15803D">Cl</text>
+        <text x={cx} y={cy + 46} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">
+          Gốc hypochlorite [O⁻–Cl] (Octet)
+        </text>
+      </g>
+    );
+  }
+
+  if (meta.radicalType === 'O2_peroxide') {
+    const leftX = cx - 44;
+    const rightX = cx + 44;
+    return (
+      <g>
+        <line x1={leftX + 18} y1={cy} x2={rightX - 18} y2={cy} stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
+        <BondTag x={cx} y={cy - 18} text="σ" />
+        <circle cx={leftX} cy={cy} r={18} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.9" />
+        <text x={leftX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">O⁻</text>
+        <circle cx={rightX} cy={cy} r={18} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.9" />
+        <text x={rightX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">O⁻</text>
+        <text x={cx} y={cy + 46} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">
+          Cầu peroxide [⁻O–O⁻]²⁻ (đủ Octet)
+        </text>
+      </g>
+    );
+  }
+
   if (meta.radicalType === 'CO3' || meta.radicalType === 'NO3') {
     const centerSym = meta.radicalType === 'CO3' ? 'C' : 'N';
     const isNO3 = meta.radicalType === 'NO3';

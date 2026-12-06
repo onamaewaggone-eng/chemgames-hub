@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Check, ArrowRight, Eye, Lightbulb, RotateCcw } from '../Icons';
+import { Check, ArrowRight, Eye, Lightbulb, RotateCcw, BookOpen } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
@@ -264,6 +264,7 @@ export default function OrbitalGame({
   const [unpairedAns, setUnpairedAns] = useState('');
   const [aoFeedback, setAoFeedback] = useState(null);
   const [showTargetHint, setShowTargetHint] = useState(false);
+  const [showCh1Theory, setShowCh1Theory] = useState(false);
 
   // Tab B state
   const [selectedOrder, setSelectedOrder] = useState([]);
@@ -841,6 +842,40 @@ export default function OrbitalGame({
 
       {tab === 'ao' && curAo && (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
+          {/* Thẻ Lý thuyết trọng tâm Chương 1 KNTT (Click-to-Expand thu gọn mặc định) */}
+          <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              data-testid="orbital-ch1-theory-toggle"
+              onClick={() => { setShowCh1Theory((v) => !v); playSound('click', soundEnabled); }}
+              className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-100/80 transition"
+            >
+              <span className="flex items-center gap-2 text-xs font-extrabold text-[#1B263B]">
+                <BookOpen className="w-4 h-4 text-[#E84A27] shrink-0" />
+                <span>Lý thuyết Chương 1: 1 amu · Đồng vị &amp; Phổ MS · Trạng thái kích thích vs Pauli · Electron hóa trị Cr, Cu</span>
+              </span>
+              <span className="text-[11px] font-extrabold text-[#E84A27]">
+                {showCh1Theory ? '▴ Thu gọn' : '▾ Xem lý thuyết'}
+              </span>
+            </button>
+            {showCh1Theory && (
+              <div className="px-4 pb-3.5 pt-2 border-t border-slate-200 bg-white grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-slate-700 leading-relaxed" data-testid="orbital-ch1-theory-body">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <div className="font-black text-[#1B263B]">1. Đơn vị amu, Đồng vị H &amp; Phổ khối lượng (MS)</div>
+                  <div>• <b>1 amu</b> = 1/12 khối lượng nguyên tử ¹²C ≈ <b>1,6605 × 10⁻²⁷ kg</b> = <b>1,6605 × 10⁻²⁴ g</b>.</div>
+                  <div>• Chỉ protium (<b>¹₁H</b>) <b>không có neutron</b>; deuterium (²₁H) có 1n, tritium (³₁H) có 2n.</div>
+                  <div>• Đồng vị giống tính chất hóa học (cùng cấu hình e), khác tính chất vật lí (M, tỉ khối, t°s). Ion <b>z &gt; 1</b> (VD Mg²⁺) trên phổ MS có số khối <b>A = (m/z) × z</b>.</div>
+                </div>
+                <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                  <div className="font-black text-[#1B263B]">2. Cơ bản vs Kích thích vs Sai Pauli · Electron hóa trị</div>
+                  <div>• <b>Trạng thái kích thích</b> (1s²2s²2p⁵3s¹): đúng Pauli, KHÔNG sai. <b>Cấu hình sai Pauli</b>: 1s²2s³ hoặc 2 mũi tên cùng chiều ↑↑.</div>
+                  <div>• <b>Thuận từ</b> (còn e độc thân: Cu 3d¹⁰4s¹) vs <b>Nghịch từ</b> (ghép đôi hết: Cu⁺ [Ar]3d¹⁰).</div>
+                  <div>• <b>Electron hóa trị</b>: nguyên tố s, p = e lớp ngoài cùng; nguyên tố d = <b>ns + (n−1)d</b> (khi d chưa bão hòa). Ngoại lệ: <b>Cr ([Ar]3d⁵4s¹)</b>, <b>Cu ([Ar]3d¹⁰4s¹)</b>.</div>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Chọn nhanh nguyên tử hoặc ion */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">

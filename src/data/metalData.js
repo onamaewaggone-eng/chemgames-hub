@@ -7,8 +7,8 @@ export const METAL_TOPICS = [
   { id: 'g9_activity', grade: 9, label: 'Dãy hoạt động hóa học' },
   { id: 'g9_nonmetal_alloy', grade: 9, label: 'Phi kim (C, Si, Cl₂) & Gang – Thép' },
   // Lớp 10
-  { id: 'g10_halogen', grade: 10, label: 'Nhóm Halogen & Nhận biết ion X⁻' },
   { id: 'g10_n_s', grade: 10, label: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄' },
+  { id: 'g10_halogen', grade: 10, label: 'Nhóm Halogen & Nhận biết ion X⁻' },
   // Lớp 12
   { id: 'g12_general_prep', grade: 12, label: 'Đại cương, Thế E°, Điều chế & Ăn mòn' },
   { id: 'g12_ia_iia', grade: 12, label: 'Kim loại Kiềm (IA) & Kiềm thổ (IIA)' },

@@ -107,6 +107,31 @@ describe('PHẦN 1 & 4: Toàn vẹn dữ liệu 14 Game, Độ khó 1–5 & Bẫ
     expect(DATA_GRADE_10.some((x) => x.id === 'drl_10_33')).toBe(true);
     expect(DATA_MOLE.some((x) => x.id === 'mole_10_16' && x.answer === -802)).toBe(true);
 
+    // Gói Hóa 10A (Chương 1, 2, 4: MoleGame + DrillGame + BalanceGame)
+    for (const [mId, expectedAns] of [
+      ['mole_10_17', 13],
+      ['mole_10_18', 11],
+      ['mole_10_19', 29],
+      ['mole_10_20', 15],
+      ['mole_10_21', 35.48],
+      ['mole_10_22', 8.92],
+      ['mole_10_23', 20],
+      ['mole_10_24', 38],
+      ['mole_10_25', 28],
+      ['mole_10_26', 14],
+      ['mole_10_27', 27],
+      ['mole_10_28', 20],
+      ['mole_10_29', 11.4],
+    ]) {
+      expect(DATA_MOLE.some((x) => x.id === mId && x.answer === expectedAns), `Thiếu/sai ${mId}`).toBe(true);
+    }
+    for (let n = 45; n <= 55; n++) {
+      expect(DATA_GRADE_10.some((x) => x.id === `drl_10_${n}` && typeof x.misconception === 'string' && x.misconception.length > 10), `Thiếu drl_10_${n}`).toBe(true);
+    }
+    for (let b = 15; b <= 19; b++) {
+      expect(DATA_GRADE_10.some((x) => x.id === `bal_10_${b}` && x.isRedox), `Thiếu bal_10_${b}`).toBe(true);
+    }
+
     // Grade 11
     expect(DATA_GRADE_11.some((x) => x.id === 'ir_11_benzyl_alcohol' && x.ms === 108)).toBe(true);
     expect(DATA_GRADE_11.some((x) => x.id === 'drl_11_31')).toBe(true);

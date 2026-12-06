@@ -46,7 +46,7 @@ export const PERIODIC_TREND_TOPICS = [
 export const DATA_PERIODIC_TREND = [
   // ======================== 1. ĐỘ ÂM ĐIỆN (χ) ========================
   {
-    id: 'pt_01', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_01', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 1,
     title: 'Độ âm điện tăng dần trong Chu kỳ 2 (Li, C, N, F)',
     question: 'Sắp xếp các nguyên tố chu kỳ 2 sau theo chiều ĐỘ ÂM ĐIỆN (χ) TĂNG DẦN:',
@@ -62,7 +62,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong cùng chu kỳ, số lớp electron không đổi nhưng Z⁺ tăng dần làm lực hút hạt nhân với cặp electron dùng chung tăng mạnh, khiến độ âm điện χ tăng (F = 3,98 lớn nhất).',
   },
   {
-    id: 'pt_02', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_02', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 1,
     title: 'Độ âm điện giảm dần trong Chu kỳ 3 (Na, Mg, P, Cl)',
     question: 'Sắp xếp các nguyên tố chu kỳ 3 sau theo chiều ĐỘ ÂM ĐIỆN (χ) GIẢM DẦN:',
@@ -78,7 +78,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Cùng số lớp electron, nguyên tử có Z⁺ nhỏ hơn sẽ hút cặp electron liên kết yếu hơn nên độ âm điện nhỏ hơn.',
   },
   {
-    id: 'pt_03', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_03', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 2,
     title: 'Độ âm điện giảm dần trong Nhóm VIIA (F, Cl, Br)',
     question: 'Sắp xếp các nguyên tố nhóm VIIA sau theo chiều ĐỘ ÂM ĐIỆN (χ) GIẢM DẦN:',
@@ -94,7 +94,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong một nhóm A, từ trên xuống dưới số lớp electron tăng nhanh làm lực hút hạt nhân tới lớp vỏ ngoài giảm, do đó độ âm điện χ giảm dần.',
   },
   {
-    id: 'pt_04', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_04', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 2,
     title: 'Độ âm điện tăng dần trong Nhóm IA (Li, Na, K)',
     question: 'Sắp xếp các kim loại kiềm nhóm IA sau theo chiều ĐỘ ÂM ĐIỆN (χ) TĂNG DẦN:',
@@ -110,7 +110,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong nhóm IA từ K lên Li, bán kính nguyên tử thu hẹp dần giúp lực hút hạt nhân tăng lên nên độ âm điện tăng.',
   },
   {
-    id: 'pt_05', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_05', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 4,
     title: 'So sánh chéo độ âm điện qua nguyên tố trung gian (K, Na, Mg)',
     question: 'Sắp xếp 3 nguyên tố K, Na, Mg theo chiều ĐỘ ÂM ĐIỆN (χ) TĂNG DẦN (suy luận bắc cầu qua nguyên tố trung gian):',
@@ -127,7 +127,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Khi hai nguyên tố nằm chéo nhau (K và Mg), ta dùng nguyên tố cùng nhóm/cùng chu kỳ (Na) làm cầu nối: K < Na (số lớp tăng) và Na < Mg (Z⁺ tăng cùng chu kỳ) ⇒ K < Na < Mg.',
   },
   {
-    id: 'pt_06', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_06', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 5,
     title: 'So sánh chéo độ âm điện qua trung gian (P, S, O, F)',
     question: 'Sắp xếp 4 phi kim P, S, O, F theo chiều ĐỘ ÂM ĐIỆN (χ) TĂNG DẦN:',
@@ -146,7 +146,7 @@ export const DATA_PERIODIC_TREND = [
 
   // ======================== 2. BÁN KÍNH NGUYÊN TỬ (R) ========================
   {
-    id: 'pt_07', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_07', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'atomic_radius', topicName: 'Bán kính nguyên tử (R)', difficulty: 1,
     title: 'Bán kính nguyên tử giảm dần trong Chu kỳ 2 (Li, Be, C, F)',
     question: 'Sắp xếp các nguyên tố sau theo chiều BÁN KÍNH NGUYÊN TỬ (R) GIẢM DẦN:',
@@ -162,7 +162,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Cùng số lớp electron (chu kỳ 2), khi điện tích hạt nhân Z⁺ tăng lên thì lực hút tĩnh điện kéo vỏ electron vào gần hạt nhân hơn, làm bán kính R giảm dần.',
   },
   {
-    id: 'pt_08', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_08', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'atomic_radius', topicName: 'Bán kính nguyên tử (R)', difficulty: 2,
     title: 'Bán kính nguyên tử tăng dần trong Nhóm IIA (Be, Mg, Ca)',
     question: 'Sắp xếp các nguyên tố nhóm IIA sau theo chiều BÁN KÍNH NGUYÊN TỬ (R) TĂNG DẦN:',
@@ -177,7 +177,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong cùng nhóm A, yếu tố số lớp electron quyết định kích thước nguyên tử: thêm 1 lớp electron làm bán kính tăng vọt.',
   },
   {
-    id: 'pt_09', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_09', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'atomic_radius', topicName: 'Bán kính nguyên tử (R)', difficulty: 3,
     title: 'Bán kính nguyên tử tăng dần trong Chu kỳ 3 (Cl, S, Al, Na)',
     question: 'Sắp xếp các nguyên tố chu kỳ 3 sau theo chiều BÁN KÍNH NGUYÊN TỬ (R) TĂNG DẦN:',
@@ -192,7 +192,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Cl (79 pm) < S (88 pm) < Al (118 pm) < Na (190 pm) do cùng 3 lớp electron nhưng Z⁺ giảm dần.',
   },
   {
-    id: 'pt_10', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_10', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'atomic_radius', topicName: 'Bán kính nguyên tử (R)', difficulty: 4,
     title: 'So sánh chéo bán kính qua trung gian (O, S, P)',
     question: 'Sắp xếp 3 phi kim O, S, P theo chiều BÁN KÍNH NGUYÊN TỬ (R) TĂNG DẦN:',
@@ -209,7 +209,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Bắc cầu qua S: O (48 pm) < S (88 pm) < P (98 pm) — vừa giảm số lớp lên chu kỳ 2, vừa tăng Z⁺ sang phải chu kỳ 3 đều làm R nhỏ đi.',
   },
   {
-    id: 'pt_11', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_11', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'atomic_radius', topicName: 'Bán kính nguyên tử (R)', difficulty: 5,
     title: 'So sánh chéo bán kính 4 nguyên tố (C, Si, Al, Mg)',
     question: 'Sắp xếp 4 nguyên tố C, Si, Al, Mg theo chiều BÁN KÍNH NGUYÊN TỬ (R) TĂNG DẦN:',
@@ -227,7 +227,7 @@ export const DATA_PERIODIC_TREND = [
 
   // ======================== 3. TÍNH KIM LOẠI / PHI KIM ========================
   {
-    id: 'pt_12', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_12', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'metal_nonmetal', topicName: 'Tính kim loại / Phi kim', difficulty: 1,
     title: 'Tính kim loại tăng dần trong Chu kỳ 3 (Si, Al, Mg, Na)',
     question: 'Sắp xếp các nguyên tố chu kỳ 3 sau theo chiều TÍNH KIM LOẠI TĂNG DẦN:',
@@ -243,7 +243,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Tính kim loại đặc trưng bởi khả năng nhường electron: Z⁺ nhỏ và bán kính lớn giúp giữ electron ngoài cùng lỏng lẻo hơn, dễ nhường e hơn.',
   },
   {
-    id: 'pt_13', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_13', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'metal_nonmetal', topicName: 'Tính kim loại / Phi kim', difficulty: 2,
     title: 'Tính kim loại giảm dần trong Nhóm IA (K, Na, Li)',
     question: 'Sắp xếp các kim loại kiềm sau theo chiều TÍNH KIM LOẠI GIẢM DẦN:',
@@ -259,7 +259,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Từ K → Na → Li, số lớp electron giảm làm lực hút hạt nhân lên electron hóa trị tăng dần nên khả năng nhường electron giảm dần.',
   },
   {
-    id: 'pt_14', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_14', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'metal_nonmetal', topicName: 'Tính kim loại / Phi kim', difficulty: 2,
     title: 'Tính phi kim tăng dần trong Chu kỳ 3 (Si, P, S, Cl)',
     question: 'Sắp xếp các phi kim chu kỳ 3 sau theo chiều TÍNH PHI KIM TĂNG DẦN:',
@@ -275,7 +275,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Tính phi kim đặc trưng bởi khả năng nhận electron: Z⁺ lớn và R nhỏ làm lực hút hạt nhân mạnh, tăng độ âm điện và tính phi kim.',
   },
   {
-    id: 'pt_15', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_15', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'metal_nonmetal', topicName: 'Tính kim loại / Phi kim', difficulty: 3,
     title: 'Tính phi kim giảm dần trong Nhóm VIA (O, S, Se)',
     question: 'Sắp xếp các nguyên tố nhóm VIA sau theo chiều TÍNH PHI KIM GIẢM DẦN:',
@@ -290,7 +290,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong nhóm VIA, bán kính nguyên tử tăng dần từ O đến Se làm khả năng hút thêm 2 electron giảm dần → tính phi kim O > S > Se.',
   },
   {
-    id: 'pt_16', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_16', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'metal_nonmetal', topicName: 'Tính kim loại / Phi kim', difficulty: 4,
     title: 'So sánh chéo tính kim loại (Al, Mg, Na, K)',
     question: 'Sắp xếp 4 kim loại Al, Mg, Na, K theo chiều TÍNH KIM LOẠI TĂNG DẦN:',
@@ -306,7 +306,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Cả hai quy luật (giảm Z⁺ sang trái và tăng số lớp xuống dưới) đều làm tăng bán kính và giảm độ âm điện, giúp kim loại dễ nhường electron hơn: Al < Mg < Na < K.',
   },
   {
-    id: 'pt_17', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_17', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'metal_nonmetal', topicName: 'Tính kim loại / Phi kim', difficulty: 5,
     title: 'So sánh chéo tính phi kim (P, S, Cl, F)',
     question: 'Sắp xếp 4 phi kim P, S, Cl, F theo chiều TÍNH PHI KIM GIẢM DẦN:',
@@ -324,7 +324,7 @@ export const DATA_PERIODIC_TREND = [
 
   // ======================== 4. TÍNH ACID CỦA OXIDE & HYDROXIDE ========================
   {
-    id: 'pt_18', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_18', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'acid_strength', topicName: 'Tính Acid của oxide & hydroxide', difficulty: 2,
     title: 'Tính acid của hydroxide cao nhất Chu kỳ 3',
     question: 'Sắp xếp các nguyên tố chu kỳ 3 sau theo chiều TÍNH ACID của hydroxide cao nhất (H₂SiO₃, H₃PO₄, H₂SO₄, HClO₄) TĂNG DẦN:',
@@ -340,7 +340,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Từ Si → Cl, Z⁺ tăng và R giảm làm mật độ điện tích dương nguyên tử trung tâm tăng, kéo mật độ electron khỏi liên kết O–H, giúp phân li H⁺ dễ dàng hơn → tính acid tăng.',
   },
   {
-    id: 'pt_19', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_19', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'acid_strength', topicName: 'Tính Acid của oxide & hydroxide', difficulty: 2,
     title: 'Tính acid của oxide cao nhất Chu kỳ 2 (B₂O₃, CO₂, N₂O₅)',
     question: 'Sắp xếp 3 nguyên tố B, C, N theo chiều TÍNH ACID của oxide cao nhất và hydroxide tương ứng (H₃BO₃, H₂CO₃, HNO₃) TĂNG DẦN:',
@@ -356,7 +356,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong chu kỳ 2, từ B sang N tính phi kim tăng dần kéo theo tính acid của oxide (B₂O₃ < CO₂ < N₂O₅) và hydroxide tăng dần.',
   },
   {
-    id: 'pt_20', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_20', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'acid_strength', topicName: 'Tính Acid của oxide & hydroxide', difficulty: 3,
     title: 'Tính acid của hydroxide nhóm VA (H₃AsO₄, H₃PO₄, HNO₃)',
     question: 'Sắp xếp 3 nguyên tố nhóm VA (N, P, As) theo chiều TÍNH ACID của hydroxide cao nhất (HNO₃, H₃PO₄, H₃AsO₄) GIẢM DẦN:',
@@ -371,7 +371,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Từ N → P → As, bán kính nguyên tử trung tâm tăng và độ âm điện giảm (3,04 → 2,19 → 2,18), liên kết O–H phân cực yếu hơn nên tính acid giảm: HNO₃ > H₃PO₄ > H₃AsO₄.',
   },
   {
-    id: 'pt_21', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_21', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'acid_strength', topicName: 'Tính Acid của oxide & hydroxide', difficulty: 4,
     title: 'So sánh chéo tính acid (H₂SiO₃, H₃PO₄, HNO₃)',
     question: 'Sắp xếp 3 nguyên tố Si, P, N theo chiều TÍNH ACID của hydroxide cao nhất (H₂SiO₃, H₃PO₄, HNO₃) TĂNG DẦN:',
@@ -388,7 +388,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Bắc cầu qua P: H₂SiO₃ (acid yếu) < H₃PO₄ (acid trung bình) < HNO₃ (acid mạnh).',
   },
   {
-    id: 'pt_22', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_22', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'acid_strength', topicName: 'Tính Acid của oxide & hydroxide', difficulty: 5,
     title: 'So sánh tính acid cao nhất Chu kỳ 3–4 (H₃AsO₄, H₃PO₄, H₂SO₄, HClO₄)',
     question: 'Sắp xếp 4 nguyên tố As, P, S, Cl theo chiều TÍNH ACID của hydroxide cao nhất TĂNG DẦN:',
@@ -406,7 +406,7 @@ export const DATA_PERIODIC_TREND = [
 
   // ======================== 5. TÍNH BASE CỦA OXIDE & HYDROXIDE ========================
   {
-    id: 'pt_23', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_23', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'base_strength', topicName: 'Tính Base của oxide & hydroxide', difficulty: 1,
     title: 'Tính base giảm dần trong Chu kỳ 3 (NaOH, Mg(OH)₂, Al(OH)₃)',
     question: 'Sắp xếp 3 nguyên tố Na, Mg, Al theo chiều TÍNH BASE của oxide và hydroxide tương ứng (NaOH, Mg(OH)₂, Al(OH)₃) GIẢM DẦN:',
@@ -422,7 +422,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Từ Na → Al, Z⁺ tăng và R giảm làm cation Mⁿ⁺ hút O²⁻ mạnh hơn, khó phân li OH⁻ hơn → tính base giảm dần từ NaOH đến Al(OH)₃.',
   },
   {
-    id: 'pt_24', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_24', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'base_strength', topicName: 'Tính Base của oxide & hydroxide', difficulty: 2,
     title: 'Tính base tăng dần trong Nhóm IIA (Be(OH)₂, Mg(OH)₂, Ca(OH)₂)',
     question: 'Sắp xếp 3 nguyên tố nhóm IIA (Be, Mg, Ca) theo chiều TÍNH BASE của hydroxide (Be(OH)₂, Mg(OH)₂, Ca(OH)₂) TĂNG DẦN:',
@@ -438,7 +438,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Trong cùng nhóm A, từ trên xuống dưới tính kim loại tăng dẫn đến tính base của oxide và hydroxide tương ứng tăng dần.',
   },
   {
-    id: 'pt_25', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_25', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'base_strength', topicName: 'Tính Base của oxide & hydroxide', difficulty: 4,
     title: 'So sánh chéo tính base (Al(OH)₃, Mg(OH)₂, NaOH, KOH)',
     question: 'Sắp xếp 4 nguyên tố Al, Mg, Na, K theo chiều TÍNH BASE của hydroxide (Al(OH)₃, Mg(OH)₂, NaOH, KOH) TĂNG DẦN:',
@@ -454,7 +454,7 @@ export const DATA_PERIODIC_TREND = [
     coreExplanation: 'Cả lực hút hạt nhân giảm (sang trái) và bán kính tăng (xuống dưới) đều làm liên kết M–OH dễ phân li ra OH⁻ hơn → Al(OH)₃ < Mg(OH)₂ < NaOH < KOH.',
   },
   {
-    id: 'pt_26', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c1',
+    id: 'pt_26', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'base_strength', topicName: 'Tính Base của oxide & hydroxide', difficulty: 5,
     title: 'So sánh chéo tính base (Al(OH)₃, Mg(OH)₂, Ca(OH)₂)',
     question: 'Sắp xếp 3 nguyên tố Al, Mg, Ca theo chiều TÍNH BASE của hydroxide tương ứng TĂNG DẦN:',
@@ -469,5 +469,37 @@ export const DATA_PERIODIC_TREND = [
       'Cùng nhóm IIA: Mg(OH)₂ (chu kỳ 3) < Ca(OH)₂ (chu kỳ 4, base mạnh).',
     ],
     coreExplanation: 'Bắc cầu qua Mg: Al(OH)₃ < Mg(OH)₂ < Ca(OH)₂.',
+  },
+  {
+    id: 'pt_27', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
+    topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 4,
+    title: 'Độ âm điện Chu kỳ 4 (Ca, Ga, As, Br — nhảy nhóm d)',
+    question: 'Sắp xếp 4 nguyên tố chu kỳ 4 sau (lưu ý khoảng cách từ Ca Z = 20 nhóm IIA sang Ga Z = 31 nhóm IIIA là 11 đơn vị) theo chiều ĐỘ ÂM ĐIỆN (χ) TĂNG DẦN:',
+    direction: 'asc',
+    elements: ['Br', 'Ca', 'As', 'Ga'],
+    answer: ['Ca', 'Ga', 'As', 'Br'],
+    metricKey: 'electronegativity',
+    displayMode: 'element',
+    stepByStepHint: [
+      'Cùng thuộc chu kỳ 4 từ trái sang phải theo thứ tự nhóm A: IIA (Ca) → IIIA (Ga) → VA (As) → VIIA (Br).',
+      'Giữa Ca (Z = 20) và Ga (Z = 31) xen giữa 10 nguyên tố d (Sc → Zn) nên Z cách 11 đơn vị; vẫn tuân theo quy luật Z tăng → χ tăng: Ca (1,00) < Ga (1,81) < As (2,18) < Br (2,96).',
+    ],
+    coreExplanation: 'Trong chu kỳ 4, Ca (IIA) → Ga (IIIA) → As (VA) → Br (VIIA) có bán kính giảm và điện tích hạt nhân tăng khiến độ âm điện tăng đều từ 1,00 lên 2,96.',
+  },
+  {
+    id: 'pt_28', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
+    topicId: 'acid_strength', topicName: 'Tính Acid của oxide & hydroxide', difficulty: 5,
+    title: 'So sánh tính acid hydroxide cao nhất (H₃AsO₄, H₂SeO₄, H₂SO₄, HClO₄)',
+    question: 'Sắp xếp 4 nguyên tố As, Se, S, Cl theo chiều TÍNH ACID của hydroxide cao nhất (As: H₃AsO₄; Se: H₂SeO₄; S: H₂SO₄; Cl: HClO₄) TĂNG DẦN:',
+    direction: 'asc',
+    elements: ['Cl', 'As', 'S', 'Se'],
+    answer: ['As', 'Se', 'S', 'Cl'],
+    metricKey: 'acidBase',
+    displayMode: 'oxide_hydroxide',
+    stepByStepHint: [
+      'Dùng quy luật cả Chu kỳ lẫn Nhóm A: trong cùng chu kỳ 4, H₃AsO₄ (VA) < H₂SeO₄ (VIA).',
+      'Trong cùng nhóm VIA từ dưới lên trên, tính phi kim tăng: H₂SeO₄ (CK 4) < H₂SO₄ (CK 3); trong chu kỳ 3: H₂SO₄ < HClO₄.',
+    ],
+    coreExplanation: 'Kết hợp cả chu kỳ (trái → phải tăng) và nhóm A (dưới → trên tăng): H₃AsO₄ < H₂SeO₄ < H₂SO₄ < HClO₄.',
   },
 ];

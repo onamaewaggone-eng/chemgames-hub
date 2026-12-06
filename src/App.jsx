@@ -4,7 +4,16 @@ import {
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
   Printer, ClipboardList, BookOpen,
 } from './components/Icons';
-import { ALL_DATA, GAMES, GRADE_FILTERS, findLessonById, sortItemsByCurriculum } from './data';
+import {
+  ALL_DATA,
+  GAMES,
+  GRADE_FILTERS,
+  findLessonById,
+  sortItemsByCurriculum,
+  sortGamesByCurriculum,
+  getGameCurriculumProgress,
+  getGameDisplayShort,
+} from './data';
 import { playSound } from './utils/helpers';
 import {
   resolveAccessState,
@@ -22,7 +31,7 @@ import WorksheetPrintModal from './components/WorksheetPrintModal';
 import UserGuideModal from './components/UserGuideModal';
 import { WorksheetProvider, useActiveWorksheetItems } from './utils/worksheetContext';
 
-// Lazy load 14 trò chơi để giảm kích thước bundle khởi đầu
+// Lazy load 16 trò chơi để giảm kích thước bundle khởi đầu
 const LewisGame = lazy(() => import('./components/games/LewisGame'));
 const BalanceGame = lazy(() => import('./components/games/BalanceGame'));
 const IRGame = lazy(() => import('./components/games/IRGame'));
@@ -37,6 +46,8 @@ const ElectroEqGame = lazy(() => import('./components/games/ElectroEqGame'));
 const MoleGame = lazy(() => import('./components/games/MoleGame/MoleGame'));
 const MetalGame = lazy(() => import('./components/games/MetalGame/MetalGame'));
 const PeriodicTrendGame = lazy(() => import('./components/games/PeriodicTrendGame/PeriodicTrendGame'));
+const IntermolecularGame = lazy(() => import('./components/games/IntermolecularGame'));
+const ThermoKineticsGame = lazy(() => import('./components/games/ThermoKineticsGame'));
 
 function getInitialParam(key, fallback, allowed) {
   if (typeof window === 'undefined') return fallback;
@@ -346,24 +357,36 @@ function AppShell({ initialAccess = null }) {
     return map;
   }, [filteredByGame]);
 
-  // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp hoặc bị khóa lớp; nếu đang ở link giao bài chỉ giữ đúng game đó
+  // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp hoặc bị khóa lớp, đồng thời sắp xếp theo đúng trình tự chương học SGK KNTT của khối lớp đó
   const visibleGames = useMemo(() => {
     if (accessState.isScopedStudent && accessState.allowedGame) {
       return GAMES.filter(g => g.id === accessState.allowedGame);
     }
-    if (lockedGradeNum === null && gradeFilter === 'all') return GAMES;
-    return GAMES.filter(g => (gameCounts[g.id] || 0) > 0);
-  }, [gradeFilter, gameCounts, lockedGradeNum, accessState.isScopedStudent, accessState.allowedGame]);
-
-  // Tên hiển thị động cho Game 11 theo khối lớp đang chọn
-  const getGameShortLabel = (g) => {
-    if (g.id === 'electro_eq') {
-      if (gradeFilter === '11') return '11. Cân bằng & pH';
-      if (gradeFilter === '12') return '11. Pin, Điện phân & Phức';
-      return '11. Cân bằng & Pin';
+    if (lockedGradeNum === null && gradeFilter === 'all') {
+      return sortGamesByCurriculum(GAMES, allowedItems, 'all');
     }
-    return g.short;
-  };
+    const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
+    const available = GAMES.filter(g => (gameCounts[g.id] || 0) > 0);
+    return sortGamesByCurriculum(available, allowedItems, activeGrade);
+  }, [gradeFilter, gameCounts, lockedGradeNum, accessState.isScopedStudent, accessState.allowedGame, allowedItems]);
+
+  const gradeProgressMap = useMemo(() => {
+    const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
+    if (activeGrade === 'all') return {};
+    const map = {};
+    visibleGames.forEach(g => {
+      map[g.id] = getGameCurriculumProgress(g.id, allowedItems, activeGrade);
+    });
+    return map;
+  }, [visibleGames, allowedItems, gradeFilter, lockedGradeNum]);
+
+  const currentDisplayNum = useMemo(() => {
+    const idx = visibleGames.findIndex(g => g.id === activeGame);
+    return idx >= 0 ? idx + 1 : 0;
+  }, [visibleGames, activeGame]);
+
+  // Tên hiển thị động đánh số liên tục 1 → N từ trên xuống dưới theo khối lớp đang chọn
+  const getGameShortLabel = (g, displayNum) => getGameDisplayShort(g, displayNum ?? g.num, gradeFilter);
 
   const getGameTitle = (g) => {
     if (!g) return '';
@@ -586,7 +609,7 @@ function AppShell({ initialAccess = null }) {
             : `Trò chơi ${getGradeLabel(gradeFilter)} (${visibleGames.length})`}
         </div>
 
-        {visibleGames.map(g => {
+        {visibleGames.map((g, idx) => {
           const Icon = g.icon;
           const count = gameCounts[g.id] || 0;
           const isActive = activeGame === g.id;
@@ -602,7 +625,7 @@ function AppShell({ initialAccess = null }) {
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{getGameShortLabel(g)}</span>
+                <span className="truncate">{getGameShortLabel(g, idx + 1)}</span>
                 {g.badgeTag && (
                   <span className={`text-[9px] px-1 py-0.5 rounded font-extrabold shrink-0 ${
                     isActive ? 'bg-white/20 text-white' : 'bg-amber-400/20 text-amber-300'
@@ -666,7 +689,9 @@ function AppShell({ initialAccess = null }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-sm sm:text-base text-[#1B263B] truncate">
-                  {activeGame === 'home' ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học' : getGameTitle(currentGameMeta)}
+                  {activeGame === 'home'
+                    ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học'
+                    : `${currentDisplayNum > 0 ? `${currentDisplayNum}. ` : ''}${getGameTitle(currentGameMeta)}`}
                 </h1>
                 {currentGameMeta?.badgeTag && (
                   <span className="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md border border-amber-200">
@@ -920,9 +945,10 @@ function AppShell({ initialAccess = null }) {
 
               {/* Lưới các trò chơi khả dụng */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                {visibleGames.map(g => {
+                {visibleGames.map((g, idx) => {
                   const Icon = g.icon;
                   const count = gameCounts[g.id] || 0;
+                  const displayNum = idx + 1;
                   return (
                     <div
                       key={g.id}
@@ -947,8 +973,10 @@ function AppShell({ initialAccess = null }) {
                         </div>
 
                         <div>
-                          <div className="text-[11px] font-bold text-[#E84A27] uppercase">{g.levelTag}</div>
-                          <h3 className="font-extrabold text-base text-[#1B263B] mt-0.5">{g.num}. {getGameTitle(g)}</h3>
+                          <div className="text-[11px] font-bold text-[#E84A27] uppercase">
+                            {gradeProgressMap[g.id]?.earliestChapterLabel || g.levelTag}
+                          </div>
+                          <h3 className="font-extrabold text-base text-[#1B263B] mt-0.5">{displayNum}. {getGameTitle(g)}</h3>
                           <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{g.desc}</p>
                         </div>
                       </div>
@@ -1022,6 +1050,12 @@ function AppShell({ initialAccess = null }) {
                 )}
                 {activeGame === 'periodic_trend' && (
                   <PeriodicTrendGame items={filteredByGame.periodic_trend} {...commonGameProps} />
+                )}
+                {activeGame === 'intermolecular' && (
+                  <IntermolecularGame items={filteredByGame.intermolecular} {...commonGameProps} />
+                )}
+                {activeGame === 'thermo_kinetics' && (
+                  <ThermoKineticsGame items={filteredByGame.thermo_kinetics} {...commonGameProps} />
                 )}
               </Suspense>
             </ErrorBoundary>

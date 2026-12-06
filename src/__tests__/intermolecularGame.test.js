@@ -1,0 +1,397 @@
+import { describe, it, expect } from 'vitest';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  ALL_DATA,
+  GAMES,
+  DATA_GRADE_10,
+  DATA_LEWIS,
+  DATA_HYBRIDIZATION,
+  DATA_INTERMOLECULAR,
+} from '../data';
+import IntermolecularGame, {
+  IntermolecularTheoryPanel,
+  evaluateIntermolecularAnswer,
+  parseShortAnswerNumber,
+} from '../components/games/IntermolecularGame';
+import WorksheetPrintModal, { formatWorksheetQuestion } from '../components/WorksheetPrintModal';
+import UserGuideModal from '../components/UserGuideModal';
+import BondComparisonPanel from '../components/games/BondComparisonPanel';
+import PhaseBreakDiagram, { PHASE_BREAK_KEYS } from '../components/shared/PhaseBreakDiagram';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const readText = (relPath) => readFileSync(resolve(ROOT, relPath), 'utf8');
+const LATEX_RE = /\\frac|\\rightarrow|\\text|\$(?!\{)[^$\n]+\$/;
+
+describe('PHẦN 1: Game 15 — IntermolecularGame & DATA_INTERMOLECULAR', () => {
+  it('đăng ký đúng Game LK Hydrogen & van der Waals trong GAMES, ALL_DATA, có đủ 4 dạng bài và 0 LaTeX', () => {
+    expect(GAMES).toHaveLength(16);
+    const meta = GAMES.find((g) => g.id === 'intermolecular');
+    expect(meta).toBeDefined();
+    expect(meta.num).toBe(11);
+    expect(meta.grades).toEqual([10]);
+
+    const orders = DATA_INTERMOLECULAR.filter((x) => x.mode === 'order');
+    const choices = DATA_INTERMOLECULAR.filter((x) => x.mode === 'choice');
+    const tfs = DATA_INTERMOLECULAR.filter((x) => x.mode === 'true_false');
+    const shorts = DATA_INTERMOLECULAR.filter((x) => x.mode === 'short_answer');
+
+    expect(orders.length).toBeGreaterThanOrEqual(10);
+    expect(choices.length).toBeGreaterThanOrEqual(15);
+    expect(tfs.length).toBeGreaterThanOrEqual(6);
+    expect(shorts.length).toBeGreaterThanOrEqual(8);
+
+    // Đủ 4 dạng xuất hiện trong ALL_DATA
+    expect(ALL_DATA.filter((x) => x.gameId === 'intermolecular').length).toBe(DATA_INTERMOLECULAR.length);
+
+    for (const stItem of tfs) {
+      expect(stItem.statements).toHaveLength(4);
+      expect(stItem.statements.map((s) => s.id)).toEqual(['a', 'b', 'c', 'd']);
+    }
+
+    for (const item of DATA_INTERMOLECULAR) {
+      expect(item.grade).toBe(10);
+      expect(item.chapterId).toBe('k10_c3');
+      expect(item.lesson).toBe('k10_b11');
+      expect(Number.isInteger(item.difficulty)).toBe(true);
+      expect(JSON.stringify(item)).not.toMatch(LATEX_RE);
+    }
+  });
+
+  it('evaluateIntermolecularAnswer chấm chính xác cả 4 dạng bài (Sắp xếp, Trắc nghiệm, Đúng/Sai 4 ý, Trả lời ngắn)', () => {
+    // 1. Sắp xếp nhiệt độ sôi & nóng chảy (bẫy HCl < HBr < HF < HI)
+    const mpTrap = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sort_04');
+    expect(mpTrap.answer).toEqual(['HCl', 'HBr', 'HF', 'HI']);
+    expect(evaluateIntermolecularAnswer(mpTrap, ['HCl', 'HBr', 'HF', 'HI']).ok).toBe(true);
+    expect(evaluateIntermolecularAnswer(mpTrap, ['HCl', 'HBr', 'HI', 'HF']).ok).toBe(false);
+    expect(evaluateIntermolecularAnswer(mpTrap, ['HI', 'HF', 'HBr', 'HCl'])).toMatchObject({ ok: false, isReversed: true });
+    expect(evaluateIntermolecularAnswer(mpTrap, ['HCl']).incomplete).toBe(true);
+
+    // 2. Trắc nghiệm nhiều lựa chọn
+    const mc = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_03');
+    expect(evaluateIntermolecularAnswer(mc, { chosen: { isCorrect: true } }).ok).toBe(true);
+    expect(evaluateIntermolecularAnswer(mc, { chosen: { isCorrect: false } }).ok).toBe(false);
+
+    // 3. Đúng / Sai 4 ý chuẩn 2025
+    const tf = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_tf_01');
+    expect(evaluateIntermolecularAnswer(tf, { a: true, b: true, c: true }).incomplete).toBe(true);
+    expect(evaluateIntermolecularAnswer(tf, { a: true, b: true, c: true, d: false })).toMatchObject({ ok: true, correctCount: 4 });
+    expect(evaluateIntermolecularAnswer(tf, { a: true, b: true, c: true, d: true })).toMatchObject({ ok: false, correctCount: 3 });
+
+    // 4. Trả lời ngắn (hỗ trợ cả dấu trừ Unicode và dấu phẩy)
+    expect(parseShortAnswerNumber('−88')).toBe(-88);
+    expect(parseShortAnswerNumber(' -42,0 ')).toBe(-42);
+    const saCount = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sa_01');
+    const saEthane = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sa_07');
+    expect(evaluateIntermolecularAnswer(saCount, '3').ok).toBe(true);
+    expect(evaluateIntermolecularAnswer(saCount, '4').ok).toBe(false);
+    expect(evaluateIntermolecularAnswer(saEthane, '-88').ok).toBe(true);
+  });
+
+  it('không lộ đáp án ở chế độ học sinh và hỗ trợ Teacher Mode + QuickCustomQuestionBar', () => {
+    const firstOrder = [DATA_INTERMOLECULAR.find((x) => x.id === 'inter_sort_01')];
+    const studentHtml = renderToStaticMarkup(
+      React.createElement(IntermolecularGame, {
+        items: firstOrder,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        isTeacher: false,
+        globalStreak: 0,
+        onResetFilter: () => {},
+      }),
+    );
+
+    expect(studentHtml).toContain('data-testid="inter-tab-practice"');
+    expect(studentHtml).toContain('data-testid="inter-tab-theory"');
+    expect(studentHtml).toContain('data-testid="inter-check-btn"');
+    expect(studentHtml).toContain('data-testid="inter-reset-btn"');
+    expect(studentHtml).toContain('data-testid="inter-hint-btn"');
+    expect(studentHtml).not.toContain('data-testid="inter-solve-btn"');
+    expect(studentHtml).not.toContain('data-testid="inter-xray-table"');
+    expect(studentHtml).not.toContain('-161,6 °C');
+    expect(studentHtml).not.toContain('data-testid="quick-custom-open-btn"');
+
+    const teacherHtml = renderToStaticMarkup(
+      React.createElement(IntermolecularGame, {
+        items: DATA_INTERMOLECULAR,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: true,
+        isTeacher: true,
+        globalStreak: 0,
+        onResetFilter: () => {},
+      }),
+    );
+    expect(teacherHtml).toContain('data-testid="inter-solve-btn"');
+    expect(teacherHtml).toContain('data-testid="quick-custom-open-btn"');
+    expect(teacherHtml).not.toMatch(LATEX_RE);
+  });
+
+  it('hoạt động đầy đủ với WorksheetPrintModal trên tất cả 4 dạng bài', () => {
+    for (const item of DATA_INTERMOLECULAR) {
+      const q = formatWorksheetQuestion(item);
+      expect(q.id).toBe(item.id);
+      expect(q.promptText.trim().length).toBeGreaterThan(5);
+      expect(q.answerText.trim().length).toBeGreaterThan(0);
+      expect(q.promptText).not.toMatch(LATEX_RE);
+      expect(q.answerText).not.toMatch(LATEX_RE);
+    }
+
+    const printHtml = renderToStaticMarkup(
+      React.createElement(WorksheetPrintModal, {
+        open: true,
+        onClose: () => {},
+        items: [
+          DATA_INTERMOLECULAR.find((x) => x.mode === 'order'),
+          DATA_INTERMOLECULAR.find((x) => x.mode === 'choice'),
+          DATA_INTERMOLECULAR.find((x) => x.mode === 'true_false'),
+          DATA_INTERMOLECULAR.find((x) => x.mode === 'short_answer'),
+        ],
+        gameTitle: 'LK Hydrogen & van der Waals',
+        gradeLabel: 'Lớp 10',
+      }),
+    );
+    expect(printHtml).toContain('PHIẾU BÀI TẬP HÓA HỌC');
+    expect(printHtml).not.toMatch(LATEX_RE);
+  });
+});
+
+describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hướng dẫn 16 trò chơi', () => {
+  it('DrillGame bổ sung đầy đủ các câu Chương 3 còn thiếu (Octet, Mạng ion NaCl, t° nc ion, Độ phân cực, Độ dài & E_b)', () => {
+    const addedIds = [
+      'drl_10_34', 'drl_10_35', 'drl_10_36', 'drl_10_37', 'drl_10_38',
+      'drl_10_39', 'drl_10_40', 'drl_10_41', 'drl_10_42', 'drl_10_43', 'drl_10_44',
+    ];
+    for (const id of addedIds) {
+      const it = DATA_GRADE_10.find((q) => q.id === id);
+      expect(it, `Thiếu câu ${id}`).toBeDefined();
+      expect(it.gameId).toBe('drill');
+      expect(it.chapterId).toBe('k10_c3');
+      expect(it.misconception.length).toBeGreaterThan(15);
+    }
+  });
+
+  it('LewisGame có đủ CS₂, SO₃, SCl₂, HClO₄, NaClO, Na₂O₂ & HybridizationGame có CS₂, SO₃, CCl₄', () => {
+    const lewisFormulas = DATA_LEWIS.map((m) => m.formula);
+    for (const f of ['CS₂', 'SO₃', 'SCl₂', 'HClO₄', 'NaClO', 'Na₂O₂']) {
+      expect(lewisFormulas, `DATA_LEWIS thiếu ${f}`).toContain(f);
+    }
+
+    const hybFormulas = DATA_HYBRIDIZATION.map((h) => h.formula);
+    for (const f of ['CS₂', 'SO₃', 'CCl₄']) {
+      expect(hybFormulas, `DATA_HYBRIDIZATION thiếu ${f}`).toContain(f);
+    }
+  });
+
+  it('UserGuideModal và HDSD.md cập nhật đồng bộ 16 trò chơi', () => {
+    const hdsd = readText('HDSD.md');
+    expect(hdsd).toContain('16 trò chơi');
+    expect(hdsd).toContain('LK Hydrogen & van der Waals');
+    expect(hdsd).toContain('Năng lượng & Tốc độ PƯ');
+
+    const guideHtml = renderToStaticMarkup(
+      React.createElement(UserGuideModal, { open: true, onClose: () => {}, isTeacher: true }),
+    );
+    expect(guideHtml).toContain('16 trò chơi');
+    expect(guideHtml).toContain('LK Hydrogen &amp; van der Waals');
+    expect(guideHtml).toContain('Năng lượng &amp; Tốc độ PƯ');
+  });
+
+  it('PhaseBreakDiagram hiển thị đủ 5 chất (MgO, MgF₂, NaCl, H₂O, CH₄) với quy ước 🔒 Không bị đứt, ✂️ Đứt khi nóng chảy/sôi và đồng bộ BondComparisonPanel + IntermolecularGame', () => {
+    expect(PHASE_BREAK_KEYS).toEqual(['MgO', 'MgF₂', 'NaCl', 'H₂O', 'CH₄']);
+
+    const htmlByKey = {};
+    for (const key of PHASE_BREAK_KEYS) {
+      const html = renderToStaticMarkup(
+        React.createElement(PhaseBreakDiagram, { formula: key, onSelectFormula: () => {} }),
+      );
+      htmlByKey[key] = html;
+      expect(html).toContain('data-testid="phase-break-diagram"');
+      expect(html).toContain('🔒 Nét liền đậm: LK CHT Không bị đứt');
+      expect(html).toContain('✂️ Vị trí bị cắt khi nóng chảy/sôi');
+      expect(html).toContain('#E84A27');
+      expect(html).not.toMatch(LATEX_RE);
+    }
+
+    // Chống tràn mép phải + đồng bộ từ ngữ nét nối lực hút (không còn 'mũi tên')
+    expect(htmlByKey['MgO']).toContain('flex-wrap gap-2');
+    for (const k of ['MgO', 'MgF₂', 'NaCl']) {
+      expect(htmlByKey[k]).not.toContain('mũi tên');
+      expect(htmlByKey[k]).toContain('nét nối lực hút');
+    }
+
+    // Lưới ion MgO, MgF₂, NaCl có độ dày đường lực hút & bán kính khác nhau chuẩn Coulomb
+    expect(htmlByKey['MgO']).toContain('data-testid="phase-break-svg-MgO"');
+    expect(htmlByKey['MgO']).toContain('stroke-width="5.5"');
+    expect(htmlByKey['MgO']).toContain('r="16"');
+    expect(htmlByKey['MgO']).toContain('r="24"');
+    expect(htmlByKey['MgF₂']).toContain('data-testid="phase-break-svg-MgF2"');
+    expect(htmlByKey['MgF₂']).toContain('stroke-width="3.4"');
+    expect(htmlByKey['MgF₂']).toContain('r="22"');
+    expect(htmlByKey['MgF₂']).toContain('r = 72 pm');
+    expect(htmlByKey['NaCl']).toContain('data-testid="phase-break-svg-NaCl"');
+    expect(htmlByKey['NaCl']).toContain('stroke-width="1.9"');
+    expect(htmlByKey['NaCl']).toContain('r="20"');
+    expect(htmlByKey['NaCl']).toContain('r="29"');
+
+    // H₂O: chỉ cắt nét chấm ··· LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và chú thích nóng chảy/sôi
+    expect(htmlByKey['H₂O']).toContain('data-testid="phase-break-svg-H2O"');
+    expect(htmlByKey['H₂O']).toContain('🔒 O–H Không bị đứt');
+    expect(htmlByKey['H₂O']).toContain('δ⁺');
+    expect(htmlByKey['H₂O']).toContain('δ⁻');
+    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét chấm ··· Liên kết Hydrogen.');
+    expect(htmlByKey['H₂O']).toContain('Nét chấm ··· (LK Hydrogen)');
+
+    // CH₄: chỉ cắt lực van der Waals ~~~ mờ, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
+    expect(htmlByKey['CH₄']).toContain('data-testid="phase-break-svg-CH4"');
+    expect(htmlByKey['CH₄']).toContain('🔒 C–H Không bị đứt');
+    expect(htmlByKey['CH₄']).toContain('~~~ Tương tác van der Waals (rất yếu)');
+    expect(htmlByKey['CH₄']).toContain('lưỡng cực tạm thời (δ⁺/δ⁻)');
+
+    // Rà soát các câu đếm 4 kiểu LK hydrogen (H₂O + HF, NH₃ + H₂O, CH₃OH + H₂O)
+    for (const saId of ['inter_sa_03', 'inter_sa_04', 'inter_sa_05']) {
+      const qItem = DATA_INTERMOLECULAR.find((q) => q.id === saId);
+      expect(qItem).toBeTruthy();
+      expect(qItem.question).toMatch(/hỗn hợp.*gồm/);
+      expect(qItem.coreExplanation).toContain('2 kiểu cùng loại');
+      expect(qItem.coreExplanation).toContain('2 kiểu khác loại');
+    }
+
+    // Tích hợp trong Tab 2 của BondComparisonPanel (Minh họa & t°s, t°nc của LewisGame — Click-to-Expand)
+    const bondTabCompact = renderToStaticMarkup(
+      React.createElement(BondComparisonPanel, { subTab: 'mgo' }),
+    );
+    expect(bondTabCompact).toContain('data-testid="phase-break-diagram"');
+    expect(bondTabCompact).toContain('data-testid="mgo-bar-MgO"');
+    expect(bondTabCompact).toContain('data-testid="phase-break-svg-MgO"');
+    expect(bondTabCompact).toContain('data-testid="mgo-detail-toggle"');
+    expect(bondTabCompact).not.toContain('data-testid="mgo-detail-panel"');
+
+    const bondTabExpanded = renderToStaticMarkup(
+      React.createElement(BondComparisonPanel, { subTab: 'mgo', initialDetailOpen: true }),
+    );
+    expect(bondTabExpanded).toContain('data-testid="mgo-detail-panel"');
+    expect(bondTabExpanded).toContain('So sánh Điện tích: MgO vs MgF₂');
+    expect(bondTabExpanded).toContain('NaF (993 °C) &gt; NaCl (801 °C) &gt; NaBr (747 °C) &gt; NaI (661 °C)');
+    expect(bondTabExpanded).not.toMatch(LATEX_RE);
+
+    // Tích hợp trong Tab Lý thuyết của IntermolecularGame
+    const interSrc = readText('src/components/games/IntermolecularGame.jsx');
+    expect(interSrc).toContain('PhaseBreakDiagram');
+    expect(interSrc).toContain('activeBreakFormula');
+  });
+
+  it('IntermolecularTheoryPanel thu gọn mặc định theo Click-to-Expand và giữ đủ thông số thực nghiệm, CTCT SVG & 0 LaTeX khi mở rộng', () => {
+    const renderTheory = (initialExpanded = {}) =>
+      renderToStaticMarkup(
+        React.createElement(IntermolecularTheoryPanel, {
+          onStartPractice: () => {},
+          soundEnabled: false,
+          initialExpanded,
+        }),
+      );
+
+    // 1. Mặc định thu gọn: chỉ hiện tiêu đề, tóm tắt gọn & các nút mở rộng + PhaseBreakDiagram
+    const compactHtml = renderTheory();
+    expect(compactHtml).toContain('data-testid="inter-theory-panel"');
+    expect(compactHtml).toContain('data-testid="phase-break-diagram"');
+    expect(compactHtml).toContain('data-testid="toggle-cond-trap"');
+    expect(compactHtml).toContain('data-testid="toggle-water-net"');
+    expect(compactHtml).toContain('data-testid="chip-hbond-example-dimer"');
+    expect(compactHtml).toContain('data-testid="chip-ethanol-pair-best"');
+    expect(compactHtml).toContain('data-testid="chip-vdw_area"');
+    expect(compactHtml).toContain('data-testid="bond-tier-btn-1"');
+    expect(compactHtml).toContain('data-testid="toggle-ref-tables"');
+    expect(compactHtml).not.toContain('data-testid="detail-cond-trap"');
+    expect(compactHtml).not.toContain('data-testid="detail-water-net"');
+    expect(compactHtml).not.toContain('data-testid="ref-tables-content"');
+    expect(compactHtml).not.toMatch(LATEX_RE);
+
+    // 2. Mở rộng Mục 1 Thẻ 1 (Điều kiện & Bẫy HCl + SVG bán kính N vs Cl) & Thẻ 2 (4 LK H + D nước đá)
+    const condAndWaterHtml = renderTheory({ condTrap: true, waterNet: true });
+    expect(condAndWaterHtml).toContain('data-testid="svg-hcl-trap-radius"');
+    expect(condAndWaterHtml).toContain('data-testid="svg-h2o-tetrahedral"');
+    for (const token of [
+      'χ(F) = 3,98 (r = 72 pm)',
+      'χ(O) = 3,44 (r = 73 pm)',
+      'χ(N) = 3,04 (r = 75 pm)',
+      'χ(H) = 2,20',
+      'χ(Cl) = 3,16',
+      'r(Cl) = 100 pm',
+      '-85 °C',
+      '-33,4 °C',
+      'D(nước đá) = 0,92 g/cm³',
+      'D(nước lỏng, 4 °C) = 1,00 g/cm³',
+      '~9%',
+    ]) {
+      expect(condAndWaterHtml, `Thiếu Mục 1 Thẻ 1–2: ${token}`).toContain(token);
+    }
+    expect(condAndWaterHtml).not.toMatch(LATEX_RE);
+
+    // 3. Mở rộng Thẻ 3: Dimer CH₃COOH (118 °C), Ethylene glycol (197 °C), DNA (A-T / G-C) + CTCT SVG riêng
+    for (const [id, testId, expectedText] of [
+      ['dimer', 'svg-ch3cooh-dimer', '118 °C'],
+      ['glycol', 'svg-glycol-intramol', '197 °C'],
+      ['dna', 'svg-dna-pairs', '3 liên kết hydrogen'],
+    ]) {
+      const h = renderTheory({ exampleId: id });
+      expect(h).toContain(`data-testid="${testId}"`);
+      expect(h).toContain(expectedText);
+      expect(h).not.toMatch(LATEX_RE);
+    }
+
+    // 4. Mở rộng Thẻ 4: 4 kiểu C₂H₅OH / H₂O kèm CTCT SVG từng cặp & giải thích đẩy e
+    for (const pairId of ['best', 'weakest', 'ww', 'cc']) {
+      const h = renderTheory({ ethanolPairId: pairId });
+      expect(h).toContain(`data-testid="svg-c2h5oh-pair-${pairId}"`);
+      expect(h).toContain('đẩy electron');
+      expect(h).toContain('H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)');
+      expect(h).toContain('H(cồn, δ⁺ nhỏ)···O(nước, δ⁻ nhỏ hơn)');
+      expect(h).not.toMatch(LATEX_RE);
+    }
+
+    // 5. Mở rộng Mục 2: 3 tab van der Waals (↑ M & e, CTCT pentane vs neopentane, 2 bẫy nâng cao)
+    const vdwMassHtml = renderTheory({ vdwTabId: 'vdw_mass' });
+    expect(vdwMassHtml).toContain('-188 °C');
+    expect(vdwMassHtml).toContain('185 °C');
+    expect(vdwMassHtml).toContain('-269 °C');
+    expect(vdwMassHtml).toContain('-62 °C');
+
+    const vdwAreaHtml = renderTheory({ vdwTabId: 'vdw_area' });
+    expect(vdwAreaHtml).toContain('data-testid="svg-pentane-neopentane"');
+    expect(vdwAreaHtml).toContain('pentane');
+    expect(vdwAreaHtml).toContain('36 °C');
+    expect(vdwAreaHtml).toContain('9,5 °C');
+    expect(vdwAreaHtml).toContain('butane (-0,5 °C)');
+    expect(vdwAreaHtml).toContain('isobutane (-11,7 °C)');
+
+    const vdwTrapsHtml = renderTheory({ vdwTabId: 'vdw_traps' });
+    expect(vdwTrapsHtml).toContain('data-testid="svg-vdw-traps"');
+    expect(vdwTrapsHtml).toContain('76,8 °C');
+    expect(vdwTrapsHtml).toContain('61,2 °C');
+    expect(vdwTrapsHtml).toContain('-78,3 °C');
+    expect(vdwTrapsHtml).toContain('-89 °C');
+
+    // 6. Mở rộng Mục 3: 4 thanh thang độ bền & bảng tra cứu thực nghiệm
+    for (const rank of [1, 2, 3, 4]) {
+      const h = renderTheory({ bondRank: rank });
+      expect(h).toContain(`data-testid="bond-tier-detail-${rank}"`);
+    }
+    const tablesHtml = renderTheory({ bondRank: 2, refTables: true });
+    expect(tablesHtml).toContain('data-testid="ref-tables-content"');
+    expect(tablesHtml).toContain('~600–4000 kJ/mol');
+    expect(tablesHtml).toContain('~150–950 kJ/mol');
+    expect(tablesHtml).toContain('~10–40 kJ/mol');
+    expect(tablesHtml).toContain('~1–10 kJ/mol');
+    expect(tablesHtml).toContain('464 kJ/mol');
+    expect(tablesHtml).toContain('945 kJ/mol');
+    expect(tablesHtml).toContain('801 °C');
+    expect(tablesHtml).toContain('2852 °C');
+    expect(tablesHtml).toContain('-162 °C');
+  });
+});

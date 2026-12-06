@@ -6,9 +6,9 @@ import { getBondOrder } from '../utils/helpers';
 import { ATOM_LIMITS, getAtomQuota, validateBondQuota, fitSampleToCanvas } from '../components/games/LewisGame';
 
 describe('DATA_LEWIS & LewisGame core logic', () => {
-  it('có đủ 53 chất không trùng lặp id hoặc formula, phân đúng 4 nhóm lọc và đủ cấu hình e cho 15 nguyên tố', () => {
+  it('có đủ 57 chất không trùng lặp id hoặc formula, phân đúng 4 nhóm lọc và đủ cấu hình e cho 15 nguyên tố', () => {
     expect(LEWIS_FILTER_TABS.map((t) => t.id)).toEqual(['all', 'single', 'multiple', 'dative', 'ionic']);
-    expect(DATA_LEWIS.length).toBe(53);
+    expect(DATA_LEWIS.length).toBe(57);
 
     const requiredElements = ['H', 'Na', 'K', 'Mg', 'Ca', 'Al', 'C', 'N', 'O', 'P', 'S', 'F', 'Cl', 'Br', 'I'];
     for (const el of requiredElements) {
@@ -34,14 +34,14 @@ describe('DATA_LEWIS & LewisGame core logic', () => {
       }
     }
     expect(groupCounts).toEqual({
-      single: 18,
+      single: 19,
       multiple: 8,
-      dative: 12,
-      ionic: 15,
+      dative: 13,
+      ionic: 17,
     });
   });
 
-  it('toàn bộ 53 đáp án mẫu đều khớp số nguyên tử, tổng e hóa trị và pass validate ở cả 3 chế độ (electron, lewis, ctct)', () => {
+  it('toàn bộ 57 đáp án mẫu đều khớp số nguyên tử, tổng e hóa trị và pass validate ở cả 3 chế độ (electron, lewis, ctct)', () => {
     for (const item of DATA_LEWIS) {
       const sample = item.isSalt ? item.sample('ion') : item.sample();
       const counts = {};
@@ -110,7 +110,7 @@ describe('DATA_LEWIS & LewisGame core logic', () => {
 
   it('mọi chất thuộc nhóm LK ion & Muối đều có cấu hình notebookMeta và nằm chính giữa khung vẽ qua fitSampleToCanvas', () => {
     const ionics = DATA_LEWIS.filter((m) => m.bondGroup === 'ionic');
-    expect(ionics.length).toBe(15);
+    expect(ionics.length).toBe(17);
     const canvasRect = { width: 820, height: 435 };
     for (const item of ionics) {
       expect(item.notebookMeta).toBeTruthy();
@@ -130,9 +130,9 @@ describe('DATA_LEWIS & LewisGame core logic', () => {
     }
   });
 
-  it('toàn bộ 8 muối có gốc acid có số tia điện ion (⚡) bằng đúng tổng điện tích dương của cation và nối kín mọi O⁻ (đồng thời hỗ trợ CTCT Octet quy ước)', () => {
+  it('toàn bộ 10 muối & peroxide có gốc/cầu anion có số tia điện ion (⚡) bằng đúng tổng điện tích dương của cation và nối kín mọi O⁻ (đồng thời hỗ trợ CTCT Octet quy ước)', () => {
     const salts = DATA_LEWIS.filter((m) => m.isSalt);
-    expect(salts.length).toBe(8);
+    expect(salts.length).toBe(10);
 
     const expectedSparkByFormula = {
       'NaNO₃': 1,
@@ -143,6 +143,8 @@ describe('DATA_LEWIS & LewisGame core logic', () => {
       'Na₃PO₄': 3,
       'Na₂CO₃': 2,
       'CaCO₃': 2,
+      NaClO: 1,
+      'Na₂O₂': 2,
     };
 
     for (const salt of salts) {

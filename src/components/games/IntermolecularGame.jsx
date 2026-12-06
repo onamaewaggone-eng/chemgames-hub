@@ -1,0 +1,1458 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Check,
+  ArrowRight,
+  RotateCcw,
+  Filter,
+  Sparkles,
+  BookOpen,
+  Eye,
+  Lightbulb,
+  AlertTriangle,
+  CheckCircle2,
+  Flame,
+  Zap,
+} from '../Icons';
+import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
+import {
+  HclTrapRadiusSvg,
+  WaterTetrahedralSvg,
+  StructureExampleSvg,
+  EthanolWaterPairSvg,
+  PentaneVsNeopentaneSvg,
+  VanDerWaalsTrapsSvg,
+} from './IntermolecularTheorySvgs';
+import {
+  INTERMOLECULAR_MODES,
+  INTERMOLECULAR_THEORY_TABLES,
+} from '../../data/intermolecularData';
+import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
+
+const DIFFICULTY_META = {
+  1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  2: { label: 'Mức 2 · Thông hiểu', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+  3: { label: 'Mức 3 · Vận dụng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  4: { label: 'Mức 4 · Bẫy & Nâng cao', cls: 'bg-orange-50 text-[#E84A27] border-orange-200' },
+  5: { label: 'Mức 5 · Chuyên sâu', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+};
+
+const MODE_BADGE_MAP = {
+  order: 'Dạng 1 · Sắp xếp t° sôi / t° nc',
+  choice: 'Dạng 2 · Trắc nghiệm nhiều lựa chọn',
+  true_false: 'Dạng 3 · Đúng / Sai (4 ý)',
+  short_answer: 'Dạng 4 · Trả lời ngắn',
+};
+
+/**
+ * Xáo trộn phương án xác định theo item.id (chống đoán vị trí A, nhưng ổn định khi re-render).
+ */
+export function getShuffledChoices(item) {
+  const list = (item?.options || []).map((text, origIdx) => ({
+    text,
+    isCorrect: origIdx === (item.ans ?? 0),
+  }));
+  let hash = 0;
+  for (let i = 0; i < (item?.id || '').length; i++) {
+    hash = (hash * 31 + item.id.charCodeAt(i)) >>> 0;
+  }
+  for (let i = list.length - 1; i > 0; i--) {
+    hash = (hash * 1664525 + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+/**
+ * Chuẩn hóa số học sinh nhập ở Dạng 4 Trả lời ngắn (hỗ trợ dấu âm '-', dấu ',' và khoảng trắng).
+ */
+export function parseShortAnswerNumber(raw) {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
+  if (typeof raw !== 'string') return Number.NaN;
+  const cleaned = raw.trim().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+  if (!cleaned || !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) return Number.NaN;
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : Number.NaN;
+}
+
+/**
+ * Bộ chấm Đúng / Sai cho cả 4 dạng bài của IntermolecularGame.
+ */
+export function evaluateIntermolecularAnswer(item, payload) {
+  if (!item) return { ok: false, msg: 'Không tìm thấy câu hỏi.' };
+
+  if (item.mode === 'order') {
+    const picked = Array.isArray(payload) ? payload : [];
+    const target = item.answer || [];
+    if (picked.length < target.length) {
+      return {
+        ok: false,
+        incomplete: true,
+        msg: `Hãy chọn đủ tất cả ${target.length} chất theo chiều tăng dần trước khi kiểm tra.`,
+      };
+    }
+    const isReversed = target.every((sym, i) => picked[target.length - 1 - i] === sym);
+    const exact = target.every((sym, i) => picked[i] === sym);
+    if (exact) {
+      return {
+        ok: true,
+        msg: `Chính xác tuyệt đối! Thứ tự tăng dần: ${target.join(' < ')}.`,
+      };
+    }
+    return {
+      ok: false,
+      isReversed,
+      msg: isReversed
+        ? `Cẩn thận! Bạn đang xếp NGƯỢC CHIỀU (giảm dần). Đáp án đúng theo chiều tăng dần: ${target.join(' < ')}.`
+        : item.misconception || `Thứ tự chưa chuẩn! Hãy đối chiếu bảng X-Ray thực nghiệm (°C) bên dưới.`,
+    };
+  }
+
+  if (item.mode === 'choice') {
+    const pickedOpt = payload?.chosen;
+    if (!pickedOpt) return { ok: false, incomplete: true, msg: 'Vui lòng chọn một phương án.' };
+    if (pickedOpt.isCorrect) {
+      return { ok: true, msg: 'Chính xác! Bạn đã nắm vững bản chất tương tác phân tử.' };
+    }
+    return {
+      ok: false,
+      msg: item.misconception || 'Chưa chính xác — hãy xem lại gợi ý và giải thích bên dưới.',
+    };
+  }
+
+  if (item.mode === 'true_false') {
+    const answersMap = payload || {};
+    const statements = item.statements || [];
+    const unanswered = statements.some((st) => typeof answersMap[st.id] !== 'boolean');
+    if (unanswered) {
+      return {
+        ok: false,
+        incomplete: true,
+        msg: 'Vui lòng chọn đủ cả 4 ý (a, b, c, d) Đúng hoặc Sai trước khi nộp bài.',
+      };
+    }
+    let correctCount = 0;
+    statements.forEach((st) => {
+      if (answersMap[st.id] === st.isTrue) correctCount += 1;
+    });
+    const allOk = correctCount === statements.length;
+    return {
+      ok: allOk,
+      correctCount,
+      totalCount: statements.length,
+      msg: allOk
+        ? `Xuất sắc! Đúng trọn vẹn 4/4 ý chuẩn cấu trúc đề 2025.`
+        : `Đúng ${correctCount}/${statements.length} ý — hãy xem giải thích chi tiết từng ý bên dưới!`,
+    };
+  }
+
+  // short_answer
+  const userNum = parseShortAnswerNumber(payload);
+  if (Number.isNaN(userNum)) {
+    return { ok: false, incomplete: true, msg: 'Vui lòng nhập một con số hợp lệ (VD: 3, -88, 5).' };
+  }
+  const expected = Number(item.answer);
+  const ok = Math.abs(userNum - expected) < 0.01;
+  return {
+    ok,
+    msg: ok
+      ? `Chính xác! Đáp số là ${String(expected).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`
+      : item.misconception || `Chưa đúng (bạn nhập ${String(userNum).replace('.', ',')}). Hãy kiểm tra lại gợi ý từng bước!`,
+  };
+}
+
+/* ==================== DỮ LIỆU TRỰC QUAN CHO TAB LÝ THUYẾT ==================== */
+const BOND_STRENGTH_SCALE = [
+  {
+    rank: 1,
+    name: 'Liên kết Ion',
+    energy: '~600–4000 kJ/mol',
+    mechanism: 'Lực hút tĩnh điện trực tiếp giữa các ion trái dấu trong mạng tinh thể bền vững.',
+    evidence: 'Thực nghiệm: NaCl nóng chảy ở 801 °C · MgO nóng chảy ở 2852 °C.',
+    badgeCls: 'bg-purple-100 text-purple-900 border-purple-300',
+    cardCls: 'bg-purple-50/70 border-purple-200',
+    barWidth: 'w-full',
+    barCls: 'bg-purple-600',
+  },
+  {
+    rank: 2,
+    name: 'Liên kết Cộng hóa trị',
+    energy: '~150–950 kJ/mol',
+    mechanism: 'Các nguyên tử góp chung cặp electron hóa trị, gắn kết chặt bên trong phân tử.',
+    evidence: 'Thực nghiệm: liên kết O–H trong H₂O = 464 kJ/mol · liên kết ba N≡N = 945 kJ/mol.',
+    badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    cardCls: 'bg-emerald-50/70 border-emerald-200',
+    barWidth: 'w-4/5',
+    barCls: 'bg-emerald-600',
+  },
+  {
+    rank: 3,
+    name: 'Liên kết Hydrogen (···)',
+    energy: '~10–40 kJ/mol',
+    mechanism: 'Lực hút tĩnh điện giữa H linh động (δ⁺) và F, O, N (δ⁻); yếu hơn liên kết cộng hóa trị ~10–20 lần.',
+    evidence: 'Thực nghiệm: giữ các phân tử H₂O hút chặt nhau khiến H₂O sôi ở 100 °C (dù M = 18 rất nhẹ).',
+    badgeCls: 'bg-sky-100 text-sky-900 border-sky-300',
+    cardCls: 'bg-sky-50/70 border-sky-200',
+    barWidth: 'w-2/5',
+    barCls: 'bg-sky-600',
+  },
+  {
+    rank: 4,
+    name: 'Tương tác van der Waals',
+    energy: '~1–10 kJ/mol (yếu nhất)',
+    mechanism: 'Lực hút lưỡng cực tạm thời – cảm ứng xuất hiện tức thời giữa mọi nguyên tử, phân tử.',
+    evidence: 'Thực nghiệm: cần rất ít nhiệt để thắng lực hút nên CH₄ sôi ở -162 °C (chất khí).',
+    badgeCls: 'bg-slate-200 text-slate-800 border-slate-300',
+    cardCls: 'bg-slate-50 border-slate-200',
+    barWidth: 'w-1/5',
+    barCls: 'bg-slate-500',
+  },
+];
+
+const HYDROGEN_STRUCTURE_EXAMPLES = [
+  {
+    id: 'dimer',
+    chipLabel: 'Dimer CH₃COOH (118 °C)',
+    kindLabel: 'Liên phân tử · Vòng 8 cạnh',
+    summary: '2 phân tử acid ghép đôi qua 2 cầu O–H···O=C → nặng gấp đôi (M_cụm = 120) ⇒ sôi vọt lên 118 °C.',
+  },
+  {
+    id: 'glycol',
+    chipLabel: 'Ethylene glycol HO–CH₂–CH₂–OH (197 °C)',
+    kindLabel: 'Nội phân tử + Liên phân tử',
+    summary: '2 nhóm –OH gập tạo cầu O–H···O bên trong 1 phân tử, đồng thời tạo nhiều cầu liên phân tử với H₂O → tan vô hạn, t°s = 197 °C.',
+  },
+  {
+    id: 'dna',
+    chipLabel: 'Chuỗi xoắn kép DNA (A–T, G–C)',
+    kindLabel: 'Liên phân tử · Sinh học',
+    summary: 'Cặp A–T có 2 liên kết hydrogen, cặp G–C có 3 liên kết hydrogen: giữ 2 mạch DNA dính bền nhưng vẫn tách mạch dễ khi nhân đôi.',
+  },
+];
+
+const ETHANOL_WATER_PAIRS = [
+  {
+    id: 'best',
+    chipLabel: '✓ Bền nhất: H(nước)···O(cồn)',
+    cls: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+    activeCls: 'ring-2 ring-emerald-600 bg-emerald-100',
+    explain: 'Ghép đầu dương mạnh nhất H(nước, δ⁺ lớn) với đầu âm giàu electron nhất O(cồn, δ⁻ lớn do gốc –C₂H₅ đẩy electron về phía O) → lực hút tĩnh điện bền nhất.',
+  },
+  {
+    id: 'weakest',
+    chipLabel: '✕ Kém bền nhất: H(cồn)···O(nước)',
+    cls: 'bg-rose-50 border-rose-300 text-rose-900',
+    activeCls: 'ring-2 ring-rose-600 bg-rose-100',
+    explain: 'Gốc –C₂H₅ đẩy electron làm H trên nhóm –OH của cồn kém phân cực (δ⁺ nhỏ) kết hợp với O(nước, δ⁻ nhỏ hơn O(cồn)) → yếu nhất trong 4 kiểu.',
+  },
+  {
+    id: 'ww',
+    chipLabel: '• H(nước)···O(nước)',
+    cls: 'bg-white border-indigo-200 text-indigo-950',
+    activeCls: 'ring-2 ring-[#1B263B] bg-sky-50',
+    explain: 'Liên kết giữa hai phân tử H₂O giúp tạo mạng 3 chiều tới 4 liên kết hydrogen quanh mỗi phân tử → đẩy t°s(H₂O) = 100 °C > t°s(C₂H₅OH) = 78,3 °C (dù M = 18 < 46).',
+  },
+  {
+    id: 'cc',
+    chipLabel: '• H(cồn)···O(cồn)',
+    cls: 'bg-white border-indigo-200 text-indigo-950',
+    activeCls: 'ring-2 ring-[#1B263B] bg-violet-50',
+    explain: 'Mỗi phân tử C₂H₅OH chỉ có 1 H linh động và nhóm –C₂H₅ lớn cản trở nên không tạo được mạng dày như nước → t°s(C₂H₅OH) = 78,3 °C (khi chưng cất rượu, cồn bay hơi trước).',
+  },
+];
+
+const VANDERWAALS_SUBTABS = [
+  { id: 'vdw_mass', label: '1. ↑ M & số e (Halogen, Khí hiếm)' },
+  { id: 'vdw_area', label: '2. ↑ Diện tích tiếp xúc (CTCT Pentane)' },
+  { id: 'vdw_traps', label: '3. 2 bẫy nâng cao (CCl₄ vs CHCl₃ · CH₃F vs C₂H₆)' },
+];
+
+/* ==================== TAB 1: LÝ THUYẾT TRỰC QUAN (BÀI 11–13 CHƯƠNG 3) ==================== */
+export function IntermolecularTheoryPanel({
+  onStartPractice,
+  soundEnabled = true,
+  initialExpanded = {},
+}) {
+  const [activeBreakFormula, setActiveBreakFormula] = useState('H₂O');
+
+  // Click-to-Expand states (mặc định thu gọn hoàn toàn cho giao diện gọn gàng)
+  const [openCondTrap, setOpenCondTrap] = useState(Boolean(initialExpanded.condTrap));
+  const [openWaterNet, setOpenWaterNet] = useState(Boolean(initialExpanded.waterNet));
+  const [openExampleId, setOpenExampleId] = useState(initialExpanded.exampleId ?? null);
+  const [openEthanolPairId, setOpenEthanolPairId] = useState(initialExpanded.ethanolPairId ?? null);
+  const [openVdwTabId, setOpenVdwTabId] = useState(initialExpanded.vdwTabId ?? null);
+  const [openBondRank, setOpenBondRank] = useState(initialExpanded.bondRank ?? null);
+  const [openRefTables, setOpenRefTables] = useState(Boolean(initialExpanded.refTables));
+
+  const toggleVal = (current, next, setter) => {
+    setter(current === next ? null : next);
+    playSound('click', soundEnabled);
+  };
+
+  const activeExample = HYDROGEN_STRUCTURE_EXAMPLES.find((e) => e.id === openExampleId) || null;
+  const activePair = ETHANOL_WATER_PAIRS.find((p) => p.id === openEthanolPairId) || null;
+
+  return (
+    <div className="space-y-4" data-testid="inter-theory-panel">
+      {/* Banner giới thiệu + Nút qua Bài tập luyện tập */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#E84A27]">
+            Hóa học 10 KNTT · Chương 3 (Bài 11 / 13)
+          </div>
+          <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
+            Liên kết Hydrogen, Tương tác van der Waals &amp; Nhiệt độ sôi – nóng chảy
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Chế độ xem gọn: bấm vào từng thẻ hoặc chip bên dưới để mở rộng CTCT, sơ đồ SVG và số liệu thực nghiệm.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onStartPractice}
+          className="px-4 py-2.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
+        >
+          <span>Vào Bài tập Luyện tập</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* MỤC 1. LIÊN KẾT HYDROGEN (···) */}
+      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
+            <span className="w-7 h-7 rounded-xl bg-[#1B263B] text-amber-300 flex items-center justify-center text-xs font-black">
+              1
+            </span>
+            <span>Liên kết Hydrogen (kí hiệu dấu ba chấm ···)</span>
+          </div>
+          <span className="text-xs font-bold text-slate-500">
+            H₂O (100 °C) · HF (19,5 °C) · NH₃ (−33,4 °C) · C₂H₅OH (78,3 °C)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          {/* Thẻ 1: Điều kiện & Bẫy HCl */}
+          <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-extrabold text-[#1B263B] text-sm">
+                Thẻ 1: Điều kiện CẦN &amp; ĐỦ &amp; Bẫy HCl
+              </div>
+              <button
+                type="button"
+                data-testid="toggle-cond-trap"
+                onClick={() => {
+                  setOpenCondTrap((prev) => !prev);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-3 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                  openCondTrap
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+                }`}
+              >
+                {openCondTrap ? '▴ Thu gọn' : '▾ Xem thông số χ, r & Bẫy HCl'}
+              </button>
+            </div>
+            <div className="space-y-1 leading-relaxed">
+              <div>• <b>Nguyên tử H linh động (δ⁺):</b> gắn trực tiếp với nguyên tử F, O hoặc N.</div>
+              <div>• <b>Nguyên tử nhận (δ⁻):</b> F, O hoặc N còn ít nhất <b>1 cặp electron tự do</b> để hút H(δ⁺).</div>
+            </div>
+
+            {openCondTrap && (
+              <div className="pt-2 space-y-2.5 border-t border-slate-200" data-testid="detail-cond-trap">
+                <div className="flex flex-wrap gap-1.5 font-bold text-[#1B263B]">
+                  <span className="px-2 py-0.5 rounded-lg bg-white border border-slate-200">
+                    χ(F) = 3,98 (r = 72 pm)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-white border border-slate-200">
+                    χ(O) = 3,44 (r = 73 pm)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-white border border-slate-200">
+                    χ(N) = 3,04 (r = 75 pm)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900">
+                    so với χ(H) = 2,20
+                  </span>
+                </div>
+                <HclTrapRadiusSvg />
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1 leading-relaxed">
+                  <div className="font-black text-amber-900">
+                    ⚠️ Bẫy HCl: χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng HCl KHÔNG tạo liên kết hydrogen!
+                  </div>
+                  <div>
+                    • Cl có 3 lớp electron, bán kính lớn <b>r(Cl) = 100 pm &gt; r(N) = 75 pm</b> → mật độ điện tích âm trên Cl loãng, không đủ lực hút tĩnh điện tạo liên kết hydrogen.
+                  </div>
+                  <div>
+                    • <b>Thực nghiệm:</b> <b>t°s(HCl) = -85 °C &lt; t°s(NH₃) = -33,4 °C</b> dù <b>M(HCl) = 36,5 &gt; M(NH₃) = 17</b>.
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Thẻ 2: Mạng 4 LK H quanh H₂O & Nước đá nổi */}
+          <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-extrabold text-[#1B263B] text-sm">
+                Thẻ 2: Mạng 4 liên kết hydrogen của H₂O &amp; Nước đá nổi
+              </div>
+              <button
+                type="button"
+                data-testid="toggle-water-net"
+                onClick={() => {
+                  setOpenWaterNet((prev) => !prev);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-3 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                  openWaterNet
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+                }`}
+              >
+                {openWaterNet ? '▴ Thu gọn' : '▾ Xem sơ đồ 4 liên kết & D(nước đá)'}
+              </button>
+            </div>
+            <div className="space-y-1 leading-relaxed">
+              <div>• 1 phân tử H₂O tạo tối đa <b>4 liên kết hydrogen</b> ⇒ xếp cấu trúc tứ diện rỗng.</div>
+              <div>• Khối lượng riêng nước đá (0 °C) nhỏ hơn nước lỏng (4 °C) nên đá nổi trên mặt nước.</div>
+            </div>
+
+            {openWaterNet && (
+              <div className="pt-2 space-y-2.5 border-t border-slate-200" data-testid="detail-water-net">
+                <WaterTetrahedralSvg />
+                <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-1 leading-relaxed">
+                  <div>
+                    • <b>Lý do tạo 4 liên kết:</b> 1 phân tử H₂O có <b>2 nguyên tử H (δ⁺)</b> + <b>2 cặp electron tự do trên O (δ⁻)</b> ⇒ tổng <b>2 + 2 = 4</b> liên kết hydrogen.
+                  </div>
+                  <div>
+                    • <b>Thông số thực nghiệm:</b> Ở 0 °C, cấu trúc tứ diện rỗng làm thể tích tăng ~9% và{' '}
+                    <b>D(nước đá) = 0,92 g/cm³ &lt; D(nước lỏng, 4 °C) = 1,00 g/cm³</b> (dễ làm vỡ lon nước trong ngăn đá).
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Thẻ 3: Liên phân tử vs Nội phân tử (3 chip bấm CTCT SVG) */}
+        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-extrabold text-[#1B263B] text-sm">
+              Thẻ 3: Phân biệt Liên phân tử và Nội phân tử
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500">
+              Bấm vào từng chất bên dưới để xem CTCT SVG &amp; giải thích:
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {HYDROGEN_STRUCTURE_EXAMPLES.map((ex) => {
+              const isOpen = openExampleId === ex.id;
+              return (
+                <button
+                  key={ex.id}
+                  type="button"
+                  data-testid={`chip-hbond-example-${ex.id}`}
+                  onClick={() => toggleVal(openExampleId, ex.id, setOpenExampleId)}
+                  className={`px-3 py-1.5 rounded-xl font-extrabold border-2 cursor-pointer transition flex items-center gap-1.5 ${
+                    isOpen
+                      ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
+                      : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
+                  }`}
+                >
+                  <span>{ex.chipLabel}</span>
+                  <span className={isOpen ? 'text-amber-300' : 'text-[#E84A27]'}>
+                    {isOpen ? '▴' : '▾'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeExample && (
+            <div
+              className="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2.5"
+              data-testid={`detail-hbond-example-${activeExample.id}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-black text-[#1B263B]">{activeExample.chipLabel}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 font-bold text-[11px]">
+                  {activeExample.kindLabel}
+                </span>
+              </div>
+              <StructureExampleSvg kind={activeExample.id} />
+              <p className="text-slate-700 leading-relaxed font-medium">{activeExample.summary}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Thẻ 4: 4 kiểu trong dung dịch C₂H₅OH / H₂O */}
+        <div className="bg-indigo-50/75 rounded-2xl border border-indigo-200 p-4 text-xs space-y-2.5 text-indigo-950">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-extrabold text-sm">
+              Thẻ 4: 4 kiểu liên kết hydrogen trong dung dịch C₂H₅OH / H₂O
+            </div>
+            <span className="text-[11px] font-bold text-indigo-700">
+              Bấm chọn từng kiểu để xem CTCT chiều đẩy electron &amp; độ bền ▾
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-bold">
+            {ETHANOL_WATER_PAIRS.map((pair) => {
+              const isSel = openEthanolPairId === pair.id;
+              return (
+                <button
+                  key={pair.id}
+                  type="button"
+                  data-testid={`chip-ethanol-pair-${pair.id}`}
+                  onClick={() => toggleVal(openEthanolPairId, pair.id, setOpenEthanolPairId)}
+                  className={`rounded-xl px-3 py-2 border text-left cursor-pointer transition flex items-center justify-between gap-1 ${
+                    isSel ? `${pair.cls} ${pair.activeCls}` : `${pair.cls} hover:border-[#E84A27]`
+                  }`}
+                >
+                  <span>{pair.chipLabel}</span>
+                  <span>{isSel ? '▴' : '▾'}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activePair && (
+            <div
+              className="bg-white rounded-xl p-3.5 border border-indigo-200 space-y-2.5 text-slate-700 leading-relaxed"
+              data-testid={`detail-ethanol-pair-${activePair.id}`}
+            >
+              <EthanolWaterPairSvg pairId={activePair.id} />
+              <div className="font-semibold text-[#1B263B]">• {activePair.explain}</div>
+              <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
+                <div className="font-black text-indigo-950">💡 Giải thích TẠI SAO có thứ tự độ bền trên:</div>
+                <div>
+                  • Gốc <b>–C₂H₅</b> có hiệu ứng <b>đẩy electron</b> về phía O → làm <b>O(cồn) giàu điện tích âm hơn (δ⁻ lớn)</b> nhưng làm <b>H(cồn) kém linh động hơn (δ⁺ nhỏ)</b> so với H₂O.
+                </div>
+                <div>
+                  • Lực hút tĩnh điện <b>δ⁺ ↔ δ⁻</b> ⇒ <b>Bền nhất</b>: <b>H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)</b>; <b>Kém bền nhất</b>: <b>H(cồn, δ⁺ nhỏ)···O(nước, δ⁻ nhỏ hơn)</b>. Thực nghiệm: <b>t°s(H₂O) = 100 °C &gt; t°s(C₂H₅OH) = 78,3 °C</b> (dù M = 46 &gt; 18) nên khi chưng cất rượu, cồn bay hơi trước.
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* MỤC 2. TƯƠNG TÁC VAN DER WAALS */}
+      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
+            <span className="w-7 h-7 rounded-xl bg-[#E84A27] text-white flex items-center justify-center text-xs font-black">
+              2
+            </span>
+            <span>Tương tác van der Waals (Lưỡng cực tạm thời – cảm ứng)</span>
+          </div>
+          <span className="text-xs font-semibold text-slate-600">
+            Có mặt ở mọi phân tử (cả khí hiếm &amp; chất không cực)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+          <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <svg viewBox="0 0 360 120" className="w-full h-auto">
+              <ellipse cx="90" cy="60" rx="58" ry="34" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              <text x="65" y="65" fontSize="14" fontWeight="900" fill="#B45309">δ⁺</text>
+              <text x="115" y="65" fontSize="14" fontWeight="900" fill="#DC2626">δ⁻</text>
+              <text x="90" y="109" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">Lưỡng cực tạm thời</text>
+              <line x1="152" y1="60" x2="208" y2="60" stroke="#E84A27" strokeWidth="3" strokeDasharray="3 4" />
+              <ellipse cx="270" cy="60" rx="58" ry="34" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2" />
+              <text x="245" y="65" fontSize="14" fontWeight="900" fill="#0369A1">δ⁺</text>
+              <text x="295" y="65" fontSize="14" fontWeight="900" fill="#DC2626">δ⁻</text>
+              <text x="270" y="109" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">Lưỡng cực cảm ứng</text>
+            </svg>
+          </div>
+          <div className="lg:col-span-7 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <div className="bg-[#F4F6F9] rounded-xl p-3 border border-slate-200">
+              <b>Bản chất:</b> Electron chuyển động không ngừng tạo <b>lưỡng cực tạm thời (δ⁺/δ⁻)</b> rồi cảm ứng làm phân tử bên cạnh lệch theo → hút nhau yếu.
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {VANDERWAALS_SUBTABS.map((tab) => {
+                const isOpen = openVdwTabId === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    data-testid={`chip-${tab.id}`}
+                    onClick={() => toggleVal(openVdwTabId, tab.id, setOpenVdwTabId)}
+                    className={`px-3 py-1.5 rounded-xl font-extrabold border-2 cursor-pointer transition flex items-center gap-1.5 ${
+                      isOpen
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className={isOpen ? 'text-amber-300' : 'text-[#E84A27]'}>
+                      {isOpen ? '▴' : '▾'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {openVdwTabId === 'vdw_mass' && (
+          <div className="p-4 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2" data-testid="detail-vdw_mass">
+            <div className="font-extrabold text-[#1B263B]">
+              Quy luật 1 — Tăng theo khối lượng phân tử (M) &amp; tổng số electron:
+            </div>
+            <div>
+              • <b>Halogen:</b> F₂ (M=38, 18e, -188 °C, khí) &lt; Cl₂ (M=71, 34e, -34 °C, khí) &lt; Br₂ (M=160, 70e, 59 °C, lỏng) &lt; I₂ (M=254, 106e, 185 °C, rắn).
+            </div>
+            <div>
+              • <b>Khí hiếm:</b> He (2e, -269 °C) &lt; Ne (10e, -246 °C) &lt; Ar (18e, -186 °C) &lt; Kr (36e, -152 °C) &lt; Xe (54e, -108 °C) &lt; Rn (86e, -62 °C).
+            </div>
+            <div className="text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+              🦎 <b>Ứng dụng thực tế:</b> Hàng triệu lông tơ cực mảnh trên bàn chân tắc kè tận dụng lực hút van der Waals cộng gộp giúp bám chắc lên mặt kính trơn thẳng đứng!
+            </div>
+          </div>
+        )}
+
+        {openVdwTabId === 'vdw_area' && (
+          <div className="p-4 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_area">
+            <div className="font-extrabold text-[#1B263B]">
+              Quy luật 2 — Tăng theo diện tích tiếp xúc (cùng M, mạch thẳng &gt; mạch nhánh):
+            </div>
+            <PentaneVsNeopentaneSvg />
+            <div>
+              • <b>C₅H₁₂ (M = 72):</b> <b>pentane</b> mạch thẳng dài nhiều điểm tiếp xúc (<b>36 °C</b>) &gt; <b>neopentane</b> dạng hình cầu (<b>9,5 °C</b>).
+            </div>
+            <div>
+              • <b>C₄H₁₀ (M = 58):</b> <b>butane (-0,5 °C) &gt; isobutane (-11,7 °C)</b> (mạch thẳng tiếp xúc lớn hơn mạch nhánh).
+            </div>
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950">
+              • <b>Nhớ nhanh bẫy HCl vs NH₃:</b> Dù χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng Cl ở chu kì 3 có bán kính nguyên tử lớn làm loãng mật độ điện tích δ⁻ → <b>HCl không tạo liên kết hydrogen</b> (t°s = −85,1 °C &lt; NH₃ −33,3 °C).
+            </div>
+          </div>
+        )}
+
+        {openVdwTabId === 'vdw_traps' && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5" data-testid="detail-vdw_traps">
+            <div className="font-black text-amber-900">
+              ⚠️ Quy luật 3 — Hai bẫy nâng cao thường gặp:
+            </div>
+            <VanDerWaalsTrapsSvg />
+            <div>
+              • <b>CCl₄ (không cực, 80e, 76,8 °C) &gt; CHCl₃ (phân cực, 64e, 61,2 °C)</b> → số electron &amp; kích thước lớn hơn thắng độ phân cực.
+            </div>
+            <div>
+              • <b>CH₃F (phân cực, 18e, -78,3 °C) &gt; C₂H₆ (không cực, 18e, -89 °C)</b> → cùng số e nên phân tử phân cực sôi cao hơn.
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 2B. SƠ ĐỒ CẤU TRÚC & VỊ TRÍ ĐỨT GÃY KHI NÓNG CHẢY / SÔI (ĐỒNG BỘ VỚI LEWISGAME) */}
+      <PhaseBreakDiagram
+        formula={activeBreakFormula}
+        onSelectFormula={(f) => {
+          setActiveBreakFormula(f);
+          playSound('click', soundEnabled);
+        }}
+      />
+
+      {/* MỤC 3. THANG ĐỘ BỀN 4 LOẠI LIÊN KẾT (CLICK-TO-EXPAND) & BẢNG TRA CỨU */}
+      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
+            <span className="w-7 h-7 rounded-xl bg-[#1B263B] text-amber-300 flex items-center justify-center text-xs font-black">
+              3
+            </span>
+            <span>Thang độ bền 4 loại liên kết (bấm từng thanh để xem cơ chế)</span>
+          </div>
+          <span className="text-xs font-extrabold text-[#E84A27]">
+            Ion &gt; Cộng hóa trị &gt; Hydrogen &gt;&gt; van der Waals
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          {BOND_STRENGTH_SCALE.map((tier) => {
+            const isOpen = openBondRank === tier.rank;
+            return (
+              <div
+                key={tier.rank}
+                className={`rounded-2xl border transition ${tier.cardCls}`}
+              >
+                <button
+                  type="button"
+                  data-testid={`bond-tier-btn-${tier.rank}`}
+                  onClick={() => toggleVal(openBondRank, tier.rank, setOpenBondRank)}
+                  className="w-full p-3.5 text-left cursor-pointer space-y-1.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-black text-[#1B263B] text-sm">
+                      {tier.rank}. {tier.name}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`px-2.5 py-0.5 rounded-full border font-extrabold ${tier.badgeCls}`}>
+                        {tier.energy}
+                      </span>
+                      <span className="font-black text-[#E84A27]">{isOpen ? '▴' : '▾'}</span>
+                    </div>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-white/80 overflow-hidden">
+                    <div className={`h-full rounded-full ${tier.barCls} ${tier.barWidth}`} />
+                  </div>
+                  <div className="font-bold text-[#1B263B]">{tier.evidence}</div>
+                </button>
+                {isOpen && (
+                  <div
+                    className="px-3.5 pb-3 pt-1 border-t border-slate-200/70 text-xs text-slate-700 font-medium leading-relaxed"
+                    data-testid={`bond-tier-detail-${tier.rank}`}
+                  >
+                    <b>Cơ chế:</b> {tier.mechanism}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div>
+          <button
+            type="button"
+            data-testid="toggle-ref-tables"
+            onClick={() => {
+              setOpenRefTables((prev) => !prev);
+              playSound('click', soundEnabled);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-[#F4F6F9] hover:bg-slate-200/70 border border-slate-200 text-xs font-extrabold text-[#1B263B] cursor-pointer transition flex items-center gap-2"
+          >
+            <span>📊 Bảng tra cứu số liệu thực nghiệm (Halogen, Khí hiếm, Hydride nhóm VA/VIA/VIIA)</span>
+            <span className="text-[#E84A27]">{openRefTables ? '▴ Thu gọn' : '▾ Mở rộng'}</span>
+          </button>
+
+          {openRefTables && (
+            <div className="mt-3 space-y-3" data-testid="ref-tables-content">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+                  <table className="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-100 text-[#1B263B] font-extrabold">
+                        <th className="px-3 py-2">Halogen</th>
+                        <th className="px-3 py-2">Số e / M</th>
+                        <th className="px-3 py-2">Trạng thái</th>
+                        <th className="px-3 py-2">t° nóng chảy</th>
+                        <th className="px-3 py-2">t° sôi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {INTERMOLECULAR_THEORY_TABLES.halogens.map((row) => (
+                        <tr key={row.formula} className="border-t border-slate-100 font-semibold text-slate-700">
+                          <td className="px-3 py-2 font-black text-[#1B263B]">{row.formula}</td>
+                          <td className="px-3 py-2">{row.eCount}e / {row.m}</td>
+                          <td className="px-3 py-2">{row.state}</td>
+                          <td className="px-3 py-2">{row.mp}</td>
+                          <td className="px-3 py-2 font-bold text-[#E84A27]">{row.bp}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+                  <table className="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-100 text-[#1B263B] font-extrabold">
+                        <th className="px-3 py-2">Khí hiếm</th>
+                        <th className="px-3 py-2">Số electron</th>
+                        <th className="px-3 py-2">Khối lượng (M)</th>
+                        <th className="px-3 py-2">t° sôi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {INTERMOLECULAR_THEORY_TABLES.nobleGases.map((row) => (
+                        <tr key={row.formula} className="border-t border-slate-100 font-semibold text-slate-700">
+                          <td className="px-3 py-2 font-black text-[#1B263B]">{row.formula}</td>
+                          <td className="px-3 py-2">{row.eCount}e</td>
+                          <td className="px-3 py-2">{row.m}</td>
+                          <td className="px-3 py-2 font-bold text-indigo-700">{row.bp}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {INTERMOLECULAR_THEORY_TABLES.hydrides.map((row) => (
+                  <div key={row.group} className="p-3 rounded-xl bg-[#F4F6F9] border border-slate-200 text-xs space-y-0.5">
+                    <div className="font-extrabold text-[#1B263B]">
+                      {row.group}: <span className="text-[#E84A27]">{row.list}</span>
+                    </div>
+                    <div className="text-slate-600 font-medium">{row.note}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ==================== COMPONENT CHÍNH: INTERMOLECULAR GAME (GAME 15) ==================== */
+export default function IntermolecularGame({
+  items,
+  onScore,
+  soundEnabled,
+  teacherMode = false,
+  isTeacher = false,
+  globalStreak = 0,
+  onResetFilter,
+  gradeFilter = 'all',
+}) {
+  const {
+    filteredItems: curriculumItems,
+    resetCurriculumFilter,
+    filterProps,
+  } = useCurriculumFilter(items, { gradeFilter });
+
+  const [sectionTab, setSectionTab] = useState('practice'); // 'theory' | 'practice'
+  const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'order' | 'choice' | 'true_false' | 'short_answer'
+  const [idx, setIdx] = useState(0);
+  const [localScore, setLocalScore] = useState(0);
+  const [scoredIds, setScoredIds] = useState(() => new Set());
+  const timer = useGameTimer(420);
+
+  // State cho câu đang làm
+  const [orderPicked, setOrderPicked] = useState([]);
+  const [pickedOptIdx, setPickedOptIdx] = useState(null);
+  const [tfAnswers, setTfAnswers] = useState({}); // { a: true|false, ... }
+  const [shortInput, setShortInput] = useState('');
+  const [submitState, setSubmitState] = useState(null);
+  const [showHint, setShowHint] = useState(false);
+
+  const filteredItems = useMemo(() => {
+    if (modeFilter === 'all') return curriculumItems;
+    return curriculumItems.filter((it) => it.mode === modeFilter);
+  }, [curriculumItems, modeFilter]);
+
+  const modeCounts = useMemo(() => {
+    const counts = { all: curriculumItems.length, order: 0, choice: 0, true_false: 0, short_answer: 0 };
+    curriculumItems.forEach((it) => {
+      if (counts[it.mode] !== undefined) counts[it.mode] += 1;
+    });
+    return counts;
+  }, [curriculumItems]);
+
+  const resetAttemptState = () => {
+    setOrderPicked([]);
+    setPickedOptIdx(null);
+    setTfAnswers({});
+    setShortInput('');
+    setSubmitState(null);
+    setShowHint(false);
+  };
+
+  useEffect(() => {
+    setIdx(0);
+    resetAttemptState();
+  }, [modeFilter, curriculumItems]);
+
+  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
+  const item = filteredItems[safeIdx];
+  const shuffledChoices = useMemo(() => (item?.mode === 'choice' ? getShuffledChoices(item) : []), [item]);
+
+  if (!items || items.length === 0) {
+    return <EmptyFilterState onReset={onResetFilter} />;
+  }
+
+  const jumpTo = (nextIdx) => {
+    setIdx(Math.max(0, Math.min(nextIdx, Math.max(0, filteredItems.length - 1))));
+    resetAttemptState();
+    playSound('click', soundEnabled);
+  };
+
+  const awardQuestionPoints = (targetItem, pts = 20) => {
+    if (!targetItem || scoredIds.has(targetItem.id)) return true;
+    setScoredIds((prev) => new Set(prev).add(targetItem.id));
+    setLocalScore((s) => s + pts);
+    onScore?.(pts, true, {
+      id: targetItem.id,
+      topic: targetItem.title || 'LK Hydrogen & van der Waals',
+      title: targetItem.title,
+    });
+    return false;
+  };
+
+  const handleSubmitOrder = () => {
+    if (!item) return;
+    const res = evaluateIntermolecularAnswer(item, orderPicked);
+    setSubmitState(res);
+    if (res.incomplete) {
+      playSound('wrong', soundEnabled);
+      return;
+    }
+    if (res.ok) {
+      playSound('correct', soundEnabled);
+      awardQuestionPoints(item, 20);
+    } else {
+      playSound('wrong', soundEnabled);
+      onScore?.(0, false, {
+        id: item.id,
+        topic: 'LK Hydrogen & van der Waals',
+        title: item.title,
+        misconception: res.msg,
+      });
+    }
+  };
+
+  const handlePickChoice = (cIdx) => {
+    if (!item || pickedOptIdx !== null) return;
+    setPickedOptIdx(cIdx);
+    const chosen = shuffledChoices[cIdx];
+    const res = evaluateIntermolecularAnswer(item, { chosen });
+    setSubmitState(res);
+    if (res.ok) {
+      playSound('correct', soundEnabled);
+      awardQuestionPoints(item, 15);
+    } else {
+      playSound('wrong', soundEnabled);
+      onScore?.(0, false, {
+        id: item.id,
+        topic: 'LK Hydrogen & van der Waals',
+        title: item.title,
+        misconception: res.msg,
+      });
+    }
+  };
+
+  const handleSubmitTrueFalse = () => {
+    if (!item) return;
+    const res = evaluateIntermolecularAnswer(item, tfAnswers);
+    setSubmitState(res);
+    if (res.incomplete) {
+      playSound('wrong', soundEnabled);
+      return;
+    }
+    if (res.ok) {
+      playSound('correct', soundEnabled);
+      awardQuestionPoints(item, 20);
+    } else {
+      playSound('wrong', soundEnabled);
+      const pts = (res.correctCount || 0) >= 3 ? 10 : 0;
+      if (pts > 0) {
+        awardQuestionPoints(item, pts);
+      } else {
+        onScore?.(0, false, {
+          id: item.id,
+          topic: 'LK Hydrogen & van der Waals (Đúng/Sai)',
+          title: item.title,
+          misconception: item.misconception || res.msg,
+        });
+      }
+    }
+  };
+
+  const handleSubmitShort = () => {
+    if (!item) return;
+    const res = evaluateIntermolecularAnswer(item, shortInput);
+    setSubmitState(res);
+    if (res.incomplete) {
+      playSound('wrong', soundEnabled);
+      return;
+    }
+    if (res.ok) {
+      playSound('correct', soundEnabled);
+      awardQuestionPoints(item, 15);
+    } else {
+      playSound('wrong', soundEnabled);
+      onScore?.(0, false, {
+        id: item.id,
+        topic: 'LK Hydrogen & van der Waals (Trả lời ngắn)',
+        title: item.title,
+        misconception: res.msg,
+      });
+    }
+  };
+
+  const handleTeacherSolve = () => {
+    if (!teacherMode || !item) return;
+    if (item.mode === 'order') {
+      setOrderPicked([...(item.answer || [])]);
+      setSubmitState({ ok: true, msg: `Đáp án mẫu (GV): ${(item.answer || []).join(' < ')}.` });
+    } else if (item.mode === 'choice') {
+      const rightIdx = shuffledChoices.findIndex((c) => c.isCorrect);
+      setPickedOptIdx(rightIdx >= 0 ? rightIdx : 0);
+      setSubmitState({ ok: true, msg: `Đáp án mẫu (GV): ${item.options?.[item.ans ?? 0]}` });
+    } else if (item.mode === 'true_false') {
+      const filled = {};
+      (item.statements || []).forEach((st) => { filled[st.id] = st.isTrue; });
+      setTfAnswers(filled);
+      setSubmitState({ ok: true, correctCount: 4, totalCount: 4, msg: 'Đã hiện đáp án mẫu 4 ý (Đúng/Sai).' });
+    } else if (item.mode === 'short_answer') {
+      setShortInput(String(item.answer).replace('.', ','));
+      setSubmitState({
+        ok: true,
+        msg: `Đáp án mẫu (GV): ${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`,
+      });
+    }
+    playSound('snap', soundEnabled);
+  };
+
+  const diffMeta = DIFFICULTY_META[item?.difficulty] || DIFFICULTY_META[1];
+  const isFinalSubmitted = Boolean(submitState && !submitState.incomplete);
+
+  return (
+    <div className="space-y-4">
+      <GameHUD
+        label={
+          sectionTab === 'theory'
+            ? 'Hóa học 10 KNTT · Ch. 3 (Bài 11/13) • Lý thuyết trực quan'
+            : item
+              ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
+              : 'Liên kết Hydrogen & Tương tác van der Waals'
+        }
+        title={
+          sectionTab === 'theory'
+            ? 'Sơ đồ & Quy luật t° sôi – t° nc'
+            : filteredItems.length
+              ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
+              : '0 câu hỏi'
+        }
+        subtitle={item ? getChapterLabel(item.grade, item.chapterId) : undefined}
+        timer={timer}
+        score={localScore}
+        streak={globalStreak}
+        selector={
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-testid="inter-tab-practice"
+              onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" /> Bài tập luyện tập ({items.length})
+            </button>
+            <button
+              type="button"
+              data-testid="inter-tab-theory"
+              onClick={() => { setSectionTab('theory'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" /> Lý thuyết trực quan
+            </button>
+          </div>
+        }
+      />
+
+      {sectionTab === 'theory' ? (
+        <IntermolecularTheoryPanel
+          soundEnabled={soundEnabled}
+          onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+        />
+      ) : (
+        <>
+          <CurriculumFilterBar {...filterProps} />
+
+          <QuickCustomQuestionBar
+            gameId="intermolecular"
+            gameTitle="LK Hydrogen & van der Waals"
+            teacherMode={teacherMode}
+            isTeacher={isTeacher}
+            onScore={onScore}
+            soundEnabled={soundEnabled}
+          />
+
+          {/* Bộ lọc 4 dạng bài */}
+          <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center gap-1.5" data-testid="inter-mode-filters">
+            <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
+              <Filter className="w-3 h-3 text-[#E84A27]" /> Dạng bài:
+            </span>
+            {INTERMOLECULAR_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                data-testid={`inter-mode-btn-${m.id}`}
+                onClick={() => { setModeFilter(m.id); playSound('click', soundEnabled); }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                  modeFilter === m.id
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+                }`}
+              >
+                {m.label} ({modeCounts[m.id] || 0})
+              </button>
+            ))}
+          </div>
+
+          {!item ? (
+            <EmptyFilterState
+              onReset={() => {
+                setModeFilter('all');
+                resetCurriculumFilter();
+              }}
+            />
+          ) : (
+            <>
+              <TeacherPanel
+                enabled={teacherMode}
+                items={filteredItems}
+                currentIndex={safeIdx}
+                onSelectIndex={jumpTo}
+                currentItem={item}
+              />
+
+              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-white text-xs font-extrabold">
+                      {MODE_BADGE_MAP[item.mode]}
+                    </span>
+                    <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>
+                      {diffMeta.label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => jumpTo((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                    >
+                      Câu trước
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="inter-next-btn"
+                      onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
+                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+                    >
+                      Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
+                  <div className="text-xs font-extrabold text-slate-500">{item.title}</div>
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-relaxed">
+                    {item.question}
+                  </h3>
+                </div>
+
+                {/* -------- DẠNG 1: SẮP XẾP TĂNG DẦN T° SÔI / T° NÓNG CHẢY -------- */}
+                {item.mode === 'order' && (
+                  <div className="space-y-3" data-testid="inter-order-area">
+                    <div className="min-h-[54px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
+                      {orderPicked.length === 0 ? (
+                        <span className="text-xs font-semibold text-slate-400">
+                          Bấm lần lượt các chất bên dưới theo chiều TĂNG DẦN (&lt;) — bấm lại thẻ đã chọn để gỡ ra...
+                        </span>
+                      ) : (
+                        orderPicked.map((sym, i) => (
+                          <React.Fragment key={sym}>
+                            <button
+                              type="button"
+                              disabled={isFinalSubmitted}
+                              onClick={() => setOrderPicked((p) => p.filter((x) => x !== sym))}
+                              className="px-3.5 py-2 rounded-xl bg-[#1B263B] text-white text-sm font-black cursor-pointer"
+                            >
+                              {sym}
+                            </button>
+                            {i < orderPicked.length - 1 && (
+                              <span className="font-black text-[#E84A27] text-base">&lt;</span>
+                            )}
+                          </React.Fragment>
+                        ))
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {(item.substances || []).map((sym) => {
+                        const used = orderPicked.includes(sym);
+                        return (
+                          <button
+                            key={sym}
+                            type="button"
+                            disabled={used || isFinalSubmitted}
+                            data-testid={`inter-sub-btn-${sym}`}
+                            onClick={() => {
+                              setOrderPicked((p) => [...p, sym]);
+                              setSubmitState(null);
+                              playSound('click', soundEnabled);
+                            }}
+                            className={`px-4 py-2.5 rounded-xl border-2 text-sm font-extrabold transition ${
+                              used
+                                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                                : 'bg-white border-slate-300 hover:border-[#E84A27] text-[#1B263B] cursor-pointer shadow-2xs'
+                            }`}
+                          >
+                            {sym}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* -------- DẠNG 2: TRẮC NGHIỆM 4 PHƯƠNG ÁN -------- */}
+                {item.mode === 'choice' && (
+                  <div className="grid grid-cols-1 gap-2.5" data-testid="inter-choice-area">
+                    {shuffledChoices.map((ch, cIdx) => {
+                      const isPicked = pickedOptIdx === cIdx;
+                      let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+                      if (pickedOptIdx !== null) {
+                        cls = ch.isCorrect
+                          ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                          : isPicked
+                            ? 'bg-red-50 border-red-400 text-red-900'
+                            : 'bg-slate-50 border-slate-200 text-slate-400';
+                      }
+                      return (
+                        <button
+                          key={cIdx}
+                          type="button"
+                          disabled={pickedOptIdx !== null}
+                          data-testid={`inter-choice-${cIdx}`}
+                          onClick={() => handlePickChoice(cIdx)}
+                          className={`p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-bold flex items-start gap-3 transition cursor-pointer ${cls}`}
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-[#1B263B] text-white text-xs font-black flex items-center justify-center shrink-0">
+                            {['A', 'B', 'C', 'D'][cIdx]}
+                          </span>
+                          <span className="leading-relaxed">{ch.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* -------- DẠNG 3: TRẮC NGHIỆM ĐÚNG / SAI 4 Ý (2025) -------- */}
+                {item.mode === 'true_false' && (
+                  <div className="space-y-2.5" data-testid="inter-tf-area">
+                    {(item.statements || []).map((st) => {
+                      const val = tfAnswers[st.id];
+                      const revealed = isFinalSubmitted;
+                      const stOk = revealed && val === st.isTrue;
+                      return (
+                        <div
+                          key={st.id}
+                          className={`p-3.5 rounded-2xl border-2 space-y-2 transition ${
+                            revealed
+                              ? stOk
+                                ? 'bg-emerald-50/70 border-emerald-300'
+                                : 'bg-red-50/70 border-red-300'
+                              : 'bg-slate-50 border-slate-200'
+                          }`}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div className="text-xs sm:text-sm font-bold text-[#1B263B] leading-relaxed">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-[#1B263B] text-white text-xs font-black mr-2">
+                                {st.id})
+                              </span>
+                              {st.text}
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {[
+                                { boolVal: true, label: 'Đúng' },
+                                { boolVal: false, label: 'Sai' },
+                              ].map((opt) => (
+                                <button
+                                  key={String(opt.boolVal)}
+                                  type="button"
+                                  disabled={isFinalSubmitted}
+                                  data-testid={`inter-tf-${st.id}-${opt.boolVal}`}
+                                  onClick={() => {
+                                    setTfAnswers((p) => ({ ...p, [st.id]: opt.boolVal }));
+                                    setSubmitState(null);
+                                    playSound('click', soundEnabled);
+                                  }}
+                                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition ${
+                                    val === opt.boolVal
+                                      ? opt.boolVal
+                                        ? 'bg-emerald-600 text-white border-emerald-600'
+                                        : 'bg-[#E84A27] text-white border-[#E84A27]'
+                                      : 'bg-white text-slate-700 border-slate-300 hover:border-[#1B263B]'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {revealed && (
+                            <div className="text-xs font-semibold text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200">
+                              {st.explain}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* -------- DẠNG 4: TRẢ LỜI NGẮN -------- */}
+                {item.mode === 'short_answer' && (
+                  <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center" data-testid="inter-short-area">
+                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#E84A27] bg-white overflow-hidden">
+                      <input
+                        type="text"
+                        inputMode="text"
+                        data-testid="inter-short-input"
+                        value={shortInput}
+                        disabled={isFinalSubmitted}
+                        onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
+                        placeholder="Nhập kết quả (VD: 3 hoặc -88)..."
+                        className="flex-1 px-4 py-3 outline-none font-extrabold text-base text-[#1B263B]"
+                      />
+                      {item.unit && (
+                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-extrabold text-sm text-[#1B263B]">
+                          {item.unit}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Thanh nút hành động chung */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {item.mode !== 'choice' && !isFinalSubmitted && (
+                    <button
+                      type="button"
+                      data-testid="inter-check-btn"
+                      onClick={
+                        item.mode === 'order'
+                          ? handleSubmitOrder
+                          : item.mode === 'true_false'
+                            ? handleSubmitTrueFalse
+                            : handleSubmitShort
+                      }
+                      className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
+                    >
+                      <Check className="w-4 h-4" /> {item.mode === 'order' ? 'Nộp bài & Soi X-Ray' : 'Kiểm tra'}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="inter-reset-btn"
+                    onClick={() => { resetAttemptState(); playSound('click', soundEnabled); }}
+                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Làm lại
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="inter-hint-btn"
+                    onClick={() => { setShowHint((h) => !h); playSound('click', soundEnabled); }}
+                    className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5" /> {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+                  </button>
+
+                  {teacherMode && (
+                    <button
+                      type="button"
+                      data-testid="inter-solve-btn"
+                      onClick={handleTeacherSolve}
+                      className="ml-auto bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Eye className="w-4 h-4" /> Đáp án mẫu
+                    </button>
+                  )}
+                </div>
+
+                {/* Gợi ý từng bước (không làm lộ đáp án ở chế độ HS) */}
+                {showHint && !isFinalSubmitted && item.stepByStepHint?.length > 0 && (
+                  <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs sm:text-sm text-indigo-950">
+                    <div className="font-extrabold mb-1 flex items-center gap-1.5">
+                      <Zap className="w-4 h-4 text-indigo-600" /> Gợi ý suy luận:
+                    </div>
+                    {renderHintSteps(item.stepByStepHint)}
+                  </div>
+                )}
+
+                {/* Kết quả & Giải thích / Bẫy nhận thức (CHỈ hiện sau khi nộp bài) */}
+                {submitState && (
+                  <div
+                    data-testid="inter-feedback"
+                    className={`rounded-2xl p-4 border text-xs sm:text-sm space-y-2 ${
+                      submitState.incomplete
+                        ? 'bg-amber-50 border-amber-300 text-amber-900'
+                        : submitState.ok
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                          : 'bg-red-50 border-red-200 text-red-900'
+                    }`}
+                  >
+                    <div className="font-extrabold flex items-center gap-1.5">
+                      {submitState.ok ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>{submitState.msg}</span>
+                    </div>
+
+                    {isFinalSubmitted && !submitState.ok && item.misconception && (
+                      <div className="bg-white/80 border border-red-200 rounded-xl p-2.5 text-xs text-red-800 font-semibold">
+                        ⚠️ <b>Cảnh báo bẫy:</b> {item.misconception}
+                      </div>
+                    )}
+
+                    {isFinalSubmitted && item.coreExplanation && (
+                      <div className="text-xs text-slate-700 bg-white/85 border border-slate-200 rounded-xl p-3 font-medium">
+                        <b>Giải thích bản chất:</b> {item.coreExplanation}
+                      </div>
+                    )}
+
+                    {/* Bảng X-Ray nhiệt độ sôi / nóng chảy thực nghiệm cho Dạng 1 */}
+                    {isFinalSubmitted && item.mode === 'order' && item.xrayData?.length > 0 && (
+                      <div className="pt-1 overflow-x-auto" data-testid="inter-xray-table">
+                        <div className="text-[11px] font-extrabold uppercase text-[#1B263B] mb-1.5 flex items-center gap-1">
+                          <Flame className="w-3.5 h-3.5 text-[#E84A27]" />
+                          Bảng X-Ray {item.metricType === 'mp' ? 'nhiệt độ nóng chảy' : 'nhiệt độ sôi'} thực nghiệm (°C):
+                        </div>
+                        <table className="w-full text-xs text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
+                          <thead>
+                            <tr className="bg-[#1B263B] text-white font-extrabold">
+                              <th className="px-3 py-1.5">Chất</th>
+                              <th className="px-3 py-1.5">M (g/mol)</th>
+                              <th className="px-3 py-1.5">{item.metricType === 'mp' ? 't° nóng chảy' : 't° sôi'}</th>
+                              <th className="px-3 py-1.5">Bản chất tương tác</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {item.xrayData.map((row) => (
+                              <tr key={row.sym} className="border-t border-slate-100 font-semibold text-slate-700">
+                                <td className="px-3 py-1.5 font-black text-[#1B263B]">{row.sym}</td>
+                                <td className="px-3 py-1.5">{row.m}</td>
+                                <td className="px-3 py-1.5 font-black text-[#E84A27]">{row.value}</td>
+                                <td className="px-3 py-1.5">{row.bondNote}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <QuickGuideCard
+                steps={[
+                  'Chuyển qua tab Lý thuyết trực quan bất cứ lúc nào để tra bảng số liệu nhiệt độ sôi F₂ → I₂, He → Rn, Hydride VA/VIA/VIIA và 4 kiểu LK H trong dung dịch rượu ethylic.',
+                  'Quy tắc 3 bước so sánh t° sôi: (1) Tìm chất có LK hydrogen (H–F, H–O, H–N) → (2) Phân tử phân cực (cùng e/M) → (3) Lực van der Waals tăng theo M/số e và diện tích tiếp xúc mạch thẳng.',
+                  'Đề thi hay bẫy: HCl không tạo LK H (Cl lớn), HCl < HBr < HF < HI khi xét nhiệt độ NÓNG CHẢY, C₂H₅OH (78,3 °C) < H₂O (100 °C) và CCl₄ (76,8 °C) > CHCl₃ (61,2 °C).',
+                ]}
+              />
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

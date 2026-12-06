@@ -3,8 +3,8 @@ import ModalShell from './shared/ModalShell';
 import { GAMES } from '../data/constants';
 import { BookOpen, GraduationCap, Users, Sparkles, CheckCircle2 } from './Icons';
 
-export default function UserGuideModal({ open, onClose, isTeacher = false }) {
-  const [activeTab, setActiveTab] = useState(isTeacher ? 'overview' : 'student');
+export default function UserGuideModal({ open, onClose, isTeacher = false, initialTab }) {
+  const [activeTab, setActiveTab] = useState(initialTab || (isTeacher ? 'overview' : 'student'));
 
   useEffect(() => {
     if (!isTeacher && activeTab === 'teacher') {
@@ -13,7 +13,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false }) {
   }, [isTeacher, activeTab]);
 
   const tabs = [
-    { id: 'overview', label: '1. Tổng quan 14 trò chơi', Icon: Sparkles },
+    { id: 'overview', label: '1. Tổng quan 16 trò chơi', Icon: Sparkles },
     ...(isTeacher ? [{ id: 'teacher', label: '2. Hướng dẫn Giáo viên', Icon: GraduationCap }] : []),
     { id: 'student', label: isTeacher ? '3. Hướng dẫn Học sinh' : '2. Hướng dẫn Học sinh', Icon: Users },
   ];
@@ -57,10 +57,10 @@ export default function UserGuideModal({ open, onClose, isTeacher = false }) {
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5">
               <div className="font-extrabold text-[#1B263B] flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-[#E84A27]" />
-                <span>Hệ thống 14 trò chơi tương tác Hóa học 8–12</span>
+                <span>Hệ thống 16 trò chơi tương tác Hóa học 8–12</span>
               </div>
               <p className="text-xs text-slate-600">
-                Toàn bộ công thức hóa học, ion, thế điện cực E°, nhiệt động học (ΔᵣH°₂₉₈, ΔfH°₂₉₈) và thể tích khí đkc (24,79 L/mol ở 25 °C, 1 bar) tuân thủ chuẩn SGK Kết nối tri thức GDPT 2018.
+                Toàn bộ công thức hóa học, ion, thế điện cực E°, nhiệt động học (ΔᵣH°₂₉₈, ΔfH°₂₉₈) và thể tích khí đkc (24,79 L/mol ở 25 °C, 1 bar) tuân thủ chuẩn SGK Kết nối tri thức GDPT 2018; thứ tự game được sắp xếp từ nền tảng đến nâng cao (Ch. 1 → Ch. 7 ở Hóa 10) và tự động sắp xếp theo tiến độ chương học của từng khối lớp khi lọc.
               </p>
             </div>
 
@@ -107,7 +107,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false }) {
               </h3>
               <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  Thanh <b>Bài học (SGK KNTT)</b> sắp xếp đúng thứ tự Chương → Bài trong SGK 8–12 (không sắp theo bảng chữ cái), hỗ trợ <b>bấm chọn nhiều bài cùng lúc</b>.
+                  Thanh <b>Bài học (SGK KNTT)</b> phân nhóm đúng theo từng <b>Chương (Ch. 1 → Ch. 7 ở Hóa 10)</b> rồi đến <b>Bài chi tiết</b> theo tiến trình SGK 8–12 (không đảo ABC), hỗ trợ <b>bấm chọn nhiều chương/bài cùng lúc</b>.
                 </li>
                 <li>
                   Kết hợp hàng lọc phụ <b>Độ khó</b> (<i>Cơ bản 1–2</i> / <i>Vận dụng 3</i> / <i>Nâng cao 4–5</i>) để phân hóa bài giảng ngay trên lớp.

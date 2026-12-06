@@ -3,7 +3,7 @@ import { CURRICULUM_TREE } from './curriculumKNTT';
 // ==================== MODULE 1: TYPES ====================
 /**
  * @typedef {8 | 9 | 10 | 11 | 12} GradeLevel
- * @typedef {'lewis' | 'balance' | 'ir' | 'isomer' | 'nomenclature' | 'hybridization' | 'bingo' | 'drill' | 'orbital' | 'lab' | 'electro_eq' | 'mole' | 'metal' | 'periodic_trend'} GameId
+ * @typedef {'lewis' | 'balance' | 'ir' | 'isomer' | 'nomenclature' | 'hybridization' | 'bingo' | 'drill' | 'orbital' | 'lab' | 'electro_eq' | 'mole' | 'metal' | 'periodic_trend' | 'intermolecular' | 'thermo_kinetics'} GameId
  *
  * @typedef {Object} BaseGameItem
  * @property {string} id - Mã định danh duy nhất
@@ -50,18 +50,20 @@ const TOPIC_CURRICULUM_META = {
   g9_hydrocarbon:    { grade: 9, chapterId: 'k9_c7', lesson: 'k9_b23', order: 90202, label: 'Bài 23–24: Alkane & Alkene' },
   g9_alc_acid:       { grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26', order: 90301, label: 'Bài 26–27: Ethylic alcohol & Acetic acid' },
 
-  // Hóa 10
+  // Hóa 10 (chuẩn theo 7 chương SGK KNTT: k10_c1 .. k10_c7)
   k10_ao:            { grade: 10, chapterId: 'k10_c1', order: 100101,   label: 'Ch. 1: Cấu tạo nguyên tử & Ô lượng tử (AO)' },
+  g10_atom:          { grade: 10, chapterId: 'k10_c1', order: 100101.2, label: 'Ch. 1: Hạt cơ bản, Ion & Đồng vị (MS)' },
   k10_ion_ao:        { grade: 10, chapterId: 'k10_c1', order: 100101.5, label: 'Ch. 1: Cấu hình & Ô lượng tử Ion' },
-  k10_trend:         { grade: 10, chapterId: 'k10_c1', order: 100102,   label: 'Ch. 2: Bảng tuần hoàn & Quy luật biến thiên' },
-  electronegativity: { grade: 10, chapterId: 'k10_c1', order: 100111, label: 'Ch. 2: Độ âm điện (χ)' },
-  atomic_radius:     { grade: 10, chapterId: 'k10_c1', order: 100112, label: 'Ch. 2: Bán kính nguyên tử (R)' },
-  metal_nonmetal:    { grade: 10, chapterId: 'k10_c1', order: 100113, label: 'Ch. 2: Tính kim loại / Phi kim' },
-  acid_strength:     { grade: 10, chapterId: 'k10_c1', order: 100114, label: 'Ch. 2: Tính Acid của oxide & hydroxide' },
-  base_strength:     { grade: 10, chapterId: 'k10_c1', order: 100115, label: 'Ch. 2: Tính Base của oxide & hydroxide' },
+  k10_trend:         { grade: 10, chapterId: 'k10_c2', order: 100201,   label: 'Ch. 2: Bảng tuần hoàn & Quy luật biến thiên' },
+  g10_periodic:      { grade: 10, chapterId: 'k10_c2', order: 100202,   label: 'Ch. 2: Vị trí BTH, Oxide & Hydride' },
+  electronegativity: { grade: 10, chapterId: 'k10_c2', order: 100211, label: 'Ch. 2: Độ âm điện (χ)' },
+  atomic_radius:     { grade: 10, chapterId: 'k10_c2', order: 100212, label: 'Ch. 2: Bán kính nguyên tử (R)' },
+  metal_nonmetal:    { grade: 10, chapterId: 'k10_c2', order: 100213, label: 'Ch. 2: Tính kim loại / Phi kim' },
+  acid_strength:     { grade: 10, chapterId: 'k10_c2', order: 100214, label: 'Ch. 2: Tính Acid của oxide & hydroxide' },
+  base_strength:     { grade: 10, chapterId: 'k10_c2', order: 100215, label: 'Ch. 2: Tính Base của oxide & hydroxide' },
   g10_inorg:         { grade: 10, chapterId: 'k10_c3', order: 100305, label: 'Ch. 3–4: Hợp chất vô cơ trọng tâm' },
   g10_cons:          { grade: 10, chapterId: 'k10_c4', order: 100401, label: 'Ch. 4: Bảo toàn khối lượng & electron' },
-  g10_n_s:           { grade: 10, chapterId: 'k10_c4', order: 100801, label: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄' },
+  g10_n_s:           { grade: 10, chapterId: 'k10_c4', order: 100405, label: 'Ch. 4–Mở rộng: Nitrogen, HNO₃ & Sulfur, H₂SO₄' },
   g10_enthalpy:      { grade: 10, chapterId: 'k10_c5', order: 100501, label: 'Ch. 5: Biến thiên enthalpy ΔᵣH°₂₉₈' },
   g10_kinetics:      { grade: 10, chapterId: 'k10_c6', order: 100601, label: 'Ch. 6: Tốc độ phản ứng & Hệ số Van\'t Hoff γ' },
   g10_halogen:       { grade: 10, chapterId: 'k10_c7', order: 100701, label: 'Ch. 7: Nhóm Halogen & Ion X⁻' },
@@ -137,25 +139,34 @@ export const CURRICULUM_ORDER = {
  */
 export function getLessonMeta(item) {
   if (!item) {
-    return { key: 'unknown', order: 999999, label: 'Khác', grade: 99, chapterId: '', lessonId: null };
+    return { key: 'unknown', order: 999999, label: 'Khác', grade: 99, chapterId: '', chapterLabel: '', chapterOrder: 999999, lessonId: null };
   }
   const g = Number(item.grade) || 99;
+  const resolveChapterInfo = (chId, fallbackGrade) => {
+    const chMeta = chId && CHAPTER_ORDER_MAP[chId] ? CHAPTER_ORDER_MAP[chId] : null;
+    return {
+      chapterLabel: chMeta?.label || '',
+      chapterOrder: chMeta?.order || fallbackGrade * 10000 + 999,
+    };
+  };
 
   // 1. Ưu tiên bài học cụ thể nếu tồn tại hợp lệ trong CURRICULUM_TREE
   if (item.lesson && LESSON_ORDER_MAP[item.lesson]) {
     const lMeta = LESSON_ORDER_MAP[item.lesson];
-    return { ...lMeta };
+    return { ...lMeta, ...resolveChapterInfo(lMeta.chapterId, lMeta.grade) };
   }
 
   // 2. Tiếp theo ưu tiên topicId chuyên biệt (Nomenclature, Mole, Metal, PeriodicTrend, Orbital)
   if (item.topicId && TOPIC_CURRICULUM_META[item.topicId]) {
     const tMeta = TOPIC_CURRICULUM_META[item.topicId];
+    const effChId = item.chapterId || tMeta.chapterId || '';
     return {
       key: item.topicId,
       order: tMeta.order,
       label: item.topicName || tMeta.label,
       grade: tMeta.grade || g,
-      chapterId: item.chapterId || tMeta.chapterId || '',
+      chapterId: effChId,
+      ...resolveChapterInfo(effChId, tMeta.grade || g),
       lessonId: item.lesson || tMeta.lesson || null,
     };
   }
@@ -164,7 +175,7 @@ export function getLessonMeta(item) {
   const chKey = item.chapterId || (item.lesson && CHAPTER_ORDER_MAP[item.lesson] ? item.lesson : '');
   if (chKey && CHAPTER_ORDER_MAP[chKey]) {
     const cMeta = CHAPTER_ORDER_MAP[chKey];
-    return { ...cMeta };
+    return { ...cMeta, chapterLabel: cMeta.label, chapterOrder: cMeta.order };
   }
 
   // 4. Fallback an toàn
@@ -174,6 +185,8 @@ export function getLessonMeta(item) {
     label: item.topicName || item.topic || `Lớp ${g}`,
     grade: g,
     chapterId: item.chapterId || '',
+    chapterLabel: '',
+    chapterOrder: g * 10000 + 999,
     lessonId: null,
   };
 }
@@ -213,4 +226,117 @@ export function sortItemsByCurriculum(items) {
     if (da !== db) return da - db;
     return 0;
   });
+}
+
+/**
+ * Xác định thông số tiến độ chương/bài học sớm nhất & trọng tâm của một trò chơi trong khối lớp cụ thể (hoặc toàn khóa).
+ */
+export function getGameCurriculumProgress(gameId, items = [], gradeFilter = 'all') {
+  const hasGrade = gradeFilter !== 'all' && gradeFilter !== null && gradeFilter !== undefined && gradeFilter !== '';
+  const targetGrade = hasGrade ? Number(gradeFilter) : null;
+  const matched = (items || []).filter(
+    (it) => it && it.gameId === gameId && (targetGrade === null || Number(it.grade) === targetGrade),
+  );
+
+  if (matched.length === 0) {
+    return {
+      gameId,
+      count: 0,
+      earliestChapterId: '',
+      earliestChapterLabel: '',
+      earliestChapterOrder: 999999,
+      avgChapterOrder: 999999,
+      earliestLessonOrder: 999999,
+    };
+  }
+
+  let earliestChapterOrder = 999999;
+  let earliestChapterId = '';
+  let earliestChapterLabel = '';
+  let earliestLessonOrder = 999999;
+  let chapterSum = 0;
+
+  for (const it of matched) {
+    const meta = getLessonMeta(it);
+    const chOrd = meta.chapterOrder || CHAPTER_ORDER_MAP[it.chapterId]?.order || meta.order || 999999;
+    const lesOrd = meta.order || 999999;
+    chapterSum += chOrd;
+
+    if (chOrd < earliestChapterOrder) {
+      earliestChapterOrder = chOrd;
+      earliestChapterId = meta.chapterId || it.chapterId || '';
+      earliestChapterLabel = meta.chapterLabel || CHAPTER_ORDER_MAP[it.chapterId]?.label || '';
+    }
+    if (lesOrd < earliestLessonOrder) {
+      earliestLessonOrder = lesOrd;
+    }
+  }
+
+  return {
+    gameId,
+    count: matched.length,
+    earliestChapterId,
+    earliestChapterLabel,
+    earliestChapterOrder,
+    avgChapterOrder: Math.round(chapterSum / matched.length),
+    earliestLessonOrder,
+  };
+}
+
+/**
+ * Sắp xếp danh sách trò chơi theo đúng trình tự tiến độ chương học SGK Kết nối tri thức:
+ * - Khi lọc theo 1 khối lớp cụ thể (8..12): ưu tiên chương xuất hiện sớm nhất -> chương trọng tâm -> bài sớm nhất -> tổng ôn (Bingo) -> num mặc định.
+ * - Khi xem toàn khóa ('all'): giữ trình tự mạch kiến thức chuẩn 1 → 16.
+ */
+export function sortGamesByCurriculum(games = [], items = [], gradeFilter = 'all') {
+  if (!Array.isArray(games)) return [];
+  const hasGrade = gradeFilter !== 'all' && gradeFilter !== null && gradeFilter !== undefined && gradeFilter !== '';
+  if (!hasGrade) {
+    return [...games].sort((a, b) => (a.num ?? 999) - (b.num ?? 999));
+  }
+
+  const cache = new Map();
+  const getProg = (gId) => {
+    if (!cache.has(gId)) cache.set(gId, getGameCurriculumProgress(gId, items, gradeFilter));
+    return cache.get(gId);
+  };
+
+  return [...games].sort((a, b) => {
+    const pa = getProg(a.id);
+    const pb = getProg(b.id);
+    if (pa.earliestChapterOrder !== pb.earliestChapterOrder) {
+      return pa.earliestChapterOrder - pb.earliestChapterOrder;
+    }
+    if (pa.avgChapterOrder !== pb.avgChapterOrder) {
+      return pa.avgChapterOrder - pb.avgChapterOrder;
+    }
+    if (pa.earliestLessonOrder !== pb.earliestLessonOrder) {
+      return pa.earliestLessonOrder - pb.earliestLessonOrder;
+    }
+    const bingoDiff = (a.id === 'bingo' ? 1 : 0) - (b.id === 'bingo' ? 1 : 0);
+    if (bingoDiff !== 0) return bingoDiff;
+    return (a.num ?? 999) - (b.num ?? 999);
+  });
+}
+
+/**
+ * Tách bỏ tiền tố số thứ tự viết cứng ở đầu nhãn game (ví dụ: '8. Ô lượng tử & BTH' -> 'Ô lượng tử & BTH').
+ */
+export function stripGameNumberPrefix(label = '') {
+  return String(label || '').replace(/^\d+\.\s*/, '').trim();
+}
+
+/**
+ * Tạo nhãn ngắn gắn số thứ tự hiển thị động (1 → N) theo vị trí trong danh sách visibleGames.
+ */
+export function getGameDisplayShort(game, displayNum, gradeFilter = 'all') {
+  if (!game) return '';
+  let baseShort = stripGameNumberPrefix(game.short || game.title || '');
+  if (game.id === 'electro_eq') {
+    if (String(gradeFilter) === '11') baseShort = 'Cân bằng & pH';
+    else if (String(gradeFilter) === '12') baseShort = 'Pin, Điện phân & Phức';
+    else baseShort = 'Cân bằng & Pin';
+  }
+  const num = Number(displayNum);
+  return Number.isFinite(num) && num > 0 ? `${num}. ${baseShort}` : baseShort;
 }

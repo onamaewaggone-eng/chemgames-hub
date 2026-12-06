@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Check, ArrowRight, RotateCcw, Filter, Sparkles, Eye, CheckCircle2, X, Zap,
+  Check, ArrowRight, RotateCcw, Filter, Sparkles, Eye, CheckCircle2, X, Zap, BookOpen,
 } from '../../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import CurriculumFilterBar, { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
@@ -123,6 +123,7 @@ export default function PeriodicTrendGame({
   const [sbXray, setSbXray] = useState({ electronegativity: true, atomicRadius: true, character: false, acidBase: false });
 
   const [diffBucket, setDiffBucket] = useState('all');
+  const [showCh2Theory, setShowCh2Theory] = useState(false);
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
@@ -802,6 +803,45 @@ export default function PeriodicTrendGame({
         onSelectIndex={jump}
         currentItem={item}
       />
+
+      {/* Thẻ Lý thuyết trọng tâm Chương 2 KNTT (Click-to-Expand thu gọn mặc định) */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <button
+          type="button"
+          data-testid="pt-ch2-theory-toggle"
+          onClick={() => { setShowCh2Theory((v) => !v); playSound('click', soundEnabled); }}
+          className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition"
+        >
+          <span className="flex items-center gap-2 text-xs font-extrabold text-[#1B263B]">
+            <BookOpen className="w-4 h-4 text-[#E84A27] shrink-0" />
+            <span>Lý thuyết Chương 2: Quy tắc Nhóm B · Bán kính ion đẳng e · Ngoại lệ Acid HF–HI vs HClO₄–HIO₄</span>
+          </span>
+          <span className="text-[11px] font-extrabold text-[#E84A27]">
+            {showCh2Theory ? '▴ Thu gọn' : '▾ Xem lý thuyết'}
+          </span>
+        </button>
+        {showCh2Theory && (
+          <div className="px-4 pb-4 pt-2 border-t border-slate-200 bg-[#F4F6F9] grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-slate-700 leading-relaxed" data-testid="pt-ch2-theory-body">
+            <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-[#1B263B]">1. Quy tắc Nhóm B &amp; Ngoại lệ BTH</div>
+              <div>• Cấu hình <b>(n−1)dˣnsʸ</b>: x+y ∈ &#123;3..7&#125; → <b>IIIB–VIIB</b>; x+y ∈ &#123;8, 9, 10&#125; → <b>VIIIB</b> (3 cột); x+y = 11 → <b>IB</b>; x+y = 12 → <b>IIB</b>.</div>
+              <div>• Hai nguyên tố chu kì 4–5 cách nhau <b>11 đơn vị</b> (VD Ca Z=20 &amp; Ga Z=31) hoặc <b>25 đơn vị</b> ở CK 6–7 (xen 10e d / 14e f).</div>
+              <div>• Ngoại lệ: <b>He (1s²)</b> họ s nhưng ở <b>VIIIA</b>; <b>H</b> là phi kim nhưng ở <b>IA</b>.</div>
+            </div>
+            <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-[#1B263B]">2. Bán kính ion đẳng e &amp; Cùng nguyên tố</div>
+              <div>• Đẳng 10e: <b>N³⁻ &gt; O²⁻ &gt; F⁻ &gt; Ne &gt; Na⁺ &gt; Mg²⁺ &gt; Al³⁺</b>.</div>
+              <div>• Đẳng 18e: <b>S²⁻ &gt; Cl⁻ &gt; Ar &gt; K⁺ &gt; Ca²⁺</b> (cùng số lớp, Z càng lớn hạt nhân kéo vỏ càng co nhỏ).</div>
+              <div>• Cùng 1 nguyên tố: <b>r(cation) &lt; r(nguyên tử) &lt; r(anion)</b>.</div>
+            </div>
+            <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-[#1B263B]">3. Tính Acid – Base (Chu kì &amp; Nhóm A)</div>
+              <div>• Trong nhóm A từ trên xuống: tính <b>base TĂNG</b> (Be(OH)₂ &lt; Mg(OH)₂ &lt; Ca(OH)₂), tính <b>acid cao nhất GIẢM</b> (HNO₃ &gt; H₃PO₄ &gt; H₃AsO₄).</div>
+              <div>• <b>Bẫy ngược chiều:</b> hydrohalic acid <b>HF &lt; HCl &lt; HBr &lt; HI</b> (tăng xuống dưới), trái ngược với oxoacid <b>HClO₄ &gt; HBrO₄ &gt; HIO₄</b>!</div>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Bộ lọc dạng quy luật */}
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">

@@ -92,6 +92,7 @@ export default function BalanceGame({
   const [coeffs, setCoeffs] = useState([]);
   const [status, setStatus] = useState(null);
   const [showHint, setShowHint] = useState(false);
+  const [showOxTheory, setShowOxTheory] = useState(false);
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
@@ -676,6 +677,50 @@ export default function BalanceGame({
       </div>
 
       <CurriculumFilterBar {...filterProps} />
+
+      {/* Gói lý thuyết Click-to-Expand Chương 4 KNTT: Ngoại lệ số oxi hóa & 4 bước thăng bằng e */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <button
+          type="button"
+          data-testid="balance-ch4-theory-toggle"
+          onClick={() => setShowOxTheory((v) => !v)}
+          className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition cursor-pointer"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-black uppercase">
+              Lý thuyết Chương 4 KNTT
+            </span>
+            <span className="text-xs sm:text-sm font-extrabold text-[#1B263B]">
+              Số oxi hóa ngoại lệ (KO₂ −1/2, H₂O₂, OF₂, NaH, FeS₂) &amp; Quy tắc Khử – Oxi hóa
+            </span>
+          </div>
+          <span className="text-xs font-extrabold text-[#E84A27] shrink-0">
+            {showOxTheory ? 'Thu gọn ▲' : 'Mở rộng ▼'}
+          </span>
+        </button>
+
+        {showOxTheory && (
+          <div data-testid="balance-ch4-theory-panel" className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
+              <div className="font-black text-amber-950">1. Quy ước dấu GDPT 2018 &amp; Các ngoại lệ cần nhớ</div>
+              <p className="text-slate-700 leading-relaxed">
+                • Số oxi hóa luôn viết <b>DẤU TRƯỚC, SỐ SAU</b> (+2, −1, +8/3), khác với điện tích ion (Fe²⁺, O²⁻).<br />
+                • <b>Ngoại lệ của O</b> (thường là −2): <b>OF₂</b> (O = <b>+2</b> do F = −1); peroxide <b>H₂O₂, Na₂O₂</b> (O = <b>−1</b>); superoxide <b>KO₂</b> (O = <b>−1/2</b>).<br />
+                • <b>Ngoại lệ của H</b> (thường là +1): hydride kim loại <b>NaH, CaH₂</b> (H = <b>−1</b>).<br />
+                • <b>Hợp chất sắt:</b> <b>FeS₂</b> (cả cụm = 0, Fe = +2, S = <b>−1</b>); <b>Fe₃O₄</b> (số oxi hóa TB của Fe = <b>+8/3</b>).
+              </p>
+            </div>
+            <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1.5">
+              <div className="font-black text-sky-950">2. Thăng bằng electron &amp; Vai trò chất</div>
+              <p className="text-slate-700 leading-relaxed">
+                • Thần chú: <b>"Khử cho — O nhận"</b> (Chất khử bị oxi hóa, số oxh <b>TĂNG</b>; Chất oxi hóa bị khử, số oxh <b>GIẢM</b>).<br />
+                • <b>4 bước chuẩn:</b> Xác định số oxh thay đổi → Viết quá trình nhường/nhận e → Tìm bội số thăng bằng Σe nhường = Σe nhận → Đặt hệ số và cân môi trường/H₂O.<br />
+                • <b>Tách chất môi trường:</b> Trong <b>2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O</b>, chỉ <b>10</b> HCl tạo Cl₂ (khử), <b>6</b> HCl tạo muối (môi trường)! Với <b>3Cl₂ + 6KOH (nóng) → 5KCl + KClO₃ + 3H₂O</b>, Cl₂ vừa khử vừa oxh tỉ lệ <b>5 : 1</b>.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
 
       {!eq ? (
         <div className="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">

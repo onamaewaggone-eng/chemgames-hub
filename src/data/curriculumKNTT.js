@@ -89,9 +89,16 @@ export const CURRICULUM_TREE = {
     chapters: [
       {
         id: 'k10_c1',
-        code: 'Chương 1–2',
-        label: 'Ch. 1–2: Nguyên tử & Bảng tuần hoàn',
-        title: 'Cấu tạo nguyên tử và Bảng tuần hoàn các nguyên tố hóa học',
+        code: 'Chương 1',
+        label: 'Ch. 1: Cấu tạo nguyên tử',
+        title: 'Cấu tạo nguyên tử',
+        lessons: [],
+      },
+      {
+        id: 'k10_c2',
+        code: 'Chương 2',
+        label: 'Ch. 2: Bảng tuần hoàn',
+        title: 'Bảng tuần hoàn các nguyên tố hóa học và định luật tuần hoàn',
         lessons: [],
       },
       {
@@ -131,7 +138,7 @@ export const CURRICULUM_TREE = {
       {
         id: 'k10_c7',
         code: 'Chương 7',
-        label: 'Ch. 7: Nguyên tố nhóm VIIA (Halogen)',
+        label: 'Ch. 7: Nhóm Halogen',
         title: 'Nguyên tố nhóm VIIA – Halogen',
         lessons: [],
       },
