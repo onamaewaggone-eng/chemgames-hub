@@ -1,0 +1,1467 @@
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import {
+  RotateCcw,
+  Trash2,
+  Check,
+  HelpCircle,
+  ArrowRight,
+  Eye,
+  AlertTriangle,
+  CheckCircle2,
+  MousePointer2,
+  Sparkles,
+  Zap,
+  Copy,
+  Layers,
+} from '../Icons';
+import { QuickGuideCard } from '../SharedUI';
+import { ELEMENT_META } from '../../data/constants';
+import {
+  HBOND_GROUPS,
+  HBOND_PRESETS,
+  HBOND_ACTIVE_ELEMENTS,
+  getEffectiveLoneElectrons,
+  computeCovalentLoneAngles,
+  computeLonePairWorldSlots,
+  getHydrogenDonorInfo,
+  getAcceptorLonePairInfo,
+  validateHydrogenBond,
+  computeAtomPartialCharges,
+  findNearestHBondSnapTarget,
+} from '../../data/hydrogenBondData';
+import {
+  playSound,
+  getBondOrder,
+  countBondStats,
+  renderHintSteps,
+} from '../../utils/helpers';
+import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
+import {
+  useCanvasClusterTools,
+  CanvasClusterSvgOverlay,
+  CanvasClusterActionBar,
+} from './CanvasClusterTransformLayer';
+
+const HBOND_PALETTE_ELEMENTS = ['H', 'O', 'N', 'F', 'C', 'S', 'Cl'];
+const HBOND_SET = new Set(HBOND_ACTIVE_ELEMENTS);
+
+function fitSceneToCanvas(rawNodes, width = 760, height = 450) {
+  if (!Array.isArray(rawNodes) || rawNodes.length === 0) return [];
+  const xs = rawNodes.map((n) => n.x);
+  const ys = rawNodes.map((n) => n.y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const curCx = (minX + maxX) / 2;
+  const curCy = (minY + maxY) / 2;
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+
+  const padX = 64;
+  const padY = 58;
+  const availW = Math.max(220, width - padX * 2);
+  const availH = Math.max(200, height - padY * 2);
+  const scale = Math.min(1, availW / Math.max(1, spanX), availH / Math.max(1, spanY));
+  const targetCx = width / 2;
+  const targetCy = height / 2;
+
+  return rawNodes.map((n) => ({
+    ...n,
+    x: Math.round((targetCx + (n.x - curCx) * scale) * 10) / 10,
+    y: Math.round((targetCy + (n.y - curCy) * scale) * 10) / 10,
+  }));
+}
+
+/**
+ * Tab 3: Liên kết Hydrogen (Hóa học 10 KNTT — Bài 11)
+ * Tái sử dụng nền tảng Canvas vẽ nguyên tử, cặp e tự do & liên kết cộng hóa trị của Tab 1,
+ * tích hợp Khoanh vùng Marquee, Nhân bản (Ctrl+C/V), Xoay 0°–360° & Lật hình, Bắt dính thông minh & Kiểm tra điều kiện LK Hydrogen.
+ */
+export default function HydrogenBondPanel({
+  onScore,
+  soundEnabled,
+  teacherMode,
+  scoredIds,
+  onMarkScored,
+}) {
+  const [groupFilter, setGroupFilter] = useState('intermolecular');
+  const [presetId, setPresetId] = useState(HBOND_PRESETS[0].id);
+
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
+  const [history, setHistory] = useState([]);
+
+  // Trực quan hóa bản chất Liên kết Hydrogen
+  const [showPolarity, setShowPolarity] = useState(true); // δ⁺ / δ⁻
+  const [showElectrostatic, setShowElectrostatic] = useState(true); // Lực hút tĩnh điện
+  const [showLonePairs, setShowLonePairs] = useState(true); // Hiện chấm cặp e riêng (••)
+  const [autoLoneE, setAutoLoneE] = useState(true);
+
+  // Công cụ thao tác trên Canvas: 'hbond' | 'marquee' | 'select' | 'single' | 'double' | 'triple' | 'dative' | 'e2'
+  const [tool, setTool] = useState('hbond');
+  const [selected, setSelected] = useState(null); // { kind: 'node' | 'edge', id }
+  const [pendingFromId, setPendingFromId] = useState(null);
+  const [hbondDrag, setHbondDrag] = useState(null); // { fromId, x, y, snap }
+  const [draggingNode, setDraggingNode] = useState(null);
+  const [placePos, setPlacePos] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [showHint, setShowHint] = useState(false);
+
+  const canvasRef = useRef(null);
+  const svgElRef = useRef(null);
+  const panDragRef = useRef(null);
+  const [canvasBase, setCanvasBase] = useState({ w: 760, h: 455 });
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return undefined;
+    const syncSize = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 80 && r.height > 80) {
+        setCanvasBase({ w: Math.round(r.width), h: Math.round(r.height) });
+      }
+    };
+    syncSize();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncSize);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    return undefined;
+  }, []);
+
+  const zoomPan = useSvgZoomPan({
+    baseWidth: canvasBase.w,
+    baseHeight: canvasBase.h,
+    svgRef: svgElRef,
+    wheelTargetRef: canvasRef,
+  });
+
+  const pushHistory = useCallback((n, e) => {
+    setHistory((prev) => [...prev.slice(-24), { nodes: n, edges: e }]);
+  }, []);
+
+  const presetsInGroup = useMemo(
+    () => HBOND_PRESETS.filter((p) => p.group === groupFilter),
+    [groupFilter],
+  );
+
+  const activePreset = useMemo(
+    () => HBOND_PRESETS.find((p) => p.id === presetId) || presetsInGroup[0] || HBOND_PRESETS[0],
+    [presetId, presetsInGroup],
+  );
+
+  // Đồng bộ cặp electron tự do hiệu dụng trên từng nguyên tử
+  const effectiveNodes = useMemo(() => {
+    if (!autoLoneE) return nodes;
+    return nodes.map((n) => ({
+      ...n,
+      loneE: getEffectiveLoneElectrons(n, edges, true),
+    }));
+  }, [nodes, edges, autoLoneE]);
+
+  const cluster = useCanvasClusterTools({
+    active: true,
+    nodes: effectiveNodes,
+    edges,
+    setNodes,
+    setEdges,
+    pushHistory,
+    zoomPan,
+    soundEnabled,
+    singleSelectedNodeId: selected?.kind === 'node' ? selected.id : null,
+    onClearSingleSelect: () => {
+      setSelected(null);
+      setPendingFromId(null);
+    },
+    onFeedback: setFeedback,
+  });
+
+  // Khởi tạo / chuyển bài mẫu
+  const applyScene = useCallback(
+    (sceneBuilder, modeLabel = '') => {
+      if (!sceneBuilder) return;
+      const raw = sceneBuilder();
+      const rect = canvasRef.current?.getBoundingClientRect();
+      const w = rect?.width > 80 ? rect.width : canvasBase.w;
+      const h = rect?.height > 80 ? rect.height : canvasBase.h;
+      setNodes(fitSceneToCanvas(raw.nodes, w, h));
+      setEdges(raw.edges.map((e) => ({ ...e })));
+      setHistory([]);
+      setSelected(null);
+      setPendingFromId(null);
+      setHbondDrag(null);
+      setPlacePos(null);
+      cluster.clearGroupSelection();
+      zoomPan.reset100();
+      if (modeLabel) {
+        setFeedback({ ok: true, msg: modeLabel });
+      } else {
+        setFeedback(null);
+      }
+    },
+    [canvasBase.w, canvasBase.h, cluster, zoomPan],
+  );
+
+  // Tự nạp khung bài tập (hoặc sơ đồ mẫu khi bật Chế độ GV) mỗi khi đổi chất
+  useEffect(() => {
+    if (!activePreset) return;
+    if (teacherMode) {
+      applyScene(
+        activePreset.sample,
+        `Chế độ GV: Đang hiển thị sơ đồ mẫu chuẩn của ${activePreset.formula} (${activePreset.boilingPoint}).`,
+      );
+    } else {
+      applyScene(activePreset.scaffold);
+    }
+    setShowHint(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePreset.id, teacherMode]);
+
+  const switchGroup = (gid) => {
+    setGroupFilter(gid);
+    const first = HBOND_PRESETS.find((p) => p.group === gid);
+    if (first) setPresetId(first.id);
+    playSound('click', soundEnabled);
+  };
+
+  // Bản đồ điện tích từng phần δ⁺ / δ⁻
+  const partialCharges = useMemo(
+    () => computeAtomPartialCharges(effectiveNodes, edges),
+    [effectiveNodes, edges],
+  );
+
+  // Thống kê nhanh H(δ⁺) linh động & Cặp e riêng F/O/N
+  const hbondSummary = useMemo(() => {
+    let polarH = 0;
+    let totalFonPairs = 0;
+    let usedFonPairs = 0;
+    for (const n of effectiveNodes) {
+      if (n.el === 'H' && getHydrogenDonorInfo(n, effectiveNodes, edges).isPolarDonor) {
+        polarH += 1;
+      } else if (HBOND_SET.has(n.el)) {
+        const info = getAcceptorLonePairInfo(n, edges);
+        totalFonPairs += info.totalPairs;
+        usedFonPairs += Math.min(info.totalPairs, info.usedHBonds);
+      }
+    }
+    const hbondCount = edges.filter((e) => e.type === 'hbond').length;
+    return {
+      polarH,
+      totalFonPairs,
+      freeFonPairs: Math.max(0, totalFonPairs - usedFonPairs),
+      hbondCount,
+    };
+  }, [effectiveNodes, edges]);
+
+  // Ánh xạ mỗi liên kết hydrogen vào đúng vị trí cặp electron tự do (••) gần nhất chưa bị chiếm trên nguyên tử F/O/N
+  const hbondSlotAssignments = useMemo(() => {
+    const map = new Map(); // edgeId -> { x, y, slotKey }
+    const occupiedKeys = new Set(); // `${acceptorId}_${slotIndex}`
+    const hEdges = edges.filter((e) => e.type === 'hbond');
+
+    for (const he of hEdges) {
+      const n1 = effectiveNodes.find((n) => n.id === he.from);
+      const n2 = effectiveNodes.find((n) => n.id === he.to);
+      if (!n1 || !n2) continue;
+      const donor = n1.el === 'H' ? n1 : n2;
+      const acceptor = n1.el === 'H' ? n2 : n1;
+      const slots = computeLonePairWorldSlots(acceptor, effectiveNodes, edges);
+      if (slots.length === 0) continue;
+
+      let chosen = null;
+      let bestDist = Infinity;
+      for (const s of slots) {
+        const key = `${acceptor.id}_${s.slotIndex}`;
+        const d = Math.hypot(donor.x - s.x, donor.y - s.y) + (occupiedKeys.has(key) ? 400 : 0);
+        if (d < bestDist) {
+          bestDist = d;
+          chosen = s;
+        }
+      }
+      if (chosen) {
+        const key = `${acceptor.id}_${chosen.slotIndex}`;
+        occupiedKeys.add(key);
+        map.set(he.id, { x: chosen.x, y: chosen.y, slotKey: key, acceptorId: acceptor.id, donorId: donor.id });
+      }
+    }
+    return { byEdge: map, occupiedKeys };
+  }, [effectiveNodes, edges]);
+
+  const addAtom = (el, xO, yO) => {
+    playSound('click', soundEnabled);
+    pushHistory(nodes, edges);
+    const vcx = zoomPan.panX + zoomPan.viewW / 2;
+    const vcy = zoomPan.panY + zoomPan.viewH / 2;
+    const x = Math.round(xO ?? placePos?.x ?? vcx + ((nodes.length % 5) - 2) * 38);
+    const y = Math.round(yO ?? placePos?.y ?? vcy + ((nodes.length % 3) - 1) * 34);
+    const nn = {
+      id: `n_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      el,
+      x,
+      y,
+      loneE: autoLoneE ? getEffectiveLoneElectrons({ el, charge: '' }, [], true) : 0,
+      charge: '',
+    };
+    setNodes((prev) => [...prev, nn]);
+    cluster.clearGroupSelection();
+    setSelected({ kind: 'node', id: nn.id });
+    setPlacePos(null);
+    setFeedback(null);
+  };
+
+  const tryCreateHydrogenBond = useCallback(
+    (idA, idB) => {
+      const nodeA = effectiveNodes.find((n) => n.id === idA);
+      const nodeB = effectiveNodes.find((n) => n.id === idB);
+      const res = validateHydrogenBond(nodeA, nodeB, effectiveNodes, edges);
+      if (!res.ok) {
+        playSound('wrong', soundEnabled);
+        setFeedback({ ok: false, msg: res.reason });
+        return false;
+      }
+      pushHistory(nodes, edges);
+      const newEdge = {
+        id: `hb_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        from: res.donorH.id,
+        to: res.acceptorY.id,
+        type: 'hbond',
+      };
+      setEdges((prev) => [...prev, newEdge]);
+      setSelected({ kind: 'edge', id: newEdge.id });
+      playSound('snap', soundEnabled);
+      setFeedback({ ok: true, msg: res.reason });
+      return true;
+    },
+    [effectiveNodes, edges, nodes, pushHistory, soundEnabled],
+  );
+
+  const upsertCovalentEdge = (fromId, toId, bondType) => {
+    if (fromId === toId) return;
+    pushHistory(nodes, edges);
+    const ex = edges.find(
+      (e) => e.type !== 'hbond' && ((e.from === fromId && e.to === toId) || (e.from === toId && e.to === fromId)),
+    );
+    if (ex) {
+      setEdges((prev) => prev.map((e) => (e.id === ex.id ? { ...e, from: fromId, to: toId, type: bondType } : e)));
+      setSelected({ kind: 'edge', id: ex.id });
+    } else {
+      const ne = {
+        id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        from: fromId,
+        to: toId,
+        type: bondType,
+      };
+      setEdges((prev) => [...prev, ne]);
+      setSelected({ kind: 'edge', id: ne.id });
+    }
+    playSound('snap', soundEnabled);
+    setFeedback(null);
+  };
+
+  const adjustManualLonePair = (nodeId, delta) => {
+    if (autoLoneE) {
+      setAutoLoneE(false);
+    }
+    pushHistory(nodes, edges);
+    setNodes((prev) =>
+      prev.map((n) => {
+        const curLone = autoLoneE ? getEffectiveLoneElectrons(n, edges, true) : n.loneE || 0;
+        if (n.id !== nodeId) return autoLoneE ? { ...n, loneE: curLone } : n;
+        return { ...n, loneE: Math.max(0, Math.min(8, curLone + delta)) };
+      }),
+    );
+    playSound('click', soundEnabled);
+  };
+
+  const deleteSelected = useCallback(() => {
+    if (cluster.selectedGroupIds.length > 0) {
+      cluster.deleteGroupSelection();
+      return;
+    }
+    if (!selected) return;
+    pushHistory(nodes, edges);
+    if (selected.kind === 'node') {
+      setNodes((p) => p.filter((n) => n.id !== selected.id));
+      setEdges((p) => p.filter((e) => e.from !== selected.id && e.to !== selected.id));
+    } else {
+      setEdges((p) => p.filter((e) => e.id !== selected.id));
+    }
+    setSelected(null);
+    setPendingFromId(null);
+    playSound('click', soundEnabled);
+  }, [cluster, selected, pushHistory, nodes, edges, soundEnabled]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape') {
+        setPendingFromId(null);
+        setHbondDrag(null);
+        setSelected(null);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected && cluster.selectedGroupIds.length === 0) {
+        e.preventDefault();
+        deleteSelected();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected, cluster.selectedGroupIds.length, deleteSelected]);
+
+  const handleNodePointerDown = (e, node) => {
+    if (e.button === 1 || zoomPan.spacePressed) {
+      e.stopPropagation();
+      panDragRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        moved: true,
+      };
+      return;
+    }
+    e.stopPropagation();
+    if (e.button === 2) return;
+    setPlacePos(null);
+
+    if (tool === 'e2') {
+      adjustManualLonePair(node.id, 2);
+      return;
+    }
+
+    // Công cụ Khoanh vùng: bấm vào 1 nguyên tử -> chọn nhanh toàn bộ phân tử chứa nguyên tử đó (và kéo ngay được cả cụm!)
+    if (tool === 'marquee') {
+      if (cluster.selectedIdSet.has(node.id)) {
+        cluster.startMoveGroup(e.clientX, e.clientY);
+      } else {
+        cluster.selectWholeMoleculeOf(node.id);
+      }
+      return;
+    }
+
+    // Nếu nguyên tử đang nằm trong vùng chọn cụm và dùng công cụ Chọn -> kéo cả cụm phân tử
+    if (tool === 'select' && cluster.selectedIdSet.has(node.id)) {
+      cluster.startMoveGroup(e.clientX, e.clientY);
+      return;
+    }
+
+    // Công cụ vẽ Liên kết Hydrogen (···): hỗ trợ cả bấm 2 điểm lẫn kéo-thả có Smart Snap
+    if (tool === 'hbond') {
+      cluster.clearGroupSelection();
+      if (pendingFromId && pendingFromId !== node.id) {
+        tryCreateHydrogenBond(pendingFromId, node.id);
+        setPendingFromId(null);
+        setHbondDrag(null);
+        return;
+      }
+      setPendingFromId(node.id);
+      setSelected({ kind: 'node', id: node.id });
+      setHbondDrag({
+        fromId: node.id,
+        x: node.x,
+        y: node.y,
+        snap: null,
+      });
+      playSound('click', soundEnabled);
+      return;
+    }
+
+    // Công cụ vẽ Liên kết cộng hóa trị (—, =, ≡, →)
+    if (['single', 'double', 'triple', 'dative'].includes(tool)) {
+      cluster.clearGroupSelection();
+      if (!pendingFromId) {
+        setPendingFromId(node.id);
+        setSelected({ kind: 'node', id: node.id });
+        playSound('click', soundEnabled);
+      } else if (pendingFromId === node.id) {
+        setPendingFromId(null);
+      } else {
+        upsertCovalentEdge(pendingFromId, node.id, tool);
+        setPendingFromId(null);
+      }
+      return;
+    }
+
+    // Mặc định (tool === 'select'): chọn & kéo 1 nguyên tử
+    cluster.clearGroupSelection();
+    setSelected({ kind: 'node', id: node.id });
+    const worldPt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+    pushHistory(nodes, edges);
+    setDraggingNode({
+      id: node.id,
+      offsetX: worldPt.x - node.x,
+      offsetY: worldPt.y - node.y,
+    });
+  };
+
+  const handleCheckPreset = () => {
+    if (!activePreset) return;
+    const res = activePreset.validate(effectiveNodes, edges);
+    if (res.ok) {
+      playSound('correct', soundEnabled);
+      const already = scoredIds.has(activePreset.id);
+      if (!already) {
+        onMarkScored(activePreset.id);
+        onScore(20, true, {
+          id: activePreset.id,
+          topic: `Liên kết Hydrogen — ${activePreset.formula}`,
+          title: activePreset.name,
+        });
+      }
+      setFeedback({
+        ok: true,
+        msg: already
+          ? `Chính xác! ${res.label}. (Đã ghi nhận điểm bài này)`
+          : `Chính xác! ${res.label}. (+20 điểm)`,
+      });
+    } else {
+      playSound('wrong', soundEnabled);
+      onScore(0, false, {
+        id: activePreset.id,
+        topic: `Liên kết Hydrogen — ${activePreset.formula}`,
+        title: activePreset.name,
+        misconception: res.reason,
+      });
+      setFeedback({ ok: false, msg: res.reason });
+    }
+  };
+
+  const renderLonePairsForNode = (node) => {
+    if (!showLonePairs) return null;
+    if (!node.loneE || node.loneE <= 0) return null;
+    const m = ELEMENT_META[node.el] || { hex: '#1B263B' };
+    const slotCount = Math.ceil(node.loneE / 2);
+    const angles = computeCovalentLoneAngles(node, effectiveNodes, edges, slotCount);
+    const isFon = HBOND_SET.has(node.el);
+    const els = [];
+    let rem = node.loneE;
+
+    for (let slot = 0; slot < angles.length && rem > 0; slot++) {
+      const count = rem >= 2 ? 2 : 1;
+      const a = angles[slot];
+      const cx = node.x + Math.cos(a) * 29.5;
+      const cy = node.y + Math.sin(a) * 29.5;
+      const px = -Math.sin(a) * 4.8;
+      const py = Math.cos(a) * 4.8;
+      const isEngaged = count === 2 && hbondSlotAssignments.occupiedKeys.has(`${node.id}_${slot}`);
+      const deg = (a * 180) / Math.PI;
+
+      els.push(
+        <g key={`${node.id}_lp_${slot}`} data-testid={isFon && count === 2 ? `lone-pair-lobe-${node.el}` : undefined}>
+          {/* Vầng orbital cặp e riêng (••) trên F, O, N giúp học sinh thấy rõ vị trí bắt dính & giới hạn cặp e riêng */}
+          {count === 2 && isFon && (
+            <ellipse
+              cx={cx}
+              cy={cy}
+              rx={7.2}
+              ry={9.8}
+              transform={`rotate(${deg.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`}
+              fill={isEngaged ? '#FCE7F3' : '#ECFEFF'}
+              stroke={isEngaged ? '#E11D48' : '#0891B2'}
+              strokeWidth={isEngaged ? 1.6 : 1.1}
+              strokeDasharray={isEngaged ? undefined : '2.5 2'}
+              opacity={0.92}
+            />
+          )}
+          {count === 1 ? (
+            <circle cx={cx} cy={cy} r={3.8} fill={m.hex} stroke="#FFFFFF" strokeWidth={1} />
+          ) : (
+            <>
+              <circle cx={cx + px} cy={cy + py} r={3.5} fill={m.hex} stroke="#FFFFFF" strokeWidth={1} />
+              <circle cx={cx - px} cy={cy - py} r={3.5} fill={m.hex} stroke="#FFFFFF" strokeWidth={1} />
+            </>
+          )}
+        </g>,
+      );
+      rem -= count;
+    }
+    return els;
+  };
+
+  const renderEdge = (edge) => {
+    const n1 = effectiveNodes.find((n) => n.id === edge.from);
+    const n2 = effectiveNodes.find((n) => n.id === edge.to);
+    if (!n1 || !n2) return null;
+    const isSel = selected?.kind === 'edge' && selected.id === edge.id;
+
+    // Vẽ Liên kết Hydrogen (···) nét chấm tròn màu nổi bật bắt dính vào cặp e riêng (••)
+    if (edge.type === 'hbond') {
+      const donor = n1.el === 'H' ? n1 : n2;
+      const acceptor = n1.el === 'H' ? n2 : n1;
+      const slotTarget = hbondSlotAssignments.byEdge.get(edge.id);
+
+      const endTargetX = slotTarget ? slotTarget.x : acceptor.x;
+      const endTargetY = slotTarget ? slotTarget.y : acceptor.y;
+      const dx = endTargetX - donor.x;
+      const dy = endTargetY - donor.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+
+      const x1 = donor.x + ux * 21.5;
+      const y1 = donor.y + uy * 21.5;
+      const x2 = slotTarget ? endTargetX - ux * 7.5 : acceptor.x - ux * 23;
+      const y2 = slotTarget ? endTargetY - uy * 7.5 : acceptor.y - uy * 23;
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+
+      return (
+        <g
+          key={edge.id}
+          data-testid="hydrogen-bond-edge"
+          data-bond-type="hbond"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            cluster.clearGroupSelection();
+            setSelected({ kind: 'edge', id: edge.id });
+          }}
+          className="cursor-pointer"
+        >
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={isSel ? '#FBCFE8' : 'transparent'} strokeWidth={18} strokeLinecap="round" />
+
+          {/* Dải hào quang lực hút tĩnh điện δ⁺ ··· :δ⁻ */}
+          {showElectrostatic && (
+            <line
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke="#F43F5E"
+              strokeWidth={8.5}
+              strokeOpacity={0.14}
+              strokeLinecap="round"
+              data-testid="electrostatic-aura"
+            />
+          )}
+
+          {/* Nét chấm tròn Liên kết Hydrogen (···) */}
+          <line
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            stroke={isSel ? '#E84A27' : '#E11D48'}
+            strokeWidth={4.2}
+            strokeDasharray="0.8 8.5"
+            strokeLinecap="round"
+          />
+
+          {showElectrostatic && len > 58 && (
+            <g transform={`translate(${midX.toFixed(1)}, ${(midY - 10).toFixed(1)})`} className="pointer-events-none">
+              <rect x={-17} y={-8} width={34} height={15} rx={7.5} fill="#FFF1F2" stroke="#FDA4AF" strokeWidth={1} />
+              <text y={3.2} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#BE123C">
+                ···
+              </text>
+            </g>
+          )}
+        </g>
+      );
+    }
+
+    // Liên kết cộng hóa trị nét liền chuẩn từ Tab 1
+    const dx = n2.x - n1.x;
+    const dy = n2.y - n1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const px = -uy;
+    const py = ux;
+    const pad = 22.5;
+    const x1 = n1.x + ux * pad;
+    const y1 = n1.y + uy * pad;
+    const x2 = n2.x - ux * pad;
+    const y2 = n2.y - uy * pad;
+    const stroke = isSel ? '#E84A27' : '#1B263B';
+
+    return (
+      <g
+        key={edge.id}
+        data-bond-type={edge.type}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          cluster.clearGroupSelection();
+          setSelected({ kind: 'edge', id: edge.id });
+        }}
+        className="cursor-pointer"
+      >
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={isSel ? '#FED7AA' : 'transparent'} strokeWidth={16} />
+        {edge.type === 'single' && (
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={stroke} strokeWidth={3.3} strokeLinecap="round" />
+        )}
+        {edge.type === 'double' && (
+          <>
+            <line x1={x1 + px * 4.3} y1={y1 + py * 4.3} x2={x2 + px * 4.3} y2={y2 + py * 4.3} stroke={stroke} strokeWidth={2.9} strokeLinecap="round" />
+            <line x1={x1 - px * 4.3} y1={y1 - py * 4.3} x2={x2 - px * 4.3} y2={y2 - py * 4.3} stroke={stroke} strokeWidth={2.9} strokeLinecap="round" />
+          </>
+        )}
+        {edge.type === 'triple' && (
+          <>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={stroke} strokeWidth={2.5} strokeLinecap="round" />
+            <line x1={x1 + px * 6.2} y1={y1 + py * 6.2} x2={x2 + px * 6.2} y2={y2 + py * 6.2} stroke={stroke} strokeWidth={2.5} strokeLinecap="round" />
+            <line x1={x1 - px * 6.2} y1={y1 - py * 6.2} x2={x2 - px * 6.2} y2={y2 - py * 6.2} stroke={stroke} strokeWidth={2.5} strokeLinecap="round" />
+          </>
+        )}
+        {edge.type === 'dative' && (
+          <line
+            x1={x1}
+            y1={y1}
+            x2={x2 - ux * 4}
+            y2={y2 - uy * 4}
+            stroke={isSel ? '#E84A27' : '#2563EB'}
+            strokeWidth={3.2}
+            strokeLinecap="round"
+            markerEnd={isSel ? 'url(#hb-arr-sel)' : 'url(#hb-arr-dative)'}
+          />
+        )}
+      </g>
+    );
+  };
+
+  const bondStats = countBondStats(edges);
+  const currentGroupMeta = HBOND_GROUPS.find((g) => g.id === groupFilter) || HBOND_GROUPS[0];
+
+  return (
+    <div className="space-y-3.5" data-testid="hydrogen-bond-panel">
+      {/* 1. Bộ thư viện mẫu 3 nhóm & nút Tải sơ đồ mẫu */}
+      <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="hbond-group-tabs">
+          {HBOND_GROUPS.map((grp) => {
+            const active = groupFilter === grp.id;
+            return (
+              <button
+                key={grp.id}
+                type="button"
+                data-testid={`hbond-group-${grp.id}`}
+                onClick={() => switchGroup(grp.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                  active
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {grp.shortLabel}
+              </button>
+            );
+          })}
+          <span className="text-[11px] font-semibold text-slate-500 ml-1 hidden md:inline">
+            {currentGroupMeta.subtitle}
+          </span>
+        </div>
+
+        {/* Các thẻ chọn nhanh chất trong nhóm */}
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="hbond-preset-pills">
+          {presetsInGroup.map((item) => {
+            const active = item.id === activePreset.id;
+            const solved = scoredIds.has(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`hbond-preset-${item.id}`}
+                onClick={() => {
+                  setPresetId(item.id);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1.5 cursor-pointer transition ${
+                  active
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                    : 'bg-white text-[#1B263B] border-slate-200 hover:border-rose-300'
+                }`}
+              >
+                <span>{item.formula}</span>
+                {!item.canFormHBond && (
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
+                      active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    Đối chứng
+                  </span>
+                )}
+                {solved && <Check className="w-3.5 h-3.5 text-emerald-300" />}
+              </button>
+            );
+          })}
+
+          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="hbond-load-single-btn"
+              onClick={() => {
+                applyScene(
+                  activePreset.singleUnit,
+                  `Đã đặt 1 phân tử gốc ${activePreset.formula} — hãy dùng Khoanh vùng + Nhân bản (Ctrl+C/V) + Xoay / Lật để tự ghép mạng lưới!`,
+                );
+                setTool('marquee');
+                playSound('click', soundEnabled);
+              }}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 cursor-pointer flex items-center gap-1"
+              title="Đặt 1 phân tử để luyện Khoanh vùng, Nhân bản, Xoay 0°–360° & Lật hình"
+            >
+              <Copy className="w-3.5 h-3.5" /> 1 phân tử gốc
+            </button>
+            <button
+              type="button"
+              data-testid="hbond-load-scaffold-btn"
+              onClick={() => {
+                applyScene(
+                  activePreset.scaffold,
+                  `Đã dựng sẵn các phân tử ${activePreset.formula} — hãy dùng công cụ Liên kết Hydrogen (···) để nối đúng vị trí!`,
+                );
+                setTool('hbond');
+                playSound('click', soundEnabled);
+              }}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer"
+            >
+              Khung luyện nối (···)
+            </button>
+            <button
+              type="button"
+              data-testid="hbond-load-sample-btn"
+              onClick={() => {
+                applyScene(
+                  activePreset.sample,
+                  activePreset.canFormHBond
+                    ? `Đã tải sơ đồ mẫu ${activePreset.formula}: ${activePreset.keyTakeaway}`
+                    : `Sơ đồ đối chứng ${activePreset.formula} (0 liên kết hydrogen): ${activePreset.keyTakeaway}`,
+                );
+                playSound('snap', soundEnabled);
+              }}
+              className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer flex items-center gap-1 shadow-xs"
+            >
+              <Eye className="w-3.5 h-3.5" /> Tải sơ đồ mẫu
+            </button>
+          </div>
+        </div>
+
+        {/* Thẻ tóm tắt kiến thức & t°s của chất đang chọn */}
+        <div className="bg-amber-50/75 border border-amber-200 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
+          <div className="space-y-0.5">
+            <div className="font-extrabold text-[#1B263B] text-sm">
+              {activePreset.formula} — {activePreset.name}
+            </div>
+            <p className="text-slate-700 font-medium leading-relaxed">{activePreset.keyTakeaway}</p>
+          </div>
+          <div className="flex flex-wrap md:flex-col items-end gap-1.5 shrink-0">
+            <span className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-extrabold text-amber-950">
+              t°s: {activePreset.boilingPoint}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#1B263B] text-white font-bold text-[11px]">
+              Ở 25 °C: {activePreset.stateAt25C}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Thanh bật/tắt trực quan hóa Độ phân cực δ⁺/δ⁻, Lực hút tĩnh điện & Cặp e riêng */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="hbond-toggle-polarity"
+            onClick={() => {
+              setShowPolarity((v) => !v);
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition ${
+              showPolarity
+                ? 'bg-blue-600 text-white border-blue-600'
+                : 'bg-slate-100 text-slate-600 border-slate-300'
+            }`}
+          >
+            Nhãn phân cực δ⁺ / δ⁻: {showPolarity ? 'BẬT' : 'TẮT'}
+          </button>
+
+          <button
+            type="button"
+            data-testid="hbond-toggle-electrostatic"
+            onClick={() => {
+              setShowElectrostatic((v) => !v);
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              showElectrostatic
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'bg-slate-100 text-slate-600 border-slate-300'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" /> Lực hút tĩnh điện: {showElectrostatic ? 'BẬT' : 'TẮT'}
+          </button>
+
+          <button
+            type="button"
+            data-testid="hbond-toggle-lonepairs"
+            onClick={() => {
+              setShowLonePairs((v) => !v);
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              showLonePairs
+                ? 'bg-teal-600 text-white border-teal-600'
+                : 'bg-slate-100 text-slate-600 border-slate-300'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" /> Cặp e riêng (••): {showLonePairs ? 'BẬT' : 'TẮT'}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setAutoLoneE((v) => !v);
+            playSound('click', soundEnabled);
+          }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+            autoLoneE
+              ? 'bg-violet-50 text-violet-800 border-violet-200'
+              : 'bg-slate-100 text-slate-600 border-slate-300'
+          }`}
+        >
+          Auto cặp e riêng: {autoLoneE ? 'BẬT' : 'TẮT'}
+        </button>
+      </div>
+
+      {/* 3. Thanh công cụ Cụm phân tử (Nhân bản, Copy/Paste, Xoay 45°/90°, Lật ngang/dọc) */}
+      <CanvasClusterActionBar cluster={cluster} hasSingleNode={selected?.kind === 'node'} />
+
+      {/* 4. Lưới Công cụ bên trái & Bảng vẽ Canvas bên phải */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
+          {/* Công cụ Liên kết Hydrogen & Chọn vùng */}
+          <div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">
+              Công cụ chính (Tab 3)
+            </div>
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                data-testid="hbond-tool-hbond"
+                onClick={() => {
+                  setTool('hbond');
+                  setPendingFromId(null);
+                }}
+                className={`w-full rounded-xl py-2.5 px-2.5 border-2 flex items-center justify-center gap-2 font-extrabold text-xs cursor-pointer transition ${
+                  tool === 'hbond'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                    : 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
+                }`}
+              >
+                <span className="text-base font-black tracking-widest leading-none">···</span>
+                <span>Liên kết Hydrogen (···)</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  data-testid="hbond-tool-marquee"
+                  onClick={() => {
+                    setTool('marquee');
+                    setPendingFromId(null);
+                  }}
+                  className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
+                    tool === 'marquee'
+                      ? 'bg-sky-600 text-white border-sky-600'
+                      : 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100'
+                  }`}
+                >
+                  <span className="text-sm font-black leading-none">⬚</span>
+                  <span className="text-[10.5px] mt-0.5">Khoanh vùng</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="hbond-tool-select"
+                  onClick={() => {
+                    setTool('select');
+                    setPendingFromId(null);
+                  }}
+                  className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
+                    tool === 'select'
+                      ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  <MousePointer2 className="w-4 h-4" />
+                  <span className="text-[10.5px] mt-0.5">Chọn / Kéo lẻ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Nguyên tử cơ bản */}
+          <div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">
+              Thêm nguyên tử
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {HBOND_PALETTE_ELEMENTS.map((el) => {
+                const m = ELEMENT_META[el];
+                if (!m) return null;
+                return (
+                  <button
+                    key={el}
+                    type="button"
+                    data-testid={`hbond-add-atom-${el}`}
+                    onClick={() => addAtom(el)}
+                    className={`${m.bg} ${m.border} ${m.text} border-2 rounded-xl py-1.5 px-1 flex flex-col items-center justify-center cursor-pointer`}
+                  >
+                    <span className="font-extrabold text-xs sm:text-sm leading-none">{el}</span>
+                    <span className="text-[9px] font-bold opacity-80 mt-0.5">{m.valence}e</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                data-testid="hbond-tool-e2"
+                onClick={() => setTool('e2')}
+                className={`rounded-xl py-1.5 px-1 border-2 flex flex-col items-center justify-center cursor-pointer ${
+                  tool === 'e2'
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                }`}
+              >
+                <span className="text-sm font-black leading-none">••</span>
+                <span className="text-[9px] font-bold mt-0.5">+1 cặp e</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Liên kết cộng hóa trị nền tảng từ Tab 1 */}
+          <div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">
+              Liên kết cộng hóa trị
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {[
+                { id: 'single', label: 'Đơn (—)', sym: '—' },
+                { id: 'double', label: 'Đôi (=)', sym: '=' },
+                { id: 'triple', label: 'Ba (≡)', sym: '≡' },
+                { id: 'dative', label: 'Cho–nhận', sym: '→' },
+              ].map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  data-testid={`hbond-tool-${b.id}`}
+                  onClick={() => {
+                    setTool(b.id);
+                    setPendingFromId(null);
+                  }}
+                  className={`rounded-xl py-1.5 px-1.5 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer ${
+                    tool === b.id
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="text-sm font-black leading-none">{b.sym}</span>
+                  <span className="text-[10px]">{b.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Khung vẽ SVG trung tâm */}
+        <div className="lg:col-span-9 flex flex-col gap-3">
+          <div
+            ref={canvasRef}
+            onPointerDown={(e) => {
+              if (e.button === 2) return;
+              const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
+              if (isImmediatePan) {
+                panDragRef.current = {
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  lastX: e.clientX,
+                  lastY: e.clientY,
+                  moved: true,
+                };
+                return;
+              }
+              setSelected(null);
+              setPendingFromId(null);
+              setHbondDrag(null);
+
+              // Khi đang chọn công cụ Khoanh vùng (Marquee) hoặc giữ Shift -> kéo khung chọn chữ nhật!
+              if (tool === 'marquee' || e.shiftKey) {
+                cluster.startMarquee(e.clientX, e.clientY);
+                return;
+              }
+
+              cluster.clearGroupSelection();
+              panDragRef.current = {
+                startX: e.clientX,
+                startY: e.clientY,
+                lastX: e.clientX,
+                lastY: e.clientY,
+                moved: false,
+              };
+              const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+              setPlacePos({ x: Math.round(pt.x), y: Math.round(pt.y) });
+            }}
+            onPointerMove={(e) => {
+              // 1. Ưu tiên xử lý kéo Marquee / Di chuyển cụm / Xoay tự do 0°–360°
+              if (cluster.handleClusterPointerMove(e)) return;
+
+              // 2. Đang kéo dây Liên kết Hydrogen (···) có Smart Snap bắt dính vào cặp e riêng ••
+              if (hbondDrag) {
+                const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+                const startNode = effectiveNodes.find((n) => n.id === hbondDrag.fromId);
+                const snap = findNearestHBondSnapTarget(startNode, pt.x, pt.y, effectiveNodes, edges);
+                setHbondDrag({
+                  fromId: hbondDrag.fromId,
+                  x: snap ? snap.snapX : pt.x,
+                  y: snap ? snap.snapY : pt.y,
+                  snap,
+                });
+                return;
+              }
+
+              // 3. Pan màn hình
+              if (panDragRef.current) {
+                const dx = e.clientX - panDragRef.current.lastX;
+                const dy = e.clientY - panDragRef.current.lastY;
+                const totalMove = Math.hypot(
+                  e.clientX - panDragRef.current.startX,
+                  e.clientY - panDragRef.current.startY,
+                );
+                panDragRef.current.lastX = e.clientX;
+                panDragRef.current.lastY = e.clientY;
+                if (panDragRef.current.moved || totalMove > 6) {
+                  panDragRef.current.moved = true;
+                  setPlacePos(null);
+                  zoomPan.panByClientDelta(dx, dy);
+                }
+                return;
+              }
+
+              // 4. Kéo lẻ 1 nguyên tử
+              if (draggingNode) {
+                const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+                setNodes((prev) =>
+                  prev.map((n) =>
+                    n.id === draggingNode.id
+                      ? {
+                          ...n,
+                          x: Math.round(pt.x - draggingNode.offsetX),
+                          y: Math.round(pt.y - draggingNode.offsetY),
+                        }
+                      : n,
+                  ),
+                );
+              }
+            }}
+            onPointerUp={() => {
+              if (cluster.handleClusterPointerUp()) return;
+              if (hbondDrag) {
+                if (hbondDrag.snap?.targetNode) {
+                  tryCreateHydrogenBond(hbondDrag.fromId, hbondDrag.snap.targetNode.id);
+                  setPendingFromId(null);
+                }
+                setHbondDrag(null);
+              }
+              panDragRef.current = null;
+              setDraggingNode(null);
+            }}
+            onPointerLeave={() => {
+              cluster.handleClusterPointerUp();
+              setHbondDrag(null);
+              panDragRef.current = null;
+              setDraggingNode(null);
+            }}
+            style={{
+              backgroundImage: 'radial-gradient(#cbd5e1 1.3px, transparent 1.3px)',
+              backgroundSize: '20px 20px',
+            }}
+            className={`relative w-full h-[435px] sm:h-[455px] bg-white rounded-2xl border-2 border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
+              tool === 'marquee' ? 'cursor-crosshair' : zoomPan.spacePressed ? 'cursor-grab' : ''
+            }`}
+          >
+            {/* Chú thích góc trên trái */}
+            <div className="absolute top-2.5 left-2.5 hidden sm:flex items-center gap-1.5 pointer-events-none text-[10.5px] font-bold text-slate-600 bg-white/92 px-2.5 py-1 rounded-full border border-slate-200 z-10">
+              <span className="text-blue-700 font-extrabold">δ⁺</span> H linh động
+              <span className="text-slate-300">|</span>
+              <span className="text-rose-700 font-extrabold">•• δ⁻</span> Cặp e riêng F, O, N
+              <span className="text-slate-300">|</span>
+              <span className="text-rose-600 font-black">···</span> LK Hydrogen
+            </div>
+
+            {/* Thống kê số lượng H(δ⁺), cặp e riêng & LK Hydrogen góc trên phải */}
+            <div className="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1.5 pointer-events-none z-10">
+              <span
+                data-testid="hbond-capacity-badge"
+                className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-50 text-cyan-900 border border-cyan-200"
+              >
+                H(δ⁺): {hbondSummary.polarH} · Cặp e F/O/N trống: {hbondSummary.freeFonPairs}/{hbondSummary.totalFonPairs}
+              </span>
+              <span
+                data-testid="hbond-count-badge"
+                className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200"
+              >
+                LK Hydrogen (···): {bondStats.hbond}
+              </span>
+            </div>
+
+            <div className="absolute bottom-2.5 right-2.5 z-10">
+              <SvgZoomControls
+                testId="hbond-zoom-controls"
+                zoomPercent={zoomPan.zoomPercent}
+                onZoomOut={zoomPan.zoomOut}
+                onReset100={zoomPan.reset100}
+                onZoomIn={zoomPan.zoomIn}
+                onFitView={() => zoomPan.fitView(effectiveNodes)}
+              />
+            </div>
+
+            <svg ref={svgElRef} viewBox={zoomPan.viewBox} className="w-full h-full" data-testid="hbond-canvas">
+              <defs>
+                <marker id="hb-arr-dative" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill="#2563EB" />
+                </marker>
+                <marker id="hb-arr-sel" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill="#E84A27" />
+                </marker>
+              </defs>
+
+              {/* Khung bao Bounding Box & Marquee Selection */}
+              <CanvasClusterSvgOverlay
+                cluster={cluster}
+                onStartMoveBox={(e) => cluster.startMoveGroup(e.clientX, e.clientY)}
+              />
+
+              {/* Dây preview khi đang kéo nối Liên kết Hydrogen kèm Smart Snap */}
+              {hbondDrag && (() => {
+                const startNode = effectiveNodes.find((n) => n.id === hbondDrag.fromId);
+                if (!startNode) return null;
+                const snapValid = hbondDrag.snap ? hbondDrag.snap.valid : true;
+                return (
+                  <g className="pointer-events-none">
+                    <line
+                      x1={startNode.x}
+                      y1={startNode.y}
+                      x2={hbondDrag.x}
+                      y2={hbondDrag.y}
+                      stroke={snapValid ? '#E11D48' : '#EF4444'}
+                      strokeWidth={3.6}
+                      strokeDasharray="1 7.5"
+                      strokeLinecap="round"
+                    />
+                    {hbondDrag.snap && (
+                      <circle
+                        cx={hbondDrag.x}
+                        cy={hbondDrag.y}
+                        r={13}
+                        fill="none"
+                        stroke={snapValid ? '#10B981' : '#EF4444'}
+                        strokeWidth={2.4}
+                      />
+                    )}
+                  </g>
+                );
+              })()}
+
+              {edges.map(renderEdge)}
+
+              {effectiveNodes.map((node) => {
+                const m = ELEMENT_META[node.el] || {
+                  hex: '#334155',
+                  fill: '#F1F5F9',
+                };
+                const isSingleSel = selected?.kind === 'node' && selected.id === node.id;
+                const isGroupSel = cluster.selectedIdSet.has(node.id);
+                const isPending = pendingFromId === node.id;
+                const pCharge = showPolarity ? partialCharges[node.id] : null;
+
+                return (
+                  <g
+                    key={node.id}
+                    data-testid={`hbond-node-${node.el}`}
+                    data-node-id={node.id}
+                    onPointerDown={(e) => handleNodePointerDown(e, node)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      adjustManualLonePair(node.id, -2);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    {renderLonePairsForNode(node)}
+
+                    <circle
+                      cx={node.x}
+                      cy={node.y}
+                      r={20}
+                      fill={m.fill}
+                      stroke={
+                        isPending
+                          ? '#F59E0B'
+                          : isSingleSel || isGroupSel
+                          ? '#E84A27'
+                          : m.hex
+                      }
+                      strokeWidth={isSingleSel || isGroupSel || isPending ? 3.4 : 2.2}
+                    />
+
+                    {/* Ký hiệu nguyên tố luôn giữ nguyên chiều đọc thẳng chuẩn khi Xoay / Lật */}
+                    <text
+                      x={node.x}
+                      y={node.y + 5.5}
+                      textAnchor="middle"
+                      fill={m.hex}
+                      fontSize="15"
+                      fontWeight="800"
+                    >
+                      {node.el}
+                    </text>
+
+                    {/* Nhãn độ phân cực từng phần δ⁺ / δ⁻ */}
+                    {pCharge && (
+                      <g
+                        data-testid={`polarity-badge-${pCharge === 'δ⁺' ? 'pos' : 'neg'}`}
+                        transform={`translate(${node.x + 17}, ${node.y - 16})`}
+                        className="pointer-events-none"
+                      >
+                        <rect
+                          x={-11.5}
+                          y={-8.5}
+                          width={23}
+                          height={16.5}
+                          rx={8}
+                          fill={pCharge === 'δ⁺' ? '#DBEAFE' : '#FFE4E6'}
+                          stroke={pCharge === 'δ⁺' ? '#2563EB' : '#E11D48'}
+                          strokeWidth={1.2}
+                        />
+                        <text
+                          y={3.2}
+                          textAnchor="middle"
+                          fontSize="9.5"
+                          fontWeight="900"
+                          fill={pCharge === 'δ⁺' ? '#1D4ED8' : '#BE123C'}
+                        >
+                          {pCharge}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          {/* Hàng nút Kiểm tra, Hoàn tác, Xóa, Gợi ý & Chuyển bài */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="hbond-check-btn"
+              onClick={handleCheckPreset}
+              className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+            >
+              <Check className="w-4 h-4" />
+              {activePreset.canFormHBond ? 'Kiểm tra Liên kết H' : 'Xác nhận Đối chứng (0 LK H)'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!history.length) return;
+                const last = history[history.length - 1];
+                setNodes(last.nodes);
+                setEdges(last.edges);
+                setHistory((h) => h.slice(0, -1));
+              }}
+              disabled={!history.length}
+              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-4 h-4" /> Hoàn tác
+            </button>
+
+            <button
+              type="button"
+              onClick={deleteSelected}
+              disabled={!selected && cluster.selectedGroupIds.length === 0}
+              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <Trash2 className="w-4 h-4" /> Xóa chọn
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                pushHistory(nodes, edges);
+                setEdges((prev) => prev.filter((e) => e.type !== 'hbond'));
+                setFeedback(null);
+              }}
+              className="bg-white text-rose-700 font-semibold px-3.5 py-2.5 rounded-xl border border-rose-200 cursor-pointer"
+            >
+              Xóa nét ···
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowHint((h) => !h)}
+              className="ml-auto bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <HelpCircle className="w-4 h-4" /> Gợi ý &amp; Giải thích
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const curIdx = HBOND_PRESETS.findIndex((p) => p.id === activePreset.id);
+                const next = HBOND_PRESETS[(curIdx + 1) % HBOND_PRESETS.length];
+                setGroupFilter(next.group);
+                setPresetId(next.id);
+                playSound('click', soundEnabled);
+              }}
+              className="bg-[#1B263B] text-white font-bold px-3.5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1"
+            >
+              Chất tiếp <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {feedback && (
+            <div
+              data-testid="hbond-feedback"
+              className={`rounded-2xl p-3.5 border text-sm font-semibold flex items-start gap-2.5 ${
+                feedback.ok
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {feedback.ok ? (
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+              )}
+              <span>{feedback.msg}</span>
+            </div>
+          )}
+
+          {showHint && (
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950 space-y-2">
+              <div>
+                <div className="font-bold text-indigo-900 mb-1">
+                  Hướng dẫn từng bước ({activePreset.formula}):
+                </div>
+                {renderHintSteps(activePreset.stepByStepHint)}
+              </div>
+              <div className="pt-2 border-t border-indigo-200/80 text-xs sm:text-sm">
+                <b className="text-emerald-800">Bản chất Hóa học:</b> {activePreset.coreExplanation}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <QuickGuideCard
+        steps={[
+          'Điều kiện bắt buộc của Liên kết Hydrogen (···): nối từ nguyên tử H(δ⁺) đang liên kết trực tiếp với F, O hoặc N tới cặp electron tự do (••) còn trống của nguyên tử F, O hoặc N khác.',
+          'Khoanh vùng (⬚) & Nhân bản nhanh: kéo chuột khoanh vùng chọn cả phân tử (hoặc bấm vào phân tử khi đang chọn ⬚), bấm "Nhân bản" hoặc Ctrl+C / Ctrl+V để nhân đôi, nhân ba cụm phân tử.',
+          'Xoay tự do 0°–360° & Lật hình: kéo tay cầm tròn ↻ phía trên khung Bounding Box hoặc bấm ↻ 45°, ↻ 90°, Lật ngang, Lật dọc — ký hiệu nguyên tố luôn đứng thẳng dễ đọc.',
+          'Chống học rập khuôn: So sánh H₂O (tối đa 4 LK H, lỏng 100 °C) với NH₃ (N chỉ có 1 cặp e riêng → tối đa 2 LK H, khí −33,3 °C), HF (mạch zig-zag, 19,5 °C) và đối chứng CH₄, H₂S, HCl (0 LK H).',
+        ]}
+      />
+    </div>
+  );
+}

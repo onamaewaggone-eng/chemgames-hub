@@ -9,6 +9,12 @@ import SandboxModeBar from '../shared/SandboxModeBar';
 import { useReportWorksheetItems } from '../../utils/worksheetContext';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisNotebookCard from './LewisNotebookCard';
+import HydrogenBondPanel from './HydrogenBondPanel';
+import {
+  useCanvasClusterTools,
+  CanvasClusterSvgOverlay,
+  CanvasClusterActionBar,
+} from './CanvasClusterTransformLayer';
 import { analyzeLewisFormula, validateLewisStructure, buildOptimalLewisSolution, ELEMENTS_BY_SYMBOL } from '../../utils/chemEngine';
 import {
   playSound, getBondOrder, countBondStats, findClosestAtomPair,
@@ -588,6 +594,15 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     });
   }, []);
 
+  const handleMarkHBondScored = useCallback((presetId) => {
+    setScoredIds((prev) => {
+      if (prev.has(presetId)) return prev;
+      const next = new Set(prev);
+      next.add(presetId);
+      return next;
+    });
+  }, []);
+
   const canvasRef = useRef(null);
   const svgElRef = useRef(null);
   const panDragRef = useRef(null);
@@ -670,6 +685,23 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     if (!effectiveAutoLoneE) return nodes;
     return nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges).freeValenceE }));
   }, [nodes, edges, effectiveAutoLoneE]);
+
+  const lewisCluster = useCanvasClusterTools({
+    active: sectionTab === 'draw' || sectionTab === 'sandbox',
+    nodes: effectiveNodes,
+    edges,
+    setNodes,
+    setEdges,
+    pushHistory,
+    zoomPan,
+    soundEnabled,
+    singleSelectedNodeId: selected?.kind === 'node' ? selected.id : null,
+    onClearSingleSelect: () => {
+      setSelected(null);
+      setPendingFrom(null);
+    },
+    onFeedback: setFeedback,
+  });
 
   const buildSandboxScaffold = (rawInput) => {
     const clean = String(rawInput ?? '').trim();
@@ -931,6 +963,20 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     if (tool === 'e1') return adjustLoneE(node.id, 1);
     if (tool === 'e2') return adjustLoneE(node.id, 2);
 
+    if (tool === 'marquee') {
+      if (lewisCluster.selectedIdSet.has(node.id)) {
+        lewisCluster.startMoveGroup(e.clientX, e.clientY);
+      } else {
+        lewisCluster.selectWholeMoleculeOf(node.id);
+      }
+      return;
+    }
+
+    if (tool === 'select' && lewisCluster.selectedIdSet.has(node.id)) {
+      lewisCluster.startMoveGroup(e.clientX, e.clientY);
+      return;
+    }
+
     if (['single', 'double', 'triple', 'dative', 'ionic'].includes(tool)) {
       if (!pendingFrom) {
         if (effectiveEnforceQuota) {
@@ -996,6 +1042,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
       return;
     }
 
+    lewisCluster.clearGroupSelection();
     setSelected({ kind: 'node', id: node.id });
     const worldPt = zoomPan.toWorldPoint(e.clientX, e.clientY);
     setDraggingNode({
@@ -1358,21 +1405,27 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
     <div className="space-y-4">
       <GameHUD
         label={
-          isSandbox
+          sectionTab === 'hbond'
+            ? 'Lớp 10 • Ch. 3: Liên kết hóa học (Bài 11)'
+            : isSandbox
             ? 'Bài tập Tự do • Phân tích & Chấm Lewis + Điện tích hình thức (FC)'
             : mol
             ? `Lớp 10 • ${getChapterLabel(mol.grade, mol.chapterId)}`
             : 'Lớp 10 • Liên kết hóa học'
         }
         title={
-          sectionTab === 'compare'
+          sectionTab === 'hbond'
+            ? 'Liên kết Hydrogen'
+            : sectionTab === 'compare'
             ? compareSubTab === 'practice'
               ? 'Bài tập t°s, t°nc'
               : 'Liên kết & t°s, t°nc'
             : effectiveMol?.formula || 'Công thức Lewis'
         }
         subtitle={
-          sectionTab === 'compare'
+          sectionTab === 'hbond'
+            ? '(Mô phỏng ··· · Độ phân cực δ⁺/δ⁻ & Đối chứng)'
+            : sectionTab === 'compare'
             ? compareSubTab === 'practice'
               ? '(Sắp xếp & Bản chất · Đang bấm giờ)'
               : '(Chế độ Lý thuyết — Không bấm giờ)'
@@ -1388,15 +1441,19 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
+              data-testid="lewis-tab-draw"
               onClick={() => setSectionTab('draw')}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                sectionTab === 'draw' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200'
+                sectionTab === 'draw' || sectionTab === 'sandbox'
+                  ? 'bg-[#E84A27] text-white'
+                  : 'bg-white/15 text-slate-200'
               }`}
             >
               Vẽ e · Lewis · CTCT ({items.length})
             </button>
             <button
               type="button"
+              data-testid="lewis-tab-compare"
               onClick={() => setSectionTab('compare')}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
                 sectionTab === 'compare' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200'
@@ -1404,11 +1461,21 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
             >
               <Sparkles className="w-3.5 h-3.5" /> Minh họa &amp; t°s, t°nc
             </button>
+            <button
+              type="button"
+              data-testid="lewis-tab-hbond"
+              onClick={() => setSectionTab('hbond')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
+                sectionTab === 'hbond' ? 'bg-rose-500 text-white' : 'bg-white/15 text-slate-200'
+              }`}
+            >
+              <span className="font-black tracking-wider">···</span> Liên kết Hydrogen
+            </button>
           </div>
         }
       />
 
-      {sectionTab !== 'compare' && (
+      {sectionTab !== 'compare' && sectionTab !== 'hbond' && (
         <SandboxModeBar
           mode={isSandbox ? 'sandbox' : 'kntt'}
           onChange={(m) => {
@@ -1420,6 +1487,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
             setPlacePos(null);
             setFeedback(null);
             setSandboxFcTable(null);
+            lewisCluster.clearGroupSelection();
             if (m === 'sandbox') {
               setSbEnforceQuota(false);
               setSbAutoLoneE(false);
@@ -1436,7 +1504,15 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
         />
       )}
 
-      {sectionTab === 'compare' ? (
+      {sectionTab === 'hbond' ? (
+        <HydrogenBondPanel
+          onScore={handleCompareScore}
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          scoredIds={scoredIds}
+          onMarkScored={handleMarkHBondScored}
+        />
+      ) : sectionTab === 'compare' ? (
         <BondComparisonPanel
           subTab={compareSubTab}
           onSubTabChange={setCompareSubTab}
@@ -1862,18 +1938,33 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
 
               {viewMode === 'ctct' ? (
                 <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTool('select');
-                      setPendingFrom(null);
-                    }}
-                    className={`w-full rounded-xl py-2 px-2 border-2 flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer ${
-                      tool === 'select' ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    <MousePointer2 className="w-4 h-4" /> Chọn / Di chuyển nguyên tử
-                  </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTool('select');
+                        setPendingFrom(null);
+                      }}
+                      className={`rounded-xl py-2 px-2 border-2 flex items-center justify-center gap-1 text-xs font-extrabold cursor-pointer ${
+                        tool === 'select' ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      <MousePointer2 className="w-4 h-4" /> Chọn lẻ
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="lewis-tool-marquee"
+                      onClick={() => {
+                        setTool('marquee');
+                        setPendingFrom(null);
+                      }}
+                      className={`rounded-xl py-2 px-2 border-2 flex items-center justify-center gap-1 text-xs font-extrabold cursor-pointer ${
+                        tool === 'marquee' ? 'bg-sky-600 text-white border-sky-600' : 'bg-sky-50 text-sky-900 border-sky-200'
+                      }`}
+                    >
+                      <span>⬚</span> Khoanh vùng
+                    </button>
+                  </div>
                   <div
                     data-testid="ctct-lone-hidden-note"
                     className="text-[11px] text-teal-800 bg-teal-50 border border-teal-200 rounded-xl px-2.5 py-1.5 font-semibold text-center"
@@ -1882,54 +1973,62 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-1.5" data-testid="lone-electron-tools">
-                  {[
-                    { id: 'select', label: 'Chọn', sym: <MousePointer2 className="w-4 h-4" /> },
-                    { id: 'e1', label: '1e lẻ', sym: <span className="text-lg font-black leading-none">•</span> },
-                    { id: 'e2', label: '1 cặp e', sym: <span className="text-lg font-black leading-none">••</span> },
-                  ].map((t) => {
-                    const disabledByAuto = effectiveAutoLoneE && t.id !== 'select';
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        draggable={!disabledByAuto && t.id !== 'select'}
-                        onDragStart={(e) => {
-                          if (!disabledByAuto && t.id !== 'select') {
-                            e.dataTransfer.setData('text/plain', t.id);
-                            window.__chemDragType = t.id;
-                          }
-                        }}
-                        onClick={() => {
-                          if (disabledByAuto) {
-                            setFeedback({
-                              ok: false,
-                              msg: 'Đang bật "Auto e tự do" — tắt nút này nếu muốn học sinh tự chấm e tự do!',
-                            });
-                            return;
-                          }
-                          setTool(t.id);
-                          setPendingFrom(null);
-                        }}
-                        className={`rounded-xl py-1.5 px-1 border-2 flex flex-col items-center justify-center ${
-                          disabledByAuto
-                            ? 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
-                            : tool === t.id
-                            ? 'bg-[#E84A27] text-white border-[#E84A27] cursor-pointer'
-                            : 'bg-white text-slate-700 border-slate-200 cursor-pointer'
-                        }`}
-                      >
-                        {t.sym}
-                        <span className="text-[10px] font-bold mt-0.5">{t.label}</span>
-                      </button>
-                    );
-                  })}
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-4 gap-1.5" data-testid="lone-electron-tools">
+                    {[
+                      { id: 'select', label: 'Chọn', sym: <MousePointer2 className="w-4 h-4" /> },
+                      { id: 'marquee', label: 'Khoanh', sym: <span className="text-sm font-black leading-none">⬚</span>, testId: 'lewis-tool-marquee' },
+                      { id: 'e1', label: '1e lẻ', sym: <span className="text-lg font-black leading-none">•</span> },
+                      { id: 'e2', label: '1 cặp e', sym: <span className="text-lg font-black leading-none">••</span> },
+                    ].map((t) => {
+                      const isManipTool = t.id === 'select' || t.id === 'marquee';
+                      const disabledByAuto = effectiveAutoLoneE && !isManipTool;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          data-testid={t.testId}
+                          draggable={!disabledByAuto && !isManipTool}
+                          onDragStart={(e) => {
+                            if (!disabledByAuto && !isManipTool) {
+                              e.dataTransfer.setData('text/plain', t.id);
+                              window.__chemDragType = t.id;
+                            }
+                          }}
+                          onClick={() => {
+                            if (disabledByAuto) {
+                              setFeedback({
+                                ok: false,
+                                msg: 'Đang bật "Auto e tự do" — tắt nút này nếu muốn học sinh tự chấm e tự do!',
+                              });
+                              return;
+                            }
+                            setTool(t.id);
+                            setPendingFrom(null);
+                          }}
+                          className={`rounded-xl py-1.5 px-1 border-2 flex flex-col items-center justify-center ${
+                            disabledByAuto
+                              ? 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
+                              : tool === t.id
+                              ? t.id === 'marquee'
+                                ? 'bg-sky-600 text-white border-sky-600 cursor-pointer'
+                                : 'bg-[#E84A27] text-white border-[#E84A27] cursor-pointer'
+                              : 'bg-white text-slate-700 border-slate-200 cursor-pointer'
+                          }`}
+                        >
+                          {t.sym}
+                          <span className="text-[10px] font-bold mt-0.5">{t.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Cột bảng vẽ chính */}
             <div className="lg:col-span-9 flex flex-col gap-3">
+              <CanvasClusterActionBar cluster={lewisCluster} hasSingleNode={selected?.kind === 'node'} />
               <div
                 ref={canvasRef}
                 onDragOver={(e) => {
@@ -1963,6 +2062,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   window.__chemDragType = null;
                 }}
                 onPointerMove={(e) => {
+                  if (lewisCluster.handleClusterPointerMove(e)) return;
                   if (panDragRef.current) {
                     const dx = e.clientX - panDragRef.current.lastX;
                     const dy = e.clientY - panDragRef.current.lastY;
@@ -1994,10 +2094,12 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   );
                 }}
                 onPointerUp={() => {
+                  if (lewisCluster.handleClusterPointerUp()) return;
                   panDragRef.current = null;
                   setDraggingNode(null);
                 }}
                 onPointerLeave={() => {
+                  lewisCluster.handleClusterPointerUp();
                   panDragRef.current = null;
                   setDraggingNode(null);
                 }}
@@ -2006,6 +2108,11 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   setSelected(null);
                   setPendingFrom(null);
                   const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
+                  if (!isImmediatePan && (tool === 'marquee' || e.shiftKey)) {
+                    lewisCluster.startMarquee(e.clientX, e.clientY);
+                    return;
+                  }
+                  lewisCluster.clearGroupSelection();
                   panDragRef.current = {
                     startX: e.clientX,
                     startY: e.clientY,
@@ -2023,7 +2130,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                 }}
                 style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.3px, transparent 1.3px)', backgroundSize: '20px 20px' }}
                 className={`relative w-full h-[415px] sm:h-[435px] bg-white rounded-2xl border-2 border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
-                  zoomPan.spacePressed ? 'cursor-grab' : ''
+                  tool === 'marquee' ? 'cursor-crosshair' : zoomPan.spacePressed ? 'cursor-grab' : ''
                 }`}
               >
                 <div className="absolute top-2.5 left-2.5 hidden sm:flex items-center gap-1.5 pointer-events-none text-[10px] font-bold text-slate-500 bg-white/90 px-2.5 py-1 rounded-full border border-slate-200">
@@ -2159,6 +2266,11 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                     </marker>
                   </defs>
 
+                  <CanvasClusterSvgOverlay
+                    cluster={lewisCluster}
+                    onStartMoveBox={(e) => lewisCluster.startMoveGroup(e.clientX, e.clientY)}
+                  />
+
                   {dragToolPreview?.pair && (
                     <line
                       x1={dragToolPreview.pair.a.x}
@@ -2182,7 +2294,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   {edges.map(renderEdge)}
                   {effectiveNodes.map((node) => {
                     const m = getLewisElMeta(node.el);
-                    const isSel = selected?.kind === 'node' && selected.id === node.id;
+                    const isSel = (selected?.kind === 'node' && selected.id === node.id) || lewisCluster.selectedIdSet.has(node.id);
                     const isPending = pendingFrom === node.id;
                     const fc = calcFormalCharge(node);
                     const chLab = CHARGE_CHIPS.find((c) => c.val === node.charge)?.label;

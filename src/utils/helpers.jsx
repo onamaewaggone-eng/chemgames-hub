@@ -52,24 +52,25 @@ export function playSound(type, enabled) {
 export function gcd(a, b) { let x = Math.abs(a), y = Math.abs(b); while (y) { const t = y; y = x % y; x = t; } return x || 1; }
 export function gcdArray(arr) { return arr.reduce((a, b) => gcd(a, b), arr[0] || 1); }
 export function getBondOrder(type) {
-  if (type === 'ionic') return 0;
+  if (type === 'ionic' || type === 'hbond') return 0;
   if (type === 'double') return 2;
   if (type === 'triple' || type === 'double_dative') return 3;
   return 1;
 }
 
 export function countBondStats(edges) {
-  let sigma = 0, pi = 0, dative = 0, ionic = 0;
+  let sigma = 0, pi = 0, dative = 0, ionic = 0, hbond = 0;
   edges.forEach(e => {
     const t = e.type || 'single';
     if (t === 'ionic') ionic += 1;
+    else if (t === 'hbond') hbond += 1;
     else if (t === 'single') sigma += 1;
     else if (t === 'dative') { sigma += 1; dative += 1; }
     else if (t === 'double') { sigma += 1; pi += 1; }
     else if (t === 'triple') { sigma += 1; pi += 2; }
     else if (t === 'double_dative') { sigma += 1; pi += 2; dative += 1; }
   });
-  return { sigma, pi, dative, ionic };
+  return { sigma, pi, dative, ionic, hbond };
 }
 
 export function findClosestAtomPair(x, y, nodes, maxDistToSeg = 58, maxAtomGap = 240) {
