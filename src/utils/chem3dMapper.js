@@ -14,7 +14,37 @@ function computeShellsFromZ(z = 6) {
   return [2, 8, 18, safeZ - 28];
 }
 
-// Danh sách quy tắc từ khóa ưu tiên từ cụ thể -> tổng quát
+const HYBRID_KEY_TO_MODEL_ID = {
+  BeCl2: 'hyb_sp_becl2',
+  CO2: 'hyb_sp_co2',
+  C2H2: 'hyb_sp_c2h2',
+  HCN: 'hyb_sp_c2h2',
+  N2: 'ovl_triple_n2_c2h2',
+  BF3: 'hyb_sp2_bf3',
+  C2H4: 'hyb_sp2_c2h4',
+  HCHO: 'hyb_sp2_c2h4',
+  C6H6: 'hyb_sp2_c6h6',
+  SO2: 'hyb_sp2_so2',
+  CH4: 'hyb_sp3_ch4',
+  NH4: 'bond_dative_nh4',
+  'NH4+': 'bond_dative_nh4',
+  NH3: 'hyb_sp3_nh3',
+  H2O: 'hyb_sp3_h2o',
+  sp: 'hyb_sp_c2h2',
+  sp2: 'hyb_sp2_c2h4',
+  'sp²': 'hyb_sp2_c2h4',
+  sp3: 'hyb_sp3_ch4',
+  'sp³': 'hyb_sp3_ch4',
+  ss: 'ovl_ss_h2',
+  pp_sigma: 'ovl_pp_cl2',
+  pp_pi: 'ovl_double_c2h4',
+};
+
+export function resolveHybrid3DModelByKey(key = 'CH4') {
+  const clean = String(key || '').trim();
+  const id = HYBRID_KEY_TO_MODEL_ID[clean] || 'hyb_sp3_ch4';
+  return CHEM_3D_BY_ID[id] || CHEM_3D_BY_ID.hyb_sp3_ch4;
+}
 const KEYWORD_RULES = [
   // 1. Phức chất kim loại chuyển tiếp (Lớp 12 Ch. 8)
   { re: /cisplatin|ptcl2|pt\(nh3\)2|vuông\s*phẳng/i, id: 'coord_cisplatin' },
@@ -203,6 +233,25 @@ export function resolveItem3DModel(item) {
       title: `Thí nghiệm ống nghiệm 3D: ${item.title || 'Nhận biết hóa chất'}`,
       formula: item.correctReagent ? `Thuốc thử: ${item.correctReagent}` : 'Phòng Lab 3D',
     };
+  }
+
+  // 3b. Game Xen phủ & Lai hóa (Lớp 10 Ch. 3 & Chuyên đề 1): ánh xạ thẳng tới sân khấu 3D Lai hóa đa lớp (σ, π₁, π₂, góc, cặp e)
+  if (item.gameId === 'hybridization') {
+    const keyHint = item.vseprKey || item.molKey || '';
+    if (keyHint && HYBRID_KEY_TO_MODEL_ID[keyHint]) {
+      return CHEM_3D_BY_ID[HYBRID_KEY_TO_MODEL_ID[keyHint]];
+    }
+    const fStr = `${item.id || ''} ${item.formula || ''} ${item.title || ''}`;
+    if (/c2h2|c₂h₂|hcn/i.test(fStr)) return item.mode === 'collision' ? CHEM_3D_BY_ID.ovl_triple_n2_c2h2 : CHEM_3D_BY_ID.hyb_sp_c2h2;
+    if (/co2|co₂/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp_co2;
+    if (/becl2|becl₂|bef2/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp_becl2;
+    if (/c6h6|c₆h₆|benzene/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp2_c6h6;
+    if (/c2h4|c₂h₄|hcho/i.test(fStr)) return item.mode === 'collision' ? CHEM_3D_BY_ID.ovl_double_c2h4 : CHEM_3D_BY_ID.hyb_sp2_c2h4;
+    if (/bf3|bf₃|bcl3/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp2_bf3;
+    if (/so2|so₂/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp2_so2;
+    if (/nh3|nh₃/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp3_nh3;
+    if (/h2o\b|h₂o\b/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp3_h2o;
+    if (/ch4|ch₄/i.test(fStr)) return CHEM_3D_BY_ID.hyb_sp3_ch4;
   }
 
   // 4. Quét từ khóa thông minh trên công thức, tên chất, tiêu đề và câu hỏi

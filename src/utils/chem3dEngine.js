@@ -134,21 +134,23 @@ export function interpolateHybridOrbitals(hybType = 'sp3', morphPct = 100) {
       dir: [ix / norm, iy / norm, iz / norm],
       frontScale: 0.95 + 0.52 * t,
       backScale: 0.95 * (1 - 0.72 * t),
-      color: t > 0.25 ? '#06B6D4' : '#F97316',
+      color: t > 0.15 ? '#06B6D4' : '#F43F5E',
+      strokeColor: t > 0.15 ? '#0284C7' : '#E11D48',
       label: `${hybType === 'sp2' ? 'sp²' : hybType === 'sp3' ? 'sp³' : 'sp'} #${i + 1}`,
       isUnhybridizedP: false,
+      piKind: null,
     };
   });
 
   const unhybridized = [];
   if (hybType === 'sp') {
     unhybridized.push(
-      { dir: [0, 1, 0], frontScale: 1.05, backScale: 1.05, color: '#10B981', label: 'AO pᵧ thuần (tạo π)', isUnhybridizedP: true },
-      { dir: [0, 0, 1], frontScale: 1.05, backScale: 1.05, color: '#8B5CF6', label: 'AO p₂ thuần (tạo π)', isUnhybridizedP: true },
+      { dir: [0, 1, 0], frontScale: 1.08, backScale: 1.08, color: '#F43F5E', strokeColor: '#E11D48', label: 'AO pᵧ thuần (tạo π₁)', isUnhybridizedP: true, piKind: 'pi1' },
+      { dir: [0, 0, 1], frontScale: 1.08, backScale: 1.08, color: '#F59E0B', strokeColor: '#D97706', label: 'AO p₂ thuần (tạo π₂)', isUnhybridizedP: true, piKind: 'pi2' },
     );
   } else if (hybType === 'sp2') {
     unhybridized.push(
-      { dir: [0, 0, 1], frontScale: 1.1, backScale: 1.1, color: '#8B5CF6', label: 'AO p₂ vuông góc (tạo π)', isUnhybridizedP: true },
+      { dir: [0, 0, 1], frontScale: 1.12, backScale: 1.12, color: '#F43F5E', strokeColor: '#E11D48', label: 'AO p⊥ thuần (tạo π₁)', isUnhybridizedP: true, piKind: 'pi1' },
     );
   }
 
@@ -157,6 +159,71 @@ export function interpolateHybridOrbitals(hybType = 'sp3', morphPct = 100) {
     sSphereWeight: Math.max(0, 1 - t * 1.15),
     hybridLobes,
     unhybridized,
+  };
+}
+
+/**
+ * Tính tập điểm cung tròn góc liên kết trong không gian 3D giữa 2 nhánh liên kết xuất phát từ tâm center.
+ */
+export function computeBondAngleArc3D(
+  vecA = [-1, 0, 0],
+  vecB = [1, 0, 0],
+  { center = [0, 0, 0], radius = 0.72, segments = 18 } = {},
+) {
+  const ax = (Number(vecA[0]) || 0) - (Number(center[0]) || 0);
+  const ay = (Number(vecA[1]) || 0) - (Number(center[1]) || 0);
+  const az = (Number(vecA[2]) || 0) - (Number(center[2]) || 0);
+  const bx = (Number(vecB[0]) || 0) - (Number(center[0]) || 0);
+  const by = (Number(vecB[1]) || 0) - (Number(center[1]) || 0);
+  const bz = (Number(vecB[2]) || 0) - (Number(center[2]) || 0);
+
+  const lenA = Math.hypot(ax, ay, az) || 1;
+  const lenB = Math.hypot(bx, by, bz) || 1;
+  const uA = [ax / lenA, ay / lenA, az / lenA];
+  const uB = [bx / lenB, by / lenB, bz / lenB];
+
+  const dot = Math.max(-1, Math.min(1, uA[0] * uB[0] + uA[1] * uB[1] + uA[2] * uB[2]));
+  const theta = Math.acos(dot);
+  const degrees = Math.round((theta * 1800) / Math.PI) / 10;
+
+  // Nếu góc ~180° (2 vectơ ngược chiều thẳng hàng), chọn vectơ vuông góc ổn định để dựng cung bán nguyệt
+  let perp = null;
+  if (Math.sin(theta) < 1e-3) {
+    perp = Math.abs(uA[1]) < 0.9 ? [0, 1, 0] : [0, 0, 1];
+  } else {
+    const rawPerp = [
+      uB[0] - dot * uA[0],
+      uB[1] - dot * uA[1],
+      uB[2] - dot * uA[2],
+    ];
+    const pLen = Math.hypot(...rawPerp) || 1;
+    perp = [rawPerp[0] / pLen, rawPerp[1] / pLen, rawPerp[2] / pLen];
+  }
+
+  const steps = Math.max(4, segments);
+  const arcPoints3D = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const ang = (i / steps) * theta;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    arcPoints3D.push([
+      center[0] + (uA[0] * ca + perp[0] * sa) * radius,
+      center[1] + (uA[1] * ca + perp[1] * sa) * radius,
+      center[2] + (uA[2] * ca + perp[2] * sa) * radius,
+    ]);
+  }
+
+  const midAng = theta / 2;
+  const midPoint3D = [
+    center[0] + (uA[0] * Math.cos(midAng) + perp[0] * Math.sin(midAng)) * (radius * 1.32),
+    center[1] + (uA[1] * Math.cos(midAng) + perp[1] * Math.sin(midAng)) * (radius * 1.32),
+    center[2] + (uA[2] * Math.cos(midAng) + perp[2] * Math.sin(midAng)) * (radius * 1.32),
+  ];
+
+  return {
+    arcPoints3D,
+    midPoint3D,
+    degrees,
   };
 }
 

@@ -944,8 +944,13 @@ function AppShell({
     setChem3dOpen(true);
     playSound('click', soundEnabled);
     if (accessState.isTeacher) {
+      const isWideHyb = Boolean(
+        modelObj.isHybridStage ||
+          modelObj.renderKind === 'hybridization' ||
+          modelObj.renderKind === 'orbital_overlap',
+      );
       liveSessionRef.current?.sendChem3D(
-        { modelId: modelObj.id, open: true, fullscreen: false },
+        { modelId: modelObj.id, open: true, fullscreen: isWideHyb },
         { immediate: true },
       );
     }

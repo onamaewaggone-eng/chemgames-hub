@@ -8,16 +8,27 @@ import path from 'node:path';
 import App from '../App';
 import Chem3DViewerModal from '../components/Chem3DViewerModal';
 import { TeacherPanel } from '../components/SharedUI';
+import HybridLessonPanel from '../components/games/HybridLessonPanel';
+import HybridizationGame from '../components/games/HybridizationGame';
+import {
+  HybridAtomicSvgContent,
+  MoleculeHybridOverlapSvgContent,
+  CollisionOrbitalSvgContent,
+  VseprMoleculeSvgContent,
+} from '../components/games/HybridSvgDiagrams';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 import { ALL_DATA, GAMES } from '../data';
 import {
   CHEM_3D_BY_ID,
   CHEM_3D_CATALOG,
   CPK_COLORS,
+  HYBRID_QUICK_PRESETS,
+  SCIENTIFIC_ORBITAL_PALETTE,
   getChem3DModelById,
 } from '../data/chem3dCatalog';
 import {
   clamp3DZoom,
+  computeBondAngleArc3D,
   computeOverlapState,
   extractStepByStepReveal,
   hitTestProjectedAtoms,
@@ -143,7 +154,12 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
   });
 
   it('2. Dữ liệu hình học 3D chuẩn: AO (s, p, d), Lai hóa (sp, sp², sp³), Xen phủ σ/π, Hữu cơ CPK, Pin điện & Phức chất 12', () => {
+    expect(CPK_COLORS.C).toMatchObject({ hex: '#1E293B', border: '#94A3B8' });
+    expect(CPK_COLORS.H.hex).toBe('#F8FAFC');
+    expect(CPK_COLORS.N.hex).toBe('#2563EB');
+    expect(CPK_COLORS.O.hex).toBe('#EF4444');
     expect(CPK_COLORS.LP.hex).toBe('#FACC15');
+
     expect(CHEM_3D_BY_ID.ao_s.aoColor).toBe('#3B82F6');
     expect(CHEM_3D_BY_ID.ao_px.aoColor).toBe('#F97316');
     expect(CHEM_3D_BY_ID.ao_py.aoColor).toBe('#10B981');
@@ -182,12 +198,15 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
     expect(searchChem3DCatalog({ query: 'Glucose', grade: '12' }).some((m) => m.id === 'org_glucose')).toBe(true);
     expect(searchChem3DCatalog({ query: 'NO₂', grade: '11' }).some((m) => m.id === 'sim_lechatelier_no2')).toBe(true);
 
-    // Kiểm tra 0 LaTeX trên toàn bộ các file mới của Giai đoạn 5
+    // Kiểm tra 0 LaTeX trên toàn bộ các file Giai đoạn 5 & module Lai hóa
     for (const relPath of [
       'src/data/chem3dCatalog.js',
       'src/utils/chem3dEngine.js',
       'src/utils/chem3dMapper.js',
       'src/components/Chem3DViewerModal.jsx',
+      'src/components/games/HybridSvgDiagrams.jsx',
+      'src/components/games/HybridLessonPanel.jsx',
+      'src/components/games/HybridizationGame.jsx',
     ]) {
       const content = readFileSync(path.resolve(ROOT, relPath), 'utf8');
       expect(LATEX_RE.test(content), `Phát hiện LaTeX trong ${relPath}`).toBe(false);
@@ -250,6 +269,7 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
         zoom: 1.35,
         sliderVal: 90,
         activeGroupId: 'cis_cl',
+        layers: { showSigma: true, showPi1: false, showPi2: true, showAngles: true, showLonePairs: true },
       },
       { immediate: true },
     );
@@ -263,6 +283,7 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
       rotY: -1.12,
       zoom: 1.35,
       activeGroupId: 'cis_cl',
+      layers: { showSigma: true, showPi1: false, showPi2: true, showAngles: true, showLonePairs: true },
     });
 
     teacher.sendReveal({
@@ -334,5 +355,145 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
     expect(appHtml).toContain('Thư viện 3D (8–12)');
     expect(appHtml).not.toContain('role="dialog"');
     expect(LATEX_RE.test(appHtml)).toBe(false);
+  });
+
+  it('5. Bảng màu Studio Khoa Học (σ, π₁, π₂, Lone Pair), Sân khấu 3D Lai hóa mở rộng, Layer Toggles, Cung góc 3D & Đồng bộ SVG 2D', () => {
+    // 5.1 Kiểm tra bảng màu khoa học tương phản cao
+    expect(SCIENTIFIC_ORBITAL_PALETTE.stageBgOuter).toBe('#0B1120');
+    expect(SCIENTIFIC_ORBITAL_PALETTE.stageBgInner).toBe('#111827');
+    expect(SCIENTIFIC_ORBITAL_PALETTE.sigma).toMatchObject({
+      core: '#CFFAFE',
+      start: '#06B6D4',
+      end: '#0284C7',
+    });
+    expect(SCIENTIFIC_ORBITAL_PALETTE.pi1).toMatchObject({
+      start: '#F43F5E',
+      end: '#E11D48',
+      alpha: 0.42,
+    });
+    expect(SCIENTIFIC_ORBITAL_PALETTE.pi2).toMatchObject({
+      start: '#F59E0B',
+      end: '#D97706',
+      alpha: 0.42,
+    });
+    expect(SCIENTIFIC_ORBITAL_PALETTE.lonePair).toMatchObject({
+      start: '#FACC15',
+      dot: '#FFFFFF',
+    });
+
+    // Tách màu rạch ròi giữa các thùy lai hóa σ và 2 mặt phẳng AO p thuần vuông góc (π₁ vs π₂)
+    const spFull = interpolateHybridOrbitals('sp', 100);
+    expect(spFull.hybridLobes.every((l) => l.color === '#06B6D4')).toBe(true);
+    expect(spFull.unhybridized[0]).toMatchObject({ color: '#F43F5E', piKind: 'pi1' });
+    expect(spFull.unhybridized[1]).toMatchObject({ color: '#F59E0B', piKind: 'pi2' });
+
+    // 5.2 Kiểm tra cung đo góc liên kết 3D trên toàn bộ 10 mẫu lai hóa trọng tâm
+    const requiredHybIds = [
+      ['hyb_sp_becl2', 180],
+      ['hyb_sp_c2h2', 180],
+      ['hyb_sp_co2', 180],
+      ['hyb_sp2_bf3', 120],
+      ['hyb_sp2_c2h4', 120],
+      ['hyb_sp2_c6h6', 120],
+      ['hyb_sp2_so2', 119.5],
+      ['hyb_sp3_ch4', 109.5],
+      ['hyb_sp3_nh3', 107],
+      ['hyb_sp3_h2o', 104.5],
+    ];
+    for (const [id, approxDeg] of requiredHybIds) {
+      const m = getChem3DModelById(id);
+      expect(m, `Thiếu mẫu 3D ${id}`).toBeTruthy();
+      expect(m.isHybridStage).toBe(true);
+      expect(m.angleArcSpec).toBeTruthy();
+      const arc = computeBondAngleArc3D(m.angleArcSpec.vecA, m.angleArcSpec.vecB, {
+        center: m.angleArcSpec.center,
+      });
+      expect(arc.arcPoints3D.length).toBeGreaterThan(10);
+      expect(Math.abs(arc.degrees - approxDeg)).toBeLessThan(0.8);
+    }
+
+    // 5.3 Sân khấu 3D Lai hóa tự mở rộng max-w-4xl căn giữa vùng bài học (lg:left-72 không che Sidebar), bật sẵn tự xoay & đủ 5 Layer Toggles + Presets
+    const hybModalHtml = renderToStaticMarkup(
+      React.createElement(Chem3DViewerModal, {
+        open: true,
+        model: getChem3DModelById('hyb_sp_c2h2'),
+        libraryMode: false,
+      }),
+    );
+    expect(hybModalHtml).toContain('lg:left-72');
+    expect(hybModalHtml).toContain('max-w-4xl');
+    expect(hybModalHtml).toContain('Đang xoay 360°');
+    expect(hybModalHtml).toContain('data-testid="chem3d-hybrid-presets"');
+    for (const grp of HYBRID_QUICK_PRESETS) {
+      for (const preset of grp.items) {
+        expect(hybModalHtml).toContain(`data-testid="chem3d-preset-${preset.id}"`);
+      }
+    }
+    for (const toggleId of [
+      'chem3d-layer-toggles',
+      'chem3d-layer-sigma',
+      'chem3d-layer-pi1',
+      'chem3d-layer-pi2',
+      'chem3d-layer-angle',
+      'chem3d-layer-lp',
+      'chem3d-morph-0',
+      'chem3d-morph-50',
+      'chem3d-morph-100',
+    ]) {
+      expect(hybModalHtml).toContain(`data-testid="${toggleId}"`);
+    }
+
+    // 5.4 Kiểm tra đồng bộ bảng màu mới trên SVG 2D (loại bỏ tím cũ #A855F7 / #8B5CF6) & nút mở thẳng 3D trong bài giảng + game
+    const svgMarkup = renderToStaticMarkup(
+      React.createElement(
+        'svg',
+        null,
+        React.createElement(HybridAtomicSvgContent, { sCount: 1, pCount: 1 }),
+        React.createElement(MoleculeHybridOverlapSvgContent, { molKey: 'C2H2', formula: 'C₂H₂', pCount: 1 }),
+        React.createElement(MoleculeHybridOverlapSvgContent, { molKey: 'NH3', formula: 'NH₃', pCount: 3 }),
+        React.createElement(CollisionOrbitalSvgContent, {
+          item: {
+            formula: 'C₂H₂',
+            bondOrderType: 'triple',
+            atom1: { sym: 'C', config: '2s²2p²' },
+            atom2: { sym: 'C', config: '2s²2p²' },
+          },
+          colAO1: 'p',
+          colAO2: 'p',
+          colBond: 'pi',
+          collided: true,
+          tripleLayer: 'all',
+        }),
+        React.createElement(VseprMoleculeSvgContent, { vseprKey: 'H2O', angle: '104,5°', revealed: false }),
+        React.createElement(VseprMoleculeSvgContent, { vseprKey: 'H2O', angle: '104,5°', revealed: true }),
+      ),
+    );
+    expect(svgMarkup).toContain('#06B6D4');
+    expect(svgMarkup).toContain('#0284C7');
+    expect(svgMarkup).toContain('#F43F5E');
+    expect(svgMarkup).toContain('#F59E0B');
+    expect(svgMarkup).toContain('#FACC15');
+    expect(svgMarkup).not.toContain('#A855F7');
+    expect(svgMarkup).not.toContain('#8B5CF6');
+    expect(svgMarkup).toContain('?°'); // Chống lộ đáp án khi revealed = false
+    expect(svgMarkup).toContain('104,5°'); // Hiện góc & cặp e tự do khi revealed = true
+
+    const lessonHtml = renderToStaticMarkup(React.createElement(HybridLessonPanel, { onGoPractice: () => {} }));
+    expect(lessonHtml).toContain('data-testid="scientific-palette-legend"');
+    expect(lessonHtml).toContain('data-testid="lesson-open-3d-btn"');
+
+    const hybItems = ALL_DATA.filter((x) => x.gameId === 'hybridization');
+    const hybGameHtml = renderToStaticMarkup(
+      React.createElement(HybridizationGame, {
+        items: hybItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        onResetFilter: () => {},
+      }),
+    );
+    expect(hybGameHtml).toContain('data-testid="hyb-direct-3d-btn"');
+    expect(LATEX_RE.test(hybGameHtml)).toBe(false);
   });
 });

@@ -11,14 +11,18 @@ import {
   Filter,
   AlertTriangle,
   GraduationCap,
+  Layers,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
-import { useReportWorksheetItems } from '../../utils/worksheetContext';
+import { useReportWorksheetItems, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { analyzeVsepr } from '../../utils/chemEngine';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import HybridLessonPanel from './HybridLessonPanel';
+import Chem3DViewerModal from '../Chem3DViewerModal';
+import { getChem3DModelById } from '../../data/chem3dCatalog';
+import { resolveItem3DModel } from '../../utils/chem3dMapper';
 import {
   HybridAtomicSvgContent,
   MoleculeHybridOverlapSvgContent,
@@ -60,8 +64,47 @@ function TriCheckbox({ checked, indeterminate, onChange }) {
   );
 }
 
+const HYBRID_KEY_TO_3D_ID = {
+  BeCl2: 'hyb_sp_becl2',
+  C2H2: 'hyb_sp_c2h2',
+  HCN: 'hyb_sp_c2h2',
+  CO2: 'hyb_sp_co2',
+  CS2: 'hyb_sp_co2',
+  BF3: 'hyb_sp2_bf3',
+  SO3: 'hyb_sp2_bf3',
+  C2H4: 'hyb_sp2_c2h4',
+  HCHO: 'hyb_sp2_c2h4',
+  C6H6: 'hyb_sp2_c6h6',
+  SO2: 'hyb_sp2_so2',
+  CH4: 'hyb_sp3_ch4',
+  'NH4+': 'hyb_sp3_ch4',
+  CH3OH: 'hyb_sp3_ch4',
+  NH3: 'hyb_sp3_nh3',
+  H2O: 'hyb_sp3_h2o',
+  SCl2: 'hyb_sp3_h2o',
+};
+
+function resolveHybrid3DModel(keyOrObj, fallbackItem = null) {
+  if (keyOrObj && typeof keyOrObj === 'object' && keyOrObj.id) {
+    return getChem3DModelById(keyOrObj.id) || keyOrObj;
+  }
+  if (typeof keyOrObj === 'string' && keyOrObj) {
+    const direct = getChem3DModelById(keyOrObj) || getChem3DModelById(HYBRID_KEY_TO_3D_ID[keyOrObj]);
+    if (direct) return direct;
+  }
+  if (fallbackItem) {
+    const k = fallbackItem.vseprKey || fallbackItem.molKey;
+    if (k && HYBRID_KEY_TO_3D_ID[k]) {
+      const m = getChem3DModelById(HYBRID_KEY_TO_3D_ID[k]);
+      if (m) return m;
+    }
+    return resolveItem3DModel(fallbackItem);
+  }
+  return getChem3DModelById('hyb_sp3_ch4');
+}
+
 // Bảng dựng nhanh VSEPR dành cho Chế độ Giáo viên
-function TeacherVseprQuickBuilder({ soundEnabled }) {
+function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
   const [bp, setBp] = useState(2);
   const [lp, setLp] = useState(2);
 
@@ -158,7 +201,7 @@ function TeacherVseprQuickBuilder({ soundEnabled }) {
           </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 space-y-2">
           <ZoomableSvgFrame
             baseWidth={340}
             baseHeight={230}
@@ -171,6 +214,17 @@ function TeacherVseprQuickBuilder({ soundEnabled }) {
           >
             <VseprMoleculeSvgContent vseprKey={entry.vseprKey} angle={entry.angle} revealed={true} />
           </ZoomableSvgFrame>
+          {onOpen3DModel && (
+            <button
+              type="button"
+              data-testid="vsepr-builder-open-3d-btn"
+              onClick={() => onOpen3DModel(entry.vseprKey)}
+              className="w-full py-1.5 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+            >
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span>🧊 Mở sân khấu 3D {entry.vseprKey} ({entry.angle})</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -242,6 +296,19 @@ export default function HybridizationGame({
   const [showVseprBuilder, setShowVseprBuilder] = useState(false);
 
   const [feedback, setFeedback] = useState(null);
+  const [local3DModel, setLocal3DModel] = useState(null);
+  const teacherSession = useTeacherSessionInfo();
+
+  const handleOpen3DModel = (keyOrObj, fallbackItem = null) => {
+    const resolved = resolveHybrid3DModel(keyOrObj, fallbackItem);
+    if (!resolved) return;
+    playSound('click', soundEnabled);
+    if (teacherSession?.onOpenChem3D) {
+      teacherSession.onOpenChem3D(resolved);
+    } else {
+      setLocal3DModel(resolved);
+    }
+  };
 
   useEffect(() => {
     const onDocClick = (e) => {
@@ -665,7 +732,10 @@ export default function HybridizationGame({
       )}
 
       {sectionTab === 'lesson' ? (
-        <HybridLessonPanel onGoPractice={() => setSectionTab('practice')} />
+        <HybridLessonPanel
+          onGoPractice={() => setSectionTab('practice')}
+          onOpen3DModel={(mod) => handleOpen3DModel(mod)}
+        />
       ) : sectionTab === 'sandbox' ? (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4" data-testid="hyb-sandbox-panel">
           <div className="flex flex-wrap items-center gap-2">
@@ -779,23 +849,36 @@ export default function HybridizationGame({
 
           {sbAnalysis.valid ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 space-y-2">
                 {['BeCl2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'].includes(sbAnalysis.vseprKey) ? (
-                  <ZoomableSvgFrame
-                    baseWidth={340}
-                    baseHeight={230}
-                    svgClassName="w-full max-w-[270px] h-auto"
-                    containerClassName="bg-slate-50 border border-slate-200 rounded-2xl p-3 w-full"
-                    title={`Mô hình ${sbAnalysis.formula} (${sbAnalysis.notation})`}
-                    subtitle={sbResult?.ok ? `${sbAnalysis.hybridization} • ${sbAnalysis.angle}` : 'Dự đoán lai hóa & hình học'}
-                    resetKey={`sb_vsepr_${sbAnalysis.vseprKey}`}
-                  >
-                    <VseprMoleculeSvgContent
-                      vseprKey={sbAnalysis.vseprKey}
-                      angle={sbAnalysis.angle}
-                      revealed={Boolean(sbResult?.ok)}
-                    />
-                  </ZoomableSvgFrame>
+                  <>
+                    <ZoomableSvgFrame
+                      baseWidth={340}
+                      baseHeight={230}
+                      svgClassName="w-full max-w-[270px] h-auto"
+                      containerClassName="bg-slate-50 border border-slate-200 rounded-2xl p-3 w-full"
+                      title={`Mô hình ${sbAnalysis.formula} (${sbAnalysis.notation})`}
+                      subtitle={sbResult?.ok ? `${sbAnalysis.hybridization} • ${sbAnalysis.angle}` : 'Dự đoán lai hóa & hình học'}
+                      resetKey={`sb_vsepr_${sbAnalysis.vseprKey}`}
+                    >
+                      <VseprMoleculeSvgContent
+                        vseprKey={sbAnalysis.vseprKey}
+                        angle={sbAnalysis.angle}
+                        revealed={Boolean(sbResult?.ok)}
+                      />
+                    </ZoomableSvgFrame>
+                    {(sbResult?.ok || teacherMode) && (
+                      <button
+                        type="button"
+                        data-testid="hyb-sandbox-open-3d-btn"
+                        onClick={() => handleOpen3DModel(sbAnalysis.vseprKey)}
+                        className="w-full py-2 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+                      >
+                        <Layers className="w-3.5 h-3.5 shrink-0" />
+                        <span>🧊 Mở sân khấu 3D {sbAnalysis.formula}</span>
+                      </button>
+                    )}
+                  </>
                 ) : (
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2">
                     <div className="text-2xl font-black text-[#1B263B]">{sbAnalysis.formula}</div>
@@ -1083,7 +1166,9 @@ export default function HybridizationGame({
             </div>
           </div>
 
-          {(teacherMode || showVseprBuilder) && <TeacherVseprQuickBuilder soundEnabled={soundEnabled} />}
+          {(teacherMode || showVseprBuilder) && (
+            <TeacherVseprQuickBuilder soundEnabled={soundEnabled} onOpen3DModel={handleOpen3DModel} />
+          )}
 
           {!item ? (
             <div className="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
@@ -1130,19 +1215,20 @@ export default function HybridizationGame({
                             setFeedback(null);
                             playSound('click', soundEnabled);
                           }}
-                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-blue-50/70 hover:bg-blue-100 disabled:opacity-45 border-2 border-blue-200 cursor-pointer transition active:scale-95"
+                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-cyan-50/70 hover:bg-cyan-100 disabled:opacity-45 border-2 border-cyan-200 cursor-pointer transition active:scale-95"
                           title="Bấm để nạp 1 AO s vào máy xay"
                         >
                           <svg viewBox="0 0 60 60" className="w-12 h-12">
                             <defs>
                               <radialGradient id="gradS" cx="35%" cy="35%" r="65%">
-                                <stop offset="0%" stopColor="#93C5FD" />
-                                <stop offset="100%" stopColor="#1D4ED8" />
+                                <stop offset="0%" stopColor="#CFFAFE" />
+                                <stop offset="55%" stopColor="#06B6D4" />
+                                <stop offset="100%" stopColor="#0284C7" />
                               </radialGradient>
                             </defs>
-                            <circle cx="30" cy="30" r="24" fill="url(#gradS)" stroke="#1E40AF" strokeWidth="1.5" />
+                            <circle cx="30" cy="30" r="24" fill="url(#gradS)" stroke="#0284C7" strokeWidth="1.5" />
                           </svg>
-                          <span className="text-xs font-extrabold text-blue-900">+ 1 AO s ({blendS}/1)</span>
+                          <span className="text-xs font-extrabold text-sky-900">+ 1 AO s ({blendS}/1)</span>
                         </button>
 
                         <button
@@ -1156,21 +1242,22 @@ export default function HybridizationGame({
                             setFeedback(null);
                             playSound('click', soundEnabled);
                           }}
-                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-red-50/70 hover:bg-red-100 disabled:opacity-45 border-2 border-red-200 cursor-pointer transition active:scale-95"
+                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-rose-50/70 hover:bg-rose-100 disabled:opacity-45 border-2 border-rose-200 cursor-pointer transition active:scale-95"
                           title="Bấm để nạp 1 AO p vào máy xay"
                         >
                           <svg viewBox="0 0 96 60" className="w-20 h-12">
                             <defs>
                               <radialGradient id="gradP" cx="35%" cy="35%" r="65%">
-                                <stop offset="0%" stopColor="#FCA5A5" />
-                                <stop offset="100%" stopColor="#B91C1C" />
+                                <stop offset="0%" stopColor="#FFE4E6" />
+                                <stop offset="50%" stopColor="#F43F5E" />
+                                <stop offset="100%" stopColor="#E11D48" />
                               </radialGradient>
                             </defs>
-                            <ellipse cx="26" cy="30" rx="22" ry="15" fill="url(#gradP)" stroke="#991B1B" strokeWidth="1.5" />
-                            <ellipse cx="70" cy="30" rx="22" ry="15" fill="url(#gradP)" stroke="#991B1B" strokeWidth="1.5" />
-                            <circle cx="48" cy="30" r="3.5" fill="#1B263B" />
+                            <ellipse cx="26" cy="30" rx="22" ry="15" fill="url(#gradP)" stroke="#E11D48" strokeWidth="1.5" />
+                            <ellipse cx="70" cy="30" rx="22" ry="15" fill="url(#gradP)" stroke="#E11D48" strokeWidth="1.5" />
+                            <circle cx="48" cy="30" r="3.5" fill="#1E293B" />
                           </svg>
-                          <span className="text-xs font-extrabold text-red-900">+ 1 AO p ({blendP}/3)</span>
+                          <span className="text-xs font-extrabold text-rose-900">+ 1 AO p ({blendP}/3)</span>
                         </button>
                       </div>
 
@@ -1184,7 +1271,7 @@ export default function HybridizationGame({
                     <div className="lg:col-span-3 flex flex-col items-center justify-center gap-2.5">
                       <div className={`relative w-40 h-48 flex flex-col items-center transition-transform ${shaking ? 'scale-105 rotate-2' : ''}`}>
                         <div className="w-40 h-3 bg-[#1B263B] rounded-full shadow-xs" />
-                        <div className="w-36 flex-1 border-[3px] border-[#1B263B] border-t-0 rounded-b-3xl bg-gradient-to-b from-slate-50 to-purple-50/50 p-3 flex flex-wrap content-center justify-center gap-2 relative overflow-hidden">
+                        <div className="w-36 flex-1 border-[3px] border-[#1B263B] border-t-0 rounded-b-3xl bg-gradient-to-b from-slate-50 to-cyan-50/50 p-3 flex flex-wrap content-center justify-center gap-2 relative overflow-hidden">
                           {blendS === 0 && blendP === 0 ? (
                             <span className="text-xs font-bold text-slate-400">cối trống</span>
                           ) : (
@@ -1201,7 +1288,7 @@ export default function HybridizationGame({
                                   className="cursor-pointer hover:scale-110 transition"
                                 >
                                   <svg viewBox="0 0 40 40" className="w-9 h-9">
-                                    <circle cx="20" cy="20" r="16" fill="#3B82F6" stroke="#1E40AF" strokeWidth="1.8" />
+                                    <circle cx="20" cy="20" r="16" fill="#06B6D4" stroke="#0284C7" strokeWidth="1.8" />
                                     <text x="20" y="24" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">
                                       s
                                     </text>
@@ -1220,8 +1307,8 @@ export default function HybridizationGame({
                                   className="cursor-pointer hover:scale-110 transition"
                                 >
                                   <svg viewBox="0 0 68 34" className="w-14 h-8">
-                                    <ellipse cx="19" cy="17" rx="15" ry="11" fill="#EF4444" stroke="#991B1B" strokeWidth="1.5" />
-                                    <ellipse cx="49" cy="17" rx="15" ry="11" fill="#EF4444" stroke="#991B1B" strokeWidth="1.5" />
+                                    <ellipse cx="19" cy="17" rx="15" ry="11" fill="#F43F5E" stroke="#E11D48" strokeWidth="1.5" />
+                                    <ellipse cx="49" cy="17" rx="15" ry="11" fill="#F43F5E" stroke="#E11D48" strokeWidth="1.5" />
                                     <text x="34" y="21" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">
                                       p
                                     </text>
@@ -1317,15 +1404,36 @@ export default function HybridizationGame({
                           {blenderSummaryLabel && (
                             <div
                               data-testid="blender-product-label"
-                              className="text-xs font-black text-center text-[#1B263B] bg-purple-50 border border-purple-200 rounded-xl px-2.5 py-1.5"
+                              className="text-xs font-black text-center text-[#1B263B] bg-cyan-50 border border-cyan-200 rounded-xl px-2.5 py-1.5"
                             >
                               {blenderSummaryLabel}
                             </div>
                           )}
+
+                          {molTabUnlocked && (
+                            <button
+                              type="button"
+                              data-testid="hyb-direct-3d-btn"
+                              onClick={() => handleOpen3DModel(item.molKey, item)}
+                              className="w-full py-1.5 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+                            >
+                              <Layers className="w-3.5 h-3.5 shrink-0" />
+                              <span>🧊 Mở sân khấu 3D Lai hóa ({item.formula})</span>
+                            </button>
+                          )}
                         </div>
                       ) : (
-                        <div className="flex-1 min-h-[180px] flex items-center justify-center text-xs font-bold text-slate-400 text-center px-4">
-                          Nạp AO vào cối rồi bấm &ldquo;Xay!&rdquo; để xem bộ giọt nước lai hóa và AO p dư
+                        <div className="flex-1 min-h-[180px] flex flex-col items-center justify-center gap-3 text-xs font-bold text-slate-400 text-center px-4">
+                          <span>Nạp AO vào cối rồi bấm &ldquo;Xay!&rdquo; để xem bộ giọt nước lai hóa và AO p dư</span>
+                          <button
+                            type="button"
+                            data-testid="hyb-direct-3d-btn"
+                            onClick={() => handleOpen3DModel(item.molKey, item)}
+                            className="px-3.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-[11px] font-extrabold cursor-pointer transition flex items-center gap-1.5"
+                          >
+                            <Layers className="w-3.5 h-3.5 shrink-0" />
+                            <span>🧊 Quan sát 3D {item.formula}</span>
+                          </button>
                         </div>
                       )}
                     </div>
@@ -1419,6 +1527,15 @@ export default function HybridizationGame({
                               {lt.label}
                             </button>
                           ))}
+                          <button
+                            type="button"
+                            data-testid="hyb-direct-3d-btn"
+                            onClick={() => handleOpen3DModel(null, item)}
+                            className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white cursor-pointer transition flex items-center gap-1.5"
+                          >
+                            <Layers className="w-3.5 h-3.5 shrink-0" />
+                            <span>🧊 Sân khấu 3D ({item.formula})</span>
+                          </button>
                         </div>
                         <p className="text-xs font-bold text-center text-slate-600">
                           Liên kết ba = 1 lõi σ ở giữa + 2 lớp π bọc vuông góc nhau (trên–dưới và trước–sau).
@@ -1426,27 +1543,39 @@ export default function HybridizationGame({
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <button
-                          type="button"
-                          data-testid="try-rotate-90-btn"
-                          onClick={() => {
-                            if (!collided) {
-                              setColAO1(colAO1 || item.reqAO1);
-                              setColAO2(colAO2 || item.reqAO2);
-                              setColBond(colBond || item.reqBond);
-                              setCollided(true);
-                            }
-                            setRotated90((r) => !r);
-                            playSound('click', soundEnabled);
-                          }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition ${
-                            rotated90
-                              ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                              : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-100'
-                          }`}
-                        >
-                          ↻ Thử xoay 90°
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            data-testid="try-rotate-90-btn"
+                            onClick={() => {
+                              if (!collided) {
+                                setColAO1(colAO1 || item.reqAO1);
+                                setColAO2(colAO2 || item.reqAO2);
+                                setColBond(colBond || item.reqBond);
+                                setCollided(true);
+                              }
+                              setRotated90((r) => !r);
+                              playSound('click', soundEnabled);
+                            }}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition ${
+                              rotated90
+                                ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                                : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-100'
+                            }`}
+                          >
+                            ↻ Thử xoay 90°
+                          </button>
+
+                          <button
+                            type="button"
+                            data-testid="hyb-direct-3d-btn"
+                            onClick={() => handleOpen3DModel(null, item)}
+                            className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white cursor-pointer transition flex items-center gap-1.5"
+                          >
+                            <Layers className="w-3.5 h-3.5 shrink-0" />
+                            <span>🧊 Sân khấu 3D ({item.formula})</span>
+                          </button>
+                        </div>
 
                         {rotated90 && (
                           <span
@@ -1610,8 +1739,9 @@ export default function HybridizationGame({
                         const y1 = n1.y + uy * pad;
                         const x2 = n2.x - ux * pad;
                         const y2 = n2.y - uy * pad;
-                        const sigmaCol = highlightBonds ? '#2563EB' : '#1B263B';
-                        const piCol = highlightBonds ? '#E84A27' : '#1B263B';
+                        const sigmaCol = highlightBonds ? '#06B6D4' : '#1E293B';
+                        const pi1Col = highlightBonds ? '#F43F5E' : '#1E293B';
+                        const pi2Col = highlightBonds ? '#F59E0B' : '#1E293B';
 
                         return (
                           <g key={bi}>
@@ -1621,14 +1751,14 @@ export default function HybridizationGame({
                             {order === 2 && (
                               <>
                                 <line x1={x1 + px} y1={y1 + py} x2={x2 + px} y2={y2 + py} stroke={sigmaCol} strokeWidth="3" strokeLinecap="round" />
-                                <line x1={x1 - px} y1={y1 - py} x2={x2 - px} y2={y2 - py} stroke={piCol} strokeWidth="3" strokeLinecap="round" />
+                                <line x1={x1 - px} y1={y1 - py} x2={x2 - px} y2={y2 - py} stroke={pi1Col} strokeWidth="3" strokeLinecap="round" />
                               </>
                             )}
                             {order === 3 && (
                               <>
-                                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={sigmaCol} strokeWidth="2.8" strokeLinecap="round" />
-                                <line x1={x1 + px * 1.45} y1={y1 + py * 1.45} x2={x2 + px * 1.45} y2={y2 + py * 1.45} stroke={piCol} strokeWidth="2.6" strokeLinecap="round" />
-                                <line x1={x1 - px * 1.45} y1={y1 - py * 1.45} x2={x2 - px * 1.45} y2={y2 - py * 1.45} stroke={piCol} strokeWidth="2.6" strokeLinecap="round" />
+                                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={sigmaCol} strokeWidth="2.9" strokeLinecap="round" />
+                                <line x1={x1 + px * 1.45} y1={y1 + py * 1.45} x2={x2 + px * 1.45} y2={y2 + py * 1.45} stroke={pi1Col} strokeWidth="2.6" strokeLinecap="round" />
+                                <line x1={x1 - px * 1.45} y1={y1 - py * 1.45} x2={x2 - px * 1.45} y2={y2 - py * 1.45} stroke={pi2Col} strokeWidth="2.6" strokeLinecap="round" />
                               </>
                             )}
                           </g>
@@ -1644,17 +1774,31 @@ export default function HybridizationGame({
                       ))}
                     </ZoomableSvgFrame>
 
-                    {highlightBonds && (
-                      <div className="flex items-center justify-center gap-4 text-xs font-extrabold mt-2">
-                        <span className="text-blue-600">━━ Liên kết σ (xanh)</span>
-                        <span className="text-[#E84A27]">━━ Liên kết π (đỏ)</span>
-                      </div>
-                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                      {highlightBonds ? (
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold">
+                          <span className="text-cyan-600">━━ Khung σ (Cyan)</span>
+                          <span className="text-rose-600">━━ Liên kết π₁ (Hồng)</span>
+                          <span className="text-amber-600">━━ Liên kết π₂ (Hổ phách)</span>
+                        </div>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        type="button"
+                        data-testid="hyb-direct-3d-btn"
+                        onClick={() => handleOpen3DModel(null, item)}
+                        className="px-3.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center gap-1.5"
+                      >
+                        <Layers className="w-3.5 h-3.5 shrink-0" />
+                        <span>🧊 Sân khấu 3D ({item.formula})</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-4">
                     <div className="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-full px-3 py-2">
-                      <span className="w-10 h-10 rounded-full bg-blue-600 text-white font-black text-lg flex items-center justify-center">
+                      <span className="w-10 h-10 rounded-full bg-cyan-600 text-white font-black text-lg flex items-center justify-center">
                         σ
                       </span>
                       <button
@@ -1681,7 +1825,7 @@ export default function HybridizationGame({
                     </div>
 
                     <div className="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-full px-3 py-2">
-                      <span className="w-10 h-10 rounded-full bg-[#E84A27] text-white font-black text-lg flex items-center justify-center">
+                      <span className="w-10 h-10 rounded-full bg-rose-600 text-white font-black text-lg flex items-center justify-center">
                         π
                       </span>
                       <button
@@ -1760,6 +1904,16 @@ export default function HybridizationGame({
                         revealed={vseprRevealed}
                       />
                     </ZoomableSvgFrame>
+
+                    <button
+                      type="button"
+                      data-testid="hyb-direct-3d-btn"
+                      onClick={() => handleOpen3DModel(displayVseprKey, item)}
+                      className="w-full py-2 px-3.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+                    >
+                      <Layers className="w-3.5 h-3.5 shrink-0" />
+                      <span>🧊 Mở sân khấu 3D ({activeSp3Compare ? activeSp3Compare.formula : item.formula})</span>
+                    </button>
 
                     {/* Thanh so sánh mini CH₄ → NH₃ → H₂O cho bộ 3 cùng lai hóa sp³ */}
                     {showSp3MiniBar && (
@@ -1959,10 +2113,18 @@ export default function HybridizationGame({
             steps={[
               'Mọi hình SVG đều hỗ trợ cuộn chuột phóng to 50%–250% giữ nguyên nét vector, kéo chuột di chuyển khung nhìn (Pan), nút "Vừa khung" và nút "Phóng to" chiếu toàn màn hình.',
               'Ở bài Liên kết ba (N₂, C₂H₂) có thanh bật/tắt riêng 3 lớp x (lõi σ), y (π₁ trên–dưới), z (π₂ trước–sau); ở bài Liên kết đơn/đôi có nút "↻ Thử xoay 90°" kiểm chứng khóa xoay.',
-              'Ở Máy xay AO, sau khi xay đúng (hoặc mở Đáp án mẫu), bấm sang tab "Ghép vào phân tử" để quan sát cách các giọt nước lai hóa tạo khung σ và AO p dư tạo liên kết π.',
+              'Bấm nút "🧊 Mở sân khấu 3D" ở bất kỳ bài nào để xoay 360° trực quan, kéo thanh trượt quá trình lai hóa 0% → 100% và bật/tắt từng lớp σ, π₁, π₂, góc liên kết, cặp e tự do.',
             ]}
           />
         </>
+      )}
+
+      {local3DModel && (
+        <Chem3DViewerModal
+          open={Boolean(local3DModel)}
+          model={local3DModel}
+          onClose={() => setLocal3DModel(null)}
+        />
       )}
     </div>
   );

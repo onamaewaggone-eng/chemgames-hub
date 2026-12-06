@@ -227,9 +227,20 @@ export function buildChem3DSyncPacket({
   secondSliderVal = 50,
   activeGroupId = null,
   selectedAtomIdx = null,
+  layers = null,
   sentAt = Date.now(),
 } = {}) {
   const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+  const normalizedLayers =
+    layers && typeof layers === 'object'
+      ? {
+          showSigma: layers.showSigma !== false,
+          showPi1: layers.showPi1 !== false,
+          showPi2: layers.showPi2 !== false,
+          showAngles: layers.showAngles !== false,
+          showLonePairs: layers.showLonePairs !== false,
+        }
+      : undefined;
   return {
     kind: 'chem3d',
     modelId: String(modelId || ''),
@@ -243,6 +254,7 @@ export function buildChem3DSyncPacket({
     secondSliderVal: Math.max(0, Math.min(100, Math.round(Number(secondSliderVal) ?? 50))),
     activeGroupId: activeGroupId ? String(activeGroupId) : null,
     selectedAtomIdx: Number.isInteger(selectedAtomIdx) ? selectedAtomIdx : null,
+    ...(normalizedLayers ? { layers: normalizedLayers } : {}),
     sentAt: Number(sentAt) || Date.now(),
   };
 }
