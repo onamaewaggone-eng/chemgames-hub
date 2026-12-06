@@ -1326,12 +1326,173 @@ function getEdgeBondOrder(edgeType) {
   return 1;
 }
 
+const LEWIS_METAL_SYMBOLS = new Set([
+  'Li', 'Na', 'K', 'Rb', 'Cs', 'Fr',
+  'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'Ra',
+  'Al', 'Ga', 'In', 'Tl', 'Sn', 'Pb', 'Bi',
+  'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn',
+  'Y', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd',
+  'La', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg',
+]);
+
+function isLewisMetalElement(el) {
+  if (LEWIS_METAL_SYMBOLS.has(el)) return true;
+  const grp = ELEMENTS_BY_SYMBOL[el]?.group || '';
+  return grp.endsWith('B');
+}
+
+const TYPICAL_IONIC_CATION_VALENCE = {
+  Li: 1, Na: 1, K: 1, Rb: 1, Cs: 1, Fr: 1,
+  Mg: 2, Ca: 2, Sr: 2, Ba: 2, Ra: 2,
+  Al: 3,
+};
+
+const TYPICAL_IONIC_ANION_CHARGE = {
+  F: -1, Cl: -1, Br: -1, I: -1,
+  O: -2, S: -2, Se: -2, Te: -2,
+  N: -3, P: -3, As: -3,
+  H: -1,
+};
+
+/**
+ * Nhận diện hợp chất ion hai nguyên tố điển hình (kim loại kiềm/kiềm thổ + phi kim, hoặc Al₂O₃ / AlF₃).
+ * Giữ nguyên AlCl₃, BeCl₂ ở nhánh cộng hóa trị thiếu octet chuẩn SGK.
+ */
+function getBinaryIonicSpec(atoms, charge = 0) {
+  if (charge !== 0) return null;
+  const keys = Object.keys(atoms || {});
+  if (keys.length !== 2) return null;
+
+  let metalEl = null;
+  let nonMetalEl = null;
+  if (TYPICAL_IONIC_CATION_VALENCE[keys[0]] && TYPICAL_IONIC_ANION_CHARGE[keys[1]]) {
+    metalEl = keys[0];
+    nonMetalEl = keys[1];
+  } else if (TYPICAL_IONIC_CATION_VALENCE[keys[1]] && TYPICAL_IONIC_ANION_CHARGE[keys[0]]) {
+    metalEl = keys[1];
+    nonMetalEl = keys[0];
+  } else {
+    return null;
+  }
+
+  // Giữ AlCl3, AlBr3, AlI3, AlH3 theo mô hình cộng hóa trị thiếu octet; Al chỉ dựng ion với O và F (vd Al2O3, AlF3)
+  if (metalEl === 'Al' && nonMetalEl !== 'O' && nonMetalEl !== 'F') {
+    return null;
+  }
+
+  const metalQty = atoms[metalEl];
+  const nonMetalQty = atoms[nonMetalEl];
+  const cationValence = TYPICAL_IONIC_CATION_VALENCE[metalEl];
+  const anionCharge = TYPICAL_IONIC_ANION_CHARGE[nonMetalEl];
+  if (metalQty * cationValence + nonMetalQty * anionCharge !== 0) {
+    return null;
+  }
+
+  return {
+    metalEl,
+    metalQty,
+    cationValence,
+    metalCharge: `+${cationValence}`,
+    nonMetalEl,
+    nonMetalQty,
+    anionCharge,
+    nonMetalCharge: `${anionCharge}`,
+    anionLoneE: nonMetalEl === 'H' ? 2 : 8,
+  };
+}
+
+function buildBinaryIonicSolutionGraph(spec, cx = 310, cy = 215) {
+  const { metalEl, metalQty, metalCharge, nonMetalEl, nonMetalQty, nonMetalCharge, anionLoneE } = spec;
+  const nodes = [];
+  const edges = [];
+  let nSeq = 1;
+  let eSeq = 1;
+
+  const addM = (x, y) => {
+    const id = `sb_sol_${nSeq++}`;
+    nodes.push({ id, el: metalEl, x: Math.round(x), y: Math.round(y), loneE: 0, charge: metalCharge });
+    return id;
+  };
+  const addX = (x, y) => {
+    const id = `sb_sol_${nSeq++}`;
+    nodes.push({ id, el: nonMetalEl, x: Math.round(x), y: Math.round(y), loneE: anionLoneE, charge: nonMetalCharge });
+    return id;
+  };
+  const linkIonic = (from, to) => {
+    edges.push({ id: `sb_sol_e_${eSeq++}`, from, to, type: 'ionic' });
+  };
+
+  if (metalQty === 1 && nonMetalQty === 1) {
+    const m1 = addM(cx - 80, cy);
+    const x1 = addX(cx + 80, cy);
+    linkIonic(m1, x1);
+  } else if (metalQty === 1 && nonMetalQty === 2) {
+    const x1 = addX(cx - 145, cy);
+    const m1 = addM(cx, cy);
+    const x2 = addX(cx + 145, cy);
+    linkIonic(m1, x1);
+    linkIonic(m1, x2);
+  } else if (metalQty === 2 && nonMetalQty === 1) {
+    const m1 = addM(cx - 145, cy);
+    const x1 = addX(cx, cy);
+    const m2 = addM(cx + 145, cy);
+    linkIonic(m1, x1);
+    linkIonic(m2, x1);
+  } else if (metalQty === 1 && nonMetalQty === 3) {
+    const m1 = addM(cx, cy);
+    for (let i = 0; i < 3; i++) {
+      const ang = -Math.PI / 2 + (2 * Math.PI * i) / 3;
+      const xi = addX(cx + Math.cos(ang) * 120, cy + Math.sin(ang) * 120);
+      linkIonic(m1, xi);
+    }
+  } else if (metalQty === 3 && nonMetalQty === 1) {
+    const x1 = addX(cx, cy);
+    for (let i = 0; i < 3; i++) {
+      const ang = -Math.PI / 2 + (2 * Math.PI * i) / 3;
+      const mi = addM(cx + Math.cos(ang) * 120, cy + Math.sin(ang) * 120);
+      linkIonic(mi, x1);
+    }
+  } else if (Math.abs(metalQty - nonMetalQty) <= 1) {
+    // Chuỗi xen kẽ cation – anion liên thông (ví dụ Al₂O₃: O–Al–O–Al–O; Mg₃N₂: Mg–N–Mg–N–Mg)
+    const total = metalQty + nonMetalQty;
+    const startWithMetal = metalQty >= nonMetalQty;
+    const stepX = Math.min(115, Math.round(460 / Math.max(1, total - 1)));
+    const startX = cx - ((total - 1) * stepX) / 2;
+    const chainIds = [];
+    for (let i = 0; i < total; i++) {
+      const isM = startWithMetal ? i % 2 === 0 : i % 2 === 1;
+      const yOff = i % 2 === 0 ? -22 : 22;
+      chainIds.push(isM ? addM(startX + i * stepX, cy + yOff) : addX(startX + i * stepX, cy + yOff));
+      if (i > 0) {
+        const prevIsM = startWithMetal ? (i - 1) % 2 === 0 : (i - 1) % 2 === 1;
+        linkIonic(prevIsM ? chainIds[i - 1] : chainIds[i], prevIsM ? chainIds[i] : chainIds[i - 1]);
+      }
+    }
+  } else {
+    // Dự phòng lưỡng phân liên thông cho mọi tỉ lệ khác
+    const mIds = [];
+    const xIds = [];
+    for (let i = 0; i < metalQty; i++) {
+      mIds.push(addM(cx - 95, cy + (i - (metalQty - 1) / 2) * 90));
+    }
+    for (let j = 0; j < nonMetalQty; j++) {
+      xIds.push(addX(cx + 95, cy + (j - (nonMetalQty - 1) / 2) * 90));
+    }
+    const maxLen = Math.max(mIds.length, xIds.length);
+    for (let k = 0; k < maxLen; k++) {
+      linkIonic(mIds[k % mIds.length], xIds[k % xIds.length]);
+    }
+  }
+
+  return { nodes, edges };
+}
+
 /**
  * Chấm cấu trúc Lewis bất kỳ theo:
  * 1) Khớp thành phần nguyên tử
- * 2) Liên thông mạch phân tử (trừ liên kết ion)
+ * 2) Liên thông mạch phân tử / mạng ion
  * 3) Tổng số electron hóa trị V = Σ(valence) − charge
- * 4) Duet (H), Octet (chu kỳ 2 <= 8e), mở rộng Octet (chu kỳ 3+ như P, S, Xe...)
+ * 4) Duet (H), Octet (chu kỳ 2 <= 8e), mở rộng Octet (chu kỳ 3+ như P, S, Xe...) và Cation kim loại (0e khi nối thuần ion)
  * 5) Điện tích hình thức FC = V_atom − loneElectrons − bondOrder và cảnh báo nếu có cách vẽ bền hơn.
  */
 export function validateLewisStructure(formulaStr, userGraph = {}) {
@@ -1364,6 +1525,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
   }
 
   // 2. Tính shell electron, tổng electron hóa trị và FC cho từng nguyên tử
+  const ionicEdges = edges.filter((e) => e.type === 'ionic');
   const nonIonicEdges = edges.filter((e) => e.type !== 'ionic');
   const totalBondElectrons = nonIonicEdges.reduce((sum, e) => sum + getEdgeBondOrder(e.type) * 2, 0);
   const totalLoneElectrons = nodes.reduce((sum, n) => sum + (Number(n.loneE) || 0), 0);
@@ -1402,6 +1564,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
 
   const atomDetails = nodes.map((n) => {
     const incident = nonIonicEdges.filter((e) => e.from === n.id || e.to === n.id);
+    const incidentIonic = ionicEdges.filter((e) => e.from === n.id || e.to === n.id);
     const bondOrderSum = incident.reduce((s, e) => s + getEdgeBondOrder(e.type), 0);
     const loneE = Number(n.loneE) || 0;
     const shellE = bondOrderSum * 2 + loneE;
@@ -1411,6 +1574,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
       id: n.id,
       el: n.el,
       degree: incident.length,
+      ionicDegree: incidentIonic.length,
       bondOrderSum,
       loneE,
       shellE,
@@ -1419,6 +1583,40 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
       z: ELEMENTS_BY_SYMBOL[n.el]?.Z || 10,
     };
   });
+
+  // Nếu công thức là hợp chất ion hai nguyên tố điển hình nhưng người dùng nối kim loại – phi kim bằng cạnh cộng hóa trị
+  const binaryIonicSpec = getBinaryIonicSpec(atoms, charge);
+  if (binaryIonicSpec && nonIonicEdges.length > 0) {
+    const hasCovMetalNonMetal = nonIonicEdges.some((e) => {
+      const a = nodes.find((n) => n.id === e.from);
+      const b = nodes.find((n) => n.id === e.to);
+      return a && b && isLewisMetalElement(a.el) !== isLewisMetalElement(b.el);
+    });
+    if (hasCovMetalNonMetal) {
+      return {
+        ok: false,
+        feedback: `Nhắc nhẹ: Giữa kim loại ${binaryIonicSpec.metalEl} và phi kim ${binaryIonicSpec.nonMetalEl} trong ${formula} là liên kết ion — hãy thay gạch nối cộng hóa trị bằng công cụ Tia điện Ion (⚡)!`,
+        totalValence,
+        totalDrawnElectrons,
+        formalCharges: atomDetails,
+      };
+    }
+  }
+
+  // Kiểm tra cạnh ionic không nối sai giữa 2 nguyên tử cùng bản chất kim loại hoặc cùng dấu điện tích
+  for (const ie of ionicEdges) {
+    const a = atomDetails.find((d) => d.id === ie.from);
+    const b = atomDetails.find((d) => d.id === ie.to);
+    if (a && b && isLewisMetalElement(a.el) === isLewisMetalElement(b.el) && a.fc * b.fc >= 0) {
+      return {
+        ok: false,
+        feedback: `Liên kết Ion (⚡) trong ${formula} chỉ nối giữa cation kim loại mang điện dương và anion mang điện âm — không nối trực tiếp ${a.el} với ${b.el}!`,
+        totalValence,
+        totalDrawnElectrons,
+        formalCharges: atomDetails,
+      };
+    }
+  }
 
   if (totalDrawnElectrons !== totalValence) {
     const diff = totalValence - totalDrawnElectrons;
@@ -1434,8 +1632,42 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     };
   }
 
-  // 3. Kiểm tra quy tắc Duet / Octet / Mở rộng Octet
+  // 3. Kiểm tra quy tắc Duet / Octet / Mở rộng Octet (chấp nhận shellE === 0 cho cation kim loại thuần liên kết ion)
   for (const d of atomDetails) {
+    const isPureIonicMetal =
+      isLewisMetalElement(d.el) &&
+      d.degree === 0 &&
+      (d.ionicDegree > 0 || (nodes.length === 1 && charge > 0));
+
+    if (isPureIonicMetal) {
+      if (d.shellE === 0) {
+        continue;
+      }
+      return {
+        ok: false,
+        feedback: `Cation kim loại ${d.el} trong liên kết ion đã nhường hết electron hóa trị nên lớp ngoài hiển thị 0e (đang vẽ ${d.shellE}e)!`,
+        totalValence,
+        totalDrawnElectrons,
+        formalCharges: atomDetails,
+      };
+    }
+
+    // Anion đơn nguyên tử nối thuần bằng cạnh ionic phải đạt đúng Octet 8e (hoặc Duet 2e với H⁻)
+    if (!isLewisMetalElement(d.el) && d.degree === 0 && d.ionicDegree > 0) {
+      const targetAnionShell = d.el === 'H' ? 2 : 8;
+      const anionRuleLabel = d.el === 'H' ? 'Duet (2e)' : 'Octet (8e)';
+      if (d.shellE !== targetAnionShell) {
+        return {
+          ok: false,
+          feedback: `Anion ${d.el} đang có ${d.shellE}e — cần đạt đúng ${anionRuleLabel} trong hợp chất ion!`,
+          totalValence,
+          totalDrawnElectrons,
+          formalCharges: atomDetails,
+        };
+      }
+      continue;
+    }
+
     const rule = octetRules[d.el] || { min: 8, max: 8, rule: 'Octet (8e)' };
     if (d.shellE > rule.max) {
       const periodMsg = d.z <= 10 ? ` (nguyên tố chu kỳ ≤ 2 tuyệt đối không vượt quá ${rule.max}e)` : '';
@@ -1542,23 +1774,72 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
 }
 
 /**
- * Tự động sinh đáp án Lewis tối ưu (tổng V electron hóa trị, đạt Duet/Octet/mở rộng và tối tiểu hóa |FC|)
+ * Tự động sinh đáp án Lewis tối ưu (tổng V electron hóa trị, đạt Duet/Octet/mở rộng, hợp chất ion và tối tiểu hóa |FC|)
  * phục vụ nút "Đáp án mẫu" trong Sandbox khi giáo viên bật Chế độ Giáo viên.
  */
 export function buildOptimalLewisSolution(formulaStr) {
   const analysis = analyzeLewisFormula(formulaStr);
   if (!analysis.valid) {
-    return { ok: false, error: analysis.error, nodes: [], edges: [] };
+    return {
+      ok: false,
+      error: analysis.error || 'Công thức hóa học không hợp lệ.',
+      nodes: [],
+      edges: [],
+    };
   }
 
   const { atoms, charge, totalValence, centralElement, octetRules, formula } = analysis;
   const totalAtoms = Object.values(atoms).reduce((s, v) => s + v, 0);
   if (totalValence < 0) {
-    return { ok: false, error: `Công thức ${formula} có số electron hóa trị âm.`, nodes: [], edges: [] };
+    return { ok: false, formula, error: `Công thức ${formula} có số electron hóa trị âm.`, nodes: [], edges: [] };
   }
 
   const cx = 310;
   const cy = 215;
+
+  // Nhánh 1: Hợp chất ion hai nguyên tố điển hình (kim loại kiềm/kiềm thổ + phi kim, và Al₂O₃ / AlF₃)
+  const binaryIonicSpec = getBinaryIonicSpec(atoms, charge);
+  if (binaryIonicSpec) {
+    const { nodes: ionicNodes, edges: ionicEdges } = buildBinaryIonicSolutionGraph(binaryIonicSpec, cx, cy);
+    const ionicCheck = validateLewisStructure(formulaStr, { nodes: ionicNodes, edges: ionicEdges });
+    if (!ionicCheck.ok) {
+      return {
+        ok: false,
+        formula,
+        error: ionicCheck.feedback || `Chưa tự dựng được đáp án mẫu cho hợp chất ion ${formula}.`,
+        nodes: [],
+        edges: [],
+      };
+    }
+    return {
+      ok: true,
+      formula,
+      nodes: ionicNodes,
+      edges: ionicEdges,
+      formalCharges: ionicCheck.formalCharges || [],
+      isOptimalFC: Boolean(ionicCheck.isOptimalFC),
+      feedback: ionicCheck.feedback,
+    };
+  }
+
+  // Nhánh 2: Từ chối rõ ràng các hợp chất hữu cơ nhiều nguyên tử C chưa hỗ trợ (tránh dựng khung sao sai hóa trị như CH3COOH)
+  const carbonCount = atoms.C || 0;
+  const isSimpleC2Hydrocarbon =
+    carbonCount === 2 &&
+    charge === 0 &&
+    Object.keys(atoms).every((k) => k === 'C' || k === 'H') &&
+    (atoms.H === 2 || atoms.H === 4 || atoms.H === 6);
+
+  if (carbonCount >= 2 && !isSimpleC2Hydrocarbon) {
+    return {
+      ok: false,
+      formula,
+      error: `Chưa hỗ trợ tự dựng đáp án mẫu cho hợp chất hữu cơ nhiều nguyên tử C (${formula}).`,
+      nodes: [],
+      edges: [],
+    };
+  }
+
   const solNodes = [];
   const rawEdges = []; // { fromIdx, toIdx, order }
   let seq = 1;
@@ -1685,7 +1966,15 @@ export function buildOptimalLewisSolution(formulaStr) {
   const getZ = (idx) => ELEMENTS_BY_SYMBOL[solNodes[idx].el]?.Z || 10;
 
   let remE = totalValence - rawEdges.length * 2;
-  if (remE < 0) remE = 0;
+  if (remE < 0) {
+    return {
+      ok: false,
+      formula,
+      error: `Chưa hỗ trợ tự dựng đáp án mẫu cho công thức ${formula} (tổng số liên kết khung vượt electron hóa trị).`,
+      nodes: [],
+      edges: [],
+    };
+  }
 
   // Bước A: Lấp đủ Octet (8e) / Duet (2e) cho các nguyên tử biên (ưu tiên độ âm điện cao hơn trước)
   const termIndices = solNodes
@@ -1799,8 +2088,21 @@ export function buildOptimalLewisSolution(formulaStr) {
   }));
 
   const check = validateLewisStructure(formulaStr, { nodes: solNodes, edges: solEdges });
+  if (!check.ok) {
+    return {
+      ok: false,
+      formula,
+      error: check.feedback || `Chưa hỗ trợ tự dựng đáp án mẫu cho công thức ${formula}.`,
+      nodes: [],
+      edges: [],
+      formalCharges: check.formalCharges || [],
+      isOptimalFC: false,
+      feedback: check.feedback,
+    };
+  }
+
   return {
-    ok: Boolean(check.ok),
+    ok: true,
     formula,
     nodes: solNodes,
     edges: solEdges,
