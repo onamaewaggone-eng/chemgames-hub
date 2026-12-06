@@ -37,8 +37,16 @@ export function createEmptyProgress() {
     bestStreak: 0,
     lastStudyDate: null,
     totalCorrect: 0,
+    xp: 0,
     wrongItems: {}, // { [itemId]: { wrongCount, consecutiveCorrect, lastWrongAt } }
     solvedIds: [],
+    topicStats: {}, // { [chapterKey]: { label, grade, chapterId, correct, total } }
+    daily: {
+      dateStr: null,
+      correctToday: 0,
+      maxComboToday: 0,
+      wrongReviewedToday: 0,
+    },
   };
 }
 
@@ -64,6 +72,25 @@ export function normalizeProgress(raw) {
     new Set((Array.isArray(raw.solvedIds) ? raw.solvedIds : []).map((x) => String(x || '').trim()).filter(Boolean)),
   );
 
+  const topicStats = {};
+  if (raw.topicStats && typeof raw.topicStats === 'object') {
+    for (const [k, st] of Object.entries(raw.topicStats)) {
+      if (!k || !st || typeof st !== 'object') continue;
+      const total = Math.max(0, Math.floor(Number(st.total) || 0));
+      const correct = Math.max(0, Math.min(total, Math.floor(Number(st.correct) || 0)));
+      if (total > 0) {
+        topicStats[String(k)] = {
+          label: String(st.label || k),
+          grade: Number(st.grade) || 10,
+          chapterId: String(st.chapterId || ''),
+          correct,
+          total,
+        };
+      }
+    }
+  }
+
+  const rawDaily = raw.daily && typeof raw.daily === 'object' ? raw.daily : {};
   const streak = Math.max(0, Math.floor(Number(raw.streak) || 0));
   const bestStreak = Math.max(streak, Math.floor(Number(raw.bestStreak) || 0));
 
@@ -73,8 +100,16 @@ export function normalizeProgress(raw) {
     bestStreak,
     lastStudyDate: typeof raw.lastStudyDate === 'string' && raw.lastStudyDate ? raw.lastStudyDate : null,
     totalCorrect: Math.max(0, Math.floor(Number(raw.totalCorrect) || 0)),
+    xp: Math.max(0, Math.floor(Number(raw.xp) || 0)),
     wrongItems,
     solvedIds,
+    topicStats,
+    daily: {
+      dateStr: typeof rawDaily.dateStr === 'string' && rawDaily.dateStr ? rawDaily.dateStr : null,
+      correctToday: Math.max(0, Math.floor(Number(rawDaily.correctToday) || 0)),
+      maxComboToday: Math.max(0, Math.floor(Number(rawDaily.maxComboToday) || 0)),
+      wrongReviewedToday: Math.max(0, Math.floor(Number(rawDaily.wrongReviewedToday) || 0)),
+    },
   };
 }
 
@@ -111,12 +146,29 @@ export function saveStudentProgress(progress, storage) {
  */
 export function recordStudentAttempt(
   prevProgress,
-  { itemId = '', isCorrect = false, nowMs = Date.now(), dateStr = getTodayDateStr(nowMs) } = {},
+  {
+    itemId = '',
+    isCorrect = false,
+    grade = null,
+    chapterId = '',
+    chapterLabel = '',
+    comboCount = 0,
+    nowMs = Date.now(),
+    dateStr = getTodayDateStr(nowMs),
+  } = {},
 ) {
   const base = normalizeProgress(prevProgress);
   const cleanId = String(itemId || '').trim();
   const nextWrong = { ...base.wrongItems };
   const solvedSet = new Set(base.solvedIds);
+  const nextTopicStats = { ...base.topicStats };
+
+  // Reset daily counters khi sang ngày mới
+  const sameDay = base.daily?.dateStr === dateStr;
+  let correctToday = sameDay ? base.daily.correctToday : 0;
+  let maxComboToday = sameDay ? base.daily.maxComboToday : 0;
+  let wrongReviewedToday = sameDay ? base.daily.wrongReviewedToday : 0;
+  let nextXp = base.xp || 0;
 
   // Cập nhật chuỗi ngày học (Daily Streak)
   let nextStreak = base.streak;
@@ -132,11 +184,32 @@ export function recordStudentAttempt(
   const nextBestStreak = Math.max(base.bestStreak, nextStreak);
   let nextTotalCorrect = base.totalCorrect;
 
+  if (isCorrect) {
+    correctToday += 1;
+    maxComboToday = Math.max(maxComboToday, Number(comboCount) || 1);
+    nextXp += 10;
+  }
+
+  // Ghi nhận thống kê theo từng Chương/Chuyên đề cho Phân tích năng lực
+  if (grade && chapterId) {
+    const tKey = `${grade}::${chapterId}`;
+    const prevTopic = nextTopicStats[tKey];
+    nextTopicStats[tKey] = {
+      label: chapterLabel || prevTopic?.label || chapterId,
+      grade: Number(grade),
+      chapterId: String(chapterId),
+      total: (prevTopic?.total || 0) + 1,
+      correct: (prevTopic?.correct || 0) + (isCorrect ? 1 : 0),
+    };
+  }
+
   if (cleanId) {
     if (isCorrect) {
       nextTotalCorrect += 1;
       solvedSet.add(cleanId);
       if (nextWrong[cleanId]) {
+        wrongReviewedToday += 1;
+        nextXp += 15;
         const nextConsecutive = (nextWrong[cleanId].consecutiveCorrect || 0) + 1;
         if (nextConsecutive >= 2) {
           delete nextWrong[cleanId];
@@ -165,9 +238,89 @@ export function recordStudentAttempt(
     bestStreak: nextBestStreak,
     lastStudyDate: dateStr,
     totalCorrect: nextTotalCorrect,
+    xp: nextXp,
     wrongItems: nextWrong,
     solvedIds: Array.from(solvedSet),
+    topicStats: nextTopicStats,
+    daily: {
+      dateStr,
+      correctToday,
+      maxComboToday,
+      wrongReviewedToday,
+    },
   };
+}
+
+export const CHEM_RANKS = [
+  { minXp: 600, title: 'Bậc thầy Hóa học', badge: '👑' },
+  { minXp: 300, title: 'Chuyên gia Phản ứng', badge: '⚛️' },
+  { minXp: 100, title: 'Học giả Nguyên tử', badge: '🧪' },
+  { minXp: 0, title: 'Tân binh Phòng Lab', badge: '🔬' },
+];
+
+export function getChemRank(xp = 0) {
+  const numXp = Math.max(0, Math.floor(Number(xp) || 0));
+  return CHEM_RANKS.find((r) => numXp >= r.minXp) || CHEM_RANKS[CHEM_RANKS.length - 1];
+}
+
+/**
+ * Tự động tạo 3 Nhiệm vụ hằng ngày kèm tiến độ & XP thưởng.
+ */
+export function computeDailyQuests(progress, dateStr = getTodayDateStr()) {
+  const p = normalizeProgress(progress);
+  const isToday = p.daily?.dateStr === dateStr;
+  const correctToday = isToday ? p.daily.correctToday : 0;
+  const maxComboToday = isToday ? p.daily.maxComboToday : 0;
+  const wrongReviewedToday = isToday ? p.daily.wrongReviewedToday : 0;
+
+  return [
+    {
+      id: 'quest_correct_10',
+      title: 'Đạt 10 câu đúng trong ngày',
+      current: Math.min(10, correctToday),
+      target: 10,
+      xpReward: 50,
+      completed: correctToday >= 10,
+    },
+    {
+      id: 'quest_combo_5',
+      title: 'Chuỗi 5 câu đúng liên tiếp',
+      current: Math.min(5, maxComboToday),
+      target: 5,
+      xpReward: 40,
+      completed: maxComboToday >= 5,
+    },
+    {
+      id: 'quest_review_3',
+      title: 'Ôn lại 3 câu hay sai',
+      current: Math.min(3, wrongReviewedToday),
+      target: 3,
+      xpReward: 60,
+      completed: wrongReviewedToday >= 3,
+    },
+  ];
+}
+
+/**
+ * Thống kê tỷ lệ % làm đúng theo từng chuyên đề/chương; gắn nhãn "Cần củng cố" nếu < 60%.
+ */
+export function computeTopicAnalytics(progress) {
+  const p = normalizeProgress(progress);
+  return Object.entries(p.topicStats || {})
+    .map(([key, st]) => {
+      const accuracyPct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+      return {
+        key,
+        grade: st.grade,
+        chapterId: st.chapterId,
+        label: st.label,
+        correct: st.correct,
+        total: st.total,
+        accuracyPct,
+        needsReview: accuracyPct < 60,
+      };
+    })
+    .sort((a, b) => a.accuracyPct - b.accuracyPct);
 }
 
 export function getWrongItemIds(progress) {
@@ -247,6 +400,14 @@ function computeBackupHash(payloadStr) {
  */
 export function encodeProgressBackup(progress) {
   const p = normalizeProgress(progress);
+  const topicEntries = Object.entries(p.topicStats || {}).map(([k, st]) => [
+    k,
+    st.label,
+    st.grade,
+    st.chapterId,
+    st.correct,
+    st.total,
+  ]);
   const compact = [
     1,
     p.streak,
@@ -255,6 +416,8 @@ export function encodeProgressBackup(progress) {
     p.totalCorrect,
     Object.entries(p.wrongItems).map(([id, entry]) => [id, entry.wrongCount, entry.consecutiveCorrect]),
     p.solvedIds,
+    topicEntries,
+    p.xp || 0,
   ];
   const encodedBody = toBase64UrlUtf8(JSON.stringify(compact));
   const chk = computeBackupHash(encodedBody);
@@ -262,7 +425,7 @@ export function encodeProgressBackup(progress) {
 }
 
 /**
- * Khôi phục tiến độ từ mã sao lưu ẩn danh.
+ * Khôi phục tiến độ từ mã sao lưu ẩn danh (tương thích ngược 100% với mã CGV5- cũ 7 phần tử).
  */
 export function decodeProgressBackup(rawCode = '') {
   const clean = String(rawCode || '').trim();
@@ -295,14 +458,28 @@ export function decodeProgressBackup(rawCode = '') {
         };
       }
     }
+    const topicStats = {};
+    for (const tRow of Array.isArray(parsed[7]) ? parsed[7] : []) {
+      if (Array.isArray(tRow) && tRow[0]) {
+        topicStats[String(tRow[0])] = {
+          label: String(tRow[1] || tRow[0]),
+          grade: Number(tRow[2]) || 10,
+          chapterId: String(tRow[3] || ''),
+          correct: Math.max(0, Number(tRow[4]) || 0),
+          total: Math.max(0, Number(tRow[5]) || 0),
+        };
+      }
+    }
     const progress = normalizeProgress({
       v: 1,
       streak: parsed[1],
       bestStreak: parsed[2],
       lastStudyDate: parsed[3] || null,
       totalCorrect: parsed[4],
+      xp: Number(parsed[8]) || 0,
       wrongItems,
       solvedIds: Array.isArray(parsed[6]) ? parsed[6] : [],
+      topicStats,
     });
     return { ok: true, progress };
   } catch {

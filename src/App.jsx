@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef, Suspense, laz
 import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
-  Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool,
+  Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool, Zap, FlaskConical,
 } from './components/Icons';
 import {
   ALL_DATA,
@@ -10,6 +10,7 @@ import {
   GAMES,
   GRADE_FILTERS,
   findLessonById,
+  getChaptersByGrade,
   sortItemsByCurriculum,
   sortGamesByCurriculum,
   getGameCurriculumProgress,
@@ -33,7 +34,15 @@ import {
   recordStudentAttempt,
   getWrongItemIds,
   computeChapterBadges,
+  getChemRank,
+  computeDailyQuests,
+  computeTopicAnalytics,
 } from './utils/studentProgress';
+import {
+  getComboMultiplier,
+  calcSpeedrunQuestionPoints,
+  encodeSpeedrunScoreCode,
+} from './utils/speedrunScore';
 import ErrorBoundary from './components/ErrorBoundary';
 import AccessGate from './components/AccessGate';
 import SessionRecapModal, { recordSessionMistake } from './components/SessionRecapModal';
@@ -43,6 +52,7 @@ import ProgressBackupModal from './components/ProgressBackupModal';
 import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems, useActiveQuestionId } from './utils/worksheetContext';
 
 const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'));
+const ChemToolkitModal = lazy(() => import('./components/ChemToolkitModal'));
 const ChemAnnotateOverlay = lazy(() => import('./components/ChemAnnotateOverlay'));
 
 // Lazy load 16 trò chơi để giảm kích thước bundle khởi đầu
@@ -204,7 +214,24 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
   const [worksheetOpen, setWorksheetOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [periodicTableOpen, setPeriodicTableOpen] = useState(false);
+  const [toolkitOpen, setToolkitOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+
+  // Chế độ Thử thách Tốc độ (60s / 90s)
+  const [speedrun, setSpeedrun] = useState({
+    phase: 'idle',
+    durationSec: 60,
+    remainingSec: 60,
+    points: 0,
+    correctCount: 0,
+    totalCount: 0,
+    combo: 0,
+    maxCombo: 0,
+    lastAnswerMs: 0,
+    code: '',
+  });
+  const [speedrunStudentName, setSpeedrunStudentName] = useState('');
+  const [speedrunCopied, setSpeedrunCopied] = useState(false);
 
   // Trạng thái Bút giảng bài, Giơ tay & Đồng bộ 2 chiều ChemAnnotateOverlay
   const [annotateEnabled, setAnnotateEnabled] = useState(false);
@@ -279,6 +306,16 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
     () => computeChapterBadges(studentProgress.solvedIds, ALL_DATA, CURRICULUM_TREE),
     [studentProgress.solvedIds],
   );
+  const chemRank = useMemo(() => getChemRank(studentProgress.xp), [studentProgress.xp]);
+  const dailyQuests = useMemo(() => computeDailyQuests(studentProgress), [studentProgress]);
+  const topicAnalytics = useMemo(() => computeTopicAnalytics(studentProgress), [studentProgress]);
+  const visibleTopicAnalytics = useMemo(() => (
+    topicAnalytics.filter((row) => {
+      if (lockedGradeNum !== null) return row.grade === lockedGradeNum;
+      if (gradeFilter !== 'all' && row.grade) return String(row.grade) === gradeFilter;
+      return true;
+    })
+  ), [topicAnalytics, lockedGradeNum, gradeFilter]);
 
   // Học liệu hợp lệ theo phân quyền (lockedGrade / allowedGrades / mã lớp 6 ký tự)
   const allowedItems = useMemo(() => {
@@ -339,17 +376,121 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
   }, []);
 
   const currentGameMeta = GAMES.find(g => g.id === activeGame);
+
+  const buildFinishedSpeedrunState = useCallback((curr) => {
+    const resolvedGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
+    const code = encodeSpeedrunScoreCode({
+      grade: resolvedGrade,
+      correctCount: curr.correctCount,
+      totalCount: curr.totalCount,
+      totalPoints: curr.points,
+      durationSec: curr.durationSec,
+      maxCombo: curr.maxCombo,
+    });
+    return {
+      ...curr,
+      phase: 'finished',
+      remainingSec: 0,
+      code,
+    };
+  }, [lockedGradeNum, gradeFilter]);
+
+  const startSpeedrunMode = useCallback((durationSec) => {
+    const secs = Number(durationSec) === 90 ? 90 : 60;
+    setSpeedrun({
+      phase: 'running',
+      durationSec: secs,
+      remainingSec: secs,
+      points: 0,
+      correctCount: 0,
+      totalCount: 0,
+      combo: 0,
+      maxCombo: 0,
+      lastAnswerMs: Date.now(),
+      code: '',
+    });
+    setSpeedrunCopied(false);
+    setGameRetryKey(k => k + 1);
+    playSound('click', soundEnabled);
+  }, [soundEnabled]);
+
+  const stopSpeedrunToNormal = useCallback(() => {
+    setSpeedrun({
+      phase: 'idle',
+      durationSec: 60,
+      remainingSec: 60,
+      points: 0,
+      correctCount: 0,
+      totalCount: 0,
+      combo: 0,
+      maxCombo: 0,
+      lastAnswerMs: 0,
+      code: '',
+    });
+    setSpeedrunCopied(false);
+  }, []);
+
+  useEffect(() => {
+    stopSpeedrunToNormal();
+  }, [activeGame, stopSpeedrunToNormal]);
+
+  useEffect(() => {
+    if (speedrun.phase !== 'running' || activeGame === 'home') return undefined;
+    const timer = setInterval(() => {
+      setSpeedrun((prev) => {
+        if (prev.phase !== 'running') return prev;
+        if (prev.remainingSec <= 1) {
+          return buildFinishedSpeedrunState(prev);
+        }
+        return { ...prev, remainingSec: prev.remainingSec - 1 };
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [speedrun.phase, activeGame, buildFinishedSpeedrunState]);
+
   const handleScore = useCallback((pts, isCorrect, meta = null) => {
     const rawId = meta?.id ? String(meta.id) : '';
     const baseId = rawId.includes('::') ? rawId.split('::')[0] : rawId;
     const matched = ALL_DATA.find(it => it.id === rawId) || ALL_DATA.find(it => it.id === baseId);
+    const resolvedGradeForProgress = matched?.grade ?? (gradeFilter !== 'all' ? Number(gradeFilter) : null);
+    let resolvedChapterLabel = '';
+    if (matched?.grade && matched?.chapterId) {
+      const ch = getChaptersByGrade(matched.grade).find(c => c.id === matched.chapterId);
+      resolvedChapterLabel = ch?.label || '';
+    }
+    const nextComboCount = isCorrect ? streak + 1 : 0;
 
     setStudentProgress(prev => {
       const next = recordStudentAttempt(prev, {
         itemId: matched?.id || '',
         isCorrect: Boolean(isCorrect),
+        grade: resolvedGradeForProgress,
+        chapterId: matched?.chapterId || '',
+        chapterLabel: resolvedChapterLabel,
+        comboCount: nextComboCount,
       });
       return saveStudentProgress(next);
+    });
+
+    setSpeedrun(prev => {
+      if (prev.phase !== 'running') return prev;
+      const nowMs = Date.now();
+      const elapsedSinceLastSec = prev.lastAnswerMs > 0 ? (nowMs - prev.lastAnswerMs) / 1000 : 2;
+      const nextSpeedrunCombo = isCorrect ? prev.combo + 1 : 0;
+      const earnedPts = calcSpeedrunQuestionPoints({
+        isCorrect: Boolean(isCorrect),
+        nextStreak: nextSpeedrunCombo,
+        elapsedSinceLastSec,
+      });
+      return {
+        ...prev,
+        points: prev.points + earnedPts,
+        correctCount: prev.correctCount + (isCorrect ? 1 : 0),
+        totalCount: prev.totalCount + 1,
+        combo: nextSpeedrunCombo,
+        maxCombo: Math.max(prev.maxCombo, nextSpeedrunCombo),
+        lastAnswerMs: nowMs,
+      };
     });
 
     if (isCorrect) {
@@ -974,6 +1115,18 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
               <span className="hidden sm:inline">Bảng tuần hoàn</span>
             </button>
 
+            {/* Nút mở nhanh Bộ Công cụ Hóa học (tính M, % khối lượng, tính tan & quy đổi mol 24,79 L/mol) */}
+            <button
+              type="button"
+              data-testid="open-chem-toolkit-btn"
+              onClick={() => { setToolkitOpen(true); playSound('click', soundEnabled); }}
+              className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[#1B263B] text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+              title="Mở Bộ Công cụ Hóa học: Tính M, % khối lượng, Bảng tính tan & Đổi mol (24,79 L/mol)"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-[#E84A27] shrink-0" />
+              <span className="hidden sm:inline">Công cụ Hóa</span>
+            </button>
+
             {/* Nút bật/tắt Teacher Mode (ẩn khi học sinh mở link giao bài, mã lớp hoặc khách xem thử) */}
             {!accessState.isScopedStudent && !accessState.isGuestPreview && !accessState.isRoomStudent && (
               <button
@@ -1225,6 +1378,12 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
                 className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5 text-xs"
               >
                 <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    data-testid="student-rank-badge"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#1B263B] text-amber-300 font-extrabold"
+                  >
+                    {chemRank.badge} {chemRank.title} · {studentProgress.xp} XP
+                  </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-[#E84A27] font-extrabold">
                     <Flame className="w-3.5 h-3.5" />
                     Chuỗi học: {studentProgress.streak} ngày
@@ -1264,6 +1423,125 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
                   >
                     💾 Sao lưu / Khôi phục mã ẩn danh
                   </button>
+                </div>
+              </div>
+
+              {/* Nhiệm vụ hằng ngày & Phân tích điểm mạnh/yếu theo Chương */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div
+                  data-testid="daily-quests-card"
+                  className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-extrabold text-xs uppercase tracking-wide text-[#1B263B] flex items-center gap-1.5">
+                      <Zap className="w-4 h-4 text-[#E84A27]" />
+                      <span>Nhiệm vụ hôm nay</span>
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-500">
+                      {dailyQuests.filter(q => q.completed).length}/{dailyQuests.length} hoàn thành
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {dailyQuests.map((q) => {
+                      const pct = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
+                      return (
+                        <div
+                          key={q.id}
+                          className={`rounded-xl border px-3 py-2 text-xs ${
+                            q.completed
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                              : 'bg-slate-50 border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 font-bold">
+                            <span>{q.completed ? '✅ ' : ''}{q.title}</span>
+                            <span className="shrink-0 text-[11px] font-extrabold text-amber-700">
+                              +{q.xpReward} XP · {q.current}/{q.target}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${q.completed ? 'bg-emerald-500' : 'bg-[#E84A27]'}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div
+                  data-testid="topic-analytics-card"
+                  className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-extrabold text-xs uppercase tracking-wide text-[#1B263B]">
+                      Phân tích điểm mạnh / yếu theo Chương
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-500">
+                      Cảnh báo &lt; 60% đúng
+                    </span>
+                  </div>
+                  {visibleTopicAnalytics.length === 0 ? (
+                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-200 p-4 text-xs text-slate-500 leading-relaxed">
+                      Hãy hoàn thành vài câu hỏi để hệ thống tự động thống kê tỷ lệ đúng (%) từng chương và đề xuất phần <b>Cần củng cố</b>.
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                      {visibleTopicAnalytics.slice(0, 6).map((row) => (
+                        <div
+                          key={row.key}
+                          className={`rounded-xl border px-3 py-2 text-xs flex items-center justify-between gap-2 ${
+                            row.needsReview
+                              ? 'bg-rose-50/70 border-rose-200'
+                              : 'bg-slate-50 border-slate-200'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-[#1B263B] truncate" title={row.label}>
+                              {row.grade ? `Lớp ${row.grade} · ` : ''}{row.label}
+                            </div>
+                            <div className="text-[11px] text-slate-600 mt-0.5 flex items-center gap-2">
+                              <span className="font-bold tabular-nums">{row.accuracyPct}% ({row.correct}/{row.total} câu)</span>
+                              {row.needsReview ? (
+                                <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold text-[10px]">
+                                  Cần củng cố
+                                </span>
+                              ) : (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">
+                                  Vững
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {row.needsReview && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const sortedForGrade = row.grade ? sortGamesByCurriculum(GAMES, row.grade) : visibleGames;
+                                const targetGame = sortedForGrade.find(g => allowedItems.some(it => (
+                                  it.gameId === g.id && (!row.grade || it.grade === row.grade) && it.chapterId === row.chapterId
+                                ))) || visibleGames[0];
+                                if (targetGame) {
+                                  if (lockedGradeNum === null && row.grade) {
+                                    setGradeFilter(String(row.grade));
+                                  }
+                                  setLessonFilter('all');
+                                  setWrongReviewMode(false);
+                                  setActiveGame(targetGame.id);
+                                  playSound('click', soundEnabled);
+                                }
+                              }}
+                              className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#E84A27] hover:bg-orange-700 text-white font-extrabold text-[11px] cursor-pointer"
+                            >
+                              Luyện ngay
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1335,13 +1613,141 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
           )}
 
           {activeGame !== 'home' && (
-            <ErrorBoundary
-              key={`${activeGame}_${gameRetryKey}`}
-              resetKey={`${activeGame}_${gameRetryKey}`}
-              label={getGameTitle(currentGameMeta)}
-              onReset={() => setGameRetryKey(k => k + 1)}
-              onBackHome={accessState.isScopedStudent ? null : () => setActiveGame('home')}
-            >
+            <div className="space-y-3">
+              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s */}
+              <div
+                data-testid="speedrun-mode-bar"
+                className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="speedrun-normal-btn"
+                    onClick={stopSpeedrunToNormal}
+                    className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer transition ${
+                      speedrun.phase === 'idle'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Luyện tập thường
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="speedrun-start-60-btn"
+                    onClick={() => startSpeedrunMode(60)}
+                    className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+                      speedrun.phase === 'running' && speedrun.durationSec === 60
+                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                        : 'bg-amber-50 text-[#1B263B] border-amber-200 hover:bg-amber-100'
+                    }`}
+                  >
+                    <Zap className="w-3.5 h-3.5 text-[#E84A27]" />
+                    <span>⚡ Tốc độ 60s</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="speedrun-start-90-btn"
+                    onClick={() => startSpeedrunMode(90)}
+                    className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+                      speedrun.phase === 'running' && speedrun.durationSec === 90
+                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                        : 'bg-amber-50 text-[#1B263B] border-amber-200 hover:bg-amber-100'
+                    }`}
+                  >
+                    <Zap className="w-3.5 h-3.5 text-[#E84A27]" />
+                    <span>⚡ Tốc độ 90s</span>
+                  </button>
+                </div>
+
+                {speedrun.phase === 'running' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      data-testid="speedrun-timer"
+                      className={`px-2.5 py-1 rounded-xl font-black tabular-nums border ${
+                        speedrun.remainingSec <= 10
+                          ? 'bg-rose-100 border-rose-300 text-rose-800 animate-pulse'
+                          : 'bg-[#1B263B] border-[#1B263B] text-amber-300'
+                      }`}
+                    >
+                      ⏱ {speedrun.remainingSec}s
+                    </span>
+                    <span className="px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-extrabold">
+                      Combo ×{getComboMultiplier(speedrun.combo)} ({speedrun.combo})
+                    </span>
+                    <span className="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold tabular-nums">
+                      {speedrun.points} điểm · {speedrun.correctCount}/{speedrun.totalCount} đúng
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="speedrun-finish-btn"
+                      onClick={() => setSpeedrun(prev => buildFinishedSpeedrunState(prev))}
+                      className="px-2.5 py-1 rounded-xl bg-[#E84A27] hover:bg-orange-700 text-white font-extrabold cursor-pointer"
+                    >
+                      Kết thúc & lấy mã
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {speedrun.phase === 'finished' && (
+                <div
+                  data-testid="speedrun-result-card"
+                  className="bg-gradient-to-br from-[#1B263B] to-slate-800 text-white rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-lg space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                        Kết quả Thử thách Tốc độ ({speedrun.durationSec} giây)
+                      </div>
+                      <div className="text-lg font-black mt-0.5">
+                        {speedrun.correctCount}/{speedrun.totalCount} câu đúng · {speedrun.points} điểm tốc độ · Max Combo ×{getComboMultiplier(speedrun.maxCombo)}
+                      </div>
+                    </div>
+                    <div className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#1B263B] font-black text-base tabular-nums">
+                      Thang 10: {speedrun.totalCount > 0 ? ((speedrun.correctCount / speedrun.totalCount) * 10).toFixed(1) : '0.0'}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={speedrunStudentName}
+                      onChange={(e) => setSpeedrunStudentName(e.target.value)}
+                      placeholder="Nhập tên của em để hiện trên BXH lớp (tùy chọn)..."
+                      className="flex-1 rounded-xl bg-slate-900/70 border border-slate-600 px-3 py-2 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+                    />
+                    <div className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs font-extrabold text-amber-300 select-all">
+                      {speedrun.code}
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="speedrun-copy-code-btn"
+                      onClick={async () => {
+                        const cleanName = speedrunStudentName.trim() || 'Học sinh';
+                        const payload = `[ChemGames Hub] ${cleanName} | ${speedrun.code}`;
+                        const ok = await copyTextToClipboard(payload);
+                        if (ok) {
+                          setSpeedrunCopied(true);
+                          setTimeout(() => setSpeedrunCopied(false), 2500);
+                        }
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-orange-600 text-white font-extrabold text-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                      {speedrunCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      <span>{speedrunCopied ? 'Đã copy mã gửi lớp!' : 'Copy mã gửi Zalo / Meet'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <ErrorBoundary
+                key={`${activeGame}_${gameRetryKey}`}
+                resetKey={`${activeGame}_${gameRetryKey}`}
+                label={getGameTitle(currentGameMeta)}
+                onReset={() => setGameRetryKey(k => k + 1)}
+                onBackHome={accessState.isScopedStudent ? null : () => setActiveGame('home')}
+              >
               <Suspense fallback={<GameLoadingFallback title={getGameTitle(currentGameMeta)} />}>
                 {activeGame === 'lewis' && (
                   <LewisGame items={filteredByGame.lewis} {...commonGameProps} />
@@ -1401,6 +1807,7 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
                 )}
               </Suspense>
             </ErrorBoundary>
+            </div>
           )}
 
           {!accessState.isTeacher && activeGame !== 'home' && (
@@ -1502,6 +1909,15 @@ function AppShell({ initialAccess = null, onAnnotateEmit = null, externalAnnotat
         <PeriodicTableModal
           open={periodicTableOpen}
           onClose={() => setPeriodicTableOpen(false)}
+        />
+      </Suspense>
+    )}
+
+    {toolkitOpen && (
+      <Suspense fallback={null}>
+        <ChemToolkitModal
+          open={toolkitOpen}
+          onClose={() => setToolkitOpen(false)}
         />
       </Suspense>
     )}

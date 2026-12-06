@@ -6,12 +6,15 @@ import { getChapterLabel, renderHintSteps } from '../utils/helpers';
 import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
 import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
 import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
+import { parseClassLeaderboardText } from '../utils/speedrunScore';
 import { useReportActiveQuestionId, useTeacherSessionInfo } from '../utils/worksheetContext';
 
 export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
   const [openRoomGen, setOpenRoomGen] = useState(false);
+  const [openLeaderboard, setOpenLeaderboard] = useState(false);
+  const [leaderboardPaste, setLeaderboardPaste] = useState('');
   const [copiedTarget, setCopiedTarget] = useState('');
   const [csvFeedback, setCsvFeedback] = useState(false);
   const [studentNameInput, setStudentNameInput] = useState('');
@@ -53,6 +56,11 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
   const roomJoinUrl = useMemo(
     () => (roomCode ? buildRoomJoinUrl({ code: roomCode }) : ''),
     [roomCode],
+  );
+
+  const classLeaderboard = useMemo(
+    () => parseClassLeaderboardText(leaderboardPaste),
+    [leaderboardPaste],
   );
 
   if (!enabled || !currentItem) return null;
@@ -160,6 +168,17 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           >
             <ClipboardList className="w-3.5 h-3.5" />
             <span>{csvFeedback ? 'Đã xuất CSV!' : '📊 Xuất bảng điểm CSV'}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="teacher-leaderboard-btn"
+            onClick={() => setOpenLeaderboard((v) => !v)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              openLeaderboard ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-100'
+            }`}
+          >
+            <span>🏆 BXH lớp (Mã điểm)</span>
           </button>
         </div>
       </div>
@@ -292,6 +311,100 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {openLeaderboard && (
+        <div
+          data-testid="teacher-leaderboard-panel"
+          className="bg-white border-2 border-amber-300 rounded-xl p-3.5 space-y-3 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-black text-[#1B263B]">
+              🏆 Bảng xếp hạng lớp nhanh (Dán mã điểm HS từ Zalo / Google Meet)
+            </div>
+            {classLeaderboard.count > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-extrabold">
+                  {classLeaderboard.count} HS · TB lớp: {classLeaderboard.averageScore10} đ
+                </span>
+                <button
+                  type="button"
+                  data-testid="teacher-leaderboard-csv-btn"
+                  onClick={() => {
+                    downloadScoreCsv(classLeaderboard.entries, 'chemgames-bxh-ca-lop.csv');
+                  }}
+                  className="px-3 py-1 rounded-lg bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold cursor-pointer"
+                >
+                  📊 Xuất CSV cả lớp
+                </button>
+              </div>
+            )}
+          </div>
+
+          <textarea
+            rows={3}
+            data-testid="teacher-leaderboard-input"
+            value={leaderboardPaste}
+            onChange={(e) => setLeaderboardPaste(e.target.value)}
+            placeholder="Dán các dòng tin nhắn chứa mã điểm (VD: Minh Anh 10A1 | SCORE-K10-9.5-1420-19-20-60S-X4-...) vào đây..."
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-mono text-[11px] text-slate-800"
+          />
+
+          {classLeaderboard.top3.length > 0 && (
+            <div className="space-y-2.5">
+              {/* Podium Top 3 vinh danh */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" data-testid="teacher-leaderboard-podium">
+                {classLeaderboard.top3.map((entry, rankIdx) => {
+                  const medals = ['🥇 Hạng 1', '🥈 Hạng 2', '🥉 Hạng 3'];
+                  const cardCls =
+                    rankIdx === 0
+                      ? 'bg-amber-50 border-amber-400 text-amber-950'
+                      : rankIdx === 1
+                      ? 'bg-slate-50 border-slate-300 text-slate-800'
+                      : 'bg-orange-50 border-orange-300 text-orange-950';
+                  return (
+                    <div key={`${entry.code}_${rankIdx}`} className={`rounded-xl border-2 p-2.5 space-y-0.5 ${cardCls}`}>
+                      <div className="font-black text-[11px]">{medals[rankIdx]}</div>
+                      <div className="font-black text-sm truncate">{entry.studentName}</div>
+                      <div className="text-[11px] font-bold">
+                        {entry.totalPoints} điểm · Hệ 10: <b>{entry.score10Text}</b> ({entry.correctCount}/{entry.totalCount})
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-[11px] border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr className="bg-[#1B263B] text-white font-extrabold text-left">
+                      <th className="px-2.5 py-1.5">#</th>
+                      <th className="px-2.5 py-1.5">Họ tên / Mã HS</th>
+                      <th className="px-2.5 py-1.5">Lớp</th>
+                      <th className="px-2.5 py-1.5">Đúng/Tổng</th>
+                      <th className="px-2.5 py-1.5">Hệ 10</th>
+                      <th className="px-2.5 py-1.5">Điểm Combo</th>
+                      <th className="px-2.5 py-1.5">Thời gian</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {classLeaderboard.entries.map((row, i) => (
+                      <tr key={`${row.code}_row_${i}`} className="border-t border-slate-100">
+                        <td className="px-2.5 py-1.5 font-black">{i + 1}</td>
+                        <td className="px-2.5 py-1.5 font-bold text-[#1B263B]">{row.studentName}</td>
+                        <td className="px-2.5 py-1.5">{row.gradeLabel}</td>
+                        <td className="px-2.5 py-1.5 tabular-nums">{row.correctCount}/{row.totalCount}</td>
+                        <td className="px-2.5 py-1.5 font-black text-[#E84A27] tabular-nums">{row.score10Text}</td>
+                        <td className="px-2.5 py-1.5 font-extrabold tabular-nums">{row.totalPoints} (x{row.maxCombo})</td>
+                        <td className="px-2.5 py-1.5">{row.completedAt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

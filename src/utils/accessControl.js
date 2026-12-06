@@ -350,7 +350,7 @@ export function resolveAccessState(
       ? window.location.pathname
       : '';
   const params = new URLSearchParams(rawSearch || '');
-  const cleanPath = String(rawPath || '').toLowerCase();
+  const cleanPath = String(rawPath || '').toLowerCase().replace(/\/+$/, '');
   const isJoinRoute = cleanPath === '/join' || cleanPath.endsWith('/join') || params.get('join') === '1';
   const urlKey = params.get('key');
   const urlGame = params.get('game');
