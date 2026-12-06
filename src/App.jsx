@@ -2,10 +2,11 @@ import React, { useState, useMemo, useCallback, useEffect, Suspense, lazy } from
 import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
-  Printer, ClipboardList, BookOpen,
+  Printer, ClipboardList, BookOpen, Table2, RotateCcw,
 } from './components/Icons';
 import {
   ALL_DATA,
+  CURRICULUM_TREE,
   GAMES,
   GRADE_FILTERS,
   findLessonById,
@@ -19,18 +20,29 @@ import {
   resolveAccessState,
   unlockWithTeacherCode,
   unlockWithCredentials,
+  unlockWithRoomCode,
   exitAccessSession,
   buildAccessResult,
   buildStudentShareUrl,
   SHARE_EXPIRY_OPTIONS,
   formatStudentZaloReport,
 } from './utils/accessControl';
+import {
+  loadStudentProgress,
+  saveStudentProgress,
+  recordStudentAttempt,
+  getWrongItemIds,
+  computeChapterBadges,
+} from './utils/studentProgress';
 import ErrorBoundary from './components/ErrorBoundary';
 import AccessGate from './components/AccessGate';
 import SessionRecapModal, { recordSessionMistake } from './components/SessionRecapModal';
 import WorksheetPrintModal from './components/WorksheetPrintModal';
 import UserGuideModal from './components/UserGuideModal';
-import { WorksheetProvider, useActiveWorksheetItems } from './utils/worksheetContext';
+import ProgressBackupModal from './components/ProgressBackupModal';
+import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems } from './utils/worksheetContext';
+
+const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'));
 
 // Lazy load 16 trò chơi để giảm kích thước bundle khởi đầu
 const LewisGame = lazy(() => import('./components/games/LewisGame'));
@@ -73,17 +85,21 @@ function GameLoadingFallback({ title }) {
 /* ---------- APP SHELL & HUB DASHBOARD ---------- */
 function AppShell({ initialAccess = null }) {
   const liveWorksheetItems = useActiveWorksheetItems();
-  // Quản lý phân quyền truy cập theo URL (Giáo viên / Link giao bài học sinh / Khóa truy cập)
+  // Quản lý phân quyền truy cập theo URL (Giáo viên / Mã lớp 6 ký tự / Link giao bài / Xem thử / Khóa)
   const [accessState, setAccessState] = useState(() => (
     initialAccess
       ? buildAccessResult({
           isTeacher: (initialAccess.role ?? (initialAccess.isGuestPreview ? 'guest' : 'teacher')) === 'teacher',
           isScopedStudent: Boolean(initialAccess.isScopedStudent),
           isGuestPreview: Boolean(initialAccess.isGuestPreview),
+          isRoomStudent: Boolean(initialAccess.isRoomStudent),
           isLocked: Boolean(initialAccess.isLocked),
           isExpired: Boolean(initialAccess.isExpired),
+          joinRequested: Boolean(initialAccess.joinRequested),
           allowedGame: initialAccess.allowedGame ?? null,
           allowedGrade: initialAccess.lockedGrade ? String(initialAccess.lockedGrade) : null,
+          roomCode: initialAccess.roomCode ?? null,
+          roomChapterIds: Array.isArray(initialAccess.roomChapterIds) ? initialAccess.roomChapterIds : [],
           expiresAt: initialAccess.expiresAt ?? null,
         })
       : resolveAccessState()
@@ -131,7 +147,7 @@ function AppShell({ initialAccess = null }) {
   }, [lockedGradeNum, effectiveAllowedGrades, accessState.isScopedStudent, accessState.allowedGame]);
 
   const [activeGame, setActiveGame] = useState(() => {
-    if (accessState.isScopedStudent && accessState.allowedGame) {
+    if ((accessState.isScopedStudent || accessState.isRoomStudent) && accessState.allowedGame) {
       return accessState.allowedGame;
     }
     return getInitialParam('game', 'home', ['home', ...GAMES.map(g => g.id)]);
@@ -139,6 +155,9 @@ function AppShell({ initialAccess = null }) {
 
   const [gradeFilter, setGradeFilter] = useState(() => {
     if (lockedGradeNum !== null) return String(lockedGradeNum);
+    if (accessState.isRoomStudent && accessState.allowedGrade) {
+      return String(accessState.allowedGrade);
+    }
     const allowedTokens = [
       ...(effectiveAllowedGrades.length > 1 ? ['all'] : []),
       ...effectiveAllowedGrades.map(String),
@@ -157,7 +176,7 @@ function AppShell({ initialAccess = null }) {
   });
 
   const [teacherMode, setTeacherMode] = useState(() => (
-    accessState.isScopedStudent || accessState.isGuestPreview
+    accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent
       ? false
       : getInitialParam('teacher', '0', ['0', '1']) === '1'
   ));
@@ -169,18 +188,25 @@ function AppShell({ initialAccess = null }) {
   const [copyToast, setCopyToast] = useState(false);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
   const [reportToast, setReportToast] = useState('');
+  const [sessionStartMs] = useState(() => Date.now());
   const [sessionProgress, setSessionProgress] = useState({
     byId: {},
     fallbackTotal: 0,
     fallbackCorrect: 0,
   });
   const [sessionMistakes, setSessionMistakes] = useState([]);
+  const [studentProgress, setStudentProgress] = useState(() => loadStudentProgress());
+  const [wrongReviewMode, setWrongReviewMode] = useState(false);
   const [recapOpen, setRecapOpen] = useState(false);
   const [worksheetOpen, setWorksheetOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [periodicTableOpen, setPeriodicTableOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
 
   const effectiveTeacherMode =
-    accessState.isScopedStudent || accessState.isGuestPreview ? false : teacherMode;
+    accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent
+      ? false
+      : teacherMode;
 
   // Khóa cứng học sinh ở đúng game & lớp được giao (chặn sửa state & chặn nút Back)
   useEffect(() => {
@@ -236,16 +262,30 @@ function AppShell({ initialAccess = null }) {
     window.history.replaceState(null, '', nextUrl);
   }, [activeGame, gradeFilter, lessonFilter, effectiveTeacherMode, lockedGradeNum, accessState.isLocked]);
 
-  // Học liệu hợp lệ theo phân quyền (lockedGrade / allowedGrades)
+  const wrongItemIds = useMemo(() => getWrongItemIds(studentProgress), [studentProgress]);
+  const wrongIdSet = useMemo(() => new Set(wrongItemIds), [wrongItemIds]);
+  const earnedBadges = useMemo(
+    () => computeChapterBadges(studentProgress.solvedIds, ALL_DATA, CURRICULUM_TREE),
+    [studentProgress.solvedIds],
+  );
+
+  // Học liệu hợp lệ theo phân quyền (lockedGrade / allowedGrades / mã lớp 6 ký tự)
   const allowedItems = useMemo(() => {
+    const roomChapters = Array.isArray(accessState.roomChapterIds) ? accessState.roomChapterIds : [];
     return sortItemsByCurriculum(
-      ALL_DATA.filter(item => (
-        lockedGradeNum !== null
-          ? item.grade === lockedGradeNum
-          : effectiveAllowedGrades.includes(item.grade)
-      )),
+      ALL_DATA.filter(item => {
+        const gradeOk =
+          lockedGradeNum !== null
+            ? item.grade === lockedGradeNum
+            : effectiveAllowedGrades.includes(item.grade);
+        if (!gradeOk) return false;
+        if (accessState.isRoomStudent && roomChapters.length > 0) {
+          if (!item.chapterId || !roomChapters.includes(item.chapterId)) return false;
+        }
+        return true;
+      }),
     );
-  }, [lockedGradeNum, effectiveAllowedGrades]);
+  }, [lockedGradeNum, effectiveAllowedGrades, accessState.isRoomStudent, accessState.roomChapterIds]);
 
   // Nếu đang mở URL có ?game= không thuộc lớp được phép thì tự đưa về home (chỉ khi không khóa học sinh)
   useEffect(() => {
@@ -262,12 +302,13 @@ function AppShell({ initialAccess = null }) {
           if (item.gameId !== g.id) return false;
           if (lockedGradeNum !== null) return item.grade === lockedGradeNum;
           if (gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
+          if (wrongReviewMode && !wrongIdSet.has(item.id)) return false;
           return true;
         }),
       );
     });
     return map;
-  }, [allowedItems, gradeFilter, lockedGradeNum]);
+  }, [allowedItems, gradeFilter, lockedGradeNum, wrongReviewMode, wrongIdSet]);
 
   const handleGradeChange = (g) => {
     if (lockedGradeNum !== null && g !== String(lockedGradeNum)) return;
@@ -288,14 +329,23 @@ function AppShell({ initialAccess = null }) {
 
   const currentGameMeta = GAMES.find(g => g.id === activeGame);
   const handleScore = useCallback((pts, isCorrect, meta = null) => {
+    const rawId = meta?.id ? String(meta.id) : '';
+    const baseId = rawId.includes('::') ? rawId.split('::')[0] : rawId;
+    const matched = ALL_DATA.find(it => it.id === rawId) || ALL_DATA.find(it => it.id === baseId);
+
+    setStudentProgress(prev => {
+      const next = recordStudentAttempt(prev, {
+        itemId: matched?.id || '',
+        isCorrect: Boolean(isCorrect),
+      });
+      return saveStudentProgress(next);
+    });
+
     if (isCorrect) {
       setTotalScore(s => s + pts);
       setStreak(st => st + 1);
     } else {
       setStreak(0);
-      const rawId = meta?.id ? String(meta.id) : '';
-      const baseId = rawId.includes('::') ? rawId.split('::')[0] : rawId;
-      const matched = ALL_DATA.find(it => it.id === rawId) || ALL_DATA.find(it => it.id === baseId);
       const resolvedGameId = matched?.gameId || activeGame || 'unknown';
       const resolvedGameObj = GAMES.find(g => g.id === resolvedGameId);
       const resolvedGameTitle = resolvedGameObj ? resolvedGameObj.title : 'ChemGames Hub';
@@ -362,18 +412,18 @@ function AppShell({ initialAccess = null }) {
     return map;
   }, [filteredByGame]);
 
-  // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp hoặc bị khóa lớp, đồng thời sắp xếp theo đúng trình tự chương học SGK KNTT của khối lớp đó
+  // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp, bị khóa lớp hoặc đang bật Ôn câu hay sai
   const visibleGames = useMemo(() => {
     if (accessState.isScopedStudent && accessState.allowedGame) {
       return GAMES.filter(g => g.id === accessState.allowedGame);
     }
-    if (lockedGradeNum === null && gradeFilter === 'all') {
+    if (!wrongReviewMode && lockedGradeNum === null && gradeFilter === 'all' && !accessState.isRoomStudent) {
       return sortGamesByCurriculum(GAMES, allowedItems, 'all');
     }
     const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
     const available = GAMES.filter(g => (gameCounts[g.id] || 0) > 0);
     return sortGamesByCurriculum(available, allowedItems, activeGrade);
-  }, [gradeFilter, gameCounts, lockedGradeNum, accessState.isScopedStudent, accessState.allowedGame, allowedItems]);
+  }, [gradeFilter, gameCounts, lockedGradeNum, accessState.isScopedStudent, accessState.isRoomStudent, accessState.allowedGame, allowedItems, wrongReviewMode]);
 
   const gradeProgressMap = useMemo(() => {
     const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
@@ -498,8 +548,24 @@ function AppShell({ initialAccess = null }) {
     return ok;
   };
 
+  const handleJoinRoom = (rawCode) => {
+    const res = unlockWithRoomCode(rawCode);
+    if (res.ok) {
+      setTeacherMode(false);
+      setAccessState(res.accessState);
+      setActiveGame(res.accessState.allowedGame || 'home');
+      setGradeFilter(res.accessState.allowedGrade || 'all');
+      setLessonFilter('all');
+      playSound('correct', soundEnabled);
+    } else {
+      playSound('wrong', soundEnabled);
+    }
+    return res;
+  };
+
   const handleLogout = () => {
     setTeacherMode(false);
+    setWrongReviewMode(false);
     setSharePopoverOpen(false);
     setActiveGame('home');
     setGradeFilter('all');
@@ -509,12 +575,31 @@ function AppShell({ initialAccess = null }) {
     setRecapOpen(false);
     setWorksheetOpen(false);
     setGuideOpen(false);
+    setPeriodicTableOpen(false);
+    setBackupOpen(false);
     setAccessState(exitAccessSession());
     playSound('click', soundEnabled);
   };
 
+  const teacherSessionValue = useMemo(
+    () => ({
+      sessionStats,
+      sessionStartMs,
+      gradeFilter,
+      activeGame,
+    }),
+    [sessionStats, sessionStartMs, gradeFilter, activeGame],
+  );
+
   if (accessState.isLocked) {
-    return <AccessGate onUnlock={handleUnlockAccess} isExpired={Boolean(accessState.isExpired)} />;
+    return (
+      <AccessGate
+        onUnlock={handleUnlockAccess}
+        onJoinRoom={handleJoinRoom}
+        isExpired={Boolean(accessState.isExpired)}
+        defaultJoinMode={Boolean(accessState.joinRequested)}
+      />
+    );
   }
 
   const renderSidebarContent = () => (
@@ -783,8 +868,20 @@ function AppShell({ initialAccess = null }) {
               </div>
             )}
 
-            {/* Nút bật/tắt Teacher Mode (ẩn khi học sinh mở link giao bài hoặc khách xem thử) */}
-            {!accessState.isScopedStudent && !accessState.isGuestPreview && (
+            {/* Nút mở nhanh Bảng tuần hoàn tra cứu ở mọi màn hình */}
+            <button
+              type="button"
+              data-testid="open-periodic-table-btn"
+              onClick={() => { setPeriodicTableOpen(true); playSound('click', soundEnabled); }}
+              className="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#1B263B] text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+              title="Mở Bảng tuần hoàn tra cứu nhanh (không làm mất tiến độ câu đang làm)"
+            >
+              <Table2 className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+              <span className="hidden sm:inline">Bảng tuần hoàn</span>
+            </button>
+
+            {/* Nút bật/tắt Teacher Mode (ẩn khi học sinh mở link giao bài, mã lớp hoặc khách xem thử) */}
+            {!accessState.isScopedStudent && !accessState.isGuestPreview && !accessState.isRoomStudent && (
               <button
                 onClick={() => { setTeacherMode(t => !t); playSound('click', soundEnabled); }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer flex items-center gap-1.5 ${
@@ -832,14 +929,24 @@ function AppShell({ initialAccess = null }) {
               </button>
             )}
 
-            {accessState.isGuestPreview && (
+            {(accessState.isGuestPreview || accessState.isRoomStudent) && (
               <div className="flex items-center gap-1.5" data-testid="guest-preview-controls">
-                <span
-                  data-testid="guest-preview-badge"
-                  className="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold"
-                >
-                  Xem thử (Khách)
-                </span>
+                {accessState.isRoomStudent && accessState.roomCode && (
+                  <span
+                    data-testid="room-code-active-badge"
+                    className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold font-mono"
+                  >
+                    Phòng: {accessState.roomCode}
+                  </span>
+                )}
+                {accessState.isGuestPreview && (
+                  <span
+                    data-testid="guest-preview-badge"
+                    className="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold"
+                  >
+                    Xem thử (Khách)
+                  </span>
+                )}
                 <button
                   type="button"
                   data-testid="exit-guest-preview-btn"
@@ -856,7 +963,8 @@ function AppShell({ initialAccess = null }) {
         </header>
 
         {/* Workspace */}
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <TeacherSessionContext.Provider value={teacherSessionValue}>
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto min-w-0">
           {copyToast && (
             <div className="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-xs">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -954,6 +1062,72 @@ function AppShell({ initialAccess = null }) {
                       {gf.label}
                     </button>
                   ))}
+                </div>
+              )}
+
+              {/* Thanh Tiến độ cá nhân: Chuỗi ngày học, Huy hiệu chương, Ôn câu hay sai & Sao lưu ẩn danh */}
+              <div
+                data-testid="student-progress-bar"
+                className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-[#E84A27] font-extrabold">
+                    <Flame className="w-3.5 h-3.5" />
+                    Chuỗi học: {studentProgress.streak} ngày
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold">
+                    <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                    Huy hiệu: {earnedBadges.length} chương
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="wrong-review-toggle-btn"
+                    onClick={() => {
+                      setWrongReviewMode((v) => !v);
+                      playSound('click', soundEnabled);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl font-extrabold border transition cursor-pointer flex items-center gap-1.5 ${
+                      wrongReviewMode
+                        ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                        : 'bg-orange-50 text-[#E84A27] border-orange-200 hover:bg-orange-100'
+                    }`}
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Ôn câu hay sai ({wrongItemIds.length} câu)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="open-backup-modal-btn"
+                    onClick={() => {
+                      setBackupOpen(true);
+                      playSound('click', soundEnabled);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#1B263B] hover:text-white text-[#1B263B] border border-slate-200 font-extrabold cursor-pointer transition"
+                  >
+                    💾 Sao lưu / Khôi phục mã ẩn danh
+                  </button>
+                </div>
+              </div>
+
+              {wrongReviewMode && visibleGames.length === 0 && (
+                <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 text-center space-y-2">
+                  <div className="font-black text-emerald-900 text-sm sm:text-base">
+                    Hiện không còn câu nào trong danh sách hay sai của bộ lọc này!
+                  </div>
+                  <p className="text-xs text-emerald-800">
+                    Mỗi câu sai khi trả lời đúng 2 lần liên tiếp sẽ tự động được gỡ khỏi danh sách ôn tập.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setWrongReviewMode(false)}
+                    className="bg-[#1B263B] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer"
+                  >
+                    Quay lại toàn bộ trò chơi
+                  </button>
                 </div>
               )}
 
@@ -1091,6 +1265,7 @@ function AppShell({ initialAccess = null }) {
             </div>
           )}
         </main>
+        </TeacherSessionContext.Provider>
 
         <footer className="px-4 sm:px-6 py-3 border-t border-slate-200/80 bg-white/70 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-slate-400">
           <span>design by: <span className="font-bold text-slate-500">CongTien99</span></span>
@@ -1112,6 +1287,10 @@ function AppShell({ initialAccess = null }) {
       open={recapOpen && accessState.isTeacher}
       onClose={() => setRecapOpen(false)}
       mistakes={sessionMistakes}
+      sessionStats={sessionStats}
+      gradeLabel={gradeFilter !== 'all' ? getGradeLabel(gradeFilter) : ''}
+      gameTitle={getGameTitle(currentGameMeta) || 'ChemGames Hub'}
+      sessionStartMs={sessionStartMs}
       onClearMistakes={() => setSessionMistakes([])}
       onCopyComment={(txt) => copyTextToClipboard(txt, 'Copy nhận xét chốt lỗi gửi Zalo:')}
     />
@@ -1129,6 +1308,28 @@ function AppShell({ initialAccess = null }) {
       onClose={() => setGuideOpen(false)}
       isTeacher={Boolean(accessState.isTeacher)}
     />
+
+    {periodicTableOpen && (
+      <Suspense fallback={null}>
+        <PeriodicTableModal
+          open={periodicTableOpen}
+          onClose={() => setPeriodicTableOpen(false)}
+        />
+      </Suspense>
+    )}
+
+    {backupOpen && (
+      <ProgressBackupModal
+        open={backupOpen}
+        onClose={() => setBackupOpen(false)}
+        progress={studentProgress}
+        badges={earnedBadges}
+        onRestoreProgress={(nextProgress) => {
+          const saved = saveStudentProgress(nextProgress);
+          setStudentProgress(saved);
+        }}
+      />
+    )}
     </>
   );
 }

@@ -5,6 +5,8 @@ const WorksheetContext = createContext({
   reportActiveItems: () => {},
 });
 
+export const TeacherSessionContext = createContext(null);
+
 /**
  * Lưu danh sách câu hỏi đang được lọc thực tế trong trò chơi đang mở
  * để Xuất phiếu bài tập / In PDF luôn bám sát bộ lọc hiện tại của giáo viên.
@@ -53,4 +55,8 @@ export function useReportWorksheetItems(items) {
 
 export function useActiveWorksheetItems() {
   return useContext(WorksheetContext).activeItems;
+}
+
+export function useTeacherSessionInfo() {
+  return useContext(TeacherSessionContext);
 }

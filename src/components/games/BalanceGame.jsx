@@ -762,7 +762,7 @@ export default function BalanceGame({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 py-1" data-testid="balance-equation-row">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-1 overflow-x-auto max-w-full" data-testid="balance-equation-row">
               {eq.reactants.map((r, i) => (
                 <React.Fragment key={`r_${i}`}>
                   {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}

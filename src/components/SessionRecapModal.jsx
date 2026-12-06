@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import ModalShell from './shared/ModalShell';
 import { AlertTriangle, Check, CheckCircle2, ClipboardList, Copy, Trash2 } from './Icons';
+import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
 
 /**
  * Ghi nhận một câu trả lời sai vào danh sách sessionMistakes (chống trùng lặp theo itemId nhưng tăng biến đếm count).
@@ -100,6 +101,10 @@ export default function SessionRecapModal({
   open,
   onClose,
   mistakes = [],
+  sessionStats = null,
+  gradeLabel = '',
+  gameTitle = '',
+  sessionStartMs = null,
   onClearMistakes,
   onCopyComment,
 }) {
@@ -220,7 +225,27 @@ export default function SessionRecapModal({
           <Trash2 className="w-3.5 h-3.5" /> Xóa lịch sử phiên
         </button>
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center flex-wrap gap-2 ml-auto">
+          <button
+            type="button"
+            data-testid="recap-export-csv-btn"
+            onClick={() => {
+              const done = sessionStats?.doneCount ?? mistakes.length;
+              const correct = sessionStats?.correctCount ?? 0;
+              const elapsedSec = sessionStartMs ? Math.max(0, Math.floor((Date.now() - sessionStartMs) / 1000)) : null;
+              downloadScoreCsv([{
+                studentName: 'Học sinh / Cả lớp',
+                gradeLabel: gradeLabel || 'Tất cả lớp',
+                topicOrGame: gameTitle || 'ChemGames Hub',
+                correctCount: correct,
+                totalCount: done,
+                completedAt: formatCompletionDuration(elapsedSec, Date.now()),
+              }]);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition"
+          >
+            <ClipboardList className="w-3.5 h-3.5" /> 📊 Xuất CSV
+          </button>
           <button
             type="button"
             data-testid="copy-recap-zalo-btn"

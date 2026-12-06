@@ -1,12 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb,
+  Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb, Copy, Check, ClipboardList,
 } from './Icons';
 import { getChapterLabel, renderHintSteps } from '../utils/helpers';
+import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
+import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
+import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
+import { useTeacherSessionInfo } from '../utils/worksheetContext';
 
 export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
+  const [openRoomGen, setOpenRoomGen] = useState(false);
+  const [copiedTarget, setCopiedTarget] = useState('');
+  const [csvFeedback, setCsvFeedback] = useState(false);
+  const [studentNameInput, setStudentNameInput] = useState('');
+
+  const teacherSession = useTeacherSessionInfo();
+
+  const [roomGrade, setRoomGrade] = useState(() => (currentItem?.grade ? String(currentItem.grade) : '10'));
+  const [roomChapters, setRoomChapters] = useState(() => (currentItem?.chapterId ? [currentItem.chapterId] : []));
+  const [roomOnlyThisGame, setRoomOnlyThisGame] = useState(true);
 
   useEffect(() => {
     if (preserveOpen) return;
@@ -14,7 +28,71 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
     setOpenCore(false);
   }, [currentItem?.id, preserveOpen]);
 
+  useEffect(() => {
+    if (!currentItem) return;
+    setRoomGrade(currentItem.grade ? String(currentItem.grade) : '10');
+    setRoomChapters(currentItem.chapterId ? [currentItem.chapterId] : []);
+  }, [currentItem?.grade, currentItem?.chapterId, currentItem?.gameId]);
+
+  const gradeChapters = useMemo(() => {
+    if (roomGrade === 'all') return [];
+    return getChaptersByGrade(Number(roomGrade));
+  }, [roomGrade]);
+
+  const roomCode = useMemo(() => {
+    if (!currentItem) return '';
+    return encodeRoomCode({
+      grade: roomGrade,
+      chapterIds: roomChapters,
+      gameId: roomOnlyThisGame ? (currentItem.gameId || 'home') : 'home',
+      guest: true,
+    });
+  }, [roomGrade, roomChapters, roomOnlyThisGame, currentItem]);
+
+  const roomJoinUrl = useMemo(
+    () => (roomCode ? buildRoomJoinUrl({ code: roomCode }) : ''),
+    [roomCode],
+  );
+
   if (!enabled || !currentItem) return null;
+
+  const toggleRoomChapter = (chId) => {
+    setRoomChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
+  };
+
+  const handleCopyText = async (text, tag) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      }
+      setCopiedTarget(tag);
+      window.setTimeout(() => setCopiedTarget(''), 2200);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handleExportCsv = () => {
+    const done = teacherSession?.sessionStats?.doneCount ?? 0;
+    const correct = teacherSession?.sessionStats?.correctCount ?? 0;
+    const totalPool = Array.isArray(items) ? items.length : 1;
+    const elapsedSec = teacherSession?.sessionStartMs
+      ? Math.max(0, Math.floor((Date.now() - teacherSession.sessionStartMs) / 1000))
+      : null;
+
+    const row = {
+      studentName: studentNameInput.trim() || 'Học sinh / Cả lớp',
+      gradeLabel: currentItem?.grade ? `Lớp ${currentItem.grade}` : 'Tất cả lớp',
+      topicOrGame: `${currentItem?.topicName || currentItem?.topic || currentItem?.title || 'ChemGames'} (${getChapterLabel(currentItem.grade, currentItem.chapterId)})`,
+      correctCount: done > 0 ? correct : 0,
+      totalCount: done > 0 ? done : totalPool,
+      completedAt: formatCompletionDuration(elapsedSec, Date.now()),
+    };
+
+    downloadScoreCsv([row], `chemgames-lop${currentItem?.grade || 'all'}-diem.csv`);
+    setCsvFeedback(true);
+    window.setTimeout(() => setCsvFeedback(false), 2400);
+  };
 
   return (
     <div className="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 shadow-xs space-y-2.5">
@@ -41,6 +119,7 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           </select>
 
           <button
+            type="button"
             onClick={() => setOpenHint(v => !v)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1 transition ${
               openHint ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50'
@@ -50,12 +129,36 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           </button>
 
           <button
+            type="button"
             onClick={() => setOpenCore(v => !v)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1 transition ${
               openCore ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'
             }`}
           >
             <Lightbulb className="w-3.5 h-3.5" /> Giải thích bản chất
+          </button>
+
+          <button
+            type="button"
+            data-testid="teacher-room-code-btn"
+            onClick={() => setOpenRoomGen((v) => !v)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              openRoomGen ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-100'
+            }`}
+          >
+            <span>🔑 Tạo mã phòng 6 ký tự</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="teacher-export-csv-btn"
+            onClick={handleExportCsv}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              csvFeedback ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#E84A27] border-orange-300 hover:bg-orange-50'
+            }`}
+          >
+            <ClipboardList className="w-3.5 h-3.5" />
+            <span>{csvFeedback ? 'Đã xuất CSV!' : '📊 Xuất bảng điểm CSV'}</span>
           </button>
         </div>
       </div>
@@ -69,6 +172,125 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
       {openCore && (
         <div className="bg-white border border-emerald-200 rounded-xl p-3 text-xs sm:text-sm text-emerald-950 leading-relaxed">
           <b className="text-emerald-700">Giải thích bản chất:</b> {currentItem.coreExplanation}
+        </div>
+      )}
+      {openRoomGen && (
+        <div
+          data-testid="teacher-room-code-panel"
+          className="bg-white border-2 border-[#1B263B]/20 rounded-xl p-3.5 space-y-3 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-black text-[#1B263B]">
+              Mã phòng 6 ký tự (HS mở thẳng lớp / chương không cần đăng nhập)
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={studentNameInput}
+                onChange={(e) => setStudentNameInput(e.target.value)}
+                placeholder="Tên lớp / Mã HS khi xuất CSV..."
+                className="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold outline-none focus:border-[#E84A27] w-48"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-bold text-slate-500">Khối lớp:</span>
+            {['all', '8', '9', '10', '11', '12'].map((gId) => (
+              <button
+                key={gId}
+                type="button"
+                onClick={() => {
+                  setRoomGrade(gId);
+                  setRoomChapters([]);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-extrabold border cursor-pointer transition ${
+                  roomGrade === gId
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {gId === 'all' ? 'Tất cả' : CURRICULUM_TREE[Number(gId)]?.label || `Lớp ${gId}`}
+              </button>
+            ))}
+
+            <label className="ml-auto inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={roomOnlyThisGame}
+                onChange={(e) => setRoomOnlyThisGame(e.target.checked)}
+                className="accent-[#E84A27]"
+              />
+              <span>Mở thẳng game này ({currentItem.gameId})</span>
+            </label>
+          </div>
+
+          {gradeChapters.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+              <span className="font-bold text-slate-500 mr-1">Lọc chương:</span>
+              <button
+                type="button"
+                onClick={() => setRoomChapters([])}
+                className={`px-2 py-1 rounded-lg font-bold border cursor-pointer ${
+                  roomChapters.length === 0
+                    ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                }`}
+              >
+                Tất cả chương
+              </button>
+              {gradeChapters.map((ch) => {
+                const active = roomChapters.includes(ch.id);
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => toggleRoomChapter(ch.id)}
+                    className={`px-2 py-1 rounded-lg font-bold border cursor-pointer ${
+                      active
+                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {ch.code}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B263B] text-white rounded-xl p-3">
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] uppercase font-bold text-slate-300">Mã lớp:</span>
+              <span
+                data-testid="generated-room-code"
+                className="font-mono text-xl font-black tracking-[0.22em] text-amber-300 select-all"
+              >
+                {roomCode}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="copy-room-code-btn"
+                onClick={() => handleCopyText(roomCode, 'code')}
+                className="px-3 py-1.5 rounded-lg bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold flex items-center gap-1 cursor-pointer"
+              >
+                {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="copy-room-join-link-btn"
+                onClick={() => handleCopyText(roomJoinUrl, 'link')}
+                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold flex items-center gap-1 cursor-pointer"
+              >
+                {copiedTarget === 'link' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedTarget === 'link' ? 'Đã copy link!' : 'Copy /join?code=...'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
