@@ -12,6 +12,7 @@ import {
   PRACTICE_LEVELS,
   PRACTICE_QUESTIONS,
   BOND_COMPARISON_THEME,
+  HBOND_EXCEPTIONS_SYNC,
 } from '../../data/bondComparisonData';
 
 const formatTempLabel = (bp) => {
@@ -30,6 +31,7 @@ export default function BondComparisonPanel({
   soundEnabled = true,
   teacherMode = false,
   initialDetailOpen = false,
+  onOpenHBondTab = null,
 }) {
   const [internalSubTab, setInternalSubTab] = useState('types');
   const subTab = controlledSubTab ?? internalSubTab;
@@ -424,6 +426,48 @@ export default function BondComparisonPanel({
             </div>
           </div>
 
+          {/* Thẻ cảnh báo Ngoại lệ & Đối chứng đồng bộ xuyên suốt với Tab 3 "Liên kết Hydrogen" */}
+          <div
+            data-testid="tab2-hbond-exceptions-card"
+            className="bg-rose-50/70 rounded-2xl p-4 border-2 border-rose-200 shadow-xs space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span className="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-900 text-xs font-black uppercase">
+                  Cảnh báo Chống học rập khuôn (Đồng bộ Tab 2 ↔ Tab 3)
+                </span>
+              </div>
+              {onOpenHBondTab && (
+                <button
+                  type="button"
+                  data-testid="tab2-jump-to-hbond-btn"
+                  onClick={() => {
+                    onOpenHBondTab();
+                    playSound('click', soundEnabled);
+                  }}
+                  className="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition"
+                >
+                  Thực hành trên Tab 3 (···) <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-[#1B263B] leading-relaxed">
+              {HBOND_EXCEPTIONS_SYNC.headline}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              {HBOND_EXCEPTIONS_SYNC.items.map((ex) => (
+                <div key={ex.id} className="bg-white rounded-xl p-3 border border-rose-200/90 space-y-1">
+                  <span className="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10.5px] font-extrabold">
+                    {ex.badge}
+                  </span>
+                  <div className="font-black text-[#1B263B]">{ex.title}</div>
+                  <p className="text-slate-700 leading-relaxed">{ex.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Bẫy trọng tâm Chương 3 KNTT (Click-to-Expand) */}
           <div className="bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-xs space-y-2.5">
             <button
@@ -638,9 +682,11 @@ export default function BondComparisonPanel({
                   { id: 'h2x', label: 'H₂O – H₂S – H₂Se – H₂Te' },
                   { id: 'halogens', label: 'F₂ – Cl₂ – Br₂ – I₂ (vdW)' },
                   { id: 'sameM', label: 'CH₄ – NH₃ – HF – H₂O (Cùng M)' },
+                  { id: 'hbond_dimer', label: 'Ngoại lệ 25 °C & Dimer CH₃COOH' },
                 ].map(b => (
                   <button
                     key={b.id}
+                    data-testid={`boiling-series-btn-${b.id}`}
                     onClick={() => setSeriesKey(b.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
                       seriesKey === b.id ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 text-slate-700 border-slate-200'
@@ -767,6 +813,15 @@ export default function BondComparisonPanel({
                 <div className="font-black text-purple-900">Bẫy 4: Đảo thứ tự ở t°nc của dãy HX &amp; nhầm E_b với t°s</div>
                 <p className="text-slate-700 leading-relaxed">
                   <b>t°s:</b> HCl &lt; HBr &lt; HI &lt; <b>HF (+19,5 °C)</b>. Nhưng <b>t°nc:</b> HCl (−114,8) &lt; HBr (−88,5) &lt; HF (−83,1) &lt; <b>HI (−50,8 °C)</b>! Còn độ bền liên kết <b>E_b</b> tăng ngược lại: HI &lt; HBr &lt; HCl &lt; HF.
+                </p>
+              </div>
+              <div className="md:col-span-2 bg-rose-50/80 border border-rose-200 rounded-xl p-3 text-xs space-y-1" data-testid="boiling-hbond-exceptions-note">
+                <div className="font-black text-rose-900">
+                  Bẫy 5 (Đồng bộ Tab 3): Có Liên kết Hydrogen KHÔNG mặc định là chất lỏng ở 25 °C · Hệ Dimer vs Nội phân tử
+                </div>
+                <p className="text-slate-700 leading-relaxed">
+                  • <b>NH₃ (−33,3 °C) &amp; HF (+19,5 °C):</b> Đều có LK Hydrogen làm t°s cao vọt so với chất cùng nhóm, nhưng ở <b>25 °C vẫn là CHẤT KHÍ</b> (NH₃ chỉ có 1 cặp e riêng trên N → tối đa 2 LK H; HF chỉ có 1 H linh động → mạch zig-zag).<br />
+                  • <b>CH₃COOH (+118,0 °C) vs o-Nitrophenol (+216 °C):</b> CH₃COOH tạo <b>dimer vòng đôi</b> liên phân tử nên sôi cao hơn cả H₂O; còn o-nitrophenol tạo <b>LK H nội phân tử</b> vòng 6 cạnh nên sôi thấp hơn và ít tan hơn p-nitrophenol (+279 °C). Ngược lại <b>Br₂ (lỏng, +59,2 °C) &amp; I₂ (rắn, +184,3 °C)</b> không có LK H nhưng M rất lớn nên lực vdW mạnh.
                 </p>
               </div>
             </div>

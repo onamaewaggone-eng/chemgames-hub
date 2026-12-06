@@ -70,12 +70,14 @@ export function useSvgZoomPan({
   const sizeRef = useRef({ baseWidth, baseHeight });
   sizeRef.current = { baseWidth, baseHeight };
 
-  // Theo dõi phím Space để hỗ trợ Space + Kéo (Pan) trên các bảng vẽ tương tác
+  // Theo dõi phím Space để hỗ trợ Space + Kéo (Pan) trên các bảng vẽ tương tác mà không bị cuộn trang
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.code !== 'Space') return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || activeEl?.isContentEditable) return;
+      e.preventDefault();
       setSpacePressed(true);
     };
     const onKeyUp = (e) => {
@@ -92,7 +94,9 @@ export function useSvgZoomPan({
     };
   }, []);
 
-  // Lắng nghe con lăn chuột passive: false để e.preventDefault() chặn cuộn trang khi đang zoom SVG
+  // Tương tác Touchpad / Chuột chuẩn Figma/Canvas:
+  // - Mặc định vuốt 2 ngón Touchpad / lăn chuột (không giữ Ctrl/Cmd): Kéo vùng nhìn (Pan theo deltaX, deltaY) — KHÔNG tự động Zoom.
+  // - Chỉ kích hoạt Phóng to / Thu nhỏ (Zoom) khi giữ Ctrl/Cmd + cuộn chuột hoặc thao tác chụm/mở 2 ngón pinch-to-zoom (e.ctrlKey === true).
   useEffect(() => {
     const el = wheelRef.current;
     if (!el) return;
@@ -103,31 +107,68 @@ export function useSvgZoomPan({
 
       const { baseWidth: bw, baseHeight: bh } = sizeRef.current;
       const cur = stateRef.current;
-      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
-      const nextZoom = clampZoom(cur.zoom * factor, minZoom, maxZoom);
-      if (nextZoom === cur.zoom) return;
-
       const svgEl = svgRef.current || el;
       const rect = svgEl.getBoundingClientRect();
       const curW = bw / cur.zoom;
       const curH = bh / cur.zoom;
-      const nextW = bw / nextZoom;
-      const nextH = bh / nextZoom;
 
-      let fx = 0.5;
-      let fy = 0.5;
-      if (rect.width > 0 && rect.height > 0) {
-        fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      // 1. Chế độ ZOOM: giữ phím Ctrl/Cmd hoặc pinch-to-zoom trên Touchpad (trình duyệt phát e.ctrlKey === true)
+      if (e.ctrlKey || e.metaKey) {
+        if (e.deltaY === 0) return;
+        const absDy = Math.abs(e.deltaY);
+        let rawTargetZoom;
+        if (e.deltaMode === 0 && absDy < 40) {
+          const factor = Math.exp(-e.deltaY * 0.012);
+          const candidate = cur.zoom * factor;
+          const minStep = e.deltaY < 0 ? 0.01 : -0.01;
+          rawTargetZoom = Math.abs(candidate - cur.zoom) < 0.01 ? cur.zoom + minStep : candidate;
+        } else {
+          const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+          rawTargetZoom = cur.zoom * factor;
+        }
+
+        const nextZoom = clampZoom(rawTargetZoom, minZoom, maxZoom);
+        if (nextZoom === cur.zoom) return;
+
+        const nextW = bw / nextZoom;
+        const nextH = bh / nextZoom;
+
+        let fx = 0.5;
+        let fy = 0.5;
+        if (rect.width > 0 && rect.height > 0) {
+          fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        }
+
+        const anchorWorldX = cur.panX + fx * curW;
+        const anchorWorldY = cur.panY + fy * curH;
+
+        setViewState({
+          zoom: nextZoom,
+          panX: anchorWorldX - fx * nextW,
+          panY: anchorWorldY - fy * nextH,
+        });
+        return;
       }
 
-      const anchorWorldX = cur.panX + fx * curW;
-      const anchorWorldY = cur.panY + fy * curH;
+      // 2. Chế độ PAN mặc định: vuốt 2 ngón trên Touchpad hoặc cuộn chuột thông thường (Shift + cuộn chuột = kéo ngang)
+      const modeMultiplier = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 320 : 1;
+      const rawDx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX;
+      const rawDy = e.shiftKey && e.deltaX === 0 ? 0 : e.deltaY;
+      const dxPx = rawDx * modeMultiplier;
+      const dyPx = rawDy * modeMultiplier;
+      if (dxPx === 0 && dyPx === 0) return;
 
-      setViewState({
-        zoom: nextZoom,
-        panX: anchorWorldX - fx * nextW,
-        panY: anchorWorldY - fy * nextH,
+      const rW = rect.width || bw;
+      const rH = rect.height || bh;
+      setViewState((prev) => {
+        const vW = bw / prev.zoom;
+        const vH = bh / prev.zoom;
+        return {
+          ...prev,
+          panX: prev.panX + (dxPx / Math.max(1, rW)) * vW,
+          panY: prev.panY + (dyPx / Math.max(1, rH)) * vH,
+        };
       });
     };
 
@@ -284,7 +325,7 @@ export function SvgZoomControls({
         data-testid={`${testId}-out`}
         onClick={onZoomOut}
         disabled={zoomPercent <= minPercent}
-        title="Thu nhỏ (-25%)"
+        title="Thu nhỏ -25% (hoặc giữ Ctrl + cuộn chuột)"
         className="w-6 h-6 rounded-lg hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center cursor-pointer"
       >
         <Minus className="w-3.5 h-3.5" />
@@ -303,7 +344,7 @@ export function SvgZoomControls({
         data-testid={`${testId}-in`}
         onClick={onZoomIn}
         disabled={zoomPercent >= maxPercent}
-        title="Phóng to (+25%)"
+        title="Phóng to +25% (hoặc giữ Ctrl + cuộn chuột)"
         className="w-6 h-6 rounded-lg hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center cursor-pointer"
       >
         <Plus className="w-3.5 h-3.5" />

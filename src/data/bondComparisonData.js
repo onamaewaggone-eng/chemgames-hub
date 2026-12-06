@@ -8,7 +8,7 @@ export const BOILING_SERIES = {
     minVal: -110,
     maxVal: 40,
     items: [
-      { formula: 'HF', M: 20, bp: 19.5, state: 'Lỏng / Khí (~20 °C)', force: 'Liên kết Hydrogen mạnh' },
+      { formula: 'HF', M: 20, bp: 19.5, state: 'Khí ở 25 °C (sôi 19,5 °C)', force: 'Mạch zig-zag (1 H linh động · χ_F = 3,98)' },
       { formula: 'HCl', M: 36.5, bp: -85, state: 'Khí', force: 'Lưỡng cực + vdW (Cl quá to)' },
       { formula: 'HBr', M: 81, bp: -67, state: 'Khí', force: 'vdW tăng theo M' },
       { formula: 'HI', M: 128, bp: -35, state: 'Khí', force: 'vdW lớn nhất dãy HCl–HI' },
@@ -47,13 +47,62 @@ export const BOILING_SERIES = {
     minVal: -185,
     maxVal: 120,
     items: [
-      { formula: 'CH₄', M: 16, bp: -161.6, state: 'Khí', force: 'Không LK H · Chỉ có vdW yếu' },
-      { formula: 'NH₃', M: 17, bp: -33.4, state: 'Khí', force: 'LK H yếu hơn (χ_N = 3,04 · 1 cặp e)' },
-      { formula: 'HF', M: 20, bp: 19.5, state: 'Lỏng/Khí', force: 'LK H rất bền (χ_F = 3,98 · 1 H)' },
-      { formula: 'H₂O', M: 18, bp: 100, state: 'Lỏng', force: 'Mạng 3D nhiều LK H nhất (tối đa 4)' },
+      { formula: 'CH₄', M: 16, bp: -161.5, state: 'Khí ở 25 °C', force: 'Không LK H · Chỉ có vdW yếu' },
+      { formula: 'NH₃', M: 17, bp: -33.3, state: 'Khí ở 25 °C', force: 'Tối đa 2 LK H (N chỉ có 1 cặp e riêng)' },
+      { formula: 'HF', M: 20, bp: 19.5, state: 'Khí ở 25 °C', force: 'Mạch zig-zag (χ_F = 3,98 · 1 H linh động)' },
+      { formula: 'H₂O', M: 18, bp: 100, state: 'Lỏng ở 25 °C', force: 'Mạng 3D nhiều LK H nhất (tối đa 4)' },
     ],
-    takeaway: 'Dù χ_F (3,98) > χ_O (3,44) nên mỗi đơn lẻ liên kết H···F bền hơn H···O, nhưng H₂O tạo mạng lưới 3D tối đa 4 LK H/phân tử còn HF chỉ có 1 H linh động → t°s: H₂O (100 °C) > HF (19,5 °C) > NH₃ (−33,4 °C) > CH₄ (−161,6 °C).',
+    takeaway: 'Dù χ_F (3,98) > χ_O (3,44) nên mỗi đơn lẻ liên kết H···F bền hơn H···O, nhưng H₂O tạo mạng lưới 3D tối đa 4 LK H/phân tử còn HF chỉ có 1 H linh động và NH₃ chỉ có 1 cặp e riêng trên N → t°s: H₂O (100,0 °C) > HF (19,5 °C, khí ở 25 °C) > NH₃ (−33,3 °C, khí ở 25 °C) > CH₄ (−161,5 °C).',
   },
+  hbond_dimer: {
+    title: 'Ngoại lệ Trạng thái 25 °C & Hệ Dimer (NH₃ – HF – C₂H₅OH – CH₃COOH)',
+    subtitle: 'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, NHƯNG không mặc định là chất lỏng ở 25 °C (NH₃, HF vẫn là chất khí; CH₃COOH tạo dimer vòng đôi sôi 118,0 °C)!',
+    minVal: -55,
+    maxVal: 135,
+    items: [
+      { formula: 'NH₃', M: 17, bp: -33.3, state: 'Khí ở 25 °C', force: 'N chỉ 1 cặp e riêng → tối đa 2 LK H' },
+      { formula: 'HF', M: 20, bp: 19.5, state: 'Khí ở 25 °C', force: 'Chỉ 1 H linh động → mạch zig-zag' },
+      { formula: 'C₂H₅OH', M: 46, bp: 78.3, state: 'Lỏng ở 25 °C', force: '1 nhóm –OH liên kết H liên phân tử' },
+      { formula: 'CH₃COOH', M: 60, bp: 118.0, state: 'Lỏng ở 25 °C', force: 'Dimer vòng 8 cạnh (2 LK H đối xứng)' },
+    ],
+    takeaway: 'Đừng học vẹt "có liên kết Hydrogen là chất lỏng": NH₃ (−33,3 °C) và HF (+19,5 °C) vẫn là chất khí ở 25 °C! Ngược lại, CH₃COOH tạo hệ dimer vòng 2 phân tử (2 LK H khép kín) nên sôi ở 118,0 °C — cao hơn cả C₂H₅OH (78,3 °C) và H₂O (100,0 °C).',
+  },
+};
+
+// Bộ thẻ Cảnh báo Ngoại lệ & Đối chứng xuyên suốt giữa Tab 2 và Tab 3 (Thuần dữ liệu Hóa học)
+export const HBOND_EXCEPTIONS_SYNC = {
+  headline:
+    'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, nhưng KHÔNG mặc định ở thể lỏng ở 25 °C (như NH₃, HF); ngược lại chất KHÔNG có liên kết Hydrogen nhưng M rất lớn (Br₂, I₂) vẫn ở thể lỏng/rắn!',
+  items: [
+    {
+      id: 'exc_nh3_hf',
+      badge: 'Ngoại lệ trạng thái ở 25 °C',
+      title: 'NH₃ (t°s = −33,3 °C) & HF (t°s = +19,5 °C) vẫn ở THỂ KHÍ',
+      detail:
+        'Trong NH₃, nguyên tử N chỉ có đúng 1 cặp e tự do → tối đa 2 LK H/phân tử. Trong HF, mỗi phân tử chỉ có 1 H linh động → chỉ tạo mạch zig-zag. Mạng lưới kém bền hơn H₂O (4 LK H) nên ở 25 °C cả hai đều là chất khí!',
+    },
+    {
+      id: 'exc_dimer_intra',
+      badge: 'Dimer vòng đôi vs Nội phân tử',
+      title: 'CH₃COOH dimer (118,0 °C) vs o-Nitrophenol nội phân tử (216 °C < para 279 °C)',
+      detail:
+        'CH₃COOH ghép đôi thành vòng dimer 8 cạnh (2 LK H liên phân tử bền chặt) làm t°s vọt lên 118,0 °C (> H₂O). Ngược lại, o-nitrophenol tự khép vòng LK H nội phân tử 6 cạnh nên giảm hút phân tử khác → t°s và độ tan thấp hơn p-nitrophenol.',
+    },
+    {
+      id: 'exc_h2o_vs_via',
+      badge: 'Đối chứng cùng nhóm VIA & VIIA',
+      title: 'H₂O (+100,0 °C, Lỏng) ≫ H₂S (−60,7 °C, Khí), H₂Se (−41,3 °C) & HCl (−84,9 °C)',
+      detail:
+        'S, Se, Cl thuộc chu kì 3–4 có bán kính nguyên tử lớn (mật độ điện tích âm phân tán) và S, Se có độ âm điện nhỏ → hoàn toàn không tạo được liên kết Hydrogen.',
+    },
+    {
+      id: 'exc_heavy_vdw',
+      badge: 'Đối chứng M lớn (Thuần vdW)',
+      title: 'Br₂ (M = 160, t°s = +59,2 °C, Lỏng) & I₂ (M = 254, t°s = +184,3 °C, Rắn)',
+      detail:
+        'Dù Δχ = 0 (không phân cực, 0 LK Hydrogen), đám mây 70e của Br₂ và 106e của I₂ rất lớn, dễ phân cực tạm thời tạo lực van der Waals mạnh giữ Br₂ ở thể lỏng và I₂ ở thể rắn ở 25 °C.',
+    },
+  ],
 };
 
 export const MELTING_COMPARE = [
@@ -130,7 +179,7 @@ export const BOILING_STEPS = [
     step: 'Bước 2',
     sign: 'Các chất ĐỀU CÓ Liên kết Hydrogen',
     rule: '1) Số lượng LK H / phân tử (nhiều hơn → cao hơn). 2) Độ bền theo độ âm điện (F > O > N).',
-    example: 'H₂O (100 °C · tối đa 4 LK H) > HF (19,5 °C) > NH₃ (−33,4 °C)',
+    example: 'H₂O (100 °C · tối đa 4 LK H) > HF (19,5 °C) > NH₃ (−33,3 °C)',
   },
   {
     step: 'Bước 3',
@@ -598,14 +647,14 @@ export const PRACTICE_QUESTIONS = [
     pool: [
       { formula: 'HF', M: '20', sub: 'M = 20 · χ_F = 3,98', value: '+19,5 °C', force: '1 H linh động → chuỗi mạch dài (bền nhất)' },
       { formula: 'H₂O', M: '18', sub: 'M = 18 · χ_O = 3,44', value: '+100,0 °C', force: '2 H + 2 cặp e → tối đa 4 LK H/phân tử (mạng 3D)' },
-      { formula: 'NH₃', M: '17', sub: 'M = 17 · χ_N = 3,04', value: '−33,4 °C', force: 'Chỉ 1 cặp e trên N (χ_N nhỏ hơn F, O)' },
+      { formula: 'NH₃', M: '17', sub: 'M = 17 · χ_N = 3,04', value: '−33,3 °C', force: 'Chỉ 1 cặp e trên N (χ_N nhỏ hơn F, O)' },
     ],
     correctOrder: ['NH₃', 'HF', 'H₂O'],
     stepByStepHint: [
       'Xét Bước 2: H₂O có 2 H linh động + 2 cặp e tự do → tạo mạng 3D tới 4 LK Hydrogen/phân tử nên sôi cao nhất!',
       'Giữa HF và NH₃: độ âm điện F (3,98) > N (3,04) nên liên kết H···F bền hơn H···N rất nhiều.',
     ],
-    coreExplanation: 'Dù mỗi liên kết H···F đơn lẻ bền hơn H···O, nhưng H₂O tạo được mạng lưới 3D tối đa 4 LK H/phân tử nên sôi cao nhất (100 °C) > HF (+19,5 °C) > NH₃ (−33,4 °C).',
+    coreExplanation: 'Dù mỗi liên kết H···F đơn lẻ bền hơn H···O, nhưng H₂O tạo được mạng lưới 3D tối đa 4 LK H/phân tử nên sôi cao nhất (100 °C) > HF (+19,5 °C) > NH₃ (−33,3 °C).',
   },
   {
     id: 'hb_2',
@@ -671,14 +720,14 @@ export const PRACTICE_QUESTIONS = [
     ans: 0,
     evidence: [
       { formula: 'HCl', M: '36,5', value: '−85,0 °C', force: 'χ_Cl = 3,16 nhưng r(Cl) lớn (CK 3) → Không LK H' },
-      { formula: 'NH₃', M: '17', value: '−33,4 °C', force: 'χ_N = 3,04 nhưng r(N) nhỏ (CK 2) → Có LK H' },
+      { formula: 'NH₃', M: '17', value: '−33,3 °C', force: 'χ_N = 3,04 nhưng r(N) nhỏ (CK 2) → Có LK H' },
       { formula: 'HF', M: '20', value: '+19,5 °C', force: 'χ_F = 3,98 và r(F) rất nhỏ (CK 2) → LK H mạnh' },
     ],
     stepByStepHint: [
       'Nhớ Nền tảng Chương 2: Liên kết Hydrogen cần ĐỒNG THỜI độ âm điện lớn VÀ bán kính nguyên tử nhỏ (chỉ F, O, N ở chu kì 2).',
       'Cl nằm ở chu kì 3 (3 lớp electron) nên kích thước vỏ electron to hơn N rất nhiều.',
     ],
-    coreExplanation: 'Do bán kính Cl lớn, điện tích âm δ⁻ bị dàn trải trên bề mặt rộng (mật độ điện tích thấp) nên lực hút tĩnh điện với H(δ⁺) rất yếu → HCl sôi ở −85 °C, thấp hơn hẳn NH₃ (−33,4 °C).',
+    coreExplanation: 'Do bán kính Cl lớn, điện tích âm δ⁻ bị dàn trải trên bề mặt rộng (mật độ điện tích thấp) nên lực hút tĩnh điện với H(δ⁺) rất yếu → HCl sôi ở −85 °C, thấp hơn hẳn NH₃ (−33,3 °C).',
   },
   {
     id: 'hb_5',
@@ -695,8 +744,8 @@ export const PRACTICE_QUESTIONS = [
     ],
     ans: 0,
     evidence: [
-      { formula: 'NH₃', M: '17', value: '−33,4 °C', force: '3 H linh động + chỉ 1 cặp e trên N (thiếu cặp e nhận)' },
-      { formula: 'HF', M: '20', value: '+19,5 °C', force: '1 H linh động + 3 cặp e trên F (thiếu H linh động)' },
+      { formula: 'NH₃', M: '17', value: '−33,3 °C', force: '3 H linh động + chỉ 1 cặp e trên N (tối đa 2 LK H)' },
+      { formula: 'HF', M: '20', value: '+19,5 °C', force: '1 H linh động + 3 cặp e trên F (mạch zig-zag, khí ở 25 °C)' },
       { formula: 'H₂O', M: '18', value: '+100,0 °C', force: '2 H linh động + 2 cặp e trên O → tối đa 4 LK H' },
     ],
     stepByStepHint: [
@@ -879,16 +928,16 @@ export const PRACTICE_QUESTIONS = [
     prompt: 'Bốn phân tử sau có phân tử khối gần bằng nhau (M = 16–20). Xếp theo chiều NHIỆT ĐỘ SÔI TĂNG DẦN:',
     pool: [
       { formula: 'H₂O', M: '18', sub: 'M = 18', value: '+100,0 °C', force: 'Tối đa 4 LK H / phân tử' },
-      { formula: 'CH₄', M: '16', sub: 'M = 16', value: '−161,6 °C', force: 'Không phân cực · Chỉ có vdW' },
-      { formula: 'HF', M: '20', sub: 'M = 20', value: '+19,5 °C', force: '1 H linh động · χ_F = 3,98' },
-      { formula: 'NH₃', M: '17', sub: 'M = 17', value: '−33,4 °C', force: '1 cặp e tự do · χ_N = 3,04' },
+      { formula: 'CH₄', M: '16', sub: 'M = 16', value: '−161,5 °C', force: 'Không phân cực · Chỉ có vdW' },
+      { formula: 'HF', M: '20', sub: 'M = 20', value: '+19,5 °C', force: '1 H linh động · χ_F = 3,98 (khí ở 25 °C)' },
+      { formula: 'NH₃', M: '17', sub: 'M = 17', value: '−33,3 °C', force: '1 cặp e tự do · χ_N = 3,04 (khí ở 25 °C)' },
     ],
     correctOrder: ['CH₄', 'NH₃', 'HF', 'H₂O'],
     stepByStepHint: [
-      'Bước 1: CH₄ không có liên kết Hydrogen nên thấp nhất (−161,6 °C).',
+      'Bước 1: CH₄ không có liên kết Hydrogen nên thấp nhất (−161,5 °C).',
       'Bước 2: So sánh 3 chất có LK H → H₂O (4 LK H) > HF (F âm điện lớn nhất) > NH₃.',
     ],
-    coreExplanation: 'CH₄ (−161,6 °C) ≪ NH₃ (−33,4 °C) < HF (+19,5 °C) < H₂O (+100 °C) minh họa trọn vẹn Bước 1 và Bước 2.',
+    coreExplanation: 'CH₄ (−161,5 °C) ≪ NH₃ (−33,3 °C) < HF (+19,5 °C) < H₂O (+100 °C) minh họa trọn vẹn Bước 1 và Bước 2.',
   },
   {
     id: 'mix_5',
@@ -1175,6 +1224,57 @@ export const PRACTICE_QUESTIONS = [
     ],
     coreExplanation: 'Liên kết cho–nhận là trường hợp riêng của liên kết cộng hóa trị (1 phía góp cả 2 electron); hình thành xong thì mọi liên kết N–H trong NH₄⁺ có bản chất và độ bền hệt nhau.',
   },
+  {
+    id: 'hb_10',
+    level: 'hbond',
+    type: 'mcq',
+    metric: 't°s',
+    tag: 'Mức 3 · Ngoại lệ Trạng thái 25 °C (NH₃, HF) & Hệ Dimer CH₃COOH',
+    prompt: 'Nhận định nào sau đây ĐÚNG khi xét trạng thái ở điều kiện thường (25 °C, 1 bar) và nhiệt độ sôi của NH₃, HF, H₂O và CH₃COOH?',
+    options: [
+      'NH₃ (−33,3 °C) và HF (+19,5 °C) tuy có liên kết Hydrogen nhưng vẫn ở thể khí ở 25 °C; còn CH₃COOH tạo hệ dimer vòng đôi (2 LK H) nên sôi ở 118,0 °C cao hơn cả H₂O',
+      'Mọi hợp chất có liên kết Hydrogen (kể cả NH₃ và HF) đều tồn tại ở thể lỏng ở 25 °C',
+      'NH₃ sôi cao hơn H₂O vì NH₃ có tới 3 nguyên tử H linh động tạo được 6 liên kết Hydrogen mỗi phân tử',
+      'CH₃COOH có nhiệt độ sôi thấp hơn C₂H₅OH vì nhóm C=O cản trở liên kết Hydrogen',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'NH₃', M: '17', value: 't°s = −33,3 °C (Khí)', force: 'N chỉ có 1 cặp e tự do → tối đa 2 LK H / phân tử' },
+      { formula: 'HF', M: '20', value: 't°s = +19,5 °C (Khí ở 25 °C)', force: 'Chỉ 1 H linh động → tạo mạch zig-zag (HF)ₙ' },
+      { formula: 'H₂O', M: '18', value: 't°s = +100,0 °C (Lỏng)', force: '2 H linh động + 2 cặp e riêng trên O → tối đa 4 LK H' },
+      { formula: 'CH₃COOH', M: '60', value: 't°s = +118,0 °C (Lỏng)', force: 'Hệ dimer vòng 8 cạnh gồm 2 liên kết Hydrogen đối xứng' },
+    ],
+    stepByStepHint: [
+      'So sánh nhiệt độ sôi với mốc phòng 25 °C: chất có t°s < 25 °C thì ở 25 °C đã hóa hơi thành chất khí!',
+      'Cả NH₃ (−33,3 °C < 25 °C) và HF (19,5 °C < 25 °C) đều ở thể khí ở 25 °C; riêng CH₃COOH ghép đôi thành vòng dimer 2 LK H bền chặt.',
+    ],
+    coreExplanation: 'Liên kết Hydrogen làm t°s của NH₃ và HF cao vượt trội chất cùng nhóm (PH₃, HCl), nhưng không đủ giữ chúng ở thể lỏng ở 25 °C như H₂O hay hệ dimer CH₃COOH.',
+    misconception: 'Học rập khuôn rằng cứ có liên kết Hydrogen thì ở điều kiện thường (25 °C) chất đó chắc chắn là chất lỏng.',
+  },
+  {
+    id: 'hb_11',
+    level: 'hbond',
+    type: 'mcq',
+    metric: 't°s',
+    tag: 'Mức 3 · Liên kết Hydrogen Nội phân tử (o-Nitrophenol vs p-Nitrophenol)',
+    prompt: 'Vì sao đồng phân o-nitrophenol có nhiệt độ sôi thấp hơn (216 °C) và độ tan trong nước kém hơn đồng phân p-nitrophenol (279 °C)?',
+    options: [
+      'o-Nitrophenol tạo liên kết Hydrogen nội phân tử khép vòng 6 cạnh ngay trong 1 phân tử nên giảm khả năng tạo liên kết Hydrogen liên phân tử với nhau và với H₂O',
+      'o-Nitrophenol có phân tử khối M nhỏ hơn p-nitrophenol',
+      'p-Nitrophenol là tinh thể ion còn o-nitrophenol là phân tử không phân cực',
+      'Nhóm –NO₂ ở vị trí ortho làm đứt hoàn toàn liên kết cộng hóa trị O–H',
+    ],
+    ans: 0,
+    evidence: [
+      { formula: 'o-Nitrophenol', M: '139', value: 't°s = +216 °C (Ít tan)', force: '2 nhóm –OH và –NO₂ kề nhau → LK H nội phân tử vòng 6 cạnh' },
+      { formula: 'p-Nitrophenol', M: '139', value: 't°s = +279 °C (Tan tốt hơn)', force: '2 nhóm ở đối diện xa nhau → tạo mạng LK H liên phân tử mạnh' },
+    ],
+    stepByStepHint: [
+      'Hai đồng phân có cùng CTPT C₆H₅NO₃ (M = 139), chỉ khác vị trí tương đối giữa –OH và –NO₂.',
+      'Ở vị trí ortho (cạnh nhau), H(δ⁺) của –OH với tới O(δ⁻) của –NO₂ ngay trong cùng phân tử tạo vòng 6 cạnh khép kín.',
+    ],
+    coreExplanation: 'Liên kết Hydrogen nội phân tử làm phân tử "tự bão hòa" nội bộ, ít liên kết với các phân tử xung quanh và với nước → giảm cả nhiệt độ sôi lẫn độ tan trong nước so với đồng phân para.',
+  },
 ];
 
 // ==================== OBJECT THEME TRÌNH BÀY RIÊNG BIỆT (PRESENTATION ONLY) ====================
@@ -1194,6 +1294,8 @@ export const BOND_COMPARISON_THEME = {
     'I₂':  { color: '#7C3AED', highlight: true },
     'CH₄': { color: '#64748B', highlight: false },
     'NH₃': { color: '#2563EB', highlight: false },
+    'C₂H₅OH': { color: '#0D9488', highlight: false },
+    'CH₃COOH': { color: '#BE123C', highlight: true },
   },
   meltingStyles: {
     MgO:    { color: '#BE185D', barPct: 100 },

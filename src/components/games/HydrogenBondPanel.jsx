@@ -13,6 +13,8 @@ import {
   Zap,
   Copy,
   Layers,
+  Hand,
+  Plus,
 } from '../Icons';
 import { QuickGuideCard } from '../SharedUI';
 import { ELEMENT_META } from '../../data/constants';
@@ -20,6 +22,7 @@ import {
   HBOND_GROUPS,
   HBOND_PRESETS,
   HBOND_ACTIVE_ELEMENTS,
+  HBOND_MIX_QUICK_CHIPS,
   getEffectiveLoneElectrons,
   computeCovalentLoneAngles,
   computeLonePairWorldSlots,
@@ -28,6 +31,7 @@ import {
   validateHydrogenBond,
   computeAtomPartialCharges,
   findNearestHBondSnapTarget,
+  buildHBondMixtureScene,
 } from '../../data/hydrogenBondData';
 import {
   playSound,
@@ -98,8 +102,9 @@ export default function HydrogenBondPanel({
   const [showLonePairs, setShowLonePairs] = useState(true); // Hiện chấm cặp e riêng (••)
   const [autoLoneE, setAutoLoneE] = useState(true);
 
-  // Công cụ thao tác trên Canvas: 'hbond' | 'marquee' | 'select' | 'single' | 'double' | 'triple' | 'dative' | 'e2'
+  // Công cụ thao tác trên Canvas: 'hbond' | 'marquee' | 'select' | 'pan' | 'single' | 'double' | 'triple' | 'dative' | 'e2'
   const [tool, setTool] = useState('hbond');
+  const [mixInput, setMixInput] = useState('2 H₂O + NH₃ + HF');
   const [selected, setSelected] = useState(null); // { kind: 'node' | 'edge', id }
   const [pendingFromId, setPendingFromId] = useState(null);
   const [hbondDrag, setHbondDrag] = useState(null); // { fromId, x, y, snap }
@@ -223,6 +228,65 @@ export default function HydrogenBondPanel({
     setGroupFilter(gid);
     const first = HBOND_PRESETS.find((p) => p.group === gid);
     if (first) setPresetId(first.id);
+    playSound('click', soundEnabled);
+  };
+
+  // Trộn & thả hỗn hợp chất tự do ('replace' = xóa bảng cũ, 'append' = thêm vào vùng trống bên cạnh)
+  const handleDropMixture = useCallback(
+    (mode = 'replace') => {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      const w = rect?.width > 80 ? rect.width : canvasBase.w;
+      const h = rect?.height > 80 ? rect.height : canvasBase.h;
+
+      const res = buildHBondMixtureScene(mixInput, {
+        mode,
+        existingNodes: effectiveNodes,
+        existingEdges: edges,
+        canvasWidth: w,
+        canvasHeight: h,
+      });
+
+      if (!res.ok) {
+        playSound('wrong', soundEnabled);
+        setFeedback({ ok: false, msg: res.error });
+        return;
+      }
+
+      pushHistory(nodes, edges);
+      setNodes(res.nodes);
+      setEdges(res.edges);
+      setSelected(null);
+      setPendingFromId(null);
+      setHbondDrag(null);
+      setPlacePos(null);
+
+      if (mode === 'append' && res.addedNodeIds.length > 0) {
+        cluster.setSelectedGroupIds(res.addedNodeIds);
+        zoomPan.fitView(res.nodes);
+        setFeedback({
+          ok: true,
+          msg: `Đã thêm ${res.totalAdded} phân tử (${res.summaryLabel}) vào vùng trống bên cạnh! Bạn có thể kéo cụm vừa thêm hoặc chọn (···) để nối liên kết hydrogen.`,
+        });
+      } else {
+        cluster.clearGroupSelection();
+        zoomPan.fitView(res.nodes);
+        setTool('hbond');
+        setFeedback({
+          ok: true,
+          msg: `Đã dựng hỗn hợp mới (${res.summaryLabel} — ${res.totalAdded} phân tử) kèm sẵn liên kết CHT, cặp e riêng & δ⁺/δ⁻!`,
+        });
+      }
+      playSound('snap', soundEnabled);
+    },
+    [mixInput, canvasBase.w, canvasBase.h, effectiveNodes, edges, nodes, pushHistory, cluster, zoomPan, soundEnabled],
+  );
+
+  const handleAppendQuickChip = (chipFormula) => {
+    setMixInput((prev) => {
+      const trimmed = prev.trim();
+      if (!trimmed) return chipFormula;
+      return `${trimmed} + ${chipFormula}`;
+    });
     playSound('click', soundEnabled);
   };
 
@@ -411,7 +475,7 @@ export default function HydrogenBondPanel({
   }, [selected, cluster.selectedGroupIds.length, deleteSelected]);
 
   const handleNodePointerDown = (e, node) => {
-    if (e.button === 1 || zoomPan.spacePressed) {
+    if (e.button === 1 || zoomPan.spacePressed || tool === 'pan') {
       e.stopPropagation();
       panDragRef.current = {
         startX: e.clientX,
@@ -613,6 +677,17 @@ export default function HydrogenBondPanel({
           data-testid="hydrogen-bond-edge"
           data-bond-type="hbond"
           onPointerDown={(e) => {
+            if (e.button === 1 || zoomPan.spacePressed || tool === 'pan') {
+              e.stopPropagation();
+              panDragRef.current = {
+                startX: e.clientX,
+                startY: e.clientY,
+                lastX: e.clientX,
+                lastY: e.clientY,
+                moved: true,
+              };
+              return;
+            }
             e.stopPropagation();
             cluster.clearGroupSelection();
             setSelected({ kind: 'edge', id: edge.id });
@@ -680,6 +755,17 @@ export default function HydrogenBondPanel({
         key={edge.id}
         data-bond-type={edge.type}
         onPointerDown={(e) => {
+          if (e.button === 1 || zoomPan.spacePressed || tool === 'pan') {
+            e.stopPropagation();
+            panDragRef.current = {
+              startX: e.clientX,
+              startY: e.clientY,
+              lastX: e.clientX,
+              lastY: e.clientY,
+              moved: true,
+            };
+            return;
+          }
           e.stopPropagation();
           cluster.clearGroupSelection();
           setSelected({ kind: 'edge', id: edge.id });
@@ -855,6 +941,78 @@ export default function HydrogenBondPanel({
         </div>
       </div>
 
+      {/* 1B. Bộ trộn & Nhập nhanh Hỗn hợp chất tự do (Sandbox hỗn hợp) */}
+      <div
+        data-testid="hbond-mixture-bar"
+        className="bg-white rounded-2xl p-3.5 border border-rose-200 shadow-xs space-y-2.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-extrabold text-[#1B263B] flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-rose-600" />
+            Bộ trộn Hỗn hợp Chất tự do (hỗ trợ gõ hệ số &amp; nhiều chất cùng lúc)
+          </span>
+          <span className="text-[11px] font-semibold text-slate-500">
+            Ví dụ: <b>H2O + NH3 + HF</b>, <b>2 H2O, C2H5OH</b>, <b>CH3COOH + H2O</b>, <b>NF3 + H2O</b>
+          </span>
+        </div>
+
+        <div className="flex flex-col md:flex-row gap-2">
+          <input
+            type="text"
+            data-testid="hbond-mix-input"
+            value={mixInput}
+            onChange={(e) => setMixInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleDropMixture('replace');
+            }}
+            placeholder="Nhập hỗn hợp: H2O + NH3 + HF hoặc 2 H2O, C2H5OH..."
+            className="flex-1 px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-rose-500 outline-none font-extrabold text-xs sm:text-sm text-[#1B263B]"
+          />
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-testid="hbond-mix-replace-btn"
+              onClick={() => handleDropMixture('replace')}
+              className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer transition"
+            >
+              Thả hỗn hợp mới (Xóa bảng cũ)
+            </button>
+            <button
+              type="button"
+              data-testid="hbond-mix-append-btn"
+              onClick={() => handleDropMixture('append')}
+              className="px-3.5 py-2 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition"
+            >
+              <Plus className="w-3.5 h-3.5" /> Thêm vào bảng hiện tại
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="hbond-mix-chips">
+          <span className="text-[11px] font-bold text-slate-500 mr-0.5">Ghép nhanh:</span>
+          {HBOND_MIX_QUICK_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              data-testid={`hbond-mix-chip-${chip}`}
+              onClick={() => handleAppendQuickChip(chip)}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 cursor-pointer transition"
+            >
+              + {chip}
+            </button>
+          ))}
+          {mixInput && (
+            <button
+              type="button"
+              onClick={() => setMixInput('')}
+              className="ml-auto px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-red-600 cursor-pointer"
+            >
+              Xóa ô nhập
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* 2. Thanh bật/tắt trực quan hóa Độ phân cực δ⁺/δ⁻, Lực hút tĩnh điện & Cặp e riêng */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -952,7 +1110,7 @@ export default function HydrogenBondPanel({
                 <span>Liên kết Hydrogen (···)</span>
               </button>
 
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   data-testid="hbond-tool-marquee"
@@ -960,14 +1118,14 @@ export default function HydrogenBondPanel({
                     setTool('marquee');
                     setPendingFromId(null);
                   }}
-                  className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
+                  className={`rounded-xl py-2 px-1 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
                     tool === 'marquee'
                       ? 'bg-sky-600 text-white border-sky-600'
                       : 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100'
                   }`}
                 >
                   <span className="text-sm font-black leading-none">⬚</span>
-                  <span className="text-[10.5px] mt-0.5">Khoanh vùng</span>
+                  <span className="text-[10px] mt-0.5">Khoanh vùng</span>
                 </button>
 
                 <button
@@ -977,14 +1135,32 @@ export default function HydrogenBondPanel({
                     setTool('select');
                     setPendingFromId(null);
                   }}
-                  className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
+                  className={`rounded-xl py-2 px-1 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
                     tool === 'select'
                       ? 'bg-[#E84A27] text-white border-[#E84A27]'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
                   <MousePointer2 className="w-4 h-4" />
-                  <span className="text-[10.5px] mt-0.5">Chọn / Kéo lẻ</span>
+                  <span className="text-[10px] mt-0.5">Chọn lẻ</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="hbond-tool-pan"
+                  onClick={() => {
+                    setTool('pan');
+                    setPendingFromId(null);
+                  }}
+                  title="Bàn tay kéo di chuyển vùng nhìn Canvas (hoặc giữ phím Space + kéo / vuốt 2 ngón Touchpad)"
+                  className={`rounded-xl py-2 px-1 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer transition ${
+                    tool === 'pan'
+                      ? 'bg-amber-500 text-[#1B263B] border-amber-500'
+                      : 'bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100'
+                  }`}
+                >
+                  <Hand className="w-4 h-4" />
+                  <span className="text-[10px] mt-0.5">Kéo bảng</span>
                 </button>
               </div>
             </div>
@@ -1068,7 +1244,7 @@ export default function HydrogenBondPanel({
             ref={canvasRef}
             onPointerDown={(e) => {
               if (e.button === 2) return;
-              const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
+              const isImmediatePan = e.button === 1 || zoomPan.spacePressed || tool === 'pan';
               if (isImmediatePan) {
                 panDragRef.current = {
                   startX: e.clientX,
@@ -1175,7 +1351,7 @@ export default function HydrogenBondPanel({
               backgroundSize: '20px 20px',
             }}
             className={`relative w-full h-[435px] sm:h-[455px] bg-white rounded-2xl border-2 border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
-              tool === 'marquee' ? 'cursor-crosshair' : zoomPan.spacePressed ? 'cursor-grab' : ''
+              tool === 'pan' || zoomPan.spacePressed ? 'cursor-grab' : tool === 'marquee' ? 'cursor-crosshair' : ''
             }`}
           >
             {/* Chú thích góc trên trái */}
@@ -1184,7 +1360,7 @@ export default function HydrogenBondPanel({
               <span className="text-slate-300">|</span>
               <span className="text-rose-700 font-extrabold">•• δ⁻</span> Cặp e riêng F, O, N
               <span className="text-slate-300">|</span>
-              <span className="text-rose-600 font-black">···</span> LK Hydrogen
+              <span className="text-slate-500">Vuốt 2 ngón: Kéo · Ctrl+Cuộn: Zoom</span>
             </div>
 
             {/* Thống kê số lượng H(δ⁺), cặp e riêng & LK Hydrogen góc trên phải */}
@@ -1227,7 +1403,19 @@ export default function HydrogenBondPanel({
               {/* Khung bao Bounding Box & Marquee Selection */}
               <CanvasClusterSvgOverlay
                 cluster={cluster}
-                onStartMoveBox={(e) => cluster.startMoveGroup(e.clientX, e.clientY)}
+                onStartMoveBox={(e) => {
+                  if (tool === 'pan' || zoomPan.spacePressed) {
+                    panDragRef.current = {
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      lastX: e.clientX,
+                      lastY: e.clientY,
+                      moved: true,
+                    };
+                    return;
+                  }
+                  cluster.startMoveGroup(e.clientX, e.clientY);
+                }}
               />
 
               {/* Dây preview khi đang kéo nối Liên kết Hydrogen kèm Smart Snap */}

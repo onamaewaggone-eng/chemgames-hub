@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   RotateCcw, Trash2, Check, HelpCircle, ArrowRight, ArrowLeftRight,
-  Eye, AlertTriangle, CheckCircle2, MousePointer2, Layers, Sparkles, Zap, Filter,
+  Eye, AlertTriangle, CheckCircle2, MousePointer2, Layers, Sparkles, Zap, Filter, Hand,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
@@ -946,7 +946,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
   };
 
   const handleNodePointerDown = (e, node) => {
-    if (e.button === 1 || zoomPan.spacePressed) {
+    if (e.button === 1 || zoomPan.spacePressed || tool === 'pan') {
       e.stopPropagation();
       panDragRef.current = {
         startX: e.clientX,
@@ -1521,6 +1521,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
           onMarkSolved={handleMarkCompareSolved}
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
+          onOpenHBondTab={() => setSectionTab('hbond')}
         />
       ) : (
         <>
@@ -1938,18 +1939,19 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
 
               {viewMode === 'ctct' ? (
                 <div className="space-y-1.5">
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
                         setTool('select');
                         setPendingFrom(null);
                       }}
-                      className={`rounded-xl py-2 px-2 border-2 flex items-center justify-center gap-1 text-xs font-extrabold cursor-pointer ${
+                      className={`rounded-xl py-2 px-1 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer ${
                         tool === 'select' ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
                       }`}
                     >
-                      <MousePointer2 className="w-4 h-4" /> Chọn lẻ
+                      <MousePointer2 className="w-4 h-4" />
+                      <span className="text-[10px] mt-0.5">Chọn lẻ</span>
                     </button>
                     <button
                       type="button"
@@ -1958,11 +1960,27 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                         setTool('marquee');
                         setPendingFrom(null);
                       }}
-                      className={`rounded-xl py-2 px-2 border-2 flex items-center justify-center gap-1 text-xs font-extrabold cursor-pointer ${
+                      className={`rounded-xl py-2 px-1 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer ${
                         tool === 'marquee' ? 'bg-sky-600 text-white border-sky-600' : 'bg-sky-50 text-sky-900 border-sky-200'
                       }`}
                     >
-                      <span>⬚</span> Khoanh vùng
+                      <span className="text-sm font-black leading-none">⬚</span>
+                      <span className="text-[10px] mt-0.5">Khoanh</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="lewis-tool-pan"
+                      onClick={() => {
+                        setTool('pan');
+                        setPendingFrom(null);
+                      }}
+                      title="Bàn tay kéo vùng nhìn Canvas (hoặc giữ phím Space + kéo / vuốt 2 ngón Touchpad)"
+                      className={`rounded-xl py-2 px-1 border-2 flex flex-col items-center justify-center text-xs font-extrabold cursor-pointer ${
+                        tool === 'pan' ? 'bg-amber-500 text-[#1B263B] border-amber-500' : 'bg-amber-50/70 text-amber-900 border-amber-200'
+                      }`}
+                    >
+                      <Hand className="w-4 h-4" />
+                      <span className="text-[10px] mt-0.5">Kéo bảng</span>
                     </button>
                   </div>
                   <div
@@ -1974,14 +1992,15 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <div className="grid grid-cols-4 gap-1.5" data-testid="lone-electron-tools">
+                  <div className="grid grid-cols-5 gap-1" data-testid="lone-electron-tools">
                     {[
                       { id: 'select', label: 'Chọn', sym: <MousePointer2 className="w-4 h-4" /> },
                       { id: 'marquee', label: 'Khoanh', sym: <span className="text-sm font-black leading-none">⬚</span>, testId: 'lewis-tool-marquee' },
+                      { id: 'pan', label: 'Kéo bảng', sym: <Hand className="w-4 h-4" />, testId: 'lewis-tool-pan' },
                       { id: 'e1', label: '1e lẻ', sym: <span className="text-lg font-black leading-none">•</span> },
                       { id: 'e2', label: '1 cặp e', sym: <span className="text-lg font-black leading-none">••</span> },
                     ].map((t) => {
-                      const isManipTool = t.id === 'select' || t.id === 'marquee';
+                      const isManipTool = t.id === 'select' || t.id === 'marquee' || t.id === 'pan';
                       const disabledByAuto = effectiveAutoLoneE && !isManipTool;
                       return (
                         <button
@@ -2006,18 +2025,20 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                             setTool(t.id);
                             setPendingFrom(null);
                           }}
-                          className={`rounded-xl py-1.5 px-1 border-2 flex flex-col items-center justify-center ${
+                          className={`rounded-xl py-1.5 px-0.5 border-2 flex flex-col items-center justify-center ${
                             disabledByAuto
                               ? 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
                               : tool === t.id
                               ? t.id === 'marquee'
                                 ? 'bg-sky-600 text-white border-sky-600 cursor-pointer'
+                                : t.id === 'pan'
+                                ? 'bg-amber-500 text-[#1B263B] border-amber-500 cursor-pointer'
                                 : 'bg-[#E84A27] text-white border-[#E84A27] cursor-pointer'
                               : 'bg-white text-slate-700 border-slate-200 cursor-pointer'
                           }`}
                         >
                           {t.sym}
-                          <span className="text-[10px] font-bold mt-0.5">{t.label}</span>
+                          <span className="text-[9.5px] font-bold mt-0.5 leading-tight text-center">{t.label}</span>
                         </button>
                       );
                     })}
@@ -2107,8 +2128,18 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                   if (e.button === 2) return;
                   setSelected(null);
                   setPendingFrom(null);
-                  const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
-                  if (!isImmediatePan && (tool === 'marquee' || e.shiftKey)) {
+                  const isImmediatePan = e.button === 1 || zoomPan.spacePressed || tool === 'pan';
+                  if (isImmediatePan) {
+                    panDragRef.current = {
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      lastX: e.clientX,
+                      lastY: e.clientY,
+                      moved: true,
+                    };
+                    return;
+                  }
+                  if (tool === 'marquee' || e.shiftKey) {
                     lewisCluster.startMarquee(e.clientX, e.clientY);
                     return;
                   }
@@ -2118,9 +2149,9 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                     startY: e.clientY,
                     lastX: e.clientX,
                     lastY: e.clientY,
-                    moved: isImmediatePan,
+                    moved: false,
                   };
-                  if (!isImmediatePan && canvasRef.current) {
+                  if (canvasRef.current) {
                     const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
                     setPlacePos({
                       x: Math.round(pt.x),
@@ -2130,7 +2161,7 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
                 }}
                 style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.3px, transparent 1.3px)', backgroundSize: '20px 20px' }}
                 className={`relative w-full h-[415px] sm:h-[435px] bg-white rounded-2xl border-2 border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
-                  tool === 'marquee' ? 'cursor-crosshair' : zoomPan.spacePressed ? 'cursor-grab' : ''
+                  tool === 'pan' || zoomPan.spacePressed ? 'cursor-grab' : tool === 'marquee' ? 'cursor-crosshair' : ''
                 }`}
               >
                 <div className="absolute top-2.5 left-2.5 hidden sm:flex items-center gap-1.5 pointer-events-none text-[10px] font-bold text-slate-500 bg-white/90 px-2.5 py-1 rounded-full border border-slate-200">
@@ -2268,7 +2299,19 @@ export default function LewisGame({ items, onScore, soundEnabled, teacherMode, g
 
                   <CanvasClusterSvgOverlay
                     cluster={lewisCluster}
-                    onStartMoveBox={(e) => lewisCluster.startMoveGroup(e.clientX, e.clientY)}
+                    onStartMoveBox={(e) => {
+                      if (tool === 'pan' || zoomPan.spacePressed) {
+                        panDragRef.current = {
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          lastX: e.clientX,
+                          lastY: e.clientY,
+                          moved: true,
+                        };
+                        return;
+                      }
+                      lewisCluster.startMoveGroup(e.clientX, e.clientY);
+                    }}
                   />
 
                   {dragToolPreview?.pair && (

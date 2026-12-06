@@ -12,10 +12,20 @@ import {
   flipNodesAcrossAxis,
   duplicateCluster,
   findNearestHBondSnapTarget,
+  parseMixtureSpecs,
+  buildSingleMoleculeForHBond,
+  buildHBondMixtureScene,
+  getHydrogenDonorInfo,
 } from '../data/hydrogenBondData';
+import {
+  BOILING_SERIES,
+  HBOND_EXCEPTIONS_SYNC,
+  PRACTICE_QUESTIONS,
+} from '../data/bondComparisonData';
 import { findLessonById } from '../data/curriculumKNTT';
 import { DATA_LEWIS } from '../data/lewisData';
 import LewisGame from '../components/games/LewisGame';
+import BondComparisonPanel from '../components/games/BondComparisonPanel';
 
 const LATEX_OR_HEX_REGEX = /\\frac|\\rightarrow|\\text|[$]|#[0-9a-fA-F]{3,6}\b/;
 
@@ -185,6 +195,77 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
     expect(html).toContain('data-testid="lewis-tab-draw"');
     expect(html).toContain('data-testid="lewis-tab-compare"');
     expect(html).toContain('data-testid="lewis-tab-hbond"');
+    expect(html).toContain('data-testid="lewis-tool-pan"');
     expect(html).toContain('Liên kết Hydrogen');
+  });
+
+  it('Bộ trộn Hỗn hợp chất tự do: tách đúng hệ số/dấu phân cách, dựng cả chất ngoài danh sách mẫu và xếp không đè nhau (replace & append)', () => {
+    const p1 = parseMixtureSpecs('H2O + NH3 + HF');
+    expect(p1.ok).toBe(true);
+    expect(p1.totalCount).toBe(3);
+
+    const p2 = parseMixtureSpecs('2 H2O, C2H5OH');
+    expect(p2.ok).toBe(true);
+    expect(p2.specs.map((s) => [s.qty, s.rawFormula])).toEqual([
+      [2, 'H2O'],
+      [1, 'C2H5OH'],
+    ]);
+
+    const pIon = parseMixtureSpecs('NH4+ + H2O');
+    expect(pIon.ok).toBe(true);
+    expect(pIon.specs[0].rawFormula).toBe('NH4+');
+
+    // Phân biệt đúng đồng phân nhóm chức: C2H5OH có 1 H linh động, CH3OCH3 có 0 H linh động
+    const etoh = buildSingleMoleculeForHBond('C2H5OH', 'u1');
+    expect(etoh.ok).toBe(true);
+    const polarInEtoh = etoh.nodes.filter((n) => n.el === 'H' && getHydrogenDonorInfo(n, etoh.nodes, etoh.edges).isPolarDonor);
+    expect(polarInEtoh).toHaveLength(1);
+
+    const ether = buildSingleMoleculeForHBond('CH3OCH3', 'u2');
+    expect(ether.ok).toBe(true);
+    const polarInEther = ether.nodes.filter((n) => n.el === 'H' && getHydrogenDonorInfo(n, ether.nodes, ether.edges).isPolarDonor);
+    expect(polarInEther).toHaveLength(0);
+
+    // Tái sử dụng chemEngine để dựng cả những phân tử không nằm trong preset mẫu (NF3, PH3, OF2)
+    const scene1 = buildHBondMixtureScene('H2O + NF3 + PH3', {
+      mode: 'replace',
+      canvasWidth: 760,
+      canvasHeight: 455,
+    });
+    expect(scene1.ok).toBe(true);
+    expect(scene1.totalAdded).toBe(3);
+    expect(scene1.nodes).toHaveLength(3 + 4 + 4);
+
+    // Chế độ "+ Thêm vào bảng hiện tại" giữ nguyên các phân tử cũ và đặt thêm sang bên phải
+    const sceneAppend = buildHBondMixtureScene('2 HF', {
+      mode: 'append',
+      existingNodes: scene1.nodes,
+      existingEdges: scene1.edges,
+      canvasWidth: 760,
+      canvasHeight: 455,
+    });
+    expect(sceneAppend.ok).toBe(true);
+    expect(sceneAppend.nodes).toHaveLength(11 + 4);
+    const oldMaxX = Math.max(...scene1.nodes.map((n) => n.x));
+    const addedNodes = sceneAppend.nodes.filter((n) => sceneAppend.addedNodeIds.includes(n.id));
+    expect(Math.min(...addedNodes.map((n) => n.x))).toBeGreaterThan(oldMaxX);
+  });
+
+  it('Tab 2 (Minh họa & t°s, t°nc) đồng bộ đầy đủ dữ liệu Ngoại lệ (NH₃ −33,3 °C, HF 19,5 °C khí ở 25 °C, CH₃COOH dimer, o-nitrophenol, Br₂/I₂) và 0 LaTeX/HEX', () => {
+    expect(BOILING_SERIES.hbond_dimer).toBeDefined();
+    expect(BOILING_SERIES.sameM.items.find((x) => x.formula === 'NH₃').bp).toBe(-33.3);
+    expect(BOILING_SERIES.hx.items.find((x) => x.formula === 'HF').state).toContain('Khí ở 25 °C');
+    expect(JSON.stringify(HBOND_EXCEPTIONS_SYNC)).not.toMatch(LATEX_OR_HEX_REGEX);
+
+    expect(PRACTICE_QUESTIONS.find((q) => q.id === 'hb_10')).toBeDefined();
+    expect(PRACTICE_QUESTIONS.find((q) => q.id === 'hb_11')).toBeDefined();
+
+    const tab2Html = renderToStaticMarkup(
+      React.createElement(BondComparisonPanel, { soundEnabled: false }),
+    );
+    expect(tab2Html).toContain('data-testid="tab2-hbond-exceptions-card"');
+    expect(tab2Html).toContain('−33,3 °C');
+    expect(tab2Html).toContain('CH₃COOH');
+    expect(tab2Html).toContain('Br₂');
   });
 });

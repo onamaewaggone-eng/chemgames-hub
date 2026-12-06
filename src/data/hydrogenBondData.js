@@ -4,6 +4,8 @@
 // - Dữ liệu Hóa học thuần túy, tuyệt đối không chứa mã màu HEX hay class CSS/Tailwind.
 
 import { getBondOrder } from '../utils/helpers';
+import { buildOptimalLewisSolution } from '../utils/chemEngine';
+import { DATA_LEWIS } from './lewisData';
 
 export const HBOND_ACTIVE_ELEMENTS = ['F', 'O', 'N'];
 const HBOND_SET = new Set(HBOND_ACTIVE_ELEMENTS);
@@ -1605,3 +1607,556 @@ export const HBOND_PRESETS = [
     },
   },
 ];
+
+// ==================== 5. BỘ TRỘN & NHẬP NHANH HỖN HỢP CHẤT TỰ DO (SANDBOX TAB 3) ====================
+
+export const HBOND_MIX_QUICK_CHIPS = [
+  'H₂O',
+  'NH₃',
+  'HF',
+  'C₂H₅OH',
+  'CH₃OH',
+  'CH₃COOH',
+  'HCOOH',
+  'CH₃NH₂',
+  'CH₃OCH₃',
+  'H₂S',
+  'HCl',
+  'CH₄',
+];
+
+const SUB_MAP = {
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+  '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+};
+
+const DIGIT_TO_SUB = {
+  '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+  '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+};
+
+function normalizeFormulaKey(raw) {
+  return String(raw ?? '')
+    .trim()
+    .replace(/[₀-₉]/g, (c) => SUB_MAP[c] || c)
+    .replace(/[−–—]/g, '-')
+    .replace(/\s+/g, '');
+}
+
+function prettifyDisplayFormula(raw) {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return '';
+  return trimmed.replace(/([A-Za-z)\]])(\d+)/g, (_, p1, digits) => {
+    const sub = digits.replace(/\d/g, (d) => DIGIT_TO_SUB[d] || d);
+    return `${p1}${sub}`;
+  });
+}
+
+/**
+ * Tách chuỗi hỗn hợp tự do (hỗ trợ hệ số và dấu phân cách +, phẩy, chấm phẩy, ···):
+ * Ví dụ: "H2O + NH3 + HF", "2 H2O, C2H5OH", "CH3COOH + 2 H2O", "NH4+ + H2O".
+ */
+export function parseMixtureSpecs(rawInput, maxTotalMolecules = 12) {
+  const cleaned = String(rawInput ?? '')
+    .trim()
+    .replace(/···|\.\.\.|•/g, ',');
+
+  if (!cleaned) {
+    return {
+      ok: false,
+      error: 'Hãy nhập ít nhất 1 công thức phân tử (ví dụ: H2O + NH3 + HF hoặc 2 H2O, C2H5OH).',
+    };
+  }
+
+  // Bảo vệ dấu '+' của ion ở cuối cụm (như NH4+ + H2O) bằng cách tách ' + ' có khoảng trắng trước,
+  // sau đó tách dấu '+' nối liền trước hệ số/chữ cái hoa (như H2O+NH3).
+  const step1 = cleaned
+    .split(/[,;]+/)
+    .flatMap((part) => part.split(/\s+\+\s+/))
+    .flatMap((part) => part.split(/\+(?=\s*\d*\s*[A-Za-z(])/))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (step1.length === 0) {
+    return { ok: false, error: 'Không tìm thấy công thức hóa học hợp lệ trong ô nhập.' };
+  }
+
+  const specs = [];
+  let totalCount = 0;
+
+  for (const token of step1) {
+    const m = token.match(/^(\d+)\s*(.+)$/);
+    let qty = 1;
+    let formulaPart = token;
+    if (m) {
+      qty = parseInt(m[1], 10);
+      formulaPart = m[2].trim();
+    }
+    if (!Number.isInteger(qty) || qty < 1) {
+      return { ok: false, error: `Hệ số lượng chất trong "${token}" phải là số nguyên dương.` };
+    }
+    if (qty > maxTotalMolecules) {
+      return {
+        ok: false,
+        error: `Hệ số "${qty}" quá lớn — tối đa ${maxTotalMolecules} phân tử trên bảng vẽ để đảm bảo quan sát rõ ràng.`,
+      };
+    }
+    totalCount += qty;
+    if (totalCount > maxTotalMolecules) {
+      return {
+        ok: false,
+        error: `Tổng số phân tử (${totalCount}) vượt giới hạn ${maxTotalMolecules} phân tử/lần thả — hãy giảm hệ số để hình không bị chật!`,
+      };
+    }
+    specs.push({
+      qty,
+      rawFormula: formulaPart,
+      displayFormula: prettifyDisplayFormula(formulaPart),
+    });
+  }
+
+  return { ok: true, specs, totalCount };
+}
+
+// Mẫu cấu trúc nhóm chức chuẩn xác cho các phân tử hữu cơ & vô cơ phổ biến trong bài Liên kết Hydrogen
+function buildCuratedFunctionalTemplate(normKey) {
+  const upper = normKey.toUpperCase();
+
+  if (upper === 'H2O' || upper === 'HOH') {
+    return makeWaterMolecule('t', 0, 0, -44, 34, 44, 34);
+  }
+  if (upper === 'NH3') {
+    return makeAmmoniaMolecule('t', 0, 0);
+  }
+  if (upper === 'HF') {
+    return {
+      nodes: [
+        { id: 't_f', el: 'F', x: -30, y: 0, loneE: 6, charge: '' },
+        { id: 't_h', el: 'H', x: 30, y: 0, loneE: 0, charge: '' },
+      ],
+      edges: [{ id: 'e_t_1', from: 't_f', to: 't_h', type: 'single' }],
+    };
+  }
+  if (upper === 'HCL' || upper === 'HBR' || upper === 'HI') {
+    const hal = upper === 'HCL' ? 'Cl' : upper === 'HBR' ? 'Br' : 'I';
+    return {
+      nodes: [
+        { id: 't_h', el: 'H', x: -32, y: 0, loneE: 0, charge: '' },
+        { id: 't_x', el: hal, x: 32, y: 0, loneE: 6, charge: '' },
+      ],
+      edges: [{ id: 'e_t_1', from: 't_h', to: 't_x', type: 'single' }],
+    };
+  }
+  if (upper === 'H2S') {
+    return {
+      nodes: [
+        { id: 't_s', el: 'S', x: 0, y: -12, loneE: 4, charge: '' },
+        { id: 't_h1', el: 'H', x: -46, y: 26, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: 46, y: 26, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_1', from: 't_s', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_s', to: 't_h2', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'CH4') {
+    return HBOND_PRESETS.find((p) => p.id === 'hbond_ch4').singleUnit();
+  }
+  if (upper === 'C2H5OH' || upper === 'CH3CH2OH' || upper === 'C2H6O') {
+    return makeEthanolMolecule('t', -68, 0, false);
+  }
+  if (upper === 'CH3OH' || upper === 'CH4O') {
+    return {
+      nodes: [
+        { id: 't_c', el: 'C', x: -42, y: 0, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -92, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -42, y: -50, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -42, y: 50, loneE: 0, charge: '' },
+        { id: 't_o', el: 'O', x: 26, y: 0, loneE: 4, charge: '' },
+        { id: 't_ho', el: 'H', x: 76, y: -24, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_c', to: 't_h2', type: 'single' },
+        { id: 'e_t_3', from: 't_c', to: 't_h3', type: 'single' },
+        { id: 'e_t_co', from: 't_c', to: 't_o', type: 'single' },
+        { id: 'e_t_oh', from: 't_o', to: 't_ho', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'CH3COOH' || upper === 'CH3CO2H') {
+    return makeAceticAcidMolecule('t', true);
+  }
+  if (upper === 'HCOOH' || upper === 'HCO2H') {
+    return {
+      nodes: [
+        { id: 't_hc', el: 'H', x: -80, y: 0, loneE: 0, charge: '' },
+        { id: 't_c', el: 'C', x: -24, y: 0, loneE: 0, charge: '' },
+        { id: 't_odb', el: 'O', x: 24, y: -54, loneE: 4, charge: '' },
+        { id: 't_ooh', el: 'O', x: 24, y: 54, loneE: 4, charge: '' },
+        { id: 't_hoh', el: 'H', x: 84, y: 54, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_ch', from: 't_c', to: 't_hc', type: 'single' },
+        { id: 'e_t_cdb', from: 't_c', to: 't_odb', type: 'double' },
+        { id: 'e_t_co', from: 't_c', to: 't_ooh', type: 'single' },
+        { id: 'e_t_oh', from: 't_ooh', to: 't_hoh', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'CH3NH2') {
+    return {
+      nodes: [
+        { id: 't_c', el: 'C', x: -42, y: 0, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -92, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -42, y: -50, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -42, y: 50, loneE: 0, charge: '' },
+        { id: 't_n', el: 'N', x: 28, y: 0, loneE: 2, charge: '' },
+        { id: 't_hn1', el: 'H', x: 74, y: -36, loneE: 0, charge: '' },
+        { id: 't_hn2', el: 'H', x: 74, y: 36, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_c', to: 't_h2', type: 'single' },
+        { id: 'e_t_3', from: 't_c', to: 't_h3', type: 'single' },
+        { id: 'e_t_cn', from: 't_c', to: 't_n', type: 'single' },
+        { id: 'e_t_nh1', from: 't_n', to: 't_hn1', type: 'single' },
+        { id: 'e_t_nh2', from: 't_n', to: 't_hn2', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'CH3OCH3') {
+    return {
+      nodes: [
+        { id: 't_c1', el: 'C', x: -64, y: 16, loneE: 0, charge: '' },
+        { id: 't_h1a', el: 'H', x: -114, y: 16, loneE: 0, charge: '' },
+        { id: 't_h1b', el: 'H', x: -64, y: -34, loneE: 0, charge: '' },
+        { id: 't_h1c', el: 'H', x: -64, y: 66, loneE: 0, charge: '' },
+        { id: 't_o', el: 'O', x: 0, y: -16, loneE: 4, charge: '' },
+        { id: 't_c2', el: 'C', x: 64, y: 16, loneE: 0, charge: '' },
+        { id: 't_h2a', el: 'H', x: 114, y: 16, loneE: 0, charge: '' },
+        { id: 't_h2b', el: 'H', x: 64, y: -34, loneE: 0, charge: '' },
+        { id: 't_h2c', el: 'H', x: 64, y: 66, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_oc1', from: 't_o', to: 't_c1', type: 'single' },
+        { id: 'e_t_oc2', from: 't_o', to: 't_c2', type: 'single' },
+        { id: 'e_t_1a', from: 't_c1', to: 't_h1a', type: 'single' },
+        { id: 'e_t_1b', from: 't_c1', to: 't_h1b', type: 'single' },
+        { id: 'e_t_1c', from: 't_c1', to: 't_h1c', type: 'single' },
+        { id: 'e_t_2a', from: 't_c2', to: 't_h2a', type: 'single' },
+        { id: 'e_t_2b', from: 't_c2', to: 't_h2b', type: 'single' },
+        { id: 'e_t_2c', from: 't_c2', to: 't_h2c', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'CH3CHO') {
+    return {
+      nodes: [
+        { id: 't_c1', el: 'C', x: -48, y: 12, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -98, y: 12, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -48, y: -38, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -48, y: 62, loneE: 0, charge: '' },
+        { id: 't_c2', el: 'C', x: 22, y: 12, loneE: 0, charge: '' },
+        { id: 't_o', el: 'O', x: 64, y: -40, loneE: 4, charge: '' },
+        { id: 't_hc', el: 'H', x: 68, y: 52, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_cc', from: 't_c1', to: 't_c2', type: 'single' },
+        { id: 'e_t_1', from: 't_c1', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_c1', to: 't_h2', type: 'single' },
+        { id: 'e_t_3', from: 't_c1', to: 't_h3', type: 'single' },
+        { id: 'e_t_co', from: 't_c2', to: 't_o', type: 'double' },
+        { id: 'e_t_ch', from: 't_c2', to: 't_hc', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'CH3F') {
+    return {
+      nodes: [
+        { id: 't_c', el: 'C', x: -18, y: 0, loneE: 0, charge: '' },
+        { id: 't_f', el: 'F', x: 46, y: 0, loneE: 6, charge: '' },
+        { id: 't_h1', el: 'H', x: -68, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -18, y: -50, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -18, y: 50, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_cf', from: 't_c', to: 't_f', type: 'single' },
+        { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_c', to: 't_h2', type: 'single' },
+        { id: 'e_t_3', from: 't_c', to: 't_h3', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'HOCH2CH2OH' || upper === 'C2H4(OH)2') {
+    return {
+      nodes: [
+        { id: 't_ho1', el: 'H', x: -124, y: -30, loneE: 0, charge: '' },
+        { id: 't_o1', el: 'O', x: -82, y: 0, loneE: 4, charge: '' },
+        { id: 't_c1', el: 'C', x: -26, y: 0, loneE: 0, charge: '' },
+        { id: 't_h1a', el: 'H', x: -26, y: -48, loneE: 0, charge: '' },
+        { id: 't_h1b', el: 'H', x: -26, y: 48, loneE: 0, charge: '' },
+        { id: 't_c2', el: 'C', x: 34, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2a', el: 'H', x: 34, y: -48, loneE: 0, charge: '' },
+        { id: 't_h2b', el: 'H', x: 34, y: 48, loneE: 0, charge: '' },
+        { id: 't_o2', el: 'O', x: 90, y: 0, loneE: 4, charge: '' },
+        { id: 't_ho2', el: 'H', x: 132, y: -30, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_oh1', from: 't_o1', to: 't_ho1', type: 'single' },
+        { id: 'e_t_co1', from: 't_c1', to: 't_o1', type: 'single' },
+        { id: 'e_t_cc', from: 't_c1', to: 't_c2', type: 'single' },
+        { id: 'e_t_1a', from: 't_c1', to: 't_h1a', type: 'single' },
+        { id: 'e_t_1b', from: 't_c1', to: 't_h1b', type: 'single' },
+        { id: 'e_t_2a', from: 't_c2', to: 't_h2a', type: 'single' },
+        { id: 'e_t_2b', from: 't_c2', to: 't_h2b', type: 'single' },
+        { id: 'e_t_co2', from: 't_c2', to: 't_o2', type: 'single' },
+        { id: 'e_t_oh2', from: 't_o2', to: 't_ho2', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'O-NITROPHENOL' || upper === 'O-O2NC6H4OH') {
+    return HBOND_PRESETS.find((p) => p.id === 'hbond_onitrophenol').scaffold();
+  }
+  if (upper === 'SALICYLICACID' || upper === 'O-HOC6H4COOH') {
+    return HBOND_PRESETS.find((p) => p.id === 'hbond_salicylic').scaffold();
+  }
+
+  return null;
+}
+
+/**
+ * Sinh cấu trúc Lewis chuẩn (có đủ liên kết CHT và cặp electron riêng) cho 1 phân tử bất kỳ.
+ * Tái sử dụng 3 tầng: (1) Mẫu nhóm chức hữu cơ/phổ biến -> (2) Ngân hàng DATA_LEWIS -> (3) buildOptimalLewisSolution của Tab 1.
+ */
+export function buildSingleMoleculeForHBond(rawFormula, uidPrefix = 'mix_0') {
+  const normKey = normalizeFormulaKey(rawFormula);
+  if (!normKey) {
+    return { ok: false, error: 'Công thức rỗng.' };
+  }
+
+  let rawStruct = buildCuratedFunctionalTemplate(normKey);
+  let displayFormula = prettifyDisplayFormula(rawFormula);
+
+  // Tầng 2: Tra cứu ngân hàng 57 chất DATA_LEWIS
+  if (!rawStruct) {
+    const matchedLewis = DATA_LEWIS.find(
+      (it) => !it.isIonic && !it.isSalt && normalizeFormulaKey(it.formula).toUpperCase() === normKey.toUpperCase(),
+    );
+    if (matchedLewis) {
+      rawStruct = matchedLewis.sample();
+      displayFormula = matchedLewis.formula;
+    }
+  }
+
+  // Tầng 3: Tái sử dụng bộ sinh cấu trúc Lewis tự động của Tab 1 (chemEngine)
+  if (!rawStruct) {
+    const engineRes = buildOptimalLewisSolution(rawFormula);
+    if (!engineRes.ok) {
+      return {
+        ok: false,
+        error: `Không dựng được công thức "${rawFormula}": ${engineRes.error || 'công thức chưa hợp lệ.'}`,
+      };
+    }
+    rawStruct = { nodes: engineRes.nodes, edges: engineRes.edges };
+    displayFormula = engineRes.formula || displayFormula;
+  }
+
+  // Chuẩn hóa tâm về (0, 0), co khoảng cách nhẹ nếu phân tử lớn và cấp ID duy nhất
+  const xs = rawStruct.nodes.map((n) => n.x);
+  const ys = rawStruct.nodes.map((n) => n.y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const rawSpan = Math.max(maxX - minX, maxY - minY);
+  const compactScale = rawSpan > 170 ? Math.max(0.76, 170 / rawSpan) : 1;
+
+  const idMap = new Map();
+  const centeredNodes = rawStruct.nodes.map((n, idx) => {
+    const nid = `${uidPrefix}_n${idx}`;
+    idMap.set(n.id, nid);
+    return {
+      ...n,
+      id: nid,
+      x: Math.round((n.x - cx) * compactScale * 10) / 10,
+      y: Math.round((n.y - cy) * compactScale * 10) / 10,
+      loneE: typeof n.loneE === 'number' ? n.loneE : 0,
+      charge: n.charge || '',
+    };
+  });
+
+  const remappedEdges = (rawStruct.edges || [])
+    .filter((e) => e.type !== 'hbond' && idMap.has(e.from) && idMap.has(e.to))
+    .map((e, idx) => ({
+      ...e,
+      id: `${uidPrefix}_e${idx}`,
+      from: idMap.get(e.from),
+      to: idMap.get(e.to),
+    }));
+
+  // Đảm bảo điền đủ loneE hiệu dụng cho mọi nguyên tử
+  const finalNodes = centeredNodes.map((n) => ({
+    ...n,
+    loneE: getEffectiveLoneElectrons(n, remappedEdges, true),
+  }));
+
+  const fxs = finalNodes.map((n) => n.x);
+  const fys = finalNodes.map((n) => n.y);
+  const width = Math.max(76, Math.max(...fxs) - Math.min(...fxs) + 56);
+  const height = Math.max(76, Math.max(...fys) - Math.min(...fys) + 56);
+
+  return {
+    ok: true,
+    formula: displayFormula,
+    nodes: finalNodes,
+    edges: remappedEdges,
+    width,
+    height,
+  };
+}
+
+/**
+ * Dựng đồng thời nhiều phân tử từ chuỗi hỗn hợp tự do và xếp gọn gàng không đè lên nhau:
+ * - mode === 'replace': Xóa bảng cũ, xếp lưới / vòng tròn căn giữa Canvas.
+ * - mode === 'append': Giữ nguyên các phân tử hiện có, đặt các phân tử mới vào vùng trống bên cạnh.
+ */
+export function buildHBondMixtureScene(
+  rawInput,
+  {
+    mode = 'replace',
+    existingNodes = [],
+    existingEdges = [],
+    canvasWidth = 760,
+    canvasHeight = 455,
+  } = {},
+) {
+  const parsed = parseMixtureSpecs(rawInput, 12);
+  if (!parsed.ok) return parsed;
+
+  const stamp = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+  const builtUnits = [];
+  const labelParts = [];
+
+  let unitSeq = 0;
+  for (const spec of parsed.specs) {
+    let formulaDisplay = spec.displayFormula;
+    for (let k = 0; k < spec.qty; k++) {
+      const unit = buildSingleMoleculeForHBond(spec.rawFormula, `mx_${stamp}_${unitSeq++}`);
+      if (!unit.ok) return unit;
+      formulaDisplay = unit.formula;
+      builtUnits.push(unit);
+    }
+    labelParts.push(spec.qty > 1 ? `${spec.qty} ${formulaDisplay}` : formulaDisplay);
+  }
+
+  const count = builtUnits.length;
+  const placedNodes = [];
+  const placedEdges = [];
+  const addedNodeIds = [];
+
+  const isAppendWithExisting = mode === 'append' && Array.isArray(existingNodes) && existingNodes.length > 0;
+
+  if (!isAppendWithExisting) {
+    // Chế độ Thả mới (hoặc bảng đang trống): xếp vòng tròn nếu >= 4 phân tử nhỏ, hoặc xếp lưới cân đối giữa bảng
+    const maxUnitW = Math.max(...builtUnits.map((u) => u.width));
+    const maxUnitH = Math.max(...builtUnits.map((u) => u.height));
+    const centerCanvasX = canvasWidth / 2;
+    const centerCanvasY = canvasHeight / 2;
+
+    if (count >= 4 && count <= 6 && maxUnitW <= 165 && maxUnitH <= 165) {
+      // Xếp 1 phân tử ở tâm + các phân tử còn lại bao quanh theo vòng tròn để dễ nối mạng lưới LK Hydrogen
+      const outerCount = count - 1;
+      const radiusX = Math.min(245, Math.max(155, maxUnitW + 48));
+      const radiusY = Math.min(155, Math.max(125, maxUnitH + 34));
+
+      builtUnits.forEach((u, idx) => {
+        const tx =
+          idx === 0
+            ? centerCanvasX
+            : centerCanvasX + Math.cos((-Math.PI / 2) + (idx - 1) * ((Math.PI * 2) / outerCount)) * radiusX;
+        const ty =
+          idx === 0
+            ? centerCanvasY
+            : centerCanvasY + Math.sin((-Math.PI / 2) + (idx - 1) * ((Math.PI * 2) / outerCount)) * radiusY;
+
+        u.nodes.forEach((n) => {
+          const placed = { ...n, x: Math.round((n.x + tx) * 10) / 10, y: Math.round((n.y + ty) * 10) / 10 };
+          placedNodes.push(placed);
+          addedNodeIds.push(placed.id);
+        });
+        placedEdges.push(...u.edges);
+      });
+    } else {
+      const cols = count <= 3 ? count : Math.ceil(Math.sqrt(count * 1.35));
+      const rows = Math.ceil(count / cols);
+      const cellW = maxUnitW + 46;
+      const cellH = maxUnitH + 42;
+      const totalGridW = cols * cellW;
+      const totalGridH = rows * cellH;
+      const startX = centerCanvasX - totalGridW / 2 + cellW / 2;
+      const startY = centerCanvasY - totalGridH / 2 + cellH / 2;
+
+      builtUnits.forEach((u, idx) => {
+        const c = idx % cols;
+        const r = Math.floor(idx / cols);
+        const tx = startX + c * cellW;
+        const ty = startY + r * cellH;
+        u.nodes.forEach((n) => {
+          const placed = { ...n, x: Math.round((n.x + tx) * 10) / 10, y: Math.round((n.y + ty) * 10) / 10 };
+          placedNodes.push(placed);
+          addedNodeIds.push(placed.id);
+        });
+        placedEdges.push(...u.edges);
+      });
+    }
+
+    return {
+      ok: true,
+      nodes: placedNodes,
+      edges: placedEdges,
+      addedNodeIds,
+      summaryLabel: labelParts.join(' + '),
+      totalAdded: count,
+    };
+  }
+
+  // Chế độ "+ Thêm vào bảng hiện tại": đặt gọn vào vùng trống bên phải các phân tử đang có
+  const exXs = existingNodes.map((n) => n.x);
+  const exYs = existingNodes.map((n) => n.y);
+  const exMaxX = Math.max(...exXs);
+  const exCenterY = (Math.min(...exYs) + Math.max(...exYs)) / 2;
+
+  const cols = count === 1 ? 1 : count <= 4 ? 2 : Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / cols);
+  const cellW = Math.max(...builtUnits.map((u) => u.width)) + 44;
+  const cellH = Math.max(...builtUnits.map((u) => u.height)) + 38;
+  const startX = exMaxX + 75 + cellW / 2;
+  const startY = exCenterY - ((rows - 1) * cellH) / 2;
+
+  builtUnits.forEach((u, idx) => {
+    const c = idx % cols;
+    const r = Math.floor(idx / cols);
+    const tx = startX + c * cellW;
+    const ty = startY + r * cellH;
+    u.nodes.forEach((n) => {
+      const placed = { ...n, x: Math.round((n.x + tx) * 10) / 10, y: Math.round((n.y + ty) * 10) / 10 };
+      placedNodes.push(placed);
+      addedNodeIds.push(placed.id);
+    });
+    placedEdges.push(...u.edges);
+  });
+
+  return {
+    ok: true,
+    nodes: [...existingNodes, ...placedNodes],
+    edges: [...existingEdges, ...placedEdges],
+    addedNodeIds,
+    summaryLabel: labelParts.join(' + '),
+    totalAdded: count,
+  };
+}
+
