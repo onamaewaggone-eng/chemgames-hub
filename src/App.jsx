@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef, Suspense, laz
 import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
-  Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool, Zap, FlaskConical,
+  Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool, Zap, FlaskConical, Layers,
 } from './components/Icons';
 import {
   ALL_DATA,
@@ -50,6 +50,7 @@ import {
   clearActiveRoomCode,
   formatLiveSyncStatusBadge,
 } from './utils/liveRoomSync';
+import { getChem3DModelById } from './data/chem3dCatalog';
 import ErrorBoundary from './components/ErrorBoundary';
 import AccessGate from './components/AccessGate';
 import SessionRecapModal, { recordSessionMistake } from './components/SessionRecapModal';
@@ -60,6 +61,7 @@ import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems, useA
 
 const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'));
 const ChemToolkitModal = lazy(() => import('./components/ChemToolkitModal'));
+const Chem3DViewerModal = lazy(() => import('./components/Chem3DViewerModal'));
 const ChemAnnotateOverlay = lazy(() => import('./components/ChemAnnotateOverlay'));
 
 // Lazy load 16 trò chơi để giảm kích thước bundle khởi đầu
@@ -226,6 +228,11 @@ function AppShell({
   const [guideOpen, setGuideOpen] = useState(false);
   const [periodicTableOpen, setPeriodicTableOpen] = useState(false);
   const [toolkitOpen, setToolkitOpen] = useState(false);
+  const [chem3dOpen, setChem3dOpen] = useState(false);
+  const [chem3dLibraryMode, setChem3dLibraryMode] = useState(false);
+  const [active3DModel, setActive3DModel] = useState(null);
+  const [externalChem3DState, setExternalChem3DState] = useState(null);
+  const [syncedStepReveal, setSyncedStepReveal] = useState(null);
   const [backupOpen, setBackupOpen] = useState(false);
 
   // Chế độ Thử thách Tốc độ (60s / 90s)
@@ -845,6 +852,22 @@ function AppShell({
           });
         }
       },
+      onChem3DSync: (pkt) => {
+        if (disposed || accessState.isTeacher || !followTeacherNavRef.current) return;
+        if (!pkt?.open) {
+          setChem3dOpen(false);
+          return;
+        }
+        const found = pkt.modelId ? getChem3DModelById(pkt.modelId) : null;
+        if (found) setActive3DModel(found);
+        setChem3dLibraryMode(false);
+        setChem3dOpen(true);
+        setExternalChem3DState({ ...pkt, _rx: Date.now() });
+      },
+      onRevealSync: (pkt) => {
+        if (disposed || accessState.isTeacher || !pkt) return;
+        setSyncedStepReveal({ ...pkt, _rx: Date.now() });
+      },
       onHelloPeer: () => {
         if (disposed || !accessState.isTeacher) return;
         if (followTeacherNavRef.current) {
@@ -914,6 +937,30 @@ function AppShell({
     playSound('click', soundEnabled);
   };
 
+  const handleOpenChem3DFromQuestion = useCallback((modelObj) => {
+    if (!modelObj) return;
+    setActive3DModel(modelObj);
+    setChem3dLibraryMode(false);
+    setChem3dOpen(true);
+    playSound('click', soundEnabled);
+    if (accessState.isTeacher) {
+      liveSessionRef.current?.sendChem3D(
+        { modelId: modelObj.id, open: true, fullscreen: false },
+        { immediate: true },
+      );
+    }
+  }, [accessState.isTeacher, soundEnabled]);
+
+  const handleStepRevealChange = useCallback((revealPayload) => {
+    if (!accessState.isTeacher || !revealPayload) return;
+    liveSessionRef.current?.sendReveal(revealPayload);
+  }, [accessState.isTeacher]);
+
+  const handleChem3DSyncChange = useCallback((state3d, immediate = false) => {
+    if (!accessState.isTeacher) return;
+    liveSessionRef.current?.sendChem3D(state3d, { immediate });
+  }, [accessState.isTeacher]);
+
   const handleLogout = () => {
     handleCloseLiveRoom();
     setTeacherMode(false);
@@ -923,6 +970,8 @@ function AppShell({
     setStudentHandRaised(false);
     setRaisedHandAlert(null);
     setSyncedQuestionTarget(null);
+    setSyncedStepReveal(null);
+    setChem3dOpen(false);
     setSharePopoverOpen(false);
     setActiveGame('home');
     setGradeFilter('all');
@@ -933,6 +982,7 @@ function AppShell({
     setWorksheetOpen(false);
     setGuideOpen(false);
     setPeriodicTableOpen(false);
+    setToolkitOpen(false);
     setBackupOpen(false);
     setAccessState(exitAccessSession());
     playSound('click', soundEnabled);
@@ -944,11 +994,27 @@ function AppShell({
       sessionStartMs,
       gradeFilter,
       activeGame,
+      isTeacher: Boolean(accessState.isTeacher),
       syncedQuestionTarget,
+      syncedStepReveal,
       onActivateRoomCode: handleActivateRoomCode,
+      onOpenChem3D: handleOpenChem3DFromQuestion,
+      onStepRevealChange: handleStepRevealChange,
       liveSyncBadge: liveSyncStatus.label,
     }),
-    [sessionStats, sessionStartMs, gradeFilter, activeGame, syncedQuestionTarget, handleActivateRoomCode, liveSyncStatus.label],
+    [
+      sessionStats,
+      sessionStartMs,
+      gradeFilter,
+      activeGame,
+      accessState.isTeacher,
+      syncedQuestionTarget,
+      syncedStepReveal,
+      handleActivateRoomCode,
+      handleOpenChem3DFromQuestion,
+      handleStepRevealChange,
+      liveSyncStatus.label,
+    ],
   );
 
   if (accessState.isLocked) {
@@ -1354,6 +1420,22 @@ function AppShell({
             >
               <FlaskConical className="w-3.5 h-3.5 text-[#E84A27] shrink-0" />
               <span className="hidden sm:inline">Công cụ Hóa</span>
+            </button>
+
+            {/* Nút mở nhanh Thư viện Mô hình 3D & Thí nghiệm (Lớp 8–12) */}
+            <button
+              type="button"
+              data-testid="open-chem3d-library-btn"
+              onClick={() => {
+                setChem3dLibraryMode(true);
+                setChem3dOpen(true);
+                playSound('click', soundEnabled);
+              }}
+              className="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[#1B263B] text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+              title="Mở Thư viện 3D & Thí nghiệm tương tác phủ toàn bộ lớp 8–12 (Liên kết, Lai hóa, Hữu cơ CPK, Phức chất, Pin điện)"
+            >
+              <Layers className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+              <span className="hidden sm:inline">🧊 Thư viện 3D (8–12)</span>
             </button>
 
             {/* Nút bật/tắt Teacher Mode (ẩn khi học sinh mở link giao bài, mã lớp hoặc khách xem thử) */}
@@ -2080,6 +2162,26 @@ function AppShell({
         </footer>
       </div>
     </div>
+
+    {/* Mô hình 3D & Thí nghiệm tương tác (z-[38] nằm dưới Bút giảng bài & Laser z-40 để chỉ trực tiếp lên mô hình) */}
+    {chem3dOpen && (
+      <Suspense fallback={null}>
+        <Chem3DViewerModal
+          open={chem3dOpen}
+          model={active3DModel}
+          libraryMode={chem3dLibraryMode}
+          initialGrade={gradeFilter}
+          externalSyncState={externalChem3DState}
+          onSyncStateChange={handleChem3DSyncChange}
+          onClose={() => {
+            setChem3dOpen(false);
+            if (accessState.isTeacher) {
+              liveSessionRef.current?.sendChem3D({ open: false }, { immediate: true });
+            }
+          }}
+        />
+      </Suspense>
+    )}
 
     {/* Lớp phủ Bút vẽ & Laser Pointer toàn màn hình ứng dụng (trên Sidebar/Header z-30, dưới các Modal z-50) */}
     <Suspense fallback={null}>

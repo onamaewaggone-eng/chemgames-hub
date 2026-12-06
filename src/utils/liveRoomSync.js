@@ -212,6 +212,64 @@ export function buildNavSyncPacket({
   };
 }
 
+/**
+ * Đóng gói góc xoay 3D (rotX, rotY, rotZ, zoom), thanh trượt biến hình & nhóm chức tô sáng qua P2P.
+ */
+export function buildChem3DSyncPacket({
+  modelId = '',
+  open = true,
+  fullscreen = false,
+  rotX = 0.38,
+  rotY = -0.52,
+  rotZ = 0,
+  zoom = 1,
+  sliderVal = 85,
+  secondSliderVal = 50,
+  activeGroupId = null,
+  selectedAtomIdx = null,
+  sentAt = Date.now(),
+} = {}) {
+  const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+  return {
+    kind: 'chem3d',
+    modelId: String(modelId || ''),
+    open: Boolean(open),
+    fullscreen: Boolean(fullscreen),
+    rotX: round3(rotX),
+    rotY: round3(rotY),
+    rotZ: round3(rotZ),
+    zoom: Math.max(0.45, Math.min(2.6, round3(zoom || 1))),
+    sliderVal: Math.max(0, Math.min(100, Math.round(Number(sliderVal) ?? 85))),
+    secondSliderVal: Math.max(0, Math.min(100, Math.round(Number(secondSliderVal) ?? 50))),
+    activeGroupId: activeGroupId ? String(activeGroupId) : null,
+    selectedAtomIdx: Number.isInteger(selectedAtomIdx) ? selectedAtomIdx : null,
+    sentAt: Number(sentAt) || Date.now(),
+  };
+}
+
+/**
+ * Đóng gói trạng thái "Trình chiếu Từng Bước Giải (Step 1 -> 2 -> 3)" cho buổi dạy 1-1.
+ */
+export function buildRevealSyncPacket({
+  active = false,
+  step = 1,
+  questionId = null,
+  open3d = false,
+  modelId = null,
+  sentAt = Date.now(),
+} = {}) {
+  const safeStep = Math.max(1, Math.min(3, Math.floor(Number(step) || 1)));
+  return {
+    kind: 'reveal',
+    active: Boolean(active),
+    step: safeStep,
+    questionId: questionId ? String(questionId) : null,
+    open3d: Boolean(open3d),
+    modelId: modelId ? String(modelId) : null,
+    sentAt: Number(sentAt) || Date.now(),
+  };
+}
+
 function resolveMakeAction(room, namespace) {
   const act = room?.makeAction?.(namespace);
   if (!act) return null;
@@ -239,6 +297,8 @@ function createOfflineController(roomCode, role, onStatusChange) {
     role,
     sendAnnotate: () => false,
     sendNavigation: () => false,
+    sendChem3D: () => false,
+    sendReveal: () => false,
     getStatus: () => statusObj,
     close: () => {},
   };
@@ -254,6 +314,8 @@ export async function createLiveRoomSession({
   onStatusChange,
   onAnnotateEvent,
   onNavigationSync,
+  onChem3DSync,
+  onRevealSync,
   onHelloPeer,
   joinRoomImpl = null,
   throttleMs = LASER_THROTTLE_MS,
@@ -339,6 +401,12 @@ export async function createLiveRoomSession({
     nowProvider,
   );
 
+  const throttledChem3DSend = createLaserThrottle(
+    (packet) => safeSend(packet),
+    45,
+    nowProvider,
+  );
+
   const unsubError = room.onError?.(() => {
     // Giữ trạng thái an toàn khi một relay công cộng tạm ngắt
   });
@@ -355,6 +423,14 @@ export async function createLiveRoomSession({
     }
     if (packet.kind === 'nav') {
       onNavigationSync?.(packet, ctx);
+      return;
+    }
+    if (packet.kind === 'chem3d') {
+      onChem3DSync?.(packet, ctx);
+      return;
+    }
+    if (packet.kind === 'reveal') {
+      onRevealSync?.(packet, ctx);
     }
   });
 
@@ -399,11 +475,33 @@ export async function createLiveRoomSession({
       });
       return safeSend(packet);
     },
+    sendChem3D: (state3d, { immediate = false } = {}) => {
+      if (closed) return false;
+      const packet = buildChem3DSyncPacket({
+        ...state3d,
+        sentAt: nowProvider(),
+      });
+      if (immediate || !packet.open) {
+        throttledChem3DSend.cancel();
+        return safeSend(packet);
+      }
+      throttledChem3DSend(packet);
+      return true;
+    },
+    sendReveal: (revealState) => {
+      if (closed) return false;
+      const packet = buildRevealSyncPacket({
+        ...revealState,
+        sentAt: nowProvider(),
+      });
+      return safeSend(packet);
+    },
     getStatus,
     close: () => {
       if (closed) return;
       closed = true;
       throttledLaserSend.cancel();
+      throttledChem3DSend.cancel();
       try { unsubMsg?.(); } catch { /* ignore */ }
       try { unsubJoin?.(); } catch { /* ignore */ }
       try { unsubLeave?.(); } catch { /* ignore */ }

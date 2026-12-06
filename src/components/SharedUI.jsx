@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb, Copy, Check, ClipboardList,
+  Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb, Copy, Check, ClipboardList, Eye, Layers,
 } from './Icons';
 import { getChapterLabel, renderHintSteps } from '../utils/helpers';
 import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
@@ -8,6 +8,8 @@ import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
 import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
 import { parseClassLeaderboardText } from '../utils/speedrunScore';
 import { persistActiveRoomCode } from '../utils/liveRoomSync';
+import { resolveItem3DModel } from '../utils/chem3dMapper';
+import { extractStepByStepReveal } from '../utils/chem3dEngine';
 import { useReportActiveQuestionId, useTeacherSessionInfo } from '../utils/worksheetContext';
 
 export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
@@ -19,9 +21,27 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
   const [copiedTarget, setCopiedTarget] = useState('');
   const [csvFeedback, setCsvFeedback] = useState(false);
   const [studentNameInput, setStudentNameInput] = useState('');
+  const [localRevealOpen, setLocalRevealOpen] = useState(false);
+  const [localRevealStep, setLocalRevealStep] = useState(1);
 
   const teacherSession = useTeacherSessionInfo();
   useReportActiveQuestionId(currentItem?.id || null);
+
+  const matched3DModel = useMemo(() => resolveItem3DModel(currentItem), [currentItem]);
+  const revealContent = useMemo(() => extractStepByStepReveal(currentItem), [currentItem]);
+
+  // Sang câu mới tự động quay về Bước 1 để không lộ đáp án câu tiếp theo khi đang trình chiếu 1-1
+  useEffect(() => {
+    if (!localRevealOpen) return;
+    setLocalRevealStep(1);
+    teacherSession?.onStepRevealChange?.({
+      active: true,
+      step: 1,
+      questionId: currentItem?.id || null,
+      open3d: false,
+      modelId: matched3DModel?.id || null,
+    });
+  }, [currentItem?.id]);
 
   // Tự động đồng bộ câu hỏi trên máy Học sinh khi nhận gói syncNavigation từ Giáo viên (qua WebRTC P2P)
   const lastNavSeqRef = useRef(0);
@@ -86,7 +106,47 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
     [leaderboardPaste],
   );
 
-  if (!enabled || !currentItem) return null;
+  if (!currentItem) return null;
+
+  const canControlReveal = Boolean(enabled || teacherSession?.isTeacher);
+  const remoteReveal = teacherSession?.syncedStepReveal;
+  const isRemoteRevealActive = Boolean(
+    !canControlReveal &&
+      remoteReveal?.active &&
+      (!remoteReveal.questionId || remoteReveal.questionId === currentItem.id),
+  );
+  const showRevealPanel = canControlReveal ? localRevealOpen : isRemoteRevealActive;
+  const activeRevealStep = canControlReveal ? localRevealStep : (remoteReveal?.step || 1);
+
+  const handleOpen3DForQuestion = () => {
+    if (!matched3DModel) return;
+    teacherSession?.onOpenChem3D?.(matched3DModel);
+  };
+
+  const handleToggleStepReveal = () => {
+    const nextOpen = !localRevealOpen;
+    setLocalRevealOpen(nextOpen);
+    setLocalRevealStep(1);
+    teacherSession?.onStepRevealChange?.({
+      active: nextOpen,
+      step: 1,
+      questionId: currentItem.id || null,
+      open3d: false,
+      modelId: matched3DModel?.id || null,
+    });
+  };
+
+  const handleSelectRevealStep = (stepNum) => {
+    if (!canControlReveal) return;
+    setLocalRevealStep(stepNum);
+    teacherSession?.onStepRevealChange?.({
+      active: true,
+      step: stepNum,
+      questionId: currentItem.id || null,
+      open3d: false,
+      modelId: matched3DModel?.id || null,
+    });
+  };
 
   const toggleRoomChapter = (chId) => {
     setRoomChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
@@ -127,6 +187,149 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
   };
 
   return (
+    <div className="space-y-2.5">
+      {/* Thanh công cụ Minh họa 3D tự động (phủ 100% học liệu cho cả HS & GV) + Trình chiếu từng bước */}
+      {matched3DModel && (
+        <div
+          data-testid="question-chem3d-bar"
+          className="bg-white border border-sky-200 rounded-2xl px-3.5 py-2 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <button
+            type="button"
+            data-testid="open-chem3d-inline-btn"
+            onClick={handleOpen3DForQuestion}
+            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#1B263B] to-slate-800 hover:from-[#E84A27] hover:to-orange-600 text-white font-extrabold cursor-pointer flex items-center gap-1.5 transition shadow-xs max-w-full"
+            title="Mở mô hình 3D xoay 360° hoặc mô phỏng thí nghiệm tương ứng với câu hỏi này"
+          >
+            <Layers className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span className="truncate">🧊 Minh họa 3D: {matched3DModel.title}</span>
+          </button>
+
+          {canControlReveal && (
+            <button
+              type="button"
+              data-testid="toggle-step-reveal-btn"
+              onClick={handleToggleStepReveal}
+              className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
+                localRevealOpen
+                  ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                  : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-200'
+              }`}
+              title="Bật chế độ Trình chiếu từng bước (Bước 1 -> Bước 2 -> Bước 3) đồng bộ sang màn hình học sinh"
+            >
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+              <span>👁️ Trình chiếu từng bước</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Khung Trình chiếu Từng Bước Giải (1-1 Step-by-Step Reveal đồng bộ qua WebRTC P2P) */}
+      {showRevealPanel && (
+        <div
+          data-testid="step-by-step-reveal-panel"
+          className="bg-gradient-to-br from-slate-900 to-[#1B263B] text-white rounded-2xl p-4 border-2 border-indigo-400/60 shadow-md space-y-3 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/15">
+            <div className="font-black text-amber-300 flex items-center gap-1.5">
+              <span>👁️ TRÌNH CHIẾU BÀI GIẢNG TỪNG BƯỚC</span>
+              <span className="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px]">
+                Bước {activeRevealStep}/3
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { step: 1, label: 'Bước 1: Đề bài & Mô hình' },
+                { step: 2, label: 'Bước 2: Gợi ý & Phương trình' },
+                { step: 3, label: 'Bước 3: Chốt đáp án & Bản chất' },
+              ].map((st) => (
+                <button
+                  key={st.step}
+                  type="button"
+                  data-testid={`reveal-step-${st.step}-btn`}
+                  disabled={!canControlReveal}
+                  onClick={() => handleSelectRevealStep(st.step)}
+                  className={`px-2.5 py-1 rounded-xl font-extrabold transition ${
+                    activeRevealStep === st.step
+                      ? 'bg-amber-400 text-[#1B263B]'
+                      : canControlReveal
+                        ? 'bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer'
+                        : 'bg-white/5 text-slate-400 cursor-default'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeRevealStep === 1 && (
+            <div data-testid="reveal-step-1-content" className="space-y-2">
+              <div className="bg-white/10 rounded-xl p-3 text-slate-100 leading-relaxed font-semibold">
+                <span className="text-amber-300 font-extrabold">Trọng tâm câu hỏi: </span>
+                {revealContent.step1Prompt}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-sky-200">
+                <span>🔒 Đang ẩn gợi ý & đáp án để gợi mở tư duy bằng Laser + Mô hình 3D trực quan.</span>
+                {matched3DModel && (
+                  <button
+                    type="button"
+                    onClick={handleOpen3DForQuestion}
+                    className="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer"
+                  >
+                    🧊 Mở mô hình 3D ngay
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeRevealStep === 2 && (
+            <div data-testid="reveal-step-2-content" className="space-y-2">
+              {revealContent.step2Equation && (
+                <div className="bg-indigo-950/80 border border-indigo-400/40 rounded-xl p-2.5 font-mono font-extrabold text-amber-300">
+                  Phương trình / Hệ cân bằng: {revealContent.step2Equation}
+                </div>
+              )}
+              <div className="bg-white/10 rounded-xl p-3 space-y-1.5">
+                <div className="font-extrabold text-indigo-200">Hướng dẫn phân tích & Bảo toàn từng bước:</div>
+                {revealContent.step2Hints.length > 0 ? (
+                  <ol className="list-decimal list-inside space-y-1 text-slate-100 leading-relaxed">
+                    {revealContent.step2Hints.map((h, idx) => (
+                      <li key={idx}>{h}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="text-slate-200">Xác định chất tham gia, điều kiện phản ứng và bảo toàn nguyên tố / electron.</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeRevealStep === 3 && (
+            <div data-testid="reveal-step-3-content" className="space-y-2">
+              <div className="bg-emerald-500/20 border border-emerald-400 rounded-xl p-3">
+                <div className="text-[11px] uppercase font-extrabold text-emerald-300">✅ Đáp án chuẩn xác</div>
+                <div className="text-sm sm:text-base font-black text-white mt-0.5">
+                  {revealContent.step3Answer}
+                </div>
+              </div>
+              {revealContent.step3Core && (
+                <div className="bg-white/10 rounded-xl p-3 text-slate-100 leading-relaxed">
+                  <b className="text-amber-300">Giải thích bản chất: </b>
+                  {revealContent.step3Core}
+                </div>
+              )}
+              <div className="text-[10px] text-slate-300 font-semibold">
+                📌 {revealContent.knttStandardNote}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {enabled && (
     <div className="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 shadow-xs space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-extrabold text-amber-900">
@@ -437,6 +640,8 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
             </div>
           )}
         </div>
+      )}
+    </div>
       )}
     </div>
   );
