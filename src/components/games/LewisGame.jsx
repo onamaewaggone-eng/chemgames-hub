@@ -89,6 +89,23 @@ function parseCharge(chargeStr) {
   return Number.isNaN(n) ? 0 : n;
 }
 
+/**
+ * Kiểm tra xem công thức Sandbox hiện tại có được cộng điểm lần đầu hay không
+ * (khóa chuẩn: `sb_lewis_${formula}`, tách biệt với ID học liệu SGK).
+ */
+export function shouldAwardSandboxScore(scoredIds, formula) {
+  const clean = String(formula ?? '').trim();
+  if (!clean) return false;
+  const key = `sb_lewis_${clean}`;
+  if (scoredIds instanceof Set) {
+    return !scoredIds.has(key);
+  }
+  if (Array.isArray(scoredIds)) {
+    return !scoredIds.includes(key);
+  }
+  return true;
+}
+
 const CENTRAL_PRIORITY = ['C', 'P', 'S', 'N', 'Cl', 'Br', 'I', 'O', 'F'];
 
 const EXTRA_SANDBOX_META = {
@@ -1098,13 +1115,24 @@ export default function LewisGame({
       }
       const res = validateLewisStructure(sandboxActiveFormula, { nodes: effectiveNodes, edges });
       setSandboxFcTable(res.formalCharges || []);
+      const sandboxKey = `sb_lewis_${sandboxActiveFormula}`;
       if (res.ok) {
         playSound('correct', soundEnabled);
-        onScore(20, true, { id: `sb_lewis_${sandboxActiveFormula}`, topic: 'Bài tập Tự do — Lewis', title: effectiveMol.formula });
-        setFeedback({ ok: true, msg: `${res.feedback} (+20 điểm)` });
+        const canAward = shouldAwardSandboxScore(scoredIds, sandboxActiveFormula);
+        if (canAward) {
+          setScoredIds((prev) => new Set(prev).add(sandboxKey));
+          setLocalScore((s) => s + 20);
+          onScore(20, true, { id: sandboxKey, topic: 'Bài tập Tự do — Lewis', title: effectiveMol.formula });
+        }
+        setFeedback({
+          ok: true,
+          msg: canAward
+            ? `${res.feedback} (+20 điểm)`
+            : `${res.feedback} (Đã ghi nhận điểm bài này)`,
+        });
       } else {
         playSound('wrong', soundEnabled);
-        onScore(0, false, { id: `sb_lewis_${sandboxActiveFormula}`, topic: 'Bài tập Tự do — Lewis', title: effectiveMol.formula, misconception: res.feedback });
+        onScore(0, false, { id: sandboxKey, topic: 'Bài tập Tự do — Lewis', title: effectiveMol.formula, misconception: res.feedback });
         setFeedback({ ok: false, msg: res.feedback });
       }
       return;
