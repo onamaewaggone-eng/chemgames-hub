@@ -17,7 +17,7 @@
 | **Hệ thống Icon (`Icons.jsx`)** | Inline SVG nội bộ (`src/components/Icons.jsx`) | Bộ icon phong cách Lucide (`Atom`, `Scale`, `Sparkles`, `Flame`, `Hand`, `Layers`, `Zap`...) được viết trực tiếp dạng component SVG thuần để tương thích tuyệt đối React 18/19 và không phát sinh lỗi peer-dependency. |
 | **Đồng bộ Thời gian thực (P2P)** | `trystero@^0.27.0` (`src/utils/liveRoomSync.js`) | Đồng bộ phòng học 1-1 / lớp học qua WebRTC serverless bằng mã phòng 6 ký tự (đồng bộ bút vẽ Laser, giơ tay, chuyển câu hỏi, mô hình 3D và trình chiếu từng bước). |
 | **Âm thanh & Đồ họa** | Web Audio API + Inline SVG 2D + Canvas/SVG 3D Engine | Âm thanh tổng hợp qua singleton `AudioContext` (`src/utils/helpers.jsx`); bảng vẽ phân tử 2D vector (`ZoomableSvg.jsx`) và mô hình không gian 3D tương tác (`Chem3DViewerModal.jsx` + `chem3dEngine.js`). |
-| **Testing Framework** | `vitest@^5.1.2` + `react-dom/server` (`renderToStaticMarkup`) | 24 file kiểm thử tự động trong `src/__tests__/*.test.js` kiểm tra toàn vẹn dữ liệu Hóa học, chống LaTeX/HEX rò rỉ, thuật toán chấm bài, SSR markup và các ràng buộc hóa học. |
+| **Testing Framework** | `vitest@^5.1.2` + `react-dom/server` (`renderToStaticMarkup`) | 26 file kiểm thử tự động (186 test) trong `src/__tests__/` (`*.test.js` + `submitFlowInteraction.test.jsx`, dùng thêm `@testing-library/react` + `jsdom` cho test click thật) kiểm tra toàn vẹn dữ liệu Hóa học, chống LaTeX/HEX rò rỉ, thuật toán chấm bài, SSR markup và các ràng buộc hóa học. |
 | **Deployment** | `vercel.json` | SPA rewrite `/(.*) -> /index.html`, `trailingSlash: false`. |
 
 ### 1.2. Lệnh Chạy, Kiểm thử & Lưu ý Môi trường
@@ -25,7 +25,7 @@
 # Chạy môi trường phát triển (Dev Server)
 npm run dev
 
-# Chạy toàn bộ bộ kiểm thử tự động (24 test suites)
+# Chạy toàn bộ bộ kiểm thử tự động (26 test suites / 186 tests)
 npm test
 # Hoặc chạy nhanh tái sử dụng worker (khuyến nghị khi verify liên tục):
 npx vitest run --no-isolate
@@ -81,7 +81,7 @@ chemgames-hub-v4.5/
     │   │   ├── QuickCustomQuestionBar.jsx        # Thanh nhập nhanh câu hỏi tự soạn của GV trong buổi dạy (chuyển công thức sang Unicode)
     │   │   ├── SandboxModeBar.jsx                # Thanh chuyển đổi Học liệu SGK KNTT <-> Bài tập Tự do (Sandbox) dùng Card + Tabs navy chuẩn UiKit
     │   │   ├── StructureView.jsx                 # Bộ dựng hiển thị công thức cấu tạo hữu cơ / thu gọn & phóng to
-    │   │   ├── UiKit.jsx                         # Hệ thống UI Primitives chuẩn v5.0 (Button, Chip, Tabs, Card, Menu dropdown đóng Esc/click-outside)
+    │   │   ├── UiKit.jsx                         # Hệ thống UI Primitives chuẩn v5.0 (Button luôn truyền đầy đủ onClick, disabled và mặc định type="button" để không vô tình submit form; Chip, Tabs, Card, Menu dropdown đóng Esc/click-outside)
     │   │   └── ZoomableSvg.jsx                   # Engine Pan & Zoom vector (useSvgZoomPan, SvgZoomControls, ZoomableSvgFrame)
     │   └── games/
     │       ├── LewisGame.jsx                     # [Lớp 10: Module 5 | Toàn khóa: #10] Vẽ e · Lewis · CTCT + Tab 2 + Tab 3
@@ -143,7 +143,8 @@ chemgames-hub-v4.5/
     │   ├── speedrunScore.js                      # Tính điểm Combo tốc độ 60s/90s & mã hóa/giải mã chuỗi SCORE-... chống sửa điểm
     │   ├── studentProgress.js                    # Quản lý XP, Rank Hóa học, Chuỗi ngày học, Nhiệm vụ hằng ngày & Danh sách câu hay sai
     │   └── worksheetContext.jsx                  # Context đồng bộ danh sách câu đang lọc sang WorksheetPrintModal & trạng thái phiên GV
-    └── __tests__/                                # 24 bộ kiểm thử đơn vị & tích hợp (Vitest)
+    └── __tests__/                                # 26 bộ kiểm thử đơn vị & tích hợp (Vitest, 186 tests); gồm submitFlowInteraction.test.jsx
+        └── submitFlowInteraction.test.jsx        # Test click thật (@testing-library/react + jsdom, // @vitest-environment jsdom) cho luồng Nộp bài: IntermolecularGame (Dạng 1 Sắp xếp & Dạng 2 Trắc nghiệm), MetalGame, PeriodicTrendGame, BondComparisonPanel, HybridizationGame, BalanceGame, ThermoKineticsGame, DrillGame; bọc trong parent có state thật, clone mảng items mỗi lần onScore để bắt lỗi xóa trắng kết quả
 ```
 
 ### 2.2. Liên kết Dữ liệu Trọng tâm giữa `App.jsx`, Module 5 (`lewis`) và Module 6 (`intermolecular`)
@@ -266,6 +267,8 @@ Các biến ngữ nghĩa được khai báo trong `@theme` và `:root` của `sr
 | **Gợi ý / Giáo viên (`hint`)** | `--color-hint` (`#D97706`), `--color-hint-bg` (`#FFFBEB`) | `bg-amber-50 border-amber-200 text-amber-900`, `bg-amber-400 text-[#1B263B]` | Hộp `Gợi ý`, lưu ý, `Chế độ giáo viên`, `TeacherPanel` và bước đang chọn trên khung Trình chiếu từng bước. |
 | **Giới hạn bảng màu UI** | Cấm màu trang trí thừa | Không dùng `indigo, teal, violet, purple, blue, sky, cyan, rose, pink, lime, yellow` ở lớp UI đã chuẩn hóa (`App.jsx`, `SharedUI.jsx`, `LewisGame.jsx`, `CurriculumFilterBar.jsx`, `SandboxModeBar.jsx`, `LewisNotebookCard.jsx`, `UiKit.jsx`, `HybridizationGame.jsx`, `HybridLessonPanel.jsx`, `BalanceGame.jsx`, `RedoxPracticePanel.jsx`, `MetalGame/MetalGame.jsx`) | Giữ nguyên đầy đủ bảng màu chuyên môn trên Canvas/Sơ đồ SVG và `ELEMENT_META` theo Mục 4.2 & 4.3. |
 
+> **Trạng thái chuẩn hóa Design System v5.0:** Đã chuẩn hóa hoàn toàn: `App.jsx`, `SharedUI.jsx`, `UiKit.jsx`, `CurriculumFilterBar.jsx`, `SandboxModeBar.jsx`, `LewisGame.jsx`, `LewisNotebookCard.jsx`, `HybridizationGame.jsx`, `HybridLessonPanel.jsx`, `BalanceGame.jsx`, `RedoxPracticePanel.jsx`, `MetalGame/MetalGame.jsx`. Các game còn lại (`ThermoKineticsGame`, `MoleGame`, `DrillGame`, `IntermolecularGame`, `PeriodicTrendGame`, `OrbitalGame`, `ElectroEqGame`, `BondComparisonPanel`...) đã đồng bộ logic Nộp bài (commit `2e2e5b8`) nhưng chưa rà soát xong Design Tokens v5.0 (vẫn còn `font-extrabold`/`font-black`, `text-[Npx]`, màu trang trí cũ).
+
 ### 4.2. Bảng Màu Nhận diện Nguyên tố Hóa học (`ELEMENT_META` — `src/data/constants.js`)
 Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBondPanel`) **bắt buộc** đọc màu viền/chữ (`hex`) và màu tô nền (`fill`) từ `ELEMENT_META`:
 
@@ -359,6 +362,16 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
 4. **Quy tắc Độ tan trong nước ("Giống nhau thì hòa tan nhau")**:
    - Khi đếm chất tan tốt trong nước, phải tính **cả 2 nhóm**: **(Nhóm 1)** chất tạo LK H với nước (`CH₃OH, C₂H₅OH, CH₃COOH, NH₃, HF` — lưu ý alcohol mạch dài từ `C₅H₁₁OH` trở đi ít tan do gốc kị nước lớn; ether `CH₃OCH₃` không tự tạo LK H nhưng nguyên tử `O` còn cặp e riêng nhận được LK H từ `H₂O` nên tan một phần) **VÀ (Nhóm 2)** chất phân cực mạnh bị điện li hoàn toàn ra ion trong nước (`HCl, HBr, HI`). Loại **(Nhóm 3)** các phân tử không phân cực (`CH₄, C₂H₆, N₂, O₂, H₂, C₆H₆, I₂` — riêng `I₂` tan tốt trong dung môi không cực như `CCl₄`, `hexane`/xăng).
 
+### 5.5. Luồng Nộp bài & Ổn định State (Submit Flow & State Stability)
+1. **Ổn định tham chiếu dữ liệu (`filterKey` & `filteredByGame`)**:
+   - Trong `src/App.jsx`, `filteredByGame` **phải giữ nguyên tham chiếu mảng** khi không bật chế độ ôn câu sai (chỉ phụ thuộc `activeWrongFilterKey` / `activeWrongIdSet` khi `wrongReviewMode === true`). `handleScore` bọc `try/catch`, ép kiểu `pts`/`ok`/`meta` an toàn và dùng `streakRef`, để `onScore` không bao giờ ném lỗi làm ngắt `handleCheck`/`handleSubmit` của game con.
+   - Tại các game con, `useEffect` reset state (`idx`, `submitState`, `feedback`...) **chỉ được phụ thuộc vào `filterKey`** (chuỗi ghép các ID câu hỏi, kèm bộ lọc chế độ/chủ đề/độ khó nếu có), **tuyệt đối không phụ thuộc trực tiếp vào tham chiếu mảng `items`/`filteredItems`**. Lý do: `onScore` cập nhật `studentProgress` có thể làm tạo mảng mới và xóa trắng kết quả Đúng/Sai ngay khi vừa bấm nộp.
+2. **Quy tắc UX nút "Nộp bài" / "Kiểm tra"**:
+   - Luôn hiển thị rõ nút "Nộp bài" ở mọi dạng bài (kể cả trắc nghiệm: chọn phương án trước, nộp sau).
+   - Chưa chọn đáp án hoặc chưa chọn đủ thứ tự: không được im lặng, bắt buộc hiện thông báo nhắc màu hổ phách (`amber`).
+   - Đã nộp bài: hiển thị rõ `✓ Đúng` / `✗ Sai`, tô xanh (`emerald`) / đỏ (`red`) đáp án và mở khung **Giải thích**.
+   - Ẩn dòng `item.title` lộ thứ tự đáp án ở Dạng 1 (`IntermolecularGame`) và `PeriodicTrendGame` trước khi học sinh nộp bài.
+3. **Kiểm thử bắt buộc**: Mọi thay đổi luồng nộp bài phải có test click thật trong `src/__tests__/submitFlowInteraction.test.jsx` (đầu file `// @vitest-environment jsdom`, mount trong parent có state và clone `items` mỗi lần `onScore`).
 ---
 
 ## PHẦN 6. HƯỚNG DẪN MỞ RỘNG & CHECKLIST KHI AI KHÁC CHỈNH SỬA (GUIDELINES FOR FUTURE AI)
