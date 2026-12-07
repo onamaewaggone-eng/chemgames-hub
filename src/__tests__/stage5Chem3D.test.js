@@ -342,7 +342,7 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
       ),
     );
     expect(studentQuestionBarHtml).toContain('data-testid="open-chem3d-inline-btn"');
-    expect(studentQuestionBarHtml).toContain('🧊 Minh họa 3D:');
+    expect(studentQuestionBarHtml).toContain('Minh họa 3D:');
     expect(studentQuestionBarHtml).not.toContain('data-testid="toggle-step-reveal-btn"');
     expect(studentQuestionBarHtml).not.toContain('CHẾ ĐỘ GIÁO VIÊN');
     expect(studentQuestionBarHtml).toContain('data-testid="step-by-step-reveal-panel"');

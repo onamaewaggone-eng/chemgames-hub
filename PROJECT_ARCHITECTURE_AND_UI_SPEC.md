@@ -81,6 +81,7 @@ chemgames-hub-v4.5/
     │   │   ├── QuickCustomQuestionBar.jsx        # Thanh nhập nhanh câu hỏi tự soạn của GV trong buổi dạy (chuyển công thức sang Unicode)
     │   │   ├── SandboxModeBar.jsx                # Thanh chuyển đổi Học liệu SGK KNTT <-> Bài tập Tự do (Sandbox)
     │   │   ├── StructureView.jsx                 # Bộ dựng hiển thị công thức cấu tạo hữu cơ / thu gọn & phóng to
+    │   │   ├── UiKit.jsx                         # Hệ thống UI Primitives chuẩn v5.0 (Button, Chip, Tabs, Card, Menu dropdown đóng Esc/click-outside)
     │   │   └── ZoomableSvg.jsx                   # Engine Pan & Zoom vector (useSvgZoomPan, SvgZoomControls, ZoomableSvgFrame)
     │   └── games/
     │       ├── LewisGame.jsx                     # [Lớp 10: Module 5 | Toàn khóa: #10] Vẽ e · Lewis · CTCT + Tab 2 + Tab 3
@@ -203,20 +204,19 @@ flowchart LR
 1. **Sidebar Điều hướng Trái (`w-72 bg-[#1B263B] text-white sticky top-0 h-screen`)**:
    - **Logo Header**: Biểu tượng `Atom` trên nền cam `#E84A27`, tên `ChemGames Hub` và nhãn phiên bản `v5.0 (Full KNTT 8–12)` nền vàng `bg-amber-400 text-[#1B263B]`.
    - **Bộ lọc Khối lớp (`GRADE_FILTERS`)**: Lưới 3 cột (`Tất cả`, `THCS 8`, `THCS 9`, `Lớp 10`, `Lớp 11`, `Lớp 12`). Nếu `lockedGrade !== null`, tự động ẩn nút `Tất cả` và khóa cứng khối lớp được phép.
-   - **Danh sách Chuyên đề Trò chơi (`visibleGames`)**: Tự động ẩn các game có `0` câu hỏi ở khối lớp đang chọn, sắp xếp theo tiến trình chương học và hiển thị số lượng học liệu ở badge bên phải. Mục đang mở nổi bật bằng `bg-[#E84A27] text-white`.
+   - **Danh sách Chuyên đề Trò chơi (`visibleGames`)**: Tự động ẩn các game có `0` câu hỏi ở khối lớp đang chọn, sắp xếp theo tiến trình chương học và hiển thị số lượng học liệu ở badge bên phải đồng nhất một màu (`bg-white/15 text-slate-200 font-mono`). Mục đang chọn dùng nền `bg-white/15` kèm vạch trái cam 3px (`border-l-[3px] border-[#E84A27]`), không tô cam cả khối.
 2. **Top Header Dính (`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200`)**:
    - **Bên trái**: Nút Hamburger (Mobile), Tiêu đề động kèm số thứ tự (`5. Công thức Lewis & e`) và dòng phụ đề trạng thái lọc khối lớp.
-   - **Bên phải (Thanh công cụ toàn cục)**:
-     - Nhóm công cụ Giáo viên (`accessState.isTeacher`): `📌 Chốt lỗi (N)` (`SessionRecapModal`), `🖨️ Xuất phiếu` (`WorksheetPrintModal`), `📋 Copy link giao bài` (chọn hạn dùng 2h / 24h / 7 ngày / Vĩnh viễn).
-     - Nhóm tương tác Trực tiếp: Cảnh báo `✋ Có HS giơ tay!`, trạng thái phòng WebRTC P2P (`🔗 Đồng bộ màn hình bài tập`), `Bút giảng bài` (`ChemAnnotateOverlay` — phím tắt `L, P, H, S, E, Ctrl+Z, Esc`).
-     - Nhóm Tra cứu Học tập (mở đè dạng Modal, **không làm mất tiến độ câu đang làm**): `Bảng tuần hoàn`, `Công cụ Hóa`, `🧊 Thư viện 3D (8–12)`.
-     - Nút `Chế độ GV: BẬT/TẮT` (ẩn hoàn toàn với học sinh mở link giao bài / mã phòng / khách xem thử), huy hiệu Tổng điểm (`Trophy`), Chuỗi đúng (`Flame`), Bật/Tắt âm thanh (`Volume2`) và `Đăng xuất`.
-3. **Khu vực Chơi Chính (`<main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">`)**:
-   - **Thanh Chế độ Chơi (`speedrun-mode-bar`)**: Chuyển đổi tức thời giữa `Luyện tập thường`, `⚡ Tốc độ 60s` và `⚡ Tốc độ 90s` (sinh mã điểm `SCORE-...` có chữ ký chống gian lận để dán lên BXH lớp).
+   - **Bên phải (Thanh công cụ toàn cục chuẩn v5.0)**:
+     - Menu dropdown **`Công cụ giáo viên`** (`accessState.isTeacher`): Bật/tắt `Chế độ GV`, `Chốt lỗi (N)` (`SessionRecapModal`), `Xuất phiếu` (`WorksheetPrintModal`), `Copy link giao bài` (popover chọn hạn dùng 2h / 24h / 7 ngày / Vĩnh viễn), và trạng thái phòng đồng bộ P2P.
+     - Menu dropdown **`Tra cứu`**: `Bảng tuần hoàn`, `Công cụ Hóa`, `Thư viện 3D (8–12)` (mở đè dạng Modal, **không làm mất tiến độ câu đang làm**).
+     - Nhóm luôn hiển thị ngoài menu: Cảnh báo `Có HS giơ tay!`, nút `Bút giảng bài`, huy hiệu Tổng điểm (`text-[#1B263B]`), Chuỗi đúng (`slate` trung tính), Bật/Tắt âm thanh (`Volume2`) và `Đăng xuất`.
+3. **Khu vực Chơi Chính (`<main className="flex-1 px-4 sm:px-6 py-3 max-w-7xl w-full mx-auto">`)**:
+   - **Thanh Chế độ Chơi (`speedrun-mode-bar`)**: Chuyển đổi tức thời giữa `Luyện tập thường`, `Tốc độ 60s` và `Tốc độ 90s` (sinh mã điểm `SCORE-...` có chữ ký chống gian lận để dán lên BXH lớp).
    - **Thanh HUD Trò chơi (`<GameHUD />` trong `SharedUI.jsx`)**:
-     - Khối trái (`bg-[#1B263B] text-white rounded-2xl`): Nhãn Chương/Bài, Tiêu đề lớn (`text-2xl sm:text-3xl font-extrabold`) và vùng `selector` chứa các nút chuyển Tab con của module.
-     - Khối giữa (`bg-white rounded-2xl`): Đồng hồ đếm ngược `useGameTimer` (có nút Tạm dừng/Đặt lại; tự động ẩn ở các tab thuần Lý thuyết qua `hideTimer={true}`).
-     - Khối phải (`bg-white rounded-2xl`): Điểm cục bộ của module (`text-[#E84A27]`) và chuỗi Streak.
+     - Khối trái (`bg-[#1B263B] text-white rounded-2xl`): Nhãn Chương/Bài, Tiêu đề (`text-xl font-bold`) và vùng `selector` chứa các nút chuyển Tab con của module.
+     - Khối giữa (`bg-white rounded-2xl`): Đồng hồ đếm ngược `useGameTimer` (`font-mono tabular-nums`, có nút Tạm dừng/Đặt lại; tự động ẩn ở các tab thuần Lý thuyết qua `hideTimer={true}`).
+     - Khối phải (`bg-white rounded-2xl`): Điểm cục bộ của module màu navy (`text-[#1B263B]`) và chuỗi Streak dùng chip `slate` trung tính.
    - **Cơ chế Chống Cộng Điểm Lặp (`scoredIds` Guard)**: Mỗi game duy trì `Set` các ID đã giải đúng (`scoredIds` / `compareSolvedIds`). Khi người học bấm Kiểm tra lại câu đã làm đúng, hệ thống vẫn báo đúng nhưng **không gọi `onScore` cộng điểm lần thứ hai**.
 
 ### 3.2. Cấu trúc Chi tiết 3 Tab của Module 5 (`LewisGame.jsx`)
@@ -251,17 +251,19 @@ flowchart LR
 
 ## PHẦN 4. HỆ THỐNG MÀU SẮC, TYPOGRAPHY & QUY ƯỚC TRÌNH BÀY (DESIGN SYSTEM)
 
-### 4.1. Bảng Token Màu Thương hiệu & Giao diện Chung (`src/index.css`)
-| Vai trò giao diện | Mã HEX chuẩn | Class Tailwind tương ứng | Quy ước sử dụng |
+### 4.1. Bảng Token Màu Ngữ nghĩa & Giao diện Chung (`src/index.css` & `UiKit.jsx`)
+Các biến ngữ nghĩa được khai báo trong `@theme` và `:root` của `src/index.css`:
+
+| Vai trò giao diện | Biến CSS / Mã HEX | Class Tailwind tương ứng | Quy ước sử dụng |
 | :--- | :--- | :--- | :--- |
-| **Brand Navy (Chủ đạo tối)** | `#1B263B` | `bg-[#1B263B]`, `text-[#1B263B]` | Sidebar trái, khối trái `GameHUD`, tiêu đề chính, nút chọn Tab đang kích hoạt, nút hành động thứ cấp đậm. |
-| **Brand Orange (CTA chính)** | `#E84A27` (hover `#d13f1e`) | `bg-[#E84A27]`, `text-[#E84A27]` | Nút hành động chính (`Kiểm tra`, `Vào Bài tập`), game đang active trên Sidebar, điểm số, highlight nhiệt độ/vị trí đứt gãy. |
-| **Nền tổng thể (Workspace)** | `#F4F6F9` | `bg-[#F4F6F9]` | Nền trang chính bên ngoài các thẻ Card trắng và nền các hộp tóm tắt phụ. |
-| **Bề mặt Card & Viền** | `#FFFFFF` / `#E2E8F0` | `bg-white border border-slate-200 shadow-xs` | Mọi khối nội dung, bảng điều khiển, câu hỏi, khung chứa SVG. |
-| **Chế độ Giáo viên / Chú ý** | `#F59E0B` / `#FEF3C7` | `bg-amber-400 text-[#1B263B]`, `bg-amber-50 border-amber-300` | Nút `Chế độ GV: BẬT`, `TeacherPanel`, huy hiệu `[Chuyên đề]`, cảnh báo bẫy hay sai (`misconception`). |
-| **Phản hồi Chính xác / Mở mẫu** | `#059669` / `#10B981` | `bg-emerald-600`, `bg-emerald-50 border-emerald-200 text-emerald-800` | Thông báo trả lời đúng, nút `Tải sơ đồ mẫu`, kiểu liên kết bền nhất, nhóm chất tan tốt. |
-| **Phản hồi Sai / Liên kết H** | `#E11D48` / `#EF4444` | `bg-rose-600`, `bg-red-50 border-red-200 text-red-800` | Thông báo lỗi/sai quy tắc hóa học (`red`), nút Tab 3 `Liên kết Hydrogen` và nét chấm `···` (`rose-600`). |
-| **Gợi ý Suy luận / Lý thuyết** | `#4F46E5` / `#EEF2FF` | `bg-indigo-50 border-indigo-200 text-indigo-950` | Nút `Gợi ý` và hộp `Hướng dẫn từng bước` bên dưới câu hỏi/bảng vẽ. |
+| **Brand Navy (Chủ đạo)** | `--color-brand-navy` (`#1B263B`) | `bg-[#1B263B]`, `text-[#1B263B]` | Thương hiệu, Sidebar trái, khối trái `GameHUD`, tiêu đề, điểm số, trạng thái đang chọn của Tab và bộ lọc. |
+| **Sidebar Active Item** | `bg-white/15` + `#E84A27` | `bg-white/15 border-l-[3px] border-[#E84A27]` | Mục đang mở trên Sidebar dùng nền trắng mờ kèm vạch trái cam 3px (không tô cam cả khối); badge đếm bài đồng nhất `bg-white/15 text-slate-200`. |
+| **Primary CTA & Focus** | `--color-brand-orange` (`#E84A27`) | `bg-[#E84A27]`, `focus:border-[#E84A27]` | **Chỉ dùng** cho nút hành động chính (`Kiểm tra`, `Vào bài tập`, `Chất tiếp`) và vòng focus `:focus-visible`. Không dùng cho điểm số, tab hay cảnh báo. |
+| **Nền tổng thể & Trung tính** | `--color-brand-bg` (`#F4F6F9`) | `bg-[#F4F6F9]`, `slate-*` | Nền trang chính, bề mặt Card (`bg-white border border-slate-200`), chip chuỗi đúng và nút Secondary. Không dùng `text-slate-400` trên nền sáng. |
+| **Đúng / Thành công (`ok`)** | `--color-ok` (`#059669`), `--color-ok-bg` (`#ECFDF5`) | `bg-emerald-50 border-emerald-200 text-emerald-800` | Phản hồi trả lời đúng (luôn đi kèm icon kiểm `CheckCircle2`), trạng thái phòng đã kết nối, hoàn thành nhiệm vụ. |
+| **Sai / Cảnh báo lỗi (`bad`)** | `--color-bad` (`#DC2626`), `--color-bad-bg` (`#FEF2F2`) | `bg-red-50 border-red-200 text-red-800` | Phản hồi sai quy tắc hóa học (luôn đi kèm icon chéo `XCircle`), thao tác xóa/thoát, chương cần củng cố. |
+| **Gợi ý / Giáo viên (`hint`)** | `--color-hint` (`#D97706`), `--color-hint-bg` (`#FFFBEB`) | `bg-amber-50 border-amber-200 text-amber-900`, `bg-amber-400 text-[#1B263B]` | Hộp `Gợi ý`, lưu ý, `Chế độ giáo viên`, `TeacherPanel` và bước đang chọn trên khung Trình chiếu từng bước. |
+| **Giới hạn bảng màu UI** | Cấm màu trang trí thừa | Không dùng `indigo, teal, violet, purple, blue, sky, cyan, rose, pink, lime, yellow` ở lớp UI đã chuẩn hóa (`App.jsx`, `SharedUI.jsx`, `LewisGame.jsx`) | Giữ nguyên đầy đủ bảng màu chuyên môn trên Canvas SVG và `ELEMENT_META` theo Mục 4.2 & 4.3. |
 
 ### 4.2. Bảng Màu Nhận diện Nguyên tố Hóa học (`ELEMENT_META` — `src/data/constants.js`)
 Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBondPanel`) **bắt buộc** đọc màu viền/chữ (`hex`) và màu tô nền (`fill`) từ `ELEMENT_META`:
@@ -293,9 +295,15 @@ Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBo
    - **`δ⁺` (trên H linh động)**: Nền xanh nhạt `#DBEAFE`, viền `#2563EB`, chữ `#1D4ED8`.
    - **`δ⁻` (trên F, O, N giàu e)**: Nền hồng nhạt `#FFE4E6`, viền `#E11D48`, chữ `#BE123C`.
 
-### 4.4. Typography, Spacing & Nguyên tắc Tách Data khỏi Theme
-- **Font chữ**: `Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`; các con số điểm, thời gian, nhiệt độ dùng `tabular-nums` để không giật khung khi đếm.
-- **Bo góc & Khoảng cách chuẩn**: Card lớn `rounded-2xl` (`p-4` hoặc `p-5`), Hero/Modal `rounded-3xl`, nút bấm và ô nhập `rounded-xl`, chip/badge nhỏ `rounded-lg` hoặc `rounded-md` với cỡ chữ `text-[11px] font-extrabold`.
+### 4.4. Typography, Spacing, `UiKit.jsx` & Nguyên tắc Tách Data khỏi Theme
+- **Font chữ Offline**: Gói `@fontsource-variable/inter` được import trực tiếp trong `src/main.jsx` (`"Inter Variable", Inter, system-ui, ...`), hoạt động hoàn toàn offline kèm đầy đủ subset tiếng Việt (không phụ thuộc CDN ngoài). Công thức hóa học, mã phòng 6 ký tự và bảng số liệu dùng `font-mono` kết hợp `tabular-nums`.
+- **Thang Cỡ chữ & Độ đậm chuẩn v5.0**:
+  - Chỉ sử dụng **4 nhóm cỡ chữ tối thiểu 12px**: `text-xs` (12px), `text-sm` (14px), `text-base` (16px), và `text-xl` / `text-2xl` cho tiêu đề; **cấm `text-[Npx]`**.
+  - Chỉ sử dụng **3 mức độ đậm**: `font-normal`, `font-semibold`, `font-bold`; **cấm `font-extrabold` và `font-black`** trên các thành phần UI đã chuẩn hóa; hạn chế `uppercase tracking-wider` và không dùng `text-slate-400` trên nền sáng.
+- **Khung, Bo góc & Bộ thành phần `src/components/shared/UiKit.jsx`**:
+  - Card dùng `rounded-2xl border border-slate-200` (không dùng `border-2`), nút và ô nhập dùng `rounded-xl`, chip/badge dùng `rounded-lg`, không dùng gradient nền trên nút hay thanh công cụ.
+  - Không dùng emoji trang trí trên nút và tiêu đề (thay bằng SVG từ `src/components/Icons.jsx`), chỉ giữ các ký hiệu chuyên môn Hóa học (`···`, `⚡`, `δ⁺/δ⁻`, `σ`, `π`, `→`).
+  - Tái sử dụng `Button` (`primary` / `secondary` / `navy` / `ghost` / `amber`), `Chip`, `Tabs`, `Card` và `Menu` (dropdown đóng bằng `Esc` hoặc click ra ngoài, đầy đủ `aria-haspopup="menu"` và `aria-expanded`) từ `UiKit.jsx`.
 - **Quy tắc Tách Data và Presentation (BẮT BUỘC — kiểm tra bởi unit test)**:
   - Các file dữ liệu Hóa học thuần trong `src/data/` (`hydrogenBondData.js`, `intermolecularData.js`, phần câu hỏi/bảng số liệu của `bondComparisonData.js`...) **tuyệt đối KHÔNG chứa chuỗi LaTeX (`$...$`, `\frac`, `\rightarrow`) và KHÔNG trộn mã màu `#HEX` hay class Tailwind**. Nếu cần cấu hình màu biểu đồ, đặt tách biệt trong object theme riêng (như `BOND_COMPARISON_THEME`).
 

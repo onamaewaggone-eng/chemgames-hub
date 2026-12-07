@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb, Copy, Check, ClipboardList, Eye, Layers,
+  Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb,
+  Copy, Check, Eye, Box, Users, KeyRound, Download, Trophy, CheckCircle2, Info,
 } from './Icons';
+import { Button, Menu } from './shared/UiKit';
 import { getChapterLabel, renderHintSteps } from '../utils/helpers';
 import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
 import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
@@ -187,53 +189,51 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
   };
 
   return (
-    <div className="space-y-2.5">
-      {/* Thanh công cụ Minh họa 3D tự động (phủ 100% học liệu cho cả HS & GV) + Trình chiếu từng bước */}
+    <div className="space-y-2">
+      {/* Thanh 3D / Trình chiếu: 2 nút Secondary đồng nhất */}
       {matched3DModel && (
         <div
           data-testid="question-chem3d-bar"
-          className="bg-white border border-sky-200 rounded-2xl px-3.5 py-2 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs"
+          className="bg-white border border-slate-200 rounded-2xl px-3 py-1.5 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
         >
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             data-testid="open-chem3d-inline-btn"
             onClick={handleOpen3DForQuestion}
-            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#1B263B] to-slate-800 hover:from-[#E84A27] hover:to-orange-600 text-white font-extrabold cursor-pointer flex items-center gap-1.5 transition shadow-xs max-w-full"
+            leftIcon={<Box className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
+            className="max-w-full"
             title="Mở mô hình 3D xoay 360° hoặc mô phỏng thí nghiệm tương ứng với câu hỏi này"
           >
-            <Layers className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <span className="truncate">🧊 Minh họa 3D: {matched3DModel.title}</span>
-          </button>
+            <span className="truncate">Minh họa 3D: {matched3DModel.title}</span>
+          </Button>
 
           {canControlReveal && (
-            <button
-              type="button"
+            <Button
+              variant={localRevealOpen ? 'amber' : 'secondary'}
+              size="sm"
               data-testid="toggle-step-reveal-btn"
               onClick={handleToggleStepReveal}
-              className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
-                localRevealOpen
-                  ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-                  : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-200'
-              }`}
+              leftIcon={<Eye className="w-3.5 h-3.5 shrink-0" />}
               title="Bật chế độ Trình chiếu từng bước (Bước 1 -> Bước 2 -> Bước 3) đồng bộ sang màn hình học sinh"
             >
-              <Eye className="w-3.5 h-3.5 shrink-0" />
-              <span>👁️ Trình chiếu từng bước</span>
-            </button>
+              <span>Trình chiếu từng bước</span>
+            </Button>
           )}
         </div>
       )}
 
-      {/* Khung Trình chiếu Từng Bước Giải (1-1 Step-by-Step Reveal đồng bộ qua WebRTC P2P) */}
+      {/* Khung Trình chiếu từng bước: bỏ gradient, dùng màu nhấn amber cho bước đang chọn */}
       {showRevealPanel && (
         <div
           data-testid="step-by-step-reveal-panel"
-          className="bg-gradient-to-br from-slate-900 to-[#1B263B] text-white rounded-2xl p-4 border-2 border-indigo-400/60 shadow-md space-y-3 text-xs"
+          className="bg-[#1B263B] text-white rounded-2xl p-4 border border-slate-700 shadow-sm space-y-3 text-xs"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/15">
-            <div className="font-black text-amber-300 flex items-center gap-1.5">
-              <span>👁️ TRÌNH CHIẾU BÀI GIẢNG TỪNG BƯỚC</span>
-              <span className="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px]">
+            <div className="font-bold text-amber-300 flex items-center gap-1.5">
+              <Eye className="w-4 h-4 shrink-0" />
+              <span>Trình chiếu bài giảng từng bước</span>
+              <span className="px-2 py-0.5 rounded-lg bg-white/15 text-white text-xs font-mono tabular-nums">
                 Bước {activeRevealStep}/3
               </span>
             </div>
@@ -250,12 +250,12 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
                   data-testid={`reveal-step-${st.step}-btn`}
                   disabled={!canControlReveal}
                   onClick={() => handleSelectRevealStep(st.step)}
-                  className={`px-2.5 py-1 rounded-xl font-extrabold transition ${
+                  className={`px-2.5 py-1 rounded-xl font-semibold transition ${
                     activeRevealStep === st.step
-                      ? 'bg-amber-400 text-[#1B263B]'
+                      ? 'bg-amber-400 text-[#1B263B] font-bold'
                       : canControlReveal
                         ? 'bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer'
-                        : 'bg-white/5 text-slate-400 cursor-default'
+                        : 'bg-white/5 text-slate-300 cursor-default'
                   }`}
                 >
                   {st.label}
@@ -267,18 +267,19 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           {activeRevealStep === 1 && (
             <div data-testid="reveal-step-1-content" className="space-y-2">
               <div className="bg-white/10 rounded-xl p-3 text-slate-100 leading-relaxed font-semibold">
-                <span className="text-amber-300 font-extrabold">Trọng tâm câu hỏi: </span>
+                <span className="text-amber-300 font-bold">Trọng tâm câu hỏi: </span>
                 {revealContent.step1Prompt}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-sky-200">
-                <span>🔒 Đang ẩn gợi ý & đáp án để gợi mở tư duy bằng Laser + Mô hình 3D trực quan.</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+                <span>Đang ẩn gợi ý &amp; đáp án để gợi mở tư duy bằng Laser và mô hình 3D trực quan.</span>
                 {matched3DModel && (
                   <button
                     type="button"
                     onClick={handleOpen3DForQuestion}
-                    className="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1B263B] font-bold cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    🧊 Mở mô hình 3D ngay
+                    <Box className="w-3.5 h-3.5" />
+                    <span>Mở mô hình 3D ngay</span>
                   </button>
                 )}
               </div>
@@ -288,12 +289,12 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           {activeRevealStep === 2 && (
             <div data-testid="reveal-step-2-content" className="space-y-2">
               {revealContent.step2Equation && (
-                <div className="bg-indigo-950/80 border border-indigo-400/40 rounded-xl p-2.5 font-mono font-extrabold text-amber-300">
+                <div className="bg-slate-800 border border-slate-600 rounded-xl p-2.5 font-mono font-bold text-amber-300">
                   Phương trình / Hệ cân bằng: {revealContent.step2Equation}
                 </div>
               )}
               <div className="bg-white/10 rounded-xl p-3 space-y-1.5">
-                <div className="font-extrabold text-indigo-200">Hướng dẫn phân tích & Bảo toàn từng bước:</div>
+                <div className="font-bold text-amber-300">Hướng dẫn phân tích &amp; Bảo toàn từng bước:</div>
                 {revealContent.step2Hints.length > 0 ? (
                   <ol className="list-decimal list-inside space-y-1 text-slate-100 leading-relaxed">
                     {revealContent.step2Hints.map((h, idx) => (
@@ -310,8 +311,11 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
           {activeRevealStep === 3 && (
             <div data-testid="reveal-step-3-content" className="space-y-2">
               <div className="bg-emerald-500/20 border border-emerald-400 rounded-xl p-3">
-                <div className="text-[11px] uppercase font-extrabold text-emerald-300">✅ Đáp án chuẩn xác</div>
-                <div className="text-sm sm:text-base font-black text-white mt-0.5">
+                <div className="text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Đáp án chuẩn xác</span>
+                </div>
+                <div className="text-sm sm:text-base font-bold text-white mt-0.5">
                   {revealContent.step3Answer}
                 </div>
               </div>
@@ -321,8 +325,9 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
                   {revealContent.step3Core}
                 </div>
               )}
-              <div className="text-[10px] text-slate-300 font-semibold">
-                📌 {revealContent.knttStandardNote}
+              <div className="text-xs text-slate-300 font-semibold inline-flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>{revealContent.knttStandardNote}</span>
               </div>
             </div>
           )}
@@ -330,318 +335,357 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
       )}
 
       {enabled && (
-    <div className="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 shadow-xs space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-extrabold text-amber-900">
-          <Presentation className="w-4 h-4 text-amber-700 shrink-0" />
-          <span>CHẾ ĐỘ GIÁO VIÊN</span>
-          <span className="hidden sm:inline-block bg-amber-200/70 text-amber-950 px-2 py-0.5 rounded-md font-bold">
-            Lớp {currentItem.grade} · {getChapterLabel(currentItem.grade, currentItem.chapterId)}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={currentIndex}
-            onChange={(e) => onSelectIndex(Number(e.target.value))}
-            className="bg-white border border-amber-300 text-slate-800 text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer max-w-[240px]"
-          >
-            {items.map((it, i) => (
-              <option key={it.id} value={i}>
-                #{i + 1} [L{it.grade}] {it.title}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            onClick={() => setOpenHint(v => !v)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1 transition ${
-              openHint ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50'
-            }`}
-          >
-            <HelpCircle className="w-3.5 h-3.5" /> Gợi ý từng bước
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setOpenCore(v => !v)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1 transition ${
-              openCore ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'
-            }`}
-          >
-            <Lightbulb className="w-3.5 h-3.5" /> Giải thích bản chất
-          </button>
-
-          <button
-            type="button"
-            data-testid="teacher-room-code-btn"
-            onClick={() => setOpenRoomGen((v) => !v)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
-              openRoomGen ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-100'
-            }`}
-          >
-            <span>🔑 Tạo mã phòng 6 ký tự</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="teacher-export-csv-btn"
-            onClick={handleExportCsv}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
-              csvFeedback ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#E84A27] border-orange-300 hover:bg-orange-50'
-            }`}
-          >
-            <ClipboardList className="w-3.5 h-3.5" />
-            <span>{csvFeedback ? 'Đã xuất CSV!' : '📊 Xuất bảng điểm CSV'}</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="teacher-leaderboard-btn"
-            onClick={() => setOpenLeaderboard((v) => !v)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
-              openLeaderboard ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-100'
-            }`}
-          >
-            <span>🏆 BXH lớp (Mã điểm)</span>
-          </button>
-        </div>
-      </div>
-
-      {openHint && (
-        <div className="bg-white border border-indigo-200 rounded-xl p-3 text-xs sm:text-sm text-indigo-950 leading-relaxed">
-          <div className="font-bold text-indigo-700 mb-1">Gợi ý từng bước:</div>
-          {renderHintSteps(currentItem.stepByStepHint)}
-        </div>
-      )}
-      {openCore && (
-        <div className="bg-white border border-emerald-200 rounded-xl p-3 text-xs sm:text-sm text-emerald-950 leading-relaxed">
-          <b className="text-emerald-700">Giải thích bản chất:</b> {currentItem.coreExplanation}
-        </div>
-      )}
-      {openRoomGen && (
-        <div
-          data-testid="teacher-room-code-panel"
-          className="bg-white border-2 border-[#1B263B]/20 rounded-xl p-3.5 space-y-3 text-xs"
-        >
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 shadow-xs space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-black text-[#1B263B]">
-              Mã phòng 6 ký tự (HS mở thẳng lớp / chương không cần đăng nhập)
-            </div>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={studentNameInput}
-                onChange={(e) => setStudentNameInput(e.target.value)}
-                placeholder="Tên lớp / Mã HS khi xuất CSV..."
-                className="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold outline-none focus:border-[#E84A27] w-48"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-slate-500">Khối lớp:</span>
-            {['all', '8', '9', '10', '11', '12'].map((gId) => (
-              <button
-                key={gId}
-                type="button"
-                onClick={() => {
-                  setRoomGrade(gId);
-                  setRoomChapters([]);
-                }}
-                className={`px-2.5 py-1 rounded-lg font-extrabold border cursor-pointer transition ${
-                  roomGrade === gId
-                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-amber-900">
+              <Presentation className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>Chế độ giáo viên</span>
+              <span className="hidden sm:inline-block bg-amber-200/70 text-amber-950 px-2 py-0.5 rounded-lg font-semibold">
+                Lớp {currentItem.grade} · {getChapterLabel(currentItem.grade, currentItem.chapterId)}
+              </span>
+              <select
+                value={currentIndex}
+                onChange={(e) => onSelectIndex(Number(e.target.value))}
+                className="bg-white border border-amber-300 text-[#1B263B] text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer max-w-[240px]"
               >
-                {gId === 'all' ? 'Tất cả' : CURRICULUM_TREE[Number(gId)]?.label || `Lớp ${gId}`}
-              </button>
-            ))}
-
-            <label className="ml-auto inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={roomOnlyThisGame}
-                onChange={(e) => setRoomOnlyThisGame(e.target.checked)}
-                className="accent-[#E84A27]"
-              />
-              <span>Mở thẳng game này ({currentItem.gameId})</span>
-            </label>
-          </div>
-
-          {gradeChapters.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-              <span className="font-bold text-slate-500 mr-1">Lọc chương:</span>
-              <button
-                type="button"
-                onClick={() => setRoomChapters([])}
-                className={`px-2 py-1 rounded-lg font-bold border cursor-pointer ${
-                  roomChapters.length === 0
-                    ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                    : 'bg-slate-50 text-slate-600 border-slate-200'
-                }`}
-              >
-                Tất cả chương
-              </button>
-              {gradeChapters.map((ch) => {
-                const active = roomChapters.includes(ch.id);
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    onClick={() => toggleRoomChapter(ch.id)}
-                    className={`px-2 py-1 rounded-lg font-bold border cursor-pointer ${
-                      active
-                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {ch.code}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B263B] text-white rounded-xl p-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] uppercase font-bold text-slate-300">Mã lớp:</span>
-                <span
-                  data-testid="generated-room-code"
-                  className="font-mono text-xl font-black tracking-[0.22em] text-amber-300 select-all"
-                >
-                  {roomCode}
-                </span>
-              </div>
-              <div
-                data-testid="teacher-live-room-status"
-                className="text-[11px] font-bold text-slate-200"
-              >
-                {teacherSession?.liveSyncBadge || `🟡 Đang chờ HS vào mã ${roomCode}...`}
-              </div>
+                {items.map((it, i) => (
+                  <option key={it.id} value={i}>
+                    #{i + 1} [L{it.grade}] {it.title}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                data-testid="copy-room-code-btn"
-                onClick={() => handleCopyText(roomCode, 'code')}
-                className="px-3 py-1.5 rounded-lg bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold flex items-center gap-1 cursor-pointer"
+                onClick={() => setOpenHint((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                  openHint
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                    : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                }`}
               >
-                {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>Gợi ý từng bước</span>
               </button>
+
               <button
                 type="button"
-                data-testid="copy-room-join-link-btn"
-                onClick={() => handleCopyText(roomJoinUrl, 'link')}
-                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold flex items-center gap-1 cursor-pointer"
+                onClick={() => setOpenCore((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                  openCore
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                    : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                }`}
               >
-                {copiedTarget === 'link' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedTarget === 'link' ? 'Đã copy link!' : 'Copy /join?code=...'}</span>
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>Giải thích bản chất</span>
               </button>
+
+              <Menu
+                label="Lớp học"
+                buttonTestId="teacher-classroom-menu-btn"
+                menuTestId="teacher-classroom-menu"
+                variant="secondary"
+                icon={<Users className="w-3.5 h-3.5" />}
+                panelClassName="w-60"
+              >
+                {({ close }) => (
+                  <div className="space-y-1 text-xs">
+                    <button
+                      type="button"
+                      data-testid="teacher-room-code-btn"
+                      onClick={() => {
+                        setOpenRoomGen((v) => !v);
+                        close();
+                      }}
+                      className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
+                        openRoomGen
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                      <span>Tạo mã phòng 6 ký tự</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="teacher-export-csv-btn"
+                      onClick={() => {
+                        handleExportCsv();
+                        close();
+                      }}
+                      className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
+                        csvFeedback
+                          ? 'bg-emerald-600 text-white border-emerald-600 font-bold'
+                          : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Download className="w-3.5 h-3.5 shrink-0" />
+                      <span>{csvFeedback ? 'Đã xuất CSV!' : 'Xuất bảng điểm CSV'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="teacher-leaderboard-btn"
+                      onClick={() => {
+                        setOpenLeaderboard((v) => !v);
+                        close();
+                      }}
+                      className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
+                        openLeaderboard
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Trophy className="w-3.5 h-3.5 shrink-0" />
+                      <span>BXH lớp</span>
+                    </button>
+                  </div>
+                )}
+              </Menu>
             </div>
           </div>
-        </div>
-      )}
 
-      {openLeaderboard && (
-        <div
-          data-testid="teacher-leaderboard-panel"
-          className="bg-white border-2 border-amber-300 rounded-xl p-3.5 space-y-3 text-xs"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-black text-[#1B263B]">
-              🏆 Bảng xếp hạng lớp nhanh (Dán mã điểm HS từ Zalo / Google Meet)
+          {openHint && (
+            <div className="bg-white border border-amber-200 rounded-xl p-3 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div className="font-bold text-amber-900 mb-1">Gợi ý từng bước:</div>
+              {renderHintSteps(currentItem.stepByStepHint)}
             </div>
-            {classLeaderboard.count > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-extrabold">
-                  {classLeaderboard.count} HS · TB lớp: {classLeaderboard.averageScore10} đ
-                </span>
-                <button
-                  type="button"
-                  data-testid="teacher-leaderboard-csv-btn"
-                  onClick={() => {
-                    downloadScoreCsv(classLeaderboard.entries, 'chemgames-bxh-ca-lop.csv');
-                  }}
-                  className="px-3 py-1 rounded-lg bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold cursor-pointer"
-                >
-                  📊 Xuất CSV cả lớp
-                </button>
-              </div>
-            )}
-          </div>
+          )}
 
-          <textarea
-            rows={3}
-            data-testid="teacher-leaderboard-input"
-            value={leaderboardPaste}
-            onChange={(e) => setLeaderboardPaste(e.target.value)}
-            placeholder="Dán các dòng tin nhắn chứa mã điểm (VD: Minh Anh 10A1 | SCORE-K10-9.5-1420-19-20-60S-X4-...) vào đây..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-mono text-[11px] text-slate-800"
-          />
+          {openCore && (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs sm:text-sm text-emerald-900 leading-relaxed">
+              <b className="text-emerald-800">Giải thích bản chất:</b> {currentItem.coreExplanation}
+            </div>
+          )}
 
-          {classLeaderboard.top3.length > 0 && (
-            <div className="space-y-2.5">
-              {/* Podium Top 3 vinh danh */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" data-testid="teacher-leaderboard-podium">
-                {classLeaderboard.top3.map((entry, rankIdx) => {
-                  const medals = ['🥇 Hạng 1', '🥈 Hạng 2', '🥉 Hạng 3'];
-                  const cardCls =
-                    rankIdx === 0
-                      ? 'bg-amber-50 border-amber-400 text-amber-950'
-                      : rankIdx === 1
-                      ? 'bg-slate-50 border-slate-300 text-slate-800'
-                      : 'bg-orange-50 border-orange-300 text-orange-950';
-                  return (
-                    <div key={`${entry.code}_${rankIdx}`} className={`rounded-xl border-2 p-2.5 space-y-0.5 ${cardCls}`}>
-                      <div className="font-black text-[11px]">{medals[rankIdx]}</div>
-                      <div className="font-black text-sm truncate">{entry.studentName}</div>
-                      <div className="text-[11px] font-bold">
-                        {entry.totalPoints} điểm · Hệ 10: <b>{entry.score10Text}</b> ({entry.correctCount}/{entry.totalCount})
-                      </div>
-                    </div>
-                  );
-                })}
+          {openRoomGen && (
+            <div
+              data-testid="teacher-room-code-panel"
+              className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-[#1B263B]">
+                  Mã phòng 6 ký tự (HS mở thẳng lớp / chương không cần đăng nhập)
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={studentNameInput}
+                    onChange={(e) => setStudentNameInput(e.target.value)}
+                    placeholder="Tên lớp / Mã HS khi xuất CSV..."
+                    className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 placeholder-slate-500 outline-none focus:border-[#E84A27] w-48"
+                  />
+                </div>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-[11px] border-collapse border border-slate-200 rounded-lg overflow-hidden">
-                  <thead>
-                    <tr className="bg-[#1B263B] text-white font-extrabold text-left">
-                      <th className="px-2.5 py-1.5">#</th>
-                      <th className="px-2.5 py-1.5">Họ tên / Mã HS</th>
-                      <th className="px-2.5 py-1.5">Lớp</th>
-                      <th className="px-2.5 py-1.5">Đúng/Tổng</th>
-                      <th className="px-2.5 py-1.5">Hệ 10</th>
-                      <th className="px-2.5 py-1.5">Điểm Combo</th>
-                      <th className="px-2.5 py-1.5">Thời gian</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {classLeaderboard.entries.map((row, i) => (
-                      <tr key={`${row.code}_row_${i}`} className="border-t border-slate-100">
-                        <td className="px-2.5 py-1.5 font-black">{i + 1}</td>
-                        <td className="px-2.5 py-1.5 font-bold text-[#1B263B]">{row.studentName}</td>
-                        <td className="px-2.5 py-1.5">{row.gradeLabel}</td>
-                        <td className="px-2.5 py-1.5 tabular-nums">{row.correctCount}/{row.totalCount}</td>
-                        <td className="px-2.5 py-1.5 font-black text-[#E84A27] tabular-nums">{row.score10Text}</td>
-                        <td className="px-2.5 py-1.5 font-extrabold tabular-nums">{row.totalPoints} (x{row.maxCombo})</td>
-                        <td className="px-2.5 py-1.5">{row.completedAt}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-slate-600">Khối lớp:</span>
+                {['all', '8', '9', '10', '11', '12'].map((gId) => (
+                  <button
+                    key={gId}
+                    type="button"
+                    onClick={() => {
+                      setRoomGrade(gId);
+                      setRoomChapters([]);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition ${
+                      roomGrade === gId
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {gId === 'all' ? 'Tất cả' : CURRICULUM_TREE[Number(gId)]?.label || `Lớp ${gId}`}
+                  </button>
+                ))}
+
+                <label className="ml-auto inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={roomOnlyThisGame}
+                    onChange={(e) => setRoomOnlyThisGame(e.target.checked)}
+                    className="accent-[#E84A27]"
+                  />
+                  <span>Mở thẳng game này ({currentItem.gameId})</span>
+                </label>
+              </div>
+
+              {gradeChapters.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                  <span className="font-bold text-slate-600 mr-1">Lọc chương:</span>
+                  <button
+                    type="button"
+                    onClick={() => setRoomChapters([])}
+                    className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
+                      roomChapters.length === 0
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    Tất cả chương
+                  </button>
+                  {gradeChapters.map((ch) => {
+                    const active = roomChapters.includes(ch.id);
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => toggleRoomChapter(ch.id)}
+                        className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
+                          active
+                            ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {ch.code}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B263B] text-white rounded-xl p-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-semibold text-slate-300">Mã lớp:</span>
+                    <span
+                      data-testid="generated-room-code"
+                      className="font-mono text-xl font-bold text-amber-300 select-all"
+                    >
+                      {roomCode}
+                    </span>
+                  </div>
+                  <div
+                    data-testid="teacher-live-room-status"
+                    className="text-xs font-semibold text-slate-200"
+                  >
+                    {teacherSession?.liveSyncBadge || `Đang chờ HS vào mã ${roomCode}...`}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="copy-room-code-btn"
+                    onClick={() => handleCopyText(roomCode, 'code')}
+                    className="px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="copy-room-join-link-btn"
+                    onClick={() => handleCopyText(roomJoinUrl, 'link')}
+                    className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedTarget === 'link' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span className="font-mono">{copiedTarget === 'link' ? 'Đã copy link!' : 'Copy /join?code=...'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
+
+          {openLeaderboard && (
+            <div
+              data-testid="teacher-leaderboard-panel"
+              className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-[#1B263B] inline-flex items-center gap-1.5">
+                  <Trophy className="w-4 h-4 text-amber-600" />
+                  <span>Bảng xếp hạng lớp nhanh (Dán mã điểm HS từ Zalo / Google Meet)</span>
+                </div>
+                {classLeaderboard.count > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-bold font-mono tabular-nums">
+                      {classLeaderboard.count} HS · TB lớp: {classLeaderboard.averageScore10} đ
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="teacher-leaderboard-csv-btn"
+                      onClick={() => {
+                        downloadScoreCsv(classLeaderboard.entries, 'chemgames-bxh-ca-lop.csv');
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Xuất CSV cả lớp</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <textarea
+                rows={3}
+                data-testid="teacher-leaderboard-input"
+                value={leaderboardPaste}
+                onChange={(e) => setLeaderboardPaste(e.target.value)}
+                placeholder="Dán các dòng tin nhắn chứa mã điểm (VD: Minh Anh 10A1 | SCORE-K10-9.5-1420-19-20-60S-X4-...) vào đây..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-mono text-xs text-slate-800 placeholder-slate-500"
+              />
+
+              {classLeaderboard.top3.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" data-testid="teacher-leaderboard-podium">
+                    {classLeaderboard.top3.map((entry, rankIdx) => {
+                      const rankLabels = ['Hạng 1', 'Hạng 2', 'Hạng 3'];
+                      const cardCls =
+                        rankIdx === 0
+                          ? 'bg-amber-50 border-amber-300 text-amber-950'
+                          : 'bg-slate-50 border-slate-200 text-slate-800';
+                      return (
+                        <div key={`${entry.code}_${rankIdx}`} className={`rounded-xl border p-2.5 space-y-0.5 ${cardCls}`}>
+                          <div className="font-bold text-xs inline-flex items-center gap-1">
+                            <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                            <span>{rankLabels[rankIdx]}</span>
+                          </div>
+                          <div className="font-bold text-sm truncate">{entry.studentName}</div>
+                          <div className="text-xs font-semibold font-mono tabular-nums">
+                            {entry.totalPoints} điểm · Hệ 10: <b>{entry.score10Text}</b> ({entry.correctCount}/{entry.totalCount})
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs border-collapse border border-slate-200 rounded-xl overflow-hidden">
+                      <thead>
+                        <tr className="bg-[#1B263B] text-white font-bold text-left">
+                          <th className="px-2.5 py-1.5">#</th>
+                          <th className="px-2.5 py-1.5">Họ tên / Mã HS</th>
+                          <th className="px-2.5 py-1.5">Lớp</th>
+                          <th className="px-2.5 py-1.5">Đúng/Tổng</th>
+                          <th className="px-2.5 py-1.5">Hệ 10</th>
+                          <th className="px-2.5 py-1.5">Điểm Combo</th>
+                          <th className="px-2.5 py-1.5">Thời gian</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {classLeaderboard.entries.map((row, i) => (
+                          <tr key={`${row.code}_row_${i}`} className="border-t border-slate-100">
+                            <td className="px-2.5 py-1.5 font-bold font-mono">{i + 1}</td>
+                            <td className="px-2.5 py-1.5 font-bold text-[#1B263B]">{row.studentName}</td>
+                            <td className="px-2.5 py-1.5">{row.gradeLabel}</td>
+                            <td className="px-2.5 py-1.5 font-mono tabular-nums">{row.correctCount}/{row.totalCount}</td>
+                            <td className="px-2.5 py-1.5 font-bold text-[#1B263B] font-mono tabular-nums">{row.score10Text}</td>
+                            <td className="px-2.5 py-1.5 font-semibold font-mono tabular-nums">{row.totalPoints} (x{row.maxCombo})</td>
+                            <td className="px-2.5 py-1.5 font-mono">{row.completedAt}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      )}
-    </div>
       )}
     </div>
   );
@@ -649,9 +693,13 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
 
 export function EmptyFilterState({ onReset }) {
   return (
-    <div className="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
-      <p className="text-sm font-bold text-slate-600">Không có bài tập nào của trò chơi này trong Lớp / Chương đang chọn.</p>
-      <button onClick={onReset} className="bg-[#E84A27] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+    <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
+      <p className="text-sm font-bold text-slate-700">Không có bài tập nào của trò chơi này trong Lớp / Chương đang chọn.</p>
+      <button
+        type="button"
+        onClick={onReset}
+        className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer transition"
+      >
         Hiển thị tất cả Lớp &amp; Chương
       </button>
     </div>
@@ -662,42 +710,58 @@ export function GameHUD({ label, title, subtitle, selector, timer, score, streak
   const showTimer = !hideTimer && Boolean(timer);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-      <div className={`${showTimer ? 'md:col-span-7' : 'md:col-span-10'} bg-[#1B263B] text-white rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm`}>
-        <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">{label}</div>
-          <div className="flex items-baseline gap-2.5 mt-0.5 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-extrabold tracking-tight">{title}</span>
-            {subtitle && <span className="text-xs sm:text-sm text-slate-300">{subtitle}</span>}
+    <div className="flex flex-col md:flex-row items-stretch gap-2">
+      <div className="flex-1 min-w-0 bg-[#1B263B] text-white rounded-2xl px-3.5 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 shadow-xs">
+        <div className="min-w-0 flex-1">
+          <div className="text-xs text-slate-300 font-semibold truncate">{label}</div>
+          <div className="flex items-baseline gap-2 min-w-0">
+            <span className="text-xl font-bold leading-snug truncate">{title}</span>
+            {subtitle && <span className="hidden 2xl:inline text-xs text-slate-300 truncate max-w-44">{subtitle}</span>}
           </div>
         </div>
-        {selector && <div className="flex items-center gap-2 shrink-0 flex-wrap">{selector}</div>}
+        {selector && <div className="flex items-center gap-1.5 min-w-0 max-w-full xl:shrink-0 flex-wrap">{selector}</div>}
       </div>
 
       {showTimer && (
-        <div className="md:col-span-3 bg-white rounded-2xl px-4 py-3.5 border border-slate-200 flex items-center justify-between shadow-xs">
+        <div className="md:w-44 shrink-0 bg-white rounded-2xl px-3.5 py-2 border border-slate-200 flex items-center justify-between gap-2 shadow-xs">
           <div>
-            <div className="text-[11px] text-slate-500 font-semibold uppercase">Thời gian</div>
-            <div className="text-2xl font-extrabold text-[#1B263B] tabular-nums">{timer.formatted}</div>
+            <div className="text-xs text-slate-600 font-semibold">Thời gian</div>
+            <div className="text-xl font-bold text-[#1B263B] font-mono tabular-nums leading-snug">{timer.formatted}</div>
           </div>
-          <div className="flex gap-1.5">
-            <button onClick={() => timer.setRunning(r => !r)} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title={timer.running ? 'Tạm dừng' : 'Tiếp tục'} aria-label={timer.running ? 'Tạm dừng đồng hồ' : 'Tiếp tục đồng hồ'}>
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => timer.setRunning((r) => !r)}
+              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+              title={timer.running ? 'Tạm dừng' : 'Tiếp tục'}
+              aria-label={timer.running ? 'Tạm dừng đồng hồ' : 'Tiếp tục đồng hồ'}
+            >
               {timer.running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </button>
-            <button onClick={timer.reset} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title="Đặt lại đồng hồ" aria-label="Đặt lại đồng hồ về ban đầu">
+            <button
+              type="button"
+              onClick={timer.reset}
+              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+              title="Đặt lại đồng hồ"
+              aria-label="Đặt lại đồng hồ về ban đầu"
+            >
               <RotateCcw className="w-4 h-4" />
             </button>
           </div>
         </div>
       )}
 
-      <div className="md:col-span-2 bg-white rounded-2xl px-4 py-3.5 border border-slate-200 flex items-center justify-between shadow-xs">
+      <div className="md:w-36 shrink-0 bg-white rounded-2xl px-3.5 py-2 border border-slate-200 flex items-center justify-between gap-2 shadow-xs">
         <div>
-          <div className="text-[11px] text-slate-500 font-semibold uppercase">Điểm</div>
-          <div className="text-2xl font-extrabold text-[#E84A27] tabular-nums">{score}</div>
+          <div className="text-xs text-slate-600 font-semibold">Điểm</div>
+          <div className="text-xl font-bold text-[#1B263B] font-mono tabular-nums leading-snug">{score}</div>
         </div>
-        <div className="flex items-center gap-1 bg-orange-50 text-[#E84A27] border border-orange-200 px-2 py-1 rounded-xl text-xs font-extrabold" title="Chuỗi đúng liên tiếp">
-          <Flame className="w-3.5 h-3.5" /> {streak}
+        <div
+          className="flex items-center gap-1 bg-slate-100 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums"
+          title="Chuỗi đúng liên tiếp"
+        >
+          <Flame className="w-3.5 h-3.5 text-slate-600" />
+          <span>{streak}</span>
         </div>
       </div>
     </div>
@@ -707,13 +771,16 @@ export function GameHUD({ label, title, subtitle, selector, timer, score, streak
 export function QuickGuideCard({ steps }) {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs mt-2">
-      <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1B263B] mb-2.5">
-        <BookOpen className="w-4 h-4 text-[#E84A27]" /> Hướng dẫn sử dụng nhanh (HDSD)
+      <div className="flex items-center gap-2 text-sm font-bold text-[#1B263B] mb-2.5">
+        <BookOpen className="w-4 h-4 text-slate-600" />
+        <span>Hướng dẫn sử dụng nhanh (HDSD)</span>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
         {steps.map((s, i) => (
           <div key={i} className="flex items-start gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-            <span className="w-5 h-5 rounded-full bg-[#1B263B] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+            <span className="w-5 h-5 rounded-full bg-[#1B263B] text-white font-bold text-xs font-mono flex items-center justify-center shrink-0 mt-0.5">
+              {i + 1}
+            </span>
             <span className="leading-relaxed">{s}</span>
           </div>
         ))}

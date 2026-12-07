@@ -1,9 +1,11 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef, Suspense, lazy } from 'react';
 import {
-  Home, Volume2, VolumeX, Trophy, Flame, Menu, X, Sparkles,
+  Home, Volume2, VolumeX, Trophy, Flame, Menu as MenuIcon, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
   Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool, Zap, FlaskConical, Layers,
+  Hand, Box, Link2, Pin, CheckCircle2,
 } from './components/Icons';
+import { Button, Chip, Card, Menu } from './components/shared/UiKit';
 import {
   ALL_DATA,
   CURRICULUM_TREE,
@@ -92,12 +94,12 @@ function getInitialParam(key, fallback, allowed) {
 
 function GameLoadingFallback({ title }) {
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-xs space-y-3 my-4">
+    <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs space-y-3 my-4">
       <div className="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-[#E84A27] animate-spin" />
-      <div className="text-sm font-extrabold text-[#1B263B]">
+      <div className="text-sm font-bold text-[#1B263B]">
         Đang tải mô-đun {title || 'trò chơi'}...
       </div>
-      <div className="text-xs text-slate-500">Vui lòng chờ trong giây lát</div>
+      <div className="text-xs text-slate-600">Vui lòng chờ trong giây lát</div>
     </div>
   );
 }
@@ -1038,6 +1040,7 @@ function AppShell({
     <div className="flex flex-col h-full">
       <div className="p-4 border-b border-white/10 flex items-center justify-between">
         <button
+          type="button"
           onClick={() => {
             if (!accessState.isScopedStudent) setActiveGame('home');
             setMobileMenuOpen(false);
@@ -1048,9 +1051,9 @@ function AppShell({
             <Atom className="w-5 h-5 text-white" />
           </div>
           <div>
-            <div className="font-black text-base tracking-tight text-white leading-none">ChemGames Hub</div>
+            <div className="font-bold text-base text-white leading-none">ChemGames Hub</div>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[10px] font-extrabold bg-amber-400 text-[#1B263B] px-1.5 py-0.5 rounded">v5.0 (Full KNTT 8–12)</span>
+              <span className="text-xs font-bold bg-amber-400 text-[#1B263B] px-1.5 py-0.5 rounded-lg">v5.0 (Full KNTT 8–12)</span>
             </div>
           </div>
         </button>
@@ -1066,21 +1069,22 @@ function AppShell({
 
       {/* Bộ lọc Khối lớp trên Sidebar (ẩn nút Tất cả và các lớp khác khi lockedGrade !== null) */}
       <div className="p-3 border-b border-white/10 space-y-2 bg-white/[0.03]">
-        <div className="flex items-center justify-between gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-          <span className="flex items-center gap-1.5"><Filter className="w-3 h-3" /> {lockedGradeNum !== null ? 'Khối lớp cố định' : 'Chọn khối lớp'}</span>
+        <div className="flex items-center justify-between gap-1 text-xs font-semibold text-slate-300">
+          <span className="flex items-center gap-1.5"><Filter className="w-3.5 h-3.5" /> {lockedGradeNum !== null ? 'Khối lớp cố định' : 'Chọn khối lớp'}</span>
           {lockedGradeNum !== null && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px]">Đã khóa</span>
+            <span className="px-1.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold">Đã khóa</span>
           )}
         </div>
         <div className={`grid ${visibleGradeFilters.length === 1 ? 'grid-cols-1' : 'grid-cols-3'} gap-1`}>
           {visibleGradeFilters.map(gf => (
             <button
               key={gf.id}
+              type="button"
               onClick={() => handleGradeChange(gf.id)}
-              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+              className={`px-2 py-1.5 rounded-lg text-xs transition cursor-pointer ${
                 gradeFilter === gf.id
-                  ? 'bg-[#E84A27] text-white shadow-xs'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  ? 'bg-white text-[#1B263B] font-bold shadow-xs'
+                  : 'bg-white/10 text-slate-200 hover:bg-white/15 font-semibold'
               }`}
             >
               {gf.label}
@@ -1093,9 +1097,12 @@ function AppShell({
       <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
         {!accessState.isScopedStudent && (
           <button
+            type="button"
             onClick={() => { setActiveGame('home'); setMobileMenuOpen(false); }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeGame === 'home' ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
+              activeGame === 'home'
+                ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
+                : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
             }`}
           >
             <Home className="w-4 h-4 shrink-0" />
@@ -1103,7 +1110,7 @@ function AppShell({
           </button>
         )}
 
-        <div className="pt-2 pb-1 px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <div className="pt-2 pb-1 px-3 text-xs font-semibold text-slate-300">
           {accessState.isScopedStudent
             ? 'Bài tập được giao'
             : gradeFilter === 'all'
@@ -1118,27 +1125,24 @@ function AppShell({
           return (
             <button
               key={g.id}
+              type="button"
               onClick={() => { setActiveGame(g.id); setMobileMenuOpen(false); playSound('click', soundEnabled); }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
                 isActive
-                  ? 'bg-[#E84A27] text-white shadow-sm'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{getGameShortLabel(g, idx + 1)}</span>
                 {g.badgeTag && (
-                  <span className={`text-[9px] px-1 py-0.5 rounded font-extrabold shrink-0 ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-amber-400/20 text-amber-300'
-                  }`}>
+                  <span className="text-xs px-1.5 py-0.5 rounded-lg font-semibold shrink-0 bg-amber-400/20 text-amber-300">
                     CĐ
                   </span>
                 )}
               </div>
-              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums shrink-0 ${
-                isActive ? 'bg-white/25 text-white' : 'bg-white/10 text-amber-300'
-              }`}>
+              <span className="px-2 py-0.5 rounded-lg text-xs font-semibold font-mono tabular-nums shrink-0 bg-white/15 text-slate-200">
                 {count}
               </span>
             </button>
@@ -1146,9 +1150,9 @@ function AppShell({
         })}
       </nav>
 
-      <div className="p-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+      <div className="p-3 border-t border-white/10 text-xs text-slate-300 flex items-center justify-between">
         <span>GDPT 2018 · KNTT</span>
-        <span className="text-slate-300 font-bold">{allowedItems.length} học liệu</span>
+        <span className="text-white font-semibold font-mono tabular-nums">{allowedItems.length} học liệu</span>
       </div>
     </div>
   );
@@ -1178,7 +1182,7 @@ function AppShell({
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -1186,22 +1190,22 @@ function AppShell({
               aria-label="Mở menu danh sách trò chơi"
               className="lg:hidden p-2 rounded-xl bg-slate-100 text-[#1B263B] cursor-pointer"
             >
-              <Menu className="w-5 h-5" />
+              <MenuIcon className="w-5 h-5" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="font-extrabold text-sm sm:text-base text-[#1B263B] truncate">
+                <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
                   {activeGame === 'home'
                     ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học'
                     : `${currentDisplayNum > 0 ? `${currentDisplayNum}. ` : ''}${getGameTitle(currentGameMeta)}`}
                 </h1>
                 {currentGameMeta?.badgeTag && (
-                  <span className="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md border border-amber-200">
+                  <Chip tone="hint">
                     {currentGameMeta.badgeTag}
-                  </span>
+                  </Chip>
                 )}
               </div>
-              <div className="text-[11px] text-slate-500 font-semibold hidden sm:block">
+              <div className="text-xs text-slate-600 font-semibold hidden sm:block">
                 {gradeFilter === 'all'
                   ? `Đang xem tất cả các khối lớp (KHTN 8–9 & Hóa 10–11–12 • ${GAMES.length} trò chơi)`
                   : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng${lockedGradeNum !== null ? ' · Khóa lớp' : ''})`}
@@ -1209,109 +1213,20 @@ function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center flex-wrap gap-2 sm:gap-2.5">
-            {/* Nút Chốt lỗi cuối buổi (Chỉ hiện với Giáo viên) */}
-            {accessState.isTeacher && (
-              <button
-                type="button"
-                data-testid="teacher-recap-btn"
-                onClick={() => { setRecapOpen(true); playSound('click', soundEnabled); }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer flex items-center gap-1.5 ${
-                  sessionMistakes.length > 0
-                    ? 'bg-orange-50 border-[#E84A27] text-[#E84A27] hover:bg-orange-100 shadow-xs'
-                    : 'bg-slate-50 border-slate-200 text-[#1B263B] hover:border-slate-300'
-                }`}
-                title="Tổng hợp các câu làm sai trong phiên để chốt kiến thức & gửi Zalo cuối buổi"
-              >
-                <ClipboardList className="w-4 h-4" />
-                <span>📌 Chốt lỗi ({sessionMistakes.length})</span>
-              </button>
-            )}
-
-            {/* Nút Xuất phiếu bài tập / In PDF (Chỉ hiện với Giáo viên khi đang mở 1 game) */}
-            {accessState.isTeacher && activeGame !== 'home' && (
-              <button
-                type="button"
-                data-testid="worksheet-print-btn"
-                onClick={() => { setWorksheetOpen(true); playSound('click', soundEnabled); }}
-                className="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition cursor-pointer flex items-center gap-1.5"
-                title="Xuất phiếu bài tập A4 / In PDF từ danh sách câu hỏi đang lọc"
-              >
-                <Printer className="w-4 h-4" />
-                <span className="hidden sm:inline">🖨️ Xuất phiếu</span>
-              </button>
-            )}
-
-            {/* Nút Copy link giao bài + Popover chọn thời hạn (Chỉ hiện với Giáo viên khi đang mở 1 game) */}
-            {accessState.isTeacher && activeGame !== 'home' && (
-              <div className="relative">
-                <button
-                  type="button"
-                  data-testid="copy-share-link-btn"
-                  onClick={() => { setSharePopoverOpen(o => !o); playSound('click', soundEnabled); }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer flex items-center gap-1.5 ${
-                    copyToast
-                      ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
-                      : 'bg-indigo-50 border-indigo-200 text-indigo-800 hover:bg-indigo-100'
-                  }`}
-                  title="Chọn thời hạn và copy link giao bài khóa cứng game/lớp cho học sinh"
-                >
-                  {copyToast ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>{copyToast ? `Đã copy (${copyToast})` : '📋 Copy link giao bài'}</span>
-                </button>
-
-                {sharePopoverOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setSharePopoverOpen(false)}
-                    />
-                    <div
-                      data-testid="share-expiry-popover"
-                      className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border-2 border-slate-200 shadow-xl p-3 z-50 space-y-2"
-                    >
-                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1B263B]">
-                        <Clock className="w-3.5 h-3.5 text-[#E84A27]" />
-                        <span>Chọn hạn dùng link giao bài</span>
-                      </div>
-                      <div className="text-[11px] text-slate-500 font-semibold leading-snug">
-                        Khóa phạm vi: <b>{getGameTitle(currentGameMeta)}</b>
-                        {gradeFilter !== 'all' ? ` · ${getGradeLabel(gradeFilter)}` : ''}
-                      </div>
-                      <div className="grid grid-cols-1 gap-1.5 pt-1">
-                        {SHARE_EXPIRY_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            data-testid={`share-expiry-${opt.id}`}
-                            onClick={() => handleCopyStudentLink(opt.hours, opt.label)}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#1B263B] hover:text-white hover:border-[#1B263B] text-left text-xs font-extrabold text-[#1B263B] transition flex items-center justify-between cursor-pointer"
-                          >
-                            <span>{opt.label}</span>
-                            <span className="text-[10px] opacity-75">
-                              {opt.hours ? 'Gắn exp' : 'Vĩnh viễn'}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Thông báo khi có học sinh Giơ tay / Cần hỗ trợ (Giáo viên) */}
+          <div className="flex items-center flex-wrap gap-2">
+            {/* Cảnh báo luôn hiện ngoài menu khi có học sinh Giơ tay / Cần hỗ trợ */}
             {accessState.isTeacher && raisedHandAlert?.active && (
               <div
                 data-testid="teacher-raise-hand-alert"
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold animate-pulse"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold animate-pulse"
               >
-                <span>✋ Có HS giơ tay!</span>
+                <Hand className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span>Có HS giơ tay!</span>
                 <button
                   type="button"
                   data-testid="teacher-allow-student-draw-btn"
                   onClick={handleToggleAllowStudentDraw}
-                  className={`px-2 py-0.5 rounded-lg text-[11px] font-black cursor-pointer transition ${
+                  className={`px-2 py-0.5 rounded-lg text-xs font-bold cursor-pointer transition ${
                     allowStudentAnnotate
                       ? 'bg-emerald-600 text-white'
                       : 'bg-[#1B263B] text-white hover:bg-[#E84A27]'
@@ -1330,34 +1245,21 @@ function AppShell({
               </div>
             )}
 
-            {/* Trạng thái phòng P2P Live & nút bật/tắt Đồng bộ màn hình bài tập */}
-            {(activeLiveRoomCode || accessState.isRoomStudent) && (
+            {/* Trạng thái phòng P2P phía Học sinh vào bằng mã phòng */}
+            {!accessState.isTeacher && (activeLiveRoomCode || accessState.isRoomStudent) && (
               <div className="flex items-center gap-1.5">
                 <span
                   data-testid="live-sync-status-badge"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                     liveSyncStatus.status === 'connected'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : liveSyncStatus.status === 'waiting'
                         ? 'bg-amber-50 border-amber-200 text-amber-900'
-                        : 'bg-slate-100 border-slate-200 text-slate-600'
+                        : 'bg-slate-100 border-slate-200 text-slate-700'
                   }`}
-                  title={activeLiveRoomCode ? `Kênh P2P: chemgames-live-${activeLiveRoomCode}` : 'Chế độ cục bộ'}
                 >
                   <span>{liveSyncStatus.label}</span>
-                  {accessState.isTeacher && activeLiveRoomCode && (
-                    <button
-                      type="button"
-                      onClick={handleCloseLiveRoom}
-                      aria-label="Đóng phòng đồng bộ P2P"
-                      title="Đóng kênh đồng bộ 1-1"
-                      className="ml-0.5 text-slate-500 hover:text-red-600 cursor-pointer font-black"
-                    >
-                      ×
-                    </button>
-                  )}
                 </span>
-
                 <button
                   type="button"
                   data-testid="toggle-sync-navigation-btn"
@@ -1365,110 +1267,293 @@ function AppShell({
                     setFollowTeacherNav((v) => !v);
                     playSound('click', soundEnabled);
                   }}
-                  className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                  className={`px-2.5 py-1 rounded-xl text-xs font-semibold border cursor-pointer transition inline-flex items-center gap-1.5 ${
                     followTeacherNav
                       ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                   }`}
-                  title={
-                    accessState.isTeacher
-                      ? 'Tự động đồng bộ màn hình bài tập của Học sinh theo câu/trò chơi bạn đang mở'
-                      : 'Tự động chuyển bài tập theo màn hình Giáo viên'
-                  }
+                  title="Tự động chuyển bài tập theo màn hình Giáo viên"
                 >
-                  <span>🔗 Đồng bộ màn hình bài tập</span>
+                  <Link2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Đồng bộ màn hình bài tập</span>
                 </button>
               </div>
             )}
 
+            {/* Menu 1: Công cụ giáo viên (chỉ hiện khi accessState.isTeacher) */}
+            {accessState.isTeacher && (
+              <Menu
+                label="Công cụ giáo viên"
+                buttonTestId="header-teacher-menu-btn"
+                menuTestId="header-teacher-menu"
+                variant={teacherMode ? 'amber' : 'secondary'}
+                icon={<GraduationCap className="w-4 h-4" />}
+                badge={
+                  sessionMistakes.length > 0 ? (
+                    <span className="px-1.5 py-0.5 rounded-lg bg-[#1B263B] text-white text-xs font-bold font-mono tabular-nums">
+                      {sessionMistakes.length}
+                    </span>
+                  ) : null
+                }
+                panelClassName="w-72"
+              >
+                {({ close }) => (
+                  <div className="space-y-1.5 text-xs">
+                    {!accessState.isScopedStudent && !accessState.isGuestPreview && !accessState.isRoomStudent && (
+                      <button
+                        type="button"
+                        data-testid="toggle-teacher-mode-btn"
+                        onClick={() => {
+                          setTeacherMode((t) => !t);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
+                          teacherMode
+                            ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold'
+                            : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <GraduationCap className="w-4 h-4 text-amber-700" />
+                          <span>Chế độ GV:</span>
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-lg font-bold ${teacherMode ? 'bg-amber-400 text-[#1B263B]' : 'bg-slate-100 text-slate-700'}`}>
+                          {teacherMode ? 'BẬT' : 'TẮT'}
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      data-testid="teacher-recap-btn"
+                      onClick={() => {
+                        close();
+                        setRecapOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
+                      title="Tổng hợp các câu làm sai trong phiên để chốt kiến thức & gửi Zalo cuối buổi"
+                    >
+                      <Pin className="w-4 h-4 text-slate-600" />
+                      <span>Chốt lỗi ({sessionMistakes.length})</span>
+                    </button>
+
+                    {activeGame !== 'home' && (
+                      <button
+                        type="button"
+                        data-testid="worksheet-print-btn"
+                        onClick={() => {
+                          close();
+                          setWorksheetOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
+                        title="Xuất phiếu bài tập A4 / In PDF từ danh sách câu hỏi đang lọc"
+                      >
+                        <Printer className="w-4 h-4 text-slate-600" />
+                        <span>Xuất phiếu</span>
+                      </button>
+                    )}
+
+                    {activeGame !== 'home' && (
+                      <div className="space-y-1.5">
+                        <button
+                          type="button"
+                          data-testid="copy-share-link-btn"
+                          onClick={() => {
+                            setSharePopoverOpen((o) => !o);
+                            playSound('click', soundEnabled);
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
+                            copyToast
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-bold'
+                              : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
+                          }`}
+                          title="Chọn thời hạn và copy link giao bài khóa cứng game/lớp cho học sinh"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            {copyToast ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4 text-slate-600" />}
+                            <span>{copyToast ? `Đã copy (${copyToast})` : 'Copy link giao bài'}</span>
+                          </span>
+                        </button>
+
+                        {sharePopoverOpen && (
+                          <div
+                            data-testid="share-expiry-popover"
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5"
+                          >
+                            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B263B]">
+                              <Clock className="w-3.5 h-3.5 text-amber-700" />
+                              <span>Chọn hạn dùng link giao bài</span>
+                            </div>
+                            <div className="text-xs text-slate-600 leading-snug">
+                              Khóa phạm vi: <b>{getGameTitle(currentGameMeta)}</b>
+                              {gradeFilter !== 'all' ? ` · ${getGradeLabel(gradeFilter)}` : ''}
+                            </div>
+                            <div className="grid grid-cols-1 gap-1 pt-1">
+                              {SHARE_EXPIRY_OPTIONS.map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  data-testid={`share-expiry-${opt.id}`}
+                                  onClick={() => {
+                                    handleCopyStudentLink(opt.hours, opt.label);
+                                    close();
+                                  }}
+                                  className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#1B263B] hover:text-white hover:border-[#1B263B] text-left text-xs font-semibold text-[#1B263B] transition flex items-center justify-between cursor-pointer"
+                                >
+                                  <span>{opt.label}</span>
+                                  <span className="text-xs opacity-75">
+                                    {opt.hours ? 'Có hạn' : 'Vĩnh viễn'}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="pt-1.5 border-t border-slate-100 space-y-1.5">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span
+                          data-testid="live-sync-status-badge"
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                            liveSyncStatus.status === 'connected'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                              : liveSyncStatus.status === 'waiting'
+                                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                                : 'bg-slate-100 border-slate-200 text-slate-700'
+                          }`}
+                          title={activeLiveRoomCode ? `Kênh P2P: chemgames-live-${activeLiveRoomCode}` : 'Chế độ cục bộ'}
+                        >
+                          <span>{liveSyncStatus.label}</span>
+                        </span>
+                        {activeLiveRoomCode && (
+                          <button
+                            type="button"
+                            onClick={handleCloseLiveRoom}
+                            aria-label="Đóng phòng đồng bộ P2P"
+                            title="Đóng kênh đồng bộ 1-1"
+                            className="p-1 rounded-lg text-slate-600 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      {activeLiveRoomCode && (
+                        <button
+                          type="button"
+                          data-testid="toggle-sync-navigation-btn"
+                          onClick={() => {
+                            setFollowTeacherNav((v) => !v);
+                            playSound('click', soundEnabled);
+                          }}
+                          className={`w-full px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition flex items-center gap-1.5 ${
+                            followTeacherNav
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                          }`}
+                          title="Tự động đồng bộ màn hình bài tập của Học sinh theo câu/trò chơi bạn đang mở"
+                        >
+                          <Link2 className="w-3.5 h-3.5 shrink-0" />
+                          <span>Đồng bộ màn hình bài tập</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </Menu>
+            )}
+
+            {/* Menu 2: Tra cứu (Bảng tuần hoàn, Công cụ Hóa, Thư viện 3D) */}
+            <Menu
+              label="Tra cứu"
+              buttonTestId="header-lookup-menu-btn"
+              menuTestId="header-lookup-menu"
+              variant="secondary"
+              icon={<BookOpen className="w-4 h-4" />}
+              panelClassName="w-60"
+            >
+              {({ close }) => (
+                <div className="space-y-1 text-xs">
+                  <button
+                    type="button"
+                    data-testid="open-periodic-table-btn"
+                    onClick={() => {
+                      close();
+                      setPeriodicTableOpen(true);
+                      playSound('click', soundEnabled);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    title="Mở Bảng tuần hoàn tra cứu nhanh (không làm mất tiến độ câu đang làm)"
+                  >
+                    <Table2 className="w-4 h-4 text-slate-600 shrink-0" />
+                    <span>Bảng tuần hoàn</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="open-chem-toolkit-btn"
+                    onClick={() => {
+                      close();
+                      setToolkitOpen(true);
+                      playSound('click', soundEnabled);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    title="Mở Bộ Công cụ Hóa học: Tính M, % khối lượng, Bảng tính tan & Đổi mol (24,79 L/mol)"
+                  >
+                    <FlaskConical className="w-4 h-4 text-slate-600 shrink-0" />
+                    <span>Công cụ Hóa</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="open-chem3d-library-btn"
+                    onClick={() => {
+                      close();
+                      setChem3dLibraryMode(true);
+                      setChem3dOpen(true);
+                      playSound('click', soundEnabled);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    title="Mở Thư viện 3D & Thí nghiệm tương tác phủ toàn bộ lớp 8–12"
+                  >
+                    <Box className="w-4 h-4 text-slate-600 shrink-0" />
+                    <span>Thư viện 3D (8–12)</span>
+                  </button>
+                </div>
+              )}
+            </Menu>
+
             {/* Nút bật/tắt nhanh Bút giảng bài / Laser Pointer */}
             {canUseAnnotateButton && (
-              <button
-                type="button"
+              <Button
+                variant={annotateEnabled ? 'navy' : 'secondary'}
+                size="sm"
                 data-testid="toggle-annotate-btn"
                 onClick={() => {
                   setAnnotateEnabled((v) => !v);
                   playSound('click', soundEnabled);
                 }}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer flex items-center gap-1 ${
-                  annotateEnabled
-                    ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-                    : 'bg-slate-50 hover:bg-orange-50 text-[#1B263B] border-slate-200 hover:border-orange-300'
-                }`}
+                leftIcon={<PenTool className="w-3.5 h-3.5 shrink-0" />}
                 title="Bật/tắt Bút giảng bài & Laser Pointer (phím tắt L, P, H, S, E, Ctrl+Z, Esc)"
               >
-                <PenTool className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">
                   {accessState.isTeacher || accessState.isGuestPreview ? 'Bút giảng bài' : 'Bút chỉ chỗ sai'}
                 </span>
-              </button>
+              </Button>
             )}
 
-            {/* Nút mở nhanh Bảng tuần hoàn tra cứu ở mọi màn hình */}
-            <button
-              type="button"
-              data-testid="open-periodic-table-btn"
-              onClick={() => { setPeriodicTableOpen(true); playSound('click', soundEnabled); }}
-              className="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#1B263B] text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
-              title="Mở Bảng tuần hoàn tra cứu nhanh (không làm mất tiến độ câu đang làm)"
-            >
-              <Table2 className="w-3.5 h-3.5 text-sky-700 shrink-0" />
-              <span className="hidden sm:inline">Bảng tuần hoàn</span>
-            </button>
-
-            {/* Nút mở nhanh Bộ Công cụ Hóa học (tính M, % khối lượng, tính tan & quy đổi mol 24,79 L/mol) */}
-            <button
-              type="button"
-              data-testid="open-chem-toolkit-btn"
-              onClick={() => { setToolkitOpen(true); playSound('click', soundEnabled); }}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[#1B263B] text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
-              title="Mở Bộ Công cụ Hóa học: Tính M, % khối lượng, Bảng tính tan & Đổi mol (24,79 L/mol)"
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-[#E84A27] shrink-0" />
-              <span className="hidden sm:inline">Công cụ Hóa</span>
-            </button>
-
-            {/* Nút mở nhanh Thư viện Mô hình 3D & Thí nghiệm (Lớp 8–12) */}
-            <button
-              type="button"
-              data-testid="open-chem3d-library-btn"
-              onClick={() => {
-                setChem3dLibraryMode(true);
-                setChem3dOpen(true);
-                playSound('click', soundEnabled);
-              }}
-              className="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[#1B263B] text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
-              title="Mở Thư viện 3D & Thí nghiệm tương tác phủ toàn bộ lớp 8–12 (Liên kết, Lai hóa, Hữu cơ CPK, Phức chất, Pin điện)"
-            >
-              <Layers className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
-              <span className="hidden sm:inline">🧊 Thư viện 3D (8–12)</span>
-            </button>
-
-            {/* Nút bật/tắt Teacher Mode (ẩn khi học sinh mở link giao bài, mã lớp hoặc khách xem thử) */}
-            {!accessState.isScopedStudent && !accessState.isGuestPreview && !accessState.isRoomStudent && (
-              <button
-                onClick={() => { setTeacherMode(t => !t); playSound('click', soundEnabled); }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer flex items-center gap-1.5 ${
-                  teacherMode
-                    ? 'bg-amber-400 border-amber-500 text-[#1B263B] shadow-xs'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-400'
-                }`}
-                title="Bật chế độ Giáo viên để nhảy bài nhanh, xem gợi ý từng bước và giải thích bản chất"
-              >
-                <GraduationCap className="w-4 h-4" />
-                <span className="hidden sm:inline">Chế độ GV:</span>
-                <span>{teacherMode ? 'BẬT' : 'TẮT'}</span>
-              </button>
-            )}
-
-            <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+            <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 text-[#1B263B] px-2.5 py-1.5 rounded-lg text-xs font-bold">
               <Trophy className="w-3.5 h-3.5 text-amber-600" />
-              <span className="tabular-nums">{totalScore}</span>
+              <span className="font-mono tabular-nums">{totalScore}</span>
             </div>
 
-            <div className="flex items-center gap-1 bg-orange-50 border border-orange-200 text-[#E84A27] px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
-              <Flame className="w-3.5 h-3.5" />
-              <span className="tabular-nums">{streak}</span>
+            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+              <Flame className="w-3.5 h-3.5 text-slate-600" />
+              <span className="font-mono tabular-nums">{streak}</span>
             </div>
 
             <button
@@ -1478,14 +1563,14 @@ function AppShell({
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
               aria-label={soundEnabled ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng'}
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-600" />}
             </button>
 
             {accessState.isTeacher && (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-1 transition"
                 title="Đăng xuất tài khoản giáo viên"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -1498,7 +1583,7 @@ function AppShell({
                 {accessState.isRoomStudent && accessState.roomCode && (
                   <span
                     data-testid="room-code-active-badge"
-                    className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold font-mono"
+                    className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[#1B263B] text-xs font-bold font-mono"
                   >
                     Phòng: {accessState.roomCode}
                   </span>
@@ -1506,7 +1591,7 @@ function AppShell({
                 {accessState.isGuestPreview && (
                   <span
                     data-testid="guest-preview-badge"
-                    className="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold"
+                    className="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold"
                   >
                     Xem thử (Khách)
                   </span>
@@ -1515,7 +1600,7 @@ function AppShell({
                   type="button"
                   data-testid="exit-guest-preview-btn"
                   onClick={handleLogout}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-1 transition"
                   title="Thoát chế độ xem thử, xóa phiên và khóa lại bằng mật khẩu"
                 >
                   <LogOut className="w-3.5 h-3.5 shrink-0" />
@@ -1528,63 +1613,30 @@ function AppShell({
 
         {/* Workspace */}
         <TeacherSessionContext.Provider value={teacherSessionValue}>
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto min-w-0">
+        <main className="flex-1 px-4 sm:px-6 py-2 max-w-7xl w-full mx-auto min-w-0">
           <div ref={annotateContentRef} className="relative">
           {copyToast && (
-            <div className="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-xs">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-xs">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Đã copy link giao bài (hạn dùng: {copyToast})! Học sinh mở link sẽ được khóa đúng game và lớp đang chọn.</span>
             </div>
           )}
 
-          {!accessState.isTeacher && activeGame !== 'home' && (
-            <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-              <button
-                type="button"
-                data-testid="raise-hand-btn"
-                onClick={handleToggleRaiseHand}
-                className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
-                  studentHandRaised
-                    ? 'bg-amber-400 border-amber-500 text-[#1B263B] animate-pulse'
-                    : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
-                }`}
-                title="Báo hiệu cho giáo viên biết bạn cần hỗ trợ ở câu này"
-              >
-                <span>✋ {studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
-              </button>
-              {allowStudentAnnotate && (
-                <button
-                  type="button"
-                  data-testid="student-point-issue-btn"
-                  onClick={() => setAnnotateEnabled((v) => !v)}
-                  className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
-                    annotateEnabled
-                      ? 'bg-[#E84A27] border-[#E84A27] text-white'
-                      : 'bg-[#1B263B] border-[#1B263B] text-white hover:bg-[#E84A27]'
-                  }`}
-                >
-                  <PenTool className="w-3.5 h-3.5" />
-                  <span>{annotateEnabled ? 'Đang bật bút chỉ chỗ sai' : 'Bật bút chỉ chỗ chưa hiểu'}</span>
-                </button>
-              )}
-            </div>
-          )}
-
           {accessState.isScopedStudent && activeGame !== 'home' && (
-            <div className="mb-4 bg-white border-2 border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-              <div className="text-xs sm:text-sm font-bold text-[#1B263B] flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold">
+            <div className="mb-3 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+              <div className="text-xs sm:text-sm font-semibold text-[#1B263B] flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 text-[#1B263B] border border-slate-200 text-xs font-bold">
                   Phiên giao bài
                 </span>
                 <span>
-                  Đã làm: <b className="text-[#E84A27]">{sessionStats.doneCount}</b> câu · Đúng:{' '}
-                  <b className="text-emerald-700">
+                  Đã làm: <b className="font-mono text-[#1B263B]">{sessionStats.doneCount}</b> câu · Đúng:{' '}
+                  <b className="font-mono text-emerald-700">
                     {sessionStats.correctCount}/{sessionStats.doneCount}
                   </b>
                 </span>
                 {accessState.expiresAt && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">
-                    <Clock className="w-3 h-3 text-[#E84A27]" />
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">
+                    <Clock className="w-3.5 h-3.5 text-amber-700" />
                     Hạn: {new Date(accessState.expiresAt).toLocaleString('vi-VN')}
                   </span>
                 )}
@@ -1593,9 +1645,9 @@ function AppShell({
                 type="button"
                 data-testid="submit-zalo-top-btn"
                 onClick={handleSubmitZaloReport}
-                className="bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition"
+                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition"
               >
-                <Send className="w-3.5 h-3.5" /> 📤 Nộp kết quả cho thầy
+                <Send className="w-3.5 h-3.5" /> Nộp kết quả cho thầy
               </button>
             </div>
           )}
@@ -1603,27 +1655,27 @@ function AppShell({
           {reportToast && (
             <div
               data-testid="zalo-report-toast"
-              className="mb-4 bg-emerald-50 border-2 border-emerald-300 text-emerald-950 rounded-2xl px-4 py-3 text-xs space-y-1.5 shadow-xs"
+              className="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl px-4 py-3 text-xs space-y-1.5 shadow-xs"
             >
-              <div className="font-extrabold flex items-center gap-1.5 text-emerald-800">
-                <Check className="w-4 h-4 shrink-0" />
+              <div className="font-bold flex items-center gap-1.5 text-emerald-800">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Đã copy báo cáo vào Clipboard! Hãy mở Zalo và Dán gửi thầy Công Tiến:</span>
               </div>
-              <div className="bg-white/90 border border-emerald-200 rounded-xl px-3 py-2 font-mono text-[11px] text-[#1B263B] select-all break-words">
+              <div className="bg-white border border-emerald-200 rounded-xl px-3 py-2 font-mono text-xs text-[#1B263B] select-all break-words">
                 {reportToast}
               </div>
             </div>
           )}
 
           {activeGame === 'home' && !accessState.isScopedStudent && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               {/* Hero Banner */}
-              <div className="bg-[#1B263B] text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+              <div className="bg-[#1B263B] text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-sm relative overflow-hidden">
                 <div className="relative z-10 max-w-3xl space-y-3">
-                  <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-xs font-bold text-amber-300">
+                  <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-lg text-xs font-semibold text-amber-300">
                     <Sparkles className="w-3.5 h-3.5" /> v5.0 (Full KNTT 8–12) • {visibleGames.length} Trò chơi GDPT 2018 – Kết nối tri thức
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  <h2 className="text-2xl font-bold">
                     Học Hóa học 8–12 qua {GAMES.length} trò chơi tương tác trực quan
                   </h2>
                   <p className="text-sm text-slate-300 leading-relaxed">
@@ -1636,7 +1688,7 @@ function AppShell({
                       </>
                     ) : (
                       <>
-                        Bật <b className="text-amber-300">Chế độ Giáo viên</b> trên thanh tiêu đề để nhảy nhanh bất kỳ bài nào kèm Gợi ý từng bước và Giải thích bản chất.
+                        Bật <b className="text-amber-300">Chế độ Giáo viên</b> trong menu Công cụ giáo viên để nhảy nhanh bất kỳ bài nào kèm Gợi ý từng bước và Giải thích bản chất.
                       </>
                     )}
                   </p>
@@ -1645,22 +1697,23 @@ function AppShell({
 
               {/* Bộ lọc Khối lớp trên Trang chủ (tự ẩn Tất cả & lớp ngoài quyền khi lockedGrade != null) */}
               {visibleGradeFilters.length > 1 && (
-                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold text-slate-500 uppercase mr-1">Khối lớp:</span>
+                <Card padding="md" className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-slate-600 mr-1">Khối lớp:</span>
                   {visibleGradeFilters.map(gf => (
                     <button
                       key={gf.id}
+                      type="button"
                       onClick={() => handleGradeChange(gf.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer ${
                         gradeFilter === gf.id
-                          ? 'bg-[#1B263B] text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          ? 'bg-[#1B263B] text-white font-bold shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'
                       }`}
                     >
                       {gf.label}
                     </button>
                   ))}
-                </div>
+                </Card>
               )}
 
               {/* Thanh Tiến độ cá nhân: Chuỗi ngày học, Huy hiệu chương, Ôn câu hay sai & Sao lưu ẩn danh */}
@@ -1671,17 +1724,18 @@ function AppShell({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     data-testid="student-rank-badge"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#1B263B] text-amber-300 font-extrabold"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1B263B] text-amber-300 font-bold"
                   >
-                    {chemRank.badge} {chemRank.title} · {studentProgress.xp} XP
+                    <Trophy className="w-3.5 h-3.5" />
+                    <span>{chemRank.title} · <span className="font-mono tabular-nums">{studentProgress.xp} XP</span></span>
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-[#E84A27] font-extrabold">
-                    <Flame className="w-3.5 h-3.5" />
-                    Chuỗi học: {studentProgress.streak} ngày
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                    <Flame className="w-3.5 h-3.5 text-slate-600" />
+                    <span>Chuỗi học: <b className="font-mono tabular-nums">{studentProgress.streak}</b> ngày</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
                     <Trophy className="w-3.5 h-3.5 text-amber-600" />
-                    Huy hiệu: {earnedBadges.length} chương
+                    <span>Huy hiệu: <b className="font-mono tabular-nums">{earnedBadges.length}</b> chương</span>
                   </span>
                 </div>
 
@@ -1693,14 +1747,14 @@ function AppShell({
                       setWrongReviewMode((v) => !v);
                       playSound('click', soundEnabled);
                     }}
-                    className={`px-3 py-1.5 rounded-xl font-extrabold border transition cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
                       wrongReviewMode
-                        ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-                        : 'bg-orange-50 text-[#E84A27] border-orange-200 hover:bg-orange-100'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold shadow-xs'
+                        : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
                     }`}
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Ôn câu hay sai ({wrongItemIds.length} câu)</span>
+                    <span className="tabular-nums">Ôn câu hay sai ({wrongItemIds.length} câu)</span>
                   </button>
 
                   <button
@@ -1710,9 +1764,10 @@ function AppShell({
                       setBackupOpen(true);
                       playSound('click', soundEnabled);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#1B263B] hover:text-white text-[#1B263B] border border-slate-200 font-extrabold cursor-pointer transition"
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-[#1B263B] border border-slate-200 font-semibold cursor-pointer transition inline-flex items-center gap-1.5"
                   >
-                    💾 Sao lưu / Khôi phục mã ẩn danh
+                    <ClipboardList className="w-3.5 h-3.5 text-slate-600" />
+                    <span>Sao lưu / Khôi phục mã ẩn danh</span>
                   </button>
                 </div>
               </div>
@@ -1724,11 +1779,11 @@ function AppShell({
                   className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-extrabold text-xs uppercase tracking-wide text-[#1B263B] flex items-center gap-1.5">
-                      <Zap className="w-4 h-4 text-[#E84A27]" />
+                    <div className="font-bold text-sm text-[#1B263B] flex items-center gap-1.5">
+                      <Zap className="w-4 h-4 text-amber-600" />
                       <span>Nhiệm vụ hôm nay</span>
                     </div>
-                    <span className="text-[11px] font-bold text-slate-500">
+                    <span className="text-xs font-semibold text-slate-600 font-mono tabular-nums">
                       {dailyQuests.filter(q => q.completed).length}/{dailyQuests.length} hoàn thành
                     </span>
                   </div>
@@ -1744,15 +1799,18 @@ function AppShell({
                               : 'bg-slate-50 border-slate-200 text-slate-700'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2 font-bold">
-                            <span>{q.completed ? '✅ ' : ''}{q.title}</span>
-                            <span className="shrink-0 text-[11px] font-extrabold text-amber-700">
+                          <div className="flex items-center justify-between gap-2 font-semibold">
+                            <span className="inline-flex items-center gap-1.5">
+                              {q.completed && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                              <span>{q.title}</span>
+                            </span>
+                            <span className="shrink-0 text-xs font-bold font-mono tabular-nums text-amber-800">
                               +{q.xpReward} XP · {q.current}/{q.target}
                             </span>
                           </div>
                           <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all ${q.completed ? 'bg-emerald-500' : 'bg-[#E84A27]'}`}
+                              className={`h-full rounded-full transition-all ${q.completed ? 'bg-emerald-600' : 'bg-[#1B263B]'}`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1767,15 +1825,15 @@ function AppShell({
                   className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-extrabold text-xs uppercase tracking-wide text-[#1B263B]">
+                    <div className="font-bold text-sm text-[#1B263B]">
                       Phân tích điểm mạnh / yếu theo Chương
                     </div>
-                    <span className="text-[11px] font-bold text-slate-500">
+                    <span className="text-xs font-semibold text-slate-600">
                       Cảnh báo &lt; 60% đúng
                     </span>
                   </div>
                   {visibleTopicAnalytics.length === 0 ? (
-                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-200 p-4 text-xs text-slate-500 leading-relaxed">
+                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-200 p-4 text-xs text-slate-600 leading-relaxed">
                       Hãy hoàn thành vài câu hỏi để hệ thống tự động thống kê tỷ lệ đúng (%) từng chương và đề xuất phần <b>Cần củng cố</b>.
                     </div>
                   ) : (
@@ -1785,22 +1843,22 @@ function AppShell({
                           key={row.key}
                           className={`rounded-xl border px-3 py-2 text-xs flex items-center justify-between gap-2 ${
                             row.needsReview
-                              ? 'bg-rose-50/70 border-rose-200'
+                              ? 'bg-red-50 border-red-200'
                               : 'bg-slate-50 border-slate-200'
                           }`}
                         >
                           <div className="min-w-0">
-                            <div className="font-extrabold text-[#1B263B] truncate" title={row.label}>
+                            <div className="font-bold text-[#1B263B] truncate" title={row.label}>
                               {row.grade ? `Lớp ${row.grade} · ` : ''}{row.label}
                             </div>
-                            <div className="text-[11px] text-slate-600 mt-0.5 flex items-center gap-2">
-                              <span className="font-bold tabular-nums">{row.accuracyPct}% ({row.correct}/{row.total} câu)</span>
+                            <div className="text-xs text-slate-600 mt-0.5 flex items-center gap-2">
+                              <span className="font-semibold font-mono tabular-nums">{row.accuracyPct}% ({row.correct}/{row.total} câu)</span>
                               {row.needsReview ? (
-                                <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold text-[10px]">
+                                <span className="px-1.5 py-0.5 rounded-lg bg-red-100 text-red-800 font-semibold text-xs">
                                   Cần củng cố
                                 </span>
                               ) : (
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">
+                                <span className="px-1.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-semibold text-xs">
                                   Vững
                                 </span>
                               )}
@@ -1824,7 +1882,7 @@ function AppShell({
                                   playSound('click', soundEnabled);
                                 }
                               }}
-                              className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#E84A27] hover:bg-orange-700 text-white font-extrabold text-[11px] cursor-pointer"
+                              className="shrink-0 px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs cursor-pointer"
                             >
                               Luyện ngay
                             </button>
@@ -1837,8 +1895,8 @@ function AppShell({
               </div>
 
               {wrongReviewMode && visibleGames.length === 0 && (
-                <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 text-center space-y-2">
-                  <div className="font-black text-emerald-900 text-sm sm:text-base">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-2">
+                  <div className="font-bold text-emerald-900 text-sm sm:text-base">
                     Hiện không còn câu nào trong danh sách hay sai của bộ lọc này!
                   </div>
                   <p className="text-xs text-emerald-800">
@@ -1847,7 +1905,7 @@ function AppShell({
                   <button
                     type="button"
                     onClick={() => setWrongReviewMode(false)}
-                    className="bg-[#1B263B] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer"
+                    className="bg-[#1B263B] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
                   >
                     Quay lại toàn bộ trò chơi
                   </button>
@@ -1864,7 +1922,7 @@ function AppShell({
                     <div
                       key={g.id}
                       onClick={() => { setActiveGame(g.id); playSound('click', soundEnabled); }}
-                      className="bg-white rounded-2xl p-5 border-2 border-slate-200 hover:border-[#E84A27] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4 shadow-xs"
+                      className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4 shadow-xs"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
@@ -1872,11 +1930,11 @@ function AppShell({
                             <Icon className="w-5 h-5" />
                           </div>
                           <div className="flex flex-col items-end gap-1">
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100 text-slate-700 border border-slate-200">
                               {count} bài
                             </span>
                             {g.badgeTag && (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">
+                              <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
                                 {g.badgeTag}
                               </span>
                             )}
@@ -1884,17 +1942,19 @@ function AppShell({
                         </div>
 
                         <div>
-                          <div className="text-[11px] font-bold text-[#E84A27] uppercase">
+                          <div className="text-xs font-semibold text-slate-600">
                             {gradeProgressMap[g.id]?.earliestChapterLabel || g.levelTag}
                           </div>
-                          <h3 className="font-extrabold text-base text-[#1B263B] mt-0.5">{displayNum}. {getGameTitle(g)}</h3>
+                          <h3 className="font-bold text-base text-[#1B263B] mt-0.5">{displayNum}. {getGameTitle(g)}</h3>
                           <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{g.desc}</p>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-extrabold text-[#1B263B]">
-                        <span>Vào chơi ngay</span>
-                        <ArrowRight className="w-4 h-4 text-[#E84A27]" />
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                        <span>Vào bài tập</span>
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white">
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
                       </div>
                     </div>
                   );
@@ -1904,20 +1964,20 @@ function AppShell({
           )}
 
           {activeGame !== 'home' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s */}
               <div
                 data-testid="speedrun-mode-bar"
-                className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
+                className="bg-white rounded-2xl px-3 py-1.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     data-testid="speedrun-normal-btn"
                     onClick={stopSpeedrunToNormal}
-                    className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer transition ${
+                    className={`px-3 py-1.5 rounded-xl font-semibold border cursor-pointer transition ${
                       speedrun.phase === 'idle'
-                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -1927,27 +1987,27 @@ function AppShell({
                     type="button"
                     data-testid="speedrun-start-60-btn"
                     onClick={() => startSpeedrunMode(60)}
-                    className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+                    className={`px-3 py-1.5 rounded-xl font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
                       speedrun.phase === 'running' && speedrun.durationSec === 60
-                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                        : 'bg-amber-50 text-[#1B263B] border-amber-200 hover:bg-amber-100'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    <Zap className="w-3.5 h-3.5 text-[#E84A27]" />
-                    <span>⚡ Tốc độ 60s</span>
+                    <Zap className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Tốc độ 60s</span>
                   </button>
                   <button
                     type="button"
                     data-testid="speedrun-start-90-btn"
                     onClick={() => startSpeedrunMode(90)}
-                    className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+                    className={`px-3 py-1.5 rounded-xl font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
                       speedrun.phase === 'running' && speedrun.durationSec === 90
-                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                        : 'bg-amber-50 text-[#1B263B] border-amber-200 hover:bg-amber-100'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    <Zap className="w-3.5 h-3.5 text-[#E84A27]" />
-                    <span>⚡ Tốc độ 90s</span>
+                    <Zap className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Tốc độ 90s</span>
                   </button>
                 </div>
 
@@ -1955,28 +2015,63 @@ function AppShell({
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       data-testid="speedrun-timer"
-                      className={`px-2.5 py-1 rounded-xl font-black tabular-nums border ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold font-mono tabular-nums border ${
                         speedrun.remainingSec <= 10
-                          ? 'bg-rose-100 border-rose-300 text-rose-800 animate-pulse'
+                          ? 'bg-red-50 border-red-200 text-red-800 animate-pulse'
                           : 'bg-[#1B263B] border-[#1B263B] text-amber-300'
                       }`}
                     >
-                      ⏱ {speedrun.remainingSec}s
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{speedrun.remainingSec}s</span>
                     </span>
-                    <span className="px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-extrabold">
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold font-mono tabular-nums">
                       Combo ×{getComboMultiplier(speedrun.combo)} ({speedrun.combo})
                     </span>
-                    <span className="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold tabular-nums">
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold font-mono tabular-nums">
                       {speedrun.points} điểm · {speedrun.correctCount}/{speedrun.totalCount} đúng
                     </span>
                     <button
                       type="button"
                       data-testid="speedrun-finish-btn"
                       onClick={() => setSpeedrun(prev => buildFinishedSpeedrunState(prev))}
-                      className="px-2.5 py-1 rounded-xl bg-[#E84A27] hover:bg-orange-700 text-white font-extrabold cursor-pointer"
+                      className="px-3 py-1 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold cursor-pointer"
                     >
-                      Kết thúc & lấy mã
+                      Kết thúc &amp; lấy mã
                     </button>
+                  </div>
+                )}
+
+                {!accessState.isTeacher && speedrun.phase !== 'running' && (
+                  <div className="flex flex-wrap items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      data-testid="raise-hand-btn"
+                      onClick={handleToggleRaiseHand}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                        studentHandRaised
+                          ? 'bg-amber-400 border-amber-500 text-[#1B263B] font-bold animate-pulse'
+                          : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                      }`}
+                      title="Báo hiệu cho giáo viên biết bạn cần hỗ trợ ở câu này"
+                    >
+                      <Hand className="w-3.5 h-3.5" />
+                      <span>{studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
+                    </button>
+                    {allowStudentAnnotate && (
+                      <button
+                        type="button"
+                        data-testid="student-point-issue-btn"
+                        onClick={() => setAnnotateEnabled((v) => !v)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                          annotateEnabled
+                            ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                            : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
+                        }`}
+                      >
+                        <PenTool className="w-3.5 h-3.5" />
+                        <span>{annotateEnabled ? 'Đang bật bút chỉ chỗ sai' : 'Bật bút chỉ chỗ chưa hiểu'}</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -1984,18 +2079,18 @@ function AppShell({
               {speedrun.phase === 'finished' && (
                 <div
                   data-testid="speedrun-result-card"
-                  className="bg-gradient-to-br from-[#1B263B] to-slate-800 text-white rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-lg space-y-3"
+                  className="bg-[#1B263B] text-white rounded-2xl p-4 sm:p-5 border border-amber-400 shadow-md space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                      <div className="text-xs font-semibold text-amber-300">
                         Kết quả Thử thách Tốc độ ({speedrun.durationSec} giây)
                       </div>
-                      <div className="text-lg font-black mt-0.5">
+                      <div className="text-xl font-bold mt-0.5 font-mono tabular-nums">
                         {speedrun.correctCount}/{speedrun.totalCount} câu đúng · {speedrun.points} điểm tốc độ · Max Combo ×{getComboMultiplier(speedrun.maxCombo)}
                       </div>
                     </div>
-                    <div className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#1B263B] font-black text-base tabular-nums">
+                    <div className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#1B263B] font-bold text-base font-mono tabular-nums">
                       Thang 10: {speedrun.totalCount > 0 ? ((speedrun.correctCount / speedrun.totalCount) * 10).toFixed(1) : '0.0'}
                     </div>
                   </div>
@@ -2006,9 +2101,9 @@ function AppShell({
                       value={speedrunStudentName}
                       onChange={(e) => setSpeedrunStudentName(e.target.value)}
                       placeholder="Nhập tên của em để hiện trên BXH lớp (tùy chọn)..."
-                      className="flex-1 rounded-xl bg-slate-900/70 border border-slate-600 px-3 py-2 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+                      className="flex-1 rounded-xl bg-slate-900/70 border border-slate-600 px-3 py-2 text-xs font-semibold text-white placeholder-slate-300 focus:outline-none focus:border-amber-400"
                     />
-                    <div className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs font-extrabold text-amber-300 select-all">
+                    <div className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs font-bold text-amber-300 select-all">
                       {speedrun.code}
                     </div>
                     <button
@@ -2023,7 +2118,7 @@ function AppShell({
                           setTimeout(() => setSpeedrunCopied(false), 2500);
                         }
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-orange-600 text-white font-extrabold text-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                      className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
                     >
                       {speedrunCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       <span>{speedrunCopied ? 'Đã copy mã gửi lớp!' : 'Copy mã gửi Zalo / Meet'}</span>
@@ -2117,30 +2212,31 @@ function AppShell({
             </div>
           )}
 
-          {!accessState.isTeacher && activeGame !== 'home' && (
+          {!accessState.isTeacher && activeGame !== 'home' && speedrun.phase === 'running' && (
             <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 data-testid="raise-hand-btn"
                 onClick={handleToggleRaiseHand}
-                className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
                   studentHandRaised
-                    ? 'bg-amber-400 border-amber-500 text-[#1B263B] animate-pulse'
-                    : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
+                    ? 'bg-amber-400 border-amber-500 text-[#1B263B] font-bold animate-pulse'
+                    : 'bg-white border-amber-200 text-amber-900 hover:bg-amber-50'
                 }`}
                 title="Báo hiệu cho giáo viên biết bạn cần hỗ trợ ở câu này"
               >
-                <span>✋ {studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
+                <Hand className="w-3.5 h-3.5" />
+                <span>{studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
               </button>
               {allowStudentAnnotate && (
                 <button
                   type="button"
                   data-testid="student-point-issue-btn"
                   onClick={() => setAnnotateEnabled((v) => !v)}
-                  className={`px-3.5 py-2 rounded-full text-xs font-extrabold border-2 shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border shadow-xs cursor-pointer flex items-center gap-1.5 transition ${
                     annotateEnabled
-                      ? 'bg-[#E84A27] border-[#E84A27] text-white'
-                      : 'bg-[#1B263B] border-[#1B263B] text-white hover:bg-[#E84A27]'
+                      ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                      : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
                   }`}
                 >
                   <PenTool className="w-3.5 h-3.5" />
@@ -2152,16 +2248,16 @@ function AppShell({
 
           {accessState.isScopedStudent && activeGame !== 'home' && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-xs">
-              <div className="text-xs font-bold text-slate-600">
-                Hoàn thành bài tập? Bấm nút bên cạnh để copy báo cáo ({sessionStats.correctCount}/{sessionStats.doneCount} câu) gửi thầy Công Tiến qua Zalo.
+              <div className="text-xs font-semibold text-slate-700">
+                Hoàn thành bài tập? Bấm nút bên cạnh để copy báo cáo (<span className="font-mono tabular-nums">{sessionStats.correctCount}/{sessionStats.doneCount}</span> câu) gửi thầy Công Tiến qua Zalo.
               </div>
               <button
                 type="button"
                 data-testid="submit-zalo-bottom-btn"
                 onClick={handleSubmitZaloReport}
-                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition ml-auto"
+                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition ml-auto"
               >
-                <Send className="w-3.5 h-3.5" /> 📤 Nộp kết quả cho thầy
+                <Send className="w-3.5 h-3.5" /> Nộp kết quả cho thầy
               </button>
             </div>
           )}
@@ -2169,17 +2265,17 @@ function AppShell({
         </main>
         </TeacherSessionContext.Provider>
 
-        <footer className="px-4 sm:px-6 py-3 border-t border-slate-200/80 bg-white/70 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-slate-400">
-          <span>design by: <span className="font-bold text-slate-500">CongTien99</span></span>
+        <footer className="px-4 sm:px-6 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-slate-600">
+          <span>design by: <span className="font-bold text-[#1B263B]">CongTien99</span></span>
           <span aria-hidden="true">•</span>
           <button
             type="button"
             data-testid="open-user-guide-btn"
             onClick={() => { setGuideOpen(true); playSound('click', soundEnabled); }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#1B263B] hover:text-white text-[#1B263B] font-extrabold text-[11px] transition cursor-pointer border border-slate-200"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#1B263B] hover:text-white text-[#1B263B] font-semibold text-xs transition cursor-pointer border border-slate-200"
           >
-            <BookOpen className="w-3 h-3" />
-            <span>📖 Hướng dẫn sử dụng (HDSD)</span>
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Hướng dẫn sử dụng (HDSD)</span>
           </button>
         </footer>
       </div>

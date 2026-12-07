@@ -404,7 +404,7 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
     );
     expect(roomAppHtml).toContain('data-testid="live-sync-status-badge"');
     expect(roomAppHtml).toContain('data-testid="toggle-sync-navigation-btn"');
-    expect(roomAppHtml).toContain('🔗 Đồng bộ màn hình bài tập');
+    expect(roomAppHtml).toContain('Đồng bộ màn hình bài tập');
     expect(roomAppHtml).not.toMatch(LATEX_RE);
   });
 });
