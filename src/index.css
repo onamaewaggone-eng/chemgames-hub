@@ -1,10 +1,39 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-brand-navy: #1B263B;
+  --color-brand-orange: #E84A27;
+  --color-brand-bg: #F4F6F9;
+  --color-ok: #059669;
+  --color-ok-bg: #ECFDF5;
+  --color-ok-border: #A7F3D0;
+  --color-ok-text: #065F46;
+  --color-bad: #DC2626;
+  --color-bad-bg: #FEF2F2;
+  --color-bad-border: #FECACA;
+  --color-bad-text: #991B1B;
+  --color-hint: #D97706;
+  --color-hint-bg: #FFFBEB;
+  --color-hint-border: #FDE68A;
+  --color-hint-text: #92400E;
+}
+
 :root {
   --color-brand-navy: #1B263B;
   --color-brand-orange: #E84A27;
   --color-brand-bg: #F4F6F9;
   --color-brand-amber: #F59E0B;
+  --color-ok: #059669;
+  --color-ok-bg: #ECFDF5;
+  --color-ok-border: #A7F3D0;
+  --color-bad: #DC2626;
+  --color-bad-bg: #FEF2F2;
+  --color-bad-border: #FECACA;
+  --color-hint: #D97706;
+  --color-hint-bg: #FFFBEB;
+  --color-hint-border: #FDE68A;
 }
 
 * {
@@ -18,7 +47,7 @@ html, body, #root {
   max-width: 100%;
   overflow-x: hidden;
   background-color: var(--color-brand-bg);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter Variable", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .formula-scroll {
