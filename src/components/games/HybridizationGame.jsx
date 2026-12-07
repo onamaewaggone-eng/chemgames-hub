@@ -11,8 +11,13 @@ import {
   Filter,
   AlertTriangle,
   GraduationCap,
-  Layers,
+  Box,
+  CheckCircle2,
+  XCircle,
+  ChevronDown,
+  HelpCircle,
 } from '../Icons';
+import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
@@ -59,7 +64,7 @@ function TriCheckbox({ checked, indeterminate, onChange }) {
       type="checkbox"
       checked={checked}
       onChange={onChange}
-      className="w-4 h-4 rounded accent-[#2563EB] cursor-pointer shrink-0"
+      className="w-4 h-4 rounded accent-[#1B263B] cursor-pointer shrink-0"
     />
   );
 }
@@ -117,23 +122,23 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
   return (
     <div
       data-testid="teacher-vsepr-builder"
-      className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-4 space-y-3"
+      className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-amber-950 font-extrabold text-sm">
-          <GraduationCap className="w-4 h-4 text-[#E84A27]" />
+        <div className="flex items-center gap-2 text-amber-950 font-bold text-sm">
+          <GraduationCap className="w-4 h-4 text-amber-700" />
           <span>Bảng dựng nhanh VSEPR (Chế độ GV)</span>
         </div>
-        <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#1B263B] text-amber-300">
+        <Chip tone="navy" className="font-mono">
           SN = {bp} + {effLp} = {entry.sn} → Lai hóa {entry.hyb}
-        </span>
+        </Chip>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         <div className="lg:col-span-7 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-white rounded-xl p-3 border border-amber-200 space-y-1.5">
-              <div className="text-xs font-extrabold text-slate-600">Số nhánh liên kết (BP: 2–4)</div>
+              <div className="text-xs font-bold text-slate-700">Số nhánh liên kết (BP: 2–4)</div>
               <div className="flex gap-1.5">
                 {[2, 3, 4].map((v) => (
                   <button
@@ -145,8 +150,10 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
                       if (lp > 4 - v) setLp(Math.max(0, 4 - v));
                       playSound('click', soundEnabled);
                     }}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-black border cursor-pointer ${
-                      bp === v ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 text-slate-700 border-slate-200'
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition ${
+                      bp === v
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
                     }`}
                   >
                     {v} nhánh σ
@@ -156,7 +163,7 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-amber-200 space-y-1.5">
-              <div className="text-xs font-extrabold text-slate-600">Số cặp e tự do (LP: 0–2)</div>
+              <div className="text-xs font-bold text-slate-700">Số cặp e tự do (LP: 0–2)</div>
               <div className="flex gap-1.5">
                 {[0, 1, 2].map((v) => {
                   const disabled = bp + v > 4;
@@ -170,8 +177,10 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
                         setLp(v);
                         playSound('click', soundEnabled);
                       }}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-black border cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
-                        effLp === v ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 text-slate-700 border-slate-200'
+                      className={`flex-1 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed ${
+                        effLp === v
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
                       }`}
                     >
                       {v} cặp e
@@ -184,18 +193,16 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
 
           <div className="bg-white rounded-xl p-3.5 border border-amber-200 space-y-1.5 text-xs text-slate-800">
             <div className="flex flex-wrap gap-2 items-center">
-              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-extrabold">
-                Lai hóa: {entry.hyb}
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-extrabold">
-                Hình học phân tử: {entry.molGeom}
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] font-black">
-                Góc chuẩn: {entry.angle}
-              </span>
+              <Chip tone="navy">
+                Lai hóa: <span className="font-mono">{entry.hyb}</span>
+              </Chip>
+              <Chip tone="ok">Hình học phân tử: {entry.molGeom}</Chip>
+              <Chip tone="hint">
+                Góc chuẩn: <span className="font-mono">{entry.angle}</span>
+              </Chip>
             </div>
             <div>
-              <b>Ví dụ tiêu biểu:</b> {entry.examples}
+              <b>Ví dụ tiêu biểu:</b> <span className="font-mono">{entry.examples}</span>
             </div>
             <p className="text-slate-600 leading-relaxed">{entry.note}</p>
           </div>
@@ -215,15 +222,19 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
             <VseprMoleculeSvgContent vseprKey={entry.vseprKey} angle={entry.angle} revealed={true} />
           </ZoomableSvgFrame>
           {onOpen3DModel && (
-            <button
-              type="button"
+            <Button
+              variant="navy"
+              size="sm"
               data-testid="vsepr-builder-open-3d-btn"
               onClick={() => onOpen3DModel(entry.vseprKey)}
-              className="w-full py-1.5 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+              leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+              className="w-full"
             >
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span>🧊 Mở sân khấu 3D {entry.vseprKey} ({entry.angle})</span>
-            </button>
+              <span>Mở sân khấu 3D</span>
+              <span className="font-mono">
+                {entry.vseprKey} ({entry.angle})
+              </span>
+            </Button>
           )}
         </div>
       </div>
@@ -231,7 +242,7 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
   );
 }
 
-/* ---------- GAME 6: XEN PHỦ ORBITAL & LAI HÓA (NÂNG CẤP TOÀN DIỆN + VECTOR ZOOM/PAN) ---------- */
+/* ---------- GAME: XEN PHỦ ORBITAL & LAI HÓA (DESIGN SYSTEM v5.0 + VECTOR ZOOM/PAN) ---------- */
 export default function HybridizationGame({
   items,
   onScore,
@@ -682,36 +693,45 @@ export default function HybridizationGame({
           sectionTab === 'lesson'
             ? 'Bài giảng Lai hóa & Xen phủ'
             : sectionTab === 'sandbox'
-            ? sbAnalysis.valid ? `VSEPR: ${sbAnalysis.formula} (${sbAnalysis.notation})` : 'VSEPR Tự do'
+            ? sbAnalysis.valid
+              ? `VSEPR: ${sbAnalysis.formula} (${sbAnalysis.notation})`
+              : 'VSEPR Tự do'
             : filteredItems.length
             ? `Câu ${(idx % filteredItems.length) + 1} / ${filteredItems.length}`
             : 'Chọn nội dung'
         }
-        subtitle={sectionTab === 'lesson' ? '(σ, π • sp/sp²/sp³ • VSEPR)' : sectionTab === 'sandbox' ? 'Dự đoán lai hóa, hình học & góc liên kết' : item?.formula || ''}
+        subtitle={
+          sectionTab === 'lesson'
+            ? '(σ, π • sp/sp²/sp³ • VSEPR)'
+            : sectionTab === 'sandbox'
+            ? 'Dự đoán lai hóa, hình học & góc liên kết'
+            : item?.formula || ''
+        }
         timer={timer}
+        hideTimer={sectionTab === 'lesson'}
         score={localScore}
         streak={globalStreak}
         selector={
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSectionTab('practice')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
-                sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" /> Luyện tập ({items.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSectionTab('lesson')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1 ${
-                sectionTab === 'lesson' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" /> Bài giảng trực quan
-            </button>
-          </div>
+          <Tabs
+            tone="light"
+            className="bg-white/95 border-white/20"
+            value={sectionTab === 'sandbox' ? 'practice' : sectionTab}
+            onChange={(nextTab) => setSectionTab(nextTab)}
+            items={[
+              {
+                id: 'practice',
+                label: `Luyện tập (${items.length})`,
+                icon: <Sparkles className="w-3.5 h-3.5" />,
+                className: 'px-2.5 py-1',
+              },
+              {
+                id: 'lesson',
+                label: 'Bài giảng trực quan',
+                icon: <BookOpen className="w-3.5 h-3.5" />,
+                className: 'px-2.5 py-1',
+              },
+            ]}
+          />
         }
       />
 
@@ -737,41 +757,40 @@ export default function HybridizationGame({
           onOpen3DModel={(mod) => handleOpen3DModel(mod)}
         />
       ) : sectionTab === 'sandbox' ? (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4" data-testid="hyb-sandbox-panel">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => { setSbInputMode('mn'); setSbResult(null); setSbPredHyb(''); setSbPredGeom(''); }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
-                sbInputMode === 'mn' ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 text-slate-700 border-slate-200'
-              }`}
-            >
-              Nhập theo số nhóm (m, n)
-            </button>
-            <button
-              type="button"
-              onClick={() => { setSbInputMode('formula'); setSbResult(null); setSbPredHyb(''); setSbPredGeom(''); }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
-                sbInputMode === 'formula' ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 text-slate-700 border-slate-200'
-              }`}
-            >
-              Nhập công thức phân tử / ion
-            </button>
-          </div>
+        <Card padding="lg" className="space-y-4" data-testid="hyb-sandbox-panel">
+          <Tabs
+            size="md"
+            value={sbInputMode}
+            onChange={(nextMode) => {
+              setSbInputMode(nextMode);
+              setSbResult(null);
+              setSbPredHyb('');
+              setSbPredGeom('');
+            }}
+            items={[
+              { id: 'mn', label: 'Nhập theo số nhóm (m, n)' },
+              { id: 'formula', label: 'Nhập công thức phân tử / ion' },
+            ]}
+          />
 
           {sbInputMode === 'mn' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F4F6F9] p-4 rounded-2xl border border-slate-200">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-[#1B263B]">Số nhóm liên kết σ (m): {sbM}</span>
+                  <span className="text-xs font-bold text-[#1B263B]">
+                    Số nhóm liên kết σ (m): <span className="font-mono tabular-nums">{sbM}</span>
+                  </span>
                   <input
                     type="number"
                     min={0}
                     max={8}
                     data-testid="hyb-sandbox-m-input"
                     value={sbM}
-                    onChange={(e) => { setSbM(Number(e.target.value) || 0); setSbResult(null); }}
-                    className="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center text-xs font-extrabold text-[#1B263B]"
+                    onChange={(e) => {
+                      setSbM(Number(e.target.value) || 0);
+                      setSbResult(null);
+                    }}
+                    className="w-16 px-2 py-1 rounded-xl border border-slate-300 focus:border-[#E84A27] outline-none bg-white text-center text-xs font-bold font-mono tabular-nums text-[#1B263B]"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -779,9 +798,14 @@ export default function HybridizationGame({
                     <button
                       key={v}
                       type="button"
-                      onClick={() => { setSbM(v); setSbResult(null); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-black border cursor-pointer ${
-                        sbM === v ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-slate-700 border-slate-200'
+                      onClick={() => {
+                        setSbM(v);
+                        setSbResult(null);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition ${
+                        sbM === v
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 font-semibold'
                       }`}
                     >
                       m = {v}
@@ -791,15 +815,20 @@ export default function HybridizationGame({
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-[#1B263B]">Số cặp e tự do trên NT trung tâm (n): {sbN}</span>
+                  <span className="text-xs font-bold text-[#1B263B]">
+                    Số cặp e tự do trên NT trung tâm (n): <span className="font-mono tabular-nums">{sbN}</span>
+                  </span>
                   <input
                     type="number"
                     min={0}
                     max={5}
                     data-testid="hyb-sandbox-n-input"
                     value={sbN}
-                    onChange={(e) => { setSbN(Number(e.target.value) || 0); setSbResult(null); }}
-                    className="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center text-xs font-extrabold text-[#E84A27]"
+                    onChange={(e) => {
+                      setSbN(Number(e.target.value) || 0);
+                      setSbResult(null);
+                    }}
+                    className="w-16 px-2 py-1 rounded-xl border border-slate-300 focus:border-[#E84A27] outline-none bg-white text-center text-xs font-bold font-mono tabular-nums text-[#1B263B]"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -807,9 +836,14 @@ export default function HybridizationGame({
                     <button
                       key={v}
                       type="button"
-                      onClick={() => { setSbN(v); setSbResult(null); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-black border cursor-pointer ${
-                        sbN === v ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
+                      onClick={() => {
+                        setSbN(v);
+                        setSbResult(null);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition ${
+                        sbN === v
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 font-semibold'
                       }`}
                     >
                       n = {v}
@@ -825,9 +859,12 @@ export default function HybridizationGame({
                   type="text"
                   data-testid="hyb-sandbox-formula-input"
                   value={sbFormula}
-                  onChange={(e) => { setSbFormula(e.target.value); setSbResult(null); }}
+                  onChange={(e) => {
+                    setSbFormula(e.target.value);
+                    setSbResult(null);
+                  }}
                   placeholder="Ví dụ: BeCl2, BF3, CH4, NH3, H2O, SO2, CO2, PCl5, SF6, XeF4..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] bg-white outline-none font-extrabold text-sm text-[#1B263B]"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#E84A27] bg-white outline-none font-bold font-mono text-sm text-[#1B263B]"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -835,9 +872,14 @@ export default function HybridizationGame({
                   <button
                     key={fPreset}
                     type="button"
-                    onClick={() => { setSbFormula(fPreset); setSbResult(null); }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                      sbFormula === fPreset ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-white text-slate-700 border-slate-200'
+                    onClick={() => {
+                      setSbFormula(fPreset);
+                      setSbResult(null);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-mono border cursor-pointer transition ${
+                      sbFormula === fPreset
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 font-semibold'
                     }`}
                   >
                     {fPreset}
@@ -868,29 +910,37 @@ export default function HybridizationGame({
                       />
                     </ZoomableSvgFrame>
                     {(sbResult?.ok || teacherMode) && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="navy"
+                        size="sm"
                         data-testid="hyb-sandbox-open-3d-btn"
                         onClick={() => handleOpen3DModel(sbAnalysis.vseprKey)}
-                        className="w-full py-2 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+                        leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                        className="w-full"
                       >
-                        <Layers className="w-3.5 h-3.5 shrink-0" />
-                        <span>🧊 Mở sân khấu 3D {sbAnalysis.formula}</span>
-                      </button>
+                        <span>Mở sân khấu 3D</span>
+                        <span className="font-mono">{sbAnalysis.formula}</span>
+                      </Button>
                     )}
                   </>
                 ) : (
                   <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2">
-                    <div className="text-2xl font-black text-[#1B263B]">{sbAnalysis.formula}</div>
-                    <div className="text-sm font-extrabold text-[#E84A27]">
-                      Công thức VSEPR: {sbAnalysis.notation} (SN = {sbAnalysis.stericNumber})
+                    <div className="text-2xl font-bold font-mono text-[#1B263B]">{sbAnalysis.formula}</div>
+                    <div className="text-sm font-bold text-[#1B263B]">
+                      Công thức VSEPR:{' '}
+                      <span className="font-mono">
+                        {sbAnalysis.notation} (SN = {sbAnalysis.stericNumber})
+                      </span>
                     </div>
-                    <div className="text-xs font-bold text-slate-600">
-                      {sbAnalysis.bondingDomains} nhóm liên kết σ + {sbAnalysis.lonePairs} cặp e tự do
+                    <div className="text-xs font-semibold text-slate-600">
+                      <span className="font-mono tabular-nums">{sbAnalysis.bondingDomains}</span> nhóm liên kết σ +{' '}
+                      <span className="font-mono tabular-nums">{sbAnalysis.lonePairs}</span> cặp e tự do
                     </div>
                     {sbResult?.ok && (
-                      <div className="mt-2 inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
-                        {sbAnalysis.hybridization} · {sbAnalysis.geometry} · Góc {sbAnalysis.angle}
+                      <div className="pt-1">
+                        <Chip tone="ok" className="font-mono">
+                          {sbAnalysis.hybridization} · {sbAnalysis.geometry} · Góc {sbAnalysis.angle}
+                        </Chip>
                       </div>
                     )}
                   </div>
@@ -899,17 +949,22 @@ export default function HybridizationGame({
 
               <div className="lg:col-span-7 space-y-4">
                 <div>
-                  <div className="text-xs font-extrabold text-slate-500 mb-1.5">
-                    1. CHỌN TRẠNG THÁI LAI HÓA ({sbAnalysis.notation})
+                  <div className="text-xs font-bold text-slate-600 mb-1.5">
+                    1. CHỌN TRẠNG THÁI LAI HÓA (<span className="font-mono">{sbAnalysis.notation}</span>)
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {['sp', 'sp²', 'sp³', 'sp³d', 'sp³d²'].map((h) => (
                       <button
                         key={h}
                         type="button"
-                        onClick={() => { setSbPredHyb(h); setSbResult(null); }}
-                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 cursor-pointer ${
-                          sbPredHyb === h ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                        onClick={() => {
+                          setSbPredHyb(h);
+                          setSbResult(null);
+                        }}
+                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-mono border cursor-pointer transition ${
+                          sbPredHyb === h
+                            ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold'
                         }`}
                       >
                         {h}
@@ -919,7 +974,7 @@ export default function HybridizationGame({
                 </div>
 
                 <div>
-                  <div className="text-xs font-extrabold text-slate-500 mb-1.5">
+                  <div className="text-xs font-bold text-slate-600 mb-1.5">
                     2. CHỌN DẠNG HÌNH HỌC PHÂN TỬ
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -939,9 +994,14 @@ export default function HybridizationGame({
                       <button
                         key={g}
                         type="button"
-                        onClick={() => { setSbPredGeom(g); setSbResult(null); }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border-2 cursor-pointer ${
-                          sbPredGeom === g ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                        onClick={() => {
+                          setSbPredGeom(g);
+                          setSbResult(null);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs border cursor-pointer transition ${
+                          sbPredGeom === g
+                            ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold'
                         }`}
                       >
                         {g}
@@ -951,16 +1011,18 @@ export default function HybridizationGame({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="md"
                     data-testid="hyb-sandbox-check-btn"
                     onClick={handleCheckSandboxVsepr}
-                    className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<Check className="w-4 h-4" />}
                   >
-                    <Check className="w-4 h-4" /> Kiểm tra VSEPR
-                  </button>
-                  <button
-                    type="button"
+                    Kiểm tra VSEPR
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
                     data-testid="hyb-sandbox-reset-btn"
                     onClick={() => {
                       setSbPredHyb('');
@@ -969,20 +1031,25 @@ export default function HybridizationGame({
                       setSbShowHint(false);
                       playSound('click', soundEnabled);
                     }}
-                    className="bg-slate-100 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-xs"
+                    leftIcon={<RotateCcw className="w-4 h-4" />}
                   >
-                    <RotateCcw className="w-4 h-4" /> Làm lại
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setSbShowHint((h) => !h); playSound('click', soundEnabled); }}
-                    className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer"
+                    Làm lại
+                  </Button>
+                  <Button
+                    variant={sbShowHint ? 'navy' : 'amber'}
+                    size="md"
+                    onClick={() => {
+                      setSbShowHint((h) => !h);
+                      playSound('click', soundEnabled);
+                    }}
+                    leftIcon={<HelpCircle className="w-4 h-4" />}
                   >
                     Gợi ý SN
-                  </button>
+                  </Button>
                   {teacherMode && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="amber"
+                      size="md"
                       data-testid="hyb-sandbox-solve-btn"
                       onClick={() => {
                         setSbPredHyb(sbAnalysis.hybridization);
@@ -993,49 +1060,70 @@ export default function HybridizationGame({
                         });
                         playSound('snap', soundEnabled);
                       }}
-                      className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
+                      Đáp án mẫu
+                    </Button>
                   )}
                 </div>
 
                 {sbShowHint && !sbResult && (
-                  <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900">
-                    <b>Gợi ý VSEPR:</b> Chỉ số không gian SN = m + n = {sbAnalysis.bondingDomains} + {sbAnalysis.lonePairs} = <b>{sbAnalysis.stericNumber}</b> (ký hiệu {sbAnalysis.notation}). Nếu n &gt; 0, lực đẩy cặp e tự do mạnh hơn làm góc liên kết ép nhỏ xuống!
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+                    <b>Gợi ý VSEPR:</b> Chỉ số không gian{' '}
+                    <span className="font-mono">
+                      SN = m + n = {sbAnalysis.bondingDomains} + {sbAnalysis.lonePairs} ={' '}
+                      <b>{sbAnalysis.stericNumber}</b>
+                    </span>{' '}
+                    (ký hiệu <span className="font-mono">{sbAnalysis.notation}</span>). Nếu n &gt; 0, lực đẩy cặp e tự do mạnh hơn làm góc liên kết ép nhỏ xuống!
                   </div>
                 )}
 
                 {sbResult && (
-                  <div className={`p-4 rounded-2xl border text-xs sm:text-sm space-y-1 ${sbResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
-                    <div className="font-bold">{sbResult.msg}</div>
-                    {sbResult.ok && (
-                      <div className="text-xs">
-                        <b>Góc liên kết &amp; giải thích:</b> {sbAnalysis.angle} — {sbAnalysis.explanation} (Ví dụ: {sbAnalysis.examples})
-                      </div>
+                  <div
+                    className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-2.5 ${
+                      sbResult.ok
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-red-50 border-red-200 text-red-900'
+                    }`}
+                  >
+                    {sbResult.ok ? (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     )}
+                    <div className="space-y-1">
+                      <div className="font-bold">{sbResult.msg}</div>
+                      {sbResult.ok && (
+                        <div className="text-xs">
+                          <b>Góc liên kết &amp; giải thích:</b>{' '}
+                          <span className="font-mono">{sbAnalysis.angle}</span> — {sbAnalysis.explanation} (Ví dụ:{' '}
+                          <span className="font-mono">{sbAnalysis.examples}</span>)
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
             </div>
           ) : (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">
-              {sbAnalysis.error}
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800 flex items-center gap-2">
+              <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{sbAnalysis.error}</span>
             </div>
           )}
-        </div>
+        </Card>
       ) : (
         <>
           <CurriculumFilterBar {...filterProps} />
 
           {/* Thanh lọc Nội dung đa tầng */}
-          <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative" ref={dropdownRef}>
-                <div className="text-[11px] font-extrabold text-slate-600 mb-1 flex items-center gap-1">
-                  <Filter className="w-3 h-3 text-[#E84A27]" />
+                <div className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                  <Filter className="w-3.5 h-3.5 text-[#1B263B]" />
                   <span>Nội dung</span>
-                  <span className="font-semibold text-slate-400">(chọn được nhiều)</span>
+                  <span className="font-normal text-slate-500">(chọn được nhiều)</span>
                 </div>
 
                 <button
@@ -1045,10 +1133,12 @@ export default function HybridizationGame({
                     setDropdownOpen((o) => !o);
                     playSound('click', soundEnabled);
                   }}
-                  className="min-w-[260px] sm:min-w-[300px] bg-white hover:bg-slate-50 border-2 border-slate-300 focus:border-[#2563EB] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-extrabold text-[#1B263B] flex items-center justify-between gap-2 cursor-pointer transition"
+                  className="min-w-[260px] sm:min-w-[300px] bg-white hover:bg-slate-50 border border-slate-300 focus:border-[#E84A27] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-[#1B263B] flex items-center justify-between gap-2 cursor-pointer transition"
                 >
                   <span className="truncate">{dropdownSummary}</span>
-                  <span className={`text-slate-500 text-xs transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}>▾</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-600 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
+                  />
                 </button>
 
                 {dropdownOpen && (
@@ -1057,14 +1147,14 @@ export default function HybridizationGame({
                       <button
                         type="button"
                         onClick={selectAllSubs}
-                        className="font-extrabold text-[#2563EB] hover:underline cursor-pointer"
+                        className="font-bold text-[#1B263B] hover:underline cursor-pointer"
                       >
                         Chọn tất cả ({items.length})
                       </button>
                       <button
                         type="button"
                         onClick={clearAllSubs}
-                        className="font-bold text-slate-500 hover:text-red-600 cursor-pointer"
+                        className="font-semibold text-slate-600 hover:text-red-600 cursor-pointer"
                       >
                         Bỏ chọn hết
                       </button>
@@ -1086,9 +1176,11 @@ export default function HybridizationGame({
                                 indeterminate={isIndeterminate}
                                 onChange={() => toggleGroup(group)}
                               />
-                              <span className="text-sm font-extrabold text-[#1B263B]">{group.label}</span>
+                              <span className="text-sm font-bold text-[#1B263B]">{group.label}</span>
                             </div>
-                            <span className="text-[11px] font-bold text-slate-400 tabular-nums">{groupTotal}</span>
+                            <span className="text-xs font-semibold font-mono text-slate-600 tabular-nums">
+                              {groupTotal}
+                            </span>
                           </label>
 
                           <div className="pl-6 space-y-1">
@@ -1098,20 +1190,24 @@ export default function HybridizationGame({
                               return (
                                 <label
                                   key={child.id}
-                                  className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-blue-50/60 cursor-pointer select-none"
+                                  className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 cursor-pointer select-none"
                                 >
                                   <div className="flex items-center gap-2.5">
                                     <input
                                       type="checkbox"
                                       checked={isOn}
                                       onChange={() => toggleSub(child.id)}
-                                      className="w-4 h-4 rounded accent-[#2563EB] cursor-pointer shrink-0"
+                                      className="w-4 h-4 rounded accent-[#1B263B] cursor-pointer shrink-0"
                                     />
-                                    <span className={`text-xs sm:text-sm ${isOn ? 'font-bold text-slate-800' : 'font-medium text-slate-500'}`}>
+                                    <span
+                                      className={`text-xs sm:text-sm ${
+                                        isOn ? 'font-bold text-slate-800' : 'font-normal text-slate-600'
+                                      }`}
+                                    >
                                       {child.label}
                                     </span>
                                   </div>
-                                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 tabular-nums">
+                                  <span className="text-xs font-semibold font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 tabular-nums">
                                     {cnt}
                                   </span>
                                 </label>
@@ -1127,59 +1223,55 @@ export default function HybridizationGame({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 self-end">
-              <button
-                type="button"
+              <Button
+                variant={teacherMode || showVseprBuilder ? 'amber' : 'secondary'}
+                size="md"
                 data-testid="toggle-vsepr-builder-btn"
                 onClick={() => {
                   setShowVseprBuilder((v) => !v);
                   playSound('click', soundEnabled);
                 }}
-                className={`text-xs font-extrabold px-3.5 py-2 rounded-xl border cursor-pointer flex items-center gap-1.5 transition ${
-                  teacherMode || showVseprBuilder
-                    ? 'bg-amber-100 border-amber-300 text-amber-950'
-                    : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                }`}
+                leftIcon={<GraduationCap className="w-4 h-4" />}
               >
-                <GraduationCap className="w-3.5 h-3.5" /> Bảng dựng VSEPR
-              </button>
+                Bảng dựng VSEPR
+              </Button>
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="md"
                 onClick={() => {
                   setShuffleSeed((s) => s + 1);
                   playSound('click', soundEnabled);
                 }}
-                className="bg-slate-100 hover:bg-slate-200 text-[#1B263B] text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5"
+                leftIcon={<RotateCcw className="w-4 h-4" />}
                 title="Trộn ngẫu nhiên thứ tự các câu trong nhóm đang chọn"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Trộn ngẫu nhiên
-              </button>
+                Trộn ngẫu nhiên
+              </Button>
               {filteredItems.length > 0 && (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="md"
                   onClick={() => jump((idx + 1) % filteredItems.length)}
-                  className="bg-[#E84A27] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1"
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
-                  Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                  Câu tiếp
+                </Button>
               )}
             </div>
-          </div>
+          </Card>
 
           {(teacherMode || showVseprBuilder) && (
             <TeacherVseprQuickBuilder soundEnabled={soundEnabled} onOpen3DModel={handleOpen3DModel} />
           )}
 
           {!item ? (
-            <div className="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
+            <Card padding="lg" className="text-center space-y-3">
               <p className="text-sm font-bold text-slate-600">Bạn chưa chọn nội dung nào trong bộ lọc.</p>
-              <button
-                onClick={selectAllSubs}
-                className="bg-[#E84A27] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
-              >
+              <Button variant="primary" size="md" onClick={selectAllSubs}>
                 Chọn lại tất cả ({items.length} bài)
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             <>
               <TeacherPanel
@@ -1192,10 +1284,8 @@ export default function HybridizationGame({
 
               {/* ==================== MODE 1: MÁY XAY LAI HÓA ==================== */}
               {item.mode === 'blender' && (
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-                  <div className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-snug">
-                    {item.prompt}
-                  </div>
+                <Card padding="lg" className="space-y-4">
+                  <div className="text-base font-bold text-[#1B263B] leading-snug">{item.prompt}</div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch py-1">
                     {/* Nguyên liệu AO */}
@@ -1215,7 +1305,7 @@ export default function HybridizationGame({
                             setFeedback(null);
                             playSound('click', soundEnabled);
                           }}
-                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-cyan-50/70 hover:bg-cyan-100 disabled:opacity-45 border-2 border-cyan-200 cursor-pointer transition active:scale-95"
+                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 disabled:opacity-45 border border-slate-200 cursor-pointer transition active:scale-95"
                           title="Bấm để nạp 1 AO s vào máy xay"
                         >
                           <svg viewBox="0 0 60 60" className="w-12 h-12">
@@ -1228,7 +1318,9 @@ export default function HybridizationGame({
                             </defs>
                             <circle cx="30" cy="30" r="24" fill="url(#gradS)" stroke="#0284C7" strokeWidth="1.5" />
                           </svg>
-                          <span className="text-xs font-extrabold text-sky-900">+ 1 AO s ({blendS}/1)</span>
+                          <span className="text-xs font-bold font-mono text-[#1B263B]">
+                            + 1 AO s ({blendS}/1)
+                          </span>
                         </button>
 
                         <button
@@ -1242,7 +1334,7 @@ export default function HybridizationGame({
                             setFeedback(null);
                             playSound('click', soundEnabled);
                           }}
-                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-rose-50/70 hover:bg-rose-100 disabled:opacity-45 border-2 border-rose-200 cursor-pointer transition active:scale-95"
+                          className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 disabled:opacity-45 border border-slate-200 cursor-pointer transition active:scale-95"
                           title="Bấm để nạp 1 AO p vào máy xay"
                         >
                           <svg viewBox="0 0 96 60" className="w-20 h-12">
@@ -1257,23 +1349,29 @@ export default function HybridizationGame({
                             <ellipse cx="70" cy="30" rx="22" ry="15" fill="url(#gradP)" stroke="#E11D48" strokeWidth="1.5" />
                             <circle cx="48" cy="30" r="3.5" fill="#1E293B" />
                           </svg>
-                          <span className="text-xs font-extrabold text-rose-900">+ 1 AO p ({blendP}/3)</span>
+                          <span className="text-xs font-bold font-mono text-[#1B263B]">
+                            + 1 AO p ({blendP}/3)
+                          </span>
                         </button>
                       </div>
 
                       {/* Hộp công thức đếm nhanh */}
-                      <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 leading-relaxed">
+                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 leading-relaxed">
                         <b>Mẹo nhớ:</b> Số AO cần lai hóa = Số liên kết σ + Số cặp e chưa liên kết. Các liên kết π dùng AO p dư không cho vào máy.
                       </div>
                     </div>
 
                     {/* Cối xay AO + Chỉ báo bảo toàn 4 AO hóa trị */}
                     <div className="lg:col-span-3 flex flex-col items-center justify-center gap-2.5">
-                      <div className={`relative w-40 h-48 flex flex-col items-center transition-transform ${shaking ? 'scale-105 rotate-2' : ''}`}>
+                      <div
+                        className={`relative w-40 h-48 flex flex-col items-center transition-transform ${
+                          shaking ? 'scale-105 rotate-2' : ''
+                        }`}
+                      >
                         <div className="w-40 h-3 bg-[#1B263B] rounded-full shadow-xs" />
-                        <div className="w-36 flex-1 border-[3px] border-[#1B263B] border-t-0 rounded-b-3xl bg-gradient-to-b from-slate-50 to-cyan-50/50 p-3 flex flex-wrap content-center justify-center gap-2 relative overflow-hidden">
+                        <div className="w-36 flex-1 border border-[#1B263B] border-t-0 rounded-b-3xl bg-slate-50 p-3 flex flex-wrap content-center justify-center gap-2 relative overflow-hidden">
                           {blendS === 0 && blendP === 0 ? (
-                            <span className="text-xs font-bold text-slate-400">cối trống</span>
+                            <span className="text-xs font-semibold text-slate-500">cối trống</span>
                           ) : (
                             <>
                               {Array.from({ length: blendS }).map((_, k) => (
@@ -1319,22 +1417,21 @@ export default function HybridizationGame({
                           )}
                         </div>
                         <div className="w-32 h-6 bg-[#1B263B] rounded-b-xl -mt-1 flex items-center justify-center">
-                          <span className="text-[10px] font-black text-amber-300 tracking-wider">MÁY XAY AO</span>
+                          <span className="text-xs font-bold text-amber-300">MÁY XAY AO</span>
                         </div>
                       </div>
 
                       {/* Chỉ báo động bảo toàn 4 AO hóa trị (1s + 3p) */}
                       <div
                         data-testid="blender-conservation-badge"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-[11px] text-center space-y-0.5"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center space-y-0.5"
                       >
-                        <div className="font-extrabold text-[#1B263B]">
-                          Đang xay: <span className="text-blue-700">{blendS} AO s</span> +{' '}
-                          <span className="text-red-700">{blendP} AO p</span>
+                        <div className="font-bold font-mono text-[#1B263B]">
+                          Đang xay: <span>{blendS} AO s</span> + <span>{blendP} AO p</span>
                         </div>
-                        <div className="font-bold text-slate-600">
+                        <div className="font-semibold text-slate-600">
                           Còn dư ngoài máy:{' '}
-                          <span className="text-[#E84A27]">
+                          <span className="font-bold font-mono text-[#1B263B]">
                             {leftoverS > 0 ? `${leftoverS} AO s, ` : ''}
                             {leftoverP} AO p thuần
                             {leftoverP > 0 ? ' (tạo lk π)' : ' (0 lk π)'}
@@ -1346,32 +1443,24 @@ export default function HybridizationGame({
                     {/* Khung SẢN PHẨM: 2 Tab (Orbital nguyên tử | Ghép vào phân tử) + Zoom/Pan/Modal */}
                     <div className="lg:col-span-5 flex flex-col justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-slate-600">SẢN PHẨM</span>
-                        <div className="inline-flex bg-white border border-slate-200 rounded-xl p-0.5" data-testid="blender-product-tabs">
-                          <button
-                            type="button"
-                            onClick={() => setProductTab('atomic')}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition ${
-                              productTab === 'atomic' ? 'bg-[#1B263B] text-white' : 'text-slate-600 hover:bg-slate-50'
-                            }`}
-                          >
-                            Orbital nguyên tử
-                          </button>
-                          <button
-                            type="button"
-                            data-testid="blender-tab-molecular"
-                            disabled={!molTabUnlocked}
-                            onClick={() => {
-                              if (molTabUnlocked) setProductTab('molecular');
-                            }}
-                            title={molTabUnlocked ? 'Xem cách ghép AO vào phân tử' : 'Xay đúng hoặc bấm Đáp án mẫu để mở khóa'}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed ${
-                              productTab === 'molecular' ? 'bg-[#E84A27] text-white' : 'text-slate-600 hover:bg-slate-50'
-                            }`}
-                          >
-                            Ghép vào phân tử
-                          </button>
-                        </div>
+                        <span className="text-xs font-bold text-slate-700">SẢN PHẨM</span>
+                        <Tabs
+                          value={productTab}
+                          onChange={(nextTab) => {
+                            if (nextTab === 'molecular' && !molTabUnlocked) return;
+                            setProductTab(nextTab);
+                          }}
+                          data-testid="blender-product-tabs"
+                          items={[
+                            { id: 'atomic', label: 'Orbital nguyên tử' },
+                            {
+                              id: 'molecular',
+                              label: 'Ghép vào phân tử',
+                              testId: 'blender-tab-molecular',
+                              disabled: !molTabUnlocked,
+                            },
+                          ]}
+                        />
                       </div>
 
                       {blended ? (
@@ -1404,79 +1493,87 @@ export default function HybridizationGame({
                           {blenderSummaryLabel && (
                             <div
                               data-testid="blender-product-label"
-                              className="text-xs font-black text-center text-[#1B263B] bg-cyan-50 border border-cyan-200 rounded-xl px-2.5 py-1.5"
+                              className="text-xs font-bold font-mono text-center text-[#1B263B] bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5"
                             >
                               {blenderSummaryLabel}
                             </div>
                           )}
 
                           {molTabUnlocked && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="navy"
+                              size="sm"
                               data-testid="hyb-direct-3d-btn"
                               onClick={() => handleOpen3DModel(item.molKey, item)}
-                              className="w-full py-1.5 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+                              leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                              className="w-full"
                             >
-                              <Layers className="w-3.5 h-3.5 shrink-0" />
-                              <span>🧊 Mở sân khấu 3D Lai hóa ({item.formula})</span>
-                            </button>
+                              <span>Mở sân khấu 3D Lai hóa</span>
+                              <span className="font-mono">({item.formula})</span>
+                            </Button>
                           )}
                         </div>
                       ) : (
-                        <div className="flex-1 min-h-[180px] flex flex-col items-center justify-center gap-3 text-xs font-bold text-slate-400 text-center px-4">
+                        <div className="flex-1 min-h-[180px] flex flex-col items-center justify-center gap-3 text-xs font-semibold text-slate-600 text-center px-4">
                           <span>Nạp AO vào cối rồi bấm &ldquo;Xay!&rdquo; để xem bộ giọt nước lai hóa và AO p dư</span>
-                          <button
-                            type="button"
+                          <Button
+                            variant="navy"
+                            size="sm"
                             data-testid="hyb-direct-3d-btn"
                             onClick={() => handleOpen3DModel(item.molKey, item)}
-                            className="px-3.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-[11px] font-extrabold cursor-pointer transition flex items-center gap-1.5"
+                            leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
                           >
-                            <Layers className="w-3.5 h-3.5 shrink-0" />
-                            <span>🧊 Quan sát 3D {item.formula}</span>
-                          </button>
+                            <span>Quan sát 3D</span>
+                            <span className="font-mono">{item.formula}</span>
+                          </Button>
                         </div>
                       )}
                     </div>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="md"
                       data-testid="blender-submit-btn"
                       onClick={handleBlend}
-                      className="bg-[#E84A27] hover:bg-[#d63e1d] text-white font-extrabold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Sparkles className="w-4 h-4" />}
                     >
-                      <Sparkles className="w-4 h-4" /> Xay!
-                    </button>
-                    <button
-                      type="button"
+                      Xay!
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
                       onClick={resetInputs}
-                      className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<RotateCcw className="w-4 h-4" />}
                     >
-                      <RotateCcw className="w-4 h-4" /> Làm lại
-                    </button>
-                    <button
-                      type="button"
+                      Làm lại
+                    </Button>
+                    <Button
+                      variant="amber"
+                      size="md"
                       onClick={handleShowSample}
-                      className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
-                    <button
-                      type="button"
+                      Đáp án mẫu
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="md"
                       onClick={() => jump((idx + 1) % filteredItems.length)}
-                      className="ml-auto bg-[#1B263B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      rightIcon={<ArrowRight className="w-4 h-4" />}
+                      className="ml-auto"
                     >
-                      Câu tiếp <ArrowRight className="w-4 h-4" />
-                    </button>
+                      Câu tiếp
+                    </Button>
                   </div>
-                </div>
+                </Card>
               )}
 
               {/* ==================== MODE 2: MÁY VA CHẠM ORBITAL ==================== */}
               {item.mode === 'collision' && (
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-                  <div className="text-base sm:text-lg font-extrabold text-[#1B263B]">{item.prompt}</div>
+                <Card padding="lg" className="space-y-4">
+                  <div className="text-base font-bold text-[#1B263B]">{item.prompt}</div>
 
                   <div className="space-y-2.5">
                     <ZoomableSvgFrame
@@ -1499,54 +1596,54 @@ export default function HybridizationGame({
                       />
                     </ZoomableSvgFrame>
 
-                    {/* Thanh điều khiển dưới SVG: Bật/tắt 3 lớp cho liên kết ba HOẶC nút ↻ Thử xoay 90° cho lk đơn & đôi */}
+                    {/* Thanh điều khiển dưới SVG: Bật/tắt 3 lớp cho liên kết ba HOẶC nút Thử xoay 90° cho lk đơn & đôi */}
                     {item.bondOrderType === 'triple' ? (
-                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5" data-testid="triple-layer-controls">
-                        <div className="flex flex-wrap items-center justify-center gap-1.5">
-                          {TRIPLE_LAYER_TABS.map((lt) => (
-                            <button
-                              key={lt.id}
-                              type="button"
-                              data-testid={`triple-layer-btn-${lt.id}`}
-                              onClick={() => {
-                                setTripleLayer(lt.id);
-                                if (!collided) {
-                                  setColAO1(item.reqAO1);
-                                  setColAO2(item.reqAO2);
-                                  setColBond(item.reqBond);
-                                  setCollided(true);
-                                }
-                                playSound('click', soundEnabled);
-                              }}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition ${
-                                tripleLayer === lt.id
-                                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                              }`}
-                            >
-                              {lt.label}
-                            </button>
-                          ))}
-                          <button
-                            type="button"
+                      <div
+                        className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5"
+                        data-testid="triple-layer-controls"
+                      >
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          <Tabs
+                            value={tripleLayer}
+                            onChange={(nextLayer) => {
+                              setTripleLayer(nextLayer);
+                              if (!collided) {
+                                setColAO1(item.reqAO1);
+                                setColAO2(item.reqAO2);
+                                setColBond(item.reqBond);
+                                setCollided(true);
+                              }
+                              playSound('click', soundEnabled);
+                            }}
+                            items={TRIPLE_LAYER_TABS.map((lt) => ({
+                              id: lt.id,
+                              label: lt.label,
+                              testId: `triple-layer-btn-${lt.id}`,
+                            }))}
+                          />
+                          <Button
+                            variant="navy"
+                            size="sm"
                             data-testid="hyb-direct-3d-btn"
                             onClick={() => handleOpen3DModel(null, item)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white cursor-pointer transition flex items-center gap-1.5"
+                            leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
                           >
-                            <Layers className="w-3.5 h-3.5 shrink-0" />
-                            <span>🧊 Sân khấu 3D ({item.formula})</span>
-                          </button>
+                            <span>Sân khấu 3D</span>
+                            <span className="font-mono">({item.formula})</span>
+                          </Button>
                         </div>
-                        <p className="text-xs font-bold text-center text-slate-600">
+                        <p className="text-xs font-semibold text-center text-slate-600">
                           Liên kết ba = 1 lõi σ ở giữa + 2 lớp π bọc vuông góc nhau (trên–dưới và trước–sau).
                         </p>
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
+                          <Button
+                            variant={rotated90 ? 'navy' : 'secondary'}
+                            size="sm"
                             data-testid="try-rotate-90-btn"
+                            leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
                             onClick={() => {
                               if (!collided) {
                                 setColAO1(colAO1 || item.reqAO1);
@@ -1557,31 +1654,27 @@ export default function HybridizationGame({
                               setRotated90((r) => !r);
                               playSound('click', soundEnabled);
                             }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition ${
-                              rotated90
-                                ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                                : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-100'
-                            }`}
                           >
-                            ↻ Thử xoay 90°
-                          </button>
+                            Thử xoay 90°
+                          </Button>
 
-                          <button
-                            type="button"
+                          <Button
+                            variant="navy"
+                            size="sm"
                             data-testid="hyb-direct-3d-btn"
                             onClick={() => handleOpen3DModel(null, item)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white cursor-pointer transition flex items-center gap-1.5"
+                            leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
                           >
-                            <Layers className="w-3.5 h-3.5 shrink-0" />
-                            <span>🧊 Sân khấu 3D ({item.formula})</span>
-                          </button>
+                            <span>Sân khấu 3D</span>
+                            <span className="font-mono">({item.formula})</span>
+                          </Button>
                         </div>
 
                         {rotated90 && (
                           <span
                             data-testid="rotate-90-note"
                             className={`text-xs font-bold ${
-                              (colBond || item.reqBond) === 'pi' ? 'text-red-700' : 'text-teal-800'
+                              (colBond || item.reqBond) === 'pi' ? 'text-red-700' : 'text-emerald-800'
                             }`}
                           >
                             {(colBond || item.reqBond) === 'pi'
@@ -1595,8 +1688,14 @@ export default function HybridizationGame({
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="space-y-1.5">
-                      <div className="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" /> Orbital của {item.atom1.sym}
+                      <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                          style={{ backgroundColor: '#2563EB' }}
+                        />
+                        <span>
+                          Orbital của <span className="font-mono">{item.atom1.sym}</span>
+                        </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         {['s', 'p'].map((ao) => (
@@ -1610,8 +1709,10 @@ export default function HybridizationGame({
                               setFeedback(null);
                               playSound('click', soundEnabled);
                             }}
-                            className={`py-2.5 rounded-xl border-2 text-sm font-extrabold cursor-pointer ${
-                              colAO1 === ao ? 'bg-blue-50 border-blue-600 text-blue-800' : 'bg-white border-slate-200 text-slate-700'
+                            className={`py-2.5 rounded-xl border text-sm font-mono cursor-pointer transition ${
+                              colAO1 === ao
+                                ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold'
                             }`}
                           >
                             AO {ao}
@@ -1621,7 +1722,7 @@ export default function HybridizationGame({
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="text-xs font-extrabold text-slate-600">Liên kết tạo thành</div>
+                      <div className="text-xs font-bold text-slate-700">Liên kết tạo thành</div>
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           { id: 'sigma', label: 'σ (xen phủ trục)' },
@@ -1637,8 +1738,10 @@ export default function HybridizationGame({
                               setFeedback(null);
                               playSound('click', soundEnabled);
                             }}
-                            className={`py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold cursor-pointer ${
-                              colBond === b.id ? 'bg-[#1B263B] border-[#1B263B] text-white' : 'bg-white border-slate-200 text-slate-700'
+                            className={`py-2.5 px-2 rounded-xl border text-xs cursor-pointer transition ${
+                              colBond === b.id
+                                ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold'
                             }`}
                           >
                             {b.label}
@@ -1648,8 +1751,14 @@ export default function HybridizationGame({
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" /> Orbital của {item.atom2.sym}
+                      <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                          style={{ backgroundColor: '#DC2626' }}
+                        />
+                        <span>
+                          Orbital của <span className="font-mono">{item.atom2.sym}</span>
+                        </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         {['s', 'p'].map((ao) => (
@@ -1663,8 +1772,10 @@ export default function HybridizationGame({
                               setFeedback(null);
                               playSound('click', soundEnabled);
                             }}
-                            className={`py-2.5 rounded-xl border-2 text-sm font-extrabold cursor-pointer ${
-                              colAO2 === ao ? 'bg-red-50 border-red-600 text-red-800' : 'bg-white border-slate-200 text-slate-700'
+                            className={`py-2.5 rounded-xl border text-sm font-mono cursor-pointer transition ${
+                              colAO2 === ao
+                                ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold'
                             }`}
                           >
                             AO {ao}
@@ -1675,43 +1786,48 @@ export default function HybridizationGame({
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="md"
                       data-testid="collision-submit-btn"
                       onClick={handleCollide}
-                      className="bg-[#E84A27] hover:bg-[#d63e1d] text-white font-extrabold px-6 py-2.5 rounded-xl cursor-pointer"
+                      leftIcon={<Check className="w-4 h-4" />}
                     >
                       Va chạm!
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
                       onClick={resetInputs}
-                      className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<RotateCcw className="w-4 h-4" />}
                     >
-                      <RotateCcw className="w-4 h-4" /> Làm lại
-                    </button>
-                    <button
-                      type="button"
+                      Làm lại
+                    </Button>
+                    <Button
+                      variant="amber"
+                      size="md"
                       onClick={handleShowSample}
-                      className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
-                    <button
-                      type="button"
+                      Đáp án mẫu
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="md"
                       onClick={() => jump((idx + 1) % filteredItems.length)}
-                      className="ml-auto bg-[#1B263B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      rightIcon={<ArrowRight className="w-4 h-4" />}
+                      className="ml-auto"
                     >
-                      Câu tiếp <ArrowRight className="w-4 h-4" />
-                    </button>
+                      Câu tiếp
+                    </Button>
                   </div>
-                </div>
+                </Card>
               )}
 
               {/* ==================== MODE 3: ĐẾM LIÊN KẾT σ – π ==================== */}
               {item.mode === 'sigmapi' && (
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-                  <div className="text-base sm:text-lg font-extrabold text-[#1B263B]">{item.prompt}</div>
+                <Card padding="lg" className="space-y-4">
+                  <div className="text-base font-bold text-[#1B263B]">{item.prompt}</div>
 
                   <div>
                     <ZoomableSvgFrame
@@ -1776,33 +1892,44 @@ export default function HybridizationGame({
 
                     <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
                       {highlightBonds ? (
-                        <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold">
-                          <span className="text-cyan-600">━━ Khung σ (Cyan)</span>
-                          <span className="text-rose-600">━━ Liên kết π₁ (Hồng)</span>
-                          <span className="text-amber-600">━━ Liên kết π₂ (Hổ phách)</span>
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#06B6D4' }} />
+                            <span>Khung σ (Cyan)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#F43F5E' }} />
+                            <span>Liên kết π₁ (Hồng)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#F59E0B' }} />
+                            <span>Liên kết π₂ (Hổ phách)</span>
+                          </span>
                         </div>
                       ) : (
                         <span />
                       )}
-                      <button
-                        type="button"
+                      <Button
+                        variant="navy"
+                        size="sm"
                         data-testid="hyb-direct-3d-btn"
                         onClick={() => handleOpen3DModel(null, item)}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center gap-1.5"
+                        leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
                       >
-                        <Layers className="w-3.5 h-3.5 shrink-0" />
-                        <span>🧊 Sân khấu 3D ({item.formula})</span>
-                      </button>
+                        <span>Sân khấu 3D</span>
+                        <span className="font-mono">({item.formula})</span>
+                      </Button>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center gap-4">
-                    <div className="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-full px-3 py-2">
-                      <span className="w-10 h-10 rounded-full bg-cyan-600 text-white font-black text-lg flex items-center justify-center">
+                    <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                      <span className="w-10 h-10 rounded-xl bg-[#1B263B] text-white font-bold font-mono text-base flex items-center justify-center">
                         σ
                       </span>
                       <button
                         type="button"
+                        aria-label="Giảm số liên kết sigma"
                         onClick={() => {
                           setCntSigma((v) => Math.max(0, v - 1));
                           setFeedback(null);
@@ -1811,9 +1938,12 @@ export default function HybridizationGame({
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="w-8 text-center text-2xl font-black text-[#1B263B] tabular-nums">{cntSigma}</span>
+                      <span className="w-8 text-center text-2xl font-bold font-mono text-[#1B263B] tabular-nums">
+                        {cntSigma}
+                      </span>
                       <button
                         type="button"
+                        aria-label="Tăng số liên kết sigma"
                         onClick={() => {
                           setCntSigma((v) => Math.min(20, v + 1));
                           setFeedback(null);
@@ -1824,12 +1954,13 @@ export default function HybridizationGame({
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-full px-3 py-2">
-                      <span className="w-10 h-10 rounded-full bg-rose-600 text-white font-black text-lg flex items-center justify-center">
+                    <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                      <span className="w-10 h-10 rounded-xl bg-[#1B263B] text-white font-bold font-mono text-base flex items-center justify-center">
                         π
                       </span>
                       <button
                         type="button"
+                        aria-label="Giảm số liên kết pi"
                         onClick={() => {
                           setCntPi((v) => Math.max(0, v - 1));
                           setFeedback(null);
@@ -1838,9 +1969,12 @@ export default function HybridizationGame({
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="w-8 text-center text-2xl font-black text-[#1B263B] tabular-nums">{cntPi}</span>
+                      <span className="w-8 text-center text-2xl font-bold font-mono text-[#1B263B] tabular-nums">
+                        {cntPi}
+                      </span>
                       <button
                         type="button"
+                        aria-label="Tăng số liên kết pi"
                         onClick={() => {
                           setCntPi((v) => Math.min(20, v + 1));
                           setFeedback(null);
@@ -1853,42 +1987,50 @@ export default function HybridizationGame({
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="md"
                       onClick={handleCheckSigmaPi}
-                      className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+                      leftIcon={<Check className="w-4 h-4" />}
                     >
-                      <Check className="w-4 h-4" /> Kiểm tra
-                    </button>
-                    <button
-                      type="button"
+                      Kiểm tra
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
                       onClick={resetInputs}
-                      className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<RotateCcw className="w-4 h-4" />}
                     >
-                      <RotateCcw className="w-4 h-4" /> Làm lại
-                    </button>
-                    <button
-                      type="button"
+                      Làm lại
+                    </Button>
+                    <Button
+                      variant="amber"
+                      size="md"
                       onClick={handleShowSample}
-                      className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
-                    <button
-                      type="button"
+                      Đáp án mẫu
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="md"
                       onClick={() => jump((idx + 1) % filteredItems.length)}
-                      className="ml-auto bg-[#1B263B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      rightIcon={<ArrowRight className="w-4 h-4" />}
+                      className="ml-auto"
                     >
-                      Câu tiếp <ArrowRight className="w-4 h-4" />
-                    </button>
+                      Câu tiếp
+                    </Button>
                   </div>
-                </div>
+                </Card>
               )}
 
               {/* ==================== MODE 4: VSEPR & GÓC LIÊN KẾT ==================== */}
               {item.mode === 'vsepr' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                  <div className="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col items-center justify-between gap-3">
+                  <Card
+                    padding="lg"
+                    className="lg:col-span-5 flex flex-col items-center justify-between gap-3"
+                  >
                     <ZoomableSvgFrame
                       baseWidth={340}
                       baseHeight={230}
@@ -1905,23 +2047,27 @@ export default function HybridizationGame({
                       />
                     </ZoomableSvgFrame>
 
-                    <button
-                      type="button"
+                    <Button
+                      variant="navy"
+                      size="md"
                       data-testid="hyb-direct-3d-btn"
                       onClick={() => handleOpen3DModel(displayVseprKey, item)}
-                      className="w-full py-2 px-3.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5"
+                      leftIcon={<Box className="w-4 h-4 shrink-0" />}
+                      className="w-full"
                     >
-                      <Layers className="w-3.5 h-3.5 shrink-0" />
-                      <span>🧊 Mở sân khấu 3D ({activeSp3Compare ? activeSp3Compare.formula : item.formula})</span>
-                    </button>
+                      <span>Mở sân khấu 3D</span>
+                      <span className="font-mono">
+                        ({activeSp3Compare ? activeSp3Compare.formula : item.formula})
+                      </span>
+                    </Button>
 
                     {/* Thanh so sánh mini CH₄ → NH₃ → H₂O cho bộ 3 cùng lai hóa sp³ */}
                     {showSp3MiniBar && (
                       <div
                         data-testid="vsepr-sp3-comparison-bar"
-                        className="w-full bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 space-y-1.5"
+                        className="w-full bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1.5"
                       >
-                        <div className="text-[11px] font-extrabold text-amber-950 text-center">
+                        <div className="text-xs font-bold text-amber-950 text-center">
                           Đối chiếu lực đẩy cặp e tự do (cùng lai hóa sp³):
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-1">
@@ -1936,34 +2082,34 @@ export default function HybridizationGame({
                                     setSp3CompareKey(cmp.vseprKey === item.vseprKey ? null : cmp.vseprKey);
                                     playSound('click', soundEnabled);
                                   }}
-                                  className={`px-2 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer transition ${
+                                  className={`px-2 py-1 rounded-lg text-xs font-mono border cursor-pointer transition ${
                                     isSelected
-                                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                                      : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-100'
+                                      ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                                      : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-100 font-semibold'
                                   }`}
                                 >
                                   {cmp.shortLabel}
                                 </button>
                                 {cIdx < VSEPR_SP3_COMPARISON.length - 1 && (
-                                  <span className="text-amber-700 font-black text-xs">⟶</span>
+                                  <span className="text-amber-700 font-bold text-xs">→</span>
                                 )}
                               </React.Fragment>
                             );
                           })}
                         </div>
                         {activeSp3Compare && (
-                          <p className="text-[11px] text-amber-900 text-center font-semibold">
+                          <p className="text-xs text-amber-900 text-center font-semibold">
                             {activeSp3Compare.summary}
                           </p>
                         )}
                       </div>
                     )}
-                  </div>
+                  </Card>
 
-                  <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+                  <Card padding="lg" className="lg:col-span-7 space-y-4">
                     <div>
-                      <div className="text-xs font-bold text-slate-500 mb-1.5">
-                        1. TRẠNG THÁI LAI HÓA ({item.formula})
+                      <div className="text-xs font-bold text-slate-600 mb-1.5">
+                        1. TRẠNG THÁI LAI HÓA (<span className="font-mono">{item.formula}</span>)
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {['sp', 'sp²', 'sp³'].map((o) => (
@@ -1974,8 +2120,10 @@ export default function HybridizationGame({
                               setAHyb(o);
                               setFeedback(null);
                             }}
-                            className={`px-4 py-2 rounded-xl text-sm font-bold border-2 cursor-pointer ${
-                              aHyb === o ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                            className={`px-4 py-2 rounded-xl text-sm font-mono border cursor-pointer transition ${
+                              aHyb === o
+                                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold'
                             }`}
                           >
                             {o}
@@ -1985,7 +2133,7 @@ export default function HybridizationGame({
                     </div>
 
                     <div>
-                      <div className="text-xs font-bold text-slate-500 mb-1.5">
+                      <div className="text-xs font-bold text-slate-600 mb-1.5">
                         2. HÌNH HỌC &amp; GÓC LIÊN KẾT
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -1997,8 +2145,10 @@ export default function HybridizationGame({
                               setAGeom(o);
                               setFeedback(null);
                             }}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border-2 cursor-pointer ${
-                              aGeom === o ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                            className={`px-3 py-2 rounded-xl text-xs border cursor-pointer transition ${
+                              aGeom === o
+                                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold'
                             }`}
                           >
                             {o}
@@ -2011,7 +2161,7 @@ export default function HybridizationGame({
                       {/* TUYỆT ĐỐI KHÔNG DÙNG CSS uppercase ĐỂ GIỮ ĐÚNG CHỮ THƯỜNG σ VÀ π */}
                       <div
                         data-testid="vsepr-sigma-pi-heading"
-                        className="text-xs font-bold text-slate-500 mb-1.5"
+                        className="text-xs font-bold text-slate-600 mb-1.5"
                       >
                         3. TỔNG LIÊN KẾT σ VÀ π
                       </div>
@@ -2024,8 +2174,10 @@ export default function HybridizationGame({
                               setABonds(o);
                               setFeedback(null);
                             }}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 cursor-pointer ${
-                              aBonds === o ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'
+                            className={`px-3.5 py-2 rounded-xl text-xs font-mono border cursor-pointer transition ${
+                              aBonds === o
+                                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold'
                             }`}
                           >
                             {o}
@@ -2035,37 +2187,42 @@ export default function HybridizationGame({
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="md"
                         data-testid="vsepr-submit-btn"
                         onClick={handleCheckVsepr}
-                        className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+                        leftIcon={<Check className="w-4 h-4" />}
                       >
-                        <Check className="w-4 h-4" /> Kiểm tra cả 3 ý
-                      </button>
-                      <button
-                        type="button"
+                        Kiểm tra cả 3 ý
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="md"
                         onClick={resetInputs}
-                        className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                        leftIcon={<RotateCcw className="w-4 h-4" />}
                       >
-                        <RotateCcw className="w-4 h-4" /> Làm lại
-                      </button>
-                      <button
-                        type="button"
+                        Làm lại
+                      </Button>
+                      <Button
+                        variant="amber"
+                        size="md"
                         onClick={handleShowSample}
-                        className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                        leftIcon={<Eye className="w-4 h-4" />}
                       >
-                        <Eye className="w-4 h-4" /> Đáp án mẫu
-                      </button>
-                      <button
-                        type="button"
+                        Đáp án mẫu
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="md"
                         onClick={() => jump((idx + 1) % filteredItems.length)}
-                        className="ml-auto bg-[#1B263B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                        rightIcon={<ArrowRight className="w-4 h-4" />}
+                        className="ml-auto"
                       >
-                        Câu tiếp <ArrowRight className="w-4 h-4" />
-                      </button>
+                        Câu tiếp
+                      </Button>
                     </div>
-                  </div>
+                  </Card>
                 </div>
               )}
 
@@ -2073,30 +2230,39 @@ export default function HybridizationGame({
               {feedback && (
                 <div className="space-y-2.5" data-testid="hyb-feedback-area">
                   <div
-                    className={`rounded-2xl p-4 border text-sm space-y-1.5 ${
-                      feedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'
+                    className={`rounded-2xl p-4 border text-sm flex items-start gap-2.5 ${
+                      feedback.ok
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-red-50 border-red-200 text-red-900'
                     }`}
                   >
-                    <div className="font-bold">{feedback.msg}</div>
-                    {feedback.ok && item.causalReason && (
-                      <div
-                        data-testid="hyb-causal-reason"
-                        className="text-xs bg-white/80 border border-emerald-200 rounded-xl px-3 py-2 text-indigo-950 font-semibold"
-                      >
-                        <b>Giải thích nhân quả:</b> {item.causalReason}
-                      </div>
+                    {feedback.ok ? (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     )}
-                    {feedback.ok && (
-                      <div className="text-xs leading-relaxed">
-                        <b>Giải thích bản chất:</b> {item.coreExplanation}
-                      </div>
-                    )}
+                    <div className="space-y-1.5 flex-1">
+                      <div className="font-bold">{feedback.msg}</div>
+                      {feedback.ok && item.causalReason && (
+                        <div
+                          data-testid="hyb-causal-reason"
+                          className="text-xs bg-white/80 border border-emerald-200 rounded-xl px-3 py-2 text-slate-800 font-semibold"
+                        >
+                          <b>Giải thích nhân quả:</b> {item.causalReason}
+                        </div>
+                      )}
+                      {feedback.ok && (
+                        <div className="text-xs leading-relaxed">
+                          <b>Giải thích bản chất:</b> {item.coreExplanation}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {!feedback.ok && item.misconception && (
                     <div
                       data-testid="hyb-misconception-box"
-                      className="rounded-2xl p-3.5 bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start gap-2.5"
+                      className="rounded-2xl p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-2.5"
                     >
                       <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                       <div>
@@ -2112,8 +2278,8 @@ export default function HybridizationGame({
           <QuickGuideCard
             steps={[
               'Mọi hình SVG đều hỗ trợ cuộn chuột phóng to 50%–250% giữ nguyên nét vector, kéo chuột di chuyển khung nhìn (Pan), nút "Vừa khung" và nút "Phóng to" chiếu toàn màn hình.',
-              'Ở bài Liên kết ba (N₂, C₂H₂) có thanh bật/tắt riêng 3 lớp x (lõi σ), y (π₁ trên–dưới), z (π₂ trước–sau); ở bài Liên kết đơn/đôi có nút "↻ Thử xoay 90°" kiểm chứng khóa xoay.',
-              'Bấm nút "🧊 Mở sân khấu 3D" ở bất kỳ bài nào để xoay 360° trực quan, kéo thanh trượt quá trình lai hóa 0% → 100% và bật/tắt từng lớp σ, π₁, π₂, góc liên kết, cặp e tự do.',
+              'Ở bài Liên kết ba (N₂, C₂H₂) có thanh bật/tắt riêng 3 lớp x (lõi σ), y (π₁ trên–dưới), z (π₂ trước–sau); ở bài Liên kết đơn/đôi có nút "Thử xoay 90°" kiểm chứng khóa xoay.',
+              'Bấm nút "Mở sân khấu 3D" ở bất kỳ bài nào để xoay 360° trực quan, kéo thanh trượt quá trình lai hóa 0% → 100% và bật/tắt từng lớp σ, π₁, π₂, góc liên kết, cặp e tự do.',
             ]}
           />
         </>

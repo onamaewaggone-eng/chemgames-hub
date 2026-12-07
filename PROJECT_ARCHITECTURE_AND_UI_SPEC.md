@@ -91,19 +91,19 @@ chemgames-hub-v4.5/
     │       ├── CanvasClusterTransformLayer.jsx   # Lớp Khoanh vùng Marquee, Nhân bản (Ctrl+C/V/D), Xoay 0°–360° & Lật cụm phân tử
     │       ├── IntermolecularGame.jsx            # [Lớp 10: Module 6 | Toàn khóa: #11] LK Hydrogen, van der Waals & t° sôi (Lý thuyết + 4 dạng bài)
     │       ├── IntermolecularTheorySvgs.jsx      # Bộ sơ đồ CTCT SVG chuyên biệt (bẫy HCl, nước đá tứ diện, dimer CH₃COOH, 4 kiểu C₂H₅OH/H₂O, Pentane vs Neopentane)
-    │       ├── HybridizationGame.jsx             # [Lớp 10: Module 7 | Toàn khóa: #12] Xen phủ σ/π, Lai hóa sp/sp²/sp³ & VSEPR
-    │       ├── HybridLessonPanel.jsx             # Tab bài giảng trực quan Xen phủ & Lai hóa orbital
+    │       ├── HybridizationGame.jsx             # [Lớp 10: Module 8 | Toàn khóa: #12] Xen phủ σ/π, Lai hóa sp/sp²/sp³ & VSEPR (chuẩn UI v5.0)
+    │       ├── HybridLessonPanel.jsx             # Tab bài giảng trực quan Xen phủ & Lai hóa orbital (chuẩn UI v5.0)
     │       ├── HybridSvgDiagrams.jsx             # Sơ đồ SVG 2.5D orbital lai hóa và liên kết đôi/ba
     │       ├── OrbitalGame.jsx                   # [Lớp 10: Module 1 | Toàn khóa: #8] Điền ô lượng tử 1s→3d (nguyên tử & ion) + BTH
     │       ├── PeriodicTrendGame/PeriodicTrendGame.jsx # [Lớp 10: Module 4 | Toàn khóa: #9] Quy luật biến thiên Bảng tuần hoàn 2 pha
-    │       ├── ThermoKineticsGame.jsx            # [Lớp 10: Module 10 | Toàn khóa: #13] Biến thiên Enthalpy ΔᵣH°₂₉₈ & Tốc độ phản ứng
+    │       ├── ThermoKineticsGame.jsx            # [Lớp 10: Module 11 | Toàn khóa: #13] Biến thiên Enthalpy ΔᵣH°₂₉₈ & Tốc độ phản ứng
     │       ├── MoleGame/MoleGame.jsx             # [Toàn khóa: #1] Tính toán Hóa học (Mol, C%, C_M, H%, Kc, pH, Điện phân)
     │       ├── DrillGame.jsx                     # [Toàn khóa: #2] Luyện nhanh trắc nghiệm trọng tâm 8–12
-    │       ├── NomenclatureGame.jsx              # [Toàn khóa: #3] Danh pháp IUPAC Vô cơ & Hữu cơ 8–12 (4 chế độ chơi)
-    │       ├── BalanceGame.jsx                   # [Toàn khóa: #4] Cân bằng PTHH & Thăng bằng Electron (kèm RedoxPracticePanel.jsx)
-    │       ├── RedoxPracticePanel.jsx            # Panel luyện xác định số oxi hóa và quá trình nhường/nhận e
-    │       ├── LabGame.jsx                       # [Toàn khóa: #5] Phòng thí nghiệm ảo nhận biết hóa chất bằng ống nghiệm
-    │       ├── MetalGame/MetalGame.jsx           # [Toàn khóa: #6] Dãy hoạt động kim loại, Halogen, Kiềm–Kiềm thổ, Al–Fe
+    │       ├── NomenclatureGame.jsx              # [Lớp 10: Module 7 | Toàn khóa: #3] Danh pháp IUPAC Vô cơ & Hữu cơ 8–12 (4 chế độ chơi)
+    │       ├── BalanceGame.jsx                   # [Lớp 10: Module 9 | Toàn khóa: #4] Cân bằng PTHH & Thăng bằng Electron (chuẩn UI v5.0, kèm RedoxPracticePanel.jsx)
+    │       ├── RedoxPracticePanel.jsx            # Panel luyện xác định số oxi hóa và quá trình nhường/nhận e (chuẩn UI v5.0)
+    │       ├── LabGame.jsx                       # [Lớp 10: Module 12 | Toàn khóa: #5] Phòng thí nghiệm ảo nhận biết hóa chất bằng ống nghiệm
+    │       ├── MetalGame/MetalGame.jsx           # [Lớp 10: Module 10 | Toàn khóa: #6] Dãy hoạt động kim loại, Halogen, Kiềm–Kiềm thổ, Al–Fe (chuẩn UI v5.0)
     │       ├── IsomerGame.jsx                    # [Toàn khóa: #7] Đồng phân & Vẽ CTCT hữu cơ (kèm IsomerFreeDraw.jsx & isomerUtils.js)
     │       ├── IsomerFreeDraw.jsx                # Bảng vẽ khung mạch carbon zig-zag / vòng benzen tự do
     │       ├── isomerUtils.js                    # Thuật toán chuẩn hóa đồ thị hữu cơ (canonical graph), tính độ bất bão hòa k & bắt lỗi hóa trị
@@ -264,7 +264,7 @@ Các biến ngữ nghĩa được khai báo trong `@theme` và `:root` của `sr
 | **Đúng / Thành công (`ok`)** | `--color-ok` (`#059669`), `--color-ok-bg` (`#ECFDF5`) | `bg-emerald-50 border-emerald-200 text-emerald-800` | Phản hồi trả lời đúng (luôn đi kèm icon kiểm `CheckCircle2`), trạng thái phòng đã kết nối, hoàn thành nhiệm vụ. |
 | **Sai / Cảnh báo lỗi (`bad`)** | `--color-bad` (`#DC2626`), `--color-bad-bg` (`#FEF2F2`) | `bg-red-50 border-red-200 text-red-800` | Phản hồi sai quy tắc hóa học (luôn đi kèm icon chéo `XCircle`), thao tác xóa/thoát, chương cần củng cố. |
 | **Gợi ý / Giáo viên (`hint`)** | `--color-hint` (`#D97706`), `--color-hint-bg` (`#FFFBEB`) | `bg-amber-50 border-amber-200 text-amber-900`, `bg-amber-400 text-[#1B263B]` | Hộp `Gợi ý`, lưu ý, `Chế độ giáo viên`, `TeacherPanel` và bước đang chọn trên khung Trình chiếu từng bước. |
-| **Giới hạn bảng màu UI** | Cấm màu trang trí thừa | Không dùng `indigo, teal, violet, purple, blue, sky, cyan, rose, pink, lime, yellow` ở lớp UI đã chuẩn hóa (`App.jsx`, `SharedUI.jsx`, `LewisGame.jsx`, `CurriculumFilterBar.jsx`, `SandboxModeBar.jsx`, `LewisNotebookCard.jsx`, `UiKit.jsx`) | Giữ nguyên đầy đủ bảng màu chuyên môn trên Canvas/Sơ đồ SVG và `ELEMENT_META` theo Mục 4.2 & 4.3. |
+| **Giới hạn bảng màu UI** | Cấm màu trang trí thừa | Không dùng `indigo, teal, violet, purple, blue, sky, cyan, rose, pink, lime, yellow` ở lớp UI đã chuẩn hóa (`App.jsx`, `SharedUI.jsx`, `LewisGame.jsx`, `CurriculumFilterBar.jsx`, `SandboxModeBar.jsx`, `LewisNotebookCard.jsx`, `UiKit.jsx`, `HybridizationGame.jsx`, `HybridLessonPanel.jsx`, `BalanceGame.jsx`, `RedoxPracticePanel.jsx`, `MetalGame/MetalGame.jsx`) | Giữ nguyên đầy đủ bảng màu chuyên môn trên Canvas/Sơ đồ SVG và `ELEMENT_META` theo Mục 4.2 & 4.3. |
 
 ### 4.2. Bảng Màu Nhận diện Nguyên tố Hóa học (`ELEMENT_META` — `src/data/constants.js`)
 Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBondPanel`) **bắt buộc** đọc màu viền/chữ (`hex`) và màu tô nền (`fill`) từ `ELEMENT_META`:

@@ -1,5 +1,21 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Check, HelpCircle, ArrowRight, Scale, Plus, Minus, Filter, Layers, Eye, RotateCcw } from '../Icons';
+import {
+  Check,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  HelpCircle,
+  ArrowRight,
+  Scale,
+  Plus,
+  Minus,
+  Filter,
+  Layers,
+  Eye,
+  RotateCcw,
+  ChevronDown,
+} from '../Icons';
+import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import RedoxPracticePanel from './RedoxPracticePanel';
@@ -58,7 +74,7 @@ export function detectBalanceMisconception(eq, coeffs, balance) {
   return null;
 }
 
-/* ---------- GAME 2: CÂN BẰNG PHƯƠNG TRÌNH & THĂNG BẰNG ELECTRON ---------- */
+/* ---------- GAME: CÂN BẰNG PHƯƠNG TRÌNH & THĂNG BẰNG ELECTRON (DESIGN SYSTEM v5.0) ---------- */
 export default function BalanceGame({
   items,
   allAllowedItems,
@@ -217,39 +233,6 @@ export default function BalanceGame({
     });
   };
 
-  if (!pool.length) {
-    return <EmptyFilterState onReset={onResetFilter} />;
-  }
-
-  const setVal = (i, v) => {
-    setCoeffs((p) => p.map((c, j) => (j === i ? Math.max(1, Math.min(99, Number(v) || 1)) : c)));
-    setStatus(null);
-  };
-
-  const left = {};
-  const right = {};
-  const els = new Set();
-  if (eq) {
-    eq.reactants.forEach((r, i) =>
-      Object.entries(r.a).forEach(([k, v]) => {
-        els.add(k);
-        left[k] = (left[k] || 0) + v * (coeffs[i] || 1);
-      }),
-    );
-    eq.products.forEach((p, i) =>
-      Object.entries(p.a).forEach(([k, v]) => {
-        els.add(k);
-        right[k] = (right[k] || 0) + v * (coeffs[eq.reactants.length + i] || 1);
-      }),
-    );
-  }
-  const balance = Array.from(els).map((el) => ({
-    el,
-    left: left[el] || 0,
-    right: right[el] || 0,
-    equal: (left[el] || 0) === (right[el] || 0),
-  }));
-
   const sandboxSolved = useMemo(() => balanceEquation(sandboxEquationStr), [sandboxEquationStr]);
 
   const sandboxBalance = useMemo(() => {
@@ -289,6 +272,39 @@ export default function BalanceGame({
     return rows;
   }, [sandboxSolved, sandboxCoeffs]);
 
+  if (!pool.length) {
+    return <EmptyFilterState onReset={onResetFilter} />;
+  }
+
+  const setVal = (i, v) => {
+    setCoeffs((p) => p.map((c, j) => (j === i ? Math.max(1, Math.min(99, Number(v) || 1)) : c)));
+    setStatus(null);
+  };
+
+  const left = {};
+  const right = {};
+  const els = new Set();
+  if (eq) {
+    eq.reactants.forEach((r, i) =>
+      Object.entries(r.a).forEach(([k, v]) => {
+        els.add(k);
+        left[k] = (left[k] || 0) + v * (coeffs[i] || 1);
+      }),
+    );
+    eq.products.forEach((p, i) =>
+      Object.entries(p.a).forEach(([k, v]) => {
+        els.add(k);
+        right[k] = (right[k] || 0) + v * (coeffs[eq.reactants.length + i] || 1);
+      }),
+    );
+  }
+  const balance = Array.from(els).map((el) => ({
+    el,
+    left: left[el] || 0,
+    right: right[el] || 0,
+    equal: (left[el] || 0) === (right[el] || 0),
+  }));
+
   const applySandboxEquation = (rawEq) => {
     const clean = String(rawEq ?? '').trim();
     setSandboxInput(clean);
@@ -323,14 +339,23 @@ export default function BalanceGame({
     const res = validateUserBalance(sandboxEquationStr, sandboxCoeffs);
     if (res.ok) {
       playSound('correct', soundEnabled);
-      onScore(15, true, { id: `sb_bal_${sandboxEquationStr}`, topic: 'Bài tập Tự do — Cân bằng PTHH', title: sandboxSolved.formattedEquation || sandboxEquationStr });
+      onScore(15, true, {
+        id: `sb_bal_${sandboxEquationStr}`,
+        topic: 'Bài tập Tự do — Cân bằng PTHH',
+        title: sandboxSolved.formattedEquation || sandboxEquationStr,
+      });
       setSandboxStatus({ type: 'ok', msg: `${res.feedback} (+15 điểm)` });
     } else if (res.isBalanced && !res.isSimplified) {
       playSound('click', soundEnabled);
       setSandboxStatus({ type: 'warn', msg: res.feedback });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: `sb_bal_${sandboxEquationStr}`, topic: 'Bài tập Tự do — Cân bằng PTHH', title: sandboxEquationStr, misconception: res.feedback });
+      onScore(0, false, {
+        id: `sb_bal_${sandboxEquationStr}`,
+        topic: 'Bài tập Tự do — Cân bằng PTHH',
+        title: sandboxEquationStr,
+        misconception: res.feedback,
+      });
       setSandboxStatus({ type: 'err', msg: res.feedback });
     }
   };
@@ -369,10 +394,10 @@ export default function BalanceGame({
           practiceMode === 'sandbox'
             ? 'Bài tập Tự do • Khử Gauss BigInt (PT Thường · Redox · PT Ion)'
             : eq
-              ? `Lớp ${eq.grade} • ${eq.chapter || getChapterLabel(eq.grade, eq.chapterId)}${
-                  eq.isRedox ? ' • Oxi hóa – Khử' : ''
-                }`
-              : 'Cân bằng phương trình hóa học'
+            ? `Lớp ${eq.grade} • ${eq.chapter || getChapterLabel(eq.grade, eq.chapterId)}${
+                eq.isRedox ? ' • Oxi hóa – Khử' : ''
+              }`
+            : 'Cân bằng phương trình hóa học'
         }
         title={
           practiceMode === 'sandbox'
@@ -380,8 +405,8 @@ export default function BalanceGame({
               ? `PT Tự do (${sandboxSolved.reactants.length + sandboxSolved.products.length} chất)`
               : 'PT Tự do (kiểm tra cú pháp)'
             : filteredEquations.length
-              ? `PT #${safeIdx + 1} / ${filteredEquations.length}`
-              : '0 PT'
+            ? `PT #${safeIdx + 1} / ${filteredEquations.length}`
+            : '0 PT'
         }
         subtitle={
           practiceMode === 'sandbox'
@@ -392,15 +417,17 @@ export default function BalanceGame({
         score={localScore}
         streak={globalStreak}
         selector={
-          practiceMode === 'kntt' && filteredEquations.length > 0 && (
-            <button
-              type="button"
+          practiceMode === 'kntt' &&
+          filteredEquations.length > 0 && (
+            <Button
+              variant="primary"
+              size="md"
               data-testid="balance-next-btn"
               onClick={() => setIdx((safeIdx + 1) % filteredEquations.length)}
-              className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              PT tiếp <ArrowRight className="w-4 h-4" />
-            </button>
+              PT tiếp
+            </Button>
           )
         }
       />
@@ -423,10 +450,16 @@ export default function BalanceGame({
 
       {practiceMode === 'sandbox' ? (
         <div className="space-y-4" data-testid="balance-sandbox-panel">
-          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+          <Card padding="lg" className="space-y-4">
             <div className="space-y-2">
-              <div className="text-xs font-extrabold uppercase text-[#1B263B] flex items-center justify-between gap-2 flex-wrap">
-                <span>Nhập phương trình hóa học bất kỳ (gõ ASCII như <code className="text-[#E84A27]">FeS2 + O2 -&gt; Fe2O3 + SO2</code>)</span>
+              <div className="text-xs font-bold text-[#1B263B] flex items-center justify-between gap-2 flex-wrap">
+                <span>
+                  Nhập phương trình hóa học bất kỳ (gõ ASCII như{' '}
+                  <code className="font-mono bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded">
+                    FeS2 + O2 -&gt; Fe2O3 + SO2
+                  </code>
+                  )
+                </span>
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -434,18 +467,21 @@ export default function BalanceGame({
                   data-testid="balance-sandbox-input"
                   value={sandboxInput}
                   onChange={(e) => setSandboxInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') applySandboxEquation(sandboxInput); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') applySandboxEquation(sandboxInput);
+                  }}
                   placeholder="Ví dụ: KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O"
-                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-bold text-sm text-[#1B263B]"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-bold font-mono text-sm text-[#1B263B]"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="navy"
+                  size="md"
                   data-testid="balance-sandbox-parse-btn"
                   onClick={() => applySandboxEquation(sandboxInput)}
-                  className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs sm:text-sm font-extrabold cursor-pointer transition shrink-0"
+                  className="shrink-0"
                 >
                   Phân tích PT
-                </button>
+                </Button>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {[
@@ -459,10 +495,10 @@ export default function BalanceGame({
                     key={preset}
                     type="button"
                     onClick={() => applySandboxEquation(preset)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-mono border cursor-pointer transition ${
                       sandboxEquationStr === preset
-                        ? 'bg-orange-50 border-[#E84A27] text-[#E84A27]'
-                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-[#1B263B]'
+                        ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold'
                     }`}
                   >
                     {preset}
@@ -476,11 +512,25 @@ export default function BalanceGame({
                 <div className="flex flex-wrap items-center justify-center gap-3 py-2" data-testid="balance-sandbox-row">
                   {sandboxSolved.reactants.map((r, i) => (
                     <React.Fragment key={`sb_r_${i}`}>
-                      {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
+                      {i > 0 && <span className="text-xl font-bold text-slate-500">+</span>}
                       <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-2">
                         <div className="flex flex-col gap-0.5">
-                          <button type="button" onClick={() => setSandboxVal(i, (Number(sandboxCoeffs[i]) || 1) + 1)} className="p-1 hover:bg-slate-200 rounded cursor-pointer"><Plus className="w-3 h-3" /></button>
-                          <button type="button" onClick={() => setSandboxVal(i, Math.max(1, (Number(sandboxCoeffs[i]) || 1) - 1))} className="p-1 hover:bg-slate-200 rounded cursor-pointer"><Minus className="w-3 h-3" /></button>
+                          <button
+                            type="button"
+                            aria-label={`Tăng hệ số của ${r.f}`}
+                            onClick={() => setSandboxVal(i, (Number(sandboxCoeffs[i]) || 1) + 1)}
+                            className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Giảm hệ số của ${r.f}`}
+                            onClick={() => setSandboxVal(i, Math.max(1, (Number(sandboxCoeffs[i]) || 1) - 1))}
+                            className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
                         </div>
                         <input
                           type="number"
@@ -489,22 +539,36 @@ export default function BalanceGame({
                           placeholder="1"
                           value={sandboxCoeffs[i] === '' ? '' : (sandboxCoeffs[i] ?? 1)}
                           onChange={(e) => setSandboxVal(i, e.target.value)}
-                          className="w-12 h-11 text-center text-xl font-extrabold text-[#E84A27] bg-white border-2 border-slate-200 rounded-xl outline-none"
+                          className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none"
                         />
-                        <span className="text-xl font-extrabold text-[#1B263B] px-1.5">{r.f}</span>
+                        <span className="text-xl font-bold font-mono text-[#1B263B] px-1.5">{r.f}</span>
                       </div>
                     </React.Fragment>
                   ))}
-                  <span className="text-2xl font-black text-[#E84A27]">→</span>
+                  <span className="text-2xl font-bold font-mono text-[#1B263B]">→</span>
                   {sandboxSolved.products.map((p, i) => {
                     const k = sandboxSolved.reactants.length + i;
                     return (
                       <React.Fragment key={`sb_p_${i}`}>
-                        {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
+                        {i > 0 && <span className="text-xl font-bold text-slate-500">+</span>}
                         <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-2">
                           <div className="flex flex-col gap-0.5">
-                            <button type="button" onClick={() => setSandboxVal(k, (Number(sandboxCoeffs[k]) || 1) + 1)} className="p-1 hover:bg-slate-200 rounded cursor-pointer"><Plus className="w-3 h-3" /></button>
-                            <button type="button" onClick={() => setSandboxVal(k, Math.max(1, (Number(sandboxCoeffs[k]) || 1) - 1))} className="p-1 hover:bg-slate-200 rounded cursor-pointer"><Minus className="w-3 h-3" /></button>
+                            <button
+                              type="button"
+                              aria-label={`Tăng hệ số của ${p.f}`}
+                              onClick={() => setSandboxVal(k, (Number(sandboxCoeffs[k]) || 1) + 1)}
+                              className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Giảm hệ số của ${p.f}`}
+                              onClick={() => setSandboxVal(k, Math.max(1, (Number(sandboxCoeffs[k]) || 1) - 1))}
+                              className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
                           </div>
                           <input
                             type="number"
@@ -513,9 +577,9 @@ export default function BalanceGame({
                             placeholder="1"
                             value={sandboxCoeffs[k] === '' ? '' : (sandboxCoeffs[k] ?? 1)}
                             onChange={(e) => setSandboxVal(k, e.target.value)}
-                            className="w-12 h-11 text-center text-xl font-extrabold text-[#E84A27] bg-white border-2 border-slate-200 rounded-xl outline-none"
+                            className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none"
                           />
-                          <span className="text-xl font-extrabold text-[#1B263B] px-1.5">{p.f}</span>
+                          <span className="text-xl font-bold font-mono text-[#1B263B] px-1.5">{p.f}</span>
                         </div>
                       </React.Fragment>
                     );
@@ -523,16 +587,18 @@ export default function BalanceGame({
                 </div>
 
                 <div className="flex flex-wrap justify-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="md"
                     data-testid="balance-sandbox-check-btn"
                     onClick={handleSandboxCheck}
-                    className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<Check className="w-4 h-4" />}
                   >
-                    <Check className="w-4 h-4" /> Kiểm tra
-                  </button>
-                  <button
-                    type="button"
+                    Kiểm tra
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
                     data-testid="balance-sandbox-reset-btn"
                     onClick={() => {
                       setSandboxCoeffs(Array(sandboxSolved.reactants.length + sandboxSolved.products.length).fill(1));
@@ -540,404 +606,437 @@ export default function BalanceGame({
                       setSandboxShowAnswer(false);
                       playSound('click', soundEnabled);
                     }}
-                    className="bg-slate-100 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<RotateCcw className="w-4 h-4" />}
                   >
-                    <RotateCcw className="w-4 h-4" /> Làm lại
-                  </button>
+                    Làm lại
+                  </Button>
                   {teacherMode && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="amber"
+                      size="md"
                       data-testid="balance-sandbox-solve-btn"
                       onClick={() => {
                         setSandboxCoeffs([...sandboxSolved.coeffs]);
                         setSandboxShowAnswer(true);
-                        setSandboxStatus({ type: 'info', msg: `Đáp án mẫu (Khử Gauss BigInt): ${sandboxSolved.formattedEquation}` });
+                        setSandboxStatus({
+                          type: 'info',
+                          msg: `Đáp án mẫu (Khử Gauss BigInt): ${sandboxSolved.formattedEquation}`,
+                        });
                         playSound('snap', soundEnabled);
                       }}
-                      className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
+                      Đáp án mẫu
+                    </Button>
                   )}
                 </div>
 
                 {sandboxStatus && (
                   <div
-                    className={`rounded-2xl p-3.5 border text-sm font-semibold ${
+                    className={`rounded-2xl p-3.5 border text-sm font-semibold flex items-start gap-2.5 ${
                       sandboxStatus.type === 'ok'
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                        : sandboxStatus.type === 'warn'
-                          ? 'bg-amber-50 border-amber-300 text-amber-800'
-                          : sandboxStatus.type === 'info'
-                            ? 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                            : 'bg-red-50 border-red-200 text-red-800'
+                        : sandboxStatus.type === 'warn' || sandboxStatus.type === 'info'
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : 'bg-red-50 border-red-200 text-red-800'
                     }`}
                   >
-                    {sandboxStatus.msg}
-                    {sandboxShowAnswer && (
-                      <div className="mt-1 text-xs font-extrabold text-[#1B263B]">
-                        PT đã cân bằng: {sandboxSolved.formattedEquation}
-                      </div>
+                    {sandboxStatus.type === 'ok' ? (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : sandboxStatus.type === 'warn' || sandboxStatus.type === 'info' ? (
+                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     )}
+                    <div>
+                      <div>{sandboxStatus.msg}</div>
+                      {sandboxShowAnswer && (
+                        <div className="mt-1 text-xs font-bold font-mono text-[#1B263B]">
+                          PT đã cân bằng: {sandboxSolved.formattedEquation}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </>
             ) : (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">
-                {sandboxSolved.error}
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800 flex items-center gap-2">
+                <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{sandboxSolved.error}</span>
               </div>
             )}
-          </div>
+          </Card>
 
           {sandboxSolved.valid && (
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-              <div className="text-xs font-extrabold uppercase text-slate-500 mb-2.5 flex items-center gap-2">
-                <Scale className="w-4 h-4 text-[#E84A27]" /> Cân nguyên tử &amp; điện tích realtime
+            <Card padding="md">
+              <div className="text-xs font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                <Scale className="w-4 h-4 text-[#1B263B]" />
+                <span>Cân nguyên tử &amp; điện tích realtime</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                 {sandboxBalance.map((b) => (
                   <div
                     key={b.el}
-                    className={`rounded-xl p-2.5 border-2 ${b.equal ? 'bg-emerald-50 border-emerald-300' : 'bg-red-50 border-red-200'}`}
+                    className={`rounded-xl p-2.5 border ${
+                      b.equal
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-red-50 border-red-200 text-red-900'
+                    }`}
                   >
-                    <div className="flex justify-between font-extrabold text-sm text-[#1B263B]">
+                    <div className="flex items-center justify-between font-bold font-mono text-sm text-[#1B263B]">
                       <span>{b.el}</span>
-                      <span className={b.equal ? 'text-emerald-600' : 'text-red-600'}>{b.equal ? '✓' : '≠'}</span>
+                      {b.equal ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+                      )}
                     </div>
-                    <div className="flex justify-between text-xs text-slate-600 mt-1">
-                      <span>Trái: <b>{b.left}</b></span>
-                      <span>Phải: <b>{b.right}</b></span>
+                    <div className="flex justify-between text-xs font-mono tabular-nums text-slate-700 mt-1">
+                      <span>
+                        Trái: <b>{b.left}</b>
+                      </span>
+                      <span>
+                        Phải: <b>{b.right}</b>
+                      </span>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
+            </Card>
           )}
         </div>
       ) : (
         <>
-      {/* Bộ lọc nhanh Khối lớp (đồng bộ 2 chiều với Sidebar) + Bộ lọc phụ Dạng phản ứng */}
-      <div className="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200 shadow-xs space-y-2.5">
-        <div className="flex flex-wrap items-center gap-1.5" data-testid="balance-grade-pills">
-          <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
-            <Filter className="w-3 h-3 text-[#E84A27]" /> Khối lớp:
-          </span>
-          {visibleGradePills.map((gp) => {
-            const active = effectiveGrade === gp.id;
-            const count = gradeCounts[gp.id] ?? 0;
-            return (
-              <button
-                key={gp.id}
-                type="button"
-                data-testid={`balance-grade-pill-${gp.id}`}
-                onClick={() => handleSelectGradePill(gp.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                  active
-                    ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                {gp.label} ({count})
-              </button>
-            );
-          })}
-        </div>
-
-        {showTypeFilter && (
-          <div
-            className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100"
-            data-testid="balance-type-pills"
-          >
-            <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
-              <Layers className="w-3 h-3 text-indigo-600" /> Dạng phản ứng:
-            </span>
-            {BALANCE_TYPE_PILLS.map((tp) => {
-              const active = reactionType === tp.id;
-              const count = typeCounts[tp.id] ?? 0;
-              return (
-                <button
-                  key={tp.id}
-                  type="button"
-                  data-testid={`balance-type-pill-${tp.id}`}
-                  onClick={() => handleSelectTypePill(tp.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                    active
-                      ? tp.id === 'redox'
-                        ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-                        : 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  {tp.label} ({count})
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <CurriculumFilterBar {...filterProps} />
-
-      {/* Gói lý thuyết Click-to-Expand Chương 4 KNTT: Ngoại lệ số oxi hóa & 4 bước thăng bằng e */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <button
-          type="button"
-          data-testid="balance-ch4-theory-toggle"
-          onClick={() => setShowOxTheory((v) => !v)}
-          className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition cursor-pointer"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-black uppercase">
-              Lý thuyết Chương 4 KNTT
-            </span>
-            <span className="text-xs sm:text-sm font-extrabold text-[#1B263B]">
-              Số oxi hóa ngoại lệ (KO₂ −1/2, H₂O₂, OF₂, NaH, FeS₂) &amp; Quy tắc Khử – Oxi hóa
-            </span>
-          </div>
-          <span className="text-xs font-extrabold text-[#E84A27] shrink-0">
-            {showOxTheory ? 'Thu gọn ▲' : 'Mở rộng ▼'}
-          </span>
-        </button>
-
-        {showOxTheory && (
-          <div data-testid="balance-ch4-theory-panel" className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
-              <div className="font-black text-amber-950">1. Quy ước dấu GDPT 2018 &amp; Các ngoại lệ cần nhớ</div>
-              <p className="text-slate-700 leading-relaxed">
-                • Số oxi hóa luôn viết <b>DẤU TRƯỚC, SỐ SAU</b> (+2, −1, +8/3), khác với điện tích ion (Fe²⁺, O²⁻).<br />
-                • <b>Ngoại lệ của O</b> (thường là −2): <b>OF₂</b> (O = <b>+2</b> do F = −1); peroxide <b>H₂O₂, Na₂O₂</b> (O = <b>−1</b>); superoxide <b>KO₂</b> (O = <b>−1/2</b>).<br />
-                • <b>Ngoại lệ của H</b> (thường là +1): hydride kim loại <b>NaH, CaH₂</b> (H = <b>−1</b>).<br />
-                • <b>Hợp chất sắt:</b> <b>FeS₂</b> (cả cụm = 0, Fe = +2, S = <b>−1</b>); <b>Fe₃O₄</b> (số oxi hóa TB của Fe = <b>+8/3</b>).
-              </p>
-            </div>
-            <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1.5">
-              <div className="font-black text-sky-950">2. Thăng bằng electron &amp; Vai trò chất</div>
-              <p className="text-slate-700 leading-relaxed">
-                • Thần chú: <b>"Khử cho — O nhận"</b> (Chất khử bị oxi hóa, số oxh <b>TĂNG</b>; Chất oxi hóa bị khử, số oxh <b>GIẢM</b>).<br />
-                • <b>4 bước chuẩn:</b> Xác định số oxh thay đổi → Viết quá trình nhường/nhận e → Tìm bội số thăng bằng Σe nhường = Σe nhận → Đặt hệ số và cân môi trường/H₂O.<br />
-                • <b>Tách chất môi trường:</b> Trong <b>2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O</b>, chỉ <b>10</b> HCl tạo Cl₂ (khử), <b>6</b> HCl tạo muối (môi trường)! Với <b>3Cl₂ + 6KOH (nóng) → 5KCl + KClO₃ + 3H₂O</b>, Cl₂ vừa khử vừa oxh tỉ lệ <b>5 : 1</b>.
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {!eq ? (
-        <div className="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
-          <p className="text-sm font-bold text-slate-600">Không có phương trình nào khớp bộ lọc đang chọn.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setReactionType('all');
-              resetCurriculumFilter();
-              if (lockedGrade === null && onGradeChange) onGradeChange('all');
-            }}
-            className="bg-[#E84A27] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
-          >
-            Xem tất cả dạng phản ứng
-          </button>
-        </div>
-      ) : (
-        <>
-          <TeacherPanel
-            enabled={teacherMode}
-            items={filteredEquations}
-            currentIndex={safeIdx}
-            onSelectIndex={setIdx}
-            currentItem={eq}
-          />
-
-          {/* Thẻ phương trình chính */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-              <div className="text-xs sm:text-sm font-extrabold text-[#1B263B]">{eq.title}</div>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${
-                  eq.isRedox
-                    ? 'bg-orange-50 text-[#E84A27] border-orange-200'
-                    : 'bg-slate-100 text-slate-700 border-slate-200'
-                }`}
-              >
-                {eq.isRedox ? 'Phản ứng Oxi hóa – Khử' : 'Phản ứng thường'}
+          {/* Bộ lọc nhanh Khối lớp (đồng bộ 2 chiều với Sidebar) + Bộ lọc phụ Dạng phản ứng */}
+          <Card padding="sm" className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2" data-testid="balance-grade-pills">
+              <span className="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
+                <Filter className="w-3.5 h-3.5 text-[#1B263B]" />
+                <span>Khối lớp:</span>
               </span>
+              <Tabs
+                value={effectiveGrade}
+                onChange={handleSelectGradePill}
+                items={visibleGradePills.map((gp) => ({
+                  id: gp.id,
+                  label: gp.label,
+                  badge: gradeCounts[gp.id] ?? 0,
+                  testId: `balance-grade-pill-${gp.id}`,
+                }))}
+              />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-1 overflow-x-auto max-w-full" data-testid="balance-equation-row">
-              {eq.reactants.map((r, i) => (
-                <React.Fragment key={`r_${i}`}>
-                  {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
-                  <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-2">
-                    <div className="flex flex-col gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setVal(i, (coeffs[i] || 1) + 1)}
-                        className="p-1 hover:bg-slate-200 rounded cursor-pointer"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setVal(i, (coeffs[i] || 1) - 1)}
-                        className="p-1 hover:bg-slate-200 rounded cursor-pointer"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                    </div>
-                    <input
-                      type="number"
-                      min={1}
-                      max={99}
-                      data-testid={`coeff-r-${i}`}
-                      value={coeffs[i] || 1}
-                      onChange={(e) => setVal(i, e.target.value)}
-                      className="w-12 h-11 text-center text-xl font-extrabold text-[#E84A27] bg-white border-2 border-slate-200 rounded-xl outline-none"
-                    />
-                    <span className="text-xl font-extrabold text-[#1B263B] px-1.5">{r.f}</span>
-                  </div>
-                </React.Fragment>
-              ))}
-              <span className="text-2xl font-black text-[#E84A27]">→</span>
-              {eq.products.map((p, i) => {
-                const k = eq.reactants.length + i;
-                return (
-                  <React.Fragment key={`p_${i}`}>
-                    {i > 0 && <span className="text-xl font-bold text-slate-400">+</span>}
-                    <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-2">
-                      <div className="flex flex-col gap-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setVal(k, (coeffs[k] || 1) + 1)}
-                          className="p-1 hover:bg-slate-200 rounded cursor-pointer"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setVal(k, (coeffs[k] || 1) - 1)}
-                          className="p-1 hover:bg-slate-200 rounded cursor-pointer"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                      </div>
-                      <input
-                        type="number"
-                        min={1}
-                        max={99}
-                        data-testid={`coeff-p-${i}`}
-                        value={coeffs[k] || 1}
-                        onChange={(e) => setVal(k, e.target.value)}
-                        className="w-12 h-11 text-center text-xl font-extrabold text-[#E84A27] bg-white border-2 border-slate-200 rounded-xl outline-none"
-                      />
-                      <span className="text-xl font-extrabold text-[#1B263B] px-1.5">{p.f}</span>
-                    </div>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                data-testid="balance-check-btn"
-                onClick={handleCheck}
-                className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
-              >
-                <Check className="w-4 h-4" /> Kiểm tra
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
-                  setStatus(null);
-                }}
-                className="bg-slate-100 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
-              >
-                Đặt về 1
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowHint((h) => !h)}
-                className="bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
-              >
-                <HelpCircle className="w-4 h-4" /> Gợi ý
-              </button>
-            </div>
-
-            {status && (
+            {showTypeFilter && (
               <div
-                data-testid="balance-status"
-                className={`rounded-2xl p-3.5 border text-sm font-semibold ${
-                  status.type === 'ok'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : status.type === 'warn'
-                    ? 'bg-amber-50 border-amber-300 text-amber-800'
-                    : status.type === 'info'
-                    ? 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                    : 'bg-red-50 border-red-200 text-red-800'
-                }`}
+                className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100"
+                data-testid="balance-type-pills"
               >
-                {status.msg}
+                <span className="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
+                  <Layers className="w-3.5 h-3.5 text-[#1B263B]" />
+                  <span>Dạng phản ứng:</span>
+                </span>
+                <Tabs
+                  value={reactionType}
+                  onChange={handleSelectTypePill}
+                  items={BALANCE_TYPE_PILLS.map((tp) => ({
+                    id: tp.id,
+                    label: tp.label,
+                    badge: typeCounts[tp.id] ?? 0,
+                    testId: `balance-type-pill-${tp.id}`,
+                  }))}
+                />
               </div>
             )}
-            {showHint && (
-              <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3.5 text-sm text-indigo-950">
-                <div className="font-bold mb-1">Gợi ý:</div>
-                {renderHintSteps(eq.stepByStepHint)}
+          </Card>
+
+          <CurriculumFilterBar {...filterProps} />
+
+          {/* Gói lý thuyết Click-to-Expand Chương 4 KNTT: Ngoại lệ số oxi hóa & 4 bước thăng bằng e */}
+          <Card padding="none" className="overflow-hidden">
+            <button
+              type="button"
+              data-testid="balance-ch4-theory-toggle"
+              onClick={() => setShowOxTheory((v) => !v)}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition cursor-pointer"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Chip tone="hint">Lý thuyết Chương 4 KNTT</Chip>
+                <span className="text-xs sm:text-sm font-bold text-[#1B263B]">
+                  Số oxi hóa ngoại lệ (<span className="font-mono">KO₂ −1/2, H₂O₂, OF₂, NaH, FeS₂</span>) &amp; Quy tắc Khử – Oxi hóa
+                </span>
               </div>
-            )}
-          </div>
+              <span className="text-xs font-bold text-slate-600 shrink-0 inline-flex items-center gap-1">
+                <span>{showOxTheory ? 'Thu gọn' : 'Mở rộng'}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform ${showOxTheory ? 'rotate-180' : ''}`} />
+              </span>
+            </button>
 
-          {/* Khung luyện Thăng bằng Electron tương tác (chỉ hiện với PT Oxi hóa – khử) */}
-          {eq.isRedox && (
-            <RedoxPracticePanel
-              eq={eq}
-              teacherMode={teacherMode}
-              soundEnabled={soundEnabled}
-              onApplyCoeffs={handleApplyRedoxCoeffs}
-            />
-          )}
-
-          {/* Bảng Cân nguyên tử realtime */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-            <div className="text-xs font-extrabold uppercase text-slate-500 mb-2.5 flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#E84A27]" /> Cân nguyên tử realtime
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-              {balance.map((b) => (
-                <div
-                  key={b.el}
-                  className={`rounded-xl p-2.5 border-2 ${
-                    b.equal ? 'bg-emerald-50 border-emerald-300' : 'bg-red-50 border-red-200'
-                  }`}
-                >
-                  <div className="flex justify-between font-extrabold text-sm text-[#1B263B]">
-                    <span>{b.el}</span>
-                    <span className={b.equal ? 'text-emerald-600' : 'text-red-600'}>
-                      {b.equal ? '✓' : '≠'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-xs text-slate-600 mt-1">
-                    <span>
-                      Trái: <b>{b.left}</b>
-                    </span>
-                    <span>
-                      Phải: <b>{b.right}</b>
-                    </span>
-                  </div>
+            {showOxTheory && (
+              <div
+                data-testid="balance-ch4-theory-panel"
+                className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"
+              >
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1.5">
+                  <div className="font-bold text-amber-950">1. Quy ước dấu GDPT 2018 &amp; Các ngoại lệ cần nhớ</div>
+                  <p className="text-slate-700 leading-relaxed">
+                    • Số oxi hóa luôn viết <b>DẤU TRƯỚC, SỐ SAU</b> (<span className="font-mono">+2, −1, +8/3</span>), khác với điện tích ion (<span className="font-mono">Fe²⁺, O²⁻</span>).<br />
+                    • <b>Ngoại lệ của O</b> (thường là <span className="font-mono">−2</span>): <b className="font-mono">OF₂</b> (O = <b className="font-mono">+2</b> do F = <span className="font-mono">−1</span>); peroxide <b className="font-mono">H₂O₂, Na₂O₂</b> (O = <b className="font-mono">−1</b>); superoxide <b className="font-mono">KO₂</b> (O = <b className="font-mono">−1/2</b>).<br />
+                    • <b>Ngoại lệ của H</b> (thường là <span className="font-mono">+1</span>): hydride kim loại <b className="font-mono">NaH, CaH₂</b> (H = <b className="font-mono">−1</b>).<br />
+                    • <b>Hợp chất sắt:</b> <b className="font-mono">FeS₂</b> (cả cụm = 0, Fe = <span className="font-mono">+2</span>, S = <b className="font-mono">−1</b>); <b className="font-mono">Fe₃O₄</b> (số oxi hóa TB của Fe = <b className="font-mono">+8/3</b>).
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                  <div className="font-bold text-[#1B263B]">2. Thăng bằng electron &amp; Vai trò chất</div>
+                  <p className="text-slate-700 leading-relaxed">
+                    • Thần chú: <b>&ldquo;Khử cho — O nhận&rdquo;</b> (Chất khử bị oxi hóa, số oxh <b>TĂNG</b>; Chất oxi hóa bị khử, số oxh <b>GIẢM</b>).<br />
+                    • <b>4 bước chuẩn:</b> Xác định số oxh thay đổi → Viết quá trình nhường/nhận e → Tìm bội số thăng bằng Σe nhường = Σe nhận → Đặt hệ số và cân môi trường/H₂O.<br />
+                    • <b>Tách chất môi trường:</b> Trong <b className="font-mono">2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O</b>, chỉ <b className="font-mono">10</b> HCl tạo Cl₂ (khử), <b className="font-mono">6</b> HCl tạo muối (môi trường)! Với <b className="font-mono">3Cl₂ + 6KOH (nóng) → 5KCl + KClO₃ + 3H₂O</b>, Cl₂ vừa khử vừa oxh tỉ lệ <b className="font-mono">5 : 1</b>.
+                  </p>
+                </div>
+              </div>
+            )}
+          </Card>
 
-          <QuickGuideCard
-            steps={[
-              'Chọn nhanh Khối lớp (Lớp 8–12, đồng bộ 2 chiều với Sidebar) và Dạng phản ứng (Phản ứng thường hoặc Oxi hóa – khử).',
-              'Với PT Oxi hóa – khử: điền số oxi hóa dấu trước số sau (+2, +5, -2, 0) ở Bước 1, cân quá trình nhường–nhận e ở Bước 2 rồi bấm "Đưa hệ số lên phương trình".',
-              'Cân bằng nốt chất môi trường/H₂O để mọi ô trong bảng Cân nguyên tử realtime chuyển xanh lá và bấm Kiểm tra.',
-            ]}
-          />
-        </>
-      )}
+          {!eq ? (
+            <Card padding="lg" className="text-center space-y-3">
+              <p className="text-sm font-bold text-slate-600">Không có phương trình nào khớp bộ lọc đang chọn.</p>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  setReactionType('all');
+                  resetCurriculumFilter();
+                  if (lockedGrade === null && onGradeChange) onGradeChange('all');
+                }}
+              >
+                Xem tất cả dạng phản ứng
+              </Button>
+            </Card>
+          ) : (
+            <>
+              <TeacherPanel
+                enabled={teacherMode}
+                items={filteredEquations}
+                currentIndex={safeIdx}
+                onSelectIndex={setIdx}
+                currentItem={eq}
+              />
+
+              {/* Thẻ phương trình chính */}
+              <Card padding="lg" className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                  <div className="text-xs sm:text-sm font-bold text-[#1B263B]">{eq.title}</div>
+                  <Chip tone={eq.isRedox ? 'hint' : 'neutral'}>
+                    {eq.isRedox ? 'Phản ứng Oxi hóa – Khử' : 'Phản ứng thường'}
+                  </Chip>
+                </div>
+
+                <div
+                  className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-1 overflow-x-auto max-w-full"
+                  data-testid="balance-equation-row"
+                >
+                  {eq.reactants.map((r, i) => (
+                    <React.Fragment key={`r_${i}`}>
+                      {i > 0 && <span className="text-xl font-bold text-slate-500">+</span>}
+                      <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-2">
+                        <div className="flex flex-col gap-0.5">
+                          <button
+                            type="button"
+                            aria-label={`Tăng hệ số của ${r.f}`}
+                            onClick={() => setVal(i, (coeffs[i] || 1) + 1)}
+                            className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Giảm hệ số của ${r.f}`}
+                            onClick={() => setVal(i, (coeffs[i] || 1) - 1)}
+                            className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          min={1}
+                          max={99}
+                          data-testid={`coeff-r-${i}`}
+                          value={coeffs[i] || 1}
+                          onChange={(e) => setVal(i, e.target.value)}
+                          className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none"
+                        />
+                        <span className="text-xl font-bold font-mono text-[#1B263B] px-1.5">{r.f}</span>
+                      </div>
+                    </React.Fragment>
+                  ))}
+                  <span className="text-2xl font-bold font-mono text-[#1B263B]">→</span>
+                  {eq.products.map((p, i) => {
+                    const k = eq.reactants.length + i;
+                    return (
+                      <React.Fragment key={`p_${i}`}>
+                        {i > 0 && <span className="text-xl font-bold text-slate-500">+</span>}
+                        <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-2">
+                          <div className="flex flex-col gap-0.5">
+                            <button
+                              type="button"
+                              aria-label={`Tăng hệ số của ${p.f}`}
+                              onClick={() => setVal(k, (coeffs[k] || 1) + 1)}
+                              className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Giảm hệ số của ${p.f}`}
+                              onClick={() => setVal(k, (coeffs[k] || 1) - 1)}
+                              className="p-1 hover:bg-slate-200 rounded cursor-pointer"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <input
+                            type="number"
+                            min={1}
+                            max={99}
+                            data-testid={`coeff-p-${i}`}
+                            value={coeffs[k] || 1}
+                            onChange={(e) => setVal(k, e.target.value)}
+                            className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none"
+                          />
+                          <span className="text-xl font-bold font-mono text-[#1B263B] px-1.5">{p.f}</span>
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    data-testid="balance-check-btn"
+                    onClick={handleCheck}
+                    leftIcon={<Check className="w-4 h-4" />}
+                  >
+                    Kiểm tra
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={() => {
+                      setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
+                      setStatus(null);
+                    }}
+                    leftIcon={<RotateCcw className="w-4 h-4" />}
+                  >
+                    Đặt về 1
+                  </Button>
+                  <Button
+                    variant={showHint ? 'navy' : 'amber'}
+                    size="md"
+                    onClick={() => setShowHint((h) => !h)}
+                    leftIcon={<HelpCircle className="w-4 h-4" />}
+                  >
+                    Gợi ý
+                  </Button>
+                  {filteredEquations.length > 1 && (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => setIdx((safeIdx + 1) % filteredEquations.length)}
+                      rightIcon={<ArrowRight className="w-4 h-4" />}
+                    >
+                      Câu tiếp
+                    </Button>
+                  )}
+                </div>
+
+                {status && (
+                  <div
+                    data-testid="balance-status"
+                    className={`rounded-2xl p-3.5 border text-sm font-semibold flex items-start gap-2.5 ${
+                      status.type === 'ok'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : status.type === 'warn' || status.type === 'info'
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : 'bg-red-50 border-red-200 text-red-800'
+                    }`}
+                  >
+                    {status.type === 'ok' ? (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : status.type === 'warn' || status.type === 'info' ? (
+                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                    )}
+                    <span>{status.msg}</span>
+                  </div>
+                )}
+                {showHint && (
+                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-950">
+                    <div className="font-bold text-amber-900 mb-1">Gợi ý:</div>
+                    {renderHintSteps(eq.stepByStepHint)}
+                  </div>
+                )}
+              </Card>
+
+              {/* Khung luyện Thăng bằng Electron tương tác (chỉ hiện với PT Oxi hóa – khử) */}
+              {eq.isRedox && (
+                <RedoxPracticePanel
+                  eq={eq}
+                  teacherMode={teacherMode}
+                  soundEnabled={soundEnabled}
+                  onApplyCoeffs={handleApplyRedoxCoeffs}
+                />
+              )}
+
+              {/* Bảng Cân nguyên tử realtime */}
+              <Card padding="md">
+                <div className="text-xs font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                  <Scale className="w-4 h-4 text-[#1B263B]" />
+                  <span>Cân nguyên tử realtime</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                  {balance.map((b) => (
+                    <div
+                      key={b.el}
+                      className={`rounded-xl p-2.5 border ${
+                        b.equal
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-red-50 border-red-200 text-red-900'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-bold font-mono text-sm text-[#1B263B]">
+                        <span>{b.el}</span>
+                        {b.equal ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+                        )}
+                      </div>
+                      <div className="flex justify-between text-xs font-mono tabular-nums text-slate-700 mt-1">
+                        <span>
+                          Trái: <b>{b.left}</b>
+                        </span>
+                        <span>
+                          Phải: <b>{b.right}</b>
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              <QuickGuideCard
+                steps={[
+                  'Chọn nhanh Khối lớp (Lớp 8–12, đồng bộ 2 chiều với Sidebar) và Dạng phản ứng (Phản ứng thường hoặc Oxi hóa – khử).',
+                  'Với PT Oxi hóa – khử: điền số oxi hóa dấu trước số sau (+2, +5, -2, 0) ở Bước 1, cân quá trình nhường–nhận e ở Bước 2 rồi bấm "Đưa hệ số lên phương trình".',
+                  'Cân bằng nốt chất môi trường/H₂O để mọi ô trong bảng Cân nguyên tử realtime chuyển xanh lá và bấm Kiểm tra.',
+                ]}
+              />
+            </>
+          )}
         </>
       )}
     </div>

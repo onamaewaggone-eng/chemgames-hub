@@ -1,7 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Check, ArrowRight, RotateCcw, Filter, FlaskConical, ArrowLeftRight, X,
+  Check,
+  CheckCircle2,
+  XCircle,
+  ArrowRight,
+  RotateCcw,
+  Filter,
+  FlaskConical,
+  ArrowLeftRight,
+  X,
 } from '../../Icons';
+import { Button, Card, Chip, Tabs } from '../../shared/UiKit';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../../shared/QuickCustomQuestionBar';
@@ -17,11 +26,11 @@ const MODE_FILTERS = [
 ];
 
 const DIFFICULTY_META = {
-  1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  2: { label: 'Mức 2 · Thông hiểu', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-  3: { label: 'Mức 3 · Vận dụng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  4: { label: 'Mức 4 · Vận dụng cao', cls: 'bg-orange-50 text-[#E84A27] border-orange-200' },
-  5: { label: 'Mức 5 · Nâng cao', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+  1: { label: 'Mức 1 · Nhận biết', tone: 'ok' },
+  2: { label: 'Mức 2 · Thông hiểu', tone: 'neutral' },
+  3: { label: 'Mức 3 · Vận dụng', tone: 'hint' },
+  4: { label: 'Mức 4 · Vận dụng cao', tone: 'hint' },
+  5: { label: 'Mức 5 · Nâng cao', tone: 'navy' },
 };
 
 const MODE_BADGE = {
@@ -48,7 +57,7 @@ function getShuffledOptions(item) {
   return list;
 }
 
-/* ---------- GAME 13: KIM LOẠI & PHI KIM (LỚP 9 · 10 · 12) ---------- */
+/* ---------- GAME: KIM LOẠI & PHI KIM (LỚP 9 · 10 · 12 — DESIGN SYSTEM v5.0) ---------- */
 export default function MetalGame({
   items,
   onScore,
@@ -76,7 +85,13 @@ export default function MetalGame({
     const map = new Map();
     sortedInputItems.forEach((it) => {
       if (!map.has(it.topicId)) {
-        map.set(it.topicId, { id: it.topicId, label: it.topicName, grade: it.grade, order: getLessonOrder(it.topicId), count: 0 });
+        map.set(it.topicId, {
+          id: it.topicId,
+          label: it.topicName,
+          grade: it.grade,
+          order: getLessonOrder(it.topicId),
+          count: 0,
+        });
       }
       map.get(it.topicId).count += 1;
     });
@@ -114,12 +129,11 @@ export default function MetalGame({
     resetQuestionState();
   }, [topicFilter, modeFilter, diffBucket, sortedInputItems]);
 
-  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
-
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
-
   const shuffledOptions = useMemo(() => (item ? getShuffledOptions(item) : []), [item]);
+
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   if (!item) {
     return (
@@ -205,9 +219,11 @@ export default function MetalGame({
     }
   };
 
+  const isChoiceCorrect = Boolean(pickedOpt !== null && shuffledOptions[pickedOpt]?.isCorrect);
   const showExplanation =
     (item.mode !== 'order' && pickedOpt !== null) ||
     (item.mode === 'order' && Boolean(orderFeedback?.ok));
+  const explanationIsOk = item.mode === 'order' ? Boolean(orderFeedback?.ok) : isChoiceCorrect;
 
   const correctOptionText = shuffledOptions.find((o) => o.isCorrect)?.text || '';
 
@@ -221,22 +237,20 @@ export default function MetalGame({
         score={localScore}
         streak={globalStreak}
         selector={
-          <div className="flex flex-wrap gap-1.5">
-            {MODE_FILTERS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => { setModeFilter(m.id); playSound('click', soundEnabled); }}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
-                  modeFilter === m.id
-                    ? 'bg-[#E84A27] text-white shadow-xs'
-                    : 'bg-white/15 text-slate-200 hover:bg-white/25'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            tone="light"
+            className="bg-white/95 border-white/20"
+            value={modeFilter}
+            onChange={(nextMode) => {
+              setModeFilter(nextMode);
+              playSound('click', soundEnabled);
+            }}
+            items={MODE_FILTERS.map((m) => ({
+              id: m.id,
+              label: m.label,
+              className: 'px-2.5 py-1',
+            }))}
+          />
         }
       />
 
@@ -257,97 +271,107 @@ export default function MetalGame({
         soundEnabled={soundEnabled}
       />
 
-      {/* Bộ lọc Chủ đề (topicId) */}
-      <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
-        <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[#1B263B]">
-          <span className="flex items-center gap-1.5 uppercase tracking-wider">
-            <Filter className="w-3.5 h-3.5 text-[#E84A27]" /> Lọc theo chủ đề ({availableTopics.length} chuyên đề)
+      {/* Bộ lọc Chủ đề (topicId) & Độ khó */}
+      <Card padding="sm" className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#1B263B]">
+          <span className="flex items-center gap-1.5">
+            <Filter className="w-3.5 h-3.5 text-[#1B263B]" />
+            <span>
+              Lọc theo chủ đề (<span className="font-mono tabular-nums">{availableTopics.length}</span> chuyên đề)
+            </span>
           </span>
-          {(topicFilter !== 'all' || modeFilter !== 'all') && (
-            <button
-              type="button"
-              onClick={() => { setTopicFilter('all'); setModeFilter('all'); }}
-              className="text-[11px] font-bold text-[#E84A27] hover:underline cursor-pointer"
+          {(topicFilter !== 'all' || modeFilter !== 'all' || diffBucket !== 'all') && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setTopicFilter('all');
+                setModeFilter('all');
+                setDiffBucket('all');
+              }}
+              className="text-[#1B263B]"
             >
               Hiển thị tất cả ({items.length} câu)
-            </button>
+            </Button>
           )}
         </div>
+
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
-            onClick={() => { setTopicFilter('all'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            onClick={() => {
+              setTopicFilter('all');
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
               topicFilter === 'all'
-                ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
             }`}
           >
-            Tất cả ({sortedInputItems.length})
+            Tất cả (<span className="font-mono tabular-nums">{sortedInputItems.length}</span>)
           </button>
           {availableTopics.map((tp) => (
             <button
               key={tp.id}
               type="button"
-              onClick={() => { setTopicFilter(tp.id); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              onClick={() => {
+                setTopicFilter(tp.id);
+                playSound('click', soundEnabled);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
                 topicFilter === tp.id
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
               }`}
             >
-              [L{tp.grade}] {tp.label} ({tp.count})
+              <span className="font-mono">[L{tp.grade}]</span> {tp.label} (
+              <span className="font-mono tabular-nums">{tp.count}</span>)
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>
-          {DIFFICULTY_BUCKETS.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              onClick={() => { setDiffBucket(b.id); setIdx(0); playSound('click', soundEnabled); }}
-              className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                diffBucket === b.id
-                  ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              {b.label}
-            </button>
-          ))}
+
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span className="text-xs font-bold text-slate-600 mr-1">Độ khó:</span>
+          <Tabs
+            value={diffBucket}
+            onChange={(nextDiff) => {
+              setDiffBucket(nextDiff);
+              setIdx(0);
+              playSound('click', soundEnabled);
+            }}
+            items={DIFFICULTY_BUCKETS.map((b) => ({ id: b.id, label: b.label }))}
+          />
         </div>
-      </div>
+      </Card>
 
       {/* Thẻ câu hỏi chính */}
-      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+      <Card padding="lg" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-white text-xs font-extrabold">
-              Lớp {item.grade}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
-              {item.topicName}
-            </span>
-            <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>
-              {diffMeta.label}
-            </span>
+            <Chip tone="navy">Lớp {item.grade}</Chip>
+            <Chip tone="neutral">{item.topicName}</Chip>
+            <Chip tone={diffMeta.tone}>{diffMeta.label}</Chip>
           </div>
-          <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold flex items-center gap-1">
-            {item.mode === 'order' ? <ArrowLeftRight className="w-3.5 h-3.5" /> : <FlaskConical className="w-3.5 h-3.5" />}
+          <Chip
+            tone="hint"
+            icon={
+              item.mode === 'order' ? (
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+              ) : (
+                <FlaskConical className="w-3.5 h-3.5" />
+              )
+            }
+          >
             {MODE_BADGE[item.mode] || 'Trắc nghiệm'}
-          </span>
+          </Chip>
         </div>
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-            {item.title}
-          </div>
-          <h3 className="text-base sm:text-xl font-extrabold text-[#1B263B] leading-relaxed">
-            {item.question}
-          </h3>
+          <div className="text-xs font-semibold text-slate-600">{item.title}</div>
+          <h3 className="text-base sm:text-xl font-bold text-[#1B263B] leading-relaxed">{item.question}</h3>
           {item.mode === 'chain' && item.chainDisplay && (
-            <div className="bg-white border-2 border-indigo-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base font-black text-[#1B263B]">
+            <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base font-bold font-mono text-[#1B263B]">
               {item.chainDisplay.split('→').map((part, pIdx, arr) => {
                 const isBlank = part.includes('[ ? ]');
                 return (
@@ -355,13 +379,13 @@ export default function MetalGame({
                     <span
                       className={
                         isBlank
-                          ? 'px-3 py-1 rounded-lg bg-[#E84A27]/10 border-2 border-dashed border-[#E84A27] text-[#E84A27]'
+                          ? 'px-3 py-1 rounded-lg bg-amber-50 border border-dashed border-amber-400 text-amber-900'
                           : 'px-2.5 py-1 rounded-lg bg-slate-100 text-[#1B263B]'
                       }
                     >
                       {part.trim()}
                     </span>
-                    {pIdx < arr.length - 1 && <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />}
+                    {pIdx < arr.length - 1 && <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" />}
                   </React.Fragment>
                 );
               })}
@@ -372,32 +396,36 @@ export default function MetalGame({
         {/* CHẾ ĐỘ SẮP XẾP DÃY HOẠT ĐỘNG / THẾ ĐIỆN CỰC */}
         {item.mode === 'order' ? (
           <div className="space-y-4">
-            <div className="text-xs font-bold text-slate-500">
+            <div className="text-xs font-semibold text-slate-600">
               Bấm lần lượt vào các thẻ bên dưới để sắp xếp đúng thứ tự (bấm vào thẻ đã xếp để bỏ chọn):
             </div>
 
-            <div className="min-h-[56px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
+            <div className="min-h-[56px] bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
               {orderPicked.length === 0 ? (
-                <span className="text-xs text-slate-400 px-2">Chưa chọn thẻ nào...</span>
+                <span className="text-xs text-slate-500 px-2">Chưa chọn thẻ nào...</span>
               ) : (
                 orderPicked.map((tok, i) => (
                   <React.Fragment key={tok}>
                     <button
                       type="button"
                       onClick={() => handleToggleOrderToken(tok)}
-                      className="px-3.5 py-2 rounded-xl bg-[#1B263B] hover:bg-red-600 text-white font-extrabold text-sm cursor-pointer transition"
+                      className="px-3.5 py-2 rounded-xl bg-[#1B263B] hover:bg-red-600 text-white font-bold font-mono text-sm cursor-pointer transition"
                     >
                       {i + 1}. {tok}
                     </button>
-                    {i < orderPicked.length - 1 && <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />}
+                    {i < orderPicked.length - 1 && <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" />}
                   </React.Fragment>
                 ))
               )}
               {orderPicked.length > 0 && !orderFeedback?.ok && (
                 <button
                   type="button"
-                  onClick={() => { setOrderPicked([]); setOrderFeedback(null); }}
-                  className="ml-auto p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                  aria-label="Xóa toàn bộ thứ tự đã chọn"
+                  onClick={() => {
+                    setOrderPicked([]);
+                    setOrderFeedback(null);
+                  }}
+                  className="ml-auto p-1.5 text-slate-500 hover:text-red-600 cursor-pointer"
                   title="Xóa toàn bộ thứ tự đã chọn"
                 >
                   <X className="w-4 h-4" />
@@ -414,10 +442,10 @@ export default function MetalGame({
                     type="button"
                     disabled={used || Boolean(orderFeedback?.ok)}
                     onClick={() => handleToggleOrderToken(tok)}
-                    className={`px-4 py-2.5 rounded-xl border-2 font-extrabold text-sm transition cursor-pointer ${
+                    className={`px-4 py-2.5 rounded-xl border font-bold font-mono text-sm transition cursor-pointer ${
                       used
-                        ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-50 cursor-not-allowed'
-                        : 'bg-white border-slate-300 hover:border-[#E84A27] text-[#1B263B] shadow-2xs'
+                        ? 'bg-slate-100 border-slate-200 text-slate-500 opacity-50 cursor-not-allowed'
+                        : 'bg-white border-slate-300 hover:border-[#1B263B] text-[#1B263B] shadow-2xs'
                     }`}
                   >
                     {tok}
@@ -427,31 +455,42 @@ export default function MetalGame({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="md"
                 onClick={handleCheckOrder}
-                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                leftIcon={<Check className="w-4 h-4" />}
               >
-                <Check className="w-4 h-4" /> Kiểm tra thứ tự
-              </button>
-              <button
-                type="button"
-                onClick={() => { setOrderPicked([]); setOrderFeedback(null); playSound('click', soundEnabled); }}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                Kiểm tra thứ tự
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => {
+                  setOrderPicked([]);
+                  setOrderFeedback(null);
+                  playSound('click', soundEnabled);
+                }}
+                leftIcon={<RotateCcw className="w-4 h-4" />}
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Xếp lại
-              </button>
+                Xếp lại
+              </Button>
             </div>
 
             {orderFeedback && (
               <div
-                className={`p-3.5 rounded-xl border text-sm font-semibold ${
+                className={`p-3.5 rounded-2xl border text-sm font-semibold flex items-start gap-2.5 ${
                   orderFeedback.ok
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                     : 'bg-red-50 border-red-200 text-red-800'
                 }`}
               >
-                {orderFeedback.msg}
+                {orderFeedback.ok ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                )}
+                <span>{orderFeedback.msg}</span>
               </div>
             )}
           </div>
@@ -462,33 +501,39 @@ export default function MetalGame({
               const letter = ['A', 'B', 'C', 'D'][i];
               const isPicked = pickedOpt === i;
               const isRight = opt.isCorrect;
-              let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+              let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B] font-semibold';
               if (pickedOpt !== null) {
                 cls = isRight
-                  ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold'
                   : isPicked
-                  ? 'bg-red-50 border-red-400 text-red-900'
-                  : 'bg-slate-50 border-slate-200 text-slate-400';
+                  ? 'bg-red-50 border-red-300 text-red-900 font-bold'
+                  : 'bg-slate-50 border-slate-200 text-slate-500 font-normal';
               }
               return (
                 <button
                   key={i}
                   type="button"
                   onClick={() => handlePickOption(i)}
-                  className={`p-4 rounded-2xl border-2 font-bold text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
+                  className={`p-4 rounded-2xl border text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
                 >
                   <span
-                    className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
+                    className={`w-7 h-7 rounded-xl text-xs font-bold font-mono flex items-center justify-center shrink-0 ${
                       pickedOpt !== null && isRight
                         ? 'bg-emerald-600 text-white'
                         : pickedOpt !== null && isPicked
-                        ? 'bg-red-500 text-white'
+                        ? 'bg-red-600 text-white'
                         : 'bg-[#1B263B] text-white'
                     }`}
                   >
                     {letter}
                   </span>
-                  <span className="text-sm sm:text-base leading-snug">{opt.text}</span>
+                  <span className="text-sm sm:text-base leading-snug flex-1">{opt.text}</span>
+                  {pickedOpt !== null && isRight && (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  )}
+                  {pickedOpt !== null && isPicked && !isRight && (
+                    <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                  )}
                 </button>
               );
             })}
@@ -499,50 +544,65 @@ export default function MetalGame({
         {showExplanation && (
           <div
             className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-              item.mode === 'order' || shuffledOptions[pickedOpt]?.isCorrect
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                : 'bg-amber-50 border-amber-200 text-amber-950'
+              explanationIsOk
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-red-50 border-red-200 text-red-900'
             }`}
           >
-            <div className="text-sm space-y-1">
-              <div className="font-extrabold">
-                {item.mode === 'order'
-                  ? `✓ Chính xác! Thứ tự chuẩn: ${item.answer.join(' → ')}`
-                  : shuffledOptions[pickedOpt]?.isCorrect
-                  ? '✓ Chính xác! (+15 điểm)'
-                  : `✗ Chưa đúng — Đáp án đúng: ${correctOptionText}`}
-              </div>
-              <div>
-                <b>Giải thích bản chất:</b> {item.coreExplanation}
+            <div className="flex items-start gap-2.5 text-sm">
+              {explanationIsOk ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              ) : (
+                <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              )}
+              <div className="space-y-1">
+                <div className="font-bold">
+                  {item.mode === 'order' ? (
+                    <>
+                      Chính xác! Thứ tự chuẩn:{' '}
+                      <span className="font-mono">{item.answer.join(' → ')}</span>
+                    </>
+                  ) : isChoiceCorrect ? (
+                    'Chính xác! (+15 điểm)'
+                  ) : (
+                    <>Chưa đúng — Đáp án đúng: {correctOptionText}</>
+                  )}
+                </div>
+                <div className="text-slate-800">
+                  <b>Giải thích bản chất:</b> {item.coreExplanation}
+                </div>
               </div>
             </div>
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="md"
               onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              className="bg-[#E84A27] text-white font-bold text-xs px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="shrink-0"
             >
-              Câu tiếp theo <ArrowRight className="w-4 h-4" />
-            </button>
+              Câu tiếp theo
+            </Button>
           </div>
         )}
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="md"
             onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1B263B] text-xs font-bold cursor-pointer"
           >
             Câu trước
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-            className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 transition"
+            rightIcon={<ArrowRight className="w-4 h-4" />}
           >
-            Câu tiếp <ArrowRight className="w-4 h-4" />
-          </button>
+            Câu tiếp
+          </Button>
         </div>
-      </div>
+      </Card>
 
       <QuickGuideCard
         steps={[

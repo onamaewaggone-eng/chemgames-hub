@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Sparkles, Layers, BookOpen, Info } from '../Icons';
+import { Sparkles, Layers, BookOpen, Info, Box, ArrowRight } from '../Icons';
+import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import { ScientificSvgDefs } from './HybridSvgDiagrams';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
@@ -63,7 +64,6 @@ const HYB_CARDS = [
     angle: '180°',
     examples: 'BeCl₂, CO₂, C₂H₂, –C≡N',
     leftover: 'Còn 2 AO p thuần vuông góc nhau tạo mây π₁ (Hồng San Hô) & π₂ (Vàng Hổ Phách).',
-    color: '#0284C7',
     models3d: [
       { id: 'hyb_sp_becl2', label: 'BeCl₂' },
       { id: 'hyb_sp_c2h2', label: 'C₂H₂' },
@@ -78,7 +78,6 @@ const HYB_CARDS = [
     angle: '120°',
     examples: 'BF₃, C₂H₄, HCHO, SO₂, vòng benzene (C₆H₆)',
     leftover: 'Còn 1 AO p thuần vuông góc mặt phẳng để tạo mây liên kết π₁ (#F43F5E).',
-    color: '#E11D48',
     models3d: [
       { id: 'hyb_sp2_bf3', label: 'BF₃' },
       { id: 'hyb_sp2_c2h4', label: 'C₂H₄' },
@@ -93,7 +92,6 @@ const HYB_CARDS = [
     angle: '109,5° → 107° → 104,5°',
     examples: 'CH₄, NH₃, H₂O, C no trong alkane/alcohol',
     leftover: 'Không còn AO p thuần → chỉ tạo khung liên kết σ (#06B6D4) và cặp e tự do (#FACC15).',
-    color: '#0891B2',
     models3d: [
       { id: 'hyb_sp3_ch4', label: 'CH₄' },
       { id: 'hyb_sp3_nh3', label: 'NH₃' },
@@ -127,60 +125,61 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
   return (
     <div className="space-y-4">
       {/* Thanh chuyển 3 phần bài giảng */}
-      <div className="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
-          {[
-            { id: 'overlap', label: '1. Xen phủ trục (σ) vs Xen phủ bên (π₁, π₂)', icon: Layers },
-            { id: 'hyb', label: '2. Cơ chế Lai hóa & Công thức tính nhanh SN', icon: Sparkles },
-            { id: 'vsepr', label: '3. Hiệu ứng ép góc VSEPR (CH₄ → NH₃ → H₂O)', icon: BookOpen },
-          ].map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer transition ${
-                  tab === t.id ? 'bg-[#1B263B] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <Card padding="sm" className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs
+          size="md"
+          value={tab}
+          onChange={setTab}
+          items={[
+            {
+              id: 'overlap',
+              label: '1. Xen phủ trục (σ) vs Xen phủ bên (π₁, π₂)',
+              icon: <Layers className="w-4 h-4 shrink-0" />,
+            },
+            {
+              id: 'hyb',
+              label: '2. Cơ chế Lai hóa & Công thức tính nhanh SN',
+              icon: <Sparkles className="w-4 h-4 shrink-0" />,
+            },
+            {
+              id: 'vsepr',
+              label: '3. Hiệu ứng ép góc VSEPR (CH₄ → NH₃ → H₂O)',
+              icon: <BookOpen className="w-4 h-4 shrink-0" />,
+            },
+          ]}
+        />
         {onGoPractice && (
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
             onClick={onGoPractice}
-            className="bg-[#E84A27] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer"
+            rightIcon={<ArrowRight className="w-4 h-4" />}
           >
-            Vào luyện tập ngay →
-          </button>
+            Vào luyện tập ngay
+          </Button>
         )}
-      </div>
+      </Card>
 
       {/* Chú giải Bảng màu Studio Khoa Học thống nhất 2D & 3D */}
       <div
         data-testid="scientific-palette-legend"
-        className="bg-[#0B1120] text-slate-100 rounded-2xl px-4 py-2.5 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold"
+        className="bg-[#1B263B] text-slate-100 rounded-2xl px-4 py-2.5 border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold"
       >
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#06B6D4] inline-block shadow-xs" />
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#06B6D4' }} />
             <span>AO lai hóa &amp; Khung σ (Cyan–Teal)</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E] inline-block shadow-xs" />
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#F43F5E' }} />
             <span>AO p thuần &amp; Mây π₁ (Hồng San Hô)</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] inline-block shadow-xs" />
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#F59E0B' }} />
             <span>AO p⊥ &amp; Mây π₂ (Vàng Hổ Phách)</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FACC15] inline-block shadow-xs" />
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#FACC15' }} />
             <span>Cặp e tự do (Vàng Chanh ••)</span>
           </span>
         </div>
@@ -188,23 +187,12 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
 
       {/* PHẦN 1: XEN PHỦ ORBITAL */}
       {tab === 'overlap' && (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {OVERLAP_DEMOS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setOvId(d.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition ${
-                  ovId === d.id
-                    ? 'bg-[#0B1120] text-cyan-300 border-cyan-500'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1B263B]'
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
+        <Card padding="lg" className="space-y-4">
+          <Tabs
+            value={ovId}
+            onChange={setOvId}
+            items={OVERLAP_DEMOS.map((d) => ({ id: d.id, label: d.label }))}
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-6 space-y-2.5">
@@ -345,88 +333,118 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 )}
               </ZoomableSvgFrame>
 
-              <button
-                type="button"
+              <Button
+                variant="navy"
+                size="md"
                 data-testid="lesson-open-3d-btn"
                 onClick={() => triggerOpen3D(activeOv.model3dId)}
-                className="w-full py-2 px-3.5 rounded-xl bg-gradient-to-r from-[#0B1120] to-slate-800 hover:from-cyan-700 hover:to-sky-700 text-cyan-200 hover:text-white text-xs font-extrabold border border-cyan-500/40 flex items-center justify-center gap-2 cursor-pointer transition shadow-xs"
+                leftIcon={<Box className="w-4 h-4 shrink-0" />}
+                className="w-full"
               >
-                <Layers className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                <span>🧊 Mở sân khấu 3D xoay 360°: {activeOv.example}</span>
-              </button>
+                <span>Mở sân khấu 3D xoay 360°:</span>
+                <span className="font-mono">{activeOv.example}</span>
+              </Button>
             </div>
 
             <div className="lg:col-span-6 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-lg bg-[#0B1120] text-cyan-300 text-xs font-extrabold">{activeOv.bondType}</span>
-                <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Ví dụ: {activeOv.example}</span>
+                <Chip tone="navy">{activeOv.bondType}</Chip>
+                <Chip tone="hint">
+                  Ví dụ: <span className="font-mono">{activeOv.example}</span>
+                </Chip>
               </div>
-              <div className="text-sm font-extrabold text-[#E84A27]">{activeOv.strength}</div>
+              <div className="text-sm font-bold text-[#1B263B]">{activeOv.strength}</div>
               <p className="text-sm text-slate-700 leading-relaxed">{activeOv.desc}</p>
-              <div className="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3 text-xs text-slate-800 space-y-1">
-                <div className="font-extrabold text-sky-950">Quy tắc đếm nhanh σ và π:</div>
-                <div>• Liên kết đơn (—): <b>1 σ</b> · Liên kết đôi (=): <b>1 σ + 1 π₁</b> · Liên kết ba (≡): <b>1 σ + π₁ + π₂</b>.</div>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+                <div className="font-bold text-amber-900">Quy tắc đếm nhanh σ và π:</div>
+                <div>
+                  • Liên kết đơn (—): <b className="font-mono">1 σ</b> · Liên kết đôi (=):{' '}
+                  <b className="font-mono">1 σ + 1 π₁</b> · Liên kết ba (≡):{' '}
+                  <b className="font-mono">1 σ + π₁ + π₂</b>.
+                </div>
                 <div>• Mẹo phân tử <b>mạch hở</b>: Tổng số liên kết σ = <b>(Tổng số nguyên tử) − 1</b>.</div>
-                <div>• Ví dụ đối chiếu Chương 3: <b>H₂O₂</b> (3 σ, 0 π), <b>propadiene</b> CH₂=C=CH₂ (6 σ, 2 π), <b>vinylacetylene</b> CH₂=CH–C≡CH (7 σ, 3 π), <b>but-2-yne</b> CH₃–C≡C–CH₃ (9 σ, 2 π).</div>
+                <div>
+                  • Ví dụ đối chiếu Chương 3: <b className="font-mono">H₂O₂</b> (3 σ, 0 π),{' '}
+                  <b>propadiene</b> <span className="font-mono">CH₂=C=CH₂</span> (6 σ, 2 π),{' '}
+                  <b>vinylacetylene</b> <span className="font-mono">CH₂=CH–C≡CH</span> (7 σ, 3 π),{' '}
+                  <b>but-2-yne</b> <span className="font-mono">CH₃–C≡C–CH₃</span> (9 σ, 2 π).
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* PHẦN 2: CƠ CHẾ LAI HÓA & CÔNG THỨC SN */}
       {tab === 'hyb' && (
         <div className="space-y-4">
-          <div className="bg-[#0B1120] text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-800">
+          <div className="bg-[#1B263B] text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-700">
             <div>
-              <div className="text-xs font-extrabold uppercase text-cyan-300">Công thức tính nhanh trạng thái lai hóa</div>
-              <div className="text-base sm:text-lg font-black mt-1">
+              <div className="text-xs font-semibold text-amber-300">Công thức tính nhanh trạng thái lai hóa</div>
+              <div className="text-base font-bold mt-1">
                 Số vùng electron (SN) = (Số liên kết σ) + (Số cặp e chưa liên kết)
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 text-xs font-extrabold shrink-0">
-              <span className="bg-sky-600 px-3 py-1.5 rounded-xl">SN = 2 → sp (180°)</span>
-              <span className="bg-rose-600 px-3 py-1.5 rounded-xl">SN = 3 → sp² (120°)</span>
-              <span className="bg-cyan-600 px-3 py-1.5 rounded-xl">SN = 4 → sp³ (109,5°)</span>
+            <div className="flex flex-wrap gap-2 text-xs font-bold font-mono shrink-0">
+              <span className="bg-white/15 px-3 py-1.5 rounded-xl">SN = 2 → sp (180°)</span>
+              <span className="bg-white/15 px-3 py-1.5 rounded-xl">SN = 3 → sp² (120°)</span>
+              <span className="bg-white/15 px-3 py-1.5 rounded-xl">SN = 4 → sp³ (109,5°)</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {HYB_CARDS.map((card) => (
-              <div key={card.type} className="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+              <Card key={card.type} padding="md" className="flex flex-col justify-between gap-3">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-black" style={{ color: card.color }}>Lai hóa {card.type}</span>
-                    <span className="px-2.5 py-1 rounded-lg bg-cyan-50 border border-cyan-200 text-xs font-extrabold text-sky-900">{card.angle}</span>
+                    <span className="text-xl font-bold text-[#1B263B]">
+                      Lai hóa <span className="font-mono">{card.type}</span>
+                    </span>
+                    <Chip tone="neutral" className="font-mono">
+                      {card.angle}
+                    </Chip>
                   </div>
-                  <div className="text-xs font-extrabold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+                  <div className="text-xs font-bold font-mono bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
                     {card.mix}
                   </div>
                   <div className="space-y-1.5 text-xs text-slate-700 leading-relaxed">
-                    <div><b>Điều kiện:</b> {card.sn}</div>
-                    <div><b>Hình học:</b> {card.geom}</div>
-                    <div><b>Ví dụ tiêu biểu:</b> <span className="font-bold text-[#1B263B]">{card.examples}</span></div>
-                    <div className="text-sky-950 bg-cyan-50/70 rounded-lg p-2 border border-cyan-100">{card.leftover}</div>
+                    <div>
+                      <b>Điều kiện:</b> <span className="font-mono">{card.sn}</span>
+                    </div>
+                    <div>
+                      <b>Hình học:</b> {card.geom}
+                    </div>
+                    <div>
+                      <b>Ví dụ tiêu biểu:</b>{' '}
+                      <span className="font-bold font-mono text-[#1B263B]">{card.examples}</span>
+                    </div>
+                    <div className="text-amber-950 bg-amber-50 rounded-lg p-2 border border-amber-200">
+                      {card.leftover}
+                    </div>
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                  <div className="text-[10px] font-extrabold uppercase text-slate-400">Mở thẳng khung 3D Lai hóa {card.type}:</div>
+                  <div className="text-xs font-semibold text-slate-600">
+                    Mở thẳng khung 3D Lai hóa <span className="font-mono">{card.type}</span>:
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
                     {card.models3d.map((m) => (
-                      <button
+                      <Button
                         key={m.id}
-                        type="button"
+                        variant="navy"
+                        size="sm"
                         data-testid={`lesson-3d-btn-${m.id}`}
                         onClick={() => triggerOpen3D(m.id)}
-                        className="flex-1 min-w-[68px] px-2.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition text-center"
+                        leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                        className="flex-1 min-w-[68px] font-mono"
                       >
-                        🧊 {m.label}
-                      </button>
+                        {m.label}
+                      </Button>
                     ))}
                   </div>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
@@ -434,12 +452,12 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
 
       {/* PHẦN 3: HIỆU ỨNG ÉP GÓC VSEPR */}
       {tab === 'vsepr' && (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+        <Card padding="lg" className="space-y-4">
           <div>
-            <h3 className="text-base font-black text-[#1B263B]">
+            <h3 className="text-base font-bold text-[#1B263B]">
               Cùng lai hóa sp³ (SN = 4), vì sao góc liên kết giảm dần: CH₄ (109,5°) → NH₃ (107°) → H₂O (104,5°)?
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Cặp electron tự do (#FACC15) chỉ chịu lực hút của 1 hạt nhân nên phồng to hơn cặp e liên kết σ (#06B6D4), đẩy ép các liên kết lại gần nhau.
             </p>
           </div>
@@ -453,7 +471,6 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '4 liên kết σ',
                 geom: 'Tứ diện đều',
                 angle: '109,5°',
-                col: '#0284C7',
                 note: '4 cặp e liên kết σ (Cyan–Teal) đẩy nhau hoàn toàn đối xứng → giữ nguyên góc tứ diện chuẩn 109,5°.',
               },
               {
@@ -463,7 +480,6 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '3 liên kết σ',
                 geom: 'Chóp tam giác',
                 angle: '107°',
-                col: '#2563EB',
                 note: '1 thùy cặp e tự do màu Vàng Chanh (#FACC15) trên N đẩy mạnh 3 liên kết N–H làm góc giảm xuống 107°.',
               },
               {
@@ -473,34 +489,45 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '2 liên kết σ',
                 geom: 'Chữ V (Góc)',
                 angle: '104,5°',
-                col: '#EF4444',
                 note: '2 thùy cặp e tự do (#FACC15) trên O đẩy nhau cực mạnh (LP–LP > LP–BP > BP–BP) ép góc còn 104,5°.',
               },
             ].map((item) => (
-              <div key={item.f} className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div
+                key={item.f}
+                className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3"
+              >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-black text-[#1B263B]">{item.f}</span>
-                    <span className="px-2.5 py-1 rounded-xl text-xs font-black text-white" style={{ backgroundColor: item.col }}>
+                    <span className="text-xl font-bold font-mono text-[#1B263B]">{item.f}</span>
+                    <Chip tone="navy" className="font-mono">
                       {item.angle}
-                    </span>
+                    </Chip>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                    <span className="bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded-md text-sky-900">{item.bp}</span>
-                    <span className="bg-yellow-100 border border-yellow-300 px-2 py-0.5 rounded-md text-yellow-950">{item.lp}</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Chip tone="neutral" className="font-mono">
+                      {item.bp}
+                    </Chip>
+                    <Chip tone="hint" className="font-mono">
+                      {item.lp}
+                    </Chip>
                   </div>
-                  <div className="text-xs font-extrabold text-[#0284C7]">Hình học: {item.geom}</div>
+                  <div className="text-xs font-bold text-[#1B263B]">Hình học: {item.geom}</div>
                   <p className="text-xs text-slate-600 leading-relaxed">{item.note}</p>
                 </div>
 
-                <button
-                  type="button"
+                <Button
+                  variant="navy"
+                  size="sm"
                   data-testid={`lesson-vsepr-3d-${item.modelId}`}
                   onClick={() => triggerOpen3D(item.modelId)}
-                  className="w-full py-1.5 px-3 rounded-xl bg-[#0B1120] hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs font-extrabold cursor-pointer transition"
+                  leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                  className="w-full"
                 >
-                  🧊 Mở mô hình 3D {item.f} ({item.angle})
-                </button>
+                  <span>Mở mô hình 3D</span>
+                  <span className="font-mono">
+                    {item.f} ({item.angle})
+                  </span>
+                </Button>
               </div>
             ))}
           </div>
@@ -511,7 +538,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
               <b>Thứ tự lực đẩy VSEPR:</b> Cặp e tự do – Cặp e tự do (LP–LP) &gt; Cặp e tự do – Cặp e liên kết (LP–BP) &gt; Cặp e liên kết – Cặp e liên kết (BP–BP).
             </span>
           </div>
-        </div>
+        </Card>
       )}
 
       {local3DModel && (
