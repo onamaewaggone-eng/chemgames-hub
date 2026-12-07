@@ -66,7 +66,7 @@ chemgames-hub-v4.5/
     │   ├── Chem3DViewerModal.jsx                 # Modal mô hình 3D phân tử, orbital lai hóa & thí nghiệm tương tác (z-[38])
     │   ├── ChemAnnotateOverlay.jsx               # Lớp phủ Bút giảng bài, Highlighter & Laser Pointer đồng bộ P2P (z-40)
     │   ├── ChemToolkitModal.jsx                  # Công cụ tra cứu nhanh: Tính M, % khối lượng, Bảng tính tan, Đổi mol (24,79 L)
-    │   ├── CurriculumFilterBar.jsx               # Thanh lọc 2 tầng chuẩn KNTT: Khối lớp -> Chương / Bài học + hook useCurriculumFilter
+    │   ├── CurriculumFilterBar.jsx               # Thanh lọc 2 tầng chuẩn KNTT: Chương -> Bài học & Độ khó (trạng thái chọn màu navy chuẩn v5.0) + hook useCurriculumFilter
     │   ├── ErrorBoundary.jsx                     # Bắt lỗi runtime theo từng module game kèm nút Thử lại / Về trang chủ
     │   ├── Icons.jsx                             # Bộ SVG Icons nội bộ tương thích React 19
     │   ├── PeriodicTableModal.jsx                # Bảng tuần hoàn 118 nguyên tố tương tác (cấu hình e, độ âm điện χ, số OXH)
@@ -79,13 +79,13 @@ chemgames-hub-v4.5/
     │   │   ├── ModalShell.jsx                    # Khung modal dùng chung (đóng bằng Esc / backdrop)
     │   │   ├── PhaseBreakDiagram.jsx             # Sơ đồ vị trí đứt gãy liên kết khi nóng chảy/sôi (MgO, MgF₂, NaCl, H₂O, CH₄)
     │   │   ├── QuickCustomQuestionBar.jsx        # Thanh nhập nhanh câu hỏi tự soạn của GV trong buổi dạy (chuyển công thức sang Unicode)
-    │   │   ├── SandboxModeBar.jsx                # Thanh chuyển đổi Học liệu SGK KNTT <-> Bài tập Tự do (Sandbox)
+    │   │   ├── SandboxModeBar.jsx                # Thanh chuyển đổi Học liệu SGK KNTT <-> Bài tập Tự do (Sandbox) dùng Card + Tabs navy chuẩn UiKit
     │   │   ├── StructureView.jsx                 # Bộ dựng hiển thị công thức cấu tạo hữu cơ / thu gọn & phóng to
     │   │   ├── UiKit.jsx                         # Hệ thống UI Primitives chuẩn v5.0 (Button, Chip, Tabs, Card, Menu dropdown đóng Esc/click-outside)
     │   │   └── ZoomableSvg.jsx                   # Engine Pan & Zoom vector (useSvgZoomPan, SvgZoomControls, ZoomableSvgFrame)
     │   └── games/
     │       ├── LewisGame.jsx                     # [Lớp 10: Module 5 | Toàn khóa: #10] Vẽ e · Lewis · CTCT + Tab 2 + Tab 3
-    │       ├── LewisNotebookCard.jsx             # Thẻ tổng kết sơ đồ ngoặc vuông ghi vở cho Liên kết Ion & Muối
+    │       ├── LewisNotebookCard.jsx             # Thẻ tổng kết sơ đồ ngoặc vuông ghi vở cho Liên kết Ion & Muối (ngoặc vuông bám kích thước anion, SVG_H = 242)
     │       ├── BondComparisonPanel.jsx           # Tab 2 của LewisGame: Nền tảng 4 loại LK, t°nc Ion, Biểu đồ t°s & 53 câu bài tập
     │       ├── HydrogenBondPanel.jsx             # Tab 3 của LewisGame: Bảng vẽ tương tác Liên kết Hydrogen (···) & Bộ trộn hỗn hợp
     │       ├── CanvasClusterTransformLayer.jsx   # Lớp Khoanh vùng Marquee, Nhân bản (Ctrl+C/V/D), Xoay 0°–360° & Lật cụm phân tử
@@ -221,8 +221,9 @@ flowchart LR
 
 ### 3.2. Cấu trúc Chi tiết 3 Tab của Module 5 (`LewisGame.jsx`)
 1. **Tab 1 — `Vẽ e · Lewis · CTCT` (`sectionTab === 'draw' | 'sandbox'`)**:
-   - Thanh `SandboxModeBar`: Chuyển giữa **Học liệu SGK KNTT** (57 chất lọc theo 4 nhóm: `LK đơn`, `LK đôi & ba`, `LK cho–nhận`, `LK ion & Muối`) và **Bài tập Tự do (Sandbox)** (nhập công thức bất kỳ như `SO4^2-`, `PCl5`, `SF6`, `XeF4` kèm bảng tính Điện tích hình thức `FC`).
+   - Thanh `SandboxModeBar` (`Card` + `Tabs` `size="md"`, trạng thái chọn màu navy `#1B263B`): Chuyển giữa **Theo bài học KNTT** (57 chất lọc theo 4 nhóm: `LK đơn`, `LK đôi & ba`, `LK cho–nhận`, `LK ion & Muối`) và **Bài tập Tự do (Sandbox)** (nhập công thức bất kỳ như `SO4^2-`, `PCl5`, `SF6`, `XeF4`, `NaCl`, `MgO` kèm bảng tính Điện tích hình thức `FC`), đồng thời chứa `lewis-viewmode-tabs` (`size="md"`) ở `rightSlot`.
    - 3 chế độ hiển thị đồng bộ trên cùng một đồ thị phân tử: `(1) Công thức electron` (chỉ hiện các cặp chấm `••`), `(2) Công thức Lewis` (gạch nối + chấm e tự do), `(3) Công thức cấu tạo CTCT` (ẩn e tự do, giữ gạch nối/mũi tên/tia điện ion ⚡).
+   - Lưới công cụ thao tác & chấm e (`lone-electron-tools`) chia 3 cột thoáng chữ (`whitespace-nowrap`), các nút thao tác vô hiệu hóa dùng trạng thái rõ nghĩa (`disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed`), nhóm nút hủy/trợ giúp (`Xóa hết`, `Gợi ý`) gom về phải; cuối trang hiển thị `LewisNotebookCard` (`Card` + `Button` chuẩn `UiKit`, chiều cao `SVG_H = 242` và hàm `getAnionLayout` co giãn khung ngoặc vuông `[...]ⁿ⁻` khít kích thước từng loại anion đơn nguyên tử hay gốc acid).
 2. **Tab 2 — `Minh họa & t°s, t°nc` (`BondComparisonPanel.jsx`)**:
    - Chia thành **4 Sub-tab** nội bộ:
      - `1. Nền tảng & 4 loại Liên kết` (`subTab === 'types'`): Chìa khóa Độ âm điện χ & Bán kính r; 4 thẻ SVG phân biệt Ion – CHT – LK Hydrogen – van der Waals; Thẻ cảnh báo Ngoại lệ đồng bộ Tab 3; Thẻ tương tác **4 Kiểu LK Hydrogen trong Dung dịch (`C₂H₅OH + H₂O`)**; Thẻ **Ảnh hưởng van der Waals (Halogen & `Pentane vs Neopentane`)**; Sơ đồ **Phân loại 3 nhóm Độ tan trong nước**; Trọng tâm bẫy Octet/Δχ Click-to-Expand và `PhaseBreakDiagram`.
@@ -263,7 +264,7 @@ Các biến ngữ nghĩa được khai báo trong `@theme` và `:root` của `sr
 | **Đúng / Thành công (`ok`)** | `--color-ok` (`#059669`), `--color-ok-bg` (`#ECFDF5`) | `bg-emerald-50 border-emerald-200 text-emerald-800` | Phản hồi trả lời đúng (luôn đi kèm icon kiểm `CheckCircle2`), trạng thái phòng đã kết nối, hoàn thành nhiệm vụ. |
 | **Sai / Cảnh báo lỗi (`bad`)** | `--color-bad` (`#DC2626`), `--color-bad-bg` (`#FEF2F2`) | `bg-red-50 border-red-200 text-red-800` | Phản hồi sai quy tắc hóa học (luôn đi kèm icon chéo `XCircle`), thao tác xóa/thoát, chương cần củng cố. |
 | **Gợi ý / Giáo viên (`hint`)** | `--color-hint` (`#D97706`), `--color-hint-bg` (`#FFFBEB`) | `bg-amber-50 border-amber-200 text-amber-900`, `bg-amber-400 text-[#1B263B]` | Hộp `Gợi ý`, lưu ý, `Chế độ giáo viên`, `TeacherPanel` và bước đang chọn trên khung Trình chiếu từng bước. |
-| **Giới hạn bảng màu UI** | Cấm màu trang trí thừa | Không dùng `indigo, teal, violet, purple, blue, sky, cyan, rose, pink, lime, yellow` ở lớp UI đã chuẩn hóa (`App.jsx`, `SharedUI.jsx`, `LewisGame.jsx`) | Giữ nguyên đầy đủ bảng màu chuyên môn trên Canvas SVG và `ELEMENT_META` theo Mục 4.2 & 4.3. |
+| **Giới hạn bảng màu UI** | Cấm màu trang trí thừa | Không dùng `indigo, teal, violet, purple, blue, sky, cyan, rose, pink, lime, yellow` ở lớp UI đã chuẩn hóa (`App.jsx`, `SharedUI.jsx`, `LewisGame.jsx`, `CurriculumFilterBar.jsx`, `SandboxModeBar.jsx`, `LewisNotebookCard.jsx`, `UiKit.jsx`) | Giữ nguyên đầy đủ bảng màu chuyên môn trên Canvas/Sơ đồ SVG và `ELEMENT_META` theo Mục 4.2 & 4.3. |
 
 ### 4.2. Bảng Màu Nhận diện Nguyên tố Hóa học (`ELEMENT_META` — `src/data/constants.js`)
 Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBondPanel`) **bắt buộc** đọc màu viền/chữ (`hex`) và màu tô nền (`fill`) từ `ELEMENT_META`:

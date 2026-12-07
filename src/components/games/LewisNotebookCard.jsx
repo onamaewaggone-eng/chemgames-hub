@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Zap } from '../Icons';
+import { Card, Button } from '../shared/UiKit';
 
 function SparkBridge({ x1, x2, y }) {
   const steps = 6;
@@ -17,10 +18,10 @@ function SparkBridge({ x1, x2, y }) {
     <g>
       <polyline points={pts1.join(' ')} fill="none" stroke="#7C3AED" strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round" />
       <polyline points={pts2.join(' ')} fill="none" stroke="#06B6D4" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-      <text x={x1 + 8} y={y - 11} fontSize="12" fontWeight="900" fill="#7C3AED">+</text>
-      <text x={x2 - 14} y={y - 11} fontSize="13" fontWeight="900" fill="#0891B2">−</text>
+      <text x={x1 + 8} y={y - 11} fontSize="12" fontWeight="700" fill="#7C3AED">+</text>
+      <text x={x2 - 14} y={y - 11} fontSize="13" fontWeight="700" fill="#0891B2">−</text>
       <rect x={(x1 + x2) / 2 - 58} y={y - 34} width={116} height={20} rx={10} fill="#F5F3FF" stroke="#C4B5FD" strokeWidth="1.2" />
-      <text x={(x1 + x2) / 2} y={y - 20.5} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#5B21B6">
+      <text x={(x1 + x2) / 2} y={y - 20.5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#5B21B6">
         ion (hút tĩnh điện)
       </text>
     </g>
@@ -35,15 +36,14 @@ function BondTag({ x, y, text, tone = 'slate' }) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <rect x={-w / 2} y={-9} width={w} height={18} rx={6} fill={fill} stroke={stroke} strokeWidth="1.1" />
-      <text y={4} textAnchor="middle" fontSize="10.5" fontWeight="800" fill={color}>
+      <text y={4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={color}>
         {text}
       </text>
     </g>
   );
 }
 
-function renderAnionInterior(meta) {
-  const cx = 502;
+function renderAnionInterior(meta, cx) {
   const cy = 118;
 
   if (meta.radicalType === 'monoatomic') {
@@ -56,7 +56,7 @@ function renderAnionInterior(meta) {
     return (
       <g>
         <circle cx={cx} cy={cy} r={22} fill="#F0FDFA" stroke="#0D9488" strokeWidth="2" />
-        <text x={cx} y={cy + 6.5} textAnchor="middle" fontSize="19" fontWeight="900" fill="#0F766E">
+        <text x={cx} y={cy + 6.5} textAnchor="middle" fontSize="19" fontWeight="700" fill="#0F766E">
           {meta.anionEl}
         </text>
         {dotPairs.map(([px, py, ox, oy], idx) => (
@@ -65,9 +65,6 @@ function renderAnionInterior(meta) {
             <circle cx={px + ox} cy={py + oy} r={3.2} fill="#0F766E" />
           </g>
         ))}
-        <text x={cx} y={cy + 54} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">
-          Anion đơn nguyên tử (đủ 8e Octet)
-        </text>
       </g>
     );
   }
@@ -80,12 +77,9 @@ function renderAnionInterior(meta) {
         <line x1={leftX + 18} y1={cy} x2={rightX - 18} y2={cy} stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
         <BondTag x={cx} y={cy - 18} text="σ" />
         <circle cx={leftX} cy={cy} r={18} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.9" />
-        <text x={leftX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">O⁻</text>
+        <text x={leftX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="700" fill="#DC2626">O⁻</text>
         <circle cx={rightX} cy={cy} r={18} fill="#ECFDF5" stroke="#16A34A" strokeWidth="1.9" />
-        <text x={rightX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#15803D">Cl</text>
-        <text x={cx} y={cy + 46} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">
-          Gốc hypochlorite [O⁻–Cl] (Octet)
-        </text>
+        <text x={rightX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="700" fill="#15803D">Cl</text>
       </g>
     );
   }
@@ -98,12 +92,9 @@ function renderAnionInterior(meta) {
         <line x1={leftX + 18} y1={cy} x2={rightX - 18} y2={cy} stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
         <BondTag x={cx} y={cy - 18} text="σ" />
         <circle cx={leftX} cy={cy} r={18} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.9" />
-        <text x={leftX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">O⁻</text>
+        <text x={leftX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="700" fill="#DC2626">O⁻</text>
         <circle cx={rightX} cy={cy} r={18} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.9" />
-        <text x={rightX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">O⁻</text>
-        <text x={cx} y={cy + 46} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">
-          Cầu peroxide [⁻O–O⁻]²⁻ (đủ Octet)
-        </text>
+        <text x={rightX} y={cy + 6} textAnchor="middle" fontSize="15.5" fontWeight="700" fill="#DC2626">O⁻</text>
       </g>
     );
   }
@@ -149,12 +140,12 @@ function renderAnionInterior(meta) {
 
         {/* Nguyên tử */}
         <circle cx={cx} cy={cy} r={17} fill="#FFFBEB" stroke="#92400E" strokeWidth="2" />
-        <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="15" fontWeight="900" fill="#78350F">{centerSym}</text>
+        <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="15" fontWeight="700" fill="#78350F">{centerSym}</text>
 
         {[topO, leftO, rightO].map((pt, i) => (
           <g key={i}>
             <circle cx={pt.x} cy={pt.y} r={16} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.8" />
-            <text x={pt.x} y={pt.y + 5.5} textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#DC2626">O</text>
+            <text x={pt.x} y={pt.y + 5.5} textAnchor="middle" fontSize="14.5" fontWeight="700" fill="#DC2626">O</text>
           </g>
         ))}
       </g>
@@ -196,16 +187,54 @@ function renderAnionInterior(meta) {
       <BondTag x={(cx + rightO.x) / 2} y={cy - 16} text="σ" />
 
       <circle cx={cx} cy={cy} r={17} fill="#FEF9C3" stroke="#CA8A04" strokeWidth="2" />
-      <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="15" fontWeight="900" fill="#A16207">{centerSym}</text>
+      <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="15" fontWeight="700" fill="#A16207">{centerSym}</text>
 
       {[topO, botO, leftO, rightO].map((pt, i) => (
         <g key={i}>
           <circle cx={pt.x} cy={pt.y} r={15.5} fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.8" />
-          <text x={pt.x} y={pt.y + 5.2} textAnchor="middle" fontSize="14" fontWeight="900" fill="#DC2626">O</text>
+          <text x={pt.x} y={pt.y + 5.2} textAnchor="middle" fontSize="14" fontWeight="700" fill="#DC2626">O</text>
         </g>
       ))}
     </g>
   );
+}
+
+
+const SVG_H = 242;
+const CATION_BOX = { left: 68, right: 150, top: 78, bottom: 158 };
+
+/**
+ * Kích thước ngoặc vuông của anion bám theo nội dung bên trong
+ * (trước đây mọi anion dùng chung 1 khung 260×186 nên Cl⁻ bị ngoặc rất cao so với Na⁺).
+ */
+function getAnionLayout(meta) {
+  const left = 372;
+  let halfW = 52;
+  let top = 78;
+  let bottom = 158;
+  let label = 'Anion đơn nguyên tử (đủ 8e Octet)';
+
+  if (meta.radicalType === 'ClO') {
+    halfW = 88;
+    label = 'Gốc hypochlorite [O⁻–Cl] (Octet)';
+  } else if (meta.radicalType === 'O2_peroxide') {
+    halfW = 88;
+    label = 'Cầu peroxide [⁻O–O⁻]²⁻ (đủ Octet)';
+  } else if (meta.radicalType === 'CO3' || meta.radicalType === 'NO3') {
+    halfW = 112;
+    top = 24;
+    bottom = 210;
+    label = '';
+  } else if (meta.radicalType === 'SO4' || meta.radicalType === 'PO4') {
+    halfW = 120;
+    top = 24;
+    bottom = 210;
+    label = '';
+  }
+
+  const cx = left + halfW;
+  const right = cx + halfW;
+  return { left, right, cx, top, bottom, label, width: right + 64 };
 }
 
 export default function LewisNotebookCard({ mol }) {
@@ -213,41 +242,47 @@ export default function LewisNotebookCard({ mol }) {
   const meta = mol?.notebookMeta;
   if (!meta) return null;
 
+  const A = getAnionLayout(meta);
+  const cationBox = CATION_BOX;
+  const bracketTick = 14;
+  const cationLabelY = cationBox.bottom + 24;
+  const anionLabelY = A.bottom + 24;
+  const coefX = A.left - 22;
+  const bridgeEnd = meta.anionCoef > 1 ? coefX - 18 : A.left - 24;
+
   return (
-    <div
+    <Card
+      padding="md"
       data-testid="lewis-notebook-card"
-      className="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 shadow-xs space-y-3"
+      className="space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-xl bg-[#1B263B] text-amber-300 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl bg-[#1B263B] text-white flex items-center justify-center shrink-0">
             <BookOpen className="w-4 h-4" />
           </span>
           <div>
-            <div className="text-xs sm:text-sm font-black text-[#1B263B] uppercase tracking-wide">
+            <div className="text-base font-bold text-[#1B263B]">
               Tổng kết ghi vở – Bản chất liên kết ({mol.formula})
             </div>
             {meta.summaryNote && (
-              <div className="text-xs text-slate-600 font-semibold">{meta.summaryNote}</div>
+              <div className="text-sm text-slate-600">{meta.summaryNote}</div>
             )}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-[#1B263B] border border-amber-300 text-xs font-extrabold cursor-pointer transition"
-        >
+        <Button variant="secondary" size="sm" onClick={() => setOpen((v) => !v)}>
           {open ? 'Thu gọn thẻ ghi vở' : 'Mở sơ đồ ghi vở'}
-        </button>
+        </Button>
       </div>
 
       {open && (
         <>
-          <div className="bg-white rounded-2xl border border-amber-200 p-2 sm:p-3 overflow-x-auto">
+          <div className="bg-slate-50 rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-x-auto">
             <svg
               data-testid="notebook-summary-svg"
-              viewBox="0 0 680 232"
-              className="w-full min-w-[520px] max-w-[740px] mx-auto h-auto"
+              viewBox={`0 0 ${A.width} ${SVG_H}`}
+              className="w-full mx-auto h-auto"
+              style={{ minWidth: `${Math.round(A.width * 0.75)}px`, maxWidth: `${Math.round(A.width * 1.15)}px` }}
             >
               <defs>
                 <marker id="nb-arr-dative" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -257,49 +292,74 @@ export default function LewisNotebookCard({ mol }) {
 
               {/* Khối Cation trong ngoặc vuông [M]ⁿ⁺ */}
               {meta.cationCoef > 1 && (
-                <text x="42" y="126" textAnchor="middle" fontSize="24" fontWeight="900" fill="#1B263B">
+                <text x="42" y="126" textAnchor="middle" fontSize="24" fontWeight="700" fill="#1B263B">
                   {meta.cationCoef}
                 </text>
               )}
-              <path d="M 80 78 L 68 78 L 68 158 L 80 158" fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
+              <path
+                d={`M ${cationBox.left + bracketTick} ${cationBox.top} L ${cationBox.left} ${cationBox.top} L ${cationBox.left} ${cationBox.bottom} L ${cationBox.left + bracketTick} ${cationBox.bottom}`}
+                fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
+              />
               <circle cx="109" cy="118" r={23} fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2.2" />
-              <text x="109" y="125" textAnchor="middle" fontSize="19" fontWeight="900" fill="#6D28D9">
+              <text x="109" y="125" textAnchor="middle" fontSize="19" fontWeight="700" fill="#6D28D9">
                 {meta.cationEl}
               </text>
-              <path d="M 138 78 L 150 78 L 150 158 L 138 158" fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
-              <text x="156" y="82" fontSize="16" fontWeight="900" fill="#7C3AED">
+              <path
+                d={`M ${cationBox.right - bracketTick} ${cationBox.top} L ${cationBox.right} ${cationBox.top} L ${cationBox.right} ${cationBox.bottom} L ${cationBox.right - bracketTick} ${cationBox.bottom}`}
+                fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
+              />
+              <text x={cationBox.right + 6} y={cationBox.top + 8} fontSize="22" fontWeight="700" fill="#7C3AED">
                 {meta.cationCharge}
               </text>
-              <text x="109" y="182" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#6D28D9">
+              <text x="109" y={cationLabelY} textAnchor="middle" fontSize="12" fontWeight="600" fill="#6D28D9">
                 Cation kim loại
               </text>
 
               {/* Cầu lực hút tĩnh điện Ion */}
-              <SparkBridge x1={182} x2={326} y={118} />
+              <SparkBridge x1={182} x2={bridgeEnd} y={118} />
 
-              {/* Khối Anion / Gốc acid trong ngoặc vuông */}
+              {/* Khối Anion / Gốc acid trong ngoặc vuông (kích thước bám theo nội dung) */}
               {meta.anionCoef > 1 && (
-                <text x="350" y="126" textAnchor="middle" fontSize="24" fontWeight="900" fill="#1B263B">
+                <text x={coefX} y="126" textAnchor="middle" fontSize="24" fontWeight="700" fill="#1B263B">
                   {meta.anionCoef}
                 </text>
               )}
-              <path d="M 386 24 L 372 24 L 372 210 L 386 210" fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
-              {renderAnionInterior(meta)}
-              <path d="M 618 24 L 632 24 L 632 210 L 618 210" fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round" />
-              <text x="638" y="34" fontSize="17" fontWeight="900" fill="#0891B2">
+              <path
+                d={`M ${A.left + bracketTick} ${A.top} L ${A.left} ${A.top} L ${A.left} ${A.bottom} L ${A.left + bracketTick} ${A.bottom}`}
+                fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
+              />
+              {renderAnionInterior(meta, A.cx)}
+              <path
+                d={`M ${A.right - bracketTick} ${A.top} L ${A.right} ${A.top} L ${A.right} ${A.bottom} L ${A.right - bracketTick} ${A.bottom}`}
+                fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
+              />
+              <text x={A.right + 6} y={A.top + 8} fontSize="22" fontWeight="700" fill="#0891B2">
                 {meta.anionCharge}
               </text>
+              {A.label && (
+                <text x={A.cx} y={anionLabelY} textAnchor="middle" fontSize="12" fontWeight="600" fill="#475569">
+                  {A.label}
+                </text>
+              )}
             </svg>
           </div>
 
-          <div className="bg-white/90 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed flex items-start gap-2">
-            <Zap className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <span>
-              <b>Công thức quy ước ghi vở:</b> đơn <b>σ</b> · đôi <b>σ + π</b> · ba <b>σ + 2π</b>. Mũi tên <b>cho→nhận</b> chỉ hiện ở 2D. Trong gốc acid có cộng hưởng (như <b>CO₃²⁻</b>, <b>NO₃⁻</b>, <b>SO₄²⁻</b>), vị trí nối đôi/cho–nhận mang tính quy ước. <b>Liên kết ion:</b> lực hút tĩnh điện giữa cation và anion.
-            </span>
+          <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-700 leading-relaxed flex items-start gap-2.5">
+            <Zap className="w-4 h-4 text-slate-600 shrink-0 mt-1" />
+            <ul className="space-y-1">
+              <li>
+                <b>Công thức quy ước ghi vở:</b> đơn <b>σ</b> · đôi <b>σ + π</b> · ba <b>σ + 2π</b>. Mũi tên <b>cho→nhận</b> chỉ hiện ở 2D.
+              </li>
+              <li>
+                Trong gốc acid có cộng hưởng (như <b>CO₃²⁻</b>, <b>NO₃⁻</b>, <b>SO₄²⁻</b>), vị trí nối đôi/cho–nhận mang tính quy ước.
+              </li>
+              <li>
+                <b>Liên kết ion:</b> lực hút tĩnh điện giữa cation và anion.
+              </li>
+            </ul>
           </div>
         </>
       )}
-    </div>
+    </Card>
   );
 }

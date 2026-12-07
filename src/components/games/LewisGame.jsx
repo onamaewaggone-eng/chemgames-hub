@@ -1557,6 +1557,7 @@ export default function LewisGame({
             <Tabs
               data-testid="lewis-viewmode-tabs"
               tone="light"
+              size="md"
               value={viewMode}
               onChange={(vmId) => {
                 setViewMode(vmId);
@@ -2141,7 +2142,7 @@ export default function LewisGame({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <div className="grid grid-cols-5 gap-1" data-testid="lone-electron-tools">
+                  <div className="grid grid-cols-3 gap-1.5" data-testid="lone-electron-tools">
                     {[
                       { id: 'select', label: 'Chọn', sym: <MousePointer2 className="w-4 h-4" /> },
                       { id: 'marquee', label: 'Khoanh', sym: <span className="text-sm font-bold leading-none">⬚</span>, testId: 'lewis-tool-marquee' },
@@ -2183,7 +2184,7 @@ export default function LewisGame({
                           }`}
                         >
                           {t.sym}
-                          <span className="text-xs mt-0.5 leading-tight text-center">{t.label}</span>
+                          <span className="text-xs mt-0.5 leading-tight text-center whitespace-nowrap">{t.label}</span>
                         </button>
                       );
                     })}
@@ -2600,7 +2601,7 @@ export default function LewisGame({
                     setHistory((h) => h.slice(0, -1));
                   }}
                   disabled={!history.length}
-                  className="bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+                  className="bg-white hover:bg-slate-50 disabled:bg-slate-100 disabled:hover:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-4 h-4" /> Hoàn tác
                 </button>
@@ -2609,7 +2610,7 @@ export default function LewisGame({
                   onClick={deleteSelected}
                   disabled={!selected}
                   title="Phím tắt: Delete hoặc Backspace"
-                  className="bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+                  className="bg-white hover:bg-slate-50 disabled:bg-slate-100 disabled:hover:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
                 >
                   <Trash2 className="w-4 h-4" /> Xóa chọn (Del)
                 </button>
@@ -2635,7 +2636,7 @@ export default function LewisGame({
                     setFeedback(null);
                   }}
                   disabled={!selectedEdge || (selectedEdge.type !== 'dative' && selectedEdge.type !== 'double_dative')}
-                  className="bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+                  className="bg-white hover:bg-slate-50 disabled:bg-slate-100 disabled:hover:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
                 >
                   <ArrowLeftRight className="w-4 h-4" /> Đổi chiều →
                 </button>
@@ -2649,32 +2650,34 @@ export default function LewisGame({
                     <RotateCcw className="w-4 h-4" /> Làm lại
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    pushHistory(nodes, edges);
-                    setNodes([]);
-                    setEdges([]);
-                    setSelected(null);
-                    setPendingFrom(null);
-                    setPlacePos(null);
-                    setFeedback(null);
-                  }}
-                  className="bg-white hover:bg-red-50 text-red-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 hover:border-red-200 cursor-pointer"
-                >
-                  Xóa hết
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className={`ml-auto font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl border cursor-pointer flex items-center gap-1.5 transition ${
-                    showHint
-                      ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                      : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
-                  }`}
-                >
-                  <HelpCircle className="w-4 h-4" /> Gợi ý
-                </button>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pushHistory(nodes, edges);
+                      setNodes([]);
+                      setEdges([]);
+                      setSelected(null);
+                      setPendingFrom(null);
+                      setPlacePos(null);
+                      setFeedback(null);
+                    }}
+                    className="bg-white hover:bg-red-50 text-red-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 hover:border-red-200 cursor-pointer"
+                  >
+                    Xóa hết
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowHint((h) => !h)}
+                    className={`font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl border cursor-pointer flex items-center gap-1.5 transition ${
+                      showHint
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+                    }`}
+                  >
+                    <HelpCircle className="w-4 h-4" /> Gợi ý
+                  </button>
+                </div>
               </div>
 
               {feedback && (
@@ -2740,7 +2743,7 @@ export default function LewisGame({
                   '3 chế độ đúng chuẩn SGK Hóa 10 KNTT: (1) Công thức electron, (2) Công thức Lewis (hiện gạch liên kết + chấm e tự do), (3) Công thức cấu tạo CTCT (chỉ hiện khung liên kết, tự ẩn e tự do).',
                   'Liên kết Ion (⚡): vẽ bằng 2 đường tia điện tĩnh điện đan xen kèm cực + / − (tuyệt đối không dùng nét đứt để tránh nhầm liên kết hydrogen). Với muối gốc acid (CaCO₃, Al₂(SO₄)₃...), nối tia điện ⚡ giữa cation kim loại và O⁻ của gốc acid.',
                   'Bài CO chuẩn SGK: vẽ 1 nối đôi (=) rồi chọn Cho–nhận (→) kéo từ O sang C (O→C); hệ thống chấm đúng cả dạng C=O + O→C lẫn :C⁻≡O⁺:.',
-                  'Lọc nhanh 53 chất không trùng lặp theo 4 nhóm: LK đơn (18), LK đôi & ba (8), LK cho–nhận (12), LK ion & Muối (15) kèm thẻ Tổng kết ghi vở ngoặc vuông ở cuối trang.',
+                  `Lọc nhanh ${filterCounts.all} chất không trùng lặp theo 4 nhóm: LK đơn (${filterCounts.single}), LK đôi & ba (${filterCounts.multiple}), LK cho–nhận (${filterCounts.dative}), LK ion & Muối (${filterCounts.ionic}) kèm thẻ Tổng kết ghi vở ngoặc vuông ở cuối trang.`,
                 ]}
               />
             </>
