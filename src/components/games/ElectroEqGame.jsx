@@ -141,6 +141,23 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   };
 
   const handleCheck = () => {
+    const isIncomplete =
+      (item.mode === 'lechatelier' && shiftPick === null) ||
+      (item.mode === 'acidbase' && (abQ1 === null || abQ2 === null)) ||
+      (item.mode === 'galvanic' && (!galAnode || !galCathode || !galFlow || !galEPin)) ||
+      (item.mode === 'electrolysis' && (!elCat || !elAn)) ||
+      (item.mode === 'complex' && (!cxCentral || !cxLigand || !cxGeom));
+
+    if (isIncomplete) {
+      playSound('wrong', soundEnabled);
+      setFeedback({
+        ok: false,
+        incomplete: true,
+        msg: 'Vui lòng chọn đầy đủ các phương án trả lời trước khi bấm Kiểm tra.',
+      });
+      return;
+    }
+
     let ok = false;
     if (item.mode === 'lechatelier') {
       ok = shiftPick === item.correctShift;
@@ -164,7 +181,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       }
       setFeedback({
         ok: true,
-        msg: alreadyScored ? 'Chính xác tuyệt đối! (Đã ghi nhận điểm bài này)' : 'Chính xác tuyệt đối! (+20 điểm)',
+        msg: alreadyScored ? '✓ Đúng — Chính xác tuyệt đối! (Đã ghi nhận điểm bài này)' : '✓ Đúng — Chính xác tuyệt đối! (+20 điểm)',
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -178,7 +195,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       setFeedback({
         ok: false,
         misconception,
-        msg: 'Có ít nhất 1 lựa chọn chưa đúng — kiểm tra lại hoặc bật Chế độ GV xem Gợi ý từng bước!',
+        msg: '✗ Sai — Có ít nhất 1 lựa chọn chưa đúng, hãy xem giải thích bên dưới!',
       });
     }
   };
@@ -532,21 +549,32 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
 
       {/* Thanh nút điều khiển chung cho Game 11 */}
       <div className="flex flex-wrap gap-2">
-        <button onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"><Check className="w-4 h-4" /> Kiểm tra</button>
-        <button onClick={resetLocal} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Làm lại</button>
-        <button onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"><Eye className="w-4 h-4" /> Đáp án mẫu</button>
-        <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">Bài tiếp <ArrowRight className="w-4 h-4" /></button>
+        <button type="button" data-testid="electro-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"><Check className="w-4 h-4" /> Nộp bài</button>
+        <button type="button" onClick={resetLocal} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Làm lại</button>
+        <button type="button" onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"><Eye className="w-4 h-4" /> Đáp án mẫu</button>
+        <button type="button" onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">Bài tiếp <ArrowRight className="w-4 h-4" /></button>
       </div>
 
       {feedback && (
-        <div className={`rounded-2xl p-4 border text-sm space-y-1.5 ${feedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
+        <div
+          data-testid="electro-feedback"
+          className={`rounded-2xl p-4 border text-sm space-y-1.5 ${
+            feedback.incomplete
+              ? 'bg-amber-50 border-amber-300 text-amber-900'
+              : feedback.ok
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-red-50 border-red-200 text-red-900'
+          }`}
+        >
           <div className="font-bold">{feedback.msg}</div>
-          {!feedback.ok && feedback.misconception && (
+          {!feedback.incomplete && !feedback.ok && feedback.misconception && (
             <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed">
               {feedback.misconception}
             </div>
           )}
-          {feedback.ok && <div className="text-xs"><b>Giải thích bản chất:</b> {item.coreExplanation}</div>}
+          {!feedback.incomplete && item.coreExplanation && (
+            <div className="text-xs"><b>Giải thích bản chất:</b> {item.coreExplanation}</div>
+          )}
         </div>
       )}
         </>

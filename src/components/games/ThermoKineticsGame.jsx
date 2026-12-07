@@ -72,14 +72,21 @@ export function evaluateThermoKineticsAnswer(item, payload) {
   if (!item) return { ok: false, msg: 'Không tìm thấy câu hỏi.' };
 
   if (item.mode === 'choice') {
+    if (!payload) {
+      return {
+        ok: false,
+        incomplete: true,
+        msg: 'Vui lòng chọn một phương án trả lời trước khi bấm Nộp bài.',
+      };
+    }
     const isCorrect = Boolean(payload?.isCorrect);
     const rightText = item.options?.[item.ans ?? 0] || '';
     if (isCorrect) {
-      return { ok: true, msg: 'Chính xác! Bạn đã nắm vững bản chất nhiệt động học / động học phản ứng.' };
+      return { ok: true, msg: '✓ Đúng — Bạn đã nắm vững bản chất nhiệt động học / động học phản ứng.' };
     }
     return {
       ok: false,
-      msg: `Chưa đúng! Đáp án chuẩn: ${rightText}.`,
+      msg: `✗ Sai — Đáp án chuẩn: ${rightText}.`,
     };
   }
 
@@ -602,10 +609,15 @@ export default function ThermoKineticsGame({
     setShowHint(false);
   };
 
+  const filterKey = useMemo(
+    () => `${modeFilter}_${filteredItems.map((it) => it.id).join('|')}`,
+    [modeFilter, filteredItems],
+  );
+
   useEffect(() => {
     setIdx(0);
     resetAttemptState();
-  }, [curriculumItems, modeFilter]);
+  }, [filterKey]);
 
   const safeIdx = filteredItems.length ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx] || null;
@@ -631,10 +643,21 @@ export default function ThermoKineticsGame({
   };
 
   const handleSelectChoice = (cIdx) => {
-    if (!item || pickedOptIdx !== null) return;
-    const picked = shuffledChoices[cIdx];
-    const res = evaluateThermoKineticsAnswer(item, picked);
+    if (!item || isFinalSubmitted) return;
     setPickedOptIdx(cIdx);
+    setSubmitState(null);
+    playSound('click', soundEnabled);
+  };
+
+  const handleSubmitChoice = () => {
+    if (!item) return;
+    if (pickedOptIdx === null) {
+      setSubmitState(evaluateThermoKineticsAnswer(item, null));
+      playSound('wrong', soundEnabled);
+      return;
+    }
+    const picked = shuffledChoices[pickedOptIdx];
+    const res = evaluateThermoKineticsAnswer(item, picked);
     setSubmitState(res);
     if (res.ok) {
       playSound('correct', soundEnabled);
@@ -869,19 +892,21 @@ export default function ThermoKineticsGame({
                   <div className="grid grid-cols-1 gap-2.5" data-testid="tk-choice-area">
                     {shuffledChoices.map((ch, cIdx) => {
                       const isPicked = pickedOptIdx === cIdx;
-                      let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-                      if (pickedOptIdx !== null) {
+                      let cls = isPicked
+                        ? 'bg-[#1B263B] border-[#1B263B] text-white'
+                        : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+                      if (isFinalSubmitted) {
                         cls = ch.isCorrect
                           ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
                           : isPicked
                             ? 'bg-red-50 border-red-400 text-red-900'
-                            : 'bg-slate-50 border-slate-200 text-slate-400';
+                            : 'bg-slate-50 border-slate-200 text-slate-500';
                       }
                       return (
                         <button
                           key={cIdx}
                           type="button"
-                          disabled={pickedOptIdx !== null}
+                          disabled={isFinalSubmitted}
                           onClick={() => handleSelectChoice(cIdx)}
                           className={`text-left px-4 py-3 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-start gap-2.5 cursor-pointer transition ${cls}`}
                         >
@@ -976,14 +1001,20 @@ export default function ThermoKineticsGame({
 
                 {/* Nút hành động */}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {item.mode !== 'choice' && !isFinalSubmitted && (
+                  {!isFinalSubmitted && (
                     <button
                       type="button"
                       data-testid="tk-check-btn"
-                      onClick={item.mode === 'true_false' ? handleSubmitTrueFalse : handleSubmitShort}
+                      onClick={
+                        item.mode === 'choice'
+                          ? handleSubmitChoice
+                          : item.mode === 'true_false'
+                            ? handleSubmitTrueFalse
+                            : handleSubmitShort
+                      }
                       className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
                     >
-                      <Check className="w-4 h-4" /> Kiểm tra
+                      <Check className="w-4 h-4" /> Nộp bài
                     </button>
                   )}
 

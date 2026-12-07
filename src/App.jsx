@@ -359,7 +359,13 @@ function AppShell({
   }, [activeGame, gradeFilter, lessonFilter, effectiveTeacherMode, lockedGradeNum, accessState.isLocked]);
 
   const wrongItemIds = useMemo(() => getWrongItemIds(studentProgress), [studentProgress]);
-  const wrongIdSet = useMemo(() => new Set(wrongItemIds), [wrongItemIds]);
+  const activeWrongFilterKey = wrongReviewMode ? wrongItemIds.join('|') : '';
+  const activeWrongIdSet = useMemo(
+    () => (activeWrongFilterKey ? new Set(activeWrongFilterKey.split('|')) : null),
+    [activeWrongFilterKey],
+  );
+  const streakRef = useRef(streak);
+  streakRef.current = streak;
   const earnedBadges = useMemo(
     () => computeChapterBadges(studentProgress.solvedIds, ALL_DATA, CURRICULUM_TREE),
     [studentProgress.solvedIds],
@@ -408,13 +414,13 @@ function AppShell({
           if (item.gameId !== g.id) return false;
           if (lockedGradeNum !== null) return item.grade === lockedGradeNum;
           if (gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
-          if (wrongReviewMode && !wrongIdSet.has(item.id)) return false;
+          if (wrongReviewMode && (!activeWrongIdSet || !activeWrongIdSet.has(item.id))) return false;
           return true;
         }),
       );
     });
     return map;
-  }, [allowedItems, gradeFilter, lockedGradeNum, wrongReviewMode, wrongIdSet]);
+  }, [allowedItems, gradeFilter, lockedGradeNum, wrongReviewMode, activeWrongIdSet]);
 
   const handleGradeChange = (g) => {
     if (lockedGradeNum !== null && g !== String(lockedGradeNum)) return;
@@ -507,96 +513,103 @@ function AppShell({
   }, [speedrun.phase, activeGame, buildFinishedSpeedrunState]);
 
   const handleScore = useCallback((pts, isCorrect, meta = null) => {
-    const rawId = meta?.id ? String(meta.id) : '';
-    const baseId = rawId.includes('::') ? rawId.split('::')[0] : rawId;
-    const matched = ALL_DATA.find(it => it.id === rawId) || ALL_DATA.find(it => it.id === baseId);
-    const resolvedGradeForProgress = matched?.grade ?? (gradeFilter !== 'all' ? Number(gradeFilter) : null);
-    let resolvedChapterLabel = '';
-    if (matched?.grade && matched?.chapterId) {
-      const ch = getChaptersByGrade(matched.grade).find(c => c.id === matched.chapterId);
-      resolvedChapterLabel = ch?.label || '';
-    }
-    const nextComboCount = isCorrect ? streak + 1 : 0;
+    try {
+      const safePts = Number.isFinite(Number(pts)) ? Number(pts) : 0;
+      const safeOk = Boolean(isCorrect);
+      const safeMeta = meta && typeof meta === 'object' ? meta : null;
+      const rawId = safeMeta?.id ? String(safeMeta.id) : '';
+      const baseId = rawId.includes('::') ? rawId.split('::')[0] : rawId;
+      const matched = ALL_DATA.find(it => it.id === rawId) || ALL_DATA.find(it => it.id === baseId);
+      const resolvedGradeForProgress = matched?.grade ?? (gradeFilter !== 'all' ? Number(gradeFilter) : null);
+      let resolvedChapterLabel = '';
+      if (matched?.grade && matched?.chapterId) {
+        const ch = getChaptersByGrade(matched.grade).find(c => c.id === matched.chapterId);
+        resolvedChapterLabel = ch?.label || '';
+      }
+      const nextComboCount = safeOk ? streakRef.current + 1 : 0;
 
-    setStudentProgress(prev => {
-      const next = recordStudentAttempt(prev, {
-        itemId: matched?.id || '',
-        isCorrect: Boolean(isCorrect),
-        grade: resolvedGradeForProgress,
-        chapterId: matched?.chapterId || '',
-        chapterLabel: resolvedChapterLabel,
-        comboCount: nextComboCount,
+      setStudentProgress(prev => {
+        const next = recordStudentAttempt(prev, {
+          itemId: matched?.id || '',
+          isCorrect: safeOk,
+          grade: resolvedGradeForProgress,
+          chapterId: matched?.chapterId || '',
+          chapterLabel: resolvedChapterLabel,
+          comboCount: nextComboCount,
+        });
+        return saveStudentProgress(next);
       });
-      return saveStudentProgress(next);
-    });
 
-    setSpeedrun(prev => {
-      if (prev.phase !== 'running') return prev;
-      const nowMs = Date.now();
-      const elapsedSinceLastSec = prev.lastAnswerMs > 0 ? (nowMs - prev.lastAnswerMs) / 1000 : 2;
-      const nextSpeedrunCombo = isCorrect ? prev.combo + 1 : 0;
-      const earnedPts = calcSpeedrunQuestionPoints({
-        isCorrect: Boolean(isCorrect),
-        nextStreak: nextSpeedrunCombo,
-        elapsedSinceLastSec,
-      });
-      return {
-        ...prev,
-        points: prev.points + earnedPts,
-        correctCount: prev.correctCount + (isCorrect ? 1 : 0),
-        totalCount: prev.totalCount + 1,
-        combo: nextSpeedrunCombo,
-        maxCombo: Math.max(prev.maxCombo, nextSpeedrunCombo),
-        lastAnswerMs: nowMs,
-      };
-    });
-
-    if (isCorrect) {
-      setTotalScore(s => s + pts);
-      setStreak(st => st + 1);
-    } else {
-      setStreak(0);
-      const resolvedGameId = matched?.gameId || activeGame || 'unknown';
-      const resolvedGameObj = GAMES.find(g => g.id === resolvedGameId);
-      const resolvedGameTitle = resolvedGameObj ? resolvedGameObj.title : 'ChemGames Hub';
-      const resolvedGrade = matched?.grade ?? (gradeFilter !== 'all' ? Number(gradeFilter) : null);
-
-      setSessionMistakes(prev =>
-        recordSessionMistake(prev, {
-          itemId: rawId || `${resolvedGameId}::${meta?.title || meta?.topic || 'item'}`,
-          gameId: resolvedGameId,
-          gameTitle: resolvedGameTitle,
-          grade: resolvedGrade,
-          topicName: meta?.topic || matched?.topicName || matched?.topic || resolvedGameTitle,
-          questionLabel: meta?.title || matched?.title || matched?.formula || rawId || 'Câu luyện tập',
-          misconception: meta?.misconception || matched?.misconception || '',
-          timestamp: Date.now(),
-        }),
-      );
-    }
-    setSessionProgress(prev => {
-      const qId = meta?.id ? String(meta.id) : null;
-      const topicLabel = meta?.topic || meta?.title || '';
-      if (qId) {
-        const existing = prev.byId[qId];
+      setSpeedrun(prev => {
+        if (prev.phase !== 'running') return prev;
+        const nowMs = Date.now();
+        const elapsedSinceLastSec = prev.lastAnswerMs > 0 ? (nowMs - prev.lastAnswerMs) / 1000 : 2;
+        const nextSpeedrunCombo = safeOk ? prev.combo + 1 : 0;
+        const earnedPts = calcSpeedrunQuestionPoints({
+          isCorrect: safeOk,
+          nextStreak: nextSpeedrunCombo,
+          elapsedSinceLastSec,
+        });
         return {
           ...prev,
-          byId: {
-            ...prev.byId,
-            [qId]: {
-              correct: existing ? (existing.correct || Boolean(isCorrect)) : Boolean(isCorrect),
-              hadError: existing ? (existing.hadError || !isCorrect) : !isCorrect,
-              topic: topicLabel || existing?.topic || '',
-            },
-          },
+          points: prev.points + earnedPts,
+          correctCount: prev.correctCount + (safeOk ? 1 : 0),
+          totalCount: prev.totalCount + 1,
+          combo: nextSpeedrunCombo,
+          maxCombo: Math.max(prev.maxCombo, nextSpeedrunCombo),
+          lastAnswerMs: nowMs,
         };
+      });
+
+      if (safeOk) {
+        setTotalScore(s => s + safePts);
+        setStreak(st => st + 1);
+      } else {
+        setStreak(0);
+        const resolvedGameId = matched?.gameId || activeGame || 'unknown';
+        const resolvedGameObj = GAMES.find(g => g.id === resolvedGameId);
+        const resolvedGameTitle = resolvedGameObj ? resolvedGameObj.title : 'ChemGames Hub';
+        const resolvedGrade = matched?.grade ?? (gradeFilter !== 'all' ? Number(gradeFilter) : null);
+
+        setSessionMistakes(prev =>
+          recordSessionMistake(prev, {
+            itemId: rawId || `${resolvedGameId}::${safeMeta?.title || safeMeta?.topic || 'item'}`,
+            gameId: resolvedGameId,
+            gameTitle: resolvedGameTitle,
+            grade: resolvedGrade,
+            topicName: safeMeta?.topic || matched?.topicName || matched?.topic || resolvedGameTitle,
+            questionLabel: safeMeta?.title || matched?.title || matched?.formula || rawId || 'Câu luyện tập',
+            misconception: safeMeta?.misconception || matched?.misconception || '',
+            timestamp: Date.now(),
+          }),
+        );
       }
-      return {
-        ...prev,
-        fallbackTotal: prev.fallbackTotal + 1,
-        fallbackCorrect: prev.fallbackCorrect + (isCorrect ? 1 : 0),
-      };
-    });
+      setSessionProgress(prev => {
+        const qId = safeMeta?.id ? String(safeMeta.id) : null;
+        const topicLabel = safeMeta?.topic || safeMeta?.title || '';
+        if (qId) {
+          const existing = prev.byId[qId];
+          return {
+            ...prev,
+            byId: {
+              ...prev.byId,
+              [qId]: {
+                correct: existing ? (existing.correct || safeOk) : safeOk,
+                hadError: existing ? (existing.hadError || !safeOk) : !safeOk,
+                topic: topicLabel || existing?.topic || '',
+              },
+            },
+          };
+        }
+        return {
+          ...prev,
+          fallbackTotal: prev.fallbackTotal + 1,
+          fallbackCorrect: prev.fallbackCorrect + (safeOk ? 1 : 0),
+        };
+      });
+    } catch {
+      /* Bảo vệ tuyệt đối không ném lỗi làm ngắt ngang handleSubmit/handleCheck ở game con */
+    }
   }, [activeGame, gradeFilter]);
 
   const sessionStats = useMemo(() => {

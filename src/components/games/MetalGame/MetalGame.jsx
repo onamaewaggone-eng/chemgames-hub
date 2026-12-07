@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   XCircle,
+  AlertTriangle,
   ArrowRight,
   RotateCcw,
   Filter,
@@ -72,6 +73,8 @@ export default function MetalGame({
   const [diffBucket, setDiffBucket] = useState('all');
   const [idx, setIdx] = useState(0);
   const [pickedOpt, setPickedOpt] = useState(null);
+  const [choiceSubmitted, setChoiceSubmitted] = useState(false);
+  const [choiceNotice, setChoiceNotice] = useState(null);
   const [orderPicked, setOrderPicked] = useState([]);
   const [orderFeedback, setOrderFeedback] = useState(null);
   const [localScore, setLocalScore] = useState(0);
@@ -120,14 +123,21 @@ export default function MetalGame({
 
   const resetQuestionState = () => {
     setPickedOpt(null);
+    setChoiceSubmitted(false);
+    setChoiceNotice(null);
     setOrderPicked([]);
     setOrderFeedback(null);
   };
 
+  const filterKey = useMemo(
+    () => `${topicFilter}_${modeFilter}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
+    [topicFilter, modeFilter, diffBucket, filteredItems],
+  );
+
   useEffect(() => {
     setIdx(0);
     resetQuestionState();
-  }, [topicFilter, modeFilter, diffBucket, sortedInputItems]);
+  }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
@@ -169,9 +179,22 @@ export default function MetalGame({
 
   /* ---------- XỬ LÝ TRẮC NGHIỆM / CHUỖI / NHẬN BIẾT ---------- */
   const handlePickOption = (optIdx) => {
-    if (pickedOpt !== null) return;
+    if (choiceSubmitted) return;
     setPickedOpt(optIdx);
-    const chosen = shuffledOptions[optIdx];
+    setChoiceNotice(null);
+    playSound('click', soundEnabled);
+  };
+
+  const handleSubmitChoice = () => {
+    if (choiceSubmitted) return;
+    if (pickedOpt === null) {
+      playSound('wrong', soundEnabled);
+      setChoiceNotice('Vui lòng chọn một phương án trước khi nộp bài!');
+      return;
+    }
+    setChoiceNotice(null);
+    setChoiceSubmitted(true);
+    const chosen = shuffledOptions[pickedOpt];
     if (chosen?.isCorrect) {
       playSound('correct', soundEnabled);
       awardPoints(15);
@@ -195,6 +218,7 @@ export default function MetalGame({
       playSound('wrong', soundEnabled);
       setOrderFeedback({
         ok: false,
+        incomplete: true,
         msg: `Hãy chọn đủ cả ${target.length} phần tử theo đúng thứ tự trước khi kiểm tra!`,
       });
       return;
@@ -206,23 +230,23 @@ export default function MetalGame({
       setOrderFeedback({
         ok: true,
         msg: already
-          ? `Chính xác! Thứ tự chuẩn: ${target.join(' → ')}. (Đã ghi nhận điểm câu này)`
-          : `Chính xác! Thứ tự chuẩn: ${target.join(' → ')}. (+20 điểm)`,
+          ? `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}. (Đã ghi nhận điểm câu này)`
+          : `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}. (+20 điểm)`,
       });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title });
       setOrderFeedback({
         ok: false,
-        msg: `Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Thử kiểm tra lại chiều biến thiên!`,
+        msg: `✗ Sai — Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Đáp án chuẩn: ${target.join(' → ')}.`,
       });
     }
   };
 
-  const isChoiceCorrect = Boolean(pickedOpt !== null && shuffledOptions[pickedOpt]?.isCorrect);
+  const isChoiceCorrect = Boolean(choiceSubmitted && pickedOpt !== null && shuffledOptions[pickedOpt]?.isCorrect);
   const showExplanation =
-    (item.mode !== 'order' && pickedOpt !== null) ||
-    (item.mode === 'order' && Boolean(orderFeedback?.ok));
+    (item.mode !== 'order' && choiceSubmitted) ||
+    (item.mode === 'order' && Boolean(orderFeedback && !orderFeedback.incomplete));
   const explanationIsOk = item.mode === 'order' ? Boolean(orderFeedback?.ok) : isChoiceCorrect;
 
   const correctOptionText = shuffledOptions.find((o) => o.isCorrect)?.text || '';
@@ -440,6 +464,7 @@ export default function MetalGame({
                   <button
                     key={tok}
                     type="button"
+                    data-testid={`metal-pool-${tok}`}
                     disabled={used || Boolean(orderFeedback?.ok)}
                     onClick={() => handleToggleOrderToken(tok)}
                     className={`px-4 py-2.5 rounded-xl border font-bold font-mono text-sm transition cursor-pointer ${
@@ -458,10 +483,11 @@ export default function MetalGame({
               <Button
                 variant="primary"
                 size="md"
+                data-testid="metal-submit-btn"
                 onClick={handleCheckOrder}
                 leftIcon={<Check className="w-4 h-4" />}
               >
-                Kiểm tra thứ tự
+                Nộp bài
               </Button>
               <Button
                 variant="secondary"
@@ -477,72 +503,106 @@ export default function MetalGame({
               </Button>
             </div>
 
-            {orderFeedback && (
+            {orderFeedback?.incomplete && (
               <div
-                className={`p-3.5 rounded-2xl border text-sm font-semibold flex items-start gap-2.5 ${
-                  orderFeedback.ok
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-red-50 border-red-200 text-red-800'
-                }`}
+                data-testid="metal-feedback"
+                className="p-3.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-sm font-semibold flex items-start gap-2.5"
               >
-                {orderFeedback.ok ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                ) : (
-                  <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                )}
+                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <span>{orderFeedback.msg}</span>
               </div>
             )}
           </div>
         ) : (
           /* CHẾ ĐỘ TRẮC NGHIỆM / CHUỖI CHUYỂN HÓA / NHẬN BIẾT */
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {shuffledOptions.map((opt, i) => {
-              const letter = ['A', 'B', 'C', 'D'][i];
-              const isPicked = pickedOpt === i;
-              const isRight = opt.isCorrect;
-              let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B] font-semibold';
-              if (pickedOpt !== null) {
-                cls = isRight
-                  ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold'
-                  : isPicked
-                  ? 'bg-red-50 border-red-300 text-red-900 font-bold'
-                  : 'bg-slate-50 border-slate-200 text-slate-500 font-normal';
-              }
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => handlePickOption(i)}
-                  className={`p-4 rounded-2xl border text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
-                >
-                  <span
-                    className={`w-7 h-7 rounded-xl text-xs font-bold font-mono flex items-center justify-center shrink-0 ${
-                      pickedOpt !== null && isRight
-                        ? 'bg-emerald-600 text-white'
-                        : pickedOpt !== null && isPicked
-                        ? 'bg-red-600 text-white'
-                        : 'bg-[#1B263B] text-white'
-                    }`}
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {shuffledOptions.map((opt, i) => {
+                const letter = ['A', 'B', 'C', 'D'][i];
+                const isPicked = pickedOpt === i;
+                const isRight = opt.isCorrect;
+                let cls = isPicked
+                  ? 'bg-slate-100 border-[#1B263B] text-[#1B263B] font-bold'
+                  : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B] font-semibold';
+                let badgeCls = isPicked ? 'bg-[#1B263B] text-white' : 'bg-slate-200 text-[#1B263B]';
+                if (choiceSubmitted) {
+                  cls = isRight
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold'
+                    : isPicked
+                      ? 'bg-red-50 border-red-300 text-red-900 font-bold'
+                      : 'bg-slate-50 border-slate-200 text-slate-500 font-normal';
+                  badgeCls = isRight
+                    ? 'bg-emerald-600 text-white'
+                    : isPicked
+                      ? 'bg-red-600 text-white'
+                      : 'bg-slate-200 text-slate-600';
+                }
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    data-testid={`metal-choice-${i}`}
+                    disabled={choiceSubmitted}
+                    onClick={() => handlePickOption(i)}
+                    className={`p-4 rounded-2xl border text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
                   >
-                    {letter}
-                  </span>
-                  <span className="text-sm sm:text-base leading-snug flex-1">{opt.text}</span>
-                  {pickedOpt !== null && isRight && (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  )}
-                  {pickedOpt !== null && isPicked && !isRight && (
-                    <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                  )}
-                </button>
-              );
-            })}
+                    <span
+                      className={`w-7 h-7 rounded-xl text-xs font-bold font-mono flex items-center justify-center shrink-0 ${badgeCls}`}
+                    >
+                      {letter}
+                    </span>
+                    <span className="text-sm sm:text-base leading-snug flex-1">{opt.text}</span>
+                    {choiceSubmitted && isRight && (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    )}
+                    {choiceSubmitted && isPicked && !isRight && (
+                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!choiceSubmitted && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  size="md"
+                  data-testid="metal-submit-btn"
+                  onClick={handleSubmitChoice}
+                  leftIcon={<Check className="w-4 h-4" />}
+                >
+                  Nộp bài
+                </Button>
+                {pickedOpt !== null && (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={resetQuestionState}
+                    leftIcon={<RotateCcw className="w-4 h-4" />}
+                  >
+                    Chọn lại
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {choiceNotice && (
+              <div
+                data-testid="metal-feedback"
+                className="p-3.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-sm font-semibold flex items-start gap-2.5"
+              >
+                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <span>{choiceNotice}</span>
+              </div>
+            )}
           </div>
         )}
 
         {/* Giải thích bản chất & Điều hướng */}
         {showExplanation && (
           <div
+            data-testid="metal-feedback"
             className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
               explanationIsOk
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
@@ -558,14 +618,11 @@ export default function MetalGame({
               <div className="space-y-1">
                 <div className="font-bold">
                   {item.mode === 'order' ? (
-                    <>
-                      Chính xác! Thứ tự chuẩn:{' '}
-                      <span className="font-mono">{item.answer.join(' → ')}</span>
-                    </>
+                    <span>{orderFeedback?.msg}</span>
                   ) : isChoiceCorrect ? (
-                    'Chính xác! (+15 điểm)'
+                    '✓ Đúng — Chính xác! (+15 điểm)'
                   ) : (
-                    <>Chưa đúng — Đáp án đúng: {correctOptionText}</>
+                    <>✗ Sai — Đáp án đúng: {correctOptionText}</>
                   )}
                 </div>
                 <div className="text-slate-800">

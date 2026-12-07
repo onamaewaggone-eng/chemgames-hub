@@ -253,10 +253,12 @@ export default function OrbitalGame({
     else if (tab === 'trend' && trendItems.length === 0 && aoItems.length > 0) setTab('ao');
   }, [tab, aoItems.length, trendItems.length]);
 
+  const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+
   useEffect(() => {
     setAoIdx(0);
     setTrendIdx(0);
-  }, [filteredItems]);
+  }, [filterKey]);
 
   // Tab A state
   const [boxes, setBoxes] = useState(createEmptyOrbitals);
@@ -289,6 +291,11 @@ export default function OrbitalGame({
     setAoFeedback(null);
     setShowTargetHint(false);
   }, [curAo?.id]);
+
+  useEffect(() => {
+    setSelectedOrder([]);
+    setTrendFeedback(null);
+  }, [curTrend?.id]);
 
   if (!items || !items.length) return <EmptyFilterState onReset={onResetFilter} />;
 
@@ -507,7 +514,8 @@ export default function OrbitalGame({
       playSound('wrong', soundEnabled);
       return setTrendFeedback({
         ok: false,
-        msg: 'Hãy chọn đủ tất cả các nguyên tố theo thứ tự tăng dần trước khi kiểm tra!',
+        incomplete: true,
+        msg: 'Hãy chọn đủ tất cả các nguyên tố theo thứ tự tăng dần trước khi nộp bài!',
       });
     }
     const isRight = curTrend.correctOrder.every((v, i) => selectedOrder[i] === v);
@@ -525,7 +533,7 @@ export default function OrbitalGame({
       }
       setTrendFeedback({
         ok: true,
-        msg: `Chính xác! Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+15 điểm)'}`,
+        msg: `✓ Đúng — Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+15 điểm)'}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -536,7 +544,7 @@ export default function OrbitalGame({
       });
       setTrendFeedback({
         ok: false,
-        msg: 'Thứ tự chưa chính xác — hãy bấm vào thẻ để sắp xếp lại hoặc xem gợi ý!',
+        msg: `✗ Sai — Đáp án đúng: ${curTrend.correctOrder.join(' < ')}.`,
       });
     }
   };
@@ -1264,13 +1272,15 @@ export default function OrbitalGame({
           {trendFeedback && (
             <div
               className={`rounded-2xl p-4 border text-sm ${
-                trendFeedback.ok
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-red-50 border-red-200 text-red-900'
+                trendFeedback.incomplete
+                  ? 'bg-amber-50 border-amber-300 text-amber-900'
+                  : trendFeedback.ok
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-red-50 border-red-200 text-red-900'
               }`}
             >
               <div className="font-bold">{trendFeedback.msg}</div>
-              {trendFeedback.ok && (
+              {!trendFeedback.incomplete && curTrend.coreExplanation && (
                 <div className="mt-1 text-xs">
                   <b>Giải thích bản chất:</b> {curTrend.coreExplanation}
                 </div>

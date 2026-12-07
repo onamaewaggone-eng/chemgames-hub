@@ -23,6 +23,7 @@ export function Button({
   rightIcon = null,
   className = '',
   disabled = false,
+  onClick,
   children,
   ...rest
 }) {
@@ -30,8 +31,9 @@ export function Button({
   const sizeCls = BUTTON_SIZES[size] || BUTTON_SIZES.sm;
   return (
     <button
-      type={type}
-      disabled={disabled}
+      type={type || 'button'}
+      disabled={Boolean(disabled)}
+      onClick={onClick}
       className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variantCls} ${sizeCls} ${className}`}
       {...rest}
     >

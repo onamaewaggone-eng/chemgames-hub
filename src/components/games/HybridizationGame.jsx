@@ -381,10 +381,16 @@ export default function HybridizationGame({
     setFeedback(null);
   };
 
+  const filterKey = useMemo(
+    () =>
+      `${Array.from(selectedSubs).sort().join(',')}_${shuffleSeed}_${filteredItems.map((it) => it.id).join('|')}`,
+    [selectedSubs, shuffleSeed, filteredItems],
+  );
+
   useEffect(() => {
     setIdx(0);
     resetInputs();
-  }, [selectedSubs, shuffleSeed, curriculumItems]);
+  }, [filterKey]);
 
   const dropdownSummary = useMemo(() => {
     if (selectedSubs.size === ALL_SUB_IDS.length) return `Tất cả (${filteredItems.length} bài)`;
@@ -450,6 +456,7 @@ export default function HybridizationGame({
       playSound('wrong', soundEnabled);
       return setFeedback({
         ok: false,
+        incomplete: true,
         msg: 'Máy đang trống! Hãy bấm chọn AO s (quả cầu xanh) và AO p (hình số 8 đỏ) để cho vào máy trước.',
       });
     }
@@ -496,6 +503,7 @@ export default function HybridizationGame({
       playSound('wrong', soundEnabled);
       return setFeedback({
         ok: false,
+        incomplete: true,
         msg: 'Hãy chọn đủ orbital của cả hai nguyên tử và loại liên kết (σ hoặc π) trước khi bấm Va chạm!',
       });
     }
@@ -553,6 +561,14 @@ export default function HybridizationGame({
   // --- Handlers: VSEPR ---
   const handleCheckVsepr = () => {
     if (!item) return;
+    if (!aHyb || !aGeom || !aBonds) {
+      playSound('wrong', soundEnabled);
+      return setFeedback({
+        ok: false,
+        incomplete: true,
+        msg: 'Hãy chọn đủ cả 3 ý (Trạng thái lai hóa, Hình học & góc liên kết, Tổng liên kết σ và π) trước khi kiểm tra!',
+      });
+    }
     if (aHyb === item.hyb && aGeom === item.geom && aBonds === item.bonds) {
       setVseprRevealed(true);
       setSp3CompareKey(null);
@@ -660,7 +676,11 @@ export default function HybridizationGame({
     if (!sbAnalysis.valid) return;
     if (!sbPredHyb || !sbPredGeom) {
       playSound('wrong', soundEnabled);
-      setSbResult({ ok: false, msg: 'Hãy chọn cả trạng thái lai hóa và dạng hình học phân tử trước khi kiểm tra!' });
+      setSbResult({
+        ok: false,
+        incomplete: true,
+        msg: 'Hãy chọn cả trạng thái lai hóa và dạng hình học phân tử trước khi kiểm tra!',
+      });
       return;
     }
     const hybOk = sbPredHyb === sbAnalysis.hybridization;
@@ -1081,19 +1101,23 @@ export default function HybridizationGame({
                 {sbResult && (
                   <div
                     className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-2.5 ${
-                      sbResult.ok
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : 'bg-red-50 border-red-200 text-red-900'
+                      sbResult.incomplete
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : sbResult.ok
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-red-50 border-red-200 text-red-900'
                     }`}
                   >
-                    {sbResult.ok ? (
+                    {sbResult.incomplete ? (
+                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    ) : sbResult.ok ? (
                       <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                     ) : (
                       <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     )}
                     <div className="space-y-1">
                       <div className="font-bold">{sbResult.msg}</div>
-                      {sbResult.ok && (
+                      {!sbResult.incomplete && (
                         <div className="text-xs">
                           <b>Góc liên kết &amp; giải thích:</b>{' '}
                           <span className="font-mono">{sbAnalysis.angle}</span> — {sbAnalysis.explanation} (Ví dụ:{' '}
@@ -2231,35 +2255,45 @@ export default function HybridizationGame({
                 <div className="space-y-2.5" data-testid="hyb-feedback-area">
                   <div
                     className={`rounded-2xl p-4 border text-sm flex items-start gap-2.5 ${
-                      feedback.ok
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : 'bg-red-50 border-red-200 text-red-900'
+                      feedback.incomplete
+                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        : feedback.ok
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-red-50 border-red-200 text-red-900'
                     }`}
                   >
-                    {feedback.ok ? (
+                    {feedback.incomplete ? (
+                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    ) : feedback.ok ? (
                       <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                     ) : (
                       <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     )}
                     <div className="space-y-1.5 flex-1">
-                      <div className="font-bold">{feedback.msg}</div>
-                      {feedback.ok && item.causalReason && (
+                      <div className="font-bold">
+                        {feedback.incomplete
+                          ? feedback.msg
+                          : feedback.ok
+                            ? `✓ Đúng — ${feedback.msg}`
+                            : `✗ Sai — ${feedback.msg}`}
+                      </div>
+                      {!feedback.incomplete && item.causalReason && (
                         <div
                           data-testid="hyb-causal-reason"
-                          className="text-xs bg-white/80 border border-emerald-200 rounded-xl px-3 py-2 text-slate-800 font-semibold"
+                          className="text-xs bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-semibold"
                         >
                           <b>Giải thích nhân quả:</b> {item.causalReason}
                         </div>
                       )}
-                      {feedback.ok && (
-                        <div className="text-xs leading-relaxed">
+                      {!feedback.incomplete && item.coreExplanation && (
+                        <div className="text-xs leading-relaxed bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
                           <b>Giải thích bản chất:</b> {item.coreExplanation}
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {!feedback.ok && item.misconception && (
+                  {!feedback.ok && !feedback.incomplete && item.misconception && (
                     <div
                       data-testid="hyb-misconception-box"
                       className="rounded-2xl p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-2.5"

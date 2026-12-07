@@ -328,6 +328,8 @@ export default function MoleGame({
   // State cho chế độ Trắc nghiệm
   const [pickedOpt, setPickedOpt] = useState(null);
   const [choiceMisconception, setChoiceMisconception] = useState(null);
+  const [choiceSubmitted, setChoiceSubmitted] = useState(false);
+  const [choiceNotice, setChoiceNotice] = useState(null);
 
   // State cho chế độ Điền đáp số
   const [typedAnswer, setTypedAnswer] = useState('');
@@ -376,6 +378,8 @@ export default function MoleGame({
   const resetQuestionState = () => {
     setPickedOpt(null);
     setChoiceMisconception(null);
+    setChoiceSubmitted(false);
+    setChoiceNotice(null);
     setTypedAnswer('');
     setInputFeedback(null);
     setStepInputs({});
@@ -385,10 +389,15 @@ export default function MoleGame({
     setShowSolutionBox(false);
   };
 
+  const filterKey = useMemo(
+    () => `${topicFilter}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
+    [topicFilter, diffBucket, filteredItems],
+  );
+
   useEffect(() => {
     setIdx(0);
     resetQuestionState();
-  }, [topicFilter, diffBucket, sortedInputItems]);
+  }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? idx % filteredItems.length : 0;
   const item = filteredItems[safeIdx];
@@ -419,10 +428,15 @@ export default function MoleGame({
 
   const handleCheckSandbox = () => {
     if (!sbProblem.valid) return;
+    if (!String(sbUserAnswer ?? '').trim()) {
+      playSound('wrong', soundEnabled);
+      setSbFeedback({ ok: false, incomplete: true, msg: 'Vui lòng nhập đáp số trước khi bấm Kiểm tra.' });
+      return;
+    }
     const val = parseNumericInput(sbUserAnswer);
     if (Number.isNaN(val)) {
       playSound('wrong', soundEnabled);
-      setSbFeedback({ ok: false, msg: 'Vui lòng nhập đáp số hợp lệ.' });
+      setSbFeedback({ ok: false, incomplete: true, msg: 'Vui lòng nhập đáp số hợp lệ.' });
       return;
     }
     if (Math.abs(val - sbProblem.expected) <= sbProblem.tolerance) {
@@ -464,9 +478,22 @@ export default function MoleGame({
 
   /* ---------- XỬ LÝ CHẾ ĐỘ 1: TRẮC NGHIỆM NHANH ---------- */
   const handlePickOption = (optIdx) => {
-    if (pickedOpt !== null) return;
+    if (choiceSubmitted) return;
     setPickedOpt(optIdx);
-    const chosen = shuffledOptions[optIdx];
+    setChoiceNotice(null);
+    playSound('click', soundEnabled);
+  };
+
+  const handleSubmitChoice = () => {
+    if (choiceSubmitted) return;
+    if (pickedOpt === null) {
+      playSound('wrong', soundEnabled);
+      setChoiceNotice('Vui lòng chọn một phương án trả lời trước khi bấm Nộp bài.');
+      return;
+    }
+    setChoiceNotice(null);
+    setChoiceSubmitted(true);
+    const chosen = shuffledOptions[pickedOpt];
     if (chosen?.isCorrect) {
       playSound('correct', soundEnabled);
       awardPoints(15);
@@ -483,11 +510,21 @@ export default function MoleGame({
 
   /* ---------- XỬ LÝ CHẾ ĐỘ 2: ĐIỀN ĐÁP SỐ ---------- */
   const handleCheckInput = () => {
+    if (!String(typedAnswer ?? '').trim()) {
+      playSound('wrong', soundEnabled);
+      setInputFeedback({
+        ok: false,
+        incomplete: true,
+        msg: 'Vui lòng nhập đáp số trước khi bấm Kiểm tra.',
+      });
+      return;
+    }
     const val = parseNumericInput(typedAnswer);
     if (Number.isNaN(val)) {
       playSound('wrong', soundEnabled);
       setInputFeedback({
         ok: false,
+        incomplete: true,
         msg: 'Vui lòng nhập một giá trị số hợp lệ (có thể dùng dấu phẩy "," hoặc dấu chấm ".").',
       });
       return;
@@ -924,27 +961,33 @@ export default function MoleGame({
                 const letter = ['A', 'B', 'C', 'D'][i];
                 const isPicked = pickedOpt === i;
                 const isRight = opt.isCorrect;
-                let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-                if (pickedOpt !== null) {
+                let cls = isPicked
+                  ? 'bg-[#1B263B] border-[#1B263B] text-white'
+                  : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+                if (choiceSubmitted) {
                   cls = isRight
                     ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
                     : isPicked
                     ? 'bg-red-50 border-red-400 text-red-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-400';
+                    : 'bg-slate-50 border-slate-200 text-slate-500';
                 }
                 return (
                   <button
                     key={i}
                     type="button"
+                    data-testid={`mole-choice-${i}`}
+                    disabled={choiceSubmitted}
                     onClick={() => handlePickOption(i)}
                     className={`p-4 rounded-2xl border-2 font-bold text-left transition flex items-center gap-3 cursor-pointer ${cls}`}
                   >
                     <span
                       className={`w-8 h-8 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
-                        pickedOpt !== null && isRight
+                        choiceSubmitted && isRight
                           ? 'bg-emerald-600 text-white'
-                          : pickedOpt !== null && isPicked
+                          : choiceSubmitted && isPicked
                           ? 'bg-red-500 text-white'
+                          : isPicked
+                          ? 'bg-white text-[#1B263B]'
                           : 'bg-[#1B263B] text-white'
                       }`}
                     >
@@ -955,9 +998,43 @@ export default function MoleGame({
                 );
               })}
             </div>
-            {pickedOpt !== null && choiceMisconception && (
-              <div className="p-3.5 rounded-xl border bg-red-50 border-red-200 text-red-800 text-xs sm:text-sm font-semibold">
-                {choiceMisconception}
+            {!choiceSubmitted && (
+              <div>
+                <button
+                  type="button"
+                  data-testid="mole-choice-submit-btn"
+                  onClick={handleSubmitChoice}
+                  className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm"
+                >
+                  <Check className="w-4 h-4" /> Nộp bài
+                </button>
+              </div>
+            )}
+            {choiceNotice && !choiceSubmitted && (
+              <div
+                data-testid="mole-choice-feedback"
+                className="p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-xs sm:text-sm font-bold"
+              >
+                {choiceNotice}
+              </div>
+            )}
+            {choiceSubmitted && pickedOpt !== null && (
+              <div
+                data-testid="mole-choice-feedback"
+                className={`p-3.5 rounded-xl border text-xs sm:text-sm font-bold space-y-1 ${
+                  shuffledOptions[pickedOpt]?.isCorrect
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-red-50 border-red-200 text-red-900'
+                }`}
+              >
+                <div>
+                  {shuffledOptions[pickedOpt]?.isCorrect
+                    ? `✓ Đúng — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}. (+15 điểm)`
+                    : `✗ Sai — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.`}
+                </div>
+                {choiceMisconception && (
+                  <div className="font-semibold text-red-800">{choiceMisconception}</div>
+                )}
               </div>
             )}
           </div>
@@ -998,9 +1075,11 @@ export default function MoleGame({
             {inputFeedback && (
               <div
                 className={`p-3.5 rounded-xl border text-sm font-semibold ${
-                  inputFeedback.ok
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-red-50 border-red-200 text-red-800'
+                  inputFeedback.incomplete
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : inputFeedback.ok
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : 'bg-red-50 border-red-200 text-red-800'
                 }`}
               >
                 {inputFeedback.msg}
@@ -1131,7 +1210,7 @@ export default function MoleGame({
         </div>
 
         {/* Hộp lời giải chi tiết */}
-        {(showSolutionBox || (effectiveMode === 'choice' && pickedOpt !== null)) && (
+        {(showSolutionBox || (effectiveMode === 'choice' && choiceSubmitted) || (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete)) && (
           <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2 text-sm text-amber-950">
             <div className="font-extrabold text-[#1B263B]">
               Đáp số chuẩn: <span className="text-[#E84A27]">{formatNumberVN(item.answer)} {item.unit}</span>

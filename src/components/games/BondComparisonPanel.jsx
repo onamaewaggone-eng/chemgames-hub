@@ -129,19 +129,24 @@ export default function BondComparisonPanel({
     if (currentQ.type === 'sort') {
       if (sortOrder.length !== currentQ.correctOrder.length) {
         playSound('wrong', soundEnabled);
-        setFeedback({ ok: false, msg: `Hãy chọn đủ cả ${currentQ.correctOrder.length} chất vào thứ tự trước khi kiểm tra!` });
+        setFeedback({
+          ok: false,
+          incomplete: true,
+          msg: `Hãy chọn đủ cả ${currentQ.correctOrder.length} chất vào thứ tự trước khi kiểm tra!`,
+        });
         return;
       }
       isCorrect = currentQ.correctOrder.every((val, i) => sortOrder[i] === val);
     } else {
       if (mcqChoice === null) {
         playSound('wrong', soundEnabled);
-        setFeedback({ ok: false, msg: 'Hãy chọn 1 đáp án trước khi kiểm tra!' });
+        setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn 1 đáp án trước khi kiểm tra!' });
         return;
       }
       isCorrect = mcqChoice === currentQ.ans;
     }
 
+    setShowProof(true);
     if (isCorrect) {
       playSound('correct', soundEnabled);
       const alreadySolved = solvedIds.has(currentQ.id);
@@ -150,12 +155,11 @@ export default function BondComparisonPanel({
         else setInternalSolvedIds(prev => new Set(prev).add(currentQ.id));
         if (onScore) onScore(15, true, { id: currentQ.id, topic: currentQ.tag || currentQ.metric, title: currentQ.tag });
       }
-      setShowProof(true);
       setFeedback({
         ok: true,
         msg: alreadySolved
-          ? `Chính xác! Xem bảng số liệu ${currentQ.metric} minh chứng bên dưới.`
-          : `Chính xác! (+15 điểm) Xem bảng số liệu ${currentQ.metric} minh chứng bên dưới.`,
+          ? `✓ Đúng — Chính xác! Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`
+          : `✓ Đúng — Chính xác! (+15 điểm) Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -164,8 +168,8 @@ export default function BondComparisonPanel({
         ok: false,
         showMisconception: Boolean(currentQ.misconception),
         msg: currentQ.type === 'sort'
-          ? 'Thứ tự chưa chính xác! Bạn có thể xếp lại, xem Gợi ý hoặc bấm "Xem đáp án & Minh chứng" để đối chiếu số liệu thực tế.'
-          : 'Chưa đúng! Hãy thử chọn lại, xem Gợi ý hoặc bấm "Xem đáp án & Minh chứng".',
+          ? '✗ Sai — Thứ tự chưa chính xác! Hãy đối chiếu đáp án chuẩn và giải thích chi tiết bên dưới.'
+          : '✗ Sai — Chưa đúng! Hãy đối chiếu đáp án đúng và giải thích chi tiết bên dưới.',
       });
     }
   };
@@ -209,6 +213,8 @@ export default function BondComparisonPanel({
             return (
               <button
                 key={t.id}
+                type="button"
+                data-testid={`bond-subtab-${t.id}`}
                 onClick={() => { setSubTab(t.id); playSound('click', soundEnabled); }}
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer transition ${
                   active
@@ -1312,23 +1318,36 @@ export default function BondComparisonPanel({
               <div className="grid grid-cols-1 gap-2.5">
                 {currentQ.options.map((opt, idx) => {
                   const isSel = mcqChoice === idx;
+                  const isSubmittedFinal = Boolean(feedback && !feedback.incomplete);
+                  const isRightOpt = idx === currentQ.ans;
                   const letter = ['A', 'B', 'C', 'D'][idx];
+                  let optCls = isSel
+                    ? 'bg-orange-50 border-[#E84A27] text-[#1B263B]'
+                    : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700';
+                  let badgeCls = isSel ? 'bg-[#E84A27] text-white' : 'bg-slate-100 text-slate-600';
+                  if (isSubmittedFinal) {
+                    optCls = isRightOpt
+                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                      : isSel
+                        ? 'bg-red-50 border-red-400 text-red-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-500';
+                    badgeCls = isRightOpt
+                      ? 'bg-emerald-600 text-white'
+                      : isSel
+                        ? 'bg-red-600 text-white'
+                        : 'bg-slate-200 text-slate-600';
+                  }
                   return (
                     <button
                       key={idx}
-                      onClick={() => { setMcqChoice(idx); setFeedback(null); playSound('click', soundEnabled); }}
-                      className={`w-full text-left p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-start gap-3 ${
-                        isSel
-                          ? 'bg-orange-50 border-[#E84A27] text-[#1B263B]'
-                          : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                      }`}
+                      type="button"
+                      onClick={() => { setMcqChoice(idx); setFeedback(null); setShowProof(false); playSound('click', soundEnabled); }}
+                      className={`w-full text-left p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-start gap-3 ${optCls}`}
                     >
-                      <span className={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${
-                        isSel ? 'bg-[#E84A27] text-white' : 'bg-slate-100 text-slate-600'
-                      }`}>
+                      <span className={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${badgeCls}`}>
                         {letter}
                       </span>
-                      <span className="text-sm font-semibold leading-relaxed pt-0.5">{opt}</span>
+                      <span className="text-sm font-semibold leading-relaxed pt-0.5 flex-1">{opt}</span>
                     </button>
                   );
                 })}
@@ -1338,26 +1357,31 @@ export default function BondComparisonPanel({
             {/* Thanh hành động */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
               <button
+                type="button"
+                data-testid="bond-practice-check-btn"
                 onClick={handleCheckPractice}
                 className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
               >
-                <Check className="w-4 h-4" /> Kiểm tra
+                <Check className="w-4 h-4" /> Nộp bài
               </button>
               {currentQ.type === 'sort' && (
                 <button
-                  onClick={() => { setSortOrder([]); setFeedback(null); playSound('click', soundEnabled); }}
+                  type="button"
+                  onClick={() => { setSortOrder([]); setFeedback(null); setShowProof(false); playSound('click', soundEnabled); }}
                   className="bg-white text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-4 h-4" /> Xếp lại
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => setShowProof(p => !p)}
                 className="bg-emerald-50 text-emerald-800 font-semibold px-3.5 py-2.5 rounded-xl border border-emerald-200 cursor-pointer flex items-center gap-1.5"
               >
                 <Eye className="w-4 h-4" /> {showProof ? 'Ẩn đáp án' : `Xem đáp án & ${currentQ.metric}`}
               </button>
               <button
+                type="button"
                 onClick={() => setShowHint(h => !h)}
                 className="ml-auto bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
               >
@@ -1365,15 +1389,25 @@ export default function BondComparisonPanel({
               </button>
             </div>
 
-            {/* Phản hồi Đúng / Sai */}
+            {/* Phản hồi Đúng / Sai / Nhắc chọn đáp án */}
             {feedback && (
-              <div className={`rounded-2xl p-3.5 border text-sm font-semibold flex flex-wrap items-center justify-between gap-2.5 ${feedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
+              <div
+                data-testid="bond-practice-feedback"
+                className={`rounded-2xl p-3.5 border text-sm font-semibold flex flex-wrap items-center justify-between gap-2.5 ${
+                  feedback.incomplete
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : feedback.ok
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : 'bg-red-50 border-red-200 text-red-800'
+                }`}
+              >
                 <div className="flex items-start gap-2.5">
                   {feedback.ok ? <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" /> : <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />}
                   <span>{feedback.msg}</span>
                 </div>
-                {!feedback.ok && !showProof && (
+                {!feedback.ok && !feedback.incomplete && !showProof && (
                   <button
+                    type="button"
                     onClick={() => setShowProof(true)}
                     className="bg-white text-red-700 border border-red-300 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 hover:bg-red-100"
                   >

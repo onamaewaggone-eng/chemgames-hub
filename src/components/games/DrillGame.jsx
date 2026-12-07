@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight } from '../Icons';
+import { ArrowRight, Check, RotateCcw } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
@@ -56,12 +56,19 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
 
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [incompleteNotice, setIncompleteNotice] = useState(null);
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(240);
 
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
-  useEffect(() => { setIdx(0); setPicked(null); }, [filterKey]);
+  useEffect(() => {
+    setIdx(0);
+    setPicked(null);
+    setSubmitted(false);
+    setIncompleteNotice(null);
+  }, [filterKey]);
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
@@ -72,12 +79,27 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(nextIdx);
     setPicked(null);
+    setSubmitted(false);
+    setIncompleteNotice(null);
   };
 
   const handlePick = (optIdx) => {
-    if (picked !== null) return;
+    if (submitted) return;
     setPicked(optIdx);
-    if (optIdx === item.ans) {
+    setIncompleteNotice(null);
+    playSound('click', soundEnabled);
+  };
+
+  const handleSubmit = () => {
+    if (!item || submitted) return;
+    if (picked === null) {
+      playSound('wrong', soundEnabled);
+      setIncompleteNotice('Vui lòng chọn một phương án trả lời trước khi bấm Nộp bài.');
+      return;
+    }
+    setIncompleteNotice(null);
+    setSubmitted(true);
+    if (picked === item.ans) {
       playSound('correct', soundEnabled);
       if (!scoredIds.has(item.id)) {
         setScoredIds(prev => new Set(prev).add(item.id));
@@ -86,7 +108,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
       }
     } else {
       playSound('wrong', soundEnabled);
-      const misconception = detectDrillMisconception(item, optIdx);
+      const misconception = detectDrillMisconception(item, picked);
       onScore(0, false, { id: item.id, topic: item.topic || item.title, title: item.title, misconception });
     }
   };
@@ -137,22 +159,33 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             const letter = ['A', 'B', 'C', 'D'][i];
             const isPicked = picked === i;
             const isRight = i === item.ans;
-            let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-            if (picked !== null) {
+            let cls = isPicked
+              ? 'bg-[#1B263B] border-[#1B263B] text-white'
+              : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+            if (submitted) {
               cls = isRight
                 ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
                 : isPicked
                 ? 'bg-red-50 border-red-400 text-red-900'
-                : 'bg-slate-50 border-slate-200 text-slate-400';
+                : 'bg-slate-50 border-slate-200 text-slate-500';
             }
             return (
               <button
                 key={i}
+                type="button"
+                data-testid={`drill-choice-${i}`}
+                disabled={submitted}
                 onClick={() => handlePick(i)}
                 className={`p-4 rounded-2xl border-2 font-bold text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
               >
                 <span className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
-                  picked !== null && isRight ? 'bg-emerald-600 text-white' : picked !== null && isPicked ? 'bg-red-500 text-white' : 'bg-[#1B263B] text-white'
+                  submitted && isRight
+                    ? 'bg-emerald-600 text-white'
+                    : submitted && isPicked
+                    ? 'bg-red-500 text-white'
+                    : isPicked
+                    ? 'bg-white text-[#1B263B]'
+                    : 'bg-[#1B263B] text-white'
                 }`}>{letter}</span>
                 <span className="text-sm sm:text-base leading-snug">{opt}</span>
               </button>
@@ -160,22 +193,61 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           })}
         </div>
 
-        {picked !== null && (
-          <div className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            picked === item.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-amber-50 border-amber-200 text-amber-950'
-          }`}>
+        <div className="flex flex-wrap items-center gap-2">
+          {!submitted && (
+            <button
+              type="button"
+              data-testid="drill-submit-btn"
+              onClick={handleSubmit}
+              className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+            >
+              <Check className="w-4 h-4" /> Nộp bài
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="drill-reset-btn"
+            onClick={() => {
+              setPicked(null);
+              setSubmitted(false);
+              setIncompleteNotice(null);
+              playSound('click', soundEnabled);
+            }}
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Làm lại
+          </button>
+        </div>
+
+        {incompleteNotice && !submitted && (
+          <div
+            data-testid="drill-feedback"
+            className="rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-900 text-sm font-bold"
+          >
+            {incompleteNotice}
+          </div>
+        )}
+
+        {submitted && picked !== null && (
+          <div
+            data-testid="drill-feedback"
+            className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              picked === item.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-red-50 border-red-200 text-red-950'
+            }`}
+          >
             <div className="text-sm space-y-1">
               <div className="font-extrabold">
-                {picked === item.ans ? '✓ Chính xác! (+15 điểm)' : `✗ Chưa đúng — Đáp án đúng là ${['A', 'B', 'C', 'D'][item.ans]}.`}
+                {picked === item.ans ? '✓ Đúng — Chính xác! (+15 điểm)' : `✗ Sai — Đáp án đúng là ${['A', 'B', 'C', 'D'][item.ans]}.`}
               </div>
               {picked !== item.ans && detectDrillMisconception(item, picked) && (
-                <div className="bg-red-50 border border-red-200 text-red-900 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed my-1">
+                <div className="bg-white/80 border border-red-200 text-red-900 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed my-1">
                   {detectDrillMisconception(item, picked)}
                 </div>
               )}
               <div><b>Giải thích bản chất:</b> {item.coreExplanation}</div>
             </div>
             <button
+              type="button"
               onClick={() => jump((safeIdx + 1) % filteredItems.length)}
               className="bg-[#E84A27] text-white font-bold text-xs px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5"
             >

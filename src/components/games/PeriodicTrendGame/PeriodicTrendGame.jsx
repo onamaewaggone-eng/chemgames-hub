@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Check, ArrowRight, RotateCcw, Filter, Sparkles, Eye, CheckCircle2, X, Zap, BookOpen,
+  Check, ArrowRight, RotateCcw, Filter, Sparkles, Eye, CheckCircle2, XCircle, AlertTriangle, X, Zap, BookOpen,
 } from '../../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import CurriculumFilterBar, { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
@@ -136,6 +136,7 @@ export default function PeriodicTrendGame({
 
   // Pha 2: Chốt thứ tự so sánh
   const [orderPicked, setOrderPicked] = useState([]);
+  const [orderNotice, setOrderNotice] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitOk, setSubmitOk] = useState(false);
   const [trendMisconception, setTrendMisconception] = useState(null);
@@ -174,16 +175,22 @@ export default function PeriodicTrendGame({
     setPlacedMap({});
     setCellWarning(null);
     setOrderPicked([]);
+    setOrderNotice(null);
     setSubmitted(false);
     setSubmitOk(false);
     setTrendMisconception(null);
     setXrayFlags(defaultMetricsForItem(targetItem));
   };
 
+  const filterKey = useMemo(
+    () => `${topicFilter}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
+    [topicFilter, diffBucket, filteredItems],
+  );
+
   useEffect(() => {
     setIdx(0);
     resetForItem(filteredItems[0]);
-  }, [topicFilter, diffBucket, sortedItems]);
+  }, [filterKey]);
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
   if (!item) {
@@ -217,6 +224,7 @@ export default function PeriodicTrendGame({
       setPlacedMap((prev) => ({ ...prev, [symbol]: true }));
       setSelectedCard(null);
       setCellWarning(null);
+      setOrderNotice(null);
     } else {
       playSound('wrong', soundEnabled);
       setCellWarning(
@@ -231,6 +239,7 @@ export default function PeriodicTrendGame({
     setPlacedMap(all);
     setSelectedCard(null);
     setCellWarning(null);
+    setOrderNotice(null);
     playSound('snap', soundEnabled);
   };
 
@@ -238,6 +247,7 @@ export default function PeriodicTrendGame({
   const handleToggleOrder = (sym) => {
     if (submitted && submitOk) return;
     setSubmitted(false);
+    setOrderNotice(null);
     setTrendMisconception(null);
     setOrderPicked((prev) => (prev.includes(sym) ? prev.filter((s) => s !== sym) : [...prev, sym]));
     playSound('click', soundEnabled);
@@ -245,12 +255,18 @@ export default function PeriodicTrendGame({
 
   const handleSubmitOrder = () => {
     const target = item.answer || [];
+    if (!allPlaced) {
+      playSound('wrong', soundEnabled);
+      setOrderNotice('Hãy hoàn thành Pha 1 (xếp các nguyên tố lên lưới BTH hoặc bấm "Xếp nhanh vị trí") trước khi nộp bài!');
+      return;
+    }
     if (orderPicked.length !== target.length) {
       playSound('wrong', soundEnabled);
-      setCellWarning(`Hãy chọn đủ cả ${target.length} nguyên tố vào thanh thứ tự trước khi nộp bài!`);
+      setOrderNotice(`Hãy chọn đủ cả ${target.length} nguyên tố vào thanh thứ tự trước khi nộp bài!`);
       return;
     }
     setCellWarning(null);
+    setOrderNotice(null);
     const ok = target.every((sym, i) => orderPicked[i] === sym);
     setSubmitted(true);
     setSubmitOk(ok);
@@ -376,6 +392,15 @@ export default function PeriodicTrendGame({
   };
 
   const handleSubmitSandboxOrder = () => {
+    if (sbOrderPicked.length < sbComparableElements.length) {
+      playSound('wrong', soundEnabled);
+      setSbResult({
+        ok: false,
+        incomplete: true,
+        feedback: `Hãy chọn đủ ${sbComparableElements.length} nguyên tố vào thanh thứ tự trước khi nộp bài!`,
+      });
+      return;
+    }
     const res = validatePeriodicOrder(sbElements, sbProperty, sbDirection, sbOrderPicked);
     setSbResult(res);
     if (res.ok) {
@@ -777,19 +802,29 @@ export default function PeriodicTrendGame({
             </div>
 
             {sbResult && (
-              <div className={`rounded-2xl p-4 border space-y-2 text-xs sm:text-sm ${sbResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-red-50 border-red-200 text-red-900'}`}>
+              <div
+                className={`rounded-2xl p-4 border space-y-2 text-xs sm:text-sm ${
+                  sbResult.incomplete
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : sbResult.ok
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                      : 'bg-red-50 border-red-200 text-red-900'
+                }`}
+              >
                 <div className="font-extrabold">{sbResult.feedback}</div>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {sbElements.map((sym) => {
-                    const el = getPeriodicElement(sym);
-                    if (!el) return null;
-                    return (
-                      <span key={sym} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#1B263B]">
-                        {el.symbol} (Z={el.Z}): χ={el.electronegativity ?? '—'} · R={el.atomicRadius}pm · {el.character}
-                      </span>
-                    );
-                  })}
-                </div>
+                {!sbResult.incomplete && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {sbElements.map((sym) => {
+                      const el = getPeriodicElement(sym);
+                      if (!el) return null;
+                      return (
+                        <span key={sym} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#1B263B]">
+                          {el.symbol} (Z={el.Z}): χ={el.electronegativity ?? '—'} · R={el.atomicRadius}pm · {el.character}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -912,7 +947,9 @@ export default function PeriodicTrendGame({
         </div>
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">{item.title}</div>
+          {submitted && (
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">{item.title}</div>
+          )}
           <h3 className="text-base sm:text-xl font-extrabold text-[#1B263B] leading-snug">{item.question}</h3>
         </div>
 
@@ -926,6 +963,7 @@ export default function PeriodicTrendGame({
             {!allPlaced && (
               <button
                 type="button"
+                data-testid="pt-quick-place-btn"
                 onClick={handleQuickPlaceAll}
                 className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold cursor-pointer flex items-center gap-1"
                 title="Tự động xếp nhanh các nguyên tố vào đúng vị trí"
@@ -1159,17 +1197,17 @@ export default function PeriodicTrendGame({
         </div>
 
         {/* PHA 2: CHỐT THỨ TỰ SO SÁNH */}
-        <div className={`space-y-3 pt-2 border-t border-slate-100 ${allPlaced ? '' : 'opacity-60 pointer-events-none'}`}>
+        <div className="space-y-3 pt-2 border-t border-slate-100">
           <div className="text-xs sm:text-sm font-extrabold text-[#1B263B] flex items-center gap-1.5">
             <span className="w-6 h-6 rounded-full bg-[#1B263B] text-white text-xs font-black inline-flex items-center justify-center">2</span>
             <span>
-              Pha 2: Chốt thứ tự {item.direction === 'asc' ? 'TĂNG DẦN' : 'GIẢM DẦN'} ({allPlaced ? 'bấm lần lượt các nguyên tố bên dưới' : 'hoàn thành Pha 1 để mở khóa'})
+              Pha 2: Chốt thứ tự {item.direction === 'asc' ? 'TĂNG DẦN' : 'GIẢM DẦN'} ({allPlaced ? 'bấm lần lượt các nguyên tố bên dưới' : 'hoàn thành Pha 1 hoặc bấm Xếp nhanh vị trí để mở khóa'})
             </span>
           </div>
 
-          <div className="min-h-[54px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
+          <div className={`min-h-[54px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2 ${allPlaced ? '' : 'opacity-65'}`}>
             {orderPicked.length === 0 ? (
-              <span className="text-xs text-slate-400 px-2">
+              <span className="text-xs text-slate-500 px-2">
                 Chọn lần lượt {(item.elements || []).length} nguyên tố theo chiều {item.direction === 'asc' ? 'tăng dần' : 'giảm dần'}...
               </span>
             ) : (
@@ -1198,7 +1236,7 @@ export default function PeriodicTrendGame({
             {orderPicked.length > 0 && !(submitted && submitOk) && (
               <button
                 type="button"
-                onClick={() => { setOrderPicked([]); setSubmitted(false); }}
+                onClick={() => { setOrderPicked([]); setSubmitted(false); setOrderNotice(null); }}
                 className="ml-auto p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
                 title="Xóa hết thứ tự"
               >
@@ -1207,7 +1245,7 @@ export default function PeriodicTrendGame({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className={`flex flex-wrap gap-2 ${allPlaced ? '' : 'opacity-60 pointer-events-none'}`}>
             {(item.elements || []).map((sym) => {
               const el = PERIODIC_ELEMENTS[sym];
               const used = orderPicked.includes(sym);
@@ -1215,7 +1253,8 @@ export default function PeriodicTrendGame({
                 <button
                   key={sym}
                   type="button"
-                  disabled={used || (submitted && submitOk)}
+                  data-testid={`pt-pool-${sym}`}
+                  disabled={used || (submitted && submitOk) || !allPlaced}
                   onClick={() => handleToggleOrder(sym)}
                   className={`px-4 py-2.5 rounded-xl border-2 font-extrabold text-sm transition cursor-pointer ${
                     used
@@ -1237,6 +1276,7 @@ export default function PeriodicTrendGame({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              data-testid="pt-submit-btn"
               onClick={handleSubmitOrder}
               className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
@@ -1244,30 +1284,45 @@ export default function PeriodicTrendGame({
             </button>
             <button
               type="button"
-              onClick={() => { setOrderPicked([]); setSubmitted(false); setSubmitOk(false); setTrendMisconception(null); playSound('click', soundEnabled); }}
+              onClick={() => { setOrderPicked([]); setOrderNotice(null); setSubmitted(false); setSubmitOk(false); setTrendMisconception(null); playSound('click', soundEnabled); }}
               className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Chọn lại thứ tự
             </button>
           </div>
+
+          {orderNotice && (
+            <div
+              data-testid="pt-order-notice"
+              className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold flex items-start gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>{orderNotice}</span>
+            </div>
+          )}
         </div>
 
         {/* Kết quả & Tư duy nhân quả gốc rễ */}
         {submitted && (
           <div
+            data-testid="pt-feedback"
             className={`rounded-2xl p-4 border space-y-2 ${
               submitOk
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                : 'bg-amber-50 border-amber-200 text-amber-950'
+                : 'bg-red-50 border-red-200 text-red-900'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-extrabold text-sm flex items-center gap-1.5">
-                {submitOk && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                {submitOk ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+                )}
                 <span>
                   {submitOk
-                    ? `Chính xác tuyệt đối! (+25 điểm) — Đáp án: ${item.answer.join(` ${compareSign} `)}`
-                    : `Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`}
+                    ? `✓ Đúng — Chính xác tuyệt đối! (+25 điểm) — Đáp án: ${item.answer.join(` ${compareSign} `)}`
+                    : `✗ Sai — Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`}
                 </span>
               </div>
               <button
@@ -1280,11 +1335,13 @@ export default function PeriodicTrendGame({
             </div>
             <div className="text-xs sm:text-sm leading-relaxed">
               {!submitOk && trendMisconception && (
-                <div className="mb-2 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-900 font-bold">
+                <div className="mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-bold">
                   {trendMisconception.msg}
                 </div>
               )}
-              <b>Tư duy nhân quả gốc rễ:</b> {item.coreExplanation}
+              <div className="bg-white/85 border border-slate-200 rounded-xl p-3 text-slate-800">
+                <b>Tư duy nhân quả gốc rễ:</b> {item.coreExplanation}
+              </div>
             </div>
           </div>
         )}

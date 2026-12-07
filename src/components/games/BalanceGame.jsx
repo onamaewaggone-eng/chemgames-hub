@@ -970,7 +970,20 @@ export default function BalanceGame({
                     ) : (
                       <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                     )}
-                    <span>{status.msg}</span>
+                    <div className="space-y-1.5 flex-1">
+                      <div>
+                        {status.type === 'ok'
+                          ? `✓ Đúng — ${status.msg}`
+                          : status.type === 'err'
+                            ? `✗ Sai — ${status.msg}`
+                            : status.msg}
+                      </div>
+                      {(status.type === 'ok' || status.type === 'err') && eq.coreExplanation && (
+                        <div className="text-xs font-normal bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
+                          <b>Giải thích bản chất:</b> {eq.coreExplanation}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
                 {showHint && (

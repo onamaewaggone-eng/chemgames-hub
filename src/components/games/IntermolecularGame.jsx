@@ -10,6 +10,7 @@ import {
   Lightbulb,
   AlertTriangle,
   CheckCircle2,
+  XCircle,
   Flame,
   Zap,
 } from '../Icons';
@@ -113,13 +114,15 @@ export function evaluateIntermolecularAnswer(item, payload) {
 
   if (item.mode === 'choice') {
     const pickedOpt = payload?.chosen;
-    if (!pickedOpt) return { ok: false, incomplete: true, msg: 'Vui lòng chọn một phương án.' };
+    if (!pickedOpt) {
+      return { ok: false, incomplete: true, msg: 'Vui lòng chọn một phương án trước khi nộp bài.' };
+    }
     if (pickedOpt.isCorrect) {
       return { ok: true, msg: 'Chính xác! Bạn đã nắm vững bản chất tương tác phân tử.' };
     }
     return {
       ok: false,
-      msg: item.misconception || 'Chưa chính xác — hãy xem lại gợi ý và giải thích bên dưới.',
+      msg: item.misconception || 'Chưa chính xác — hãy xem lại đáp án đúng và giải thích bên dưới.',
     };
   }
 
@@ -937,10 +940,15 @@ export default function IntermolecularGame({
     setShowHint(false);
   };
 
+  const filterKey = useMemo(
+    () => `${modeFilter}_${filteredItems.map((it) => it.id).join('|')}`,
+    [modeFilter, filteredItems],
+  );
+
   useEffect(() => {
     setIdx(0);
     resetAttemptState();
-  }, [modeFilter, curriculumItems]);
+  }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
@@ -991,11 +999,21 @@ export default function IntermolecularGame({
   };
 
   const handlePickChoice = (cIdx) => {
-    if (!item || pickedOptIdx !== null) return;
+    if (!item || isFinalSubmitted) return;
     setPickedOptIdx(cIdx);
-    const chosen = shuffledChoices[cIdx];
+    setSubmitState(null);
+    playSound('click', soundEnabled);
+  };
+
+  const handleSubmitChoice = () => {
+    if (!item) return;
+    const chosen = pickedOptIdx !== null ? shuffledChoices[pickedOptIdx] : null;
     const res = evaluateIntermolecularAnswer(item, { chosen });
     setSubmitState(res);
+    if (res.incomplete) {
+      playSound('wrong', soundEnabled);
+      return;
+    }
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 15);
@@ -1221,7 +1239,9 @@ export default function IntermolecularGame({
                 </div>
 
                 <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  <div className="text-xs font-extrabold text-slate-500">{item.title}</div>
+                  {(item.mode !== 'order' || isFinalSubmitted) && (
+                    <div className="text-xs font-extrabold text-slate-500">{item.title}</div>
+                  )}
                   <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-relaxed">
                     {item.question}
                   </h3>
@@ -1232,25 +1252,36 @@ export default function IntermolecularGame({
                   <div className="space-y-3" data-testid="inter-order-area">
                     <div className="min-h-[54px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
                       {orderPicked.length === 0 ? (
-                        <span className="text-xs font-semibold text-slate-400">
+                        <span className="text-xs font-semibold text-slate-500">
                           Bấm lần lượt các chất bên dưới theo chiều TĂNG DẦN (&lt;) — bấm lại thẻ đã chọn để gỡ ra...
                         </span>
                       ) : (
-                        orderPicked.map((sym, i) => (
-                          <React.Fragment key={sym}>
-                            <button
-                              type="button"
-                              disabled={isFinalSubmitted}
-                              onClick={() => setOrderPicked((p) => p.filter((x) => x !== sym))}
-                              className="px-3.5 py-2 rounded-xl bg-[#1B263B] text-white text-sm font-black cursor-pointer"
-                            >
-                              {sym}
-                            </button>
-                            {i < orderPicked.length - 1 && (
-                              <span className="font-black text-[#E84A27] text-base">&lt;</span>
-                            )}
-                          </React.Fragment>
-                        ))
+                        orderPicked.map((sym, i) => {
+                          const posOk = isFinalSubmitted && item.answer?.[i] === sym;
+                          const chipCls = isFinalSubmitted
+                            ? posOk
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-red-600 text-white'
+                            : 'bg-[#1B263B] text-white';
+                          return (
+                            <React.Fragment key={sym}>
+                              <button
+                                type="button"
+                                disabled={isFinalSubmitted}
+                                onClick={() => {
+                                  setOrderPicked((p) => p.filter((x) => x !== sym));
+                                  setSubmitState(null);
+                                }}
+                                className={`px-3.5 py-2 rounded-xl text-sm font-black cursor-pointer ${chipCls}`}
+                              >
+                                {sym}
+                              </button>
+                              {i < orderPicked.length - 1 && (
+                                <span className="font-black text-[#E84A27] text-base">&lt;</span>
+                              )}
+                            </React.Fragment>
+                          );
+                        })
                       )}
                     </div>
 
@@ -1287,27 +1318,41 @@ export default function IntermolecularGame({
                   <div className="grid grid-cols-1 gap-2.5" data-testid="inter-choice-area">
                     {shuffledChoices.map((ch, cIdx) => {
                       const isPicked = pickedOptIdx === cIdx;
-                      let cls = 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-                      if (pickedOptIdx !== null) {
+                      let cls = isPicked
+                        ? 'bg-[#1B263B]/5 border-[#1B263B] text-[#1B263B]'
+                        : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+                      let badgeCls = isPicked ? 'bg-[#1B263B] text-white' : 'bg-slate-200 text-[#1B263B]';
+                      if (isFinalSubmitted) {
                         cls = ch.isCorrect
                           ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
                           : isPicked
                             ? 'bg-red-50 border-red-400 text-red-900'
-                            : 'bg-slate-50 border-slate-200 text-slate-400';
+                            : 'bg-slate-50 border-slate-200 text-slate-500';
+                        badgeCls = ch.isCorrect
+                          ? 'bg-emerald-600 text-white'
+                          : isPicked
+                            ? 'bg-red-600 text-white'
+                            : 'bg-slate-200 text-slate-600';
                       }
                       return (
                         <button
                           key={cIdx}
                           type="button"
-                          disabled={pickedOptIdx !== null}
+                          disabled={isFinalSubmitted}
                           data-testid={`inter-choice-${cIdx}`}
                           onClick={() => handlePickChoice(cIdx)}
                           className={`p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-bold flex items-start gap-3 transition cursor-pointer ${cls}`}
                         >
-                          <span className="w-7 h-7 rounded-lg bg-[#1B263B] text-white text-xs font-black flex items-center justify-center shrink-0">
+                          <span className={`w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${badgeCls}`}>
                             {['A', 'B', 'C', 'D'][cIdx]}
                           </span>
-                          <span className="leading-relaxed">{ch.text}</span>
+                          <span className="leading-relaxed flex-1">{ch.text}</span>
+                          {isFinalSubmitted && ch.isCorrect && (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                          )}
+                          {isFinalSubmitted && isPicked && !ch.isCorrect && (
+                            <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                          )}
                         </button>
                       );
                     })}
@@ -1404,20 +1449,22 @@ export default function IntermolecularGame({
 
                 {/* Thanh nút hành động chung */}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {item.mode !== 'choice' && !isFinalSubmitted && (
+                  {!isFinalSubmitted && (
                     <button
                       type="button"
                       data-testid="inter-check-btn"
                       onClick={
                         item.mode === 'order'
                           ? handleSubmitOrder
-                          : item.mode === 'true_false'
-                            ? handleSubmitTrueFalse
-                            : handleSubmitShort
+                          : item.mode === 'choice'
+                            ? handleSubmitChoice
+                            : item.mode === 'true_false'
+                              ? handleSubmitTrueFalse
+                              : handleSubmitShort
                       }
                       className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
                     >
-                      <Check className="w-4 h-4" /> {item.mode === 'order' ? 'Nộp bài & Soi X-Ray' : 'Kiểm tra'}
+                      <Check className="w-4 h-4" /> {item.mode === 'order' ? 'Nộp bài & Soi X-Ray' : 'Nộp bài'}
                     </button>
                   )}
 
@@ -1474,13 +1521,33 @@ export default function IntermolecularGame({
                     }`}
                   >
                     <div className="font-extrabold flex items-center gap-1.5">
-                      {submitState.ok ? (
+                      {submitState.incomplete ? (
+                        <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+                      ) : submitState.ok ? (
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        <XCircle className="w-4 h-4 shrink-0 text-red-600" />
                       )}
-                      <span>{submitState.msg}</span>
+                      <span>
+                        {submitState.incomplete
+                          ? submitState.msg
+                          : submitState.ok
+                            ? `✓ Đúng — ${submitState.msg}`
+                            : `✗ Sai — ${submitState.msg}`}
+                      </span>
                     </div>
+
+                    {isFinalSubmitted && !submitState.ok && item.mode === 'choice' && (
+                      <div className="bg-white/80 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 font-bold">
+                        Đáp án đúng: {shuffledChoices.find((c) => c.isCorrect)?.text || item.options?.[item.ans ?? 0]}
+                      </div>
+                    )}
+
+                    {isFinalSubmitted && !submitState.ok && item.mode === 'order' && !submitState.isReversed && (
+                      <div className="bg-white/80 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 font-bold">
+                        Thứ tự đúng: {(item.answer || []).join(' < ')}
+                      </div>
+                    )}
 
                     {isFinalSubmitted && !submitState.ok && item.misconception && (
                       <div className="bg-white/80 border border-red-200 rounded-xl p-2.5 text-xs text-red-800 font-semibold">
