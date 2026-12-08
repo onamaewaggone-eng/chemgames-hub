@@ -1177,6 +1177,279 @@ const DEFAULT_VALENCE_MAP = {
   I: 7, Xe: 8, Sb: 5, Te: 6,
 };
 
+// Nguồn chuẩn giới hạn liên kết góp chung bình thường cho H và chu kỳ 2 (đồng bộ ATOM_LIMITS[el].normal)
+const PERIOD2_AND_HALOGEN_NORMAL_LIMITS = {
+  H: 1,
+  Be: 2,
+  B: 3,
+  C: 4,
+  N: 3,
+  O: 2,
+  F: 1,
+  Cl: 1,
+  Br: 1,
+  I: 1,
+};
+
+// Danh sách ngoại lệ phân tử trung hòa có nguyên tử chu kỳ 2 bắt buộc mang điện tích hình thức FC ≠ 0
+const NEUTRAL_PERIOD2_FC_EXCEPTIONS = new Set(['CO', 'O₃', 'NO₂', 'NO', 'N₂O', 'HNO₃']);
+
+/**
+ * Chuẩn hóa chuỗi công thức đầu vào về dạng khóa ASCII viết hoa chuẩn để tra bảng KNOWN_SKELETONS
+ * (ví dụ: "CH₃OH" -> "CH3OH", "CH₂O" -> "CH2O", "NH₂OH" -> "NH2OH").
+ */
+function normalizeSkeletonKey(rawFormula) {
+  return String(rawFormula ?? '')
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/[₀-₉]/g, (ch) => String(ch.charCodeAt(0) - 0x2080));
+}
+
+/**
+ * Bảng khung liên kết đã biết (KNOWN_SKELETONS) cho các phân tử nhiều tâm / dễ ghép nhầm H.
+ * Mỗi mục khai báo tọa độ tương đối (dx, dy) quanh tâm (cx, cy) và danh sách cặp chỉ số nối liên kết khung.
+ */
+export const KNOWN_SKELETONS = {
+  CH3OH: {
+    atoms: [
+      { el: 'C', dx: -55, dy: 0 },
+      { el: 'O', dx: 55, dy: 0 },
+      { el: 'H', dx: -55, dy: -88 },
+      { el: 'H', dx: -143, dy: 0 },
+      { el: 'H', dx: -55, dy: 88 },
+      { el: 'H', dx: 140, dy: 0 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5]],
+  },
+  HCHO: {
+    atoms: [
+      { el: 'C', dx: -25, dy: 0 },
+      { el: 'O', dx: 85, dy: 0 },
+      { el: 'H', dx: -95, dy: -68 },
+      { el: 'H', dx: -95, dy: 68 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3]],
+  },
+  CH2O: {
+    atoms: [
+      { el: 'C', dx: -25, dy: 0 },
+      { el: 'O', dx: 85, dy: 0 },
+      { el: 'H', dx: -95, dy: -68 },
+      { el: 'H', dx: -95, dy: 68 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3]],
+  },
+  CH3F: {
+    atoms: [
+      { el: 'C', dx: -30, dy: 0 },
+      { el: 'F', dx: 85, dy: 0 },
+      { el: 'H', dx: -30, dy: -88 },
+      { el: 'H', dx: -118, dy: 0 },
+      { el: 'H', dx: -30, dy: 88 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [0, 4]],
+  },
+  CH3Cl: {
+    atoms: [
+      { el: 'C', dx: -30, dy: 0 },
+      { el: 'Cl', dx: 85, dy: 0 },
+      { el: 'H', dx: -30, dy: -88 },
+      { el: 'H', dx: -118, dy: 0 },
+      { el: 'H', dx: -30, dy: 88 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [0, 4]],
+  },
+  CH3Br: {
+    atoms: [
+      { el: 'C', dx: -30, dy: 0 },
+      { el: 'Br', dx: 85, dy: 0 },
+      { el: 'H', dx: -30, dy: -88 },
+      { el: 'H', dx: -118, dy: 0 },
+      { el: 'H', dx: -30, dy: 88 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [0, 4]],
+  },
+  CH3I: {
+    atoms: [
+      { el: 'C', dx: -30, dy: 0 },
+      { el: 'I', dx: 85, dy: 0 },
+      { el: 'H', dx: -30, dy: -88 },
+      { el: 'H', dx: -118, dy: 0 },
+      { el: 'H', dx: -30, dy: 88 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [0, 4]],
+  },
+  NH2OH: {
+    atoms: [
+      { el: 'N', dx: -55, dy: 0 },
+      { el: 'O', dx: 55, dy: 0 },
+      { el: 'H', dx: -120, dy: -65 },
+      { el: 'H', dx: -120, dy: 65 },
+      { el: 'H', dx: 140, dy: 0 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [1, 4]],
+  },
+  HCOOH: {
+    atoms: [
+      { el: 'C', dx: -20, dy: 10 },
+      { el: 'O', dx: -20, dy: -88 },
+      { el: 'O', dx: 82, dy: 25 },
+      { el: 'H', dx: -112, dy: 35 },
+      { el: 'H', dx: 168, dy: 25 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [2, 4]],
+  },
+  CH2O2: {
+    atoms: [
+      { el: 'C', dx: -20, dy: 10 },
+      { el: 'O', dx: -20, dy: -88 },
+      { el: 'O', dx: 82, dy: 25 },
+      { el: 'H', dx: -112, dy: 35 },
+      { el: 'H', dx: 168, dy: 25 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [2, 4]],
+  },
+  HOCN: {
+    atoms: [
+      { el: 'H', dx: -165, dy: 0 },
+      { el: 'O', dx: -75, dy: 0 },
+      { el: 'C', dx: 25, dy: 0 },
+      { el: 'N', dx: 130, dy: 0 },
+    ],
+    bonds: [[0, 1], [1, 2], [2, 3]],
+  },
+  HNCO: {
+    atoms: [
+      { el: 'H', dx: -165, dy: 0 },
+      { el: 'N', dx: -75, dy: 0 },
+      { el: 'C', dx: 25, dy: 0 },
+      { el: 'O', dx: 130, dy: 0 },
+    ],
+    bonds: [[0, 1], [1, 2], [2, 3]],
+  },
+  CH3NH2: {
+    atoms: [
+      { el: 'C', dx: -55, dy: 0 },
+      { el: 'N', dx: 55, dy: 0 },
+      { el: 'H', dx: -55, dy: -88 },
+      { el: 'H', dx: -143, dy: 0 },
+      { el: 'H', dx: -55, dy: 88 },
+      { el: 'H', dx: 120, dy: -65 },
+      { el: 'H', dx: 120, dy: 65 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [1, 6]],
+  },
+  H2O2: {
+    atoms: [
+      { el: 'O', dx: -55, dy: 0 },
+      { el: 'O', dx: 55, dy: 0 },
+      { el: 'H', dx: -140, dy: 0 },
+      { el: 'H', dx: 140, dy: 0 },
+    ],
+    bonds: [[0, 1], [0, 2], [1, 3]],
+  },
+  N2H4: {
+    atoms: [
+      { el: 'N', dx: -55, dy: 0 },
+      { el: 'N', dx: 55, dy: 0 },
+      { el: 'H', dx: -120, dy: -65 },
+      { el: 'H', dx: -120, dy: 65 },
+      { el: 'H', dx: 120, dy: -65 },
+      { el: 'H', dx: 120, dy: 65 },
+    ],
+    bonds: [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5]],
+  },
+  HOCl: {
+    atoms: [
+      { el: 'H', dx: -110, dy: 0 },
+      { el: 'O', dx: 0, dy: 0 },
+      { el: 'Cl', dx: 110, dy: 0 },
+    ],
+    bonds: [[0, 1], [1, 2]],
+  },
+  HClO: {
+    atoms: [
+      { el: 'H', dx: -110, dy: 0 },
+      { el: 'O', dx: 0, dy: 0 },
+      { el: 'Cl', dx: 110, dy: 0 },
+    ],
+    bonds: [[0, 1], [1, 2]],
+  },
+  N2O: {
+    atoms: [
+      { el: 'N', dx: -110, dy: 0 },
+      { el: 'N', dx: 0, dy: 0 },
+      { el: 'O', dx: 110, dy: 0 },
+    ],
+    bonds: [[0, 1], [1, 2]],
+  },
+};
+
+/**
+ * Kiểm tra giới hạn bậc liên kết theo từng nguyên tố (Điều 1) & |FC| ≥ 2 trên chu kỳ 2 (Điều 2 & 5):
+ * - H luôn ≤ 1
+ * - F, Cl, Br, I tổng bậc liên kết ≤ 1, trừ khi Cl/Br/I chỉ nối với O hoặc F
+ * - O tổng bậc liên kết ≤ 2, trừ khi mang điện tích dương hợp lệ (H₃O⁺ / ion dương, CO, O₃)
+ * - Nguyên tử chu kỳ 2 (Z ≤ 10, có nối cộng hóa trị) không mang |FC| ≥ 2.
+ */
+function detectSkeletonBondAndFcIssues(atomDetails, nonIonicEdges, charge = 0, formula = '') {
+  const issues = [];
+  if (!Array.isArray(atomDetails) || atomDetails.length <= 1) return issues;
+
+  const detailById = new Map(atomDetails.map((d) => [d.id, d]));
+  const getCovNeighbors = (id) =>
+    nonIonicEdges
+      .filter((e) => e.from === id || e.to === id)
+      .map((e) => detailById.get(e.from === id ? e.to : e.from))
+      .filter(Boolean);
+
+  for (const d of atomDetails) {
+    if (d.ionicDegree > 0 && d.degree === 0) continue;
+
+    if (d.el === 'H' && d.bondOrderSum > PERIOD2_AND_HALOGEN_NORMAL_LIMITS.H) {
+      issues.push('Nguyên tử H vượt quá 1 liên kết đơn — khung liên kết có thể chưa đúng.');
+      continue;
+    }
+
+    if (d.el === 'F' && d.bondOrderSum > PERIOD2_AND_HALOGEN_NORMAL_LIMITS.F) {
+      issues.push('Nguyên tử F chỉ tạo tối đa 1 liên kết đơn — khung liên kết có thể chưa đúng.');
+      continue;
+    }
+
+    if (
+      (d.el === 'Cl' || d.el === 'Br' || d.el === 'I') &&
+      d.bondOrderSum > PERIOD2_AND_HALOGEN_NORMAL_LIMITS[d.el]
+    ) {
+      const nbs = getCovNeighbors(d.id);
+      const onlyOorF = nbs.length > 0 && nbs.every((nb) => nb.el === 'O' || nb.el === 'F');
+      if (!onlyOorF) {
+        issues.push(
+          `Halogen ${d.el} chỉ có bậc liên kết > 1 khi mọi nguyên tử nối với nó đều là O hoặc F — khung liên kết có thể chưa đúng.`,
+        );
+        continue;
+      }
+    }
+
+    if (d.el === 'O' && d.bondOrderSum > PERIOD2_AND_HALOGEN_NORMAL_LIMITS.O) {
+      const allowedPositiveO = d.fc > 0 && (charge > 0 || formula === 'CO' || formula === 'O₃');
+      if (!allowedPositiveO) {
+        issues.push(
+          `Nguyên tử O đang có tổng bậc liên kết ${d.bondOrderSum} (> 2) tạo phân cực điện tích hình thức không bền — khung liên kết có thể chưa đúng.`,
+        );
+        continue;
+      }
+    }
+
+    if (d.z <= 10 && !isLewisMetalElement(d.el) && Math.abs(d.fc) >= 2) {
+      issues.push(
+        `Nguyên tử chu kỳ 2 (${d.el}) đang mang điện tích hình thức FC = ${d.fc > 0 ? `+${d.fc}` : d.fc} (|FC| ≥ 2) — khung liên kết có thể chưa đúng.`,
+      );
+    }
+  }
+
+  return issues;
+}
+
 function getValenceElectronsOf(el) {
   if (DEFAULT_VALENCE_MAP[el] !== undefined) return DEFAULT_VALENCE_MAP[el];
   return ELEMENTS_BY_SYMBOL[el]?.valence ?? 4;
@@ -1745,6 +2018,12 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     };
   }
 
+  // Kiểm tra giới hạn liên kết theo nguyên tố (Điều 1) và |FC| ≥ 2 trên chu kỳ 2 (Điều 2 & 5)
+  const skeletonIssues = detectSkeletonBondAndFcIssues(atomDetails, nonIonicEdges, charge, formula);
+  for (const iss of skeletonIssues) {
+    fcWarnings.push(iss);
+  }
+
   // Kiểm tra dấu FC âm nằm trên nguyên tử âm điện yếu hơn một nguyên tử biên (trừ CO là bắt buộc)
   if (formula !== 'CO') {
     const negativeBadEn = nonIonicEdges.some((e) => {
@@ -1755,7 +2034,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
              (b.fc < 0 && a.fc >= 0 && a.en - b.en > 0.45 && b.shellE === 8 && a.shellE === 8);
     });
     if (negativeBadEn) {
-      fcWarnings.push('Điện tích hình thức âm chưa nằm trên nguyên tử có độ âm điện lớn hơn.');
+      fcWarnings.push('Điện tích hình thức âm chưa nằm trên nguyên tử có độ âm điện lớn hơn (khung liên kết có thể chưa đúng).');
     }
   }
 
@@ -1768,7 +2047,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     totalDrawnElectrons,
     formalCharges: atomDetails,
     feedback: isOptimalFC
-      ? `Chuẩn xác! Cấu trúc Lewis của ${formula} thỏa mãn tổng ${totalValence}e, Octet/mở rộng và có điện tích hình thức tối ưu.`
+      ? `Chuẩn xác! Cấu trúc Lewis của ${formula} thỏa mãn tổng ${totalValence}e, Octet/mở rộng và có điện tích hình thức (FC tối ưu).`
       : `Thỏa mãn tổng ${totalValence}e và Octet cho ${formula}, tuy nhiên lưu ý: ${fcWarnings[0]}`,
   };
 }
@@ -1806,7 +2085,7 @@ export function buildOptimalLewisSolution(formulaStr) {
       return {
         ok: false,
         formula,
-        error: ionicCheck.feedback || `Chưa tự dựng được đáp án mẫu cho hợp chất ion ${formula}.`,
+        error: `Chưa dựng được đáp án mẫu tự động cho hợp chất ion ${formula}.`,
         nodes: [],
         edges: [],
       };
@@ -1822,7 +2101,10 @@ export function buildOptimalLewisSolution(formulaStr) {
     };
   }
 
-  // Nhánh 2: Từ chối rõ ràng các hợp chất hữu cơ nhiều nguyên tử C chưa hỗ trợ (tránh dựng khung sao sai hóa trị như CH3COOH)
+  const skeletonKey = normalizeSkeletonKey(formulaStr);
+  const knownSkeleton = KNOWN_SKELETONS[skeletonKey] || KNOWN_SKELETONS[normalizeSkeletonKey(formula)] || null;
+
+  // Nhánh 2: Khung nhiều tâm không nằm trong KNOWN_SKELETONS
   const carbonCount = atoms.C || 0;
   const isSimpleC2Hydrocarbon =
     carbonCount === 2 &&
@@ -1830,11 +2112,11 @@ export function buildOptimalLewisSolution(formulaStr) {
     Object.keys(atoms).every((k) => k === 'C' || k === 'H') &&
     (atoms.H === 2 || atoms.H === 4 || atoms.H === 6);
 
-  if (carbonCount >= 2 && !isSimpleC2Hydrocarbon) {
+  if (!knownSkeleton && carbonCount >= 2 && !isSimpleC2Hydrocarbon) {
     return {
       ok: false,
       formula,
-      error: `Chưa hỗ trợ tự dựng đáp án mẫu cho hợp chất hữu cơ nhiều nguyên tử C (${formula}).`,
+      error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
       nodes: [],
       edges: [],
     };
@@ -1853,9 +2135,69 @@ export function buildOptimalLewisSolution(formulaStr) {
     }
   }
 
-  const isOxoacid = Boolean(atoms.H && atoms.O && centralElement !== 'O' && centralElement !== 'H' && (centralElement !== 'C' || (atoms.O || 0) >= 3));
+  // Từ chối sớm các phân tử nhiều tâm nặng đồng/dị nguyên tử phức tạp không có trong KNOWN_SKELETONS (vd N₂O₄, N₂O₅...)
+  const multiCenterHeavyCount = Object.entries(atoms).reduce((sum, [el, cnt]) => {
+    if (el === 'H' || el === 'F' || el === 'O') return sum;
+    if ((el === 'Cl' || el === 'Br' || el === 'I') && el !== centralElement) return sum;
+    return sum + cnt;
+  }, 0);
 
-  if (totalAtoms === 1) {
+  if (
+    !knownSkeleton &&
+    totalAtoms > 3 &&
+    multiCenterHeavyCount >= 2 &&
+    !isSimpleC2Hydrocarbon
+  ) {
+    return {
+      ok: false,
+      formula,
+      error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
+      nodes: [],
+      edges: [],
+    };
+  }
+
+  const isOxoacid = Boolean(
+    !knownSkeleton &&
+      atoms.H &&
+      atoms.O &&
+      centralElement !== 'O' &&
+      centralElement !== 'H' &&
+      (centralElement !== 'C' || (atoms.O || 0) >= 3),
+  );
+
+  if (knownSkeleton) {
+    // Kiểm tra nhanh thành phần nguyên tử khớp công thức đã phân tích
+    const skCounts = {};
+    for (const a of knownSkeleton.atoms) {
+      skCounts[a.el] = (skCounts[a.el] || 0) + 1;
+    }
+    const sameAtoms =
+      Object.keys(atoms).length === Object.keys(skCounts).length &&
+      Object.keys(atoms).every((k) => atoms[k] === skCounts[k]);
+    if (!sameAtoms) {
+      return {
+        ok: false,
+        formula,
+        error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
+        nodes: [],
+        edges: [],
+      };
+    }
+    for (const a of knownSkeleton.atoms) {
+      solNodes.push({
+        id: `sb_sol_${seq++}`,
+        el: a.el,
+        x: Math.round(cx + a.dx),
+        y: Math.round(cy + a.dy),
+        loneE: 0,
+        charge: '',
+      });
+    }
+    for (const [fromIdx, toIdx] of knownSkeleton.bonds) {
+      rawEdges.push({ fromIdx, toIdx, order: 1 });
+    }
+  } else if (totalAtoms === 1) {
     solNodes.push({
       id: `sb_sol_${seq++}`,
       el: nonHList[0] || 'H',
@@ -1874,8 +2216,8 @@ export function buildOptimalLewisSolution(formulaStr) {
     solNodes.push({ id: `sb_sol_${seq++}`, el: pair[0], x: cx - 75, y: cy, loneE: 0, charge: '' });
     solNodes.push({ id: `sb_sol_${seq++}`, el: pair[1], x: cx + 75, y: cy, loneE: 0, charge: '' });
     rawEdges.push({ fromIdx: 0, toIdx: 1, order: 1 });
-  } else if (nonHList.length === 2 && hCount >= 2 && !isOxoacid) {
-    // Khung 2 tâm nặng (C2H2, C2H4, C2H6, N2H4, H2O2...)
+  } else if (nonHList.length === 2 && nonHList[0] === nonHList[1] && hCount >= 2 && !isOxoacid) {
+    // Khung 2 tâm ĐỒNG HẠT NHÂN đối xứng (C₂H₂, C₂H₄, C₂H₆, N₂H₂, Si₂H₆...)
     solNodes.push({ id: `sb_sol_${seq++}`, el: nonHList[0], x: cx - 65, y: cy, loneE: 0, charge: '' });
     solNodes.push({ id: `sb_sol_${seq++}`, el: nonHList[1], x: cx + 65, y: cy, loneE: 0, charge: '' });
     rawEdges.push({ fromIdx: 0, toIdx: 1, order: 1 });
@@ -1964,13 +2306,62 @@ export function buildOptimalLewisSolution(formulaStr) {
   const getShellE = (idx) => getBondSum(idx) * 2 + solNodes[idx].loneE;
   const getFC = (idx) => getValenceElectronsOf(solNodes[idx].el) - solNodes[idx].loneE - getBondSum(idx);
   const getZ = (idx) => ELEMENTS_BY_SYMBOL[solNodes[idx].el]?.Z || 10;
+  const getNeighborElements = (idx) =>
+    rawEdges
+      .filter((e) => e.fromIdx === idx || e.toIdx === idx)
+      .map((e) => solNodes[e.fromIdx === idx ? e.toIdx : e.fromIdx]?.el)
+      .filter(Boolean);
+
+  // Kiểm tra Điều 1 trước khi tăng bậc liên kết giữa hai nguyên tử idxA và idxB
+  const canAcceptAdditionalBondOrder = (idx) => {
+    const el = solNodes[idx].el;
+    const nextOrder = getBondSum(idx) + 1;
+    if (el === 'H' || el === 'F') return nextOrder <= 1;
+    if (el === 'Cl' || el === 'Br' || el === 'I') {
+      if (nextOrder <= 1) return true;
+      const nbs = getNeighborElements(idx);
+      return nbs.length > 0 && nbs.every((nbEl) => nbEl === 'O' || nbEl === 'F');
+    }
+    if (el === 'O') {
+      if (nextOrder <= 2) return true;
+      return nextOrder === 3 && (charge > 0 || formula === 'CO' || formula === 'O₃');
+    }
+    return true;
+  };
+
+  // Kiểm tra Điều 1 ngay trên khung liên kết đơn ban đầu (vd nguyên tử H/F/Cl nối quá số cạnh cho phép)
+  for (let i = 0; i < solNodes.length; i++) {
+    const el = solNodes[i].el;
+    const bSum = getBondSum(i);
+    if ((el === 'H' || el === 'F') && bSum > 1) {
+      return {
+        ok: false,
+        formula,
+        error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
+        nodes: [],
+        edges: [],
+      };
+    }
+    if ((el === 'Cl' || el === 'Br' || el === 'I') && bSum > 1) {
+      const nbs = getNeighborElements(i);
+      if (!(nbs.length > 0 && nbs.every((nbEl) => nbEl === 'O' || nbEl === 'F'))) {
+        return {
+          ok: false,
+          formula,
+          error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
+          nodes: [],
+          edges: [],
+        };
+      }
+    }
+  }
 
   let remE = totalValence - rawEdges.length * 2;
   if (remE < 0) {
     return {
       ok: false,
       formula,
-      error: `Chưa hỗ trợ tự dựng đáp án mẫu cho công thức ${formula} (tổng số liên kết khung vượt electron hóa trị).`,
+      error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
       nodes: [],
       edges: [],
     };
@@ -1995,50 +2386,58 @@ export function buildOptimalLewisSolution(formulaStr) {
     }
   }
 
-  // Bước A2: Lấp cho nguyên tử bắc cầu bậc 2 không phải tâm chính (vd: O trong H-O-X)
+  // Bước B: Lấp electron còn lại cho các nguyên tử bên trong (ưu tiên độ âm điện cao hơn trước đến đủ 8e)
   if (remE > 0) {
-    for (let i = 1; i < solNodes.length && remE > 0; i++) {
-      if (termIndices.includes(i) || solNodes[i].el === centralElement) continue;
-      const targetShell = solNodes[i].el === 'H' ? 2 : 8;
-      const need = Math.max(0, targetShell - getShellE(i));
-      const pairs = Math.min(Math.floor(remE / 2), Math.floor(need / 2));
-      if (pairs > 0) {
-        solNodes[i].loneE += pairs * 2;
-        remE -= pairs * 2;
-      }
-    }
-  }
+    const internalIndices = solNodes
+      .map((n, i) => ({ n, i, en: getElectronegativityOf(n.el) }))
+      .filter((item) => !termIndices.includes(item.i) && item.n.el !== 'H')
+      .sort((a, b) => b.en - a.en)
+      .map((x) => x.i);
 
-  // Bước B: Dồn phần electron còn lại lên nguyên tử trung tâm (nếu C2Hx thì ưu tiên tâm chưa đủ 8e trước)
-  if (remE > 0) {
-    if (nonHList.length === 2 && solNodes.length >= 2 && totalAtoms > 2) {
-      for (let cIdx = 0; cIdx < 2 && remE > 0; cIdx++) {
-        const cap = Math.max(0, 8 - getShellE(cIdx));
-        const take = Math.min(remE, cap);
-        solNodes[cIdx].loneE += take;
+    for (const ii of internalIndices) {
+      if (remE <= 0) break;
+      const cap = Math.max(0, 8 - getShellE(ii));
+      const take = Math.min(remE, cap);
+      if (take > 0) {
+        solNodes[ii].loneE += take;
         remE -= take;
       }
     }
+
+    // Nếu vẫn còn dư electron (phân tử mở rộng Octet như XeF₄, XeF₂, ClF₃, IF₅...), đặt lên tâm chu kỳ ≥ 3
     if (remE > 0) {
-      solNodes[0].loneE += remE;
+      const hyperIdx = solNodes.findIndex((n) => (ELEMENTS_BY_SYMBOL[n.el]?.Z || 0) >= 13);
+      const targetIdx = hyperIdx >= 0 ? hyperIdx : 0;
+      solNodes[targetIdx].loneE += remE;
       remE = 0;
     }
   }
 
-  // Bước C: Nếu nguyên tử trung tâm / bất kỳ nguyên tử nào thiếu electron so với min (Octet),
-  // rút 1 cặp e tự do từ lân cận thích hợp (tránh rút từ F) để tăng bậc liên kết
-  for (let guard = 0; guard < 12; guard++) {
+  // Bước C: Nếu nguyên tử nào thiếu electron so với min (Octet), rút cặp e tự do từ lân cận hợp lệ (tuân thủ Điều 1)
+  for (let guard = 0; guard < 16; guard++) {
     let changed = false;
     for (let i = 0; i < solNodes.length; i++) {
       const rule = octetRules[solNodes[i].el] || { min: 8, max: 8 };
-      if (getShellE(i) < rule.min) {
+      if (getShellE(i) < rule.min && canAcceptAdditionalBondOrder(i)) {
         const adjEdges = rawEdges
           .filter((e) => (e.fromIdx === i || e.toIdx === i) && e.order < 3)
           .map((e) => {
             const nbIdx = e.fromIdx === i ? e.toIdx : e.fromIdx;
-            return { e, nbIdx, fc: getFC(nbIdx), en: getElectronegativityOf(solNodes[nbIdx].el), lone: solNodes[nbIdx].loneE };
+            return {
+              e,
+              nbIdx,
+              fc: getFC(nbIdx),
+              en: getElectronegativityOf(solNodes[nbIdx].el),
+              lone: solNodes[nbIdx].loneE,
+            };
           })
-          .filter((cand) => cand.lone >= 2 && solNodes[cand.nbIdx].el !== 'F' && solNodes[cand.nbIdx].el !== 'H')
+          .filter(
+            (cand) =>
+              cand.lone >= 2 &&
+              solNodes[cand.nbIdx].el !== 'F' &&
+              solNodes[cand.nbIdx].el !== 'H' &&
+              canAcceptAdditionalBondOrder(cand.nbIdx),
+          )
           .sort((a, b) => a.fc - b.fc || a.en - b.en);
         if (adjEdges.length > 0) {
           const pick = adjEdges[0];
@@ -2052,8 +2451,8 @@ export function buildOptimalLewisSolution(formulaStr) {
     if (!changed) break;
   }
 
-  // Bước D: Tối tiểu hóa điện tích hình thức trên nguyên tử chu kỳ ≥ 3 (Z ≥ 13, vd S, P, Cl) khi shellE + 2 ≤ 12
-  for (let guard = 0; guard < 12; guard++) {
+  // Bước D: Tối tiểu hóa điện tích hình thức trên nguyên tử chu kỳ ≥ 3 (Z ≥ 13, vd P ≤ 10e, S ≤ 12e, Cl/Br/I ≤ 14e)
+  for (let guard = 0; guard < 16; guard++) {
     let improved = false;
     for (const e of rawEdges) {
       if (e.order >= 3) continue;
@@ -2062,12 +2461,15 @@ export function buildOptimalLewisSolution(formulaStr) {
         [e.toIdx, e.fromIdx],
       ];
       for (const [cen, lig] of pairs) {
+        const maxExpand = Math.min(14, Math.max(12, getValenceElectronsOf(solNodes[cen].el) * 2));
         if (
           getFC(cen) > 0 &&
           getFC(lig) < 0 &&
           solNodes[lig].loneE >= 2 &&
           getZ(cen) >= 13 &&
-          getShellE(cen) + 2 <= 12
+          getShellE(cen) + 2 <= maxExpand &&
+          canAcceptAdditionalBondOrder(cen) &&
+          canAcceptAdditionalBondOrder(lig)
         ) {
           solNodes[lig].loneE -= 2;
           e.order += 1;
@@ -2092,12 +2494,42 @@ export function buildOptimalLewisSolution(formulaStr) {
     return {
       ok: false,
       formula,
-      error: check.feedback || `Chưa hỗ trợ tự dựng đáp án mẫu cho công thức ${formula}.`,
+      error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
       nodes: [],
       edges: [],
-      formalCharges: check.formalCharges || [],
+      formalCharges: [],
       isOptimalFC: false,
-      feedback: check.feedback,
+    };
+  }
+
+  // Điều 1 & Điều 2: Loại ứng viên vi phạm giới hạn bậc liên kết hoặc có |FC| ≥ 2 trên nguyên tử chu kỳ 2
+  const postIssues = detectSkeletonBondAndFcIssues(check.formalCharges || [], solEdges, charge, formula);
+  if (postIssues.length > 0) {
+    return {
+      ok: false,
+      formula,
+      error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
+      nodes: [],
+      edges: [],
+      formalCharges: [],
+      isOptimalFC: false,
+    };
+  }
+
+  // Điều 2: Với phân tử trung hòa (charge === 0), nếu vẫn còn FC ≠ 0 trên nguyên tử chu kỳ 2 ngoài danh sách ngoại lệ -> từ chối
+  if (
+    charge === 0 &&
+    !NEUTRAL_PERIOD2_FC_EXCEPTIONS.has(formula) &&
+    (check.formalCharges || []).some((d) => d.z <= 10 && d.fc !== 0)
+  ) {
+    return {
+      ok: false,
+      formula,
+      error: `Chưa dựng được đáp án mẫu tự động cho công thức này (khung nhiều tâm: ${formula}).`,
+      nodes: [],
+      edges: [],
+      formalCharges: [],
+      isOptimalFC: false,
     };
   }
 
