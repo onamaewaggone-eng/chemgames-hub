@@ -234,7 +234,7 @@ flowchart LR
 3. **Tab 3 — `··· Liên kết Hydrogen` (`HydrogenBondPanel.jsx`)**:
    - **Thư viện 11 bài mẫu chia 3 nhóm**: `1. Liên phân tử` (`H₂O`, `C₂H₅OH`, `C₂H₅OH ··· H₂O`, `CH₃COOH`), `2. Nội phân tử` (`o-nitrophenol`, `salicylic acid`), `3. Ngoại lệ & Đối chứng` (`NH₃`, `HF`, `CH₄`, `H₂S`, `HCl`) kèm 3 nút nạp cảnh (`1 phân tử gốc`, `Khung luyện nối (···)`, `Tải sơ đồ mẫu`).
    - **Bộ trộn Hỗn hợp Chất tự do (`hbond-mixture-bar`)**: Hỗ trợ gõ nhiều chất kèm hệ số (ví dụ `2 H2O + C2H5OH`, `2 H2O + CH3OH`, `2 CH3COOH`) với 2 chế độ `Thả hỗn hợp mới (Xóa bảng cũ)` và `+ Thêm vào bảng hiện tại`.
-   - **Thanh công cụ Cụm phân tử (`CanvasClusterActionBar`)** + **Cột công cụ trái** (`Liên kết Hydrogen ···`, `Khoanh vùng ⬚`, `Chọn / Kéo`, `Kéo bảng ✋`, bảng nguyên tử `H, O, N, F, C, S, Cl`, `+1 cặp e ••`, liên kết CHT) + **Khung vẽ SVG trung tâm** + **Hộp Hướng dẫn từng bước & Bản chất Hóa học** đồng bộ động theo `activeScene`.
+   - **Thanh công cụ Cụm phân tử (`CanvasClusterActionBar`)** + **Cột công cụ trái** (`Liên kết Hydrogen ···`, `Khoanh vùng ⬚`, `Chọn / Kéo`, `Kéo bảng ✋`, bảng nguyên tử `H, O, N, F, C, S, Cl`, `+1 cặp e ••`, liên kết CHT) + **Khung vẽ SVG trung tâm** + **Thanh điều khiển dưới bảng vẽ** (`Kiểm tra Liên kết H`, `Hoàn tác`, `Xóa chọn`, `Xóa nét ···`, **`Xóa hết`** có `data-testid="hbond-clear-all"` & `aria-label="Xóa hết"` để xóa toàn bộ phân tử, liên kết, vùng chọn/kéo và kết quả kiểm tra về bảng trống, tự động `disabled` khi bảng vẽ đã trống) + **Hộp Hướng dẫn từng bước & Bản chất Hóa học** đồng bộ động theo `activeScene`.
 
 ### 3.3. Cấu trúc Tab & Dạng bài của Module 6 (`IntermolecularGame.jsx`) và Luồng Deep-Link
 - **2 Tab trên `GameHUD`**:
@@ -382,6 +382,9 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
      - **Bảo toàn điện tích thủ công**: Tuyệt đối không ghi đè hoặc tự xóa `charge` do người dùng tự tay gắn qua thanh `CHARGE_CHIPS` (không có `chargeAuto: true`).
 2. **Khóa hạn mức tia điện ion tối đa trên kim loại (`validateBondQuota`)**:
    - Không cho phép vẽ vượt quá tổng hóa trị ion tối đa của kim loại (ví dụ `Na`/`K` tối đa 1 tia; `Mg`/`Ca` tối đa 2 tia đơn trị hoặc 1 tia hóa trị II; `Al` tối đa 3 tia đơn trị).
+3. **Chống tự lộ đáp án khi chuyển chế độ biểu diễn muối có oxygen (`saltMode`: `ion` ↔ `ctct_dative`)**:
+   - Trên 10 muối có oxygen (`NaNO₃`, `Mg(NO₃)₂`, `Na₂SO₄`, `MgSO₄`, `Al₂(SO₄)₃`, `Na₃PO₄`, `Na₂CO₃`, `CaCO₃`, `NaClO`, `Na₂O₂`), khi chuyển qua lại giữa hai tab `'Bản chất Ion (⚡)'` (`ion`) và `'CTCT Octet quy ước'` (`ctct_dative`), hệ thống **tuyệt đối không** gọi `mol.sample(nextMode)` để điền sẵn cạnh đáp án mà luôn reset bảng vẽ về các nguyên tử rời rạc trung hòa (`edges = []`, xóa điện tích và phản hồi cũ).
+   - Cấu trúc đáp án mẫu (`mol.sample(saltMode)`) **chỉ** được nạp lên bảng vẽ khi đang bật `Chế độ Giáo viên` (`teacherMode === true`) **và** người dùng chủ động nhấn nút **"Đáp án mẫu"** (`data-testid="lewis-solve-btn"`).
 ---
 
 ## PHẦN 6. HƯỚNG DẪN MỞ RỘNG & CHECKLIST KHI AI KHÁC CHỈNH SỬA (GUIDELINES FOR FUTURE AI)

@@ -476,6 +476,22 @@ export default function HydrogenBondPanel({
     playSound('click', soundEnabled);
   };
 
+  const handleClearAll = useCallback(() => {
+    if (nodes.length === 0 && edges.length === 0) return;
+    pushHistory(nodes, edges);
+    panDragRef.current = null;
+    setNodes([]);
+    setEdges([]);
+    setSelected(null);
+    setPendingFromId(null);
+    setHbondDrag(null);
+    setDraggingNode(null);
+    setPlacePos(null);
+    setFeedback(null);
+    cluster.clearGroupSelection();
+    playSound('click', soundEnabled);
+  }, [nodes, edges, pushHistory, cluster, soundEnabled]);
+
   const deleteSelected = useCallback(() => {
     if (cluster.selectedGroupIds.length > 0) {
       cluster.deleteGroupSelection();
@@ -1658,6 +1674,17 @@ export default function HydrogenBondPanel({
               className="bg-white text-rose-700 font-semibold px-3.5 py-2.5 rounded-xl border border-rose-200 cursor-pointer"
             >
               Xóa nét ···
+            </button>
+
+            <button
+              type="button"
+              data-testid="hbond-clear-all"
+              aria-label="Xóa hết"
+              disabled={nodes.length === 0 && edges.length === 0}
+              onClick={handleClearAll}
+              className="bg-white hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed text-red-700 font-semibold px-3.5 py-2.5 rounded-xl border border-red-200 cursor-pointer flex items-center gap-1.5 transition"
+            >
+              <Trash2 className="w-4 h-4" /> Xóa hết
             </button>
 
             <button

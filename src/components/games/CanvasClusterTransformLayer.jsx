@@ -64,6 +64,7 @@ export function useCanvasClusterTools({
   }, [nodes, selectedGroupIds]);
 
   const clearGroupSelection = useCallback(() => {
+    interactionRef.current = null;
     setSelectedGroupIds([]);
     setMarqueeRect(null);
     setLiveRotateDeg(null);

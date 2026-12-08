@@ -1135,6 +1135,7 @@ export default function LewisGame({
   const allowMetalBridge = Boolean(mol?.isSalt && saltMode !== 'ion');
 
   const loadSample = (overrideSaltMode) => {
+    if (!teacherMode || !mol) return;
     pushHistory(nodes, edges);
     const mode = overrideSaltMode || saltMode;
     const s = mol.isSalt ? mol.sample(mode) : mol.sample();
@@ -2131,15 +2132,34 @@ export default function LewisGame({
                 <div className="flex flex-wrap items-center gap-1.5">
                   {mol?.isSalt && (
                     <Tabs
+                      data-testid="lewis-saltmode-tabs"
                       tone="light"
                       value={saltMode}
                       onChange={(nextMode) => {
+                        if (nextMode === saltMode) return;
                         setSaltMode(nextMode);
-                        loadSample(nextMode);
+                        setNodes((prev) =>
+                          prev.map((n) => ({
+                            id: n.id,
+                            el: n.el,
+                            x: n.x,
+                            y: n.y,
+                            loneE: 0,
+                            charge: '',
+                          })),
+                        );
+                        setEdges([]);
+                        setHistory([]);
+                        setPlacePos(null);
+                        setPendingFrom(null);
+                        setSelected(null);
+                        setFeedback(null);
+                        lewisCluster.clearGroupSelection();
+                        playSound('click', soundEnabled);
                       }}
                       items={[
-                        { id: 'ion', label: 'Bản chất Ion (⚡)' },
-                        { id: 'ctct_dative', label: 'CTCT Octet quy ước' },
+                        { id: 'ion', label: 'Bản chất Ion (⚡)', testId: 'lewis-saltmode-ion' },
+                        { id: 'ctct_dative', label: 'CTCT Octet quy ước', testId: 'lewis-saltmode-ctct_dative' },
                       ]}
                     />
                   )}
