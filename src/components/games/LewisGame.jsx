@@ -107,7 +107,121 @@ export function shouldAwardSandboxScore(scoredIds, formula) {
   return true;
 }
 
-const CENTRAL_PRIORITY = ['C', 'P', 'S', 'N', 'Cl', 'Br', 'I', 'O', 'F'];
+export const DEFAULT_ANION_CHARGE = {
+  F: '-1',
+  Cl: '-1',
+  Br: '-1',
+  I: '-1',
+  O: '-2',
+  S: '-2',
+  N: '-3',
+  P: '-3',
+};
+
+function getExpectedIonicAnionCharge(node, edges = [], ctx = {}) {
+  if (!node) return '-1';
+  if (node.el === 'O') {
+    const myCov = (edges || []).filter((e) => e.type !== 'ionic' && (e.from === node.id || e.to === node.id));
+    const hasSingleCov = myCov.length === 1 && myCov[0].type === 'single';
+    if (ctx?.isSalt || hasSingleCov) return '-1';
+  }
+  return DEFAULT_ANION_CHARGE[node.el] || '-1';
+}
+
+/**
+ * Tự gắn điện tích ion khi giáo viên vẽ tay có bật Auto e tự do:
+ * - Kim loại ion có cạnh ionic và charge rỗng -> ATOM_LIMITS[el].ionCharge (+1, +2, +3...)
+ * - Phi kim đầu kia của cạnh ionic và charge rỗng -> điện tích anion mặc định (-1, -2, -3),
+ *   riêng O nối tia ion và có liên kết đơn trong muối gốc acid (ctx.isSalt) -> '-1'.
+ * - Không bao giờ ghi đè điện tích do học sinh / giáo viên tự đặt (chargeAuto !== true).
+ * - Khi cạnh ionic của node bị xóa hết, chỉ xóa điện tích có đánh dấu chargeAuto: true.
+ */
+export function applyIonicAutoCharge(nodes, edges = [], ctx = {}) {
+  if (!Array.isArray(nodes) || nodes.length === 0) return nodes || [];
+  const allEdges = Array.isArray(edges) ? edges : [];
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+
+  return nodes.map((n) => {
+    const myIonic = allEdges.filter((e) => e.type === 'ionic' && (e.from === n.id || e.to === n.id));
+    if (myIonic.length === 0) {
+      if (n.chargeAuto) {
+        return { ...n, charge: '', chargeAuto: false };
+      }
+      return n;
+    }
+
+    // Tuyệt đối không ghi đè điện tích thủ công
+    if (n.charge && !n.chargeAuto) {
+      return n;
+    }
+
+    const lim = ATOM_LIMITS[n.el];
+    if (lim?.ionicMetal) {
+      const nextCharge = lim.ionCharge || '+1';
+      if (n.charge === nextCharge && n.chargeAuto) return n;
+      return { ...n, charge: nextCharge, chargeAuto: true };
+    }
+
+    const linkedToMetal = myIonic.some((e) => {
+      const otherId = e.from === n.id ? e.to : e.from;
+      const other = nodeById.get(otherId);
+      return Boolean(other && ATOM_LIMITS[other.el]?.ionicMetal);
+    });
+    if (!linkedToMetal) return n;
+
+    if (n.el === 'O' && ctx?.isSalt) {
+      const myCov = allEdges.filter((e) => e.type !== 'ionic' && (e.from === n.id || e.to === n.id));
+      const hasSingleToCenter = myCov.length === 1 && myCov[0].type === 'single';
+      if (!hasSingleToCenter) return n;
+      if (n.charge === '-1' && n.chargeAuto) return n;
+      return { ...n, charge: '-1', chargeAuto: true };
+    }
+
+    const nextAnionCharge = getExpectedIonicAnionCharge(n, allEdges, ctx);
+    if (n.charge === nextAnionCharge && n.chargeAuto) return n;
+    return { ...n, charge: nextAnionCharge, chargeAuto: true };
+  });
+}
+
+/**
+ * Kiểm tra điều kiện bật nền xanh (emerald) cho bộ đếm electron `lewis-e-counter`:
+ * - Chất cộng hóa trị: tổng e trên bảng bằng totalValence (> 0).
+ * - Chất ion (mol.isIonic hoặc muối ở chế độ ion): tổng e được bảo toàn cả trước và sau khi chuyển
+ *   nên chỉ hiện nền xanh khi mọi kim loại có 0e kèm đúng điện tích dương VÀ mọi anion đủ Octet 8e kèm điện tích âm.
+ */
+export function isElectronCounterGreen(mol, nodesToCheck = [], edgesToCheck = [], placedElectrons = 0, saltMode = 'ion') {
+  if (!mol || !(mol.totalValence > 0) || placedElectrons !== mol.totalValence) return false;
+  const isIonicMode = Boolean(mol.isIonic || (mol.isSalt && saltMode === 'ion'));
+  if (!isIonicMode) return true;
+
+  if (!Array.isArray(nodesToCheck) || nodesToCheck.length === 0) return false;
+  const metals = nodesToCheck.filter((n) => ATOM_LIMITS[n.el]?.ionicMetal);
+  const nonMetals = nodesToCheck.filter((n) => !ATOM_LIMITS[n.el]?.ionicMetal);
+  if (metals.length === 0 || nonMetals.length === 0) return false;
+
+  const nonIonic = (edgesToCheck || []).filter((e) => e.type !== 'ionic');
+
+  const allMetalsReady = metals.every(
+    (m) => (m.loneE || 0) === 0 && m.charge === ATOM_LIMITS[m.el]?.ionCharge,
+  );
+  if (!allMetalsReady) return false;
+
+  const allNonMetalsOctet = nonMetals.every((a) => {
+    const incident = nonIonic.filter((e) => e.from === a.id || e.to === a.id);
+    const shared = incident.reduce((s, e) => s + getBondOrder(e.type) * 2, 0);
+    const target = a.el === 'H' ? 2 : 8;
+    return shared + (a.loneE || 0) === target;
+  });
+  if (!allNonMetalsOctet) return false;
+
+  if (mol.isSalt) {
+    const totalPos = metals.reduce((s, m) => s + Math.abs(parseCharge(ATOM_LIMITS[m.el]?.ionCharge)), 0);
+    const chargedAnionOxys = nonMetals.filter((a) => a.el === 'O' && a.charge === '-1');
+    return chargedAnionOxys.length === totalPos;
+  }
+
+  return nonMetals.every((a) => a.charge === getExpectedIonicAnionCharge(a, edgesToCheck, { isSalt: false }));
+}
 
 const EXTRA_SANDBOX_META = {
   Be: { z: 4, valence: 2, config: '1s² 2s²', hex: '#0F766E', fill: '#CCFBF1', bg: 'bg-slate-50', border: 'border-slate-300', text: 'text-slate-800' },
@@ -132,6 +246,8 @@ function getLewisElMeta(el) {
   };
 }
 
+const CENTRAL_PRIORITY = ['C', 'P', 'S', 'N', 'Cl', 'Br', 'I', 'O', 'F'];
+
 /**
  * Chẩn đoán lỗi sai cụ thể trong Lewis / Electron / CTCT:
  * - Đếm thiếu/thừa tổng số electron hóa trị
@@ -146,6 +262,9 @@ export function detectLewisMisconception(
   saltMode = 'ion',
 ) {
   if (!mol || !Array.isArray(nodesForCheck) || nodesForCheck.length === 0) return null;
+  if (typeof mol.validate === 'function' && mol.validate(nodesForCheck, edges, viewMode)) {
+    return null;
+  }
 
   const isIonicMode = Boolean(mol.isIonic || (mol.isSalt && saltMode === 'ion'));
   const nonIonic = (edges || []).filter((e) => e.type !== 'ionic');
@@ -194,6 +313,87 @@ export function detectLewisMisconception(
         ? `Nguyên tử trung tâm gốc acid (${central.el}) hiện mới có ${central.shell}e — đang THIẾU ${diff}e so với Octet (${targetCentralOctet}e)! Hãy bổ sung liên kết hoặc cặp e tự do.`
         : `Nguyên tử trung tâm gốc acid (${central.el}) hiện có ${central.shell}e — đang THỪA ${-diff}e vượt quá Octet (${targetCentralOctet}e)!`;
     }
+
+    const ionicEdges = (edges || []).filter((e) => e.type === 'ionic');
+
+    // 1. Kim loại (cation) còn electron tự do chưa nhường
+    if (viewMode !== 'ctct') {
+      const metalWithE = annotated.find((a) => a.isMetal && (a.node.loneE || 0) > 0);
+      if (metalWithE) {
+        const remE = metalWithE.node.loneE;
+        const expCharge = ATOM_LIMITS[metalWithE.el]?.ionCharge || '+1';
+        return `${metalWithE.el} còn ${remE}e tự do: kim loại đã nhường hết e hóa trị, hãy xóa ${remE}e và gắn điện tích ${expCharge}.`;
+      }
+
+      // 2. Anion thiếu electron chưa đủ Octet 8e
+      const deficitAnion = annotated.find((a) => {
+        if (a.isMetal || a.isH) return false;
+        if (mol.isSalt) {
+          const hasSpark = ionicEdges.some((e) => e.from === a.node.id || e.to === a.node.id);
+          if (!hasSpark) return false;
+        }
+        return a.shell < 8;
+      });
+      if (deficitAnion) {
+        const need = 8 - deficitAnion.shell;
+        const expCh = mol.isSalt
+          ? '-1'
+          : getExpectedIonicAnionCharge(deficitAnion.node, edges, { isSalt: false });
+        return `${deficitAnion.el} mới có ${deficitAnion.shell}e: nhận ${need}e từ kim loại để đủ Octet 8e và gắn điện tích ${expCh.replace('-', '−')}.`;
+      }
+
+      // Kiểm tra các nguyên tử O khác trong gốc acid nếu thiếu e
+      if (mol.isSalt) {
+        const otherDeficit = annotated.find((a) => !a.isMetal && !a.isH && a.shell < 8);
+        if (otherDeficit) {
+          const need = 8 - otherDeficit.shell;
+          return `${otherDeficit.el} mới có ${otherDeficit.shell}e: hãy chấm đủ e tự do để đạt Octet 8e.`;
+        }
+      }
+    }
+
+    // 3. Thiếu hoặc sai điện tích trên cation / anion
+    for (const a of annotated) {
+      if (a.isMetal) {
+        const expCharge = ATOM_LIMITS[a.el]?.ionCharge || '+1';
+        if (a.node.charge !== expCharge) {
+          const curDisp = a.node.charge ? a.node.charge : 'chưa gắn';
+          return `Điện tích của ${a.el} phải là ${expCharge} (hiện: ${curDisp}).`;
+        }
+      }
+    }
+    for (const a of annotated) {
+      if (a.isMetal || a.isH) continue;
+      if (mol.isSalt) {
+        const hasSpark = ionicEdges.some((e) => e.from === a.node.id || e.to === a.node.id);
+        if (hasSpark && a.node.charge !== '-1') {
+          const curDisp = a.node.charge ? a.node.charge : 'chưa gắn';
+          return `Điện tích của ${a.el} phải là -1 (hiện: ${curDisp}).`;
+        }
+      } else {
+        const expCharge = getExpectedIonicAnionCharge(a.node, edges, { isSalt: false });
+        if (a.node.charge !== expCharge) {
+          const curDisp = a.node.charge ? a.node.charge : 'chưa gắn';
+          return `Điện tích của ${a.el} phải là ${expCharge} (hiện: ${curDisp}).`;
+        }
+      }
+    }
+
+    // 4. Tia ion nối sai cặp (hai cation hoặc hai anion)
+    const badPairSpark = ionicEdges.some((e) => {
+      const nA = nodesForCheck.find((n) => n.id === e.from);
+      const nB = nodesForCheck.find((n) => n.id === e.to);
+      if (!nA || !nB) return true;
+      const aMetal = Boolean(ATOM_LIMITS[nA.el]?.ionicMetal);
+      const bMetal = Boolean(ATOM_LIMITS[nB.el]?.ionicMetal);
+      const cA = parseCharge(nA.charge);
+      const cB = parseCharge(nB.charge);
+      return aMetal === bMetal || (cA > 0 && cB > 0) || (cA < 0 && cB < 0);
+    });
+    if (badPairSpark) {
+      return 'Tia điện ⚡ phải nối cation với anion.';
+    }
+
     return `Chưa chuẩn cấu trúc ${mol.formula}! Hãy kiểm tra điện tích trên cation/anion, khung gốc acid Octet${viewMode !== 'ctct' ? ' và chấm đủ e tự do' : ''}.`;
   }
 
@@ -248,6 +448,7 @@ export function getAtomQuota(node, edgeList, allNodes = []) {
 
   // Tách riêng cạnh cộng hóa trị / cho–nhận (bỏ qua cạnh tia điện 'ionic' vì không góp chung e)
   const covEdges = edgeList.filter((e) => e.type !== 'ionic' && (e.from === node.id || e.to === node.id));
+  const hasIonicEdge = edgeList.some((e) => e.type === 'ionic' && (e.from === node.id || e.to === node.id));
 
   let normalUsed = 0;
   let dativeOut = 0;
@@ -336,7 +537,11 @@ export function getAtomQuota(node, edgeList, allNodes = []) {
 
   const acceptorCost = node.el === 'H' ? dativeIn : dativeIn * 2;
   const remainingNormal = Math.max(0, maxNormal - normalUsed - acceptorCost);
-  const freeValenceE = Math.max(0, effectiveValence - normalUsed - dativeOut * 2);
+  let freeValenceE = Math.max(0, effectiveValence - normalUsed - dativeOut * 2);
+  if (hasIonicEdge && !lim.ionicMetal && node.el !== 'H') {
+    const totalCovOrder = covEdges.reduce((s, e) => s + getBondOrder(e.type), 0);
+    freeValenceE = Math.max(freeValenceE, Math.max(0, 8 - 2 * totalCovOrder));
+  }
   const remainingDativeOut =
     dativeIn > 0
       ? 0
@@ -350,6 +555,7 @@ export function getAtomQuota(node, edgeList, allNodes = []) {
     dativeOut,
     dativeIn,
     remainingNormal,
+    minLoneE: 0,
     freeValenceE,
     remainingDativeOut,
   };
@@ -730,10 +936,13 @@ export default function LewisGame({
     };
   }, [isSandbox, mol, sandboxAnalysis, sandboxActiveFormula]);
 
+  const isIonicSaltCtx = Boolean(!isSandbox && mol?.isSalt && saltMode === 'ion');
+
   const effectiveNodes = useMemo(() => {
     if (!effectiveAutoLoneE) return nodes;
-    return nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges, nodes).freeValenceE }));
-  }, [nodes, edges, effectiveAutoLoneE]);
+    const charged = applyIonicAutoCharge(nodes, edges, { isSalt: isIonicSaltCtx });
+    return charged.map((n) => ({ ...n, loneE: getAtomQuota(n, edges, charged).freeValenceE }));
+  }, [nodes, edges, effectiveAutoLoneE, isIonicSaltCtx]);
 
   const lewisCluster = useCanvasClusterTools({
     active: sectionTab === 'draw' || sectionTab === 'sandbox',
@@ -945,7 +1154,7 @@ export default function LewisGame({
       setSelected({ kind: 'edge', id: ne.id });
     }
 
-    if (effectiveEnforceQuota) {
+    if (effectiveEnforceQuota && finalType !== 'ionic') {
       setNodes((prev) =>
         prev.map((n) => {
           if (n.id !== targetFromId && n.id !== targetToId) return n;
@@ -981,10 +1190,21 @@ export default function LewisGame({
       const q = getAtomQuota(target, edges, nodes);
       if (target.loneE + delta > q.freeValenceE) {
         playSound('wrong', soundEnabled);
-        setFeedback({
-          ok: false,
-          msg: `Nguyên tử ${target.el} chỉ còn tối đa ${q.freeValenceE}e tự do chưa liên kết!`,
-        });
+        const hasIonicOnTarget = edges.some(
+          (e) => e.type === 'ionic' && (e.from === target.id || e.to === target.id),
+        );
+        if (hasIonicOnTarget && !ATOM_LIMITS[target.el]?.ionicMetal) {
+          const expCh = getExpectedIonicAnionCharge(target, edges, { isSalt: isIonicSaltCtx }).replace('-', '−');
+          setFeedback({
+            ok: false,
+            msg: `${target.el} đã nối tia ion: hãy nhận đủ 8e (Octet) và gắn điện tích ${expCh}`,
+          });
+        } else {
+          setFeedback({
+            ok: false,
+            msg: `Nguyên tử ${target.el} chỉ còn tối đa ${q.freeValenceE}e tự do chưa liên kết!`,
+          });
+        }
         return;
       }
     }
@@ -1177,7 +1397,10 @@ export default function LewisGame({
     // Ở tab CTCT, không yêu cầu chấm e tự do: hệ thống tự đối chiếu khung liên kết, chiều mũi tên → và liên kết ion ⚡
     const nodesForCheck =
       viewMode === 'ctct'
-        ? nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges, nodes).freeValenceE }))
+        ? (effectiveAutoLoneE
+            ? applyIonicAutoCharge(nodes, edges, { isSalt: isIonicSaltCtx })
+            : nodes
+          ).map((n, _, arr) => ({ ...n, loneE: getAtomQuota(n, edges, arr).freeValenceE }))
         : effectiveNodes;
 
     const label = mol.validate(nodesForCheck, edges, viewMode);
@@ -2331,7 +2554,7 @@ export default function LewisGame({
                     <span
                       data-testid="lewis-e-counter"
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono tabular-nums border ${
-                        placedElectrons === effectiveMol.totalValence && effectiveMol.totalValence > 0
+                        isElectronCounterGreen(effectiveMol, effectiveNodes, edges, placedElectrons, saltMode)
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
@@ -2411,7 +2634,9 @@ export default function LewisGame({
                           type="button"
                           onClick={() => {
                             pushHistory(nodes, edges);
-                            setNodes((p) => p.map((n) => (n.id === selectedNode.id ? { ...n, charge: c.val } : n)));
+                            setNodes((p) =>
+                              p.map((n) => (n.id === selectedNode.id ? { ...n, charge: c.val, chargeAuto: false } : n)),
+                            );
                           }}
                           className={`px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer ${
                             selectedNode.charge === c.val ? 'bg-[#E84A27] text-white' : 'bg-white/10 hover:bg-white/20 text-white'
