@@ -5,6 +5,7 @@ import { render, fireEvent, cleanup } from '@testing-library/react';
 import { DATA_LEWIS } from '../data/lewisData';
 import LewisGame, {
   getAtomQuota,
+  validateBondQuota,
   applyIonicAutoCharge,
   detectLewisMisconception,
   isElectronCounterGreen,
@@ -307,5 +308,226 @@ describe('Việc 2 — Liên kết ion: chuyển electron tự do, Auto e cho GV
       }),
     );
     expect(getByTestId('lewis-e-counter').className).toContain('bg-slate-100');
+  });
+
+  it('2.5 Đồng bộ tăng/giảm bậc điện tích & e tự do khi thêm/xóa từng tia ion trên MgF₂ (0→1→2→1→0), AlCl₃ (0→1→2→3→2→1→0) và khóa hạn mức tia tối đa', () => {
+    const evalAutoState = (rawNodes, curEdges) => {
+      const charged = applyIonicAutoCharge(rawNodes, curEdges, { isSalt: false });
+      return charged.map((n) => ({
+        ...n,
+        loneE: getAtomQuota(n, curEdges, charged).freeValenceE,
+      }));
+    };
+
+    // --- A. Quy trình MgF₂: 0 -> 1 -> 2 -> 1 -> 0 tia ---
+    let mgNodes = [
+      { id: 'mg', el: 'Mg', loneE: 0, charge: '' },
+      { id: 'f1', el: 'F', loneE: 0, charge: '' },
+      { id: 'f2', el: 'F', loneE: 0, charge: '' },
+    ];
+    const eMg1 = { id: 'i1', from: 'mg', to: 'f1', type: 'ionic' };
+    const eMg2 = { id: 'i2', from: 'mg', to: 'f2', type: 'ionic' };
+
+    // 0 tia: Mg ('', 2e), F1 ('', 7e), F2 ('', 7e)
+    mgNodes = evalAutoState(mgNodes, []);
+    expect(mgNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['', 2],
+      ['', 7],
+      ['', 7],
+    ]);
+
+    // Thêm tia 1 (Mg–F1): Mg ('+1', 1e), F1 ('-1', 8e), F2 ('', 7e)
+    expect(validateBondQuota(mgNodes[0], mgNodes[1], 'ionic', [], false, mgNodes).ok).toBe(true);
+    mgNodes = evalAutoState(mgNodes, [eMg1]);
+    expect(mgNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+1', 1],
+      ['-1', 8],
+      ['', 7],
+    ]);
+
+    // Thêm tia 2 (Mg–F2): Mg ('+2', 0e), F1 ('-1', 8e), F2 ('-1', 8e)
+    expect(validateBondQuota(mgNodes[0], mgNodes[2], 'ionic', [eMg1], false, mgNodes).ok).toBe(true);
+    mgNodes = evalAutoState(mgNodes, [eMg1, eMg2]);
+    expect(mgNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+2', 0],
+      ['-1', 8],
+      ['-1', 8],
+    ]);
+
+    // Chặn vẽ tia thứ 3 vượt quá hóa trị ion tối đa (+2) của Mg (hoặc tia thứ 2 khi đã nối O²⁻)
+    const extraF3 = { id: 'f3', el: 'F', loneE: 0, charge: '' };
+    expect(
+      validateBondQuota(mgNodes[0], extraF3, 'ionic', [eMg1, eMg2], false, [...mgNodes, extraF3]).ok,
+    ).toBe(false);
+    const mgoPair = [
+      { id: 'mg0', el: 'Mg', loneE: 0, charge: '' },
+      { id: 'o0', el: 'O', loneE: 0, charge: '' },
+    ];
+    expect(
+      validateBondQuota(
+        mgoPair[0],
+        extraF3,
+        'ionic',
+        [{ id: 'io', from: 'mg0', to: 'o0', type: 'ionic' }],
+        false,
+        [...mgoPair, extraF3],
+      ).ok,
+    ).toBe(false);
+
+    // Xóa tia 2 (còn Mg–F1): Mg hạ về ('+1', 1e), F1 giữ ('-1', 8e), F2 trở về ('', 7e) và sạch chargeAuto
+    mgNodes = evalAutoState(mgNodes, [eMg1]);
+    expect(mgNodes.map((n) => [n.charge, n.loneE, Boolean(n.chargeAuto)])).toEqual([
+      ['+1', 1, true],
+      ['-1', 8, true],
+      ['', 7, false],
+    ]);
+
+    // Xóa tia 1 (còn 0 tia): tất cả trở về trung hòa ('', 2e / 7e) và xóa sạch cờ chargeAuto
+    mgNodes = evalAutoState(mgNodes, []);
+    expect(mgNodes.map((n) => [n.charge, n.loneE, Boolean(n.chargeAuto)])).toEqual([
+      ['', 2, false],
+      ['', 7, false],
+      ['', 7, false],
+    ]);
+
+    // --- B. Quy trình AlCl₃: 0 -> 1 -> 2 -> 3 -> 2 -> 1 -> 0 tia ---
+    let alNodes = [
+      { id: 'al', el: 'Al', loneE: 0, charge: '' },
+      { id: 'cl1', el: 'Cl', loneE: 0, charge: '' },
+      { id: 'cl2', el: 'Cl', loneE: 0, charge: '' },
+      { id: 'cl3', el: 'Cl', loneE: 0, charge: '' },
+    ];
+    const eAl1 = { id: 'a1', from: 'al', to: 'cl1', type: 'ionic' };
+    const eAl2 = { id: 'a2', from: 'al', to: 'cl2', type: 'ionic' };
+    const eAl3 = { id: 'a3', from: 'al', to: 'cl3', type: 'ionic' };
+
+    alNodes = evalAutoState(alNodes, []);
+    expect(alNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['', 3],
+      ['', 7],
+      ['', 7],
+      ['', 7],
+    ]);
+
+    alNodes = evalAutoState(alNodes, [eAl1]);
+    expect(alNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+1', 2],
+      ['-1', 8],
+      ['', 7],
+      ['', 7],
+    ]);
+
+    alNodes = evalAutoState(alNodes, [eAl1, eAl2]);
+    expect(alNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+2', 1],
+      ['-1', 8],
+      ['-1', 8],
+      ['', 7],
+    ]);
+
+    alNodes = evalAutoState(alNodes, [eAl1, eAl2, eAl3]);
+    expect(alNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+3', 0],
+      ['-1', 8],
+      ['-1', 8],
+      ['-1', 8],
+    ]);
+
+    // Chặn tia thứ 4 trên Al (+3)
+    const extraCl4 = { id: 'cl4', el: 'Cl', loneE: 0, charge: '' };
+    expect(
+      validateBondQuota(alNodes[0], extraCl4, 'ionic', [eAl1, eAl2, eAl3], false, [...alNodes, extraCl4]).ok,
+    ).toBe(false);
+
+    // Xóa từng tia từ 3 -> 2 -> 1 -> 0
+    alNodes = evalAutoState(alNodes, [eAl1, eAl2]);
+    expect(alNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+2', 1],
+      ['-1', 8],
+      ['-1', 8],
+      ['', 7],
+    ]);
+
+    alNodes = evalAutoState(alNodes, [eAl1]);
+    expect(alNodes.map((n) => [n.charge, n.loneE])).toEqual([
+      ['+1', 2],
+      ['-1', 8],
+      ['', 7],
+      ['', 7],
+    ]);
+
+    alNodes = evalAutoState(alNodes, []);
+    expect(alNodes.map((n) => [n.charge, n.loneE, Boolean(n.chargeAuto)])).toEqual([
+      ['', 3, false],
+      ['', 7, false],
+      ['', 7, false],
+      ['', 7, false],
+    ]);
+
+    // --- C. Kiểm chứng thao tác thêm & bấm Delete xóa từng tia ion trực tiếp trên DOM LewisGame ---
+    const mgf2 = DATA_LEWIS.find((m) => m.formula === 'MgF₂');
+    const view = render(
+      React.createElement(LewisGame, {
+        items: [mgf2],
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: true,
+        globalStreak: 0,
+        gradeFilter: '10',
+      }),
+    );
+
+    const countDotsOnNode = (elNode) =>
+      Array.from(elNode.querySelectorAll('circle')).filter((c) => Number(c.getAttribute('r')) < 5).length;
+
+    const atomBtns = Array.from(view.container.querySelectorAll('button[draggable="true"]'));
+    fireEvent.click(atomBtns.find((b) => b.textContent.startsWith('Mg(')));
+    fireEvent.click(atomBtns.find((b) => b.textContent.startsWith('F(')));
+    fireEvent.click(atomBtns.find((b) => b.textContent.startsWith('F(')));
+
+    const getMgDom = () => view.container.querySelector('[data-testid="lewis-node-Mg"]');
+    const getFDomList = () => view.container.querySelectorAll('[data-testid="lewis-node-F"]');
+
+    // 0 tia: Mg 2 chấm e, mỗi F 7 chấm e
+    expect(countDotsOnNode(getMgDom())).toBe(2);
+    expect(countDotsOnNode(getFDomList()[0])).toBe(7);
+    expect(countDotsOnNode(getFDomList()[1])).toBe(7);
+
+    // Nối tia 1 (Mg–F1): Mg còn 1 chấm e (+), F1 lên 8 chấm e (−), F2 vẫn 7 chấm e
+    fireEvent.click(view.getByTestId('lewis-tool-ionic'));
+    fireEvent.pointerDown(getMgDom(), { button: 0 });
+    fireEvent.pointerDown(getFDomList()[0], { button: 0 });
+    expect(countDotsOnNode(getMgDom())).toBe(1);
+    expect(getMgDom().textContent).toContain('⁺');
+    expect(countDotsOnNode(getFDomList()[0])).toBe(8);
+    expect(countDotsOnNode(getFDomList()[1])).toBe(7);
+
+    // Nối tia 2 (Mg–F2): Mg còn 0 chấm e (2+), cả 2 F đều 8 chấm e (−)
+    fireEvent.pointerDown(getMgDom(), { button: 0 });
+    fireEvent.pointerDown(getFDomList()[1], { button: 0 });
+    expect(countDotsOnNode(getMgDom())).toBe(0);
+    expect(getMgDom().textContent).toContain('²⁺');
+    expect(countDotsOnNode(getFDomList()[1])).toBe(8);
+
+    // Xóa tia 2 đang được chọn -> Mg hạ về 1 chấm e (+), F2 trả về 7 chấm e không điện tích
+    const delBtn = Array.from(view.container.querySelectorAll('button')).find((b) =>
+      b.textContent.includes('Xóa chọn'),
+    );
+    fireEvent.click(delBtn);
+    expect(countDotsOnNode(getMgDom())).toBe(1);
+    expect(getMgDom().textContent).toContain('⁺');
+    expect(getMgDom().textContent).not.toContain('²⁺');
+    expect(countDotsOnNode(getFDomList()[0])).toBe(8);
+    expect(countDotsOnNode(getFDomList()[1])).toBe(7);
+    expect(getFDomList()[1].textContent).toBe('F1'); // ký hiệu F + badge hạn mức 1, không còn dấu ⁻
+
+    // Chọn tia 1 còn lại rồi xóa nốt -> toàn bộ trở về trung hòa (Mg 2e, F1 7e, F2 7e)
+    const remSpark = view.container.querySelector('[data-testid="ionic-spark-edge"]');
+    fireEvent.pointerDown(remSpark, { button: 0 });
+    fireEvent.click(delBtn);
+    expect(countDotsOnNode(getMgDom())).toBe(2);
+    expect(getMgDom().textContent).not.toContain('⁺');
+    expect(countDotsOnNode(getFDomList()[0])).toBe(7);
+    expect(getFDomList()[0].textContent).not.toContain('⁻');
   });
 });

@@ -372,6 +372,16 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
    - Đã nộp bài: hiển thị rõ `✓ Đúng` / `✗ Sai`, tô xanh (`emerald`) / đỏ (`red`) đáp án và mở khung **Giải thích**.
    - Ẩn dòng `item.title` lộ thứ tự đáp án ở Dạng 1 (`IntermolecularGame`) và `PeriodicTrendGame` trước khi học sinh nộp bài.
 3. **Kiểm thử bắt buộc**: Mọi thay đổi luồng nộp bài phải có test click thật trong `src/__tests__/submitFlowInteraction.test.jsx` (đầu file `// @vitest-environment jsdom`, mount trong parent có state và clone `items` mỗi lần `onScore`).
+
+### 5.6. Đồng bộ Điện tích & Electron Tự do theo Tia Ion Thực tế (`applyIonicAutoCharge` — `LewisGame.jsx`)
+1. **Tính bậc điện tích động theo số tia ion đang nối**:
+   - Khi `Auto e tự do` bật, `applyIonicAutoCharge(nodes, edges, ctx)` tính lại trên mỗi lần `nodes`/`edges` thay đổi:
+     - **Kim loại tạo ion (`ATOM_LIMITS[el].ionicMetal`)**: Điện tích dương tự động bằng tổng độ lớn điện tích âm của các anion đang nối trực tiếp qua cạnh `ionic`, giới hạn tối đa theo `ATOM_LIMITS[el].ionCharge` (ví dụ `Mg` tối đa `+2`: nối 1 `F` → `'+1'` còn `1e` tự do; nối 2 `F` → `'+2'` còn `0e`; nối 1 `O²⁻`/`S²⁻` → `'+2'` còn `0e`; `Al` tối đa `+3` tăng/giảm tuần tự `+1 ↔ +2 ↔ +3`).
+     - **Phi kim đầu bên kia tia ion**: Gán điện tích anion mặc định (`'-1'`, `'-2'`, `'-3'`, hoặc `'-1'` cho đầu `O` nối đơn của gốc muối) kèm cờ `chargeAuto: true`.
+     - **Khi xóa bớt hoặc xóa hết tia ion**: Kim loại tự động hạ bậc điện tích và hoàn trả tương ứng electron tự do; khi `ionicCount === 0` trên bất kỳ nguyên tử nào có `chargeAuto === true`, hệ thống xóa sạch `charge = ''` và gỡ cờ `chargeAuto` (kể cả khi người dùng tắt `Auto e` sau đó cũng không bị kẹt điện tích tự động).
+     - **Bảo toàn điện tích thủ công**: Tuyệt đối không ghi đè hoặc tự xóa `charge` do người dùng tự tay gắn qua thanh `CHARGE_CHIPS` (không có `chargeAuto: true`).
+2. **Khóa hạn mức tia điện ion tối đa trên kim loại (`validateBondQuota`)**:
+   - Không cho phép vẽ vượt quá tổng hóa trị ion tối đa của kim loại (ví dụ `Na`/`K` tối đa 1 tia; `Mg`/`Ca` tối đa 2 tia đơn trị hoặc 1 tia hóa trị II; `Al` tối đa 3 tia đơn trị).
 ---
 
 ## PHẦN 6. HƯỚNG DẪN MỞ RỘNG & CHECKLIST KHI AI KHÁC CHỈNH SỬA (GUIDELINES FOR FUTURE AI)

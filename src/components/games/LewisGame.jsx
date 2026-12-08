@@ -118,23 +118,47 @@ export const DEFAULT_ANION_CHARGE = {
   P: '-3',
 };
 
-function getExpectedIonicAnionCharge(node, edges = [], ctx = {}) {
+const OXY_SALT_CENTER_ELS = new Set(['C', 'N', 'S', 'P', 'Cl']);
+
+function getExpectedIonicAnionCharge(node, edges = [], ctx = {}, allNodes = []) {
   if (!node) return '-1';
   if (node.el === 'O') {
     const myCov = (edges || []).filter((e) => e.type !== 'ionic' && (e.from === node.id || e.to === node.id));
     const hasSingleCov = myCov.length === 1 && myCov[0].type === 'single';
     if (ctx?.isSalt || hasSingleCov) return '-1';
+
+    if (Array.isArray(allNodes) && allNodes.length > 0) {
+      const hasOxySaltCenter = allNodes.some((x) => OXY_SALT_CENTER_ELS.has(x.el));
+      if (hasOxySaltCenter) return '-1';
+      const metals = allNodes.filter((x) => ATOM_LIMITS[x.el]?.ionicMetal);
+      const oxys = allNodes.filter((x) => x.el === 'O');
+      const totalMetalCap = metals.reduce(
+        (s, m) => s + Math.abs(parseCharge(ATOM_LIMITS[m.el]?.ionCharge)),
+        0,
+      );
+      if (metals.length > 0 && oxys.length >= 2 && totalMetalCap === oxys.length) {
+        return '-1';
+      }
+    }
   }
   return DEFAULT_ANION_CHARGE[node.el] || '-1';
 }
 
+function clearAutoChargeFlag(node) {
+  const next = { ...node, charge: '' };
+  delete next.chargeAuto;
+  return next;
+}
+
 /**
- * Tự gắn điện tích ion khi giáo viên vẽ tay có bật Auto e tự do:
- * - Kim loại ion có cạnh ionic và charge rỗng -> ATOM_LIMITS[el].ionCharge (+1, +2, +3...)
- * - Phi kim đầu kia của cạnh ionic và charge rỗng -> điện tích anion mặc định (-1, -2, -3),
- *   riêng O nối tia ion và có liên kết đơn trong muối gốc acid (ctx.isSalt) -> '-1'.
- * - Không bao giờ ghi đè điện tích do học sinh / giáo viên tự đặt (chargeAuto !== true).
- * - Khi cạnh ionic của node bị xóa hết, chỉ xóa điện tích có đánh dấu chargeAuto: true.
+ * Tự gắn & đồng bộ điện tích ion theo đúng số tia điện (ionic) hiện tại khi Auto e bật:
+ * - Node không còn cạnh ionic nào (`ionicCount === 0`): nếu `chargeAuto === true` thì trả về trung hòa (`charge = ''`, xóa `chargeAuto`).
+ * - Kim loại ion (`ATOM_LIMITS[el].ionicMetal`) có `ionicCount > 0` (và `charge` rỗng hoặc `chargeAuto === true`):
+ *   tính tổng độ lớn điện tích âm của các anion đang nối qua tia ion, giới hạn tối đa theo `ATOM_LIMITS[el].ionCharge`
+ *   (ví dụ Mg nối 1 F -> '+1' còn 1e; nối 2 F -> '+2' còn 0e; xóa bớt 1 tia -> hạ về '+1' còn 1e; nối 1 O²⁻ -> '+2').
+ * - Phi kim đầu kia của cạnh ionic (và `charge` rỗng hoặc `chargeAuto === true`): gán điện tích anion mặc định
+ *   ('-1', '-2', '-3', hoặc '-1' với O của gốc muối) kèm `chargeAuto: true`.
+ * - Tuyệt đối không ghi đè hoặc tự xóa điện tích do người dùng tự tay gắn (`charge` khác rỗng và không có `chargeAuto: true`).
  */
 export function applyIonicAutoCharge(nodes, edges = [], ctx = {}) {
   if (!Array.isArray(nodes) || nodes.length === 0) return nodes || [];
@@ -145,7 +169,7 @@ export function applyIonicAutoCharge(nodes, edges = [], ctx = {}) {
     const myIonic = allEdges.filter((e) => e.type === 'ionic' && (e.from === n.id || e.to === n.id));
     if (myIonic.length === 0) {
       if (n.chargeAuto) {
-        return { ...n, charge: '', chargeAuto: false };
+        return clearAutoChargeFlag(n);
       }
       return n;
     }
@@ -157,8 +181,23 @@ export function applyIonicAutoCharge(nodes, edges = [], ctx = {}) {
 
     const lim = ATOM_LIMITS[n.el];
     if (lim?.ionicMetal) {
-      const nextCharge = lim.ionCharge || '+1';
-      if (n.charge === nextCharge && n.chargeAuto) return n;
+      const maxPos = Math.abs(parseCharge(lim.ionCharge)) || 1;
+      let donated = 0;
+      for (const e of myIonic) {
+        const otherId = e.from === n.id ? e.to : e.from;
+        const other = nodeById.get(otherId);
+        if (!other || ATOM_LIMITS[other.el]?.ionicMetal) continue;
+        const otherCh =
+          other.charge && !other.chargeAuto
+            ? other.charge
+            : getExpectedIonicAnionCharge(other, allEdges, ctx, nodes);
+        donated += Math.max(1, Math.abs(parseCharge(otherCh)));
+      }
+      if (donated <= 0) {
+        return n.chargeAuto ? clearAutoChargeFlag(n) : n;
+      }
+      const nextCharge = `+${Math.min(maxPos, donated)}`;
+      if (n.charge === nextCharge && n.chargeAuto === true) return n;
       return { ...n, charge: nextCharge, chargeAuto: true };
     }
 
@@ -167,20 +206,29 @@ export function applyIonicAutoCharge(nodes, edges = [], ctx = {}) {
       const other = nodeById.get(otherId);
       return Boolean(other && ATOM_LIMITS[other.el]?.ionicMetal);
     });
-    if (!linkedToMetal) return n;
+    if (!linkedToMetal) {
+      return n.chargeAuto ? clearAutoChargeFlag(n) : n;
+    }
 
     if (n.el === 'O' && ctx?.isSalt) {
       const myCov = allEdges.filter((e) => e.type !== 'ionic' && (e.from === n.id || e.to === n.id));
-      const hasSingleToCenter = myCov.length === 1 && myCov[0].type === 'single';
-      if (!hasSingleToCenter) return n;
-      if (n.charge === '-1' && n.chargeAuto) return n;
+      if (myCov.length > 0 && !(myCov.length === 1 && myCov[0].type === 'single')) {
+        return n.chargeAuto ? clearAutoChargeFlag(n) : n;
+      }
+      if (n.charge === '-1' && n.chargeAuto === true) return n;
       return { ...n, charge: '-1', chargeAuto: true };
     }
 
-    const nextAnionCharge = getExpectedIonicAnionCharge(n, allEdges, ctx);
-    if (n.charge === nextAnionCharge && n.chargeAuto) return n;
+    const nextAnionCharge = getExpectedIonicAnionCharge(n, allEdges, ctx, nodes);
+    if (n.charge === nextAnionCharge && n.chargeAuto === true) return n;
     return { ...n, charge: nextAnionCharge, chargeAuto: true };
   });
+}
+
+function reconcileExistingAutoCharges(nodes, edges = [], ctx = {}) {
+  if (!Array.isArray(nodes) || !nodes.some((n) => n.chargeAuto)) return nodes;
+  const computed = applyIonicAutoCharge(nodes, edges, ctx);
+  return nodes.map((n, idx) => (n.chargeAuto ? computed[idx] : n));
 }
 
 /**
@@ -577,6 +625,35 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
         ok: false,
         reason: 'Liên kết Ion (tia điện ⚡) chỉ nối giữa cation kim loại (Na⁺, K⁺, Mg²⁺, Ca²⁺, Al³⁺...) và anion phi kim / đầu O⁻ của gốc acid!',
       };
+    }
+    if (oneMetalOneNonMetal) {
+      const metalNode = fromIsMetal ? fromNode : toNode;
+      const maxMetalCap = Math.abs(parseCharge(ATOM_LIMITS[metalNode.el]?.ionCharge)) || 1;
+      const lookupNodes = Array.isArray(allNodes) && allNodes.length > 0 ? allNodes : [fromNode, toNode];
+      const nodeById = new Map(lookupNodes.map((n) => [n.id, n]));
+      const existingMetalIonic = (otherEdges || []).filter(
+        (e) => e.type === 'ionic' && (e.from === metalNode.id || e.to === metalNode.id),
+      );
+      let usedCap = 0;
+      for (const e of existingMetalIonic) {
+        const otherId = e.from === metalNode.id ? e.to : e.from;
+        const partner = nodeById.get(otherId);
+        let demand = 1;
+        if (partner && !ATOM_LIMITS[partner.el]?.ionicMetal) {
+          const ch =
+            partner.charge && !partner.chargeAuto
+              ? partner.charge
+              : getExpectedIonicAnionCharge(partner, otherEdges, {}, lookupNodes);
+          demand = Math.min(maxMetalCap, Math.max(1, Math.abs(parseCharge(ch))));
+        }
+        usedCap += demand;
+      }
+      if (usedCap >= maxMetalCap) {
+        return {
+          ok: false,
+          reason: `Kim loại ${metalNode.el} đã đạt tối đa hạn mức liên kết ion (${ATOM_LIMITS[metalNode.el]?.ionCharge || `+${maxMetalCap}`}) — không thể nối thêm tia điện ⚡!`,
+        };
+      }
     }
     return { ok: true };
   }
@@ -988,20 +1065,37 @@ export default function LewisGame({
     playSound('snap', soundEnabled);
   };
 
+  // Dọn sạch hoặc hạ bậc chargeAuto ngay khi cạnh ionic bị xóa (kể cả khi người dùng tắt Auto e sau đó hoặc xóa qua cụm)
+  useEffect(() => {
+    if (!nodes.some((n) => n.chargeAuto)) return;
+    const reconciled = reconcileExistingAutoCharges(nodes, edges, { isSalt: isIonicSaltCtx });
+    const changed = reconciled.some(
+      (n, idx) => n.charge !== nodes[idx].charge || Boolean(n.chargeAuto) !== Boolean(nodes[idx].chargeAuto),
+    );
+    if (changed) {
+      setNodes(reconciled);
+    }
+  }, [nodes, edges, isIonicSaltCtx]);
+
   const deleteSelected = useCallback(() => {
     if (!selected) return;
     pushHistory(nodes, edges);
-    if (selected.kind === 'node') {
-      setNodes((p) => p.filter((n) => n.id !== selected.id));
-      setEdges((p) => p.filter((e) => e.from !== selected.id && e.to !== selected.id));
-    } else {
-      setEdges((p) => p.filter((e) => e.id !== selected.id));
-    }
+    const nextNodesRaw =
+      selected.kind === 'node' ? nodes.filter((n) => n.id !== selected.id) : nodes;
+    const nextEdges =
+      selected.kind === 'node'
+        ? edges.filter((e) => e.from !== selected.id && e.to !== selected.id)
+        : edges.filter((e) => e.id !== selected.id);
+    const nextNodes = effectiveAutoLoneE
+      ? applyIonicAutoCharge(nextNodesRaw, nextEdges, { isSalt: isIonicSaltCtx })
+      : reconcileExistingAutoCharges(nextNodesRaw, nextEdges, { isSalt: isIonicSaltCtx });
+    setNodes(nextNodes);
+    setEdges(nextEdges);
     setSelected(null);
     setPendingFrom(null);
     setFeedback(null);
     playSound('click', soundEnabled);
-  }, [selected, nodes, edges, pushHistory, soundEnabled]);
+  }, [selected, nodes, edges, pushHistory, soundEnabled, effectiveAutoLoneE, isIonicSaltCtx]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -1046,7 +1140,11 @@ export default function LewisGame({
     const s = mol.isSalt ? mol.sample(mode) : mol.sample();
     const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
     zoomPan.fitView();
-    setNodes(fitSampleToCanvas(s.nodes, rect));
+    const isIonicSample = Boolean(mol.isIonic || (mol.isSalt && mode === 'ion'));
+    const fittedNodes = fitSampleToCanvas(s.nodes, rect).map((n) =>
+      isIonicSample && n.charge ? { ...n, chargeAuto: true } : n,
+    );
+    setNodes(fittedNodes);
     setEdges(s.edges);
     setPlacePos(null);
     setPendingFrom(null);
@@ -1154,7 +1252,9 @@ export default function LewisGame({
       setSelected({ kind: 'edge', id: ne.id });
     }
 
-    if (effectiveEnforceQuota && finalType !== 'ionic') {
+    if (effectiveAutoLoneE) {
+      setNodes((prev) => applyIonicAutoCharge(prev, nextEdges, { isSalt: isIonicSaltCtx }));
+    } else if (effectiveEnforceQuota && finalType !== 'ionic') {
       setNodes((prev) =>
         prev.map((n) => {
           if (n.id !== targetFromId && n.id !== targetToId) return n;
@@ -2635,7 +2735,12 @@ export default function LewisGame({
                           onClick={() => {
                             pushHistory(nodes, edges);
                             setNodes((p) =>
-                              p.map((n) => (n.id === selectedNode.id ? { ...n, charge: c.val, chargeAuto: false } : n)),
+                              p.map((n) => {
+                                if (n.id !== selectedNode.id) return n;
+                                const next = { ...n, charge: c.val };
+                                delete next.chargeAuto;
+                                return next;
+                              }),
                             );
                           }}
                           className={`px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer ${
