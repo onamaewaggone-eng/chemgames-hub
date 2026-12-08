@@ -215,8 +215,11 @@ function makeBinaryIonicItem({
   };
 }
 
-// Kiểm tra 1 gốc acid độc lập trong chế độ Bản chất Ion của muối
-function validateOxyAnionGroup(centerNode, oxyNodes, covEdges, radicalType, viewMode) {
+// Kiểm tra 1 gốc acid trong chế độ Bản chất Ion (bridgeCtx = null) hoặc CTCT Octet quy ước (bridgeCtx = { bridgedOxyIdSet })
+function validateOxyAnionGroup(centerNode, oxyNodes, covEdges, radicalType, viewMode, bridgeCtx = null) {
+  if (centerNode.charge) return false;
+  if (viewMode !== 'ctct' && centerNode.loneE !== 0) return false;
+
   const incident = covEdges.filter((e) => e.from === centerNode.id || e.to === centerNode.id);
   const attachedOs = incident
     .map((e) => ({
@@ -225,72 +228,68 @@ function validateOxyAnionGroup(centerNode, oxyNodes, covEdges, radicalType, view
     }))
     .filter((x) => x.o);
 
-  if (viewMode !== 'ctct' && centerNode.loneE !== 0) return false;
+  // Chặn cạnh song song trùng cặp (center, O) hoặc cạnh nối tâm với nguyên tử không phải O
+  if (attachedOs.length !== incident.length) return false;
+  if (new Set(attachedOs.map((x) => x.o.id)).size !== attachedOs.length) return false;
+
+  const isBridgedMode = Boolean(bridgeCtx?.bridgedOxyIdSet);
+  const isIonicOrBridgedSingleO = (x) => {
+    if (x.edge.type !== 'single') return false;
+    if (isBridgedMode) {
+      return (
+        !x.o.charge &&
+        bridgeCtx.bridgedOxyIdSet.has(x.o.id) &&
+        (viewMode === 'ctct' || x.o.loneE === 4)
+      );
+    }
+    return x.o.charge === '-1' && (viewMode === 'ctct' || x.o.loneE === 6);
+  };
+
+  const isTerminalDoubleO = (x) =>
+    x.edge.type === 'double' &&
+    !x.o.charge &&
+    (!isBridgedMode || !bridgeCtx.bridgedOxyIdSet.has(x.o.id)) &&
+    (viewMode === 'ctct' || x.o.loneE === 4);
+
+  const isTerminalDativeO = (x) =>
+    x.edge.type === 'dative' &&
+    x.edge.from === centerNode.id &&
+    !x.o.charge &&
+    (!isBridgedMode || !bridgeCtx.bridgedOxyIdSet.has(x.o.id)) &&
+    (viewMode === 'ctct' || x.o.loneE === 6);
 
   if (radicalType === 'NO3') {
     if (attachedOs.length !== 3) return false;
-    const ionicO = attachedOs.filter(
-      (x) => x.edge.type === 'single' && x.o.charge === '-1' && (viewMode === 'ctct' || x.o.loneE === 6),
-    );
-    const dblO = attachedOs.filter(
-      (x) => x.edge.type === 'double' && !x.o.charge && (viewMode === 'ctct' || x.o.loneE === 4),
-    );
-    const datO = attachedOs.filter(
-      (x) =>
-        x.edge.type === 'dative' &&
-        x.edge.from === centerNode.id &&
-        !x.o.charge &&
-        (viewMode === 'ctct' || x.o.loneE === 6),
-    );
+    const ionicO = attachedOs.filter(isIonicOrBridgedSingleO);
+    const dblO = attachedOs.filter(isTerminalDoubleO);
+    const datO = attachedOs.filter(isTerminalDativeO);
     return ionicO.length === 1 && dblO.length === 1 && datO.length === 1;
   }
 
   if (radicalType === 'CO3') {
     if (attachedOs.length !== 3) return false;
-    const ionicOs = attachedOs.filter(
-      (x) => x.edge.type === 'single' && x.o.charge === '-1' && (viewMode === 'ctct' || x.o.loneE === 6),
-    );
-    const dblO = attachedOs.filter(
-      (x) => x.edge.type === 'double' && !x.o.charge && (viewMode === 'ctct' || x.o.loneE === 4),
-    );
+    const ionicOs = attachedOs.filter(isIonicOrBridgedSingleO);
+    const dblO = attachedOs.filter(isTerminalDoubleO);
     return ionicOs.length === 2 && dblO.length === 1;
   }
 
   if (radicalType === 'SO4') {
     if (attachedOs.length !== 4) return false;
-    const ionicOs = attachedOs.filter(
-      (x) => x.edge.type === 'single' && x.o.charge === '-1' && (viewMode === 'ctct' || x.o.loneE === 6),
-    );
+    const ionicOs = attachedOs.filter(isIonicOrBridgedSingleO);
     if (ionicOs.length !== 2) return false;
     const rem = attachedOs.filter((x) => !ionicOs.includes(x));
-    const allDat = rem.every(
-      (x) =>
-        x.edge.type === 'dative' &&
-        x.edge.from === centerNode.id &&
-        !x.o.charge &&
-        (viewMode === 'ctct' || x.o.loneE === 6),
-    );
-    const allDbl = rem.every(
-      (x) => x.edge.type === 'double' && !x.o.charge && (viewMode === 'ctct' || x.o.loneE === 4),
-    );
+    const allDat = rem.every(isTerminalDativeO);
+    const allDbl = rem.every(isTerminalDoubleO);
     return allDat || allDbl;
   }
 
   if (radicalType === 'PO4') {
     if (attachedOs.length !== 4) return false;
-    const ionicOs = attachedOs.filter(
-      (x) => x.edge.type === 'single' && x.o.charge === '-1' && (viewMode === 'ctct' || x.o.loneE === 6),
-    );
+    const ionicOs = attachedOs.filter(isIonicOrBridgedSingleO);
     if (ionicOs.length !== 3) return false;
     const rem = attachedOs.find((x) => !ionicOs.includes(x));
     if (!rem) return false;
-    const isDat =
-      rem.edge.type === 'dative' &&
-      rem.edge.from === centerNode.id &&
-      !rem.o.charge &&
-      (viewMode === 'ctct' || rem.o.loneE === 6);
-    const isDbl = rem.edge.type === 'double' && !rem.o.charge && (viewMode === 'ctct' || rem.o.loneE === 4);
-    return isDat || isDbl;
+    return isTerminalDativeO(rem) || isTerminalDoubleO(rem);
   }
 
   return false;
@@ -321,7 +320,14 @@ function makeOxySaltItem({
       const metals = nodes.filter((n) => n.el === metalEl);
       const centers = nodes.filter((n) => n.el === centerEl);
       const oxys = nodes.filter((n) => n.el === 'O');
-      if (metals.length !== metalQty || centers.length !== radicalQty || oxys.length !== oxyTotal) return null;
+      if (
+        nodes.length !== metalQty + radicalQty + oxyTotal ||
+        metals.length !== metalQty ||
+        centers.length !== radicalQty ||
+        oxys.length !== oxyTotal
+      ) {
+        return null;
+      }
 
       const covEdges = nonIonicEdgesOf(edges);
       const iEdges = ionicEdgesOf(edges);
@@ -329,6 +335,7 @@ function makeOxySaltItem({
 
       const expectedDeg = Number(metalCharge.replace('+', ''));
       const totalExpectedSparks = metalQty * expectedDeg;
+      const expectedCovPerRadical = radicalType === 'NO3' || radicalType === 'CO3' ? 3 : 4;
 
       // Chế độ 1 (Chuẩn bản chất): Kim loại mang điện tích +n nối đủ n tia điện ⚡ tới tất cả các đầu O⁻ của gốc acid Octet
       if (!metalHasCov) {
@@ -340,8 +347,8 @@ function makeOxySaltItem({
           return null;
         }
         // Không được có cạnh CHT thừa nối O-O
-        const expectedCovPerRadical = radicalType === 'NO3' || radicalType === 'CO3' ? 3 : 4;
         if (covEdges.length !== radicalQty * expectedCovPerRadical) return null;
+        if (!oxys.every((o) => covEdges.filter((e) => e.from === o.id || e.to === o.id).length === 1)) return null;
 
         // Bắt buộc đủ số tia điện ion ⚡ = tổng điện tích dương, mỗi cation nối đủ n tia và không bỏ trống O⁻ nào
         if (iEdges.length !== totalExpectedSparks) return null;
@@ -366,20 +373,52 @@ function makeOxySaltItem({
         return `Chính xác muối ${formula} chuẩn Bản chất Ion (${totalExpectedSparks} tia điện ⚡ giữa cation và các đầu O⁻ của gốc acid Octet)`;
       }
 
-      // Chế độ 2 (Tương thích CTCT cầu nối quy ước khi bật CTCT Octet quy ước)
-      const metalsBridged = metals.every(
-        (m) =>
-          (viewMode === 'ctct' || m.loneE === 0) &&
-          covEdges.filter((e) => (e.from === m.id || e.to === m.id) && e.type === 'single').length === expectedDeg,
-      );
-      const expectedCenterEdges = radicalType === 'NO3' || radicalType === 'CO3' ? 3 : 4;
-      const centersOk = centers.every(
-        (c) => covEdges.filter((e) => e.from === c.id || e.to === c.id).length === expectedCenterEdges,
-      );
-      if (metalsBridged && centersOk && iEdges.length === 0) {
-        return `Chính xác CTCT cầu nối quy ước của ${formula}! (Lưu ý: bản chất thực sự giữa ${metalEl} và O là liên kết ion ⚡)`;
+      // Chế độ 2 (CTCT Octet quy ước: cầu nối đơn M–O đại diện tia ion, kiểm tra chặt tương đương Bản chất Ion)
+      if (iEdges.length !== 0) return null;
+      if (nodes.some((n) => Boolean(n.charge))) return null;
+      if (covEdges.length !== radicalQty * expectedCovPerRadical + totalExpectedSparks) return null;
+
+      const oxyById = new Map(oxys.map((o) => [o.id, o]));
+      const metalEdgeIdSet = new Set();
+      const bridgedOxyCount = new Map();
+
+      for (const m of metals) {
+        if (viewMode !== 'ctct' && m.loneE !== 0) return null;
+        const mEdges = covEdges.filter((e) => e.from === m.id || e.to === m.id);
+        if (mEdges.length !== expectedDeg) return null;
+        for (const e of mEdges) {
+          if (e.type !== 'single') return null;
+          const otherId = e.from === m.id ? e.to : e.from;
+          if (!oxyById.has(otherId)) return null;
+          metalEdgeIdSet.add(e.id);
+          bridgedOxyCount.set(otherId, (bridgedOxyCount.get(otherId) || 0) + 1);
+        }
       }
-      return null;
+
+      if (metalEdgeIdSet.size !== totalExpectedSparks) return null;
+      if (bridgedOxyCount.size !== totalExpectedSparks) return null;
+      for (const cnt of bridgedOxyCount.values()) {
+        if (cnt !== 1) return null;
+      }
+
+      const bridgedOxyIdSet = new Set(bridgedOxyCount.keys());
+      const radicalEdges = covEdges.filter((e) => !metalEdgeIdSet.has(e.id));
+      if (radicalEdges.length !== radicalQty * expectedCovPerRadical) return null;
+
+      // Mỗi nguyên tử O chỉ được nối đúng 1 cạnh tới nguyên tử tâm của gốc (chặn triệt để cạnh O–O thừa hoặc nối chéo gốc)
+      if (!oxys.every((o) => radicalEdges.filter((e) => e.from === o.id || e.to === o.id).length === 1)) {
+        return null;
+      }
+
+      if (
+        !centers.every((c) =>
+          validateOxyAnionGroup(c, oxys, radicalEdges, radicalType, viewMode, { bridgedOxyIdSet }),
+        )
+      ) {
+        return null;
+      }
+
+      return `Chính xác CTCT cầu nối quy ước của ${formula}! (Lưu ý: bản chất thực sự giữa ${metalEl} và O là liên kết ion ⚡)`;
     },
   };
 }
@@ -2334,13 +2373,21 @@ export const DATA_LEWIS = [
       };
     },
     validate: (nodes, edges, viewMode = 'lewis') => {
+      if (nodes.length !== 3 || edges.length !== 2) return null;
       const Na = nodes.find((n) => n.el === 'Na');
       const O = nodes.find((n) => n.el === 'O');
       const Cl = nodes.find((n) => n.el === 'Cl');
-      if (!Na || !O || !Cl || edges.length !== 2) return null;
+      if (!Na || !O || !Cl) return null;
       const cov = nonIonicEdgesOf(edges);
       const ionE = ionicEdgesOf(edges);
-      const oClOk = hasEdgeBetween(cov, O.id, Cl.id, 'single') && (viewMode === 'ctct' || Cl.loneE === 6);
+      const oClEdges = cov.filter(
+        (e) => (e.from === O.id && e.to === Cl.id) || (e.from === Cl.id && e.to === O.id),
+      );
+      const oClOk =
+        oClEdges.length === 1 &&
+        oClEdges[0].type === 'single' &&
+        !Cl.charge &&
+        (viewMode === 'ctct' || Cl.loneE === 6);
       if (!oClOk) return null;
 
       if (ionE.length === 1 && cov.length === 1) {
@@ -2352,8 +2399,14 @@ export const DATA_LEWIS = [
         return sparkOk ? 'Chính xác NaClO chuẩn Bản chất Ion (1 tia ⚡ từ Na⁺ tới O⁻–Cl)' : null;
       }
       if (ionE.length === 0 && cov.length === 2) {
+        const naOEdges = cov.filter(
+          (e) => (e.from === Na.id && e.to === O.id) || (e.from === O.id && e.to === Na.id),
+        );
         const bridgeOk =
-          hasEdgeBetween(cov, Na.id, O.id, 'single') &&
+          !Na.charge &&
+          !O.charge &&
+          naOEdges.length === 1 &&
+          naOEdges[0].type === 'single' &&
           (viewMode === 'ctct' || (Na.loneE === 0 && O.loneE === 4));
         return bridgeOk ? 'Chính xác CTCT quy ước Na–O–Cl (bản chất giữa Na⁺ và O⁻ là liên kết ion ⚡)' : null;
       }
@@ -2407,11 +2460,13 @@ export const DATA_LEWIS = [
     validate: (nodes, edges, viewMode = 'lewis') => {
       const Nas = nodes.filter((n) => n.el === 'Na');
       const Os = nodes.filter((n) => n.el === 'O');
-      if (Nas.length !== 2 || Os.length !== 2 || edges.length !== 3) return null;
+      if (nodes.length !== 4 || Nas.length !== 2 || Os.length !== 2 || edges.length !== 3) return null;
       const cov = nonIonicEdgesOf(edges);
       const ionE = ionicEdgesOf(edges);
-      const oBond = hasEdgeBetween(cov, Os[0].id, Os[1].id, 'single');
-      if (!oBond) return null;
+      const ooEdges = cov.filter(
+        (e) => (e.from === Os[0].id && e.to === Os[1].id) || (e.from === Os[1].id && e.to === Os[0].id),
+      );
+      if (ooEdges.length !== 1 || ooEdges[0].type !== 'single') return null;
 
       if (ionE.length === 2 && cov.length === 1) {
         const naOk = Nas.every(
@@ -2436,12 +2491,20 @@ export const DATA_LEWIS = [
           : null;
       }
       if (ionE.length === 0 && cov.length === 3) {
-        const naCovOk = Nas.every(
-          (na) =>
-            (viewMode === 'ctct' || na.loneE === 0) &&
-            cov.filter((e) => e.from === na.id || e.to === na.id).length === 1,
-        );
-        const oCovOk = Os.every((o) => viewMode === 'ctct' || o.loneE === 4);
+        if (nodes.some((n) => Boolean(n.charge))) return null;
+        if (!cov.every((e) => e.type === 'single')) return null;
+        const oxyIdSet = new Set(Os.map((o) => o.id));
+        const bridgedOxyIds = new Set();
+        const naCovOk = Nas.every((na) => {
+          if (viewMode !== 'ctct' && na.loneE !== 0) return false;
+          const mEdges = cov.filter((e) => e.from === na.id || e.to === na.id);
+          if (mEdges.length !== 1 || mEdges[0].type !== 'single') return false;
+          const otherId = mEdges[0].from === na.id ? mEdges[0].to : mEdges[0].from;
+          if (!oxyIdSet.has(otherId)) return false;
+          bridgedOxyIds.add(otherId);
+          return true;
+        });
+        const oCovOk = bridgedOxyIds.size === 2 && Os.every((o) => viewMode === 'ctct' || o.loneE === 4);
         return naCovOk && oCovOk
           ? 'Chính xác CTCT quy ước Na–O–O–Na (bản chất là 2 cation Na⁺ và anion [O–O]²⁻)'
           : null;
