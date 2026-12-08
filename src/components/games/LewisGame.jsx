@@ -742,8 +742,32 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
   return { ok: true };
 }
 
+// Thông số hình học chuẩn quanh nút nguyên tử (tách hoàn toàn vòng chấm e tự do và vòng badge vệ tinh):
+// - Vòng nguyên tử: R = 20
+// - Quỹ đạo chấm electron tự do: r ≈ R + 6.2 .. R + 6.5 (26.2 .. 26.5 px, nằm gọn trong dải R + 6 .. R + 8)
+// - Quỹ đạo 3 badge vệ tinh ở 3 góc riêng biệt: hypot(29.7, 29.7) ≈ 42.0 px (R + 22, nằm gọn trong dải R + 21 .. R + 24)
+//   + Trên-phải (+dx, -dy): Badge điện tích ion
+//   + Dưới-phải (+dx, +dy): Pill hạn mức liên kết
+//   + Trên-trái (-dx, -dy): Badge Điện tích hình thức (FC)
+export const LEWIS_ATOM_GEOMETRY = {
+  atomRadius: 20,
+  loneOrbitRadius: 26.2,
+  lonePairSpread: 4.0,
+  singleDotRadius: 3.3,
+  pairDotRadius: 3.1,
+  badgeOffsetX: 29.7,
+  badgeOffsetY: 29.7,
+  chargeBadgeRadius: 8.8,
+  fcBadgeRadius: 8.2,
+  quotaPillWidth: 17,
+  quotaPillHeight: 13,
+  quotaPillRx: 6.5,
+  quotaPillBoundingRadius: 8.5,
+  quotaPillBoxHalfDiag: Math.hypot(8.5, 6.5),
+};
+
 // Tính các góc đặt e tự do tránh bị đường liên kết đè khuất
-function computeSmartLoneAngles(node, allNodes, edgeList, slotCount) {
+export function computeSmartLoneAngles(node, allNodes, edgeList, slotCount) {
   if (slotCount <= 0) return [];
   const bondAngles = edgeList
     .filter((e) => e.from === node.id || e.to === node.id)
@@ -791,6 +815,101 @@ function computeSmartLoneAngles(node, allNodes, edgeList, slotCount) {
     }
   }
   return angles;
+}
+
+// Tính tọa độ tuyệt đối của toàn bộ chấm electron tự do và 3 badge vệ tinh quanh 1 nguyên tử
+export function computeNodeOverlayLayout(node, allNodes = [], edgeList = []) {
+  const g = LEWIS_ATOM_GEOMETRY;
+  const loneE = Math.max(0, Number(node?.loneE) || 0);
+  const slotCount = Math.ceil(loneE / 2);
+  const angles = slotCount > 0 ? computeSmartLoneAngles(node, allNodes, edgeList, slotCount) : [];
+  const loneDots = [];
+  let rem = loneE;
+
+  for (let slot = 0; slot < angles.length && rem > 0; slot++) {
+    const count = rem >= 2 ? 2 : 1;
+    const a = angles[slot];
+    const cx = node.x + Math.cos(a) * g.loneOrbitRadius;
+    const cy = node.y + Math.sin(a) * g.loneOrbitRadius;
+    if (count === 1) {
+      loneDots.push({
+        key: `${node.id}_lp_${slot}_0`,
+        slot,
+        isPair: false,
+        cx,
+        cy,
+        r: g.singleDotRadius,
+      });
+    } else {
+      const px = -Math.sin(a) * g.lonePairSpread;
+      const py = Math.cos(a) * g.lonePairSpread;
+      loneDots.push(
+        {
+          key: `${node.id}_lp_${slot}_a`,
+          slot,
+          isPair: true,
+          cx: cx + px,
+          cy: cy + py,
+          r: g.pairDotRadius,
+        },
+        {
+          key: `${node.id}_lp_${slot}_b`,
+          slot,
+          isPair: true,
+          cx: cx - px,
+          cy: cy - py,
+          r: g.pairDotRadius,
+        },
+      );
+    }
+    rem -= count;
+  }
+
+  return {
+    atom: { cx: node.x, cy: node.y, r: g.atomRadius },
+    loneDots,
+    badges: {
+      charge: {
+        key: 'charge',
+        cx: node.x + g.badgeOffsetX,
+        cy: node.y - g.badgeOffsetY,
+        r: g.chargeBadgeRadius,
+      },
+      quota: {
+        key: 'quota',
+        cx: node.x + g.badgeOffsetX,
+        cy: node.y + g.badgeOffsetY,
+        r: g.quotaPillBoundingRadius,
+        boxHalfDiag: g.quotaPillBoxHalfDiag,
+        width: g.quotaPillWidth,
+        height: g.quotaPillHeight,
+        rx: g.quotaPillRx,
+      },
+      fc: {
+        key: 'fc',
+        cx: node.x - g.badgeOffsetX,
+        cy: node.y - g.badgeOffsetY,
+        r: g.fcBadgeRadius,
+      },
+    },
+  };
+}
+
+function chooseIonicSparkLabelSide(dirX, dirY, axial, perp) {
+  const g = LEWIS_ATOM_GEOMETRY;
+  const corners = [
+    [g.badgeOffsetX, -g.badgeOffsetY],
+    [g.badgeOffsetX, g.badgeOffsetY],
+    [-g.badgeOffsetX, -g.badgeOffsetY],
+  ];
+  const nx = -dirY;
+  const ny = dirX;
+  const scoreSide = (side) => {
+    const lx = dirX * axial + nx * perp * side;
+    const ly = dirY * axial + ny * perp * side;
+    return Math.min(...corners.map(([bx, by]) => Math.hypot(lx - bx, ly - by)));
+  };
+  return scoreSide(1) >= scoreSide(-1) ? 1 : -1;
 }
 
 /* ---------- GAME 1: CÔNG THỨC ELECTRON · LEWIS · CTCT & LIÊN KẾT ION ---------- */
@@ -1529,51 +1648,46 @@ export default function LewisGame({
     }
   };
 
-  const renderLoneElectrons = (node) => {
+  const renderLoneElectrons = (node, precomputedDots = null) => {
     if (viewMode === 'ctct' && !isSandbox) return null;
     if (!node.loneE || node.loneE <= 0) return null;
     const color = getLewisElMeta(node.el).hex || '#1B263B';
-    const slotCount = Math.ceil(node.loneE / 2);
-    const angles = computeSmartLoneAngles(node, effectiveNodes, edges, slotCount);
-    const els = [];
-    let rem = node.loneE;
-
-    for (let slot = 0; slot < angles.length && rem > 0; slot++) {
-      const count = rem >= 2 ? 2 : 1;
-      const a = angles[slot];
-      const cx = node.x + Math.cos(a) * 29.5;
-      const cy = node.y + Math.sin(a) * 29.5;
-      if (count === 1) {
-        els.push(
-          <circle key={`${node.id}_${slot}`} cx={cx} cy={cy} r={3.9} fill={color} stroke="#fff" strokeWidth={1.1} />,
-        );
-      } else {
-        const px = -Math.sin(a) * 4.8;
-        const py = Math.cos(a) * 4.8;
-        els.push(
-          <g key={`${node.id}_${slot}`}>
-            <circle cx={cx + px} cy={cy + py} r={3.6} fill={color} stroke="#fff" strokeWidth={1} />
-            <circle cx={cx - px} cy={cy - py} r={3.6} fill={color} stroke="#fff" strokeWidth={1} />
-          </g>,
-        );
-      }
-      rem -= count;
-    }
-    return els;
+    const dots = precomputedDots || computeNodeOverlayLayout(node, effectiveNodes, edges).loneDots;
+    return (
+      <g className="pointer-events-none">
+        {dots.map((d) => (
+          <circle
+            key={d.key}
+            data-testid="lewis-lone-dot"
+            cx={d.cx}
+            cy={d.cy}
+            r={d.r}
+            fill={color}
+            stroke="#fff"
+            strokeWidth={d.isPair ? 0.95 : 1.05}
+          />
+        ))}
+      </g>
+    );
   };
 
   // Vẽ tia điện tĩnh điện đôi đan xen nhau cho Liên kết Ion (⚡) — TUYỆT ĐỐI KHÔNG DÙNG NÉT ĐỨT
-  const renderIonicSpark = (edge, n1, n2, x1, y1, x2, y2, ux, uy, px, py, isSel) => {
-    const span = Math.hypot(x2 - x1, y2 - y1);
+  const renderIonicSpark = (edge, n1, n2, ux, uy, px, py, len, isSel) => {
+    const sparkPad = len > 68 ? Math.min(29, Math.max(24, len * 0.23)) : 23;
+    const sx1 = n1.x + ux * sparkPad;
+    const sy1 = n1.y + uy * sparkPad;
+    const sx2 = n2.x - ux * sparkPad;
+    const sy2 = n2.y - uy * sparkPad;
+    const span = Math.hypot(sx2 - sx1, sy2 - sy1);
     const steps = Math.max(5, Math.min(9, Math.round(span / 16)));
     const pts1 = [];
     const pts2 = [];
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const bx = x1 + (x2 - x1) * t;
-      const by = y1 + (y2 - y1) * t;
-      const amp1 = i === 0 || i === steps ? 0 : i % 2 === 1 ? 5.2 : -5.2;
-      const amp2 = i === 0 || i === steps ? 0 : i % 2 === 1 ? -4.2 : 4.2;
+      const bx = sx1 + (sx2 - sx1) * t;
+      const by = sy1 + (sy2 - sy1) * t;
+      const amp1 = i === 0 || i === steps ? 0 : i % 2 === 1 ? 5.0 : -5.0;
+      const amp2 = i === 0 || i === steps ? 0 : i % 2 === 1 ? -4.0 : 4.0;
       pts1.push(`${(bx + px * amp1).toFixed(1)},${(by + py * amp1).toFixed(1)}`);
       pts2.push(`${(bx + px * amp2).toFixed(1)},${(by + py * amp2).toFixed(1)}`);
     }
@@ -1584,6 +1698,16 @@ export default function LewisGame({
     const n1Positive = c1Num > 0 || ATOM_LIMITS[n1.el]?.ionicMetal;
     const sign1 = isDivalentPair ? (n1Positive ? '2+' : '2−') : n1Positive ? '+' : '−';
     const sign2 = isDivalentPair ? (n1Positive ? '2−' : '2+') : n1Positive ? '−' : '+';
+
+    // Đặt nhãn cực + / − lùi vào thân tia điện (ngoài vòng chấm e tự do r ≈ 26.5) và chọn phía vuông góc xa các badge vệ tinh nhất
+    const labelAxial = len >= 96 ? Math.min(54, Math.max(40, len * 0.37)) : Math.max(33, len * 0.37);
+    const labelPerp = 12;
+    const side1 = chooseIonicSparkLabelSide(ux, uy, labelAxial, labelPerp);
+    const side2 = chooseIonicSparkLabelSide(-ux, -uy, labelAxial, labelPerp);
+    const lx1 = n1.x + ux * labelAxial + px * labelPerp * side1;
+    const ly1 = n1.y + uy * labelAxial + py * labelPerp * side1;
+    const lx2 = n2.x - ux * labelAxial - px * labelPerp * side2;
+    const ly2 = n2.y - uy * labelAxial - py * labelPerp * side2;
 
     return (
       <g
@@ -1597,7 +1721,7 @@ export default function LewisGame({
         }}
         className="cursor-pointer"
       >
-        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={isSel ? '#FED7AA' : 'transparent'} strokeWidth={18} strokeLinecap="round" />
+        <line x1={sx1} y1={sy1} x2={sx2} y2={sy2} stroke={isSel ? '#FED7AA' : 'transparent'} strokeWidth={18} strokeLinecap="round" />
         <polyline
           points={pts1.join(' ')}
           fill="none"
@@ -1615,22 +1739,24 @@ export default function LewisGame({
           strokeLinecap="round"
         />
         <text
-          x={x1 + ux * 9 + px * 11}
-          y={y1 + uy * 9 + py * 11 + 4}
+          x={lx1}
+          y={ly1 + 3.8}
           textAnchor="middle"
-          fontSize="11.5"
+          fontSize="11"
           fontWeight="900"
-          fill={sign1 === '+' ? '#7C3AED' : '#0891B2'}
+          fill={sign1 === '+' || sign1 === '2+' ? '#7C3AED' : '#0891B2'}
+          className="pointer-events-none"
         >
           {sign1}
         </text>
         <text
-          x={x2 - ux * 9 + px * 11}
-          y={y2 - uy * 9 + py * 11 + 4}
+          x={lx2}
+          y={ly2 + 3.8}
           textAnchor="middle"
-          fontSize="11.5"
+          fontSize="11"
           fontWeight="900"
-          fill={sign2 === '+' ? '#7C3AED' : '#0891B2'}
+          fill={sign2 === '+' || sign2 === '2+' ? '#7C3AED' : '#0891B2'}
+          className="pointer-events-none"
         >
           {sign2}
         </text>
@@ -1659,7 +1785,7 @@ export default function LewisGame({
 
     // Liên kết Ion (tia điện ⚡) hiển thị xuyên suốt cả 3 chế độ và tuyệt đối không dùng nét đứt
     if (edge.type === 'ionic') {
-      return renderIonicSpark(edge, n1, n2, x1, y1, x2, y2, ux, uy, px, py, isSel);
+      return renderIonicSpark(edge, n1, n2, ux, uy, px, py, len, isSel);
     }
 
     if (viewMode === 'electron') {
@@ -2656,27 +2782,30 @@ export default function LewisGame({
                   tool === 'pan' || zoomPan.spacePressed ? 'cursor-grab' : tool === 'marquee' ? 'cursor-crosshair' : ''
                 }`}
               >
-                <div className="absolute top-2.5 left-2.5 hidden xl:flex items-center gap-1.5 pointer-events-none text-xs font-semibold text-slate-600 bg-white/95 px-2.5 py-1 rounded-lg border border-slate-200">
+                <div className="absolute top-2.5 left-2.5 hidden xl:flex items-center gap-1.5 pointer-events-none text-xs font-semibold text-slate-600 bg-white/95 px-2.5 py-1 rounded-lg border border-slate-200 z-10">
                   <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600" /> Còn LK góp chung
                   <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-500 ml-1" /> Đủ Octet
                 </div>
 
-                <div className="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1.5 pointer-events-none">
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100 text-[#1B263B] border border-slate-200">
+                <div
+                  data-testid="lewis-canvas-stats"
+                  className="absolute top-2.5 left-2.5 right-2.5 xl:left-auto xl:max-w-[64%] flex flex-wrap items-center justify-end gap-1.5 pointer-events-none z-10"
+                >
+                  <span className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100/95 text-[#1B263B] border border-slate-200 max-w-full">
                     {bondStats.ionic > 0 && <>⚡ ion: {bondStats.ionic} · </>}
                     σ: {bondStats.sigma} · π: {bondStats.pi} · →: {bondStats.dative}
                   </span>
                   {!isSandbox && viewMode === 'ctct' ? (
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                    <span className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100/95 text-slate-700 border border-slate-200 whitespace-nowrap">
                       CTCT (ẩn e tự do)
                     </span>
                   ) : (
                     <span
                       data-testid="lewis-e-counter"
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono tabular-nums border ${
+                      className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold font-mono tabular-nums border whitespace-nowrap ${
                         isElectronCounterGreen(effectiveMol, effectiveNodes, edges, placedElectrons, saltMode)
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                          : 'bg-slate-100/95 text-slate-700 border-slate-200'
                       }`}
                     >
                       e: {placedElectrons}/{effectiveMol.totalValence}
@@ -2857,6 +2986,9 @@ export default function LewisGame({
                       badgeText = String(q.remainingNormal);
                     }
 
+                    const overlay = computeNodeOverlayLayout(node, effectiveNodes, edges);
+                    const { quota: quotaPos, charge: chargePos, fc: fcPos } = overlay.badges;
+
                     return (
                       <g
                         key={node.id}
@@ -2869,11 +3001,11 @@ export default function LewisGame({
                         }}
                         className="cursor-grab"
                       >
-                        {renderLoneElectrons(node)}
+                        {renderLoneElectrons(node, overlay.loneDots)}
                         <circle
                           cx={node.x}
                           cy={node.y}
-                          r={20}
+                          r={LEWIS_ATOM_GEOMETRY.atomRadius}
                           fill={m.fill}
                           stroke={isPending ? '#F59E0B' : isSel ? '#E84A27' : m.hex}
                           strokeWidth={isSel || isPending ? 3.5 : 2.2}
@@ -2883,34 +3015,55 @@ export default function LewisGame({
                         </text>
 
                         {effectiveEnforceQuota && (
-                          <g transform={`translate(${node.x + 17}, ${node.y + 17})`}>
-                            <rect x={-11} y={-8.5} width={22} height={17} rx={8.5} fill={badgeFill} stroke="#FFFFFF" strokeWidth={1.5} />
-                            <text y={3.2} textAnchor="middle" fontSize="9" fontWeight="800" fill="#FFFFFF">
+                          <g
+                            data-testid="lewis-quota-pill"
+                            transform={`translate(${quotaPos.cx}, ${quotaPos.cy})`}
+                            className="pointer-events-none"
+                          >
+                            <rect
+                              x={-quotaPos.width / 2}
+                              y={-quotaPos.height / 2}
+                              width={quotaPos.width}
+                              height={quotaPos.height}
+                              rx={quotaPos.rx}
+                              fill={badgeFill}
+                              stroke="#FFFFFF"
+                              strokeWidth={1.2}
+                            />
+                            <text y={3} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#FFFFFF">
                               {badgeText}
                             </text>
                           </g>
                         )}
 
                         {node.charge && (
-                          <g transform={`translate(${node.x + 16}, ${node.y - 16})`}>
-                            <circle r={10} fill="#1B263B" />
-                            <text y={3.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#FDE047">
+                          <g
+                            data-testid="lewis-charge-badge"
+                            transform={`translate(${chargePos.cx}, ${chargePos.cy})`}
+                            className="pointer-events-none"
+                          >
+                            <circle r={chargePos.r} fill="#1B263B" stroke="#FFFFFF" strokeWidth={1} />
+                            <text y={3.2} textAnchor="middle" fontSize="9" fontWeight="800" fill="#FDE047">
                               {chLab}
                             </text>
                           </g>
                         )}
                         {showFC && viewMode !== 'ctct' && (
-                          <g transform={`translate(${node.x - 16}, ${node.y - 16})`}>
+                          <g
+                            data-testid="lewis-fc-badge"
+                            transform={`translate(${fcPos.cx}, ${fcPos.cy})`}
+                            className="pointer-events-none"
+                          >
                             <circle
-                              r={9}
+                              r={fcPos.r}
                               fill={fc === 0 ? '#E2E8F0' : fc > 0 ? '#DBEAFE' : '#FEE2E2'}
                               stroke="#94A3B8"
                               strokeWidth={1}
                             />
                             <text
-                              y={3.5}
+                              y={3.1}
                               textAnchor="middle"
-                              fontSize="9"
+                              fontSize="8.5"
                               fontWeight="700"
                               fill={fc === 0 ? '#475569' : fc > 0 ? '#1D4ED8' : '#DC2626'}
                             >

@@ -298,6 +298,15 @@ Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBo
 6. **Nhãn Phân cực Từng phần (`δ⁺` / `δ⁻`)**:
    - **`δ⁺` (trên H linh động)**: Nền xanh nhạt `#DBEAFE`, viền `#2563EB`, chữ `#1D4ED8`.
    - **`δ⁻` (trên F, O, N giàu e)**: Nền hồng nhạt `#FFE4E6`, viền `#E11D48`, chữ `#BE123C`.
+7. **Quy ước Tách Quỹ đạo Chấm Electron Tự do và Badge Vệ tinh trên Tab Lewis (`LEWIS_ATOM_GEOMETRY` & `computeNodeOverlayLayout` — `src/components/games/LewisGame.jsx`)**:
+   - Quanh mỗi nút nguyên tử tâm `(x, y)`, bán kính `R = 20`:
+     - **Vòng trong — Chấm electron tự do (`lewis-lone-dot`)**: Nằm sát viền nguyên tử tại bán kính quỹ đạo `r = 26.2` (`R + 6.2`; cặp đôi lệch vuông góc `±4.0` có tâm cách tâm nguyên tử `≈ 26.5` = `R + 6.5`, bán kính chấm `3.1–3.3`), thuộc dải `R + 6 .. R + 8`.
+     - **Vòng ngoài — 3 Badge vệ tinh (`pointer-events-none`)**: Đẩy hẳn ra ngoài vòng electron tự do với độ lệch `(±dx, ±dy) = (±29.7, ±29.7)` (khoảng cách tâm badge tới tâm nguyên tử `≈ 42.0` = `R + 22`, thuộc dải `R + 21 .. R + 24`, đảm bảo khoảng cách tâm-tới-tâm giữa mọi chấm e tự do và mọi badge luôn lớn hơn tổng bán kính của chúng ở mọi góc xoay `0°–360°`), mỗi loại cố định một góc riêng:
+       - **Góc trên-phải (`+dx, -dy`)**: Badge điện tích ion (`lewis-charge-badge`, `r = 8.8`: `⁺`, `⁻`, `²⁺`, `²⁻`, `³⁺`, `³⁻`).
+       - **Góc dưới-phải (`+dx, +dy`)**: Pill hạn mức gọn (`lewis-quota-pill`, `17 × 13`, `rx = 6.5`: `✓`, số LK còn lại, `⚡`).
+       - **Góc trên-trái (`-dx, -dy`)**: Badge Điện tích hình thức (`lewis-fc-badge`, `r = 8.2`: `FC`).
+   - **Nhãn cực `+` / `−` trên tia liên kết ion (`renderIonicSpark`)**: Lùi dọc theo thân tia điện (`≥ 37%` chiều dài cạnh, cách tâm nguyên tử `≥ 40 px` với cạnh chuẩn) và tự chọn phía vuông góc xa các badge vệ tinh nhất để không bao giờ đè lên chấm electron tự do hay badge điện tích/hạn mức.
+   - **Thanh thống kê góc trên-phải (`lewis-canvas-stats`)**: Giới hạn bề rộng hợp lý (`left-2.5 right-2.5 xl:left-auto xl:max-w-[64%] flex-wrap justify-end`) để tự xuống dòng gọn trên màn hình laptop 13–14 inch mà không cắt chữ hay chạm chú thích góc trên-trái.
 
 ### 4.4. Typography, Spacing, `UiKit.jsx` & Nguyên tắc Tách Data khỏi Theme
 - **Font chữ Offline**: Gói `@fontsource-variable/inter` được import trực tiếp trong `src/main.jsx` (`"Inter Variable", Inter, system-ui, ...`), hoạt động hoàn toàn offline kèm đầy đủ subset tiếng Việt (không phụ thuộc CDN ngoài). Công thức hóa học, mã phòng 6 ký tự và bảng số liệu dùng `font-mono` kết hợp `tabular-nums`.
