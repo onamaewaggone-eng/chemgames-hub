@@ -241,7 +241,7 @@ export function detectLewisMisconception(
 }
 
 // Tính hạn mức liên kết góp chung, cho–nhận & e tự do còn lại của 1 nguyên tử
-export function getAtomQuota(node, edgeList) {
+export function getAtomQuota(node, edgeList, allNodes = []) {
   const baseValence = ELEMENT_META[node.el]?.valence || 0;
   const chargeNum = parseCharge(node.charge);
   const lim = ATOM_LIMITS[node.el] || { normal: 4, dativeOut: 0 };
@@ -284,11 +284,15 @@ export function getAtomQuota(node, edgeList) {
     }
   }
 
-  // Trường hợp đặc biệt CO nối ba (:C⁻≡O⁺:): tương đương 2 góp chung + 1 cho–nhận O→C
+  // Trường hợp đặc biệt CO nối ba (:C⁻≡O⁺:): chỉ áp dụng khi đối tác của cạnh ba là nguyên tử còn lại của cặp C–O
+  const partnerEl = (() => {
+    if (covEdges.length !== 1 || covEdges[0].type !== 'triple') return null;
+    const otherId = covEdges[0].from === node.id ? covEdges[0].to : covEdges[0].from;
+    return (allNodes || []).find((n) => n.id === otherId)?.el ?? null;
+  })();
   const isCOTriple =
-    covEdges.length === 1 &&
-    covEdges[0].type === 'triple' &&
-    (node.el === 'C' || node.el === 'O');
+    partnerEl !== null &&
+    ((node.el === 'C' && partnerEl === 'O') || (node.el === 'O' && partnerEl === 'C'));
   if (isCOTriple) {
     return {
       valence: baseValence,
@@ -352,7 +356,7 @@ export function getAtomQuota(node, edgeList) {
 }
 
 // Kiểm tra hạn mức liên kết khi vẽ hoặc đổi loại liên kết
-export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowMetalBridge = false) {
+export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowMetalBridge = false, allNodes = []) {
   if (!fromNode || !toNode) return { ok: false, reason: 'Thiếu nguyên tử để nối liên kết.' };
   if (fromNode.id === toNode.id) return { ok: false, reason: 'Không thể nối nguyên tử với chính nó!' };
 
@@ -382,8 +386,8 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
     }
   }
 
-  const qFrom = getAtomQuota(fromNode, otherEdges);
-  const qTo = getAtomQuota(toNode, otherEdges);
+  const qFrom = getAtomQuota(fromNode, otherEdges, allNodes);
+  const qTo = getAtomQuota(toNode, otherEdges, allNodes);
 
   // Cho phép :C≡O: (2 góp chung + 1 cho–nhận O→C)
   if (bondType === 'triple') {
@@ -728,7 +732,7 @@ export default function LewisGame({
 
   const effectiveNodes = useMemo(() => {
     if (!effectiveAutoLoneE) return nodes;
-    return nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges).freeValenceE }));
+    return nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges, nodes).freeValenceE }));
   }, [nodes, edges, effectiveAutoLoneE]);
 
   const lewisCluster = useCanvasClusterTools({
@@ -913,7 +917,7 @@ export default function LewisGame({
     const effToNode = nodes.find((n) => n.id === targetToId);
 
     if (effectiveEnforceQuota) {
-      const check = validateBondQuota(effFromNode, effToNode, finalType, otherEdges, allowMetalBridge);
+      const check = validateBondQuota(effFromNode, effToNode, finalType, otherEdges, allowMetalBridge, nodes);
       if (!check.ok) {
         playSound('wrong', soundEnabled);
         setFeedback({ ok: false, msg: check.reason });
@@ -945,7 +949,7 @@ export default function LewisGame({
       setNodes((prev) =>
         prev.map((n) => {
           if (n.id !== targetFromId && n.id !== targetToId) return n;
-          const q = getAtomQuota(n, nextEdges);
+          const q = getAtomQuota(n, nextEdges, prev);
           return n.loneE > q.freeValenceE ? { ...n, loneE: q.freeValenceE } : n;
         }),
       );
@@ -974,7 +978,7 @@ export default function LewisGame({
     const target = nodes.find((n) => n.id === nodeId);
     if (!target) return;
     if (effectiveEnforceQuota && delta > 0) {
-      const q = getAtomQuota(target, edges);
+      const q = getAtomQuota(target, edges, nodes);
       if (target.loneE + delta > q.freeValenceE) {
         playSound('wrong', soundEnabled);
         setFeedback({
@@ -1036,7 +1040,7 @@ export default function LewisGame({
             });
             return;
           } else {
-            const q = getAtomQuota(node, edges);
+            const q = getAtomQuota(node, edges, nodes);
             // Cho phép bấm O đang có nối đôi C=O để bồi thêm mũi tên O→C (tạo double_dative cho CO)
             const hasExistingDoubleOnNode = edges.some(
               (ed) => ed.type === 'double' && (ed.from === node.id || ed.to === node.id),
@@ -1173,7 +1177,7 @@ export default function LewisGame({
     // Ở tab CTCT, không yêu cầu chấm e tự do: hệ thống tự đối chiếu khung liên kết, chiều mũi tên → và liên kết ion ⚡
     const nodesForCheck =
       viewMode === 'ctct'
-        ? nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges).freeValenceE }))
+        ? nodes.map((n) => ({ ...n, loneE: getAtomQuota(n, edges, nodes).freeValenceE }))
         : effectiveNodes;
 
     const label = mol.validate(nodesForCheck, edges, viewMode);
@@ -1385,7 +1389,7 @@ export default function LewisGame({
             let found = null;
             for (let step = 1; step <= ord.length; step++) {
               const cand = ord[(curIdx + step) % ord.length];
-              if (validateBondQuota(n1, n2, cand, otherEdges, allowMetalBridge).ok) {
+              if (validateBondQuota(n1, n2, cand, otherEdges, allowMetalBridge, effectiveNodes).ok) {
                 found = cand;
                 break;
               }
@@ -1454,7 +1458,7 @@ export default function LewisGame({
 
   const activeNodeId = selected?.kind === 'node' ? selected.id : pendingFrom;
   const selectedNode = activeNodeId ? effectiveNodes.find((n) => n.id === activeNodeId) : null;
-  const selectedQuota = selectedNode ? getAtomQuota(selectedNode, edges) : null;
+  const selectedQuota = selectedNode ? getAtomQuota(selectedNode, edges, effectiveNodes) : null;
   const selectedEdge = selected?.kind === 'edge' ? edges.find((e) => e.id === selected.id) : null;
 
   return (
@@ -2485,7 +2489,7 @@ export default function LewisGame({
                     const isPending = pendingFrom === node.id;
                     const fc = calcFormalCharge(node);
                     const chLab = CHARGE_CHIPS.find((c) => c.val === node.charge)?.label;
-                    const q = getAtomQuota(node, edges);
+                    const q = getAtomQuota(node, edges, effectiveNodes);
 
                     let badgeFill = '#94A3B8';
                     let badgeText = '✓';
@@ -2622,7 +2626,7 @@ export default function LewisGame({
                       const otherEdges = edges.filter((e) => e.id !== selectedEdge.id);
                       const newFrom = nodes.find((n) => n.id === selectedEdge.to);
                       const newTo = nodes.find((n) => n.id === selectedEdge.from);
-                      const chk = validateBondQuota(newFrom, newTo, selectedEdge.type, otherEdges, allowMetalBridge);
+                      const chk = validateBondQuota(newFrom, newTo, selectedEdge.type, otherEdges, allowMetalBridge, nodes);
                       if (!chk.ok) {
                         playSound('wrong', soundEnabled);
                         setFeedback({ ok: false, msg: `Không thể đổi chiều →: ${chk.reason}` });
