@@ -301,4 +301,31 @@ describe('Kiểm tra dây chuyền Nộp bài trên các game khác (không mấ
     expect(drillView.getByTestId('drill-feedback').textContent).toContain('Giải thích bản chất:');
     drillView.unmount();
   });
+
+  it('BondComparisonPanel đồng bộ sơ đồ SVG và giải thích khi click thẻ 3 (cc) và thẻ 4 (aw)', () => {
+    const view = render(<BondComparisonPanel soundEnabled={false} onScore={() => {}} />);
+    const card3 = view.getByTestId('tab2-4types-btn-cc');
+    const card4 = view.getByTestId('tab2-4types-btn-aw');
+    expect(card3.textContent).toContain('Trung bình yếu');
+    expect(card3.textContent).toContain('O(ethanol) ··· H(ethanol)');
+    expect(card4.textContent).toContain('Kém bền nhất');
+    expect(card4.textContent).toContain('O(nước) ··· H(ethanol)');
+
+    fireEvent.click(card3);
+    const svg3 = view.getByTestId('tab2-4types-svg-cc');
+    expect(svg3.textContent).toContain('Trung bình yếu: O(ethanol) ··· H(ethanol)');
+    expect(svg3.textContent).toContain('δ⁻ lớn (O ethanol)');
+    expect(svg3.textContent).toContain('δ⁺ nhỏ (H ethanol)');
+    expect(svg3.textContent).toContain('cản trở không gian gốc -C₂H₅');
+    expect(view.getByTestId('tab2-4types-hbond-card').textContent).toContain('đạt mức trung bình yếu');
+
+    fireEvent.click(card4);
+    const svg4 = view.getByTestId('tab2-4types-svg-aw');
+    expect(svg4.textContent).toContain('Kém bền nhất: O(nước) ··· H(ethanol)');
+    expect(svg4.textContent).toContain('δ⁻ vừa (O nước)');
+    expect(svg4.textContent).toContain('δ⁺ nhỏ nhất (H ethanol)');
+    expect(svg4.textContent).toContain('lực hút tĩnh điện yếu nhất');
+    expect(view.getByTestId('tab2-4types-hbond-card').textContent).toContain('giảm xuống nhỏ nhất → lực hút tĩnh điện yếu nhất');
+    view.unmount();
+  });
 });

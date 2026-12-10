@@ -281,6 +281,23 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
     expect(tab2Html).toContain('Br₂');
     expect(tab2Html).toContain('O(ethanol) ··· H(nước)');
     expect(tab2Html).toContain('O(ethanol) ··· H(ethanol)');
+    expect(tab2Html).toContain('O(nước) ··· H(ethanol)');
+
+    // Kiểm tra thứ tự và nội dung chuẩn 4 thẻ xếp hạng C₂H₅OH + H₂O
+    expect(SOLUTION_4TYPES_HBOND_DATA.pairs.map((p) => p.id)).toEqual(['best', 'ww', 'cc', 'aw']);
+    expect(SOLUTION_4TYPES_HBOND_DATA.pairs[2]).toMatchObject({
+      id: 'cc',
+      rankTag: 'Trung bình yếu',
+      formula: 'O(ethanol) ··· H(ethanol)',
+      deltaSummary: 'δ⁻ lớn (O ethanol) ↔ δ⁺ nhỏ (H ethanol), có cản trở không gian gốc -C₂H₅.',
+    });
+    expect(SOLUTION_4TYPES_HBOND_DATA.pairs[3]).toMatchObject({
+      id: 'aw',
+      rankTag: 'Kém bền nhất',
+      formula: 'O(nước) ··· H(ethanol)',
+      deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ nhỏ nhất (H ethanol) → lực hút tĩnh điện yếu nhất.',
+    });
+    expect(tab2Html.indexOf('tab2-4types-btn-cc')).toBeLessThan(tab2Html.indexOf('tab2-4types-btn-aw'));
 
     // Kiểm tra chống trùng ID, đủ các câu bổ sung mới và 0 LaTeX/HEX trong dữ liệu Hóa học thuần
     const qIds = PRACTICE_QUESTIONS.map((q) => q.id);

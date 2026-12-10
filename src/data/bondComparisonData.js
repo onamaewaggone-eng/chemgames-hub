@@ -1499,22 +1499,22 @@ export const SOLUTION_4TYPES_HBOND_DATA = {
         'Không bị cản trở không gian và tạo mạng không gian 3D tối đa 4 liên kết Hydrogen/phân tử → giữ t°s(H₂O) = 100,0 °C cao hơn C₂H₅OH (78,3 °C).',
     },
     {
-      id: 'aw',
-      rankTag: 'Trung bình yếu',
-      formula: 'O(nước) ··· H(ethanol)',
-      svgPairId: 'weakest',
-      deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ nhỏ (H ethanol)',
-      explanation:
-        'Do gốc C₂H₅– đẩy electron (+I) làm giảm độ phân cực dương trên nguyên tử H của nhóm –OH ethanol, khiến lực hút với O(nước) yếu hơn chiều ngược lại.',
-    },
-    {
       id: 'cc',
-      rankTag: 'Kém bền nhất',
+      rankTag: 'Trung bình yếu',
       formula: 'O(ethanol) ··· H(ethanol)',
       svgPairId: 'cc',
-      deltaSummary: 'H(ethanol) kém linh động + cản trở không gian –C₂H₅',
+      deltaSummary: 'δ⁻ lớn (O ethanol) ↔ δ⁺ nhỏ (H ethanol), có cản trở không gian gốc -C₂H₅.',
       explanation:
-        'Nguyên tử H của nhóm –OH trong ethanol kém linh động hơn H của nước, đồng thời hai gốc hydrocarbon C₂H₅– cồng kềnh ở cả hai đầu gây cản trở không gian mạnh làm liên kết kém bền nhất.',
+        'Gốc -C₂H₅ đẩy electron (+I) làm nguyên tử O của ethanol mang δ⁻ lớn (giàu electron hơn O nước), giúp bù đắp phần nào cho nguyên tử H(ethanol) có δ⁺ nhỏ; tuy nhiên hai gốc -C₂H₅ cồng kềnh gây cản trở không gian nên liên kết đạt mức trung bình yếu.',
+    },
+    {
+      id: 'aw',
+      rankTag: 'Kém bền nhất',
+      formula: 'O(nước) ··· H(ethanol)',
+      svgPairId: 'weakest',
+      deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ nhỏ nhất (H ethanol) → lực hút tĩnh điện yếu nhất.',
+      explanation:
+        'Nguyên tử O của nước chỉ mang δ⁻ vừa (không được đẩy electron +I như O ethanol), trong khi nguyên tử H của nhóm –OH ethanol bị gốc -C₂H₅ đẩy electron (+I) làm độ phân cực dương δ⁺ giảm xuống nhỏ nhất → lực hút tĩnh điện yếu nhất.',
     },
   ],
   ammoniaNote:

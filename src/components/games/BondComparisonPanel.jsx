@@ -488,7 +488,7 @@ export default function BondComparisonPanel({
             const strokeDot =
               activePair.id === 'best'
                 ? '#059669'
-                : activePair.id === 'cc'
+                : activePair.id === 'aw'
                 ? '#E11D48'
                 : '#0284C7';
 
@@ -531,7 +531,7 @@ export default function BondComparisonPanel({
                     const badgeCls =
                       p.id === 'best'
                         ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                        : p.id === 'cc'
+                        : p.id === 'aw'
                         ? 'bg-rose-100 text-rose-900 border-rose-300'
                         : 'bg-sky-100 text-sky-900 border-sky-300';
                     return (
@@ -593,7 +593,11 @@ export default function BondComparisonPanel({
                     <circle cx="163" cy="63" r="2.8" fill="#DC2626" />
                     <circle cx="163" cy="73" r="2.8" fill="#DC2626" />
                     <text x="142" y="43" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-                      {accIsEthanol ? 'δ⁻ giàu e hơn' : 'δ⁻ (O nước)'}
+                      {activePair.id === 'best'
+                        ? 'δ⁻ lớn nhất (O ethanol)'
+                        : activePair.id === 'cc'
+                        ? 'δ⁻ lớn (O ethanol)'
+                        : 'δ⁻ vừa (O nước)'}
                     </text>
 
                     {/* Cầu Liên kết Hydrogen ··· */}
@@ -607,16 +611,32 @@ export default function BondComparisonPanel({
                       strokeDasharray="2 7"
                       strokeLinecap="round"
                     />
-                    <rect x="176" y="14" width="148" height="20" rx="10" fill="#F8FAFC" stroke={strokeDot} strokeWidth="1.4" />
-                    <text x="250" y="27.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={strokeDot}>
+                    <rect x="115" y="10" width="270" height="20" rx="10" fill="#F8FAFC" stroke={strokeDot} strokeWidth="1.4" />
+                    <text x="250" y="23.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={strokeDot}>
                       {activePair.rankTag}: {activePair.formula}
                     </text>
+                    {activePair.id === 'cc' && (
+                      <text x="229" y="95" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#B45309">
+                        cản trở không gian gốc -C₂H₅
+                      </text>
+                    )}
+                    {activePair.id === 'aw' && (
+                      <text x="229" y="95" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#BE123C">
+                        lực hút tĩnh điện yếu nhất
+                      </text>
+                    )}
 
                     {/* Bên phải: Nguyên tử H(δ⁺) linh động cho liên kết Hydrogen */}
                     <circle cx="304" cy="68" r="12.5" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
                     <text x="304" y="72.5" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">H</text>
                     <text x="304" y="46" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-                      {donIsEthanol ? 'δ⁺ kém hơn' : 'δ⁺ mạnh hơn'}
+                      {activePair.id === 'best'
+                        ? 'δ⁺ lớn nhất (H nước)'
+                        : activePair.id === 'ww'
+                        ? 'δ⁺ lớn (H nước)'
+                        : activePair.id === 'cc'
+                        ? 'δ⁺ nhỏ (H ethanol)'
+                        : 'δ⁺ nhỏ nhất (H ethanol)'}
                     </text>
 
                     <line x1="317" y1="68" x2="352" y2="68" stroke="#1B263B" strokeWidth="2.8" />
