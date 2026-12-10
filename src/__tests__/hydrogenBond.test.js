@@ -298,6 +298,9 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
       deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ nhỏ nhất (H ethanol) → lực hút tĩnh điện yếu nhất.',
     });
     expect(tab2Html.indexOf('tab2-4types-btn-cc')).toBeLessThan(tab2Html.indexOf('tab2-4types-btn-aw'));
+    expect(tab2Html).toContain('CO₂, SO₃, BF₃, CCl₄');
+    expect(tab2Html).toContain('Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃');
+    expect(tab2Html).not.toContain('C(CH₃)₄');
 
     // Kiểm tra chống trùng ID, đủ các câu bổ sung mới và 0 LaTeX/HEX trong dữ liệu Hóa học thuần
     const qIds = PRACTICE_QUESTIONS.map((q) => q.id);

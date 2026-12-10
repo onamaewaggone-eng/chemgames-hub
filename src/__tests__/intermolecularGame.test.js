@@ -378,6 +378,8 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(vdwAreaHtml).toContain('pentane');
     expect(vdwAreaHtml).toContain('36 °C');
     expect(vdwAreaHtml).toContain('9,5 °C');
+    expect(vdwAreaHtml).toContain('Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃');
+    expect(vdwAreaHtml).not.toContain('C(CH₃)₄');
     expect(vdwAreaHtml).toContain('butane (-0,5 °C)');
     expect(vdwAreaHtml).toContain('isobutane (-11,7 °C)');
 

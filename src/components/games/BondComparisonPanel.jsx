@@ -345,7 +345,7 @@ export default function BondComparisonPanel({
               </svg>
               <p className="text-xs text-slate-700 leading-relaxed">
                 <b>Áp dụng vào đâu?</b> Độ bền LK CHT (<b>E_b</b>) quyết định <b>tính trơ / nhiệt phân hủy</b> (N≡N 945 &gt; Cl–Cl 243 kJ/mol), <b>KHÔNG</b> quyết định t°s!
-                <br /><b>Chú ý đối xứng:</b> CO₂, BF₃, CCl₄ có <b>LK CHT phân cực</b> nhưng cấu trúc đối xứng nên <b>toàn bộ phân tử KHÔNG phân cực</b>.
+                <br /><b>Chú ý đối xứng:</b> CO₂, SO₃, BF₃, CCl₄ có <b>LK CHT phân cực</b> nhưng cấu trúc đối xứng nên <b>toàn bộ phân tử KHÔNG phân cực</b>.
               </p>
             </div>
 

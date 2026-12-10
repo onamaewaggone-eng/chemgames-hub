@@ -362,24 +362,61 @@ export function EthanolWaterPairSvg({ pairId }) {
 
 /**
  * CTCT SVG so sánh pentane mạch thẳng (t°s = 36 °C) nhiều điểm tiếp xúc ~~~
- * với neopentane dạng hình cầu (t°s = 9,5 °C) ít điểm tiếp xúc.
+ * với neopentane dạng hình cầu (t°s = 9,5 °C) chỉ có 2 điểm tiếp xúc giữa các nhóm CH₃.
  */
 export function PentaneVsNeopentaneSvg() {
   const pentaneNodes = [
-    [32, 42],
-    [68, 30],
-    [104, 42],
-    [140, 30],
-    [176, 42],
+    [50, 44],
+    [88, 32],
+    [126, 44],
+    [164, 32],
+    [202, 44],
   ];
+  const renderNeopentaneMol = (cx, cy, prefix) => {
+    const branches = [
+      [cx - 28, cy - 26],
+      [cx - 28, cy + 26],
+      [cx + 28, cy - 26],
+      [cx + 28, cy + 26],
+    ];
+    return (
+      <g key={prefix}>
+        {branches.map(([bx, by], idx) => (
+          <line key={idx} x1={cx} y1={cy} x2={bx} y2={by} stroke="#1B263B" strokeWidth="2.2" />
+        ))}
+        <circle cx={cx} cy={cy} r="9.5" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.7" />
+        <text x={cx} y={cy + 3.5} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#78350F">
+          C
+        </text>
+        {branches.map(([bx, by], idx) => (
+          <g key={idx}>
+            <rect
+              x={bx - 15}
+              y={by - 8.5}
+              width="30"
+              height="17"
+              rx="5"
+              fill="#FFFBEB"
+              stroke="#D97706"
+              strokeWidth="1.4"
+            />
+            <text x={bx} y={by + 3.3} textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#78350F">
+              CH₃
+            </text>
+          </g>
+        ))}
+      </g>
+    );
+  };
+
   return (
     <svg
-      viewBox="0 0 460 142"
+      viewBox="0 0 520 150"
       data-testid="svg-pentane-neopentane"
       className="w-full h-auto bg-white rounded-xl border border-slate-200"
     >
       {/* Trái: Pentane mạch thẳng, 5 tiếp xúc */}
-      <text x="108" y="17" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
+      <text x="126" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#047857">
         Pentane mạch thẳng · t°s = 36 °C (nhiều tiếp xúc)
       </text>
       <polyline
@@ -392,14 +429,14 @@ export function PentaneVsNeopentaneSvg() {
         fill="none"
         stroke="#1B263B"
         strokeWidth="3"
-        points={pentaneNodes.map(([x, y]) => `${x},${y + 58}`).join(' ')}
+        points={pentaneNodes.map(([x, y]) => `${x},${y + 56}`).join(' ')}
       />
       {pentaneNodes.map(([x, y], i) => (
         <g key={i}>
           <circle cx={x} cy={y} r="7" fill="#D1FAE5" stroke="#059669" strokeWidth="1.6" />
-          <circle cx={x} cy={y + 58} r="7" fill="#D1FAE5" stroke="#059669" strokeWidth="1.6" />
+          <circle cx={x} cy={y + 56} r="7" fill="#D1FAE5" stroke="#059669" strokeWidth="1.6" />
           <path
-            d={`M ${x} ${y + 10} Q ${x - 4} ${y + 22} ${x + 3} ${y + 32} T ${x} ${y + 48}`}
+            d={`M ${x} ${y + 10} Q ${x - 4} ${y + 21} ${x + 3} ${y + 31} T ${x} ${y + 46}`}
             fill="none"
             stroke="#E84A27"
             strokeWidth="2"
@@ -407,25 +444,41 @@ export function PentaneVsNeopentaneSvg() {
           />
         </g>
       ))}
-      <text x="108" y="128" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#475569">
+      <text x="126" y="136" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#475569">
         5 vị trí tiếp xúc ~~~ dọc mạch C₅H₁₂
       </text>
 
-      <line x1="226" y1="12" x2="226" y2="132" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
+      <line x1="260" y1="10" x2="260" y2="140" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
 
-      {/* Phải: Neopentane dạng cầu gọn, 1 tiếp xúc */}
-      <text x="344" y="17" textAnchor="middle" fontSize="10" fontWeight="900" fill="#B45309">
+      {/* Phải: 2 phân tử Neopentane chữ X cạnh nhau, 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃ */}
+      <text x="394" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#B45309">
         Neopentane dạng cầu · t°s = 9,5 °C (ít tiếp xúc)
       </text>
-      <circle cx="282" cy="70" r="34" fill="#FEF3C7" fillOpacity="0.65" stroke="#D97706" strokeWidth="2" />
-      <text x="282" y="74" textAnchor="middle" fontSize="11" fontWeight="900" fill="#78350F">C(CH₃)₄</text>
+      {renderNeopentaneMol(322, 75, 'neo1')}
+      {renderNeopentaneMol(466, 75, 'neo2')}
 
-      <path d="M 320 70 Q 332 62 344 70 T 368 70" fill="none" stroke="#E84A27" strokeWidth="2.8" strokeDasharray="4 2" />
+      {/* 2 nét lượn sóng ~~~ nối giữa 2 cặp nhóm CH₃ đối diện nhau */}
+      <path
+        d="M 369 49 Q 375.25 42 381.5 49 T 394 49 T 406.5 49 T 419 49"
+        fill="none"
+        stroke="#E84A27"
+        strokeWidth="2.4"
+        strokeDasharray="4 2.2"
+      />
+      <path
+        d="M 369 101 Q 375.25 94 381.5 101 T 394 101 T 406.5 101 T 419 101"
+        fill="none"
+        stroke="#E84A27"
+        strokeWidth="2.4"
+        strokeDasharray="4 2.2"
+      />
+      <rect x="369" y="66.5" width="50" height="17" rx="8.5" fill="#FFF7ED" stroke="#FDBA74" strokeWidth="1" />
+      <text x="394" y="78" textAnchor="middle" fontSize="8" fontWeight="900" fill="#C2410C">
+        2 tiếp xúc
+      </text>
 
-      <circle cx="406" cy="70" r="34" fill="#FEF3C7" fillOpacity="0.65" stroke="#D97706" strokeWidth="2" />
-      <text x="406" y="74" textAnchor="middle" fontSize="11" fontWeight="900" fill="#78350F">C(CH₃)₄</text>
-      <text x="344" y="128" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#475569">
-        Chỉ chạm gọn 1 vùng tiếp xúc ~~~ nhỏ
+      <text x="394" y="136" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#475569">
+        Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃
       </text>
     </svg>
   );
