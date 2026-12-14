@@ -7,6 +7,7 @@ import { Button, Card, Tabs } from '../shared/UiKit';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
+import BondPolaritySlider from '../shared/BondPolaritySlider';
 import { useReportWorksheetItems } from '../../utils/worksheetContext';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisNotebookCard from './LewisNotebookCard';
@@ -2440,6 +2441,8 @@ export default function LewisGame({
               </div>
             </Card>
           )}
+
+          <BondPolaritySlider soundEnabled={soundEnabled} />
 
           {!isSandbox && !mol ? (
             <EmptyFilterState onReset={() => { setBondFilter('all'); resetCurriculumFilter(); }} />

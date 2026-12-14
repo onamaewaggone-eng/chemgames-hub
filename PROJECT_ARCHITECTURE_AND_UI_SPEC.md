@@ -554,8 +554,8 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
 
 ## PHẦN 8. TỔNG KẾT BÀN GIAO HÓA 10 CƠ BẢN (CH. 1 → CH. 7) & LUẬT KHÓA CỨNG CHO AI TIẾP THEO
 
-> **Mốc bàn giao:** ChemGames Hub **v5.0** — Hoàn thiện trọn bộ **Hóa học 10 Cơ bản (GDPT 2018 — KNTT)** từ Chương 1 đến Chương 7.
-> **Trạng thái kiểm chứng thực tế:** `npx vitest run --no-isolate` đạt **36/36 test files, 239/239 tests PASS (100%)** · `npm run build` sạch lỗi (**166 modules**).
+> **Mốc bàn giao:** ChemGames Hub **v5.0** — Hoàn thiện trọn bộ **Hóa học 10 Cơ bản (GDPT 2018 — KNTT)** từ Chương 1 đến Chương 7 + Hub 6 chuyên đề BTH & 3 Thanh trượt tương tác trực quan.
+> **Trạng thái kiểm chứng thực tế:** `npx vitest run --no-isolate` đạt **38/38 test files, 250/250 tests PASS (100%)** · `npm run build` sạch lỗi (**173 modules**).
 
 ### 8.1. Trạng thái hoàn thiện 7 Chương Hóa 10 Cơ bản (Kèm ranh giới phạm vi)
 
@@ -593,3 +593,27 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
 - **Mục 6 (Đồng bộ màu, dọn SVG & thống nhất 4 kiểu `C₂H₅OH + H₂O`):** `src/components/games/IntermolecularTheorySvgs.jsx`, `src/components/games/IntermolecularGame.jsx`, `src/components/games/BondComparisonPanel.jsx`, `src/components/shared/PhaseBreakDiagram.jsx`, `src/data/intermolecularData.js`, `src/data/bondComparisonData.js`.
 - **Ch. 5 & Ch. 7 (Tinh chỉnh bố cục):** `src/components/games/EnthalpyInteractivePanel.jsx`, `src/components/games/HalogenInteractiveLabPanel.jsx`.
 - **Kiểm thử & Tài liệu:** `src/__tests__/intermolecularGame.test.js`, `PROJECT_ARCHITECTURE_AND_UI_SPEC.md`.
+
+### 8.4. Bổ sung 3 Thanh trượt tương tác (Ch. 2, Ch. 3, Mục 6) & Mini-fix Khung cam Ch. 5
+
+- **Dữ liệu thuần (0% HEX, 0% CSS, 0% LaTeX, 0% `+I/-I/-C`):** `src/data/interactiveSlidersData.js` (`PERIOD3_RADIUS_DATA`, `BOND_POLARITY_PRESETS`, `classifyDeltaChi`, `ALCOHOL_CHAIN_DATA`).
+- **3 Component thanh trượt mặc định thu gọn (`React.memo`, đặt gọn không đẩy xô giao diện bài tập):**
+  1. `src/components/shared/Period3RadiusSlider.jsx` — nhúng ngay dưới thanh chuyển chế độ `SandboxModeBar` trong **Mục 4 (`PeriodicTrendGame.jsx`)**: kéo `Z = 11 → 17` (`Na → Cl`), giữ đúng 3 lớp e (`K, L, M`), vòng ngoài co nhỏ mượt (`190 → 79 pm`) khi `χ` tăng (`0,93 → 3,16`).
+  2. `src/components/shared/BondPolaritySlider.jsx` — nhúng ngay dưới thẻ chọn chất ở đầu Tab 1 **Mục 5 (`LewisGame.jsx`)**: kéo `Δχ = 0,00 → 3,20`, có mốc **Bẫy ngoại lệ `HF (1,78)`** giữ trạng thái CHT phân cực kèm cảnh báo vàng ngoài SVG, và trạng thái Ion (`≥ 1,7`) dùng lực hút tĩnh điện ion tím-cam (không dùng nét đỏ LK Hydrogen).
+  3. `src/components/shared/AlcoholChainSlider.jsx` — nhúng ở cuối Tab 1 `Lý thuyết trực quan` **Mục 6 (`IntermolecularGame.jsx`)**, gắn badge **`Mở rộng (Hóa 10 → 11)`**: kéo `C₁ → C₆` (`CH₃OH` → `C₆H₁₃OH`), minh họa đồng bộ **LK Hydrogen đỏ đậm `#DC2626` (`4.5`)** ở đầu `–OH` và **vdW xanh dương mảnh `#2563EB` (`2`)** dọc đuôi kị nước (`t°s` tăng `65 → 157 °C` ngược chiều độ tan giảm `Tan vô hạn → ~0,6 g/100 g H₂O`).
+- **Mini-fix Chương 5 (`src/components/games/EnthalpyInteractivePanel.jsx`):** chuyển cảnh báo `🔒 Khóa con đường E_b: Có chất rắn (s) — chỉ dùng Δ_fH°₂₉₈` và nhãn `⚛️ Đỉnh Nguyên tử tự do` ra thẻ pill HTML tự co giãn đặt ngay phía trên `<svg data-testid="enthalpy-dynamic-svg">`, chống tràn/chạm viền `<rect>` cố định.
+- **Kiểm thử bổ sung:** `src/__tests__/interactiveSliders.test.js` (6 tests) — tổng hệ thống **37/37 test files, 245/245 tests PASS**, `npm run build` sạch **170 modules**.
+
+### 8.5. Nâng cấp Hub 6 Sub-tab Chương 2 (Mục 4) & 3 Mini-fix giao diện từ ảnh test
+
+- **Dữ liệu thuần mở rộng (`src/data/interactiveSlidersData.js`):** Bổ sung `PERIOD3_COMPOUNDS_DATA` (`Na₂O → Cl₂O₇`, `NaOH → HClO₄` với cơ chế cắt `E–O–H`, `SiH₄ → HCl` theo quy tắc tổng hóa trị = 8 và khóa `Na/Mg/Al`), `GROUP_TRENDS_DATA` (4 nhóm `IA`, `IIA`, `VIIA`, `VIA` gồm bẫy `Be(OH)₂`, `HF` với `E_b` tham khảo `~565 → ~298 kJ/mol`, `H₂O`), 2 hàm thuần `calcOxideOxyPercent` / `calcHydrideHPercent`, và `PERIODIC_DRILL_BANK` (**16 câu** chia đều 4 dạng không trùng 28 bài kéo thả cũ).
+- **Hub 6 Sub-tab trong `Period3RadiusSlider.jsx` (vị trí ngay dưới `SandboxModeBar` của Mục 4, mặc định thu gọn):**
+  1. `1. Bán kính & χ` (giữ nguyên toàn bộ UI & `data-testid` cũ, đồng bộ `selectedZ` xuyên suốt Tab 1 → Tab 4).
+  2. `2. Oxide cao nhất` · `3. Hydroxide cao nhất` · `4. HC khí với H` (`src/components/shared/Period3CompoundsPanel.jsx`): Tab 2 tối giản cơ bản (0 `Δχ`/cắt lk); Tab 3 mặt tiền mặc định chuẩn Hóa 10 KNTT cơ bản (công thức, quang phổ Base → Lưỡng tính → Acid, phản ứng đặc trưng, câu chốt SGK), còn sơ đồ cắt `E–O–H` (kèm nhóm `O=P(OH)₃`, `(O=)₂S(OH)₂`, `(O=)₃Cl–OH`) đặt trong hộp thu gọn **Mở rộng (Khá/Giỏi)**.
+  3. `5. Nhóm A (IA/IIA/VIIA/VIA)` (`src/components/shared/GroupTrendsSlider.jsx`).
+  4. `6. Luyện bẫy nhanh (16 câu)` (`src/components/shared/PeriodicQuickDrills.jsx` — Dạng A dùng nhãn thân thiện `Phân loại Base / Lưỡng tính / Acid` với 3 nút `Nhường OH⁻ (Base)`, `Lưỡng tính (Cả 2)`, `Nhường H⁺ (Acid)` và chú thích phụ `E–O–H`).
+- **3 Mini-fix giao diện từ ảnh test:**
+  1. `BondPolaritySlider.jsx`: Nới `[B]⁻` (`r=42`) hiển thị rõ **đủ 8 chấm electron (4 cặp chuẩn Octet)** không bị chữ `[Cl]⁻` đè; căn thẳng thanh màu 3 vùng theo đúng chiều rộng rãnh `<input type="range">` kèm 4 mốc đúng tỉ lệ `0% / 12,5% / 53,125% / 100%`; nâng `δ⁺ / δ⁻` lên `y=38` tách hẳn viền đám mây.
+  2. `AlcoholChainSlider.jsx`: Tăng `viewBox` lên `0 0 580 226` và hạ dòng chú thích xuống `y=213` tạo khoảng thở dưới 2 khung bo đỏ/xanh.
+  3. `EnthalpyInteractivePanel.jsx`: Khi mở tab `Con đường 2: E_b` trên phản ứng có chất rắn `(s)`, hiển thị ghi chú xám mờ `"Không áp dụng E_b (có chất rắn s)"` ngay giữa đồ thị.
+- **Kiểm thử & Build mới nhất:** Thêm `src/__tests__/periodicHubExtended.test.js` (5 tests) & cập nhật `src/__tests__/interactiveSliders.test.js` — toàn bộ **38/38 test files, 250/250 tests PASS (100%)**, `npm run build` sạch **173 modules**.

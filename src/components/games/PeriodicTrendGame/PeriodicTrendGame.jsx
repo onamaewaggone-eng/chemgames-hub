@@ -5,6 +5,7 @@ import {
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import CurriculumFilterBar, { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import SandboxModeBar from '../../shared/SandboxModeBar';
+import Period3RadiusSlider from '../../shared/Period3RadiusSlider';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
 import { useReportWorksheetItems } from '../../../utils/worksheetContext';
 import {
@@ -448,6 +449,8 @@ export default function PeriodicTrendGame({
         }}
         testPrefix="periodic"
       />
+
+      <Period3RadiusSlider soundEnabled={soundEnabled} />
 
       {practiceMode === 'sandbox' ? (
         <div className="space-y-4" data-testid="periodic-sandbox-panel">

@@ -18,6 +18,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
+import AlcoholChainSlider from '../shared/AlcoholChainSlider';
 import IntermolecularArenaPanel from './IntermolecularArenaPanel';
 import HBondFilterGridPanel from './HBondFilterGridPanel';
 import BondCrystalPracticePanel from './BondCrystalPracticePanel';
@@ -875,6 +876,9 @@ export function IntermolecularTheoryPanel({
           )}
         </div>
       </div>
+
+      {/* MỤC 4 MỞ RỘNG (HÓA 10 → 11): THANH TRƯỢT DÃY ĐỒNG ĐẲNG ALCOHOL C₁ → C₆ (MẶC ĐỊNH THU GỌN) */}
+      <AlcoholChainSlider soundEnabled={soundEnabled} />
     </div>
   );
 }

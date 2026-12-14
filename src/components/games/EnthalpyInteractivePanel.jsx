@@ -40,9 +40,9 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
   const showPath2 = (pathMode === 'eb' || pathMode === 'both') && !hasNonGas;
 
   // Tọa độ mức năng lượng tự động theo dấu Δ_rH°₂₉₈
-  const yTop = 58; // Đỉnh Nguyên tử tự do
-  const yReactant = isExo ? 156 : 232;
-  const yProduct = isExo ? 236 : 156;
+  const yTop = 44; // Đỉnh Nguyên tử tự do
+  const yReactant = isExo ? 152 : 232;
+  const yProduct = isExo ? 236 : 152;
 
   const deltaDisplayDfh = dfhCalc ? `${formatChemNumber(dfhCalc.deltaH, 1, true)} kJ` : '—';
   const deltaDisplayEb =
@@ -50,15 +50,39 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
 
   const step1Active = animStep >= 1;
   const step2Active = animStep >= 2;
+  const showEbLockedPill = (pathMode === 'eb' || pathMode === 'both') && hasNonGas;
 
   return (
-    <svg
-      viewBox="0 0 720 304"
-      className="w-full h-auto bg-white rounded-2xl border border-slate-200"
-      role="img"
-      aria-label={`Sơ đồ mức năng lượng động của phản ứng ${reaction.equation}`}
-      data-testid="enthalpy-dynamic-svg"
-    >
+    <div className="space-y-2">
+      {/* Pill HTML tự co giãn đặt ngoài SVG (chống tràn/chạm viền <rect> cố định) */}
+      {(showEbLockedPill || showPath2) && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {showEbLockedPill && (
+            <span
+              data-testid="enthalpy-eb-locked-pill"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-dashed border-amber-500 text-amber-800 text-xs font-extrabold text-center"
+            >
+              🔒 Khóa con đường E_b: Có chất rắn (s) — chỉ dùng Δ_fH°₂₉₈
+            </span>
+          )}
+          {showPath2 && (
+            <span
+              data-testid="enthalpy-free-atoms-pill"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-violet-50 border border-violet-300 text-violet-900 text-xs font-extrabold text-center"
+            >
+              ⚛️ Đỉnh Nguyên tử tự do: {reaction.freeAtomsLabel}
+            </span>
+          )}
+        </div>
+      )}
+
+      <svg
+        viewBox="0 0 720 304"
+        className="w-full h-auto bg-white rounded-2xl border border-slate-200"
+        role="img"
+        aria-label={`Sơ đồ mức năng lượng động của phản ứng ${reaction.equation}`}
+        data-testid="enthalpy-dynamic-svg"
+      >
       <defs>
         <marker id="ent-arrow-orange" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
           <polygon points="0,0 8,4 0,8" fill="#E84A27" />
@@ -125,9 +149,8 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
             strokeLinecap="round"
             opacity={step1Active ? 1 : 0.35}
           />
-          <rect x="252" y="20" width="236" height="28" rx="8" fill="#F5F3FF" stroke="#C4B5FD" />
-          <text x="370" y="38" textAnchor="middle" fontSize="11" fontWeight="800" fill="#5B21B6">
-            Đỉnh Nguyên tử tự do: {reaction.freeAtomsLabel}
+          <text x="370" y={yTop - 10} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#5B21B6">
+            Mức nguyên tử tự do
           </text>
 
           {/* Mũi tên Bước 1: Bẻ gãy liên kết cũ (+ΣE_b cđ) */}
@@ -218,16 +241,6 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
         </g>
       )}
 
-      {/* Nếu phản ứng có chất rắn (s) mà đang chọn xem E_b */}
-      {(pathMode === 'eb' || pathMode === 'both') && hasNonGas && (
-        <g>
-          <rect x="220" y="26" width="300" height="32" rx="9" fill="#FFFBEB" stroke="#F59E0B" strokeDasharray="4 3" />
-          <text x="370" y="46" textAnchor="middle" fontSize="11" fontWeight="800" fill="#B45309">
-            🔒 Khóa con đường E_b: Có chất rắn (s) — chỉ dùng Δ_fH°₂₉₈
-          </text>
-        </g>
-      )}
-
       {/* Bậc Chất đầu H(cđ) */}
       <line x1="78" y1={yReactant} x2="232" y2={yReactant} stroke="#1B263B" strokeWidth="4.5" strokeLinecap="round" />
       <text x="155" y={yReactant + 18} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1B263B">
@@ -274,9 +287,9 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
             markerEnd={isExo ? 'url(#ent-arrow-orange)' : 'url(#ent-arrow-blue)'}
           />
           <rect
-            x="274"
+            x="258"
             y={(yReactant + yProduct) / 2 - 22}
-            width="192"
+            width="224"
             height="44"
             rx="10"
             fill={isExo ? '#FFF7ED' : '#EFF6FF'}
@@ -320,9 +333,9 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
             markerEnd={isExo ? 'url(#ent-arrow-orange)' : 'url(#ent-arrow-blue)'}
           />
           <rect
-            x="270"
+            x="252"
             y={(yReactant + yProduct) / 2 - 22}
-            width="200"
+            width="236"
             height="44"
             rx="10"
             fill="#F5F3FF"
@@ -337,7 +350,22 @@ function DynamicEnthalpySvg({ reaction, dfhCalc, ebCalc, pathMode, animStep }) {
           </text>
         </g>
       )}
-    </svg>
+      {/* Nếu chọn tab Con đường 2 (E_b) trên phản ứng có chất rắn (s) → hiển thị ghi chú mờ giữa 2 đường nét đứt */}
+      {pathMode === 'eb' && hasNonGas && (
+        <text
+          x="370"
+          y={(yReactant + yProduct) / 2 + 4}
+          textAnchor="middle"
+          fontSize="11.5"
+          fontWeight="700"
+          fill="#94A3B8"
+          data-testid="enthalpy-eb-locked-svg-note"
+        >
+          Không áp dụng E_b (có chất rắn s)
+        </text>
+      )}
+      </svg>
+    </div>
   );
 }
 
