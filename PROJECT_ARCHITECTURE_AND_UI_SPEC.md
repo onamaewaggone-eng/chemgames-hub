@@ -84,16 +84,23 @@ chemgames-hub-v4.5/
     │   │   ├── UiKit.jsx                         # Hệ thống UI Primitives chuẩn v5.0 (Button luôn truyền đầy đủ onClick, disabled và mặc định type="button" để không vô tình submit form; Chip, Tabs, Card, Menu dropdown đóng Esc/click-outside)
     │   │   └── ZoomableSvg.jsx                   # Engine Pan & Zoom vector (useSvgZoomPan, SvgZoomControls, ZoomableSvgFrame)
     │   └── games/
-    │       ├── LewisGame.jsx                     # [Lớp 10: Module 5 | Toàn khóa: #10] Vẽ e · Lewis · CTCT + Tab 2 + Tab 3
+    │       ├── LewisGame.jsx                     # [Lớp 10: Module 5 | Toàn khóa: #10] Vẽ e · Lewis · CTCT (kèm Lực kéo co) + Tab 2 + Tab 3
+    │       ├── LewisPolarityPanel.jsx            # Lớp trực quan "🧲 Lực kéo co nội phân tử" (Δχ vs phân tử phân cực, 2 bước HK1) trên Tab 1 LewisGame
     │       ├── LewisNotebookCard.jsx             # Thẻ tổng kết sơ đồ ngoặc vuông ghi vở cho Liên kết Ion & Muối (ngoặc vuông bám kích thước anion, SVG_H = 242)
     │       ├── BondComparisonPanel.jsx           # Tab 2 của LewisGame: Nền tảng 4 loại LK, t°nc Ion, Biểu đồ t°s & 53 câu bài tập
-    │       ├── HydrogenBondPanel.jsx             # Tab 3 của LewisGame: Bảng vẽ tương tác Liên kết Hydrogen (···) & Bộ trộn hỗn hợp
+    │       ├── HydrogenBondPanel.jsx             # Tab 3 của LewisGame: Bảng vẽ tương tác Liên kết Hydrogen (···), Bộ trộn hỗn hợp & Đám mây e (MEP)
     │       ├── CanvasClusterTransformLayer.jsx   # Lớp Khoanh vùng Marquee, Nhân bản (Ctrl+C/V/D), Xoay 0°–360° & Lật cụm phân tử
-    │       ├── IntermolecularGame.jsx            # [Lớp 10: Module 6 | Toàn khóa: #11] LK Hydrogen, van der Waals & t° sôi (Lý thuyết + 4 dạng bài)
+    │       ├── IntermolecularGame.jsx            # [Lớp 10: Module 6 | Toàn khóa: #11] 5 Tab: Lý thuyết -> Đấu trường -> Sàng lọc 11 chất -> Ion·Tinh thể -> Bài tập
+    │       ├── IntermolecularArenaPanel.jsx      # Sub-pill "🏟 Đấu trường So sánh t°s / t°nc": Biểu đồ HF > 0 °C, Phễu 3 tầng, Ghép 4 alkane & 4 cặp đối đầu
+    │       ├── HBondFilterGridPanel.jsx          # Sub-pill "🧪 Sàng lọc 11 chất (LK Hydrogen)": Lưới 11 thẻ responsive + popup Đám mây Electron khi chọn nhầm bẫy
+    │       ├── BondCrystalPracticePanel.jsx      # Sub-pill "🧱 Ion · Tinh thể · Thực tế": Thanh kéo Δχ, Sàng lọc 10 chất, Tinh thể NaCl 2 trạng thái (phối trí 6), Nối 4 cặp thực tế
     │       ├── IntermolecularTheorySvgs.jsx      # Bộ sơ đồ CTCT SVG chuyên biệt (bẫy HCl, nước đá tứ diện, dimer CH₃COOH, 4 kiểu C₂H₅OH/H₂O, Pentane vs Neopentane)
-    │       ├── HybridizationGame.jsx             # [Lớp 10: Module 8 | Toàn khóa: #12] Xen phủ σ/π, Lai hóa sp/sp²/sp³ & VSEPR (chuẩn UI v5.0)
-    │       ├── HybridLessonPanel.jsx             # Tab bài giảng trực quan Xen phủ & Lai hóa orbital (chuẩn UI v5.0)
-    │       ├── HybridSvgDiagrams.jsx             # Sơ đồ SVG 2.5D orbital lai hóa và liên kết đôi/ba
+    │       ├── HybridizationGame.jsx             # [Lớp 10: Module 8 | Toàn khóa: #12] 3 Tab Cơ bản HK1 đứng đầu -> 2 Tab Chuyên đề Lai hóa/VSEPR phía sau
+    │       ├── OrbitalOverlapBasicPanel.jsx      # Sub-pill Cơ bản HK1 #1: "🧩 Ghép 4 kiểu xen phủ" (11 chất + 3 câu bắt bẫy, 0% lai hóa/VSEPR)
+    │       ├── SigmaPiCounterPanel.jsx           # Sub-pill Cơ bản HK1 #2: "👆 Click đếm σ, π & cặp e" (8 chất sát đề HK1, click từng nét nối & cặp e)
+    │       ├── BondEnergyPanel.jsx               # Sub-pill Cơ bản HK1 #3: "⚡ Click tính năng lượng E_b" (5 chất + Khối Ngoại lệ Halogen F–F < Cl–Cl)
+    │       ├── HybridLessonPanel.jsx             # Tab bài giảng trực quan Xen phủ & Lai hóa orbital [Chuyên đề] (chuẩn UI v5.0)
+    │       ├── HybridSvgDiagrams.jsx             # Sơ đồ SVG 2.5D orbital lai hóa và liên kết đôi/ba [Chuyên đề]
     │       ├── OrbitalGame.jsx                   # [Lớp 10: Module 1 | Toàn khóa: #8] Điền ô lượng tử 1s→3d (nguyên tử & ion) + BTH
     │       ├── PeriodicTrendGame/PeriodicTrendGame.jsx # [Lớp 10: Module 4 | Toàn khóa: #9] Quy luật biến thiên Bảng tuần hoàn 2 pha
     │       ├── ThermoKineticsGame.jsx            # [Lớp 10: Module 11 | Toàn khóa: #13] Biến thiên Enthalpy ΔᵣH°₂₉₈ & Tốc độ phản ứng
@@ -115,11 +122,14 @@ chemgames-hub-v4.5/
     │   ├── constants.js                          # Danh sách 16 GAMES, GRADE_FILTERS, bảng màu ELEMENT_META (15 nguyên tố) & CHARGE_CHIPS
     │   ├── curriculumKNTT.js                     # Single Source of Truth: Cây chương trình SGK KNTT Lớp 8 → 12 (grade -> chapters -> lessons)
     │   ├── curriculum.js                         # Sắp xếp câu hỏi & sắp xếp động thứ tự Game (1 → N) theo tiến trình chương học từng khối
-    │   ├── lewisData.js                          # 57 phân tử/ion/muối cho Tab 1 LewisGame chia theo 4 nhóm liên kết
+    │   ├── lewisData.js                          # 60 phân tử/ion/muối cho Tab 1 LewisGame (gồm NaOH, NH₄Cl, CaF₂, HNO₃ chuẩn CHT=4) chia theo 4 nhóm liên kết
+    │   ├── lewisPolarityData.js                  # Dữ liệu Hóa học thuần cho lớp "🧲 Lực kéo co nội phân tử" (OF₂ chiều O->F, SO₂ 1 đôi + 1 cho–nhận, CH₄ Δχ = 0,35)
     │   ├── bondComparisonData.js                 # Dữ liệu Hóa học thuần cho Tab 2 Module 5 (53 câu hỏi, chuỗi t°s/t°nc, ngoại lệ, 4 kiểu LK H, vdW, độ tan) + BOND_COMPARISON_THEME
-    │   ├── hydrogenBondData.js                   # Dữ liệu & Engine Hóa học cho Tab 3 Module 5 (11 preset 3 nhóm, validateHydrogenBond, Smart Snap, biến đổi cụm & Bộ trộn hỗn hợp)
+    │   ├── hydrogenBondData.js                   # Dữ liệu & Engine Hóa học cho Tab 3 Module 5 (13 preset gồm CH₃F & PH₃, 6 chip so sánh cặp, MEP Electron Cloud)
     │   ├── intermolecularData.js                 # Dữ liệu cho Module 6 IntermolecularGame (bảng lý thuyết, phân loại độ tan 3 nhóm & 57 câu 4 dạng bài)
-    │   ├── hybridizationData.js                  # Dữ liệu Xen phủ orbital, Lai hóa & hình học VSEPR
+    │   ├── intermolecularArenaData.js            # Dữ liệu cho Đấu trường t°s/t°nc (HF > 0 °C, Alkane, 4 thẻ đối đầu) & Sàng lọc 11 chất (LK Hydrogen)
+    │   ├── hk1BasicCh3Data.js                    # Dữ liệu thuần Cơ bản HK1 Chủ đề 3 (11 chất xen phủ, 8 chất đếm σ/π, 5 chất tính E_b, Halogen X–X, Δχ, 10 chất Ion/CHT, 4 cặp thực tế; 0% HEX/CSS/LaTeX/lai hóa)
+    │   ├── hybridizationData.js                  # Dữ liệu Xen phủ orbital, Lai hóa & hình học VSEPR [Chuyên đề]
     │   ├── balancingData.js                      # 64 phương trình phản ứng & dữ liệu oxi hóa – khử
     │   ├── thermoKineticsData.js                 # Dữ liệu Enthalpy tạo thành, năng lượng liên kết & tốc độ phản ứng Van't Hoff
     │   ├── periodicTableData.js                  # Dữ liệu tra cứu chi tiết nguyên tố cho PeriodicTableModal
@@ -449,3 +459,93 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
   npm run build
   ```
   Cả hai lệnh phải kết thúc với `exit code 0` trước khi bàn giao.
+
+---
+
+## PHẦN 7. CHỦ ĐỀ 3 CƠ BẢN HK1 — KIẾN TRÚC TAB, HDSD & BẢNG TRA CỨU CHUẨN (MỤC 5, MỤC 6, MỤC 8)
+
+### 7.1. Nhật ký nâng cấp kiến trúc & Danh sách file mới / đã sửa
+
+| Module | File thêm mới | File cập nhật | Nội dung trọng tâm |
+| :--- | :--- | :--- | :--- |
+| **Mục 5 (`LewisGame`)** | `src/data/lewisPolarityData.js`<br/>`src/components/games/LewisPolarityPanel.jsx` | `src/data/lewisData.js`<br/>`src/components/games/LewisNotebookCard.jsx`<br/>`src/components/games/LewisGame.jsx`<br/>`src/data/hydrogenBondData.js`<br/>`src/components/games/HydrogenBondPanel.jsx` | • Tab 1: Bổ sung `NaOH`, `NH₄Cl`, `CaF₂`, ghi chú cộng hóa trị `N = 4` trên `HNO₃`; nút toggle **`🧲 Lực kéo co nội phân tử`** vẽ trực tiếp **Vector tổng hợp lực `F_tổng`** & đường nét đứt hình bình hành (hoặc huy hiệu `ΣF = 0`), hỗ trợ xem đơn chất, so sánh cặp, **3 nhóm so sánh 3–4 chất** (`CH₄ · NH₃ · HCl · H₂O` tăng dần `Δχ`), Modal phóng to (`85%–160%`) và **tự bung Full-width + gập gọn bảng vẽ nháp**.<br/>• Tab 3: Bổ sung `CH₃F`, `PH₃`, **8 cặp so sánh song song** (thêm `H₂O vs HF` & `H₂O vs NH₃`), **☁ Đám mây Electron (MEP)** có viền nét đứt mờ cùng màu và nút lọc độc lập **`🧲 Lực kéo co (hút/đẩy e): TẮT / BẬT`** (mặc định TẮT ở bảng tự do, tự bật khi bấm cặp so sánh). |
+| **Mục 6 (`IntermolecularGame`)** | `src/data/intermolecularArenaData.js`<br/>`src/components/games/IntermolecularArenaPanel.jsx`<br/>`src/components/games/HBondFilterGridPanel.jsx`<br/>`src/data/hk1BasicCh3Data.js` (phần Mục 6)<br/>`src/components/games/BondCrystalPracticePanel.jsx` | `src/data/intermolecularData.js`<br/>`src/components/games/IntermolecularTheorySvgs.jsx`<br/>`src/components/games/IntermolecularGame.jsx` | • Tab 1 **Lý thuyết trực quan**: Sửa đúng `CCl₄ = 74e`, `CHCl₃ = 58e`, đồng bộ `HCl = −84,9 °C`, chuẩn hóa `"KHÔNG phân cực"`/`"Phân cực"`; quy ước màu đỏ `···` cho LK H và **tím-lam `~~~` (`#4F46E5`)** cho vdW kèm nút gạt `[Cân bằng ↔ Xô lệch tức thời]` / `[He vs Xe]` và nhãn `CH₃/CH₂` + vỏ viên nang cho Pentane vs Neopentane.<br/>• Tab 2 **`🏟 Đấu trường So sánh t°s / t°nc`**: 4 dãy chọn nhanh quanh trục `0 °C` (**Nhóm VIIA**, **Nhóm VIA**, **Khí hiếm & Hóa lỏng**, **Hữu cơ & Đồng phân**), Phễu 3 tầng, ghép 4 Alkane, 4 thẻ đối đầu.<br/>• Tab 3 **`🧪 Sàng lọc 11 chất`**: Lưới 11 thẻ + popup đơn chất + **Modal so sánh mây e 2–4 chất đồng thời** (4 bộ nhanh + nút `+ So`).<br/>• Tab 4 **`🧱 Ion · Tinh thể · Thực tế`**: Thước `Δχ` đúng tỉ lệ `0 → 3,2` (`0,4` / `1,7`) + sân khấu A–B chạy sống + ghim nhiều chất, phân loại 10 chất, tinh thể `NaCl` (phối trí `6`), mini-SVG tiếp xúc vdW tím-lam & nối 4 cặp thực tế. |
+| **Mục 8 (`HybridizationGame`)** | `src/data/hk1BasicCh3Data.js` (phần Mục 8)<br/>`src/components/games/MiniStructureBuilder.jsx`<br/>`src/components/games/OrbitalOverlapBasicPanel.jsx`<br/>`src/components/games/SigmaPiCounterPanel.jsx`<br/>`src/components/games/BondEnergyPanel.jsx` | `src/components/games/HybridizationGame.jsx` | • Đưa **3 Tab Cơ bản HK1** lên đầu thanh điều hướng (0% `sp/sp²/sp³`, 0% VSEPR), mỗi tab đều có **chế độ Modify & Tự chấm** + dữ kiện **`Cho số hiệu nguyên tử (Z)`**:<br/>  1. **`🧩 Ghép 4 kiểu xen phủ`**: 11 phân tử + 3 câu bắt bẫy (có `Z` riêng) + khối **`🔧 Tự lắp ghép xen phủ`**.<br/>  2. **`👆 Click đếm σ, π & cặp e`**: 8 chất mặc định + chế độ **`📝 Tự nhập`** + nút thứ 9 **`➕ Tự tạo bài (Modify)`** tích hợp **`MiniStructureBuilder.jsx`** (5 mẫu nạp nhanh, tự tính 4 đáp án, HS click trực tiếp nét `σ/π` & `(••)` trên SVG).<br/>  3. **`⚡ Click tính năng lượng E_b`**: 5 chất mặc định + **`🔧 Chỉnh bảng số E_b`** + nút thứ 6 **`➕ Tự tạo bài (Modify)`** tích hợp **`MiniStructureBuilder.jsx`** (tự gom nhóm loại liên kết & `E_b` chuẩn, HS click trực tiếp liên kết trên SVG để cộng dồn). |
+| **Mục 13 (`ThermoKineticsGame` — Ch. 5 & Ch. 6)** | `src/data/hk2Ch5Ch6InteractiveData.js`<br/>`src/components/games/EnthalpyInteractivePanel.jsx`<br/>`src/components/games/KineticsCollisionLabPanel.jsx` | `src/components/games/ThermoKineticsGame.jsx` | • Giữ nguyên 2 tab cũ (`Bài tập luyện tập (28)` mặc định & `Lý thuyết trực quan`), bổ sung **2 Sub-pill mô phỏng tương tác**:<br/>  1. **`🔥 Sơ đồ Enthalpy & Bẫy Δ_fH° vs E_b`**: Sơ đồ mức năng lượng động 2 con đường (`Δ_fH°` Sau − Trước vs `E_b` Trước − Sau qua đỉnh Nguyên tử tự do) cho 4 phản ứng kinh điển (`CH₄`, `HCl`, `CaCO₃(s)` khóa `E_b`, `NO`) + khung bắt bẫy ngược dấu & **`🔧 Modify (GV đổi số)`**.<br/>  2. **`⚡ Buồng Va chạm (5 yếu tố) & Van't Hoff`**: Buồng hạt `<canvas>` 60fps (`requestAnimationFrame` + `useRef`) với 5 điều khiển độc lập (`C, P, T, S, XT`) đồng bộ giản đồ rào `E_a` (giữ nguyên `Δ_rH°₂₉₈`) + khung Luyện & Modify GV cho **Van't Hoff** (bắt bẫy ngược tỉ lệ thời gian) và **Định luật tác dụng khối lượng** (bắt bẫy chất rắn `(s)`). |
+| **Mục 5 (`LabGame` — Ch. 7 Halogen)** | `src/data/hk2Ch7HalogenData.js`<br/>`src/components/games/HalogenInteractiveLabPanel.jsx` | `src/components/games/LabGame.jsx` | • Giữ nguyên 12 bài ống nghiệm nhận biết Lớp 10 cũ (`lab_10_1..12`), bổ sung Sub-tab **`🧪 Mô phỏng & Bẫy Halogen (Ch. 7)`** (hiển thị khi chọn Lớp 10 hoặc Tất cả) gồm **3 Trạm tương tác**:<br/>  1. **Trạm 1**: Bàn thí nghiệm đẩy Halogen (`F₂, Cl₂, Br₂, I₂`) & `AgNO₃` tự do với `NaF..NaI`, kèm công tắc `Hexane`, `Hồ tinh bột`, `Chiếu ánh sáng`, dự đoán nhanh và bắt 3 bẫy (`F₂ + H₂O → O₂↑`, cặp không PƯ, `AgF` tan).<br/>  2. **Trạm 2**: 4 ống `NaX (rắn) + H₂SO₄ đặc` đồng bộ **Thang khử Sulfur (`+6 → +4 → 0 → -2`)**.<br/>  3. **Trạm 3**: Vi mô độ bền `H–X` (`92→161 pm`, `565→297 kJ/mol`), nút gạt **`💧 Thả vào nước (Phân li H⁺)`**, bẫy ăn mòn thủy tinh `SiO₂ + 4HF → SiF₄↑ + 2H₂O` và đối chiếu `HClO₄ > HBrO₄ > HIO₄`. |
+| **Kiểm thử tự động** | `src/__tests__/intermolecularArena.test.js`<br/>`src/__tests__/hk1BasicCh3.test.js`<br/>`src/__tests__/hk2Ch5Ch6.test.js`<br/>`src/__tests__/hk2Ch7.test.js` | `src/__tests__/lewisData.test.js`, `lewisDrawOrder.test.js`, `lewisSaltCtct.test.js`, `lewisSaltSwitchAndHBondClear.test.jsx`, `hydrogenBond.test.js`, `submitFlowInteraction.test.jsx`, `chemEngine.test.js`, `stage5Chem3D.test.js`, `intermolecularGame.test.js` | Kiểm tra toàn vẹn số liệu (`74e/58e`, `12` chất `isSalt`), chống LaTeX/HEX, ranh giới 0% lai hóa/VSEPR ở bộ Cơ bản HK1, đồng bộ toàn bộ chế độ so sánh nhiều chất, thứ tự tab mặc định và mô phỏng tương tác Chương 5, Chương 6 & Chương 7. |
+
+---
+
+### 7.2. Sơ đồ thứ tự Tab & Sub-pill chuẩn (Phân tầng Cơ bản HK1 → Chuyên đề)
+
+| Module | Thứ tự Tab hiển thị (Trái → Phải) | Tab mở mặc định | Ranh giới kiến thức |
+| :--- | :--- | :--- | :--- |
+| **Mục 5 (`LewisGame`)** | `(1) 1. Vẽ e · Lewis · CTCT` → `(2) 2. Minh họa & t°s, t°nc` → `(3) 3. ··· Liên kết Hydrogen` | Tab `(1)` (`Vẽ e · Lewis · CTCT`) | Chương 3 Cơ bản KNTT (Octet, cho–nhận, lực kéo co, LK ion & LK hydrogen). |
+| **Mục 6 (`IntermolecularGame`)** | `(1) Lý thuyết trực quan` → `(2) 🏟 Đấu trường So sánh t°s / t°nc` → `(3) 🧪 Sàng lọc 11 chất (LK Hydrogen)` → `(4) 🧱 Ion · Tinh thể · Thực tế` → `(5) Bài tập luyện tập` | Tab `(1)` (`Lý thuyết trực quan`) | 100% Cơ bản HK1 về `Δχ`, tinh thể ion `NaCl`, LK hydrogen & tương tác van der Waals. |
+| **Mục 8 (`HybridizationGame`)** | **Nhóm Cơ bản HK1 (đứng đầu):**<br/>`(1) 🧩 Ghép 4 kiểu xen phủ (Cơ bản)` → `(2) 👆 Click đếm σ, π & cặp e (Cơ bản)` → `(3) ⚡ Click tính E_b (Cơ bản)`<br/>**Nhóm Chuyên đề (phía sau):**<br/>`(4) Bài giảng trực quan (Chuyên đề)` → `(5) Luyện tập Lai hóa & VSEPR (Chuyên đề)` | Tab `(1)` (`🧩 Ghép 4 kiểu xen phủ`) | • Tab `(1)–(3)`: Thuần Cơ bản HK1 — **0% `sp/sp²/sp³`, 0% VSEPR** (`H₂O, H₂S, NH₃` xét theo xen phủ trục `s–p`).<br/>• Tab `(4)–(5)` & `<SandboxModeBar>`: Thuần Chuyên đề 1 (`sp → sp³d²`, VSEPR, Sân khấu 3D). |
+
+---
+
+### 7.3. Hướng dẫn sử dụng nhanh (HDSD) trên lớp cho Giáo viên
+
+- **1. Mục 5 · Tab 1 — `🧲 Lực kéo co nội phân tử`:**
+  - Chọn phân tử cộng hóa trị bất kỳ (`CO₂`, `SO₂`, `OF₂`, `CCl₄`, `NH₃`, `CH₄`...) rồi bấm **`🧲 Lực kéo co: BẬT`** ngay trên thanh công cụ để hiện lớp mũi tên `δ⁺ ┼──▶ δ⁻` và `Tổng lực kéo`.
+  - Dùng hai nút so sánh nhanh **`CO₂ vs SO₂`**, **`SO₂ vs SO₃`** và 3 nút **So sánh nhóm 3–4 chất (`CO₂ · SO₃ · CCl₄`, `SO₂ · H₂O · NH₃`, `CH₄ · NH₃ · HCl · H₂O` tăng dần `Δχ`)**: khu vực so sánh tự động bung **100% chiều ngang** và thu gọn bảng vẽ nháp vào thanh **`✏️ Mở bảng vẽ Lewis nháp bên dưới`** (kèm Modal phóng to `85%–160%`).
+- **2. Mục 5 · Tab 3 — `☁ Đám mây Electron (MEP)` & Bộ trộn Hỗn hợp:**
+  - Bấm nhanh 1 trong 6 chip **`So sánh cặp (2 chất)`** (như `CH₃OH vs C₂H₅OH`, `HF vs CH₃F`, `H₂O vs H₂S`) để xếp tự động 2 phân tử song song Trái–Phải và tự bật đám mây mật độ e.
+  - Bật/tắt **`Nhãn δ⁺/δ⁻`** và **`Cặp e riêng (••)`**, sau đó dùng công cụ nối nét **`···`** (màu đỏ) để học sinh trực tiếp nối `H(δ⁺)` vào cặp `(••)` của `F/O/N`.
+- **3. Mục 6 · Tab 1 & Tab 2 — Lý thuyết (`···` đỏ vs `~~~` tím-lam) & `🏟 Đấu trường So sánh t°s / t°nc`:**
+  - Ở Tab 1, gạt **`[Cân bằng ↔ Xô lệch tức thời]`** / **`[He vs Xe]`** đầu Mục 2 để phân biệt tia sóng vdW màu **tím-lam (`~~~`)** với chấm **đỏ (`···`)** của LK hydrogen; nhấn mạnh **`CCl₄ (74e)`** > `CHCl₃ (58e)`.
+  - Ở Tab 2, chuyển qua lại **4 dãy biểu đồ cột quanh trục `0 °C`** (`Nhóm VIIA`, `Nhóm VIA`, `Khí hiếm & Hóa lỏng`, `Hữu cơ & Đồng phân`), ghép 4 mốc `t°s` Alkane và bấm 4 thẻ đối đầu 1 chạm.
+- **4. Mục 6 · Tab 3 — `🧪 Sàng lọc 11 chất (LK Hydrogen)`:**
+  - Chiếu lưới 11 chất cho cả lớp sàng lọc và dùng các nút **`+ So`** (hoặc 4 bộ nhanh **`⚖️ So sánh mây e`**) để mở bảng đối chiếu đồng thời 2–4 phân tử cùng tỉ lệ.
+- **5. Mục 6 · Tab 4 — `🧱 Ion · Tinh thể · Thực tế`:**
+  - Kéo thanh trượt **`Δχ`** đúng tỉ lệ (`0,4` = 12,5% | `1,7` = 53,1%) quan sát sân khấu `A–B` chạy sống và ghim 2–4 chất đồng thời; làm bài phân loại 10 chất (`NaOH`, `NH₄Cl` có **Ion + CHT**).
+  - Gạt nút **`Thể rắn ↔ Nóng chảy / Tan`** trên mô hình `NaCl` (số phối trí **`6`**, tránh bẫy `8`), đối chiếu mini-SVG tiếp xúc vdW tím-lam của `Pentane/Butane` và ghép 4 cặp hiện tượng thực tế.
+- **6. Mục 8 · Tab 1–3 (`Cơ bản HK1`) — Xen phủ, Đếm `σ / π`, Tính `E_b` & So sánh bậc liên kết:**
+  - Cho học sinh ghép 11 chất vào 4 khung xen phủ (`H₂O, H₂S, NH₃` thuần `s–p`) hoặc luyện **`🔧 Tự lắp ghép xen phủ`** (chỉnh `AO 1 / AO 2 / Kiểu xen phủ` xem trước SVG động); click đếm hoặc chuyển **`📝 Tự nhập (Trả lời ngắn)`** ở 8 chất trọng tâm (`HNO₃` có cộng hóa trị `N = 4 ≠ +5`); và click cộng / **`🔧 Chỉnh bảng số E_b`** / tự nhập tổng `E_b` để máy tự bắt lỗi sót liên kết.
+  - Chiếu đồng thời khối **`Ngoại lệ Halogen (X–X)`** (`Cl–Cl 243 > Br–Br 193 > F–F 159 > I–I 151`) và khối **`So sánh bậc liên kết`** (`C–C 346 < C=C 612 < C≡C 839 < N≡N 945 kJ/mol`).
+
+---
+
+### 7.4. Bảng tra cứu tổng hợp Ví dụ đặc trưng, Đáp án chuẩn & Bẫy hay sai (Hóa 10 HK1)
+
+#### A. Mục 5 — Công thức Lewis, Phân cực & Đám mây Liên kết Hydrogen
+
+| Chủ đề | Chất / Cặp chất | Đáp án chuẩn & Thông số cốt lõi | Bẫy học sinh hay mắc |
+| :--- | :--- | :--- | :--- |
+| **Lewis & Muối HK1** | `NaOH`, `NH₄Cl`, `CaF₂`, `HNO₃` | • `NaOH`: `[Na]⁺ [:O:H]⁻` (ion giữa `Na⁺` & `OH⁻`, CHT phân cực `O–H`).<br/>• `NH₄Cl`: `[NH₄]⁺ [:Cl:]⁻` (`3 N–H` + `1 N→H` + LK ion).<br/>• `CaF₂`: `[:F:]⁻ [Ca]²⁺ [:F:]⁻`.<br/>• `HNO₃`: Quanh N có `3σ + 1π` → **Cộng hóa trị N = 4**. | Vẽ gạch CHT nối `Na–O` hoặc nối `N–Cl`; đồng nhất cộng hóa trị của N trong `HNO₃` với số oxi hóa `+5`. |
+| **Lực kéo co phân tử** | `CO₂, BF₃, CCl₄, CH₄` vs `H₂O, SO₂, OF₂, NH₃` | • **Không phân cực:** `CO₂, BeCl₂, BF₃, BCl₃, CCl₄, CF₄, SiCl₄` (triệt tiêu lực kéo); `CH₄` (`Δχ = 0,35 < 0,4`: ngay từ lk đã không phân cực).<br/>• **Phân cực:** `H₂O, SO₂` (`1 S=O` + `1 S→O`), `OF₂` (`O → F`), `NH₃`, `HCl`. | Quên chiều `O → F` trong `OF₂` (`χ(F) = 3,98 > χ(O) = 3,44`); nhầm liên kết phân cực đồng nghĩa với phân tử phân cực (`CO₂`, `CCl₄`). |
+| **Đám mây e & LK Hydrogen** | `HF, H₂O, NH₃, CH₃OH, C₂H₅OH, HCOOH, CH₃COOH` vs `CH₃F, CH₃OCH₃, H₂S, PH₃, HCl, CH₄` | • **Tự tạo LK H:** Có H gắn trực tiếp `F, O, N` (`H(δ⁺)` màu xanh + `F/O/N(δ⁻)` giàu e).<br/>• **KHÔNG tự tạo LK H:** `CH₃F, CH₃OCH₃` (chỉ có H gắn C mây xám trung hòa, dù F/O nhận được LK H từ nước); `H₂S, PH₃, HCl` (vỏ chu kì 3 to làm `δ⁻` loãng). | Tưởng hễ phân tử chứa `F` hoặc `O` (như `CH₃F`, `CH₃OCH₃`) là tự tạo được LK hydrogen với chính nó; quên `NH₃` & `HF` là chất khí ở `25 °C`. |
+
+#### B. Mục 8 — Xen phủ Orbital, Đếm `σ / π` & Năng lượng liên kết `E_b` (Cơ bản HK1)
+
+| Nhóm bài | Ví dụ đặc trưng | Đáp án chuẩn | Bẫy hay sai |
+| :--- | :--- | :--- | :--- |
+| **4 kiểu xen phủ (11 chất)** | `H₂` / `HCl, H₂S, H₂O, NH₃` / `F₂, Cl₂, Br₂` / `O₂, N₂, C₂H₄` | • `Trục s–s (σ)`: `H₂`<br/>• `Trục s–p (σ)`: `HCl, H₂S, H₂O, NH₃` (thuần `s–p`, không lai hóa)<br/>• `Trục p–p (σ)`: `F₂, Cl₂, Br₂`<br/>• `Bên p–p (π kèm σ)`: `O₂, N₂, C₂H₄` | Nhầm `HCl` xen phủ bên `p–p`; nhầm orbital `s` có thể xen phủ bên trong `H₂O`; quên `NH₃` xen phủ hai orbital khác loại (`s–p`). |
+| **Click đếm `σ, π` & cặp e (8 chất)** | `CH₃COOH` | `7σ, 1π`, `8` cặp e chung, `4` cặp e riêng | Đếm nhầm `6σ, 2π` do tách sai nối đôi `C=O`. |
+| | `CH₃–CH=CH–CH₃` | `11σ, 1π`, `12` cặp e chung, `0` cặp e riêng | Quên `1σ` trong nối đôi `C=C` (ra `10σ`) hoặc gộp cả `π` thành `12σ`. |
+| | `C₄H₁₀` (Butane) | `13σ, 0π`, `13` cặp e chung (isobutane cũng = `13σ`) | Quên 3 liên kết `C–C` (chỉ đếm `10σ`). |
+| | `CO₂` | `2σ, 2π`, `4` cặp e chung, `4` cặp e riêng | Nhầm số cặp e riêng trên 2 O (`4` cặp tổng, mỗi O `2` cặp). |
+| | `C₂H₂` | `3σ, 2π`, `5` cặp e chung, `0` cặp e riêng | Thiếu `σ` trong nối ba `C≡C` (`1σ + 2π`). |
+| | `HNO₃` | Toàn phân tử: `4σ, 1π, 5` cặp e chung, `7` cặp e riêng; quanh `N`: `3σ + 1π = 4` lk (gồm `N→O`) | Nhầm cộng hóa trị của `N` bằng `+5` (đáp án đúng: **Cộng hóa trị `N = 4`**). |
+| | `N₂` | `1σ, 2π`, `3` cặp e chung, **mỗi N còn `1` cặp e riêng** (tổng `2` cặp) | Đếm nhầm mỗi nguyên tử N còn `2` cặp e riêng. |
+| | `H₂O` | `2σ, 0π`, `2` cặp e chung, `2` cặp e riêng | Nhầm 2 cặp e riêng trên O thành `2π` (`2σ, 2π`). |
+| **Tính tổng `E_b` (5 chất)** | `Butane (C₄H₁₀)` | `10 C–H (414) + 3 C–C (347) = 5181 kJ/mol` | Chỉ lấy `10 × 414 = 4140 kJ/mol` mà bỏ sót `3` liên kết `C–C`. |
+| | `Ethyl acetate` | `8 C–H (418) + 2 C–C (346) + 1 C=O (745) + 2 C–O (360) = 5501 kJ/mol` | Đếm thiếu `1` liên kết đơn `C–O` ở nhóm ester `–C(=O)–O–C–`. |
+| | `Ethanol (C₂H₅OH)` | `5 C–H (418) + 1 C–C (346) + 1 C–O (360) + 1 O–H (467) = 3263 kJ/mol` | Tính gộp `O–H` vào `C–H` thành `6 C–H`. |
+| | `Acetic acid (CH₃COOH)` | `3 C–H (418) + 1 C–C (346) + 1 C=O (745) + 1 C–O (360) + 1 O–H (467) = 3172 kJ/mol` | Gộp sai `C=O` và `C–O` trong nhóm `–COOH`. |
+| | `But-2-ene` | `8 C–H (418) + 2 C–C (346) + 1 C=C (612) = 4648 kJ/mol` | Cho rằng `E_b(C=C)` lớn gấp đôi `E_b(C–C)` (`612 < 2 × 346` do `π` yếu hơn `σ`). |
+| **Ngoại lệ `E_b` & Bậc liên kết** | `F₂..I₂` và `C–C, C=C, C≡C, N≡N` | • Halogen: `Cl–Cl (243) > Br–Br (193) > F–F (159) > I–I (151)` kJ/mol.<br/>• Bậc lk: `C–C (346) < C=C (612) < C≡C (839) < N≡N (945)` kJ/mol. | Cho rằng `E_b(Cl–Cl)` lớn nhất vì `Cl` nhỏ nhất (sai: `F` nhỏ nhất đẩy nhau mạnh); nghĩ `E_b(C=C) = 2 × E_b(C–C)`. |
+
+#### C. Mục 6 — Lý thuyết tối ưu (`74e/58e`), Đấu trường 4 dãy `t°s`, `Δχ` tỉ lệ thực & Tinh thể `NaCl`
+
+| Hạng mục | Dữ liệu chuẩn | Lưu ý & Bẫy hay gặp |
+| :--- | :--- | :--- |
+| **Bẫy `vdW` Lý thuyết Tab 1** | `CCl₄ (74e, M = 154, 76,8 °C, KHÔNG phân cực) > CHCl₃ (58e, M = 119,5, 61,2 °C, Phân cực)`;<br/>`CH₃F (18e, Phân cực, −78,3 °C) > C₂H₆ (18e, KHÔNG phân cực, −89,0 °C)` | Ghi nhớ đúng `74e` (`6 + 4×17`) và `58e` (`6 + 1 + 3×17`); dùng chuẩn cụm từ **`KHÔNG phân cực`** / **`Phân cực`**. |
+| **4 dãy Đấu trường `t°s`** | • VIIA: `HF (+19,5) >> HI (−35,8) > HBr (−66,7) > HCl (−84,9 °C)`<br/>• VIA: `H₂O (+100) >> H₂Te (−2,2) > H₂Se (−41,3) > H₂S (−60,7 °C)`<br/>• Hóa lỏng: `He (−269) < Ne (−246) < Ar (−186) < CH₄ (−164) < NH₃ (−33,3) < H₂O (+100)`<br/>• Hữu cơ: `CH₃OCH₃ (−24,8) << C₂H₅OH (+78,3) < CH₃COOH (+118 °C)` | Chỉ các chất có H gắn `F/O/N` vọt cao hẳn lên trên dãy tương đồng; `NH₃` dễ hóa lỏng nhất so với `Ar, CH₄`. |
+| **4 cặp đối đầu `t°s / t°nc`** | `C₂H₅OH (78,3 °C) > CH₃OCH₃ (−24,8 °C)`; `H₂O (0 °C) > CO₂ (−78,5 °C)`; `NH₃ (−33,3 °C)` vs `Ar, CH₄`; `MgO (2+, 2−) > NaF (1+, 1−)` | Phân biệt nước đá thường (`0 °C`) với nước đá khô `CO₂` thăng hoa ở `−78,5 °C`; đẳng electron `MgO` có điện tích ion gấp đôi `NaF`. |
+| **Thước `Δχ` (0 → 3,2) & Phân loại 10 chất** | Mốc `0,4` (12,5%) & `1,7` (53,1%). **Có LK ion:** `CaO, KCl, Na₂O, Al₂O₃`, **`NaOH`**, **`NH₄Cl`**.<br/>**Chỉ CHT:** `PH₃, CH₄, HCl, N₂`. | **`NaOH`** và **`NH₄Cl`** chứa ĐỒNG THỜI cả ion & CHT; khí **`HCl`** (`Δχ = 0,96`) chỉ có LK CHT phân cực. |
+| **Mạng tinh thể `NaCl` & Diện tích tiếp xúc** | `1 Na⁺` được bao quanh gần nhất bởi **`6 Cl⁻`**; rắn không dẫn điện, nóng chảy (`800 °C`)/tan dẫn điện. `Pentane (36,1 °C) > Neopentane (9,5 °C)`; `Butane (−0,5 °C) > Isobutane (−11,7 °C)`. | Bẫy hay khoanh số phối trí của `NaCl` bằng `8` (chuẩn là **`6`**); cùng `M` thì mạch thẳng tiếp xúc `~~~` tím-lam rộng hơn mạch nhánh. |
+| **4 cặp Thực tế ↔ Bản chất** | Tắc kè bám kính ↔ Lực van der Waals tăng nhờ hàng triệu lông nhỏ;<br/>Nước đá nở/nổi ↔ LK hydrogen tạo mạng tinh thể rỗng;<br/>`N₂` (`−196 °C`) trơ ↔ vdW yếu nhưng `N≡N` (`945 kJ/mol`) cực bền;<br/>`He → Xe` tăng `t°s` ↔ Số e & kích thước tăng làm tăng vdW. | Nhầm tính trơ của `N₂` do lực liên phân tử quyết định (thực ra nhiệt độ sôi thấp do vdW yếu, còn trơ hóa học do nối ba `N≡N` nội phân tử). |

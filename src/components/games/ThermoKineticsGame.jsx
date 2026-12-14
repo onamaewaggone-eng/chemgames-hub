@@ -12,10 +12,13 @@ import {
   CheckCircle2,
   Thermometer,
   Zap,
+  Flame,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import EnthalpyInteractivePanel from './EnthalpyInteractivePanel';
+import KineticsCollisionLabPanel from './KineticsCollisionLabPanel';
 import { THERMO_KINETICS_MODES } from '../../data/thermoKineticsData';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
 
@@ -575,7 +578,7 @@ export default function ThermoKineticsGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter });
 
-  const [sectionTab, setSectionTab] = useState(initialSectionTab); // 'theory' | 'practice'
+  const [sectionTab, setSectionTab] = useState(initialSectionTab); // 'enthalpy_lab' | 'kinetics_lab' | 'practice' | 'theory'
   const [modeFilter, setModeFilter] = useState('all');
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
@@ -750,18 +753,26 @@ export default function ThermoKineticsGame({
     <div className="space-y-4">
       <GameHUD
         label={
-          sectionTab === 'theory'
-            ? 'Hóa học 10 KNTT · Ch. 5 & Ch. 6 • Lý thuyết trực quan'
-            : item
-              ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
-              : 'Năng lượng Hóa học & Tốc độ Phản ứng'
+          sectionTab === 'enthalpy_lab'
+            ? 'Hóa học 10 KNTT · Ch. 5 • Sơ đồ Enthalpy & Bẫy Δ_fH° vs E_b'
+            : sectionTab === 'kinetics_lab'
+              ? "Hóa học 10 KNTT · Ch. 6 • Buồng Va chạm (5 yếu tố) & Van't Hoff"
+              : sectionTab === 'theory'
+                ? 'Hóa học 10 KNTT · Ch. 5 & Ch. 6 • Lý thuyết trực quan'
+                : item
+                  ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
+                  : 'Năng lượng Hóa học & Tốc độ Phản ứng'
         }
         title={
-          sectionTab === 'theory'
-            ? 'Giản đồ Enthalpy ΔᵣH°₂₉₈ & Hàng rào E_a'
-            : filteredItems.length
-              ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
-              : '0 câu hỏi'
+          sectionTab === 'enthalpy_lab'
+            ? 'Sơ đồ Mức Năng lượng 2 Con đường'
+            : sectionTab === 'kinetics_lab'
+              ? "Mô phỏng Va chạm 60fps & Van't Hoff"
+              : sectionTab === 'theory'
+                ? 'Giản đồ Enthalpy ΔᵣH°₂₉₈ & Hàng rào E_a'
+                : filteredItems.length
+                  ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
+                  : '0 câu hỏi'
         }
         subtitle={item ? getChapterLabel(item.grade, item.chapterId) : undefined}
         timer={timer}
@@ -769,6 +780,26 @@ export default function ThermoKineticsGame({
         streak={globalStreak}
         selector={
           <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-testid="tk-tab-enthalpy-lab"
+              onClick={() => { setSectionTab('enthalpy_lab'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'enthalpy_lab' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" /> 🔥 Sơ đồ Enthalpy &amp; Bẫy Δ_fH° vs E_b
+            </button>
+            <button
+              type="button"
+              data-testid="tk-tab-kinetics-lab"
+              onClick={() => { setSectionTab('kinetics_lab'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'kinetics_lab' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" /> ⚡ Buồng Va chạm (5 yếu tố) &amp; Van&apos;t Hoff
+            </button>
             <button
               type="button"
               data-testid="tk-tab-practice"
@@ -793,7 +824,19 @@ export default function ThermoKineticsGame({
         }
       />
 
-      {sectionTab === 'theory' ? (
+      {sectionTab === 'enthalpy_lab' ? (
+        <EnthalpyInteractivePanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardQuestionPoints}
+        />
+      ) : sectionTab === 'kinetics_lab' ? (
+        <KineticsCollisionLabPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardQuestionPoints}
+        />
+      ) : sectionTab === 'theory' ? (
         <ThermoKineticsTheoryPanel
           soundEnabled={soundEnabled}
           onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}

@@ -343,6 +343,73 @@ export function computeCovalentLoneAngles(node, allNodes, edges, slotCount) {
 }
 
 /**
+ * Chọn góc đặt nhãn điện tích từng phần δ⁺ / δ⁻ nằm vào khoảng trống thoáng nhất,
+ * tránh xa các nguyên tử lân cận (nhất là H gắn trực tiếp vào O) để không bao giờ che mất dấu − / +.
+ */
+export function computePolarityBadgeAngle(node, allNodes = [], edges = []) {
+  if (!node) return -Math.PI / 4;
+  const covAngles = (edges || [])
+    .filter((e) => isCovalentEdge(e) && (e.from === node.id || e.to === node.id))
+    .map((e) => {
+      const other = (allNodes || []).find((n) => n.id === (e.from === node.id ? e.to : e.from));
+      if (!other) return null;
+      return Math.atan2(other.y - node.y, other.x - node.x);
+    })
+    .filter((a) => a !== null);
+
+  if (covAngles.length === 0) return -Math.PI / 4;
+
+  const pairCount = Math.floor((node.loneE || 0) / 2);
+  const loneSlots = pairCount > 0 ? computeLonePairWorldSlots(node, allNodes, edges, 29.5) : [];
+  const covNeighbors = (edges || [])
+    .filter((e) => isCovalentEdge(e) && (e.from === node.id || e.to === node.id))
+    .map((e) => (allNodes || []).find((n) => n.id === (e.from === node.id ? e.to : e.from)))
+    .filter(Boolean);
+
+  const angleDiff = (a, b) => {
+    let d = Math.abs(a - b) % (Math.PI * 2);
+    if (d > Math.PI) d = Math.PI * 2 - d;
+    return d;
+  };
+
+  let bestAngle = -Math.PI / 2;
+  let bestScore = -Infinity;
+  const testRadius = 37;
+  // Quét 72 hướng xung quanh nguyên tử, đo trực tiếp khoảng cách 2D tới chấm e riêng (••) và các liên kết lân cận
+  for (let k = 0; k < 72; k++) {
+    const theta = -Math.PI + (k * Math.PI * 2) / 72;
+    const bx = node.x + Math.cos(theta) * testRadius;
+    const by = node.y + Math.sin(theta) * testRadius;
+
+    const minBondGap = Math.min(...covAngles.map((a) => angleDiff(theta, a)));
+    const minNbDist = covNeighbors.length > 0
+      ? Math.min(...covNeighbors.map((nb) => Math.hypot(bx - nb.x, by - nb.y)))
+      : 99;
+    const minLoneDist = loneSlots.length > 0
+      ? Math.min(...loneSlots.map((slot) => Math.hypot(bx - slot.x, by - slot.y)))
+      : 99;
+
+    // Đảm bảo nằm hẳn ngoài vùng cặp e riêng (>22px) và xa các nhánh liên kết (>30px từ nguyên tử kề)
+    const lonePenalty = minLoneDist < 22 ? (22 - minLoneDist) * 0.14 : 0;
+    const bondPenalty = minBondGap < 0.72 ? (0.72 - minBondGap) * 2.2 : 0;
+    const nbPenalty = minNbDist < 34 ? (34 - minNbDist) * 0.15 : 0;
+    const score =
+      Math.min(minBondGap, 1.55) * 1.15 +
+      Math.min(minLoneDist, 32) * 0.065 +
+      Math.min(minNbDist, 55) * 0.015 -
+      lonePenalty -
+      bondPenalty -
+      nbPenalty;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestAngle = theta;
+    }
+  }
+  return bestAngle;
+}
+
+/**
  * Tọa độ thực trên SVG của từng cặp electron tự do (••) trên 1 nguyên tử.
  */
 export function computeLonePairWorldSlots(node, allNodes, edges, radius = 29.5) {
@@ -739,6 +806,315 @@ export function computeAtomPartialCharges(nodes, edges) {
   return result;
 }
 
+const PERIOD3_DIFFUSE_SET = new Set(['Cl', 'S', 'P']);
+
+/**
+ * Tính hồ sơ đám mây mật độ electron trực quan theo từng nguyên tử & mũi tên dịch chuyển e trên canvas Tab 3.
+ * Dữ liệu Hóa học thuần túy (0 mã HEX, 0 CSS, TUYỆT ĐỐI KHÔNG dùng ký hiệu +I, -I, -C).
+ */
+export function computeElectronCloudProfile(nodes = [], edges = []) {
+  const nodeById = new Map((nodes || []).map((n) => [n.id, n]));
+  const covEdges = (edges || []).filter((e) => isCovalentEdge(e));
+  const covAdj = new Map();
+  for (const n of nodes || []) covAdj.set(n.id, []);
+  for (const e of covEdges) {
+    if (covAdj.has(e.from) && nodeById.has(e.to)) {
+      covAdj.get(e.from).push({ edge: e, neighbor: nodeById.get(e.to) });
+    }
+    if (covAdj.has(e.to) && nodeById.has(e.from)) {
+      covAdj.get(e.to).push({ edge: e, neighbor: nodeById.get(e.from) });
+    }
+  }
+
+  // Nhận diện C carbonyl (C=O) để phân biệt –COOH hút mạnh đám mây e khỏi –OH so với gốc hydrocarbon của alcohol
+  const carbonylCIds = new Set();
+  for (const n of nodes || []) {
+    if (n.el !== 'C') continue;
+    const links = covAdj.get(n.id) || [];
+    if (links.some((l) => l.neighbor.el === 'O' && getBondOrder(l.edge.type) >= 2)) {
+      carbonylCIds.add(n.id);
+    }
+  }
+
+  const carboxylOhOIds = new Set();
+  const alcoholOhOIds = new Set();
+  for (const n of nodes || []) {
+    if (n.el !== 'O') continue;
+    const links = covAdj.get(n.id) || [];
+    const hasH = links.some((l) => l.neighbor.el === 'H');
+    if (!hasH) continue;
+    const parentC = links.find((l) => l.neighbor.el === 'C')?.neighbor;
+    if (parentC && carbonylCIds.has(parentC.id)) {
+      carboxylOhOIds.add(n.id);
+    } else if (parentC) {
+      alcoholOhOIds.add(n.id);
+    }
+  }
+
+  const atomClouds = {};
+  for (const n of nodes || []) {
+    const links = covAdj.get(n.id) || [];
+
+    if (HBOND_SET.has(n.el)) {
+      const dativeOut = covEdges.some((e) => e.type === 'dative' && e.from === n.id);
+      if (dativeOut && (n.loneE || 0) === 0) {
+        atomClouds[n.id] = { role: 'neutral', radiusScale: 0.96, strength: 0.5, tag: '' };
+      } else if (carboxylOhOIds.has(n.id)) {
+        atomClouds[n.id] = { role: 'rich_period2', radiusScale: 1.06, strength: 0.72, tag: 'δ⁻' };
+      } else if (alcoholOhOIds.has(n.id)) {
+        atomClouds[n.id] = { role: 'rich_period2', radiusScale: 1.24, strength: 0.98, tag: 'δ⁻' };
+      } else if (n.el === 'F') {
+        atomClouds[n.id] = { role: 'rich_period2', radiusScale: 1.18, strength: 1.0, tag: 'δ⁻' };
+      } else if (n.el === 'O') {
+        atomClouds[n.id] = { role: 'rich_period2', radiusScale: 1.2, strength: 0.92, tag: 'δ⁻' };
+      } else {
+        atomClouds[n.id] = { role: 'rich_period2', radiusScale: 1.18, strength: 0.84, tag: 'δ⁻' };
+      }
+      continue;
+    }
+
+    if (PERIOD3_DIFFUSE_SET.has(n.el)) {
+      atomClouds[n.id] = {
+        role: 'diffuse_period3',
+        radiusScale: 1.72,
+        strength: 0.24,
+        tag: n.el === 'Cl' ? 'vỏ e to (δ⁻ loãng)' : 'vỏ e to (loãng)',
+      };
+      continue;
+    }
+
+    if (n.el === 'H') {
+      const parent = links[0]?.neighbor;
+      if (parent && HBOND_SET.has(parent.el)) {
+        if (parent.el === 'F' || carboxylOhOIds.has(parent.id)) {
+          atomClouds[n.id] = {
+            role: 'poor_strong',
+            radiusScale: 1.14,
+            strength: 1.0,
+            tag: carboxylOhOIds.has(parent.id) ? 'δ⁺ mạnh' : 'δ⁺',
+          };
+        } else {
+          // Phân biệt độ giảm δ⁺ nhẹ khi H(OH) gắn với gốc đẩy lớn (C₂H₅OH) so với gốc đẩy nhỏ (CH₃OH), H₂O hay NH₃
+          let poorStrength = parent.el === 'N' ? 0.56 : 0.76;
+          let poorScale = parent.el === 'N' ? 0.98 : 1.04;
+          if (alcoholOhOIds.has(parent.id)) {
+            const compIds = findConnectedMoleculeIds(n.id, covEdges);
+            const cCount = [...compIds].filter((cid) => nodeById.get(cid)?.el === 'C').length;
+            if (cCount >= 2) {
+              poorStrength = 0.44;
+              poorScale = 0.94;
+            } else {
+              poorStrength = 0.88;
+              poorScale = 1.1;
+            }
+          }
+          atomClouds[n.id] = { role: 'poor', radiusScale: poorScale, strength: poorStrength, tag: 'δ⁺' };
+        }
+      } else {
+        atomClouds[n.id] = { role: 'neutral', radiusScale: 1.0, strength: 0.45, tag: '' };
+      }
+      continue;
+    }
+
+    atomClouds[n.id] = { role: 'neutral', radiusScale: 1.08, strength: 0.5, tag: '' };
+  }
+
+  // Mũi tên dịch chuyển mật độ e dạng chevron + Khung cụm đẩy/hút e + Thẻ tổng kết dưới chân mỗi phân tử
+  const shiftArrows = [];
+  const groupRegions = [];
+  const components = [];
+
+  const visitedComp = new Set();
+  for (const seed of nodes || []) {
+    if (visitedComp.has(seed.id)) continue;
+    const compSet = findConnectedMoleculeIds(seed.id, covEdges);
+    for (const id of compSet) visitedComp.add(id);
+
+    const compNodes = [...compSet].map((id) => nodeById.get(id)).filter(Boolean);
+    if (compNodes.length === 0) continue;
+
+    // Xác định vùng gốc đẩy e / nhóm hút e trong từng phân tử
+    const hasCarboxyl = compNodes.some((x) => carboxylOhOIds.has(x.id));
+    const hasCarbonyl = compNodes.some((x) => carbonylCIds.has(x.id));
+    const hasAlcoholOh = compNodes.some((x) => alcoholOhOIds.has(x.id));
+    const hasPolarH = compNodes.some(
+      (x) => x.el === 'H' && getHydrogenDonorInfo(x, compNodes, covEdges).isPolarDonor,
+    );
+    const hasPeriod3 = compNodes.some((x) => PERIOD3_DIFFUSE_SET.has(x.el));
+    const cNodes = compNodes.filter((x) => x.el === 'C');
+    const oNodes = compNodes.filter((x) => x.el === 'O');
+    const fNodes = compNodes.filter((x) => x.el === 'F');
+    const nNodes = compNodes.filter((x) => x.el === 'N');
+
+    if (hasCarboxyl) {
+      for (const cc of cNodes) {
+        if (!carbonylCIds.has(cc.id)) continue;
+        const ccLinks = covAdj.get(cc.id) || [];
+        const dblO = ccLinks.find((l) => l.neighbor.el === 'O' && getBondOrder(l.edge.type) >= 2)?.neighbor;
+        const ohO = ccLinks.find((l) => carboxylOhOIds.has(l.neighbor.id))?.neighbor;
+        if (dblO) {
+          groupRegions.push({
+            kind: 'pull_strong',
+            label: 'Nhóm hút e (C=O)',
+            nodeIds: [cc.id, dblO.id],
+          });
+          shiftArrows.push({ fromId: cc.id, toId: dblO.id, kind: 'carbonyl_pull', chevrons: 3 });
+        }
+        if (ohO) {
+          shiftArrows.push({ fromId: ohO.id, toId: cc.id, kind: 'carbonyl_pull', chevrons: 2 });
+          const ohH = (covAdj.get(ohO.id) || []).find((l) => l.neighbor.el === 'H')?.neighbor;
+          if (ohH) {
+            shiftArrows.push({ fromId: ohH.id, toId: ohO.id, kind: 'carbonyl_pull', chevrons: 2 });
+          }
+        }
+      }
+      // Nếu là CH₃COOH (có C no gắn với C=O), khoanh thêm cụm đẩy e nhỏ CH₃–
+      const alkylNodes = [];
+      for (const cn of cNodes) {
+        if (carbonylCIds.has(cn.id)) continue;
+        alkylNodes.push(cn.id);
+        for (const l of covAdj.get(cn.id) || []) {
+          if (l.neighbor.el === 'H') alkylNodes.push(l.neighbor.id);
+        }
+        const ccTarget = (covAdj.get(cn.id) || []).find((l) => carbonylCIds.has(l.neighbor.id))?.neighbor;
+        if (ccTarget) {
+          shiftArrows.push({ fromId: cn.id, toId: ccTarget.id, kind: 'alkyl_push_small', chevrons: 1 });
+        }
+      }
+      if (alkylNodes.length > 0) {
+        groupRegions.push({
+          kind: 'push_small',
+          label: 'Cụm đẩy e nhỏ',
+          nodeIds: alkylNodes,
+        });
+      }
+    } else if (hasAlcoholOh) {
+      // Nhóm alkyl gồm các C không phải carbonyl và các H gắn vào C đó
+      const alkylIdSet = new Set();
+      for (const cn of cNodes) {
+        alkylIdSet.add(cn.id);
+        for (const l of covAdj.get(cn.id) || []) {
+          if (l.neighbor.el === 'H') alkylIdSet.add(l.neighbor.id);
+        }
+      }
+      if (alkylIdSet.size > 0) {
+        const isLargeAlkyl = cNodes.length >= 2;
+        groupRegions.push({
+          kind: isLargeAlkyl ? 'push_large' : 'push_small',
+          label: isLargeAlkyl ? 'Cụm đẩy e to' : 'Cụm đẩy e nhỏ',
+          nodeIds: [...alkylIdSet],
+        });
+      }
+      for (const cn of cNodes) {
+        const alcO = (covAdj.get(cn.id) || []).find((l) => alcoholOhOIds.has(l.neighbor.id))?.neighbor;
+        if (alcO) {
+          shiftArrows.push({
+            fromId: cn.id,
+            toId: alcO.id,
+            kind: cNodes.length >= 2 ? 'alkyl_push_large' : 'alkyl_push_small',
+            chevrons: cNodes.length >= 2 ? 2 : 1,
+          });
+        }
+        if (cNodes.length >= 2) {
+          for (const l of covAdj.get(cn.id) || []) {
+            if (l.neighbor.el === 'C' && !(covAdj.get(l.neighbor.id) || []).some((x) => x.neighbor.el === 'C' && x.neighbor.id !== cn.id && x.neighbor.id < cn.id)) {
+              const cnHasO = (covAdj.get(cn.id) || []).some((x) => alcoholOhOIds.has(x.neighbor.id));
+              const nbHasO = (covAdj.get(l.neighbor.id) || []).some((x) => alcoholOhOIds.has(x.neighbor.id));
+              if (!cnHasO && nbHasO) {
+                shiftArrows.push({ fromId: cn.id, toId: l.neighbor.id, kind: 'alkyl_push_large', chevrons: 2 });
+              }
+            }
+          }
+        }
+      }
+    } else {
+      // Các chất khác (CH₃F, H₂O, HF, NH₃, CH₃OCH₃...)
+      for (const cn of cNodes) {
+        const fTarget = (covAdj.get(cn.id) || []).find((l) => l.neighbor.el === 'F')?.neighbor;
+        if (fTarget) {
+          shiftArrows.push({ fromId: cn.id, toId: fTarget.id, kind: 'polar_pull', chevrons: 2 });
+        }
+      }
+      for (const fn of fNodes) {
+        const hTarget = (covAdj.get(fn.id) || []).find((l) => l.neighbor.el === 'H')?.neighbor;
+        if (hTarget) {
+          shiftArrows.push({ fromId: hTarget.id, toId: fn.id, kind: 'polar_pull', chevrons: 3 });
+        }
+      }
+      for (const on of oNodes) {
+        if (!hasCarbonyl && !hasAlcoholOh && cNodes.length === 0) {
+          for (const l of covAdj.get(on.id) || []) {
+            if (l.neighbor.el === 'H') {
+              shiftArrows.push({ fromId: l.neighbor.id, toId: on.id, kind: 'polar_pull', chevrons: 2 });
+            }
+          }
+        }
+      }
+      for (const nn of nNodes) {
+        for (const l of covAdj.get(nn.id) || []) {
+          if (l.neighbor.el === 'H') {
+            shiftArrows.push({ fromId: l.neighbor.id, toId: nn.id, kind: 'polar_pull', chevrons: 1 });
+          }
+        }
+      }
+    }
+
+    // Nhãn tổng kết định tính dưới chân phân tử
+    let verdictTitle = 'Trung hòa';
+    let verdictSub = '';
+    let verdictTone = 'slate';
+
+    if (hasCarboxyl) {
+      verdictTitle = 'H(δ⁺) Rất mạnh';
+      verdictTone = 'blue_max';
+      verdictSub = cNodes.length === 1 ? 'C=O hút e (không gốc đẩy)' : 'C=O hút e mạnh → xanh đậm';
+    } else if (hasAlcoholOh) {
+      if (cNodes.length >= 2) {
+        verdictTitle = 'H(δ⁺) Trung bình';
+        verdictTone = 'blue_medium';
+        verdictSub = 'Gốc đẩy to làm giảm nhẹ δ⁺';
+      } else {
+        verdictTitle = 'H(δ⁺) Khá mạnh';
+        verdictTone = 'blue_medium_strong';
+        verdictSub = 'Gốc đẩy nhỏ CH₃–';
+      }
+    } else if (fNodes.length > 0 && hasPolarH) {
+      verdictTitle = 'H(δ⁺) Rất mạnh';
+      verdictTone = 'blue_max';
+      verdictSub = 'F hút e cực mạnh (HF)';
+    } else if (oNodes.length > 0 && hasPolarH && cNodes.length === 0) {
+      verdictTitle = 'H(δ⁺) Mạnh';
+      verdictTone = 'blue_strong';
+      verdictSub = 'O hút e mạnh, không gốc đẩy';
+    } else if (nNodes.length > 0 && hasPolarH) {
+      verdictTitle = 'H(δ⁺) Trung bình – yếu';
+      verdictTone = 'blue_soft';
+      verdictSub = 'N(δ⁻) chỉ có 1 cặp e riêng';
+    } else if (hasPeriod3) {
+      verdictTitle = 'Mây δ⁻ loãng';
+      verdictTone = 'diffuse';
+      verdictSub = 'Vỏ chu kì 3 to, lực hút yếu';
+    } else if (cNodes.length > 0 && !hasPolarH) {
+      verdictTitle = 'H(δ⁺) Không có';
+      verdictTone = 'slate';
+      verdictSub = 'H gắn C, mây xám trung hòa';
+    } else if (!hasPolarH) {
+      verdictTitle = 'H(δ⁺) Không có';
+      verdictTone = 'slate';
+      verdictSub = 'Không đủ H linh động';
+    }
+
+    components.push({
+      nodeIds: compNodes.map((x) => x.id),
+      verdictTitle,
+      verdictSub,
+      verdictTone,
+    });
+  }
+
+  return { atomClouds, shiftArrows, groupRegions, components };
+}
+
 /**
  * Smart Snap: Khi người dùng đang kéo dây liên kết hydrogen từ startNode đến tọa độ (worldX, worldY),
  * tìm mục tiêu bắt dính gần nhất (ưu tiên bắt dính thẳng vào cặp e riêng •• của F/O/N hoặc tâm H linh động).
@@ -798,20 +1174,20 @@ function makeWaterMolecule(prefix, ox, oy, h1Dx, h1Dy, h2Dx, h2Dy) {
 function makeEthanolMolecule(prefix, baseX, baseY, flipRight = false) {
   const dir = flipRight ? -1 : 1;
   const c1x = baseX;
-  const c2x = baseX + 68 * dir;
-  const ox = baseX + 138 * dir;
-  const ohx = ox + 52 * dir;
-  const ohy = baseY - 24;
+  const c2x = baseX + 84 * dir;
+  const ox = c2x + 84 * dir;
+  const ohx = ox + 70 * dir;
+  const ohy = baseY - 38;
 
   return {
     nodes: [
       { id: `${prefix}_c1`, el: 'C', x: c1x, y: baseY, loneE: 0, charge: '' },
-      { id: `${prefix}_h1a`, el: 'H', x: c1x - 50 * dir, y: baseY, loneE: 0, charge: '' },
-      { id: `${prefix}_h1b`, el: 'H', x: c1x, y: baseY - 50, loneE: 0, charge: '' },
-      { id: `${prefix}_h1c`, el: 'H', x: c1x, y: baseY + 50, loneE: 0, charge: '' },
+      { id: `${prefix}_h1a`, el: 'H', x: c1x - 72 * dir, y: baseY, loneE: 0, charge: '' },
+      { id: `${prefix}_h1b`, el: 'H', x: c1x, y: baseY - 72, loneE: 0, charge: '' },
+      { id: `${prefix}_h1c`, el: 'H', x: c1x, y: baseY + 72, loneE: 0, charge: '' },
       { id: `${prefix}_c2`, el: 'C', x: c2x, y: baseY, loneE: 0, charge: '' },
-      { id: `${prefix}_h2a`, el: 'H', x: c2x, y: baseY - 50, loneE: 0, charge: '' },
-      { id: `${prefix}_h2b`, el: 'H', x: c2x, y: baseY + 50, loneE: 0, charge: '' },
+      { id: `${prefix}_h2a`, el: 'H', x: c2x, y: baseY - 72, loneE: 0, charge: '' },
+      { id: `${prefix}_h2b`, el: 'H', x: c2x, y: baseY + 72, loneE: 0, charge: '' },
       { id: `${prefix}_o`, el: 'O', x: ox, y: baseY, loneE: 4, charge: '' },
       { id: `${prefix}_ho`, el: 'H', x: ohx, y: ohy, loneE: 0, charge: '' },
     ],
@@ -832,14 +1208,14 @@ function makeAceticAcidMolecule(prefix, facingRight = true) {
   if (facingRight) {
     return {
       nodes: [
-        { id: `${prefix}_cm`, el: 'C', x: 155, y: 225, loneE: 0, charge: '' },
-        { id: `${prefix}_hm1`, el: 'H', x: 103, y: 225, loneE: 0, charge: '' },
-        { id: `${prefix}_hm2`, el: 'H', x: 155, y: 173, loneE: 0, charge: '' },
-        { id: `${prefix}_hm3`, el: 'H', x: 155, y: 277, loneE: 0, charge: '' },
-        { id: `${prefix}_cc`, el: 'C', x: 230, y: 225, loneE: 0, charge: '' },
-        { id: `${prefix}_odb`, el: 'O', x: 282, y: 165, loneE: 4, charge: '' },
-        { id: `${prefix}_ooh`, el: 'O', x: 282, y: 285, loneE: 4, charge: '' },
-        { id: `${prefix}_hoh`, el: 'H', x: 346, y: 285, loneE: 0, charge: '' },
+        { id: `${prefix}_cm`, el: 'C', x: 112, y: 235, loneE: 0, charge: '' },
+        { id: `${prefix}_hm1`, el: 'H', x: 40, y: 235, loneE: 0, charge: '' },
+        { id: `${prefix}_hm2`, el: 'H', x: 112, y: 163, loneE: 0, charge: '' },
+        { id: `${prefix}_hm3`, el: 'H', x: 112, y: 307, loneE: 0, charge: '' },
+        { id: `${prefix}_cc`, el: 'C', x: 198, y: 235, loneE: 0, charge: '' },
+        { id: `${prefix}_odb`, el: 'O', x: 258, y: 168, loneE: 4, charge: '' },
+        { id: `${prefix}_ooh`, el: 'O', x: 258, y: 302, loneE: 4, charge: '' },
+        { id: `${prefix}_hoh`, el: 'H', x: 340, y: 302, loneE: 0, charge: '' },
       ],
       edges: [
         { id: `e_${prefix}_cc`, from: `${prefix}_cm`, to: `${prefix}_cc`, type: 'single' },
@@ -854,14 +1230,14 @@ function makeAceticAcidMolecule(prefix, facingRight = true) {
   }
   return {
     nodes: [
-      { id: `${prefix}_cm`, el: 'C', x: 645, y: 225, loneE: 0, charge: '' },
-      { id: `${prefix}_hm1`, el: 'H', x: 697, y: 225, loneE: 0, charge: '' },
-      { id: `${prefix}_hm2`, el: 'H', x: 645, y: 173, loneE: 0, charge: '' },
-      { id: `${prefix}_hm3`, el: 'H', x: 645, y: 277, loneE: 0, charge: '' },
-      { id: `${prefix}_cc`, el: 'C', x: 570, y: 225, loneE: 0, charge: '' },
-      { id: `${prefix}_ooh`, el: 'O', x: 518, y: 165, loneE: 4, charge: '' },
-      { id: `${prefix}_hoh`, el: 'H', x: 454, y: 165, loneE: 0, charge: '' },
-      { id: `${prefix}_odb`, el: 'O', x: 518, y: 285, loneE: 4, charge: '' },
+      { id: `${prefix}_cm`, el: 'C', x: 708, y: 235, loneE: 0, charge: '' },
+      { id: `${prefix}_hm1`, el: 'H', x: 780, y: 235, loneE: 0, charge: '' },
+      { id: `${prefix}_hm2`, el: 'H', x: 708, y: 163, loneE: 0, charge: '' },
+      { id: `${prefix}_hm3`, el: 'H', x: 708, y: 307, loneE: 0, charge: '' },
+      { id: `${prefix}_cc`, el: 'C', x: 622, y: 235, loneE: 0, charge: '' },
+      { id: `${prefix}_ooh`, el: 'O', x: 562, y: 168, loneE: 4, charge: '' },
+      { id: `${prefix}_hoh`, el: 'H', x: 480, y: 168, loneE: 0, charge: '' },
+      { id: `${prefix}_odb`, el: 'O', x: 562, y: 302, loneE: 4, charge: '' },
     ],
     edges: [
       { id: `e_${prefix}_cc`, from: `${prefix}_cm`, to: `${prefix}_cc`, type: 'single' },
@@ -928,13 +1304,13 @@ function makeOrthoBenzeneCore(prefix, cx = 315, cy = 235, r = 68) {
 }
 
 function makeAmmoniaMolecule(prefix, nx, ny) {
-  // 3 liên kết N–H hướng sang phải / trên-phải / dưới-phải -> cặp e riêng duy nhất hướng sang trái (180°)
+  // 3 liên kết N–H dài ~72px hướng sang phải / trên-phải / dưới-phải -> cặp e riêng hướng sang trái (180°)
   return {
     nodes: [
       { id: `${prefix}_n`, el: 'N', x: nx, y: ny, loneE: 2, charge: '' },
-      { id: `${prefix}_h1`, el: 'H', x: nx + 56, y: ny, loneE: 0, charge: '' },
-      { id: `${prefix}_h2`, el: 'H', x: nx + 24, y: ny - 52, loneE: 0, charge: '' },
-      { id: `${prefix}_h3`, el: 'H', x: nx + 24, y: ny + 52, loneE: 0, charge: '' },
+      { id: `${prefix}_h1`, el: 'H', x: nx + 74, y: ny, loneE: 0, charge: '' },
+      { id: `${prefix}_h2`, el: 'H', x: nx + 34, y: ny - 64, loneE: 0, charge: '' },
+      { id: `${prefix}_h3`, el: 'H', x: nx + 34, y: ny + 64, loneE: 0, charge: '' },
     ],
     edges: [
       { id: `e_${prefix}_1`, from: `${prefix}_n`, to: `${prefix}_h1`, type: 'single' },
@@ -1065,20 +1441,20 @@ export const HBOND_PRESETS = [
     ],
     coreExplanation:
       'Trong C₂H₅OH, chỉ nhóm –OH phân cực mạnh mới tham gia liên kết hydrogen liên phân tử, làm t°s tăng vọt lên 78,3 °C (cao hơn hẳn dimethyl ether CH₃–O–CH₃ không có H linh động, t°s = −24,8 °C).',
-    singleUnit: () => makeEthanolMolecule('et1', 280, 230, false),
+    singleUnit: () => makeEthanolMolecule('et1', 260, 230, false),
     scaffold: () => {
-      const left = makeEthanolMolecule('et1', 145, 240, false);
+      const left = makeEthanolMolecule('et1', 120, 240, false);
       const right = {
         nodes: [
-          { id: 'et2_o', el: 'O', x: 438, y: 206, loneE: 4, charge: '' },
-          { id: 'et2_ho', el: 'H', x: 452, y: 150, loneE: 0, charge: '' },
-          { id: 'et2_c2', el: 'C', x: 506, y: 228, loneE: 0, charge: '' },
-          { id: 'et2_h2a', el: 'H', x: 522, y: 176, loneE: 0, charge: '' },
-          { id: 'et2_h2b', el: 'H', x: 490, y: 280, loneE: 0, charge: '' },
-          { id: 'et2_c1', el: 'C', x: 576, y: 248, loneE: 0, charge: '' },
-          { id: 'et2_h1a', el: 'H', x: 628, y: 264, loneE: 0, charge: '' },
-          { id: 'et2_h1b', el: 'H', x: 592, y: 196, loneE: 0, charge: '' },
-          { id: 'et2_h1c', el: 'H', x: 560, y: 300, loneE: 0, charge: '' },
+          { id: 'et2_o', el: 'O', x: 525, y: 205, loneE: 4, charge: '' },
+          { id: 'et2_ho', el: 'H', x: 545, y: 128, loneE: 0, charge: '' },
+          { id: 'et2_c2', el: 'C', x: 606, y: 230, loneE: 0, charge: '' },
+          { id: 'et2_h2a', el: 'H', x: 626, y: 162, loneE: 0, charge: '' },
+          { id: 'et2_h2b', el: 'H', x: 586, y: 298, loneE: 0, charge: '' },
+          { id: 'et2_c1', el: 'C', x: 688, y: 254, loneE: 0, charge: '' },
+          { id: 'et2_h1a', el: 'H', x: 756, y: 274, loneE: 0, charge: '' },
+          { id: 'et2_h1b', el: 'H', x: 708, y: 186, loneE: 0, charge: '' },
+          { id: 'et2_h1c', el: 'H', x: 668, y: 322, loneE: 0, charge: '' },
         ],
         edges: [
           { id: 'e_et2_oh', from: 'et2_o', to: 'et2_ho', type: 'single' },
@@ -1140,17 +1516,17 @@ export const HBOND_PRESETS = [
     ],
     coreExplanation:
       'Trong dung dịch rượu – nước tồn tại đồng thời 4 kiểu liên kết hydrogen (rượu–rượu, nước–nước, rượu–nước và nước–rượu). Sự hình thành liên kết hydrogen mạnh giữa C₂H₅OH và H₂O giải thích vì sao ethylic alcohol tan vô hạn trong nước.',
-    singleUnit: () => makeEthanolMolecule('mix_et', 250, 235, false),
+    singleUnit: () => makeEthanolMolecule('mix_et', 220, 235, false),
     scaffold: () => {
-      const et = makeEthanolMolecule('mix_et', 155, 240, false);
-      // Chỉnh H của -OH hướng chếch xuống phải để hướng về H₂O thứ 2
+      const et = makeEthanolMolecule('mix_et', 120, 240, false);
+      // Chỉnh H của -OH hướng chếch xuống phải giữ khoảng cách O-H ~80px về H₂O thứ 2
       const hoNode = et.nodes.find((n) => n.id === 'mix_et_ho');
       if (hoNode) {
-        hoNode.x = 345;
-        hoNode.y = 274;
+        hoNode.x = 358;
+        hoNode.y = 278;
       }
-      const wTop = makeWaterMolecule('mix_w1', 420, 118, -50, 42, 54, -8);
-      const wBot = makeWaterMolecule('mix_w2', 475, 316, 54, -14, 18, 52);
+      const wTop = makeWaterMolecule('mix_w1', 465, 112, -56, 48, 60, -10);
+      const wBot = makeWaterMolecule('mix_w2', 515, 326, 60, -16, 20, 58);
       return mergeMolecules([et, wTop, wBot]);
     },
     sample: () => {
@@ -1706,9 +2082,181 @@ export const HBOND_PRESETS = [
       };
     },
   },
+
+  {
+    id: 'hbond_ch3f',
+    group: 'exceptions',
+    formula: 'CH₃F',
+    name: 'Fluoromethane — Có F nhưng H gắn C trung hòa (KHÔNG tự tạo LK H)',
+    boilingPoint: '−78,4 °C',
+    stateAt25C: 'Chất khí',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b11',
+    canFormHBond: false,
+    maxHBondsPerMolecule: 0,
+    keyTakeaway:
+      'Bẫy kinh điển: Trong CH₃F có nguyên tử F rất giàu e (vùng đỏ δ⁻), nhưng cả 3 nguyên tử H đều gắn trực tiếp với C (vùng xám trung hòa, không mang đủ δ⁺) → các phân tử CH₃F KHÔNG tự tạo liên kết hydrogen với nhau (t°s = −78,4 °C).',
+    stepByStepHint: [
+      'Bật "☁️ Đám mây Electron" để thấy F có mây đỏ đậm (δ⁻) nhưng 3 nguyên tử H gắn với C chỉ có mây xám trung hòa.',
+      'Thử kéo nét ··· từ H sang F của phân tử CH₃F kia để kiểm tra điều kiện cần: H phải gắn trực tiếp với F, O hoặc N!',
+      'Bấm "Kiểm tra" để xác nhận CH₃F tinh khiết có 0 liên kết hydrogen!',
+    ],
+    coreExplanation:
+      'Để tự tạo liên kết hydrogen cần đủ CẢ hai vế: nguyên tử F/O/N giàu e (δ⁻) VÀ nguyên tử H linh động (δ⁺) gắn trực tiếp với F/O/N. CH₃F thiếu H linh động nên giống CH₃OCH₃ ở trạng thái tinh khiết: không tự nối liên kết hydrogen (t°s = −78,4 °C).',
+    singleUnit: () => ({
+      nodes: [
+        { id: 'f1_c', el: 'C', x: 365, y: 225, loneE: 0, charge: '' },
+        { id: 'f1_f', el: 'F', x: 447, y: 225, loneE: 6, charge: '' },
+        { id: 'f1_h1', el: 'H', x: 293, y: 225, loneE: 0, charge: '' },
+        { id: 'f1_h2', el: 'H', x: 365, y: 153, loneE: 0, charge: '' },
+        { id: 'f1_h3', el: 'H', x: 365, y: 297, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_f1_cf', from: 'f1_c', to: 'f1_f', type: 'single' },
+        { id: 'e_f1_1', from: 'f1_c', to: 'f1_h1', type: 'single' },
+        { id: 'e_f1_2', from: 'f1_c', to: 'f1_h2', type: 'single' },
+        { id: 'e_f1_3', from: 'f1_c', to: 'f1_h3', type: 'single' },
+      ],
+    }),
+    scaffold: () => ({
+      nodes: [
+        { id: 'f1_c', el: 'C', x: 185, y: 225, loneE: 0, charge: '' },
+        { id: 'f1_f', el: 'F', x: 267, y: 225, loneE: 6, charge: '' },
+        { id: 'f1_h1', el: 'H', x: 113, y: 225, loneE: 0, charge: '' },
+        { id: 'f1_h2', el: 'H', x: 185, y: 153, loneE: 0, charge: '' },
+        { id: 'f1_h3', el: 'H', x: 185, y: 297, loneE: 0, charge: '' },
+        { id: 'f2_c', el: 'C', x: 545, y: 225, loneE: 0, charge: '' },
+        { id: 'f2_f', el: 'F', x: 627, y: 225, loneE: 6, charge: '' },
+        { id: 'f2_h1', el: 'H', x: 473, y: 225, loneE: 0, charge: '' },
+        { id: 'f2_h2', el: 'H', x: 545, y: 153, loneE: 0, charge: '' },
+        { id: 'f2_h3', el: 'H', x: 545, y: 297, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_f1_cf', from: 'f1_c', to: 'f1_f', type: 'single' },
+        { id: 'e_f1_1', from: 'f1_c', to: 'f1_h1', type: 'single' },
+        { id: 'e_f1_2', from: 'f1_c', to: 'f1_h2', type: 'single' },
+        { id: 'e_f1_3', from: 'f1_c', to: 'f1_h3', type: 'single' },
+        { id: 'e_f2_cf', from: 'f2_c', to: 'f2_f', type: 'single' },
+        { id: 'e_f2_1', from: 'f2_c', to: 'f2_h1', type: 'single' },
+        { id: 'e_f2_2', from: 'f2_c', to: 'f2_h2', type: 'single' },
+        { id: 'e_f2_3', from: 'f2_c', to: 'f2_h3', type: 'single' },
+      ],
+    }),
+    sample: () => HBOND_PRESETS[11].scaffold(),
+    validate: (nodes, edges) => {
+      const hCount = edges.filter((e) => e.type === 'hbond').length;
+      if (hCount > 0) {
+        return { ok: false, reason: 'Các phân tử CH₃F tinh khiết không tự tạo được liên kết hydrogen vì H gắn với C không mang đủ δ⁺!' };
+      }
+      if (!nodes.some((n) => n.el === 'F') || !nodes.some((n) => n.el === 'C')) {
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng CH₃F trên khung vẽ trước khi xác nhận!' };
+      }
+      return {
+        ok: true,
+        label: 'Nhận biết chuẩn xác: CH₃F không tự tạo liên kết hydrogen vì H gắn với C trung hòa (t°s = −78,4 °C)',
+      };
+    },
+  },
+
+  {
+    id: 'hbond_ph3',
+    group: 'exceptions',
+    formula: 'PH₃',
+    name: 'Phosphine — Đối chứng cùng nhóm VA với NH₃ (KHÔNG tạo LK H)',
+    boilingPoint: '−87,7 °C',
+    stateAt25C: 'Chất khí',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b11',
+    canFormHBond: false,
+    maxHBondsPerMolecule: 0,
+    keyTakeaway:
+      'Chất đối chứng cùng nhóm VA với NH₃: P có bán kính lớn (chu kì 3) nên quầng mật độ e rộng và loãng, lại có độ âm điện rất nhỏ (χ = 2,19) → PH₃ KHÔNG tạo được liên kết hydrogen (t°s = −87,7 °C, thấp hơn hẳn NH₃ −33,3 °C).',
+    stepByStepHint: [
+      'Bật "☁️ Đám mây Electron" để thấy P chu kì 3 có quầng to nhạt loãng (không có tâm đỏ đậm như N trong NH₃).',
+      'Thử kéo nét ··· giữa 2 phân tử PH₃ để xem giải thích, rồi bấm "Kiểm tra" để xác nhận 0 liên kết hydrogen.',
+    ],
+    coreExplanation:
+      'Trong nhóm VA: NH₃ (−33,3 °C) >> AsH₃ (−62,5 °C) > PH₃ (−87,7 °C). PH₃ không tạo được liên kết hydrogen do nguyên tử P có bán kính lớn và độ âm điện gần bằng H (2,19 vs 2,20).',
+    singleUnit: () => ({
+      nodes: [
+        { id: 'p1_p', el: 'P', x: 400, y: 195, loneE: 2, charge: '' },
+        { id: 'p1_h1', el: 'H', x: 336, y: 248, loneE: 0, charge: '' },
+        { id: 'p1_h2', el: 'H', x: 400, y: 272, loneE: 0, charge: '' },
+        { id: 'p1_h3', el: 'H', x: 464, y: 248, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_p1_1', from: 'p1_p', to: 'p1_h1', type: 'single' },
+        { id: 'e_p1_2', from: 'p1_p', to: 'p1_h2', type: 'single' },
+        { id: 'e_p1_3', from: 'p1_p', to: 'p1_h3', type: 'single' },
+      ],
+    }),
+    scaffold: () => ({
+      nodes: [
+        { id: 'p1_p', el: 'P', x: 235, y: 195, loneE: 2, charge: '' },
+        { id: 'p1_h1', el: 'H', x: 171, y: 248, loneE: 0, charge: '' },
+        { id: 'p1_h2', el: 'H', x: 235, y: 272, loneE: 0, charge: '' },
+        { id: 'p1_h3', el: 'H', x: 299, y: 248, loneE: 0, charge: '' },
+        { id: 'p2_p', el: 'P', x: 555, y: 195, loneE: 2, charge: '' },
+        { id: 'p2_h1', el: 'H', x: 491, y: 248, loneE: 0, charge: '' },
+        { id: 'p2_h2', el: 'H', x: 555, y: 272, loneE: 0, charge: '' },
+        { id: 'p2_h3', el: 'H', x: 619, y: 248, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_p1_1', from: 'p1_p', to: 'p1_h1', type: 'single' },
+        { id: 'e_p1_2', from: 'p1_p', to: 'p1_h2', type: 'single' },
+        { id: 'e_p1_3', from: 'p1_p', to: 'p1_h3', type: 'single' },
+        { id: 'e_p2_1', from: 'p2_p', to: 'p2_h1', type: 'single' },
+        { id: 'e_p2_2', from: 'p2_p', to: 'p2_h2', type: 'single' },
+        { id: 'e_p2_3', from: 'p2_p', to: 'p2_h3', type: 'single' },
+      ],
+    }),
+    sample: () => HBOND_PRESETS[12].scaffold(),
+    validate: (nodes, edges) => {
+      const hCount = edges.filter((e) => e.type === 'hbond').length;
+      if (hCount > 0) {
+        return { ok: false, reason: 'PH₃ không tạo liên kết hydrogen vì P thuộc chu kì 3 bán kính lớn & độ âm điện nhỏ!' };
+      }
+      if (!nodes.some((n) => n.el === 'P')) {
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng PH₃ trên khung vẽ trước khi xác nhận!' };
+      }
+      return {
+        ok: true,
+        label: 'Nhận biết chuẩn xác: PH₃ không tạo liên kết hydrogen vì vỏ e của P loãng & χ nhỏ (t°s = −87,7 °C)',
+      };
+    },
+  },
 ];
 
 // ==================== 5. BỘ TRỘN & NHẬP NHANH HỖN HỢP CHẤT TỰ DO (SANDBOX TAB 3) ====================
+
+export const HBOND_PAIR_COMPARE_CHIPS = [
+  { id: 'meoh_vs_etoh', mix: 'CH₃OH + C₂H₅OH', label: 'CH₃OH vs C₂H₅OH', tag: 'Cụm đẩy nhỏ vs to' },
+  { id: 'etoh_vs_acoh', mix: 'C₂H₅OH + CH₃COOH', label: 'C₂H₅OH vs CH₃COOH', tag: 'Đẩy e vs Hút e' },
+  { id: 'hcooh_vs_acoh', mix: 'HCOOH + CH₃COOH', label: 'HCOOH vs CH₃COOH', tag: 'Không gốc đẩy vs Có CH₃–' },
+  { id: 'hf_vs_ch3f', mix: 'HF + CH₃F', label: 'HF vs CH₃F', tag: 'H gắn F vs H gắn C' },
+  { id: 'h2o_vs_h2s', mix: 'H₂O + H₂S', label: 'H₂O vs H₂S', tag: 'O nhỏ đậm vs S to loãng' },
+  { id: 'etoh_vs_ether', mix: 'C₂H₅OH + CH₃OCH₃', label: 'C₂H₅OH vs CH₃OCH₃', tag: 'Cùng M: có vs không có H linh động' },
+  {
+    id: 'h2o_vs_hf',
+    mix: 'H₂O + HF',
+    label: 'H₂O vs HF',
+    tag: 'Mạng 4 LK H vs mạch dây 2 LK H',
+    boilingSummary: 't°s: H₂O (100 °C) > HF (19,5 °C)',
+    compareNote:
+      'HF có δ⁺/δ⁻ mạnh hơn trên từng liên kết, nhưng mỗi phân tử H₂O có 2 H(δ⁺) + 2 cặp (••) tạo mạng không gian 4 LK Hydrogen bền vững, còn HF chỉ có 1 H(δ⁺) nên nối mạch dây zig-zag trung bình 2 LK H/phân tử → t°s(H₂O) = 100 °C > t°s(HF) = 19,5 °C.',
+  },
+  {
+    id: 'h2o_vs_nh3',
+    mix: 'H₂O + NH₃',
+    label: 'H₂O vs NH₃',
+    tag: 'O hút mạnh & 2 cặp (••) vs N 1 cặp',
+    boilingSummary: 't°s: H₂O (100 °C) > NH₃ (−33,3 °C)',
+    compareNote:
+      'Nguyên tử O có độ âm điện lớn hơn N (3,44 > 3,04) làm O–H phân cực mạnh hơn N–H, đồng thời O có 2 cặp e riêng (tạo mạng tối đa 4 LK H/phân tử) so với chỉ 1 cặp e riêng trên N (tối đa ~2 LK H/phân tử) → mạng LK Hydrogen của H₂O bền hơn hẳn NH₃ (100 °C > −33,3 °C).',
+  },
+];
 
 export const HBOND_MIX_QUICK_CHIPS = [
   'H₂O',
@@ -1720,7 +2268,9 @@ export const HBOND_MIX_QUICK_CHIPS = [
   'HCOOH',
   'CH₃NH₂',
   'CH₃OCH₃',
+  'CH₃F',
   'H₂S',
+  'PH₃',
   'HCl',
   'CH₄',
 ];
@@ -1823,16 +2373,16 @@ function buildCuratedFunctionalTemplate(normKey) {
   const upper = normKey.toUpperCase();
 
   if (upper === 'H2O' || upper === 'HOH') {
-    return makeWaterMolecule('t', 0, 0, -44, 34, 44, 34);
+    return makeWaterMolecule('t', 0, -14, -64, 52, 64, 52);
   }
   if (upper === 'NH3') {
-    return makeAmmoniaMolecule('t', 0, 0);
+    return makeAmmoniaMolecule('t', -24, 0);
   }
   if (upper === 'HF') {
     return {
       nodes: [
-        { id: 't_f', el: 'F', x: -30, y: 0, loneE: 6, charge: '' },
-        { id: 't_h', el: 'H', x: 30, y: 0, loneE: 0, charge: '' },
+        { id: 't_f', el: 'F', x: -40, y: 0, loneE: 6, charge: '' },
+        { id: 't_h', el: 'H', x: 40, y: 0, loneE: 0, charge: '' },
       ],
       edges: [{ id: 'e_t_1', from: 't_f', to: 't_h', type: 'single' }],
     };
@@ -1841,8 +2391,8 @@ function buildCuratedFunctionalTemplate(normKey) {
     const hal = upper === 'HCL' ? 'Cl' : upper === 'HBR' ? 'Br' : 'I';
     return {
       nodes: [
-        { id: 't_h', el: 'H', x: -32, y: 0, loneE: 0, charge: '' },
-        { id: 't_x', el: hal, x: 32, y: 0, loneE: 6, charge: '' },
+        { id: 't_h', el: 'H', x: -40, y: 0, loneE: 0, charge: '' },
+        { id: 't_x', el: hal, x: 40, y: 0, loneE: 6, charge: '' },
       ],
       edges: [{ id: 'e_t_1', from: 't_h', to: 't_x', type: 'single' }],
     };
@@ -1850,9 +2400,9 @@ function buildCuratedFunctionalTemplate(normKey) {
   if (upper === 'H2S') {
     return {
       nodes: [
-        { id: 't_s', el: 'S', x: 0, y: -12, loneE: 4, charge: '' },
-        { id: 't_h1', el: 'H', x: -46, y: 26, loneE: 0, charge: '' },
-        { id: 't_h2', el: 'H', x: 46, y: 26, loneE: 0, charge: '' },
+        { id: 't_s', el: 'S', x: 0, y: -18, loneE: 4, charge: '' },
+        { id: 't_h1', el: 'H', x: -62, y: 38, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: 62, y: 38, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_1', from: 't_s', to: 't_h1', type: 'single' },
@@ -1861,20 +2411,34 @@ function buildCuratedFunctionalTemplate(normKey) {
     };
   }
   if (upper === 'CH4') {
-    return HBOND_PRESETS.find((p) => p.id === 'hbond_ch4').singleUnit();
+    return {
+      nodes: [
+        { id: 't_c', el: 'C', x: 0, y: 0, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -72, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: 72, y: 0, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: 0, y: -72, loneE: 0, charge: '' },
+        { id: 't_h4', el: 'H', x: 0, y: 72, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_c', to: 't_h2', type: 'single' },
+        { id: 'e_t_3', from: 't_c', to: 't_h3', type: 'single' },
+        { id: 'e_t_4', from: 't_c', to: 't_h4', type: 'single' },
+      ],
+    };
   }
   if (upper === 'C2H5OH' || upper === 'CH3CH2OH' || upper === 'C2H6O') {
-    return makeEthanolMolecule('t', -68, 0, false);
+    return makeEthanolMolecule('t', -84, 0, false);
   }
   if (upper === 'CH3OH' || upper === 'CH4O') {
     return {
       nodes: [
-        { id: 't_c', el: 'C', x: -42, y: 0, loneE: 0, charge: '' },
-        { id: 't_h1', el: 'H', x: -92, y: 0, loneE: 0, charge: '' },
-        { id: 't_h2', el: 'H', x: -42, y: -50, loneE: 0, charge: '' },
-        { id: 't_h3', el: 'H', x: -42, y: 50, loneE: 0, charge: '' },
-        { id: 't_o', el: 'O', x: 26, y: 0, loneE: 4, charge: '' },
-        { id: 't_ho', el: 'H', x: 76, y: -24, loneE: 0, charge: '' },
+        { id: 't_c', el: 'C', x: -64, y: 0, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -136, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -64, y: -72, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -64, y: 72, loneE: 0, charge: '' },
+        { id: 't_o', el: 'O', x: 20, y: 0, loneE: 4, charge: '' },
+        { id: 't_ho', el: 'H', x: 90, y: -38, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
@@ -1891,11 +2455,11 @@ function buildCuratedFunctionalTemplate(normKey) {
   if (upper === 'HCOOH' || upper === 'HCO2H') {
     return {
       nodes: [
-        { id: 't_hc', el: 'H', x: -80, y: 0, loneE: 0, charge: '' },
-        { id: 't_c', el: 'C', x: -24, y: 0, loneE: 0, charge: '' },
-        { id: 't_odb', el: 'O', x: 24, y: -54, loneE: 4, charge: '' },
-        { id: 't_ooh', el: 'O', x: 24, y: 54, loneE: 4, charge: '' },
-        { id: 't_hoh', el: 'H', x: 84, y: 54, loneE: 0, charge: '' },
+        { id: 't_hc', el: 'H', x: -94, y: 0, loneE: 0, charge: '' },
+        { id: 't_c', el: 'C', x: -20, y: 0, loneE: 0, charge: '' },
+        { id: 't_odb', el: 'O', x: 40, y: -68, loneE: 4, charge: '' },
+        { id: 't_ooh', el: 'O', x: 40, y: 68, loneE: 4, charge: '' },
+        { id: 't_hoh', el: 'H', x: 120, y: 68, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_ch', from: 't_c', to: 't_hc', type: 'single' },
@@ -1908,13 +2472,13 @@ function buildCuratedFunctionalTemplate(normKey) {
   if (upper === 'CH3NH2') {
     return {
       nodes: [
-        { id: 't_c', el: 'C', x: -42, y: 0, loneE: 0, charge: '' },
-        { id: 't_h1', el: 'H', x: -92, y: 0, loneE: 0, charge: '' },
-        { id: 't_h2', el: 'H', x: -42, y: -50, loneE: 0, charge: '' },
-        { id: 't_h3', el: 'H', x: -42, y: 50, loneE: 0, charge: '' },
-        { id: 't_n', el: 'N', x: 28, y: 0, loneE: 2, charge: '' },
-        { id: 't_hn1', el: 'H', x: 74, y: -36, loneE: 0, charge: '' },
-        { id: 't_hn2', el: 'H', x: 74, y: 36, loneE: 0, charge: '' },
+        { id: 't_c', el: 'C', x: -64, y: 0, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -136, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -64, y: -72, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -64, y: 72, loneE: 0, charge: '' },
+        { id: 't_n', el: 'N', x: 22, y: 0, loneE: 2, charge: '' },
+        { id: 't_hn1', el: 'H', x: 80, y: -54, loneE: 0, charge: '' },
+        { id: 't_hn2', el: 'H', x: 80, y: 54, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
@@ -1929,15 +2493,15 @@ function buildCuratedFunctionalTemplate(normKey) {
   if (upper === 'CH3OCH3') {
     return {
       nodes: [
-        { id: 't_c1', el: 'C', x: -64, y: 16, loneE: 0, charge: '' },
-        { id: 't_h1a', el: 'H', x: -114, y: 16, loneE: 0, charge: '' },
-        { id: 't_h1b', el: 'H', x: -64, y: -34, loneE: 0, charge: '' },
-        { id: 't_h1c', el: 'H', x: -64, y: 66, loneE: 0, charge: '' },
-        { id: 't_o', el: 'O', x: 0, y: -16, loneE: 4, charge: '' },
-        { id: 't_c2', el: 'C', x: 64, y: 16, loneE: 0, charge: '' },
-        { id: 't_h2a', el: 'H', x: 114, y: 16, loneE: 0, charge: '' },
-        { id: 't_h2b', el: 'H', x: 64, y: -34, loneE: 0, charge: '' },
-        { id: 't_h2c', el: 'H', x: 64, y: 66, loneE: 0, charge: '' },
+        { id: 't_c1', el: 'C', x: -80, y: 18, loneE: 0, charge: '' },
+        { id: 't_h1a', el: 'H', x: -152, y: 18, loneE: 0, charge: '' },
+        { id: 't_h1b', el: 'H', x: -80, y: -54, loneE: 0, charge: '' },
+        { id: 't_h1c', el: 'H', x: -80, y: 90, loneE: 0, charge: '' },
+        { id: 't_o', el: 'O', x: 0, y: -28, loneE: 4, charge: '' },
+        { id: 't_c2', el: 'C', x: 80, y: 18, loneE: 0, charge: '' },
+        { id: 't_h2a', el: 'H', x: 152, y: 18, loneE: 0, charge: '' },
+        { id: 't_h2b', el: 'H', x: 80, y: -54, loneE: 0, charge: '' },
+        { id: 't_h2c', el: 'H', x: 80, y: 90, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_oc1', from: 't_o', to: 't_c1', type: 'single' },
@@ -1954,13 +2518,13 @@ function buildCuratedFunctionalTemplate(normKey) {
   if (upper === 'CH3CHO') {
     return {
       nodes: [
-        { id: 't_c1', el: 'C', x: -48, y: 12, loneE: 0, charge: '' },
-        { id: 't_h1', el: 'H', x: -98, y: 12, loneE: 0, charge: '' },
-        { id: 't_h2', el: 'H', x: -48, y: -38, loneE: 0, charge: '' },
-        { id: 't_h3', el: 'H', x: -48, y: 62, loneE: 0, charge: '' },
-        { id: 't_c2', el: 'C', x: 22, y: 12, loneE: 0, charge: '' },
-        { id: 't_o', el: 'O', x: 64, y: -40, loneE: 4, charge: '' },
-        { id: 't_hc', el: 'H', x: 68, y: 52, loneE: 0, charge: '' },
+        { id: 't_c1', el: 'C', x: -68, y: 14, loneE: 0, charge: '' },
+        { id: 't_h1', el: 'H', x: -140, y: 14, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -68, y: -58, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -68, y: 86, loneE: 0, charge: '' },
+        { id: 't_c2', el: 'C', x: 18, y: 14, loneE: 0, charge: '' },
+        { id: 't_o', el: 'O', x: 74, y: -56, loneE: 4, charge: '' },
+        { id: 't_hc', el: 'H', x: 76, y: 74, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_cc', from: 't_c1', to: 't_c2', type: 'single' },
@@ -1975,17 +2539,32 @@ function buildCuratedFunctionalTemplate(normKey) {
   if (upper === 'CH3F') {
     return {
       nodes: [
-        { id: 't_c', el: 'C', x: -18, y: 0, loneE: 0, charge: '' },
-        { id: 't_f', el: 'F', x: 46, y: 0, loneE: 6, charge: '' },
-        { id: 't_h1', el: 'H', x: -68, y: 0, loneE: 0, charge: '' },
-        { id: 't_h2', el: 'H', x: -18, y: -50, loneE: 0, charge: '' },
-        { id: 't_h3', el: 'H', x: -18, y: 50, loneE: 0, charge: '' },
+        { id: 't_c', el: 'C', x: -24, y: 0, loneE: 0, charge: '' },
+        { id: 't_f', el: 'F', x: 58, y: 0, loneE: 6, charge: '' },
+        { id: 't_h1', el: 'H', x: -96, y: 0, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: -24, y: -72, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: -24, y: 72, loneE: 0, charge: '' },
       ],
       edges: [
         { id: 'e_t_cf', from: 't_c', to: 't_f', type: 'single' },
         { id: 'e_t_1', from: 't_c', to: 't_h1', type: 'single' },
         { id: 'e_t_2', from: 't_c', to: 't_h2', type: 'single' },
         { id: 'e_t_3', from: 't_c', to: 't_h3', type: 'single' },
+      ],
+    };
+  }
+  if (upper === 'PH3') {
+    return {
+      nodes: [
+        { id: 't_p', el: 'P', x: 0, y: -20, loneE: 2, charge: '' },
+        { id: 't_h1', el: 'H', x: -64, y: 38, loneE: 0, charge: '' },
+        { id: 't_h2', el: 'H', x: 0, y: 58, loneE: 0, charge: '' },
+        { id: 't_h3', el: 'H', x: 64, y: 38, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'e_t_1', from: 't_p', to: 't_h1', type: 'single' },
+        { id: 'e_t_2', from: 't_p', to: 't_h2', type: 'single' },
+        { id: 'e_t_3', from: 't_p', to: 't_h3', type: 'single' },
       ],
     };
   }
@@ -2063,7 +2642,7 @@ export function buildSingleMoleculeForHBond(rawFormula, uidPrefix = 'mix_0') {
     displayFormula = engineRes.formula || displayFormula;
   }
 
-  // Chuẩn hóa tâm về (0, 0), co khoảng cách nhẹ nếu phân tử lớn và cấp ID duy nhất
+  // Chuẩn hóa tâm về (0, 0): giữ khoảng cách liên kết thoáng (C–C/C–O/O–H ~76–86px, C–H ~68–74px)
   const xs = rawStruct.nodes.map((n) => n.x);
   const ys = rawStruct.nodes.map((n) => n.y);
   const minX = Math.min(...xs);
@@ -2073,7 +2652,7 @@ export function buildSingleMoleculeForHBond(rawFormula, uidPrefix = 'mix_0') {
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const rawSpan = Math.max(maxX - minX, maxY - minY);
-  const compactScale = rawSpan > 170 ? Math.max(0.76, 170 / rawSpan) : 1;
+  const compactScale = rawSpan > 480 ? Math.max(0.8, 480 / rawSpan) : 1;
 
   const idMap = new Map();
   const centeredNodes = rawStruct.nodes.map((n, idx) => {
@@ -2319,7 +2898,25 @@ export function buildHBondMixtureScene(
     const centerCanvasX = canvasWidth / 2;
     const centerCanvasY = canvasHeight / 2;
 
-    if (count >= 4 && count <= 6 && maxUnitW <= 165 && maxUnitH <= 165) {
+    if (count === 2) {
+      // Xếp 2 phân tử song song ngay ngắn Trái – Phải cách đều nhau, chừa đủ khe hở cho khung nét đứt & thẻ đánh giá dưới chân
+      const gap = Math.max(120, Math.round(maxUnitW * 0.28));
+      const totalW = builtUnits[0].width + builtUnits[1].width + gap;
+      const centersX = [
+        centerCanvasX - totalW / 2 + builtUnits[0].width / 2,
+        centerCanvasX + totalW / 2 - builtUnits[1].width / 2,
+      ];
+      builtUnits.forEach((u, idx) => {
+        const tx = centersX[idx];
+        const ty = centerCanvasY - 12;
+        u.nodes.forEach((n) => {
+          const placed = { ...n, x: Math.round((n.x + tx) * 10) / 10, y: Math.round((n.y + ty) * 10) / 10 };
+          placedNodes.push(placed);
+          addedNodeIds.push(placed.id);
+        });
+        placedEdges.push(...u.edges);
+      });
+    } else if (count >= 4 && count <= 6 && maxUnitW <= 215 && maxUnitH <= 215) {
       // Xếp 1 phân tử ở tâm + các phân tử còn lại bao quanh theo vòng tròn để dễ nối mạng lưới LK Hydrogen
       const outerCount = count - 1;
       const radiusX = Math.min(245, Math.max(155, maxUnitW + 48));
@@ -2345,8 +2942,8 @@ export function buildHBondMixtureScene(
     } else {
       const cols = count <= 3 ? count : Math.ceil(Math.sqrt(count * 1.35));
       const rows = Math.ceil(count / cols);
-      const cellW = maxUnitW + 46;
-      const cellH = maxUnitH + 42;
+      const cellW = maxUnitW + 72;
+      const cellH = maxUnitH + 64;
       const totalGridW = cols * cellW;
       const totalGridH = rows * cellH;
       const startX = centerCanvasX - totalGridW / 2 + cellW / 2;

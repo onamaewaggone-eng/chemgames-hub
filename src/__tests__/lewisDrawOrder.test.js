@@ -25,13 +25,17 @@ function shuffleWithRng(arr, rng) {
 }
 
 describe('Việc 1 — Hạn mức liên kết Lewis (không chặn nhầm C₂H₂, HCN, CO & mọi thứ tự vẽ)', () => {
-  it('mô phỏng 120 thứ tự vẽ cạnh ngẫu nhiên trên node trần cho toàn bộ 57 chất trong DATA_LEWIS (muối thử cả ion và ctct_dative): 0 thứ tự bị chặn', () => {
+  it('mô phỏng 120 thứ tự vẽ cạnh ngẫu nhiên trên node trần cho toàn bộ 60 chất trong DATA_LEWIS (muối có cầu CHT thử cả ion và ctct_dative): 0 thứ tự bị chặn', () => {
     const rng = createSeededRng(20261208);
     let totalTrials = 0;
     const blockedCases = [];
 
     for (const item of DATA_LEWIS) {
-      const modes = item.isSalt ? ['ion', 'ctct_dative'] : ['default'];
+      const modes = item.isSalt
+        ? item.disallowCovalentMetalBridge
+          ? ['ion']
+          : ['ion', 'ctct_dative']
+        : ['default'];
       for (const mode of modes) {
         const sample = item.isSalt ? item.sample(mode) : item.sample();
         const bareNodes = sample.nodes.map((n) => ({
@@ -40,11 +44,16 @@ describe('Việc 1 — Hạn mức liên kết Lewis (không chặn nhầm C₂H
           loneE: 0,
         }));
         const nodeById = new Map(bareNodes.map((n) => [n.id, n]));
-        const allowMetalBridge = Boolean(item.isSalt && mode !== 'ion');
+        const allowMetalBridge = Boolean(item.isSalt && !item.disallowCovalentMetalBridge && mode !== 'ion');
 
         for (let trial = 0; trial < 120; trial++) {
           totalTrials += 1;
-          const orderedEdges = shuffleWithRng(sample.edges, rng);
+          const orderedEdges = item.isPolyatomicCationSalt
+            ? [
+                ...shuffleWithRng(sample.edges.filter((e) => e.type !== 'ionic'), rng),
+                ...sample.edges.filter((e) => e.type === 'ionic'),
+              ]
+            : shuffleWithRng(sample.edges, rng);
           const placedEdges = [];
 
           for (const ed of orderedEdges) {
@@ -74,7 +83,8 @@ describe('Việc 1 — Hạn mức liên kết Lewis (không chặn nhầm C₂H
       }
     }
 
-    expect(totalTrials).toBe((DATA_LEWIS.length + DATA_LEWIS.filter((m) => m.isSalt).length) * 120);
+    const switchableSaltsCount = DATA_LEWIS.filter((m) => m.isSalt && !m.disallowCovalentMetalBridge).length;
+    expect(totalTrials).toBe((DATA_LEWIS.length + switchableSaltsCount) * 120);
     expect(blockedCases).toEqual([]);
   });
 

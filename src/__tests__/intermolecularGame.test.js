@@ -103,6 +103,7 @@ describe('PHẦN 1: Game 15 — IntermolecularGame & DATA_INTERMOLECULAR', () =>
         isTeacher: false,
         globalStreak: 0,
         onResetFilter: () => {},
+        initialTab: 'practice',
       }),
     );
 
@@ -125,6 +126,7 @@ describe('PHẦN 1: Game 15 — IntermolecularGame & DATA_INTERMOLECULAR', () =>
         isTeacher: true,
         globalStreak: 0,
         onResetFilter: () => {},
+        initialTab: 'practice',
       }),
     );
     expect(teacherHtml).toContain('data-testid="inter-solve-btn"');
@@ -375,20 +377,22 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
 
     const vdwAreaHtml = renderTheory({ vdwTabId: 'vdw_area' });
     expect(vdwAreaHtml).toContain('data-testid="svg-pentane-neopentane"');
-    expect(vdwAreaHtml).toContain('pentane');
-    expect(vdwAreaHtml).toContain('36 °C');
+    expect(vdwAreaHtml).toContain('Pentane');
+    expect(vdwAreaHtml).toContain('36,1 °C');
     expect(vdwAreaHtml).toContain('9,5 °C');
     expect(vdwAreaHtml).toContain('Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃');
     expect(vdwAreaHtml).not.toContain('C(CH₃)₄');
-    expect(vdwAreaHtml).toContain('butane (-0,5 °C)');
-    expect(vdwAreaHtml).toContain('isobutane (-11,7 °C)');
+    expect(vdwAreaHtml).toContain('Butane (−0,5 °C)');
+    expect(vdwAreaHtml).toContain('Isobutane (−11,7 °C)');
 
     const vdwTrapsHtml = renderTheory({ vdwTabId: 'vdw_traps' });
     expect(vdwTrapsHtml).toContain('data-testid="svg-vdw-traps"');
+    expect(vdwTrapsHtml).toContain('74e');
+    expect(vdwTrapsHtml).toContain('58e');
     expect(vdwTrapsHtml).toContain('76,8 °C');
     expect(vdwTrapsHtml).toContain('61,2 °C');
-    expect(vdwTrapsHtml).toContain('-78,3 °C');
-    expect(vdwTrapsHtml).toContain('-89 °C');
+    expect(vdwTrapsHtml).toContain('−78,3 °C');
+    expect(vdwTrapsHtml).toContain('−89,0 °C');
 
     // 6. Mở rộng Mục 3: 4 thanh thang độ bền & bảng tra cứu thực nghiệm
     for (const rank of [1, 2, 3, 4]) {

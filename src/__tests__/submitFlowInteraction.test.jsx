@@ -100,7 +100,11 @@ describe('IntermolecularGame — Tương tác click thật (Dạng 1 Sắp xếp
     expect(firstOrderItem).toBeDefined();
 
     const { container, getByTestId, queryByTestId, getByText } = render(
-      <LiveParentHarness Component={IntermolecularGame} baseItems={[firstOrderItem]} />,
+      <LiveParentHarness
+        Component={IntermolecularGame}
+        baseItems={[firstOrderItem]}
+        extraProps={{ initialTab: 'practice' }}
+      />,
     );
 
     // 1. Trước khi nộp bài: TUYỆT ĐỐI ẩn dòng tiêu đề phụ lộ thứ tự đáp án ("Nhiệt độ sôi tăng dần: CH₄, H₂S, H₂O")
@@ -154,7 +158,11 @@ describe('IntermolecularGame — Tương tác click thật (Dạng 1 Sắp xếp
     const correctAnswerText = choiceItem.options[choiceItem.ans];
 
     const { getByTestId, queryByTestId } = render(
-      <LiveParentHarness Component={IntermolecularGame} baseItems={[choiceItem]} />,
+      <LiveParentHarness
+        Component={IntermolecularGame}
+        baseItems={[choiceItem]}
+        extraProps={{ initialTab: 'practice' }}
+      />,
     );
 
     // 1. Chưa chọn đáp án mà bấm "Nộp bài" -> hiện thông báo nhắc màu amber
@@ -265,7 +273,11 @@ describe('Kiểm tra dây chuyền Nộp bài trên các game khác (không mấ
     // 2. HybridizationGame
     const hybItem = DATA_HYBRIDIZATION.find((it) => it.mode === 'collision');
     const hybView = render(
-      <LiveParentHarness Component={HybridizationGame} baseItems={[hybItem]} />,
+      <LiveParentHarness
+        Component={HybridizationGame}
+        baseItems={[hybItem]}
+        extraProps={{ initialTab: 'practice' }}
+      />,
     );
     fireEvent.click(hybView.getByTestId('collision-submit-btn'));
     expect(hybView.getByTestId('hyb-feedback-area').innerHTML).toContain('bg-amber-50');

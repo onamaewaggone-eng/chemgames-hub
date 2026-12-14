@@ -1,4 +1,205 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { playSound } from '../../utils/helpers';
+
+/**
+ * Sơ đồ tương tác bản chất lực van der Waals (đầu Mục 2):
+ * - Gạt [Cân bằng (đối xứng) ↔ Xô lệch tức thời]
+ * - Đổi ví dụ [Lưỡng cực chung | So sánh He vs Xe]
+ * - Quy chuẩn màu: TÍM-LAM (#4F46E5 / #6366F1) + "Vùng tiếp xúc" + δ⁻ tạm ↔ δ⁺ tạm (0% chấm đỏ)
+ */
+export function VanDerWaalsNatureInteractiveSvg({ soundEnabled = true }) {
+  const [cloudState, setCloudState] = useState('shifted'); // 'balanced' | 'shifted'
+  const [exampleMode, setExampleMode] = useState('general'); // 'general' | 'he_xe'
+
+  const isShifted = cloudState === 'shifted';
+
+  return (
+    <div className="space-y-2" data-testid="vdw-nature-interactive">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex flex-wrap gap-1">
+          {[
+            { id: 'balanced', label: '⚖ Cân bằng (đối xứng)' },
+            { id: 'shifted', label: '⚡ Xô lệch tức thời' },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              data-testid={`vdw-nature-state-${opt.id}`}
+              onClick={() => {
+                setCloudState(opt.id);
+                playSound('click', soundEnabled);
+              }}
+              className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition ${
+                cloudState === opt.id
+                  ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {[
+            { id: 'general', label: 'Lưỡng cực chung' },
+            { id: 'he_xe', label: 'So sánh He vs Xe' },
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              data-testid={`vdw-nature-mode-${m.id}`}
+              onClick={() => {
+                setExampleMode(m.id);
+                playSound('click', soundEnabled);
+              }}
+              className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition ${
+                exampleMode === m.id
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {exampleMode === 'general' ? (
+        <svg viewBox="0 0 380 132" className="w-full h-auto bg-white rounded-xl border border-indigo-200" data-testid="svg-vdw-nature-general">
+          <defs>
+            <linearGradient id="vdw-dipole-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#DBEAFE" />
+              <stop offset="52%" stopColor="#EEF2FF" />
+              <stop offset="100%" stopColor="#FECACA" />
+            </linearGradient>
+          </defs>
+
+          {isShifted ? (
+            <>
+              {/* Dải mờ Vùng tiếp xúc */}
+              <rect x="148" y="30" width="84" height="58" rx="14" fill="#EEF2FF" fillOpacity="0.85" stroke="#C7D2FE" strokeWidth="1" strokeDasharray="3 2" />
+              <text x="190" y="23" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#4338CA">
+                Vùng tiếp xúc (~~~)
+              </text>
+
+              {/* 3 tia sóng hút tím-lam */}
+              {[44, 59, 74].map((yPos, idx) => (
+                <path
+                  key={idx}
+                  d={`M 150 ${yPos} Q 160 ${yPos - 5} 170 ${yPos} T 190 ${yPos} T 210 ${yPos} T 230 ${yPos}`}
+                  fill="none"
+                  stroke="#4F46E5"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              ))}
+
+              {/* Phân tử 1 lệch phải tạo lưỡng cực tạm thời */}
+              <path
+                d="M 32 59 C 32 38, 66 28, 108 26 C 140 25, 152 40, 152 59 C 152 78, 140 93, 108 92 C 66 90, 32 80, 32 59 Z"
+                fill="url(#vdw-dipole-grad)"
+                stroke="#6366F1"
+                strokeWidth="2"
+              />
+              <circle cx="80" cy="59" r="4" fill="#1B263B" />
+              <text x="54" y="63" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D4ED8">δ⁺ tạm</text>
+              <text x="128" y="63" textAnchor="middle" fontSize="11" fontWeight="800" fill="#DC2636">δ⁻ tạm</text>
+              <text x="92" y="114" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1B263B">
+                Lưỡng cực tạm thời
+              </text>
+
+              {/* Phân tử 2 cảm ứng lệch theo */}
+              <path
+                d="M 228 59 C 228 38, 262 28, 304 26 C 336 25, 348 40, 348 59 C 348 78, 336 93, 304 92 C 262 90, 228 80, 228 59 Z"
+                fill="url(#vdw-dipole-grad)"
+                stroke="#6366F1"
+                strokeWidth="2"
+              />
+              <circle cx="276" cy="59" r="4" fill="#1B263B" />
+              <text x="250" y="63" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D4ED8">δ⁺ tạm</text>
+              <text x="324" y="63" textAnchor="middle" fontSize="11" fontWeight="800" fill="#DC2636">δ⁻ tạm</text>
+              <text x="288" y="114" textAnchor="middle" fontSize="10" fontWeight="800" fill="#4338CA">
+                Lưỡng cực cảm ứng
+              </text>
+            </>
+          ) : (
+            <>
+              <ellipse cx="95" cy="58" rx="52" ry="30" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
+              <circle cx="95" cy="58" r="4.5" fill="#1B263B" />
+              <text x="95" y="106" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">
+                Mây e đối xứng (δ = 0)
+              </text>
+
+              <text x="190" y="62" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#94A3B8">
+                chưa hút
+              </text>
+
+              <ellipse cx="285" cy="58" rx="52" ry="30" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
+              <circle cx="285" cy="58" r="4.5" fill="#1B263B" />
+              <text x="285" y="106" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">
+                Mây e đối xứng (δ = 0)
+              </text>
+            </>
+          )}
+        </svg>
+      ) : (
+        <svg viewBox="0 0 380 132" className="w-full h-auto bg-white rounded-xl border border-indigo-200" data-testid="svg-vdw-nature-hexe">
+          <defs>
+            <linearGradient id="vdw-xe-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#DBEAFE" />
+              <stop offset="50%" stopColor="#E0E7FF" />
+              <stop offset="100%" stopColor="#FECACA" />
+            </linearGradient>
+          </defs>
+
+          {/* Trái: He – He (2e, vỏ nhỏ chặt) */}
+          <text x="86" y="18" textAnchor="middle" fontSize="10" fontWeight="800" fill="#475569">
+            He (2e) · Vỏ nhỏ chặt (−269 °C)
+          </text>
+          <circle cx="52" cy="60" r="18" fill={isShifted ? '#EEF2FF' : '#F1F5F9'} stroke="#6366F1" strokeWidth="1.6" />
+          <text x="52" y="64" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">He</text>
+          <path d="M 73 60 Q 79 57 85 60 T 97 60" fill="none" stroke="#6366F1" strokeWidth="1.6" strokeOpacity={isShifted ? '0.9' : '0.35'} />
+          <circle cx="118" cy="60" r="18" fill={isShifted ? '#EEF2FF' : '#F1F5F9'} stroke="#6366F1" strokeWidth="1.6" />
+          <text x="118" y="64" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">He</text>
+          <text x="86" y="102" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">
+            Khó lệch e · 1 tia yếu
+          </text>
+
+          <line x1="170" y1="12" x2="170" y2="120" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
+
+          {/* Phải: Xe – Xe (54e, vỏ to phồng mềm) */}
+          <text x="275" y="18" textAnchor="middle" fontSize="10" fontWeight="800" fill="#4338CA">
+            Xe (54e) · Vỏ to mềm (−108 °C)
+          </text>
+          <rect x="252" y="31" width="46" height="58" rx="10" fill="#EEF2FF" stroke="#C7D2FE" strokeWidth="1" />
+          {[39, 52, 65, 78].map((yp, i) => (
+            <path
+              key={i}
+              d={`M 254 ${yp} Q 261 ${yp - 4} 268 ${yp} T 282 ${yp} T 296 ${yp}`}
+              fill="none"
+              stroke="#4F46E5"
+              strokeWidth={isShifted ? '2.4' : '1.4'}
+              strokeOpacity={isShifted ? '1' : '0.45'}
+            />
+          ))}
+          <ellipse cx="222" cy="60" rx="34" ry="26" fill={isShifted ? 'url(#vdw-xe-grad)' : '#E0E7FF'} stroke="#4F46E5" strokeWidth="2" />
+          <text x="222" y="64" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">Xe</text>
+          <ellipse cx="328" cy="60" rx="34" ry="26" fill={isShifted ? 'url(#vdw-xe-grad)' : '#E0E7FF'} stroke="#4F46E5" strokeWidth="2" />
+          <text x="328" y="64" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">Xe</text>
+          {isShifted && (
+            <>
+              <text x="242" y="96" textAnchor="middle" fontSize="9" fontWeight="800" fill="#DC2636">δ⁻ tạm</text>
+              <text x="308" y="96" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1D4ED8">δ⁺ tạm</text>
+            </>
+          )}
+          <text x="275" y="118" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#4338CA">
+            Dễ xô lệch mây e · Nhiều tia tím-lam
+          </text>
+        </svg>
+      )}
+    </div>
+  );
+}
 
 /**
  * Sơ đồ so sánh bán kính nguyên tử N (2 lớp e, r = 75 pm) vs Cl (3 lớp e, r = 100 pm)
@@ -66,10 +267,10 @@ export function WaterTetrahedralSvg() {
     <svg viewBox="0 0 420 155" data-testid="svg-h2o-tetrahedral" className="w-full max-w-[420px] mx-auto h-auto">
       <line x1="210" y1="78" x2="128" y2="38" stroke="#1B263B" strokeWidth="2.5" />
       <line x1="210" y1="78" x2="292" y2="38" stroke="#1B263B" strokeWidth="2.5" />
-      <line x1="128" y1="38" x2="62" y2="28" stroke="#E84A27" strokeWidth="2.5" strokeDasharray="3 4" />
-      <line x1="292" y1="38" x2="358" y2="28" stroke="#E84A27" strokeWidth="2.5" strokeDasharray="3 4" />
-      <line x1="210" y1="78" x2="145" y2="126" stroke="#E84A27" strokeWidth="2.5" strokeDasharray="3 4" />
-      <line x1="210" y1="78" x2="275" y2="126" stroke="#E84A27" strokeWidth="2.5" strokeDasharray="3 4" />
+      <line x1="128" y1="38" x2="62" y2="28" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
+      <line x1="292" y1="38" x2="358" y2="28" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
+      <line x1="210" y1="78" x2="145" y2="126" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
+      <line x1="210" y1="78" x2="275" y2="126" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
 
       <circle cx="210" cy="78" r="19" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
       <text x="210" y="83" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O (δ⁻)</text>
@@ -361,29 +562,52 @@ export function EthanolWaterPairSvg({ pairId }) {
 }
 
 /**
- * CTCT SVG so sánh pentane mạch thẳng (t°s = 36 °C) nhiều điểm tiếp xúc ~~~
- * với neopentane dạng hình cầu (t°s = 9,5 °C) chỉ có 2 điểm tiếp xúc giữa các nhóm CH₃.
+ * CTCT SVG so sánh Pentane mạch thẳng (t°s = 36,1 °C) nhiều điểm tiếp xúc ~~~
+ * với Neopentane dạng hình cầu (t°s = 9,5 °C) chỉ có 2 điểm tiếp xúc giữa các nhóm CH₃.
+ * Đồng bộ quy ước màu tím-lam (#4F46E5 / #6366F1) cho tương tác van der Waals.
  */
 export function PentaneVsNeopentaneSvg() {
   const pentaneNodes = [
-    [50, 44],
-    [88, 32],
-    [126, 44],
-    [164, 32],
-    [202, 44],
+    [42, 46, 'CH₃'],
+    [84, 34, 'CH₂'],
+    [126, 46, 'CH₂'],
+    [168, 34, 'CH₂'],
+    [210, 46, 'CH₃'],
   ];
+
+  const trimLine = (x1, y1, r1, x2, y2, r2) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d;
+    const uy = dy / d;
+    return { x1: x1 + ux * r1, y1: y1 + uy * r1, x2: x2 - ux * r2, y2: y2 - uy * r2 };
+  };
+
   const renderNeopentaneMol = (cx, cy, prefix) => {
     const branches = [
-      [cx - 28, cy - 26],
-      [cx - 28, cy + 26],
-      [cx + 28, cy - 26],
-      [cx + 28, cy + 26],
+      [cx - 28, cy - 25],
+      [cx - 28, cy + 25],
+      [cx + 28, cy - 25],
+      [cx + 28, cy + 25],
     ];
     return (
       <g key={prefix}>
-        {branches.map(([bx, by], idx) => (
-          <line key={idx} x1={cx} y1={cy} x2={bx} y2={by} stroke="#1B263B" strokeWidth="2.2" />
-        ))}
+        {/* Vỏ cầu bán trong suốt */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r="46"
+          fill="#EEF2FF"
+          fillOpacity="0.6"
+          stroke="#6366F1"
+          strokeWidth="1.6"
+          strokeDasharray="4 3"
+        />
+        {branches.map(([bx, by], idx) => {
+          const seg = trimLine(cx, cy, 9.5, bx, by, 12);
+          return <line key={idx} x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} stroke="#1B263B" strokeWidth="2.2" />;
+        })}
         <circle cx={cx} cy={cy} r="9.5" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.7" />
         <text x={cx} y={cy + 3.5} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#78350F">
           C
@@ -396,7 +620,7 @@ export function PentaneVsNeopentaneSvg() {
               width="30"
               height="17"
               rx="5"
-              fill="#FFFBEB"
+              fill="#FFFFFF"
               stroke="#D97706"
               strokeWidth="1.4"
             />
@@ -411,73 +635,91 @@ export function PentaneVsNeopentaneSvg() {
 
   return (
     <svg
-      viewBox="0 0 520 150"
+      viewBox="0 0 536 164"
       data-testid="svg-pentane-neopentane"
-      className="w-full h-auto bg-white rounded-xl border border-slate-200"
+      className="w-full h-auto bg-white rounded-xl border border-indigo-200"
     >
-      {/* Trái: Pentane mạch thẳng, 5 tiếp xúc */}
-      <text x="126" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#047857">
-        Pentane mạch thẳng · t°s = 36 °C (nhiều tiếp xúc)
+      {/* Trái: Pentane mạch thẳng, vỏ viên nang song song + vùng tiếp xúc rộng */}
+      <text x="126" y="17" textAnchor="middle" fontSize="9" fontWeight="900" fill="#4338CA">
+        Pentane mạch thẳng · t°s = 36,1 °C (tiếp xúc rộng)
       </text>
-      <polyline
-        fill="none"
-        stroke="#1B263B"
-        strokeWidth="3"
-        points={pentaneNodes.map(([x, y]) => `${x},${y}`).join(' ')}
-      />
-      <polyline
-        fill="none"
-        stroke="#1B263B"
-        strokeWidth="3"
-        points={pentaneNodes.map(([x, y]) => `${x},${y + 56}`).join(' ')}
-      />
+
+      {/* Vùng sáng tiếp xúc rộng giữa 2 viên nang */}
+      <rect x="26" y="54" width="200" height="44" rx="12" fill="#E0E7FF" fillOpacity="0.6" />
+      {/* 2 vỏ viên nang bao quanh 2 mạch Pentane */}
+      <rect x="20" y="22" width="212" height="36" rx="18" fill="#EEF2FF" fillOpacity="0.82" stroke="#6366F1" strokeWidth="1.6" />
+      <rect x="20" y="94" width="212" height="36" rx="18" fill="#EEF2FF" fillOpacity="0.82" stroke="#6366F1" strokeWidth="1.6" />
+
+      {/* 5 tia sóng tím-lam ~~~ nối giữa 2 mạch */}
       {pentaneNodes.map(([x, y], i) => (
-        <g key={i}>
-          <circle cx={x} cy={y} r="7" fill="#D1FAE5" stroke="#059669" strokeWidth="1.6" />
-          <circle cx={x} cy={y + 56} r="7" fill="#D1FAE5" stroke="#059669" strokeWidth="1.6" />
-          <path
-            d={`M ${x} ${y + 10} Q ${x - 4} ${y + 21} ${x + 3} ${y + 31} T ${x} ${y + 46}`}
-            fill="none"
-            stroke="#E84A27"
-            strokeWidth="2"
-            strokeDasharray="3 2"
-          />
+        <path
+          key={`wave_${i}`}
+          d={`M ${x} ${y + 12} Q ${x - 4} ${y + 26} ${x + 3} ${y + 39} T ${x} ${y + 56}`}
+          fill="none"
+          stroke="#4F46E5"
+          strokeWidth="2.2"
+          strokeDasharray="3 2"
+        />
+      ))}
+      <rect x="40" y="67" width="172" height="17" rx="8.5" fill="#FFFFFF" stroke="#6366F1" strokeWidth="1" />
+      <text x="126" y="79" textAnchor="middle" fontSize="8" fontWeight="800" fill="#4338CA">
+        Vùng tiếp xúc rộng · 5 tia ~~~
+      </text>
+
+      {/* Khung liên kết rút gọn + Nhãn CH₃, CH₂ rõ ràng */}
+      {pentaneNodes.slice(0, -1).map(([x1, y1], i) => {
+        const [x2, y2] = pentaneNodes[i + 1];
+        const topSeg = trimLine(x1, y1, 13, x2, y2, 13);
+        const botSeg = trimLine(x1, y1 + 72, 13, x2, y2 + 72, 13);
+        return (
+          <g key={`pseg_${i}`}>
+            <line x1={topSeg.x1} y1={topSeg.y1} x2={topSeg.x2} y2={topSeg.y2} stroke="#1B263B" strokeWidth="2.4" />
+            <line x1={botSeg.x1} y1={botSeg.y1} x2={botSeg.x2} y2={botSeg.y2} stroke="#1B263B" strokeWidth="2.4" />
+          </g>
+        );
+      })}
+      {pentaneNodes.map(([x, y, lbl], i) => (
+        <g key={`pnode_${i}`}>
+          <rect x={x - 14.5} y={y - 8.5} width="29" height="17" rx="6" fill="#FFFFFF" stroke="#4F46E5" strokeWidth="1.4" />
+          <text x={x} y={y + 3.2} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#1B263B">{lbl}</text>
+          <rect x={x - 14.5} y={y + 72 - 8.5} width="29" height="17" rx="6" fill="#FFFFFF" stroke="#4F46E5" strokeWidth="1.4" />
+          <text x={x} y={y + 72 + 3.2} textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#1B263B">{lbl}</text>
         </g>
       ))}
-      <text x="126" y="136" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#475569">
-        5 vị trí tiếp xúc ~~~ dọc mạch C₅H₁₂
+      <text x="126" y="151" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#4338CA">
+        5 vị trí tiếp xúc ~~~ dọc mạch C₅H₁₂ (tiếp xúc rộng)
       </text>
 
-      <line x1="260" y1="10" x2="260" y2="140" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
+      <line x1="264" y1="10" x2="264" y2="154" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
 
-      {/* Phải: 2 phân tử Neopentane chữ X cạnh nhau, 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃ */}
-      <text x="394" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#B45309">
+      {/* Phải: 2 phân tử Neopentane hình cầu, chỉ chạm hẹp */}
+      <text x="400" y="17" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">
         Neopentane dạng cầu · t°s = 9,5 °C (ít tiếp xúc)
       </text>
-      {renderNeopentaneMol(322, 75, 'neo1')}
-      {renderNeopentaneMol(466, 75, 'neo2')}
+      {renderNeopentaneMol(326, 80, 'neo1')}
+      {renderNeopentaneMol(474, 80, 'neo2')}
 
-      {/* 2 nét lượn sóng ~~~ nối giữa 2 cặp nhóm CH₃ đối diện nhau */}
+      {/* 2 tia sóng tím-lam nối khe hẹp giữa 2 vỏ cầu */}
       <path
-        d="M 369 49 Q 375.25 42 381.5 49 T 394 49 T 406.5 49 T 419 49"
+        d="M 372 55 Q 379 49 386 55 T 400 55 T 414 55 T 428 55"
         fill="none"
-        stroke="#E84A27"
+        stroke="#4F46E5"
         strokeWidth="2.4"
-        strokeDasharray="4 2.2"
+        strokeDasharray="4 2"
       />
       <path
-        d="M 369 101 Q 375.25 94 381.5 101 T 394 101 T 406.5 101 T 419 101"
+        d="M 372 105 Q 379 99 386 105 T 400 105 T 414 105 T 428 105"
         fill="none"
-        stroke="#E84A27"
+        stroke="#4F46E5"
         strokeWidth="2.4"
-        strokeDasharray="4 2.2"
+        strokeDasharray="4 2"
       />
-      <rect x="369" y="66.5" width="50" height="17" rx="8.5" fill="#FFF7ED" stroke="#FDBA74" strokeWidth="1" />
-      <text x="394" y="78" textAnchor="middle" fontSize="8" fontWeight="900" fill="#C2410C">
+      <rect x="373" y="71.5" width="54" height="17" rx="8.5" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1" />
+      <text x="400" y="83" textAnchor="middle" fontSize="8" fontWeight="900" fill="#4338CA">
         2 tiếp xúc
       </text>
 
-      <text x="394" y="136" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#475569">
+      <text x="400" y="151" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="#475569">
         Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃
       </text>
     </svg>
@@ -485,50 +727,73 @@ export function PentaneVsNeopentaneSvg() {
 }
 
 /**
- * CTCT SVG cho 2 bẫy nâng cao tương tác van der Waals:
- * - Bẫy 1: CCl₄ (80e, không cực, 76,8 °C) > CHCl₃ (64e, phân cực, 61,2 °C)
- * - Bẫy 2: CH₃F (18e, phân cực, -78,3 °C) > C₂H₆ (18e, không cực, -89 °C)
+ * CTCT SVG cho 2 bẫy nâng cao tương tác van der Waals (sửa đúng 74e & 58e, không tràn vòng tròn):
+ * - Bẫy 1: CCl₄ (74e, KHÔNG phân cực, 76,8 °C) > CHCl₃ (58e, Phân cực, 61,2 °C)
+ * - Bẫy 2: CH₃F (18e, Phân cực, −78,3 °C) > C₂H₆ (18e, KHÔNG phân cực, −89,0 °C)
  */
 export function VanDerWaalsTrapsSvg() {
   return (
     <svg
-      viewBox="0 0 460 132"
+      viewBox="0 0 500 156"
       data-testid="svg-vdw-traps"
       className="w-full h-auto bg-white rounded-xl border border-amber-200"
     >
-      {/* Bẫy 1: CCl₄ vs CHCl₃ */}
-      <rect x="8" y="8" width="214" height="116" rx="12" fill="#FFFBEB" stroke="#FCD34D" strokeWidth="1.4" />
-      <text x="115" y="26" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#92400E">
-        Bẫy 1: CCl₄ (80e) &gt; CHCl₃ (64e)
+      <defs>
+        <linearGradient id="trap-ch3f-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#DBEAFE" />
+          <stop offset="50%" stopColor="#E0E7FF" />
+          <stop offset="100%" stopColor="#FECACA" />
+        </linearGradient>
+      </defs>
+
+      {/* Bẫy 1: CCl₄ (74e) > CHCl₃ (58e) */}
+      <rect x="8" y="8" width="236" height="140" rx="12" fill="#FFFBEB" stroke="#FCD34D" strokeWidth="1.4" />
+      <text x="126" y="25" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#92400E">
+        Bẫy 1: CCl₄ (74e) &gt; CHCl₃ (58e)
       </text>
-      <circle cx="58" cy="68" r="24" fill="#DCFCE7" stroke="#16A34A" strokeWidth="2" />
-      <text x="58" y="68" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#166534">CCl₄</text>
-      <text x="58" y="81" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#166534">Không cực</text>
-      <text x="58" y="108" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#E84A27">76,8 °C</text>
 
-      <text x="112" y="72" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1B263B">&gt;</text>
+      {/* Mây CCl₄ to hơn hẳn */}
+      <rect x="20" y="38" width="96" height="44" rx="22" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="2" />
+      <text x="68" y="57" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">CCl₄</text>
+      <text x="68" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fill="#4338CA">74e · M = 154</text>
+      <rect x="19" y="88" width="98" height="20" rx="10" fill="#FFFFFF" stroke="#0D9488" strokeWidth="1.2" />
+      <text x="68" y="101.5" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#0F766E">KHÔNG phân cực</text>
+      <text x="68" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E84A27">76,8 °C</text>
 
-      <circle cx="168" cy="68" r="21" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2" />
-      <text x="168" y="68" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0369A1">CHCl₃</text>
-      <text x="168" y="81" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0369A1">Phân cực</text>
-      <text x="168" y="108" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#475569">61,2 °C</text>
+      <text x="130" y="66" textAnchor="middle" fontSize="16" fontWeight="900" fill="#1B263B">&gt;</text>
 
-      {/* Bẫy 2: CH₃F vs C₂H₆ */}
-      <rect x="238" y="8" width="214" height="116" rx="12" fill="#F0F9FF" stroke="#7DD3FC" strokeWidth="1.4" />
-      <text x="345" y="26" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">
+      {/* Mây CHCl₃ nhỏ hơn */}
+      <rect x="148" y="42" width="84" height="36" rx="18" fill="url(#trap-ch3f-grad)" stroke="#0284C7" strokeWidth="1.8" />
+      <text x="190" y="58" textAnchor="middle" fontSize="12" fontWeight="900" fill="#0369A1">CHCl₃</text>
+      <text x="190" y="71" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#1E40AF">58e · M = 119,5</text>
+      <rect x="154" y="88" width="72" height="20" rx="10" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.2" />
+      <text x="190" y="101.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0369A1">Phân cực</text>
+      <text x="190" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#475569">61,2 °C</text>
+
+      {/* Bẫy 2: Cùng 18e: CH₃F > C₂H₆ */}
+      <rect x="256" y="8" width="236" height="140" rx="12" fill="#F0F9FF" stroke="#7DD3FC" strokeWidth="1.4" />
+      <text x="374" y="25" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#0369A1">
         Bẫy 2 (cùng 18e): CH₃F &gt; C₂H₆
       </text>
-      <rect x="252" y="48" width="70" height="36" rx="10" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
-      <text x="287" y="64" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#1D4ED8">CH₃–F</text>
-      <text x="287" y="77" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#DC2626">δ⁺ / δ⁻ (Cực)</text>
-      <text x="287" y="108" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#E84A27">−78,3 °C</text>
 
-      <text x="342" y="72" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1B263B">&gt;</text>
+      {/* Mây CH₃–F phân cực rõ xanh -> đỏ */}
+      <rect x="268" y="40" width="90" height="40" rx="20" fill="url(#trap-ch3f-grad)" stroke="#2563EB" strokeWidth="1.8" />
+      <text x="313" y="58" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">CH₃–F</text>
+      <text x="292" y="72" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1D4ED8">δ⁺</text>
+      <text x="336" y="72" textAnchor="middle" fontSize="9" fontWeight="800" fill="#DC2626">δ⁻</text>
+      <rect x="277" y="88" width="72" height="20" rx="10" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.2" />
+      <text x="313" y="101.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#B91C1C">Phân cực</text>
+      <text x="313" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E84A27">−78,3 °C</text>
 
-      <rect x="364" y="48" width="74" height="36" rx="10" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-      <text x="401" y="64" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#334155">CH₃–CH₃</text>
-      <text x="401" y="77" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#64748B">Không cực</text>
-      <text x="401" y="108" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#475569">−89,0 °C</text>
+      <text x="372" y="66" textAnchor="middle" fontSize="16" fontWeight="900" fill="#1B263B">&gt;</text>
+
+      {/* Mây CH₃–CH₃ xám trung hòa */}
+      <rect x="386" y="40" width="94" height="40" rx="20" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
+      <text x="433" y="58" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#334155">CH₃–CH₃</text>
+      <text x="433" y="72" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#64748B">18e · cân đối</text>
+      <rect x="384" y="88" width="98" height="20" rx="10" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.2" />
+      <text x="433" y="101.5" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#334155">KHÔNG phân cực</text>
+      <text x="433" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#475569">−89,0 °C</text>
     </svg>
   );
 }

@@ -4,8 +4,11 @@ import { describe, it, expect } from 'vitest';
 import {
   HBOND_GROUPS,
   HBOND_PRESETS,
+  HBOND_ACTIVE_ELEMENTS,
+  HBOND_MIX_QUICK_CHIPS,
   validateHydrogenBond,
   computeAtomPartialCharges,
+  computeElectronCloudProfile,
   getClusterBoundingBox,
   getNodesInMarquee,
   rotateNodesAroundCenter,
@@ -35,9 +38,12 @@ import BondComparisonPanel from '../components/games/BondComparisonPanel';
 const LATEX_OR_HEX_REGEX = /\\frac|\\rightarrow|\\text|[$]|#[0-9a-fA-F]{3,6}\b/;
 
 describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', () => {
-  it('có đủ 3 nhóm và 11 bài/chất chuẩn SGK Hóa 10 KNTT (Bài 11), 100% Unicode, 0 LaTeX/HEX trong file data', () => {
+  it('có đủ 3 nhóm và 13 bài/chất chuẩn SGK Hóa 10 KNTT (Bài 11), 100% Unicode, 0 LaTeX/HEX trong file data', () => {
     expect(HBOND_GROUPS.map((g) => g.id)).toEqual(['intermolecular', 'intramolecular', 'exceptions']);
-    expect(HBOND_PRESETS).toHaveLength(11);
+    expect(HBOND_PRESETS).toHaveLength(13);
+    expect(HBOND_MIX_QUICK_CHIPS).toContain('CH₃F');
+    expect(HBOND_MIX_QUICK_CHIPS).toContain('PH₃');
+    expect(HBOND_ACTIVE_ELEMENTS).toEqual(['F', 'O', 'N']);
 
     const ids = new Set(HBOND_PRESETS.map((p) => p.id));
     expect(ids.size).toBe(HBOND_PRESETS.length);
@@ -202,6 +208,52 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
     expect(html).toContain('data-testid="lewis-tab-hbond"');
     expect(html).toContain('data-testid="lewis-tool-pan"');
     expect(html).toContain('Liên kết Hydrogen');
+
+    const hbondTabHtml = renderToStaticMarkup(
+      React.createElement(LewisGame, {
+        items: DATA_LEWIS,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        onResetFilter: () => {},
+        gradeFilter: '10',
+        initialNavigation: { tab: 'hbond', presetId: 'hbond_h2o_net', ts: 2 },
+      }),
+    );
+    expect(hbondTabHtml).toContain('data-testid="hbond-toggle-ecloud"');
+    expect(hbondTabHtml).toContain('Đám mây Electron');
+    expect(hbondTabHtml).toContain('+ CH₃F');
+    expect(hbondTabHtml).toContain('+ PH₃');
+  });
+
+  it('computeElectronCloudProfile phân loại đúng đỏ δ⁻ (F, O, N), xanh δ⁺ (H–F/O/N), xám trung hòa (C, H–C ở CH₃F/CH₃OCH₃/CH₄), quầng loãng chu kì 3 (Cl, S, P) và CH₃COOH hút mạnh hơn C₂H₅OH không dùng ký hiệu +I/−I/−C', () => {
+    // 1. CH₃F: F giàu e (rich_period2), C và 3 H gắn C đều trung hòa (neutral)
+    const ch3f = buildSingleMoleculeForHBond('CH3F', 'f');
+    const pCh3f = computeElectronCloudProfile(ch3f.nodes, ch3f.edges);
+    const fAtom = ch3f.nodes.find((n) => n.el === 'F');
+    const hAtomsF = ch3f.nodes.filter((n) => n.el === 'H');
+    expect(pCh3f.atomClouds[fAtom.id].role).toBe('rich_period2');
+    expect(hAtomsF.every((h) => pCh3f.atomClouds[h.id].role === 'neutral')).toBe(true);
+
+    // 2. PH₃: P mang quầng to & loãng chu kì 3 (diffuse_period3)
+    const ph3 = buildSingleMoleculeForHBond('PH3', 'p');
+    const pPh3 = computeElectronCloudProfile(ph3.nodes, ph3.edges);
+    const pAtom = ph3.nodes.find((n) => n.el === 'P');
+    expect(pPh3.atomClouds[pAtom.id].role).toBe('diffuse_period3');
+    expect(pPh3.atomClouds[pAtom.id].radiusScale).toBeGreaterThan(1.4);
+
+    // 3. C₂H₅OH vs CH₃COOH: H(–OH) ở CH₃COOH thiếu e mạnh hơn (poor_strong) so với C₂H₅OH (poor), không chứa ký hiệu +I / -I / -C
+    const etoh = buildSingleMoleculeForHBond('C2H5OH', 'e');
+    const acoh = buildSingleMoleculeForHBond('CH3COOH', 'a');
+    const pEtoh = computeElectronCloudProfile(etoh.nodes, etoh.edges);
+    const pAcoh = computeElectronCloudProfile(acoh.nodes, acoh.edges);
+    const etohPolarH = etoh.nodes.find((n) => n.el === 'H' && getHydrogenDonorInfo(n, etoh.nodes, etoh.edges).isPolarDonor);
+    const acohPolarH = acoh.nodes.find((n) => n.el === 'H' && getHydrogenDonorInfo(n, acoh.nodes, acoh.edges).isPolarDonor);
+    expect(pEtoh.atomClouds[etohPolarH.id].role).toBe('poor');
+    expect(pAcoh.atomClouds[acohPolarH.id].role).toBe('poor_strong');
+    expect(pAcoh.atomClouds[acohPolarH.id].strength).toBeGreaterThan(pEtoh.atomClouds[etohPolarH.id].strength);
+    expect(JSON.stringify(pAcoh)).not.toMatch(/\+I|-I|−I|-C|−C/);
   });
 
   it('Bộ trộn Hỗn hợp chất tự do: tách đúng hệ số/dấu phân cách, dựng cả chất ngoài danh sách mẫu và xếp không đè nhau (replace & append)', () => {

@@ -18,6 +18,9 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
+import IntermolecularArenaPanel from './IntermolecularArenaPanel';
+import HBondFilterGridPanel from './HBondFilterGridPanel';
+import BondCrystalPracticePanel from './BondCrystalPracticePanel';
 import {
   HclTrapRadiusSvg,
   WaterTetrahedralSvg,
@@ -25,6 +28,7 @@ import {
   EthanolWaterPairSvg,
   PentaneVsNeopentaneSvg,
   VanDerWaalsTrapsSvg,
+  VanDerWaalsNatureInteractiveSvg,
 } from './IntermolecularTheorySvgs';
 import {
   INTERMOLECULAR_MODES,
@@ -567,23 +571,13 @@ export function IntermolecularTheoryPanel({
             <span>Tương tác van der Waals (Lưỡng cực tạm thời – cảm ứng)</span>
           </div>
           <span className="text-xs font-semibold text-slate-600">
-            Có mặt ở mọi phân tử (cả khí hiếm &amp; chất không cực)
+            Có mặt ở mọi phân tử (cả khí hiếm &amp; chất KHÔNG phân cực)
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
           <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
-            <svg viewBox="0 0 360 120" className="w-full h-auto">
-              <ellipse cx="90" cy="60" rx="58" ry="34" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
-              <text x="65" y="65" fontSize="14" fontWeight="900" fill="#B45309">δ⁺</text>
-              <text x="115" y="65" fontSize="14" fontWeight="900" fill="#DC2626">δ⁻</text>
-              <text x="90" y="109" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">Lưỡng cực tạm thời</text>
-              <line x1="152" y1="60" x2="208" y2="60" stroke="#E84A27" strokeWidth="3" strokeDasharray="3 4" />
-              <ellipse cx="270" cy="60" rx="58" ry="34" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2" />
-              <text x="245" y="65" fontSize="14" fontWeight="900" fill="#0369A1">δ⁺</text>
-              <text x="295" y="65" fontSize="14" fontWeight="900" fill="#DC2626">δ⁻</text>
-              <text x="270" y="109" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">Lưỡng cực cảm ứng</text>
-            </svg>
+            <VanDerWaalsNatureInteractiveSvg soundEnabled={soundEnabled} />
           </div>
           <div className="lg:col-span-7 space-y-2 text-xs text-slate-700 leading-relaxed">
             <div className="bg-[#F4F6F9] rounded-xl p-3 border border-slate-200">
@@ -651,13 +645,13 @@ export function IntermolecularTheoryPanel({
             </div>
             <PentaneVsNeopentaneSvg />
             <div>
-              • <b>C₅H₁₂ (M = 72):</b> <b>pentane</b> mạch thẳng dài nhiều điểm tiếp xúc (<b>36 °C / 36,1 °C</b>) &gt; <b>neopentane</b> dạng hình cầu gọn ít tiếp xúc (<b>9,5 °C</b>).
+              • <b>C₅H₁₂ (M = 72):</b> <b>Pentane</b> mạch thẳng dài nhiều điểm tiếp xúc (<b>36,1 °C</b>) &gt; <b>Neopentane</b> dạng hình cầu gọn ít tiếp xúc (<b>9,5 °C</b>).
             </div>
             <div>
-              • <b>C₄H₁₀ (M = 58):</b> <b>butane (-0,5 °C) &gt; isobutane (-11,7 °C)</b> (mạch thẳng tiếp xúc lớn hơn mạch nhánh).
+              • <b>C₄H₁₀ (M = 58):</b> <b>Butane (−0,5 °C) &gt; Isobutane (−11,7 °C)</b> (mạch thẳng tiếp xúc lớn hơn mạch nhánh).
             </div>
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950">
-              • <b>Nhớ nhanh bẫy HCl vs NH₃:</b> Dù χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng Cl ở chu kì 3 có bán kính nguyên tử lớn làm loãng mật độ điện tích δ⁻ → <b>HCl không tạo liên kết hydrogen</b> (t°s = −85,1 °C &lt; NH₃ −33,3 °C).
+              • <b>Nhớ nhanh bẫy HCl vs NH₃:</b> Dù χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng Cl ở chu kì 3 có bán kính nguyên tử lớn làm loãng mật độ điện tích δ⁻ → <b>HCl không tạo liên kết hydrogen</b> (t°s = −84,9 °C &lt; NH₃ −33,3 °C).
             </div>
           </div>
         )}
@@ -669,10 +663,10 @@ export function IntermolecularTheoryPanel({
             </div>
             <VanDerWaalsTrapsSvg />
             <div>
-              • <b>CCl₄ (không cực, 80e, 76,8 °C) &gt; CHCl₃ (phân cực, 64e, 61,2 °C)</b> → số electron &amp; kích thước lớn hơn thắng độ phân cực.
+              • <b>CCl₄ (KHÔNG phân cực, 74e, M = 154, 76,8 °C) &gt; CHCl₃ (Phân cực, 58e, M = 119,5, 61,2 °C)</b> → số electron &amp; kích thước đám mây lớn hơn thắng độ phân cực.
             </div>
             <div>
-              • <b>CH₃F (phân cực, 18e, -78,3 °C) &gt; C₂H₆ (không cực, 18e, -89 °C)</b> → cùng số e nên phân tử phân cực sôi cao hơn.
+              • <b>CH₃F (Phân cực, 18e, −78,3 °C) &gt; C₂H₆ (KHÔNG phân cực, 18e, −89,0 °C)</b> → cùng số e nên phân tử phân cực sôi cao hơn.
             </div>
           </div>
         )}
@@ -896,6 +890,7 @@ export default function IntermolecularGame({
   onResetFilter,
   gradeFilter = 'all',
   onOpenHBondModel = null,
+  initialTab = 'theory',
 }) {
   const {
     filteredItems: curriculumItems,
@@ -903,7 +898,7 @@ export default function IntermolecularGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter });
 
-  const [sectionTab, setSectionTab] = useState('practice'); // 'theory' | 'practice'
+  const [sectionTab, setSectionTab] = useState(initialTab); // 'theory' | 'arena' | 'hbond_filter' | 'ion_crystal' | 'practice'
   const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'order' | 'choice' | 'true_false' | 'short_answer'
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
@@ -1110,33 +1105,35 @@ export default function IntermolecularGame({
         label={
           sectionTab === 'theory'
             ? 'Hóa học 10 KNTT · Ch. 3 (Bài 11/13) • Lý thuyết trực quan'
-            : item
-              ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
-              : 'Liên kết Hydrogen & Tương tác van der Waals'
+            : sectionTab === 'arena'
+              ? 'Hóa học 10 KNTT · Ch. 3 • Đấu trường So sánh t°s / t°nc'
+              : sectionTab === 'hbond_filter'
+                ? 'Hóa học 10 KNTT · Ch. 3 • Sàng lọc chất tạo Liên kết Hydrogen'
+                : sectionTab === 'ion_crystal'
+                  ? 'Hóa học 10 KNTT · Ch. 3 • Ion, Tinh thể & Thực tế'
+                  : item
+                    ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
+                    : 'Liên kết Hydrogen & Tương tác van der Waals'
         }
         title={
           sectionTab === 'theory'
             ? 'Sơ đồ & Quy luật t° sôi – t° nc'
-            : filteredItems.length
-              ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
-              : '0 câu hỏi'
+            : sectionTab === 'arena'
+              ? '🏟 Đấu trường So sánh t°s / t°nc'
+              : sectionTab === 'hbond_filter'
+                ? '🧪 Sàng lọc 11 chất (LK Hydrogen)'
+                : sectionTab === 'ion_crystal'
+                  ? '🧱 Ion · Tinh thể · Thực tế'
+                  : filteredItems.length
+                    ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
+                    : '0 câu hỏi'
         }
-        subtitle={item ? getChapterLabel(item.grade, item.chapterId) : undefined}
+        subtitle={sectionTab === 'practice' && item ? getChapterLabel(item.grade, item.chapterId) : undefined}
         timer={timer}
         score={localScore}
         streak={globalStreak}
         selector={
           <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              data-testid="inter-tab-practice"
-              onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-                sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" /> Bài tập luyện tập ({items.length})
-            </button>
             <button
               type="button"
               data-testid="inter-tab-theory"
@@ -1147,6 +1144,46 @@ export default function IntermolecularGame({
             >
               <BookOpen className="w-3.5 h-3.5" /> Lý thuyết trực quan
             </button>
+            <button
+              type="button"
+              data-testid="inter-tab-arena"
+              onClick={() => { setSectionTab('arena'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'arena' ? 'bg-emerald-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              🏟 Đấu trường So sánh t°s / t°nc
+            </button>
+            <button
+              type="button"
+              data-testid="inter-tab-hbond-filter"
+              onClick={() => { setSectionTab('hbond_filter'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'hbond_filter' ? 'bg-sky-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              🧪 Sàng lọc 11 chất (LK Hydrogen)
+            </button>
+            <button
+              type="button"
+              data-testid="inter-tab-ion-crystal"
+              onClick={() => { setSectionTab('ion_crystal'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'ion_crystal' ? 'bg-orange-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              🧱 Ion · Tinh thể · Thực tế
+            </button>
+            <button
+              type="button"
+              data-testid="inter-tab-practice"
+              onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+                sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" /> Bài tập luyện tập ({items.length})
+            </button>
           </div>
         }
       />
@@ -1156,6 +1193,24 @@ export default function IntermolecularGame({
           soundEnabled={soundEnabled}
           onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
           onOpenHBondModel={onOpenHBondModel}
+        />
+      ) : sectionTab === 'arena' ? (
+        <IntermolecularArenaPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardQuestionPoints}
+        />
+      ) : sectionTab === 'hbond_filter' ? (
+        <HBondFilterGridPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardQuestionPoints}
+        />
+      ) : sectionTab === 'ion_crystal' ? (
+        <BondCrystalPracticePanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardQuestionPoints}
         />
       ) : (
         <>
@@ -1190,6 +1245,14 @@ export default function IntermolecularGame({
                 {m.label} ({modeCounts[m.id] || 0})
               </button>
             ))}
+            <button
+              type="button"
+              data-testid="inter-mode-shortcut-hbond-filter"
+              onClick={() => { setSectionTab('hbond_filter'); playSound('click', soundEnabled); }}
+              className="px-3 py-1.5 rounded-xl text-xs font-extrabold border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer transition"
+            >
+              🧪 Sàng lọc 11 chất (LK Hydrogen)
+            </button>
           </div>
 
           {!item ? (

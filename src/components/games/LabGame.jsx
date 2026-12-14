@@ -3,6 +3,7 @@ import { Check, ArrowRight, Eye, FlaskConical } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import HalogenInteractiveLabPanel from './HalogenInteractiveLabPanel';
 import { playSound, useGameTimer } from '../../utils/helpers';
 
 /* ---------- GAME 10: PHÒNG LAB NHẬN BIẾT & THUỐC THỬ (LỚP 9–12) ---------- */
@@ -61,12 +62,33 @@ function TestTubeSVG({ tube, reacted }) {
   );
 }
 
-export default function LabGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+export default function LabGame({
+  items,
+  onScore,
+  soundEnabled,
+  teacherMode,
+  isTeacher = false,
+  globalStreak,
+  onResetFilter,
+  gradeFilter = 'all',
+  initialSectionTab = 'classic',
+}) {
   const {
     filteredItems,
     resetCurriculumFilter,
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter });
+
+  const showHalogenCh7Tab = gradeFilter === 'all' || String(gradeFilter) === '10';
+  const [sectionTab, setSectionTab] = useState(
+    showHalogenCh7Tab ? initialSectionTab : 'classic',
+  ); // 'classic' | 'halogen_ch7'
+
+  useEffect(() => {
+    if (!showHalogenCh7Tab && sectionTab === 'halogen_ch7') {
+      setSectionTab('classic');
+    }
+  }, [showHalogenCh7Tab, sectionTab]);
 
   const [idx, setIdx] = useState(0);
   const [pickedReagent, setPickedReagent] = useState('');
@@ -136,23 +158,91 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, isT
     playSound('snap', soundEnabled);
   };
 
+  const awardHalogenPoints = (meta, points) => {
+    if (!meta?.id) return;
+    if (!scoredIds.has(meta.id)) {
+      setScoredIds((prev) => new Set(prev).add(meta.id));
+      setLocalScore((s) => s + points);
+      onScore?.(points, true, { id: meta.id, topic: meta.topicName || meta.title, title: meta.title });
+    }
+  };
+
   return (
     <div className="space-y-4">
       <GameHUD
-        label={lab ? `Phòng Lab Nhận biết • Lớp ${lab.grade}` : 'Phòng Lab Nhận biết'}
-        title={filteredItems.length ? `Thí nghiệm #${safeIdx + 1} / ${filteredItems.length}` : '0 thí nghiệm'}
-        subtitle={lab ? lab.title : 'Chọn bài học'}
+        label={
+          sectionTab === 'halogen_ch7'
+            ? 'Hóa học 10 KNTT · Chương 7 • Nhóm Halogen & Hydrogen Halide'
+            : lab
+              ? `Phòng Lab Nhận biết • Lớp ${lab.grade}`
+              : 'Phòng Lab Nhận biết'
+        }
+        title={
+          sectionTab === 'halogen_ch7'
+            ? 'Mô phỏng & Bẫy Nhóm Halogen (3 Trạm)'
+            : filteredItems.length
+              ? `Thí nghiệm #${safeIdx + 1} / ${filteredItems.length}`
+              : '0 thí nghiệm'
+        }
+        subtitle={
+          sectionTab === 'halogen_ch7'
+            ? 'Đẩy Halogen · AgNO₃ · NaX + H₂SO₄ đặc · Vi mô H–X'
+            : lab
+              ? lab.title
+              : 'Chọn bài học'
+        }
         timer={timer} score={localScore} streak={globalStreak}
         selector={
-          filteredItems.length > 0 && (
-            <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
-              Bài tiếp <ArrowRight className="w-4 h-4" />
-            </button>
-          )
+          <div className="flex flex-wrap items-center gap-1.5">
+            {showHalogenCh7Tab && (
+              <>
+                <button
+                  type="button"
+                  data-testid="lab-tab-classic"
+                  onClick={() => { setSectionTab('classic'); playSound('click', soundEnabled); }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
+                    sectionTab === 'classic'
+                      ? 'bg-[#E84A27] text-white'
+                      : 'bg-white/15 text-slate-200 hover:bg-white/25'
+                  }`}
+                >
+                  <FlaskConical className="w-3.5 h-3.5" /> Ống nghiệm nhận biết ({filteredItems.length})
+                </button>
+                <button
+                  type="button"
+                  data-testid="lab-tab-halogen-ch7"
+                  onClick={() => { setSectionTab('halogen_ch7'); playSound('click', soundEnabled); }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
+                    sectionTab === 'halogen_ch7'
+                      ? 'bg-amber-400 text-[#1B263B]'
+                      : 'bg-white/15 text-slate-200 hover:bg-white/25'
+                  }`}
+                >
+                  🧪 Mô phỏng &amp; Bẫy Halogen (Ch. 7)
+                </button>
+              </>
+            )}
+            {sectionTab === 'classic' && filteredItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-1.5 rounded-xl cursor-pointer flex items-center gap-1"
+              >
+                Bài tiếp <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         }
       />
 
-      <CurriculumFilterBar {...filterProps} />
+      {sectionTab === 'halogen_ch7' && showHalogenCh7Tab ? (
+        <HalogenInteractiveLabPanel
+          soundEnabled={soundEnabled}
+          onAwardPoints={awardHalogenPoints}
+        />
+      ) : (
+        <>
+          <CurriculumFilterBar {...filterProps} />
 
       <QuickCustomQuestionBar
         gameId="lab"
@@ -249,6 +339,8 @@ export default function LabGame({ items, onScore, soundEnabled, teacherMode, isT
         'Bấm "Nhỏ thuốc thử & Kiểm tra" để quan sát trực quan màu dung dịch, kết tủa, bọt khí hoặc gương bạc xuất hiện ngay trên ống nghiệm.',
         'Mẹo Chương 7 Halogen: nhớ AgF tan — AgCl trắng — AgBr vàng nhạt — AgI vàng đậm; dùng nước Cl₂ + Hexane (tầng nâu đỏ Br₂ vs tầng tím I₂) khi không có AgNO₃, và Cl₂ khô không tẩy giấy khô.'
       ]} />
+        </>
+      )}
     </div>
   );
 }

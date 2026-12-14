@@ -23,9 +23,11 @@ import {
   HBOND_PRESETS,
   HBOND_ACTIVE_ELEMENTS,
   HBOND_MIX_QUICK_CHIPS,
+  HBOND_PAIR_COMPARE_CHIPS,
   getEffectiveLoneElectrons,
   computeCovalentLoneAngles,
   computeLonePairWorldSlots,
+  computePolarityBadgeAngle,
   getHydrogenDonorInfo,
   getAcceptorLonePairInfo,
   validateHydrogenBond,
@@ -33,6 +35,7 @@ import {
   findNearestHBondSnapTarget,
   buildHBondMixtureScene,
   buildAutoValidHBondSample,
+  computeElectronCloudProfile,
 } from '../../data/hydrogenBondData';
 import {
   playSound,
@@ -47,7 +50,7 @@ import {
   CanvasClusterActionBar,
 } from './CanvasClusterTransformLayer';
 
-const HBOND_PALETTE_ELEMENTS = ['H', 'O', 'N', 'F', 'C', 'S', 'Cl'];
+const HBOND_PALETTE_ELEMENTS = ['H', 'O', 'N', 'F', 'C', 'S', 'Cl', 'P'];
 const HBOND_SET = new Set(HBOND_ACTIVE_ELEMENTS);
 
 function fitSceneToCanvas(rawNodes, width = 760, height = 450) {
@@ -63,8 +66,8 @@ function fitSceneToCanvas(rawNodes, width = 760, height = 450) {
   const spanX = maxX - minX;
   const spanY = maxY - minY;
 
-  const padX = 64;
-  const padY = 58;
+  const padX = 68;
+  const padY = 72;
   const availW = Math.max(220, width - padX * 2);
   const availH = Math.max(200, height - padY * 2);
   const scale = Math.min(1, availW / Math.max(1, spanX), availH / Math.max(1, spanY));
@@ -113,6 +116,8 @@ export default function HydrogenBondPanel({
   const [showPolarity, setShowPolarity] = useState(true); // δ⁺ / δ⁻
   const [showElectrostatic, setShowElectrostatic] = useState(true); // Lực hút tĩnh điện
   const [showLonePairs, setShowLonePairs] = useState(true); // Hiện chấm cặp e riêng (••)
+  const [showElectronCloud, setShowElectronCloud] = useState(false); // Đám mây mật độ electron
+  const [showTugVectors, setShowTugVectors] = useState(false); // Mũi tên hút/đẩy e & khung cụm đẩy e (mặc định TẮT ở bảng tự do)
   const [autoLoneE, setAutoLoneE] = useState(true);
 
   // Công cụ thao tác trên Canvas: 'hbond' | 'marquee' | 'select' | 'pan' | 'single' | 'double' | 'triple' | 'dative' | 'e2'
@@ -170,9 +175,25 @@ export default function HydrogenBondPanel({
   const zoomPan = useSvgZoomPan({
     baseWidth: canvasBase.w,
     baseHeight: canvasBase.h,
+    minZoom: 0.55,
+    maxZoom: 2.2,
     svgRef: svgElRef,
     wheelTargetRef: canvasRef,
   });
+
+  // Fit vừa khung nhưng tuyệt đối không phóng đại phình nguyên tử (giữ margin thoáng & cap <= 125% theo ZoomableSvg)
+  const fitCanvasView = useCallback(
+    (targetNodes) => {
+      const list = Array.isArray(targetNodes) ? targetNodes : [];
+      if (list.length === 0) {
+        zoomPan.reset100();
+        return;
+      }
+      const pad = list.length <= 10 ? 116 : 86;
+      zoomPan.fitView(list, pad);
+    },
+    [zoomPan],
+  );
 
   const pushHistory = useCallback((n, e) => {
     setHistory((prev) => [...prev.slice(-24), { nodes: n, edges: e }]);
@@ -199,6 +220,11 @@ export default function HydrogenBondPanel({
       loneE: getEffectiveLoneElectrons(n, edges, true),
     }));
   }, [nodes, edges, autoLoneE]);
+
+  const electronCloudProfile = useMemo(
+    () => (showElectronCloud || showTugVectors ? computeElectronCloudProfile(effectiveNodes, edges) : null),
+    [showElectronCloud, showTugVectors, effectiveNodes, edges],
+  );
 
   const cluster = useCanvasClusterTools({
     active: true,
@@ -269,12 +295,13 @@ export default function HydrogenBondPanel({
 
   // Trộn & thả hỗn hợp chất tự do ('replace' = xóa bảng cũ, 'append' = thêm vào vùng trống bên cạnh)
   const handleDropMixture = useCallback(
-    (mode = 'replace') => {
+    (mode = 'replace', overrideInput = null, pairMeta = null) => {
+      const sourceText = overrideInput !== null ? overrideInput : mixInput;
       const rect = canvasRef.current?.getBoundingClientRect();
       const w = rect?.width > 80 ? rect.width : canvasBase.w;
       const h = rect?.height > 80 ? rect.height : canvasBase.h;
 
-      const res = buildHBondMixtureScene(mixInput, {
+      const res = buildHBondMixtureScene(sourceText, {
         mode,
         existingNodes: effectiveNodes,
         existingEdges: edges,
@@ -291,7 +318,16 @@ export default function HydrogenBondPanel({
       pushHistory(nodes, edges);
       setNodes(res.nodes);
       setEdges(res.edges);
-      setCustomSceneMeta(res.sceneMeta || null);
+      const nextMeta = res.sceneMeta
+        ? pairMeta?.compareNote
+          ? {
+              ...res.sceneMeta,
+              boilingPoint: pairMeta.boilingSummary || res.sceneMeta.boilingPoint,
+              keyTakeaway: pairMeta.compareNote,
+            }
+          : res.sceneMeta
+        : null;
+      setCustomSceneMeta(nextMeta);
       setSelected(null);
       setPendingFromId(null);
       setHbondDrag(null);
@@ -299,23 +335,34 @@ export default function HydrogenBondPanel({
 
       if (mode === 'append' && res.addedNodeIds.length > 0) {
         cluster.setSelectedGroupIds(res.addedNodeIds);
-        zoomPan.fitView(res.nodes);
+        fitCanvasView(res.nodes);
         setFeedback({
           ok: true,
           msg: `Đã thêm ${res.totalAdded} phân tử (${res.summaryLabel}) vào vùng trống bên cạnh! Bạn có thể kéo cụm vừa thêm hoặc chọn (···) để nối liên kết hydrogen.`,
         });
       } else {
         cluster.clearGroupSelection();
-        zoomPan.fitView(res.nodes);
+        fitCanvasView(res.nodes);
         setTool('hbond');
         setFeedback({
           ok: true,
-          msg: `Đã dựng hỗn hợp mới (${res.summaryLabel} — ${res.totalAdded} phân tử) kèm sẵn liên kết CHT, cặp e riêng & δ⁺/δ⁻!`,
+          msg: `Đã dựng ${res.totalAdded} phân tử (${res.summaryLabel}) kèm sẵn liên kết CHT, cặp e riêng & δ⁺/δ⁻!`,
         });
       }
       playSound('snap', soundEnabled);
     },
-    [mixInput, canvasBase.w, canvasBase.h, effectiveNodes, edges, nodes, pushHistory, cluster, zoomPan, soundEnabled],
+    [mixInput, canvasBase.w, canvasBase.h, effectiveNodes, edges, nodes, pushHistory, cluster, fitCanvasView, soundEnabled],
+  );
+
+  const handleDropPairComparison = useCallback(
+    (pair) => {
+      if (!pair) return;
+      setMixInput(pair.mix);
+      setShowElectronCloud(true);
+      setShowTugVectors(true);
+      handleDropMixture('replace', pair.mix, pair);
+    },
+    [handleDropMixture],
   );
 
   const handleAppendQuickChip = (chipFormula) => {
@@ -1102,6 +1149,26 @@ export default function HydrogenBondPanel({
             </button>
           )}
         </div>
+
+        <div className="space-y-1.5 pt-1.5 border-t border-slate-100" data-testid="hbond-pair-compare-row">
+          <div className="text-[11px] font-extrabold text-sky-900">
+            So sánh cặp (2 chất — tự bật Đám mây e &amp; Lực kéo co):
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 w-full min-w-0 box-border">
+            {HBOND_PAIR_COMPARE_CHIPS.map((pair) => (
+              <button
+                key={pair.id}
+                type="button"
+                data-testid={`hbond-pair-chip-${pair.id}`}
+                onClick={() => handleDropPairComparison(pair)}
+                className="min-w-0 box-border px-2.5 py-1.5 rounded-xl text-left bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 hover:border-sky-400 cursor-pointer transition flex flex-col gap-0.5"
+              >
+                <span className="text-[11.5px] font-extrabold leading-tight">{pair.label}</span>
+                <span className="text-[10px] font-semibold text-sky-700/90 leading-snug">{pair.tag}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* 2. Thanh bật/tắt trực quan hóa Độ phân cực δ⁺/δ⁻, Lực hút tĩnh điện & Cặp e riêng */}
@@ -1153,6 +1220,38 @@ export default function HydrogenBondPanel({
             }`}
           >
             <Layers className="w-3.5 h-3.5" /> Cặp e riêng (••): {showLonePairs ? 'BẬT' : 'TẮT'}
+          </button>
+
+          <button
+            type="button"
+            data-testid="hbond-toggle-ecloud"
+            onClick={() => {
+              setShowElectronCloud((v) => !v);
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              showElectronCloud
+                ? 'bg-sky-600 text-white border-sky-600'
+                : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200/70'
+            }`}
+          >
+            ☁️ Đám mây Electron: {showElectronCloud ? 'BẬT' : 'TẮT'}
+          </button>
+
+          <button
+            type="button"
+            data-testid="hbond-toggle-tug"
+            onClick={() => {
+              setShowTugVectors((v) => !v);
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1 transition ${
+              showTugVectors
+                ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200/70'
+            }`}
+          >
+            🧲 Lực kéo co (hút/đẩy e): {showTugVectors ? 'BẬT' : 'TẮT'}
           </button>
         </div>
 
@@ -1445,30 +1544,55 @@ export default function HydrogenBondPanel({
               tool === 'pan' || zoomPan.spacePressed ? 'cursor-grab' : tool === 'marquee' ? 'cursor-crosshair' : ''
             }`}
           >
-            {/* Chú thích góc trên trái */}
-            <div className="absolute top-2.5 left-2.5 hidden sm:flex items-center gap-1.5 pointer-events-none text-[10.5px] font-bold text-slate-600 bg-white/92 px-2.5 py-1 rounded-full border border-slate-200 z-10">
-              <span className="text-blue-700 font-extrabold">δ⁺</span> H linh động
-              <span className="text-slate-300">|</span>
-              <span className="text-rose-700 font-extrabold">•• δ⁻</span> Cặp e riêng F, O, N
-              <span className="text-slate-300">|</span>
-              <span className="text-slate-500">Vuốt 2 ngón: Kéo · Ctrl+Cuộn: Zoom</span>
+            {/* Hàng chú thích & thống kê trên cùng: dùng chung flex justify-between để không bao giờ bị pill phải đè chữ bên trái */}
+            <div className="absolute top-2 left-2 right-2 flex flex-wrap items-start justify-between gap-2 pointer-events-none z-10">
+              <div className="hidden md:inline-flex items-center gap-1.5 text-[10.5px] font-bold text-slate-600 bg-white/92 px-2.5 py-1 rounded-full border border-slate-200">
+                <span className="text-blue-700 font-extrabold whitespace-nowrap">δ⁺ H linh động</span>
+                <span className="text-slate-300">|</span>
+                <span className="text-rose-700 font-extrabold whitespace-nowrap">•• δ⁻ Cặp e riêng F, O, N</span>
+                <span className="hidden 2xl:inline text-slate-300">|</span>
+                <span className="hidden 2xl:inline text-slate-500 whitespace-nowrap">Vuốt 2 ngón: Kéo · Ctrl+Cuộn: Zoom</span>
+              </div>
+
+              <div className="flex flex-wrap justify-end gap-1.5 ml-auto">
+                <span
+                  data-testid="hbond-capacity-badge"
+                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-50 text-cyan-900 border border-cyan-200 whitespace-nowrap"
+                >
+                  H(δ⁺): {hbondSummary.polarH} · Cặp e F/O/N trống: {hbondSummary.freeFonPairs}/{hbondSummary.totalFonPairs}
+                </span>
+                <span
+                  data-testid="hbond-count-badge"
+                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap"
+                >
+                  LK Hydrogen (···): {bondStats.hbond}
+                </span>
+              </div>
             </div>
 
-            {/* Thống kê số lượng H(δ⁺), cặp e riêng & LK Hydrogen góc trên phải */}
-            <div className="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1.5 pointer-events-none z-10">
-              <span
-                data-testid="hbond-capacity-badge"
-                className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-50 text-cyan-900 border border-cyan-200"
+            {showElectronCloud && (
+              <div
+                data-testid="hbond-ecloud-legend"
+                className="absolute bottom-2.5 left-2.5 pointer-events-none z-10 flex flex-wrap items-center gap-2 bg-white/94 border border-slate-200 rounded-xl px-2.5 py-1 text-[10.5px] font-bold text-slate-700 shadow-xs max-w-[66%]"
               >
-                H(δ⁺): {hbondSummary.polarH} · Cặp e F/O/N trống: {hbondSummary.freeFonPairs}/{hbondSummary.totalFonPairs}
-              </span>
-              <span
-                data-testid="hbond-count-badge"
-                className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200"
-              >
-                LK Hydrogen (···): {bondStats.hbond}
-              </span>
-            </div>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 border border-red-600 inline-block" />
+                  Đỏ: giàu e (δ⁻)
+                </span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-400/75 border border-slate-500 inline-block" />
+                  Xám: trung hòa
+                </span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600/85 border border-blue-700 inline-block" />
+                  Xanh: thiếu e (δ⁺)
+                </span>
+                <span className="inline-flex items-center gap-1 text-red-700/85 whitespace-nowrap">
+                  <span className="w-3 h-3 rounded-full bg-red-300/45 border border-dashed border-red-400 inline-block" />
+                  To nhạt: Cl, S, P
+                </span>
+              </div>
+            )}
 
             <div className="absolute bottom-2.5 right-2.5 z-10">
               <SvgZoomControls
@@ -1477,7 +1601,7 @@ export default function HydrogenBondPanel({
                 onZoomOut={zoomPan.zoomOut}
                 onReset100={zoomPan.reset100}
                 onZoomIn={zoomPan.zoomIn}
-                onFitView={() => zoomPan.fitView(effectiveNodes)}
+                onFitView={() => fitCanvasView(effectiveNodes)}
               />
             </div>
 
@@ -1489,7 +1613,384 @@ export default function HydrogenBondPanel({
                 <marker id="hb-arr-sel" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill="#E84A27" />
                 </marker>
+                <marker id="hb-eshift-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 1 1.5 L 9 5 L 1 8.5 L 3 5 z" fill="#EA580C" />
+                </marker>
+                <filter id="hb-mep-blur" x="-35%" y="-35%" width="170%" height="170%">
+                  <feGaussianBlur stdDeviation="8" />
+                </filter>
+                <radialGradient id="hb-ecloud-red" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#DC2626" stopOpacity="0.68" />
+                  <stop offset="48%" stopColor="#EF4444" stopOpacity="0.38" />
+                  <stop offset="82%" stopColor="#FCA5A5" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="hb-ecloud-blue-strong" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#1D4ED8" stopOpacity="0.72" />
+                  <stop offset="50%" stopColor="#0284C7" stopOpacity="0.42" />
+                  <stop offset="84%" stopColor="#38BDF8" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="hb-ecloud-blue" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0.62" />
+                  <stop offset="52%" stopColor="#0284C7" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#60A5FA" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="hb-ecloud-blue-soft" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.34" />
+                  <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="hb-ecloud-grey" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#64748B" stopOpacity="0.4" />
+                  <stop offset="58%" stopColor="#94A3B8" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="hb-ecloud-diffuse" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#EF4444" stopOpacity="0.24" />
+                  <stop offset="60%" stopColor="#FCA5A5" stopOpacity="0.11" />
+                  <stop offset="100%" stopColor="#F87171" stopOpacity="0" />
+                </radialGradient>
               </defs>
+
+              {showElectronCloud && electronCloudProfile && (
+                <g data-testid="hbond-ecloud-layer" className="pointer-events-none">
+                  {/* Lớp 1 (làm mờ mềm MEP): vỏ mây liền khối bọc toàn bộ phân tử & cụm gốc */}
+                  <g filter="url(#hb-mep-blur)">
+                    {edges
+                      .filter((e) => e.type !== 'hbond' && e.type !== 'ionic')
+                      .map((e) => {
+                        const a = effectiveNodes.find((n) => n.id === e.from);
+                        const b = effectiveNodes.find((n) => n.id === e.to);
+                        if (!a || !b) return null;
+                        const ca = electronCloudProfile.atomClouds[a.id];
+                        const cb = electronCloudProfile.atomClouds[b.id];
+                        if (!ca || !cb) return null;
+                        const bothNeutral = ca.role === 'neutral' && cb.role === 'neutral';
+                        const hasRich = ca.role === 'rich_period2' || cb.role === 'rich_period2';
+                        const hasPoor =
+                          ca.role === 'poor' || ca.role === 'poor_strong' || cb.role === 'poor' || cb.role === 'poor_strong';
+                        let capColor = '#94A3B8';
+                        let capOpacity = 0.28;
+                        if (bothNeutral) {
+                          capColor = '#94A3B8';
+                          capOpacity = 0.36;
+                        } else if (hasRich && hasPoor) {
+                          capColor = '#6366F1';
+                          capOpacity = 0.28;
+                        } else if (hasRich) {
+                          capColor = '#EF4444';
+                          capOpacity = 0.26;
+                        }
+                        return (
+                          <line
+                            key={`mep_cap_${e.id}`}
+                            x1={a.x}
+                            y1={a.y}
+                            x2={b.x}
+                            y2={b.y}
+                            stroke={capColor}
+                            strokeWidth={bothNeutral ? 62 : 52}
+                            strokeOpacity={capOpacity}
+                            strokeLinecap="round"
+                          />
+                        );
+                      })}
+
+                    {effectiveNodes.map((node) => {
+                      const info = electronCloudProfile.atomClouds[node.id];
+                      if (!info) return null;
+                      const baseR = 44 * info.radiusScale;
+                      const gradFill =
+                        info.role === 'rich_period2'
+                          ? 'url(#hb-ecloud-red)'
+                          : info.role === 'poor_strong'
+                          ? 'url(#hb-ecloud-blue-strong)'
+                          : info.role === 'poor'
+                          ? info.strength < 0.6
+                            ? 'url(#hb-ecloud-blue-soft)'
+                            : 'url(#hb-ecloud-blue)'
+                          : info.role === 'diffuse_period3'
+                          ? 'url(#hb-ecloud-diffuse)'
+                          : 'url(#hb-ecloud-grey)';
+                      return (
+                        <circle
+                          key={`ec_${node.id}`}
+                          cx={node.x}
+                          cy={node.y}
+                          r={baseR}
+                          fill={gradFill}
+                          opacity={info.role === 'diffuse_period3' ? 0.92 : Math.max(0.65, Math.min(1, 0.45 + info.strength * 0.55))}
+                        />
+                      );
+                    })}
+                  </g>
+
+                  {/* Lớp 2 (nét sắc nét): viền nét đứt mờ cùng màu cho đám mây e phân cực & chu kì 3 loãng (bỏ qua vùng trung hòa) */}
+                  {effectiveNodes.map((node) => {
+                    const info = electronCloudProfile.atomClouds[node.id];
+                    if (!info || info.role === 'neutral') return null;
+
+                    if (info.role === 'diffuse_period3') {
+                      const ringR = Math.round(44 * info.radiusScale * 0.88 * 10) / 10;
+                      return (
+                        <circle
+                          key={`ec_ring_${node.id}`}
+                          data-cloud-ring="diffuse_period3"
+                          cx={node.x}
+                          cy={node.y}
+                          r={ringR}
+                          fill="none"
+                          stroke="#EF4444"
+                          strokeWidth="1.15"
+                          strokeDasharray="3.5 3"
+                          strokeOpacity="0.36"
+                        />
+                      );
+                    }
+
+                    if (info.role === 'rich_period2') {
+                      const ringR =
+                        Math.round((27 + info.strength * 13) * (info.radiusScale / 1.15) * 10) / 10;
+                      return (
+                        <circle
+                          key={`ec_ring_${node.id}`}
+                          data-cloud-ring="rich_period2"
+                          cx={node.x}
+                          cy={node.y}
+                          r={ringR}
+                          fill="none"
+                          stroke="#DC2626"
+                          strokeWidth="1.25"
+                          strokeDasharray="3.5 3"
+                          strokeOpacity={(0.42 + info.strength * 0.16).toFixed(2)}
+                        />
+                      );
+                    }
+
+                    if (info.role === 'poor_strong' || info.role === 'poor') {
+                      const ringR =
+                        Math.round((24.5 + info.strength * 15.5) * (info.radiusScale / 1.05) * 10) / 10;
+                      const strokeColor =
+                        info.role === 'poor_strong'
+                          ? '#1D4ED8'
+                          : info.strength < 0.6
+                          ? '#0284C7'
+                          : '#2563EB';
+                      return (
+                        <circle
+                          key={`ec_ring_${node.id}`}
+                          data-cloud-ring="poor_h"
+                          cx={node.x}
+                          cy={node.y}
+                          r={ringR}
+                          fill="none"
+                          stroke={strokeColor}
+                          strokeWidth="1.25"
+                          strokeDasharray="3.5 3"
+                          strokeOpacity={(0.44 + info.strength * 0.16).toFixed(2)}
+                        />
+                      );
+                    }
+
+                    return null;
+                  })}
+
+                  {(electronCloudProfile.components || []).map((comp, idx) => {
+                    const cNodes = comp.nodeIds
+                      .map((id) => effectiveNodes.find((n) => n.id === id))
+                      .filter(Boolean);
+                    if (cNodes.length === 0) return null;
+                    const minX = Math.min(...cNodes.map((n) => n.x));
+                    const maxX = Math.max(...cNodes.map((n) => n.x));
+                    let visualMaxY = Math.max(...cNodes.map((n) => n.y + (n.el === 'H' ? 21 : 22)));
+                    for (const cn of cNodes) {
+                      if (showLonePairs && (cn.loneE || 0) >= 2) {
+                        const slots = computeLonePairWorldSlots(cn, effectiveNodes, edges);
+                        for (const s of slots) {
+                          visualMaxY = Math.max(visualMaxY, s.y + 6);
+                        }
+                      }
+                      const pc = showPolarity ? partialCharges[cn.id] : null;
+                      if (pc) {
+                        const bAng = computePolarityBadgeAngle(cn, effectiveNodes, edges);
+                        const bY = cn.y + Math.sin(bAng) * ((cn.el === 'H' ? 21 : 22) + 15);
+                        visualMaxY = Math.max(visualMaxY, bY + 10);
+                      }
+                    }
+                    const cx = (minX + maxX) / 2;
+                    const py = Math.ceil(visualMaxY) + 18;
+
+                    const palette =
+                      comp.verdictTone === 'blue_max'
+                        ? { bg: '#DBEAFE', border: '#1D4ED8', title: '#1E3A8A' }
+                        : comp.verdictTone === 'blue_strong'
+                        ? { bg: '#E0F2FE', border: '#0284C7', title: '#0369A1' }
+                        : comp.verdictTone === 'blue_medium_strong'
+                        ? { bg: '#F0F9FF', border: '#0EA5E9', title: '#0284C7' }
+                        : comp.verdictTone === 'blue_medium' || comp.verdictTone === 'blue_soft'
+                        ? { bg: '#F8FAFC', border: '#64748B', title: '#334155' }
+                        : comp.verdictTone === 'diffuse'
+                        ? { bg: '#FEF2F2', border: '#F87171', title: '#B91C1C' }
+                        : { bg: '#F1F5F9', border: '#94A3B8', title: '#475569' };
+
+                    const textW = Math.max(
+                      122,
+                      Math.max(comp.verdictTitle.length * 7.2, (comp.verdictSub || '').length * 5.7) + 18,
+                    );
+                    const boxH = comp.verdictSub ? 32 : 21;
+                    return (
+                      <g key={`comp_lbl_${idx}`}>
+                        <rect
+                          x={cx - textW / 2}
+                          y={py}
+                          width={textW}
+                          height={boxH}
+                          rx={9}
+                          fill={palette.bg}
+                          stroke={palette.border}
+                          strokeWidth={1.3}
+                        />
+                        <text
+                          x={cx}
+                          y={py + 13}
+                          textAnchor="middle"
+                          fontSize="10.8"
+                          fontWeight="800"
+                          fill={palette.title}
+                        >
+                          {comp.verdictTitle}
+                        </text>
+                        {comp.verdictSub && (
+                          <text
+                            x={cx}
+                            y={py + 25.5}
+                            textAnchor="middle"
+                            fontSize="9.3"
+                            fontWeight="600"
+                            fill="#475569"
+                          >
+                            {comp.verdictSub}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                </g>
+              )}
+
+              {/* Lớp Lực kéo co (hút/đẩy e) & khung Cụm đẩy e nhỏ / to — điều khiển độc lập bằng nút 🧲 Lực kéo co */}
+              {showTugVectors && electronCloudProfile && (
+                <g data-testid="hbond-tug-vectors-layer" className="pointer-events-none">
+                  {(electronCloudProfile.groupRegions || []).map((reg, idx) => {
+                    const rNodes = reg.nodeIds
+                      .map((id) => effectiveNodes.find((n) => n.id === id))
+                      .filter(Boolean);
+                    if (rNodes.length === 0) return null;
+                    const isPull = reg.kind === 'pull_strong';
+                    const isLargePush = reg.kind === 'push_large';
+                    const padSide = isPull ? 40 : 32;
+                    const padTop = isPull ? 56 : 36;
+                    const padBot = isPull ? 36 : 32;
+                    const minX = Math.min(...rNodes.map((n) => n.x)) - padSide;
+                    const maxX = Math.max(...rNodes.map((n) => n.x)) + padSide;
+                    const minY = Math.min(...rNodes.map((n) => n.y)) - padTop;
+                    const maxY = Math.max(...rNodes.map((n) => n.y)) + padBot;
+                    const strokeCol = isPull ? '#DC2626' : isLargePush ? '#EA580C' : '#D97706';
+                    const fillCol = isPull ? '#FEE2E2' : '#FEF3C7';
+                    const lblW = Math.max(96, reg.label.length * 6.5 + 16);
+                    const cx = isPull ? (minX + maxX) / 2 - 14 : (minX + maxX) / 2;
+                    return (
+                      <g key={`greg_${idx}`}>
+                        <rect
+                          x={minX}
+                          y={minY}
+                          width={maxX - minX}
+                          height={maxY - minY}
+                          rx={18}
+                          fill={fillCol}
+                          fillOpacity={0.14}
+                          stroke={strokeCol}
+                          strokeWidth={isLargePush || isPull ? 1.8 : 1.4}
+                          strokeDasharray="5 4"
+                          strokeOpacity={0.78}
+                        />
+                        <rect
+                          x={cx - lblW / 2}
+                          y={minY - 17}
+                          width={lblW}
+                          height={17}
+                          rx={8.5}
+                          fill="#FFFFFF"
+                          stroke={strokeCol}
+                          strokeWidth={1.2}
+                        />
+                        <text
+                          x={cx}
+                          y={minY - 5}
+                          textAnchor="middle"
+                          fontSize="9.8"
+                          fontWeight="800"
+                          fill={strokeCol}
+                        >
+                          {reg.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  {(electronCloudProfile.shiftArrows || []).map((arr, idx) => {
+                    const a = effectiveNodes.find((n) => n.id === arr.fromId);
+                    const b = effectiveNodes.find((n) => n.id === arr.toId);
+                    if (!a || !b) return null;
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const ux = dx / dist;
+                    const uy = dy / dist;
+                    const nx = -uy;
+                    const ny = ux;
+                    const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+                    const chevCount = arr.chevrons || 1;
+                    const isPull = arr.kind === 'carbonyl_pull' || arr.kind === 'polar_pull';
+                    const color = isPull ? '#DC2626' : '#EA580C';
+                    const off = arr.kind === 'carbonyl_pull' ? -15 : 15;
+                    const mx = (a.x + b.x) / 2 + nx * off;
+                    const my = (a.y + b.y) / 2 + ny * off;
+                    const spacing = 7;
+                    const startOffset = -((chevCount - 1) * spacing) / 2;
+
+                    return (
+                      <g key={`esa_${idx}`} transform={`translate(${mx}, ${my}) rotate(${angleDeg})`}>
+                        <line
+                          x1={-16}
+                          y1={0}
+                          x2={14}
+                          y2={0}
+                          stroke={color}
+                          strokeWidth={isPull || chevCount >= 2 ? 2.2 : 1.7}
+                          strokeOpacity={0.85}
+                          strokeLinecap="round"
+                        />
+                        {Array.from({ length: chevCount }).map((_, ci) => {
+                          const cxOff = startOffset + ci * spacing + 4;
+                          return (
+                            <path
+                              key={ci}
+                              d={`M ${cxOff - 4} -4.5 L ${cxOff + 3} 0 L ${cxOff - 4} 4.5`}
+                              fill="none"
+                              stroke={color}
+                              strokeWidth={2.2}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          );
+                        })}
+                      </g>
+                    );
+                  })}
+                </g>
+              )}
 
               {/* Khung bao Bounding Box & Marquee Selection */}
               <CanvasClusterSvgOverlay
@@ -1551,6 +2052,11 @@ export default function HydrogenBondPanel({
                 const isGroupSel = cluster.selectedIdSet.has(node.id);
                 const isPending = pendingFromId === node.id;
                 const pCharge = showPolarity ? partialCharges[node.id] : null;
+                const badgeAngle = pCharge ? computePolarityBadgeAngle(node, effectiveNodes, edges) : 0;
+                const atomR = node.el === 'H' ? 21 : 22;
+                const badgeDist = atomR + 15;
+                const badgeX = node.x + Math.cos(badgeAngle) * badgeDist;
+                const badgeY = node.y + Math.sin(badgeAngle) * badgeDist;
 
                 return (
                   <g
@@ -1570,8 +2076,9 @@ export default function HydrogenBondPanel({
                     <circle
                       cx={node.x}
                       cy={node.y}
-                      r={20}
+                      r={atomR}
                       fill={m.fill}
+                      fillOpacity={showElectronCloud ? 0.52 : 1}
                       stroke={
                         isPending
                           ? '#F59E0B'
@@ -1594,11 +2101,11 @@ export default function HydrogenBondPanel({
                       {node.el}
                     </text>
 
-                    {/* Nhãn độ phân cực từng phần δ⁺ / δ⁻ */}
+                    {/* Nhãn độ phân cực từng phần δ⁺ / δ⁻ đặt vào góc trống thoáng nhất, tránh bị H hay liên kết che */}
                     {pCharge && (
                       <g
                         data-testid={`polarity-badge-${pCharge === 'δ⁺' ? 'pos' : 'neg'}`}
-                        transform={`translate(${node.x + 17}, ${node.y - 16})`}
+                        transform={`translate(${badgeX.toFixed(1)}, ${badgeY.toFixed(1)})`}
                         className="pointer-events-none"
                       >
                         <rect

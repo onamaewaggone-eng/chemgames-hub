@@ -23,7 +23,7 @@ function shuffleWithRng(arr, rng) {
   return copy;
 }
 
-const TEN_SALT_FORMULAS = [
+const TWELVE_SALT_FORMULAS = [
   'NaNO₃',
   'Mg(NO₃)₂',
   'Na₂SO₄',
@@ -34,14 +34,16 @@ const TEN_SALT_FORMULAS = [
   'CaCO₃',
   'NaClO',
   'Na₂O₂',
+  'NaOH',
+  'NH₄Cl',
 ];
 
 const VIEW_MODES = ['electron', 'lewis', 'ctct'];
 
-describe('Việc 3 — Chấm chặt 10 muối ở chế độ CTCT Octet quy ước (ctct_dative) & kiểm tra chế độ hiển thị', () => {
-  it('có đúng 10 muối mục tiêu, sample("ctct_dative") qua validate ở cả 3 view và bất biến dưới 15 phép đảo id/thứ tự node-cạnh', () => {
+describe('Việc 3 — Chấm chặt 12 muối/hợp chất ion (10 muối gốc O ở ctct_dative + NaOH, NH₄Cl) & kiểm tra chế độ hiển thị', () => {
+  it('có đúng 12 muối/ion mục tiêu, sample("ctct_dative") qua validate ở cả 3 view và bất biến dưới 15 phép đảo id/thứ tự node-cạnh', () => {
     const salts = DATA_LEWIS.filter((m) => m.isSalt);
-    expect(salts.map((s) => s.formula)).toEqual(TEN_SALT_FORMULAS);
+    expect(salts.map((s) => s.formula)).toEqual(TWELVE_SALT_FORMULAS);
 
     const rng = createSeededRng(20260303);
 

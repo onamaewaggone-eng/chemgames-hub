@@ -25,6 +25,9 @@ import { useReportWorksheetItems, useTeacherSessionInfo } from '../../utils/work
 import { analyzeVsepr } from '../../utils/chemEngine';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import HybridLessonPanel from './HybridLessonPanel';
+import OrbitalOverlapBasicPanel from './OrbitalOverlapBasicPanel';
+import SigmaPiCounterPanel from './SigmaPiCounterPanel';
+import BondEnergyPanel from './BondEnergyPanel';
 import Chem3DViewerModal from '../Chem3DViewerModal';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { resolveItem3DModel } from '../../utils/chem3dMapper';
@@ -251,6 +254,7 @@ export default function HybridizationGame({
   globalStreak,
   onResetFilter,
   gradeFilter = '10',
+  initialTab = 'basic_overlap',
 }) {
   const {
     filteredItems: curriculumItems,
@@ -258,7 +262,7 @@ export default function HybridizationGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
 
-  const [sectionTab, setSectionTab] = useState('practice'); // 'practice' | 'lesson' | 'sandbox'
+  const [sectionTab, setSectionTab] = useState(initialTab); // 'basic_overlap' | 'basic_sigmapi' | 'basic_eb' | 'lesson' | 'practice' | 'sandbox'
   const [sbInputMode, setSbInputMode] = useState('mn'); // 'mn' | 'formula'
   const [sbM, setSbM] = useState(3);
   const [sbN, setSbN] = useState(1);
@@ -699,18 +703,33 @@ export default function HybridizationGame({
     }
   };
 
+  const awardBasicPoints = (awardId, pts = 15, meta = {}) => {
+    if (!awardId || scoredIds.has(awardId)) return;
+    setScoredIds((prev) => new Set(prev).add(awardId));
+    setLocalScore((s) => s + pts);
+    onScore?.(pts, true, { id: awardId, ...meta });
+  };
+
   return (
     <div className="space-y-4">
       <GameHUD
         label={
-          sectionTab === 'lesson'
+          sectionTab === 'basic_overlap' || sectionTab === 'basic_sigmapi' || sectionTab === 'basic_eb'
+            ? 'THPT · Lớp 10 [Cơ bản HK1] • Chủ đề 3'
+            : sectionTab === 'lesson'
             ? 'THPT · Lớp 10 [Chuyên đề] • Bài giảng trực quan'
             : sectionTab === 'sandbox'
-            ? 'Bài tập Tự do • Bộ giải Lai hóa & VSEPR (sp → sp³d²)'
-            : modeBadgeTitle
+            ? 'Chuyên đề · Bộ giải Lai hóa & VSEPR (sp → sp³d²)'
+            : `${modeBadgeTitle} [Chuyên đề]`
         }
         title={
-          sectionTab === 'lesson'
+          sectionTab === 'basic_overlap'
+            ? '🧩 Ghép 4 kiểu xen phủ (Cơ bản)'
+            : sectionTab === 'basic_sigmapi'
+            ? '👆 Click đếm σ, π & cặp e (Cơ bản)'
+            : sectionTab === 'basic_eb'
+            ? '⚡ Click tính năng lượng E_b (Cơ bản)'
+            : sectionTab === 'lesson'
             ? 'Bài giảng Lai hóa & Xen phủ'
             : sectionTab === 'sandbox'
             ? sbAnalysis.valid
@@ -721,7 +740,13 @@ export default function HybridizationGame({
             : 'Chọn nội dung'
         }
         subtitle={
-          sectionTab === 'lesson'
+          sectionTab === 'basic_overlap'
+            ? 'Xen phủ trục s–s, s–p, p–p & xen phủ bên p–p (11 chất + 3 câu bẫy)'
+            : sectionTab === 'basic_sigmapi'
+            ? '8 phân tử sát đề thi HK1 (không lai hóa)'
+            : sectionTab === 'basic_eb'
+            ? 'Click từng liên kết cộng E_b & Ngoại lệ Halogen'
+            : sectionTab === 'lesson'
             ? '(σ, π • sp/sp²/sp³ • VSEPR)'
             : sectionTab === 'sandbox'
             ? 'Dự đoán lai hóa, hình học & góc liên kết'
@@ -736,18 +761,46 @@ export default function HybridizationGame({
             tone="light"
             className="bg-white/95 border-white/20"
             value={sectionTab === 'sandbox' ? 'practice' : sectionTab}
-            onChange={(nextTab) => setSectionTab(nextTab)}
+            onChange={(nextTab) => {
+              setSectionTab(nextTab);
+              playSound('click', soundEnabled);
+            }}
             items={[
               {
-                id: 'practice',
-                label: `Luyện tập (${items.length})`,
-                icon: <Sparkles className="w-3.5 h-3.5" />,
+                id: 'basic_overlap',
+                label: '🧩 Ghép 4 kiểu xen phủ',
+                badge: 'Cơ bản',
+                testId: 'hyb-tab-basic-overlap',
+                className: 'px-2.5 py-1',
+              },
+              {
+                id: 'basic_sigmapi',
+                label: '👆 Click đếm σ, π & cặp e',
+                badge: 'Cơ bản',
+                testId: 'hyb-tab-basic-sigmapi',
+                className: 'px-2.5 py-1',
+              },
+              {
+                id: 'basic_eb',
+                label: '⚡ Click tính E_b',
+                badge: 'Cơ bản',
+                testId: 'hyb-tab-basic-eb',
                 className: 'px-2.5 py-1',
               },
               {
                 id: 'lesson',
                 label: 'Bài giảng trực quan',
+                badge: 'Chuyên đề',
                 icon: <BookOpen className="w-3.5 h-3.5" />,
+                testId: 'hyb-tab-lesson',
+                className: 'px-2.5 py-1',
+              },
+              {
+                id: 'practice',
+                label: `Luyện tập (${items.length})`,
+                badge: 'Chuyên đề',
+                icon: <Sparkles className="w-3.5 h-3.5" />,
+                testId: 'hyb-tab-practice',
                 className: 'px-2.5 py-1',
               },
             ]}
@@ -755,7 +808,7 @@ export default function HybridizationGame({
         }
       />
 
-      {sectionTab !== 'lesson' && (
+      {(sectionTab === 'practice' || sectionTab === 'sandbox') && (
         <SandboxModeBar
           mode={sectionTab === 'sandbox' ? 'sandbox' : 'kntt'}
           onChange={(m) => {
@@ -771,7 +824,25 @@ export default function HybridizationGame({
         />
       )}
 
-      {sectionTab === 'lesson' ? (
+      {sectionTab === 'basic_overlap' ? (
+        <OrbitalOverlapBasicPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardBasicPoints}
+        />
+      ) : sectionTab === 'basic_sigmapi' ? (
+        <SigmaPiCounterPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardBasicPoints}
+        />
+      ) : sectionTab === 'basic_eb' ? (
+        <BondEnergyPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onAwardPoints={awardBasicPoints}
+        />
+      ) : sectionTab === 'lesson' ? (
         <HybridLessonPanel
           onGoPractice={() => setSectionTab('practice')}
           onOpen3DModel={(mod) => handleOpen3DModel(mod)}

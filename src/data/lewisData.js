@@ -1476,9 +1476,10 @@ export const DATA_LEWIS = [
     totalValence: 24,
     stepByStepHint: [
       'Nối khung H–O–N (O này có 4e tự do) và gắn 2 O còn lại vào N.',
-      'Dùng 1 nối đôi N=O (O còn 4e) và bắt buộc 1 mũi tên N→O (O còn 6e).',
+      'Dùng 1 nối đôi N=O (O còn 4e) và bắt buộc 1 mũi tên cho–nhận N→O (O còn 6e).',
+      'Lưu ý hóa trị: N có cộng hóa trị (hóa trị) = 4 (gồm 3 cặp góp chung + 1 cho–nhận), KHÁC với số oxi hóa +5.',
     ],
-    coreExplanation: 'N ở chu kì 2 không có phân lớp d nên tối đa chỉ tạo 4 liên kết (không thể mở rộng Octet thành 5 gạch!). Liên kết thứ tư bắt buộc là cho–nhận N→O.',
+    coreExplanation: 'N ở chu kì 2 không có phân lớp d nên tối đa chỉ tạo 4 liên kết (không thể mở rộng Octet thành 5 gạch!). Vì vậy trong HNO₃, cộng hóa trị (hóa trị) của N bằng 4 (gồm 1 nối đơn H–O–N, 1 nối đôi N=O và 1 liên kết cho–nhận N→O), khác với số oxi hóa của N là +5.',
     sample: () => ({
       nodes: [
         { id: 'h1', el: 'H', x: 115, y: 205, loneE: 0, charge: '' },
@@ -1966,6 +1967,28 @@ export const DATA_LEWIS = [
       'Đặt S²⁻ ở giữa và nối tia điện Ion (⚡) tới 2 ion Na⁺ ở hai bên.',
     ],
     explanation: 'Cả Na⁺ ([Ne]) và S²⁻ ([Ar]) đều đạt cấu hình bền của khí hiếm nhờ sự nhường – nhận hoàn toàn electron.',
+  }),
+  makeBinaryIonicItem({
+    id: 'lew_10_caf2',
+    formula: 'CaF₂',
+    name: 'Calcium fluoride · Ion 1:2',
+    metalEl: 'Ca',
+    metalQty: 1,
+    metalCharge: '+2',
+    nonMetalEl: 'F',
+    nonMetalQty: 2,
+    nonMetalCharge: '-1',
+    totalValence: 16,
+    notebookMeta: {
+      cationCoef: 1, cationEl: 'Ca', cationCharge: '²⁺',
+      anionCoef: 2, radicalType: 'monoatomic', anionEl: 'F', anionCharge: '⁻',
+      summaryNote: '1 cation [Ca]²⁺ hút tĩnh điện 2 anion [:F:]⁻ (tỉ lệ 1 : 2)',
+    },
+    hint: [
+      'Ca (Z = 20, nhóm IIA) nhường 2e tạo cation Ca²⁺ (0e tự do, điện tích ²⁺).',
+      '2 nguyên tử F (nhóm VIIA) mỗi nguyên tử nhận 1e thành anion F⁻ (8e tự do, điện tích ⁻); đặt [:F:]⁻ [Ca]²⁺ [:F:]⁻ và nối 2 tia điện Ion (⚡).',
+    ],
+    explanation: 'Trong CaF₂, Ca nhường 2e hóa trị cho 2 nguyên tử F để tạo 1 cation Ca²⁺ ([Ar]) hút tĩnh điện với 2 anion F⁻ ([Ne]) đối xứng [:F:]⁻ [Ca]²⁺ [:F:]⁻.',
   }),
 
   // ---------- 8 MUỐI CÓ GỐC ACID (TÍCH HỢP ĐỦ TIA ĐIỆN ION ⚡ THEO ĐÚNG HÓA TRỊ + GỐC CHT OCTET) ----------
@@ -2510,6 +2533,138 @@ export const DATA_LEWIS = [
           : null;
       }
       return null;
+    },
+  },
+  {
+    id: 'lew_10_naoh',
+    gameId: 'lewis',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b9',
+    bondGroup: 'ionic',
+    isSalt: true,
+    disallowCovalentMetalBridge: true,
+    title: 'NaOH (Sodium hydroxide · [Na]⁺ [:O:H]⁻)',
+    formula: 'NaOH',
+    name: 'Sodium hydroxide · [Na]⁺ + [:O–H]⁻',
+    atoms: { Na: 1, O: 1, H: 1 },
+    totalValence: 8,
+    notebookMeta: {
+      cationCoef: 1,
+      cationEl: 'Na',
+      cationCharge: '⁺',
+      anionCoef: 1,
+      radicalType: 'OH',
+      anionCharge: '⁻',
+      summaryNote: 'Giữa [Na]⁺ và [:O:H]⁻: 1 tia liên kết ion ⚡ · Bên trong ion hydroxide [O–H]⁻: 1 gạch đơn O–H (1σ) + 3 cặp e riêng quanh O (tuyệt đối không vẽ gạch CHT Na–O)',
+    },
+    stepByStepHint: [
+      'Tổng e hóa trị = 1 (Na) + 6 (O) + 1 (H) = 8e.',
+      'Đặt Na⁺ (0e, điện tích ⁺) nối 1 tia điện Ion (⚡) tới O⁻ (6e tự do = 3 cặp ••, điện tích ⁻). Tuyệt đối KHÔNG nối gạch CHT Na–O.',
+      'Trong cụm anion [:O:H]⁻, nối 1 liên kết đơn giữa O⁻ và H (0e tự do).',
+    ],
+    coreExplanation: 'Kiềm NaOH là hợp chất ion gồm cation [Na]⁺ hút tĩnh điện với anion hydroxide [:O:H]⁻. Bên trong ion OH⁻ có 1 liên kết cộng hóa trị đơn phân cực O–H (1σ) và O còn 3 cặp e riêng (6e tự do).',
+    sample: () => ({
+      nodes: [
+        { id: 'na1', el: 'Na', x: 170, y: 215, loneE: 0, charge: '+1' },
+        { id: 'o1', el: 'O', x: 325, y: 215, loneE: 6, charge: '-1' },
+        { id: 'h1', el: 'H', x: 430, y: 215, loneE: 0, charge: '' },
+      ],
+      edges: [
+        { id: 'ei1', from: 'na1', to: 'o1', type: 'ionic' },
+        { id: 'ec1', from: 'o1', to: 'h1', type: 'single' },
+      ],
+    }),
+    validate: (nodes, edges, viewMode = 'lewis') => {
+      if (nodes.length !== 3 || edges.length !== 2) return null;
+      const Na = nodes.find((n) => n.el === 'Na');
+      const O = nodes.find((n) => n.el === 'O');
+      const H = nodes.find((n) => n.el === 'H');
+      if (!Na || !O || !H) return null;
+      const cov = nonIonicEdgesOf(edges);
+      const ionE = ionicEdgesOf(edges);
+      // Chặn hoàn toàn gạch cộng hóa trị Na–O
+      if (ionE.length !== 1 || cov.length !== 1) return null;
+      const sparkOk =
+        Na.charge === '+1' &&
+        O.charge === '-1' &&
+        !H.charge &&
+        (viewMode === 'ctct' || (Na.loneE === 0 && O.loneE === 6 && H.loneE === 0)) &&
+        hasEdgeBetween(ionE, Na.id, O.id, 'ionic');
+      const ohOk = hasEdgeBetween(cov, O.id, H.id, 'single');
+      return sparkOk && ohOk
+        ? 'Chính xác NaOH chuẩn [Na]⁺ [:O:H]⁻ (1 tia ion ⚡ + 1 gạch đơn O–H, 3 cặp e riêng quanh O)'
+        : null;
+    },
+  },
+  {
+    id: 'lew_10_nh4cl',
+    gameId: 'lewis',
+    grade: 10,
+    chapterId: 'k10_c3',
+    lesson: 'k10_b9',
+    bondGroup: 'ionic',
+    isSalt: true,
+    isPolyatomicCationSalt: true,
+    disallowCovalentMetalBridge: true,
+    title: 'NH₄Cl (Ammonium chloride · [NH₄]⁺ [:Cl:]⁻)',
+    formula: 'NH₄Cl',
+    name: 'Ammonium chloride · [NH₄]⁺ + [:Cl:]⁻',
+    atoms: { N: 1, H: 4, Cl: 1 },
+    totalValence: 16,
+    notebookMeta: {
+      cationCoef: 1,
+      cationEl: 'NH₄',
+      cationRadicalType: 'NH4',
+      cationCharge: '⁺',
+      anionCoef: 1,
+      radicalType: 'monoatomic',
+      anionEl: 'Cl',
+      anionCharge: '⁻',
+      summaryNote: 'Giữa cation [NH₄]⁺ và anion [:Cl:]⁻: 1 tia liên kết ion ⚡ · Bên trong [NH₄]⁺: 3 gạch đơn N–H (3σ) + 1 mũi tên cho–nhận N→H (1σ)',
+    },
+    stepByStepHint: [
+      'Tổng e hóa trị = 5 (N) + 4×1 (H) + 7 (Cl) = 16e.',
+      'Dựng cation [NH₄]⁺: nối 3 gạch đơn N–H và 1 mũi tên cho–nhận N→H (N không còn e tự do, gắn điện tích ⁺).',
+      'Đặt Cl⁻ bên cạnh (8e tự do, gắn điện tích ⁻) và nối 1 tia điện Ion (⚡) từ N⁺ sang Cl⁻.',
+    ],
+    coreExplanation: 'NH₄Cl là hợp chất ion đặc biệt KHÔNG chứa kim loại: gồm cation đa nguyên tử [NH₄]⁺ (3 liên kết đơn N–H + 1 liên kết cho–nhận N→H) hút tĩnh điện với anion [:Cl:]⁻.',
+    sample: () => ({
+      nodes: [
+        { id: 'n1', el: 'N', x: 225, y: 215, loneE: 0, charge: '+1' },
+        { id: 'h1', el: 'H', x: 155, y: 145, loneE: 0, charge: '' },
+        { id: 'h2', el: 'H', x: 155, y: 285, loneE: 0, charge: '' },
+        { id: 'h3', el: 'H', x: 295, y: 285, loneE: 0, charge: '' },
+        { id: 'h4', el: 'H', x: 295, y: 145, loneE: 0, charge: '' },
+        { id: 'cl1', el: 'Cl', x: 465, y: 215, loneE: 8, charge: '-1' },
+      ],
+      edges: [
+        { id: 'ec1', from: 'n1', to: 'h1', type: 'single' },
+        { id: 'ec2', from: 'n1', to: 'h2', type: 'single' },
+        { id: 'ec3', from: 'n1', to: 'h3', type: 'single' },
+        { id: 'ed1', from: 'n1', to: 'h4', type: 'dative' },
+        { id: 'ei1', from: 'n1', to: 'cl1', type: 'ionic' },
+      ],
+    }),
+    validate: (nodes, edges, viewMode = 'lewis') => {
+      const N = nodes.find((n) => n.el === 'N');
+      const Hs = nodes.filter((n) => n.el === 'H');
+      const Cl = nodes.find((n) => n.el === 'Cl');
+      if (!N || Hs.length !== 4 || !Cl || nodes.length !== 6 || edges.length !== 5) return null;
+      const cov = nonIonicEdgesOf(edges);
+      const ionE = ionicEdgesOf(edges);
+      if (cov.length !== 4 || ionE.length !== 1) return null;
+      if (N.charge !== '+1' || Cl.charge !== '-1' || Hs.some((h) => Boolean(h.charge))) return null;
+      if (viewMode !== 'ctct' && (N.loneE !== 0 || Cl.loneE !== 8 || Hs.some((h) => h.loneE !== 0))) return null;
+      const singleCount = Hs.filter((h) => hasEdgeBetween(cov, N.id, h.id, 'single')).length;
+      const dativeCount = Hs.filter((h) => hasDirectedEdge(cov, N.id, h.id, 'dative')).length;
+      if (singleCount !== 3 || dativeCount !== 1) return null;
+      const sparkOk =
+        hasEdgeBetween(ionE, N.id, Cl.id, 'ionic') ||
+        Hs.some((h) => hasEdgeBetween(ionE, h.id, Cl.id, 'ionic'));
+      return sparkOk
+        ? 'Chính xác NH₄Cl chuẩn [NH₄]⁺ [:Cl:]⁻ (3 N–H + 1 N→H + 1 tia ion ⚡ tới Cl⁻)'
+        : null;
     },
   },
 ].map((it) => ({ ...it, difficulty: inferLewisDifficulty(it) }));

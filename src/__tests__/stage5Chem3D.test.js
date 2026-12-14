@@ -491,6 +491,7 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
         teacherMode: false,
         globalStreak: 0,
         onResetFilter: () => {},
+        initialTab: 'practice',
       }),
     );
     expect(hybGameHtml).toContain('data-testid="hyb-direct-3d-btn"');

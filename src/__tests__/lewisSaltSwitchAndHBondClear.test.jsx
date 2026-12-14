@@ -83,14 +83,16 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
     }
   });
 
-  it('Chế độ giáo viên: chuyển ion ↔ ctct_dative trên các muối có oxygen luôn reset edges về 0; chỉ nạp cạnh đáp án khi chủ động bấm "Đáp án mẫu"', () => {
+  it('Chế độ giáo viên: chuyển ion ↔ ctct_dative trên 10 muối có oxygen chuyển chế độ luôn reset edges về 0; chỉ nạp cạnh đáp án khi chủ động bấm "Đáp án mẫu" (đủ 12 isSalt)', () => {
     const allSalts = DATA_LEWIS.filter((m) => m.isSalt);
-    expect(allSalts.length).toBe(10);
+    expect(allSalts.length).toBe(12);
+    const switchableSalts = allSalts.filter((s) => !s.disallowCovalentMetalBridge);
+    expect(switchableSalts.length).toBe(10);
     for (const reqFormula of TARGET_OXY_SALT_FORMULAS) {
-      expect(allSalts.some((s) => s.formula === reqFormula)).toBe(true);
+      expect(switchableSalts.some((s) => s.formula === reqFormula)).toBe(true);
     }
 
-    for (const salt of allSalts) {
+    for (const salt of switchableSalts) {
       const sampleSpy = vi.spyOn(salt, 'sample');
       const expectedIonEdges = salt.sample('ion').edges;
       const expectedCtctEdges = salt.sample('ctct_dative').edges;

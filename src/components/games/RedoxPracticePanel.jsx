@@ -13,6 +13,91 @@ import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
 import { gcd, playSound } from '../../utils/helpers';
 
+const SUP_OX_TO_PLAIN = {
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+  '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  '⁺': '+', '⁻': '-', '⁄': '/', '/': '/',
+};
+
+function decodeSupOx(sup) {
+  return String(sup || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁄/]/g, (ch) => SUP_OX_TO_PLAIN[ch] || ch);
+}
+
+/**
+ * Hiển thị biểu thức bán phản ứng Bước 2 với số oxi hóa đặt ngay chính giữa phía trên đầu nguyên tố
+ * (đồng bộ quy ước GDPT 2018 dấu trước, số sau; hỗ trợ cả phân số như -1/2, +8/3 và biểu thức nhiều hạng tử).
+ */
+export function renderHalfReactionExpr(expr) {
+  const raw = String(expr || '').trim();
+  if (!raw) return null;
+
+  const parts = raw.split(/\s*\+\s*/);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5" data-testid="step2-half-expr">
+      {parts.map((part, pIdx) => {
+        const coeffMatch = part.match(/^(\d+)?(.*)$/);
+        const coeff = coeffMatch?.[1] || '';
+        const body = coeffMatch?.[2] || part;
+
+        const segments = [];
+        const re = /([A-Z][a-z]?)([₀-₉]*)([⁺⁻⁰][⁰¹²³⁴⁵⁶⁷⁸⁹⁄/]*)/g;
+        let lastIdx = 0;
+        let m;
+        while ((m = re.exec(body)) !== null) {
+          if (m.index > lastIdx) {
+            segments.push({ kind: 'text', value: body.slice(lastIdx, m.index) });
+          }
+          segments.push({
+            kind: 'ox',
+            el: m[1],
+            sub: m[2] || '',
+            ox: decodeSupOx(m[3]),
+          });
+          lastIdx = m.index + m[0].length;
+        }
+        if (lastIdx < body.length) {
+          segments.push({ kind: 'text', value: body.slice(lastIdx) });
+        }
+
+        const hasOxSeg = segments.some((s) => s.kind === 'ox');
+
+        return (
+          <React.Fragment key={`hp_${pIdx}`}>
+            {pIdx > 0 && <span className="leading-none">+</span>}
+            {hasOxSeg ? (
+              <span className="inline-flex items-end leading-none">
+                {coeff ? <span className="leading-none mr-px">{coeff}</span> : null}
+                {segments.map((seg, sIdx) =>
+                  seg.kind === 'ox' ? (
+                    <span key={`seg_${sIdx}`} className="inline-flex items-end leading-none">
+                      <span className="inline-flex flex-col items-center leading-none">
+                        <span
+                          data-testid="step2-ox-overhead"
+                          className="text-[10px] font-bold font-mono text-[#E84A27] leading-none mb-0.5 whitespace-nowrap"
+                        >
+                          {seg.ox}
+                        </span>
+                        <span className="leading-none">{seg.el}</span>
+                      </span>
+                      {seg.sub ? <span className="leading-none">{seg.sub}</span> : null}
+                    </span>
+                  ) : (
+                    <span key={`seg_${sIdx}`} className="leading-none">
+                      {seg.value}
+                    </span>
+                  ),
+                )}
+              </span>
+            ) : (
+              <span>{part}</span>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </span>
+  );
+}
+
 /**
  * Khung luyện "Thăng bằng Electron" 2 bước cho phương trình Oxi hóa – Khử (Lớp 10–12)
  * Tích hợp Chế độ GV hiển thị toàn bộ số oxi hóa, quá trình e và sơ đồ phân tách vai trò môi trường.
@@ -418,9 +503,10 @@ export default function RedoxPracticePanel({
                       className="w-11 h-8 text-center rounded-xl border border-slate-300 bg-white text-[#1B263B] tabular-nums outline-none focus:border-[#E84A27]"
                     />
                     <span className="text-slate-500">× |</span>
-                    <span>{redox.oxidation.leftExpr}</span>
+                    {renderHalfReactionExpr(redox.oxidation.leftExpr)}
                     <span>→</span>
-                    <span>{redox.oxidation.rightExpr} +</span>
+                    {renderHalfReactionExpr(redox.oxidation.rightExpr)}
+                    <span>+</span>
                     <input
                       type="number"
                       min={1}
@@ -462,7 +548,8 @@ export default function RedoxPracticePanel({
                       className="w-11 h-8 text-center rounded-xl border border-slate-300 bg-white text-[#1B263B] tabular-nums outline-none focus:border-[#E84A27]"
                     />
                     <span className="text-slate-500">× |</span>
-                    <span>{redox.reduction.leftExpr} +</span>
+                    {renderHalfReactionExpr(redox.reduction.leftExpr)}
+                    <span>+</span>
                     <input
                       type="number"
                       min={1}
@@ -481,7 +568,7 @@ export default function RedoxPracticePanel({
                     />
                     <span>e</span>
                     <span>→</span>
-                    <span>{redox.reduction.rightExpr}</span>
+                    {renderHalfReactionExpr(redox.reduction.rightExpr)}
                   </div>
                 </div>
               </div>

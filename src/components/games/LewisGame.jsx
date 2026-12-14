@@ -10,6 +10,7 @@ import SandboxModeBar from '../shared/SandboxModeBar';
 import { useReportWorksheetItems } from '../../utils/worksheetContext';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisNotebookCard from './LewisNotebookCard';
+import LewisPolarityPanel from './LewisPolarityPanel';
 import HydrogenBondPanel from './HydrogenBondPanel';
 import {
   useCanvasClusterTools,
@@ -620,10 +621,19 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
   if (bondType === 'ionic') {
     const oneMetalOneNonMetal = (fromIsMetal && !toIsMetal) || (!fromIsMetal && toIsMetal);
     const oppositeCharges = parseCharge(fromNode.charge) * parseCharge(toNode.charge) < 0;
-    if (!oneMetalOneNonMetal && !oppositeCharges) {
+    const isPolyCationSide = (n) => {
+      if (n.el !== 'N') return false;
+      const covDegree = (otherEdges || [])
+        .filter((e) => e.type !== 'ionic' && (e.from === n.id || e.to === n.id))
+        .reduce((s, e) => s + getBondOrder(e.type), 0);
+      return covDegree >= 4;
+    };
+    const polyCationPair =
+      (isPolyCationSide(fromNode) && !toIsMetal) || (isPolyCationSide(toNode) && !fromIsMetal);
+    if (!oneMetalOneNonMetal && !oppositeCharges && !polyCationPair) {
       return {
         ok: false,
-        reason: 'Liên kết Ion (tia điện ⚡) chỉ nối giữa cation kim loại (Na⁺, K⁺, Mg²⁺, Ca²⁺, Al³⁺...) và anion phi kim / đầu O⁻ của gốc acid!',
+        reason: 'Liên kết Ion (tia điện ⚡) chỉ nối giữa cation (Na⁺, K⁺, Mg²⁺, Ca²⁺, Al³⁺, NH₄⁺...) và anion phi kim / đầu O⁻ của gốc acid!',
       };
     }
     if (oneMetalOneNonMetal) {
@@ -979,6 +989,26 @@ export default function LewisGame({
   const [showHint, setShowHint] = useState(false);
   const [showCurriculumFilter, setShowCurriculumFilter] = useState(false);
   const [showDrawOptions, setShowDrawOptions] = useState(false);
+  const [showTugOverlay, setShowTugOverlay] = useState(false);
+  const [tugPreviewFormula, setTugPreviewFormula] = useState(null);
+  const [tugComparePairId, setTugComparePairId] = useState(null);
+  const [tugMultiCompareActive, setTugMultiCompareActive] = useState(false);
+  const [tugScratchOpen, setTugScratchOpen] = useState(false);
+
+  const isTugFullWidthCompare = Boolean(showTugOverlay && tugMultiCompareActive);
+
+  useEffect(() => {
+    if (!showTugOverlay) {
+      setTugMultiCompareActive(false);
+      setTugScratchOpen(false);
+    }
+  }, [showTugOverlay]);
+
+  useEffect(() => {
+    if (isTugFullWidthCompare) {
+      setTugScratchOpen(false);
+    }
+  }, [isTugFullWidthCompare]);
 
   const filterCounts = useMemo(() => {
     const map = { all: curriculumItems.length, single: 0, multiple: 0, dative: 0, ionic: 0 };
@@ -1008,6 +1038,8 @@ export default function LewisGame({
     setPlacePos(null);
     setFeedback(null);
     setShowHint(false);
+    setTugPreviewFormula(null);
+    setTugComparePairId(null);
   }, [filterKey]);
 
   // Khi chuyển sang tab CTCT, tự động thoát công cụ chấm e tự do
@@ -1246,12 +1278,14 @@ export default function LewisGame({
     setPlacePos(null);
     setFeedback(null);
     setShowHint(false);
+    setTugPreviewFormula(null);
+    setTugComparePairId(null);
     zoomPan.fitView();
   };
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
-  const allowMetalBridge = Boolean(mol?.isSalt && saltMode !== 'ion');
+  const allowMetalBridge = Boolean(mol?.isSalt && !mol?.disallowCovalentMetalBridge && saltMode !== 'ion');
 
   const loadSample = (overrideSaltMode) => {
     if (!teacherMode || !mol) return;
@@ -2173,6 +2207,19 @@ export default function LewisGame({
                   Hiện FC: {showFC ? 'BẬT' : 'TẮT'}
                 </button>
 
+                <button
+                  type="button"
+                  data-testid="lewis-tug-toggle-btn"
+                  onClick={() => setShowTugOverlay((v) => !v)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition ${
+                    showTugOverlay
+                      ? 'bg-[#E84A27] text-white border-[#E84A27] font-bold'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
+                </button>
+
                 {!effectiveEnforceQuota && (
                   <span className="text-xs font-semibold text-slate-600">
                     (Tắt khóa hạn mức giúp vẽ phân tử mở rộng Octet: PCl₅, SF₆, SO₄²⁻, XeF₄)
@@ -2256,7 +2303,7 @@ export default function LewisGame({
                 )}
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {mol?.isSalt && (
+                  {mol?.isSalt && !mol?.disallowCovalentMetalBridge && (
                     <Tabs
                       data-testid="lewis-saltmode-tabs"
                       tone="light"
@@ -2299,6 +2346,14 @@ export default function LewisGame({
                     rightIcon={<ChevronDown className={`w-3.5 h-3.5 transition-transform ${showDrawOptions ? 'rotate-180' : ''}`} />}
                   >
                     Tùy chọn vẽ
+                  </Button>
+                  <Button
+                    variant={showTugOverlay ? 'orange' : 'secondary'}
+                    size="sm"
+                    data-testid="lewis-tug-toggle-btn"
+                    onClick={() => setShowTugOverlay((v) => !v)}
+                  >
+                    🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
                   </Button>
 
                   {teacherMode && (
@@ -2472,8 +2527,75 @@ export default function LewisGame({
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            {/* Panel Lực kéo co nội phân tử — giữ cố định vị trí trong cây React để không mất state khi chuyển full-width */}
+            {showTugOverlay && (
+              <div
+                data-testid="lewis-tug-slot"
+                className={
+                  isTugFullWidthCompare
+                    ? 'lg:col-span-12 min-w-0'
+                    : 'lg:col-span-9 lg:col-start-4 lg:row-start-1 min-w-0'
+                }
+              >
+                <LewisPolarityPanel
+                  activeFormula={isSandbox ? sandboxActiveFormula : mol?.formula}
+                  activeMolMeta={isSandbox ? null : mol}
+                  previewFormula={tugPreviewFormula}
+                  comparePairId={tugComparePairId}
+                  onCompareLayoutChange={setTugMultiCompareActive}
+                  onSelectTrapFormula={(f) => {
+                    setTugComparePairId(null);
+                    const matchIdx = filteredItems.findIndex((it) => it.formula === f);
+                    if (!isSandbox && matchIdx >= 0) {
+                      switchMol(matchIdx);
+                    } else {
+                      setTugPreviewFormula(f);
+                    }
+                  }}
+                  onSelectComparePair={(pairId) => setTugComparePairId(pairId)}
+                  onResetToActiveMol={() => {
+                    setTugPreviewFormula(null);
+                    setTugComparePairId(null);
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Thanh gập bảng vẽ Lewis nháp (mặc định ĐÓNG khi đang so sánh cặp/nhóm kéo co) */}
+            {isTugFullWidthCompare && (
+              <div className="lg:col-span-12">
+                <button
+                  type="button"
+                  data-testid="lewis-scratch-toggle-btn"
+                  onClick={() => {
+                    setTugScratchOpen((v) => !v);
+                    playSound('click', soundEnabled);
+                  }}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] font-bold text-xs sm:text-sm flex items-center justify-between gap-2 cursor-pointer transition shadow-xs"
+                >
+                  <span>
+                    {tugScratchOpen
+                      ? '✏️ Thu gọn bảng vẽ Lewis nháp bên dưới'
+                      : '✏️ Mở bảng vẽ Lewis nháp bên dưới'}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-600 transition-transform ${
+                      tugScratchOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
+
             {/* Thanh công cụ bên trái */}
-            <div className="lg:col-span-3 bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5 h-fit">
+            <div
+              data-testid="lewis-left-toolbar"
+              className={`${
+                isTugFullWidthCompare && !tugScratchOpen ? 'hidden' : 'lg:col-span-3'
+              } ${
+                !isTugFullWidthCompare ? 'lg:col-start-1 lg:row-start-1 lg:row-span-2' : ''
+              } bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5 h-fit`}
+            >
               <div>
                 <div className="text-xs font-bold text-slate-600 mb-1.5">Nguyên tử (Bấm / Kéo)</div>
                 <div className="grid grid-cols-5 lg:grid-cols-3 gap-1.5">
@@ -2667,7 +2789,14 @@ export default function LewisGame({
             </div>
 
             {/* Cột bảng vẽ chính */}
-            <div className="lg:col-span-9 flex flex-col gap-2.5">
+            <div
+              data-testid="lewis-canvas-workspace"
+              className={`${
+                isTugFullWidthCompare && !tugScratchOpen ? 'hidden' : 'lg:col-span-9'
+              } ${
+                !isTugFullWidthCompare ? 'lg:col-start-4' : ''
+              } flex flex-col gap-2.5 min-w-0`}
+            >
               <div
                 ref={canvasRef}
                 onDragOver={(e) => {

@@ -475,7 +475,7 @@ describe('ChemEngine Phần 2 & 3: Sandbox Mode 6 Game Thuật Toán & QuickCust
     expect(htmlMole).toContain('data-testid="mole-mode-kntt"');
     expect(htmlMole).toContain('data-testid="mole-mode-sandbox"');
 
-    const htmlHyb = renderToStaticMarkup(React.createElement(HybridizationGame, { ...commonProps, items: gMap('hybridization') }));
+    const htmlHyb = renderToStaticMarkup(React.createElement(HybridizationGame, { ...commonProps, items: gMap('hybridization'), initialTab: 'practice' }));
     expect(htmlHyb).toContain('data-testid="hyb-mode-kntt"');
     expect(htmlHyb).toContain('data-testid="hyb-mode-sandbox"');
   });
