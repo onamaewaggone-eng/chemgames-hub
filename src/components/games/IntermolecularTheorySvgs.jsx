@@ -82,14 +82,14 @@ export function VanDerWaalsNatureInteractiveSvg({ soundEnabled = true }) {
                 Vùng tiếp xúc (~~~)
               </text>
 
-              {/* 3 tia sóng hút tím-lam */}
+              {/* 3 tia sóng hút vdW xanh dương mảnh */}
               {[44, 59, 74].map((yPos, idx) => (
                 <path
                   key={idx}
                   d={`M 150 ${yPos} Q 160 ${yPos - 5} 170 ${yPos} T 190 ${yPos} T 210 ${yPos} T 230 ${yPos}`}
                   fill="none"
-                  stroke="#4F46E5"
-                  strokeWidth="2.4"
+                  stroke="#2563EB"
+                  strokeWidth="2"
                   strokeLinecap="round"
                 />
               ))}
@@ -158,7 +158,7 @@ export function VanDerWaalsNatureInteractiveSvg({ soundEnabled = true }) {
           </text>
           <circle cx="52" cy="60" r="18" fill={isShifted ? '#EEF2FF' : '#F1F5F9'} stroke="#6366F1" strokeWidth="1.6" />
           <text x="52" y="64" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">He</text>
-          <path d="M 73 60 Q 79 57 85 60 T 97 60" fill="none" stroke="#6366F1" strokeWidth="1.6" strokeOpacity={isShifted ? '0.9' : '0.35'} />
+          <path d="M 73 60 Q 79 57 85 60 T 97 60" fill="none" stroke="#2563EB" strokeWidth="2" strokeOpacity={isShifted ? '0.9' : '0.35'} />
           <circle cx="118" cy="60" r="18" fill={isShifted ? '#EEF2FF' : '#F1F5F9'} stroke="#6366F1" strokeWidth="1.6" />
           <text x="118" y="64" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">He</text>
           <text x="86" y="102" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">
@@ -177,8 +177,8 @@ export function VanDerWaalsNatureInteractiveSvg({ soundEnabled = true }) {
               key={i}
               d={`M 254 ${yp} Q 261 ${yp - 4} 268 ${yp} T 282 ${yp} T 296 ${yp}`}
               fill="none"
-              stroke="#4F46E5"
-              strokeWidth={isShifted ? '2.4' : '1.4'}
+              stroke="#2563EB"
+              strokeWidth="2"
               strokeOpacity={isShifted ? '1' : '0.45'}
             />
           ))}
@@ -192,8 +192,8 @@ export function VanDerWaalsNatureInteractiveSvg({ soundEnabled = true }) {
               <text x="308" y="96" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1D4ED8">δ⁺ tạm</text>
             </>
           )}
-          <text x="275" y="118" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#4338CA">
-            Dễ xô lệch mây e · Nhiều tia tím-lam
+          <text x="275" y="118" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1D4ED8">
+            Dễ xô lệch mây e · Nhiều tia hút vdW
           </text>
         </svg>
       )}
@@ -224,7 +224,7 @@ export function HclTrapRadiusSvg() {
       </text>
 
       {/* Cặp e trên N hút mạnh H(δ⁺) */}
-      <line x1="106" y1="64" x2="148" y2="64" stroke="#10B981" strokeWidth="3" strokeDasharray="4 4" />
+      <line x1="106" y1="64" x2="148" y2="64" stroke="#DC2626" strokeWidth="4" strokeDasharray="4 4" />
       <circle cx="164" cy="64" r="12" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
       <text x="164" y="68" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
       <text x="164" y="45" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#E84A27">δ⁺</text>
@@ -267,10 +267,10 @@ export function WaterTetrahedralSvg() {
     <svg viewBox="0 0 420 155" data-testid="svg-h2o-tetrahedral" className="w-full max-w-[420px] mx-auto h-auto">
       <line x1="210" y1="78" x2="128" y2="38" stroke="#1B263B" strokeWidth="2.5" />
       <line x1="210" y1="78" x2="292" y2="38" stroke="#1B263B" strokeWidth="2.5" />
-      <line x1="128" y1="38" x2="62" y2="28" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
-      <line x1="292" y1="38" x2="358" y2="28" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
-      <line x1="210" y1="78" x2="145" y2="126" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
-      <line x1="210" y1="78" x2="275" y2="126" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="3 4" />
+      <line x1="128" y1="38" x2="62" y2="28" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <line x1="292" y1="38" x2="358" y2="28" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <line x1="210" y1="78" x2="145" y2="126" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <line x1="210" y1="78" x2="275" y2="126" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
 
       <circle cx="210" cy="78" r="19" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
       <text x="210" y="83" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O (δ⁻)</text>
@@ -326,10 +326,10 @@ export function StructureExampleSvg({ kind }) {
         <text x="204" y="128" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">δ⁺</text>
 
         {/* 2 cầu liên kết hydrogen O–H···O=C khép vòng 8 cạnh */}
-        <line x1="168" y1="40" x2="244" y2="40" stroke="#E84A27" strokeWidth="3.2" strokeDasharray="3 5" />
-        <line x1="218" y1="108" x2="294" y2="108" stroke="#E84A27" strokeWidth="3.2" strokeDasharray="3 5" />
-        <rect x="172" y="64" width="116" height="20" rx="10" fill="#FFF7ED" stroke="#E84A27" strokeWidth="1.3" />
-        <text x="230" y="77.5" textAnchor="middle" fontSize="9" fontWeight="900" fill="#C2410C">
+        <line x1="168" y1="40" x2="244" y2="40" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+        <line x1="218" y1="108" x2="294" y2="108" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+        <rect x="172" y="64" width="116" height="20" rx="10" fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.3" />
+        <text x="230" y="77.5" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B91C1C">
           Vòng 8 cạnh · 2 cầu ···
         </text>
 
@@ -359,43 +359,40 @@ export function StructureExampleSvg({ kind }) {
   if (kind === 'glycol') {
     return (
       <svg
-        viewBox="0 0 460 148"
+        viewBox="0 0 460 124"
         data-testid="svg-glycol-intramol"
         className="w-full h-auto bg-white rounded-xl border border-emerald-200"
       >
         {/* Khung mạch C gập lại trong cùng 1 phân tử */}
-        <line x1="162" y1="36" x2="298" y2="36" stroke="#1B263B" strokeWidth="3" />
-        <line x1="162" y1="36" x2="146" y2="88" stroke="#1B263B" strokeWidth="3" />
-        <line x1="298" y1="36" x2="314" y2="88" stroke="#1B263B" strokeWidth="3" />
-        <line x1="146" y1="88" x2="104" y2="104" stroke="#1B263B" strokeWidth="2.8" />
-        <line x1="314" y1="88" x2="262" y2="88" stroke="#1B263B" strokeWidth="2.8" />
+        <line x1="162" y1="32" x2="298" y2="32" stroke="#1B263B" strokeWidth="3" />
+        <line x1="162" y1="32" x2="146" y2="84" stroke="#1B263B" strokeWidth="3" />
+        <line x1="298" y1="32" x2="314" y2="84" stroke="#1B263B" strokeWidth="3" />
+        <line x1="146" y1="84" x2="104" y2="100" stroke="#1B263B" strokeWidth="2.8" />
+        <line x1="314" y1="84" x2="262" y2="84" stroke="#1B263B" strokeWidth="2.8" />
 
         {/* 2 nhóm CH₂ */}
-        <rect x="138" y="22" width="48" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-        <text x="162" y="39" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">CH₂</text>
-        <rect x="274" y="22" width="48" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-        <text x="298" y="39" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">CH₂</text>
+        <rect x="138" y="18" width="48" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+        <text x="162" y="35" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">CH₂</text>
+        <rect x="274" y="18" width="48" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+        <text x="298" y="35" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">CH₂</text>
 
         {/* 2 nhóm -OH gập hướng vào nhau tạo cầu nội phân tử */}
-        <circle cx="146" cy="88" r="14" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="146" y="92" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <text x="146" y="114" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">δ⁻</text>
-        <circle cx="96" cy="108" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="96" y="112" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
+        <circle cx="146" cy="84" r="14" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
+        <text x="146" y="88" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
+        <text x="146" y="111" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">δ⁻</text>
+        <circle cx="96" cy="104" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
+        <text x="96" y="108" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
 
-        <circle cx="314" cy="88" r="14" fill="#FEE2E2" stroke="#DC263B" strokeWidth="1.8" />
-        <text x="314" y="92" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <circle cx="252" cy="88" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="252" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-        <text x="252" y="71" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">δ⁺</text>
+        <circle cx="314" cy="84" r="14" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
+        <text x="314" y="88" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
+        <circle cx="252" cy="84" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
+        <text x="252" y="88" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
+        <text x="252" y="111" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">δ⁺</text>
 
-        {/* Cầu nội phân tử O···H */}
-        <line x1="164" y1="88" x2="238" y2="88" stroke="#10B981" strokeWidth="3.4" strokeDasharray="3 5" />
-        <text x="201" y="74" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
+        {/* Cầu nội phân tử O···H (đỏ đậm chuẩn LK Hydrogen, tách hẳn khỏi δ⁺) */}
+        <line x1="164" y1="84" x2="238" y2="84" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+        <text x="201" y="68" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#B91C1C">
           Cầu nội phân tử (···)
-        </text>
-        <text x="230" y="137" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#334155">
-          Khép vòng ngay bên trong 1 phân tử HO–CH₂–CH₂–OH · Vẫn tạo nhiều liên kết liên phân tử (t°s = 197 °C)
         </text>
       </svg>
     );
@@ -420,10 +417,10 @@ export function StructureExampleSvg({ kind }) {
       <text x="135" y="49" textAnchor="middle" fontSize="14" fontWeight="900" fill="#1D4ED8">A</text>
       <rect x="298" y="28" width="54" height="32" rx="10" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" />
       <text x="325" y="49" textAnchor="middle" fontSize="14" fontWeight="900" fill="#B45309">T</text>
-      <line x1="166" y1="38" x2="294" y2="38" stroke="#E84A27" strokeWidth="3" strokeDasharray="3 5" />
-      <line x1="166" y1="50" x2="294" y2="50" stroke="#E84A27" strokeWidth="3" strokeDasharray="3 5" />
-      <rect x="180" y="15" width="100" height="17" rx="8.5" fill="#FFF7ED" stroke="#E84A27" strokeWidth="1" />
-      <text x="230" y="27" textAnchor="middle" fontSize="9" fontWeight="900" fill="#C2410C">2 liên kết hydrogen</text>
+      <line x1="166" y1="38" x2="294" y2="38" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <line x1="166" y1="50" x2="294" y2="50" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <rect x="180" y="15" width="100" height="17" rx="8.5" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1" />
+      <text x="230" y="27" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B91C1C">2 liên kết hydrogen</text>
 
       {/* Cặp G - C (3 liên kết hydrogen) */}
       <line x1="68" y1="98" x2="108" y2="98" stroke="#1B263B" strokeWidth="2.5" />
@@ -432,132 +429,154 @@ export function StructureExampleSvg({ kind }) {
       <text x="135" y="103" textAnchor="middle" fontSize="14" fontWeight="900" fill="#166534">G</text>
       <rect x="298" y="82" width="54" height="32" rx="10" fill="#FCE7F3" stroke="#DB2777" strokeWidth="1.8" />
       <text x="325" y="103" textAnchor="middle" fontSize="14" fontWeight="900" fill="#9D174D">C</text>
-      <line x1="166" y1="88" x2="294" y2="88" stroke="#0284C7" strokeWidth="3" strokeDasharray="3 5" />
-      <line x1="166" y1="98" x2="294" y2="98" stroke="#0284C7" strokeWidth="3" strokeDasharray="3 5" />
-      <line x1="166" y1="108" x2="294" y2="108" stroke="#0284C7" strokeWidth="3" strokeDasharray="3 5" />
-      <rect x="180" y="118" width="100" height="17" rx="8.5" fill="#EFF6FF" stroke="#0284C7" strokeWidth="1" />
-      <text x="230" y="130" textAnchor="middle" fontSize="9" fontWeight="900" fill="#0369A1">3 liên kết hydrogen</text>
+      <line x1="166" y1="88" x2="294" y2="88" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <line x1="166" y1="98" x2="294" y2="98" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <line x1="166" y1="108" x2="294" y2="108" stroke="#DC2626" strokeWidth="4" strokeDasharray="3 5" />
+      <rect x="180" y="118" width="100" height="17" rx="8.5" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1" />
+      <text x="230" y="130" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B91C1C">3 liên kết hydrogen</text>
     </svg>
   );
 }
 
 const ETHANOL_PAIR_SPEC = {
   best: {
-    donor: 'water',
     acceptor: 'alcohol',
-    badge: '✓ Bền nhất: H(nước, δ⁺ lớn)···O(ethanol, δ⁻ lớn)',
-    badgeFill: '#ECFDF5',
-    badgeStroke: '#10B981',
-    badgeText: '#047857',
-    dotColor: '#10B981',
+    donor: 'water',
+    badge: '✓ Bền nhất: O(ethanol, δ⁻ lớn nhất) ··· H(nước, δ⁺ lớn nhất)',
+    pillCls: 'bg-emerald-50 border-emerald-300 text-emerald-800',
+    accDelta: 'δ⁻ lớn nhất (O ethanol)',
+    donDelta: 'δ⁺ lớn nhất (H nước)',
+    noteUnder: null,
   },
   ww: {
+    acceptor: 'water',
     donor: 'water',
-    acceptor: 'water',
-    badge: '• Bền nhì: H(nước)···O(nước) (mạng 4 LK H → 100 °C)',
-    badgeFill: '#EFF6FF',
-    badgeStroke: '#0284C7',
-    badgeText: '#0369A1',
-    dotColor: '#0284C7',
-  },
-  weakest: {
-    donor: 'alcohol',
-    acceptor: 'water',
-    badge: '• Trung bình yếu: H(ethanol, δ⁺ nhỏ)···O(nước, δ⁻ vừa)',
-    badgeFill: '#F5F3FF',
-    badgeStroke: '#7C3AED',
-    badgeText: '#5B21B6',
-    dotColor: '#7C3AED',
+    badge: '• Bền nhì: O(nước) ··· H(nước) (mạng 4 LK H → 100 °C)',
+    pillCls: 'bg-sky-50 border-sky-300 text-sky-900',
+    accDelta: 'δ⁻ vừa (O nước)',
+    donDelta: 'δ⁺ lớn (H nước)',
+    noteUnder: null,
   },
   cc: {
-    donor: 'alcohol',
     acceptor: 'alcohol',
-    badge: '✕ Kém bền nhất: O(ethanol)···H(ethanol) (cản trở –C₂H₅)',
-    badgeFill: '#FFF1F2',
-    badgeStroke: '#F43F5E',
-    badgeText: '#BE123C',
-    dotColor: '#F43F5E',
+    donor: 'alcohol',
+    badge: '• Trung bình yếu: O(ethanol) ··· H(ethanol) (cản trở –C₂H₅)',
+    pillCls: 'bg-amber-50 border-amber-300 text-amber-900',
+    accDelta: 'δ⁻ lớn (O ethanol)',
+    donDelta: 'δ⁺ nhỏ (H ethanol)',
+    noteUnder: 'cản trở không gian gốc –C₂H₅',
+  },
+  weakest: {
+    acceptor: 'water',
+    donor: 'alcohol',
+    badge: '✕ Kém bền nhất: O(nước, δ⁻ vừa) ··· H(ethanol, δ⁺ nhỏ nhất)',
+    pillCls: 'bg-rose-50 border-rose-300 text-rose-800',
+    accDelta: 'δ⁻ vừa (O nước)',
+    donDelta: 'δ⁺ nhỏ nhất (H ethanol)',
+    noteUnder: 'lực hút tĩnh điện yếu nhất',
   },
 };
 
 /**
  * CTCT SVG cho từng kiểu trong 4 kiểu liên kết hydrogen của dung dịch C₂H₅OH / H₂O.
- * Hiển thị rõ mũi tên đẩy electron –C₂H₅ → O và cặp δ⁺ / δ⁻ hai đầu dấu ···.
+ * Trái = nguyên tử O nhận LK H, Phải = H–O cho LK H (khớp 100% chiều đọc O(...) ··· H(...)).
+ * Tiêu đề đặt ở thẻ pill HTML tự co giãn bên ngoài SVG để không bao giờ tràn khung.
  */
 export function EthanolWaterPairSvg({ pairId }) {
   const spec = ETHANOL_PAIR_SPEC[pairId] || ETHANOL_PAIR_SPEC.best;
-  const donorIsAlc = spec.donor === 'alcohol';
   const acceptorIsAlc = spec.acceptor === 'alcohol';
+  const donorIsAlc = spec.donor === 'alcohol';
 
   return (
-    <svg
-      viewBox="0 0 460 138"
-      data-testid={`svg-c2h5oh-pair-${pairId}`}
-      className="w-full h-auto bg-white rounded-xl border border-indigo-200"
-    >
-      {/* Phân tử cho H linh động (bên trái) */}
-      {donorIsAlc ? (
-        <g>
-          <rect x="14" y="64" width="54" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-          <text x="41" y="81" textAnchor="middle" fontSize="11" fontWeight="900" fill="#78350F">–C₂H₅</text>
-          {/* Mũi tên đẩy electron về phía O */}
-          <line x1="70" y1="77" x2="104" y2="77" stroke="#D97706" strokeWidth="2.8" />
-          <polygon points="103,72 112,77 103,82" fill="#D97706" />
-          <text x="89" y="66" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#B45309">đẩy e</text>
-        </g>
-      ) : (
-        <g>
-          <line x1="76" y1="108" x2="122" y2="77" stroke="#1B263B" strokeWidth="2.8" />
-          <circle cx="68" cy="112" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.6" />
-          <text x="68" y="116" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-        </g>
-      )}
-      <line x1="138" y1="77" x2="174" y2="77" stroke="#1B263B" strokeWidth="3" />
-      <circle cx="126" cy="77" r="15" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-      <text x="126" y="82" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#991B1B">O</text>
-      <circle cx="182" cy="77" r="12" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-      <text x="182" y="81" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-      <text x="182" y="59" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">
-        {donorIsAlc ? 'δ⁺ nhỏ' : 'δ⁺ lớn'}
-      </text>
+    <div className="space-y-2">
+      <div className="flex justify-center">
+        <span
+          data-testid={`pill-c2h5oh-pair-${pairId}`}
+          className={`inline-flex items-center rounded-full border px-3.5 py-1 text-xs sm:text-sm font-bold text-center ${spec.pillCls}`}
+        >
+          {spec.badge}
+        </span>
+      </div>
+      <svg
+        viewBox="0 0 500 112"
+        data-testid={`svg-c2h5oh-pair-${pairId}`}
+        className="w-full max-w-2xl mx-auto h-auto bg-white rounded-xl border border-indigo-200"
+      >
+        {/* Bên trái: Nguyên tử O nhận liên kết Hydrogen */}
+        {acceptorIsAlc ? (
+          <g>
+            <rect x="14" y="42" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+            <text x="44" y="60" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">C₂H₅–</text>
+            <line x1="76" y1="56" x2="114" y2="56" stroke="#D97706" strokeWidth="2.8" />
+            <polygon points="112,51 122,56 112,61" fill="#D97706" />
+            <text x="97" y="44" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
+            <line x1="140" y1="70" x2="140" y2="92" stroke="#1B263B" strokeWidth="2.4" />
+            <text x="140" y="105" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#334155">H</text>
+          </g>
+        ) : (
+          <g>
+            <line x1="92" y1="34" x2="126" y2="50" stroke="#1B263B" strokeWidth="2.6" />
+            <line x1="92" y1="80" x2="126" y2="62" stroke="#1B263B" strokeWidth="2.6" />
+            <circle cx="82" cy="30" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
+            <text x="82" y="34" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+            <circle cx="82" cy="84" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
+            <text x="82" y="88" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+          </g>
+        )}
 
-      {/* Dấu ··· nối 2 phân tử */}
-      <line x1="198" y1="77" x2="278" y2="77" stroke={spec.dotColor} strokeWidth="3.8" strokeDasharray="3 6" />
+        <circle cx="140" cy="56" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+        <text x="140" y="61" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
+        <circle cx="161" cy="51" r="2.8" fill="#DC2626" />
+        <circle cx="161" cy="61" r="2.8" fill="#DC2626" />
+        <text x="140" y="29" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
+          {spec.accDelta}
+        </text>
 
-      {/* Nhãn tổng kết độ bền phía trên dấu ba chấm */}
-      <rect x="130" y="12" width="200" height="22" rx="11" fill={spec.badgeFill} stroke={spec.badgeStroke} strokeWidth="1.4" />
-      <text x="230" y="26.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={spec.badgeText}>
-        {spec.badge}
-      </text>
+        {/* Cầu Liên kết Hydrogen ··· luôn đỏ đậm chuẩn hệ thống */}
+        <line
+          x1="170"
+          y1="56"
+          x2="286"
+          y2="56"
+          stroke="#DC2626"
+          strokeWidth="4.5"
+          strokeDasharray="2 7"
+          strokeLinecap="round"
+        />
+        {spec.noteUnder && (
+          <text x="228" y="82" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">
+            {spec.noteUnder}
+          </text>
+        )}
 
-      {/* Phân tử nhận LK hydrogen (bên phải) */}
-      <circle cx="298" cy="77" r="15" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-      <text x="298" y="82" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#991B1B">O</text>
-      <text x="298" y="56" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">
-        {acceptorIsAlc ? 'δ⁻ giàu e' : 'δ⁻ vừa'}
-      </text>
-      {acceptorIsAlc ? (
-        <g>
-          {/* Đẩy electron từ C₂H₅ bên phải sang O */}
-          <line x1="364" y1="77" x2="322" y2="77" stroke="#D97706" strokeWidth="2.8" />
-          <polygon points="324,72 315,77 324,82" fill="#D97706" />
-          <text x="342" y="66" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#B45309">đẩy e</text>
-          <rect x="366" y="64" width="56" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-          <text x="394" y="81" textAnchor="middle" fontSize="11" fontWeight="900" fill="#78350F">–C₂H₅</text>
-          <line x1="298" y1="92" x2="298" y2="112" stroke="#1B263B" strokeWidth="2.4" />
-          <text x="298" y="124" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-        </g>
-      ) : (
-        <g>
-          <line x1="312" y1="70" x2="346" y2="56" stroke="#1B263B" strokeWidth="2.8" />
-          <line x1="312" y1="86" x2="346" y2="104" stroke="#1B263B" strokeWidth="2.8" />
-          <circle cx="356" cy="54" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.6" />
-          <text x="356" y="58" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-          <circle cx="356" cy="108" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.6" />
-          <text x="356" y="112" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-        </g>
-      )}
-    </svg>
+        {/* Bên phải: Nguyên tử H(δ⁺) linh động cho liên kết Hydrogen */}
+        <circle cx="304" cy="56" r="12.5" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
+        <text x="304" y="60.5" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">H</text>
+        <text x="304" y="32" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
+          {spec.donDelta}
+        </text>
+
+        <line x1="317" y1="56" x2="352" y2="56" stroke="#1B263B" strokeWidth="2.8" />
+        <circle cx="368" cy="56" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+        <text x="368" y="61" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
+
+        {donorIsAlc ? (
+          <g>
+            <line x1="424" y1="56" x2="388" y2="56" stroke="#D97706" strokeWidth="2.8" />
+            <polygon points="390,51 381,56 390,61" fill="#D97706" />
+            <text x="406" y="44" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
+            <rect x="426" y="42" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+            <text x="456" y="60" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">–C₂H₅</text>
+          </g>
+        ) : (
+          <g>
+            <line x1="382" y1="62" x2="418" y2="84" stroke="#1B263B" strokeWidth="2.6" />
+            <circle cx="428" cy="88" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
+            <text x="428" y="92" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+          </g>
+        )}
+      </svg>
+    </div>
   );
 }
 
@@ -650,14 +669,14 @@ export function PentaneVsNeopentaneSvg() {
       <rect x="20" y="22" width="212" height="36" rx="18" fill="#EEF2FF" fillOpacity="0.82" stroke="#6366F1" strokeWidth="1.6" />
       <rect x="20" y="94" width="212" height="36" rx="18" fill="#EEF2FF" fillOpacity="0.82" stroke="#6366F1" strokeWidth="1.6" />
 
-      {/* 5 tia sóng tím-lam ~~~ nối giữa 2 mạch */}
+      {/* 5 tia sóng xanh dương mảnh ~~~ nối giữa 2 mạch */}
       {pentaneNodes.map(([x, y], i) => (
         <path
           key={`wave_${i}`}
           d={`M ${x} ${y + 12} Q ${x - 4} ${y + 26} ${x + 3} ${y + 39} T ${x} ${y + 56}`}
           fill="none"
-          stroke="#4F46E5"
-          strokeWidth="2.2"
+          stroke="#2563EB"
+          strokeWidth="2"
           strokeDasharray="3 2"
         />
       ))}
@@ -699,19 +718,19 @@ export function PentaneVsNeopentaneSvg() {
       {renderNeopentaneMol(326, 80, 'neo1')}
       {renderNeopentaneMol(474, 80, 'neo2')}
 
-      {/* 2 tia sóng tím-lam nối khe hẹp giữa 2 vỏ cầu */}
+      {/* 2 tia sóng xanh dương mảnh nối khe hẹp giữa 2 vỏ cầu */}
       <path
         d="M 372 55 Q 379 49 386 55 T 400 55 T 414 55 T 428 55"
         fill="none"
-        stroke="#4F46E5"
-        strokeWidth="2.4"
+        stroke="#2563EB"
+        strokeWidth="2"
         strokeDasharray="4 2"
       />
       <path
         d="M 372 105 Q 379 99 386 105 T 400 105 T 414 105 T 428 105"
         fill="none"
-        stroke="#4F46E5"
-        strokeWidth="2.4"
+        stroke="#2563EB"
+        strokeWidth="2"
         strokeDasharray="4 2"
       />
       <rect x="373" y="71.5" width="54" height="17" rx="8.5" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1" />

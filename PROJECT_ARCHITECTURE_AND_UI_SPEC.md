@@ -549,3 +549,47 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
 | **Thước `Δχ` (0 → 3,2) & Phân loại 10 chất** | Mốc `0,4` (12,5%) & `1,7` (53,1%). **Có LK ion:** `CaO, KCl, Na₂O, Al₂O₃`, **`NaOH`**, **`NH₄Cl`**.<br/>**Chỉ CHT:** `PH₃, CH₄, HCl, N₂`. | **`NaOH`** và **`NH₄Cl`** chứa ĐỒNG THỜI cả ion & CHT; khí **`HCl`** (`Δχ = 0,96`) chỉ có LK CHT phân cực. |
 | **Mạng tinh thể `NaCl` & Diện tích tiếp xúc** | `1 Na⁺` được bao quanh gần nhất bởi **`6 Cl⁻`**; rắn không dẫn điện, nóng chảy (`800 °C`)/tan dẫn điện. `Pentane (36,1 °C) > Neopentane (9,5 °C)`; `Butane (−0,5 °C) > Isobutane (−11,7 °C)`. | Bẫy hay khoanh số phối trí của `NaCl` bằng `8` (chuẩn là **`6`**); cùng `M` thì mạch thẳng tiếp xúc `~~~` tím-lam rộng hơn mạch nhánh. |
 | **4 cặp Thực tế ↔ Bản chất** | Tắc kè bám kính ↔ Lực van der Waals tăng nhờ hàng triệu lông nhỏ;<br/>Nước đá nở/nổi ↔ LK hydrogen tạo mạng tinh thể rỗng;<br/>`N₂` (`−196 °C`) trơ ↔ vdW yếu nhưng `N≡N` (`945 kJ/mol`) cực bền;<br/>`He → Xe` tăng `t°s` ↔ Số e & kích thước tăng làm tăng vdW. | Nhầm tính trơ của `N₂` do lực liên phân tử quyết định (thực ra nhiệt độ sôi thấp do vdW yếu, còn trơ hóa học do nối ba `N≡N` nội phân tử). |
+
+---
+
+## PHẦN 8. TỔNG KẾT BÀN GIAO HÓA 10 CƠ BẢN (CH. 1 → CH. 7) & LUẬT KHÓA CỨNG CHO AI TIẾP THEO
+
+> **Mốc bàn giao:** ChemGames Hub **v5.0** — Hoàn thiện trọn bộ **Hóa học 10 Cơ bản (GDPT 2018 — KNTT)** từ Chương 1 đến Chương 7.
+> **Trạng thái kiểm chứng thực tế:** `npx vitest run --no-isolate` đạt **36/36 test files, 239/239 tests PASS (100%)** · `npm run build` sạch lỗi (**166 modules**).
+
+### 8.1. Trạng thái hoàn thiện 7 Chương Hóa 10 Cơ bản (Kèm ranh giới phạm vi)
+
+| Chương (SGK KNTT 2018) | Module / Component chính | Trạng thái & Tính năng cốt lõi | Ranh giới **Cơ bản** (KHÔNG tự ý mở rộng nâng cao/HSG) |
+| :--- | :--- | :--- | :--- |
+| **Ch. 1 & Ch. 2:** Cấu tạo nguyên tử & Bảng tuần hoàn | `OrbitalGame.jsx`, `PeriodicTrendGame.jsx`, `DrillGame.jsx` (`src/data/grade10.js`) | Đầy đủ cấu hình e (`Z = 1→20`), ô lượng tử AO, đồng vị & phổ khối lượng MS (`z = +1`), xu hướng biến đổi tuần hoàn `R, χ, tính kim loại/phi kim`. | **KHÔNG thêm** bẫy HSG: phổ MS ion `z = +2`, bán kính ion đẳng electron phức tạp, bẫy cấu hình `Cr/Cu` (`4s¹`), hay tổ hợp 12 phân tử `CO₂` từ các đồng vị. |
+| **Ch. 3:** Liên kết hóa học (Mục 5, 6, 8) | `LewisGame.jsx`, `LewisPolarityPanel.jsx`, `HydrogenBondPanel.jsx`, `BondComparisonPanel.jsx`, `IntermolecularGame.jsx`, `IntermolecularTheorySvgs.jsx`, `IntermolecularArenaPanel.jsx`, `HBondFilterGridPanel.jsx`, `BondCrystalPracticePanel.jsx`, `PhaseBreakDiagram.jsx`, `HybridizationGame.jsx` (3 tab Cơ bản: `OrbitalOverlapBasicPanel`, `SigmaPiCounterPanel`, `BondEnergyPanel`) | Hoàn thiện 100%: Lewis/CTCT/Ion, Vector tổng hợp lực `F_tổng`, Đám mây Electron + nút lọc `🧲 Lực kéo co`, Sàng lọc 11 chất & so sánh 2–4 chất, Đấu trường 4 dãy `t°s`, thước `Δχ` tỉ lệ thực, mạng tinh thể `NaCl`, 4 kiểu xen phủ cơ bản (`H₂O/H₂S/NH₃` thuần `s–p`), đếm `σ/π` & `E_b` kèm `MiniStructureBuilder` tự vẽ CTCT (gồm cả vòng benzene). | **0% lai hóa `sp/sp²/sp³`, 0% VSEPR** trong các tab Cơ bản HK1; **0% ký hiệu hiệu ứng hữu cơ `(+I)`, `(-I)`, `(-C)`** trong toàn bộ nội dung hiển thị Hóa 10. |
+| **Ch. 4:** Phản ứng Oxi hóa – Khử (Mục 9) | `BalanceGame.jsx` (`src/data/balancingData.js`) | Lọc theo khối lớp & phân loại phản ứng thường / oxi hóa – khử; khung luyện **Thăng bằng Electron** 3 bước, đặt số oxi hóa ngay trên đầu nguyên tố (`+1`, `-2`, `-1/2`, `0`). | Giữ chuẩn quy ước số oxi hóa **dấu trước, số sau** (`+6`, `+4`, `0`, `-2`), phân biệt rõ với điện tích ion (`2+`, `3+`). |
+| **Ch. 5 & Ch. 6:** Năng lượng hóa học & Tốc độ phản ứng | `ThermoKineticsGame.jsx`, `EnthalpyInteractivePanel.jsx`, `KineticsCollisionLabPanel.jsx` (`src/data/hk2Ch5Ch6Data.js`) | 2 sub-pill tương tác mới (giữ nguyên 2 tab cũ): Sơ đồ mức năng lượng động 2 con đường (`Δ_fH°` Sau−Trước vs `E_b` Trước−Sau, cảnh báo chất rắn `(s)` ở `CaCO₃`, Modify GV) + Buồng Va chạm `<canvas>` 60fps (5 yếu tố + xúc tác hạ `E_a`) & máy tính Van't Hoff / tốc độ tức thời. | Giữ nguyên 4 thẻ chọn phản ứng dùng `flex-wrap` (không `truncate` làm cắt `Nung CaCO₃ (s)`). |
+| **Ch. 7:** Nhóm Halogen & Hydrogen halide | `LabGame.jsx`, `HalogenInteractiveLabPanel.jsx` (`src/data/hk2Ch7HalogenData.js`) | Sub-tab **Mô phỏng & Bẫy Halogen (Ch. 7)** với 3 Trạm: (1) Bàn thí nghiệm đẩy Halogen & `AgNO₃` (Hexane, Hồ tinh bột, Ánh sáng); (2) Bẫy `NaX + H₂SO₄ đặc` 4 ống 2×2 + cột **Thang khử Sulfur** (`self-start lg:sticky lg:top-4`); (3) Thang độ bền `H–X` & tính acid `HF < HCl < HBr < HI` + ăn mòn thủy tinh `SiO₂`. | Giữ nguyên 12 bài ống nghiệm nhận biết cũ (`lab_10_1..12`) ở tab mặc định của `LabGame.jsx`. |
+
+### 8.2. Luật khóa cứng Sư phạm & Đồ họa (Bắt buộc cho mọi AI tiếp theo)
+
+1. **Bất khả xâm phạm kiến trúc:**
+   - **KHÔNG** sửa `vite.config.js`, **KHÔNG** xóa hoặc đổi ID của 16 trò chơi gốc, **KHÔNG** phá vỡ singleton `AudioContext`, timer `Date.now()`, guard `scoredIds` hay `ErrorBoundary`.
+2. **Chuẩn ký hiệu & Thuật ngữ:**
+   - **100% Unicode, 0% LaTeX** (`H₂O`, `C₂H₅OH`, `δ⁺`, `δ⁻`, `Δχ`, `Δ_rH°₂₉₈`, `E_b`, `E_a`, `σ`, `π`, `···`, `°C`).
+   - Thống nhất cụm **`KHÔNG phân cực`** / **`Phân cực`** (không viết tắt `Không cực`, `Cực`).
+   - **0% ký hiệu `(+I)`, `(-I)`, `(-C)`** trong mọi dữ liệu/UI hiển thị Hóa 10.
+3. **Quy ước màu & Đường nét thống nhất toàn dự án (đặc biệt Mục 6):**
+   - **Liên kết Hydrogen (`···`):** luôn dùng nét đứt đậm màu **Đỏ (`#DC2626`, `strokeWidth: 4`–`4.5`)**. Ngoại lệ duy nhất: bẫy `Cl···H` bị gạch chéo đỏ (KHÔNG tạo LK Hydrogen) phải giữ màu xám nhạt **`#CBD5E1`**.
+   - **Tương tác van der Waals (`~~~` / nét đứt):** luôn dùng nét mảnh màu **Xanh dương (`#2563EB`, `strokeWidth: 2`)**. Chỉ áp dụng cho đường biểu diễn lực tương tác vdW, không đổi nhầm viền khung hay vỏ nguyên tử.
+   - **Màu thương hiệu:** Navy `#1B263B`, Orange `#E84A27`.
+4. **Chuẩn chống tràn/đè chữ SVG & Bố cục Responsive:**
+   - Mọi tiêu đề dài, thẻ kết luận hoặc ghi chú dưới sơ đồ phải đặt bằng **thẻ pill/div HTML tự co giãn bên ngoài `<svg>`** (tuyệt đối không nhét chữ dài vào `<rect>` cố định chiều rộng trong SVG như đã dọn ở `EthanolWaterPairSvg` và `PhaseBreakDiagram`).
+   - Mọi lưới thẻ dùng responsive grid (`min-w-0`, `box-border`, `flex-wrap`); nét liên kết SVG tự rút gọn 2 đầu tới mép vòng tròn nguyên tử.
+5. **Thứ tự chuẩn thống nhất 4 kiểu LK Hydrogen trong dung dịch `C₂H₅OH + H₂O`:**
+   1. **Bền nhất (`best`):** `O(ethanol) ··· H(nước)` (`δ⁻` lớn nhất ↔ `δ⁺` lớn nhất).
+   2. **Bền nhì (`ww`):** `O(nước) ··· H(nước)` (mạng 4 LK H bền).
+   3. **Trung bình yếu (`cc`):** `O(ethanol) ··· H(ethanol)` (`δ⁻` lớn ↔ `δ⁺` nhỏ, cản trở không gian gốc `–C₂H₅`).
+   4. **Kém bền nhất (`weakest` / `aw`):** `O(nước) ··· H(ethanol)` (`δ⁻` vừa ↔ `δ⁺` nhỏ nhất → lực hút tĩnh điện yếu nhất).
+
+### 8.3. Danh sách file tinh chỉnh đợt chốt bàn giao v5.0
+
+- **Mục 6 (Đồng bộ màu, dọn SVG & thống nhất 4 kiểu `C₂H₅OH + H₂O`):** `src/components/games/IntermolecularTheorySvgs.jsx`, `src/components/games/IntermolecularGame.jsx`, `src/components/games/BondComparisonPanel.jsx`, `src/components/shared/PhaseBreakDiagram.jsx`, `src/data/intermolecularData.js`, `src/data/bondComparisonData.js`.
+- **Ch. 5 & Ch. 7 (Tinh chỉnh bố cục):** `src/components/games/EnthalpyInteractivePanel.jsx`, `src/components/games/HalogenInteractiveLabPanel.jsx`.
+- **Kiểm thử & Tài liệu:** `src/__tests__/intermolecularGame.test.js`, `PROJECT_ARCHITECTURE_AND_UI_SPEC.md`.

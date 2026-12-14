@@ -348,7 +348,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       expect(h).not.toMatch(LATEX_RE);
     }
 
-    // 4. Mở rộng Thẻ 4: 4 kiểu C₂H₅OH + H₂O kèm CTCT SVG từng cặp, giải thích đẩy e (+I), mở rộng NH₃ + H₂O & nút mở nhanh sang Tab 3 Module 5
+    // 4. Mở rộng Thẻ 4: 4 kiểu C₂H₅OH + H₂O kèm CTCT SVG từng cặp, giải thích đẩy e, mở rộng NH₃ + H₂O & nút mở nhanh sang Tab 3 Module 5
     const compactWithJumpHtml = renderToStaticMarkup(
       React.createElement(IntermolecularTheoryPanel, {
         onStartPractice: () => {},
@@ -422,10 +422,10 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(evaluateIntermolecularAnswer(saAcetic, '3').ok).toBe(true);
     expect(evaluateIntermolecularAnswer(saAcetic, '4').ok).toBe(false);
 
-    // Dạng A: 4 kiểu LK H trong C₂H₅OH + H₂O (Bền nhất: O(ethanol)···H(nước), Kém bền nhất: O(ethanol)···H(ethanol)) & NH₃ + H₂O
+    // Dạng A: 4 kiểu LK H trong C₂H₅OH + H₂O (Bền nhất: O(ethanol)···H(nước), Kém bền nhất: O(nước)···H(ethanol)) & NH₃ + H₂O
     const mcEtoh = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_05');
     expect(mcEtoh.options[0]).toContain('O(ethanol)···H(nước)');
-    expect(mcEtoh.options[0]).toContain('O(ethanol)···H(ethanol)');
+    expect(mcEtoh.options[0]).toContain('O(nước)···H(ethanol)');
 
     const mcNh3 = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_19');
     expect(mcNh3).toBeDefined();
@@ -461,5 +461,53 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     const mcIodine = DATA_INTERMOLECULAR.find((x) => x.id === 'inter_mc_20');
     expect(mcIodine).toBeDefined();
     expect(mcIodine.options[0]).toContain('CCl₄');
+  });
+
+  it('đồng bộ màu nét LK Hydrogen (#DC2626) & vdW (#2563EB), giữ nguyên thứ tự 4 kiểu C₂H₅OH + H₂O và 0% (+I) ở Hóa 10', () => {
+    const htmlBase = renderToStaticMarkup(
+      React.createElement(IntermolecularTheoryPanel, {
+        onStartPractice: () => {},
+        soundEnabled: false,
+        initialExpanded: {
+          condTrap: true,
+          exampleId: 'glycol',
+          ethanolPairId: 'cc',
+          vdwTabId: 'vdw_area',
+        },
+      }),
+    );
+
+    // 0% ký hiệu (+I) / +I trong nội dung hiển thị Lý thuyết & Bộ câu hỏi
+    expect(htmlBase).not.toMatch(/\(\+I\)|\+I\b/);
+    expect(JSON.stringify(DATA_INTERMOLECULAR)).not.toMatch(/\(\+I\)|\+I\b/);
+
+    // Thứ tự nút 4 kiểu C₂H₅OH + H₂O: best → ww → cc → weakest
+    const idxBest = htmlBase.indexOf('data-testid="chip-ethanol-pair-best"');
+    const idxWw = htmlBase.indexOf('data-testid="chip-ethanol-pair-ww"');
+    const idxCc = htmlBase.indexOf('data-testid="chip-ethanol-pair-cc"');
+    const idxWeakest = htmlBase.indexOf('data-testid="chip-ethanol-pair-weakest"');
+    expect(idxBest).toBeGreaterThan(-1);
+    expect(idxBest).toBeLessThan(idxWw);
+    expect(idxWw).toBeLessThan(idxCc);
+    expect(idxCc).toBeLessThan(idxWeakest);
+
+    // Tiêu đề HTML pill nằm ngoài <svg> (chống tràn <rect> cố định)
+    expect(htmlBase).toContain('data-testid="pill-c2h5oh-pair-cc"');
+    expect(htmlBase).toContain('Trung bình yếu: O(ethanol) ··· H(ethanol)');
+
+    const htmlWeakest = renderToStaticMarkup(
+      React.createElement(IntermolecularTheoryPanel, {
+        onStartPractice: () => {},
+        soundEnabled: false,
+        initialExpanded: { ethanolPairId: 'weakest' },
+      }),
+    );
+    expect(htmlWeakest).toContain('data-testid="pill-c2h5oh-pair-weakest"');
+    expect(htmlWeakest).toContain('Kém bền nhất: O(nước, δ⁻ vừa) ··· H(ethanol, δ⁺ nhỏ nhất)');
+
+    // Đồng bộ màu: LK Hydrogen đỏ đậm (#DC2626), bẫy Cl···H giữ xám (#CBD5E1), vdW xanh dương mảnh (#2563EB)
+    expect(htmlBase).toContain('stroke="#DC2626"');
+    expect(htmlBase).toContain('stroke="#CBD5E1"');
+    expect(htmlBase).toContain('stroke="#2563EB"');
   });
 });

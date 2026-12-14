@@ -812,7 +812,7 @@ export default function HalogenInteractiveLabPanel({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               {/* 4 ống nghiệm xếp vuông vắn 2×2 */}
               <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {NAX_H2SO4_TUBES.map((tube) => {
@@ -890,7 +890,7 @@ export default function HalogenInteractiveLabPanel({
 
               {/* Thang bậc oxi hóa của Sulfur (+6 → +4 → 0 → -2) */}
               <div
-                className="lg:col-span-4 rounded-2xl bg-[#1B263B] text-white p-4 flex flex-col justify-between gap-3 min-w-0 box-border"
+                className="lg:col-span-4 self-start lg:sticky lg:top-4 rounded-2xl bg-[#1B263B] text-white p-4 flex flex-col gap-3 min-w-0 box-border"
                 data-testid="ch7-sulfur-ladder"
               >
                 <div className="space-y-0.5">

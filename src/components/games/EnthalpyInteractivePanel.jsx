@@ -507,8 +507,8 @@ export default function EnthalpyInteractivePanel({
                     : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="text-xs font-bold truncate">{rxn.shortLabel}</span>
+                <div className="flex flex-wrap items-start justify-between gap-1.5 mb-1.5">
+                  <span className="text-xs font-bold leading-snug">{rxn.shortLabel}</span>
                   <span
                     className={`px-1.5 py-0.5 rounded text-[11px] font-semibold shrink-0 ${
                       active

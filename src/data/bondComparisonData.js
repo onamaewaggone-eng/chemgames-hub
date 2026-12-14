@@ -797,8 +797,8 @@ export const PRACTICE_QUESTIONS = [
     evidence: [
       { formula: '5 H gắn vào C', M: 'Nhóm C₂H₅–', value: 'Không tạo LK H', force: 'Liên kết C–H kém phân cực (Δχ = 0,35) → H không linh động' },
       { formula: '1 H gắn vào O', M: 'Nhóm –OH', value: 'Tạo LK H', force: 'Liên kết O–H phân cực mạnh → H linh động' },
-      { formula: 'H(H₂O) ··· O(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Bền nhất', force: 'C₂H₅– đẩy e (+I) làm O(ethanol) giàu δ⁻ hơn, H(nước) phân cực δ⁺ mạnh hơn' },
-      { formula: 'O(C₂H₅OH) ··· H(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Kém bền nhất', force: 'H(ethanol) kém linh động hơn H(nước) và gốc C₂H₅– cồng kềnh gây cản trở không gian' },
+      { formula: 'H(H₂O) ··· O(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Bền nhất', force: 'C₂H₅– đẩy electron làm O(ethanol) giàu δ⁻ hơn, H(nước) phân cực δ⁺ mạnh hơn' },
+      { formula: 'O(H₂O) ··· H(C₂H₅OH)', M: 'Dung dịch cồn', value: 'Kém bền nhất', force: 'O(nước) chỉ mang δ⁻ vừa ghép với H(ethanol) có δ⁺ nhỏ nhất → lực hút tĩnh điện yếu nhất' },
     ],
     stepByStepHint: [
       'Trong CH₃–CH₂–O–H chỉ có duy nhất 1 nguyên tử H gắn vào O; 5 nguyên tử H còn lại gắn vào C.',
@@ -1487,7 +1487,7 @@ export const SOLUTION_4TYPES_HBOND_DATA = {
       svgPairId: 'best',
       deltaSummary: 'δ⁻ lớn nhất (O ethanol) ↔ δ⁺ lớn nhất (H nước)',
       explanation:
-        'Gốc C₂H₅– đẩy electron (+I) làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của H₂O phân cực dương (δ⁺) mạnh hơn H của ethanol → lực hút tĩnh điện mạnh nhất!',
+        'Gốc C₂H₅– đẩy electron làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của H₂O phân cực dương (δ⁺) mạnh hơn H của ethanol → lực hút tĩnh điện mạnh nhất!',
     },
     {
       id: 'ww',
@@ -1505,7 +1505,7 @@ export const SOLUTION_4TYPES_HBOND_DATA = {
       svgPairId: 'cc',
       deltaSummary: 'δ⁻ lớn (O ethanol) ↔ δ⁺ nhỏ (H ethanol), có cản trở không gian gốc -C₂H₅.',
       explanation:
-        'Gốc -C₂H₅ đẩy electron (+I) làm nguyên tử O của ethanol mang δ⁻ lớn (giàu electron hơn O nước), giúp bù đắp phần nào cho nguyên tử H(ethanol) có δ⁺ nhỏ; tuy nhiên hai gốc -C₂H₅ cồng kềnh gây cản trở không gian nên liên kết đạt mức trung bình yếu.',
+        'Gốc -C₂H₅ đẩy electron làm nguyên tử O của ethanol mang δ⁻ lớn (giàu electron hơn O nước), giúp bù đắp phần nào cho nguyên tử H(ethanol) có δ⁺ nhỏ; tuy nhiên hai gốc -C₂H₅ cồng kềnh gây cản trở không gian nên liên kết đạt mức trung bình yếu.',
     },
     {
       id: 'aw',
@@ -1514,7 +1514,7 @@ export const SOLUTION_4TYPES_HBOND_DATA = {
       svgPairId: 'weakest',
       deltaSummary: 'δ⁻ vừa (O nước) ↔ δ⁺ nhỏ nhất (H ethanol) → lực hút tĩnh điện yếu nhất.',
       explanation:
-        'Nguyên tử O của nước chỉ mang δ⁻ vừa (không được đẩy electron +I như O ethanol), trong khi nguyên tử H của nhóm –OH ethanol bị gốc -C₂H₅ đẩy electron (+I) làm độ phân cực dương δ⁺ giảm xuống nhỏ nhất → lực hút tĩnh điện yếu nhất.',
+        'Nguyên tử O của nước chỉ mang δ⁻ vừa (không được đẩy electron như O ethanol), trong khi nguyên tử H của nhóm –OH ethanol bị gốc -C₂H₅ đẩy electron làm độ phân cực dương δ⁺ giảm xuống nhỏ nhất → lực hút tĩnh điện yếu nhất.',
     },
   ],
   ammoniaNote:

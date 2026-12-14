@@ -624,18 +624,18 @@ export const DATA_INTERMOLECULAR = [
     title: '4 kiểu LK Hydrogen trong dung dịch Ethanol (C₂H₅OH / H₂O)',
     question: 'Trong dung dịch rượu ethylic (hỗn hợp C₂H₅OH và H₂O), tồn tại đồng thời 4 kiểu liên kết hydrogen. Kiểu nào BỀN NHẤT và kiểu nào KÉM BỀN NHẤT?',
     options: [
-      'Bền nhất: O(ethanol)···H(nước); Kém bền nhất: O(ethanol)···H(ethanol)',
+      'Bền nhất: O(ethanol)···H(nước); Kém bền nhất: O(nước)···H(ethanol)',
       'Bền nhất: O(ethanol)···H(ethanol); Kém bền nhất: O(nước)···H(nước)',
       'Bền nhất: O(nước)···H(ethanol); Kém bền nhất: O(ethanol)···H(nước)',
       'Cả 4 kiểu có độ bền hoàn toàn bằng nhau vì đều là liên kết O···H',
     ],
     ans: 0,
     stepByStepHint: [
-      'Gốc C₂H₅– đẩy electron (+I) làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của nước phân cực dương (δ⁺) mạnh hơn H của ethanol ⇒ O(ethanol)···H(nước) bền nhất.',
-      'Ở chiều O(ethanol)···H(ethanol), H của nhóm –OH trong ethanol kém linh động hơn H của nước và hai gốc C₂H₅– cồng kềnh gây cản trở không gian mạnh ⇒ kém bền nhất.',
+      'Gốc C₂H₅– đẩy electron làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của nước phân cực dương (δ⁺) mạnh hơn H của ethanol ⇒ O(ethanol)···H(nước) bền nhất.',
+      'Ngược lại, ở O(nước)···H(ethanol), O của nước chỉ mang δ⁻ vừa còn H của nhóm –OH ethanol bị gốc C₂H₅– đẩy electron làm δ⁺ giảm xuống nhỏ nhất ⇒ lực hút tĩnh điện yếu nhất (kém bền nhất; còn O(ethanol)···H(ethanol) đạt mức trung bình yếu).',
     ],
-    coreExplanation: 'Trong dung dịch C₂H₅OH + H₂O có 4 kiểu (2 cùng loại + 2 khác loại): O(ethanol)···H(nước) bền nhất nhờ ghép δ⁻ lớn nhất với δ⁺ lớn nhất; còn O(ethanol)···H(ethanol) kém bền nhất do H của ethanol kém linh động hơn H của nước và gốc C₂H₅– cồng kềnh gây cản trở không gian.',
-    misconception: 'Cho rằng O(nước)···H(nước) bền nhất hoặc bỏ qua sự cản trở không gian của gốc C₂H₅– trong O(ethanol)···H(ethanol).',
+    coreExplanation: 'Trong dung dịch C₂H₅OH + H₂O có 4 kiểu (2 cùng loại + 2 khác loại): O(ethanol)···H(nước) bền nhất nhờ ghép δ⁻ lớn nhất với δ⁺ lớn nhất; tiếp đến O(nước)···H(nước), O(ethanol)···H(ethanol) (trung bình yếu), và kém bền nhất là O(nước)···H(ethanol) do δ⁻ vừa ghép với δ⁺ nhỏ nhất.',
+    misconception: 'Cho rằng O(nước)···H(nước) bền nhất hoặc nhầm thứ tự giữa O(ethanol)···H(ethanol) với O(nước)···H(ethanol).',
   },
   {
     id: 'inter_mc_06',
@@ -1058,7 +1058,7 @@ export const DATA_INTERMOLECULAR = [
       { id: 'a', text: 'Do C₂H₅OH có khối lượng phân tử (46) lớn hơn H₂O (18) nên khi đun nóng, hơi nước bay ra trước hơi C₂H₅OH.', isTrue: false, explain: 'Sai — C₂H₅OH sôi ở 78,3 °C < H₂O (100 °C) nên C₂H₅OH hóa hơi trước nước.' },
       { id: 'b', text: 'Ethanol (C₂H₅OH) tan vô hạn trong nước nhờ hình thành được liên kết hydrogen liên phân tử giữa C₂H₅OH và H₂O.', isTrue: true, explain: 'Đúng — Nhóm –OH của alcohol tương tác tốt với các phân tử H₂O.' },
       { id: 'c', text: 'Trong hỗn hợp dung dịch gồm C₂H₅OH và H₂O tồn tại tối đa 4 kiểu liên kết hydrogen khác nhau.', isTrue: true, explain: 'Đúng — Gồm 2 kiểu cùng loại [H(H₂O)···O(H₂O), H(C₂H₅OH)···O(C₂H₅OH)] và 2 kiểu khác loại [H(H₂O)···O(C₂H₅OH), H(C₂H₅OH)···O(H₂O)].' },
-      { id: 'd', text: 'Trong 4 kiểu LK hydrogen đó, kiểu O(nước)···H(cồn) bền nhất vì cồn nặng hơn nước.', isTrue: false, explain: 'Sai — Kiểu bền nhất là O(ethanol)···H(nước), còn O(ethanol)···H(ethanol) là kém bền nhất do H của nhóm –OH cồn kém linh động và gốc C₂H₅– gây cản trở không gian.' },
+      { id: 'd', text: 'Trong 4 kiểu LK hydrogen đó, kiểu O(nước)···H(cồn) bền nhất vì cồn nặng hơn nước.', isTrue: false, explain: 'Sai — Kiểu bền nhất là O(ethanol)···H(nước), còn O(nước)···H(ethanol) là kém bền nhất do O(nước) mang δ⁻ vừa ghép với H(ethanol) có δ⁺ nhỏ nhất.' },
     ],
     stepByStepHint: [
       'Nhớ thông số thực nghiệm chưng cất: ethanol bay ở 78,3 °C trước nước (100 °C).',

@@ -42,14 +42,14 @@ const PHASE_BREAK_META = {
     kind: 'hbond',
     title: 'H₂O — Tinh thể phân tử / Chất lỏng (t°nc = 0 °C · t°s = 100 °C)',
     forceLabel: 'Cắt LK Hydrogen (···) · Bảo toàn LK CHT (O–H)',
-    breakNote: 'Phân tử H₂O vẫn nguyên vẹn khi hóa hơi! Nhiệt lượng chỉ cắt đứt các nét chấm ··· Liên kết Hydrogen giữa H(δ⁺) và O(δ⁻), KHÔNG phá liên kết O–H bền bên trong.',
+    breakNote: 'Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét chấm ··· Liên kết Hydrogen. Không phá liên kết O–H bền bên trong.',
   },
   'CH₄': {
     formula: 'CH₄',
     kind: 'vdw',
     title: 'CH₄ — Tinh thể phân tử không phân cực (t°nc = −182 °C · t°s = −162 °C)',
     forceLabel: 'Cắt Tương tác van der Waals (~~~) · Bảo toàn LK CHT (C–H)',
-    breakNote: 'Phân tử CH₄ giữ nguyên cấu tạo tứ diện khi nóng chảy/sôi! Chỉ cần năng lượng rất nhỏ để cắt lực van der Waals (~~~) giữa các phân tử không phân cực.',
+    breakNote: 'Phân tử CH₄ giữ nguyên cấu tạo tứ diện khi nóng chảy/sôi! Chỉ cần năng lượng rất nhỏ để cắt lực van der Waals (~~~) gây ra bởi lưỡng cực tạm thời (δ⁺/δ⁻) giữa các phân tử không phân cực.',
   },
 };
 
@@ -119,7 +119,7 @@ function IonicBreakSvg({ meta }) {
     const cy = 108;
     return (
       <svg
-        viewBox="0 0 550 245"
+        viewBox="0 0 550 212"
         data-testid="phase-break-svg-MgF2"
         className="w-full max-w-[560px] mx-auto h-auto bg-slate-50 rounded-2xl border border-slate-200"
       >
@@ -152,10 +152,6 @@ function IonicBreakSvg({ meta }) {
         {/* Đặt 1 nhãn ở trên nét trái và 1 nhãn ở dưới nét phải, thoáng hoàn toàn khỏi r = 72 pm */}
         <ScissorCutBadge x={(leftX + centerX) / 2 + 3} y={cy} offsetY={-68} width={136} />
         <ScissorCutBadge x={(centerX + rightX) / 2 - 3} y={cy} label="✂️ Cắt LK ion" placement="below" offsetY={26} width={104} />
-
-        <text x="275" y="232" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
-          {formula}: Độ dày nét nối lực hút ∝ |+2 × −1| = 2 · Tỉ lệ 1 : 2 nhiều F⁻ gây đẩy nhẹ → t°nc = 1263 °C
-        </text>
       </svg>
     );
   }
@@ -176,7 +172,7 @@ function IonicBreakSvg({ meta }) {
 
   return (
     <svg
-      viewBox="0 0 550 235"
+      viewBox="0 0 550 202"
       data-testid={`phase-break-svg-${formula}`}
       className="w-full max-w-[560px] mx-auto h-auto bg-slate-50 rounded-2xl border border-slate-200"
     >
@@ -209,10 +205,6 @@ function IonicBreakSvg({ meta }) {
       <text x={(col1 + col2) / 2} y={row2 + 32} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#C2410C">
         ✂️ Cắt lực hút ion
       </text>
-
-      <text x="275" y="220" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
-        {formula}: Độ dày nét nối lực hút ∝ |q₁·q₂| = {qVal} · Nhiệt độ cắt trực tiếp lưới tinh thể ion
-      </text>
     </svg>
   );
 }
@@ -221,7 +213,7 @@ function WaterBreakSvg() {
   // 3 phân tử H–O–H (O–H nét liền 🔒 Không bị đứt) nối nhau bằng nét chấm ··· kèm nhãn δ⁺ / δ⁻ (✂️ Đứt khi nóng chảy/sôi)
   return (
     <svg
-      viewBox="0 0 550 242"
+      viewBox="0 0 550 188"
       data-testid="phase-break-svg-H2O"
       className="w-full max-w-[560px] mx-auto h-auto bg-sky-50/50 rounded-2xl border border-sky-200"
     >
@@ -240,14 +232,14 @@ function WaterBreakSvg() {
       <text x="67" y="55" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#047857">🔒 O–H Không bị đứt</text>
 
       {/* Nét chấm ··· LK Hydrogen giữa PT 1 và PT 2 */}
-      <line x1="138" y1="96" x2="250" y2="96" stroke="#0284C7" strokeWidth="3.8" strokeDasharray="3 6" strokeLinecap="round" />
+      <line x1="138" y1="96" x2="250" y2="96" stroke="#DC2626" strokeWidth="4.5" strokeDasharray="3 6" strokeLinecap="round" />
       <ScissorCutBadge x={194} y={96} label="✂️ Đứt khi nóng chảy/sôi" offsetY={-48} width={136} />
       {/* Nhãn δ⁺ cạnh H và δ⁻ cạnh O ở 2 đầu nét chấm ··· 1 */}
       <rect x="135" y="106" width="22" height="15" rx="7.5" fill="#EFF6FF" stroke="#0284C7" strokeWidth="1" />
       <text x="146" y="117" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0369A1">δ⁺</text>
       <rect x="227" y="106" width="22" height="15" rx="7.5" fill="#FEF2F2" stroke="#DC2626" strokeWidth="1" />
       <text x="238" y="117" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">δ⁻</text>
-      <text x="184" y="140" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0369A1">Nét chấm ··· (LK Hydrogen)</text>
+      <text x="184" y="140" textAnchor="middle" fontSize="10" fontWeight="800" fill="#B91C1C">Nét chấm ··· (LK Hydrogen)</text>
 
       {/* Phân tử 2 (Giữa) */}
       <line x1="270" y1="96" x2="314" y2="96" stroke="#1B263B" strokeWidth="3.5" strokeLinecap="round" />
@@ -263,7 +255,7 @@ function WaterBreakSvg() {
       <text x="285" y="169" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#047857">🔒 O–H Không bị đứt</text>
 
       {/* Nét chấm ··· LK Hydrogen giữa PT 2 và PT 3 */}
-      <line x1="330" y1="96" x2="434" y2="96" stroke="#0284C7" strokeWidth="3.8" strokeDasharray="3 6" strokeLinecap="round" />
+      <line x1="330" y1="96" x2="434" y2="96" stroke="#DC2626" strokeWidth="4.5" strokeDasharray="3 6" strokeLinecap="round" />
       <ScissorCutBadge x={381} y={96} label="✂️ Cắt nét chấm ···" offsetY={-48} width={114} />
       {/* Nhãn δ⁺ cạnh H và δ⁻ cạnh O ở 2 đầu nét chấm ··· 2 */}
       <rect x="329" y="106" width="22" height="15" rx="7.5" fill="#EFF6FF" stroke="#0284C7" strokeWidth="1" />
@@ -280,11 +272,6 @@ function WaterBreakSvg() {
       <text x="494" y="70" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">H</text>
       <circle cx="494" cy="128" r="12" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
       <text x="494" y="132" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">H</text>
-
-      <rect x="10" y="198" width="530" height="30" rx="15" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.5" />
-      <text x="275" y="216.5" textAnchor="middle" fontSize="8.9" fontWeight="900" fill="#0369A1">
-        Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét chấm ··· Liên kết Hydrogen.
-      </text>
     </svg>
   );
 }
@@ -317,7 +304,7 @@ function MethaneBreakSvg() {
 
   return (
     <svg
-      viewBox="0 0 550 242"
+      viewBox="0 0 550 190"
       data-testid="phase-break-svg-CH4"
       className="w-full max-w-[560px] mx-auto h-auto bg-slate-50 rounded-2xl border border-slate-200"
     >
@@ -334,11 +321,11 @@ function MethaneBreakSvg() {
       <path
         d="M 185 102 Q 198 88 211 102 T 237 102 T 263 102 T 289 102 T 315 102 T 341 102 T 365 102"
         fill="none"
-        stroke="#94A3B8"
-        strokeWidth="3"
+        stroke="#2563EB"
+        strokeWidth="2"
         strokeDasharray="6 3"
       />
-      <text x="275" y="138" textAnchor="middle" fontSize="10" fontWeight="800" fill="#64748B">
+      <text x="275" y="138" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2563EB">
         ~~~ Tương tác van der Waals (rất yếu)
       </text>
       <text x="275" y="153" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#475569">
@@ -346,11 +333,6 @@ function MethaneBreakSvg() {
       </text>
 
       <ScissorCutBadge x={275} y={102} label="✂️ Đứt khi nóng chảy/sôi" offsetY={-42} />
-
-      <rect x="65" y="198" width="420" height="28" rx="14" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
-      <text x="275" y="216" textAnchor="middle" fontSize="11.2" fontWeight="900" fill="#334155">
-        Chỉ cắt lực van der Waals rất yếu (t°nc = −182 °C, t°s = −162 °C) · Phân tử CH₄ vẫn nguyên vẹn!
-      </text>
     </svg>
   );
 }

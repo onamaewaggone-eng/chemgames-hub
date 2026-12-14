@@ -230,7 +230,7 @@ const HYDROGEN_STRUCTURE_EXAMPLES = [
     id: 'glycol',
     chipLabel: 'Ethylene glycol HO–CH₂–CH₂–OH (197 °C)',
     kindLabel: 'Nội phân tử + Liên phân tử',
-    summary: '2 nhóm –OH gập tạo cầu O–H···O bên trong 1 phân tử, đồng thời tạo nhiều cầu liên phân tử với H₂O → tan vô hạn, t°s = 197 °C.',
+    summary: '2 nhóm –OH khép vòng tạo cầu nội phân tử O–H···O ngay bên trong 1 phân tử HO–CH₂–CH₂–OH, đồng thời vẫn tạo nhiều cầu liên phân tử với nhau và với H₂O → tan vô hạn, t°s = 197 °C.',
   },
   {
     id: 'dna',
@@ -246,7 +246,7 @@ const ETHANOL_WATER_PAIRS = [
     chipLabel: '✓ Bền nhất: O(ethanol)···H(nước)',
     cls: 'bg-emerald-50 border-emerald-300 text-emerald-900',
     activeCls: 'ring-2 ring-emerald-600 bg-emerald-100',
-    explain: 'Ghép đầu âm giàu electron nhất O(ethanol, δ⁻ lớn do gốc –C₂H₅ đẩy electron +I về phía O) với đầu dương mạnh nhất H(nước, δ⁺ lớn) → lực hút tĩnh điện bền nhất.',
+    explain: 'Ghép đầu âm giàu electron nhất O(ethanol, δ⁻ lớn do gốc –C₂H₅ đẩy electron về phía O) với đầu dương mạnh nhất H(nước, δ⁺ lớn) → lực hút tĩnh điện bền nhất.',
   },
   {
     id: 'ww',
@@ -256,18 +256,18 @@ const ETHANOL_WATER_PAIRS = [
     explain: 'Không bị cản trở không gian và tạo mạng 3 chiều tới 4 liên kết hydrogen quanh mỗi phân tử → đẩy t°s(H₂O) = 100 °C > t°s(C₂H₅OH) = 78,3 °C (dù M = 18 < 46).',
   },
   {
-    id: 'weakest',
-    chipLabel: '• Trung bình yếu: O(nước)···H(ethanol)',
-    cls: 'bg-white border-indigo-200 text-indigo-950',
-    activeCls: 'ring-2 ring-[#1B263B] bg-violet-50',
-    explain: 'Gốc –C₂H₅ đẩy electron (+I) làm H trên nhóm –OH của ethanol kém phân cực (δ⁺ nhỏ) nên hút O(nước, δ⁻ vừa) yếu hơn chiều ngược lại.',
+    id: 'cc',
+    chipLabel: '• Trung bình yếu: O(ethanol)···H(ethanol)',
+    cls: 'bg-amber-50 border-amber-300 text-amber-950',
+    activeCls: 'ring-2 ring-amber-500 bg-amber-100',
+    explain: 'Gốc –C₂H₅ đẩy electron làm O(ethanol) mang δ⁻ lớn bù đắp phần nào cho H(ethanol, δ⁺ nhỏ), nhưng hai gốc –C₂H₅ cồng kềnh ở cả hai đầu gây cản trở không gian → đạt mức trung bình yếu (khi chưng cất rượu, cồn bay hơi trước ở 78,3 °C).',
   },
   {
-    id: 'cc',
-    chipLabel: '✕ Kém bền nhất: O(ethanol)···H(ethanol)',
+    id: 'weakest',
+    chipLabel: '✕ Kém bền nhất: O(nước)···H(ethanol)',
     cls: 'bg-rose-50 border-rose-300 text-rose-900',
     activeCls: 'ring-2 ring-rose-600 bg-rose-100',
-    explain: 'Nguyên tử H của nhóm –OH trong ethanol kém linh động hơn H của nước, đồng thời hai gốc –C₂H₅ cồng kềnh ở cả hai đầu gây cản trở không gian mạnh → kém bền nhất (khi chưng cất rượu, cồn bay hơi trước ở 78,3 °C).',
+    explain: 'Nguyên tử O của nước chỉ mang δ⁻ vừa (không được gốc đẩy electron như O ethanol), trong khi gốc –C₂H₅ đẩy electron làm H trên nhóm –OH của ethanol có δ⁺ nhỏ nhất → lực hút tĩnh điện yếu nhất.',
   },
 ];
 
@@ -505,7 +505,7 @@ export function IntermolecularTheoryPanel({
                 Thẻ 4: 4 kiểu liên kết hydrogen trong dung dịch (C₂H₅OH + H₂O)
               </div>
               <div className="text-[11px] font-bold text-indigo-700">
-                Bấm chọn từng kiểu để xem CTCT chiều đẩy electron (+I), điện tích δ⁺/δ⁻ &amp; cản trở không gian ▾
+                Bấm chọn từng kiểu để xem CTCT chiều đẩy electron, điện tích δ⁺/δ⁻ &amp; cản trở không gian ▾
               </div>
             </div>
             {onOpenHBondModel && (
@@ -550,7 +550,7 @@ export function IntermolecularTheoryPanel({
               <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
                 <div className="font-black text-indigo-950">💡 Giải thích bản chất điện tích δ⁺/δ⁻ &amp; mở rộng sang dung dịch NH₃ + H₂O:</div>
                 <div>
-                  • <b>Dung dịch C₂H₅OH + H₂O:</b> Gốc <b>–C₂H₅</b> đẩy electron (+I) làm nguyên tử O của ethanol giàu mật độ electron (<b>δ⁻ lớn hơn O nước</b>), còn H của –OH kém phân cực dương hơn H của nước ⇒ <b>Bền nhất</b>: <b>H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)</b>; <b>Kém bền nhất</b>: <b>O(ethanol)···H(ethanol)</b> do H(cồn) kém linh động và gốc –C₂H₅ cồng kềnh gây cản trở không gian.
+                  • <b>Dung dịch C₂H₅OH + H₂O:</b> Gốc <b>–C₂H₅</b> đẩy electron làm nguyên tử O của ethanol giàu mật độ electron (<b>δ⁻ lớn hơn O nước</b>), còn H của –OH kém phân cực dương hơn H của nước ⇒ <b>Bền nhất</b>: <b>H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)</b>; <b>Trung bình yếu</b>: <b>O(ethanol)···H(ethanol)</b> (cản trở không gian gốc –C₂H₅); <b>Kém bền nhất</b>: <b>O(nước)···H(ethanol)</b> (O nước δ⁻ vừa ghép với H ethanol δ⁺ nhỏ nhất).
                 </div>
                 <div>
                   • <b>Mở rộng dung dịch NH₃ + H₂O:</b> Tồn tại đủ 4 kiểu liên kết hydrogen, trong đó <b>Bền nhất là O–H(nước) ··· N(NH₃)</b> vì liên kết O–H phân cực δ⁺ mạnh hơn N–H và cặp e riêng trên N cho mật độ âm tập trung mạnh.

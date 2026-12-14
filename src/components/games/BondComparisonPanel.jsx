@@ -367,9 +367,9 @@ export default function BondComparisonPanel({
                 <text x="108" y="66" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
                 <text x="108" y="46" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#2563EB">δ+</text>
 
-                <line x1="122" y1="62" x2="188" y2="62" stroke="#0284C7" strokeWidth="3.5" strokeDasharray="5 5" />
-                <text x="155" y="48" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0284C7">LK Hydrogen</text>
-                <text x="155" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="#0369A1">Hút tĩnh điện yếu</text>
+                <line x1="122" y1="62" x2="188" y2="62" stroke="#DC2626" strokeWidth="4.5" strokeDasharray="5 5" />
+                <text x="155" y="48" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">LK Hydrogen</text>
+                <text x="155" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="#B91C1C">Hút tĩnh điện yếu</text>
 
                 <line x1="210" y1="62" x2="245" y2="38" stroke="#1B263B" strokeWidth="3" />
                 <line x1="210" y1="62" x2="250" y2="82" stroke="#1B263B" strokeWidth="3" />
@@ -400,8 +400,8 @@ export default function BondComparisonPanel({
                 <text x="106" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">δ−</text>
                 <text x="82" y="100" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">Lưỡng cực tạm thời</text>
 
-                <line x1="132" y1="58" x2="188" y2="58" stroke="#64748B" strokeWidth="2.5" strokeDasharray="3 4" />
-                <text x="160" y="46" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#475569">Lực vdW</text>
+                <line x1="132" y1="58" x2="188" y2="58" stroke="#2563EB" strokeWidth="2" strokeDasharray="3 4" />
+                <text x="160" y="46" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#2563EB">Lực vdW</text>
 
                 <ellipse cx="238" cy="58" rx="46" ry="26" fill="#E0E7FF" stroke="#6366F1" strokeWidth="2" />
                 <text x="214" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#2563EB">δ+</text>
@@ -485,7 +485,8 @@ export default function BondComparisonPanel({
               SOLUTION_4TYPES_HBOND_DATA.pairs[0];
             const accIsEthanol = activePair.id === 'best' || activePair.id === 'cc';
             const donIsEthanol = activePair.id === 'aw' || activePair.id === 'cc';
-            const strokeDot =
+            const strokeDot = '#DC2626'; // LK Hydrogen luôn đỏ đậm
+            const tierColor =
               activePair.id === 'best'
                 ? '#059669'
                 : activePair.id === 'aw'
@@ -559,7 +560,7 @@ export default function BondComparisonPanel({
                   })}
                 </div>
 
-                {/* Sơ đồ SVG phân tích hiệu ứng đẩy electron (+I), δ⁻/δ⁺ và cản trở không gian */}
+                {/* Sơ đồ SVG phân tích hiệu ứng đẩy electron, δ⁻/δ⁺ và cản trở không gian */}
                 <div className="bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
                   <svg
                     viewBox="0 0 500 132"
@@ -573,7 +574,7 @@ export default function BondComparisonPanel({
                         <text x="46" y="72" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">C₂H₅–</text>
                         <line x1="78" y1="68" x2="116" y2="68" stroke="#D97706" strokeWidth="2.8" />
                         <polygon points="114,63 124,68 114,73" fill="#D97706" />
-                        <text x="99" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e (+I)</text>
+                        <text x="99" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
                         <line x1="142" y1="82" x2="142" y2="108" stroke="#1B263B" strokeWidth="2.4" />
                         <text x="142" y="121" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#334155">H</text>
                       </g>
@@ -607,12 +608,12 @@ export default function BondComparisonPanel({
                       x2="286"
                       y2="68"
                       stroke={strokeDot}
-                      strokeWidth="4"
+                      strokeWidth="4.5"
                       strokeDasharray="2 7"
                       strokeLinecap="round"
                     />
-                    <rect x="115" y="10" width="270" height="20" rx="10" fill="#F8FAFC" stroke={strokeDot} strokeWidth="1.4" />
-                    <text x="250" y="23.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={strokeDot}>
+                    <rect x="115" y="10" width="270" height="20" rx="10" fill="#F8FAFC" stroke={tierColor} strokeWidth="1.4" />
+                    <text x="250" y="23.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={tierColor}>
                       {activePair.rankTag}: {activePair.formula}
                     </text>
                     {activePair.id === 'cc' && (
@@ -647,7 +648,7 @@ export default function BondComparisonPanel({
                       <g>
                         <line x1="424" y1="68" x2="388" y2="68" stroke="#D97706" strokeWidth="2.8" />
                         <polygon points="390,63 381,68 390,73" fill="#D97706" />
-                        <text x="406" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e (+I)</text>
+                        <text x="406" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
                         <rect x="426" y="54" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
                         <text x="456" y="72" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">–C₂H₅</text>
                       </g>
