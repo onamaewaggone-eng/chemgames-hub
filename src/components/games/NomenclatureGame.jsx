@@ -761,7 +761,7 @@ export default function NomenclatureGame({
         <div className="max-w-4xl mx-auto bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-lg space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1B263B]">Game 5 – Danh pháp hóa học</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1B263B]">Danh pháp hóa học</h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
                 Học quy tắc kèm CTCT minh họa riêng cho từng lớp 8–12, nghe phát âm chuẩn rồi chuyển sang luyện tập / thi (10 phút · SGK KNTT).
               </p>
@@ -877,7 +877,7 @@ export default function NomenclatureGame({
                 <li><b>Kéo thả ghép tên:</b> bấm chọn các mảnh theo đúng thứ tự (có mảnh thừa gây nhiễu).</li>
                 <li><b>Gõ tên:</b> gõ tiếng Anh, chấp nhận cả tên thay thế IUPAC lẫn tên thường SGK.</li>
                 <li><b>Ghép cặp:</b> nối công thức với tên đúng (+10 điểm/cặp).</li>
-                <li><b>Vẽ CTCT:</b> đọc tên, vẽ công thức khung tự điền H như Game 4.</li>
+                <li><b>Vẽ CTCT:</b> đọc tên, vẽ công thức khung tự động điền H.</li>
               </ul>
 
               <div className="flex items-center gap-3 pt-1">

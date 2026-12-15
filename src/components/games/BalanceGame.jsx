@@ -19,6 +19,8 @@ import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import RedoxPracticePanel from './RedoxPracticePanel';
+import RedoxFourStepPanel from './RedoxFourStepPanel';
+import { REDOX_FOUR_STEP_DATA } from '../../data/redoxFourStepData';
 import SandboxModeBar from '../shared/SandboxModeBar';
 import { BALANCE_GRADE_PILLS, BALANCE_TYPE_PILLS } from '../../data/balancingData';
 import { sortItemsByCurriculum } from '../../data/curriculum';
@@ -87,7 +89,19 @@ export default function BalanceGame({
   allowedGrades = [8, 9, 10, 11, 12],
   gradeFilter = 'all',
   onGradeChange,
+  initialTab = 'quick',
 }) {
+  const [sectionTab, setSectionTab] = useState(
+    initialTab === 'redox4step' ? 'redox4step' : 'quick',
+  ); // 'quick' | 'redox4step'
+  const [redoxIdx, setRedoxIdx] = useState(0);
+
+  useEffect(() => {
+    if (initialTab === 'redox4step' || initialTab === 'quick') {
+      setSectionTab(initialTab);
+    }
+  }, [initialTab]);
+
   const pool = useMemo(
     () => sortItemsByCurriculum(allAllowedItems && allAllowedItems.length > 0 ? allAllowedItems : items),
     [allAllowedItems, items],
@@ -391,7 +405,9 @@ export default function BalanceGame({
     <div className="space-y-4">
       <GameHUD
         label={
-          practiceMode === 'sandbox'
+          sectionTab === 'redox4step'
+            ? 'Lớp 10 • Ch. 4: Phản ứng oxi hóa – khử • Oxi hóa – Khử'
+            : practiceMode === 'sandbox'
             ? 'Bài tập Tự do • Khử Gauss BigInt (PT Thường · Redox · PT Ion)'
             : eq
             ? `Lớp ${eq.grade} • ${eq.chapter || getChapterLabel(eq.grade, eq.chapterId)}${
@@ -400,7 +416,9 @@ export default function BalanceGame({
             : 'Cân bằng phương trình hóa học'
         }
         title={
-          practiceMode === 'sandbox'
+          sectionTab === 'redox4step'
+            ? `Bài ${redoxIdx + 1} / ${REDOX_FOUR_STEP_DATA.length} · 4 bước KNTT`
+            : practiceMode === 'sandbox'
             ? sandboxSolved.valid
               ? `PT Tự do (${sandboxSolved.reactants.length + sandboxSolved.products.length} chất)`
               : 'PT Tự do (kiểm tra cú pháp)'
@@ -409,7 +427,7 @@ export default function BalanceGame({
             : '0 PT'
         }
         subtitle={
-          practiceMode === 'sandbox'
+          sectionTab !== 'redox4step' && practiceMode === 'sandbox'
             ? 'Bỏ trống ô hệ số = 1 · Đếm nguyên tố & điện tích realtime'
             : undefined
         }
@@ -417,6 +435,17 @@ export default function BalanceGame({
         score={localScore}
         streak={globalStreak}
         selector={
+          sectionTab === 'redox4step' ? (
+            <Button
+              variant="primary"
+              size="md"
+              data-testid="balance-redox-next-btn"
+              onClick={() => setRedoxIdx((redoxIdx + 1) % REDOX_FOUR_STEP_DATA.length)}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Bài tiếp →
+            </Button>
+          ) : (
           practiceMode === 'kntt' &&
           filteredEquations.length > 0 && (
             <Button
@@ -429,9 +458,60 @@ export default function BalanceGame({
               PT tiếp
             </Button>
           )
+          )
         }
       />
 
+      {/* Thanh Sub-tab: Cân bằng nhanh (8–12) | Oxi hóa – Khử (4 bước KNTT) */}
+      <div
+        data-testid="balance-subtabs"
+        className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs"
+      >
+        <button
+          type="button"
+          data-testid="balance-subtab-quick"
+          onClick={() => {
+            setSectionTab('quick');
+            playSound('click', soundEnabled);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
+            sectionTab === 'quick'
+              ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }`}
+        >
+          ⚖ Cân bằng nhanh (8–12)
+        </button>
+        <button
+          type="button"
+          data-testid="balance-subtab-redox4step"
+          onClick={() => {
+            setSectionTab('redox4step');
+            playSound('click', soundEnabled);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
+            sectionTab === 'redox4step'
+              ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+              : 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:bg-orange-100/70'
+          }`}
+        >
+          ⚡ Oxi hóa – Khử (4 bước KNTT)
+        </button>
+      </div>
+
+      {sectionTab === 'redox4step' ? (
+        <RedoxFourStepPanel
+          onScore={(pts, ok, meta) => {
+            if (ok) setLocalScore((s) => s + pts);
+            onScore?.(pts, ok, meta);
+          }}
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          activeIndex={redoxIdx}
+          onIndexChange={setRedoxIdx}
+        />
+      ) : (
+        <>
       <SandboxModeBar
         mode={practiceMode}
         onChange={(m) => {
@@ -1050,6 +1130,8 @@ export default function BalanceGame({
               />
             </>
           )}
+        </>
+      )}
         </>
       )}
     </div>

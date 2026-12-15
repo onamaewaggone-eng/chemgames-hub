@@ -1,18 +1,20 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   RotateCcw, Trash2, Check, HelpCircle, ArrowRight, ArrowLeftRight,
-  Eye, CheckCircle2, XCircle, MousePointer2, Layers, Sparkles, Filter, Hand, Sliders, ChevronDown,
+  Eye, CheckCircle2, XCircle, MousePointer2, Layers, Sparkles, Filter, Hand, Sliders, ChevronDown, Box,
 } from '../Icons';
 import { Button, Card, Tabs } from '../shared/UiKit';
-import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import { EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
 import BondPolaritySlider from '../shared/BondPolaritySlider';
-import { useReportWorksheetItems } from '../../utils/worksheetContext';
+import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { resolveItem3DModel } from '../../utils/chem3dMapper';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisNotebookCard from './LewisNotebookCard';
 import LewisPolarityPanel from './LewisPolarityPanel';
 import HydrogenBondPanel from './HydrogenBondPanel';
+import Chem3DViewerModal from '../Chem3DViewerModal';
 import {
   useCanvasClusterTools,
   CanvasClusterSvgOverlay,
@@ -766,10 +768,10 @@ export const LEWIS_ATOM_GEOMETRY = {
   lonePairSpread: 4.0,
   singleDotRadius: 3.3,
   pairDotRadius: 3.1,
-  badgeOffsetX: 29.7,
-  badgeOffsetY: 29.7,
-  chargeBadgeRadius: 8.8,
-  fcBadgeRadius: 8.2,
+  badgeOffsetX: 31.0,
+  badgeOffsetY: 31.0,
+  chargeBadgeRadius: 13.2,
+  fcBadgeRadius: 10.4,
   quotaPillWidth: 17,
   quotaPillHeight: 13,
   quotaPillRx: 6.5,
@@ -923,6 +925,156 @@ function chooseIonicSparkLabelSide(dirX, dirY, axial, perp) {
   return scoreSide(1) >= scoreSide(-1) ? 1 : -1;
 }
 
+const LEWIS_BILINGUAL_NAMES = {
+  'NaCl': 'Sodium chloride (NaCl) — Muối ăn',
+  'H₂O': 'Water (H₂O) — Nước',
+  'CO₂': 'Carbon dioxide (CO₂)',
+  'HCl': 'Hydrogen chloride (HCl)',
+  'NH₃': 'Ammonia (NH₃)',
+  'CH₄': 'Methane (CH₄)',
+  'H₂': 'Hydrogen (H₂)',
+  'Cl₂': 'Chlorine (Cl₂)',
+  'F₂': 'Fluorine (F₂)',
+  'O₂': 'Oxygen (O₂)',
+  'N₂': 'Nitrogen (N₂)',
+  'HF': 'Hydrogen fluoride (HF)',
+  'HBr': 'Hydrogen bromide (HBr)',
+  'HI': 'Hydrogen iodide (HI)',
+  'H₂S': 'Hydrogen sulfide (H₂S)',
+  'C₂H₄': 'Ethylene / Ethene (C₂H₄)',
+  'C₂H₂': 'Acetylene / Ethyne (C₂H₂)',
+  'CCl₄': 'Carbon tetrachloride (CCl₄)',
+  'CHCl₃': 'Chloroform (CHCl₃)',
+  'SO₂': 'Sulfur dioxide (SO₂)',
+  'SO₃': 'Sulfur trioxide (SO₃)',
+  'HNO₃': 'Nitric acid (HNO₃)',
+  'H₂SO₄': 'Sulfuric acid (H₂SO₄)',
+  'H₃PO₄': 'Phosphoric acid (H₃PO₄)',
+  'CO': 'Carbon monoxide (CO)',
+  'NH₄⁺': 'Ammonium ion (NH₄⁺)',
+  'H₃O⁺': 'Hydronium ion (H₃O⁺)',
+  'NaF': 'Sodium fluoride (NaF)',
+  'KBr': 'Potassium bromide (KBr)',
+  'MgO': 'Magnesium oxide (MgO)',
+  'MgCl₂': 'Magnesium chloride (MgCl₂)',
+  'MgF₂': 'Magnesium fluoride (MgF₂)',
+  'CaF₂': 'Calcium fluoride (CaF₂)',
+  'Na₂S': 'Sodium sulfide (Na₂S)',
+  'NaOH': 'Sodium hydroxide (NaOH)',
+  'NH₄Cl': 'Ammonium chloride (NH₄Cl)',
+  'CaCO₃': 'Calcium carbonate (CaCO₃) — Đá vôi',
+  'MgSO₄': 'Magnesium sulfate (MgSO₄)',
+  'Na₂SO₄': 'Sodium sulfate (Na₂SO₄)',
+  'Na₂CO₃': 'Sodium carbonate (Na₂CO₃)',
+  'Na₃PO₄': 'Sodium phosphate (Na₃PO₄)',
+  'Mg(NO₃)₂': 'Magnesium nitrate (Mg(NO₃)₂)',
+  'Al₂(SO₄)₃': 'Aluminium sulfate (Al₂(SO₄)₃)',
+};
+
+function formatLewisBilingualLabel(mol) {
+  if (!mol) return '';
+  if (LEWIS_BILINGUAL_NAMES[mol.formula]) return LEWIS_BILINGUAL_NAMES[mol.formula];
+  return `${mol.name} (${mol.formula})`;
+}
+
+const SUB_TO_ASCII = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '⁺': '+', '⁻': '-', '−': '-' };
+function normalizeFormulaToken(str) {
+  return String(str || '')
+    .replace(/[₀-₉⁺⁻−]/g, (ch) => SUB_TO_ASCII[ch] || ch)
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+
+function resolveLewis3DDisplay(mol, matched3DModel) {
+  if (!matched3DModel) {
+    return {
+      pillText: mol?.isIonic || mol?.isSalt
+        ? 'Mô hình minh họa: Mạng tinh thể Ion (NaCl)'
+        : 'Mô hình minh họa 3D phân tử',
+      panelTitle: `Trực quan 3D cho ${formatLewisBilingualLabel(mol)}`,
+      isDirectMatch: false,
+    };
+  }
+  const molNorm = normalizeFormulaToken(mol?.formula);
+  const titleNorm = normalizeFormulaToken(matched3DModel.title);
+  const modelFormulaNorm = normalizeFormulaToken(matched3DModel.formula);
+  const isDirectMatch = Boolean(
+    molNorm &&
+      (titleNorm.includes(`(${molNorm})`) ||
+        modelFormulaNorm === molNorm ||
+        modelFormulaNorm.startsWith(`${molNorm}(`) ||
+        modelFormulaNorm.startsWith(`${molNorm} `) ||
+        titleNorm.endsWith(molNorm)),
+  );
+
+  if (isDirectMatch) {
+    return {
+      pillText: matched3DModel.title,
+      panelTitle: matched3DModel.title,
+      isDirectMatch: true,
+    };
+  }
+  if (mol?.isIonic || mol?.isSalt || mol?.bondGroup === 'ionic') {
+    return {
+      pillText: 'Mô hình minh họa: Mạng tinh thể Ion (NaCl)',
+      panelTitle: 'Mô hình minh họa: Mạng tinh thể Ion (NaCl)',
+      isDirectMatch: false,
+    };
+  }
+  return {
+    pillText: `Mô hình minh họa 3D: ${matched3DModel.title}`,
+    panelTitle: `Mô hình minh họa 3D: ${matched3DModel.title}`,
+    isDirectMatch: false,
+  };
+}
+
+const DISPLAY_CHARGE_MAP = {
+  '+1': '+',
+  '+2': '2+',
+  '+3': '3+',
+  '-1': '–',
+  '-2': '2–',
+  '-3': '3–',
+};
+
+function formatDisplayCharge(chargeVal) {
+  if (!chargeVal) return '';
+  return DISPLAY_CHARGE_MAP[chargeVal] || String(chargeVal).replace('-', '–');
+}
+
+function extractNetIonCharge(molObj) {
+  if (!molObj) return '';
+  if (typeof molObj.charge === 'number' && molObj.charge !== 0) {
+    return molObj.charge > 0 ? `+${molObj.charge}` : `${molObj.charge}`;
+  }
+  const f = String(molObj.formula || '').trim();
+  const m = f.match(/([²³23])?([⁺⁻+-])$/);
+  if (!m) return '';
+  const magMap = { '²': '2', '³': '3', '2': '2', '3': '3' };
+  const mag = m[1] ? magMap[m[1]] || '1' : '1';
+  const sign = m[2] === '⁺' || m[2] === '+' ? '+' : '-';
+  return `${sign}${mag}`;
+}
+
+function findCovalentConnectedIds(startId, edges) {
+  const visited = new Set([startId]);
+  const queue = [startId];
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    for (const ed of edges) {
+      if (ed.type === 'ionic') continue;
+      if (ed.from === cur && !visited.has(ed.to)) {
+        visited.add(ed.to);
+        queue.push(ed.to);
+      } else if (ed.to === cur && !visited.has(ed.from)) {
+        visited.add(ed.from);
+        queue.push(ed.from);
+      }
+    }
+  }
+  return Array.from(visited);
+}
+
 /* ---------- GAME 1: CÔNG THỨC ELECTRON · LEWIS · CTCT & LIÊN KẾT ION ---------- */
 export default function LewisGame({
   items,
@@ -967,6 +1119,10 @@ export default function LewisGame({
 
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
+  const [ionGroups, setIonGroups] = useState([]);
+  const [selectedIonGroupId, setSelectedIonGroupId] = useState(null);
+  const [ionGroupMarquee, setIonGroupMarquee] = useState(null);
+  const ionGroupDragRef = useRef(null);
   const [history, setHistory] = useState([]);
   const [viewMode, setViewMode] = useState('lewis'); // 'electron' | 'lewis' | 'ctct'
   const [saltMode, setSaltMode] = useState('ion'); // 'ion' | 'ctct_dative'
@@ -995,6 +1151,10 @@ export default function LewisGame({
   const [tugComparePairId, setTugComparePairId] = useState(null);
   const [tugMultiCompareActive, setTugMultiCompareActive] = useState(false);
   const [tugScratchOpen, setTugScratchOpen] = useState(false);
+  const [sliderExpanded, setSliderExpanded] = useState(false);
+  const [crystal3dOpen, setCrystal3dOpen] = useState(false);
+  const prevNonCtctModeRef = useRef('lewis');
+  const teacherSession = useTeacherSessionInfo();
 
   const isTugFullWidthCompare = Boolean(showTugOverlay && tugMultiCompareActive);
 
@@ -1033,6 +1193,7 @@ export default function LewisGame({
     setMolIdx(0);
     setNodes([]);
     setEdges([]);
+    setIonGroups([]);
     setHistory([]);
     setSelected(null);
     setPendingFrom(null);
@@ -1052,6 +1213,10 @@ export default function LewisGame({
 
   const safeMolIdx = filteredItems.length > 0 ? Math.min(molIdx, filteredItems.length - 1) : 0;
   const mol = filteredItems[safeMolIdx];
+  const nextMol = filteredItems.length > 1 ? filteredItems[(safeMolIdx + 1) % filteredItems.length] : null;
+  const matched3DModel = useMemo(() => resolveItem3DModel(mol), [mol]);
+  const lewis3DDisplay = resolveLewis3DDisplay(mol, matched3DModel);
+  useReportActiveQuestionId(mol?.id || null);
 
   const timer = useGameTimer(300);
   const { setRunning: setTimerRunning } = timer;
@@ -1120,9 +1285,46 @@ export default function LewisGame({
     setAutoLoneE(Boolean(teacherMode));
   }, [teacherMode]);
 
-  const pushHistory = useCallback((n, e) => {
-    setHistory((prev) => [...prev.slice(-20), { nodes: n, edges: e }]);
-  }, []);
+  const pushHistory = useCallback((n, e, g = ionGroups) => {
+    setHistory((prev) => [...prev.slice(-20), { nodes: n, edges: e, ionGroups: g }]);
+  }, [ionGroups]);
+
+  // Tự động dọn sạch ionGroups khi nguyên tử bị xóa (qua Del / Xóa chọn / Xóa cụm)
+  useEffect(() => {
+    if (ionGroups.length === 0) return;
+    const validIds = new Set(nodes.map((n) => n.id));
+    let changed = false;
+    const nextGroups = [];
+    for (const grp of ionGroups) {
+      const kept = grp.atomIds.filter((id) => validIds.has(id));
+      if (kept.length !== grp.atomIds.length) changed = true;
+      if (kept.length >= 2) {
+        nextGroups.push(kept.length === grp.atomIds.length ? grp : { ...grp, atomIds: kept });
+      } else {
+        changed = true;
+      }
+    }
+    if (changed) setIonGroups(nextGroups);
+  }, [nodes, ionGroups]);
+
+  const toggleNodeIonBracket = useCallback((nodeId) => {
+    pushHistory(nodes, edges, ionGroups);
+    setNodes((prev) =>
+      prev.map((n) => (n.id === nodeId ? { ...n, ionBracket: !n.ionBracket } : n)),
+    );
+    playSound('click', soundEnabled);
+  }, [nodes, edges, ionGroups, pushHistory, soundEnabled]);
+
+  const handleToggleCtctView = useCallback(() => {
+    if (viewMode === 'ctct') {
+      setViewMode(prevNonCtctModeRef.current || 'lewis');
+    } else {
+      prevNonCtctModeRef.current = viewMode;
+      setViewMode('ctct');
+    }
+    setFeedback(null);
+    playSound('click', soundEnabled);
+  }, [viewMode, soundEnabled]);
 
   const isSandbox = sectionTab === 'sandbox';
   const effectiveEnforceQuota = isSandbox ? sbEnforceQuota : enforceQuota;
@@ -1190,6 +1392,227 @@ export default function LewisGame({
     onFeedback: setFeedback,
   });
 
+  // ===== ionGroups: ngoặc vuông cho cụm ion đa nguyên tử (NH₄⁺, SO₄²⁻, PO₄³⁻...) =====
+  const currentSelectionIds = (() => {
+    if (lewisCluster.selectedGroupIds.length > 0) return lewisCluster.selectedGroupIds;
+    if (selected?.kind === 'node') return [selected.id];
+    return [];
+  })();
+  const activeIonGroup =
+    (selectedIonGroupId ? ionGroups.find((g) => g.id === selectedIonGroupId) : null) ||
+    ionGroups.find((g) => currentSelectionIds.length > 0 && currentSelectionIds.every((id) => g.atomIds.includes(id))) ||
+    ionGroups.find((g) => currentSelectionIds.some((id) => g.atomIds.includes(id))) ||
+    null;
+
+  const wrapAtomsIntoIonGroup = (rawIds) => {
+    const targetIds = Array.from(new Set(rawIds));
+    if (targetIds.length < 2) return null;
+    const targetSet = new Set(targetIds);
+    // Nếu có nguyên tử bên trong đang mang điện tích lẻ đơn thuần, chuyển gọn sang điện tích của cụm để không bị trùng
+    const memberNodes = nodes.filter((n) => targetSet.has(n.id));
+    const innerCharged = memberNodes.find((n) => n.charge && !n.chargeAuto) || memberNodes.find((n) => n.charge);
+    const migratedCharge = innerCharged?.charge || '';
+    const newId = `ig_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+
+    pushHistory(nodes, edges, ionGroups);
+    setIonGroups((prev) => [
+      ...prev.filter((g) => !g.atomIds.some((id) => targetSet.has(id))),
+      { id: newId, atomIds: targetIds, charge: migratedCharge },
+    ]);
+    setNodes((prev) =>
+      prev.map((n) => {
+        if (!targetSet.has(n.id)) return n;
+        const next = { ...n, ionBracket: false, charge: '' };
+        delete next.chargeAuto;
+        return next;
+      }),
+    );
+    lewisCluster.clearGroupSelection();
+    setSelected(null);
+    setPendingFrom(null);
+    setSelectedIonGroupId(newId);
+    setTool('select');
+    setFeedback(null);
+    playSound('snap', soundEnabled);
+    return newId;
+  };
+
+  const handleToggleIonGroupBracket = () => {
+    // 1. Nếu đã khoanh/chọn sẵn ≥ 2 nguyên tử → bọc (hoặc gỡ nếu trùng cụm cũ) ngay lập tức
+    if (lewisCluster.selectedGroupIds.length >= 2) {
+      const ids = lewisCluster.selectedGroupIds;
+      const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+      const existing = ionGroups.find((g) => sameSet(g.atomIds, ids));
+      if (existing) {
+        pushHistory(nodes, edges, ionGroups);
+        setIonGroups((prev) => prev.filter((g) => g.id !== existing.id));
+        setSelectedIonGroupId(null);
+        playSound('click', soundEnabled);
+        return;
+      }
+      wrapAtomsIntoIonGroup(ids);
+      return;
+    }
+
+    // 2. Nếu đang bật chế độ kéo bọc cụm → bấm lại để tắt về Chọn
+    if (tool === 'ion_group_marquee') {
+      setTool('select');
+      setIonGroupMarquee(null);
+      ionGroupDragRef.current = null;
+      playSound('click', soundEnabled);
+      return;
+    }
+
+    // 3. Nếu đang chọn trực tiếp 1 ionGroup (bấm vào ngoặc [ ] hoặc nguyên tử trong cụm) → gỡ ngoặc nhóm đó
+    if (activeIonGroup) {
+      pushHistory(nodes, edges, ionGroups);
+      setIonGroups((prev) => prev.filter((g) => g.id !== activeIonGroup.id));
+      setSelectedIonGroupId(null);
+      playSound('click', soundEnabled);
+      return;
+    }
+
+    // 4. Chưa chọn nhiều nguyên tử → bật chế độ kéo khoanh bọc cụm trực tiếp trên Canvas
+    setTool('ion_group_marquee');
+    setPendingFrom(null);
+    setPlacePos(null);
+    playSound('click', soundEnabled);
+  };
+
+  const startIonGroupMarquee = (clientX, clientY) => {
+    const pt = zoomPan.toWorldPoint(clientX, clientY);
+    setSelected(null);
+    setPendingFrom(null);
+    setSelectedIonGroupId(null);
+    lewisCluster.clearGroupSelection();
+    ionGroupDragRef.current = {
+      mode: 'marquee',
+      startX: pt.x,
+      startY: pt.y,
+      lastX: pt.x,
+      lastY: pt.y,
+    };
+    setIonGroupMarquee({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y });
+  };
+
+  const startMoveIonGroupBracket = (e, grp) => {
+    e.stopPropagation();
+    if (e.button === 2) return;
+    const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+    setSelected(null);
+    setPendingFrom(null);
+    setPlacePos(null);
+    lewisCluster.clearGroupSelection();
+    setSelectedIonGroupId(grp.id);
+    pushHistory(nodes, edges, ionGroups);
+    const idSet = new Set(grp.atomIds);
+    ionGroupDragRef.current = {
+      mode: 'move_bracket',
+      groupId: grp.id,
+      startX: pt.x,
+      startY: pt.y,
+      startPositions: new Map(
+        nodes.filter((n) => idSet.has(n.id)).map((n) => [n.id, { x: n.x, y: n.y }]),
+      ),
+    };
+    playSound('click', soundEnabled);
+  };
+
+  const handleIonGroupPointerMove = (e) => {
+    const inter = ionGroupDragRef.current;
+    if (!inter) return false;
+    const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+    if (inter.mode === 'marquee') {
+      inter.lastX = pt.x;
+      inter.lastY = pt.y;
+      setIonGroupMarquee({ x1: inter.startX, y1: inter.startY, x2: pt.x, y2: pt.y });
+      return true;
+    }
+    if (inter.mode === 'move_bracket') {
+      const dx = Math.round(pt.x - inter.startX);
+      const dy = Math.round(pt.y - inter.startY);
+      setNodes((prev) =>
+        prev.map((n) => {
+          const base = inter.startPositions.get(n.id);
+          return base ? { ...n, x: base.x + dx, y: base.y + dy } : n;
+        }),
+      );
+      return true;
+    }
+    return false;
+  };
+
+  const finishIonGroupPointer = () => {
+    const inter = ionGroupDragRef.current;
+    if (!inter) return false;
+    ionGroupDragRef.current = null;
+    if (inter.mode === 'marquee') {
+      setIonGroupMarquee(null);
+      const rx1 = Math.min(inter.startX, inter.lastX);
+      const rx2 = Math.max(inter.startX, inter.lastX);
+      const ry1 = Math.min(inter.startY, inter.lastY);
+      const ry2 = Math.max(inter.startY, inter.lastY);
+      const pad = 14;
+      const pickedIds = effectiveNodes
+        .filter((n) => n.x >= rx1 - pad && n.x <= rx2 + pad && n.y >= ry1 - pad && n.y <= ry2 + pad)
+        .map((n) => n.id);
+      setTool('select');
+      if (pickedIds.length >= 2) {
+        wrapAtomsIntoIonGroup(pickedIds);
+      } else if (pickedIds.length === 1) {
+        const connected = findCovalentConnectedIds(pickedIds[0], edges);
+        if (connected.length >= 2) {
+          wrapAtomsIntoIonGroup(connected);
+        } else {
+          setFeedback({
+            ok: false,
+            msg: 'Kéo khung bao quanh ít nhất 2 nguyên tử để bọc cụm Ion [ ].',
+          });
+        }
+      } else {
+        setFeedback({
+          ok: false,
+          msg: 'Chưa có nguyên tử nào nằm trong khung — hãy kéo bao quanh cụm nguyên tử để bọc [ ].',
+        });
+      }
+      return true;
+    }
+    if (inter.mode === 'move_bracket') {
+      return true;
+    }
+    return false;
+  };
+
+  const applyChargeToSelected = (chargeVal) => {
+    if (activeIonGroup) {
+      const grpSet = new Set(activeIonGroup.atomIds);
+      pushHistory(nodes, edges, ionGroups);
+      setIonGroups((prev) => prev.map((g) => (g.id === activeIonGroup.id ? { ...g, charge: chargeVal } : g)));
+      setNodes((prev) =>
+        prev.map((n) => {
+          if (!grpSet.has(n.id)) return n;
+          if (!n.charge && !n.ionBracket) return n;
+          const next = { ...n, charge: '', ionBracket: false };
+          delete next.chargeAuto;
+          return next;
+        }),
+      );
+      playSound('click', soundEnabled);
+      return;
+    }
+    if (selected?.kind !== 'node') return;
+    pushHistory(nodes, edges, ionGroups);
+    setNodes((prev) =>
+      prev.map((n) => {
+        if (n.id !== selected.id) return n;
+        const next = { ...n, charge: chargeVal, ionBracket: chargeVal ? true : Boolean(n.ionBracket) };
+        delete next.chargeAuto;
+        return next;
+      }),
+    );
+    playSound('click', soundEnabled);
+  };
+
   const buildSandboxScaffold = (rawInput) => {
     const clean = String(rawInput ?? '').trim();
     setSandboxFormula(clean);
@@ -1204,6 +1627,7 @@ export default function LewisGame({
       setSandboxErrorText(res.error || 'Công thức hóa học không hợp lệ.');
       setNodes([]);
       setEdges([]);
+      setIonGroups([]);
       playSound('wrong', soundEnabled);
       return;
     }
@@ -1211,6 +1635,7 @@ export default function LewisGame({
     const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
     setNodes(fitSampleToCanvas(res.scaffoldNodes, rect));
     setEdges([]);
+    setIonGroups([]);
     setShowFC(true);
     setViewMode('lewis');
     zoomPan.fitView();
@@ -1273,6 +1698,7 @@ export default function LewisGame({
     setMolIdx(idx);
     setNodes([]);
     setEdges([]);
+    setIonGroups([]);
     setHistory([]);
     setSelected(null);
     setPendingFrom(null);
@@ -1296,11 +1722,25 @@ export default function LewisGame({
     const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
     zoomPan.fitView();
     const isIonicSample = Boolean(mol.isIonic || (mol.isSalt && mode === 'ion'));
-    const fittedNodes = fitSampleToCanvas(s.nodes, rect).map((n) =>
-      isIonicSample && n.charge ? { ...n, chargeAuto: true } : n,
-    );
+    const rawFitted = fitSampleToCanvas(s.nodes, rect);
+    const polyNetCharge = !mol.isSalt && !mol.isIonic && rawFitted.length >= 2 ? extractNetIonCharge(mol) : '';
+    const fittedNodes = polyNetCharge
+      ? rawFitted.map((n) => {
+          const next = { ...n, charge: '', ionBracket: false };
+          delete next.chargeAuto;
+          return next;
+        })
+      : rawFitted.map((n) => (isIonicSample && n.charge ? { ...n, chargeAuto: true } : n));
     setNodes(fittedNodes);
     setEdges(s.edges);
+    if (polyNetCharge) {
+      const sampleGrpId = `ig_sample_${mol.id}`;
+      setIonGroups([{ id: sampleGrpId, atomIds: fittedNodes.map((n) => n.id), charge: polyNetCharge }]);
+      setSelectedIonGroupId(sampleGrpId);
+    } else {
+      setIonGroups([]);
+      setSelectedIonGroupId(null);
+    }
     setPlacePos(null);
     setPendingFrom(null);
     setSelected(null);
@@ -1327,8 +1767,25 @@ export default function LewisGame({
     const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
     zoomPan.fitView();
     setSbAutoLoneE(false);
-    setNodes(fitSampleToCanvas(res.nodes, rect));
+    const sbFittedRaw = fitSampleToCanvas(res.nodes, rect);
+    const sbNetCharge = sbFittedRaw.length >= 2 ? extractNetIonCharge(effectiveMol) : '';
+    const sbFitted = sbNetCharge
+      ? sbFittedRaw.map((n) => {
+          const next = { ...n, charge: '', ionBracket: false };
+          delete next.chargeAuto;
+          return next;
+        })
+      : sbFittedRaw;
+    setNodes(sbFitted);
     setEdges(res.edges);
+    if (sbNetCharge) {
+      const sbGrpId = `ig_sb_${Date.now()}`;
+      setIonGroups([{ id: sbGrpId, atomIds: sbFitted.map((n) => n.id), charge: sbNetCharge }]);
+      setSelectedIonGroupId(sbGrpId);
+    } else {
+      setIonGroups([]);
+      setSelectedIonGroupId(null);
+    }
     setSandboxFcTable(res.formalCharges || []);
     setShowFC(true);
     setPlacePos(null);
@@ -1484,6 +1941,26 @@ export default function LewisGame({
     e.stopPropagation();
     if (e.button === 2) return;
     setPlacePos(null);
+    if (tool === 'ion_group_marquee') {
+      startIonGroupMarquee(e.clientX, e.clientY);
+      return;
+    }
+    if (e.shiftKey) {
+      const seed = lewisCluster.selectedGroupIds.length > 0
+        ? lewisCluster.selectedGroupIds
+        : selected?.kind === 'node' ? [selected.id] : [];
+      const nextIds = seed.includes(node.id) ? seed.filter((id) => id !== node.id) : [...seed, node.id];
+      lewisCluster.setSelectedGroupIds(nextIds);
+      setSelected(null);
+      setPendingFrom(null);
+      playSound('click', soundEnabled);
+      return;
+    }
+    if (tool === 'ion_bracket') {
+      toggleNodeIonBracket(node.id);
+      setSelected({ kind: 'node', id: node.id });
+      return;
+    }
     if (tool === 'e1') return adjustLoneE(node.id, 1);
     if (tool === 'e2') return adjustLoneE(node.id, 2);
 
@@ -1975,7 +2452,7 @@ export default function LewisGame({
               ? '(Sắp xếp & Bản chất · Đang bấm giờ)'
               : '(Chế độ Lý thuyết — Không bấm giờ)'
             : effectiveMol
-            ? `(${effectiveMol.name})`
+            ? `(${isSandbox ? effectiveMol.name : formatLewisBilingualLabel(effectiveMol)})`
             : '(Chưa có chất khớp bộ lọc)'
         }
         timer={timer}
@@ -2023,6 +2500,7 @@ export default function LewisGame({
             setShowHint(false);
             setTool('select');
             setHistory([]);
+            setIonGroups([]);
             setSelected(null);
             setPendingFrom(null);
             setPlacePos(null);
@@ -2282,21 +2760,22 @@ export default function LewisGame({
                       data-testid="lewis-mol-select"
                       value={safeMolIdx}
                       onChange={(e) => switchMol(Number(e.target.value))}
-                      className="bg-slate-50 text-[#1B263B] text-xs sm:text-sm font-bold font-mono rounded-xl px-3 py-1.5 border border-slate-200 outline-none cursor-pointer max-w-[300px]"
+                      className="bg-slate-50 text-[#1B263B] text-xs sm:text-sm font-bold font-mono rounded-xl px-3 py-1.5 border border-slate-200 outline-none cursor-pointer max-w-[340px]"
                     >
                       {filteredItems.map((m, i) => (
                         <option key={m.id} value={i}>
-                          {i + 1}. {m.formula} — {m.name}
+                          {i + 1}. {formatLewisBilingualLabel(m)}
                         </option>
                       ))}
                     </select>
                     <Button
                       variant="primary"
                       size="sm"
+                      data-testid="lewis-next-mol-btn"
+                      title={nextMol ? `Chuyển sang: ${formatLewisBilingualLabel(nextMol)}` : 'Chuyển chất kế tiếp'}
                       onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
-                      rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
                     >
-                      Chất tiếp
+                      Chất kế tiếp →
                     </Button>
                   </div>
                 ) : (
@@ -2324,6 +2803,7 @@ export default function LewisGame({
                         );
                         setEdges([]);
                         setHistory([]);
+                        setIonGroups([]);
                         setPlacePos(null);
                         setPendingFrom(null);
                         setSelected(null);
@@ -2356,18 +2836,6 @@ export default function LewisGame({
                   >
                     🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
                   </Button>
-
-                  {teacherMode && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      data-testid="lewis-solve-btn"
-                      onClick={() => loadSample()}
-                      leftIcon={<Eye className="w-3.5 h-3.5" />}
-                    >
-                      Đáp án mẫu
-                    </Button>
-                  )}
                 </div>
               </div>
 
@@ -2442,20 +2910,137 @@ export default function LewisGame({
             </Card>
           )}
 
-          <BondPolaritySlider soundEnabled={soundEnabled} />
+          {/* Hàng công cụ trực quan thu gọn trên CÙNG 1 HÀNG NGANG (mặc định đóng cả 2) */}
+          <div
+            data-testid="lewis-utility-pills-row"
+            className="grid grid-cols-1 md:grid-cols-2 gap-2 items-stretch"
+          >
+            <div className={sliderExpanded ? 'md:col-span-2 min-w-0' : 'min-w-0'}>
+              <BondPolaritySlider
+                soundEnabled={soundEnabled}
+                onExpandedChange={setSliderExpanded}
+              />
+            </div>
+
+            <div className={crystal3dOpen ? 'md:col-span-2 min-w-0' : 'min-w-0'}>
+              <div className={`bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden ${crystal3dOpen ? '' : 'h-full'}`}>
+                <button
+                  type="button"
+                  data-testid="lewis-3d-crystal-toggle"
+                  onClick={() => {
+                    setCrystal3dOpen((v) => !v);
+                    playSound('click', soundEnabled);
+                  }}
+                  className={`w-full ${crystal3dOpen ? '' : 'h-full'} min-h-[42px] px-3.5 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition`}
+                >
+                  <span className="flex items-center gap-2 min-w-0 flex-1 text-xs font-extrabold text-[#1B263B]">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[#1B263B] border border-slate-200 text-[11px] font-extrabold shrink-0 whitespace-nowrap">
+                      <Box className="w-3 h-3 text-[#E84A27]" /> Mô phỏng 3D tinh thể
+                    </span>
+                    <span className="truncate min-w-0" data-testid="lewis-3d-pill-title">
+                      {lewis3DDisplay.pillText}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1B263B] shrink-0 whitespace-nowrap">
+                    <span>{crystal3dOpen ? 'Thu gọn' : 'Mở'}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${crystal3dOpen ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+
+                {crystal3dOpen && (
+                  <div data-testid="lewis-3d-inline-body" className="w-full min-h-[340px]">
+                    <Chem3DViewerModal
+                      open={true}
+                      inline={true}
+                      model={matched3DModel}
+                      initialGrade="10"
+                      onClose={() => setCrystal3dOpen(false)}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
 
           {!isSandbox && !mol ? (
             <EmptyFilterState onReset={() => { setBondFilter('all'); resetCurriculumFilter(); }} />
           ) : (
             <>
+              {/* Compact Teacher Bar (~44px, 1 dòng ngang, không lặp dropdown chọn chất) */}
               {!isSandbox && teacherMode && (
-                <TeacherPanel
-                  enabled={teacherMode}
-                  items={filteredItems}
-                  currentIndex={safeMolIdx}
-                  onSelectIndex={switchMol}
-                  currentItem={mol}
-                />
+                <div
+                  data-testid="lewis-compact-teacher-bar"
+                  className="min-h-[44px] bg-amber-50 border border-amber-300 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs"
+                >
+                  <div className="flex items-center gap-2 font-bold text-[#1B263B]">
+                    <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-[#1B263B] font-extrabold">
+                      👨‍🏫 GV
+                    </span>
+                    <span className="font-mono text-amber-950">
+                      {safeMolIdx + 1}/{filteredItems.length} · {mol.formula}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => switchMol((safeMolIdx - 1 + filteredItems.length) % filteredItems.length)}
+                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[#1B263B] font-bold cursor-pointer transition"
+                    >
+                      ◀ Trước
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
+                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[#1B263B] font-bold cursor-pointer transition"
+                    >
+                      Chất kế tiếp →
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="lewis-solve-btn"
+                      onClick={() => loadSample()}
+                      className="px-2.5 py-1 rounded-lg bg-[#1B263B] hover:bg-[#273854] text-white font-bold cursor-pointer inline-flex items-center gap-1 transition"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Hiện đáp án</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        pushHistory(nodes, edges, ionGroups);
+                        setNodes([]);
+                        setEdges([]);
+                        setIonGroups([]);
+                        setSelected(null);
+                        setPendingFrom(null);
+                        setPlacePos(null);
+                        setFeedback(null);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-amber-300 text-red-700 font-bold cursor-pointer transition"
+                    >
+                      ↻ Xóa bảng
+                    </button>
+                    {matched3DModel && (
+                      <button
+                        type="button"
+                        data-testid="lewis-gv-3d-btn"
+                        onClick={() => {
+                          setCrystal3dOpen((v) => !v);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1 transition ${
+                          crystal3dOpen
+                            ? 'bg-[#1B263B] text-amber-300'
+                            : 'bg-[#E84A27] hover:bg-[#d13f1e] text-white'
+                        }`}
+                      >
+                        <Box className="w-3.5 h-3.5" />
+                        <span>3D</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
               )}
 
           {!isSandbox && showConfig && mol && (
@@ -2600,8 +3185,20 @@ export default function LewisGame({
               } bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5 h-fit`}
             >
               <div>
-                <div className="text-xs font-bold text-slate-600 mb-1.5">Nguyên tử (Bấm / Kéo)</div>
-                <div className="grid grid-cols-5 lg:grid-cols-3 gap-1.5">
+                <div className="text-xs font-bold text-slate-700 mb-1">Nguyên tử (Bấm / Kéo)</div>
+                {/* Chú giải màu đồng bộ với các nút nguyên tố */}
+                <div
+                  data-testid="lewis-palette-legend"
+                  className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-600 mb-1.5 leading-tight"
+                >
+                  {Object.entries(ELEMENT_META).map(([el, m]) => (
+                    <span key={`lg_${el}`} className="inline-flex items-center gap-0.5 font-mono font-semibold">
+                      <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: m.hex }} />
+                      {el}
+                    </span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
                   {Object.entries(isSandbox ? { ...ELEMENT_META, ...EXTRA_SANDBOX_META } : ELEMENT_META).map(([el, m]) => {
                     const lim = ATOM_LIMITS[el] || { normal: m.valence, dativeOut: 0 };
                     return (
@@ -2623,14 +3220,102 @@ export default function LewisGame({
                         className="border rounded-xl py-1 px-1 flex flex-col items-center justify-center cursor-grab transition hover:opacity-90"
                       >
                         <div className="flex items-center gap-0.5 font-mono">
-                          <span className="font-bold text-xs sm:text-sm leading-none">{el}</span>
-                          <span className="text-xs font-semibold opacity-80">({m.valence}e)</span>
+                          <span className="font-bold text-xs leading-none">{el}</span>
+                          <span className="text-[10px] font-semibold opacity-80">({m.valence}e)</span>
                         </div>
-                        <span className="text-xs font-semibold font-mono opacity-85 mt-0.5 leading-tight text-center">
+                        <span className="text-[10px] font-semibold font-mono opacity-85 mt-0.5 leading-tight text-center">
                           {lim.ionicMetal
                             ? `Ion ${lim.ionCharge}`
                             : `${lim.normal}LK${lim.dativeOut > 0 ? `·${lim.dativeOut}→` : ''}`}
                         </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Công cụ [ Ion ] — bọc ngoặc vuông [ ] và gán điện tích ion trực tiếp trên Canvas */}
+              <div data-testid="lewis-ion-tool-group" className="pt-1 border-t border-slate-100 space-y-1.5">
+                <div className="text-xs font-bold text-slate-700">Công cụ [ Ion ] &amp; Điện tích</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="lewis-ion-bracket-btn"
+                    onClick={() => {
+                      if (selected?.kind === 'node') {
+                        toggleNodeIonBracket(selected.id);
+                      } else {
+                        setTool((prev) => (prev === 'ion_bracket' ? 'select' : 'ion_bracket'));
+                        setPendingFrom(null);
+                        playSound('click', soundEnabled);
+                      }
+                    }}
+                    title="Bọc hoặc gỡ ngoặc vuông [ ... ] quanh 1 nguyên tử tạo ion (như [Na]⁺, [Cl]⁻)"
+                    className={`px-1.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
+                      tool === 'ion_bracket' || (selectedNode && selectedNode.ionBracket)
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'
+                    }`}
+                  >
+                    <span className="font-mono whitespace-nowrap">[ ]</span>
+                    <span className="whitespace-nowrap">Bọc 1 NT</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="lewis-ion-group-bracket-btn"
+                    onClick={handleToggleIonGroupBracket}
+                    title="Kéo khung bao quanh cụm nguyên tử để bọc ngoặc vuông [ ] (hoặc bấm ngay sau khi đã chọn ≥ 2 nguyên tử)"
+                    className={`px-1.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
+                      tool === 'ion_group_marquee' || activeIonGroup
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'
+                    }`}
+                  >
+                    <span className="font-mono whitespace-nowrap">[ ]</span>
+                    <span className="whitespace-nowrap">Kéo bọc cụm</span>
+                  </button>
+                </div>
+                {tool === 'ion_group_marquee' && (
+                  <div
+                    data-testid="lewis-ion-group-marquee-hint"
+                    className="text-[11px] font-semibold text-purple-900 bg-purple-50 border border-purple-200 rounded-lg px-2 py-1 leading-snug"
+                  >
+                    Kéo khung bao quanh cụm nguyên tử để bọc [ ]
+                  </div>
+                )}
+                <div className="grid grid-cols-7 gap-1">
+                  {[
+                    { val: '+1', label: '+' },
+                    { val: '+2', label: '2+' },
+                    { val: '+3', label: '3+' },
+                    { val: '-1', label: '–' },
+                    { val: '-2', label: '2–' },
+                    { val: '-3', label: '3–' },
+                    { val: '', label: '0' },
+                  ].map((ch) => {
+                    const canCharge = selected?.kind === 'node' || Boolean(activeIonGroup);
+                    const currentChargeVal = activeIonGroup ? activeIonGroup.charge : selectedNode?.charge;
+                    return (
+                      <button
+                        key={ch.label}
+                        type="button"
+                        data-testid={`lewis-ion-charge-${ch.val || '0'}`}
+                        disabled={!canCharge}
+                        onClick={() => applyChargeToSelected(ch.val)}
+                        title={
+                          canCharge
+                            ? `Gán điện tích ${ch.label} cho ${activeIonGroup ? 'cụm ion đang chọn' : 'nguyên tử đang chọn'}`
+                            : 'Bấm chọn 1 nguyên tử (hoặc cụm ion) trên bảng vẽ để gán điện tích'
+                        }
+                        className={`py-1 rounded-lg text-[11px] font-bold font-mono border transition ${
+                          !canCharge
+                            ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed'
+                            : (currentChargeVal || '') === ch.val
+                            ? 'bg-[#E84A27] text-white border-[#E84A27] cursor-pointer'
+                            : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-100 cursor-pointer'
+                        }`}
+                      >
+                        {ch.label}
                       </button>
                     );
                   })}
@@ -2833,6 +3518,7 @@ export default function LewisGame({
                   window.__chemDragType = null;
                 }}
                 onPointerMove={(e) => {
+                  if (handleIonGroupPointerMove(e)) return;
                   if (lewisCluster.handleClusterPointerMove(e)) return;
                   if (panDragRef.current) {
                     const dx = e.clientX - panDragRef.current.lastX;
@@ -2865,11 +3551,13 @@ export default function LewisGame({
                   );
                 }}
                 onPointerUp={() => {
+                  if (finishIonGroupPointer()) return;
                   if (lewisCluster.handleClusterPointerUp()) return;
                   panDragRef.current = null;
                   setDraggingNode(null);
                 }}
                 onPointerLeave={() => {
+                  finishIonGroupPointer();
                   lewisCluster.handleClusterPointerUp();
                   panDragRef.current = null;
                   setDraggingNode(null);
@@ -2878,6 +3566,7 @@ export default function LewisGame({
                   if (e.button === 2) return;
                   setSelected(null);
                   setPendingFrom(null);
+                  setSelectedIonGroupId(null);
                   const isImmediatePan = e.button === 1 || zoomPan.spacePressed || tool === 'pan';
                   if (isImmediatePan) {
                     panDragRef.current = {
@@ -2887,6 +3576,10 @@ export default function LewisGame({
                       lastY: e.clientY,
                       moved: true,
                     };
+                    return;
+                  }
+                  if (tool === 'ion_group_marquee') {
+                    startIonGroupMarquee(e.clientX, e.clientY);
                     return;
                   }
                   if (tool === 'marquee' || e.shiftKey) {
@@ -2910,8 +3603,12 @@ export default function LewisGame({
                   }
                 }}
                 style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.3px, transparent 1.3px)', backgroundSize: '20px 20px' }}
-                className={`relative w-full h-[400px] sm:h-[420px] bg-white rounded-2xl border border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
-                  tool === 'pan' || zoomPan.spacePressed ? 'cursor-grab' : tool === 'marquee' ? 'cursor-crosshair' : ''
+                className={`relative w-full min-h-[420px] h-[56vh] max-h-[580px] bg-white rounded-2xl border border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
+                  tool === 'pan' || zoomPan.spacePressed
+                    ? 'cursor-grab'
+                    : tool === 'marquee' || tool === 'ion_group_marquee'
+                    ? 'cursor-crosshair'
+                    : ''
                 }`}
               >
                 <div className="absolute top-2.5 left-2.5 hidden xl:flex items-center gap-1.5 pointer-events-none text-xs font-semibold text-slate-600 bg-white/95 px-2.5 py-1 rounded-lg border border-slate-200 z-10">
@@ -2921,11 +3618,40 @@ export default function LewisGame({
 
                 <div
                   data-testid="lewis-canvas-stats"
-                  className="absolute top-2.5 left-2.5 right-2.5 xl:left-auto xl:max-w-[64%] flex flex-wrap items-center justify-end gap-1.5 pointer-events-none z-10"
+                  className="absolute top-2.5 left-2.5 right-2.5 xl:left-auto xl:max-w-[74%] flex flex-wrap items-center justify-end gap-1.5 pointer-events-none z-10"
                 >
-                  <span className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100/95 text-[#1B263B] border border-slate-200 max-w-full">
+                  {!isSandbox && (
+                    <button
+                      type="button"
+                      data-testid="lewis-toggle-ctct-btn"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleCtctView();
+                      }}
+                      title="Chuyển nhanh giữa Công thức Lewis (hiện chấm e riêng) và Công thức cấu tạo CTCT (chỉ hiện gạch liên kết —, =, ≡)"
+                      className={`pointer-events-auto px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition shadow-2xs ${
+                        viewMode === 'ctct'
+                          ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                          : 'bg-white/95 hover:bg-slate-100 text-[#1B263B] border-slate-300'
+                      }`}
+                    >
+                      {viewMode === 'ctct' ? '⇄ Quay lại Lewis' : '⇄ Xem CTCT tương ứng'}
+                    </button>
+                  )}
+                  <span
+                    className="pointer-events-auto px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100/95 text-[#1B263B] border border-slate-200 max-w-full"
+                    title="Số liên kết sigma (σ, xen phủ trục), liên kết pi (π, xen phủ bên) và liên kết cho – nhận (→)"
+                  >
                     {bondStats.ionic > 0 && <>⚡ ion: {bondStats.ionic} · </>}
-                    σ: {bondStats.sigma} · π: {bondStats.pi} · →: {bondStats.dative}
+                    σ: {bondStats.sigma} · π: {bondStats.pi} ·{' '}
+                    <span
+                      data-testid="lewis-dative-stat"
+                      title="Số liên kết cho – nhận (phối trí): cặp electron chung chỉ do 1 nguyên tử đóng góp"
+                      className="underline decoration-dotted cursor-help"
+                    >
+                      →: {bondStats.dative}
+                    </span>
                   </span>
                   {!isSandbox && viewMode === 'ctct' ? (
                     <span className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100/95 text-slate-700 border border-slate-200 whitespace-nowrap">
@@ -2934,7 +3660,8 @@ export default function LewisGame({
                   ) : (
                     <span
                       data-testid="lewis-e-counter"
-                      className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold font-mono tabular-nums border whitespace-nowrap ${
+                      title="Tổng số electron hóa trị đã đặt trên bảng vẽ so với quy tắc octet (mục tiêu mỗi nguyên tử 8e, riêng H là 2e)"
+                      className={`pointer-events-auto px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold font-mono tabular-nums border whitespace-nowrap cursor-help ${
                         isElectronCounterGreen(effectiveMol, effectiveNodes, edges, placedElectrons, saltMode)
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : 'bg-slate-100/95 text-slate-700 border-slate-200'
@@ -2945,95 +3672,18 @@ export default function LewisGame({
                   )}
                 </div>
 
-                {selectedNode && selectedQuota && (
+                {/* Ghost Placeholder hướng dẫn khi bảng vẽ trống */}
+                {effectiveNodes.length === 0 && (
                   <div
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className="absolute bottom-2.5 left-2.5 right-2.5 sm:right-auto bg-[#1B263B]/95 text-white rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shadow-lg text-xs z-10"
+                    data-testid="lewis-empty-placeholder"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 z-0"
                   >
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold font-mono text-amber-300 text-sm">{selectedNode.el}</span>
-                      {ATOM_LIMITS[selectedNode.el]?.ionicMetal ? (
-                        <span className="px-2 py-0.5 rounded-lg font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40">
-                          Kim loại tạo Ion ({ATOM_LIMITS[selectedNode.el]?.ionCharge})
-                        </span>
-                      ) : (
-                        <>
-                          <span
-                            className={`px-2 py-0.5 rounded-lg font-semibold font-mono ${
-                              selectedQuota.remainingNormal > 0
-                                ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40'
-                                : 'bg-slate-700 text-slate-200'
-                            }`}
-                          >
-                            LK góp chung: {selectedQuota.remainingNormal}/{selectedQuota.maxNormal}
-                          </span>
-                          {selectedQuota.maxDativeOut > 0 && selectedQuota.dativeIn === 0 && (
-                            <span
-                              className={`px-2 py-0.5 rounded-lg font-semibold font-mono ${
-                                selectedQuota.remainingDativeOut > 0
-                                  ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40'
-                                  : 'bg-slate-700 text-slate-300'
-                              }`}
-                            >
-                              Cho–nhận (→): {selectedQuota.remainingDativeOut}/{selectedQuota.maxDativeOut}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </div>
-
-                    {viewMode !== 'ctct' && (
-                      <>
-                        <span className="text-slate-500 hidden sm:inline">|</span>
-                        <div className="flex items-center gap-1">
-                          <span className="text-slate-200 font-semibold font-mono">
-                            {selectedNode.loneE}e tự do{effectiveAutoLoneE ? ' (Auto)' : ''}:
-                          </span>
-                          {!effectiveAutoLoneE && (
-                            <>
-                              <button type="button" onClick={() => adjustLoneE(selectedNode.id, 1)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
-                                +1e
-                              </button>
-                              <button type="button" onClick={() => adjustLoneE(selectedNode.id, -1)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
-                                -1e
-                              </button>
-                              <button type="button" onClick={() => adjustLoneE(selectedNode.id, 2)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
-                                +2e
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </>
-                    )}
-
-                    <span className="text-slate-500 hidden sm:inline">|</span>
-
-                    <div className="flex items-center gap-1 flex-wrap">
-                      {CHARGE_CHIPS.map((c) => (
-                        <button
-                          key={c.label}
-                          type="button"
-                          onClick={() => {
-                            pushHistory(nodes, edges);
-                            setNodes((p) =>
-                              p.map((n) => {
-                                if (n.id !== selectedNode.id) return n;
-                                const next = { ...n, charge: c.val };
-                                delete next.chargeAuto;
-                                return next;
-                              }),
-                            );
-                          }}
-                          className={`px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer ${
-                            selectedNode.charge === c.val ? 'bg-[#E84A27] text-white' : 'bg-white/10 hover:bg-white/20 text-white'
-                          }`}
-                        >
-                          {c.label}
-                        </button>
-                      ))}
+                    <div className="max-w-sm text-center px-5 py-4 rounded-2xl bg-slate-50/85 border border-dashed border-slate-300 text-slate-500 text-xs sm:text-sm font-semibold leading-relaxed">
+                      Bấm hoặc kéo nguyên tử từ cột trái vào đây để bắt đầu lắp phân tử
                     </div>
                   </div>
                 )}
+
 
                 <div className="absolute bottom-2.5 right-2.5 z-10">
                   <SvgZoomControls
@@ -3133,6 +3783,49 @@ export default function LewisGame({
                         }}
                         className="cursor-grab"
                       >
+                        {node.ionBracket && (() => {
+                          const br = node.loneE > 0 && viewMode !== 'ctct' ? 35 : 27;
+                          const arm = 7;
+                          const bracketCharge = formatDisplayCharge(node.charge);
+                          const isPos = String(node.charge || '').startsWith('+');
+                          return (
+                            <g data-testid="lewis-ion-bracket-svg" className="pointer-events-none">
+                              <path
+                                d={`M ${node.x - br + arm} ${node.y - br} L ${node.x - br} ${node.y - br} L ${node.x - br} ${node.y + br} L ${node.x - br + arm} ${node.y + br}`}
+                                fill="none"
+                                stroke="#1B263B"
+                                strokeWidth={2.2}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              <path
+                                d={`M ${node.x + br - arm} ${node.y - br} L ${node.x + br} ${node.y - br} L ${node.x + br} ${node.y + br} L ${node.x + br - arm} ${node.y + br}`}
+                                fill="none"
+                                stroke="#1B263B"
+                                strokeWidth={2.2}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              {bracketCharge && (
+                                <text
+                                  data-testid="lewis-ion-bracket-charge"
+                                  x={node.x + br + 6}
+                                  y={node.y - br + 10}
+                                  textAnchor="start"
+                                  fontSize="21"
+                                  fontWeight="800"
+                                  fill={isPos ? '#E84A27' : '#2563EB'}
+                                  paintOrder="stroke"
+                                  stroke="#FFFFFF"
+                                  strokeWidth={4}
+                                  strokeLinejoin="round"
+                                >
+                                  {bracketCharge}
+                                </text>
+                              )}
+                            </g>
+                          );
+                        })()}
                         {renderLoneElectrons(node, overlay.loneDots)}
                         <circle
                           cx={node.x}
@@ -3168,18 +3861,32 @@ export default function LewisGame({
                           </g>
                         )}
 
-                        {node.charge && (
-                          <g
-                            data-testid="lewis-charge-badge"
-                            transform={`translate(${chargePos.cx}, ${chargePos.cy})`}
-                            className="pointer-events-none"
-                          >
-                            <circle r={chargePos.r} fill="#1B263B" stroke="#FFFFFF" strokeWidth={1} />
-                            <text y={3.2} textAnchor="middle" fontSize="9" fontWeight="800" fill="#FDE047">
-                              {chLab}
-                            </text>
-                          </g>
-                        )}
+                        {node.charge && !node.ionBracket && (() => {
+                          const isPos = String(node.charge).startsWith('+');
+                          return (
+                            <g
+                              data-testid="lewis-charge-badge"
+                              transform={`translate(${chargePos.cx}, ${chargePos.cy})`}
+                              className="pointer-events-none"
+                            >
+                              <circle
+                                r={chargePos.r}
+                                fill={isPos ? '#FFF7ED' : '#EFF6FF'}
+                                stroke={isPos ? '#E84A27' : '#2563EB'}
+                                strokeWidth={1.8}
+                              />
+                              <text
+                                y={7.5}
+                                textAnchor="middle"
+                                fontSize="16"
+                                fontWeight="800"
+                                fill={isPos ? '#C2410C' : '#1D4ED8'}
+                              >
+                                {chLab}
+                              </text>
+                            </g>
+                          );
+                        })()}
                         {showFC && viewMode !== 'ctct' && (
                           <g
                             data-testid="lewis-fc-badge"
@@ -3190,12 +3897,12 @@ export default function LewisGame({
                               r={fcPos.r}
                               fill={fc === 0 ? '#E2E8F0' : fc > 0 ? '#DBEAFE' : '#FEE2E2'}
                               stroke="#94A3B8"
-                              strokeWidth={1}
+                              strokeWidth={1.2}
                             />
                             <text
-                              y={3.1}
+                              y={3.9}
                               textAnchor="middle"
-                              fontSize="8.5"
+                              fontSize="11.5"
                               fontWeight="700"
                               fill={fc === 0 ? '#475569' : fc > 0 ? '#1D4ED8' : '#DC2626'}
                             >
@@ -3206,20 +3913,166 @@ export default function LewisGame({
                       </g>
                     );
                   })}
+                  {ionGroupMarquee && (
+                    <rect
+                      data-testid="lewis-ion-marquee-rect"
+                      x={Math.min(ionGroupMarquee.x1, ionGroupMarquee.x2)}
+                      y={Math.min(ionGroupMarquee.y1, ionGroupMarquee.y2)}
+                      width={Math.abs(ionGroupMarquee.x2 - ionGroupMarquee.x1)}
+                      height={Math.abs(ionGroupMarquee.y2 - ionGroupMarquee.y1)}
+                      rx={8}
+                      fill="#7C3AED"
+                      fillOpacity={0.08}
+                      stroke="#7C3AED"
+                      strokeWidth={1.8}
+                      strokeDasharray="5 4"
+                      className="pointer-events-none"
+                    />
+                  )}
+                  {ionGroups.map((grp) => {
+                    const members = effectiveNodes.filter((n) => grp.atomIds.includes(n.id));
+                    if (members.length < 2) return null;
+                    const padX = viewMode !== 'ctct' ? 40 : 32;
+                    const padY = viewMode !== 'ctct' ? 40 : 32;
+                    const minX = Math.min(...members.map((n) => n.x)) - padX;
+                    const maxX = Math.max(...members.map((n) => n.x)) + padX;
+                    const minY = Math.min(...members.map((n) => n.y)) - padY;
+                    const maxY = Math.max(...members.map((n) => n.y)) + padY;
+                    const arm = 10;
+                    const chargeLabel = formatDisplayCharge(grp.charge);
+                    const isPosGrp = String(grp.charge || '').startsWith('+');
+                    const showCharge = Boolean(grp.charge && chargeLabel);
+                    const isGrpSel = activeIonGroup?.id === grp.id;
+                    const bracketStroke = isGrpSel ? '#E84A27' : '#1B263B';
+                    const leftPath = `M ${minX + arm} ${minY} L ${minX} ${minY} L ${minX} ${maxY} L ${minX + arm} ${maxY}`;
+                    const rightPath = `M ${maxX - arm} ${minY} L ${maxX} ${minY} L ${maxX} ${maxY} L ${maxX - arm} ${maxY}`;
+                    return (
+                      <g key={grp.id} data-testid="lewis-ion-group-svg">
+                        <path
+                          d={leftPath}
+                          fill="none"
+                          stroke={bracketStroke}
+                          strokeWidth={isGrpSel ? 2.8 : 2.4}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="pointer-events-none"
+                        />
+                        <path
+                          data-testid="lewis-ion-group-handle-left"
+                          d={leftPath}
+                          fill="none"
+                          stroke="transparent"
+                          strokeWidth={16}
+                          className="cursor-move"
+                          onPointerDown={(e) => startMoveIonGroupBracket(e, grp)}
+                        />
+                        <path
+                          d={rightPath}
+                          fill="none"
+                          stroke={bracketStroke}
+                          strokeWidth={isGrpSel ? 2.8 : 2.4}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="pointer-events-none"
+                        />
+                        <path
+                          data-testid="lewis-ion-group-handle-right"
+                          d={rightPath}
+                          fill="none"
+                          stroke="transparent"
+                          strokeWidth={16}
+                          className="cursor-move"
+                          onPointerDown={(e) => startMoveIonGroupBracket(e, grp)}
+                        />
+                        {showCharge && (
+                          <text
+                            data-testid="lewis-ion-group-charge"
+                            x={maxX + 8}
+                            y={minY + 12}
+                            textAnchor="start"
+                            fontSize="22"
+                            fontWeight="800"
+                            fill={isPosGrp ? '#E84A27' : '#2563EB'}
+                            paintOrder="stroke"
+                            stroke="#FFFFFF"
+                            strokeWidth={4}
+                            strokeLinejoin="round"
+                            className="cursor-move"
+                            onPointerDown={(e) => startMoveIonGroupBracket(e, grp)}
+                          >
+                            {chargeLabel}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
                 </svg>
               </div>
+                {selectedNode && selectedQuota && (
+                  <div
+                    onPointerDown={(e) => e.stopPropagation()}
+                    data-testid="lewis-selected-atom-bar" className="bg-[#1B263B] text-white rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shadow-sm text-xs"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold font-mono text-amber-300 text-sm">{selectedNode.el}</span>
+                      {ATOM_LIMITS[selectedNode.el]?.ionicMetal ? (
+                        <span className="px-2 py-0.5 rounded-lg font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/40">
+                          Kim loại tạo Ion ({ATOM_LIMITS[selectedNode.el]?.ionCharge})
+                        </span>
+                      ) : (
+                        <>
+                          <span
+                            className={`px-2 py-0.5 rounded-lg font-semibold font-mono ${
+                              selectedQuota.remainingNormal > 0
+                                ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40'
+                                : 'bg-slate-700 text-slate-200'
+                            }`}
+                          >
+                            LK góp chung: {selectedQuota.remainingNormal}/{selectedQuota.maxNormal}
+                          </span>
+                          {selectedQuota.maxDativeOut > 0 && selectedQuota.dativeIn === 0 && (
+                            <span
+                              className={`px-2 py-0.5 rounded-lg font-semibold font-mono ${
+                                selectedQuota.remainingDativeOut > 0
+                                  ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40'
+                                  : 'bg-slate-700 text-slate-300'
+                              }`}
+                            >
+                              Cho–nhận (→): {selectedQuota.remainingDativeOut}/{selectedQuota.maxDativeOut}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {viewMode !== 'ctct' && (
+                      <>
+                        <span className="text-slate-500 hidden sm:inline">|</span>
+                        <div className="flex items-center gap-1">
+                          <span className="text-slate-200 font-semibold font-mono">
+                            {selectedNode.loneE}e tự do{effectiveAutoLoneE ? ' (Auto)' : ''}:
+                          </span>
+                          {!effectiveAutoLoneE && (
+                            <>
+                              <button type="button" onClick={() => adjustLoneE(selectedNode.id, 1)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
+                                +1e
+                              </button>
+                              <button type="button" onClick={() => adjustLoneE(selectedNode.id, -1)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
+                                -1e
+                              </button>
+                              <button type="button" onClick={() => adjustLoneE(selectedNode.id, 2)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
+                                +2e
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                  </div>
+                )}
 
               <CanvasClusterActionBar cluster={lewisCluster} hasSingleNode={selected?.kind === 'node'} />
-
-              {!isSandbox && !teacherMode && (
-                <TeacherPanel
-                  enabled={false}
-                  items={filteredItems}
-                  currentIndex={safeMolIdx}
-                  onSelectIndex={switchMol}
-                  currentItem={mol}
-                />
-              )}
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -3237,6 +4090,7 @@ export default function LewisGame({
                     const l = history[history.length - 1];
                     setNodes(l.nodes);
                     setEdges(l.edges);
+                    setIonGroups(l.ionGroups || []);
                     setHistory((h) => h.slice(0, -1));
                   }}
                   disabled={!history.length}
@@ -3293,9 +4147,10 @@ export default function LewisGame({
                   <button
                     type="button"
                     onClick={() => {
-                      pushHistory(nodes, edges);
+                      pushHistory(nodes, edges, ionGroups);
                       setNodes([]);
                       setEdges([]);
+                      setIonGroups([]);
                       setSelected(null);
                       setPendingFrom(null);
                       setPlacePos(null);

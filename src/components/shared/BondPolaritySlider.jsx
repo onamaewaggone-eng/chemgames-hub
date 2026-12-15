@@ -11,35 +11,44 @@ function formatDelta(val) {
  * Thanh trượt tương tác Chương 3 (Mục 5 — Lewis & Electron):
  * Chuyển tiếp liên tục theo hiệu độ âm điện Δχ (0,00 → 3,20) & Bẫy ngoại lệ HF (1,78).
  */
-const BondPolaritySlider = React.memo(function BondPolaritySlider({ soundEnabled = false, defaultExpanded = false }) {
+const BondPolaritySlider = React.memo(function BondPolaritySlider({
+  soundEnabled = false,
+  defaultExpanded = false,
+  onExpandedChange = null,
+}) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [deltaChi, setDeltaChi] = useState(0.96); // Mặc định HCl (CHT phân cực)
   const [activePresetId, setActivePresetId] = useState('hcl');
   const [isHfException, setIsHfException] = useState(false);
 
+  const toggleExpanded = (nextVal) => {
+    setExpanded(nextVal);
+    if (typeof onExpandedChange === 'function') onExpandedChange(nextVal);
+  };
+
   if (!expanded) {
     return (
       <div
         data-testid="bond-polarity-slider-card"
-        className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden"
+        className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden h-full"
       >
         <button
           type="button"
           data-testid="bond-polarity-slider-toggle"
           onClick={() => {
-            setExpanded(true);
+            toggleExpanded(true);
             playSound('click', soundEnabled);
           }}
-          className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition"
+          className="w-full h-full min-h-[42px] px-3.5 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition"
         >
-          <span className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#1B263B]">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-[#E84A27] border border-orange-200 text-[11px] font-extrabold shrink-0">
+          <span className="flex items-center gap-2 min-w-0 flex-1 text-xs font-extrabold text-[#1B263B]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-[#E84A27] border border-orange-200 text-[11px] font-extrabold shrink-0 whitespace-nowrap">
               <Sliders className="w-3 h-3" /> Thanh trượt Δχ (0 → 3,20)
             </span>
-            <span>Chuyển tiếp Cộng hóa trị KHÔNG phân cực → Phân cực → Ion &amp; Bẫy ngoại lệ HF</span>
+            <span className="truncate min-w-0">CHT KHÔNG phân cực → Phân cực → Ion &amp; Bẫy HF</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#E84A27] shrink-0">
-            <span>Mở mô phỏng</span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#E84A27] shrink-0 whitespace-nowrap">
+            <span>Mở</span>
             <ChevronDown className="w-3.5 h-3.5 transition-transform" />
           </span>
         </button>
@@ -96,7 +105,7 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({ soundEnabled
         type="button"
         data-testid="bond-polarity-slider-toggle"
         onClick={() => {
-          setExpanded((v) => !v);
+          toggleExpanded(!expanded);
           playSound('click', soundEnabled);
         }}
         className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition"

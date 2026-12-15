@@ -277,6 +277,11 @@ export function resolveItem3DModel(item) {
     }
   }
 
+  // 4b. Hợp chất ion / muối chưa có mô hình riêng → ưu tiên minh họa Mạng tinh thể Ion (NaCl) thay vì rơi về H₂O
+  if ((item.isIonic || item.isSalt || item.bondGroup === 'ionic') && CHEM_3D_BY_ID.mol_nacl_lattice) {
+    return CHEM_3D_BY_ID.mol_nacl_lattice;
+  }
+
   // 5. Ánh xạ chuẩn theo Chương SGK KNTT hoặc Trò chơi
   if (item.chapterId && CHAPTER_FALLBACK_MAP[item.chapterId] && CHEM_3D_BY_ID[CHAPTER_FALLBACK_MAP[item.chapterId]]) {
     return CHEM_3D_BY_ID[CHAPTER_FALLBACK_MAP[item.chapterId]];

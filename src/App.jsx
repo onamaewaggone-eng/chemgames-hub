@@ -24,12 +24,19 @@ import {
   unlockWithTeacherCode,
   unlockWithCredentials,
   unlockWithRoomCode,
+  logoutTeacherAccess,
   exitAccessSession,
   buildAccessResult,
   buildStudentShareUrl,
   SHARE_EXPIRY_OPTIONS,
   formatStudentZaloReport,
 } from './utils/accessControl';
+import {
+  detectAndNormalizeTeacherUrl,
+  readPersistedTeacherMode,
+  writePersistedTeacherMode,
+  stripTeacherParamFromUrl,
+} from './utils/teacherModePersist';
 import {
   loadStudentProgress,
   saveStudentProgress,
@@ -114,24 +121,37 @@ function AppShell({
   const liveQuestionId = useActiveQuestionId();
   const annotateContentRef = useRef(null);
   // Quản lý phân quyền truy cập theo URL (Giáo viên / Mã lớp 6 ký tự / Link giao bài / Xem thử / Khóa)
-  const [accessState, setAccessState] = useState(() => (
-    initialAccess
-      ? buildAccessResult({
-          isTeacher: (initialAccess.role ?? (initialAccess.isGuestPreview ? 'guest' : 'teacher')) === 'teacher',
-          isScopedStudent: Boolean(initialAccess.isScopedStudent),
-          isGuestPreview: Boolean(initialAccess.isGuestPreview),
-          isRoomStudent: Boolean(initialAccess.isRoomStudent),
-          isLocked: Boolean(initialAccess.isLocked),
-          isExpired: Boolean(initialAccess.isExpired),
-          joinRequested: Boolean(initialAccess.joinRequested),
-          allowedGame: initialAccess.allowedGame ?? null,
-          allowedGrade: initialAccess.lockedGrade ? String(initialAccess.lockedGrade) : null,
-          roomCode: initialAccess.roomCode ?? null,
-          roomChapterIds: Array.isArray(initialAccess.roomChapterIds) ? initialAccess.roomChapterIds : [],
-          expiresAt: initialAccess.expiresAt ?? null,
-        })
-      : resolveAccessState()
-  ));
+  const [accessState, setAccessState] = useState(() => {
+    if (initialAccess) {
+      return buildAccessResult({
+        isTeacher: (initialAccess.role ?? (initialAccess.isGuestPreview ? 'guest' : 'teacher')) === 'teacher',
+        isScopedStudent: Boolean(initialAccess.isScopedStudent),
+        isGuestPreview: Boolean(initialAccess.isGuestPreview),
+        isRoomStudent: Boolean(initialAccess.isRoomStudent),
+        isLocked: Boolean(initialAccess.isLocked),
+        isExpired: Boolean(initialAccess.isExpired),
+        joinRequested: Boolean(initialAccess.joinRequested),
+        allowedGame: initialAccess.allowedGame ?? null,
+        allowedGrade: initialAccess.lockedGrade ? String(initialAccess.lockedGrade) : null,
+        roomCode: initialAccess.roomCode ?? null,
+        roomChapterIds: Array.isArray(initialAccess.roomChapterIds) ? initialAccess.roomChapterIds : [],
+        expiresAt: initialAccess.expiresAt ?? null,
+      });
+    }
+    const base = resolveAccessState();
+    const urlHasTeacher = detectAndNormalizeTeacherUrl();
+    const persistedTeacher = readPersistedTeacherMode();
+    if (
+      !base.isGuestPreview &&
+      !base.isScopedStudent &&
+      !base.isRoomStudent &&
+      (urlHasTeacher || persistedTeacher)
+    ) {
+      writePersistedTeacherMode(true);
+      return buildAccessResult({ isTeacher: true, isLocked: false });
+    }
+    return base;
+  });
 
   // Cấu hình phân quyền khối lớp chuẩn bị sẵn cho Auth (mặc định mở tất cả các lớp 8–12)
   const [userAccess] = useState(() => ({
@@ -203,17 +223,36 @@ function AppShell({
     return raw;
   });
 
-  const [teacherMode, setTeacherMode] = useState(() => (
-    accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent
-      ? false
-      : getInitialParam('teacher', '0', ['0', '1']) === '1'
-  ));
+  const [activeSubTab, setActiveSubTab] = useState(() => getInitialParam('tab', ''));
+
+  const [teacherMode, setTeacherMode] = useState(() => {
+    if (accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent) {
+      return false;
+    }
+    if (initialAccess) {
+      return getInitialParam('teacher', '0', ['0', '1']) === '1';
+    }
+    return (
+      detectAndNormalizeTeacherUrl() ||
+      readPersistedTeacherMode() ||
+      getInitialParam('teacher', '0', ['0', '1']) === '1'
+    );
+  });
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [totalScore, setTotalScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [gameRetryKey, setGameRetryKey] = useState(0);
-  const [lewisNavTarget, setLewisNavTarget] = useState(null);
+  const [lewisNavTarget, setLewisNavTarget] = useState(() => {
+    const initGame = getInitialParam('game', 'home', ['home', ...GAMES.map(g => g.id)]);
+    const initTab = getInitialParam('tab', '');
+    if (initGame === 'lewis' && initTab) {
+      return { tab: initTab, ts: 1 };
+    }
+    return null;
+  });
+  const sidebarNavRef = useRef(null);
+  const [canScrollMoreSidebar, setCanScrollMoreSidebar] = useState(false);
   const [copyToast, setCopyToast] = useState(false);
   const [sharePopoverOpen, setSharePopoverOpen] = useState(false);
   const [reportToast, setReportToast] = useState('');
@@ -331,13 +370,16 @@ function AppShell({
     return () => window.removeEventListener('popstate', handlePopState);
   }, [accessState.isScopedStudent, accessState.allowedGame, accessState.allowedGrade]);
 
-  // Sync URL (?grade=...&game=...&lesson=...) bằng history.replaceState, giữ nguyên tham số key/lock/sig
+  // Sync URL (?grade=...&game=...&tab=...&lesson=...) bằng history.replaceState, giữ nguyên tham số key/lock/sig
   useEffect(() => {
     if (typeof window === 'undefined' || accessState.isLocked) return;
     const params = new URLSearchParams(window.location.search);
 
     if (activeGame && activeGame !== 'home') params.set('game', activeGame);
     else params.delete('game');
+
+    if (activeGame && activeGame !== 'home' && activeSubTab) params.set('tab', activeSubTab);
+    else params.delete('tab');
 
     if (lockedGradeNum !== null) {
       params.set('grade', String(lockedGradeNum));
@@ -356,7 +398,7 @@ function AppShell({
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash || ''}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [activeGame, gradeFilter, lessonFilter, effectiveTeacherMode, lockedGradeNum, accessState.isLocked]);
+  }, [activeGame, activeSubTab, gradeFilter, lessonFilter, effectiveTeacherMode, lockedGradeNum, accessState.isLocked]);
 
   const wrongItemIds = useMemo(() => getWrongItemIds(studentProgress), [studentProgress]);
   const activeWrongFilterKey = wrongReviewMode ? wrongItemIds.join('|') : '';
@@ -982,7 +1024,30 @@ function AppShell({
     liveSessionRef.current?.sendChem3D(state3d, { immediate });
   }, [accessState.isTeacher]);
 
+  const navigateToGame = useCallback((gameId, subTab = '', extraLewisNav = null) => {
+    setActiveGame(gameId);
+    setActiveSubTab(subTab || '');
+    if (gameId === 'lewis') {
+      setLewisNavTarget({ tab: subTab || 'draw', ...(extraLewisNav || {}), ts: Date.now() });
+    }
+    setMobileMenuOpen(false);
+    playSound('click', soundEnabled);
+  }, [soundEnabled]);
+
+  const handleExitTeacherMode = useCallback(() => {
+    writePersistedTeacherMode(false);
+    logoutTeacherAccess();
+    setTeacherMode(false);
+    setRecapOpen(false);
+    setWorksheetOpen(false);
+    setSharePopoverOpen(false);
+    setAccessState(buildAccessResult({ isTeacher: false, isGuestPreview: true, isLocked: false }));
+    stripTeacherParamFromUrl();
+    playSound('click', soundEnabled);
+  }, [soundEnabled]);
+
   const handleLogout = () => {
+    writePersistedTeacherMode(false);
     handleCloseLiveRoom();
     setTeacherMode(false);
     setWrongReviewMode(false);
@@ -995,6 +1060,7 @@ function AppShell({
     setChem3dOpen(false);
     setSharePopoverOpen(false);
     setActiveGame('home');
+    setActiveSubTab('');
     setGradeFilter('all');
     setLessonFilter('all');
     setSessionProgress({ byId: {}, fallbackTotal: 0, fallbackCorrect: 0 });
@@ -1008,6 +1074,22 @@ function AppShell({
     setAccessState(exitAccessSession());
     playSound('click', soundEnabled);
   };
+
+  const syncSidebarScrollIndicator = useCallback(() => {
+    const el = sidebarNavRef.current;
+    if (!el) return;
+    const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setCanScrollMoreSidebar(remaining > 10);
+  }, []);
+
+  useEffect(() => {
+    syncSidebarScrollIndicator();
+    const el = sidebarNavRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(syncSidebarScrollIndicator);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [visibleGames.length, gradeFilter, syncSidebarScrollIndicator]);
 
   const teacherSessionValue = useMemo(
     () => ({
@@ -1107,61 +1189,103 @@ function AppShell({
       </div>
 
       {/* Danh sách điều hướng */}
-      <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
-        {!accessState.isScopedStudent && (
-          <button
-            type="button"
-            onClick={() => { setActiveGame('home'); setMobileMenuOpen(false); }}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
-              activeGame === 'home'
-                ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
-                : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
-            }`}
-          >
-            <Home className="w-4 h-4 shrink-0" />
-            <span>Trang chủ Hub</span>
-          </button>
-        )}
-
-        <div className="pt-2 pb-1 px-3 text-xs font-semibold text-slate-300">
-          {accessState.isScopedStudent
-            ? 'Bài tập được giao'
-            : gradeFilter === 'all'
-            ? `${visibleGames.length} Trò chơi tương tác`
-            : `Trò chơi ${getGradeLabel(gradeFilter)} (${visibleGames.length})`}
-        </div>
-
-        {visibleGames.map((g, idx) => {
-          const Icon = g.icon;
-          const count = gameCounts[g.id] || 0;
-          const isActive = activeGame === g.id;
-          return (
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <nav
+          ref={sidebarNavRef}
+          onScroll={syncSidebarScrollIndicator}
+          className="flex-1 overflow-y-auto p-2.5 pb-10 space-y-1"
+        >
+          {!accessState.isScopedStudent && (
             <button
-              key={g.id}
               type="button"
-              onClick={() => { setActiveGame(g.id); setMobileMenuOpen(false); playSound('click', soundEnabled); }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
-                isActive
+              onClick={() => { setActiveGame('home'); setActiveSubTab(''); setMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
+                activeGame === 'home'
                   ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
                   : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{getGameShortLabel(g, idx + 1)}</span>
-                {g.badgeTag && (
-                  <span className="text-xs px-1.5 py-0.5 rounded-lg font-semibold shrink-0 bg-amber-400/20 text-amber-300">
-                    CĐ
-                  </span>
-                )}
-              </div>
-              <span className="px-2 py-0.5 rounded-lg text-xs font-semibold font-mono tabular-nums shrink-0 bg-white/15 text-slate-200">
-                {count}
-              </span>
+              <Home className="w-4 h-4 shrink-0" />
+              <span>Trang chủ Hub</span>
             </button>
-          );
-        })}
-      </nav>
+          )}
+
+          <div className="pt-2 pb-1 px-3 flex items-center justify-between gap-2 text-xs font-semibold text-slate-300">
+            <span>
+              {accessState.isScopedStudent
+                ? 'Bài tập được giao'
+                : gradeFilter === 'all'
+                ? `${visibleGames.length} Trò chơi tương tác`
+                : `Trò chơi ${getGradeLabel(gradeFilter)} (${visibleGames.length})`}
+            </span>
+            <span className="text-[11px] font-normal text-slate-400" title="Số lượng câu hỏi / học liệu trong mỗi mục">
+              Số câu
+            </span>
+          </div>
+
+          {visibleGames.map((g, idx) => {
+            const Icon = g.icon;
+            const count = gameCounts[g.id] || 0;
+            const isActive = activeGame === g.id;
+            const showHalogenSub = g.id === 'lab' && (gradeFilter === '10' || lockedGradeNum === 10);
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => navigateToGame(g.id, '')}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
+                  isActive
+                    ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <div className="min-w-0 text-left">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate">{getGameShortLabel(g, idx + 1)}</span>
+                      {g.badgeTag && (
+                        <span className="text-xs px-1.5 py-0.5 rounded-lg font-semibold shrink-0 bg-amber-400/20 text-amber-300">
+                          CĐ
+                        </span>
+                      )}
+                    </div>
+                    {showHalogenSub && (
+                      <div className="text-[11px] text-amber-300/90 font-semibold leading-tight mt-0.5 truncate">
+                        Ch. 7: Nhóm Halogen
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span
+                  title={`${count} câu hỏi / học liệu tương tác`}
+                  className="px-2 py-0.5 rounded-lg text-[11px] font-semibold font-mono tabular-nums shrink-0 bg-white/15 text-slate-200 whitespace-nowrap"
+                >
+                  {count} câu
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {canScrollMoreSidebar && (
+          <div
+            data-testid="sidebar-scroll-more"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 flex items-end justify-center pb-2"
+            style={{ background: 'linear-gradient(to top, #1B263B 35%, rgba(27, 38, 59, 0))' }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                sidebarNavRef.current?.scrollBy({ top: 180, behavior: 'smooth' });
+              }}
+              className="pointer-events-auto px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-amber-200 text-[11px] font-bold border border-white/15 backdrop-blur-xs cursor-pointer transition"
+            >
+              Cuộn xem thêm ↓
+            </button>
+          </div>
+        )}
+      </div>
 
       <div className="p-3 border-t border-white/10 text-xs text-slate-300 flex items-center justify-between">
         <span>GDPT 2018 · KNTT</span>
@@ -1293,6 +1417,17 @@ function AppShell({
               </div>
             )}
 
+            {/* Pill trạng thái nổi bật khi đang bật Chế độ Giáo viên */}
+            {effectiveTeacherMode && (
+              <span
+                data-testid="header-teacher-mode-pill"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-[#1B263B] text-xs font-bold shadow-2xs"
+              >
+                <span aria-hidden="true">👨‍🏫</span>
+                <span>Chế độ Giáo viên</span>
+              </span>
+            )}
+
             {/* Menu 1: Công cụ giáo viên (chỉ hiện khi accessState.isTeacher) */}
             {accessState.isTeacher && (
               <Menu
@@ -1317,7 +1452,11 @@ function AppShell({
                         type="button"
                         data-testid="toggle-teacher-mode-btn"
                         onClick={() => {
-                          setTeacherMode((t) => !t);
+                          setTeacherMode((t) => {
+                            const next = !t;
+                            writePersistedTeacherMode(next);
+                            return next;
+                          });
                           playSound('click', soundEnabled);
                         }}
                         className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
@@ -1579,15 +1718,16 @@ function AppShell({
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-600" />}
             </button>
 
-            {accessState.isTeacher && (
+            {effectiveTeacherMode && (
               <button
                 type="button"
-                onClick={handleLogout}
+                data-testid="exit-teacher-mode-btn"
+                onClick={handleExitTeacherMode}
                 className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-1 transition"
-                title="Đăng xuất tài khoản giáo viên"
+                title="Thoát Chế độ Giáo viên và giữ nguyên trang đang mở"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Đăng xuất</span>
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span>Thoát chế độ giáo viên</span>
               </button>
             )}
 
@@ -1694,7 +1834,7 @@ function AppShell({
                   <p className="text-sm text-slate-300 leading-relaxed">
                     {lockedGradeNum !== null
                       ? `Tài khoản đang mở chế độ riêng cho ${getGradeLabel(String(lockedGradeNum))}. `
-                      : 'Chọn khối lớp bên dưới để lọc nhanh học liệu (các game không thuộc lớp sẽ tự động ẩn). '}
+                      : 'Chọn khối lớp ở thanh bên trái để lọc nhanh học liệu (các game không thuộc lớp sẽ tự động ẩn). '}
                     {accessState.isGuestPreview ? (
                       <>
                         Đang truy cập ở <b className="text-amber-300">Chế độ Xem thử Công khai (Khách)</b>: trải nghiệm đầy đủ các trò chơi và học liệu KNTT theo chuẩn học sinh (không mở đáp án Giáo viên).
@@ -1707,27 +1847,6 @@ function AppShell({
                   </p>
                 </div>
               </div>
-
-              {/* Bộ lọc Khối lớp trên Trang chủ (tự ẩn Tất cả & lớp ngoài quyền khi lockedGrade != null) */}
-              {visibleGradeFilters.length > 1 && (
-                <Card padding="md" className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-slate-600 mr-1">Khối lớp:</span>
-                  {visibleGradeFilters.map(gf => (
-                    <button
-                      key={gf.id}
-                      type="button"
-                      onClick={() => handleGradeChange(gf.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs transition cursor-pointer ${
-                        gradeFilter === gf.id
-                          ? 'bg-[#1B263B] text-white font-bold shadow-xs'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'
-                      }`}
-                    >
-                      {gf.label}
-                    </button>
-                  ))}
-                </Card>
-              )}
 
               {/* Thanh Tiến độ cá nhân: Chuỗi ngày học, Huy hiệu chương, Ôn câu hay sai & Sao lưu ẩn danh */}
               <div
@@ -1925,7 +2044,280 @@ function AppShell({
                 </div>
               )}
 
-              {/* Lưới các trò chơi khả dụng */}
+              {/* Lộ trình 7 Chương + Chuyên đề Hóa học 10 KNTT khi đang lọc Lớp 10 */}
+              {!wrongReviewMode && !accessState.isRoomStudent && (lockedGradeNum === 10 || gradeFilter === '10') ? (
+                <div className="space-y-6" data-testid="grade10-kntt-roadmap">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B]">
+                          Lộ trình 7 Chương &amp; Chuyên đề — Hóa học 10 (KNTT)
+                        </h3>
+                        <p className="text-xs text-slate-600">
+                          Bấm trực tiếp vào từng chương để mở đúng bài học &amp; mô phỏng tương tác trọng tâm.
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                        Chuẩn GDPT 2018 · SGK Kết nối tri thức
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                      {/* Chương 1 */}
+                      <div
+                        data-testid="g10-chapter-1"
+                        onClick={() => navigateToGame('orbital', 'ao')}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 1</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">{gameCounts.orbital || 0} câu</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Cấu tạo nguyên tử</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Hạt cơ bản, đồng vị, phân lớp e, điền ô lượng tử (AO) và quy tắc Hund – Pauli.
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                          <span>Ô lượng tử &amp; Cấu hình e</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Chương 2 */}
+                      <div
+                        data-testid="g10-chapter-2"
+                        onClick={() => navigateToGame('periodic_trend', '')}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 2</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">{gameCounts.periodic_trend || 0} câu</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Bảng tuần hoàn &amp; Định luật tuần hoàn</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Biến đổi bán kính r, độ âm điện χ, oxide – hydroxide cao nhất Chu kì 3 &amp; Nhóm A.
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                          <span>Bảng tuần hoàn &amp; Hub 6 tab</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Chương 3 (2 nút vào nhanh) */}
+                      <div
+                        data-testid="g10-chapter-3"
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 3</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">
+                              {(gameCounts.lewis || 0) + (gameCounts.intermolecular || 0)} câu
+                            </span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Liên kết hóa học</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Công thức electron, Lewis, CTCT, liên kết ion, cộng hóa trị, liên kết Hydrogen &amp; vdW.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                          <button
+                            type="button"
+                            data-testid="g10-ch3-lewis-btn"
+                            onClick={() => navigateToGame('lewis', 'draw')}
+                            className="px-2.5 py-2 rounded-xl bg-[#1B263B] hover:bg-[#273854] text-white text-xs font-bold cursor-pointer transition text-center"
+                          >
+                            Lewis &amp; Electron
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="g10-ch3-hbond-btn"
+                            onClick={() => navigateToGame('intermolecular', '')}
+                            className="px-2.5 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold cursor-pointer transition text-center"
+                          >
+                            Hydrogen &amp; t°s
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Chương 4 */}
+                      <div
+                        data-testid="g10-chapter-4"
+                        onClick={() => navigateToGame('balance', 'redox4step')}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 4</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">{gameCounts.balance || 0} câu</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Phản ứng oxi hóa – khử</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Xác định số oxi hóa (dấu trước, số sau), chất khử – chất oxi hóa &amp; thăng bằng e 4 bước KNTT.
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                          <span>⚡ Oxi hóa – Khử (4 bước)</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Chương 5 */}
+                      <div
+                        data-testid="g10-chapter-5"
+                        onClick={() => navigateToGame('thermo_kinetics', 'enthalpy_lab')}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 5</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">Enthalpy</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Năng lượng hóa học</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Sơ đồ mức năng lượng Tỏa/Thu nhiệt &amp; đối chiếu công thức Δ_fH°₂₉₈ (Sau − Trước) vs E_b (Trước − Sau).
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                          <span>🔥 Sơ đồ Enthalpy</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Chương 6 */}
+                      <div
+                        data-testid="g10-chapter-6"
+                        onClick={() => navigateToGame('thermo_kinetics', 'kinetics_lab')}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 6</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">Tốc độ</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Tốc độ phản ứng hóa học</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Buồng mô phỏng hạt va chạm hiệu quả (5 yếu tố + xúc tác hạ E_a) &amp; quy tắc Van&apos;t Hoff.
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                          <span>⚡ Buồng Va chạm &amp; Van&apos;t Hoff</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Chương 7 */}
+                      <div
+                        data-testid="g10-chapter-7"
+                        onClick={() => navigateToGame('lab', 'halogen_ch7')}
+                        className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-bold">Chương 7</span>
+                            <span className="text-xs font-mono font-semibold text-slate-600">{gameCounts.lab || 0} câu</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Nguyên tố nhóm VIIA (Halogen)</h4>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Thí nghiệm đẩy Halogen, nhận biết 4 ion X⁻ bằng AgNO₃, bẫy NaX + H₂SO₄ đặc &amp; tính acid HX.
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
+                          <span>🧪 Lab Ch. 7: Nhóm Halogen</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Chuyên đề Hóa 10 [CĐ] */}
+                      <div
+                        data-testid="g10-chapter-cd"
+                        onClick={() => navigateToGame('hybridization', '')}
+                        className="bg-amber-50/60 rounded-2xl p-4 border border-amber-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3 shadow-xs min-w-0"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-[#1B263B] text-xs font-extrabold">Chuyên đề [CĐ]</span>
+                            <span className="text-xs font-mono font-semibold text-slate-700">{gameCounts.hybridization || 0} câu</span>
+                          </div>
+                          <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Xen phủ AO, σ/π &amp; Lai hóa</h4>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            Ghép 4 kiểu xen phủ cơ bản, đếm σ/π, năng lượng E_b và chuyên đề lai hóa sp/sp²/sp³.
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-amber-200/80 text-xs font-bold text-[#1B263B]">
+                          <span>Mở Chuyên đề Hóa 10</span>
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#1B263B] text-white shrink-0">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Hàng tách riêng: Ôn tập nền tảng (dùng chung 8–12) */}
+                  {(() => {
+                    const foundationIds = ['drill', 'mole', 'nomenclature', 'metal', 'bingo'];
+                    const foundationGames = visibleGames.filter((g) => foundationIds.includes(g.id));
+                    if (foundationGames.length === 0) return null;
+                    return (
+                      <div className="space-y-2.5" data-testid="grade10-foundation-section">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm sm:text-base font-extrabold text-[#1B263B]">
+                            Ôn tập nền tảng (Dùng chung 8–12)
+                          </h3>
+                          <span className="text-xs text-slate-500 font-semibold">
+                            Củng cố danh pháp, tính toán mol &amp; phản xạ nhanh
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                          {foundationGames.map((g) => {
+                            const Icon = g.icon;
+                            const count = gameCounts[g.id] || 0;
+                            return (
+                              <button
+                                key={g.id}
+                                type="button"
+                                onClick={() => navigateToGame(g.id, '')}
+                                className="bg-white rounded-2xl p-3.5 border border-slate-200 hover:border-[#1B263B] hover:shadow-sm transition cursor-pointer text-left flex flex-col justify-between gap-2.5 min-w-0"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#1B263B] flex items-center justify-center shrink-0">
+                                    <Icon className="w-4 h-4" />
+                                  </div>
+                                  <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold font-mono bg-slate-100 text-slate-700">
+                                    {count} câu
+                                  </span>
+                                </div>
+                                <div>
+                                  <div className="font-bold text-xs sm:text-sm text-[#1B263B]">{getGameTitle(g)}</div>
+                                  <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">{g.desc}</div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+              /* Lưới các trò chơi khả dụng (Tất cả / Khối 8, 9, 11, 12 / Ôn câu hay sai) */
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {visibleGames.map((g, idx) => {
                   const Icon = g.icon;
@@ -1934,7 +2326,7 @@ function AppShell({
                   return (
                     <div
                       key={g.id}
-                      onClick={() => { setActiveGame(g.id); playSound('click', soundEnabled); }}
+                      onClick={() => navigateToGame(g.id, '')}
                       className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-[#1B263B] hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4 shadow-xs"
                     >
                       <div className="space-y-3">
@@ -1944,7 +2336,7 @@ function AppShell({
                           </div>
                           <div className="flex flex-col items-end gap-1">
                             <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100 text-slate-700 border border-slate-200">
-                              {count} bài
+                              {count} câu
                             </span>
                             {g.badgeTag && (
                               <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
@@ -1973,6 +2365,7 @@ function AppShell({
                   );
                 })}
               </div>
+              )}
             </div>
           )}
 
@@ -2159,6 +2552,7 @@ function AppShell({
                   <BalanceGame
                     items={filteredByGame.balance}
                     allAllowedItems={allowedItems.filter(it => it.gameId === 'balance')}
+                    initialTab={activeSubTab || 'quick'}
                     {...commonGameProps}
                   />
                 )}
@@ -2185,10 +2579,18 @@ function AppShell({
                   <DrillGame items={filteredByGame.drill} {...commonGameProps} />
                 )}
                 {activeGame === 'orbital' && (
-                  <OrbitalGame items={filteredByGame.orbital} {...commonGameProps} />
+                  <OrbitalGame
+                    items={filteredByGame.orbital}
+                    initialTab={activeSubTab || 'ao'}
+                    {...commonGameProps}
+                  />
                 )}
                 {activeGame === 'lab' && (
-                  <LabGame items={filteredByGame.lab} {...commonGameProps} />
+                  <LabGame
+                    items={filteredByGame.lab}
+                    initialSectionTab={activeSubTab || 'classic'}
+                    {...commonGameProps}
+                  />
                 )}
                 {activeGame === 'electro_eq' && (
                   <ElectroEqGame items={filteredByGame.electro_eq} {...commonGameProps} />
@@ -2218,7 +2620,11 @@ function AppShell({
                   />
                 )}
                 {activeGame === 'thermo_kinetics' && (
-                  <ThermoKineticsGame items={filteredByGame.thermo_kinetics} {...commonGameProps} />
+                  <ThermoKineticsGame
+                    items={filteredByGame.thermo_kinetics}
+                    initialSectionTab={activeSubTab || 'practice'}
+                    {...commonGameProps}
+                  />
                 )}
               </Suspense>
             </ErrorBoundary>

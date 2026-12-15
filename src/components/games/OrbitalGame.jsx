@@ -225,6 +225,7 @@ export default function OrbitalGame({
   globalStreak,
   onResetFilter,
   gradeFilter = 'all',
+  initialTab = 'ao',
 }) {
   const {
     filteredItems,
@@ -235,7 +236,12 @@ export default function OrbitalGame({
   const aoItems = useMemo(() => filteredItems.filter((i) => i.subTab === 'ao'), [filteredItems]);
   const trendItems = useMemo(() => filteredItems.filter((i) => i.subTab === 'trend'), [filteredItems]);
 
-  const [tab, setTab] = useState('ao');
+  const [tab, setTab] = useState(initialTab === 'trend' ? 'trend' : 'ao');
+  useEffect(() => {
+    if (initialTab === 'ao' || initialTab === 'trend') {
+      setTab(initialTab);
+    }
+  }, [initialTab]);
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
   const [sbZ, setSbZ] = useState(26);
   const [sbCharge, setSbCharge] = useState(2);

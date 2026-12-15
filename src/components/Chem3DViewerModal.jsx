@@ -484,6 +484,7 @@ function draw3DReferencePlaneAndAngle(ctx, activeModel, camera, zoom = 1) {
 
 export default function Chem3DViewerModal({
   open = false,
+  inline = false,
   model = null,
   libraryMode = false,
   initialGrade = 'all',
@@ -500,7 +501,7 @@ export default function Chem3DViewerModal({
   const initialIsHyb = isHybridStageOrOverlapModel(resolvedInitialModel);
 
   const [showLibrary, setShowLibrary] = useState(Boolean(libraryMode));
-  const [fullscreen, setFullscreen] = useState(Boolean(libraryMode || initialIsHyb));
+  const [fullscreen, setFullscreen] = useState(Boolean(!inline && (libraryMode || initialIsHyb)));
   const [gradeTab, setGradeTab] = useState(initialGrade || 'all');
   const [catTab, setCatTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -664,8 +665,8 @@ export default function Chem3DViewerModal({
     if (!canvas || !ctx) return;
 
     const dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-    const cssW = canvas.clientWidth || (fullscreen ? 760 : 450);
-    const cssH = canvas.clientHeight || (fullscreen ? 420 : 285);
+    const cssW = canvas.clientWidth || (fullscreen || inline ? 720 : 450);
+    const cssH = canvas.clientHeight || (fullscreen ? 420 : inline ? 340 : 285);
     const targetW = Math.round(cssW * dpr);
     const targetH = Math.round(cssH * dpr);
     if (canvas.width !== targetW) canvas.width = targetW;
@@ -1771,17 +1772,21 @@ export default function Chem3DViewerModal({
       className={
         fullscreen
           ? 'no-print fixed inset-y-0 right-0 left-0 lg:left-72 z-[38] bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4'
+          : inline
+          ? 'no-print w-full min-h-[340px]'
           : 'no-print fixed bottom-4 left-4 lg:left-[19rem] z-[38] w-[calc(100vw-2rem)] sm:w-[500px]'
       }
     >
       <div
         data-testid="chem3d-viewer-panel"
-        className={`bg-white rounded-3xl border-2 border-[#1B263B]/20 shadow-2xl overflow-hidden flex flex-col ${
+        className={`bg-white overflow-hidden flex flex-col ${
           fullscreen
             ? showLibrary
-              ? 'w-full max-w-6xl max-h-[92vh]'
-              : 'w-full max-w-4xl max-h-[92vh]'
-            : 'max-h-[84vh]'
+              ? 'rounded-3xl border-2 border-[#1B263B]/20 shadow-2xl w-full max-w-6xl max-h-[92vh]'
+              : 'rounded-3xl border-2 border-[#1B263B]/20 shadow-2xl w-full max-w-4xl max-h-[92vh]'
+            : inline
+            ? 'w-full border-t border-slate-200'
+            : 'rounded-3xl border-2 border-[#1B263B]/20 shadow-2xl max-h-[84vh]'
         }`}
       >
         {/* Thanh tiêu đề */}
@@ -1974,7 +1979,7 @@ export default function Chem3DViewerModal({
                 onPointerUp={handleStagePointerUp}
                 onWheel={handleStageWheel}
                 className={`w-full block cursor-grab active:cursor-grabbing touch-none ${
-                  fullscreen ? 'h-[340px] sm:h-[410px]' : 'h-[260px]'
+                  fullscreen ? 'h-[340px] sm:h-[410px]' : inline ? 'h-[320px] sm:h-[360px]' : 'h-[260px]'
                 }`}
               />
 

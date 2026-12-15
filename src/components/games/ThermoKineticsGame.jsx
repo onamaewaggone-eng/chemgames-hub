@@ -579,6 +579,11 @@ export default function ThermoKineticsGame({
   } = useCurriculumFilter(items, { gradeFilter });
 
   const [sectionTab, setSectionTab] = useState(initialSectionTab); // 'enthalpy_lab' | 'kinetics_lab' | 'practice' | 'theory'
+  useEffect(() => {
+    if (['enthalpy_lab', 'kinetics_lab', 'practice', 'theory'].includes(initialSectionTab)) {
+      setSectionTab(initialSectionTab);
+    }
+  }, [initialSectionTab]);
   const [modeFilter, setModeFilter] = useState('all');
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);

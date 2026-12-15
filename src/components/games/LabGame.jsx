@@ -85,6 +85,12 @@ export default function LabGame({
   ); // 'classic' | 'halogen_ch7'
 
   useEffect(() => {
+    if (showHalogenCh7Tab && (initialSectionTab === 'halogen_ch7' || initialSectionTab === 'classic')) {
+      setSectionTab(initialSectionTab);
+    }
+  }, [initialSectionTab, showHalogenCh7Tab]);
+
+  useEffect(() => {
     if (!showHalogenCh7Tab && sectionTab === 'halogen_ch7') {
       setSectionTab('classic');
     }
