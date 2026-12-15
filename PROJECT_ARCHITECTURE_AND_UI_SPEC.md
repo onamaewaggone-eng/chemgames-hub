@@ -17,7 +17,7 @@
 | **Hệ thống Icon (`Icons.jsx`)** | Inline SVG nội bộ (`src/components/Icons.jsx`) | Bộ icon phong cách Lucide (`Atom`, `Scale`, `Sparkles`, `Flame`, `Hand`, `Layers`, `Zap`...) được viết trực tiếp dạng component SVG thuần để tương thích tuyệt đối React 18/19 và không phát sinh lỗi peer-dependency. |
 | **Đồng bộ Thời gian thực (P2P)** | `trystero@^0.27.0` (`src/utils/liveRoomSync.js`) | Đồng bộ phòng học 1-1 / lớp học qua WebRTC serverless bằng mã phòng 6 ký tự (đồng bộ bút vẽ Laser, giơ tay, chuyển câu hỏi, mô hình 3D và trình chiếu từng bước). |
 | **Âm thanh & Đồ họa** | Web Audio API + Inline SVG 2D + Canvas/SVG 3D Engine | Âm thanh tổng hợp qua singleton `AudioContext` (`src/utils/helpers.jsx`); bảng vẽ phân tử 2D vector (`ZoomableSvg.jsx`) và mô hình không gian 3D tương tác (`Chem3DViewerModal.jsx` + `chem3dEngine.js`). |
-| **Testing Framework** | `vitest@^5.1.2` + `react-dom/server` (`renderToStaticMarkup`) | 26 file kiểm thử tự động (186 test) trong `src/__tests__/` (`*.test.js` + `submitFlowInteraction.test.jsx`, dùng thêm `@testing-library/react` + `jsdom` cho test click thật) kiểm tra toàn vẹn dữ liệu Hóa học, chống LaTeX/HEX rò rỉ, thuật toán chấm bài, SSR markup và các ràng buộc hóa học. |
+| **Testing Framework** | `vitest@^5.1.2` + `react-dom/server` (`renderToStaticMarkup`) | 39 file kiểm thử tự động (259 test) trong `src/__tests__/` (`*.test.js`, `*.test.jsx`, dùng thêm `@testing-library/react` + `jsdom` cho test click thật) kiểm tra toàn vẹn dữ liệu Hóa học, chống LaTeX/HEX rò rỉ, thuật toán chấm bài, SSR markup và các ràng buộc hóa học. |
 | **Deployment** | `vercel.json` | SPA rewrite `/(.*) -> /index.html`, `trailingSlash: false`. |
 
 ### 1.2. Lệnh Chạy, Kiểm thử & Lưu ý Môi trường
@@ -25,7 +25,7 @@
 # Chạy môi trường phát triển (Dev Server)
 npm run dev
 
-# Chạy toàn bộ bộ kiểm thử tự động (26 test suites / 186 tests)
+# Chạy toàn bộ bộ kiểm thử tự động (39 test suites / 259 tests)
 npm test
 # Hoặc chạy nhanh tái sử dụng worker (khuyến nghị khi verify liên tục):
 npx vitest run --no-isolate
@@ -107,8 +107,9 @@ chemgames-hub-v4.5/
     │       ├── MoleGame/MoleGame.jsx             # [Toàn khóa: #1] Tính toán Hóa học (Mol, C%, C_M, H%, Kc, pH, Điện phân)
     │       ├── DrillGame.jsx                     # [Toàn khóa: #2] Luyện nhanh trắc nghiệm trọng tâm 8–12
     │       ├── NomenclatureGame.jsx              # [Lớp 10: Module 7 | Toàn khóa: #3] Danh pháp IUPAC Vô cơ & Hữu cơ 8–12 (4 chế độ chơi)
-    │       ├── BalanceGame.jsx                   # [Lớp 10: Module 9 | Toàn khóa: #4] Cân bằng PTHH & Thăng bằng Electron (chuẩn UI v5.0, kèm RedoxPracticePanel.jsx)
+    │       ├── BalanceGame.jsx                   # [Lớp 10: Module 9 | Toàn khóa: #4] Cân bằng PTHH & Thăng bằng Electron (chuẩn UI v5.0, kèm RedoxPracticePanel.jsx & RedoxFourStepPanel.jsx)
     │       ├── RedoxPracticePanel.jsx            # Panel luyện xác định số oxi hóa và quá trình nhường/nhận e (chuẩn UI v5.0)
+    │       ├── RedoxFourStepPanel.jsx            # Panel 4 bước Oxi hóa – Khử chuẩn SGK KNTT Lớp 10 (9 PTHH kinh điển, đặt số oxi hóa trên đầu nguyên tố)
     │       ├── LabGame.jsx                       # [Lớp 10: Module 12 | Toàn khóa: #5] Phòng thí nghiệm ảo nhận biết hóa chất bằng ống nghiệm
     │       ├── MetalGame/MetalGame.jsx           # [Lớp 10: Module 10 | Toàn khóa: #6] Dãy hoạt động kim loại, Halogen, Kiềm–Kiềm thổ, Al–Fe (chuẩn UI v5.0)
     │       ├── IsomerGame.jsx                    # [Toàn khóa: #7] Đồng phân & Vẽ CTCT hữu cơ (kèm IsomerFreeDraw.jsx & isomerUtils.js)
@@ -131,6 +132,7 @@ chemgames-hub-v4.5/
     │   ├── hk1BasicCh3Data.js                    # Dữ liệu thuần Cơ bản HK1 Chủ đề 3 (11 chất xen phủ, 8 chất đếm σ/π, 5 chất tính E_b, Halogen X–X, Δχ, 10 chất Ion/CHT, 4 cặp thực tế; 0% HEX/CSS/LaTeX/lai hóa)
     │   ├── hybridizationData.js                  # Dữ liệu Xen phủ orbital, Lai hóa & hình học VSEPR [Chuyên đề]
     │   ├── balancingData.js                      # 64 phương trình phản ứng & dữ liệu oxi hóa – khử
+    │   ├── redoxFourStepData.js                  # 9 phương trình oxi hóa – khử 4 bước chuẩn KNTT Lớp 10 (dữ liệu thuần, 0% HEX/CSS/LaTeX)
     │   ├── thermoKineticsData.js                 # Dữ liệu Enthalpy tạo thành, năng lượng liên kết & tốc độ phản ứng Van't Hoff
     │   ├── periodicTableData.js                  # Dữ liệu tra cứu chi tiết nguyên tố cho PeriodicTableModal
     │   ├── periodicTrendData.js                  # 26 thử thách quy luật tuần hoàn Lớp 10
@@ -152,8 +154,10 @@ chemgames-hub-v4.5/
     │   ├── liveRoomSync.js                       # Kênh P2P WebRTC (Trystero) đồng bộ phòng học theo mã 6 ký tự
     │   ├── speedrunScore.js                      # Tính điểm Combo tốc độ 60s/90s & mã hóa/giải mã chuỗi SCORE-... chống sửa điểm
     │   ├── studentProgress.js                    # Quản lý XP, Rank Hóa học, Chuỗi ngày học, Nhiệm vụ hằng ngày & Danh sách câu hay sai
+    │   ├── teacherModePersist.js                 # Nhận diện /?teacher=1 & fallback /teacher=1, lưu localStorage & giữ nguyên params khác khi thoát
     │   └── worksheetContext.jsx                  # Context đồng bộ danh sách câu đang lọc sang WorksheetPrintModal & trạng thái phiên GV
-    └── __tests__/                                # 26 bộ kiểm thử đơn vị & tích hợp (Vitest, 186 tests); gồm submitFlowInteraction.test.jsx
+    └── __tests__/                                # 39 bộ kiểm thử đơn vị & tích hợp (Vitest, 259 tests); gồm submitFlowInteraction.test.jsx & grade10P0P1Upgrade.test.jsx
+        ├── grade10P0P1Upgrade.test.jsx           # Bộ test tích hợp Đợt P0+P1 Lớp 10 (9 tests): /?teacher=1, Hub 7 Chương, Lewis [ ] & 3D inline, Redox 4 bước
         └── submitFlowInteraction.test.jsx        # Test click thật (@testing-library/react + jsdom, // @vitest-environment jsdom) cho luồng Nộp bài: IntermolecularGame (Dạng 1 Sắp xếp & Dạng 2 Trắc nghiệm), MetalGame, PeriodicTrendGame, BondComparisonPanel, HybridizationGame, BalanceGame, ThermoKineticsGame, DrillGame; bọc trong parent có state thật, clone mảng items mỗi lần onScore để bắt lỗi xóa trắng kết quả
 ```
 
@@ -199,7 +203,7 @@ flowchart LR
    - Quản lý điểm tổng `totalScore`, chuỗi đúng `streak`, danh sách câu sai trong phiên `sessionMistakes` (phục vụ nút `📌 Chốt lỗi`), và state điều hướng sâu `lewisNavTarget` (`{ tab: 'hbond', presetId: 'hbond_etoh_h2o', ts }`).
 2. **Module 5 — `LewisGame.jsx` (`gameId: 'lewis'`)**:
    - Đóng vai trò tổ hợp tương tác toàn diện cho **Chương 3 Hóa 10 KNTT** với 3 Tab chính trên `GameHUD`:
-     - **Tab 1 (`sectionTab === 'draw' | 'sandbox'`)**: Dựng công thức electron, công thức Lewis, CTCT và liên kết ion (⚡) cho 57 chất trong `lewisData.js` hoặc công thức bất kỳ qua `chemEngine.js`, kèm `LewisNotebookCard.jsx`.
+     - **Tab 1 (`sectionTab === 'draw' | 'sandbox'`)**: Dựng công thức electron, công thức Lewis, CTCT và liên kết ion (⚡) cho 60 chất trong `lewisData.js` hoặc công thức bất kỳ qua `chemEngine.js`, kèm `LewisNotebookCard.jsx`.
      - **Tab 2 (`sectionTab === 'compare'`)**: Render `BondComparisonPanel.jsx` đọc dữ liệu thuần từ `bondComparisonData.js` (biểu đồ nhiệt độ sôi/nóng chảy, cảnh báo ngoại lệ, thẻ 4 kiểu LK H trong `C₂H₅OH + H₂O`, thẻ van der Waals, sơ đồ phân loại 3 nhóm độ tan trong nước và 53 câu bài tập phân 4 mức).
      - **Tab 3 (`sectionTab === 'hbond'`)**: Render `HydrogenBondPanel.jsx` đọc dữ liệu và luật kiểm tra từ `hydrogenBondData.js`, tích hợp `ZoomableSvg.jsx` và `CanvasClusterTransformLayer.jsx`.
 3. **Module 6 — `IntermolecularGame.jsx` (`gameId: 'intermolecular'`)**:
@@ -214,15 +218,17 @@ flowchart LR
 
 1. **Sidebar Điều hướng Trái (`w-72 bg-[#1B263B] text-white sticky top-0 h-screen`)**:
    - **Logo Header**: Biểu tượng `Atom` trên nền cam `#E84A27`, tên `ChemGames Hub` và nhãn phiên bản `v5.0 (Full KNTT 8–12)` nền vàng `bg-amber-400 text-[#1B263B]`.
-   - **Bộ lọc Khối lớp (`GRADE_FILTERS`)**: Lưới 3 cột (`Tất cả`, `THCS 8`, `THCS 9`, `Lớp 10`, `Lớp 11`, `Lớp 12`). Nếu `lockedGrade !== null`, tự động ẩn nút `Tất cả` và khóa cứng khối lớp được phép.
-   - **Danh sách Chuyên đề Trò chơi (`visibleGames`)**: Tự động ẩn các game có `0` câu hỏi ở khối lớp đang chọn, sắp xếp theo tiến trình chương học và hiển thị số lượng học liệu ở badge bên phải đồng nhất một màu (`bg-white/15 text-slate-200 font-mono`). Mục đang chọn dùng nền `bg-white/15` kèm vạch trái cam 3px (`border-l-[3px] border-[#E84A27]`), không tô cam cả khối.
+   - **Bộ lọc Khối lớp duy nhất (`GRADE_FILTERS`)**: Đặt duy nhất ở đầu Sidebar dưới dạng lưới 3 cột (`Tất cả`, `THCS 8`, `THCS 9`, `Lớp 10`, `Lớp 11`, `Lớp 12`; đã bỏ bộ lọc trùng thứ 2 trên Trang chủ). Nếu `lockedGrade !== null`, tự động ẩn nút `Tất cả` và khóa cứng khối lớp được phép.
+   - **Danh sách Chuyên đề Trò chơi (`visibleGames`)**: Tự động ẩn các game có `0` câu hỏi ở khối lớp đang chọn, sắp xếp theo tiến trình chương học, hiển thị đơn vị **`{count} câu`** rõ ràng (kèm `Ch. 7: Nhóm Halogen` ở `Lab Nhận biết` khi lọc Lớp 10), và bổ sung **lớp gradient mờ đáy kèm nút `"Cuộn xem thêm ↓"`** (`sidebar-scroll-more`) khi danh sách vượt chiều cao. Mục đang chọn dùng nền `bg-white/15` kèm vạch trái cam 3px (`border-l-[3px] border-[#E84A27]`), không tô cam cả khối.
 2. **Top Header Dính (`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200`)**:
    - **Bên trái**: Nút Hamburger (Mobile), Tiêu đề động kèm số thứ tự (`5. Công thức Lewis & e`) và dòng phụ đề trạng thái lọc khối lớp.
    - **Bên phải (Thanh công cụ toàn cục chuẩn v5.0)**:
+     - Pill trạng thái **`👨‍🏫 Chế độ Giáo viên`** (`header-teacher-mode-pill`) và nút **`"Thoát chế độ giáo viên"`** (`exit-teacher-mode-btn`) — **chỉ hiển thị khi `effectiveTeacherMode === true`** (khi thoát sẽ tắt quyền GV, xóa `chemgames_teacher_mode` và gỡ `teacher=1` nhưng giữ nguyên `?grade=...&game=...&tab=...`).
      - Menu dropdown **`Công cụ giáo viên`** (`accessState.isTeacher`): Bật/tắt `Chế độ GV`, `Chốt lỗi (N)` (`SessionRecapModal`), `Xuất phiếu` (`WorksheetPrintModal`), `Copy link giao bài` (popover chọn hạn dùng 2h / 24h / 7 ngày / Vĩnh viễn), và trạng thái phòng đồng bộ P2P.
      - Menu dropdown **`Tra cứu`**: `Bảng tuần hoàn`, `Công cụ Hóa`, `Thư viện 3D (8–12)` (mở đè dạng Modal, **không làm mất tiến độ câu đang làm**).
      - Nhóm luôn hiển thị ngoài menu: Cảnh báo `Có HS giơ tay!`, nút `Bút giảng bài`, huy hiệu Tổng điểm (`text-[#1B263B]`), Chuỗi đúng (`slate` trung tính), Bật/Tắt âm thanh (`Volume2`) và `Đăng xuất`.
 3. **Khu vực Chơi Chính (`<main className="flex-1 px-4 sm:px-6 py-3 max-w-7xl w-full mx-auto">`)**:
+   - **Main Hub Lộ trình 7 Chương Lớp 10 KNTT (`grade10-kntt-roadmap`)**: Khi ở Trang chủ và lọc `Lớp 10` (không ở chế độ phòng khóa chương `isRoomStudent`), hiển thị lưới **Lộ trình 7 Chương + thẻ Chuyên đề `[CĐ]`** (bấm vào từng thẻ đi thẳng tới game & sub-tab qua `?grade=10&game=...&tab=...`) kèm hàng tách riêng **`Ôn tập nền tảng (Dùng chung 8–12)`** (`grade10-foundation-section`), giữ nguyên **16 trò chơi gốc**.
    - **Thanh Chế độ Chơi (`speedrun-mode-bar`)**: Chuyển đổi tức thời giữa `Luyện tập thường`, `Tốc độ 60s` và `Tốc độ 90s` (sinh mã điểm `SCORE-...` có chữ ký chống gian lận để dán lên BXH lớp).
    - **Thanh HUD Trò chơi (`<GameHUD />` trong `SharedUI.jsx`)**:
      - Khối trái (`bg-[#1B263B] text-white rounded-2xl`): Nhãn Chương/Bài, Tiêu đề (`text-xl font-bold`) và vùng `selector` chứa các nút chuyển Tab con của module.
@@ -232,7 +238,7 @@ flowchart LR
 
 ### 3.2. Cấu trúc Chi tiết 3 Tab của Module 5 (`LewisGame.jsx`)
 1. **Tab 1 — `Vẽ e · Lewis · CTCT` (`sectionTab === 'draw' | 'sandbox'`)**:
-   - Thanh `SandboxModeBar` (`Card` + `Tabs` `size="md"`, trạng thái chọn màu navy `#1B263B`): Chuyển giữa **Theo bài học KNTT** (57 chất lọc theo 4 nhóm: `LK đơn`, `LK đôi & ba`, `LK cho–nhận`, `LK ion & Muối`) và **Bài tập Tự do (Sandbox)** (nhập công thức bất kỳ như `SO4^2-`, `PCl5`, `SF6`, `XeF4`, `NaCl`, `MgO` kèm bảng tính Điện tích hình thức `FC`), đồng thời chứa `lewis-viewmode-tabs` (`size="md"`) ở `rightSlot`.
+   - Thanh `SandboxModeBar` (`Card` + `Tabs` `size="md"`, trạng thái chọn màu navy `#1B263B`): Chuyển giữa **Theo bài học KNTT** (60 chất lọc theo 4 nhóm: `LK đơn`, `LK đôi & ba`, `LK cho–nhận`, `LK ion & Muối`) và **Bài tập Tự do (Sandbox)** (nhập công thức bất kỳ như `SO4^2-`, `PCl5`, `SF6`, `XeF4`, `NaCl`, `MgO` kèm bảng tính Điện tích hình thức `FC`), đồng thời chứa `lewis-viewmode-tabs` (`size="md"`) ở `rightSlot`.
    - 3 chế độ hiển thị đồng bộ trên cùng một đồ thị phân tử: `(1) Công thức electron` (chỉ hiện các cặp chấm `••`), `(2) Công thức Lewis` (gạch nối + chấm e tự do), `(3) Công thức cấu tạo CTCT` (ẩn e tự do, giữ gạch nối/mũi tên/tia điện ion ⚡).
    - Lưới công cụ thao tác & chấm e (`lone-electron-tools`) chia 3 cột thoáng chữ (`whitespace-nowrap`), các nút thao tác vô hiệu hóa dùng trạng thái rõ nghĩa (`disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed`), nhóm nút hủy/trợ giúp (`Xóa hết`, `Gợi ý`) gom về phải; cuối trang hiển thị `LewisNotebookCard` (`Card` + `Button` chuẩn `UiKit`, chiều cao `SVG_H = 242` và hàm `getAnionLayout` co giãn khung ngoặc vuông `[...]ⁿ⁻` khít kích thước từng loại anion đơn nguyên tử hay gốc acid).
 2. **Tab 2 — `Minh họa & t°s, t°nc` (`BondComparisonPanel.jsx`)**:
@@ -311,12 +317,12 @@ Mọi nguyên tử trên Canvas của Tab 1 (`LewisGame`) và Tab 3 (`HydrogenBo
 7. **Quy ước Tách Quỹ đạo Chấm Electron Tự do và Badge Vệ tinh trên Tab Lewis (`LEWIS_ATOM_GEOMETRY` & `computeNodeOverlayLayout` — `src/components/games/LewisGame.jsx`)**:
    - Quanh mỗi nút nguyên tử tâm `(x, y)`, bán kính `R = 20`:
      - **Vòng trong — Chấm electron tự do (`lewis-lone-dot`)**: Nằm sát viền nguyên tử tại bán kính quỹ đạo `r = 26.2` (`R + 6.2`; cặp đôi lệch vuông góc `±4.0` có tâm cách tâm nguyên tử `≈ 26.5` = `R + 6.5`, bán kính chấm `3.1–3.3`), thuộc dải `R + 6 .. R + 8`.
-     - **Vòng ngoài — 3 Badge vệ tinh (`pointer-events-none`)**: Đẩy hẳn ra ngoài vòng electron tự do với độ lệch `(±dx, ±dy) = (±29.7, ±29.7)` (khoảng cách tâm badge tới tâm nguyên tử `≈ 42.0` = `R + 22`, thuộc dải `R + 21 .. R + 24`, đảm bảo khoảng cách tâm-tới-tâm giữa mọi chấm e tự do và mọi badge luôn lớn hơn tổng bán kính của chúng ở mọi góc xoay `0°–360°`), mỗi loại cố định một góc riêng:
-       - **Góc trên-phải (`+dx, -dy`)**: Badge điện tích ion (`lewis-charge-badge`, `r = 8.8`: `⁺`, `⁻`, `²⁺`, `²⁻`, `³⁺`, `³⁻`).
+     - **Vòng ngoài — 3 Badge vệ tinh (`pointer-events-none`)**: Đẩy hẳn ra ngoài vòng electron tự do với độ lệch `(±dx, ±dy) = (±31.0, ±31.0)` (khoảng cách tâm badge tới tâm nguyên tử `≈ 43.8 px`, hoàn toàn tách khỏi quỹ đạo chấm e tự do ở mọi góc xoay `0°–360°`), mỗi loại cố định một góc riêng:
+       - **Góc trên-phải (`+dx, -dy`)**: Badge điện tích ion trên nguyên tử trần (`lewis-charge-badge`, `r = 13.2`, chữ `fontSize="16"` `fontWeight="800"`: `+`, `–`, `2+`, `2–`, `3+`, `3–`). Riêng khi bật ngoặc vuông `[ ]` (cả `ionGroups` cụm đa nguyên tử lẫn `[ ] Bọc 1 NT`), hiển thị trực tiếp **`<text fontSize="21–22" fontWeight="800">` có viền trắng `paintOrder="stroke"`** ở góc trên-phải bên ngoài ngoặc `]`, **không dùng chấm tròn đen nhỏ**.
        - **Góc dưới-phải (`+dx, +dy`)**: Pill hạn mức gọn (`lewis-quota-pill`, `17 × 13`, `rx = 6.5`: `✓`, số LK còn lại, `⚡`).
-       - **Góc trên-trái (`-dx, -dy`)**: Badge Điện tích hình thức (`lewis-fc-badge`, `r = 8.2`: `FC`).
+       - **Góc trên-trái (`-dx, -dy`)**: Badge Điện tích hình thức (`lewis-fc-badge`, `r = 10.4`, chữ `fontSize="11.5"` `fontWeight="700"`: `FC`).
    - **Nhãn cực `+` / `−` trên tia liên kết ion (`renderIonicSpark`)**: Lùi dọc theo thân tia điện (`≥ 37%` chiều dài cạnh, cách tâm nguyên tử `≥ 40 px` với cạnh chuẩn) và tự chọn phía vuông góc xa các badge vệ tinh nhất để không bao giờ đè lên chấm electron tự do hay badge điện tích/hạn mức.
-   - **Thanh thống kê góc trên-phải (`lewis-canvas-stats`)**: Giới hạn bề rộng hợp lý (`left-2.5 right-2.5 xl:left-auto xl:max-w-[64%] flex-wrap justify-end`) để tự xuống dòng gọn trên màn hình laptop 13–14 inch mà không cắt chữ hay chạm chú thích góc trên-trái.
+   - **Thanh thống kê góc trên-phải (`lewis-canvas-stats`)**: Giới hạn bề rộng hợp lý (`left-2.5 right-2.5 xl:left-auto xl:max-w-[74%] flex-wrap justify-end`) để tự xuống dòng gọn trên màn hình laptop 13–14 inch mà không cắt chữ hay chạm chú thích góc trên-trái.
 
 ### 4.4. Typography, Spacing, `UiKit.jsx` & Nguyên tắc Tách Data khỏi Theme
 - **Font chữ Offline**: Gói `@fontsource-variable/inter` được import trực tiếp trong `src/main.jsx` (`"Inter Variable", Inter, system-ui, ...`), hoạt động hoàn toàn offline kèm đầy đủ subset tiếng Việt (không phụ thuộc CDN ngoài). Công thức hóa học, mã phòng 6 ký tự và bảng số liệu dùng `font-mono` kết hợp `tabular-nums`.
@@ -555,7 +561,7 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
 ## PHẦN 8. TỔNG KẾT BÀN GIAO HÓA 10 CƠ BẢN (CH. 1 → CH. 7) & LUẬT KHÓA CỨNG CHO AI TIẾP THEO
 
 > **Mốc bàn giao:** ChemGames Hub **v5.0** — Hoàn thiện trọn bộ **Hóa học 10 Cơ bản (GDPT 2018 — KNTT)** từ Chương 1 đến Chương 7 + Hub 6 chuyên đề BTH & 3 Thanh trượt tương tác trực quan.
-> **Trạng thái kiểm chứng thực tế:** `npx vitest run --no-isolate` đạt **38/38 test files, 250/250 tests PASS (100%)** · `npm run build` sạch lỗi (**173 modules**).
+> **Trạng thái kiểm chứng thực tế:** `npx vitest run --no-isolate` đạt **39/39 test files, 259/259 tests PASS (100%)** · `npm run build` sạch lỗi (**176 modules**).
 
 ### 8.1. Trạng thái hoàn thiện 7 Chương Hóa 10 Cơ bản (Kèm ranh giới phạm vi)
 
@@ -633,4 +639,14 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
 - **Sub-tab `⚡ Oxi hóa – Khử (4 bước KNTT)` trong Game 9 (`src/data/redoxFourStepData.js`, `src/components/games/RedoxFourStepPanel.jsx`, `src/components/games/BalanceGame.jsx`):**
   - Tạo dữ liệu thuần `src/data/redoxFourStepData.js` (9 PTHH kinh điển Lớp 10 KNTT, 0% HEX/CSS/LaTeX/`+I/-I/-C`, số oxi hóa viết dấu trước số sau, bảo toàn nguyên tử & electron 100%).
   - Component `RedoxFourStepPanel.jsx` hướng dẫn tuần tự 4 bước chuẩn SGK KNTT (Xác định số oxi hóa thay đổi → Chất khử/Chất oxi hóa → Quá trình nhường–nhận e đặt số oxi hóa ngay trên đầu nguyên tố & nhân chéo BCNN → Cân bằng hệ số & đối chiếu bảo toàn nguyên tử, có guard `scoredIds` chống farm điểm).
-- **Kiểm thử & Build mới nhất:** Thêm `src/__tests__/grade10P0P1Upgrade.test.jsx` (8 tests, bao gồm nâng cấp **`[ ] Kéo bọc cụm`** kéo khoanh trực tiếp tạo `ionGroups` đa nguyên tử `NH₄⁺`/`SO₄²⁻`/`PO₄³⁻`, kéo nét ngoặc `[` / `]` dịch cả cụm, gán điện tích `+ / 2+ / 3+ / – / 2– / 3– / 0` góc trên-phải ngoài ngoặc `]` và vá đủ 6 lỗi UI) — toàn bộ **39/39 test files, 258/258 tests PASS (100%)**, `npm run build` sạch **176 modules**.
+- **Kiểm thử & Build mới nhất:** Thêm `src/__tests__/grade10P0P1Upgrade.test.jsx` (9 tests, bao gồm nâng cấp **`[ ] Kéo bọc cụm`** kéo khoanh trực tiếp tạo `ionGroups` đa nguyên tử `NH₄⁺`/`SO₄²⁻`/`PO₄³⁻`, kéo nét ngoặc `[` / `]` dịch cả cụm, gán điện tích `+ / 2+ / 3+ / – / 2– / 3– / 0` góc trên-phải ngoài ngoặc `]`, vá đủ 6 lỗi UI kèm đồng bộ 2 chiều HUD `Bài X / 9` trên `RedoxFourStepPanel.jsx`, cùng 2 nâng cấp cuối: **(a)** điện tích ngoài ngoặc `[ ]` cỡ lớn chuẩn SGK + tự động bọc `[ ]` cho ion đa nguyên tử (`NH₄⁺`, `H₃O⁺`, `OH⁻`, `NO₃⁻`, `SO₄²⁻`, `CO₃²⁻`, `PO₄³⁻`) khi bấm `"Hiện đáp án"`, và **(b)** prop `inline={true}` trên `Chem3DViewerModal.jsx` nhúng trực tiếp sân khấu 3D trong `LewisGame.jsx`) — toàn bộ **39/39 test files, 259/259 tests PASS (100%)**, `npm run build` sạch **176 modules**.
+
+### 8.7. Lộ trình kế tiếp (Đợt P2 Lớp 10 → Đồng bộ khối 8–9–11–12)
+
+1. **Đợt P2 Lớp 10:**
+   - Thêm nút **`"▶ Chạy tự động (Cl₂ → NaF)"`** và **`"⚖ So sánh HF (1,78) vs HCl (0,96)"`** trên `BondPolaritySlider`.
+   - Thêm nút **`"▶ Bắt đầu hướng dẫn"` / `"Nạp mẫu H₂O"`** ngay trên Ghost Placeholder khi bảng vẽ `LewisGame` còn trống.
+   - Bổ sung mini-module tương tác **Chuyên đề 2: Phòng chống cháy nổ**.
+   - Lọc dữ liệu đúng phạm vi `grade=10` trên các game dùng chung `8–12` (`Trọng tâm 8–12`, `Mol`, `Kim loại – Phi kim`, `Bingo 4.0`).
+2. **Đồng bộ giao diện sang KHTN 8–9 và Hóa 11–12:**
+   - Nhân bản chuẩn **Lộ trình theo Chương trên Main Hub**, `CompactTeacherBar` và chuẩn ký hiệu Unicode sang các khối lớp còn lại (giữ nguyên toàn vẹn game `CTCT & Đồng phân` ở Lớp 12).

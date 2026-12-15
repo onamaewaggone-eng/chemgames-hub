@@ -23,8 +23,14 @@ export default function RedoxFourStepPanel({
   onScore,
   soundEnabled = true,
   teacherMode = false,
+  activeIndex,
+  onIndexChange,
 }) {
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(() =>
+    typeof activeIndex === 'number' && activeIndex >= 0 && activeIndex < REDOX_FOUR_STEP_DATA.length
+      ? activeIndex
+      : 0,
+  );
   const [scoredIds, setScoredIds] = useState(() => new Set());
 
   // State cho 4 bước
@@ -51,6 +57,18 @@ export default function RedoxFourStepPanel({
 
   const item = REDOX_FOUR_STEP_DATA[idx] || REDOX_FOUR_STEP_DATA[0];
 
+  // Đồng bộ 2 chiều với activeIndex của BalanceGame HUD ("Bài X / 9 · 4 bước KNTT")
+  useEffect(() => {
+    if (
+      typeof activeIndex === 'number' &&
+      activeIndex >= 0 &&
+      activeIndex < REDOX_FOUR_STEP_DATA.length &&
+      activeIndex !== idx
+    ) {
+      setIdx(activeIndex);
+    }
+  }, [activeIndex, idx]);
+
   // Đổi bài từ bên ngoài (nút "Bài tiếp →" trên HUD) → dọn sạch trạng thái 4 bước, giữ nguyên scoredIds
   useEffect(() => {
     setStep1Ans({}); setStep1Ok(false); setStep1Msg(null);
@@ -61,22 +79,23 @@ export default function RedoxFourStepPanel({
 
   const resetAllSteps = (nextIdx = idx) => {
     setIdx(nextIdx);
+    onIndexChange?.(nextIdx);
     setStep1Ans({});
-    setStep1Ok(false); setStep1Msg(null);
+    setStep1Ok(false);
     setStep1Msg(null);
     setReductantAns('');
     setOxidantAns('');
-    setStep2Ok(false); setStep2Msg(null);
+    setStep2Ok(false);
     setStep2Msg(null);
     setOxEAns('');
     setRedEAns('');
     setOxMultAns('');
     setRedMultAns('');
-    setStep3Ok(false); setStep3Msg(null);
+    setStep3Ok(false);
     setStep3Msg(null);
     setRCoeffs([]);
     setPCoeffs([]);
-    setStep4Ok(false); setStep4Msg(null);
+    setStep4Ok(false);
     setStep4Msg(null);
   };
 

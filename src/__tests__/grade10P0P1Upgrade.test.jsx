@@ -363,6 +363,15 @@ describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) — ChemGames Hub v5.
     );
     expect(bal.container.textContent).toContain('Bài 1 / 9 · 4 bước KNTT');
     expect(bal.getByTestId('balance-redox-next-btn').textContent).toContain('Bài tiếp →');
+    // Đồng bộ 2 chiều HUD ↔ Panel khi bấm "Bài tiếp →" trên HUD và khi chọn pill #4 Cu + HNO₃(l)
+    fireEvent.click(bal.getByTestId('balance-redox-next-btn'));
+    expect(bal.container.textContent).toContain('Bài 2 / 9 · 4 bước KNTT');
+    expect(bal.getByTestId('redox-four-step-panel').textContent).toContain('2/9.');
+    fireEvent.click(bal.getByTestId('redox4-eq-pill-3'));
+    expect(bal.container.textContent).toContain('Bài 4 / 9 · 4 bước KNTT');
+    expect(bal.getByTestId('redox-four-step-panel').textContent).toContain('4/9.');
+    fireEvent.click(bal.getByTestId('redox4-eq-pill-0'));
+    expect(bal.container.textContent).toContain('Bài 1 / 9 · 4 bước KNTT');
     // Bấm kiểm tra Bước 2 khi chưa chọn → hiện lỗi đỏ; bấm chọn Zn → tự xóa lỗi
     fireEvent.click(bal.getByTestId('redox4-check-step2'));
     expect(bal.getByTestId('redox4-step-2').textContent).toContain('Hãy chọn cả Chất khử và Chất oxi hóa');
