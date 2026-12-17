@@ -614,7 +614,7 @@ export function getAtomQuota(node, edgeList, allNodes = []) {
 }
 
 // Kiểm tra hạn mức liên kết khi vẽ hoặc đổi loại liên kết
-export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowMetalBridge = false, allNodes = []) {
+export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowMetalBridge = false, allNodes = [], allowExpandedOctet = false) {
   if (!fromNode || !toNode) return { ok: false, reason: 'Thiếu nguyên tử để nối liên kết.' };
   if (fromNode.id === toNode.id) return { ok: false, reason: 'Không thể nối nguyên tử với chính nó!' };
 
@@ -731,7 +731,16 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
   }
 
   const order = getBondOrder(bondType);
-  if (qFrom.remainingNormal < order) {
+  const fromCanExpand =
+    allowExpandedOctet &&
+    EXPANDABLE_OCTET_ELS.has(fromNode.el) &&
+    qFrom.normalUsed + qFrom.dativeOut + qFrom.dativeIn + order <= 6;
+  const toCanExpand =
+    allowExpandedOctet &&
+    EXPANDABLE_OCTET_ELS.has(toNode.el) &&
+    qTo.normalUsed + qTo.dativeOut + qTo.dativeIn + order <= 6;
+
+  if (qFrom.remainingNormal < order && !fromCanExpand) {
     const dativeHint =
       qFrom.remainingDativeOut > 0
         ? ` Nhưng ${fromNode.el} vẫn còn ${qFrom.remainingDativeOut} cặp e tự do — hãy dùng công cụ Cho–nhận (→)!`
@@ -741,7 +750,7 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
       reason: `Nguyên tử ${fromNode.el} vượt hạn mức góp chung (còn ${qFrom.remainingNormal}/${qFrom.maxNormal} LK).${dativeHint}`,
     };
   }
-  if (qTo.remainingNormal < order) {
+  if (qTo.remainingNormal < order && !toCanExpand) {
     const dativeHint =
       qTo.remainingDativeOut > 0
         ? ` Nhưng ${toNode.el} vẫn còn ${qTo.remainingDativeOut} cặp e tự do — có thể dùng công cụ Cho–nhận (→)!`
@@ -1042,6 +1051,207 @@ function formatDisplayCharge(chargeVal) {
   return DISPLAY_CHARGE_MAP[chargeVal] || String(chargeVal).replace('-', '–');
 }
 
+const SUBSCRIPT_DIGITS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+function toSubscriptNum(n) {
+  if (n <= 1) return '';
+  return String(n).replace(/\d/g, (d) => SUBSCRIPT_DIGITS[Number(d)] || d);
+}
+
+const SUPERSCRIPT_CHARGE_MAP = {
+  '+1': '⁺',
+  '+2': '²⁺',
+  '+3': '³⁺',
+  '-1': '⁻',
+  '-2': '²⁻',
+  '-3': '³⁻',
+};
+
+/**
+ * Chuẩn hóa chuỗi điện tích nhập tay hoặc chọn từ nút (+, 2+, 3+, −, 2−, 3−, 0).
+ * Ví dụ: "2-", "2−", "-2", "−2" → { ok: true, q: -2, canonical: '-2' }.
+ */
+export function normalizeIonChargeInput(raw) {
+  const s = String(raw ?? '').trim().replace(/\s+/g, '').replace(/[−–]/g, '-');
+  if (!s || s === '0') {
+    return { ok: true, q: 0, canonical: '' };
+  }
+  const exactMap = {
+    '+': 1, '1+': 1, '+1': 1,
+    '2+': 2, '+2': 2,
+    '3+': 3, '+3': 3,
+    '-': -1, '1-': -1, '-1': -1,
+    '2-': -2, '-2': -2,
+    '3-': -3, '-3': -3,
+  };
+  if (Object.prototype.hasOwnProperty.call(exactMap, s)) {
+    const q = exactMap[s];
+    return { ok: true, q, canonical: q > 0 ? `+${q}` : `${q}` };
+  }
+  return {
+    ok: false,
+    q: 0,
+    canonical: '',
+    error: 'Định dạng điện tích chưa hợp lệ (nhập +, 2+, 3+, −, 2−, 3− hoặc 0).',
+  };
+}
+
+function formatUnicodeSigned(num) {
+  if (!num) return '0';
+  return num > 0 ? `+${num}` : `−${Math.abs(num)}`;
+}
+
+function formatUnicodeChargeDisplay(q) {
+  if (!q) return '0';
+  if (q === 1) return '+';
+  if (q === -1) return '−';
+  return q > 0 ? `${q}+` : `${Math.abs(q)}−`;
+}
+
+const EXPANDABLE_OCTET_ELS = new Set(['P', 'S', 'Cl', 'Br', 'I', 'Xe']);
+
+/**
+ * Tự động kiểm tra một cụm nguyên tử nằm trong khung ngoặc vuông [ ] & điện tích q:
+ * - Tính e_cần = Σ(e hóa trị) − q và e_vẽ = Σ(chấm e tự do) + 2×Σ(bậc liên kết trong khung, không đếm trùng →).
+ * - Kiểm tra quy tắc Octet/Duet (hỗ trợ tùy chọn Octet mở rộng cho S, P, Cl...).
+ * - Tính Điện tích hình thức (FC) chia đôi đúng cặp e của mũi tên cho–nhận →, đảm bảo ΣFC = q.
+ */
+export function evaluateIonBracketGroup({
+  atomIds = [],
+  charge = '',
+  nodes = [],
+  edges = [],
+  allowExpandedOctet = false,
+}) {
+  const idSet = new Set(atomIds);
+  const groupNodes = nodes.filter((n) => idSet.has(n.id));
+  const internalEdges = edges.filter(
+    (e) => e.type !== 'ionic' && idSet.has(e.from) && idSet.has(e.to),
+  );
+  const parsedCharge = normalizeIonChargeInput(charge);
+  const q = parsedCharge.ok ? parsedCharge.q : parseCharge(charge);
+  const canonicalCharge = parsedCharge.ok ? parsedCharge.canonical : (q > 0 ? `+${q}` : q < 0 ? `${q}` : '');
+  const chargeDisplay = formatUnicodeChargeDisplay(q);
+  const chargeSup = SUPERSCRIPT_CHARGE_MAP[canonicalCharge] || '';
+
+  // Dựng công thức hiển thị Unicode gọn cho cụm trong khung (vd [SO₃]²⁻, [NH₄]⁺)
+  const counts = {};
+  groupNodes.forEach((n) => {
+    counts[n.el] = (counts[n.el] || 0) + 1;
+  });
+  const orderedEls = Object.keys(counts).sort((a, b) => {
+    const rank = (el) => (el === 'C' ? 0 : el === 'H' ? 2 : el === 'O' ? 3 : 1);
+    const diff = rank(a) - rank(b);
+    return diff !== 0 ? diff : a.localeCompare(b);
+  });
+  const formulaCore =
+    orderedEls.length === 2 && counts.O === 1 && counts.H === 1
+      ? 'OH'
+      : orderedEls.map((el) => `${el}${toSubscriptNum(counts[el])}`).join('') || '?';
+  const formulaLabel = `[${formulaCore}]${chargeSup}`;
+
+  const valenceSum = groupNodes.reduce((s, n) => s + (getLewisElMeta(n.el).valence || 0), 0);
+  const eRequired = valenceSum - q;
+  const loneSum = groupNodes.reduce((s, n) => s + (Number(n.loneE) || 0), 0);
+  const bondSum = internalEdges.reduce((s, e) => s + getBondOrder(e.type) * 2, 0);
+  const eDrawn = loneSum + bondSum;
+  const eDiff = eDrawn - eRequired;
+
+  const atomChecks = groupNodes.map((n) => {
+    const valence = getLewisElMeta(n.el).valence || 0;
+    const loneE = Number(n.loneE) || 0;
+    const bondOrder = internalEdges.reduce(
+      (s, e) => (e.from === n.id || e.to === n.id ? s + getBondOrder(e.type) : s),
+      0,
+    );
+    const totalAround = loneE + bondOrder * 2;
+    const targetAround = n.el === 'H' ? 2 : 8;
+    const canExpand = Boolean(allowExpandedOctet && EXPANDABLE_OCTET_ELS.has(n.el));
+    const isIonicMetal = Boolean(ATOM_LIMITS[n.el]?.ionicMetal);
+    const octetDeficit = isIonicMetal ? 0 : Math.max(0, targetAround - totalAround);
+    const octetExcess = isIonicMetal
+      ? 0
+      : canExpand
+      ? Math.max(0, totalAround - 12)
+      : Math.max(0, totalAround - targetAround);
+    // Công thức FC chuẩn: e_hóa_trị − e_tự_do − (1/2)e_góp_chung (mũi tên cho–nhận có bondOrder = 1 → chia 1e cho mỗi đầu)
+    const fc = valence - loneE - bondOrder;
+    return {
+      id: n.id,
+      el: n.el,
+      loneE,
+      bondOrder,
+      totalAround,
+      targetAround,
+      octetDeficit,
+      octetExcess,
+      expandedUsed: canExpand && totalAround > 8 && totalAround <= 12,
+      fc,
+    };
+  });
+
+  const incompleteAtoms = atomChecks.filter((a) => a.octetDeficit > 0);
+  const excessAtoms = atomChecks.filter((a) => a.octetExcess > 0);
+  const fcSum = atomChecks.reduce((s, a) => s + a.fc, 0);
+  const fcMatchesCharge = fcSum === q;
+
+  const warnings = [];
+  let electronMessage = '';
+  if (eDiff < 0) {
+    electronMessage = `Thiếu ${-eDiff} e⁻ cho ion ${chargeDisplay}: hiện có ${eDrawn}/${eRequired} e⁻.`;
+    warnings.push(electronMessage);
+  } else if (eDiff > 0) {
+    electronMessage = `Thừa ${eDiff} e⁻ so với điện tích ${chargeDisplay}: hiện có ${eDrawn}/${eRequired} e⁻.`;
+    warnings.push(electronMessage);
+  } else {
+    electronMessage = `Tổng số e⁻ khớp điện tích ${chargeDisplay} (${eDrawn}/${eRequired} e⁻).`;
+  }
+
+  if (incompleteAtoms.length > 0) {
+    const byEl = {};
+    incompleteAtoms.forEach((a) => {
+      byEl[a.el] = (byEl[a.el] || 0) + 1;
+    });
+    const listStr = Object.entries(byEl)
+      .map(([el, cnt]) => (cnt > 1 ? `${cnt} nguyên tử ${el}` : `nguyên tử ${el}`))
+      .join(', ');
+    warnings.push(`Chưa đủ octet tại ${listStr} (còn nhãn số thiếu e⁻ — dùng • 1e lẻ hoặc •• 1 cặp e để bổ sung).`);
+  }
+
+  if (excessAtoms.length > 0) {
+    const listStr = excessAtoms.map((a) => `${a.el} (${a.totalAround} e⁻)`).join(', ');
+    const hasExpandable = excessAtoms.some((a) => EXPANDABLE_OCTET_ELS.has(a.el));
+    warnings.push(
+      hasExpandable && !allowExpandedOctet
+        ? `Vượt quy tắc octet tại ${listStr} (ưu tiên Hóa 10 cơ bản dùng liên kết cho–nhận →; hoặc bật "Octet mở rộng" trong Tùy chọn vẽ).`
+        : `Vượt giới hạn electron hóa trị tại ${listStr}.`,
+    );
+  }
+
+  const ok =
+    groupNodes.length > 0 &&
+    eDiff === 0 &&
+    incompleteAtoms.length === 0 &&
+    excessAtoms.length === 0 &&
+    fcMatchesCharge;
+
+  return {
+    ok,
+    formulaLabel,
+    q,
+    chargeDisplay,
+    eRequired,
+    eDrawn,
+    eDiff,
+    atomChecks,
+    incompleteAtoms,
+    excessAtoms,
+    fcSum,
+    fcMatchesCharge,
+    electronMessage,
+    warnings,
+  };
+}
+
 function extractNetIonCharge(molObj) {
   if (!molObj) return '';
   if (typeof molObj.charge === 'number' && molObj.charge !== 0) {
@@ -1129,6 +1339,9 @@ export default function LewisGame({
   const [showConfig, setShowConfig] = useState(false);
   const [showAllConfigs, setShowAllConfigs] = useState(false);
   const [showFC, setShowFC] = useState(false);
+  const [allowExpandedOctet, setAllowExpandedOctet] = useState(false);
+  const [manualChargeInput, setManualChargeInput] = useState('');
+  const [manualChargeErr, setManualChargeErr] = useState('');
   const [enforceQuota, setEnforceQuota] = useState(true);
   const [autoLoneE, setAutoLoneE] = useState(Boolean(teacherMode));
   const [sbEnforceQuota, setSbEnforceQuota] = useState(false);
@@ -1369,10 +1582,30 @@ export default function LewisGame({
 
   const isIonicSaltCtx = Boolean(!isSandbox && mol?.isSalt && saltMode === 'ion');
 
+  const hasIonContext =
+    ionGroups.length > 0 ||
+    tool === 'ion_bracket' ||
+    tool === 'ion_group_marquee' ||
+    nodes.some((n) => n.ionBracket || Boolean(n.charge));
+
+  const getNodeIonGroup = (nodeId) => ionGroups.find((g) => g.atomIds.includes(nodeId)) || null;
+  const isNodeInIonMode = (node) => Boolean(node && (getNodeIonGroup(node.id) || node.ionBracket || node.charge));
+  const isNodeNegativeIon = (node) => {
+    if (!node) return false;
+    const grp = getNodeIonGroup(node.id);
+    if (grp && String(grp.charge || '').startsWith('-')) return true;
+    if (String(node.charge || '').startsWith('-')) return true;
+    return Boolean(node.ionBracket && Number(node.ionAddedE || 0) > 0);
+  };
+
   const effectiveNodes = useMemo(() => {
     if (!effectiveAutoLoneE) return nodes;
     const charged = applyIonicAutoCharge(nodes, edges, { isSalt: isIonicSaltCtx });
-    return charged.map((n) => ({ ...n, loneE: getAtomQuota(n, edges, charged).freeValenceE }));
+    return charged.map((n) => {
+      const autoBase = getAtomQuota(n, edges, charged).freeValenceE;
+      const added = Number(n.ionAddedE) || 0;
+      return { ...n, loneE: Math.max(0, Math.min(8, autoBase + added)) };
+    });
   }, [nodes, edges, effectiveAutoLoneE, isIonicSaltCtx]);
 
   const lewisCluster = useCanvasClusterTools({
@@ -1836,7 +2069,7 @@ export default function LewisGame({
     const effToNode = nodes.find((n) => n.id === targetToId);
 
     if (effectiveEnforceQuota) {
-      const check = validateBondQuota(effFromNode, effToNode, finalType, otherEdges, allowMetalBridge, nodes);
+      const check = validateBondQuota(effFromNode, effToNode, finalType, otherEdges, allowMetalBridge, nodes, allowExpandedOctet);
       if (!check.ok) {
         playSound('wrong', soundEnabled);
         setFeedback({ ok: false, msg: check.reason });
@@ -1889,7 +2122,7 @@ export default function LewisGame({
       });
       return;
     }
-    if (effectiveAutoLoneE) {
+    if (effectiveAutoLoneE && !hasIonContext) {
       setFeedback({
         ok: false,
         msg: 'Đang bật "Auto e tự do" (tự hiển thị & trừ e tự do theo liên kết). Tắt nút này nếu muốn tự chấm e thủ công!',
@@ -1897,10 +2130,22 @@ export default function LewisGame({
       return;
     }
     const target = nodes.find((n) => n.id === nodeId);
-    if (!target) return;
+    const effTarget = effectiveNodes.find((n) => n.id === nodeId) || target;
+    if (!target || !effTarget) return;
+
+    const inIon = isNodeInIonMode(target) || hasIonContext;
+    const q = getAtomQuota(effTarget, edges, effectiveNodes);
+    const covOrder = edges
+      .filter((e) => e.type !== 'ionic' && (e.from === target.id || e.to === target.id))
+      .reduce((s, e) => s + getBondOrder(e.type), 0);
+    const canExpandTarget = allowExpandedOctet && EXPANDABLE_OCTET_ELS.has(target.el);
+    const octetTarget = target.el === 'H' ? 2 : canExpandTarget ? 12 : 8;
+    const octetMaxLone = Math.max(0, octetTarget - 2 * covOrder);
+    const currentLone = effTarget.loneE || 0;
+    const maxAllowed = inIon || canExpandTarget ? Math.max(q.freeValenceE, octetMaxLone) : q.freeValenceE;
+
     if (effectiveEnforceQuota && delta > 0) {
-      const q = getAtomQuota(target, edges, nodes);
-      if (target.loneE + delta > q.freeValenceE) {
+      if (currentLone + delta > maxAllowed) {
         playSound('wrong', soundEnabled);
         const hasIonicOnTarget = edges.some(
           (e) => e.type === 'ionic' && (e.from === target.id || e.to === target.id),
@@ -1914,15 +2159,27 @@ export default function LewisGame({
         } else {
           setFeedback({
             ok: false,
-            msg: `Nguyên tử ${target.el} chỉ còn tối đa ${q.freeValenceE}e tự do chưa liên kết!`,
+            msg: `Nguyên tử ${target.el} chỉ có thể chứa tối đa ${maxAllowed}e tự do!`,
           });
         }
         return;
       }
     }
     playSound('click', soundEnabled);
-    pushHistory(nodes, edges);
-    setNodes((p) => p.map((n) => (n.id === nodeId ? { ...n, loneE: Math.max(0, Math.min(8, n.loneE + delta)) } : n)));
+    pushHistory(nodes, edges, ionGroups);
+    const nextLone = Math.max(0, Math.min(8, currentLone + delta));
+    const nextAdded = effectiveAutoLoneE
+      ? nextLone - q.freeValenceE
+      : inIon
+      ? Math.max(0, nextLone - q.freeValenceE)
+      : 0;
+    setNodes((p) =>
+      p.map((n) =>
+        n.id === nodeId
+          ? { ...n, loneE: nextLone, ionAddedE: nextAdded }
+          : n,
+      ),
+    );
     setFeedback(null);
   };
 
@@ -2058,6 +2315,86 @@ export default function LewisGame({
     edges.reduce((s, e) => s + getBondOrder(e.type) * 2, 0) +
     effectiveNodes.reduce((s, n) => s + n.loneE, 0);
 
+  // Tự động kiểm tra realtime toàn bộ các khung ngoặc vuông [ ] (cụm ionGroups & ion đơn bọc [ ] Bọc 1 NT)
+  const ionGroupValidations = useMemo(() => {
+    const results = [];
+    const groupedAtomIds = new Set();
+    ionGroups.forEach((grp) => {
+      grp.atomIds.forEach((id) => groupedAtomIds.add(id));
+      results.push({
+        id: grp.id,
+        kind: 'group',
+        ...evaluateIonBracketGroup({
+          atomIds: grp.atomIds,
+          charge: grp.charge,
+          nodes: effectiveNodes,
+          edges,
+          allowExpandedOctet,
+        }),
+      });
+    });
+    effectiveNodes.forEach((n) => {
+      if (n.ionBracket && !groupedAtomIds.has(n.id)) {
+        results.push({
+          id: `single_${n.id}`,
+          kind: 'single',
+          ...evaluateIonBracketGroup({
+            atomIds: [n.id],
+            charge: n.charge,
+            nodes: effectiveNodes,
+            edges,
+            allowExpandedOctet,
+          }),
+        });
+      }
+    });
+    return results;
+  }, [ionGroups, effectiveNodes, edges, allowExpandedOctet]);
+
+  const ionValidationById = useMemo(
+    () => new Map(ionGroupValidations.map((v) => [v.id, v])),
+    [ionGroupValidations],
+  );
+
+  // Nếu toàn bộ nguyên tử trên bảng vẽ nằm gọn trong 1 hoặc nhiều khung ion khác đề gốc (vd H₂SO₃ → [SO₃]²⁻, hoặc cặp [Na]⁺ [OH]⁻)
+  const standaloneCustomIonCheck = useMemo(() => {
+    if (isSandbox || ionGroupValidations.length === 0 || effectiveNodes.length === 0) return null;
+    const coveredIds = new Set();
+    ionGroups.forEach((g) => g.atomIds.forEach((id) => coveredIds.add(id)));
+    effectiveNodes.forEach((n) => {
+      if (n.ionBracket) coveredIds.add(n.id);
+    });
+    if (coveredIds.size !== effectiveNodes.length) return null;
+
+    const counts = {};
+    effectiveNodes.forEach((n) => {
+      counts[n.el] = (counts[n.el] || 0) + 1;
+    });
+    const reqKeys = Object.keys(mol?.atoms || {});
+    const matchesLessonMol =
+      reqKeys.length === Object.keys(counts).length &&
+      reqKeys.every((k) => counts[k] === mol.atoms[k]);
+    if (matchesLessonMol) return null;
+
+    if (ionGroupValidations.length === 1) {
+      return { ...ionGroupValidations[0], isMulti: false, items: ionGroupValidations };
+    }
+    const eRequired = ionGroupValidations.reduce((s, v) => s + v.eRequired, 0);
+    const eDrawn = ionGroupValidations.reduce((s, v) => s + v.eDrawn, 0);
+    const allOk = ionGroupValidations.every((v) => v.ok);
+    return {
+      isMulti: true,
+      ok: allOk,
+      eRequired,
+      eDrawn,
+      items: ionGroupValidations,
+      formulaLabel: ionGroupValidations.map((v) => v.formulaLabel).join(' '),
+      warnings: ionGroupValidations
+        .filter((v) => !v.ok)
+        .map((v) => `${v.formulaLabel}: ${v.warnings.join(' ')}`),
+    };
+  }, [isSandbox, ionGroups, ionGroupValidations, effectiveNodes, mol]);
+
   const calcFormalCharge = (node) =>
     getLewisElMeta(node.el).valence -
     node.loneE -
@@ -2101,6 +2438,40 @@ export default function LewisGame({
     effectiveNodes.forEach((n) => {
       counts[n.el] = (counts[n.el] || 0) + 1;
     });
+
+    // Nếu giáo viên/học sinh chủ động dựng cụm ion độc lập (1 khung [SO₃]²⁻ hoặc đa khung [Na]⁺ [OH]⁻)
+    if (standaloneCustomIonCheck) {
+      if (standaloneCustomIonCheck.isMulti) {
+        if (standaloneCustomIonCheck.ok) {
+          playSound('correct', soundEnabled);
+          const summary = standaloneCustomIonCheck.items
+            .map((v) => `${v.formulaLabel} (${v.eDrawn}/${v.eRequired} e⁻, ΣFC = ${formatUnicodeSigned(v.fcSum)}) ✓`)
+            .join(' · ');
+          return setFeedback({
+            ok: true,
+            msg: `Hợp lệ cho ${standaloneCustomIonCheck.items.length} khung ion: ${summary}.`,
+          });
+        }
+        playSound('wrong', soundEnabled);
+        return setFeedback({
+          ok: false,
+          msg: standaloneCustomIonCheck.warnings.join(' | '),
+        });
+      }
+      if (standaloneCustomIonCheck.ok) {
+        playSound('correct', soundEnabled);
+        return setFeedback({
+          ok: true,
+          msg: `Hợp lệ cho ion ${standaloneCustomIonCheck.formulaLabel}: đủ ${standaloneCustomIonCheck.eDrawn}/${standaloneCustomIonCheck.eRequired} e⁻, đạt quy tắc Octet và tổng điện tích hình thức ΣFC = ${formatUnicodeSigned(standaloneCustomIonCheck.fcSum)}.`,
+        });
+      }
+      playSound('wrong', soundEnabled);
+      return setFeedback({
+        ok: false,
+        msg: `${standaloneCustomIonCheck.formulaLabel}: ${standaloneCustomIonCheck.warnings.join(' ')}`,
+      });
+    }
+
     const reqKeys = Object.keys(mol.atoms);
     if (reqKeys.length !== Object.keys(counts).length || !reqKeys.every((k) => counts[k] === mol.atoms[k])) {
       playSound('wrong', soundEnabled);
@@ -2165,20 +2536,25 @@ export default function LewisGame({
     if (!node.loneE || node.loneE <= 0) return null;
     const color = getLewisElMeta(node.el).hex || '#1B263B';
     const dots = precomputedDots || computeNodeOverlayLayout(node, effectiveNodes, edges).loneDots;
+    const extraCount = isNodeNegativeIon(node) ? Math.max(0, Number(node.ionAddedE) || 0) : 0;
     return (
       <g className="pointer-events-none">
-        {dots.map((d) => (
-          <circle
-            key={d.key}
-            data-testid="lewis-lone-dot"
-            cx={d.cx}
-            cy={d.cy}
-            r={d.r}
-            fill={color}
-            stroke="#fff"
-            strokeWidth={d.isPair ? 0.95 : 1.05}
-          />
-        ))}
+        {dots.map((d, dotIdx) => {
+          const isIonAddedDot = extraCount > 0 && dotIdx >= dots.length - extraCount;
+          return (
+            <circle
+              key={d.key}
+              data-testid="lewis-lone-dot"
+              data-ion-added={isIonAddedDot ? 'true' : undefined}
+              cx={d.cx}
+              cy={d.cy}
+              r={d.r}
+              fill={isIonAddedDot ? '#2563EB' : color}
+              stroke="#fff"
+              strokeWidth={d.isPair ? 0.95 : 1.05}
+            />
+          );
+        })}
       </g>
     );
   };
@@ -2906,6 +3282,25 @@ export default function LewisGame({
                     Điện tích hình thức (FC): {showFC ? 'BẬT' : 'TẮT'}
                   </button>
                 )}
+
+                {viewMode !== 'ctct' && (
+                  <button
+                    type="button"
+                    data-testid="lewis-expanded-octet-btn"
+                    onClick={() => {
+                      setAllowExpandedOctet((v) => !v);
+                      playSound('click', soundEnabled);
+                    }}
+                    title="Chế độ nâng cao: cho phép S, P, Cl... vượt 8 e⁻ (vd S=O trong SO₃²⁻). Hóa 10 cơ bản ưu tiên TẮT (dùng liên kết cho–nhận →)."
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition ${
+                      allowExpandedOctet
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Octet mở rộng: {allowExpandedOctet ? 'BẬT' : 'TẮT'}
+                  </button>
+                )}
               </div>
             </Card>
           )}
@@ -3252,8 +3647,12 @@ export default function LewisGame({
                     }}
                     title="Bọc hoặc gỡ ngoặc vuông [ ... ] quanh 1 nguyên tử tạo ion (như [Na]⁺, [Cl]⁻)"
                     className={`px-1.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
-                      tool === 'ion_bracket' || (selectedNode && selectedNode.ionBracket)
+                      tool === 'ion_bracket'
                         ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : selectedNode && selectedNode.ionBracket
+                        ? tool === 'e1' || tool === 'e2'
+                          ? 'bg-purple-100/80 text-[#1B263B] border-purple-300'
+                          : 'bg-[#1B263B] text-white border-[#1B263B]'
                         : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'
                     }`}
                   >
@@ -3266,8 +3665,12 @@ export default function LewisGame({
                     onClick={handleToggleIonGroupBracket}
                     title="Kéo khung bao quanh cụm nguyên tử để bọc ngoặc vuông [ ] (hoặc bấm ngay sau khi đã chọn ≥ 2 nguyên tử)"
                     className={`px-1.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
-                      tool === 'ion_group_marquee' || activeIonGroup
+                      tool === 'ion_group_marquee'
                         ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : activeIonGroup
+                        ? tool === 'e1' || tool === 'e2'
+                          ? 'bg-purple-100/80 text-[#1B263B] border-purple-300'
+                          : 'bg-[#1B263B] text-white border-[#1B263B]'
                         : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'
                     }`}
                   >
@@ -3320,6 +3723,49 @@ export default function LewisGame({
                     );
                   })}
                 </div>
+                {(selected?.kind === 'node' || Boolean(activeIonGroup)) && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const norm = normalizeIonChargeInput(manualChargeInput);
+                      if (!norm.ok) {
+                        setManualChargeErr(norm.error);
+                        playSound('wrong', soundEnabled);
+                        return;
+                      }
+                      setManualChargeErr('');
+                      applyChargeToSelected(norm.canonical);
+                      setManualChargeInput('');
+                    }}
+                    className="space-y-1 pt-0.5"
+                  >
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="text"
+                        data-testid="lewis-manual-charge-input"
+                        value={manualChargeInput}
+                        onChange={(e) => {
+                          setManualChargeInput(e.target.value);
+                          if (manualChargeErr) setManualChargeErr('');
+                        }}
+                        placeholder="vd: 2−, +1"
+                        className="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-mono text-[#1B263B] outline-none focus:border-[#1B263B]"
+                      />
+                      <button
+                        type="submit"
+                        data-testid="lewis-manual-charge-apply"
+                        className="px-2 py-1 rounded-lg bg-[#1B263B] hover:bg-[#273854] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                      >
+                        Gán
+                      </button>
+                    </div>
+                    {manualChargeErr && (
+                      <div data-testid="lewis-manual-charge-err" className="text-[11px] font-semibold text-amber-800 leading-snug">
+                        {manualChargeErr}
+                      </div>
+                    )}
+                  </form>
+                )}
               </div>
 
               <div>
@@ -3430,11 +3876,11 @@ export default function LewisGame({
                       { id: 'select', label: 'Chọn', sym: <MousePointer2 className="w-4 h-4" /> },
                       { id: 'marquee', label: 'Khoanh', sym: <span className="text-sm font-bold leading-none">⬚</span>, testId: 'lewis-tool-marquee' },
                       { id: 'pan', label: 'Kéo bảng', sym: <Hand className="w-4 h-4" />, testId: 'lewis-tool-pan' },
-                      { id: 'e1', label: '1e lẻ', sym: <span className="text-base font-bold leading-none">•</span> },
-                      { id: 'e2', label: '1 cặp e', sym: <span className="text-base font-bold leading-none">••</span> },
+                      { id: 'e1', label: '1e lẻ', sym: <span className="text-base font-bold leading-none">•</span>, testId: 'lewis-tool-e1' },
+                      { id: 'e2', label: '1 cặp e', sym: <span className="text-base font-bold leading-none">••</span>, testId: 'lewis-tool-e2' },
                     ].map((t) => {
                       const isManipTool = t.id === 'select' || t.id === 'marquee' || t.id === 'pan';
-                      const disabledByAuto = effectiveAutoLoneE && !isManipTool;
+                      const disabledByAuto = effectiveAutoLoneE && !isManipTool && !hasIonContext;
                       return (
                         <button
                           key={t.id}
@@ -3455,7 +3901,7 @@ export default function LewisGame({
                               });
                               return;
                             }
-                            setTool(t.id);
+                            setTool((prev) => (!isManipTool && prev === t.id ? 'select' : t.id));
                             setPendingFrom(null);
                           }}
                           className={`rounded-xl py-1.5 px-0.5 border flex flex-col items-center justify-center transition ${
@@ -3611,9 +4057,12 @@ export default function LewisGame({
                     : ''
                 }`}
               >
-                <div className="absolute top-2.5 left-2.5 hidden xl:flex items-center gap-1.5 pointer-events-none text-xs font-semibold text-slate-600 bg-white/95 px-2.5 py-1 rounded-lg border border-slate-200 z-10">
-                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600" /> Còn LK góp chung
-                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-500 ml-1" /> Đủ Octet
+                <div
+                  className="absolute top-2.5 left-2.5 hidden xl:flex items-center gap-1.5 pointer-events-auto cursor-help text-xs font-semibold text-slate-600 bg-white/95 px-2.5 py-1 rounded-lg border border-slate-200 z-10"
+                  title="Nhãn số màu xanh (vd: 1, 2) biểu thị số e⁻ / liên kết cộng hóa trị còn thiếu để đạt Octet — KHÔNG phải điện tích hình thức (FC). Nhãn ✓ nghĩa là nguyên tử đã đủ Octet."
+                >
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600" /> Thiếu e⁻ / LK (Octet)
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-500 ml-1" /> Đủ Octet (✓)
                 </div>
 
                 <div
@@ -3640,17 +4089,26 @@ export default function LewisGame({
                     </button>
                   )}
                   <span
-                    className="pointer-events-auto px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100/95 text-[#1B263B] border border-slate-200 max-w-full"
+                    className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100/95 text-[#1B263B] border border-slate-200 whitespace-nowrap"
                     title="Số liên kết sigma (σ, xen phủ trục), liên kết pi (π, xen phủ bên) và liên kết cho – nhận (→)"
                   >
-                    {bondStats.ionic > 0 && <>⚡ ion: {bondStats.ionic} · </>}
-                    σ: {bondStats.sigma} · π: {bondStats.pi} ·{' '}
+                    {bondStats.ionic > 0 && (
+                      <>
+                        <span>⚡ ion: {bondStats.ionic}</span>
+                        <span className="text-slate-400">·</span>
+                      </>
+                    )}
+                    <span>σ: {bondStats.sigma}</span>
+                    <span className="text-slate-400">·</span>
+                    <span>π: {bondStats.pi}</span>
+                    <span className="text-slate-400">·</span>
                     <span
                       data-testid="lewis-dative-stat"
                       title="Số liên kết cho – nhận (phối trí): cặp electron chung chỉ do 1 nguyên tử đóng góp"
-                      className="underline decoration-dotted cursor-help"
+                      className="inline-flex items-center gap-0.5 border-b border-dotted border-slate-500 leading-tight cursor-help"
                     >
-                      →: {bondStats.dative}
+                      <span>→:</span>
+                      <span>{bondStats.dative}</span>
                     </span>
                   </span>
                   {!isSandbox && viewMode === 'ctct' ? (
@@ -3662,12 +4120,18 @@ export default function LewisGame({
                       data-testid="lewis-e-counter"
                       title="Tổng số electron hóa trị đã đặt trên bảng vẽ so với quy tắc octet (mục tiêu mỗi nguyên tử 8e, riêng H là 2e)"
                       className={`pointer-events-auto px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold font-mono tabular-nums border whitespace-nowrap cursor-help ${
-                        isElectronCounterGreen(effectiveMol, effectiveNodes, edges, placedElectrons, saltMode)
+                        (standaloneCustomIonCheck
+                          ? standaloneCustomIonCheck.ok
+                          : isElectronCounterGreen(effectiveMol, effectiveNodes, edges, placedElectrons, saltMode))
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : 'bg-slate-100/95 text-slate-700 border-slate-200'
                       }`}
                     >
-                      e: {placedElectrons}/{effectiveMol.totalValence}
+                      {standaloneCustomIonCheck ? (
+                        <>e: {placedElectrons}/{standaloneCustomIonCheck.eRequired}</>
+                      ) : (
+                        <>e: {placedElectrons}/{effectiveMol.totalValence}</>
+                      )}
                     </span>
                   )}
                 </div>
@@ -3752,6 +4216,14 @@ export default function LewisGame({
                     const chLab = CHARGE_CHIPS.find((c) => c.val === node.charge)?.label;
                     const q = getAtomQuota(node, edges, effectiveNodes);
 
+                    const covOrderOfNode = edges
+                      .filter((e) => e.type !== 'ionic' && (e.from === node.id || e.to === node.id))
+                      .reduce((s, e) => s + getBondOrder(e.type), 0);
+                    const totalAroundAtom = covOrderOfNode * 2 + (node.loneE || 0);
+                    const octetTarget = node.el === 'H' ? 2 : 8;
+                    const satisfiedByIonLoneE =
+                      isNodeInIonMode(node) && !ATOM_LIMITS[node.el]?.ionicMetal && totalAroundAtom >= octetTarget;
+
                     let badgeFill = '#94A3B8';
                     let badgeText = '✓';
                     if (ATOM_LIMITS[node.el]?.ionicMetal && !allowMetalBridge) {
@@ -3763,7 +4235,7 @@ export default function LewisGame({
                       const doneIon = node.charge === expected && curSparks >= reqSparks;
                       badgeFill = doneIon ? '#7C3AED' : '#64748B';
                       badgeText = doneIon ? '✓' : '⚡';
-                    } else if (q.remainingNormal > 0) {
+                    } else if (!satisfiedByIonLoneE && q.remainingNormal > 0) {
                       badgeFill = '#0D9488';
                       badgeText = String(q.remainingNormal);
                     }
@@ -3943,7 +4415,14 @@ export default function LewisGame({
                     const isPosGrp = String(grp.charge || '').startsWith('+');
                     const showCharge = Boolean(grp.charge && chargeLabel);
                     const isGrpSel = activeIonGroup?.id === grp.id;
-                    const bracketStroke = isGrpSel ? '#E84A27' : '#1B263B';
+                    const grpVal = ionValidationById.get(grp.id);
+                    const bracketStroke = grpVal?.ok
+                      ? '#059669'
+                      : isGrpSel
+                      ? '#E84A27'
+                      : grpVal
+                      ? '#D97706'
+                      : '#1B263B';
                     const leftPath = `M ${minX + arm} ${minY} L ${minX} ${minY} L ${minX} ${maxY} L ${minX + arm} ${maxY}`;
                     const rightPath = `M ${maxX - arm} ${minY} L ${maxX} ${minY} L ${maxX} ${maxY} L ${maxX - arm} ${maxY}`;
                     return (
@@ -3963,8 +4442,11 @@ export default function LewisGame({
                           fill="none"
                           stroke="transparent"
                           strokeWidth={16}
-                          className="cursor-move"
-                          onPointerDown={(e) => startMoveIonGroupBracket(e, grp)}
+                          className={tool === 'e1' || tool === 'e2' ? 'pointer-events-none' : 'cursor-move'}
+                          onPointerDown={(e) => {
+                            if (tool === 'e1' || tool === 'e2') return;
+                            startMoveIonGroupBracket(e, grp);
+                          }}
                         />
                         <path
                           d={rightPath}
@@ -3981,8 +4463,11 @@ export default function LewisGame({
                           fill="none"
                           stroke="transparent"
                           strokeWidth={16}
-                          className="cursor-move"
-                          onPointerDown={(e) => startMoveIonGroupBracket(e, grp)}
+                          className={tool === 'e1' || tool === 'e2' ? 'pointer-events-none' : 'cursor-move'}
+                          onPointerDown={(e) => {
+                            if (tool === 'e1' || tool === 'e2') return;
+                            startMoveIonGroupBracket(e, grp);
+                          }}
                         />
                         {showCharge && (
                           <text
@@ -3997,8 +4482,11 @@ export default function LewisGame({
                             stroke="#FFFFFF"
                             strokeWidth={4}
                             strokeLinejoin="round"
-                            className="cursor-move"
-                            onPointerDown={(e) => startMoveIonGroupBracket(e, grp)}
+                            className={tool === 'e1' || tool === 'e2' ? 'pointer-events-none' : 'cursor-move'}
+                            onPointerDown={(e) => {
+                              if (tool === 'e1' || tool === 'e2') return;
+                              startMoveIonGroupBracket(e, grp);
+                            }}
                           >
                             {chargeLabel}
                           </text>
@@ -4052,7 +4540,7 @@ export default function LewisGame({
                           <span className="text-slate-200 font-semibold font-mono">
                             {selectedNode.loneE}e tự do{effectiveAutoLoneE ? ' (Auto)' : ''}:
                           </span>
-                          {!effectiveAutoLoneE && (
+                          {(!effectiveAutoLoneE || hasIonContext) && (
                             <>
                               <button type="button" onClick={() => adjustLoneE(selectedNode.id, 1)} className="bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold font-mono cursor-pointer">
                                 +1e
@@ -4073,6 +4561,53 @@ export default function LewisGame({
                 )}
 
               <CanvasClusterActionBar cluster={lewisCluster} hasSingleNode={selected?.kind === 'node'} />
+
+              {viewMode !== 'ctct' && ionGroupValidations.length > 0 && (
+                <div data-testid="lewis-ion-validation-banner" className="space-y-1.5">
+                  {ionGroupValidations.map((val) => {
+                    const fcSumText = formatUnicodeSigned(val.fcSum);
+                    const fcDetail = val.atomChecks
+                      .map((a) => `${a.el}(${formatUnicodeSigned(a.fc)})`)
+                      .join(' · ');
+                    return (
+                      <div
+                        key={val.id}
+                        data-testid={`lewis-ion-val-${val.ok ? 'ok' : 'warn'}`}
+                        className={`rounded-xl px-3.5 py-2.5 border text-xs leading-relaxed flex flex-col gap-1 ${
+                          val.ok
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            : 'bg-amber-50 border-amber-300 text-amber-950'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold font-mono text-xs sm:text-sm">
+                            {val.ok ? '✓' : '⚠'} Khung ion {val.formulaLabel}: {val.eDrawn}/{val.eRequired} e⁻
+                          </span>
+                          <span className="font-mono text-[11px] font-semibold opacity-85">
+                            ΣFC = {fcSumText} {val.fcMatchesCharge ? '=' : '≠'} q ({val.chargeDisplay})
+                          </span>
+                        </div>
+                        {val.ok ? (
+                          <div className="font-semibold">
+                            {val.electronMessage} Toàn bộ nguyên tử trong khung đạt quy tắc Octet.
+                          </div>
+                        ) : (
+                          <ul className="list-disc pl-4 space-y-0.5 font-semibold">
+                            {val.warnings.map((w, wi) => (
+                              <li key={wi}>{w}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {showFC && val.atomChecks.length > 0 && (
+                          <div className="text-[11px] font-mono text-slate-700 pt-0.5 border-t border-black/10">
+                            Điện tích hình thức (FC): {fcDetail}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-2">
                 <button

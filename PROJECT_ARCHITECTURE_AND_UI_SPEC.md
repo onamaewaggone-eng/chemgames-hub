@@ -650,3 +650,25 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
    - Lọc dữ liệu đúng phạm vi `grade=10` trên các game dùng chung `8–12` (`Trọng tâm 8–12`, `Mol`, `Kim loại – Phi kim`, `Bingo 4.0`).
 2. **Đồng bộ giao diện sang KHTN 8–9 và Hóa 11–12:**
    - Nhân bản chuẩn **Lộ trình theo Chương trên Main Hub**, `CompactTeacherBar` và chuẩn ký hiệu Unicode sang các khối lớp còn lại (giữ nguyên toàn vẹn game `CTCT & Đồng phân` ở Lớp 12).
+
+### 8.8. Mở khóa thêm e⁻ chế độ Ion, Tự động kiểm tra khung `[ ]` & Tinh chỉnh UI `[SO₃]²⁻` (`LewisGame.jsx`)
+
+- **Đã hoàn thành đợt trước (Ưu tiên số 1 + Phần 2 — `src/components/games/LewisGame.jsx`, `src/__tests__/lewisIonValidation.test.jsx`):**
+  - Mở khóa 2 nút **`• 1e lẻ`** (`lewis-tool-e1`) và **`•• 1 cặp e`** (`lewis-tool-e2`) cùng bộ nút `+1e / −1e / +2e` trong ngữ cảnh Ion (`hasIonContext`), kể cả khi `Auto e tự do` đang BẬT ở Chế độ Giáo viên; theo dõi số e⁻ thêm bằng `ionAddedE`, tự ghép cặp hoàn chỉnh và đổi nhãn thiếu e⁻ (`1`) sang `✓` khi đạt Octet.
+  - Tô màu chấm e⁻ nhận thêm trên ion âm màu xanh dương **`#2563EB`** (`data-ion-added="true"`) trùng màu nhãn điện tích âm; đặt `pointer-events-none` cho handle kéo khung `[` / `]` khi đang bật `• 1e lẻ` hoặc `•• 1 cặp e` để tránh kéo nhầm khung; đảm bảo `Hoàn tác` lùi đúng từng bước thêm e⁻.
+  - Bổ sung 2 hàm thuần dùng chung **`normalizeIonChargeInput`** (chuẩn hóa linh hoạt ô nhập tay `lewis-manual-charge-input`) và **`evaluateIonBracketGroup`** (tính `e_cần = Σ(e hóa trị) − q`, `e_vẽ` không đếm trùng mũi tên `→`, kiểm tra Octet/Duet và `FC` chia đôi đúng cặp e⁻ cho–nhận với `ΣFC = q`), hiển thị qua banner mềm **`lewis-ion-validation-banner`** (không khóa bước trung gian), toggle **`Octet mở rộng`** (`lewis-expanded-octet-btn`, mặc định TẮT cho Hóa 10 cơ bản), tooltip rõ nghĩa nhãn `Thiếu e⁻ / LK (Octet)` khác `FC`, và bộ kiểm thử `src/__tests__/lewisIonValidation.test.jsx`.
+- **Đã tinh chỉnh & rà soát đợt này:**
+  - **5 tinh chỉnh UI trên `[SO₃]²⁻`:**
+    1. *Viền khung `[ ]` chưa đổi sang xanh lá khi hợp lệ:* Nguyên nhân do nhánh `isGrpSel ? '#E84A27'` đứng trước `grpVal?.ok ? '#059669'`, nên khi khung vẫn đang được chọn màu đỏ cam luôn ghi đè màu xanh lá → đã đảo ưu tiên `grpVal?.ok ? '#059669'` lên đầu tiên (giữ độ dày `strokeWidth={2.8}` khi đang chọn).
+    2. *Cụm đếm `→: 1` ở góc trên phải khung vẽ bị sát/mờ nét:* Chuyển pill thống kê sang `inline-flex items-center gap-1.5 whitespace-nowrap`, tách rõ các dấu `·` và thay `underline` sát chân chữ trên `lewis-dative-stat` bằng `border-b border-dotted border-slate-500 leading-tight`.
+    3. *Placeholder ô nhập điện tích bị cắt chữ:* Rút gọn placeholder của `lewis-manual-charge-input` thành `"vd: 2−, +1"`.
+    4. *Tránh 2 công cụ cùng active ở cột trái:* Khi bật `• 1e lẻ` / `•• 1 cặp e`, hạ nền active của `[ ] Bọc 1 NT` và `[ ] Kéo bọc cụm` xuống nền phụ nhẹ (`bg-purple-100/80 text-[#1B263B] border-purple-300`), chỉ giữ sáng nút điện tích đang chọn (vd `2−`) để nhắc ngữ cảnh ion.
+    5. *Đồng nhất dấu trừ Unicode `−` (`\u2212`) trên banner:* Bổ sung helper `formatUnicodeSigned` và `formatUnicodeChargeDisplay` áp dụng đồng nhất cho `ΣFC`, `q` và chi tiết `FC` (vd `ΣFC = −2 = q (2−)`).
+  - **Rà soát 3 case biên:**
+    1. *`SO₃²⁻` khi BẬT `Octet mở rộng` (`S=O` + `2 S–O`):* **Đã vá** — bổ sung tham số `allowExpandedOctet` vào `validateBondQuota` (cho phép `S, P, Cl, Br, I, Xe` nối tới 6 bậc LK) và nới `octetTarget = 12` trong `adjustLoneE` để thêm 1 cặp e⁻ lên `S` đạt `10 e⁻` (`FC(S) = 0`, `26/26 e⁻`) cả khi Auto e BẬT lẫn TẮT.
+    2. *Trọn vòng `H₂SO₃ → [SO₃]²⁻` với `Kiểm tra` & `Hoàn tác`:* **Pass** — đã kiểm thử đủ 2 nhịp Hoàn tác (`26/26 → 25/26 → 24/26`, chấm xanh `2 → 1 → 0`, nhãn `1` `0 → 1 → 2`, giữ nguyên khung `[ ]`) và nút `Kiểm tra` báo hợp lệ `[SO₃]²⁻`.
+    3. *Đa khung ion trên cùng bảng (`[Na]⁺ [OH]⁻`, `[NH₄]⁺ [Cl]⁻`):* **Đã vá** — mở rộng `standaloneCustomIonCheck` và `handleCheck` hỗ trợ chấm độc lập từng khung khi toàn bộ nguyên tử trên bảng được phủ bởi nhiều khung `[ ]` (và ưu tiên hiển thị công thức `[OH]⁻` thay vì `[HO]⁻`).
+- **Kết quả kiểm thử & build mới nhất:** `npx vitest run --no-isolate --testTimeout=15000` đạt **40/40 test files, 263/263 tests PASS (100%)** (`lewisIonValidation.test.jsx`: 4/4 tests) · `npm run build` sạch lỗi (**176 modules**).
+- **Ghi chú / tồn đọng cho phiên sau:**
+  - Bộ test `src/__tests__/lewisSaltSwitchAndHBondClear.test.jsx` lặp render nhiều muối trong 1 `it()` nên đôi lúc sát ngưỡng timeout mặc định 5000ms khi máy tải cao; nên chạy kèm `--testTimeout=15000` hoặc tách nhỏ test ở đợt bảo trì sau.
+  - Tiếp tục triển khai các hạng mục **Đợt P2 Lớp 10** ở Mục 8.7 (`BondPolaritySlider` auto-play & so sánh `HF` vs `HCl`, nút nạp mẫu nhanh trên Ghost Placeholder, mini-module Chuyên đề 2: Phòng chống cháy nổ).
