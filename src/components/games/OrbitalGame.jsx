@@ -1,26 +1,66 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Check, ArrowRight, Eye, Lightbulb, RotateCcw, BookOpen } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
+import {
+  OrbitalEnergyDiagramPanel,
+  OrbitalIonRemovalBar,
+  removeOneElectronStep,
+  addOneElectronStep,
+  cloneBoxes,
+} from './OrbitalEnergyAndIonSim';
 import { getElectronConfig, validateOrbitalFill, ELEMENTS_BY_Z, AUFBAU_SUBSHELLS_36 } from '../../utils/chemEngine';
 import { playSound, useGameTimer } from '../../utils/helpers';
 
 /* ---------- GAME 9: VẼ Ô LƯỢNG TỬ (ORBITAL AO — NGUYÊN TỬ & ION) & TUẦN HOÀN ---------- */
 export const ORBITAL_SUBSHELLS = [
-  { key: '1s', label: '1s', boxes: 1, capacity: 2 },
-  { key: '2s', label: '2s', boxes: 1, capacity: 2 },
-  { key: '2p', label: '2p', boxes: 3, capacity: 6 },
-  { key: '3s', label: '3s', boxes: 1, capacity: 2 },
-  { key: '3p', label: '3p', boxes: 3, capacity: 6 },
-  { key: '4s', label: '4s', boxes: 1, capacity: 2 },
-  { key: '3d', label: '3d', boxes: 5, capacity: 10 },
+  { key: '1s', label: '1s', boxes: 1, capacity: 2, n: 1, l: 0, nPlusL: 1 },
+  { key: '2s', label: '2s', boxes: 1, capacity: 2, n: 2, l: 0, nPlusL: 2 },
+  { key: '2p', label: '2p', boxes: 3, capacity: 6, n: 2, l: 1, nPlusL: 3 },
+  { key: '3s', label: '3s', boxes: 1, capacity: 2, n: 3, l: 0, nPlusL: 3 },
+  { key: '3p', label: '3p', boxes: 3, capacity: 6, n: 3, l: 1, nPlusL: 4 },
+  { key: '4s', label: '4s', boxes: 1, capacity: 2, n: 4, l: 0, nPlusL: 4 },
+  { key: '3d', label: '3d', boxes: 5, capacity: 10, n: 3, l: 2, nPlusL: 5 },
+  { key: '4p', label: '4p', boxes: 3, capacity: 6, n: 4, l: 1, nPlusL: 5 },
+];
+
+export const ORBITAL_SUBSHELLS_BY_SHELL = [
+  ORBITAL_SUBSHELLS[0], // 1s
+  ORBITAL_SUBSHELLS[1], // 2s
+  ORBITAL_SUBSHELLS[2], // 2p
+  ORBITAL_SUBSHELLS[3], // 3s
+  ORBITAL_SUBSHELLS[4], // 3p
+  ORBITAL_SUBSHELLS[6], // 3d
+  ORBITAL_SUBSHELLS[5], // 4s
+  ORBITAL_SUBSHELLS[7], // 4p
+];
+
+export const ORBITAL_SHELL_GROUPS = [
+  { n: 1, name: 'Lớp 1 (K)', keys: ['1s'] },
+  { n: 2, name: 'Lớp 2 (L)', keys: ['2s', '2p'] },
+  { n: 3, name: 'Lớp 3 (M)', keys: ['3s', '3p', '3d'] },
+  { n: 4, name: 'Lớp 4 (N)', keys: ['4s', '4p'] },
 ];
 
 export const COMPACT_AR_SUBSHELLS = [
-  { key: '3d', label: '3d', boxes: 5, capacity: 10 },
-  { key: '4s', label: '4s', boxes: 1, capacity: 2 },
+  { key: '3d', label: '3d', boxes: 5, capacity: 10, n: 3, l: 2, nPlusL: 5 },
+  { key: '4s', label: '4s', boxes: 1, capacity: 2, n: 4, l: 0, nPlusL: 4 },
 ];
+
+export function shouldShow4pSubshell(item, boxes = null, forceShow4p = false) {
+  if (forceShow4p) return true;
+  if (Number(item?.z) > 30 || getTargetElectrons(item) > 30) return true;
+  if (boxes && (boxes['4p'] || []).some((v) => v > 0)) return true;
+  return false;
+}
+
+export function getOrderedOrbitalSubshells(item, { orderMode = 'energy', show4p = false, boxes = null } = {}) {
+  if (usesCompactArCore(item)) return COMPACT_AR_SUBSHELLS;
+  const include4p = shouldShow4pSubshell(item, boxes, show4p);
+  const base = orderMode === 'shell' ? ORBITAL_SUBSHELLS_BY_SHELL : ORBITAL_SUBSHELLS;
+  return include4p ? base : base.filter((s) => s.key !== '4p');
+}
 
 export function createEmptyOrbitals() {
   const obj = {};
@@ -273,6 +313,15 @@ export default function OrbitalGame({
   const [aoFeedback, setAoFeedback] = useState(null);
   const [showTargetHint, setShowTargetHint] = useState(false);
   const [showCh1Theory, setShowCh1Theory] = useState(false);
+  const [orderMode, setOrderMode] = useState('energy'); // 'energy' | 'shell'
+  const [show4pManual, setShow4pManual] = useState(false);
+  const [showEnergyDiagram, setShowEnergyDiagram] = useState(false);
+  const [ionSimActive, setIonSimActive] = useState(false);
+  const [ionSimBoxes, setIonSimBoxes] = useState(null);
+  const [ionSimRemovedStack, setIonSimRemovedStack] = useState([]);
+  const [ionSimAddedStack, setIonSimAddedStack] = useState([]);
+  const [lastSimEvent, setLastSimEvent] = useState(null);
+  const prevOrderModeRef = useRef('energy');
 
   // Tab B state
   const [selectedOrder, setSelectedOrder] = useState([]);
@@ -296,6 +345,11 @@ export default function OrbitalGame({
     setUnpairedAns('');
     setAoFeedback(null);
     setShowTargetHint(false);
+    setIonSimActive(false);
+    setIonSimBoxes(null);
+    setIonSimRemovedStack([]);
+    setIonSimAddedStack([]);
+    setLastSimEvent(null);
   }, [curAo?.id]);
 
   useEffect(() => {
@@ -349,8 +403,115 @@ export default function OrbitalGame({
   const isCompactAr = usesCompactArCore(curAo);
   const targetE = getTargetElectrons(curAo);
   const totalPlacedE = getPlacedElectrons(curAo, boxes);
-  const visibleSubshells = isCompactAr ? COMPACT_AR_SUBSHELLS : ORBITAL_SUBSHELLS;
+  const displayBoxes = ionSimActive && ionSimBoxes ? ionSimBoxes : boxes;
+  const keep4pForSim = Boolean(ionSimActive && lastSimEvent?.subKey === '4p');
+  const include4p = shouldShow4pSubshell(curAo, displayBoxes, show4pManual || keep4pForSim);
+  const visibleSubshells = getOrderedOrbitalSubshells(curAo, {
+    orderMode,
+    show4p: show4pManual || keep4pForSim,
+    boxes: displayBoxes,
+  });
   const targetVisible = !isIon || showTargetHint || Boolean(aoFeedback?.ok);
+
+  const handleToggleIonSim = () => {
+    if (ionSimActive) {
+      setIonSimActive(false);
+      setIonSimBoxes(null);
+      setIonSimRemovedStack([]);
+      setIonSimAddedStack([]);
+      setLastSimEvent(null);
+      setOrderMode(prevOrderModeRef.current || 'energy');
+      playSound('click', soundEnabled);
+      return;
+    }
+    if (!curAo) return;
+    prevOrderModeRef.current = orderMode;
+    setOrderMode('shell');
+    const baseNeutral = buildSolutionOrbitals({ z: curAo.z, charge: 0 });
+    setIonSimBoxes(cloneBoxes(baseNeutral));
+    setIonSimRemovedStack([]);
+    setIonSimAddedStack([]);
+    setLastSimEvent(null);
+    setIonSimActive(true);
+    playSound('snap', soundEnabled);
+  };
+
+  const handleIonSimRemoveOne = () => {
+    if (!ionSimBoxes || !curAo) return;
+    // Nếu đang ở chiều anion (e > Z): tháo ngược đúng electron vừa nhận thêm
+    if (ionSimAddedStack.length > 0) {
+      const top = ionSimAddedStack[ionSimAddedStack.length - 1];
+      const nextSubTotal = (top.prevBoxes?.[top.addedTo.subKey] || []).reduce((a, b) => a + b, 0);
+      setIonSimBoxes(top.prevBoxes);
+      setIonSimAddedStack((prev) => prev.slice(0, -1));
+      setLastSimEvent({
+        kind: 'remove',
+        subKey: top.addedTo.subKey,
+        boxIdx: top.addedTo.boxIdx,
+        note:
+          nextSubTotal === 0
+            ? `Tháo 1e vừa nhận từ phân lớp ${top.addedTo.subKey} (${top.addedTo.subKey} hiện đã trống).`
+            : `Tháo 1e vừa nhận từ phân lớp ${top.addedTo.subKey}.`,
+      });
+      playSound('click', soundEnabled);
+      return;
+    }
+    const step = removeOneElectronStep(ionSimBoxes, { symbol: curAo.symbol });
+    if (!step.ok) return;
+    setIonSimRemovedStack((prev) => [
+      ...prev,
+      { prevBoxes: cloneBoxes(ionSimBoxes), removedFrom: step.removedFrom, note: step.note },
+    ]);
+    setIonSimBoxes(step.boxes);
+    setLastSimEvent({
+      kind: 'remove',
+      subKey: step.removedFrom.subKey,
+      boxIdx: step.removedFrom.boxIdx,
+      note: step.note,
+    });
+    playSound('click', soundEnabled);
+  };
+
+  const handleIonSimAddOne = () => {
+    if (!ionSimBoxes || !curAo) return;
+    // Nếu đang ở chiều cation (e < Z): trả lại đúng electron vừa rút (vd Fe²⁺ +1e → trả vào 4s, KHÔNG vào 3d)
+    if (ionSimRemovedStack.length > 0) {
+      const top = ionSimRemovedStack[ionSimRemovedStack.length - 1];
+      setIonSimBoxes(top.prevBoxes);
+      setIonSimRemovedStack((prev) => prev.slice(0, -1));
+      setLastSimEvent({
+        kind: 'add',
+        subKey: top.removedFrom.subKey,
+        boxIdx: top.removedFrom.boxIdx,
+        note: `Trả lại 1e vào đúng phân lớp ${top.removedFrom.subKey} vừa rút.`,
+      });
+      playSound('click', soundEnabled);
+      return;
+    }
+    const step = addOneElectronStep(ionSimBoxes, { z: curAo.z, symbol: curAo.symbol });
+    if (!step.ok) return;
+    setIonSimAddedStack((prev) => [
+      ...prev,
+      { prevBoxes: cloneBoxes(ionSimBoxes), addedTo: step.addedTo, note: step.note },
+    ]);
+    setIonSimBoxes(step.boxes);
+    setLastSimEvent({
+      kind: 'add',
+      subKey: step.addedTo.subKey,
+      boxIdx: step.addedTo.boxIdx,
+      note: step.note,
+    });
+    playSound('click', soundEnabled);
+  };
+
+  const handleIonSimReset = () => {
+    if (!curAo) return;
+    setIonSimBoxes(cloneBoxes(buildSolutionOrbitals({ z: curAo.z, charge: 0 })));
+    setIonSimRemovedStack([]);
+    setIonSimAddedStack([]);
+    setLastSimEvent(null);
+    playSound('click', soundEnabled);
+  };
 
   const sbConfig = useMemo(() => getElectronConfig(sbZ, sbCharge), [sbZ, sbCharge]);
   const sbCompactAr = Boolean(sbConfig.valid && sbConfig.useCompactAr);
@@ -662,7 +823,7 @@ export default function OrbitalGame({
                 </select>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {[6, 8, 11, 16, 17, 24, 26, 29, 30, 31, 35].map((zQuick) => (
+                {[6, 8, 11, 16, 17, 24, 26, 29, 30, 32, 35].map((zQuick) => (
                   <button
                     key={zQuick}
                     type="button"
@@ -890,45 +1051,75 @@ export default function OrbitalGame({
             )}
           </div>
 
-          {/* Chọn nhanh nguyên tử hoặc ion */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
-              {aoItems.map((el, i) => {
-                const elCharge = Number(el.charge) || 0;
-                const active = safeAoIdx === i;
-                return (
-                  <button
-                    key={el.id}
-                    type="button"
-                    onClick={() => resetAo(i)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition flex items-center gap-1 ${
-                      active
-                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                        : elCharge > 0
-                          ? 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:border-[#E84A27]'
-                          : elCharge < 0
-                            ? 'bg-blue-50/70 text-[#1B263B] border-blue-200 hover:border-blue-500'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1B263B]'
-                    }`}
-                  >
-                    <span>{el.symbol}</span>
-                    <span className={`text-[10px] ${active ? 'text-amber-300' : 'text-slate-500'}`}>
-                      (Z={el.z})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div
-              data-testid="orbital-e-counter"
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border tabular-nums ${
-                targetVisible && totalPlacedE === targetE
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                  : 'bg-slate-100 text-slate-700 border-slate-200'
-              }`}
-            >
-              Đã điền: {totalPlacedE}
-              {targetVisible ? ` / ${targetE}` : ''} e
+          {/* Chọn nhanh nguyên tử hoặc ion (tách rõ 2 nhóm hàng: Nguyên tử trung hòa & Ion) */}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex-1 min-w-0 space-y-2">
+                {(() => {
+                  const neutralList = aoItems
+                    .map((el, i) => ({ el, i }))
+                    .filter(({ el }) => !(Number(el.charge) || 0));
+                  const ionList = aoItems
+                    .map((el, i) => ({ el, i }))
+                    .filter(({ el }) => Boolean(Number(el.charge) || 0));
+                  const renderPill = ({ el, i }) => {
+                    const elCharge = Number(el.charge) || 0;
+                    const active = safeAoIdx === i;
+                    return (
+                      <button
+                        key={el.id}
+                        type="button"
+                        onClick={() => resetAo(i)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition flex items-center gap-1 ${
+                          active
+                            ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                            : elCharge > 0
+                              ? 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:border-[#E84A27]'
+                              : elCharge < 0
+                                ? 'bg-blue-50/70 text-[#1B263B] border-blue-200 hover:border-blue-500'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1B263B]'
+                        }`}
+                      >
+                        <span>{el.symbol}</span>
+                        <span className={`text-[10px] ${active ? 'text-amber-300' : 'text-slate-500'}`}>
+                          (Z={el.z})
+                        </span>
+                      </button>
+                    );
+                  };
+                  return (
+                    <>
+                      {neutralList.length > 0 && (
+                        <div data-testid="orbital-neutral-group" className="space-y-1">
+                          <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">
+                            Nguyên tử trung hòa ({neutralList.length})
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">{neutralList.map(renderPill)}</div>
+                        </div>
+                      )}
+                      {ionList.length > 0 && (
+                        <div data-testid="orbital-ion-group" className="space-y-1">
+                          <div className="text-[11px] font-extrabold text-[#E84A27] uppercase tracking-wide">
+                            Ion ({ionList.length})
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">{ionList.map(renderPill)}</div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+              <div
+                data-testid="orbital-e-counter"
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border tabular-nums shrink-0 ${
+                  targetVisible && totalPlacedE === targetE
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                    : 'bg-slate-100 text-slate-700 border-slate-200'
+                }`}
+              >
+                Đã điền: {totalPlacedE}
+                {targetVisible ? ` / ${targetE}` : ''} e
+              </div>
             </div>
           </div>
 
@@ -985,68 +1176,347 @@ export default function OrbitalGame({
             </div>
           )}
 
-          {/* Dãy ô lượng tử (1s -> 3d đầy đủ hoặc lõi [Ar] + 3d + 4s cho ion chuyển tiếp Z > 20) */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 overflow-x-auto">
-            <div className="text-[11px] font-bold text-slate-500 mb-3 flex flex-wrap items-center justify-between gap-2">
+          {/* Dãy ô lượng tử (1s -> 4p đầy đủ hoặc lõi [Ar] + 3d + 4s cho ion chuyển tiếp Z > 20) */}
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 overflow-x-auto space-y-3">
+            {/* Thanh gạt 2 chế độ xếp dải ô lượng tử (① Thứ tự điền e ↔ ② Xếp theo lớp) */}
+            {!isCompactAr && (
+              <div
+                data-testid="orbital-order-mode-toggle"
+                className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80"
+              >
+                <div className="inline-flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
+                  <button
+                    type="button"
+                    data-testid="orbital-mode-energy"
+                    onClick={() => {
+                      setOrderMode('energy');
+                      playSound('click', soundEnabled);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                      orderMode === 'energy'
+                        ? 'bg-[#1B263B] text-white shadow-2xs'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    ① Thứ tự điền e (mức năng lượng)
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="orbital-mode-shell"
+                    onClick={() => {
+                      setOrderMode('shell');
+                      playSound('click', soundEnabled);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                      orderMode === 'shell'
+                        ? 'bg-[#E84A27] text-white shadow-2xs'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    ② Xếp theo lớp (cấu hình e)
+                  </button>
+                </div>
+
+                {Number(curAo?.z) <= 30 && (
+                  <button
+                    type="button"
+                    data-testid="orbital-toggle-4p-btn"
+                    onClick={() => {
+                      setShow4pManual((v) => !v);
+                      playSound('click', soundEnabled);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                      include4p
+                        ? 'bg-amber-100 text-amber-950 border-amber-300'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#1B263B]'
+                    }`}
+                  >
+                    {include4p ? 'Ẩn phân lớp 4p' : '+ Mở rộng 4p (3 ô)'}
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="text-[11px] font-bold text-slate-500 flex flex-wrap items-center justify-between gap-2">
               <span>
                 {isCompactAr
                   ? 'Chế độ rút gọn lõi [Ar] (18e): Bấm các ô 3d và 4s để xếp phần electron hóa trị của ion.'
-                  : 'Bấm từng ô lượng tử để xoay vòng: Trống → ↑ → ↑↓ → Trống (Thứ tự mức năng lượng tăng dần)'}
+                  : orderMode === 'shell'
+                    ? 'Đang gom theo số thứ tự lớp (n = 1 → 4) để đọc cấu hình e và số e lớp ngoài cùng.'
+                    : 'Bấm từng ô lượng tử để xoay vòng: Trống → ↑ → ↑↓ → Trống (Thứ tự mức năng lượng tăng dần)'}
               </span>
-              <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                Pauli: tối đa 2e ngược spin ↑↓ / AO
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                  Pauli: tối đa 2e ngược spin ↑↓ / AO
+                </span>
+                {!isCompactAr && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="orbital-energy-diagram-btn"
+                      onClick={() => {
+                        setShowEnergyDiagram((v) => !v);
+                        playSound('click', soundEnabled);
+                      }}
+                      className={`px-2.5 py-0.5 rounded-md border font-extrabold cursor-pointer transition ${
+                        showEnergyDiagram
+                          ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                          : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#E84A27]'
+                      }`}
+                    >
+                      {showEnergyDiagram ? '▴ Ẩn sơ đồ năng lượng' : '▾ Sơ đồ năng lượng'}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="orbital-ion-sim-toggle"
+                      onClick={handleToggleIonSim}
+                      className={`px-2.5 py-0.5 rounded-md border font-extrabold cursor-pointer transition ${
+                        ionSimActive
+                          ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                          : 'bg-orange-50 text-[#E84A27] border-orange-200 hover:bg-orange-100'
+                      }`}
+                    >
+                      {ionSimActive ? 'Đang mô phỏng ion' : '⚡ Mất / Nhận e'}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-end gap-4">
-              {isCompactAr && (
-                <div
-                  data-testid="orbital-compact-ar-core"
-                  className="px-3.5 py-2 rounded-xl border-2 border-[#1B263B]/25 bg-slate-200/80 text-[#1B263B] flex flex-col items-center justify-center shrink-0 min-h-[48px]"
-                  title="Lõi khí hiếm Argon: 1s² 2s² 2p⁶ 3s² 3p⁶ (18 electron cố định)"
-                >
-                  <span className="text-sm sm:text-base font-black">[Ar]</span>
-                  <span className="text-[10px] font-bold text-slate-600">18e lõi cố định</span>
-                </div>
-              )}
+            {ionSimActive && !isCompactAr && ionSimBoxes && (
+              <OrbitalIonRemovalBar
+                baseItem={curAo}
+                simBoxes={ionSimBoxes}
+                lastSimEvent={lastSimEvent}
+                onRemoveOne={handleIonSimRemoveOne}
+                onAddOne={handleIonSimAddOne}
+                onResetSim={handleIonSimReset}
+                onClose={handleToggleIonSim}
+              />
+            )}
 
-              {visibleSubshells.map((sub) => {
-                const subArr = boxes[sub.key] || [];
-                const subTotal = subArr.reduce((a, b) => a + b, 0);
-                return (
-                  <div key={sub.key} className="flex flex-col items-center gap-1.5">
-                    <div className="flex items-center">
-                      {subArr.map((val, bi) => (
-                        <button
-                          key={bi}
-                          type="button"
-                          onClick={() => toggleBox(sub.key, bi)}
-                          aria-label={`Phân lớp ${sub.label} ô ${bi + 1}: ${
-                            val === 0 ? 'trống' : val === 1 ? '1 electron độc thân' : '2 electron ghép đôi'
+            {orderMode === 'shell' && !isCompactAr ? (
+              <div className="flex flex-wrap items-end gap-3" data-testid="orbital-shell-groups-container">
+                {ORBITAL_SHELL_GROUPS.map((grp) => {
+                  const grpSubs = grp.keys
+                    .map((k) => visibleSubshells.find((s) => s.key === k))
+                    .filter(Boolean);
+                  if (grpSubs.length === 0) return null;
+                  const grpTotalE = grpSubs.reduce(
+                    (sum, s) => sum + (displayBoxes[s.key] || []).reduce((a, b) => a + b, 0),
+                    0,
+                  );
+                  // Xác định lớp ngoài cùng đang có electron (hoặc Lớp 4 nếu Z > 18)
+                  const occupiedShells = ORBITAL_SHELL_GROUPS.filter((g) =>
+                    g.keys.some((k) => (displayBoxes[k] || []).some((v) => v > 0)),
+                  );
+                  const maxOccupiedN = occupiedShells.length
+                    ? Math.max(...occupiedShells.map((g) => g.n))
+                    : Number(curAo?.z) > 18 ? 4 : Number(curAo?.z) > 10 ? 3 : Number(curAo?.z) > 2 ? 2 : 1;
+                  const isOuterShell = grp.n === maxOccupiedN;
+                  return (
+                    <div
+                      key={grp.n}
+                      data-testid={`orbital-shell-group-${grp.n}`}
+                      className={`rounded-xl p-2.5 border transition ${
+                        isOuterShell
+                          ? 'bg-orange-50/80 border-[#E84A27] shadow-2xs'
+                          : 'bg-white/90 border-slate-200'
+                      }`}
+                    >
+                      <div className={`flex items-center justify-between gap-2 ${ionSimActive ? 'mb-5' : 'mb-2'}`}>
+                        <span
+                          className={`text-[11px] font-extrabold ${
+                            isOuterShell ? 'text-[#E84A27]' : 'text-[#1B263B]'
                           }`}
-                          className={`w-11 h-11 sm:w-12 sm:h-12 border-2 flex items-center justify-center text-lg sm:text-xl font-black transition cursor-pointer select-none ${
-                            bi > 0 ? '-ml-[2px]' : 'rounded-l-lg'
-                          } ${bi === subArr.length - 1 ? 'rounded-r-lg' : ''} ${
-                            val === 0
-                              ? 'bg-white border-slate-300 text-slate-300 hover:border-[#E84A27]'
-                              : val === 1
-                                ? 'bg-amber-50 border-amber-400 text-[#E84A27]'
-                                : 'bg-blue-50 border-blue-500 text-[#1B263B]'
-                          }`}
-                          title={`Phân lớp ${sub.label} — ô #${bi + 1}`}
                         >
-                          {val === 0 ? '' : val === 1 ? '↑' : '↑↓'}
-                        </button>
-                      ))}
+                          {grp.name}
+                          {isOuterShell ? ' — ngoài cùng' : ''}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold font-mono ${
+                            isOuterShell
+                              ? 'bg-[#E84A27] text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {grpTotalE}e
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-end gap-3">
+                        {grpSubs.map((sub) => {
+                          const subArr = displayBoxes[sub.key] || [];
+                          const subTotal = subArr.reduce((a, b) => a + b, 0);
+                          return (
+                            <div key={sub.key} data-testid={`orbital-subshell-${sub.key}`} className="flex flex-col items-center gap-1">
+                              <div className="flex items-center">
+                                {subArr.map((val, bi) => {
+                                  const isJustRemoved =
+                                    ionSimActive &&
+                                    lastSimEvent?.kind === 'remove' &&
+                                    lastSimEvent.subKey === sub.key &&
+                                    lastSimEvent.boxIdx === bi;
+                                  const isJustAdded =
+                                    ionSimActive &&
+                                    lastSimEvent?.kind === 'add' &&
+                                    lastSimEvent.subKey === sub.key &&
+                                    lastSimEvent.boxIdx === bi;
+                                  return (
+                                    <button
+                                      key={bi}
+                                      type="button"
+                                      onClick={() => { if (!ionSimActive) toggleBox(sub.key, bi); }}
+                                      aria-label={`Phân lớp ${sub.label} ô ${bi + 1}: ${
+                                        val === 0 ? 'trống' : val === 1 ? '1 electron độc thân' : '2 electron ghép đôi'
+                                      }`}
+                                      className={`relative w-10 h-10 sm:w-11 sm:h-11 border-2 flex items-center justify-center text-base sm:text-lg font-black transition select-none ${
+                                        ionSimActive ? 'cursor-default' : 'cursor-pointer'
+                                      } ${bi > 0 ? '-ml-[2px]' : 'rounded-l-lg'} ${
+                                        bi === subArr.length - 1 ? 'rounded-r-lg' : ''
+                                      } ${
+                                        isJustRemoved
+                                          ? 'bg-red-50 border-red-500 text-red-600 z-10'
+                                          : isJustAdded
+                                            ? 'bg-emerald-50 border-emerald-500 text-emerald-700 z-10'
+                                            : val === 0
+                                              ? 'bg-white border-slate-300 text-slate-300 hover:border-[#E84A27]'
+                                              : val === 1
+                                                ? 'bg-amber-50 border-amber-400 text-[#E84A27]'
+                                                : 'bg-blue-50 border-blue-500 text-[#1B263B]'
+                                      }`}
+                                      title={`Phân lớp ${sub.label} — ô #${bi + 1} (n = ${sub.n}, l = ${sub.l})`}
+                                    >
+                                      {isJustRemoved && (
+                                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-red-600 whitespace-nowrap">
+                                          ↗−1e
+                                        </span>
+                                      )}
+                                      {isJustAdded && (
+                                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-emerald-700 whitespace-nowrap">
+                                          ↙+1e
+                                        </span>
+                                      )}
+                                      {val === 0 ? '' : val === 1 ? '↑' : '↑↓'}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <div className="text-xs font-extrabold text-[#1B263B]">
+                                {sub.label}
+                                <sup className="text-[#E84A27]">{subTotal > 0 ? subTotal : ''}</sup>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <div className="text-xs font-extrabold text-[#1B263B]">
-                      {sub.label}
-                      <sup className="text-[#E84A27]">{subTotal > 0 ? subTotal : ''}</sup>
-                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-end gap-4" data-testid="orbital-energy-order-container">
+                {isCompactAr && (
+                  <div
+                    data-testid="orbital-compact-ar-core"
+                    className="px-3.5 py-2 rounded-xl border-2 border-[#1B263B]/25 bg-slate-200/80 text-[#1B263B] flex flex-col items-center justify-center shrink-0 min-h-[48px]"
+                    title="Lõi khí hiếm Argon: 1s² 2s² 2p⁶ 3s² 3p⁶ (18 electron cố định)"
+                  >
+                    <span className="text-sm sm:text-base font-black">[Ar]</span>
+                    <span className="text-[10px] font-bold text-slate-600">18e lõi cố định</span>
                   </div>
-                );
-              })}
-            </div>
+                )}
+
+                {visibleSubshells.map((sub) => {
+                  const subArr = displayBoxes[sub.key] || [];
+                  const subTotal = subArr.reduce((a, b) => a + b, 0);
+                  return (
+                    <div key={sub.key} data-testid={`orbital-subshell-${sub.key}`} className="flex flex-col items-center gap-1">
+                      <div className="flex items-center">
+                        {subArr.map((val, bi) => {
+                          const isJustRemoved =
+                            ionSimActive &&
+                            lastSimEvent?.kind === 'remove' &&
+                            lastSimEvent.subKey === sub.key &&
+                            lastSimEvent.boxIdx === bi;
+                          const isJustAdded =
+                            ionSimActive &&
+                            lastSimEvent?.kind === 'add' &&
+                            lastSimEvent.subKey === sub.key &&
+                            lastSimEvent.boxIdx === bi;
+                          return (
+                            <button
+                              key={bi}
+                              type="button"
+                              onClick={() => { if (!ionSimActive) toggleBox(sub.key, bi); }}
+                              aria-label={`Phân lớp ${sub.label} ô ${bi + 1}: ${
+                                val === 0 ? 'trống' : val === 1 ? '1 electron độc thân' : '2 electron ghép đôi'
+                              }`}
+                              className={`relative w-11 h-11 sm:w-12 sm:h-12 border-2 flex items-center justify-center text-lg sm:text-xl font-black transition select-none ${
+                                ionSimActive ? 'cursor-default' : 'cursor-pointer'
+                              } ${bi > 0 ? '-ml-[2px]' : 'rounded-l-lg'} ${
+                                bi === subArr.length - 1 ? 'rounded-r-lg' : ''
+                              } ${
+                                isJustRemoved
+                                  ? 'bg-red-50 border-red-500 text-red-600 z-10'
+                                  : isJustAdded
+                                    ? 'bg-emerald-50 border-emerald-500 text-emerald-700 z-10'
+                                    : val === 0
+                                      ? 'bg-white border-slate-300 text-slate-300 hover:border-[#E84A27]'
+                                      : val === 1
+                                        ? 'bg-amber-50 border-amber-400 text-[#E84A27]'
+                                        : 'bg-blue-50 border-blue-500 text-[#1B263B]'
+                              }`}
+                              title={`Phân lớp ${sub.label} — ô #${bi + 1} (n + l = ${sub.nPlusL})`}
+                            >
+                              {isJustRemoved && (
+                                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-red-600 whitespace-nowrap">
+                                  ↗−1e
+                                </span>
+                              )}
+                              {isJustAdded && (
+                                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-emerald-700 whitespace-nowrap">
+                                  ↙+1e
+                                </span>
+                              )}
+                              {val === 0 ? '' : val === 1 ? '↑' : '↑↓'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="text-xs font-extrabold text-[#1B263B]">
+                        {sub.label}
+                        <sup className="text-[#E84A27]">{subTotal > 0 ? subTotal : ''}</sup>
+                      </div>
+                      {!isCompactAr && (
+                        <span
+                          className="text-[10px] font-mono font-semibold text-slate-500"
+                          title={`Số lượng tử chính n = ${sub.n}, số lượng tử phụ l = ${sub.l} → n + l = ${sub.nPlusL}`}
+                        >
+                          n+l={sub.nPlusL}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {showEnergyDiagram && !isCompactAr && (
+              <OrbitalEnergyDiagramPanel
+                boxes={displayBoxes}
+                highlightEvent={ionSimActive ? lastSimEvent : null}
+                show4p={true}
+              />
+            )}
+
+            {!isCompactAr && (
+              <div
+                data-testid="orbital-order-explanation"
+                className="text-[11px] sm:text-xs text-slate-600 bg-white/90 border border-slate-200/80 rounded-xl px-3 py-2 leading-relaxed"
+              >
+                <b className="text-[#1B263B]">Ghi nhớ:</b> Điền vào phân lớp trống theo năng lượng (<b>4s → 3d → 4p</b>). Khi viết cấu hình e, gom theo số thứ tự lớp (<b>n = 1 → 2 → 3 → 4</b>) nên <b>3d đứng trước 4s</b> — khi 3d đã có e, năng lượng 3d thường hạ thấp hơn 4s.
+              </div>
+            )}
           </div>
 
           {/* 2 câu hỏi chốt nhanh */}
@@ -1298,7 +1768,7 @@ export default function OrbitalGame({
 
       <QuickGuideCard
         steps={[
-          'Tab A: Bấm liên tiếp vào mỗi ô lượng tử để xoay vòng Trống → ↑ → ↑↓ → Trống. Với ion cation/anion cần tự tính tổng số e (Z − điện tích); đặc biệt với cation kim loại chuyển tiếp (Fe²⁺, Fe³⁺, Cu⁺, Cu²⁺, Cr³⁺, Zn²⁺) luôn mất e ở lớp ngoài cùng 4s trước rồi mới đến 3d.',
+          'Tab A: Bấm liên tiếp vào mỗi ô lượng tử để xoay vòng Trống → ↑ → ↑↓ → Trống. Với ion cation/anion cần tự tính tổng số e (Z − điện tích); đặc biệt với cation kim loại chuyển tiếp (Fe²⁺, Fe³⁺, Cu⁺, Cu²⁺, Cr³⁺, Zn²⁺) luôn mất e ở lớp ngoài cùng 4s trước rồi mới đến 3d (6 ion chuyển tiếp hiển thị ở bộ lọc Tất cả / Lớp 12 hoặc xem trong nút ⚡ Mất / Nhận e).',
           'Tab B: Bấm lần lượt các thẻ nguyên tố từ nhỏ nhất đến lớn nhất để xếp dãy tăng dần; bấm thẻ đã đặt để gỡ ra.',
         ]}
       />

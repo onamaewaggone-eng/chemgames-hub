@@ -1268,6 +1268,33 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Cl (Z = 17) thuộc nhóm VIIA (Halogen), chỉ thiếu 1 electron để đạt octet bền vững nên có độ âm điện lớn (3,16) và tính oxi hóa mạnh.'
   },
   {
+    id: 'orb_10_k', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Potassium (K · Z = 19)',
+    symbol: 'K', name: 'Potassium (Kali)', z: 19, configText: '[Ar] 4s¹', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹', outerE: 1, unpairedE: 1,
+    stepByStepHint: [
+      'Điền đầy 1s² → 3p⁶ (18e, lõi [Ar]).',
+      'Theo mức năng lượng, electron thứ 19 điền vào 4s (n+l = 4) trước 3d (n+l = 5) → 4s¹ (1e lớp ngoài cùng, 1e độc thân).'
+    ],
+    coreExplanation: 'K (Z = 19) có cấu hình [Ar] 4s¹ vì phân lớp 4s có mức năng lượng thấp hơn 3d khi các AO còn trống. K thuộc chu kì 4, nhóm IA (kim loại kiềm mạnh).'
+  },
+  {
+    id: 'orb_10_ca', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Calcium (Ca · Z = 20)',
+    symbol: 'Ca', name: 'Calcium (Canxi)', z: 20, configText: '[Ar] 4s²', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²', outerE: 2, unpairedE: 0,
+    stepByStepHint: [
+      'Điền kín 1s² → 3p⁶ (18e, lõi [Ar]).',
+      '2e cuối ghép đôi (↑↓) vào phân lớp 4s → 4s² (2e lớp ngoài cùng, 0e độc thân).'
+    ],
+    coreExplanation: 'Ca (Z = 20) điền đầy 4s² trước khi bắt đầu điền vào 3d: [Ar] 4s² (2e lớp ngoài cùng, 0e độc thân, kim loại kiềm thổ nhóm IIA).'
+  },
+  {
+    id: 'orb_10_sc', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Scandium (Sc · Z = 21)',
+    symbol: 'Sc', name: 'Scandium (Nguyên tố d đầu tiên)', z: 21, configText: '[Ar] 3d¹ 4s²', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹ 4s²', outerE: 2, unpairedE: 1,
+    stepByStepHint: [
+      'Điền theo mức năng lượng: 1s² → 3p⁶ (18e) → 4s² (20e) → e thứ 21 bắt đầu vào phân lớp 3d (↑).',
+      'Khi viết cấu hình theo lớp, chuyển 3d¹ về lớp 3: [Ar] 3d¹ 4s² ⇒ lớp ngoài cùng là lớp 4 (4s² → 2e, 1e độc thân ở 3d).'
+    ],
+    coreExplanation: 'Sc (Z = 21) là nguyên tố họ d đầu tiên: điền 4s² trước rồi mới sang 3d¹, nhưng khi viết cấu hình theo lớp phải xếp [Ar] 3d¹ 4s² (2e lớp ngoài cùng ở 4s², 1e độc thân ở 3d¹).'
+  },
+  {
     id: 'orb_10_cr', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Chromium (Cr · Z = 24 · Nâng cao)',
     symbol: 'Cr', name: 'Chromium (Bán bão hòa 3d⁵ 4s¹)', z: 24, configText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹', outerE: 1, unpairedE: 6,
     stepByStepHint: [
@@ -1275,6 +1302,15 @@ const RAW_DATA_GRADE_10 = [
       'Đặt 1e (↑) ở ô 4s và 5e độc thân (↑) vào cả 5 ô 3d ⇒ 1e lớp ngoài cùng, 6e độc thân.'
     ],
     coreExplanation: 'Cr (Z = 24) có cấu hình đặc biệt [Ar] 3d⁵ 4s¹ vì phân lớp 3d⁵ bán bão hòa (cả 5 AO đều có 1e cùng chiều spin) có năng lượng thấp và bền vững hơn 3d⁴ 4s².'
+  },
+  {
+    id: 'orb_10_mn', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Manganese (Mn · Z = 25)',
+    symbol: 'Mn', name: 'Manganese (3d⁵ 4s²)', z: 25, configText: '[Ar] 3d⁵ 4s²', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s²', outerE: 2, unpairedE: 5,
+    stepByStepHint: [
+      'Điền đầy 1s² → 3p⁶ (18e) và 4s² (20e).',
+      'Còn 5e rải đều vào 5 ô của phân lớp 3d (↑ | ↑ | ↑ | ↑ | ↑) theo Quy tắc Hund → 2e lớp ngoài cùng (4s²), 5e độc thân.'
+    ],
+    coreExplanation: 'Mn (Z = 25) có cấu hình [Ar] 3d⁵ 4s² với phân lớp 3d⁵ bán bão hòa và 4s² đầy; khi tạo ion Mn²⁺, Mn mất 2e ở 4s² trước để còn [Ar] 3d⁵ bền vững.'
   },
   {
     id: 'orb_10_fe', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Iron (Fe · Z = 26)',
@@ -1293,6 +1329,58 @@ const RAW_DATA_GRADE_10 = [
       'Đặt 1e (↑) ở ô 4s và điền đầy cả 5 ô 3d (↑↓) ⇒ 1e lớp ngoài cùng, 1e độc thân.'
     ],
     coreExplanation: 'Cu (Z = 29) có cấu hình đặc biệt [Ar] 3d¹⁰ 4s¹ vì phân lớp 3d¹⁰ bão hòa hoàn toàn tạo trạng thái đối xứng cầu rất bền vững về mặt năng lượng.'
+  },
+  {
+    id: 'orb_10_zn', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Zinc (Zn · Z = 30)',
+    symbol: 'Zn', name: 'Zinc (Kẽm · 3d¹⁰ 4s²)', z: 30, configText: '[Ar] 3d¹⁰ 4s²', fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s²', outerE: 2, unpairedE: 0,
+    stepByStepHint: [
+      'Điền đầy 1s² → 3p⁶ (18e), 4s² (20e) và ghép đôi kín cả 5 ô của 3d¹⁰ (30e).',
+      'Cấu hình theo lớp: [Ar] 3d¹⁰ 4s² ⇒ 2e lớp ngoài cùng (4s²), 0e độc thân.'
+    ],
+    coreExplanation: 'Zn (Z = 30) có cả 3d¹⁰ và 4s² đều bão hòa nên không có electron độc thân (nghịch từ); khi tạo Zn²⁺, Zn mất 2e ở 4s² trước để đạt cấu hình bền [Ar] 3d¹⁰.'
+  },
+  {
+    id: 'orb_10_ge', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    title: 'Ô lượng tử: Germanium (Ge · Z = 32)',
+    symbol: 'Ge', name: 'Germanium (4s → 3d → 4p)', z: 32,
+    configText: '[Ar] 3d¹⁰ 4s² 4p²',
+    fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p²',
+    fillingOrderText: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p²',
+    outerE: 4, unpairedE: 2,
+    stepByStepHint: [
+      'Điền theo mức năng lượng (Aufbau): 1s² 2s² 2p⁶ 3s² 3p⁶ (18e) → 4s² (20e) → 3d¹⁰ (30e) → còn 2e cuối vào phân lớp 4p.',
+      'Theo Quy tắc Hund, đặt 2e cuối vào 2 ô riêng biệt của phân lớp 4p (↑ | ↑ | trống) → 2e độc thân.',
+      'Khi viết cấu hình theo lớp, chuyển 3d¹⁰ vào lớp 3: [Ar] 3d¹⁰ 4s² 4p² ⇒ lớp ngoài cùng (lớp 4) có 2 + 2 = 4 electron.'
+    ],
+    coreExplanation: 'Ge (Z = 32) điền theo thứ tự năng lượng 4s² → 3d¹⁰ → 4p², nhưng khi viết cấu hình theo lớp phải gom 3d¹⁰ về lớp 3: [Ar] 3d¹⁰ 4s² 4p². Lớp ngoài cùng là lớp 4 gồm cả 4s² và 4p² (tổng 4e ngoài cùng, 2e độc thân ở 4p²).'
+  },
+  {
+    id: 'orb_10_as', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    title: 'Ô lượng tử: Arsenic (As · Z = 33)',
+    symbol: 'As', name: 'Arsenic (4p³ bán bão hòa)', z: 33,
+    configText: '[Ar] 3d¹⁰ 4s² 4p³',
+    fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p³',
+    fillingOrderText: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p³',
+    outerE: 5, unpairedE: 3,
+    stepByStepHint: [
+      'Điền theo mức năng lượng: 1s² → 3p⁶ (18e) → 4s² (20e) → 3d¹⁰ (30e) → còn 3e cuối vào 4p.',
+      'Theo Quy tắc Hund, rải đều 3e vào 3 ô của 4p (↑ | ↑ | ↑) → 3e độc thân; lớp 4 ngoài cùng có 4s² + 4p³ = 5e.'
+    ],
+    coreExplanation: 'As (Z = 33) có cấu hình [Ar] 3d¹⁰ 4s² 4p³ (thuộc chu kì 4, nhóm VA tương tự N, P): lớp ngoài cùng n = 4 gồm 4s² và 4p³ (5e lớp ngoài cùng, 3e độc thân).'
+  },
+  {
+    id: 'orb_10_br', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1',
+    title: 'Ô lượng tử: Bromine (Br · Z = 35)',
+    symbol: 'Br', name: 'Bromine (Halogen chu kì 4)', z: 35,
+    configText: '[Ar] 3d¹⁰ 4s² 4p⁵',
+    fullConfigText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁵',
+    fillingOrderText: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁵',
+    outerE: 7, unpairedE: 1,
+    stepByStepHint: [
+      'Điền kín 1s² → 3p⁶ (18e) → 4s² (20e) → 3d¹⁰ (30e) → còn 5e cho 3 ô phân lớp 4p.',
+      '4p⁵ gồm 2 ô ghép đôi (↑↓) và 1 ô độc thân (↑) → lớp ngoài cùng (lớp 4) có 4s² + 4p⁵ = 7e, 1e độc thân.'
+    ],
+    coreExplanation: 'Br (Z = 35) có cấu hình [Ar] 3d¹⁰ 4s² 4p⁵ thuộc nhóm VIIA (Halogen): lớp ngoài cùng là lớp 4 có 7e (4s² 4p⁵) và 1e độc thân ở 4p, dễ nhận thêm 1e tạo Br⁻.'
   },
   // Tab A (Mở rộng Ion): 5 Cation nhóm A + 5 Anion nhóm A (Lớp 10, độ khó 2–3)
   {

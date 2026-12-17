@@ -33,7 +33,7 @@ describe('OrbitalGame Ion Upgrade — Dữ liệu 16 Ion & Chuẩn KNTT', () => 
     const neutralAo = orbitalAll.filter((it) => it.subTab === 'ao' && !it.charge);
     const trendItems = orbitalAll.filter((it) => it.subTab === 'trend');
 
-    expect(neutralAo).toHaveLength(14);
+    expect(neutralAo).toHaveLength(22);
     expect(trendItems).toHaveLength(8);
     expect(ionItems).toHaveLength(16);
 
