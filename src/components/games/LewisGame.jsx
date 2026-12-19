@@ -243,7 +243,7 @@ function reconcileExistingAutoCharges(nodes, edges = [], ctx = {}) {
  */
 export function isElectronCounterGreen(mol, nodesToCheck = [], edgesToCheck = [], placedElectrons = 0, saltMode = 'ion') {
   if (!mol || !(mol.totalValence > 0) || placedElectrons !== mol.totalValence) return false;
-  const isIonicMode = Boolean(mol.isIonic || (mol.isSalt && saltMode === 'ion'));
+  const isIonicMode = Boolean((mol.isIonic || mol.isSalt) && saltMode === 'ion');
   if (!isIonicMode) return true;
 
   if (!Array.isArray(nodesToCheck) || nodesToCheck.length === 0) return false;
@@ -314,11 +314,11 @@ export function detectLewisMisconception(
   saltMode = 'ion',
 ) {
   if (!mol || !Array.isArray(nodesForCheck) || nodesForCheck.length === 0) return null;
-  if (typeof mol.validate === 'function' && mol.validate(nodesForCheck, edges, viewMode)) {
+  if (typeof mol.validate === 'function' && mol.validate(nodesForCheck, edges, viewMode, saltMode)) {
     return null;
   }
 
-  const isIonicMode = Boolean(mol.isIonic || (mol.isSalt && saltMode === 'ion'));
+  const isIonicMode = Boolean((mol.isIonic || mol.isSalt) && saltMode === 'ion');
   const nonIonic = (edges || []).filter((e) => e.type !== 'ionic');
 
   const annotated = nodesForCheck.map((n) => {
@@ -673,11 +673,14 @@ export function validateBondQuota(fromNode, toNode, bondType, otherEdges, allowM
 
   if (fromIsMetal || toIsMetal) {
     const metalNode = fromIsMetal ? fromNode : toNode;
-    const canBridge = allowMetalBridge && bondType === 'single';
+    const metalLim = ATOM_LIMITS[metalNode.el];
+    const canBridge =
+      allowMetalBridge &&
+      (bondType === 'single' || (bondType === 'double' && (metalLim?.normal || 0) >= 2));
     if (!canBridge) {
       return {
         ok: false,
-        reason: `Nhắc nhẹ: Kim loại ${metalNode.el} tạo LIÊN KẾT ION — hãy dùng công cụ Liên kết Ion (⚡) và gắn điện tích (${ATOM_LIMITS[metalNode.el]?.ionCharge || '+'}) thay vì vẽ gạch cộng hóa trị!`,
+        reason: `Nhắc nhẹ: Kim loại ${metalNode.el} tạo LIÊN KẾT ION — hãy dùng công cụ Liên kết Ion (⚡) và gắn điện tích (${metalLim?.ionCharge || '+'}) thay vì vẽ gạch cộng hóa trị!`,
       };
     }
   }
@@ -1929,6 +1932,7 @@ export default function LewisGame({
 
   const switchMol = (idx) => {
     setMolIdx(idx);
+    setSaltMode('ion');
     setNodes([]);
     setEdges([]);
     setIonGroups([]);
@@ -1945,16 +1949,19 @@ export default function LewisGame({
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
-  const allowMetalBridge = Boolean(mol?.isSalt && !mol?.disallowCovalentMetalBridge && saltMode !== 'ion');
+  const supportsIonicModeSwitch = Boolean(
+    (mol?.isSalt && !mol?.disallowCovalentMetalBridge) || mol?.isIonic,
+  );
+  const allowMetalBridge = Boolean(supportsIonicModeSwitch && saltMode !== 'ion');
 
   const loadSample = (overrideSaltMode) => {
     if (!teacherMode || !mol) return;
     pushHistory(nodes, edges);
     const mode = overrideSaltMode || saltMode;
-    const s = mol.isSalt ? mol.sample(mode) : mol.sample();
+    const s = supportsIonicModeSwitch ? mol.sample(mode) : mol.sample();
     const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
     zoomPan.fitView();
-    const isIonicSample = Boolean(mol.isIonic || (mol.isSalt && mode === 'ion'));
+    const isIonicSample = Boolean((mol.isIonic || mol.isSalt) && mode === 'ion');
     const rawFitted = fitSampleToCanvas(s.nodes, rect);
     const polyNetCharge = !mol.isSalt && !mol.isIonic && rawFitted.length >= 2 ? extractNetIonCharge(mol) : '';
     const fittedNodes = polyNetCharge
@@ -1983,7 +1990,9 @@ export default function LewisGame({
       msg: mol.isSalt
         ? `Đang hiển thị ${mol.formula} chế độ "${mode === 'ion' ? 'Bản chất Ion (⚡)' : 'CTCT Octet quy ước'}" — ${st.ionic ? `${st.ionic} tia điện ion ⚡ · ` : ''}${st.sigma}σ, ${st.pi}π, ${st.dative} cho–nhận (→).`
         : mol.isIonic
-        ? `Đã hiện đáp án mẫu hợp chất Ion ${mol.formula} (${st.ionic} tia điện tĩnh điện ⚡, không có gạch cộng hóa trị).`
+        ? mode === 'ion'
+          ? `Đang hiển thị ${mol.formula} chế độ "Bản chất Ion (⚡)" — ${st.ionic} tia điện tĩnh điện ⚡, không có gạch cộng hóa trị.`
+          : `Đang hiển thị ${mol.formula} chế độ "CTCT Octet quy ước" — ${st.sigma}σ, ${st.pi}π (quy ước sư phạm để đối chiếu e / CTCT; bản chất thực vẫn là liên kết ion).`
         : `Đã hiện đáp án mẫu ${mol.formula} (${st.sigma}σ, ${st.pi}π${st.dative ? `, ${st.dative} mũi tên →` : ''}).`,
     });
     playSound('snap', soundEnabled);
@@ -2240,7 +2249,13 @@ export default function LewisGame({
         if (effectiveEnforceQuota) {
           if (tool === 'ionic') {
             // Cho phép chọn bất kỳ ion kim loại hoặc phi kim để bắt đầu nối tia điện ⚡
-          } else if (ATOM_LIMITS[node.el]?.ionicMetal && !(allowMetalBridge && tool === 'single')) {
+          } else if (
+            ATOM_LIMITS[node.el]?.ionicMetal &&
+            !(
+              allowMetalBridge &&
+              (tool === 'single' || (tool === 'double' && (ATOM_LIMITS[node.el]?.normal || 0) >= 2))
+            )
+          ) {
             playSound('wrong', soundEnabled);
             setSelected({ kind: 'node', id: node.id });
             setFeedback({
@@ -2488,12 +2503,21 @@ export default function LewisGame({
       const b = nodes.find((n) => n.id === e.to);
       return ATOM_LIMITS[a?.el]?.ionicMetal || ATOM_LIMITS[b?.el]?.ionicMetal;
     });
-    if (accidentalCovalentMetal && (mol.isIonic || (mol.isSalt && saltMode === 'ion'))) {
+    if (accidentalCovalentMetal && (mol.isIonic || mol.isSalt) && saltMode === 'ion') {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: mol.id, topic: `${mol.formula} (${mol.name})`, title: mol.title });
       return setFeedback({
         ok: false,
         msg: `Nhắc nhẹ: Giữa cation kim loại và gốc acid / anion trong ${mol.formula} là LIÊN KẾT ION — hãy thay gạch nối cộng hóa trị bằng công cụ Tia điện Ion (⚡) và gắn đủ điện tích ion!`,
+      });
+    }
+
+    if (mol.isIonic && saltMode === 'ctct_dative' && edges.some((e) => e.type === 'ionic')) {
+      playSound('wrong', soundEnabled);
+      onScore(0, false, { id: mol.id, topic: `${mol.formula} (${mol.name})`, title: mol.title });
+      return setFeedback({
+        ok: false,
+        msg: `Đang ở chế độ "CTCT Octet quy ước": hãy nối ${mol.formula} bằng gạch liên kết đơn/đôi theo quy ước octet (không gắn điện tích/tia ⚡), hoặc chuyển về "Bản chất Ion (⚡)" để biểu diễn đúng liên kết ion!`,
       });
     }
 
@@ -2506,7 +2530,7 @@ export default function LewisGame({
           ).map((n, _, arr) => ({ ...n, loneE: getAtomQuota(n, edges, arr).freeValenceE }))
         : effectiveNodes;
 
-    const label = mol.validate(nodesForCheck, edges, viewMode);
+    const label = mol.validate(nodesForCheck, edges, viewMode, saltMode);
     if (label) {
       playSound('correct', soundEnabled);
       const alreadyScored = scoredIds.has(mol.id);
@@ -2698,7 +2722,7 @@ export default function LewisGame({
             const isDativePair = edge.type === 'dative' || (edge.type === 'double_dative' && i === 2);
             const dot2Color = isDativePair ? c1 : c2;
             return (
-              <g key={i}>
+              <g key={i} data-testid="lewis-shared-pair">
                 <circle cx={midX - ux * 5.2 + px * off} cy={midY - uy * 5.2 + py * off} r={3.8} fill={c1} stroke="#fff" strokeWidth={0.9} />
                 <circle cx={midX + ux * 5.2 + px * off} cy={midY + uy * 5.2 + py * off} r={3.8} fill={dot2Color} stroke="#fff" strokeWidth={0.9} />
               </g>
@@ -3159,7 +3183,7 @@ export default function LewisGame({
                 )}
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {mol?.isSalt && !mol?.disallowCovalentMetalBridge && (
+                  {supportsIonicModeSwitch && (
                     <Tabs
                       data-testid="lewis-saltmode-tabs"
                       tone="light"
@@ -3167,6 +3191,34 @@ export default function LewisGame({
                       onChange={(nextMode) => {
                         if (nextMode === saltMode) return;
                         setSaltMode(nextMode);
+                        // Với 8 hợp chất ion đơn giản: nếu đang hiển thị cấu trúc/đáp án trên bảng vẽ, chuyển đổi tức thì giữa Bản chất Ion (⚡) ↔ CTCT Octet quy ước
+                        if (mol?.isIonic && (edges.length > 0 || (teacherMode && nodes.length > 0))) {
+                          const s = mol.sample(nextMode);
+                          const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
+                          zoomPan.fitView();
+                          const isIonicSample = nextMode === 'ion';
+                          const rawFitted = fitSampleToCanvas(s.nodes, rect);
+                          const fittedNodes = rawFitted.map((n) => (isIonicSample && n.charge ? { ...n, chargeAuto: true } : n));
+                          setNodes(fittedNodes);
+                          setEdges(s.edges);
+                          setHistory([]);
+                          setIonGroups([]);
+                          setSelectedIonGroupId(null);
+                          setPlacePos(null);
+                          setPendingFrom(null);
+                          setSelected(null);
+                          const st = countBondStats(s.edges);
+                          setFeedback({
+                            ok: true,
+                            msg:
+                              nextMode === 'ion'
+                                ? `Đang hiển thị ${mol.formula} chế độ "Bản chất Ion (⚡)" — ${st.ionic} tia điện tĩnh điện ⚡, không có gạch cộng hóa trị.`
+                                : `Đang hiển thị ${mol.formula} chế độ "CTCT Octet quy ước" — ${st.sigma}σ, ${st.pi}π (quy ước sư phạm để đối chiếu e / CTCT; bản chất thực vẫn là liên kết ion).`,
+                          });
+                          lewisCluster.clearGroupSelection();
+                          playSound('snap', soundEnabled);
+                          return;
+                        }
                         setNodes((prev) =>
                           prev.map((n) => ({
                             id: n.id,
@@ -3214,6 +3266,32 @@ export default function LewisGame({
                   </Button>
                 </div>
               </div>
+
+              {supportsIonicModeSwitch && (
+                <div
+                  data-testid="lewis-ionic-mode-note"
+                  className={`rounded-xl px-3 py-1.5 text-xs font-medium border flex flex-wrap items-center gap-1.5 ${
+                    saltMode === 'ion'
+                      ? 'bg-violet-50/70 border-violet-200 text-violet-950'
+                      : 'bg-amber-50/80 border-amber-200 text-amber-950'
+                  }`}
+                >
+                  <span className="font-bold">
+                    {saltMode === 'ion' ? '⚡ Bản chất Ion:' : '📏 CTCT Octet quy ước:'}
+                  </span>
+                  <span>
+                    {saltMode === 'ion'
+                      ? viewMode === 'ctct'
+                        ? 'Giữ nguyên trạng thái ion và lực hút tĩnh điện (⚡) giữa các ion trái dấu — không vẽ gạch nối cộng hóa trị sai bản chất.'
+                        : 'Cation kim loại (+, 2+, 3+) nhường hết e hóa trị, anion đạt đủ octet (8e) và hút tĩnh điện bằng tia ⚡.'
+                      : viewMode === 'electron'
+                      ? 'Biểu diễn cặp e dùng chung & e tự do theo quy ước octet để đối chiếu số e hóa trị (lưu ý: bản chất thực vẫn là liên kết ion).'
+                      : viewMode === 'lewis'
+                      ? 'Hiện các cặp e không liên kết quanh phi kim và gạch nối quy ước giữa kim loại – phi kim (lưu ý: chỉ là quy ước sư phạm, bản chất vẫn là liên kết ion).'
+                      : 'Chỉ hiện khung gạch nối đơn/đôi theo quy ước octet, ẩn cặp e tự do (lưu ý: chỉ là quy ước sư phạm, bản chất vẫn là liên kết ion).'}
+                  </span>
+                </div>
+              )}
 
               <div
                 data-testid="lewis-draw-options-panel"

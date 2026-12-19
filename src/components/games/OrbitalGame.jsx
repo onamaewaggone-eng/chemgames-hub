@@ -1109,17 +1109,6 @@ export default function OrbitalGame({
                   );
                 })()}
               </div>
-              <div
-                data-testid="orbital-e-counter"
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border tabular-nums shrink-0 ${
-                  targetVisible && totalPlacedE === targetE
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                    : 'bg-slate-100 text-slate-700 border-slate-200'
-                }`}
-              >
-                Đã điền: {totalPlacedE}
-                {targetVisible ? ` / ${targetE}` : ''} e
-              </div>
             </div>
           </div>
 
@@ -1280,6 +1269,17 @@ export default function OrbitalGame({
                     </button>
                   </>
                 )}
+                <div
+                  data-testid="orbital-e-counter"
+                  className={`px-2.5 py-0.5 rounded-md text-xs font-extrabold border tabular-nums shrink-0 ${
+                    targetVisible && totalPlacedE === targetE
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                      : 'bg-white text-[#1B263B] border-slate-300'
+                  }`}
+                >
+                  Đã điền: {totalPlacedE}
+                  {targetVisible ? ` / ${targetE}` : ''} e
+                </div>
               </div>
             </div>
 

@@ -134,6 +134,21 @@ function makeStarSingleItem({
 function makeBinaryIonicItem({
   id, formula, name, metalEl, metalQty, metalCharge, nonMetalEl, nonMetalQty, nonMetalCharge, totalValence, hint, explanation, notebookMeta,
 }) {
+  const isDivalentPair = metalQty === 1 && nonMetalQty === 1 && metalCharge === '+2';
+  const covBondType = isDivalentPair ? 'double' : 'single';
+  const nonMetalCtctLoneE =
+    metalQty === 1 && nonMetalQty === 1
+      ? (isDivalentPair ? 4 : 6)
+      : metalQty === 1 && nonMetalQty === 2
+      ? 6
+      : 4;
+  const ctctFormulaLabel =
+    metalQty === 1 && nonMetalQty === 1
+      ? `${metalEl}${isDivalentPair ? '=' : '–'}${nonMetalEl}`
+      : metalQty === 1 && nonMetalQty === 2
+      ? `${nonMetalEl}–${metalEl}–${nonMetalEl}`
+      : `${metalEl}–${nonMetalEl}–${metalEl}`;
+
   return {
     id,
     gameId: 'lewis',
@@ -150,7 +165,44 @@ function makeBinaryIonicItem({
     notebookMeta,
     stepByStepHint: hint,
     coreExplanation: explanation,
-    sample: () => {
+    sample: (mode = 'ion') => {
+      if (mode === 'ctct_dative') {
+        if (metalQty === 1 && nonMetalQty === 1) {
+          return {
+            nodes: [
+              { id: 'm1', el: metalEl, x: 220, y: 215, loneE: 0, charge: '' },
+              { id: 'x1', el: nonMetalEl, x: 380, y: 215, loneE: nonMetalCtctLoneE, charge: '' },
+            ],
+            edges: [{ id: 'ec1', from: 'm1', to: 'x1', type: covBondType }],
+          };
+        }
+        if (metalQty === 1 && nonMetalQty === 2) {
+          return {
+            nodes: [
+              { id: 'x1', el: nonMetalEl, x: 155, y: 215, loneE: nonMetalCtctLoneE, charge: '' },
+              { id: 'm1', el: metalEl, x: 300, y: 215, loneE: 0, charge: '' },
+              { id: 'x2', el: nonMetalEl, x: 445, y: 215, loneE: nonMetalCtctLoneE, charge: '' },
+            ],
+            edges: [
+              { id: 'ec1', from: 'm1', to: 'x1', type: 'single' },
+              { id: 'ec2', from: 'm1', to: 'x2', type: 'single' },
+            ],
+          };
+        }
+        // metalQty === 2 && nonMetalQty === 1 (e.g. Na₂S -> Na–S–Na)
+        return {
+          nodes: [
+            { id: 'm1', el: metalEl, x: 155, y: 215, loneE: 0, charge: '' },
+            { id: 'x1', el: nonMetalEl, x: 300, y: 215, loneE: nonMetalCtctLoneE, charge: '' },
+            { id: 'm2', el: metalEl, x: 445, y: 215, loneE: 0, charge: '' },
+          ],
+          edges: [
+            { id: 'ec1', from: 'm1', to: 'x1', type: 'single' },
+            { id: 'ec2', from: 'm2', to: 'x1', type: 'single' },
+          ],
+        };
+      }
+
       if (metalQty === 1 && nonMetalQty === 1) {
         return {
           nodes: [
@@ -186,18 +238,38 @@ function makeBinaryIonicItem({
         ],
       };
     },
-    validate: (nodes, edges, viewMode = 'lewis') => {
+    validate: (nodes, edges, viewMode = 'lewis', mode = null) => {
       const ms = nodes.filter((n) => n.el === metalEl);
       const xs = nodes.filter((n) => n.el === nonMetalEl);
       if (ms.length !== metalQty || xs.length !== nonMetalQty) return null;
-      // Không chấp nhận gạch cộng hóa trị nối vào ion kim loại
-      if (nonIonicEdgesOf(edges).length > 0) return null;
+
+      const iEdges = ionicEdgesOf(edges);
+      const cEdges = nonIonicEdgesOf(edges);
+      const expectedEdges = Math.max(metalQty, nonMetalQty);
+
+      // Chế độ CTCT Octet quy ước (Na–Cl, Mg=O, F–Mg–F, Na–S–Na...)
+      if (mode === 'ctct_dative') {
+        if (iEdges.length > 0 || cEdges.length !== expectedEdges) return null;
+        if (ms.some((m) => Boolean(m.charge) || (viewMode !== 'ctct' && (m.loneE || 0) !== 0))) return null;
+        if (xs.some((x) => Boolean(x.charge) || (viewMode !== 'ctct' && (x.loneE || 0) !== nonMetalCtctLoneE))) return null;
+        const validCovPairs = cEdges.every((e) => {
+          if (e.type !== covBondType) return null;
+          const a = nodes.find((n) => n.id === e.from);
+          const b = nodes.find((n) => n.id === e.to);
+          return (a?.el === metalEl && b?.el === nonMetalEl) || (a?.el === nonMetalEl && b?.el === metalEl);
+        });
+        if (!validCovPairs) return null;
+        if (ms.some((m) => !cEdges.some((e) => e.from === m.id || e.to === m.id))) return null;
+        if (xs.some((x) => !cEdges.some((e) => e.from === x.id || e.to === x.id))) return null;
+        return `Chính xác CTCT Octet quy ước của ${formula} (${ctctFormulaLabel}; lưu ý bản chất thực vẫn là liên kết ion)`;
+      }
+
+      // Chế độ Bản chất Ion (⚡) — mặc định
+      if (cEdges.length > 0) return null;
       if (ms.some((m) => m.charge !== metalCharge || (viewMode !== 'ctct' && m.loneE !== 0))) return null;
       if (xs.some((x) => x.charge !== nonMetalCharge || (viewMode !== 'ctct' && x.loneE !== 8))) return null;
 
-      const iEdges = ionicEdgesOf(edges);
-      const expectedSparks = Math.max(metalQty, nonMetalQty);
-      if (iEdges.length !== expectedSparks) return null;
+      if (iEdges.length !== expectedEdges) return null;
 
       const validPairs = iEdges.every((e) => {
         const a = nodes.find((n) => n.id === e.from);
@@ -210,7 +282,7 @@ function makeBinaryIonicItem({
       if (ms.some((m) => !iEdges.some((e) => e.from === m.id || e.to === m.id))) return null;
       if (xs.some((x) => !iEdges.some((e) => e.from === x.id || e.to === x.id))) return null;
 
-      return `Chính xác hợp chất Ion ${formula} (${expectedSparks} tia điện ⚡ hút tĩnh điện giữa ${metalEl}${metalCharge === '+1' ? '⁺' : '²⁺'} và ${nonMetalEl}${nonMetalCharge === '-1' ? '⁻' : '²⁻'})`;
+      return `Chính xác hợp chất Ion ${formula} (${expectedEdges} tia điện ⚡ hút tĩnh điện giữa ${metalEl}${metalCharge === '+1' ? '⁺' : '²⁺'} và ${nonMetalEl}${nonMetalCharge === '-1' ? '⁻' : '²⁻'})`;
     },
   };
 }
