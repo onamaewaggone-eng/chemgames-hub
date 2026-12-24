@@ -55,7 +55,7 @@ const KEYWORD_RULES = [
 
   // 2. Pin điện hóa & Điện phân
   { re: /galvani|e°pin|cầu\s*muối|thế\s*điện\s*cực|pin\s*điện/i, id: 'sim_galvanic_zn_cu' },
-  { re: /điện\s*phân|faraday|cathode.*anode|nóng\s*chảy/i, id: 'sim_electrolysis_cucl2' },
+  { re: /điện\s*phân|faraday|cathode.*anode/i, id: 'sim_electrolysis_cucl2' },
 
   // 3. Cân bằng Le Chatelier
   { re: /no2.*n2o4|n2o4.*no2|nâu\s*đỏ/i, id: 'sim_lechatelier_no2' },

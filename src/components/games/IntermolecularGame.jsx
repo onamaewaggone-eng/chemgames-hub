@@ -113,7 +113,7 @@ export function evaluateIntermolecularAnswer(item, payload) {
       isReversed,
       msg: isReversed
         ? `Cẩn thận! Bạn đang xếp NGƯỢC CHIỀU (giảm dần). Đáp án đúng theo chiều tăng dần: ${target.join(' < ')}.`
-        : item.misconception || `Thứ tự chưa chuẩn! Hãy đối chiếu bảng X-Ray thực nghiệm (°C) bên dưới.`,
+        : item.misconception || `Thứ tự chưa chuẩn! Hãy đối chiếu bảng số liệu thực nghiệm (°C) bên dưới.`,
     };
   }
 
@@ -278,6 +278,13 @@ const VANDERWAALS_SUBTABS = [
   { id: 'vdw_traps', label: '3. 2 bẫy nâng cao (CCl₄ vs CHCl₃ · CH₃F vs C₂H₆)' },
 ];
 
+const VDW_HALOGEN_CARDS = [
+  { formula: 'F₂', m: '38,0', eCount: 18, state: 'Khí (vàng lục nhạt)', bp: '-188,1 °C' },
+  { formula: 'Cl₂', m: '70,9', eCount: 34, state: 'Khí (vàng lục)', bp: '-34,0 °C' },
+  { formula: 'Br₂', m: '159,8', eCount: 70, state: 'Lỏng (nâu đỏ)', bp: '58,8 °C' },
+  { formula: 'I₂', m: '253,8', eCount: 106, state: 'Rắn (tím đen)', bp: '184,3 °C' },
+];
+
 /* ==================== TAB 1: LÝ THUYẾT TRỰC QUAN (BÀI 11–13 CHƯƠNG 3) ==================== */
 export function IntermolecularTheoryPanel({
   onStartPractice,
@@ -293,11 +300,21 @@ export function IntermolecularTheoryPanel({
   const [openExampleId, setOpenExampleId] = useState(initialExpanded.exampleId ?? null);
   const [openEthanolPairId, setOpenEthanolPairId] = useState(initialExpanded.ethanolPairId ?? null);
   const [openVdwTabId, setOpenVdwTabId] = useState(initialExpanded.vdwTabId ?? null);
+  const [vdwStage, setVdwStage] = useState('shifted'); // 'balanced' | 'shifted' | 'loop' | 'he_xe' | 'area' | 'traps'
   const [openBondRank, setOpenBondRank] = useState(initialExpanded.bondRank ?? null);
   const [openRefTables, setOpenRefTables] = useState(Boolean(initialExpanded.refTables));
 
   const toggleVal = (current, next, setter) => {
     setter(current === next ? null : next);
+    playSound('click', soundEnabled);
+  };
+
+  const handleToggleVdwTab = (tabId) => {
+    const next = openVdwTabId === tabId ? null : tabId;
+    setOpenVdwTabId(next);
+    if (next === 'vdw_mass') setVdwStage('he_xe');
+    else if (next === 'vdw_area') setVdwStage('area');
+    else if (next === 'vdw_traps') setVdwStage('traps');
     playSound('click', soundEnabled);
   };
 
@@ -576,11 +593,18 @@ export function IntermolecularTheoryPanel({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
-          <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
-            <VanDerWaalsNatureInteractiveSvg soundEnabled={soundEnabled} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* CỘT TRÁI: KHU VỰC MINH HỌA TRỰC QUAN & ĐỒNG BỘ 2 CHIỀU */}
+          <div className="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <VanDerWaalsNatureInteractiveSvg
+              soundEnabled={soundEnabled}
+              syncedStage={vdwStage}
+              onStageChange={setVdwStage}
+            />
           </div>
-          <div className="lg:col-span-7 space-y-2 text-xs text-slate-700 leading-relaxed">
+
+          {/* CỘT PHẢI: KHUNG LÝ THUYẾT + 3 MỤC MỞ RỘNG */}
+          <div className="lg:col-span-6 space-y-2.5 text-xs text-slate-700 leading-relaxed">
             <div className="bg-[#F4F6F9] rounded-xl p-3 border border-slate-200">
               <b>Bản chất:</b> Electron chuyển động không ngừng tạo <b>lưỡng cực tạm thời (δ⁺/δ⁻)</b> rồi cảm ứng làm phân tử bên cạnh lệch theo → hút nhau yếu.
             </div>
@@ -592,7 +616,7 @@ export function IntermolecularTheoryPanel({
                     key={tab.id}
                     type="button"
                     data-testid={`chip-${tab.id}`}
-                    onClick={() => toggleVal(openVdwTabId, tab.id, setOpenVdwTabId)}
+                    onClick={() => handleToggleVdwTab(tab.id)}
                     className={`px-3 py-1.5 rounded-xl font-extrabold border-2 cursor-pointer transition flex items-center gap-1.5 ${
                       isOpen
                         ? 'bg-[#1B263B] text-white border-[#1B263B]'
@@ -607,70 +631,151 @@ export function IntermolecularTheoryPanel({
                 );
               })}
             </div>
+
+            {openVdwTabId === 'vdw_mass' && (
+              <div className="p-3.5 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_mass">
+                <div className="font-extrabold text-[#1B263B]">
+                  Quy luật 1 — Tăng theo khối lượng phân tử (M) &amp; tổng số electron:
+                </div>
+                <div className="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-1.5 font-semibold text-[#1B263B]">
+                  <div>
+                    • <b>Halogen:</b> F₂ (-188,1 °C) &lt; Cl₂ (-34,0 °C) &lt; Br₂ (58,8 °C) &lt; I₂ (184,3 °C)
+                  </div>
+                  <div>
+                    • <b>Khí hiếm:</b> He (-268,9 °C) &lt; Ne (-246 °C) &lt; Ar (-186 °C) &lt; Kr (-153 °C) &lt; Xe (-108,1 °C) &lt; Rn (-62 °C)
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {VDW_HALOGEN_CARDS.map((h) => (
+                    <div key={h.formula} className="bg-white rounded-xl p-2 border border-slate-200 space-y-0.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-black text-sm text-[#1B263B]">{h.formula}</span>
+                        <span className="text-[10px] font-bold text-slate-500">M = {h.m} · {h.eCount}e</span>
+                      </div>
+                      <div className="font-extrabold text-[#E84A27] text-[11px]">{h.bp}</div>
+                      <div className="text-[10.5px] text-slate-600">{h.state}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                  🦎 <b>Ứng dụng thực tế:</b> Hàng triệu lông tơ cực mảnh trên bàn chân tắc kè tận dụng lực hút van der Waals cộng gộp giúp bám chắc lên mặt kính trơn thẳng đứng!
+                </div>
+              </div>
+            )}
+
+            {openVdwTabId === 'vdw_area' && (
+              <div className="p-3.5 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_area">
+                <div className="font-extrabold text-[#1B263B]">
+                  Quy luật 2 — Tăng theo diện tích tiếp xúc (cùng M, mạch thẳng &gt; mạch nhánh):
+                </div>
+                {vdwStage !== 'area' && <PentaneVsNeopentaneSvg />}
+                <div className="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-1.5">
+                  <div>
+                    • <b>C₅H₁₂ (M = 72):</b> <b>Pentane</b> mạch thẳng (CH₃–CH₂–CH₂–CH₂–CH₃) nhiều điểm tiếp xúc (<b>36,1 °C</b>) &gt; <b>Neopentane</b> mạch nhánh gọn hình cầu (<b>9,5 °C</b>).
+                  </div>
+                  <div>
+                    • <b>C₄H₁₀ (M = 58):</b> <b>Butane (−0,5 °C) &gt; Isobutane (−11,7 °C)</b> (mạch thẳng tiếp xúc lớn hơn mạch nhánh).
+                  </div>
+                </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950">
+                  • <b>Mẹo nhớ nhanh:</b> Càng nhiều nhánh → phân tử càng thu gọn thành hình cầu → diện tích tiếp xúc nhỏ → lực van der Waals giảm → <b>t° sôi giảm</b>.
+                </div>
+              </div>
+            )}
+
+            {openVdwTabId === 'vdw_traps' && (
+              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5" data-testid="detail-vdw_traps">
+                <div className="font-black text-amber-900">
+                  ⚠️ Quy luật 3 — Tóm tắt quy tắc áp dụng 2 bẫy nâng cao:
+                </div>
+                {vdwStage !== 'traps' && <VanDerWaalsTrapsSvg />}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse bg-white rounded-xl overflow-hidden border border-amber-200 text-[11.5px]">
+                    <thead>
+                      <tr className="bg-amber-100/80 text-[#1B263B]">
+                        <th className="px-2.5 py-1.5 font-extrabold border-b border-amber-200">Tình huống</th>
+                        <th className="px-2.5 py-1.5 font-extrabold border-b border-amber-200">Cặp chất chuẩn</th>
+                        <th className="px-2.5 py-1.5 font-extrabold border-b border-amber-200">Quy tắc quyết định</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-amber-100 text-slate-800">
+                      <tr>
+                        <td className="px-2.5 py-2 font-bold text-[#1B263B]">M &amp; số e chênh lệch lớn</td>
+                        <td className="px-2.5 py-2 font-bold">
+                          CCl₄ (M = 154 · 74e · KHÔNG phân cực · 76,7 °C) &gt; CHCl₃ (M = 119,5 · 58e · Phân cực · 61,2 °C)
+                        </td>
+                        <td className="px-2.5 py-2">Số e &amp; kích thước đám mây e⁻ lớn hơn nhiều → lực van der Waals áp đảo (+15,5 °C).</td>
+                      </tr>
+                      <tr>
+                        <td className="px-2.5 py-2 font-bold text-[#1B263B]">Cùng tổng số e (18e)</td>
+                        <td className="px-2.5 py-2 font-bold">
+                          CH₃F (M = 34 · 18e · Phân cực · -78,3 °C) &gt; C₂H₆ (M = 30 · 18e · KHÔNG phân cực · -89,0 °C)
+                        </td>
+                        <td className="px-2.5 py-2">Lực khuếch tán tương đương → phân tử phân cực có thêm tương tác lưỡng cực – lưỡng cực (+10,7 °C; CH₃F không tự tạo LK hydrogen mạnh).</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         </div>
+      </div>
 
-        {openVdwTabId === 'vdw_mass' && (
-          <div className="p-4 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_mass">
+      {/* 2A-BIS. THẺ "4 BẪY NHIỆT ĐỘ SÔI HAY GẶP" */}
+      <div
+        data-testid="inter-four-bp-traps"
+        className="bg-white rounded-2xl p-5 border border-orange-200 shadow-xs space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
+            <span className="w-7 h-7 rounded-xl bg-[#E84A27] text-white flex items-center justify-center text-xs font-black">
+              4
+            </span>
+            <span>4 bẫy nhiệt độ sôi &amp; liên kết hydrogen hay gặp</span>
+          </div>
+          <span className="text-xs font-bold text-[#E84A27]">
+            Tránh mất điểm ở câu trắc nghiệm và Đúng / Sai
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
+          <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-1">
             <div className="font-extrabold text-[#1B263B]">
-              Quy luật 1 — Tăng theo khối lượng phân tử (M) &amp; tổng số electron:
+              1. HCl không tạo liên kết hydrogen dù χ(Cl) = 3,16 &gt; χ(N) = 3,04
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {INTERMOLECULAR_THEORY_TABLES.halogens.map((h) => (
-                <div key={h.formula} className="bg-white rounded-xl p-2.5 border border-slate-200 space-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-black text-sm text-[#1B263B]">{h.formula}</span>
-                    <span className="text-[10.5px] font-bold text-slate-500">M = {h.m} · {h.eCount}e</span>
-                  </div>
-                  <div className="font-extrabold text-[#E84A27]">t°s = {h.bp}</div>
-                  <div className="text-[11px] text-slate-600">{h.state}</div>
-                </div>
-              ))}
-            </div>
-            <div>
-              • <b>Halogen:</b> F₂ (M=38,0; 18e; -188 °C / -188,1 °C, khí) &lt; Cl₂ (M=70,9; 34e; -34,1 °C, khí) &lt; Br₂ (M=159,8; 70e; 59,2 °C, lỏng) &lt; I₂ (M=253,8; 106e; 185 °C / 185,5 °C, rắn).
-            </div>
-            <div>
-              • <b>Khí hiếm:</b> He (2e, -269 °C) &lt; Ne (10e, -246 °C) &lt; Ar (18e, -186 °C) &lt; Kr (36e, -152 °C) &lt; Xe (54e, -108 °C) &lt; Rn (86e, -62 °C).
-            </div>
-            <div className="text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-              🦎 <b>Ứng dụng thực tế:</b> Hàng triệu lông tơ cực mảnh trên bàn chân tắc kè tận dụng lực hút van der Waals cộng gộp giúp bám chắc lên mặt kính trơn thẳng đứng!
-            </div>
+            <p className="leading-relaxed">
+              Nguyên tử Cl thuộc chu kì 3 có bán kính lớn làm mật độ điện tích âm trên Cl loãng, lực hút với H(δ<sup>+</sup>) quá yếu nên không tạo được liên kết hydrogen.
+            </p>
           </div>
-        )}
 
-        {openVdwTabId === 'vdw_area' && (
-          <div className="p-4 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_area">
+          <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-1">
             <div className="font-extrabold text-[#1B263B]">
-              Quy luật 2 — Tăng theo diện tích tiếp xúc (cùng M, mạch thẳng &gt; mạch nhánh):
+              2. CH<sub>3</sub>CHO không tự tạo liên kết hydrogen với nhau
             </div>
-            <PentaneVsNeopentaneSvg />
-            <div>
-              • <b>C₅H₁₂ (M = 72):</b> <b>Pentane</b> mạch thẳng dài nhiều điểm tiếp xúc (<b>36,1 °C</b>) &gt; <b>Neopentane</b> dạng hình cầu gọn ít tiếp xúc (<b>9,5 °C</b>).
-            </div>
-            <div>
-              • <b>C₄H₁₀ (M = 58):</b> <b>Butane (−0,5 °C) &gt; Isobutane (−11,7 °C)</b> (mạch thẳng tiếp xúc lớn hơn mạch nhánh).
-            </div>
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950">
-              • <b>Nhớ nhanh bẫy HCl vs NH₃:</b> Dù χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng Cl ở chu kì 3 có bán kính nguyên tử lớn làm loãng mật độ điện tích δ⁻ → <b>HCl không tạo liên kết hydrogen</b> (t°s = −84,9 °C &lt; NH₃ −33,3 °C).
-            </div>
+            <p className="leading-relaxed">
+              Trong CH<sub>3</sub>–CH=O, toàn bộ nguyên tử H chỉ gắn với C (không có nhóm –OH) nên không tự tạo liên kết hydrogen với nhau, nhưng nguyên tử O vẫn tạo được liên kết hydrogen với H<sub>2</sub>O.
+            </p>
           </div>
-        )}
 
-        {openVdwTabId === 'vdw_traps' && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5" data-testid="detail-vdw_traps">
-            <div className="font-black text-amber-900">
-              ⚠️ Quy luật 3 — Hai bẫy nâng cao thường gặp:
+          <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-1 text-sm">
+            <div className="font-extrabold text-[#1B263B]">
+              3. CCl<sub>4</sub> không phân cực (74e, 76,8 °C) sôi cao hơn CHCl<sub>3</sub> phân cực (58e, 61,2 °C)
             </div>
-            <VanDerWaalsTrapsSvg />
-            <div>
-              • <b>CCl₄ (KHÔNG phân cực, 74e, M = 154, 76,8 °C) &gt; CHCl₃ (Phân cực, 58e, M = 119,5, 61,2 °C)</b> → số electron &amp; kích thước đám mây lớn hơn thắng độ phân cực.
-            </div>
-            <div>
-              • <b>CH₃F (Phân cực, 18e, −78,3 °C) &gt; C₂H₆ (KHÔNG phân cực, 18e, −89,0 °C)</b> → cùng số e nên phân tử phân cực sôi cao hơn.
-            </div>
+            <p className="leading-relaxed text-[13.5px]">
+              CCl<sub>4</sub> có số electron (74e &gt; 58e), khối lượng phân tử và kích thước đám mây electron lớn hơn hẳn CHCl<sub>3</sub> nên tương tác van der Waals mạnh hơn, thắng ảnh hưởng của độ phân cực.
+            </p>
           </div>
-        )}
+
+          <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-1">
+            <div className="font-extrabold text-[#1B263B]">
+              4. H<sub>2</sub>O (100 °C) &gt; NH<sub>3</sub> (−33,4 °C) &amp; các hệ đặc biệt
+            </div>
+            <p className="leading-relaxed">
+              O có độ âm điện lớn hơn N và mỗi phân tử H<sub>2</sub>O tạo tối đa 4 (trung bình 2) liên kết H, nhiều hơn NH<sub>3</sub> (trung bình 1). Ghi nhớ thêm: 4 kiểu liên kết H trong hỗn hợp H<sub>2</sub>O + HF và C<sub>2</sub>H<sub>5</sub>OH + H<sub>2</sub>O; liên kết H nội phân tử của ethylene glycol (HO–CH<sub>2</sub>–CH<sub>2</sub>–OH); và dạng dimer vòng đôi của CH<sub>3</sub>COOH (118 °C).
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* 2B. SƠ ĐỒ PHÂN LOẠI 3 NHÓM ĐỘ TAN TRONG NƯỚC (LIKE DISSOLVES LIKE) */}
@@ -1531,7 +1636,7 @@ export default function IntermolecularGame({
                       }
                       className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
                     >
-                      <Check className="w-4 h-4" /> {item.mode === 'order' ? 'Nộp bài & Soi X-Ray' : 'Nộp bài'}
+                      <Check className="w-4 h-4" /> {item.mode === 'order' ? 'Nộp bài & Xem giải thích' : 'Nộp bài'}
                     </button>
                   )}
 
@@ -1628,29 +1733,29 @@ export default function IntermolecularGame({
                       </div>
                     )}
 
-                    {/* Bảng X-Ray nhiệt độ sôi / nóng chảy thực nghiệm cho Dạng 1 */}
+                    {/* Bảng số liệu nhiệt độ sôi / nóng chảy thực nghiệm cho Dạng 1 */}
                     {isFinalSubmitted && item.mode === 'order' && item.xrayData?.length > 0 && (
                       <div className="pt-1 overflow-x-auto" data-testid="inter-xray-table">
-                        <div className="text-[11px] font-extrabold uppercase text-[#1B263B] mb-1.5 flex items-center gap-1">
+                        <div className="text-xs font-extrabold text-[#1B263B] mb-1.5 flex items-center gap-1">
                           <Flame className="w-3.5 h-3.5 text-[#E84A27]" />
-                          Bảng X-Ray {item.metricType === 'mp' ? 'nhiệt độ nóng chảy' : 'nhiệt độ sôi'} thực nghiệm (°C):
+                          Bảng số liệu thực nghiệm ({item.metricType === 'mp' ? 'nhiệt độ nóng chảy' : 'nhiệt độ sôi'}, °C):
                         </div>
-                        <table className="w-full text-xs text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
+                        <table className="w-full text-sm text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
                           <thead>
-                            <tr className="bg-[#1B263B] text-white font-extrabold">
-                              <th className="px-3 py-1.5">Chất</th>
-                              <th className="px-3 py-1.5">M (g/mol)</th>
-                              <th className="px-3 py-1.5">{item.metricType === 'mp' ? 't° nóng chảy' : 't° sôi'}</th>
-                              <th className="px-3 py-1.5">Bản chất tương tác</th>
+                            <tr className="bg-[#1B263B] text-white font-extrabold text-xs">
+                              <th className="px-3 py-2">Chất</th>
+                              <th className="px-3 py-2">M (g/mol)</th>
+                              <th className="px-3 py-2">{item.metricType === 'mp' ? 't° nóng chảy' : 't° sôi'}</th>
+                              <th className="px-3 py-2">Bản chất tương tác</th>
                             </tr>
                           </thead>
                           <tbody>
                             {item.xrayData.map((row) => (
                               <tr key={row.sym} className="border-t border-slate-100 font-semibold text-slate-700">
-                                <td className="px-3 py-1.5 font-black text-[#1B263B]">{row.sym}</td>
-                                <td className="px-3 py-1.5">{row.m}</td>
-                                <td className="px-3 py-1.5 font-black text-[#E84A27]">{row.value}</td>
-                                <td className="px-3 py-1.5">{row.bondNote}</td>
+                                <td className="px-3 py-2 font-black text-[#1B263B]">{row.sym}</td>
+                                <td className="px-3 py-2 tabular-nums">{String(row.m).replace('.', ',')}</td>
+                                <td className="px-3 py-2 font-black text-[#E84A27] tabular-nums">{String(row.value).replace('.', ',')}</td>
+                                <td className="px-3 py-2">{row.bondNote}</td>
                               </tr>
                             ))}
                           </tbody>

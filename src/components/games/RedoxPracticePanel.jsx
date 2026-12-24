@@ -23,17 +23,53 @@ function decodeSupOx(sup) {
   return String(sup || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁄/]/g, (ch) => SUP_OX_TO_PLAIN[ch] || ch);
 }
 
+const SUB_TO_NUM = { '₂': 2, '₃': 3, '₄': 4, '₅': 5, '₆': 6, '₇': 7, '₈': 8, '₉': 9 };
+
+function detectSubscriptHint(leftExpr, rightExpr) {
+  const combined = `${leftExpr || ''} ${rightExpr || ''}`;
+  const m = combined.match(/([A-Z][a-z]?)([₂-₉])/);
+  if (!m) return '';
+  const el = m[1];
+  const subChar = m[2];
+  const n = SUB_TO_NUM[subChar] || 2;
+  return `${el}${subChar} có chỉ số chân ${n} nên cần nhân ${n} nguyên tử ${el} trước khi tính số e.`;
+}
+
+function buildMultiplicationSummary(proc, mulNum, eq, isOxidation) {
+  const applyList = proc?.applyCoeffs || [];
+  if (!applyList.length || !Number.isFinite(mulNum) || mulNum <= 0) return [];
+  const baseMul = Number(proc.multiplier) || 1;
+  return applyList.map(({ side, index, coeff }) => {
+    const term = side === 'r' ? eq.reactants?.[index] : eq.products?.[index];
+    const formula = term?.f || '';
+    // Tìm hệ số cơ sở trong bán phản ứng (coeff / baseMul nếu chia hết)
+    const factor = coeff % baseMul === 0 ? coeff / baseMul : coeff;
+    const computed = coeff % baseMul === 0 ? mulNum * factor : coeff;
+    const exprText = coeff % baseMul === 0 ? `${mulNum}×${factor} = ${computed}` : `${computed}`;
+    return {
+      pos: side === 'r' ? index : (eq.reactants?.length || 0) + index,
+      side,
+      index,
+      formula,
+      computed,
+      exprText,
+      process: isOxidation ? 'ox' : 'red',
+    };
+  });
+}
+
 /**
- * Hiển thị biểu thức bán phản ứng Bước 2 với số oxi hóa đặt ngay chính giữa phía trên đầu nguyên tố
- * (đồng bộ quy ước GDPT 2018 dấu trước, số sau; hỗ trợ cả phân số như -1/2, +8/3 và biểu thức nhiều hạng tử).
+ * Hiển thị biểu thức bán phản ứng Bước 2 với số oxi hóa đặt ngay chính giữa phía trên đầu nguyên tố,
+ * phân biệt rõ màu Hệ số nguyên tử (to, đậm, nổi), Ký hiệu nguyên tố (text-lg..xl), Chỉ số chân (dính sát),
+ * và Số oxi hóa (text-sm, chuẩn dấu trước số sau GDPT 2018).
  */
-export function renderHalfReactionExpr(expr) {
+export function renderHalfReactionExpr(expr, coeffColorCls = 'text-[#E84A27]') {
   const raw = String(expr || '').trim();
   if (!raw) return null;
 
   const parts = raw.split(/\s*\+\s*/);
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5" data-testid="step2-half-expr">
+    <span className="inline-flex flex-wrap items-end gap-2" data-testid="step2-half-expr">
       {parts.map((part, pIdx) => {
         const coeffMatch = part.match(/^(\d+)?(.*)$/);
         const coeff = coeffMatch?.[1] || '';
@@ -63,33 +99,47 @@ export function renderHalfReactionExpr(expr) {
 
         return (
           <React.Fragment key={`hp_${pIdx}`}>
-            {pIdx > 0 && <span className="leading-none">+</span>}
+            {pIdx > 0 && <span className="text-lg sm:text-xl font-bold text-slate-500 leading-none pb-0.5">+</span>}
             {hasOxSeg ? (
               <span className="inline-flex items-end leading-none">
-                {coeff ? <span className="leading-none mr-px">{coeff}</span> : null}
+                {coeff ? (
+                  <span
+                    data-testid="step2-atom-coeff"
+                    className={`text-lg sm:text-xl font-extrabold font-mono leading-none mr-0.5 ${coeffColorCls}`}
+                    title="Hệ số nguyên tử trong bán phản ứng"
+                  >
+                    {coeff}
+                  </span>
+                ) : null}
                 {segments.map((seg, sIdx) =>
                   seg.kind === 'ox' ? (
                     <span key={`seg_${sIdx}`} className="inline-flex items-end leading-none">
                       <span className="inline-flex flex-col items-center leading-none">
                         <span
                           data-testid="step2-ox-overhead"
-                          className="text-[10px] font-bold font-mono text-[#E84A27] leading-none mb-0.5 whitespace-nowrap"
+                          className="text-xs sm:text-sm font-extrabold font-mono text-[#E84A27] leading-none mb-1 whitespace-nowrap"
                         >
                           {seg.ox}
                         </span>
-                        <span className="leading-none">{seg.el}</span>
+                        <span className="text-lg sm:text-xl font-bold font-mono text-[#1B263B] leading-none">
+                          {seg.el}
+                        </span>
                       </span>
-                      {seg.sub ? <span className="leading-none">{seg.sub}</span> : null}
+                      {seg.sub ? (
+                        <span className="text-base sm:text-lg font-bold font-mono text-[#1B263B] leading-none -ml-0.5">
+                          {seg.sub}
+                        </span>
+                      ) : null}
                     </span>
                   ) : (
-                    <span key={`seg_${sIdx}`} className="leading-none">
+                    <span key={`seg_${sIdx}`} className="text-lg sm:text-xl font-bold font-mono text-[#1B263B] leading-none">
                       {seg.value}
                     </span>
                   ),
                 )}
               </span>
             ) : (
-              <span>{part}</span>
+              <span className="text-lg sm:text-xl font-bold font-mono text-[#1B263B]">{part}</span>
             )}
           </React.Fragment>
         );
@@ -107,9 +157,10 @@ export default function RedoxPracticePanel({
   teacherMode,
   soundEnabled,
   onApplyCoeffs,
+  mode = 'steps',
 }) {
   const redox = eq?.redoxData;
-  const [practiceMode, setPracticeMode] = useState('steps'); // 'steps' | 'quick'
+  const [teacherRevealed, setTeacherRevealed] = useState(false);
 
   // Bước 1: map { [slotKey]: string }
   const [oxInputs, setOxInputs] = useState({});
@@ -127,6 +178,7 @@ export default function RedoxPracticePanel({
   const [step2Feedback, setStep2Feedback] = useState(null);
 
   useEffect(() => {
+    setTeacherRevealed(false);
     setOxInputs({});
     setStep1Unlocked(false);
     setStep1Feedback(null);
@@ -159,9 +211,10 @@ export default function RedoxPracticePanel({
     return list;
   }, [redox]);
 
-  if (!eq?.isRedox || !redox) return null;
+  if (!eq?.isRedox || !redox || mode === 'quick') return null;
 
   const isStep2Open = Boolean(teacherMode || step1Unlocked);
+  const showTeacherAnswers = Boolean(teacherMode && teacherRevealed);
 
   const handleCheckStep1 = () => {
     const errors = [];
@@ -294,20 +347,26 @@ export default function RedoxPracticePanel({
     const envAnnotations = tokens.filter((t) => t.envNote).map((t) => t.envNote);
 
     return (
-      <div className="flex flex-col items-center px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-        <div className="flex items-end gap-0.5">
+      <div className="flex flex-col items-center px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
+        <div className="flex items-end">
           {tokens.map((tok, i) => {
             if (!tok.el || tok.expectedOx === undefined) {
+              const isLeadingSub = /^[₀-₉]/.test(tok.text || '');
               return (
-                <span key={i} className="text-base font-bold font-mono text-[#1B263B] pb-0.5 leading-none">
+                <span
+                  key={i}
+                  className={`text-lg sm:text-xl font-bold font-mono text-[#1B263B] pb-0.5 leading-none ${
+                    isLeadingSub ? '-ml-0.5' : ''
+                  }`}
+                >
                   {tok.text}
                 </span>
               );
             }
             const slotKey = `${termKey}_${i}`;
-            const curVal = teacherMode ? tok.expectedOx : (oxInputs[slotKey] ?? '');
+            const curVal = showTeacherAnswers ? tok.expectedOx : (oxInputs[slotKey] ?? '');
             const checkRes = curVal ? validateOxidationInput(curVal, tok.expectedOx) : null;
-            const inputBorder = teacherMode
+            const inputBorder = showTeacherAnswers
               ? 'border-amber-400 bg-amber-50 text-amber-900'
               : checkRes?.ok
               ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
@@ -316,11 +375,11 @@ export default function RedoxPracticePanel({
               : 'border-slate-300 bg-slate-50 text-[#1B263B] focus:border-[#E84A27] focus:bg-white';
 
             return (
-              <div key={i} className="flex flex-col items-center mx-0.5">
+              <div key={i} className="inline-flex flex-col items-center mx-0.5">
                 <input
                   type="text"
                   data-testid={`ox-input-${slotKey}`}
-                  readOnly={teacherMode}
+                  readOnly={showTeacherAnswers}
                   value={curVal}
                   onChange={(e) => {
                     setOxInputs((prev) => ({ ...prev, [slotKey]: e.target.value }));
@@ -328,9 +387,9 @@ export default function RedoxPracticePanel({
                   }}
                   placeholder={tok.hintBadge ? tok.hintBadge : '?'}
                   aria-label={`Số oxi hóa của ${tok.el} trong ${term.f}`}
-                  className={`w-11 h-6 text-center text-xs font-bold font-mono rounded-md border outline-none transition mb-1 ${inputBorder}`}
+                  className={`w-14 h-8 text-center text-sm font-extrabold font-mono rounded-lg border outline-none transition mb-1 ${inputBorder}`}
                 />
-                <span className="text-base font-bold font-mono text-[#1B263B] underline decoration-2 decoration-amber-400 underline-offset-4 leading-none pb-0.5">
+                <span className="text-lg sm:text-xl font-bold font-mono text-[#1B263B] underline decoration-2 decoration-amber-400 underline-offset-4 leading-none pb-0.5">
                   {tok.text}
                 </span>
               </div>
@@ -348,11 +407,11 @@ export default function RedoxPracticePanel({
 
   return (
     <Card
-      padding="lg"
+      padding="md"
       data-testid="redox-practice-panel"
-      className="bg-slate-50/70 space-y-4"
+      className="bg-slate-50/70 space-y-3.5 p-3 sm:p-4"
     >
-      {/* Header + nút chuyển chế độ */}
+      {/* Header + nút Điền mẫu GV / Ẩn đáp án */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-[#1B263B] text-amber-300 flex items-center justify-center shrink-0">
@@ -363,40 +422,28 @@ export default function RedoxPracticePanel({
               Luyện thăng bằng Electron (Oxi hóa – Khử)
             </div>
             <div className="text-xs font-normal text-slate-600">
-              Quy ước GDPT 2018: số oxi hóa viết <b>dấu trước, số sau</b> (<span className="font-mono">+1, +2, +5, -2, 0</span>)
+              Quy ước GDPT 2018: số oxi hóa viết <b>dấu trước, số sau</b> (<span className="font-mono">+1, +2, +5, −2, 0</span>)
             </div>
           </div>
         </div>
 
-        <Tabs
-          value={practiceMode}
-          onChange={(nextMode) => {
-            setPracticeMode(nextMode);
-            playSound('click', soundEnabled);
-          }}
-          data-testid="redox-mode-toggle"
-          items={[
-            { id: 'steps', label: 'Luyện từng bước e' },
-            { id: 'quick', label: 'Cân nhanh hệ số' },
-          ]}
-        />
+        {teacherMode && (
+          <Button
+            variant={teacherRevealed ? 'secondary' : 'amber'}
+            size="sm"
+            data-testid="redox-teacher-reveal-btn"
+            onClick={() => {
+              setTeacherRevealed((v) => !v);
+              playSound('click', soundEnabled);
+            }}
+            leftIcon={<GraduationCap className="w-3.5 h-3.5" />}
+          >
+            {teacherRevealed ? 'Ẩn đáp án' : 'Điền mẫu GV'}
+          </Button>
+        )}
       </div>
 
-      {practiceMode === 'quick' && !teacherMode ? (
-        <div className="text-xs font-semibold text-slate-600 bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <span>Đang ẩn khung hướng dẫn để tự cân nhanh hệ số trực tiếp ở phương trình phía trên.</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setPracticeMode('steps')}
-            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-            className="text-[#1B263B]"
-          >
-            Mở lại khung luyện e
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4">
+      <div className="space-y-4">
           {/* ==================== BƯỚC 1: XÁC ĐỊNH SỐ OXI HÓA ==================== */}
           <Card padding="md" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -406,7 +453,7 @@ export default function RedoxPracticePanel({
                   Điền số oxi hóa trên đầu các nguyên tố thay đổi
                 </span>
               </div>
-              {!teacherMode && (
+              {!showTeacherAnswers && (
                 <div className="flex items-center gap-1.5">
                   <Button
                     variant="amber"
@@ -446,7 +493,7 @@ export default function RedoxPracticePanel({
               ))}
             </div>
 
-            {step1Feedback && !teacherMode && (
+            {step1Feedback && !showTeacherAnswers && (
               <div
                 data-testid="redox-step1-feedback"
                 className={`rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border flex items-start gap-2 ${
@@ -481,117 +528,217 @@ export default function RedoxPracticePanel({
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                {/* Dòng 1: Quá trình oxi hóa (Chất khử) */}
-                <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm">
-                  <span className="font-bold text-[#1B263B] min-w-[175px]">Quá trình oxi hóa (nhường e):</span>
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono font-bold text-[#1B263B]">
-                    <input
-                      type="number"
-                      min={1}
-                      max={99}
-                      data-testid="ox-mul-input"
-                      readOnly={teacherMode}
-                      value={teacherMode ? redox.oxidation.multiplier : oxMul}
-                      onChange={(e) => {
-                        setOxMul(e.target.value);
-                        setStep2Passed(false);
-                        setStep2Feedback(null);
-                      }}
-                      placeholder="?"
-                      aria-label="Hệ số nhân quá trình oxi hóa"
-                      className="w-11 h-8 text-center rounded-xl border border-slate-300 bg-white text-[#1B263B] tabular-nums outline-none focus:border-[#E84A27]"
-                    />
-                    <span className="text-slate-500">× |</span>
-                    {renderHalfReactionExpr(redox.oxidation.leftExpr)}
-                    <span>→</span>
-                    {renderHalfReactionExpr(redox.oxidation.rightExpr)}
-                    <span>+</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={99}
-                      data-testid="ox-e-input"
-                      readOnly={teacherMode}
-                      value={teacherMode ? redox.oxidation.eCount : oxE}
-                      onChange={(e) => {
-                        setOxE(e.target.value);
-                        setStep2Passed(false);
-                        setStep2Feedback(null);
-                      }}
-                      placeholder="?"
-                      aria-label="Số electron nhường"
-                      className="w-11 h-8 text-center rounded-xl border border-slate-300 bg-white text-[#1B263B] tabular-nums outline-none focus:border-[#E84A27]"
-                    />
-                    <span>e</span>
-                  </div>
-                </div>
+              <div className="space-y-3">
+                {/* Dòng 1: Quá trình oxi hóa (Chất khử — Tông Cam) */}
+                {(() => {
+                  const activeOxMul = showTeacherAnswers ? redox.oxidation.multiplier : Number(oxMul);
+                  const oxSummary = buildMultiplicationSummary(redox.oxidation, activeOxMul, eq, true);
+                  const oxSubHint = detectSubscriptHint(redox.oxidation.leftExpr, redox.oxidation.rightExpr);
+                  return (
+                    <div className="bg-orange-50/70 border border-orange-200 rounded-xl px-4 py-3.5 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5 text-base">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-[#9A3412] text-xs sm:text-sm">
+                          <span className="px-2 py-0.5 rounded-lg bg-[#E84A27] text-white text-xs font-extrabold">Oxi hóa</span>
+                          <span>Nhường e:</span>
+                        </span>
+                        <div className="flex flex-wrap items-end gap-2.5 font-mono font-bold text-[#1B263B]">
+                          <div className="flex flex-col items-center">
+                            <span className="text-[11px] font-sans font-bold text-[#E84A27] mb-0.5">Hệ số nhân</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={99}
+                              data-testid="ox-mul-input"
+                              readOnly={showTeacherAnswers}
+                              value={showTeacherAnswers ? redox.oxidation.multiplier : oxMul}
+                              onChange={(e) => {
+                                setOxMul(e.target.value);
+                                setStep2Passed(false);
+                                setStep2Feedback(null);
+                              }}
+                              placeholder="?"
+                              aria-label="Hệ số nhân quá trình oxi hóa"
+                              className="w-13 h-10 text-center text-base rounded-xl border-2 border-orange-300 bg-white text-[#E84A27] font-extrabold tabular-nums outline-none focus:border-[#E84A27]"
+                            />
+                          </div>
+                          <span className="text-orange-500 font-extrabold text-lg pb-1.5">× |</span>
+                          <span className="pb-1">{renderHalfReactionExpr(redox.oxidation.leftExpr, 'text-[#E84A27]')}</span>
+                          <span className="text-lg pb-1">→</span>
+                          <span className="pb-1">{renderHalfReactionExpr(redox.oxidation.rightExpr, 'text-[#E84A27]')}</span>
+                          <span className="text-lg pb-1">+</span>
+                          <div className="flex flex-col items-center">
+                            <span className="text-[11px] font-sans font-bold text-[#E84A27] mb-0.5">Số e</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={99}
+                              data-testid="ox-e-input"
+                              readOnly={showTeacherAnswers}
+                              value={showTeacherAnswers ? redox.oxidation.eCount : oxE}
+                              onChange={(e) => {
+                                setOxE(e.target.value);
+                                setStep2Passed(false);
+                                setStep2Feedback(null);
+                              }}
+                              placeholder="?"
+                              aria-label="Số electron nhường"
+                              className="w-13 h-10 text-center text-base rounded-xl border border-orange-300 bg-white text-[#1B263B] font-extrabold tabular-nums outline-none focus:border-[#E84A27]"
+                            />
+                          </div>
+                          <span className="text-lg pb-1.5">e</span>
+                        </div>
+                      </div>
 
-                {/* Dòng 2: Quá trình khử (Chất oxi hóa) */}
-                <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm">
-                  <span className="font-bold text-[#1B263B] min-w-[175px]">Quá trình khử (nhận e):</span>
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono font-bold text-[#1B263B]">
-                    <input
-                      type="number"
-                      min={1}
-                      max={99}
-                      data-testid="red-mul-input"
-                      readOnly={teacherMode}
-                      value={teacherMode ? redox.reduction.multiplier : redMul}
-                      onChange={(e) => {
-                        setRedMul(e.target.value);
-                        setStep2Passed(false);
-                        setStep2Feedback(null);
-                      }}
-                      placeholder="?"
-                      aria-label="Hệ số nhân quá trình khử"
-                      className="w-11 h-8 text-center rounded-xl border border-slate-300 bg-white text-[#1B263B] tabular-nums outline-none focus:border-[#E84A27]"
-                    />
-                    <span className="text-slate-500">× |</span>
-                    {renderHalfReactionExpr(redox.reduction.leftExpr)}
-                    <span>+</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={99}
-                      data-testid="red-e-input"
-                      readOnly={teacherMode}
-                      value={teacherMode ? redox.reduction.eCount : redE}
-                      onChange={(e) => {
-                        setRedE(e.target.value);
-                        setStep2Passed(false);
-                        setStep2Feedback(null);
-                      }}
-                      placeholder="?"
-                      aria-label="Số electron nhận"
-                      className="w-11 h-8 text-center rounded-xl border border-slate-300 bg-white text-[#1B263B] tabular-nums outline-none focus:border-[#E84A27]"
-                    />
-                    <span>e</span>
-                    <span>→</span>
-                    {renderHalfReactionExpr(redox.reduction.rightExpr)}
+                      {oxSubHint && (
+                        <div className="text-xs font-semibold text-orange-900/90 bg-white/80 border border-orange-200/80 rounded-lg px-2.5 py-1 inline-block">
+                          💡 {oxSubHint}
+                        </div>
+                      )}
+
+                      {oxSummary.length > 0 && (
+                        <div
+                          data-testid="ox-multiply-summary"
+                          className="flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-white border border-orange-200 rounded-xl px-3 py-2 text-[#1B263B]"
+                        >
+                          <span className="font-bold text-[#E84A27]">⇒ Nhân lên PTHH:</span>
+                          {oxSummary.map((item, idx) => (
+                            <span
+                              key={`oxs_${idx}`}
+                              title={`Phép nhân: ${item.exprText}`}
+                              className="inline-flex items-center gap-1 bg-orange-50 border border-orange-200 rounded-lg px-2 py-0.5 font-mono font-bold text-orange-950"
+                            >
+                              <span>điền <b className="text-[#E84A27]">{item.computed}</b> vào <b>{item.formula}</b></span>
+                              <span className="text-[11px] font-semibold text-orange-700">({item.exprText})</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Dòng 2: Quá trình khử (Chất oxi hóa — Tông Chàm/Tím) */}
+                {(() => {
+                  const activeRedMul = showTeacherAnswers ? redox.reduction.multiplier : Number(redMul);
+                  const redSummary = buildMultiplicationSummary(redox.reduction, activeRedMul, eq, false);
+                  const redSubHint = detectSubscriptHint(redox.reduction.leftExpr, redox.reduction.rightExpr);
+                  return (
+                    <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl px-4 py-3.5 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5 text-base">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-indigo-950 text-xs sm:text-sm">
+                          <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">Khử</span>
+                          <span>Nhận e:</span>
+                        </span>
+                        <div className="flex flex-wrap items-end gap-2.5 font-mono font-bold text-[#1B263B]">
+                          <div className="flex flex-col items-center">
+                            <span className="text-[11px] font-sans font-bold text-indigo-700 mb-0.5">Hệ số nhân</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={99}
+                              data-testid="red-mul-input"
+                              readOnly={showTeacherAnswers}
+                              value={showTeacherAnswers ? redox.reduction.multiplier : redMul}
+                              onChange={(e) => {
+                                setRedMul(e.target.value);
+                                setStep2Passed(false);
+                                setStep2Feedback(null);
+                              }}
+                              placeholder="?"
+                              aria-label="Hệ số nhân quá trình khử"
+                              className="w-13 h-10 text-center text-base rounded-xl border-2 border-indigo-300 bg-white text-indigo-700 font-extrabold tabular-nums outline-none focus:border-indigo-600"
+                            />
+                          </div>
+                          <span className="text-indigo-500 font-extrabold text-lg pb-1.5">× |</span>
+                          <span className="pb-1">{renderHalfReactionExpr(redox.reduction.leftExpr, 'text-indigo-700')}</span>
+                          <span className="text-lg pb-1">+</span>
+                          <div className="flex flex-col items-center">
+                            <span className="text-[11px] font-sans font-bold text-indigo-700 mb-0.5">Số e</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={99}
+                              data-testid="red-e-input"
+                              readOnly={showTeacherAnswers}
+                              value={showTeacherAnswers ? redox.reduction.eCount : redE}
+                              onChange={(e) => {
+                                setRedE(e.target.value);
+                                setStep2Passed(false);
+                                setStep2Feedback(null);
+                              }}
+                              placeholder="?"
+                              aria-label="Số electron nhận"
+                              className="w-13 h-10 text-center text-base rounded-xl border border-indigo-300 bg-white text-[#1B263B] font-extrabold tabular-nums outline-none focus:border-indigo-600"
+                            />
+                          </div>
+                          <span className="text-lg pb-1.5">e</span>
+                          <span className="text-lg pb-1">→</span>
+                          <span className="pb-1">{renderHalfReactionExpr(redox.reduction.rightExpr, 'text-indigo-700')}</span>
+                        </div>
+                      </div>
+
+                      {redSubHint && (
+                        <div className="text-xs font-semibold text-indigo-900/90 bg-white/80 border border-indigo-200/80 rounded-lg px-2.5 py-1 inline-block">
+                          💡 {redSubHint}
+                        </div>
+                      )}
+
+                      {redSummary.length > 0 && (
+                        <div
+                          data-testid="red-multiply-summary"
+                          className="flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-white border border-indigo-200 rounded-xl px-3 py-2 text-[#1B263B]"
+                        >
+                          <span className="font-bold text-indigo-700">⇒ Nhân lên PTHH:</span>
+                          {redSummary.map((item, idx) => (
+                            <span
+                              key={`reds_${idx}`}
+                              title={`Phép nhân: ${item.exprText}`}
+                              className="inline-flex items-center gap-1 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5 font-mono font-bold text-indigo-950"
+                            >
+                              <span>điền <b className="text-indigo-700">{item.computed}</b> vào <b>{item.formula}</b></span>
+                              <span className="text-[11px] font-semibold text-indigo-600">({item.exprText})</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Cảnh báo đặt hệ số sản phẩm trước với chất kiêm môi trường hoặc tự oxi hóa – khử */}
+                {(redox.acidRole || eq.redoxCategory === 'dual_role' || eq.redoxCategory === 'disproportionation') && (
+                  <div
+                    data-testid="dual-role-product-first-note"
+                    className="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-amber-950"
+                  >
+                    ⚠️ <b>Đặt hệ số sơ khởi bên sản phẩm trước!</b> Không đặt thẳng hệ số e vào{' '}
+                    <span className="font-mono font-bold">
+                      {redox.acidRole?.acidLabel || redox.oxidant}
+                    </span>{' '}
+                    vì còn phần làm môi trường tạo muối (hoặc tổng hệ số từ hai sản phẩm).
                   </div>
-                </div>
+                )}
               </div>
 
               {/* 2 nút chọn nhanh vai trò Chất khử & Chất oxi hóa */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#1B263B] mr-1">Chất khử:</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 flex items-center gap-1.5 flex-nowrap overflow-x-auto">
+                  <span className="text-[11px] font-bold text-[#1B263B] whitespace-nowrap shrink-0">Chất khử:</span>
                   {redox.roleOptions.map((opt) => {
-                    const active = teacherMode ? redox.reductant === opt : selReductant === opt;
+                    const active = showTeacherAnswers ? redox.reductant === opt : selReductant === opt;
                     return (
                       <button
                         key={`rk_${opt}`}
                         type="button"
                         data-testid={`role-reductant-${opt}`}
-                        disabled={teacherMode}
+                        disabled={showTeacherAnswers}
                         onClick={() => {
                           setSelReductant(opt);
                           setStep2Passed(false);
                           setStep2Feedback(null);
                           playSound('click', soundEnabled);
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-mono border cursor-pointer transition ${
+                        className={`px-2 py-1 rounded-lg text-xs font-mono border whitespace-nowrap shrink-0 cursor-pointer transition ${
                           active
                             ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
@@ -603,23 +750,23 @@ export default function RedoxPracticePanel({
                   })}
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#1B263B] mr-1">Chất oxi hóa:</span>
+                <div className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 flex items-center gap-1.5 flex-nowrap overflow-x-auto">
+                  <span className="text-[11px] font-bold text-[#1B263B] whitespace-nowrap shrink-0">Chất oxi hóa:</span>
                   {redox.roleOptions.map((opt) => {
-                    const active = teacherMode ? redox.oxidant === opt : selOxidant === opt;
+                    const active = showTeacherAnswers ? redox.oxidant === opt : selOxidant === opt;
                     return (
                       <button
                         key={`oxh_${opt}`}
                         type="button"
                         data-testid={`role-oxidant-${opt}`}
-                        disabled={teacherMode}
+                        disabled={showTeacherAnswers}
                         onClick={() => {
                           setSelOxidant(opt);
                           setStep2Passed(false);
                           setStep2Feedback(null);
                           playSound('click', soundEnabled);
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-mono border cursor-pointer transition ${
+                        className={`px-2 py-1 rounded-lg text-xs font-mono border whitespace-nowrap shrink-0 cursor-pointer transition ${
                           active
                             ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
@@ -633,7 +780,7 @@ export default function RedoxPracticePanel({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {!teacherMode && (
+                {!showTeacherAnswers && (
                   <Button
                     variant="primary"
                     size="md"
@@ -658,7 +805,7 @@ export default function RedoxPracticePanel({
                 )}
               </div>
 
-              {step2Feedback && !teacherMode && (
+              {step2Feedback && !showTeacherAnswers && (
                 <div
                   data-testid="redox-step2-feedback"
                   className={`rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border flex items-start gap-2 ${
@@ -687,7 +834,7 @@ export default function RedoxPracticePanel({
                     <span>Ghi chú giảng dạy GV — Tách vai trò &amp; Đáp án chuẩn</span>
                   </div>
 
-                  {redox.acidRole && (
+                  {redox.acidRole ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div className="bg-white rounded-xl p-2.5 border border-amber-200 flex items-start gap-2">
                         <ArrowRight className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
@@ -713,6 +860,37 @@ export default function RedoxPracticePanel({
                           <div className="text-slate-600">{redox.acidRole.envTarget}</div>
                         </div>
                       </div>
+                    </div>
+                  ) : redox.roleSummary ? (
+                    <div className="bg-white rounded-xl px-3 py-2 border border-amber-200 font-semibold text-slate-800">
+                      <b>Phân tích tách vai trò:</b> {redox.roleSummary}
+                    </div>
+                  ) : (
+                    <div className="bg-white rounded-xl px-3 py-2 border border-amber-200 font-semibold text-slate-800">
+                      <b>Phân tích vai trò:</b>{' '}
+                      {redox.reductant === redox.oxidant ? (
+                        <>
+                          <span className="font-mono font-bold">{redox.reductant}</span> tự oxi hóa – khử (nhường{' '}
+                          {redox.oxidation.eCount}e × {redox.oxidation.multiplier} và nhận {redox.reduction.eCount}e ×{' '}
+                          {redox.reduction.multiplier}).
+                        </>
+                      ) : (
+                        <>
+                          Chất khử: <span className="font-mono font-bold">{redox.reductant}</span> (nhường{' '}
+                          {redox.oxidation.eCount}e × {redox.oxidation.multiplier}) · Chất oxi hóa:{' '}
+                          <span className="font-mono font-bold">{redox.oxidant}</span> (nhận {redox.reduction.eCount}e ×{' '}
+                          {redox.reduction.multiplier}).
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {eq.environmentNote && (
+                    <div
+                      data-testid="teacher-environment-note"
+                      className="bg-white rounded-xl px-3 py-2 border border-amber-200 font-semibold text-slate-800"
+                    >
+                      <b>Phân vai trò &amp; Chất môi trường:</b> {eq.environmentNote}
                     </div>
                   )}
 
@@ -749,8 +927,7 @@ export default function RedoxPracticePanel({
               </span>
             </div>
           )}
-        </div>
-      )}
+      </div>
     </Card>
   );
 }

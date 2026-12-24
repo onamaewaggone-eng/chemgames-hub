@@ -6,29 +6,65 @@ import {
   DATA_BALANCE_GRADE_10,
   DATA_BALANCE_GRADE_11,
   DATA_BALANCE_GRADE_12,
+  DATA_BALANCE_SYMBOLIC,
+  SYMBOLIC_EQUATIONS,
+  SYMBOLIC_SUB_FILTERS,
+  DIFFICULTY_LEVEL_META,
   BALANCE_GRADE_PILLS,
   BALANCE_TYPE_PILLS,
   OXIDATION_FORMAT_REGEX,
   validateOxidationInput,
+  getEquationCanonicalKey,
 } from '../data/balancingData';
+import { isSymbolicExprEqual, evalSimpleAlgebra } from '../components/games/SymbolicBalanceCard';
 import { gcd, gcdArray } from '../utils/helpers';
 
 const LATEX_OR_HEX_REGEX = /\\frac|\\rightarrow|\\text|[$]|#[0-9a-fA-F]{3,6}\b/;
 
 describe('DATA_BALANCE integrity & curriculum standards (Grades 8–12)', () => {
-  it('has expected grade counts and unique IDs with 72 equations total', () => {
+  it('has expected grade counts and unique IDs with 103 integer + 19 symbolic equations', () => {
     expect(BALANCE_GRADE_PILLS.map((p) => p.id)).toEqual(['all', '8', '9', '10', '11', '12']);
-    expect(BALANCE_TYPE_PILLS.map((p) => p.id)).toEqual(['all', 'normal', 'redox']);
+    expect(BALANCE_TYPE_PILLS.map((p) => p.id)).toEqual(['all', 'normal', 'redox', 'symbolic']);
+    expect(SYMBOLIC_SUB_FILTERS.map((p) => p.id)).toEqual(['all', 'basic_var', 'multi_step']);
 
     expect(DATA_BALANCE_GRADE_8).toHaveLength(6);
     expect(DATA_BALANCE_GRADE_9).toHaveLength(12);
-    expect(DATA_BALANCE_GRADE_10).toHaveLength(22);
+    expect(DATA_BALANCE_GRADE_10).toHaveLength(53);
     expect(DATA_BALANCE_GRADE_11).toHaveLength(16);
     expect(DATA_BALANCE_GRADE_12).toHaveLength(16);
-    expect(DATA_BALANCE).toHaveLength(72);
+    expect(DATA_BALANCE).toHaveLength(103);
+    expect(DATA_BALANCE_SYMBOLIC).toHaveLength(19);
+    expect(SYMBOLIC_EQUATIONS).toHaveLength(19);
 
-    const ids = DATA_BALANCE.map((eq) => eq.id);
-    expect(new Set(ids).size).toBe(DATA_BALANCE.length);
+    // Kiểm tra mỗi Dạng 1 → Dạng 5 trong Lớp 10 đều có tối thiểu 7 câu
+    const g10Redox = DATA_BALANCE_GRADE_10.filter((x) => x.isRedox);
+    for (const cat of ['basic_sub', 'dual_role', 'separate_env', 'disproportionation', 'intramolecular']) {
+      const count = g10Redox.filter((x) => x.redoxCategory === cat).length;
+      expect(count, `Dạng ${cat} ở Lớp 10 phải >= 7 câu`).toBeGreaterThanOrEqual(7);
+    }
+
+    // Kiểm tra thứ tự dễ → khó Lớp 10, đủ 8 câu Cơ bản, Fe₃O₄ + HNO₃, K₂SO₃ + KMnO₄ + KHSO₄ & tỉ lệ Cl₂ + KOH = 1 : 5
+    expect(DATA_BALANCE_GRADE_10.slice(0, 5).map((x) => x.id)).toEqual([
+      'bal_10_1',
+      'bal_10_8',
+      'bal_10_3',
+      'bal_10_9',
+      'bal_10_19',
+    ]);
+    expect(DATA_BALANCE_GRADE_10.filter((x) => x.difficulty <= 2)).toHaveLength(8);
+    const fe3o4 = DATA_BALANCE_GRADE_10.find((x) => x.id === 'bal_10_23');
+    expect(fe3o4).toBeDefined();
+    expect(fe3o4.answerCoeffs).toEqual([3, 28, 9, 1, 14]);
+    const khso4Eq = DATA_BALANCE_GRADE_10.find((x) => x.id === 'bal_10_50');
+    expect(khso4Eq).toBeDefined();
+    expect(khso4Eq.answerCoeffs).toEqual([5, 2, 6, 9, 2, 3]);
+    expect(khso4Eq.stepByStepHint.join(' ')).toContain('12 + a = 2b');
+    const cl2Koh = DATA_BALANCE_GRADE_10.find((x) => x.id === 'bal_10_10');
+    expect(cl2Koh.misconception).toContain('1 : 5');
+    expect(cl2Koh.redoxData.roleSummary).toContain('1 : 5');
+
+    const ids = [...DATA_BALANCE, ...DATA_BALANCE_SYMBOLIC].map((eq) => eq.id);
+    expect(new Set(ids).size).toBe(DATA_BALANCE.length + DATA_BALANCE_SYMBOLIC.length);
   });
 
   it('uses valid grades (8..12), chapters, Unicode-only text (0 LaTeX), and balanced minimal answerCoeffs', () => {
@@ -83,9 +119,9 @@ describe('DATA_BALANCE integrity & curriculum standards (Grades 8–12)', () => 
     }
   });
 
-  it('has 38 redox equations (Grades 10–12) with valid GDPT 2018 redoxData and balanced electron transfer', () => {
+  it('has 69 redox equations (Grades 10–12) with valid GDPT 2018 redoxData and balanced electron transfer', () => {
     const redoxEqs = DATA_BALANCE.filter((eq) => eq.isRedox);
-    expect(redoxEqs).toHaveLength(38);
+    expect(redoxEqs).toHaveLength(69);
 
     for (const eq of redoxEqs) {
       expect([10, 11, 12]).toContain(eq.grade);
@@ -159,5 +195,91 @@ describe('validateOxidationInput (GDPT 2018 sign-before-number convention)', () 
     expect(validateOxidationInput('-2', '-2').ok).toBe(true);
     expect(validateOxidationInput('0', '0').ok).toBe(true);
     expect(validateOxidationInput('+8/3', '+8/3').ok).toBe(true);
+  });
+});
+
+describe('Deduplication & Symbolic Equations (Dạng 6: ẩn x, y, n)', () => {
+  it('ensures zero duplicate chemical equations within the same grade (regardless of species order)', () => {
+    const seenByGrade = new Set();
+    for (const eq of [...DATA_BALANCE, ...DATA_BALANCE_SYMBOLIC]) {
+      const key = `${eq.grade}|${getEquationCanonicalKey(eq)}`;
+      expect(seenByGrade.has(key), `Trùng PTHH trong Lớp ${eq.grade}: ${eq.id} (${eq.title})`).toBe(false);
+      seenByGrade.add(key);
+    }
+  });
+
+  it('validates all 19 symbolic equations (13 basic_var + 6 multi_step) with automated atom conservation across multiple (x, y, n) tuples', () => {
+    expect(DATA_BALANCE_SYMBOLIC).toHaveLength(19);
+    const basicVars = DATA_BALANCE_SYMBOLIC.filter((eq) => eq.symbolicSubType === 'basic_var');
+    const multiSteps = DATA_BALANCE_SYMBOLIC.filter((eq) => eq.symbolicSubType === 'multi_step');
+    expect(basicVars).toHaveLength(13);
+    expect(multiSteps).toHaveLength(6);
+
+    const varTuples = [
+      { x: 3, y: 4, n: 2 },
+      { x: 2, y: 3, n: 3 },
+      { x: 5, y: 2, n: 1 },
+      { x: 4, y: 5, n: 3 },
+    ];
+
+    for (const eq of DATA_BALANCE_SYMBOLIC) {
+      expect(eq.isSymbolic).toBe(true);
+      expect(DIFFICULTY_LEVEL_META[eq.levelTag]).toBeDefined();
+      expect(eq.symbolicCoeffs).toHaveLength(eq.reactants.length + eq.products.length);
+      expect(eq.symbolicAtomChecks.length).toBeGreaterThanOrEqual(3);
+      expect(eq.environmentNote.length).toBeGreaterThan(10);
+      expect(new Set(eq.symbolicBank).size, `${eq.id} symbolicBank có phần tử trùng`).toBe(eq.symbolicBank.length);
+
+      // Kiểm tra Unicode-only (0 LaTeX)
+      const texts = [
+        eq.title,
+        eq.environmentNote,
+        eq.coreExplanation,
+        ...(eq.stepByStepHint || []),
+        ...eq.symbolicCoeffs,
+        ...(eq.twoMethodsGuide?.method1 || []),
+        ...(eq.twoMethodsGuide?.method2 || []),
+      ];
+      for (const txt of texts) {
+        expect(txt).not.toMatch(LATEX_OR_HEX_REGEX);
+      }
+
+      if (eq.symbolicSubType === 'multi_step') {
+        expect(eq.ratioNote).toBeTruthy();
+        expect(eq.twoMethodsGuide?.method1?.length).toBeGreaterThanOrEqual(2);
+        expect(eq.twoMethodsGuide?.method2?.length).toBeGreaterThanOrEqual(2);
+      }
+
+      // Thay nhiều bộ số nguyên dương (x, y, n) để kiểm chứng bảo toàn 100% nguyên tố
+      for (const vars of varTuples) {
+        const leftCounts = {};
+        const rightCounts = {};
+        eq.reactants.forEach((term, idx) => {
+          const coeffVal = evalSimpleAlgebra(eq.symbolicCoeffs[idx], vars);
+          expect(Number.isFinite(coeffVal), `${eq.id} r[${idx}] coeff NaN`).toBe(true);
+          for (const [el, countExpr] of Object.entries(term.symA || {})) {
+            const atomCnt = evalSimpleAlgebra(countExpr, vars);
+            expect(Number.isFinite(atomCnt), `${eq.id} r[${idx}].symA.${el} NaN`).toBe(true);
+            leftCounts[el] = (leftCounts[el] || 0) + coeffVal * atomCnt;
+          }
+        });
+        eq.products.forEach((term, idx) => {
+          const coeffVal = evalSimpleAlgebra(eq.symbolicCoeffs[eq.reactants.length + idx], vars);
+          expect(Number.isFinite(coeffVal), `${eq.id} p[${idx}] coeff NaN`).toBe(true);
+          for (const [el, countExpr] of Object.entries(term.symA || {})) {
+            const atomCnt = evalSimpleAlgebra(countExpr, vars);
+            expect(Number.isFinite(atomCnt), `${eq.id} p[${idx}].symA.${el} NaN`).toBe(true);
+            rightCounts[el] = (rightCounts[el] || 0) + coeffVal * atomCnt;
+          }
+        });
+        expect(rightCounts, `${eq.id} mất bảo toàn nguyên tố tại ${JSON.stringify(vars)}`).toEqual(leftCounts);
+      }
+    }
+
+    expect(isSymbolicExprEqual('(6x - 2y)', '6x - 2y')).toBe(true);
+    expect(isSymbolicExprEqual('6x-2y', '6x - 2y')).toBe(true);
+    expect(isSymbolicExprEqual('15x - 6y', '3(5x - 2y)')).toBe(true);
+    expect(isSymbolicExprEqual('6(2x + 5y)', '12x + 30y')).toBe(true);
+    expect(isSymbolicExprEqual('6x + 2y', '6x - 2y')).toBe(false);
   });
 });

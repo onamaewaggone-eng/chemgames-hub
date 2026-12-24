@@ -145,9 +145,9 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(g16.short).toBe('13. Năng lượng & Tốc độ');
     expect(g16.grades).toEqual([10]);
 
-    expect(DATA_THERMO_KINETICS.length).toBeGreaterThanOrEqual(28);
-    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(14);
-    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6')).toHaveLength(14);
+    expect(DATA_THERMO_KINETICS.length).toBeGreaterThanOrEqual(38);
+    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(19);
+    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6')).toHaveLength(19);
 
     const allInStore = ALL_DATA.filter((x) => x.gameId === 'thermo_kinetics');
     expect(allInStore).toHaveLength(DATA_THERMO_KINETICS.length);
@@ -199,31 +199,20 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(evaluateThermoKineticsAnswer(mc, { isCorrect: false }).ok).toBe(false);
   });
 
-  it('Tab Lý thuyết trực quan thu gọn mặc định, khi mở bung đủ 2 giản đồ SVG và BTLT không rò đáp án ở chế độ HS', () => {
-    // 1. Tab Lý thuyết thu gọn mặc định
-    const collapsedHtml = renderToStaticMarkup(
+  it('Tab Lý thuyết trực quan tách 2 sub-tab (Ch. 5 7 bước mặc định & Ch. 6), chuẩn HTML sub/sup (0 dấu _/^ thô) và BTLT không rò đáp án ở chế độ HS', () => {
+    // 1. Mặc định mở Chương 5 (7 bước) với Stepper 1->7 và SVG Bước 1
+    const defaultHtml = renderToStaticMarkup(
       React.createElement(ThermoKineticsTheoryPanel, {
         soundEnabled: false,
         onStartPractice: () => {},
       }),
     );
-    expect(collapsedHtml).toContain('data-testid="tk-theory-toggle-c5_diagram"');
-    expect(collapsedHtml).toContain('data-testid="tk-theory-toggle-c6_catalyst"');
-    expect(collapsedHtml).not.toContain('data-testid="tk-theory-detail-c5_diagram"');
-    expect(collapsedHtml).not.toContain('data-testid="tk-theory-detail-c6_catalyst"');
+    expect(defaultHtml).toContain('data-testid="tk-theory-subtab-ch5"');
+    expect(defaultHtml).toContain('data-testid="tk-theory-subtab-ch6"');
+    expect(defaultHtml).toContain('data-testid="ch5-seven-step-theory"');
+    expect(defaultHtml).toContain('data-testid="ch5-step1-svg"');
 
-    // 2. Mở rộng giản đồ Enthalpy SVG & Hàng rào Ea SVG
-    const diagHtml = renderToStaticMarkup(
-      React.createElement(ThermoKineticsTheoryPanel, {
-        soundEnabled: false,
-        onStartPractice: () => {},
-        initialOpenId: 'c5_diagram',
-      }),
-    );
-    expect(diagHtml).toContain('<svg');
-    expect(diagHtml).toContain('Phản ứng TỎA NHIỆT');
-    expect(diagHtml).toContain('Phản ứng THU NHIỆT');
-
+    // 2. Mở trực tiếp Chương 6 (Hàng rào Ea SVG & Đồ thị V(t) SVG)
     const catHtml = renderToStaticMarkup(
       React.createElement(ThermoKineticsTheoryPanel, {
         soundEnabled: false,
@@ -234,12 +223,14 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(catHtml).toContain('<svg');
     expect(catHtml).toContain('ΔᵣH°₂₉₈ KHÔNG ĐỔI');
     expect(catHtml).toContain('Tia lửa điện');
+    expect(catHtml).not.toContain('E_a');
 
     expect(renderToStaticMarkup(React.createElement(EnthalpyDiagramSvg))).not.toMatch(LATEX_RE);
     expect(renderToStaticMarkup(React.createElement(CatalystActivationSvg))).not.toMatch(LATEX_RE);
     const curveHtml = renderToStaticMarkup(React.createElement(KineticsCurveSvg));
     expect(curveHtml).toContain('<svg');
-    expect(curveHtml).toContain('V_max BẰNG NHAU');
+    expect(curveHtml).toContain('BẰNG NHAU');
+    expect(curveHtml).not.toContain('V_max');
     expect(curveHtml).not.toMatch(LATEX_RE);
 
     const curveCardHtml = renderToStaticMarkup(
@@ -367,7 +358,7 @@ describe('PHẦN 3 & 4: Chương 7 Halogen (Lab, Mole, Drill) & Đồng bộ App
       selectedLessons: ['g10_enthalpy'],
       diffBucket: 'all',
     });
-    expect(ch5Only).toHaveLength(14);
+    expect(ch5Only).toHaveLength(19);
 
     // Kiểm tra chấm điểm các câu mở rộng Chương 5 & Chương 6
     expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_11'), '-110,5').ok).toBe(true);

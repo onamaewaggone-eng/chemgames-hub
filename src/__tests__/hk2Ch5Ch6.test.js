@@ -102,9 +102,9 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
     expect(computeReactionEnthalpy(ch4, 'dfh').deltaH).toBe(-802.5);
     expect(computeReactionEnthalpy(ch4, 'eb').deltaH).toBe(-802);
 
-    // HCl: Δ_fH° = -184.6 kJ; E_b = 678 - 862 = -184 kJ
+    // HCl: ΔfH° = -184.6 kJ; Eb = 679 - 864 = -185 kJ (Cl–Cl = 243, H–Cl = 432)
     expect(computeReactionEnthalpy(hcl, 'dfh').deltaH).toBe(-184.6);
-    expect(computeReactionEnthalpy(hcl, 'eb').deltaH).toBe(-184);
+    expect(computeReactionEnthalpy(hcl, 'eb').deltaH).toBe(-185);
 
     // NO: thu nhiệt dương
     expect(computeReactionEnthalpy(no, 'dfh').deltaH).toBe(180.6);
@@ -127,39 +127,63 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
     expect(blockedAttempt.ok).toBe(false);
     expect(blockedAttempt.blockedByNonGas).toBe(true);
 
-    // Bẫy ngược dấu: nhập +184 thay vì -184 cho H2 + Cl2 -> 2HCl theo E_b
+    // Bẫy ngược dấu: nhập +185 thay vì -185 cho H2 + Cl2 -> 2HCl theo Eb
     const oppTrap = evaluateEnthalpyAttempt(hcl, {
       method: 'eb',
-      sumBeforeInput: '678',
-      sumAfterInput: '862',
-      deltaHInput: '+184',
+      sumBeforeInput: '679',
+      sumAfterInput: '864',
+      deltaHInput: '+185',
       thermalType: 'endo',
     });
     expect(oppTrap.ok).toBe(false);
     expect(oppTrap.oppositeSignTrap).toBe(true);
     expect(oppTrap.msg).toContain('Bẫy ngược dấu');
 
-    // Nhập chuẩn cho HCl theo E_b -> Đúng
+    // Nhập chuẩn cho HCl theo Eb -> Đúng
     const okRes = evaluateEnthalpyAttempt(hcl, {
       method: 'eb',
-      sumBeforeInput: '678',
-      sumAfterInput: '862',
-      deltaHInput: '-184',
+      sumBeforeInput: '679',
+      sumAfterInput: '864',
+      deltaHInput: '-185',
       thermalType: 'exo',
     });
     expect(okRes.ok).toBe(true);
   });
 
-  it('Chương 5 UI: Modify GV đổi số liệu cập nhật bộ chấm và cảnh báo CaCO3(s)', () => {
-    const { getByTestId } = render(
+  it('Chương 5 UI: 2 chế độ độc lập (Giản đồ ΔfH° vs Khối Lego Eb), tự động khóa Eb cho CaCO3(s) & 2H2O(l), Modify GV đồng bộ', () => {
+    const { getByTestId, queryByTestId } = render(
       React.createElement(EnthalpyInteractivePanel, { soundEnabled: false, teacherMode: true }),
     );
 
-    // Chọn CaCO3(s) -> hiện banner cảnh báo chất rắn (s)
-    fireEvent.click(getByTestId('enthalpy-rxn-caco3_decomp'));
-    expect(getByTestId('enthalpy-nongas-banner').textContent).toContain('chất rắn (s)');
+    // Không còn tab "Đối chiếu 2 con đường", nút Diễn hoạt hay Đỉnh Nguyên tử tự do
+    expect(queryByTestId('enthalpy-path-both')).toBeNull();
+    expect(queryByTestId('enthalpy-step-btn')).toBeNull();
+    expect(queryByTestId('enthalpy-free-atoms-pill')).toBeNull();
 
-    // Chọn HCl và mở Modify GV đổi Δ_fH°(HCl) từ -92.3 thành -100 -> Δ_rH° = -200 kJ
+    // Mặc định mở Tab 1 (Giản đồ ΔfH°)
+    expect(getByTestId('enthalpy-dynamic-svg')).toBeTruthy();
+
+    // Chuyển sang Tab 2 (Khối Lego Eb) trên CH4 (2H2O(g)) → hiển thị 3 khối ngang, không trộn ΔfH°
+    fireEvent.click(getByTestId('enthalpy-path-eb'));
+    expect(getByTestId('enthalpy-eb-lego-panel')).toBeTruthy();
+    expect(getByTestId('enthalpy-eb-block-break').textContent).toContain('4×(C–H)');
+    expect(getByTestId('enthalpy-eb-block-result').textContent).toContain('−802 kJ');
+
+    // Gạt CH4 sang 2H2O(l) khi đang ở Tab 2 → tự động khóa Eb, tự chuyển về Tab 1 (-890,5 kJ) & khóa nút Eb ở Form
+    fireEvent.click(getByTestId('enthalpy-ch4-water-l'));
+    expect(getByTestId('enthalpy-path-eb').disabled).toBe(true);
+    expect(getByTestId('enthalpy-method-eb').disabled).toBe(true);
+    expect(getByTestId('enthalpy-method-eb-lock-note').textContent).toContain('Khóa vì có (s)/(l)');
+    expect(getByTestId('enthalpy-dynamic-svg').textContent).toContain('−890,5 kJ');
+    expect(getByTestId('enthalpy-eb-locked-pill').textContent).toContain('Khóa con đường Eb');
+
+    // Chọn CaCO3(s) -> hiện duy nhất 1 banner khóa Eb (không còn banner vàng thứ 2 trùng lặp)
+    fireEvent.click(getByTestId('enthalpy-rxn-caco3_decomp'));
+    expect(getByTestId('enthalpy-eb-locked-pill').textContent).toContain('Khóa con đường Eb');
+    expect(queryByTestId('enthalpy-nongas-banner')).toBeNull();
+    expect(getByTestId('enthalpy-path-eb').disabled).toBe(true);
+
+    // Chọn HCl và mở Modify GV đổi ΔfH°(HCl) từ -92.3 thành -100 -> ΔrH° = -200 kJ
     fireEvent.click(getByTestId('enthalpy-rxn-hcl_synth'));
     fireEvent.click(getByTestId('enthalpy-modify-toggle'));
     fireEvent.change(getByTestId('modify-dfh-p-val-0'), { target: { value: '-100' } });
@@ -172,6 +196,143 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
 
     expect(getByTestId('enthalpy-feedback').textContent).toContain('Chính xác');
     expect(getByTestId('enthalpy-feedback').textContent).toContain('−200 kJ');
+
+    // Chuyển phương pháp Eb trên HCl → placeholder trung tính theo Eb (không lộ đáp án) và hiển thị dấu −, =
+    fireEvent.click(getByTestId('enthalpy-method-eb'));
+    expect(getByTestId('enthalpy-input-before').getAttribute('placeholder')).toBe('Nhập Σ Trước (kJ)');
+    expect(getByTestId('enthalpy-input-after').getAttribute('placeholder')).toBe('Nhập Σ Sau (kJ)');
+    expect(getByTestId('enthalpy-op-minus').textContent).toContain('−');
+    expect(getByTestId('enthalpy-op-equals').textContent).toContain('=');
+  });
+
+  it('Tab Lý thuyết trực quan — Chương 5 (7 bước): chuyển đủ 1→7, tương tác VD Bước 5/6, 4 bẫy Bước 7 và 0 ký tự _ hay ^ thô', () => {
+    const { getByTestId, container } = render(
+      React.createElement(ThermoKineticsGame, {
+        items: DATA_THERMO_KINETICS,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: true,
+        isTeacher: true,
+        globalStreak: 0,
+        gradeFilter: '10',
+        initialSectionTab: 'theory',
+      }),
+    );
+
+    expect(getByTestId('ch5-seven-step-theory')).toBeTruthy();
+
+    for (let s = 1; s <= 7; s++) {
+      fireEvent.click(getByTestId(`ch5-step-btn-${s}`));
+      expect(getByTestId(`ch5-step-content-${s}`)).toBeTruthy();
+      const visibleText = container.textContent || '';
+      expect(visibleText).not.toMatch(/[_^]/);
+    }
+
+    // Kiểm tra tương tác Bước 5: VD1 SO2 (-144,2 kJ) & VD2 CH4 (2H2O(l) -890,5 kJ vs 2H2O(g) -802,5 kJ)
+    fireEvent.click(getByTestId('ch5-step-btn-5'));
+    expect(getByTestId('ch5-step-content-5').textContent).toContain('−144,2 kJ');
+    fireEvent.click(getByTestId('ch5-step5-ex-ch4'));
+    expect(getByTestId('ch5-step-content-5').textContent).toContain('−890,5 kJ');
+    fireEvent.click(getByTestId('ch5-step5-water-g'));
+    expect(getByTestId('ch5-step-content-5').textContent).toContain('−802,5 kJ');
+
+    // Kiểm tra tương tác Bước 6: cảnh báo thể khí + VD1 HCl (-185 kJ) & VD2 C2H4 (-134 kJ)
+    fireEvent.click(getByTestId('ch5-step-btn-6'));
+    expect(getByTestId('ch5-step6-gas-warning').textContent).toContain('THỂ KHÍ (g)');
+    expect(getByTestId('ch5-step-content-6').textContent).toContain('−185 kJ');
+    fireEvent.click(getByTestId('ch5-step6-ex-c2h4'));
+    expect(getByTestId('ch5-step-content-6').textContent).toContain('−134 kJ');
+
+    // Kiểm tra Bước 7: mặc định là Thử thách A / B / C (CHƯA lộ hộp ❌ Sai, Công thức/Quy tắc, ✅ Đúng và CHƯA lộ tên bẫy)
+    fireEvent.click(getByTestId('ch5-step-btn-7'));
+    expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 0/4');
+    expect(getByTestId('ch5-step7-toggle-all').textContent).toContain('Hiện tất cả đáp án');
+    for (const id of [1, 2, 3, 4]) {
+      expect(getByTestId(`ch5-step7-card-title-${id}`).textContent).toContain(`Thử thách ${id}`);
+      expect(getByTestId(`ch5-step7-card-title-${id}`).textContent).not.toContain(`Lỗi ${id}`);
+      expect(container.querySelector(`[data-testid="ch5-step7-reveal-${id}"]`)).toBeNull();
+      expect(container.querySelector(`[data-testid="ch5-step7-wrong-${id}"]`)).toBeNull();
+      expect(container.querySelector(`[data-testid="ch5-step7-rule-${id}"]`)).toBeNull();
+      expect(container.querySelector(`[data-testid="ch5-step7-correct-${id}"]`)).toBeNull();
+    }
+    const initialTrapsText = getByTestId('ch5-step7-traps-grid').textContent || '';
+    expect(initialTrapsText).toContain('Đề bài:');
+    expect(initialTrapsText).toContain('Dữ kiện:');
+    expect(initialTrapsText).toContain('+144,2 kJ');
+    expect(initialTrapsText).toContain('+247 kJ');
+    expect(initialTrapsText).toContain('−215,7 kJ');
+    expect(initialTrapsText).toContain('CaCO3(s)');
+
+    // Bấm đáp án SAI (bẫy) ở Thẻ 1 (chọn A: +144,2 kJ) -> lộ tên Lỗi 1, trạng thái Dính bẫy rồi!, Công thức, ❌ Sai & ✅ Đúng
+    fireEvent.click(getByTestId('ch5-step7-opt-1-A'));
+    expect(getByTestId('ch5-step7-card-title-1').textContent).toContain('Lỗi 1 · Trừ ngược dấu');
+    expect(getByTestId('ch5-step7-status-1').textContent).toContain('Dính bẫy rồi!');
+    expect(getByTestId('ch5-step7-wrong-1').textContent).toContain('TRƯỚC − SAU');
+    expect(getByTestId('ch5-step7-correct-1').textContent).toContain('−144,2 kJ');
+    expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 0/4');
+
+    // Bấm đáp án ĐÚNG ở Thẻ 2 (chọn C: −185 kJ) -> tăng Đã đúng: 1/4 & Chuẩn xác
+    fireEvent.click(getByTestId('ch5-step7-opt-2-C'));
+    expect(getByTestId('ch5-step7-card-title-2').textContent).toContain('Lỗi 2 · Quên nhân hệ số cân bằng');
+    expect(getByTestId('ch5-step7-status-2').textContent).toContain('Chuẩn xác');
+    expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 1/4');
+
+    // Bấm Hiện tất cả đáp án -> mở đủ cả 4 thẻ kèm tên lỗi chuẩn (gồm Lỗi 3 mới)
+    fireEvent.click(getByTestId('ch5-step7-toggle-all'));
+    expect(getByTestId('ch5-step7-card-title-3').textContent).toContain(
+      'Lỗi 3 · Nhầm dạng thù hình / đơn chất chưa bền nhất',
+    );
+    for (const id of [1, 2, 3, 4]) {
+      expect(container.querySelector(`[data-testid="ch5-step7-reveal-${id}"]`)).toBeTruthy();
+      expect(container.querySelector(`[data-testid="ch5-step7-rule-${id}"]`)).toBeTruthy();
+      expect(container.querySelector(`[data-testid="ch5-step7-correct-${id}"]`)).toBeTruthy();
+    }
+
+    // Bấm Làm lại 4 câu -> reset về chưa chọn và Đã đúng: 0/4
+    fireEvent.click(getByTestId('ch5-step7-reset-all'));
+    expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 0/4');
+    for (const id of [1, 2, 3, 4]) {
+      expect(container.querySelector(`[data-testid="ch5-step7-reveal-${id}"]`)).toBeNull();
+    }
+
+    // Chọn 1 thẻ rồi chuyển sang Bước 6 và quay lại Bước 7 -> tự động reset về trạng thái thử thách ban đầu
+    fireEvent.click(getByTestId('ch5-step7-opt-3-A'));
+    expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 1/4');
+    fireEvent.click(getByTestId('ch5-step-btn-6'));
+    fireEvent.click(getByTestId('ch5-step-btn-7'));
+    expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 0/4');
+    expect(container.querySelector('[data-testid="ch5-step7-reveal-3"]')).toBeNull();
+
+    // Chuyển sang sub-tab Chương 6 (Stepper 4 bước) → kiểm tra đủ 1→4 & 0 ký tự _ hay ^ thô
+    fireEvent.click(getByTestId('tk-theory-subtab-ch6'));
+    expect(getByTestId('tk-theory-ch6-panel')).toBeTruthy();
+    for (let s = 1; s <= 4; s++) {
+      fireEvent.click(getByTestId(`ch6-step-btn-${s}`));
+      expect(getByTestId(`ch6-step-content-${s}`)).toBeTruthy();
+      expect(container.textContent || '').not.toMatch(/[_^]/);
+    }
+
+    // Thanh sub-tab không lặp đôi icon emoji 🔥 / ⚡
+    expect(getByTestId('tk-tab-enthalpy-lab').textContent).not.toContain('🔥');
+    expect(getByTestId('tk-tab-kinetics-lab').textContent).not.toContain('⚡');
+
+    // Chuyển sang Buồng Va chạm Chương 6: 0 ký tự _/^ thô, không còn "Đếm trực tiếp" hay "60fps", đường XT chỉ hiện khi bấm Có XT
+    fireEvent.click(getByTestId('tk-tab-kinetics-lab'));
+    const kinText = container.textContent || '';
+    expect(kinText).not.toMatch(/[_^]/);
+    expect(kinText).not.toContain('Đếm trực tiếp');
+    expect(kinText).not.toContain('60fps');
+    expect(getByTestId('kinetics-chamber-legend').textContent).toContain('Va chạm hiệu quả');
+    expect(getByTestId('kinetics-eff-rate').textContent).toContain('1,0×');
+
+    const pctBefore = getByTestId('kinetics-eff-pct').textContent;
+    fireEvent.click(getByTestId('kinetics-surface-powder'));
+    expect(getByTestId('kinetics-eff-pct').textContent).toBe(pctBefore);
+
+    expect(container.querySelector('[data-testid="kinetics-ea-curve-cat"]')).toBeNull();
+    fireEvent.click(getByTestId('kinetics-cat-on'));
+    expect(container.querySelector('[data-testid="kinetics-ea-curve-cat"]')).toBeTruthy();
+    expect(getByTestId('kinetics-ea-cat-callout').textContent).toContain('Thấp hơn');
   });
 
   it("Chương 6: Thuyết va chạm 5 yếu tố, Van't Hoff (v₂/v₁ & t₂ + bẫy ngược tỉ lệ) và Tác dụng khối lượng (bỏ qua rắn)", () => {

@@ -4,6 +4,7 @@ import {
   AlertTriangle, ArrowRight, RotateCcw, HelpCircle, Lightbulb, Eye, BookOpen,
 } from '../Icons';
 import { playSound, renderHintSteps } from '../../utils/helpers';
+import { SearchableQuestionSelect } from '../SharedUI';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import { PentaneVsNeopentaneSvg } from './IntermolecularTheorySvgs';
 import {
@@ -54,6 +55,8 @@ export default function BondComparisonPanel({
   const [qIdx, setQIdx] = useState(0);
   const [sortOrder, setSortOrder] = useState([]);
   const [mcqChoice, setMcqChoice] = useState(null);
+  const [tfChoices, setTfChoices] = useState({});
+  const [shortAnswerInput, setShortAnswerInput] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [showHint, setShowHint] = useState(false);
   const [showProof, setShowProof] = useState(false);
@@ -79,6 +82,8 @@ export default function BondComparisonPanel({
   const resetQuestionState = () => {
     setSortOrder([]);
     setMcqChoice(null);
+    setTfChoices({});
+    setShortAnswerInput('');
     setFeedback(null);
     setShowHint(false);
     setShowProof(false);
@@ -137,6 +142,24 @@ export default function BondComparisonPanel({
         return;
       }
       isCorrect = currentQ.correctOrder.every((val, i) => sortOrder[i] === val);
+    } else if (currentQ.type === 'true_false') {
+      const statements = currentQ.statements || [];
+      const unanswered = statements.some((st) => typeof tfChoices[st.id] !== 'boolean');
+      if (unanswered) {
+        playSound('wrong', soundEnabled);
+        setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn đủ Đúng hoặc Sai cho cả 4 ý trước khi kiểm tra!' });
+        return;
+      }
+      isCorrect = statements.every((st) => tfChoices[st.id] === st.isTrue);
+    } else if (currentQ.type === 'short_answer') {
+      const cleaned = shortAnswerInput.trim().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+      const num = cleaned && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned) ? Number(cleaned) : Number.NaN;
+      if (Number.isNaN(num)) {
+        playSound('wrong', soundEnabled);
+        setFeedback({ ok: false, incomplete: true, msg: 'Hãy nhập một giá trị số hợp lệ trước khi kiểm tra!' });
+        return;
+      }
+      isCorrect = Math.abs(num - Number(currentQ.answer)) < 0.05;
     } else {
       if (mcqChoice === null) {
         playSound('wrong', soundEnabled);
@@ -243,8 +266,8 @@ export default function BondComparisonPanel({
               <span className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs font-black uppercase">
                 Chìa khóa Chương 2 → Chương 3: Độ âm điện (χ) &amp; Bán kính nguyên tử
               </span>
-              <span className="text-[11px] font-extrabold text-[#E84A27]">
-                Đun sôi chất phân tử chỉ cắt "cái nắm tay" (lực liên phân tử), KHÔNG phá "xương khớp" (lực nội phân tử)!
+              <span className="text-xs sm:text-[13.5px] font-bold text-[#E84A27]">
+                Khi nóng chảy hay sôi chất cộng hóa trị, chỉ thắng lực hút giữa các phân tử, không phá vỡ liên kết cộng hóa trị bên trong phân tử.
               </span>
             </div>
 
@@ -310,9 +333,12 @@ export default function BondComparisonPanel({
                   </marker>
                 </defs>
               </svg>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                <b>Bản chất ("Cho–nhận đứt đoạn"):</b> Nhường/nhận hẳn electron tạo ion trái dấu hút nhau cực chặt trong <b>mạng tinh thể ion</b> (NaCl, CaF₂, K₂O, MgO).
-                <br /><b>Tính chất:</b> Rắn, cứng nhưng giòn; <b>t°nc &amp; t°s rất cao</b> (xét |q₁·q₂| và bán kính ion, KHÔNG xét M); chỉ dẫn điện khi nóng chảy/tan trong nước.
+              <div className="rounded-xl bg-violet-50/70 border border-violet-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
+                Nguyên tử Na nhường hẳn 1 electron hóa trị cho Cl tạo ion Na<sup>+</sup> và Cl<sup>−</sup> hút nhau bằng lực hút tĩnh điện tạo mạng tinh thể bền vững.
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <b>Bản chất (Nhường – nhận hẳn electron):</b> Tạo ion trái dấu hút nhau cực chặt trong <b>mạng tinh thể ion</b> (NaCl, CaF<sub>2</sub>, K<sub>2</sub>O, MgO).
+                <br /><b>Tính chất:</b> Rắn, cứng nhưng giòn; <b>t°<sub>nc</sub> &amp; t°<sub>s</sub> rất cao</b> (xét |q<sub>1</sub>·q<sub>2</sub>| và bán kính ion, KHÔNG xét M); chỉ dẫn điện khi nóng chảy hoặc tan trong nước.
               </p>
             </div>
 
@@ -338,14 +364,17 @@ export default function BondComparisonPanel({
                 <circle cx="268" cy="58" r="24" fill="#DCFCE7" fillOpacity="0.7" stroke="#16A34A" strokeWidth="2" />
                 <text x="206" y="62" textAnchor="middle" fontSize="12" fontWeight="800" fill="#334155">H</text>
                 <text x="275" y="62" textAnchor="middle" fontSize="12" fontWeight="800" fill="#166534">Cl</text>
-                <text x="204" y="36" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2563EB">δ+</text>
-                <text x="276" y="36" textAnchor="middle" fontSize="10" fontWeight="800" fill="#DC2626">δ−</text>
+                <text x="204" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill="#2563EB">δ+</text>
+                <text x="284" y="29" textAnchor="middle" fontSize="11" fontWeight="800" fill="#DC2626">δ−</text>
                 <circle cx="246" cy="53" r="3.2" fill="#E84A27" /><circle cx="246" cy="63" r="3.2" fill="#E84A27" />
-                <text x="240" y="98" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">Cặp e lệch về phía Cl</text>
+                <text x="240" y="98" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">Cặp e lệch về phía Cl</text>
               </svg>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                <b>Áp dụng vào đâu?</b> Độ bền LK CHT (<b>E_b</b>) quyết định <b>tính trơ / nhiệt phân hủy</b> (N≡N 945 &gt; Cl–Cl 243 kJ/mol), <b>KHÔNG</b> quyết định t°s!
-                <br /><b>Chú ý đối xứng:</b> CO₂, SO₃, BF₃, CCl₄ có <b>LK CHT phân cực</b> nhưng cấu trúc đối xứng nên <b>toàn bộ phân tử KHÔNG phân cực</b>.
+              <div className="rounded-xl bg-amber-50/70 border border-amber-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
+                Cặp electron dùng chung nằm giữa hai nguyên tử giống nhau (Cl<sub>2</sub>) hoặc bị kéo lệch về phía nguyên tử có độ âm điện lớn hơn (Cl trong HCl).
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <b>Áp dụng vào đâu?</b> Độ bền LK CHT (<b>E<sub>b</sub></b>) quyết định <b>tính trơ / nhiệt phân hủy</b> (N≡N 945 &gt; Cl–Cl 243 kJ/mol), <b>KHÔNG</b> quyết định t°<sub>s</sub>!
+                <br /><b>Chú ý đối xứng:</b> CO<sub>2</sub>, SO<sub>3</sub>, BF<sub>3</sub>, CCl<sub>4</sub> có <b>LK CHT phân cực</b> nhưng cấu trúc đối xứng nên <b>toàn bộ phân tử KHÔNG phân cực</b>.
               </p>
             </div>
 
@@ -382,9 +411,12 @@ export default function BondComparisonPanel({
                 <circle cx="250" cy="82" r="11" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
                 <text x="250" y="86" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
               </svg>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                <b>Điều kiện kép:</b> Có <b>H gắn trực tiếp F, O, N</b> (H thành δ⁺ linh động) <b>VÀ</b> nguyên tử F, O, N khác còn cặp e tự do.
-                <br /><b className="text-red-700">Cảnh báo bẫy:</b> CH₃F, CH₃OCH₃, CH₃CHO có F/O nhưng H gắn vào C ("H chết") → <b>KHÔNG tự tạo LK Hydrogen!</b>
+              <div className="rounded-xl bg-sky-50/70 border border-sky-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
+                Nét đứt đỏ biểu diễn lực hút tĩnh điện giữa nguyên tử H(δ<sup>+</sup>) của phân tử nước này với cặp electron riêng trên nguyên tử O(δ<sup>−</sup>) của phân tử nước bên cạnh.
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <b>Điều kiện kép:</b> Có <b>H gắn trực tiếp F, O, N</b> (H mang δ<sup>+</sup> linh động) <b>VÀ</b> nguyên tử F, O, N khác còn cặp e tự do.
+                <br /><b className="text-red-700">Cảnh báo bẫy:</b> CH<sub>3</sub>F, CH<sub>3</sub>OCH<sub>3</sub>, CH<sub>3</sub>CHO có F/O nhưng H chỉ gắn với C → <b>KHÔNG tự tạo LK Hydrogen!</b>
               </p>
             </div>
 
@@ -408,7 +440,10 @@ export default function BondComparisonPanel({
                 <text x="262" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">δ−</text>
                 <text x="238" y="100" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">Lưỡng cực cảm ứng</text>
               </svg>
-              <p className="text-xs text-slate-700 leading-relaxed">
+              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
+                Sự chuyển động không ngừng của electron tạo lưỡng cực tạm thời trên phân tử này, cảm ứng sang phân tử lân cận gây lực hút yếu giữa mọi phân tử.
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
                 <b>Gồm 2 thành phần:</b> (1) <b>Lưỡng cực tạm thời/cảm ứng</b> do đám mây e xô lệch (có ở mọi phân tử, tăng mạnh theo <b>M &amp; số e</b>); (2) <b>Lưỡng cực vĩnh viễn</b> (tăng thêm ở <b>phân tử phân cực</b> — chỉ thắng khi M ngang nhau!).
               </p>
             </div>
@@ -416,10 +451,10 @@ export default function BondComparisonPanel({
 
           {/* Tóm tắt rạch ròi: Khi nào dùng Lực nội phân tử vs Liên phân tử vs Độ tan */}
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1">
-              <div className="font-black text-amber-900 uppercase">1. Khi hỏi Độ bền / Nhiệt phân hủy</div>
+            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1 text-sm">
+              <div className="font-black text-amber-900 uppercase text-xs">1. Khi hỏi Độ bền / Nhiệt phân hủy</div>
               <p className="text-slate-700 leading-relaxed">
-                Xét <b>Liên kết CHT nội phân tử (E_b)</b>: Bậc liên kết càng lớn, độ dài càng ngắn → càng bền (<b>N₂</b> trơ hơn Cl₂; <b>HF &gt; HCl &gt; HBr &gt; HI</b>).
+                Xét <b>Liên kết CHT nội phân tử (E<sub>b</sub>)</b>: Bậc liên kết càng lớn, độ dài càng ngắn → càng bền (<b>N<sub>2</sub></b> trơ hơn Cl<sub>2</sub>; <b>HF &gt; HCl &gt; HBr &gt; HI</b>).
               </p>
             </div>
             <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1">
@@ -841,6 +876,72 @@ export default function BondComparisonPanel({
             </div>
           </div>
 
+          {/* KHỐI SO SÁNH: LIÊN KẾT PHÂN CỰC VS PHÂN TỬ PHÂN CỰC + 3 NHÓM NGOẠI LỆ OCTET */}
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3" data-testid="bond-polarity-octet-card">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm sm:text-base font-black text-[#1B263B]">
+                Liên kết phân cực vs Phân tử phân cực &amp; 3 nhóm ngoại lệ Octet
+              </h4>
+              <span className="text-xs font-bold text-[#E84A27]">
+                Có liên kết phân cực chưa chắc cả phân tử đã phân cực!
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl bg-sky-50/70 border border-sky-200 p-3.5 space-y-2">
+                <div className="font-black text-[#1B263B]">
+                  1. Liên kết phân cực nhưng PHÂN TỬ KHÔNG PHÂN CỰC (đối xứng triệt tiêu)
+                </div>
+                <svg viewBox="0 0 360 92" className="w-full h-auto bg-white rounded-xl border border-sky-100" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu">
+                  <circle cx="48" cy="44" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+                  <text x="48" y="49" textAnchor="middle" fontSize="13" fontWeight="800" fill="#991B1B">O</text>
+                  <line x1="65" y1="40" x2="103" y2="40" stroke="#1B263B" strokeWidth="2" />
+                  <line x1="65" y1="48" x2="103" y2="48" stroke="#1B263B" strokeWidth="2" />
+                  <circle cx="120" cy="44" r="16" fill="#F1F5F9" stroke="#1B263B" strokeWidth="2" />
+                  <text x="120" y="49" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">C</text>
+                  <line x1="137" y1="40" x2="175" y2="40" stroke="#1B263B" strokeWidth="2" />
+                  <line x1="137" y1="48" x2="175" y2="48" stroke="#1B263B" strokeWidth="2" />
+                  <circle cx="192" cy="44" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+                  <text x="192" y="49" textAnchor="middle" fontSize="13" fontWeight="800" fill="#991B1B">O</text>
+                  <line x1="108" y1="20" x2="56" y2="20" stroke="#E84A27" strokeWidth="2.2" />
+                  <polygon points="50,20 60,15 60,25" fill="#E84A27" />
+                  <line x1="132" y1="20" x2="184" y2="20" stroke="#E84A27" strokeWidth="2.2" />
+                  <polygon points="190,20 180,15 180,25" fill="#E84A27" />
+                  <text x="120" y="80" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0369A1">
+                    2 lực kéo ngược chiều bằng nhau → triệt tiêu
+                  </text>
+                  <rect x="224" y="16" width="124" height="60" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
+                  <text x="286" y="34" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">CO₂ (thẳng)</text>
+                  <text x="286" y="50" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">BF₃ (tam giác phẳng)</text>
+                  <text x="286" y="66" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">CCl₄ (tứ diện đều)</text>
+                </svg>
+                <div className="rounded-xl bg-white border border-sky-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
+                  Hai mũi tên hút cặp electron dùng chung về phía hai nguyên tử O có độ lớn bằng nhau nhưng ngược chiều nên triệt tiêu nhau. Vì <b>CO<sub>2</sub></b> không phân cực nên tan rất kém trong nước so với <b>SO<sub>2</sub></b> (dạng góc, phân tử phân cực).
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-2">
+                <div className="font-black text-[#1B263B]">
+                  2. 3 nhóm ngoại lệ quy tắc Octet cần nhớ
+                </div>
+                <div className="space-y-2">
+                  <div className="bg-white rounded-xl border border-amber-200 p-2.5 flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-amber-900">Thiếu electron (&lt; 8e):</span>
+                    <span className="font-mono font-bold text-[#1B263B]">BeH<sub>2</sub>, BH<sub>3</sub>, BF<sub>3</sub>, AlCl<sub>3</sub></span>
+                  </div>
+                  <div className="bg-white rounded-xl border border-amber-200 p-2.5 flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-amber-900">Dư electron (&gt; 8e):</span>
+                    <span className="font-mono font-bold text-[#1B263B]">PCl<sub>5</sub> (10e), SF<sub>6</sub> (12e)</span>
+                  </div>
+                  <div className="bg-white rounded-xl border border-amber-200 p-2.5 flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-amber-900">Tổng số electron lẻ:</span>
+                    <span className="font-mono font-bold text-[#1B263B]">NO (11e), NO<sub>2</sub> (17e)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <PhaseBreakDiagram
             formula={activeMp}
             onSelectFormula={(f) => { setActiveMp(f); playSound('click', soundEnabled); }}
@@ -902,6 +1003,119 @@ export default function BondComparisonPanel({
             formula={activeMp}
             onSelectFormula={(f) => { setActiveMp(f); playSound('click', soundEnabled); }}
           />
+
+          {/* HÌNH MINH HỌA: VÌ SAO TINH THỂ ION CỨNG NHƯNG GIÒN + THANG t°nc HỢP CHẤT ION */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1" data-testid="ionic-brittle-scale-card">
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+              <div className="text-xs sm:text-sm font-black text-[#1B263B]">
+                Vì sao tinh thể ion cứng nhưng giòn (dễ vỡ khi chịu lực)?
+              </div>
+              <svg viewBox="0 0 460 154" className="w-full h-auto bg-white rounded-xl border border-slate-200" role="img" aria-label="Minh họa tinh thể ion cứng nhưng giòn khi bị trượt lớp">
+                <text x="104" y="20" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#065F46">
+                  Trạng thái bình thường
+                </text>
+                {[
+                  { x: 48, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                  { x: 86, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 124, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                  { x: 162, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 48, y: 90, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 86, y: 90, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                  { x: 124, y: 90, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 162, y: 90, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                ].map((ion, i) => (
+                  <g key={`n_${i}`}>
+                    <circle cx={ion.x} cy={ion.y} r="15" fill={ion.bg} stroke={ion.c} strokeWidth="2" />
+                    <text x={ion.x} y={ion.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill={ion.c}>
+                      {ion.sign}
+                    </text>
+                  </g>
+                ))}
+                <text x="104" y="132" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#334155">
+                  Ion (+) và (−) xếp xen kẽ, hút nhau chặt
+                </text>
+
+                <line x1="196" y1="71" x2="226" y2="71" stroke="#64748B" strokeWidth="2.5" />
+                <polygon points="234,71 223,65 223,77" fill="#64748B" />
+
+                <text x="348" y="20" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#B91C1C">
+                  Khi bị lực đẩy trượt 1 nấc
+                </text>
+                <line x1="244" y1="52" x2="274" y2="52" stroke="#DC2626" strokeWidth="3" />
+                <polygon points="282,52 271,46 271,58" fill="#DC2626" />
+                <text x="262" y="39" textAnchor="middle" fontSize="10" fontWeight="800" fill="#DC2626">Lực đẩy</text>
+
+                {[
+                  { x: 306, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                  { x: 344, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 382, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                  { x: 420, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                ].map((ion, i) => (
+                  <g key={`t_${i}`}>
+                    <circle cx={ion.x} cy={ion.y} r="15" fill={ion.bg} stroke={ion.c} strokeWidth="2" />
+                    <text x={ion.x} y={ion.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill={ion.c}>
+                      {ion.sign}
+                    </text>
+                  </g>
+                ))}
+
+                <line x1="306" y1="70" x2="306" y2="82" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
+                <line x1="344" y1="70" x2="344" y2="82" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
+                <line x1="382" y1="70" x2="382" y2="82" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
+                <text x="344" y="79" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">⚡ ĐẨY NHAU ⚡</text>
+
+                {[
+                  { x: 268, y: 100, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 306, y: 100, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                  { x: 344, y: 100, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
+                  { x: 382, y: 100, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
+                ].map((ion, i) => (
+                  <g key={`b_${i}`}>
+                    <circle cx={ion.x} cy={ion.y} r="15" fill={ion.bg} stroke={ion.c} strokeWidth="2" />
+                    <text x={ion.x} y={ion.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill={ion.c}>
+                      {ion.sign}
+                    </text>
+                  </g>
+                ))}
+                <text x="348" y="136" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#991B1B">
+                  (+) đối diện (+), (−) đối diện (−) → đẩy nhau tách vỡ
+                </text>
+              </svg>
+              <div className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
+                Khi chịu lực tác động làm một lớp ion trượt đi 1 nấc, các ion cùng dấu tiến lại đối diện nhau, đẩy nhau mạnh làm tinh thể ion nứt vỡ ngay lập tức.
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl border border-violet-200 bg-violet-50/60 p-4 space-y-2.5 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="text-xs sm:text-sm font-black text-violet-950">
+                  Thang nhiệt độ nóng chảy hợp chất ion tiêu biểu
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  {[
+                    { name: <>MgO</>, val: '2850 °C', pct: 100, cls: 'bg-[#BE185D]' },
+                    { name: <>Na<sub>2</sub>O</>, val: '1132 °C', pct: 48, cls: 'bg-[#E84A27]' },
+                    { name: <>NaF</>, val: '993 °C', pct: 42, cls: 'bg-violet-600' },
+                    { name: <>LiF</>, val: '848 °C', pct: 36, cls: 'bg-indigo-600' },
+                    { name: <>NaCl</>, val: '801 °C', pct: 33, cls: 'bg-[#1B263B]' },
+                  ].map((r, i) => (
+                    <div key={i} className="space-y-0.5">
+                      <div className="flex justify-between font-bold text-[#1B263B]">
+                        <span className="font-mono">{r.name}</span>
+                        <span className="tabular-nums text-violet-900">{r.val}</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-white border border-violet-100 overflow-hidden">
+                        <div className={`h-full rounded-full ${r.cls}`} style={{ width: `${r.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white border border-violet-200 px-3 py-2 text-xs font-semibold text-violet-950">
+                Điện tích ion càng lớn, bán kính ion càng nhỏ → lực hút tĩnh điện càng mạnh → t°<sub>nc</sub> càng cao.
+              </div>
+            </div>
+          </div>
 
           {/* Thanh tóm tắt 1 dòng + Nút Click-to-Expand chi tiết & so sánh */}
           <div className="rounded-2xl bg-[#F4F6F9] border border-slate-200 p-3.5 space-y-3">
@@ -1181,7 +1395,11 @@ export default function BondComparisonPanel({
             <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 flex items-center justify-between gap-2">
               <div className="flex items-start gap-2">
                 <Info className="w-4 h-4 text-[#E84A27] shrink-0 mt-0.5" />
-                <span className="leading-relaxed font-medium">{activeLevelMeta.shortNote}</span>
+                <span className="leading-relaxed font-medium">
+                  {levelFilter === 'all'
+                    ? `Lộ trình ${PRACTICE_QUESTIONS.length} câu từ dễ đến khó: Ion → CHT & vdW → Liên kết Hydrogen → Hỗn hợp Chương 3 KNTT.`
+                    : activeLevelMeta.shortNote}
+                </span>
               </div>
               <span
                 className="relative group inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 cursor-help shrink-0"
@@ -1231,9 +1449,16 @@ export default function BondComparisonPanel({
           {/* Thanh Chế độ GV cho bài tập */}
           {teacherMode && (
             <div className="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-extrabold text-amber-900">
-                CHẾ ĐỘ GIÁO VIÊN · Câu {safeQIdx + 1}/{filteredQuestions.length} ({currentQ.tag})
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-extrabold text-amber-900">
+                  CHẾ ĐỘ GIÁO VIÊN · Câu {safeQIdx + 1}/{filteredQuestions.length}
+                </span>
+                <SearchableQuestionSelect
+                  items={filteredQuestions}
+                  currentIndex={safeQIdx}
+                  onSelectIndex={(i) => switchQuestion(i)}
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setShowHint(h => !h)}
@@ -1331,6 +1556,84 @@ export default function BondComparisonPanel({
                     })}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* DẠNG ĐÚNG / SAI (4 Ý) */}
+            {currentQ.type === 'true_false' && (
+              <div className="space-y-2.5">
+                {(currentQ.statements || []).map((st) => {
+                  const chosen = tfChoices[st.id];
+                  const isSubmittedFinal = Boolean(feedback && !feedback.incomplete);
+                  return (
+                    <div
+                      key={st.id}
+                      className={`rounded-2xl border p-3.5 space-y-2 ${
+                        isSubmittedFinal
+                          ? chosen === st.isTrue
+                            ? 'bg-emerald-50 border-emerald-300'
+                            : 'bg-red-50 border-red-300'
+                          : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="text-sm font-semibold text-[#1B263B] flex-1">
+                          <span className="font-black uppercase text-[#E84A27] mr-1.5">{st.id})</span>
+                          {st.text}
+                        </div>
+                        <div className="flex gap-1.5 shrink-0">
+                          {[
+                            { val: true, label: 'Đúng' },
+                            { val: false, label: 'Sai' },
+                          ].map((opt) => (
+                            <button
+                              key={String(opt.val)}
+                              type="button"
+                              onClick={() => {
+                                setTfChoices((prev) => ({ ...prev, [st.id]: opt.val }));
+                                setFeedback(null);
+                                playSound('click', soundEnabled);
+                              }}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+                                chosen === opt.val
+                                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:border-[#E84A27]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {(isSubmittedFinal || showProof) && st.explain && (
+                        <div className="text-xs text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200">
+                          <b>Đáp án: {st.isTrue ? 'Đúng' : 'Sai'}</b> — {st.explain}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* DẠNG TRẢ LỜI NGẮN */}
+            {currentQ.type === 'short_answer' && (
+              <div className="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                <label className="text-xs sm:text-sm font-bold text-[#1B263B]">Nhập đáp số:</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={shortAnswerInput}
+                  onChange={(e) => {
+                    setShortAnswerInput(e.target.value);
+                    setFeedback(null);
+                  }}
+                  placeholder="Nhập số..."
+                  className="w-36 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] bg-white text-base font-bold font-mono text-[#1B263B] outline-none"
+                />
+                {currentQ.unit && (
+                  <span className="text-sm font-bold text-slate-600">{currentQ.unit}</span>
+                )}
               </div>
             )}
 
@@ -1468,7 +1771,11 @@ export default function BondComparisonPanel({
                     <span className="text-[#1B263B]">
                       {currentQ.type === 'sort'
                         ? currentQ.correctOrder.join('  <  ')
-                        : `${['A', 'B', 'C', 'D'][currentQ.ans]}. ${currentQ.options[currentQ.ans]}`}
+                        : currentQ.type === 'short_answer'
+                          ? `${String(currentQ.answer).replace('.', ',')}${currentQ.unit ? ` ${currentQ.unit}` : ''}`
+                          : currentQ.type === 'true_false'
+                            ? (currentQ.statements || []).map((st) => `${st.id.toUpperCase()}: ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' · ')
+                            : `${['A', 'B', 'C', 'D'][currentQ.ans]}. ${currentQ.options[currentQ.ans]}`}
                     </span>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">
@@ -1479,7 +1786,7 @@ export default function BondComparisonPanel({
                 <div className="overflow-x-auto bg-white rounded-xl border border-emerald-200">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-emerald-100/70 text-emerald-950 uppercase text-[11px]">
+                      <tr className="bg-emerald-100/70 text-emerald-950 text-xs">
                         {currentQ.type === 'sort' && <th className="p-2.5 font-extrabold w-12">Thứ tự</th>}
                         <th className="p-2.5 font-extrabold">Chất / Khái niệm</th>
                         <th className="p-2.5 font-extrabold">M / Thông tin</th>

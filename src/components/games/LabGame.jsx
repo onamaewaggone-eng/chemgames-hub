@@ -1,60 +1,87 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Check, ArrowRight, Eye, FlaskConical } from '../Icons';
+import { Check, ArrowRight, Eye, FlaskConical, BookOpen, Zap } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import HalogenInteractiveLabPanel from './HalogenInteractiveLabPanel';
+import HalogenTheoryFourStep from './HalogenTheoryFourStep';
+import HalogenPracticePanel from './HalogenPracticePanel';
 import { playSound, useGameTimer } from '../../utils/helpers';
 
 /* ---------- GAME 10: PHÒNG LAB NHẬN BIẾT & THUỐC THỬ (LỚP 9–12) ---------- */
 function TestTubeSVG({ tube, reacted }) {
   const v = tube.visual;
   const liquidColor = reacted ? v.liquid : '#E2E8F0';
+  const safeId = tube.substance.replace(/\W/g, '_');
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 90 150" className="w-20 sm:w-24 h-auto">
-        {/* Glass body */}
+      <svg viewBox="0 0 100 172" className="w-24 sm:w-28 h-auto" role="img" aria-label={`Ống nghiệm ${tube.substance}`}>
         <defs>
-          <clipPath id={`clip_${tube.substance.replace(/\W/g, '_')}`}>
-            <path d="M 24 20 L 24 115 A 21 21 0 0 0 66 115 L 66 20 Z" />
+          <clipPath id={`clip_${safeId}`}>
+            <path d="M 27 36 L 27 132 A 23 23 0 0 0 73 132 L 73 36 Z" />
           </clipPath>
+          <linearGradient id={`glass_${safeId}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
+            <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
+          </linearGradient>
         </defs>
-        {/* Rim */}
-        <rect x="18" y="14" width="54" height="6" rx="3" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
-        {/* Liquid */}
-        <g clipPath={`url(#clip_${tube.substance.replace(/\W/g, '_')})`}>
-          <rect x="20" y="64" width="50" height="80" fill={liquidColor} opacity={reacted ? 0.92 : 0.45} />
-          {/* Silver mirror effect */}
+
+        {/* Pipet nhỏ giọt thuốc thử phía trên khi đã thực hiện phản ứng */}
+        {reacted && (
+          <g>
+            <path d="M 45 4 L 55 4 L 52 22 L 48 22 Z" fill="#E2E8F0" stroke="#64748B" strokeWidth="1.3" />
+            <circle cx="50" cy="29" r="3" fill="#38BDF8" />
+          </g>
+        )}
+
+        {/* Chất lỏng, tráng bạc, kết tủa hạt lắng đáy & bọt khí */}
+        <g clipPath={`url(#clip_${safeId})`}>
+          <path
+            d="M 25 82 Q 50 88 75 82 L 75 160 L 25 160 Z"
+            fill={liquidColor}
+            opacity={reacted ? 0.9 : 0.45}
+          />
           {reacted && v.mirror && (
             <>
-              <rect x="24" y="64" width="6" height="65" fill="#94A3B8" opacity="0.85" />
-              <rect x="60" y="64" width="6" height="65" fill="#94A3B8" opacity="0.85" />
-              <ellipse cx="45" cy="122" rx="18" ry="12" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
+              <rect x="27" y="82" width="6" height="72" fill="#94A3B8" opacity="0.88" />
+              <rect x="67" y="82" width="6" height="72" fill="#94A3B8" opacity="0.88" />
+              <ellipse cx="50" cy="138" rx="19" ry="12" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
             </>
           )}
-          {/* Precipitate layer */}
           {reacted && v.precip && (
-            <path d="M 22 112 Q 45 106 68 112 L 68 140 L 22 140 Z" fill={v.precip} stroke="#94A3B8" strokeWidth="1" />
+            <>
+              <path d="M 25 128 Q 50 121 75 128 L 75 160 L 25 160 Z" fill={v.precip} stroke="#94A3B8" strokeWidth="1.2" />
+              <circle cx="40" cy="137" r="2.6" fill="#94A3B8" opacity="0.38" />
+              <circle cx="56" cy="141" r="2.8" fill="#94A3B8" opacity="0.38" />
+              <circle cx="48" cy="133" r="2.1" fill="#94A3B8" opacity="0.32" />
+            </>
           )}
-          {/* Gas bubbles */}
           {reacted && v.gas && (
-            <g fill="#FFFFFF" stroke="#0284C7" strokeWidth="1">
-              <circle cx="38" cy="102" r="3.5" />
-              <circle cx="51" cy="90" r="4" />
-              <circle cx="42" cy="76" r="3" />
-              <circle cx="53" cy="52" r="2.8" />
-              <circle cx="40" cy="40" r="2.5" />
+            <g fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1">
+              <circle cx="42" cy="118" r="3.6" />
+              <circle cx="57" cy="106" r="4" />
+              <circle cx="46" cy="93" r="3.2" />
+              <circle cx="58" cy="70" r="2.8" />
+              <circle cx="44" cy="56" r="2.5" />
             </g>
           )}
         </g>
-        {/* Tube outline */}
-        <path d="M 24 20 L 24 115 A 21 21 0 0 0 66 115 L 66 20" fill="none" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
-        {/* Shine highlight */}
-        <line x1="30" y1="30" x2="30" y2="108" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.6" strokeLinecap="round" />
+
+        {/* Thân ống nghiệm thủy tinh có vành miệng loe nhẹ + ánh phản chiếu */}
+        <path
+          d="M 21 34 Q 25 34 27 39 L 27 132 A 23 23 0 0 0 73 132 L 73 39 Q 75 34 79 34"
+          fill={`url(#glass_${safeId})`}
+          stroke="#475569"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <ellipse cx="50" cy="34" rx="29" ry="3.6" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
+        <line x1="34" y1="45" x2="34" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
       </svg>
-      <div className="mt-1 px-2.5 py-0.5 rounded-lg bg-[#1B263B] text-white text-xs font-extrabold">{tube.substance}</div>
+      <div className="mt-1 px-3 py-0.5 rounded-lg bg-[#1B263B] text-white text-xs sm:text-sm font-extrabold">{tube.substance}</div>
       {reacted && (
-        <span className="mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">
+        <span className="mt-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">
           {v.badge}
         </span>
       )}
@@ -82,16 +109,20 @@ export default function LabGame({
   const showHalogenCh7Tab = gradeFilter === 'all' || String(gradeFilter) === '10';
   const [sectionTab, setSectionTab] = useState(
     showHalogenCh7Tab ? initialSectionTab : 'classic',
-  ); // 'classic' | 'halogen_ch7'
+  ); // 'classic' | 'halogen_ch7' | 'halogen_practice'
+  const [showCh7Theory, setShowCh7Theory] = useState(false);
 
   useEffect(() => {
-    if (showHalogenCh7Tab && (initialSectionTab === 'halogen_ch7' || initialSectionTab === 'classic')) {
+    if (
+      showHalogenCh7Tab &&
+      (initialSectionTab === 'halogen_ch7' || initialSectionTab === 'classic' || initialSectionTab === 'halogen_practice')
+    ) {
       setSectionTab(initialSectionTab);
     }
   }, [initialSectionTab, showHalogenCh7Tab]);
 
   useEffect(() => {
-    if (!showHalogenCh7Tab && sectionTab === 'halogen_ch7') {
+    if (!showHalogenCh7Tab && (sectionTab === 'halogen_ch7' || sectionTab === 'halogen_practice')) {
       setSectionTab('classic');
     }
   }, [showHalogenCh7Tab, sectionTab]);
@@ -177,7 +208,7 @@ export default function LabGame({
     <div className="space-y-4">
       <GameHUD
         label={
-          sectionTab === 'halogen_ch7'
+          sectionTab === 'halogen_ch7' || sectionTab === 'halogen_practice'
             ? 'Hóa học 10 KNTT · Chương 7 • Nhóm Halogen & Hydrogen Halide'
             : lab
               ? `Phòng Lab Nhận biết • Lớp ${lab.grade}`
@@ -186,16 +217,20 @@ export default function LabGame({
         title={
           sectionTab === 'halogen_ch7'
             ? 'Mô phỏng & Bẫy Nhóm Halogen (3 Trạm)'
-            : filteredItems.length
-              ? `Thí nghiệm #${safeIdx + 1} / ${filteredItems.length}`
-              : '0 thí nghiệm'
+            : sectionTab === 'halogen_practice'
+              ? 'Bài tập Chương 7: Nhóm Halogen (15 câu)'
+              : filteredItems.length
+                ? `Thí nghiệm #${safeIdx + 1} / ${filteredItems.length}`
+                : '0 thí nghiệm'
         }
         subtitle={
           sectionTab === 'halogen_ch7'
             ? 'Đẩy Halogen · AgNO₃ · NaX + H₂SO₄ đặc · Vi mô H–X'
-            : lab
-              ? lab.title
-              : 'Chọn bài học'
+            : sectionTab === 'halogen_practice'
+              ? 'Trắc nghiệm · Đúng / Sai · Trả lời ngắn thực tế'
+              : lab
+                ? lab.title
+                : 'Chọn bài học'
         }
         timer={timer} score={localScore} streak={globalStreak}
         selector={
@@ -226,6 +261,18 @@ export default function LabGame({
                 >
                   🧪 Mô phỏng &amp; Bẫy Halogen (Ch. 7)
                 </button>
+                <button
+                  type="button"
+                  data-testid="lab-tab-halogen-practice"
+                  onClick={() => { setSectionTab('halogen_practice'); playSound('click', soundEnabled); }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
+                    sectionTab === 'halogen_practice'
+                      ? 'bg-emerald-400 text-[#1B263B]'
+                      : 'bg-white/15 text-slate-200 hover:bg-white/25'
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5" /> Bài tập Ch. 7 (15)
+                </button>
               </>
             )}
             {sectionTab === 'classic' && filteredItems.length > 0 && (
@@ -241,9 +288,43 @@ export default function LabGame({
         }
       />
 
+      {/* Stepper Lý thuyết 4 bước trực quan Chương 7 (có nút Thu gọn / Mở Lý thuyết) */}
+      {showHalogenCh7Tab && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-[#1B263B]">
+              <BookOpen className="w-4 h-4 text-[#E84A27] shrink-0" />
+              <span>Lý thuyết trực quan Chương 7: Nhóm Halogen &amp; Hydrogen Halide (4 bước)</span>
+            </div>
+            <button
+              type="button"
+              data-testid="ch7-theory-toggle-btn"
+              onClick={() => {
+                setShowCh7Theory((v) => !v);
+                playSound('click', soundEnabled);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+                showCh7Theory
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+              }`}
+            >
+              {showCh7Theory ? 'Thu gọn Lý thuyết' : 'Mở Lý thuyết'}
+            </button>
+          </div>
+          {showCh7Theory && <HalogenTheoryFourStep soundEnabled={soundEnabled} />}
+        </div>
+      )}
+
       {sectionTab === 'halogen_ch7' && showHalogenCh7Tab ? (
         <HalogenInteractiveLabPanel
           soundEnabled={soundEnabled}
+          onAwardPoints={awardHalogenPoints}
+        />
+      ) : sectionTab === 'halogen_practice' && showHalogenCh7Tab ? (
+        <HalogenPracticePanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
           onAwardPoints={awardHalogenPoints}
         />
       ) : (

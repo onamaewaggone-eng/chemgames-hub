@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Flame, RotateCcw, HelpCircle, Play, Pause, BookOpen, Presentation, Lightbulb,
-  Copy, Check, Eye, Box, Users, KeyRound, Download, Trophy, CheckCircle2, Info,
+  Copy, Check, Eye, Box, Users, KeyRound, Download, Trophy, CheckCircle2, Info, Search, ChevronDown,
 } from './Icons';
 import { Button, Menu } from './shared/UiKit';
 import { getChapterLabel, renderHintSteps } from '../utils/helpers';
@@ -14,7 +14,162 @@ import { resolveItem3DModel } from '../utils/chem3dMapper';
 import { extractStepByStepReveal } from '../utils/chem3dEngine';
 import { useReportActiveQuestionId, useTeacherSessionInfo } from '../utils/worksheetContext';
 
-export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, currentItem, preserveOpen = true }) {
+const SUB_SUP_SEARCH_MAP = {
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  '⁺': '+', '⁻': '-', '−': '-', '–': '-', '—': '-',
+};
+
+export function normalizeChemSearchText(str) {
+  return String(str || '')
+    .replace(/[₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻−–—]/g, (ch) => SUB_SUP_SEARCH_MAP[ch] || ch)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function getQuestionTypeBadge(item) {
+  const m = item?.mode || item?.type || '';
+  if (m === 'choice' || m === 'mcq') return '[TN]';
+  if (m === 'true_false' || m === 'tf') return '[ĐS]';
+  if (m === 'short_answer' || m === 'sa') return '[TLN]';
+  if (m === 'order' || m === 'sort') return '[SX]';
+  return '';
+}
+
+export function SearchableQuestionSelect({
+  items = [],
+  currentIndex = 0,
+  onSelectIndex,
+  getLabel,
+  placeholder = 'Tìm nhanh theo số, công thức (VD: CH3CHO, Fe3O4, CN-)...',
+  className = '',
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [open]);
+
+  const entries = useMemo(
+    () =>
+      (items || []).map((it, i) => {
+        const badge = getQuestionTypeBadge(it);
+        const title = getLabel
+          ? getLabel(it, i)
+          : `${badge ? `${badge} ` : ''}#${i + 1}${it?.grade ? ` [L${it.grade}]` : ''} ${it?.title || it?.tag || it?.prompt || it?.question || ''}`;
+        const haystack = normalizeChemSearchText(
+          `${i + 1} #${i + 1} ${badge} ${it?.title || ''} ${it?.tag || ''} ${it?.formula || ''} ${it?.question || ''} ${it?.prompt || ''}`,
+        );
+        return { it, i, title, badge, haystack };
+      }),
+    [items, getLabel],
+  );
+
+  const filtered = useMemo(() => {
+    const q = normalizeChemSearchText(query);
+    if (!q) return entries;
+    return entries.filter((e) => e.haystack.includes(q));
+  }, [entries, query]);
+
+  const currentEntry = entries[currentIndex] || entries[0];
+
+  return (
+    <div ref={wrapRef} className={`relative ${className}`} data-testid="searchable-question-select">
+      <button
+        type="button"
+        data-testid="searchable-question-select-trigger"
+        onClick={() => setOpen((v) => !v)}
+        className="min-w-[320px] sm:min-w-[420px] max-w-full bg-white border border-amber-300 hover:border-[#E84A27] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
+      >
+        <span className="truncate">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
+        <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div
+          data-testid="searchable-question-select-menu"
+          className="absolute left-0 z-50 mt-1.5 w-full min-w-[320px] sm:min-w-[440px] bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden"
+        >
+          <div className="p-2 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+            <Search className="w-4 h-4 text-slate-400 shrink-0 ml-1" />
+            <input
+              type="text"
+              autoFocus
+              data-testid="searchable-question-select-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={placeholder}
+              className="w-full bg-transparent text-sm text-[#1B263B] placeholder:text-slate-400 outline-none py-1"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-100">
+            {filtered.length === 0 ? (
+              <div className="py-4 px-3 text-sm text-slate-500 text-center">
+                Không tìm thấy câu hỏi phù hợp.
+              </div>
+            ) : (
+              filtered.map((entry) => {
+                const active = entry.i === currentIndex;
+                return (
+                  <button
+                    key={entry.it?.id || entry.i}
+                    type="button"
+                    onClick={() => {
+                      onSelectIndex?.(entry.i);
+                      setOpen(false);
+                      setQuery('');
+                    }}
+                    className={`w-full text-left py-2.5 px-3 text-sm transition cursor-pointer flex items-start gap-2 ${
+                      active
+                        ? 'bg-orange-50 text-[#E84A27] font-bold'
+                        : 'text-[#1B263B] hover:bg-slate-50 font-medium'
+                    }`}
+                  >
+                    <span className="leading-snug">{entry.title}</span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TeacherPanel({
+  enabled,
+  items,
+  currentIndex,
+  onSelectIndex,
+  currentItem,
+  preserveOpen = true,
+  hide3D = false,
+  hideStepPresentation = false,
+}) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
   const [openRoomGen, setOpenRoomGen] = useState(false);
@@ -117,7 +272,9 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
       remoteReveal?.active &&
       (!remoteReveal.questionId || remoteReveal.questionId === currentItem.id),
   );
-  const showRevealPanel = canControlReveal ? localRevealOpen : isRemoteRevealActive;
+  const show3DBtn = !hide3D && Boolean(matched3DModel);
+  const showStepBtn = !hideStepPresentation && canControlReveal && Boolean(matched3DModel);
+  const showRevealPanel = !hideStepPresentation && (canControlReveal ? localRevealOpen : isRemoteRevealActive);
   const activeRevealStep = canControlReveal ? localRevealStep : (remoteReveal?.step || 1);
 
   const handleOpen3DForQuestion = () => {
@@ -191,24 +348,30 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
   return (
     <div className="space-y-2">
       {/* Thanh 3D / Trình chiếu: 2 nút Secondary đồng nhất */}
-      {matched3DModel && (
+      {(show3DBtn || showStepBtn) && (
         <div
           data-testid="question-chem3d-bar"
           className="bg-white border border-slate-200 rounded-2xl px-3 py-1.5 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
         >
-          <Button
-            variant="secondary"
-            size="sm"
-            data-testid="open-chem3d-inline-btn"
-            onClick={handleOpen3DForQuestion}
-            leftIcon={<Box className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
-            className="max-w-full"
-            title="Mở mô hình 3D xoay 360° hoặc mô phỏng thí nghiệm tương ứng với câu hỏi này"
-          >
-            <span className="truncate">Minh họa 3D: {matched3DModel.title}</span>
-          </Button>
+          {show3DBtn && (
+            <Button
+              variant="secondary"
+              size="sm"
+              data-testid="open-chem3d-inline-btn"
+              onClick={handleOpen3DForQuestion}
+              leftIcon={<Box className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
+              className="max-w-full"
+              title="Mở mô hình 3D xoay 360° hoặc mô phỏng thí nghiệm tương ứng với câu hỏi này"
+            >
+              <span className="truncate">
+              {matched3DModel.id === 'sim_kinetics_collision'
+                ? `Mô phỏng 3D: ${matched3DModel.title}`
+                : `Minh họa 3D: ${matched3DModel.title}`}
+            </span>
+            </Button>
+          )}
 
-          {canControlReveal && (
+          {showStepBtn && (
             <Button
               variant={localRevealOpen ? 'amber' : 'secondary'}
               size="sm"
@@ -271,7 +434,7 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
                 {revealContent.step1Prompt}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
-                <span>Đang ẩn gợi ý &amp; đáp án để gợi mở tư duy bằng Laser và mô hình 3D trực quan.</span>
+                <span>Đang ẩn gợi ý và đáp án để học sinh tự suy nghĩ trước.</span>
                 {matched3DModel && (
                   <button
                     type="button"
@@ -343,17 +506,11 @@ export function TeacherPanel({ enabled, items, currentIndex, onSelectIndex, curr
               <span className="hidden sm:inline-block bg-amber-200/70 text-amber-950 px-2 py-0.5 rounded-lg font-semibold">
                 Lớp {currentItem.grade} · {getChapterLabel(currentItem.grade, currentItem.chapterId)}
               </span>
-              <select
-                value={currentIndex}
-                onChange={(e) => onSelectIndex(Number(e.target.value))}
-                className="bg-white border border-amber-300 text-[#1B263B] text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer max-w-[240px]"
-              >
-                {items.map((it, i) => (
-                  <option key={it.id} value={i}>
-                    #{i + 1} [L{it.grade}] {it.title}
-                  </option>
-                ))}
-              </select>
+              <SearchableQuestionSelect
+                items={items}
+                currentIndex={currentIndex}
+                onSelectIndex={onSelectIndex}
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -711,15 +868,15 @@ export function GameHUD({ label, title, subtitle, selector, timer, score, streak
 
   return (
     <div className="flex flex-col md:flex-row items-stretch gap-2">
-      <div className="flex-1 min-w-0 bg-[#1B263B] text-white rounded-2xl px-3.5 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 shadow-xs">
-        <div className="min-w-0 flex-1">
+      <div className="flex-1 min-w-0 bg-[#1B263B] text-white rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+        <div className="min-w-[180px] flex-1">
           <div className="text-xs text-slate-300 font-semibold truncate">{label}</div>
           <div className="flex items-baseline gap-2 min-w-0">
-            <span className="text-xl font-bold leading-snug truncate">{title}</span>
+            <span className="text-xl font-bold leading-snug">{title}</span>
             {subtitle && <span className="hidden 2xl:inline text-xs text-slate-300 truncate max-w-44">{subtitle}</span>}
           </div>
         </div>
-        {selector && <div className="flex items-center gap-1.5 min-w-0 max-w-full xl:shrink-0 flex-wrap">{selector}</div>}
+        {selector && <div className="flex items-center gap-1.5 min-w-0 max-w-full flex-wrap">{selector}</div>}
       </div>
 
       {showTimer && (

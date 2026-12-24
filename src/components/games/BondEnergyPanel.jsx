@@ -1633,10 +1633,126 @@ export default function BondEnergyPanel({
           style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}
         >
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 font-semibold text-amber-950">
-            (1) <b>E_b(C=C) = 612 &lt; 2 × 346 = 692 kJ/mol</b> vì liên kết π (xen phủ bên) kém bền hơn liên kết σ (xen phủ trục).
+            (1) <b>E<sub>b</sub>(C=C) = 612 &lt; 2 × 346 = 692 kJ/mol</b> vì liên kết π (xen phủ bên) kém bền hơn liên kết σ (xen phủ trục).
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 font-semibold text-emerald-950">
-            (2) <b>N≡N cực bền (945 kJ/mol)</b> nên phân tử N₂ rất trơ về mặt hóa học ở điều kiện thường dù sôi rất thấp ở <b>−196 °C</b>.
+            (2) <b>N≡N cực bền (945 kJ/mol)</b> nên phân tử N<sub>2</sub> rất trơ về mặt hóa học ở điều kiện thường dù sôi rất thấp ở <b>−196 °C</b>.
+          </div>
+        </div>
+      </Card>
+
+      {/* PHẦN 4: ĐỒ THỊ THẾ NĂNG LIÊN KẾT H2 & MỐI LIÊN HỆ ĐỘ DÀI – ĐỘ BỀN */}
+      <Card padding="md" className="space-y-3" data-testid="h2-potential-curve-card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Chip tone="navy">Đồ thị thế năng</Chip>
+            <h4 className="text-sm sm:text-base font-bold text-[#1B263B]">
+              Đồ thị thế năng liên kết H<sub>2</sub> &amp; Quy luật độ dài – độ bền liên kết
+            </h4>
+          </div>
+          <span className="text-xs font-semibold text-slate-600">
+            Liên kết càng ngắn → càng bền
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-7 space-y-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3">
+              <svg viewBox="0 0 470 232" className="w-full h-auto" role="img" aria-label="Đồ thị thế năng liên kết phân tử H2">
+                {/* Đường mốc E = 0 */}
+                <line x1="66" y1="92" x2="442" y2="92" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="4 4" />
+                {/* Trục tung & trục hoành */}
+                <line x1="66" y1="22" x2="66" y2="202" stroke="#1B263B" strokeWidth="2" />
+                <polygon points="66,14 61,24 71,24" fill="#1B263B" />
+                <line x1="66" y1="92" x2="448" y2="92" stroke="#1B263B" strokeWidth="1.8" />
+                <polygon points="456,92 446,87 446,97" fill="#1B263B" />
+
+                {/* Nhãn trục — E(kJ/mol) đặt lệch sang phải mũi tên trục tung; nhãn trục hoành hạ thấp bên phải để đường cong không cắt qua */}
+                <text x="76" y="24" textAnchor="start" fontSize="13" fontWeight="800" fill="#1B263B">E (kJ/mol)</text>
+                <text x="56" y="96" textAnchor="end" fontSize="12.5" fontWeight="700" fill="#475569">0</text>
+                <text x="366" y="128" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1B263B">
+                  Khoảng cách 2 hạt nhân H (pm)
+                </text>
+
+                {/* Đường cong thế năng H2 */}
+                <path
+                  d="M 106 32 C 112 110, 136 176, 168 176 C 206 176, 252 112, 318 98 C 358 93, 402 92.5, 438 92.5"
+                  fill="none"
+                  stroke="#E84A27"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+
+                {/* Đường gióng đáy thế năng */}
+                <line x1="168" y1="92" x2="168" y2="176" stroke="#0284C7" strokeWidth="1.6" strokeDasharray="4 3" />
+                <line x1="66" y1="176" x2="168" y2="176" stroke="#0284C7" strokeWidth="1.6" strokeDasharray="4 3" />
+                <circle cx="168" cy="176" r="5.5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="2" />
+
+                {/* Giá trị r0 và E */}
+                <text x="168" y="82" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#0284C7">
+                  r₀ = 74 pm
+                </text>
+                <text x="58" y="180" textAnchor="end" fontSize="12.5" fontWeight="800" fill="#E84A27">
+                  −432
+                </text>
+
+                {/* Chú thích 3 vùng */}
+                <rect x="130" y="34" width="164" height="26" rx="8" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1" />
+                <text x="212" y="51" textAnchor="middle" fontSize="12" fontWeight="700" fill="#991B1B">
+                  Lực đẩy 2 hạt nhân rất lớn
+                </text>
+
+                <rect x="180" y="184" width="194" height="28" rx="8" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1" />
+                <text x="277" y="202" textAnchor="middle" fontSize="12" fontWeight="700" fill="#065F46">
+                  Đáy bền nhất: E = −432 kJ/mol
+                </text>
+
+                <rect x="312" y="54" width="144" height="26" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
+                <text x="384" y="71" textAnchor="middle" fontSize="12" fontWeight="700" fill="#334155">
+                  2 nguyên tử H tách xa
+                </text>
+              </svg>
+            </div>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[13.5px] text-slate-700 leading-relaxed">
+              Đáy đường cong ứng với độ dài liên kết bền nhất <b>r<sub>0</sub> = 74 pm</b> (năng lượng thấp nhất −432 kJ/mol); khi 2 hạt nhân tiến gần hơn nữa, lực đẩy tĩnh điện giữa hai hạt nhân tăng vọt.
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-2.5">
+            <div className="text-sm font-bold text-[#1B263B]">
+              Bảng đối chiếu độ dài và năng lượng liên kết Carbon – Carbon (chuẩn KNTT):
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-100 text-[#1B263B] text-xs">
+                    <th className="p-2.5 font-extrabold">Liên kết</th>
+                    <th className="p-2.5 font-extrabold">Độ dài (pm)</th>
+                    <th className="p-2.5 font-extrabold">E<sub>b</sub> (kJ/mol)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
+                  <tr>
+                    <td className="p-2.5 font-mono font-black text-[#1B263B]">C–C</td>
+                    <td className="p-2.5 tabular-nums">154 pm</td>
+                    <td className="p-2.5 tabular-nums text-[#E84A27] font-bold">346</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-mono font-black text-[#1B263B]">C=C</td>
+                    <td className="p-2.5 tabular-nums">134 pm</td>
+                    <td className="p-2.5 tabular-nums text-[#E84A27] font-bold">612</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-mono font-black text-[#1B263B]">C≡C</td>
+                    <td className="p-2.5 tabular-nums">120 pm</td>
+                    <td className="p-2.5 tabular-nums text-[#E84A27] font-bold">839</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-950 leading-relaxed">
+              <b>Ghi nhớ:</b> Khi số liên kết giữa hai nguyên tử tăng (đơn → đôi → ba), khoảng cách hạt nhân ngắn lại, độ dài liên kết giảm và năng lượng liên kết tăng mạnh → <b>liên kết càng ngắn thì càng bền</b>.
+            </div>
           </div>
         </div>
       </Card>

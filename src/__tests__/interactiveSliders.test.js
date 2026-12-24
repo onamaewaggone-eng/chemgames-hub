@@ -150,16 +150,16 @@ describe('3 Thanh trượt tương tác (Ch. 2, Ch. 3, Mục 6) & Mini-fix Khung
     fireEvent.click(getByTestId('enthalpy-rxn-caco3_decomp'));
 
     const lockedPill = getByTestId('enthalpy-eb-locked-pill');
-    expect(lockedPill.textContent).toContain('Khóa con đường E_b');
-    expect(lockedPill.textContent).toContain('Δ_fH°₂₉₈');
+    expect(lockedPill.textContent).toContain('Khóa con đường Eb');
+    expect(lockedPill.textContent).toContain('ΔfH°298');
 
     const svgEl = getByTestId('enthalpy-dynamic-svg');
     // Cảnh báo đã tách ra HTML pill bên ngoài <svg> (không nằm trong <rect> cố định bên trong SVG)
     expect(svgEl.contains(lockedPill)).toBe(false);
-    expect(svgEl.textContent).not.toContain('Khóa con đường E_b');
+    expect(svgEl.textContent).not.toContain('Khóa con đường Eb');
 
-    // Khi chuyển sang tab Con đường 2 (E_b) trên CaCO₃(s) → hiện dòng ghi chú mờ giữa 2 đường nét đứt
-    fireEvent.click(getByTestId('enthalpy-path-eb'));
-    expect(getByTestId('enthalpy-eb-locked-svg-note').textContent).toContain('Không áp dụng E_b (có chất rắn s)');
+    // Tab 2 (Eb) tự động bị khóa (disabled) trên CaCO₃(s) và vẫn giữ giản đồ bậc thang Tab 1
+    expect(getByTestId('enthalpy-path-eb').disabled).toBe(true);
+    expect(getByTestId('enthalpy-method-eb').disabled).toBe(true);
   });
 });

@@ -532,11 +532,11 @@ export default function RedoxFourStepPanel({
           {step3Ok && <span className="text-xs font-bold text-emerald-700">✓ Đã đạt</span>}
         </div>
 
-        <div className="space-y-2.5 text-xs">
+        <div className="space-y-2.5 text-sm sm:text-base">
           {/* Quá trình oxi hóa */}
-          <div className="rounded-xl bg-orange-50/60 border border-orange-200 p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded-lg bg-[#E84A27] text-white font-bold">QT Oxi hóa</span>
+          <div className="rounded-xl bg-orange-50/60 border border-orange-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="px-2.5 py-1 rounded-lg bg-[#E84A27] text-white text-xs sm:text-sm font-bold">QT Oxi hóa</span>
               <OxOverElement
                 count={item.step3HalfReactions.oxidationProcess.beforeCount}
                 element={item.step3HalfReactions.oxidationProcess.element}
@@ -559,11 +559,11 @@ export default function RedoxFourStepPanel({
                 value={oxEAns}
                 onChange={(e) => { setOxEAns(e.target.value); setStep3Ok(false); setStep3Msg(null); }}
                 placeholder="?"
-                className="w-12 text-center rounded-lg border border-slate-300 bg-white py-1 font-mono font-bold text-[#1B263B]"
+                className="w-12 h-9 text-center rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold text-[#1B263B]"
               />
               <span className="font-mono font-bold text-[#1B263B]">e</span>
             </div>
-            <label className="flex items-center gap-1.5 font-bold text-[#1B263B]">
+            <label className="flex items-center gap-1.5 text-sm font-bold text-[#1B263B]">
               <span>× Hệ số:</span>
               <input
                 type="number"
@@ -573,15 +573,15 @@ export default function RedoxFourStepPanel({
                 value={oxMultAns}
                 onChange={(e) => { setOxMultAns(e.target.value); setStep3Ok(false); setStep3Msg(null); }}
                 placeholder="?"
-                className="w-12 text-center rounded-lg border border-orange-300 bg-white py-1 font-mono font-bold text-[#E84A27]"
+                className="w-12 h-9 text-center rounded-xl border border-orange-300 bg-white text-sm font-mono font-bold text-[#E84A27]"
               />
             </label>
           </div>
 
           {/* Quá trình khử */}
-          <div className="rounded-xl bg-blue-50/60 border border-blue-200 p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-white font-bold">QT Khử</span>
+          <div className="rounded-xl bg-blue-50/60 border border-blue-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-white text-xs sm:text-sm font-bold">QT Khử</span>
               <OxOverElement
                 count={item.step3HalfReactions.reductionProcess.beforeCount}
                 element={item.step3HalfReactions.reductionProcess.element}
@@ -597,7 +597,7 @@ export default function RedoxFourStepPanel({
                 value={redEAns}
                 onChange={(e) => { setRedEAns(e.target.value); setStep3Ok(false); setStep3Msg(null); }}
                 placeholder="?"
-                className="w-12 text-center rounded-lg border border-slate-300 bg-white py-1 font-mono font-bold text-[#1B263B]"
+                className="w-12 h-9 text-center rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold text-[#1B263B]"
               />
               <span className="font-mono font-bold text-[#1B263B]">e</span>
               <span className="font-mono font-bold text-slate-600">→</span>
@@ -608,7 +608,7 @@ export default function RedoxFourStepPanel({
                 ox={item.step3HalfReactions.reductionProcess.toOx}
               />
             </div>
-            <label className="flex items-center gap-1.5 font-bold text-[#1B263B]">
+            <label className="flex items-center gap-1.5 text-sm font-bold text-[#1B263B]">
               <span>× Hệ số:</span>
               <input
                 type="number"
@@ -618,7 +618,7 @@ export default function RedoxFourStepPanel({
                 value={redMultAns}
                 onChange={(e) => { setRedMultAns(e.target.value); setStep3Ok(false); setStep3Msg(null); }}
                 placeholder="?"
-                className="w-12 text-center rounded-lg border border-blue-300 bg-white py-1 font-mono font-bold text-[#1B263B]"
+                className="w-12 h-9 text-center rounded-xl border border-blue-300 bg-white text-sm font-mono font-bold text-[#1B263B]"
               />
             </label>
           </div>

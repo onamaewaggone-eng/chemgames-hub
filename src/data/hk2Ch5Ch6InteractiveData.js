@@ -63,7 +63,7 @@ export const ENTHALPY_REACTIONS = [
       { id: 'eb_p1', label: 'C=O (trong CO₂)', count: 2, val: 799 },
       { id: 'eb_p2', label: 'O–H (trong 2H₂O)', count: 4, val: 464 },
     ],
-    note: 'Đốt cháy khí thiên nhiên (CH₄) giải phóng lượng nhiệt rất lớn (Δ_rH°₂₉₈ ≈ −802 kJ), dùng làm nhiên liệu đun nấu và phát điện.',
+    note: 'Đốt cháy khí thiên nhiên (CH₄) giải phóng lượng nhiệt rất lớn (ΔrH°₂₉₈ ≈ −802,5 kJ với hơi nước hoặc −890,5 kJ với nước lỏng), dùng làm nhiên liệu đun nấu và phát điện.',
   },
   {
     id: 'hcl_synth',
@@ -84,12 +84,12 @@ export const ENTHALPY_REACTIONS = [
     ],
     reactantEb: [
       { id: 'eb_r1', label: 'H–H (trong H₂)', count: 1, val: 436 },
-      { id: 'eb_r2', label: 'Cl–Cl (trong Cl₂)', count: 1, val: 242 },
+      { id: 'eb_r2', label: 'Cl–Cl (trong Cl₂)', count: 1, val: 243 },
     ],
     productEb: [
-      { id: 'eb_p1', label: 'H–Cl (trong 2HCl)', count: 2, val: 431 },
+      { id: 'eb_p1', label: 'H–Cl (trong 2HCl)', count: 2, val: 432 },
     ],
-    note: 'Cả H₂(g) và Cl₂(g) đều là đơn chất bền (Δ_fH°₂₉₈ = 0). Năng lượng tỏa ra khi tạo 2 liên kết H–Cl lớn hơn năng lượng phá vỡ H–H và Cl–Cl nên Δ_rH°₂₉₈ < 0.',
+    note: 'Cả H₂(g) và Cl₂(g) đều là đơn chất bền (ΔfH°₂₉₈ = 0). Năng lượng tỏa ra khi tạo 2 liên kết H–Cl (864 kJ) lớn hơn năng lượng phá vỡ H–H và Cl–Cl (679 kJ) nên ΔrH°₂₉₈ = −185 kJ < 0.',
   },
   {
     id: 'caco3_decomp',
@@ -98,10 +98,10 @@ export const ENTHALPY_REACTIONS = [
     equation: 'CaCO₃(s) → CaO(s) + CO₂(g)',
     reactantsFormula: 'CaCO₃(s)',
     productsFormula: 'CaO(s) + CO₂(g)',
-    freeAtomsLabel: 'Không áp dụng E_b cho tinh thể rắn (s)',
+    freeAtomsLabel: 'Không áp dụng Eb cho tinh thể rắn (s)',
     hasNonGas: true,
     nonGasWarning:
-      'Có chất rắn (s) nên chỉ dùng Δ_fH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết E_b!',
+      'Có chất rắn (s) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb!',
     reactantDfH: [
       { id: 'r1', label: 'CaCO₃(s)', coeff: 1, val: -1206.9 },
     ],
@@ -111,7 +111,7 @@ export const ENTHALPY_REACTIONS = [
     ],
     reactantEb: [],
     productEb: [],
-    note: 'Nung đá vôi cần cung cấp nhiệt liên tục (Δ_rH°₂₉₈ = +178,3 kJ > 0). Vì CaCO₃(s) và CaO(s) là chất rắn tinh thể ion nên tuyệt đối không áp dụng công thức E_b.',
+    note: 'Nung đá vôi cần cung cấp nhiệt liên tục (ΔrH°₂₉₈ = +178,3 kJ > 0). Vì CaCO₃(s) và CaO(s) là chất rắn tinh thể ion nên tuyệt đối không áp dụng công thức Eb.',
   },
   {
     id: 'no_synth',
@@ -137,9 +137,33 @@ export const ENTHALPY_REACTIONS = [
     productEb: [
       { id: 'eb_p1', label: 'N=O (trong 2NO)', count: 2, val: 631 },
     ],
-    note: 'Liên kết ba N≡N rất bền (945 kJ/mol) nên cần thu nhiều năng lượng mới phá vỡ được; phản ứng thu nhiệt mạnh (Δ_rH°₂₉₈ > 0), chỉ xảy ra khi có tia sét hoặc nhiệt độ rất cao (~3000 °C).',
+    note: 'Liên kết ba N≡N rất bền (945 kJ/mol) nên cần thu nhiều năng lượng mới phá vỡ được; phản ứng thu nhiệt mạnh (ΔrH°₂₉₈ > 0), chỉ xảy ra khi có tia sét hoặc nhiệt độ rất cao (~3000 °C).',
   },
 ];
+
+/**
+ * Tạo biến thể trạng thái nước (g) hoặc (l) cho phản ứng Đốt cháy CH₄.
+ * Khi chọn 'l' (2H₂O(l)): ΔfH°(H₂O(l)) = −285,8 kJ/mol, ΔrH° = −890,5 kJ và tự động khóa con đường Eb (có chất lỏng).
+ */
+export function buildCh4WaterVariant(baseReaction, waterState = 'g') {
+  if (!baseReaction || baseReaction.id !== 'ch4_combust' || waterState !== 'l') {
+    return baseReaction;
+  }
+  return {
+    ...baseReaction,
+    waterState: 'l',
+    equation: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)',
+    productsFormula: 'CO₂(g) + 2H₂O(l)',
+    hasNonGas: true,
+    nonGasWarning:
+      'Có chất lỏng H₂O(l) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb!',
+    productDfH: [
+      { id: 'p1', label: 'CO₂(g)', coeff: 1, val: -393.5 },
+      { id: 'p2', label: 'H₂O(l)', coeff: 2, val: -285.8 },
+    ],
+    note: 'Khi nước sinh ra ở thể lỏng H₂O(l) (ΔfH° = −285,8 kJ/mol), lượng nhiệt tỏa ra lớn hơn (ΔrH°₂₉₈ = −890,5 kJ) và không áp dụng được công thức Eb vì có chất lỏng (l).',
+  };
+}
 
 /**
  * Tính biến thiên enthalpy chuẩn Δ_rH°₂₉₈ cho một phản ứng theo 1 trong 2 phương pháp:
@@ -157,7 +181,7 @@ export function computeReactionEnthalpy(reaction, method = 'dfh') {
       method: 'eb',
       warning:
         reaction.nonGasWarning ||
-        'Có chất rắn (s) hoặc lỏng (l) nên chỉ dùng Δ_fH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết E_b!',
+        'Có chất rắn (s) hoặc lỏng (l) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb!',
       sumBefore: null,
       sumAfter: null,
       deltaH: null,
@@ -214,7 +238,9 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
       ok: false,
       blockedByNonGas: true,
       expected,
-      msg: 'Bẫy điều kiện thể khí! Phản ứng có chất rắn (s) nên KHÔNG được áp dụng công thức E_b — hãy chuyển sang tính theo Δ_fH°₂₉₈.',
+      msg:
+        expected.warning ||
+        'Bẫy điều kiện thể khí! Phản ứng có chất rắn (s) hoặc lỏng (l) nên KHÔNG được áp dụng công thức Eb — hãy chuyển sang tính theo ΔfH°₂₉₈.',
     };
   }
 
@@ -233,7 +259,7 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
       ok: false,
       incomplete: true,
       expected,
-      msg: 'Hãy điền đủ 3 ô số (Σ Trước, Σ Sau, Δ_rH°₂₉₈) và chọn Tỏa nhiệt hoặc Thu nhiệt trước khi kiểm tra.',
+      msg: 'Hãy điền đủ 3 ô số (Σ Trước, Σ Sau, ΔrH°₂₉₈) và chọn Tỏa nhiệt hoặc Thu nhiệt trước khi kiểm tra.',
     };
   }
 
@@ -246,8 +272,8 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
   if (beforeOk && afterOk && deltaOk && typeOk) {
     const formulaLabel =
       method === 'dfh'
-        ? 'Δ_rH°₂₉₈ = ΣΔ_fH°(Sau) − ΣΔ_fH°(Trước)'
-        : 'Δ_rH°₂₉₈ = ΣE_b(Trước) − ΣE_b(Sau)';
+        ? 'ΔrH°₂₉₈ = ΣΔfH°(Sau) − ΣΔfH°(Trước)'
+        : 'ΔrH°₂₉₈ = ΣEb(Trước) − ΣEb(Sau)';
     return {
       ok: true,
       expected,
@@ -262,8 +288,8 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
   if (isOppositeSign) {
     const detail =
       method === 'dfh'
-        ? 'Với Δ_fH°₂₉₈ phải lấy (Sản phẩm − Chất đầu = Sau − Trước), bạn đang trừ ngược thành (Trước − Sau)!'
-        : 'Với năng lượng liên kết E_b phải lấy (Chất đầu − Sản phẩm = Trước − Sau), bạn đang trừ ngược thành (Sau − Trước)!';
+        ? 'Với ΔfH°₂₉₈ phải lấy (Sản phẩm − Chất đầu = Sau − Trước), bạn đang trừ ngược thành (Trước − Sau)!'
+        : 'Với năng lượng liên kết Eb phải lấy (Chất đầu − Sản phẩm = Trước − Sau), bạn đang trừ ngược thành (Sau − Trước)!';
     return {
       ok: false,
       oppositeSignTrap: true,
@@ -280,13 +306,13 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
     wrongParts.push(`Σ Sau đúng là ${formatChemNumber(expected.sumAfter, 1)} kJ`);
   }
   if (!deltaOk) {
-    wrongParts.push(`Δ_rH°₂₉₈ đúng là ${formatChemNumber(expected.deltaH, 1, true)} kJ`);
+    wrongParts.push(`ΔrH°₂₉₈ đúng là ${formatChemNumber(expected.deltaH, 1, true)} kJ`);
   }
   if (!typeOk) {
     wrongParts.push(
       expected.thermalType === 'exo'
-        ? 'Δ_rH°₂₉₈ < 0 là phản ứng Tỏa nhiệt'
-        : 'Δ_rH°₂₉₈ > 0 là phản ứng Thu nhiệt',
+        ? 'ΔrH°₂₉₈ < 0 là phản ứng Tỏa nhiệt'
+        : 'ΔrH°₂₉₈ > 0 là phản ứng Thu nhiệt',
     );
   }
 

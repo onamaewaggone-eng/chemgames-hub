@@ -3,6 +3,27 @@
 // Quy ước số oxi hóa: DẤU TRƯỚC, SỐ SAU (+1, +2, +5, -2, 0). Điện tích ion: SỐ TRƯỚC, DẤU SAU (2+, 3+, -).
 // Tách biệt hoàn toàn dữ liệu Hóa học thuần túy với CSS/Theme.
 
+import {
+  SYMBOLIC_EQUATIONS,
+  DATA_BALANCE_SYMBOLIC,
+  SYMBOLIC_SUB_FILTERS,
+} from './symbolicBalanceData';
+export { SYMBOLIC_EQUATIONS, DATA_BALANCE_SYMBOLIC, SYMBOLIC_SUB_FILTERS };
+
+export const DIFFICULTY_LEVEL_META = {
+  basic: { id: 'basic', label: 'Cơ bản', badgeCls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  medium: { id: 'medium', label: 'Trung bình', badgeCls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  hard: { id: 'hard', label: 'Nâng cao', badgeCls: 'bg-rose-50 text-rose-800 border-rose-200' },
+};
+
+function inferLevelTag(item) {
+  if (item.levelTag && DIFFICULTY_LEVEL_META[item.levelTag]) return item.levelTag;
+  const d = Number(item.difficulty) || 2;
+  if (d <= 2) return 'basic';
+  if (d === 3) return 'medium';
+  return 'hard';
+}
+
 export const BALANCE_GRADE_PILLS = [
   { id: 'all', label: 'Tất cả' },
   { id: '8', label: 'Lớp 8' },
@@ -16,6 +37,7 @@ export const BALANCE_TYPE_PILLS = [
   { id: 'all', label: 'Tất cả dạng' },
   { id: 'normal', label: 'Phản ứng thường' },
   { id: 'redox', label: 'Oxi hóa – khử' },
+  { id: 'symbolic', label: 'Ẩn x, y, n' },
 ];
 
 // Kiểm tra định dạng số oxi hóa chuẩn GDPT 2018: '0' hoặc '+n'/'-n' (kể cả phân số như '+8/3')
@@ -82,7 +104,167 @@ function inferBalanceDifficulty(item) {
   return 4;
 }
 
-const normalizeBalanceList = (arr) => arr.map((it) => ({ ...it, difficulty: inferBalanceDifficulty(it) }));
+// Bảng thứ tự sư phạm dễ → khó & phân tầng độ khó chuẩn cho Lớp 10 (23 câu: 8 Cơ bản · 8 Vận dụng · 7 Nâng cao)
+const GRADE10_ORDER_AND_DIFF = {
+  bal_10_1:  { order10: 1,  difficulty: 2 }, // NH₃ + O₂
+  bal_10_8:  { order10: 2,  difficulty: 2 }, // MnO₂ + HCl
+  bal_10_3:  { order10: 3,  difficulty: 2 }, // Cu + HNO₃
+  bal_10_9:  { order10: 4,  difficulty: 2 }, // Cl₂ + NaOH
+  bal_10_19: { order10: 5,  difficulty: 2 }, // FeO + HNO₃
+  bal_10_11: { order10: 6,  difficulty: 2 }, // SO₂ + Br₂ + H₂O
+  bal_10_13: { order10: 7,  difficulty: 2 }, // HF + SiO₂ (thường)
+  bal_10_14: { order10: 8,  difficulty: 2 }, // AgNO₃ + BaCl₂ (thường)
+  bal_10_18: { order10: 9,  difficulty: 3 }, // P + HNO₃ + H₂O
+  bal_10_10: { order10: 10, difficulty: 3 }, // Cl₂ + KOH (100 °C)
+  bal_10_12: { order10: 11, difficulty: 3 }, // Mg + H₂SO₄ đặc
+  bal_10_4:  { order10: 12, difficulty: 3 }, // KMnO₄ + HCl
+  bal_10_5:  { order10: 13, difficulty: 3 }, // Zn + HNO₃ -> N₂O
+  bal_10_7:  { order10: 14, difficulty: 3 }, // K₂Cr₂O₇ + HCl
+  bal_10_21: { order10: 15, difficulty: 3 }, // KMnO₄ + H₂O₂ + H₂SO₄
+  bal_10_22: { order10: 16, difficulty: 3 }, // SO₂ + KMnO₄ + H₂O
+  bal_10_6:  { order10: 17, difficulty: 4 }, // Mg + HNO₃ -> NH₄NO₃
+  bal_10_20: { order10: 18, difficulty: 4 }, // FeSO₄ + KMnO₄ + H₂SO₄
+  bal_10_17: { order10: 19, difficulty: 4 }, // NaN₃ -> Na + N₂
+  bal_10_2:  { order10: 20, difficulty: 5 }, // FeS₂ + O₂
+  bal_10_23: { order10: 21, difficulty: 5 }, // Fe₃O₄ + HNO₃
+  bal_10_16: { order10: 22, difficulty: 5 }, // KO₂ + CO₂
+  bal_10_15: { order10: 23, difficulty: 5 }, // C₂H₅OH + K₂Cr₂O₇ + H₂SO₄
+};
+
+export const REDOX_CATEGORY_META = {
+  basic_sub: {
+    id: 'basic_sub',
+    shortLabel: 'Dạng 1 · Cơ bản / Chỉ số chân',
+    badgeCls: 'bg-sky-50 text-sky-800 border-sky-200',
+  },
+  dual_role: {
+    id: 'dual_role',
+    shortLabel: 'Dạng 2 · Oxi hóa / Khử kiêm môi trường',
+    badgeCls: 'bg-amber-50 text-amber-900 border-amber-300',
+  },
+  separate_env: {
+    id: 'separate_env',
+    shortLabel: 'Dạng 3 · Môi trường riêng biệt',
+    badgeCls: 'bg-teal-50 text-teal-800 border-teal-200',
+  },
+  disproportionation: {
+    id: 'disproportionation',
+    shortLabel: 'Dạng 4 · Tự oxi hóa – tự khử',
+    badgeCls: 'bg-purple-50 text-purple-800 border-purple-200',
+  },
+  intramolecular: {
+    id: 'intramolecular',
+    shortLabel: 'Dạng 5 · Nội oxi hóa – khử & Nâng cao',
+    badgeCls: 'bg-rose-50 text-rose-800 border-rose-200',
+  },
+  symbolic: {
+    id: 'symbolic',
+    shortLabel: 'Dạng 6 · Cân bằng ẩn x, y, n',
+    badgeCls: 'bg-fuchsia-50 text-fuchsia-900 border-fuchsia-300',
+  },
+};
+
+// Khóa chuẩn hóa chống trùng lặp PTHH (bất kể thứ tự chất tham gia / sản phẩm)
+export function getEquationCanonicalKey(eq) {
+  const left = (eq?.reactants || []).map((r) => String(r?.f || '').trim()).sort().join('+');
+  const right = (eq?.products || []).map((p) => String(p?.f || '').trim()).sort().join('+');
+  return `${left}->${right}`;
+}
+
+function inferRedoxCategory(item) {
+  if (!item?.isRedox || !item?.redoxData) return null;
+  if (item.redoxCategory && REDOX_CATEGORY_META[item.redoxCategory]) return item.redoxCategory;
+  const rd = item.redoxData;
+  if (rd.acidRole) return 'dual_role';
+  if (rd.reductant && rd.oxidant && rd.reductant === rd.oxidant) {
+    // Nếu chỉ có 1 chất tham gia phản ứng phân hủy hoặc nhiều nguyên tố cùng đổi -> nội oxi hóa - khử
+    if ((item.reactants || []).length === 1 && !/KClO₃.*KClO₄/.test(item.title || '')) {
+      return 'intramolecular';
+    }
+    return 'disproportionation';
+  }
+  const hasMutedReactant = (item.reactants || []).some((_, idx) => {
+    const toks = rd.tokens?.[`r${idx}`];
+    return Array.isArray(toks) && toks.every((t) => t.muted);
+  });
+  if (hasMutedReactant) return 'separate_env';
+  if (
+    String(rd.oxidation?.leftExpr || '').includes('/') ||
+    String(rd.reduction?.leftExpr || '').includes('/') ||
+    String(rd.oxidation?.leftExpr || '').includes('+') ||
+    String(rd.reduction?.leftExpr || '').includes('+') ||
+    /FeS₂|KO₂|KNO₃ \+ S \+ C|NH₄ClO₄|CrO₃/.test(item.title || '')
+  ) {
+    return 'intramolecular';
+  }
+  return 'basic_sub';
+}
+
+function buildEnvironmentNote(item) {
+  if (!item?.isRedox || !item?.redoxData) return '';
+  if (item.environmentNote) return item.environmentNote;
+  const rd = item.redoxData;
+  const parts = [];
+  if (rd.reductant && rd.oxidant) {
+    if (rd.reductant === rd.oxidant) {
+      parts.push(`Chất vừa khử vừa oxi hóa: ${rd.reductant}`);
+    } else {
+      parts.push(`Chất khử: ${rd.reductant} · Chất oxi hóa: ${rd.oxidant}`);
+    }
+  }
+  if (rd.acidRole) {
+    const ar = rd.acidRole;
+    parts.push(
+      `Tách 2 vai trò của ${ar.total} ${ar.acidLabel}: ${ar.oxQty} phân tử tham gia cho/nhận e (${ar.oxTarget}) + ${ar.envQty} phân tử làm chất môi trường (${ar.envTarget}).`,
+    );
+  } else {
+    const envReactants = (item.reactants || [])
+      .filter((_, idx) => {
+        const toks = rd.tokens?.[`r${idx}`];
+        return Array.isArray(toks) && toks.every((t) => t.muted);
+      })
+      .map((r) => r.f);
+    if (envReactants.length > 0) {
+      const onlyWater = envReactants.length === 1 && envReactants[0] === 'H₂O';
+      parts.push(
+        onlyWater
+          ? 'Chất môi trường: H₂O (không thay đổi số oxi hóa, cân bằng sau cùng theo H và O).'
+          : `Chất môi trường: ${envReactants.join(', ')} (không thay đổi số oxi hóa, cân bằng sau cùng cùng với H₂O).`,
+      );
+      if (rd.roleSummary) parts.push(rd.roleSummary);
+    } else if (rd.roleSummary) {
+      parts.push(rd.roleSummary);
+    } else if ((item.reactants || []).some((r) => r.f === 'H₂O')) {
+      parts.push('H₂O vừa tham gia quá trình điện phân (cho/nhận e) vừa là môi trường dung dịch tạo ion OH⁻ hoặc H⁺.');
+    } else {
+      parts.push('Không có chất môi trường riêng biệt (chỉ cân bằng hệ số theo bảo toàn electron và nguyên tử).');
+    }
+  }
+  return parts.join(' — ');
+}
+
+const normalizeBalanceList = (arr) =>
+  arr
+    .map((it) => {
+      const g10 = GRADE10_ORDER_AND_DIFF[it.id];
+      const base = g10
+        ? { ...it, difficulty: g10.difficulty, order10: g10.order10 }
+        : { ...it, difficulty: inferBalanceDifficulty(it) };
+      const levelTag = inferLevelTag(base);
+      if (!base.isRedox) return { ...base, levelTag };
+      return {
+        ...base,
+        levelTag,
+        redoxCategory: inferRedoxCategory(base),
+        environmentNote: buildEnvironmentNote(base),
+      };
+    })
+    .sort((a, b) => {
+      if (a.grade === 10 && b.grade === 10 && a.order10 && b.order10) {
+        return a.order10 - b.order10;
+      }
+      return 0;
+    });
 
 // ============================================================================
 // LỚP 8 (6 PT — Chương II: Oxide, Acid, Base, Muối — Phản ứng thường)
@@ -904,6 +1086,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       reductant: 'Cl₂',
       oxidant: 'Cl₂',
       roleOptions: ['Cl₂', 'KOH'],
+      roleSummary: 'Cl₂ tự oxi hóa – khử theo tỉ lệ chất khử : chất oxi hóa = 1 : 5 (1 nguyên tử Cl lên +5 trong KClO₃ làm chất khử; 5 nguyên tử Cl xuống −1 trong 5KCl làm chất oxi hóa).',
       tokens: {
         r0: [{ text: 'Cl', el: 'Cl', expectedOx: '0' }, { text: '₂' }],
         r1: [{ text: 'KOH', muted: true }],
@@ -934,7 +1117,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Tổng Cl = 6 → đặt 3 Cl₂; tổng K = 6 → đặt 6 KOH và 3 H₂O.',
     ],
     coreExplanation: 'Khi đun nóng (~100 °C), Cl₂ tự oxi hóa – khử trong kiềm tạo muối chlorate (KClO₃, Cl = +5) bền nhiệt; tỉ lệ nguyên tử Cl bị oxi hóa (lên +5) : bị khử (về -1) là 1 : 5 (hay 5 Cl nhận 1e : 1 Cl nhường 5e).',
-    misconception: 'Quên xét số nguyên tử bị oxi hóa và bị khử khác nhau khi viết 3Cl₂ + 6KOH → 5KCl + KClO₃ + 3H₂O (tỉ lệ 5 : 1).',
+    misconception: 'Đảo ngược tỉ lệ tự oxi hóa – khử trong 3Cl₂ + 6KOH → 5KCl + KClO₃ + 3H₂O (đúng phải là tỉ lệ chất khử : chất oxi hóa = 1 : 5 — 1 Cl lên +5, 5 Cl xuống −1).',
   },
   {
     id: 'bal_10_11',
@@ -1156,6 +1339,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       reductant: 'KO₂',
       oxidant: 'KO₂',
       roleOptions: ['KO₂', 'CO₂'],
+      roleSummary: 'KO₂ tự oxi hóa – khử (O có số oxh −1/2): 3 mol KO₂ (nhường e) làm chất khử tạo 3 O₂⁰, 1 mol KO₂ (nhận e) làm chất oxi hóa đi vào 2 K₂CO₃ (O⁻²); CO₂ không đổi số oxh.',
       tokens: {
         r0: [{ text: 'K' }, { text: 'O', el: 'O', expectedOx: '-1/2' }, { text: '₂' }],
         r1: [{ text: 'CO₂', muted: true }],
@@ -1527,6 +1711,1826 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Tổng S bên trái = 5, bên phải đã có 1 (K₂SO₄) + 2 (MnSO₄) = 3 ⇒ còn lại 2 H₂SO₄ và 2 H₂O.',
     ],
     coreExplanation: 'Khí SO₂ làm mất màu dung dịch thuốc tím (KMnO₄) ngay ở nhiệt độ thường tạo hỗn hợp muối sulfate không màu và acid H₂SO₄.',
+  },
+  {
+    id: 'bal_10_23',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    lesson: 'k10_b15',
+    isRedox: true,
+    title: 'Fe₃O₄ + HNO₃ → Fe(NO₃)₃ + NO + H₂O',
+    reactants: [{ f: 'Fe₃O₄', a: { Fe: 3, O: 4 } }, { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } }],
+    products: [{ f: 'Fe(NO₃)₃', a: { Fe: 1, N: 3, O: 9 } }, { f: 'NO', a: { N: 1, O: 1 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+    answerCoeffs: [3, 28, 9, 1, 14],
+    redoxData: {
+      reductant: 'Fe₃O₄',
+      oxidant: 'HNO₃',
+      roleOptions: ['Fe₃O₄', 'HNO₃'],
+      tokens: {
+        r0: [{ text: 'Fe', el: 'Fe', expectedOx: '+8/3', hintBadge: '+8/3' }, { text: '₃O₄' }],
+        r1: [{ text: 'H' }, { text: 'N', el: 'N', expectedOx: '+5' }, { text: 'O₃' }],
+        p0: [{ text: 'Fe', el: 'Fe', expectedOx: '+3' }, { text: '(NO₃)₃', envNote: 'N⁺⁵ môi trường' }],
+        p1: [{ text: 'N', el: 'N', expectedOx: '+2' }, { text: 'O' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'Fe₃⁺⁸/³',
+        rightExpr: '3Fe⁺³',
+        eCount: 1,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 3 },
+          { side: 'p', index: 0, coeff: 9 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'N⁺⁵',
+        rightExpr: 'N⁺²',
+        eCount: 3,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 1 }],
+      },
+      acidRole: {
+        total: 28,
+        acidLabel: 'HNO₃',
+        oxQty: 1,
+        oxTarget: '1 NO (chất oxi hóa)',
+        envQty: 27,
+        envTarget: '9 Fe(NO₃)₃ (tạo muối — môi trường)',
+      },
+    },
+    stepByStepHint: [
+      'Trong Fe₃O₄ số oxi hóa trung bình của Fe là +8/3: Fe₃⁺⁸/³ → 3Fe⁺³ + 1e (×3); N⁺⁵ + 3e → N⁺² (×1).',
+      'Đặt 3 Fe₃O₄ (tạo 9 Fe(NO₃)₃) và 1 NO → tổng N = 27 + 1 = 28 → 28 HNO₃ (1 oxi hóa, 27 môi trường) và 14 H₂O.',
+    ],
+    coreExplanation: 'Mỗi phân tử Fe₃O₄ (FeO·Fe₂O₃) có số oxi hóa trung bình của Fe là +8/3 (nhường 1e lên 3Fe⁺³). Trong 28 HNO₃ phản ứng, 1 phân tử đóng vai trò chất oxi hóa tạo NO và 27 phân tử làm môi trường tạo muối Fe(NO₃)₃.',
+    misconception: 'Nhầm Fe₃O₄ nhường 3e hoặc quên đếm 27 gốc NO₃⁻ trong 9 Fe(NO₃)₃ làm sai hệ số HNO₃.',
+  },
+  {
+    id: 'bal_10_24',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    isRedox: true,
+    title: 'KNO₃ + S + C → K₂S + N₂ + CO₂ (Phản ứng nổ thuốc súng đen)',
+    reactants: [
+      { f: 'KNO₃', a: { K: 1, N: 1, O: 3 } },
+      { f: 'S', a: { S: 1 } },
+      { f: 'C', a: { C: 1 } },
+    ],
+    products: [
+      { f: 'K₂S', a: { K: 2, S: 1 } },
+      { f: 'N₂', a: { N: 2 } },
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+    ],
+    answerCoeffs: [2, 1, 3, 1, 1, 3],
+    redoxData: {
+      reductant: 'C',
+      oxidant: 'KNO₃, S',
+      roleOptions: ['C', 'KNO₃, S', 'K₂S'],
+      tokens: {
+        r0: [{ text: 'K' }, { text: 'N', el: 'N', expectedOx: '+5' }, { text: 'O₃' }],
+        r1: [{ text: 'S', el: 'S', expectedOx: '0' }],
+        r2: [{ text: 'C', el: 'C', expectedOx: '0' }],
+        p0: [{ text: 'K₂' }, { text: 'S', el: 'S', expectedOx: '-2' }],
+        p1: [{ text: 'N', el: 'N', expectedOx: '0' }, { text: '₂' }],
+        p2: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+      },
+      oxidation: {
+        leftExpr: 'C⁰',
+        rightExpr: 'C⁺⁴',
+        eCount: 4,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 2, coeff: 3 },
+          { side: 'p', index: 2, coeff: 3 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2N⁺⁵ + S⁰',
+        rightExpr: 'N₂⁰ + S⁻²',
+        eCount: 12,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'r', index: 1, coeff: 1 },
+          { side: 'p', index: 0, coeff: 1 },
+          { side: 'p', index: 1, coeff: 1 },
+        ],
+      },
+    },
+    stepByStepHint: [
+      'Có 2 chất oxi hóa là KNO₃ (N⁺⁵ → N⁰) và S (S⁰ → S⁻²), cùng 1 chất khử là C (C⁰ → C⁺⁴).',
+      'Gộp quá trình khử theo tỉ lệ K : S = 2 : 1 trong K₂S: (2N⁺⁵ + S⁰) + 12e → N₂⁰ + S⁻²; còn C⁰ → C⁺⁴ + 4e (nhân 3) ⇒ 2KNO₃ + S + 3C → K₂S + N₂ + 3CO₂.',
+    ],
+    coreExplanation: 'Phản ứng nổ thuốc súng đen có đồng thời 2 chất oxi hóa (KNO₃ và S) và 1 chất khử (C), tỏa nhiệt rất lớn và sinh nhiều khí N₂, CO₂ gây áp suất lớn.',
+    misconception: 'Quên lưu huỳnh (S⁰ → S⁻²) cũng là chất oxi hóa nên chỉ cân bằng N và C làm sai hệ số.',
+  },
+  {
+    id: 'bal_10_25',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    isRedox: true,
+    title: 'NH₄ClO₄ → N₂ + Cl₂ + O₂ + H₂O (Nhiên liệu rắn tàu con thoi)',
+    reactants: [{ f: 'NH₄ClO₄', a: { N: 1, H: 4, Cl: 1, O: 4 } }],
+    products: [
+      { f: 'N₂', a: { N: 2 } },
+      { f: 'Cl₂', a: { Cl: 2 } },
+      { f: 'O₂', a: { O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [2, 1, 1, 2, 4],
+    redoxData: {
+      reductant: 'NH₄ClO₄',
+      oxidant: 'NH₄ClO₄',
+      roleOptions: ['NH₄ClO₄', 'O₂'],
+      tokens: {
+        r0: [
+          { text: 'N', el: 'N', expectedOx: '-3' },
+          { text: 'H₄' },
+          { text: 'Cl', el: 'Cl', expectedOx: '+7' },
+          { text: 'O', el: 'O', expectedOx: '-2' },
+          { text: '₄' },
+        ],
+        p0: [{ text: 'N', el: 'N', expectedOx: '0' }, { text: '₂' }],
+        p1: [{ text: 'Cl', el: 'Cl', expectedOx: '0' }, { text: '₂' }],
+        p2: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+        p3: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2N⁻³ + 4O⁻²',
+        rightExpr: 'N₂⁰ + 2O₂⁰',
+        eCount: 14,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'p', index: 0, coeff: 1 },
+          { side: 'p', index: 2, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2Cl⁺⁷',
+        rightExpr: 'Cl₂⁰',
+        eCount: 14,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 1 }],
+      },
+    },
+    stepByStepHint: [
+      'Phản ứng nội oxi hóa – khử trong 2 phân tử NH₄ClO₄: Cl⁺⁷ giảm xuống Cl₂⁰ (nhận 14e).',
+      'Ở chiều ngược lại, 2N⁻³ lên N₂⁰ (nhường 6e) và 4O⁻² lên 2O₂⁰ (nhường 8e), tổng nhường 14e; còn 8 H tạo 4 H₂O.',
+    ],
+    coreExplanation: 'Ammonium perchlorate (NH₄ClO₄) là chất oxi hóa – khử nội phân tử giải phóng hoàn toàn các chất khí và hơi nước tạo lực đẩy lớn cho tên lửa đẩy tàu con thoi.',
+    misconception: 'Quên nguyên tử O⁻² cũng bị oxi hóa lên O₂⁰ nên không khớp tổng electron nhường và nhận.',
+  },
+  {
+    id: 'bal_10_26',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'disproportionation',
+    isRedox: true,
+    title: 'C₆H₁₂O₆ → C₂H₅OH + CO₂ (Lên men rượu gạo)',
+    reactants: [{ f: 'C₆H₁₂O₆', a: { C: 6, H: 12, O: 6 } }],
+    products: [
+      { f: 'C₂H₅OH', a: { C: 2, H: 6, O: 1 } },
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+    ],
+    answerCoeffs: [1, 2, 2],
+    redoxData: {
+      reductant: 'C₆H₁₂O₆',
+      oxidant: 'C₆H₁₂O₆',
+      roleOptions: ['C₆H₁₂O₆', 'CO₂'],
+      tokens: {
+        r0: [{ text: 'C', el: 'C', expectedOx: '0' }, { text: '₆H₁₂O₆' }],
+        p0: [{ text: 'C', el: 'C', expectedOx: '-2' }, { text: '₂H₅OH' }],
+        p1: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+      },
+      oxidation: {
+        leftExpr: '2C⁰',
+        rightExpr: '2C⁺⁴',
+        eCount: 8,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: '4C⁰',
+        rightExpr: '4C⁻²',
+        eCount: 8,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 0, coeff: 2 }],
+      },
+    },
+    stepByStepHint: [
+      'Số oxi hóa trung bình của C trong glucose (C₆H₁₂O₆) là 0; trong ethanol (C₂H₅OH) là -2; trong CO₂ là +4.',
+      'Đây là phản ứng tự oxi hóa – khử của nguyên tố C: 2C⁰ → 2C⁺⁴ + 8e và 4C⁰ + 8e → 4C⁻² ⇒ C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂.',
+    ],
+    coreExplanation: 'Khi lên men rượu, nguyên tố carbon trong glucose vừa bị oxi hóa lên +4 (CO₂) vừa bị khử xuống -2 (C₂H₅OH).',
+    misconception: 'Nghĩ rằng phản ứng lên men không phải phản ứng oxi hóa – khử vì không có khí O₂ tham gia.',
+  },
+  {
+    id: 'bal_10_27',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    isRedox: true,
+    title: 'C₂H₅OH + O₂ → CO₂ + H₂O (Đốt cháy ethanol trong xăng E5)',
+    reactants: [
+      { f: 'C₂H₅OH', a: { C: 2, H: 6, O: 1 } },
+      { f: 'O₂', a: { O: 2 } },
+    ],
+    products: [
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [1, 3, 2, 3],
+    redoxData: {
+      reductant: 'C₂H₅OH',
+      oxidant: 'O₂',
+      roleOptions: ['C₂H₅OH', 'O₂'],
+      tokens: {
+        r0: [{ text: 'C', el: 'C', expectedOx: '-2' }, { text: '₂H₅OH' }],
+        r1: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+        p0: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+        p1: [{ text: 'H₂' }, { text: 'O', el: 'O', expectedOx: '-2' }],
+      },
+      oxidation: {
+        leftExpr: '2C⁻²',
+        rightExpr: '2C⁺⁴',
+        eCount: 12,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'O₂⁰',
+        rightExpr: '2O⁻²',
+        eCount: 4,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 3 },
+          { side: 'p', index: 1, coeff: 3 },
+        ],
+      },
+    },
+    stepByStepHint: [
+      'Trong C₂H₅OH, số oxi hóa trung bình của C là -2 → 2C⁻² → 2C⁺⁴ + 12e (×1); còn O₂⁰ + 4e → 2O⁻² (×3).',
+      'Đặt 1 C₂H₅OH, 3 O₂, 2 CO₂ và 3 H₂O (kiểm tra O: 1 + 6 = 4 + 3 = 7 nguyên tử O).',
+    ],
+    coreExplanation: 'Ethanol cháy hoàn toàn trong khí O₂ theo tỉ lệ 1 : 3 tạo 2 CO₂ và 3 H₂O, tỏa nhiều nhiệt nên được pha 5% thể tích vào xăng sinh học E5.',
+    misconception: 'Quên trừ 1 nguyên tử O sẵn có trong phân tử C₂H₅OH nên đặt nhầm hệ số O₂ là 7/2.',
+  },
+  {
+    id: 'bal_10_28',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'N₂ + H₂ → NH₃ (Tổng hợp ammonia Haber–Bosch)',
+    reactants: [
+      { f: 'N₂', a: { N: 2 } },
+      { f: 'H₂', a: { H: 2 } },
+    ],
+    products: [{ f: 'NH₃', a: { N: 1, H: 3 } }],
+    answerCoeffs: [1, 3, 2],
+    redoxData: {
+      reductant: 'H₂',
+      oxidant: 'N₂',
+      roleOptions: ['H₂', 'N₂'],
+      tokens: {
+        r0: [{ text: 'N', el: 'N', expectedOx: '0' }, { text: '₂' }],
+        r1: [{ text: 'H', el: 'H', expectedOx: '0' }, { text: '₂' }],
+        p0: [{ text: 'N', el: 'N', expectedOx: '-3' }, { text: 'H', el: 'H', expectedOx: '+1' }, { text: '₃' }],
+      },
+      oxidation: {
+        leftExpr: 'H₂⁰',
+        rightExpr: '2H⁺¹',
+        eCount: 2,
+        multiplier: 3,
+        applyCoeffs: [{ side: 'r', index: 1, coeff: 3 }],
+      },
+      reduction: {
+        leftExpr: 'N₂⁰',
+        rightExpr: '2N⁻³',
+        eCount: 6,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: H₂ · Chất oxi hóa: N₂ — Không có chất môi trường (nhớ nhân chỉ số chân 2 của N₂ và H₂ khi tính số e).',
+    stepByStepHint: [
+      'Cả N₂ và H₂ đều có chỉ số chân 2: H₂⁰ → 2H⁺¹ + 2e (nhân 3); N₂⁰ + 6e → 2N⁻³ (nhân 1).',
+      'Đặt 1 N₂, 3 H₂ và 2 NH₃ ⇒ tổng 2 N và 6 H hai vế đã cân bằng.',
+    ],
+    coreExplanation: 'Tổng hợp NH₃ theo quy trình Haber–Bosch là phản ứng oxi hóa – khử cơ bản minh họa rõ việc nhân chỉ số chân 2 trong đơn chất khí N₂, H₂.',
+    misconception: 'Quên nhân chỉ số 2 ở N₂ (tính nhầm 3e thay vì 6e) hoặc H₂ (tính nhầm 1e thay vì 2e).',
+  },
+  {
+    id: 'bal_10_29',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'C₂H₂ + O₂ → CO₂ + H₂O (Đèn xì hàn cắt kim loại)',
+    reactants: [
+      { f: 'C₂H₂', a: { C: 2, H: 2 } },
+      { f: 'O₂', a: { O: 2 } },
+    ],
+    products: [
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [2, 5, 4, 2],
+    redoxData: {
+      reductant: 'C₂H₂',
+      oxidant: 'O₂',
+      roleOptions: ['C₂H₂', 'O₂'],
+      tokens: {
+        r0: [{ text: 'C', el: 'C', expectedOx: '-1' }, { text: '₂H₂' }],
+        r1: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+        p0: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+        p1: [{ text: 'H₂' }, { text: 'O', el: 'O', expectedOx: '-2' }],
+      },
+      oxidation: {
+        leftExpr: '2C⁻¹',
+        rightExpr: '2C⁺⁴',
+        eCount: 10,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'p', index: 0, coeff: 4 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'O₂⁰',
+        rightExpr: '2O⁻²',
+        eCount: 4,
+        multiplier: 5,
+        applyCoeffs: [{ side: 'r', index: 1, coeff: 5 }],
+      },
+    },
+    environmentNote: 'Chất khử: C₂H₂ · Chất oxi hóa: O₂ — Không có chất môi trường (nhân hệ số 2 × 2C = 4 CO₂, rồi cân bằng 2 H₂O theo H).',
+    stepByStepHint: [
+      'Trong C₂H₂ có 2 nguyên tử C (mỗi C là -1): 2C⁻¹ → 2C⁺⁴ + 10e (nhân 2); O₂⁰ + 4e → 2O⁻² (nhân 5).',
+      'Đặt 2 C₂H₂, 5 O₂, 4 CO₂ và cân nốt 2 H₂O (tổng O: 10 = 8 + 2).',
+    ],
+    coreExplanation: 'Đốt cháy acetylene (C₂H₂) trong oxygen tỏa nhiệt rất lớn (~3000 °C) nên được dùng làm đèn xì hàn cắt kim loại.',
+    misconception: 'Quên rút gọn 10e và 4e theo BCNN = 20 (nhân chéo 2 và 5) hoặc quên nhân 2 nguyên tử C khi đặt hệ số CO₂.',
+  },
+  {
+    id: 'bal_10_30',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'C₃H₈ + O₂ → CO₂ + H₂O (Đốt cháy khí gas propane)',
+    reactants: [
+      { f: 'C₃H₈', a: { C: 3, H: 8 } },
+      { f: 'O₂', a: { O: 2 } },
+    ],
+    products: [
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [1, 5, 3, 4],
+    redoxData: {
+      reductant: 'C₃H₈',
+      oxidant: 'O₂',
+      roleOptions: ['C₃H₈', 'O₂'],
+      tokens: {
+        r0: [{ text: 'C', el: 'C', expectedOx: '-8/3' }, { text: '₃H₈' }],
+        r1: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+        p0: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+        p1: [{ text: 'H₂' }, { text: 'O', el: 'O', expectedOx: '-2' }],
+      },
+      oxidation: {
+        leftExpr: '3C⁻⁸/³',
+        rightExpr: '3C⁺⁴',
+        eCount: 20,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 3 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'O₂⁰',
+        rightExpr: '2O⁻²',
+        eCount: 4,
+        multiplier: 5,
+        applyCoeffs: [{ side: 'r', index: 1, coeff: 5 }],
+      },
+    },
+    environmentNote: 'Chất khử: C₃H₈ · Chất oxi hóa: O₂ — Không có chất môi trường (3C trong C₃H₈ có số oxi hóa trung bình -8/3, nhường tổng 20e).',
+    stepByStepHint: [
+      'Số oxi hóa trung bình của C trong C₃H₈ là -8/3: 3C⁻⁸/³ → 3C⁺⁴ + 20e (nhân 1); O₂⁰ + 4e → 2O⁻² (nhân 5).',
+      'Đặt 1 C₃H₈, 5 O₂, 3 CO₂ rồi cân bằng 4 H₂O theo 8 H.',
+    ],
+    coreExplanation: 'Propane (C₃H₈) là thành phần chính của khí gas dân dụng; khi cân bằng theo thăng bằng e, gộp cả 3 nguyên tử C giúp tránh số lẻ và ra ngay 20e nhường.',
+    misconception: 'Lúng túng khi gặp số oxi hóa trung bình phân số -8/3 của C trong C₃H₈.',
+  },
+  {
+    id: 'bal_10_31',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    redoxCategory: 'dual_role',
+    isRedox: true,
+    title: 'Al + HNO₃ → Al(NO₃)₃ + N₂O + H₂O',
+    reactants: [
+      { f: 'Al', a: { Al: 1 } },
+      { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } },
+    ],
+    products: [
+      { f: 'Al(NO₃)₃', a: { Al: 1, N: 3, O: 9 } },
+      { f: 'N₂O', a: { N: 2, O: 1 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [8, 30, 8, 3, 15],
+    redoxData: {
+      reductant: 'Al',
+      oxidant: 'HNO₃',
+      roleOptions: ['Al', 'HNO₃'],
+      tokens: {
+        r0: [{ text: 'Al', el: 'Al', expectedOx: '0' }],
+        r1: [{ text: 'H' }, { text: 'N', el: 'N', expectedOx: '+5' }, { text: 'O₃' }],
+        p0: [{ text: 'Al', el: 'Al', expectedOx: '+3' }, { text: '(NO₃)₃', envNote: 'N⁺⁵ môi trường' }],
+        p1: [{ text: 'N', el: 'N', expectedOx: '+1' }, { text: '₂O' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'Al⁰',
+        rightExpr: 'Al⁺³',
+        eCount: 3,
+        multiplier: 8,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 8 },
+          { side: 'p', index: 0, coeff: 8 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2N⁺⁵',
+        rightExpr: 'N₂⁺¹',
+        eCount: 8,
+        multiplier: 3,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 3 }],
+      },
+      acidRole: {
+        total: 30,
+        acidLabel: 'HNO₃',
+        oxQty: 6,
+        oxTarget: '3 N₂O (chất oxi hóa)',
+        envQty: 24,
+        envTarget: '8 Al(NO₃)₃ (tạo muối — môi trường)',
+      },
+    },
+    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 30 HNO₃ = 6 phân tử làm chất oxi hóa (tạo 3 N₂O) + 24 phân tử làm môi trường (tạo 8 Al(NO₃)₃).',
+    stepByStepHint: [
+      'Al⁰ → Al⁺³ + 3e (nhân 8); 2N⁺⁵ + 8e → N₂⁺¹ (nhân 3) ⇒ đặt 8 Al, 8 Al(NO₃)₃ và 3 N₂O trước.',
+      'Tổng N bên phải = 8×3 + 3×2 = 30 ⇒ đặt 30 HNO₃ và 15 H₂O.',
+    ],
+    coreExplanation: 'HNO₃ vừa là chất oxi hóa (6 phân tử tạo 3 N₂O) vừa là chất môi trường (24 phân tử tạo 8 Al(NO₃)₃), nên bắt buộc đặt hệ số sản phẩm trước khi cộng tổng HNO₃.',
+    misconception: 'Đặt thẳng hệ số 6 vào HNO₃ mà quên 24 gốc NO₃⁻ trong 8 Al(NO₃)₃.',
+  },
+  {
+    id: 'bal_10_32',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'dual_role',
+    isRedox: true,
+    title: 'Al + H₂SO₄ (đặc) → Al₂(SO₄)₃ + SO₂ + H₂O',
+    reactants: [
+      { f: 'Al', a: { Al: 1 } },
+      { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } },
+    ],
+    products: [
+      { f: 'Al₂(SO₄)₃', a: { Al: 2, S: 3, O: 12 } },
+      { f: 'SO₂', a: { S: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [2, 6, 1, 3, 6],
+    redoxData: {
+      reductant: 'Al',
+      oxidant: 'H₂SO₄',
+      roleOptions: ['Al', 'H₂SO₄'],
+      tokens: {
+        r0: [{ text: 'Al', el: 'Al', expectedOx: '0' }],
+        r1: [{ text: 'H₂' }, { text: 'S', el: 'S', expectedOx: '+6' }, { text: 'O₄' }],
+        p0: [{ text: 'Al', el: 'Al', expectedOx: '+3' }, { text: '₂(SO₄)₃', envNote: 'S⁺⁶ môi trường' }],
+        p1: [{ text: 'S', el: 'S', expectedOx: '+4' }, { text: 'O₂' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2Al⁰',
+        rightExpr: '2Al⁺³',
+        eCount: 6,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'p', index: 0, coeff: 1 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'S⁺⁶',
+        rightExpr: 'S⁺⁴',
+        eCount: 2,
+        multiplier: 3,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 3 }],
+      },
+      acidRole: {
+        total: 6,
+        acidLabel: 'H₂SO₄',
+        oxQty: 3,
+        oxTarget: '3 SO₂ (chất oxi hóa)',
+        envQty: 3,
+        envTarget: '1 Al₂(SO₄)₃ (tạo muối — môi trường)',
+      },
+    },
+    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc — Tách 6 H₂SO₄ = 3 phân tử làm chất oxi hóa (tạo 3 SO₂) + 3 phân tử làm môi trường (tạo 1 Al₂(SO₄)₃).',
+    stepByStepHint: [
+      'Vì Al₂(SO₄)₃ có 2 Al nên viết 2Al⁰ → 2Al⁺³ + 6e (nhân 1); S⁺⁶ + 2e → S⁺⁴ (nhân 3) ⇒ đặt 2 Al, 1 Al₂(SO₄)₃ và 3 SO₂.',
+      'Tổng S bên phải = 3 + 3 = 6 ⇒ đặt 6 H₂SO₄ và 6 H₂O.',
+    ],
+    coreExplanation: 'Trong 6 phân tử H₂SO₄ đặc phản ứng với 2 Al, một nửa (3 phân tử) bị khử thành SO₂ và một nửa (3 phân tử) tạo muối Al₂(SO₄)₃.',
+    misconception: 'Đặt nhầm hệ số 3 vào H₂SO₄ (quên 3 gốc SO₄²⁻ trong muối Al₂(SO₄)₃).',
+  },
+  {
+    id: 'bal_10_33',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    redoxCategory: 'separate_env',
+    isRedox: true,
+    title: 'FeSO₄ + K₂Cr₂O₇ + H₂SO₄ → Fe₂(SO₄)₃ + Cr₂(SO₄)₃ + K₂SO₄ + H₂O',
+    reactants: [
+      { f: 'FeSO₄', a: { Fe: 1, S: 1, O: 4 } },
+      { f: 'K₂Cr₂O₇', a: { K: 2, Cr: 2, O: 7 } },
+      { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } },
+    ],
+    products: [
+      { f: 'Fe₂(SO₄)₃', a: { Fe: 2, S: 3, O: 12 } },
+      { f: 'Cr₂(SO₄)₃', a: { Cr: 2, S: 3, O: 12 } },
+      { f: 'K₂SO₄', a: { K: 2, S: 1, O: 4 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [6, 1, 7, 3, 1, 1, 7],
+    redoxData: {
+      reductant: 'FeSO₄',
+      oxidant: 'K₂Cr₂O₇',
+      roleOptions: ['FeSO₄', 'K₂Cr₂O₇', 'H₂SO₄'],
+      tokens: {
+        r0: [{ text: 'Fe', el: 'Fe', expectedOx: '+2' }, { text: 'SO₄' }],
+        r1: [{ text: 'K₂' }, { text: 'Cr', el: 'Cr', expectedOx: '+6' }, { text: '₂O₇' }],
+        r2: [{ text: 'H₂SO₄', muted: true, envNote: 'Môi trường acid' }],
+        p0: [{ text: 'Fe', el: 'Fe', expectedOx: '+3' }, { text: '₂(SO₄)₃' }],
+        p1: [{ text: 'Cr', el: 'Cr', expectedOx: '+3' }, { text: '₂(SO₄)₃' }],
+        p2: [{ text: 'K₂SO₄', muted: true }],
+        p3: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2Fe⁺²',
+        rightExpr: '2Fe⁺³',
+        eCount: 2,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 6 },
+          { side: 'p', index: 0, coeff: 3 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2Cr⁺⁶',
+        rightExpr: '2Cr⁺³',
+        eCount: 6,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 1 },
+          { side: 'p', index: 1, coeff: 1 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: FeSO₄ · Chất oxi hóa: K₂Cr₂O₇ · Chất môi trường riêng biệt: H₂SO₄ (7 phân tử cung cấp gốc SO₄²⁻ tạo muối và 14 H⁺ tạo 7 H₂O).',
+    stepByStepHint: [
+      '2Fe⁺² → 2Fe⁺³ + 2e (nhân 3); 2Cr⁺⁶ + 6e → 2Cr⁺³ (nhân 1) ⇒ đặt 6 FeSO₄, 1 K₂Cr₂O₇, 3 Fe₂(SO₄)₃, 1 Cr₂(SO₄)₃ và 1 K₂SO₄.',
+      'Đếm tổng nhóm SO₄²⁻ vế phải = 9 + 3 + 1 = 13; trừ 6 nhóm sẵn có trong 6 FeSO₄ ⇒ cần 7 H₂SO₄ và 7 H₂O.',
+    ],
+    coreExplanation: 'H₂SO₄ chỉ đóng vai trò môi trường acid (không đổi số oxi hóa của S), cung cấp 7 gốc SO₄²⁻ bổ sung và 14 ion H⁺ kết hợp với 7 O trong K₂Cr₂O₇ tạo 7 H₂O.',
+    misconception: 'Quên trừ 6 gốc SO₄²⁻ sẵn có trong 6 FeSO₄ nên đặt nhầm 13 H₂SO₄ thay vì 7 H₂SO₄.',
+  },
+  {
+    id: 'bal_10_34',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'disproportionation',
+    isRedox: true,
+    title: 'NO₂ + NaOH → NaNO₃ + NaNO₂ + H₂O (Tự oxi hóa – khử)',
+    reactants: [
+      { f: 'NO₂', a: { N: 1, O: 2 } },
+      { f: 'NaOH', a: { Na: 1, O: 1, H: 1 } },
+    ],
+    products: [
+      { f: 'NaNO₃', a: { Na: 1, N: 1, O: 3 } },
+      { f: 'NaNO₂', a: { Na: 1, N: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [2, 2, 1, 1, 1],
+    redoxData: {
+      reductant: 'NO₂',
+      oxidant: 'NO₂',
+      roleOptions: ['NO₂', 'NaOH'],
+      tokens: {
+        r0: [{ text: 'N', el: 'N', expectedOx: '+4' }, { text: 'O₂' }],
+        r1: [{ text: 'NaOH', muted: true, envNote: 'Môi trường kiềm' }],
+        p0: [{ text: 'Na' }, { text: 'N', el: 'N', expectedOx: '+5' }, { text: 'O₃' }],
+        p1: [{ text: 'Na' }, { text: 'N', el: 'N', expectedOx: '+3' }, { text: 'O₂' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'N⁺⁴',
+        rightExpr: 'N⁺⁵',
+        eCount: 1,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 0, coeff: 1 }],
+      },
+      reduction: {
+        leftExpr: 'N⁺⁴',
+        rightExpr: 'N⁺³',
+        eCount: 1,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 1 }],
+      },
+      roleSummary: '2 phân tử NO₂ tự oxi hóa – khử theo tỉ lệ 1 : 1 (1 N⁺⁴ lên N⁺⁵ trong NaNO₃ và 1 N⁺⁴ xuống N⁺³ trong NaNO₂); NaOH làm môi trường kiềm.',
+    },
+    environmentNote: 'Chất vừa khử vừa oxi hóa: NO₂ (tỉ lệ 1 : 1) · Chất môi trường: NaOH (đặt hệ số sản phẩm 1 NaNO₃ và 1 NaNO₂ trước rồi cộng ra 2 NO₂, 2 NaOH).',
+    stepByStepHint: [
+      'N⁺⁴ → N⁺⁵ + 1e (×1) và N⁺⁴ + 1e → N⁺³ (×1) ⇒ đặt hệ số bên sản phẩm trước: 1 NaNO₃ và 1 NaNO₂.',
+      'Cộng tổng N bên phải = 2 ⇒ đặt 2 NO₂, 2 NaOH và 1 H₂O.',
+    ],
+    coreExplanation: 'NO₂ có số oxi hóa trung gian +4 nên trong môi trường kiềm tự oxi hóa – khử thành hỗn hợp 2 muối nitrate (+5) và nitrite (+3) theo tỉ lệ 1 : 1.',
+    misconception: 'Đặt hệ số 1 vào NO₂ trước thay vì cộng tổng N từ hai muối sản phẩm.',
+  },
+  {
+    id: 'bal_10_35',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    redoxCategory: 'disproportionation',
+    isRedox: true,
+    title: 'KClO₃ → KCl + KClO₄ (Nhiệt phân không xúc tác)',
+    reactants: [{ f: 'KClO₃', a: { K: 1, Cl: 1, O: 3 } }],
+    products: [
+      { f: 'KCl', a: { K: 1, Cl: 1 } },
+      { f: 'KClO₄', a: { K: 1, Cl: 1, O: 4 } },
+    ],
+    answerCoeffs: [4, 1, 3],
+    redoxData: {
+      reductant: 'KClO₃',
+      oxidant: 'KClO₃',
+      roleOptions: ['KClO₃', 'KCl'],
+      tokens: {
+        r0: [{ text: 'K' }, { text: 'Cl', el: 'Cl', expectedOx: '+5' }, { text: 'O₃' }],
+        p0: [{ text: 'K' }, { text: 'Cl', el: 'Cl', expectedOx: '-1' }],
+        p1: [{ text: 'K' }, { text: 'Cl', el: 'Cl', expectedOx: '+7' }, { text: 'O₄' }],
+      },
+      oxidation: {
+        leftExpr: 'Cl⁺⁵',
+        rightExpr: 'Cl⁺⁷',
+        eCount: 2,
+        multiplier: 3,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 3 }],
+      },
+      reduction: {
+        leftExpr: 'Cl⁺⁵',
+        rightExpr: 'Cl⁻¹',
+        eCount: 6,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 0, coeff: 1 }],
+      },
+      roleSummary: '4 phân tử KClO₃ tự oxi hóa – khử theo tỉ lệ khử : oxi hóa = 3 : 1 (3 Cl⁺⁵ lên +7 trong 3 KClO₄ và 1 Cl⁺⁵ xuống -1 trong 1 KCl).',
+    },
+    environmentNote: 'Tự oxi hóa – khử của nguyên tố Cl trong KClO₃ (tỉ lệ khử : oxi hóa = 3 : 1) — Không có chất môi trường; đặt hệ số 1 KCl và 3 KClO₄ trước rồi cộng ra 4 KClO₃.',
+    stepByStepHint: [
+      'Cl⁺⁵ → Cl⁺⁷ + 2e (nhân 3); Cl⁺⁵ + 6e → Cl⁻¹ (nhân 1) ⇒ đặt sản phẩm trước: 1 KCl và 3 KClO₄.',
+      'Cộng tổng K (hoặc Cl) vế phải = 1 + 3 = 4 ⇒ đặt 4 KClO₃ (kiểm tra O: 4×3 = 3×4 = 12).',
+    ],
+    coreExplanation: 'Khi đun nóng KClO₃ ở ~400 °C không có xúc tác MnO₂, Cl⁺⁵ tự oxi hóa – khử tạo KCl (−1) và KClO₄ (+7) theo tỉ lệ 1 : 3.',
+    misconception: 'Nhầm lẫn phản ứng này với phản ứng nhiệt phân KClO₃ có xúc tác MnO₂ giải phóng khí O₂.',
+  },
+  {
+    id: 'bal_10_36',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'intramolecular',
+    isRedox: true,
+    title: 'KClO₃ → KCl + O₂ (Điều chế khí oxygen trong PTN)',
+    reactants: [{ f: 'KClO₃', a: { K: 1, Cl: 1, O: 3 } }],
+    products: [
+      { f: 'KCl', a: { K: 1, Cl: 1 } },
+      { f: 'O₂', a: { O: 2 } },
+    ],
+    answerCoeffs: [2, 2, 3],
+    redoxData: {
+      reductant: 'KClO₃',
+      oxidant: 'KClO₃',
+      roleOptions: ['KClO₃', 'O₂'],
+      tokens: {
+        r0: [{ text: 'K' }, { text: 'Cl', el: 'Cl', expectedOx: '+5' }, { text: 'O', el: 'O', expectedOx: '-2' }, { text: '₃' }],
+        p0: [{ text: 'K' }, { text: 'Cl', el: 'Cl', expectedOx: '-1' }],
+        p1: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+      },
+      oxidation: {
+        leftExpr: '2O⁻²',
+        rightExpr: 'O₂⁰',
+        eCount: 4,
+        multiplier: 3,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 3 }],
+      },
+      reduction: {
+        leftExpr: 'Cl⁺⁵',
+        rightExpr: 'Cl⁻¹',
+        eCount: 6,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+      roleSummary: 'Phản ứng oxi hóa – khử nội phân tử trong KClO₃: O⁻² đóng vai trò khử (nhường e lên O₂⁰), Cl⁺⁵ đóng vai trò oxi hóa (nhận e xuống Cl⁻¹).',
+    },
+    environmentNote: 'Phản ứng nội oxi hóa – khử: O⁻² (khử) và Cl⁺⁵ (oxi hóa) cùng nằm trong phân tử KClO₃ — Không có chất môi trường.',
+    stepByStepHint: [
+      '2O⁻² → O₂⁰ + 4e (nhân 3); Cl⁺⁵ + 6e → Cl⁻¹ (nhân 2) ⇒ đặt 2 KClO₃, 2 KCl và 3 O₂.',
+      'Kiểm tra nguyên tử: 2 K, 2 Cl, 6 O ở hai vế đã khớp hoàn toàn.',
+    ],
+    coreExplanation: 'Nhiệt phân KClO₃ có xúc tác MnO₂ là phản ứng nội oxi hóa – khử kinh điển dùng điều chế khí O₂ trong phòng thí nghiệm.',
+    misconception: 'Quên nhân chỉ số 2 trong O₂⁰ (tính nhầm 2e thay vì 4e).',
+  },
+  {
+    id: 'bal_10_37',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    redoxCategory: 'intramolecular',
+    isRedox: true,
+    title: 'CrO₃ + C₂H₅OH → Cr₂O₃ + CO₂ + H₂O (Oxi hóa mạnh ethanol)',
+    reactants: [
+      { f: 'CrO₃', a: { Cr: 1, O: 3 } },
+      { f: 'C₂H₅OH', a: { C: 2, H: 6, O: 1 } },
+    ],
+    products: [
+      { f: 'Cr₂O₃', a: { Cr: 2, O: 3 } },
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [4, 1, 2, 2, 3],
+    redoxData: {
+      reductant: 'C₂H₅OH',
+      oxidant: 'CrO₃',
+      roleOptions: ['C₂H₅OH', 'CrO₃'],
+      tokens: {
+        r0: [{ text: 'Cr', el: 'Cr', expectedOx: '+6' }, { text: 'O₃' }],
+        r1: [{ text: 'C', el: 'C', expectedOx: '-2' }, { text: '₂H₅OH' }],
+        p0: [{ text: 'Cr', el: 'Cr', expectedOx: '+3' }, { text: '₂O₃' }],
+        p1: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2C⁻²',
+        rightExpr: '2C⁺⁴',
+        eCount: 12,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 1 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2Cr⁺⁶',
+        rightExpr: '2Cr⁺³',
+        eCount: 6,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 4 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: C₂H₅OH · Chất oxi hóa: CrO₃ — Không có chất môi trường (CrO₃ đỏ thẫm oxi hóa mạnh làm ethanol bốc cháy, chuyển thành Cr₂O₃ lục thẫm).',
+    stepByStepHint: [
+      '2C⁻² → 2C⁺⁴ + 12e (nhân 1); 2Cr⁺⁶ + 6e → 2Cr⁺³ (nhân 2) ⇒ đặt 4 CrO₃, 1 C₂H₅OH, 2 Cr₂O₃ và 2 CO₂.',
+      'Cân nốt 3 H₂O theo 6 H của C₂H₅OH (kiểm tra O: 12 + 1 = 6 + 4 + 3 = 13).',
+    ],
+    coreExplanation: 'CrO₃ là chất oxi hóa rất mạnh; khi nhỏ ethanol vào tinh thể CrO₃ màu đỏ thẫm, ethanol bốc cháy tạo CO₂, H₂O và chất rắn Cr₂O₃ màu lục thẫm.',
+    misconception: 'Nhầm hệ số CrO₃ là 2 thay vì 4 (quên nhân hệ số 2 với 2 nguyên tử Cr trong 2Cr⁺⁶).',
+  },
+  {
+    id: 'bal_10_38',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'ZnS + O₂ → ZnO + SO₂ (Đốt quặng sphalerite luyện kẽm)',
+    reactants: [
+      { f: 'ZnS', a: { Zn: 1, S: 1 } },
+      { f: 'O₂', a: { O: 2 } },
+    ],
+    products: [
+      { f: 'ZnO', a: { Zn: 1, O: 1 } },
+      { f: 'SO₂', a: { S: 1, O: 2 } },
+    ],
+    answerCoeffs: [2, 3, 2, 2],
+    redoxData: {
+      reductant: 'ZnS',
+      oxidant: 'O₂',
+      roleOptions: ['ZnS', 'O₂'],
+      tokens: {
+        r0: [{ text: 'Zn' }, { text: 'S', el: 'S', expectedOx: '-2' }],
+        r1: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+        p0: [{ text: 'Zn' }, { text: 'O', el: 'O', expectedOx: '-2' }],
+        p1: [{ text: 'S', el: 'S', expectedOx: '+4' }, { text: 'O₂' }],
+      },
+      oxidation: {
+        leftExpr: 'S⁻²',
+        rightExpr: 'S⁺⁴',
+        eCount: 6,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'p', index: 0, coeff: 2 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'O₂⁰',
+        rightExpr: '2O⁻²',
+        eCount: 4,
+        multiplier: 3,
+        applyCoeffs: [{ side: 'r', index: 1, coeff: 3 }],
+      },
+    },
+    environmentNote: 'Chất khử: ZnS (S⁻² → S⁺⁴) · Chất oxi hóa: O₂ (O₂⁰ → 2O⁻²) — Không có chất môi trường.',
+    stepByStepHint: [
+      'S⁻² → S⁺⁴ + 6e (nhân 2); O₂⁰ + 4e → 2O⁻² (nhân 3) ⇒ đặt 2 ZnS, 3 O₂, 2 ZnO và 2 SO₂.',
+      'Kiểm tra O: vế trái 3×2 = 6; vế phải 2×1 + 2×2 = 6.',
+    ],
+    coreExplanation: 'Đốt quặng zinc blende / sphalerite (ZnS) trong không khí là bước đầu chuyển muối sulfide thành oxide ZnO để luyện kim loại kẽm.',
+    misconception: 'Quên rút gọn 6e và 4e theo BCNN = 12 (nhân chéo 2 và 3).',
+  },
+  {
+    id: 'bal_10_39',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'Fe₂O₃ + CO → Fe + CO₂ (Luyện gang trong lò cao)',
+    reactants: [
+      { f: 'Fe₂O₃', a: { Fe: 2, O: 3 } },
+      { f: 'CO', a: { C: 1, O: 1 } },
+    ],
+    products: [
+      { f: 'Fe', a: { Fe: 1 } },
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+    ],
+    answerCoeffs: [1, 3, 2, 3],
+    redoxData: {
+      reductant: 'CO',
+      oxidant: 'Fe₂O₃',
+      roleOptions: ['CO', 'Fe₂O₃'],
+      tokens: {
+        r0: [{ text: 'Fe', el: 'Fe', expectedOx: '+3' }, { text: '₂O₃' }],
+        r1: [{ text: 'C', el: 'C', expectedOx: '+2' }, { text: 'O' }],
+        p0: [{ text: 'Fe', el: 'Fe', expectedOx: '0' }],
+        p1: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+      },
+      oxidation: {
+        leftExpr: 'C⁺²',
+        rightExpr: 'C⁺⁴',
+        eCount: 2,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 3 },
+          { side: 'p', index: 1, coeff: 3 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2Fe⁺³',
+        rightExpr: '2Fe⁰',
+        eCount: 6,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: CO · Chất oxi hóa: Fe₂O₃ — Không có chất môi trường (lưu ý chỉ số chân 2 của Fe₂O₃ nhận tổng 6e).',
+    stepByStepHint: [
+      'C⁺² → C⁺⁴ + 2e (nhân 3); 2Fe⁺³ + 6e → 2Fe⁰ (nhân 1).',
+      'Đặt 1 Fe₂O₃, 3 CO, 2 Fe và 3 CO₂ ⇒ tổng 2 Fe, 3 C, 6 O hai vế khớp hoàn toàn.',
+    ],
+    coreExplanation: 'Khí CO sinh ra từ than cốc khử quặng sắt hematite (Fe₂O₃) ở nhiệt độ cao trong lò cao tạo sắt nóng chảy.',
+    misconception: 'Quên chỉ số chân 2 ở Fe₂O₃ nên tính nhầm 3e thay vì 6e.',
+  },
+  {
+    id: 'bal_10_40',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    redoxCategory: 'separate_env',
+    isRedox: true,
+    title: 'Cu + O₂ + H₂SO₄ (loãng) → CuSO₄ + H₂O (Hòa tan Cu có sục O₂)',
+    reactants: [
+      { f: 'Cu', a: { Cu: 1 } },
+      { f: 'O₂', a: { O: 2 } },
+      { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } },
+    ],
+    products: [
+      { f: 'CuSO₄', a: { Cu: 1, S: 1, O: 4 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [2, 1, 2, 2, 2],
+    redoxData: {
+      reductant: 'Cu',
+      oxidant: 'O₂',
+      roleOptions: ['Cu', 'O₂', 'H₂SO₄'],
+      tokens: {
+        r0: [{ text: 'Cu', el: 'Cu', expectedOx: '0' }],
+        r1: [{ text: 'O', el: 'O', expectedOx: '0' }, { text: '₂' }],
+        r2: [{ text: 'H₂SO₄', muted: true, envNote: 'Môi trường acid' }],
+        p0: [{ text: 'Cu', el: 'Cu', expectedOx: '+2' }, { text: 'SO₄' }],
+        p1: [{ text: 'H₂' }, { text: 'O', el: 'O', expectedOx: '-2' }],
+      },
+      oxidation: {
+        leftExpr: 'Cu⁰',
+        rightExpr: 'Cu⁺²',
+        eCount: 2,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 2 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'O₂⁰',
+        rightExpr: '2O⁻²',
+        eCount: 4,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 1 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: Cu · Chất oxi hóa: O₂ · Chất môi trường riêng biệt: H₂SO₄ loãng (2 phân tử cung cấp 2 gốc SO₄²⁻ tạo 2 CuSO₄ và 4 H⁺ tạo 2 H₂O).',
+    stepByStepHint: [
+      'Cu⁰ → Cu⁺² + 2e (nhân 2); O₂⁰ + 4e → 2O⁻² (nhân 1) ⇒ đặt 2 Cu, 1 O₂, 2 CuSO₄ và 2 H₂O.',
+      'Cân nốt chất môi trường: 2 gốc SO₄²⁻ bên phải ⇒ đặt 2 H₂SO₄.',
+    ],
+    coreExplanation: 'Đồng không tan trong H₂SO₄ loãng đơn thuần, nhưng khi sục khí O₂ vào thì O₂ đóng vai trò chất oxi hóa còn H₂SO₄ loãng làm môi trường tạo dung dịch CuSO₄ màu xanh lam.',
+    misconception: 'Nhầm H₂SO₄ loãng là chất oxi hóa thay vì khí O₂.',
+  },
+  // ==================== BỔ SUNG 13 PHƯƠNG TRÌNH LỚP 10 (ĐỦ >= 7 CÂU / DẠNG) ====================
+  {
+    id: 'bal_10_41',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'basic',
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'CuO + NH₃ → Cu + N₂ + H₂O (Tính khử của ammonia)',
+    reactants: [
+      { f: 'CuO', a: { Cu: 1, O: 1 } },
+      { f: 'NH₃', a: { N: 1, H: 3 } },
+    ],
+    products: [
+      { f: 'Cu', a: { Cu: 1 } },
+      { f: 'N₂', a: { N: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [3, 2, 3, 1, 3],
+    redoxData: {
+      reductant: 'NH₃',
+      oxidant: 'CuO',
+      roleOptions: ['NH₃', 'CuO'],
+      tokens: {
+        r0: [{ text: 'Cu', el: 'Cu', expectedOx: '+2' }, { text: 'O' }],
+        r1: [{ text: 'N', el: 'N', expectedOx: '-3' }, { text: 'H₃' }],
+        p0: [{ text: 'Cu', el: 'Cu', expectedOx: '0' }],
+        p1: [{ text: 'N', el: 'N', expectedOx: '0' }, { text: '₂' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2N⁻³',
+        rightExpr: 'N₂⁰',
+        eCount: 6,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 2 },
+          { side: 'p', index: 1, coeff: 1 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'Cu⁺²',
+        rightExpr: 'Cu⁰',
+        eCount: 2,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 3 },
+          { side: 'p', index: 0, coeff: 3 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: NH₃ (N⁻³ → N₂⁰) · Chất oxi hóa: CuO (Cu⁺² → Cu⁰) — Không có chất môi trường.',
+    stepByStepHint: [
+      '2N⁻³ → N₂⁰ + 6e (nhân 1); Cu⁺² + 2e → Cu⁰ (nhân 3) ⇒ đặt 3 CuO, 2 NH₃, 3 Cu, 1 N₂.',
+      'Cân nốt 3 H₂O theo 6 H và 3 O hai vế.',
+    ],
+    coreExplanation: 'Khi dẫn khí NH₃ qua bột CuO đen nung nóng, bột chuyển sang màu đỏ gạch của Cu kim loại kèm hơi nước và khí N₂.',
+    misconception: 'Quên nhân chỉ số 2 trong phân tử N₂⁰ nên tính nhầm 3e thay vì 6e.',
+  },
+  {
+    id: 'bal_10_42',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'medium',
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'I₂O₅ + CO → I₂ + CO₂ (Định lượng khí độc CO)',
+    reactants: [
+      { f: 'I₂O₅', a: { I: 2, O: 5 } },
+      { f: 'CO', a: { C: 1, O: 1 } },
+    ],
+    products: [
+      { f: 'I₂', a: { I: 2 } },
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+    ],
+    answerCoeffs: [1, 5, 1, 5],
+    redoxData: {
+      reductant: 'CO',
+      oxidant: 'I₂O₅',
+      roleOptions: ['CO', 'I₂O₅'],
+      tokens: {
+        r0: [{ text: 'I', el: 'I', expectedOx: '+5' }, { text: '₂O₅' }],
+        r1: [{ text: 'C', el: 'C', expectedOx: '+2' }, { text: 'O' }],
+        p0: [{ text: 'I', el: 'I', expectedOx: '0' }, { text: '₂' }],
+        p1: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+      },
+      oxidation: {
+        leftExpr: 'C⁺²',
+        rightExpr: 'C⁺⁴',
+        eCount: 2,
+        multiplier: 5,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 5 },
+          { side: 'p', index: 1, coeff: 5 },
+        ],
+      },
+      reduction: {
+        leftExpr: '2I⁺⁵',
+        rightExpr: 'I₂⁰',
+        eCount: 10,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 1 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: CO · Chất oxi hóa: I₂O₅ — Không có chất môi trường (phản ứng dùng phân tích định lượng khí CO trong không khí).',
+    stepByStepHint: [
+      'C⁺² → C⁺⁴ + 2e (nhân 5); 2I⁺⁵ + 10e → I₂⁰ (nhân 1).',
+      'Đặt 1 I₂O₅, 5 CO, 1 I₂ và 5 CO₂ ⇒ 2 I, 5 C, 10 O hai vế khớp hoàn toàn.',
+    ],
+    coreExplanation: 'I₂O₅ oxi hóa hoàn toàn khí CO thành CO₂ ngay ở nhiệt độ thấp (~120 °C), giải phóng I₂ dễ chuẩn độ để đo hàm lượng CO trong không khí.',
+    misconception: 'Quên chỉ số chân 2 ở I₂O₅ và I₂ nên đặt nhầm hệ số CO là 5/2.',
+  },
+  {
+    id: 'bal_10_43',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'medium',
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'H₂S + SO₂ → S + H₂O (Phản ứng đồng hóa tạo lưu huỳnh)',
+    reactants: [
+      { f: 'H₂S', a: { H: 2, S: 1 } },
+      { f: 'SO₂', a: { S: 1, O: 2 } },
+    ],
+    products: [
+      { f: 'S', a: { S: 1 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [2, 1, 3, 2],
+    redoxData: {
+      reductant: 'H₂S',
+      oxidant: 'SO₂',
+      roleOptions: ['H₂S', 'SO₂'],
+      tokens: {
+        r0: [{ text: 'H₂' }, { text: 'S', el: 'S', expectedOx: '-2' }],
+        r1: [{ text: 'S', el: 'S', expectedOx: '+4' }, { text: 'O₂' }],
+        p0: [{ text: 'S', el: 'S', expectedOx: '0' }],
+        p1: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'S⁻²',
+        rightExpr: 'S⁰',
+        eCount: 2,
+        multiplier: 2,
+        applyCoeffs: [{ side: 'r', index: 0, coeff: 2 }],
+      },
+      reduction: {
+        leftExpr: 'S⁺⁴',
+        rightExpr: 'S⁰',
+        eCount: 4,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'r', index: 1, coeff: 1 }],
+      },
+    },
+    environmentNote: 'Chất khử: H₂S (S⁻² → S⁰) · Chất oxi hóa: SO₂ (S⁺⁴ → S⁰) — Không có chất môi trường (cộng tổng 2 + 1 = 3 nguyên tử S sản phẩm).',
+    stepByStepHint: [
+      'S⁻² → S⁰ + 2e (nhân 2); S⁺⁴ + 4e → S⁰ (nhân 1) ⇒ đặt 2 H₂S và 1 SO₂.',
+      'Cộng tổng S bên trái = 2 + 1 = 3 ⇒ đặt 3 S và 2 H₂O.',
+    ],
+    coreExplanation: 'Hai hợp chất chứa S ở hai mức số oxi hóa trái dấu (−2 và +4) gặp nhau tạo đơn chất lưu huỳnh vàng (0) và nước.',
+    misconception: 'Quên cộng tổng S từ cả H₂S và SO₂ nên đặt nhầm hệ số 2 thay vì 3 trước S.',
+  },
+  {
+    id: 'bal_10_44',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    levelTag: 'hard',
+    redoxCategory: 'basic_sub',
+    isRedox: true,
+    title: 'Al + Fe₃O₄ → Fe + Al₂O₃ (Nhiệt nhôm với quặng magnetite)',
+    reactants: [
+      { f: 'Al', a: { Al: 1 } },
+      { f: 'Fe₃O₄', a: { Fe: 3, O: 4 } },
+    ],
+    products: [
+      { f: 'Fe', a: { Fe: 1 } },
+      { f: 'Al₂O₃', a: { Al: 2, O: 3 } },
+    ],
+    answerCoeffs: [8, 3, 9, 4],
+    redoxData: {
+      reductant: 'Al',
+      oxidant: 'Fe₃O₄',
+      roleOptions: ['Al', 'Fe₃O₄'],
+      tokens: {
+        r0: [{ text: 'Al', el: 'Al', expectedOx: '0' }],
+        r1: [{ text: 'Fe', el: 'Fe', expectedOx: '+8/3' }, { text: '₃O₄' }],
+        p0: [{ text: 'Fe', el: 'Fe', expectedOx: '0' }],
+        p1: [{ text: 'Al', el: 'Al', expectedOx: '+3' }, { text: '₂O₃' }],
+      },
+      oxidation: {
+        leftExpr: 'Al⁰',
+        rightExpr: 'Al⁺³',
+        eCount: 3,
+        multiplier: 8,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 8 },
+          { side: 'p', index: 1, coeff: 4 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'Fe₃⁺⁸/³',
+        rightExpr: '3Fe⁰',
+        eCount: 8,
+        multiplier: 3,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 3 },
+          { side: 'p', index: 0, coeff: 9 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: Al · Chất oxi hóa: Fe₃O₄ (số oxi hóa trung bình Fe = +8/3, cả cụm nhận 8e) — Không có chất môi trường.',
+    stepByStepHint: [
+      'Al⁰ → Al⁺³ + 3e (nhân 8); Fe₃⁺⁸/³ + 8e → 3Fe⁰ (nhân 3).',
+      'Đặt 8 Al (tạo 4 Al₂O₃) và 3 Fe₃O₄ (tạo 9 Fe) ⇒ 12 O hai vế khớp hoàn toàn.',
+    ],
+    coreExplanation: 'Gộp cả 3 nguyên tử Fe trong Fe₃O₄ nhận tổng 8e về 3Fe⁰ giúp tránh số lẻ và tìm ngay cặp hệ số nhân chéo 8 và 3.',
+    misconception: 'Quên chia đôi 8 Al thành 4 Al₂O₃ ở vế phải.',
+  },
+  {
+    id: 'bal_10_45',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'basic',
+    redoxCategory: 'dual_role',
+    isRedox: true,
+    title: 'Cu + HNO₃ (đặc) → Cu(NO₃)₂ + NO₂ + H₂O',
+    reactants: [
+      { f: 'Cu', a: { Cu: 1 } },
+      { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } },
+    ],
+    products: [
+      { f: 'Cu(NO₃)₂', a: { Cu: 1, N: 2, O: 6 } },
+      { f: 'NO₂', a: { N: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [1, 4, 1, 2, 2],
+    redoxData: {
+      reductant: 'Cu',
+      oxidant: 'HNO₃',
+      roleOptions: ['Cu', 'HNO₃'],
+      tokens: {
+        r0: [{ text: 'Cu', el: 'Cu', expectedOx: '0' }],
+        r1: [{ text: 'H' }, { text: 'N', el: 'N', expectedOx: '+5' }, { text: 'O₃' }],
+        p0: [{ text: 'Cu', el: 'Cu', expectedOx: '+2' }, { text: '(NO₃)₂', envNote: 'N⁺⁵ môi trường' }],
+        p1: [{ text: 'N', el: 'N', expectedOx: '+4' }, { text: 'O₂' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'Cu⁰',
+        rightExpr: 'Cu⁺²',
+        eCount: 2,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 1 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'N⁺⁵',
+        rightExpr: 'N⁺⁴',
+        eCount: 1,
+        multiplier: 2,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 2 }],
+      },
+      acidRole: {
+        total: 4,
+        acidLabel: 'HNO₃',
+        oxQty: 2,
+        oxTarget: '2 NO₂ (chất oxi hóa)',
+        envQty: 2,
+        envTarget: '1 Cu(NO₃)₂ (tạo muối — môi trường)',
+      },
+    },
+    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ đặc — Tách 4 HNO₃ = 2 phân tử oxi hóa (tạo 2 NO₂ nâu đỏ) + 2 phân tử môi trường (tạo 1 Cu(NO₃)₂ xanh lam).',
+    stepByStepHint: [
+      'Cu⁰ → Cu⁺² + 2e (nhân 1); N⁺⁵ + 1e → N⁺⁴ (nhân 2) ⇒ đặt sản phẩm trước: 1 Cu(NO₃)₂ và 2 NO₂.',
+      'Tổng N bên phải = 2 + 2 = 4 ⇒ đặt 4 HNO₃ và 2 H₂O.',
+    ],
+    coreExplanation: 'Cu tan nhanh trong HNO₃ đặc tạo dung dịch Cu(NO₃)₂ màu xanh lam và giải phóng khí NO₂ màu nâu đỏ.',
+    misconception: 'Đặt thẳng hệ số 2 vào HNO₃ mà quên 2 gốc NO₃⁻ trong muối Cu(NO₃)₂.',
+  },
+  {
+    id: 'bal_10_46',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 5,
+    levelTag: 'hard',
+    redoxCategory: 'dual_role',
+    isRedox: true,
+    title: 'FeS₂ + HNO₃ → Fe(NO₃)₃ + H₂SO₄ + NO + H₂O',
+    reactants: [
+      { f: 'FeS₂', a: { Fe: 1, S: 2 } },
+      { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } },
+    ],
+    products: [
+      { f: 'Fe(NO₃)₃', a: { Fe: 1, N: 3, O: 9 } },
+      { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } },
+      { f: 'NO', a: { N: 1, O: 1 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [1, 8, 1, 2, 5, 2],
+    redoxData: {
+      reductant: 'FeS₂',
+      oxidant: 'HNO₃',
+      roleOptions: ['FeS₂', 'HNO₃'],
+      tokens: {
+        r0: [{ text: 'Fe', el: 'Fe', expectedOx: '+2' }, { text: 'S', el: 'S', expectedOx: '-1' }, { text: '₂' }],
+        r1: [{ text: 'H' }, { text: 'N', el: 'N', expectedOx: '+5' }, { text: 'O₃' }],
+        p0: [{ text: 'Fe', el: 'Fe', expectedOx: '+3' }, { text: '(NO₃)₃', envNote: 'N⁺⁵ môi trường' }],
+        p1: [{ text: 'H₂' }, { text: 'S', el: 'S', expectedOx: '+6' }, { text: 'O₄' }],
+        p2: [{ text: 'N', el: 'N', expectedOx: '+2' }, { text: 'O' }],
+        p3: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'FeS₂⁰',
+        rightExpr: 'Fe⁺³ + 2S⁺⁶',
+        eCount: 15,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 1 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'N⁺⁵',
+        rightExpr: 'N⁺²',
+        eCount: 3,
+        multiplier: 5,
+        applyCoeffs: [{ side: 'p', index: 2, coeff: 5 }],
+      },
+      acidRole: {
+        total: 8,
+        acidLabel: 'HNO₃',
+        oxQty: 5,
+        oxTarget: '5 NO (chất oxi hóa)',
+        envQty: 3,
+        envTarget: '1 Fe(NO₃)₃ (tạo muối — môi trường)',
+      },
+    },
+    environmentNote: 'Chất khử: FeS₂ (cả phân tử nhường 15e lên Fe⁺³ và 2S⁺⁶) · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 8 HNO₃ = 5 phân tử oxi hóa (tạo 5 NO) + 3 phân tử môi trường (tạo 1 Fe(NO₃)₃).',
+    stepByStepHint: [
+      'Coi cả phân tử FeS₂ có tổng số oxi hóa 0: FeS₂⁰ → Fe⁺³ + 2S⁺⁶ + 15e (nhân 1); N⁺⁵ + 3e → N⁺² (nhân 5).',
+      'Đặt 1 FeS₂, 1 Fe(NO₃)₃, 2 H₂SO₄, 5 NO ⇒ tổng N = 3 + 5 = 8 HNO₃; trừ 4 H trong 2 H₂SO₄ còn 4 H ⇒ 2 H₂O.',
+    ],
+    coreExplanation: 'Phương pháp gộp phân tử (FeS₂ = 0 → Fe⁺³ + 2S⁺⁶ + 15e) cực hiệu quả cho bài có hai nguyên tố cùng tăng số oxi hóa.',
+    misconception: 'Quên trừ 4 H trong 2 H₂SO₄ nên đặt nhầm 4 H₂O thay vì 2 H₂O.',
+  },
+  {
+    id: 'bal_10_47',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'medium',
+    redoxCategory: 'separate_env',
+    isRedox: true,
+    title: 'Br₂ + Cl₂ + H₂O → HBrO₃ + HCl',
+    reactants: [
+      { f: 'Br₂', a: { Br: 2 } },
+      { f: 'Cl₂', a: { Cl: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    products: [
+      { f: 'HBrO₃', a: { H: 1, Br: 1, O: 3 } },
+      { f: 'HCl', a: { H: 1, Cl: 1 } },
+    ],
+    answerCoeffs: [1, 5, 6, 2, 10],
+    redoxData: {
+      reductant: 'Br₂',
+      oxidant: 'Cl₂',
+      roleOptions: ['Br₂', 'Cl₂', 'H₂O'],
+      tokens: {
+        r0: [{ text: 'Br', el: 'Br', expectedOx: '0' }, { text: '₂' }],
+        r1: [{ text: 'Cl', el: 'Cl', expectedOx: '0' }, { text: '₂' }],
+        r2: [{ text: 'H₂O', muted: true, envNote: 'Môi trường nước' }],
+        p0: [{ text: 'H' }, { text: 'Br', el: 'Br', expectedOx: '+5' }, { text: 'O₃' }],
+        p1: [{ text: 'H' }, { text: 'Cl', el: 'Cl', expectedOx: '-1' }],
+      },
+      oxidation: {
+        leftExpr: 'Br₂⁰',
+        rightExpr: '2Br⁺⁵',
+        eCount: 10,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'Cl₂⁰',
+        rightExpr: '2Cl⁻¹',
+        eCount: 2,
+        multiplier: 5,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 5 },
+          { side: 'p', index: 1, coeff: 10 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: Br₂ (Br₂⁰ → 2Br⁺⁵) · Chất oxi hóa: Cl₂ (Cl₂⁰ → 2Cl⁻¹) · Chất môi trường riêng biệt: H₂O (6 phân tử cung cấp 12 H và 6 O).',
+    stepByStepHint: [
+      'Br₂⁰ → 2Br⁺⁵ + 10e (nhân 1); Cl₂⁰ + 2e → 2Cl⁻¹ (nhân 5) ⇒ đặt 1 Br₂, 5 Cl₂, 2 HBrO₃, 10 HCl.',
+      'Đếm H bên phải = 2 + 10 = 12 ⇒ đặt 6 H₂O (kiểm tra O: 6 = 2×3).',
+    ],
+    coreExplanation: 'Khí Cl₂ dư có tính oxi hóa mạnh có thể oxi hóa Br₂ trong nước lên hẳn bromic acid HBrO₃ (Br = +5).',
+    misconception: 'Quên nhân chỉ số 2 trong Br₂ và Cl₂ nên sai số e trao đổi.',
+  },
+  {
+    id: 'bal_10_48',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'medium',
+    redoxCategory: 'separate_env',
+    isRedox: true,
+    title: 'Na₂SO₃ + KMnO₄ + KOH → Na₂SO₄ + K₂MnO₄ + H₂O (Môi trường kiềm)',
+    reactants: [
+      { f: 'Na₂SO₃', a: { Na: 2, S: 1, O: 3 } },
+      { f: 'KMnO₄', a: { K: 1, Mn: 1, O: 4 } },
+      { f: 'KOH', a: { K: 1, O: 1, H: 1 } },
+    ],
+    products: [
+      { f: 'Na₂SO₄', a: { Na: 2, S: 1, O: 4 } },
+      { f: 'K₂MnO₄', a: { K: 2, Mn: 1, O: 4 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [1, 2, 2, 1, 2, 1],
+    redoxData: {
+      reductant: 'Na₂SO₃',
+      oxidant: 'KMnO₄',
+      roleOptions: ['Na₂SO₃', 'KMnO₄', 'KOH'],
+      tokens: {
+        r0: [{ text: 'Na₂' }, { text: 'S', el: 'S', expectedOx: '+4' }, { text: 'O₃' }],
+        r1: [{ text: 'K' }, { text: 'Mn', el: 'Mn', expectedOx: '+7' }, { text: 'O₄' }],
+        r2: [{ text: 'KOH', muted: true, envNote: 'Môi trường kiềm' }],
+        p0: [{ text: 'Na₂' }, { text: 'S', el: 'S', expectedOx: '+6' }, { text: 'O₄' }],
+        p1: [{ text: 'K₂' }, { text: 'Mn', el: 'Mn', expectedOx: '+6' }, { text: 'O₄' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'S⁺⁴',
+        rightExpr: 'S⁺⁶',
+        eCount: 2,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 1 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'Mn⁺⁷',
+        rightExpr: 'Mn⁺⁶',
+        eCount: 1,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 2 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: Na₂SO₃ · Chất oxi hóa: KMnO₄ · Chất môi trường riêng biệt: KOH (trong môi trường kiềm, Mn⁺⁷ chỉ giảm 1 bậc xuống Mn⁺⁶ tạo dung dịch K₂MnO₄ màu xanh lục).',
+    stepByStepHint: [
+      'Trong môi trường kiềm KOH, KMnO₄ bị khử về K₂MnO₄ (Mn⁺⁷ + 1e → Mn⁺⁶, nhân 2); S⁺⁴ → S⁺⁶ + 2e (nhân 1).',
+      'Đặt 1 Na₂SO₃, 2 KMnO₄, 1 Na₂SO₄, 2 K₂MnO₄ ⇒ cân K: vế phải có 4 K, trừ 2 K trong KMnO₄ ⇒ 2 KOH và 1 H₂O.',
+    ],
+    coreExplanation: 'Đây là minh họa kinh điển cho vai trò của môi trường kiềm lên sản phẩm khử của thuốc tím: dung dịch tím KMnO₄ chuyển sang màu xanh lục đặc trưng của K₂MnO₄.',
+    misconception: 'Quên rằng trong môi trường kiềm Mn⁺⁷ chỉ giảm xuống +6 (nhận 1e) chứ không xuống +2 như môi trường acid.',
+  },
+  {
+    id: 'bal_10_49',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    levelTag: 'hard',
+    redoxCategory: 'separate_env',
+    isRedox: true,
+    title: 'KI + KMnO₄ + H₂SO₄ → MnSO₄ + I₂ + K₂SO₄ + H₂O',
+    reactants: [
+      { f: 'KI', a: { K: 1, I: 1 } },
+      { f: 'KMnO₄', a: { K: 1, Mn: 1, O: 4 } },
+      { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } },
+    ],
+    products: [
+      { f: 'MnSO₄', a: { Mn: 1, S: 1, O: 4 } },
+      { f: 'I₂', a: { I: 2 } },
+      { f: 'K₂SO₄', a: { K: 2, S: 1, O: 4 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [10, 2, 8, 2, 5, 6, 8],
+    redoxData: {
+      reductant: 'KI',
+      oxidant: 'KMnO₄',
+      roleOptions: ['KI', 'KMnO₄', 'H₂SO₄'],
+      tokens: {
+        r0: [{ text: 'K' }, { text: 'I', el: 'I', expectedOx: '-1' }],
+        r1: [{ text: 'K' }, { text: 'Mn', el: 'Mn', expectedOx: '+7' }, { text: 'O₄' }],
+        r2: [{ text: 'H₂SO₄', muted: true, envNote: 'Môi trường acid' }],
+        p0: [{ text: 'Mn', el: 'Mn', expectedOx: '+2' }, { text: 'SO₄' }],
+        p1: [{ text: 'I', el: 'I', expectedOx: '0' }, { text: '₂' }],
+        p2: [{ text: 'K₂SO₄', muted: true }],
+        p3: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2I⁻¹',
+        rightExpr: 'I₂⁰',
+        eCount: 2,
+        multiplier: 5,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 10 },
+          { side: 'p', index: 1, coeff: 5 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'Mn⁺⁷',
+        rightExpr: 'Mn⁺²',
+        eCount: 5,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 2 },
+          { side: 'p', index: 0, coeff: 2 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: KI · Chất oxi hóa: KMnO₄ · Chất môi trường riêng biệt: H₂SO₄ (8 phân tử cung cấp gốc SO₄²⁻ tạo 2 MnSO₄ + 6 K₂SO₄ và 16 H⁺ tạo 8 H₂O).',
+    stepByStepHint: [
+      '2I⁻¹ → I₂⁰ + 2e (nhân 5); Mn⁺⁷ + 5e → Mn⁺² (nhân 2) ⇒ đặt 10 KI, 2 KMnO₄, 2 MnSO₄, 5 I₂.',
+      'Tổng K vế trái = 10 + 2 = 12 ⇒ 6 K₂SO₄; tổng nhóm SO₄²⁻ = 2 + 6 = 8 ⇒ 8 H₂SO₄ và 8 H₂O.',
+    ],
+    coreExplanation: 'Ion I⁻ có tính khử mạnh nên dễ bị KMnO₄ trong môi trường H₂SO₄ oxi hóa thành đơn chất I₂ màu nâu/tím đen.',
+    misconception: 'Quên cộng thêm 10 K từ KI vào K₂SO₄ (chỉ đặt 1 K₂SO₄ theo KMnO₄).',
+  },
+  {
+    id: 'bal_10_50',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 5,
+    levelTag: 'hard',
+    redoxCategory: 'separate_env',
+    isRedox: true,
+    title: 'K₂SO₃ + KMnO₄ + KHSO₄ → K₂SO₄ + MnSO₄ + H₂O (Môi trường muối acid KHSO₄)',
+    reactants: [
+      { f: 'K₂SO₃', a: { K: 2, S: 1, O: 3 } },
+      { f: 'KMnO₄', a: { K: 1, Mn: 1, O: 4 } },
+      { f: 'KHSO₄', a: { K: 1, H: 1, S: 1, O: 4 } },
+    ],
+    products: [
+      { f: 'K₂SO₄', a: { K: 2, S: 1, O: 4 } },
+      { f: 'MnSO₄', a: { Mn: 1, S: 1, O: 4 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [5, 2, 6, 9, 2, 3],
+    redoxData: {
+      reductant: 'K₂SO₃',
+      oxidant: 'KMnO₄',
+      roleOptions: ['K₂SO₃', 'KMnO₄', 'KHSO₄'],
+      tokens: {
+        r0: [{ text: 'K₂' }, { text: 'S', el: 'S', expectedOx: '+4' }, { text: 'O₃' }],
+        r1: [{ text: 'K' }, { text: 'Mn', el: 'Mn', expectedOx: '+7' }, { text: 'O₄' }],
+        r2: [{ text: 'KHSO₄', muted: true, envNote: 'Môi trường muối acid' }],
+        p0: [{ text: 'K₂' }, { text: 'S', el: 'S', expectedOx: '+6' }, { text: 'O₄', envNote: 'Gồm S⁺⁶ từ cả K₂SO₃ & KHSO₄' }],
+        p1: [{ text: 'Mn', el: 'Mn', expectedOx: '+2' }, { text: 'SO₄' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: 'S⁺⁴',
+        rightExpr: 'S⁺⁶',
+        eCount: 2,
+        multiplier: 5,
+        applyCoeffs: [{ side: 'r', index: 0, coeff: 5 }],
+      },
+      reduction: {
+        leftExpr: 'Mn⁺⁷',
+        rightExpr: 'Mn⁺²',
+        eCount: 5,
+        multiplier: 2,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 2 },
+          { side: 'p', index: 1, coeff: 2 },
+        ],
+      },
+      roleSummary: 'Dạng môi trường muối acid KHSO₄ (không đặt thẳng 5 vào K₂SO₄): đặt ẩn a KHSO₄, b K₂SO₄, c H₂O ⇒ hệ bảo toàn K (12 + a = 2b), H (a = 2c), S (5 + a = b + 2) ⇒ a = 6, b = 9, c = 3.',
+    },
+    environmentNote: 'Chất khử: K₂SO₃ · Chất oxi hóa: KMnO₄ · Chất môi trường muối acid: KHSO₄ (6 phân tử). Lưu ý K₂SO₄ nhận gốc SO₄²⁻ từ CẢ K₂SO₃ lẫn KHSO₄ nên phải lập hệ đại số (a, b, c) để cân bằng!',
+    stepByStepHint: [
+      'Bước 1 (Thăng bằng e): 5 × (S⁺⁴ → S⁺⁶ + 2e) và 2 × (Mn⁺⁷ + 5e → Mn⁺²) ⇒ 5 K₂SO₃ + 2 KMnO₄ + ? KHSO₄ → ? K₂SO₄ + 2 MnSO₄ + ? H₂O.',
+      'Bước 2 (Đặt ẩn): Đặt hệ số của KHSO₄, K₂SO₄, H₂O lần lượt là a, b, c.',
+      'Bước 3 (Hệ bảo toàn nguyên tố): Bảo toàn K: 12 + a = 2b; Bảo toàn H: a = 2c; Bảo toàn S: 5 + a = b + 2.',
+      'Bước 4 (Giải hệ): Từ 12 + a = 2(a + 3) ⇒ a = 6 ⇒ b = 9, c = 3 ⇒ 5K₂SO₃ + 2KMnO₄ + 6KHSO₄ → 9K₂SO₄ + 2MnSO₄ + 3H₂O.',
+    ],
+    coreExplanation: 'Vì KHSO₄ vừa cung cấp K⁺, H⁺ vừa cung cấp gốc SO₄²⁻ đi vào cùng sản phẩm K₂SO₄ nên phải kết hợp thăng bằng electron với hệ phương trình bảo toàn K, H, S (a = 6, b = 9, c = 3).',
+    misconception: 'Đặt cứng hệ số 5 vào K₂SO₄ ngay sau bước thăng bằng e mà quên phần SO₄²⁻ sinh thêm từ KHSO₄.',
+  },
+  {
+    id: 'bal_10_51',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 3,
+    levelTag: 'medium',
+    redoxCategory: 'disproportionation',
+    isRedox: true,
+    title: 'CaO + C → CaC₂ + CO (Sản xuất đất đèn trong lò hồ quang)',
+    reactants: [
+      { f: 'CaO', a: { Ca: 1, O: 1 } },
+      { f: 'C', a: { C: 1 } },
+    ],
+    products: [
+      { f: 'CaC₂', a: { Ca: 1, C: 2 } },
+      { f: 'CO', a: { C: 1, O: 1 } },
+    ],
+    answerCoeffs: [1, 3, 1, 1],
+    redoxData: {
+      reductant: 'C',
+      oxidant: 'C',
+      roleOptions: ['C', 'CaO'],
+      tokens: {
+        r0: [{ text: 'CaO', muted: true }],
+        r1: [{ text: 'C', el: 'C', expectedOx: '0' }],
+        p0: [{ text: 'Ca' }, { text: 'C', el: 'C', expectedOx: '-1' }, { text: '₂' }],
+        p1: [{ text: 'C', el: 'C', expectedOx: '+2' }, { text: 'O' }],
+      },
+      oxidation: {
+        leftExpr: 'C⁰',
+        rightExpr: 'C⁺²',
+        eCount: 2,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 1 }],
+      },
+      reduction: {
+        leftExpr: '2C⁰',
+        rightExpr: 'C₂⁻¹',
+        eCount: 2,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 0, coeff: 1 }],
+      },
+      roleSummary: '3 nguyên tử C tự oxi hóa – khử theo tỉ lệ khử : oxi hóa = 1 : 2 (1 C lên +2 trong CO và 2 C xuống -1 trong CaC₂).',
+    },
+    environmentNote: 'Chất vừa khử vừa oxi hóa: C (tỉ lệ khử : oxi hóa = 1 : 2) · CaO không thay đổi số oxi hóa (đặt 1 CaC₂ và 1 CO trước rồi cộng ra 3 C).',
+    stepByStepHint: [
+      'Trong CaC₂ (Ca = +2) thì 2 nguyên tử C có tổng = −2 ⇒ mỗi C = −1; trong CO thì C = +2.',
+      'C⁰ → C⁺² + 2e (×1) và 2C⁰ + 2e → C₂⁻¹ (×1) ⇒ đặt 1 CaC₂, 1 CO, 1 CaO và tổng 3 C.',
+    ],
+    coreExplanation: 'Sản xuất đất đèn (CaC₂) từ vôi sống và than cốc ở ~2000 °C là phản ứng tự oxi hóa – khử rất hay thi của nguyên tố carbon.',
+    misconception: 'Không nhận ra số oxi hóa của C trong CaC₂ là −1.',
+  },
+  {
+    id: 'bal_10_52',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 4,
+    levelTag: 'hard',
+    redoxCategory: 'disproportionation',
+    isRedox: true,
+    title: 'S + NaOH → Na₂S + Na₂S₂O₃ + H₂O (Tự oxi hóa – khử của S)',
+    reactants: [
+      { f: 'S', a: { S: 1 } },
+      { f: 'NaOH', a: { Na: 1, O: 1, H: 1 } },
+    ],
+    products: [
+      { f: 'Na₂S', a: { Na: 2, S: 1 } },
+      { f: 'Na₂S₂O₃', a: { Na: 2, S: 2, O: 3 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [4, 6, 2, 1, 3],
+    redoxData: {
+      reductant: 'S',
+      oxidant: 'S',
+      roleOptions: ['S', 'NaOH'],
+      tokens: {
+        r0: [{ text: 'S', el: 'S', expectedOx: '0' }],
+        r1: [{ text: 'NaOH', muted: true, envNote: 'Môi trường kiềm' }],
+        p0: [{ text: 'Na₂' }, { text: 'S', el: 'S', expectedOx: '-2' }],
+        p1: [{ text: 'Na₂' }, { text: 'S', el: 'S', expectedOx: '+2' }, { text: '₂O₃' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '2S⁰',
+        rightExpr: '2S⁺²',
+        eCount: 4,
+        multiplier: 1,
+        applyCoeffs: [{ side: 'p', index: 1, coeff: 1 }],
+      },
+      reduction: {
+        leftExpr: 'S⁰',
+        rightExpr: 'S⁻²',
+        eCount: 2,
+        multiplier: 2,
+        applyCoeffs: [{ side: 'p', index: 0, coeff: 2 }],
+      },
+      roleSummary: '4 nguyên tử S tự oxi hóa – khử theo tỉ lệ 1 : 1 (2 S lên +2 trong 1 Na₂S₂O₃ và 2 S xuống -2 trong 2 Na₂S); NaOH là chất môi trường kiềm.',
+    },
+    environmentNote: 'Chất vừa khử vừa oxi hóa: S (tỉ lệ khử : oxi hóa = 1 : 1) · Chất môi trường: NaOH (đặt 2 Na₂S và 1 Na₂S₂O₃ trước rồi cộng ra 4 S, 6 NaOH, 3 H₂O).',
+    stepByStepHint: [
+      'Trong Na₂S₂O₃, số oxi hóa trung bình của S là +2: 2S⁰ → 2S⁺² + 4e (nhân 1); S⁰ + 2e → S⁻² (nhân 2).',
+      'Đặt 2 Na₂S và 1 Na₂S₂O₃ trước ⇒ tổng S = 4, tổng Na = 6 ⇒ đặt 4 S, 6 NaOH và 3 H₂O.',
+    ],
+    coreExplanation: 'Lưu huỳnh hòa tan trong dung dịch kiềm nóng tạo muối sulfide (−2) và thiosulfate (+2) theo đúng tỉ lệ 2 : 1.',
+    misconception: 'Tính sai số oxi hóa trung bình của S trong Na₂S₂O₃ (nhầm +4 thay vì +2).',
+  },
+  {
+    id: 'bal_10_53',
+    gameId: 'balance',
+    grade: 10,
+    chapterId: 'k10_c4',
+    chapter: 'Ch. 4: Phản ứng oxi hóa – khử',
+    difficulty: 5,
+    levelTag: 'hard',
+    redoxCategory: 'intramolecular',
+    isRedox: true,
+    title: 'C₁₂H₂₂O₁₁ + H₂SO₄ (đặc) → CO₂ + SO₂ + H₂O (Than hóa đường mía)',
+    reactants: [
+      { f: 'C₁₂H₂₂O₁₁', a: { C: 12, H: 22, O: 11 } },
+      { f: 'H₂SO₄', a: { H: 2, S: 1, O: 4 } },
+    ],
+    products: [
+      { f: 'CO₂', a: { C: 1, O: 2 } },
+      { f: 'SO₂', a: { S: 1, O: 2 } },
+      { f: 'H₂O', a: { H: 2, O: 1 } },
+    ],
+    answerCoeffs: [1, 24, 12, 24, 35],
+    redoxData: {
+      reductant: 'C₁₂H₂₂O₁₁',
+      oxidant: 'H₂SO₄',
+      roleOptions: ['C₁₂H₂₂O₁₁', 'H₂SO₄'],
+      tokens: {
+        r0: [{ text: 'C', el: 'C', expectedOx: '0' }, { text: '₁₂H₂₂O₁₁' }],
+        r1: [{ text: 'H₂' }, { text: 'S', el: 'S', expectedOx: '+6' }, { text: 'O₄' }],
+        p0: [{ text: 'C', el: 'C', expectedOx: '+4' }, { text: 'O₂' }],
+        p1: [{ text: 'S', el: 'S', expectedOx: '+4' }, { text: 'O₂' }],
+        p2: [{ text: 'H₂O', muted: true }],
+      },
+      oxidation: {
+        leftExpr: '12C⁰',
+        rightExpr: '12C⁺⁴',
+        eCount: 48,
+        multiplier: 1,
+        applyCoeffs: [
+          { side: 'r', index: 0, coeff: 1 },
+          { side: 'p', index: 0, coeff: 12 },
+        ],
+      },
+      reduction: {
+        leftExpr: 'S⁺⁶',
+        rightExpr: 'S⁺⁴',
+        eCount: 2,
+        multiplier: 24,
+        applyCoeffs: [
+          { side: 'r', index: 1, coeff: 24 },
+          { side: 'p', index: 1, coeff: 24 },
+        ],
+      },
+    },
+    environmentNote: 'Chất khử: C₁₂H₂₂O₁₁ (12C⁰ → 12C⁺⁴ nhường 48e) · Chất oxi hóa: H₂SO₄ đặc (100% H₂SO₄ đóng vai trò oxi hóa, không tạo muối; chú ý H₂O nhận thêm 11 H₂O tách ra từ đường mía thành 24 + 11 = 35 H₂O).',
+    stepByStepHint: [
+      'Trong saccharose C₁₂H₂₂O₁₁ (C₁₂(H₂O)₁₁), số oxi hóa trung bình của C bằng 0: 12C⁰ → 12C⁺⁴ + 48e (nhân 1); S⁺⁶ + 2e → S⁺⁴ (nhân 24).',
+      'Đặt 1 C₁₂H₂₂O₁₁, 24 H₂SO₄, 12 CO₂, 24 SO₂ ⇒ tổng H bên trái = 22 + 48 = 70 ⇒ 35 H₂O.',
+    ],
+    coreExplanation: 'H₂SO₄ đặc vừa hút nước mạnh biến đường thành cột than đen xốp, vừa oxi hóa carbon sinh lượng khí CO₂, SO₂ làm cột than phồng lớn.',
+    misconception: 'Quên cộng 22 H sẵn có trong đường mía (đặt nhầm 24 H₂O thay vì 35 H₂O).',
   },
 ]);
 

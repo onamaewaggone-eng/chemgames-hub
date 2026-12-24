@@ -276,7 +276,7 @@ export default function QuickCustomQuestionBar({
         </div>
 
         <span className="text-[11px] font-bold text-amber-900/80">
-          Chế độ dạy 1-1: Tạo nhanh câu ngoài SGK đưa lên bảng (không ảnh hưởng bộ lọc KNTT)
+          Tạo nhanh câu hỏi ngoài SGK
         </span>
       </div>
 

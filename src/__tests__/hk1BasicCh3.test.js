@@ -323,6 +323,62 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     expect(theoryView.getByTestId('detail-vdw_traps').textContent).toContain('KHÔNG phân cực');
     theoryView.unmount();
 
+    // Kiểm tra nâng cấp Mục 2 van der Waals: 4 chế độ animation & đồng bộ 2 chiều với 3 mục cột phải
+    const vdwView = render(
+      React.createElement(IntermolecularTheoryPanel, { soundEnabled: false }),
+    );
+    // 1. Cân bằng (đối xứng): không có đường nối lực hút
+    fireEvent.click(vdwView.getByTestId('vdw-nature-state-balanced'));
+    expect(vdwView.getByTestId('svg-vdw-nature-general')).toBeTruthy();
+    expect(vdwView.queryByTestId('vdw-attraction-lines')).toBeNull();
+
+    // 2. Lưỡng cực chung: có nút Play/Pause, tốc độ 0.5x / 1x & chỉ báo 4 chấm pha gọn
+    fireEvent.click(vdwView.getByTestId('vdw-nature-mode-general'));
+    expect(vdwView.getByTestId('vdw-loop-controls')).toBeTruthy();
+    expect(vdwView.getByTestId('vdw-loop-phase-dots')).toBeTruthy();
+    const playPauseBtn = vdwView.getByTestId('vdw-loop-playpause');
+    expect(playPauseBtn.textContent).toContain('Tạm dừng');
+    fireEvent.click(playPauseBtn);
+    expect(playPauseBtn.textContent).toContain('Tiếp tục');
+    fireEvent.click(vdwView.getByTestId('vdw-loop-speed-0.5'));
+
+    // 3. Đồng bộ Mục 1 (↑ M & số e) -> tự chuyển sang So sánh He vs Xe + bộ số liệu Halogen & Khí hiếm thống nhất
+    fireEvent.click(vdwView.getByTestId('chip-vdw_mass'));
+    expect(vdwView.getByTestId('svg-vdw-nature-hexe')).toBeTruthy();
+    expect(vdwView.getByTestId('vdw-hexe-excite-btn')).toBeTruthy();
+    const massTxt = vdwView.getByTestId('detail-vdw_mass').textContent;
+    expect(massTxt).toContain('F₂ (-188,1 °C)');
+    expect(massTxt).toContain('Cl₂ (-34,0 °C)');
+    expect(massTxt).toContain('Br₂ (58,8 °C)');
+    expect(massTxt).toContain('I₂ (184,3 °C)');
+    expect(massTxt).toContain('Kr (-153 °C)');
+
+    // 4. Đồng bộ Mục 2 (Diện tích tiếp xúc) -> tự chuyển sang n-pentane vs neopentane + nút Kéo lại gần
+    fireEvent.click(vdwView.getByTestId('chip-vdw_area'));
+    const areaStage = vdwView.getByTestId('vdw-stage-area');
+    expect(areaStage.textContent).toContain('n-pentane');
+    expect(areaStage.textContent).toContain('36,1 °C');
+    expect(areaStage.textContent).toContain('neopentane');
+    expect(areaStage.textContent).toContain('9,5 °C');
+    expect(vdwView.getByTestId('vdw-area-contact-wide')).toBeTruthy();
+    fireEvent.click(vdwView.getByTestId('vdw-area-approach-btn'));
+    expect(vdwView.queryByTestId('vdw-area-contact-wide')).toBeNull();
+    fireEvent.click(vdwView.getByTestId('vdw-area-approach-btn'));
+    expect(vdwView.getByTestId('vdw-area-contact-wide')).toBeTruthy();
+
+    // 5. Đồng bộ Mục 3 (2 bẫy nâng cao) -> 1 bộ số liệu duy nhất + thang tuyến tính -100 °C → +100 °C
+    fireEvent.click(vdwView.getByTestId('chip-vdw_traps'));
+    const trapsStage = vdwView.getByTestId('vdw-stage-traps');
+    expect(trapsStage.textContent).toContain('Thang tuyến tính chung: -100 °C → +100 °C');
+    expect(trapsStage.textContent).toContain('76,7 °C');
+    expect(trapsStage.textContent).toContain('61,2 °C');
+    expect(trapsStage.textContent).toContain('Cao hơn +15,5 °C');
+    expect(trapsStage.textContent).toContain('-78,3 °C');
+    expect(trapsStage.textContent).toContain('-89,0 °C');
+    expect(trapsStage.textContent).toContain('Cao hơn +10,7 °C');
+    expect(vdwView.getByTestId('detail-vdw_traps').textContent).not.toContain('/');
+    vdwView.unmount();
+
     // Việc 1 & 2: Thước Δχ (0 -> 3,2) với sân khấu A–B sống + ghim nhiều chất + mini-SVG tiếp xúc vdW
     const bcView = render(
       React.createElement(BondCrystalPracticePanel, { soundEnabled: false, teacherMode: false, onAwardPoints: () => {} }),
@@ -918,9 +974,9 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     }
     redoxView.unmount();
 
-    // Quét kiểm chứng toàn bộ 38 phương trình oxi hóa – khử trong DATA_BALANCE
+    // Quét kiểm chứng toàn bộ phương trình oxi hóa – khử trong DATA_BALANCE
     const redoxEqs = DATA_BALANCE.filter((e) => e.isRedox && e.redoxData);
-    expect(redoxEqs.length).toBe(38);
+    expect(redoxEqs.length).toBe(69);
     for (const eq of redoxEqs) {
       const exprs = [
         eq.redoxData.oxidation.leftExpr,

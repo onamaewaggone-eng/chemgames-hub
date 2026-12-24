@@ -2219,7 +2219,11 @@ export default function Chem3DViewerModal({
 
               {Array.isArray(activeModel.groups) && activeModel.groups.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-extrabold text-slate-500">Tô sáng cấu trúc / IUPAC:</span>
+                  <span className="text-[11px] font-extrabold text-slate-500">
+                    {activeModel.category === 'organic' || String(activeModel.id || '').startsWith('org_')
+                      ? 'Tô sáng cấu trúc / IUPAC:'
+                      : 'Tô sáng cấu trúc:'}
+                  </span>
                   {activeModel.groups.map((grp) => {
                     const isOn = activeGroupId === grp.id;
                     return (

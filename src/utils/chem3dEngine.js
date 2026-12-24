@@ -247,16 +247,24 @@ export function computeOverlapState(overlapKind = 'ss', approachPct = 85) {
   };
 }
 
+function getFormulaLabel(entry) {
+  if (typeof entry === 'string') return entry;
+  if (entry && typeof entry === 'object') {
+    return String(entry.f || entry.formula || entry.text || entry.name || '');
+  }
+  return entry == null ? '' : String(entry);
+}
+
 function formatReactionEquationFromItem(item) {
   if (item?.equation) return String(item.equation);
   if (Array.isArray(item?.reactants) && Array.isArray(item?.products)) {
     const coeffs = Array.isArray(item.answerCoeffs) ? item.answerCoeffs : [];
     const rLen = item.reactants.length;
     const left = item.reactants
-      .map((f, i) => `${coeffs[i] && coeffs[i] > 1 ? coeffs[i] : ''}${f}`)
+      .map((f, i) => `${coeffs[i] && coeffs[i] > 1 ? coeffs[i] : ''}${getFormulaLabel(f)}`)
       .join(' + ');
     const right = item.products
-      .map((f, j) => `${coeffs[rLen + j] && coeffs[rLen + j] > 1 ? coeffs[rLen + j] : ''}${f}`)
+      .map((f, j) => `${coeffs[rLen + j] && coeffs[rLen + j] > 1 ? coeffs[rLen + j] : ''}${getFormulaLabel(f)}`)
       .join(' + ');
     return `${left} → ${right}`;
   }
@@ -324,7 +332,9 @@ export function extractStepByStepReveal(item) {
     item.question ||
       item.q ||
       item.prompt ||
-      (Array.isArray(item.reactants) ? `Cân bằng phương trình: ${item.reactants.join(' + ')} → ${item.products?.join(' + ') || ''}` : '') ||
+      (Array.isArray(item.reactants)
+        ? `Cân bằng phương trình: ${item.reactants.map(getFormulaLabel).join(' + ')} → ${(item.products || []).map(getFormulaLabel).join(' + ')}`
+        : '') ||
       item.equation ||
       item.desc ||
       item.title ||

@@ -18,7 +18,11 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import EnthalpyInteractivePanel from './EnthalpyInteractivePanel';
+import EnthalpySevenStepTheory, { DrH, DfH, EbSym } from './EnthalpySevenStepTheory';
+import KineticsFourStepTheory, { CatalystActivationSvg, KineticsCurveSvg } from './KineticsFourStepTheory';
 import KineticsCollisionLabPanel from './KineticsCollisionLabPanel';
+
+export { CatalystActivationSvg, KineticsCurveSvg };
 import { THERMO_KINETICS_MODES } from '../../data/thermoKineticsData';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
 
@@ -224,339 +228,88 @@ export function EnthalpyDiagramSvg() {
   );
 }
 
-export function CatalystActivationSvg() {
-  return (
-    <svg viewBox="0 0 600 225" className="w-full h-auto bg-white rounded-2xl border border-slate-200 p-2" role="img" aria-label="Giản đồ năng lượng hoạt hóa Ea có xúc tác và không xúc tác">
-      <rect x="8" y="8" width="584" height="209" rx="14" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
-      <text x="300" y="29" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#1B263B">
-        Giản đồ Hàng rào Năng lượng Hoạt hóa (E_a): Chất xúc tác vs Không xúc tác
-      </text>
-
-      {/* Trục tọa độ */}
-      <line x1="56" y1="45" x2="56" y2="195" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="56,39 51,48 61,48" fill="#475569" />
-      <text x="48" y="52" textAnchor="end" fontSize="10.5" fontWeight="800" fill="#1B263B">Thế năng</text>
-      <line x1="56" y1="195" x2="565" y2="195" stroke="#475569" strokeWidth="1.8" />
-      <text x="560" y="209" textAnchor="end" fontSize="10" fontWeight="700" fill="#475569">Tiến trình phản ứng</text>
-
-      {/* Đường mức chất đầu & sản phẩm */}
-      <line x1="76" y1="120" x2="365" y2="120" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="4 4" />
-      <line x1="76" y1="120" x2="145" y2="120" stroke="#1B263B" strokeWidth="3.5" strokeLinecap="round" />
-      <text x="110" y="137" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">Chất đầu</text>
-
-      <line x1="395" y1="170" x2="535" y2="170" stroke="#1B263B" strokeWidth="3.5" strokeLinecap="round" />
-      <text x="468" y="186" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">Sản phẩm</text>
-
-      {/* Đường cong KHÔNG xúc tác (đỉnh cao) */}
-      <path
-        d="M 145 120 C 205 120, 225 46, 275 46 C 325 46, 355 170, 395 170"
-        fill="none"
-        stroke="#E84A27"
-        strokeWidth="3.2"
-      />
-      {/* Đường cong CÓ xúc tác (đỉnh thấp hơn) */}
-      <path
-        d="M 145 120 C 205 120, 225 84, 275 84 C 325 84, 355 170, 395 170"
-        fill="none"
-        stroke="#10B981"
-        strokeWidth="3.2"
-        strokeDasharray="7 4"
-      />
-
-      {/* Mũi tên E_a không XT */}
-      <line x1="255" y1="120" x2="255" y2="51" stroke="#E84A27" strokeWidth="2" />
-      <polygon points="255,46 250,54 260,54" fill="#E84A27" />
-      <text x="215" y="64" textAnchor="end" fontSize="10.5" fontWeight="900" fill="#C2410C">E_a (không XT)</text>
-
-      {/* Mũi tên E_a' có XT */}
-      <line x1="295" y1="120" x2="295" y2="89" stroke="#059669" strokeWidth="2" />
-      <polygon points="295,84 290,92 300,92" fill="#059669" />
-      <text x="312" y="94" textAnchor="start" fontSize="10.5" fontWeight="900" fill="#047857">E_a' (có XT · Thấp hơn)</text>
-
-      {/* Khoảng ΔᵣH° giữ nguyên */}
-      <line x1="425" y1="120" x2="425" y2="165" stroke="#2563EB" strokeWidth="2" />
-      <polygon points="425,170 420,161 430,161" fill="#2563EB" />
-      <line x1="365" y1="120" x2="445" y2="120" stroke="#60A5FA" strokeWidth="1" strokeDasharray="3 3" />
-      <rect x="434" y="131" width="146" height="24" rx="6" fill="#EFF6FF" stroke="#60A5FA" />
-      <text x="507" y="147" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#1D4ED8">
-        ΔᵣH°₂₉₈ KHÔNG ĐỔI
-      </text>
-    </svg>
-  );
-}
-
-export function KineticsCurveSvg() {
-  return (
-    <svg viewBox="0 0 640 215" className="w-full h-auto bg-white rounded-2xl border border-slate-200 p-2" role="img" aria-label="Đồ thị động học nồng độ và thể tích khí theo thời gian">
-      <rect x="6" y="6" width="628" height="203" rx="14" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
-
-      {/* Biểu đồ trái: Chất tham gia vs Sản phẩm */}
-      <g>
-        <rect x="16" y="14" width="294" height="186" rx="12" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
-        <text x="163" y="33" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">
-          Biến thiên Nồng độ theo thời gian (t)
-        </text>
-        <line x1="48" y1="45" x2="48" y2="176" stroke="#64748B" strokeWidth="1.5" />
-        <polygon points="48,40 44,48 52,48" fill="#64748B" />
-        <text x="41" y="52" textAnchor="end" fontSize="9.5" fontWeight="800" fill="#475569">C</text>
-        <line x1="48" y1="176" x2="292" y2="176" stroke="#64748B" strokeWidth="1.5" />
-        <text x="288" y="190" textAnchor="end" fontSize="9.5" fontWeight="700" fill="#64748B">t (thời gian)</text>
-
-        {/* Chất tham gia giảm dần */}
-        <path d="M 52 62 Q 110 142 275 162" fill="none" stroke="#E84A27" strokeWidth="3" strokeLinecap="round" />
-        <text x="150" y="96" fontSize="10" fontWeight="900" fill="#C2410C">Chất đầu (giảm dần)</text>
-
-        {/* Sản phẩm tăng dần rồi đi ngang */}
-        <path d="M 52 174 Q 110 88 275 68" fill="none" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
-        <text x="165" y="62" fontSize="10" fontWeight="900" fill="#047857">Sản phẩm (tăng → ngang)</text>
-
-        <line x1="215" y1="50" x2="215" y2="176" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="4 3" />
-        <text x="215" y="190" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#64748B">t_dừng (v = 0)</text>
-      </g>
-
-      {/* Biểu đồ phải: Zn bột vs Zn hạt / MnO₂ vs Fe₂O₃ */}
-      <g>
-        <rect x="330" y="14" width="294" height="186" rx="12" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
-        <text x="477" y="33" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">
-          Zn bột / MnO₂ vs Zn hạt / Fe₂O₃ (Cùng lượng)
-        </text>
-        <line x1="364" y1="45" x2="364" y2="176" stroke="#64748B" strokeWidth="1.5" />
-        <polygon points="364,40 360,48 368,48" fill="#64748B" />
-        <text x="357" y="52" textAnchor="end" fontSize="9.5" fontWeight="800" fill="#475569">V khí</text>
-        <line x1="364" y1="176" x2="608" y2="176" stroke="#64748B" strokeWidth="1.5" />
-        <text x="604" y="190" textAnchor="end" fontSize="9.5" fontWeight="700" fill="#64748B">t (thời gian)</text>
-
-        {/* Đường cực đại chung */}
-        <line x1="364" y1="68" x2="604" y2="68" stroke="#64748B" strokeWidth="1.2" strokeDasharray="4 3" />
-        <text x="405" y="61" fontSize="9.5" fontWeight="900" fill="#334155">V_max BẰNG NHAU</text>
-
-        {/* Zn bột / MnO₂ nhanh (dốc đứng) */}
-        <path d="M 366 174 Q 394 74 448 69 L 600 68" fill="none" stroke="#E84A27" strokeWidth="3" strokeLinecap="round" />
-        <text x="415" y="98" fontSize="9.5" fontWeight="900" fill="#C2410C">Zn bột / MnO₂ (Nhanh)</text>
-
-        {/* Zn hạt / Fe₂O₃ chậm (thoải hơn nhưng về cùng V_max) */}
-        <path d="M 366 174 Q 445 122 555 71 L 600 68" fill="none" stroke="#2563EB" strokeWidth="2.8" strokeDasharray="6 3" strokeLinecap="round" />
-        <text x="488" y="144" fontSize="9.5" fontWeight="900" fill="#1D4ED8">Zn hạt / Fe₂O₃ (Chậm)</text>
-      </g>
-    </svg>
-  );
-}
-
-/* ==================== TAB LÝ THUYẾT TRỰC QUAN (CLICK-TO-EXPAND) ==================== */
-
-const THEORY_CARDS = [
-  {
-    id: 'c5_diagram',
-    chapterTag: 'Chương 5 · Năng lượng hóa học',
-    title: 'Phân biệt Tỏa nhiệt (ΔᵣH° < 0) vs Thu nhiệt (ΔᵣH° > 0) & Giản đồ SVG',
-    summary: 'Tỏa nhiệt giải phóng nhiệt ra môi trường (bậc sản phẩm thấp hơn ⇒ ΔᵣH° < 0); Thu nhiệt nhận nhiệt làm lạnh xung quanh (bậc sản phẩm cao hơn ⇒ ΔᵣH° > 0).',
-    badge: 'Giản đồ SVG đi xuống / đi lên',
-  },
-  {
-    id: 'c5_formulas',
-    chapterTag: 'Chương 5 · Năng lượng hóa học',
-    title: '2 Công thức tính ΔᵣH°₂₉₈ (theo ΔfH° vs E_b) & Bẫy đơn chất bền',
-    summary: 'Nhớ quy tắc ngược chiều trừ: ΔfH° lấy (Sản phẩm − Chất đầu), còn Năng lượng liên kết E_b lấy (Chất đầu − Sản phẩm).',
-    badge: 'ΔfH° = 0 với đơn chất bền nhất',
-  },
-  {
-    id: 'c6_rate_law',
-    chapterTag: 'Chương 6 · Tốc độ phản ứng',
-    title: 'Tốc độ trung bình v_tb, Tác dụng khối lượng & Hệ số Van\'t Hoff γ',
-    summary: 'v_tb = (−1/a)·ΔC_A/Δt = (+1/p)·ΔC_P/Δt; v = k·C_Aᵃ·C_Bᵇ; tăng 10 °C thì tốc độ tăng γ lần: v₂/v₁ = γ^((T₂−T₁)/10).',
-    badge: 'Bẫy tăng V dung dịch ≠ tăng [C]',
-  },
-  {
-    id: 'c6_catalyst',
-    chapterTag: 'Chương 6 · Động học & Xúc tác',
-    title: 'Hàng rào E_a, Đồ thị Xúc tác vs Không xúc tác & Bẫy Tia lửa điện',
-    summary: 'Chất xúc tác hạ thấp đỉnh năng lượng hoạt hóa E_a nhưng GIỮ NGUYÊN ΔᵣH°₂₉₈; tia lửa điện chỉ cấp nhiệt khơi mào, KHÔNG phải chất xúc tác!',
-    badge: 'Giản đồ SVG E_a & ΔᵣH°',
-  },
-  {
-    id: 'c6_curves',
-    chapterTag: 'Chương 6 · Đồ thị động học thực nghiệm',
-    title: 'Đọc đồ thị Nồng độ / Thể tích khí V(t): Zn bột vs Zn hạt & Xúc tác MnO₂ vs Fe₂O₃',
-    summary: 'Độ dốc phản ánh tốc độ (chạm đỉnh sớm hơn), nhưng nếu cùng lượng chất hạn chế thì đường cong cuối cùng dừng ở CÙNG một độ cao V_max!',
-    badge: 'Đồ thị SVG động học V(t)',
-  },
-];
+/* ==================== TAB LÝ THUYẾT TRỰC QUAN (2 SUB-TAB: CH. 5 — 7 BƯỚC & CH. 6 — 4 BƯỚC) ==================== */
 
 export function ThermoKineticsTheoryPanel({
   soundEnabled,
   onStartPractice,
   initialOpenId = null,
 }) {
-  const [openId, setOpenId] = useState(initialOpenId);
-
-  const toggleCard = (id) => {
-    setOpenId((prev) => (prev === id ? null : id));
-    playSound('click', soundEnabled);
-  };
+  const defaultSubTab = initialOpenId && String(initialOpenId).startsWith('c6_') ? 'ch6' : 'ch5';
+  const initialCh6Step =
+    initialOpenId === 'c6_catalyst' ? 3 : initialOpenId === 'c6_curves' ? 4 : 1;
+  const [subTab, setSubTab] = useState(defaultSubTab); // 'ch5' | 'ch6'
 
   return (
     <div className="space-y-4" data-testid="tk-theory-panel">
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#E84A27]">
-            Hóa học 10 KNTT · Chương 5 &amp; Chương 6
-          </div>
-          <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
-            Năng lượng Hóa học &amp; Tốc độ Phản ứng (Nhiệt động – Động học)
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Chế độ thu gọn mặc định: bấm vào từng thẻ bên dưới để bung giản đồ SVG, công thức và các bẫy hay gặp.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onStartPractice}
-          className="px-4 py-2.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
-        >
-          <span>Vào Bài tập Luyện tập</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="space-y-3">
-        {THEORY_CARDS.map((card, index) => {
-          const isOpen = openId === card.id;
-          return (
-            <div
-              key={card.id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden"
-            >
-              <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-white">
-                <div className="space-y-1 flex-1 min-w-[240px]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-black flex items-center justify-center">
-                      {index + 1}
-                    </span>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#E84A27]">
-                      {card.chapterTag}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold">
-                      {card.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-black text-[#1B263B]">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{card.summary}</p>
-                </div>
-                <button
-                  type="button"
-                  data-testid={`tk-theory-toggle-${card.id}`}
-                  onClick={() => toggleCard(card.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition shrink-0 ${
-                    isOpen
-                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                      : 'bg-slate-50 text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
-                  }`}
-                >
-                  {isOpen ? '▴ Thu gọn' : '▾ Xem giản đồ & chi tiết'}
-                </button>
-              </div>
-
-              {isOpen && (
-                <div
-                  className="p-4 sm:p-5 bg-[#F4F6F9] border-t border-slate-200 space-y-3 text-xs text-slate-700 leading-relaxed"
-                  data-testid={`tk-theory-detail-${card.id}`}
-                >
-                  {card.id === 'c5_diagram' && (
-                    <>
-                      <EnthalpyDiagramSvg />
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="bg-orange-50/80 border border-orange-200 rounded-xl p-3 space-y-1">
-                          <div className="font-black text-orange-900">🔥 Phản ứng Tỏa nhiệt (ΔᵣH°₂₉₈ &lt; 0)</div>
-                          <div>• Giải phóng nhiệt làm <b>nóng</b> môi trường (lon cà phê tự nóng CaO + H₂O: ΔᵣH° = −63,7 kJ/mol; đốt gas C₃H₈/C₄H₁₀).</div>
-                          <div>• Giản đồ đi <b>xuống</b> vì sản phẩm bền hơn, mức năng lượng thấp hơn chất đầu.</div>
-                        </div>
-                        <div className="bg-blue-50/80 border border-blue-200 rounded-xl p-3 space-y-1">
-                          <div className="font-black text-blue-900">❄️ Phản ứng Thu nhiệt (ΔᵣH°₂₉₈ &gt; 0)</div>
-                          <div>• Hấp thụ nhiệt từ môi trường (túi chườm lạnh hòa tan NH₄NO₃: ΔᵣH° = +26,0 kJ/mol; nung đá vôi CaCO₃).</div>
-                          <div>• Giản đồ đi <b>lên</b> vì sản phẩm có năng lượng cao hơn chất đầu, cần cung cấp nhiệt liên tục.</div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  {card.id === 'c5_formulas' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-                        <div className="font-black text-[#1B263B]">1. Tính theo Enthalpy tạo thành chuẩn (ΔfH°₂₉₈)</div>
-                        <div className="px-2.5 py-1.5 rounded-lg bg-slate-100 font-extrabold text-[#E84A27]">
-                          ΔᵣH°₂₉₈ = Σ a·ΔfH°₂₉₈(sản phẩm) − Σ b·ΔfH°₂₉₈(chất đầu)
-                        </div>
-                        <div>• Nhớ quy ước: ΔfH°₂₉₈ = <b>0</b> chỉ đúng cho dạng bền nhất ở 25 °C, 1 bar: <b>C(graphite)</b>, <b>Br₂(l)</b>, <b>Hg(l)</b>, <b>O₂(g)</b>, <b>Cl₂(g)</b> (còn kim cương, O₃, Br₂(g) khác 0!).</div>
-                      </div>
-                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-                        <div className="font-black text-[#1B263B]">2. Tính theo Năng lượng liên kết (E_b, chất khí)</div>
-                        <div className="px-2.5 py-1.5 rounded-lg bg-slate-100 font-extrabold text-[#1B263B]">
-                          ΔᵣH°₂₉₈ = Σ E_b(chất đầu) − Σ E_b(sản phẩm)
-                        </div>
-                        <div>• Đếm đủ liên kết bị đứt bên trái (thu năng lượng) trừ đi năng lượng tỏa ra khi hình thành liên kết bên phải. Đảo chiều phương trình ⇒ đảo dấu ΔᵣH°!</div>
-                        <div>• <b>Bẫy điều kiện:</b> Công thức <b>E_b</b> chỉ áp dụng chuẩn cho phản ứng cộng hóa trị ở <b>thể khí (g)</b>; nếu có chất rắn/lỏng (Fe₂O₃, Fe...) phải dùng <b>ΔfH°₂₉₈</b> hoặc <b>hệ quả định luật Hess</b>!</div>
-                      </div>
-                    </div>
-                  )}
-
-                  {card.id === 'c6_rate_law' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-                        <div className="font-black text-[#1B263B]">Tốc độ trung bình &amp; Định luật tác dụng khối lượng</div>
-                        <div className="px-2.5 py-1.5 rounded-lg bg-slate-100 font-extrabold text-[#1B263B]">
-                          v_tb = −(1/a)·(ΔC_A/Δt) = +(1/p)·(ΔC_P/Δt) ··· v = k·C_Aᵃ·C_Bᵇ
-                        </div>
-                        <div>• Hằng số tốc độ k <b>chỉ phụ thuộc nhiệt độ và bản chất chất</b> (không phụ thuộc nồng độ!).</div>
-                        <div>• Bẫy: tăng gấp đôi thể tích dung dịch nhưng giữ nguyên nồng độ [HCl] 1 M ⇒ tốc độ ban đầu <b>không đổi</b>. Chất rắn (<b>(s)</b>) không viết vào biểu thức v = k·...</div>
-                      </div>
-                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-                        <div className="font-black text-[#1B263B]">Hệ số nhiệt độ Van't Hoff (γ)</div>
-                        <div className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 font-extrabold text-amber-950">
-                          v₂ / v₁ = t₁ / t₂ = γ^((T₂ − T₁) / 10)
-                        </div>
-                        <div>• Thời gian hoàn thành phản ứng <b>tỉ lệ nghịch</b> với tốc độ v: tăng tốc γ² = 9 lần ⇒ thời gian giảm đi 9 lần (VD: 27 phút → 3 phút).</div>
-                      </div>
-                    </div>
-                  )}
-
-                  {card.id === 'c6_catalyst' && (
-                    <>
-                      <CatalystActivationSvg />
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1 text-amber-950">
-                        <div className="font-black">⚠️ Bẫy kinh điển: "Tia lửa điện CÓ PHẢI chất xúc tác?"</div>
-                        <div>
-                          • <b>KHÔNG!</b> Bật tia lửa điện hay dùng que đóm châm lửa chỉ cung cấp nhiệt khơi mào để một số phân tử vượt qua hàng rào E_a cao (phản ứng H₂ + O₂ tự tỏa nhiệt duy trì tiếp).
-                        </div>
-                        <div>
-                          • <b>Chất xúc tác (như MnO₂ trong 2H₂O₂ → 2H₂O + O₂)</b> trực tiếp tham gia bước trung gian mở lối đi mới có đỉnh <b>E_a thấp hơn</b>, giữ nguyên lượng sau phản ứng và <b>KHÔNG làm thay đổi ΔᵣH°₂₉₈</b>.
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  {card.id === 'c6_curves' && (
-                    <>
-                      <KineticsCurveSvg />
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-1">
-                          <div className="font-black text-[#1B263B]">1. Phân biệt đường Chất đầu vs Sản phẩm</div>
-                          <div>• Đường <b>Chất tham gia</b> đi xuống rồi thoải dần; đường <b>Sản phẩm</b> xuất phát từ 0 đi lên rồi <b>nằm ngang (v = 0)</b> khi phản ứng kết thúc.</div>
-                        </div>
-                        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-1">
-                          <div className="font-black text-[#1B263B]">2. Độ dốc vs Điểm dừng cực đại V_max</div>
-                          <div>• <b>Zn bột</b> (diện tích tiếp xúc lớn) hay xúc tác tốt hơn (<b>MnO₂</b> so với <b>Fe₂O₃</b>) chỉ làm đường cong dốc hơn (về đích sớm hơn), <b>tổng V_max cuối không đổi</b> nếu cùng lượng chất ban đầu!</div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
+      {/* Header + 2 Sub-tab: Chương 5 (7 bước — mặc định) | Chương 6 (4 bước) */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#E84A27]">
+              Hóa học 10 KNTT · Lý thuyết trực quan
             </div>
-          );
-        })}
+            <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
+              Năng lượng Hóa học (Ch. 5) &amp; Tốc độ Phản ứng (Ch. 6)
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onStartPractice}
+            className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
+          >
+            <span>Vào Bài tập Luyện tập</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <button
+            type="button"
+            data-testid="tk-theory-subtab-ch5"
+            onClick={() => {
+              setSubTab('ch5');
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
+              subTab === 'ch5'
+                ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+            }`}
+          >
+            🔥 Chương 5: Năng lượng Hóa học (7 bước)
+          </button>
+          <button
+            type="button"
+            data-testid="tk-theory-subtab-ch6"
+            onClick={() => {
+              setSubTab('ch6');
+              playSound('click', soundEnabled);
+            }}
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
+              subTab === 'ch6'
+                ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+            }`}
+          >
+            ⚡ Chương 6: Tốc độ Phản ứng (4 bước)
+          </button>
+        </div>
       </div>
+
+      {/* Sub-tab 1 (Mặc định): Chương 5 — 7 bước */}
+      {subTab === 'ch5' && (
+        <EnthalpySevenStepTheory soundEnabled={soundEnabled} onStartPractice={onStartPractice} />
+      )}
+
+      {/* Sub-tab 2: Chương 6 — 4 bước */}
+      {subTab === 'ch6' && (
+        <KineticsFourStepTheory
+          soundEnabled={soundEnabled}
+          onStartPractice={onStartPractice}
+          initialStep={initialCh6Step}
+        />
+      )}
     </div>
   );
 }
@@ -759,7 +512,11 @@ export default function ThermoKineticsGame({
       <GameHUD
         label={
           sectionTab === 'enthalpy_lab'
-            ? 'Hóa học 10 KNTT · Ch. 5 • Sơ đồ Enthalpy & Bẫy Δ_fH° vs E_b'
+            ? (
+              <>
+                Hóa học 10 KNTT · Ch. 5 • Sơ đồ Enthalpy &amp; Bẫy <DfH with298={false} /> vs <EbSym />
+              </>
+            )
             : sectionTab === 'kinetics_lab'
               ? "Hóa học 10 KNTT · Ch. 6 • Buồng Va chạm (5 yếu tố) & Van't Hoff"
               : sectionTab === 'theory'
@@ -770,64 +527,75 @@ export default function ThermoKineticsGame({
         }
         title={
           sectionTab === 'enthalpy_lab'
-            ? 'Sơ đồ Mức Năng lượng 2 Con đường'
+            ? (
+              <>
+                Mô phỏng Giản đồ Enthalpy &amp; 2 Con đường tính <DrH />
+              </>
+            )
             : sectionTab === 'kinetics_lab'
-              ? "Mô phỏng Va chạm 60fps & Van't Hoff"
+              ? "Mô phỏng Va chạm & Van't Hoff"
               : sectionTab === 'theory'
-                ? 'Giản đồ Enthalpy ΔᵣH°₂₉₈ & Hàng rào E_a'
+                ? (
+                  <>
+                    Lý thuyết trực quan: <DrH /> (7 bước) &amp; Hàng rào E<sub>a</sub>
+                  </>
+                )
                 : filteredItems.length
                   ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
                   : '0 câu hỏi'
         }
-        subtitle={item ? getChapterLabel(item.grade, item.chapterId) : undefined}
+        subtitle={sectionTab === 'practice' && item ? getChapterLabel(item.grade, item.chapterId) : undefined}
         timer={timer}
         score={localScore}
         streak={globalStreak}
-        selector={
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              data-testid="tk-tab-enthalpy-lab"
-              onClick={() => { setSectionTab('enthalpy_lab'); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-                sectionTab === 'enthalpy_lab' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5" /> 🔥 Sơ đồ Enthalpy &amp; Bẫy Δ_fH° vs E_b
-            </button>
-            <button
-              type="button"
-              data-testid="tk-tab-kinetics-lab"
-              onClick={() => { setSectionTab('kinetics_lab'); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-                sectionTab === 'kinetics_lab' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5" /> ⚡ Buồng Va chạm (5 yếu tố) &amp; Van&apos;t Hoff
-            </button>
-            <button
-              type="button"
-              data-testid="tk-tab-practice"
-              onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-                sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" /> Bài tập luyện tập ({items.length})
-            </button>
-            <button
-              type="button"
-              data-testid="tk-tab-theory"
-              onClick={() => { setSectionTab('theory'); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-                sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" /> Lý thuyết trực quan
-            </button>
-          </div>
-        }
       />
+
+      {/* Thanh 4 sub-tab riêng full-width, luôn hiện đủ 4 nút trên mọi kích thước màn hình */}
+      <div
+        data-testid="tk-subtab-bar"
+        className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
+      >
+        <button
+          type="button"
+          data-testid="tk-tab-theory"
+          onClick={() => { setSectionTab('theory'); playSound('click', soundEnabled); }}
+          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B] shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5 shrink-0" /> Lý thuyết trực quan
+        </button>
+        <button
+          type="button"
+          data-testid="tk-tab-enthalpy-lab"
+          onClick={() => { setSectionTab('enthalpy_lab'); playSound('click', soundEnabled); }}
+          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'enthalpy_lab' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+          }`}
+        >
+          <Flame className="w-3.5 h-3.5 shrink-0" /> Sơ đồ Enthalpy &amp; Bẫy <DfH with298={false} /> vs <EbSym />
+        </button>
+        <button
+          type="button"
+          data-testid="tk-tab-kinetics-lab"
+          onClick={() => { setSectionTab('kinetics_lab'); playSound('click', soundEnabled); }}
+          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'kinetics_lab' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+          }`}
+        >
+          <Zap className="w-3.5 h-3.5 shrink-0" /> Buồng Va chạm (5 yếu tố) &amp; Van&apos;t Hoff
+        </button>
+        <button
+          type="button"
+          data-testid="tk-tab-practice"
+          onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'practice' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 shrink-0" /> Bài tập luyện tập ({items.length})
+        </button>
+      </div>
 
       {sectionTab === 'enthalpy_lab' ? (
         <EnthalpyInteractivePanel
@@ -1144,9 +912,15 @@ export default function ThermoKineticsGame({
 
               <QuickGuideCard
                 steps={[
-                  'Chuyển qua tab Lý thuyết trực quan để xem giản đồ SVG ΔᵣH° (tỏa/thu nhiệt) và đồ thị E_a có xúc tác vs không xúc tác.',
-                  'Chương 5 nhớ 2 công thức ngược dấu: theo ΔfH° lấy (Sản phẩm − Chất đầu); theo E_b lấy (Chất đầu − Sản phẩm). Phản ứng tỏa nhiệt làm NÓNG môi trường, thu nhiệt làm LẠNH môi trường.',
-                  'Chương 6 chú ý: tăng thể tích acid HCl 1 M cùng nồng độ KHÔNG đổi tốc độ ban đầu; tia lửa điện chỉ cấp nhiệt khơi mào chứ KHÔNG phải chất xúc tác!',
+                  <>
+                    Chuyển qua tab <b>Lý thuyết trực quan</b> để xem giản đồ <DrH with298={false} /> (tỏa/thu nhiệt) và đồ thị E<sub>a</sub> có xúc tác so với không xúc tác.
+                  </>,
+                  <>
+                    Chương 5 nhớ 2 công thức ngược dấu: theo <DfH with298={false} /> lấy (Sản phẩm − Chất đầu); theo <EbSym /> lấy (Chất đầu − Sản phẩm). Phản ứng tỏa nhiệt làm NÓNG môi trường, thu nhiệt làm LẠNH môi trường.
+                  </>,
+                  <>
+                    Chương 6 chú ý: tăng thể tích dung dịch HCl 1 M cùng nồng độ KHÔNG đổi tốc độ ban đầu; tia lửa điện chỉ cấp nhiệt khơi mào chứ KHÔNG phải chất xúc tác!
+                  </>,
                 ]}
               />
             </>

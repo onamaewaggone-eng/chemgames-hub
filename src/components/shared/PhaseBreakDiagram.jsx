@@ -139,15 +139,15 @@ function IonicBreakSvg({ meta }) {
         {/* Các ion tỉ lệ đúng bán kính */}
         <circle cx={leftX} cy={cy} r={an.r} fill={an.fill} stroke={an.stroke} strokeWidth="2.4" />
         <text x={leftX} y={cy + 5} textAnchor="middle" fontSize="13.5" fontWeight="900" fill={an.textFill}>{an.sym}</text>
-        <text x={leftX} y={cy + an.r + 15} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">r = {an.rPm}</text>
+        <text x={leftX} y={cy + an.r + 17} textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">r = {an.rPm}</text>
 
         <circle cx={centerX} cy={cy} r={cat.r} fill={cat.fill} stroke={cat.stroke} strokeWidth="2.4" />
-        <text x={centerX} y={cy + 4.5} textAnchor="middle" fontSize="12" fontWeight="900" fill={cat.textFill}>{cat.sym}</text>
-        <text x={centerX} y={cy - cat.r - 11} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">r = {cat.rPm}</text>
+        <text x={centerX} y={cy + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="900" fill={cat.textFill}>{cat.sym}</text>
+        <text x={centerX} y={cy - cat.r - 12} textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">r = {cat.rPm}</text>
 
         <circle cx={rightX} cy={cy} r={an.r} fill={an.fill} stroke={an.stroke} strokeWidth="2.4" />
         <text x={rightX} y={cy + 5} textAnchor="middle" fontSize="13.5" fontWeight="900" fill={an.textFill}>{an.sym}</text>
-        <text x={rightX} y={cy + an.r + 15} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">r = {an.rPm}</text>
+        <text x={rightX} y={cy + an.r + 17} textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">r = {an.rPm}</text>
 
         {/* Đặt 1 nhãn ở trên nét trái và 1 nhãn ở dưới nét phải, thoáng hoàn toàn khỏi r = 72 pm */}
         <ScissorCutBadge x={(leftX + centerX) / 2 + 3} y={cy} offsetY={-68} width={136} />
@@ -192,11 +192,11 @@ function IonicBreakSvg({ meta }) {
       ))}
 
       {/* Chú thích bán kính ion */}
-      <text x={col1 - cat.r - 8} y={row1 + 4} textAnchor="end" fontSize="9.5" fontWeight="700" fill="#64748B">
-        r({cat.sym})={cat.rPm}
+      <text x={col1 - cat.r - 10} y={row1 + 4} textAnchor="end" fontSize="12.5" fontWeight="800" fill="#475569">
+        r({cat.sym}) = {cat.rPm}
       </text>
-      <text x={col2 + an.r + 8} y={row1 + 4} textAnchor="start" fontSize="9.5" fontWeight="700" fill="#64748B">
-        r({an.sym})={an.rPm}
+      <text x={col2 + an.r + 10} y={row1 + 4} textAnchor="start" fontSize="12.5" fontWeight="800" fill="#475569">
+        r({an.sym}) = {an.rPm}
       </text>
 
       {/* Đánh dấu cắt ✂️ trực tiếp vào liên kết ion */}

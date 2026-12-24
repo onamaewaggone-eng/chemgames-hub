@@ -18,6 +18,7 @@ import {
   getGameCurriculumProgress,
   getGameDisplayShort,
 } from './data';
+import { DATA_HALOGEN_PRACTICE } from './data/halogenPracticeData';
 import { playSound } from './utils/helpers';
 import {
   resolveAccessState,
@@ -674,8 +675,12 @@ function AppShell({
   const gameCounts = useMemo(() => {
     const map = {};
     GAMES.forEach(g => { map[g.id] = (filteredByGame[g.id] || []).length; });
+    const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
+    if (!wrongReviewMode && (activeGrade === 'all' || String(activeGrade) === '10') && (map.lab || 0) > 0) {
+      map.lab += DATA_HALOGEN_PRACTICE.length;
+    }
     return map;
-  }, [filteredByGame]);
+  }, [filteredByGame, lockedGradeNum, gradeFilter, wrongReviewMode]);
 
   // Tự động ẩn các game có 0 bài khi chọn riêng 1 khối lớp, bị khóa lớp hoặc đang bật Ôn câu hay sai
   const visibleGames = useMemo(() => {
@@ -1319,7 +1324,7 @@ function AppShell({
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -1350,7 +1355,7 @@ function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center flex-wrap gap-2">
+          <div className="flex items-center flex-wrap gap-1.5 min-w-0 max-w-full">
             {/* Cảnh báo luôn hiện ngoài menu khi có học sinh Giơ tay / Cần hỗ trợ */}
             {accessState.isTeacher && raisedHandAlert?.active && (
               <div
@@ -1698,12 +1703,12 @@ function AppShell({
               </Button>
             )}
 
-            <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 text-[#1B263B] px-2.5 py-1.5 rounded-lg text-xs font-bold">
+            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-[#1B263B] px-2 py-1 rounded-lg text-xs font-bold shrink-0">
               <Trophy className="w-3.5 h-3.5 text-amber-600" />
               <span className="font-mono tabular-nums">{totalScore}</span>
             </div>
 
-            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs font-semibold shrink-0">
               <Flame className="w-3.5 h-3.5 text-slate-600" />
               <span className="font-mono tabular-nums">{streak}</span>
             </div>
@@ -1711,7 +1716,7 @@ function AppShell({
             <button
               type="button"
               onClick={() => setSoundEnabled(s => !s)}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer shrink-0"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
               aria-label={soundEnabled ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng'}
             >
@@ -1723,7 +1728,7 @@ function AppShell({
                 type="button"
                 data-testid="exit-teacher-mode-btn"
                 onClick={handleExitTeacherMode}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-1 transition"
+                className="px-2 py-1 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 transition"
                 title="Thoát Chế độ Giáo viên và giữ nguyên trang đang mở"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
@@ -1766,7 +1771,13 @@ function AppShell({
 
         {/* Workspace */}
         <TeacherSessionContext.Provider value={teacherSessionValue}>
-        <main className="flex-1 px-4 sm:px-6 py-2 max-w-7xl w-full mx-auto min-w-0">
+        <main
+          className={`flex-1 py-2 ${
+            activeGame === 'balance'
+              ? 'max-w-[1600px] px-3 lg:px-5'
+              : 'max-w-7xl px-4 sm:px-6'
+          } w-full mx-auto min-w-0`}
+        >
           <div ref={annotateContentRef} className="relative">
           {copyToast && (
             <div className="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-xs">

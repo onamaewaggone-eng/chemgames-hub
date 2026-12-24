@@ -511,7 +511,7 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10, 12],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Phối trí 6 chiều (90° / 180°)',
+    bondAngle: 'Số phối trí 6 (bát diện, 90° / 180°)',
     desc: 'Mỗi ion Na⁺ được bao quanh bởi 6 ion Cl⁻ ngược dấu gần nhất và ngược lại. Lực hút tĩnh điện mạnh tạo nhiệt độ nóng chảy cao (801 °C), rắn, giòn.',
     atoms: NACL_LATTICE.atoms,
     bonds: NACL_LATTICE.bonds,
@@ -1160,7 +1160,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'sim_kinetics_collision',
-    title: 'Mô phỏng 3D Va chạm Hiệu quả & Tốc độ Phản ứng',
+    title: 'Va chạm & Tốc độ phản ứng',
     formula: 'v = k · C_Aᵃ · C_Bᵇ (T, C, P, Diện tích bề mặt, Xúc tác)',
     iupac: 'Effective Collision & Reaction Rate Simulation',
     grades: [10],

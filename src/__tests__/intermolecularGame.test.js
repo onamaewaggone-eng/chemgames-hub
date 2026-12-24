@@ -370,9 +370,10 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
 
     // 5. Mở rộng Mục 2: 3 tab van der Waals (↑ M & e, CTCT pentane vs neopentane, 2 bẫy nâng cao)
     const vdwMassHtml = renderTheory({ vdwTabId: 'vdw_mass' });
-    expect(vdwMassHtml).toContain('-188 °C');
-    expect(vdwMassHtml).toContain('185 °C');
-    expect(vdwMassHtml).toContain('-269 °C');
+    expect(vdwMassHtml).toContain('-188,1 °C');
+    expect(vdwMassHtml).toContain('58,8 °C');
+    expect(vdwMassHtml).toContain('184,3 °C');
+    expect(vdwMassHtml).toContain('-268,9 °C');
     expect(vdwMassHtml).toContain('-62 °C');
 
     const vdwAreaHtml = renderTheory({ vdwTabId: 'vdw_area' });
@@ -389,10 +390,10 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(vdwTrapsHtml).toContain('data-testid="svg-vdw-traps"');
     expect(vdwTrapsHtml).toContain('74e');
     expect(vdwTrapsHtml).toContain('58e');
-    expect(vdwTrapsHtml).toContain('76,8 °C');
+    expect(vdwTrapsHtml).toContain('76,7 °C');
     expect(vdwTrapsHtml).toContain('61,2 °C');
-    expect(vdwTrapsHtml).toContain('−78,3 °C');
-    expect(vdwTrapsHtml).toContain('−89,0 °C');
+    expect(vdwTrapsHtml).toContain('-78,3 °C');
+    expect(vdwTrapsHtml).toContain('-89,0 °C');
 
     // 6. Mở rộng Mục 3: 4 thanh thang độ bền & bảng tra cứu thực nghiệm
     for (const rank of [1, 2, 3, 4]) {
