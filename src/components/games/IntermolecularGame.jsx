@@ -22,6 +22,7 @@ import AlcoholChainSlider from '../shared/AlcoholChainSlider';
 import IntermolecularArenaPanel from './IntermolecularArenaPanel';
 import HBondFilterGridPanel from './HBondFilterGridPanel';
 import BondCrystalPracticePanel from './BondCrystalPracticePanel';
+import { Ch3BondingStepsPanel, Ch3BondingTrapsPanel } from '../shared/Grade10StagePanels';
 import {
   HclTrapRadiusSvg,
   WaterTetrahedralSvg,
@@ -1015,7 +1016,7 @@ export default function IntermolecularGame({
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(420);
   const { setRunning: setTimerRunning } = timer;
-  const isTheoryTab = sectionTab === 'theory';
+  const isTheoryTab = ['theory', 'ch3_steps', 'ch3_traps'].includes(sectionTab);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -1234,51 +1235,71 @@ export default function IntermolecularGame({
           type="button"
           data-testid="inter-tab-theory"
           onClick={() => { setSectionTab('theory'); playSound('click', soundEnabled); }}
-          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap transition ${
             sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5" /> Lý thuyết trực quan
+          <BookOpen className="w-3.5 h-3.5 shrink-0" /> 1. Lý thuyết
         </button>
         <button
           type="button"
-          data-testid="inter-tab-arena"
-          onClick={() => { setSectionTab('arena'); playSound('click', soundEnabled); }}
-          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-            sectionTab === 'arena' ? 'bg-emerald-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          data-testid="inter-tab-ch3-steps"
+          onClick={() => { setSectionTab('ch3_steps'); playSound('click', soundEnabled); }}
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
+            sectionTab === 'ch3_steps' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
-          🏟 Đấu trường So sánh t°s / t°nc
+          2. Quy trình Δχ &amp; t°s
         </button>
         <button
           type="button"
-          data-testid="inter-tab-hbond-filter"
-          onClick={() => { setSectionTab('hbond_filter'); playSound('click', soundEnabled); }}
-          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-            sectionTab === 'hbond_filter' ? 'bg-sky-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          data-testid="inter-tab-ch3-traps"
+          onClick={() => { setSectionTab('ch3_traps'); playSound('click', soundEnabled); }}
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
+            sectionTab === 'ch3_traps' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
-          🧪 Sàng lọc 11 chất (LK Hydrogen)
-        </button>
-        <button
-          type="button"
-          data-testid="inter-tab-ion-crystal"
-          onClick={() => { setSectionTab('ion_crystal'); playSound('click', soundEnabled); }}
-          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-            sectionTab === 'ion_crystal' ? 'bg-orange-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
-          }`}
-        >
-          🧱 Ion · Tinh thể · Thực tế
+          3. Bẫy hay gặp (4)
         </button>
         <button
           type="button"
           data-testid="inter-tab-practice"
           onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
-          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap transition ${
             sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5" /> Bài tập luyện tập ({items.length})
+          <Sparkles className="w-3.5 h-3.5 shrink-0" /> 4. Bài tập ({items.length})
+        </button>
+        <button
+          type="button"
+          data-testid="inter-tab-arena"
+          onClick={() => { setSectionTab('arena'); playSound('click', soundEnabled); }}
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
+            sectionTab === 'arena' ? 'bg-emerald-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          So sánh t°s
+        </button>
+        <button
+          type="button"
+          data-testid="inter-tab-hbond-filter"
+          onClick={() => { setSectionTab('hbond_filter'); playSound('click', soundEnabled); }}
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
+            sectionTab === 'hbond_filter' ? 'bg-sky-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          Sàng lọc 11 chất
+        </button>
+        <button
+          type="button"
+          data-testid="inter-tab-ion-crystal"
+          onClick={() => { setSectionTab('ion_crystal'); playSound('click', soundEnabled); }}
+          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
+            sectionTab === 'ion_crystal' ? 'bg-orange-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          Ion – Tinh thể
         </button>
       </div>
 
@@ -1318,6 +1339,16 @@ export default function IntermolecularGame({
           soundEnabled={soundEnabled}
           onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
           onOpenHBondModel={onOpenHBondModel}
+        />
+      ) : sectionTab === 'ch3_steps' ? (
+        <Ch3BondingStepsPanel
+          soundEnabled={soundEnabled}
+          onGoStage={(next) => setSectionTab(next)}
+        />
+      ) : sectionTab === 'ch3_traps' ? (
+        <Ch3BondingTrapsPanel
+          soundEnabled={soundEnabled}
+          onGoStage={(next) => setSectionTab(next)}
         />
       ) : sectionTab === 'arena' ? (
         <IntermolecularArenaPanel

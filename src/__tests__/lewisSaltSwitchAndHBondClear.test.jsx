@@ -83,7 +83,7 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
     }
   });
 
-  it('Chế độ giáo viên: chuyển ion ↔ ctct_dative trên 10 muối có oxygen chuyển chế độ luôn reset edges về 0; chỉ nạp cạnh đáp án khi chủ động bấm "Đáp án mẫu" (đủ 12 isSalt)', () => {
+  it('Chế độ giáo viên: trước khi bấm Hiện đáp án giữ 0 cạnh; khi đang bật Hiện đáp án (isAnswerShown=true) tự đồng bộ ngay khi chuyển ion ↔ ctct_dative và reset khi bấm Xóa bảng', () => {
     const allSalts = DATA_LEWIS.filter((m) => m.isSalt);
     expect(allSalts.length).toBe(12);
     const switchableSalts = allSalts.filter((s) => !s.disallowCovalentMetalBridge);
@@ -109,13 +109,13 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
         />,
       );
 
-      // 1. Chuyển 'ion' -> 'ctct_dative' khi chưa bấm Đáp án mẫu: 0 cạnh, không gọi sample
+      // 1. Chuyển 'ion' -> 'ctct_dative' khi CHƯA bấm Hiện đáp án (isAnswerShown=false): 0 cạnh, không gọi sample
       fireEvent.click(getByText('CTCT Octet quy ước'));
       expect(sampleSpy).not.toHaveBeenCalled();
       expect(getRenderedLewisEdges(container)).toHaveLength(0);
       expect(queryByTestId('lewis-feedback')).toBeNull();
 
-      // 2. Bấm "Đáp án mẫu" ở tab 'ctct_dative' -> hiện đúng số cạnh cộng hóa trị/cho–nhận (0 tia ion)
+      // 2. Bấm "Hiện đáp án" ở tab 'ctct_dative' (isAnswerShown=true) -> hiện đúng số cạnh cộng hóa trị/cho–nhận (0 tia ion)
       fireEvent.click(getByTestId('lewis-solve-btn'));
       expect(sampleSpy).toHaveBeenCalledTimes(1);
       expect(sampleSpy).toHaveBeenLastCalledWith('ctct_dative');
@@ -125,21 +125,9 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
         ctctRenderedEdges.filter((el) => el.getAttribute('data-bond-type') === 'ionic'),
       ).toHaveLength(0);
 
-      // 3. Chuyển từ 'ctct_dative' -> 'ion': phải xóa toàn bộ cạnh đáp án cũ (edges.length === 0), reset về nguyên tử rời rạc trung hòa, KHÔNG tự nạp sample('ion')
+      // 3. Khi đang bật Hiện đáp án, chuyển từ 'ctct_dative' -> 'ion': tự động đồng bộ lại đầy đủ đáp án Bản chất Ion (không mất liên kết về 0!)
       sampleSpy.mockClear();
       fireEvent.click(getByText('Bản chất Ion (⚡)'));
-      expect(sampleSpy).not.toHaveBeenCalled();
-      expect(getRenderedLewisEdges(container)).toHaveLength(0);
-      expect(queryByTestId('lewis-feedback')).toBeNull();
-
-      // Các nguyên tử trên bảng trở về trung hòa (không còn nhãn điện tích ⁺ / ⁻)
-      const neutralNodesText = getRenderedLewisNodes(container)
-        .map((n) => n.textContent)
-        .join(' ');
-      expect(neutralNodesText).not.toMatch(/[⁺⁻]/);
-
-      // 4. Chỉ khi bấm "Đáp án mẫu" ở tab 'ion' mới nạp cạnh đáp án Bản chất Ion (có tia điện ⚡)
-      fireEvent.click(getByTestId('lewis-solve-btn'));
       expect(sampleSpy).toHaveBeenCalledTimes(1);
       expect(sampleSpy).toHaveBeenLastCalledWith('ion');
       const ionRenderedEdges = getRenderedLewisEdges(container);
@@ -148,18 +136,83 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
         ionRenderedEdges.filter((el) => el.getAttribute('data-bond-type') === 'ionic').length,
       ).toBeGreaterThan(0);
 
-      // 5. Chuyển lại 'ion' -> 'ctct_dative' một lần nữa: edges lại về 0, sạch nhãn điện tích ion
+      // 4. Bấm "↻ Xóa bảng" -> reset isAnswerShown = false; chuyển lại 'ion' -> 'ctct_dative' sẽ KHÔNG tự nạp đáp án nữa
       sampleSpy.mockClear();
+      fireEvent.click(getByText('↻ Xóa bảng'));
+      expect(getRenderedLewisEdges(container)).toHaveLength(0);
       fireEvent.click(getByText('CTCT Octet quy ước'));
       expect(sampleSpy).not.toHaveBeenCalled();
       expect(getRenderedLewisEdges(container)).toHaveLength(0);
-      expect(queryByTestId('lewis-feedback')).toBeNull();
-      const afterSecondSwitchText = getRenderedLewisNodes(container)
-        .map((n) => n.textContent)
-        .join(' ');
-      expect(afterSecondSwitchText).not.toMatch(/[⁺⁻]/);
 
       sampleSpy.mockRestore();
+      unmount();
+    }
+  });
+
+  it('Hồi quy 6 tổ hợp (2 chế độ Ion/Octet × 3 chế độ CT electron/Lewis/CTCT) cho 3 muối NaCl, MgSO₄, CaCO₃ khi đang bật Hiện đáp án', () => {
+    const targetFormulas = ['NaCl', 'MgSO₄', 'CaCO₃'];
+    const viewModes = [
+      { id: 'electron', label: '1. Công thức electron' },
+      { id: 'lewis', label: '2. Công thức Lewis' },
+      { id: 'ctct', label: '3. Công thức cấu tạo (CTCT)' },
+    ];
+
+    for (const formula of targetFormulas) {
+      const salt = DATA_LEWIS.find((m) => m.formula === formula);
+      expect(salt, `Thiếu muối ${formula}`).toBeDefined();
+      const ionEdges = salt.sample('ion').edges;
+      const ctctEdges = salt.sample('ctct_dative').edges;
+
+      const { container, getByText, getByTestId, queryAllByTestId, unmount } = render(
+        <LewisGame
+          items={[salt]}
+          onScore={() => {}}
+          soundEnabled={false}
+          teacherMode={true}
+          globalStreak={0}
+          gradeFilter="10"
+        />,
+      );
+
+      // Bật Hiện đáp án ban đầu
+      fireEvent.click(getByTestId('lewis-solve-btn'));
+      expect(getRenderedLewisEdges(container)).toHaveLength(ionEdges.length);
+
+      // Quét đủ 6 tổ hợp: 2 chế độ (ion / ctct_dative) × 3 chế độ (electron / lewis / ctct)
+      for (const modeInfo of [
+        { btn: 'Bản chất Ion (⚡)', edges: ionEdges },
+        { btn: 'CTCT Octet quy ước', edges: ctctEdges },
+      ]) {
+        const expectedIonic = modeInfo.edges.filter((e) => e.type === 'ionic').length;
+        const expectedNonIonic = modeInfo.edges.filter((e) => e.type !== 'ionic').length;
+        fireEvent.click(getByText(modeInfo.btn));
+        for (const vm of viewModes) {
+          fireEvent.click(getByText(vm.label));
+          const statsText = getByTestId('lewis-canvas-stats').textContent;
+          if (expectedIonic > 0) {
+            expect(statsText, `${formula} [${modeInfo.btn} | ${vm.label}] thiếu tia ion`).toContain(`⚡ ion: ${expectedIonic}`);
+          }
+          if (expectedNonIonic > 0) {
+            expect(statsText, `${formula} [${modeInfo.btn} | ${vm.label}] không được về σ: 0`).not.toContain('σ: 0');
+          }
+          if (vm.id === 'electron') {
+            if (expectedIonic > 0) {
+              expect(queryAllByTestId('ionic-spark-edge').length).toBe(expectedIonic);
+            }
+            if (expectedNonIonic > 0) {
+              expect(queryAllByTestId('lewis-shared-pair').length).toBeGreaterThanOrEqual(expectedNonIonic);
+            }
+          } else {
+            expect(
+              getRenderedLewisEdges(container).length,
+              `${formula} [${modeInfo.btn} | ${vm.label}] không được mất liên kết về 0`,
+            ).toBe(modeInfo.edges.length);
+          }
+          expect(getRenderedLewisNodes(container).length).toBeGreaterThan(0);
+          expect(getByTestId('lewis-before-after-box')).toBeTruthy();
+        }
+      }
+
       unmount();
     }
   });

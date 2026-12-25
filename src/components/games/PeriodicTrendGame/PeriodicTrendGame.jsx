@@ -6,6 +6,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../S
 import CurriculumFilterBar, { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import Period3RadiusSlider from '../../shared/Period3RadiusSlider';
+import { Ch2PeriodicStepsPanel, Ch2PeriodicTrapsPanel } from '../../shared/Grade10StagePanels';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
 import { useReportWorksheetItems } from '../../../utils/worksheetContext';
 import {
@@ -109,7 +110,9 @@ export default function PeriodicTrendGame({
   teacherMode,
   globalStreak,
   onResetFilter,
+  onTheoryViewChange,
 }) {
+  const [sectionTab, setSectionTab] = useState('practice'); // 'ch2_theory' | 'ch2_steps' | 'ch2_traps' | 'practice'
   const [topicFilter, setTopicFilter] = useState('all');
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
   const [sbElements, setSbElements] = useState(['K', 'Na', 'Mg', 'Al']);
@@ -146,6 +149,14 @@ export default function PeriodicTrendGame({
   const [xrayFlags, setXrayFlags] = useState(() => defaultMetricsForItem(items[0]));
 
   const timer = useGameTimer(480);
+  const { setRunning: setTimerRunning } = timer;
+  const isTheoryTab = ['ch2_theory', 'ch2_steps', 'ch2_traps'].includes(sectionTab);
+
+  useEffect(() => {
+    setTimerRunning(!isTheoryTab);
+    onTheoryViewChange?.(isTheoryTab);
+    return () => onTheoryViewChange?.(false);
+  }, [isTheoryTab, setTimerRunning, onTheoryViewChange]);
 
   const sortedItems = useMemo(() => sortItemsByCurriculum(items), [items]);
 
@@ -433,6 +444,54 @@ export default function PeriodicTrendGame({
 
   return (
     <div className="space-y-4">
+      {/* Thanh chuyển 4 chặng nằm TRÊN CÙNG (Barem 4 Chặng Ch. 2) */}
+      <div
+        data-testid="periodic-subtab-bar"
+        className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
+      >
+        <button
+          type="button"
+          data-testid="periodic-tab-theory"
+          onClick={() => { setSectionTab('ch2_theory'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+            sectionTab === 'ch2_theory' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5" /> 1. Lý thuyết &amp; Thanh trượt Ch. 2
+        </button>
+        <button
+          type="button"
+          data-testid="periodic-tab-steps"
+          onClick={() => { setSectionTab('ch2_steps'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+            sectionTab === 'ch2_steps' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          2. Quy trình giải mẫu
+        </button>
+        <button
+          type="button"
+          data-testid="periodic-tab-traps"
+          onClick={() => { setSectionTab('ch2_traps'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+            sectionTab === 'ch2_traps' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          3. Bẫy hay gặp (4)
+        </button>
+        <button
+          type="button"
+          data-testid="periodic-tab-practice"
+          onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+            sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" /> 4. Bài tập Quy luật BTH ({items.length})
+        </button>
+      </div>
+
+      {!isTheoryTab && (
       <GameHUD
         label={practiceMode === 'sandbox' ? 'Bài tập Tự do • Khám phá Quy luật BTH (Z = 1 → 36)' : `Hóa học 10 • ${item.topicName}`}
         title={practiceMode === 'sandbox' ? `Tự do (${sbElements.length} nguyên tố)` : `Thử thách #${safeIdx + 1} / ${filteredItems.length}`}
@@ -452,7 +511,60 @@ export default function PeriodicTrendGame({
           </button>
         }
       />
+      )}
 
+      {sectionTab === 'ch2_theory' ? (
+        <div data-testid="ch2-theory-stage-panel" className="space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#E84A27]">
+                  Chặng 1 · Lý thuyết &amp; Minh họa trực quan · Chương 2: Bảng tuần hoàn
+                </div>
+                <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
+                  Quy tắc vị trí (Nhóm A / B), Bán kính ion đẳng electron &amp; Quy luật Acid – Base
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setSectionTab('ch2_steps'); playSound('click', soundEnabled); }}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1B263B] text-white cursor-pointer"
+              >
+                Sang Chặng 2: Quy trình giải mẫu →
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13.5px] text-slate-700 leading-relaxed">
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+                <div className="font-black text-[#1B263B]">1. Quy tắc Nhóm B &amp; Ngoại lệ BTH</div>
+                <div>• Cấu hình <b>(n−1)dˣ nsʸ</b>: x+y ∈ &#123;3..7&#125; → <b>IIIB–VIIB</b>; x+y ∈ &#123;8, 9, 10&#125; → <b>VIIIB</b>; x+y = 11 → <b>IB</b>; x+y = 12 → <b>IIB</b>.</div>
+                <div>• Ngoại lệ: <b>He (1s²)</b> họ s nhưng thuộc nhóm <b>VIIIA</b>; <b>H</b> là phi kim ở <b>IA</b>.</div>
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+                <div className="font-black text-[#1B263B]">2. Bán kính ion đẳng e &amp; Cùng NT</div>
+                <div>• Đẳng 10e: <b>Al³⁺ &lt; Mg²⁺ &lt; Na⁺ &lt; F⁻ &lt; O²⁻ &lt; N³⁻</b> (cùng số lớp, Z càng lớn hạt nhân hút vỏ càng co nhỏ).</div>
+                <div>• Cùng 1 nguyên tố: <b>r(cation) &lt; r(nguyên tử) &lt; r(anion)</b>.</div>
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+                <div className="font-black text-[#1B263B]">3. Tính Acid – Base (CK &amp; Nhóm A)</div>
+                <div>• Cùng CK (→): Base giảm, Acid tăng (NaOH &gt; Mg(OH)₂ &gt; Al(OH)₃; H₂SiO₃ &lt; H₃PO₄ &lt; H₂SO₄ &lt; HClO₄).</div>
+                <div>• Cùng nhóm A (↓): Base tăng, Oxoacid giảm (trái chiều HX: HF &lt; HCl &lt; HBr &lt; HI).</div>
+              </div>
+            </div>
+          </div>
+          <Period3RadiusSlider soundEnabled={soundEnabled} />
+        </div>
+      ) : sectionTab === 'ch2_steps' ? (
+        <Ch2PeriodicStepsPanel
+          soundEnabled={soundEnabled}
+          onGoStage={(next) => setSectionTab(next)}
+        />
+      ) : sectionTab === 'ch2_traps' ? (
+        <Ch2PeriodicTrapsPanel
+          soundEnabled={soundEnabled}
+          onGoStage={(next) => setSectionTab(next)}
+        />
+      ) : (
+      <>
       <SandboxModeBar
         mode={practiceMode}
         onChange={(m) => {
@@ -1392,6 +1504,8 @@ export default function PeriodicTrendGame({
         ]}
       />
         </>
+      )}
+      </>
       )}
     </div>
   );

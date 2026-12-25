@@ -257,7 +257,7 @@ export default function LabGame({
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
-            3. 4 Bẫy hay gặp
+            3. Bẫy hay gặp (4)
           </button>
           <button
             type="button"

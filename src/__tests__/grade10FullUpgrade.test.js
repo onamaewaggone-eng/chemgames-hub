@@ -176,7 +176,8 @@ describe('Gói nâng cấp Hóa học 10 KNTT toàn diện (Chương 1 → Chư�
         gradeFilter: '10',
       }),
     );
-    expect(balHtml).toContain('data-testid="balance-ch4-theory-toggle"');
+    expect(balHtml).toContain('data-testid="balance-subtab-lesson15"');
+    expect(balHtml).not.toContain('data-testid="balance-ch4-theory-toggle"');
     expect(balHtml).not.toContain('data-testid="balance-ch4-theory-panel"');
   });
 

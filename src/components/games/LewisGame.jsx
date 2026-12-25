@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
-  RotateCcw, Trash2, Check, HelpCircle, ArrowRight, ArrowLeftRight,
+  RotateCcw, Trash2, Check, HelpCircle, ArrowRight, ArrowLeftRight, BookOpen,
   Eye, CheckCircle2, XCircle, MousePointer2, Layers, Sparkles, Filter, Hand, Sliders, ChevronDown, Box,
 } from '../Icons';
 import { Button, Card, Tabs } from '../shared/UiKit';
@@ -11,6 +11,7 @@ import BondPolaritySlider from '../shared/BondPolaritySlider';
 import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { resolveItem3DModel } from '../../utils/chem3dMapper';
 import BondComparisonPanel from './BondComparisonPanel';
+import LewisBondTheoryPanel, { LewisBeforeAfterBox } from './LewisBondTheoryPanel';
 import LewisNotebookCard from './LewisNotebookCard';
 import LewisPolarityPanel from './LewisPolarityPanel';
 import HydrogenBondPanel from './HydrogenBondPanel';
@@ -1360,6 +1361,7 @@ export default function LewisGame({
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const [compareSolvedIds, setCompareSolvedIds] = useState(() => new Set());
   const [feedback, setFeedback] = useState(null);
+  const [isAnswerShown, setIsAnswerShown] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [showCurriculumFilter, setShowCurriculumFilter] = useState(false);
   const [showDrawOptions, setShowDrawOptions] = useState(false);
@@ -1416,6 +1418,7 @@ export default function LewisGame({
     setPendingFrom(null);
     setPlacePos(null);
     setFeedback(null);
+    setIsAnswerShown(false);
     setShowHint(false);
     setTugPreviewFormula(null);
     setTugComparePairId(null);
@@ -1437,7 +1440,15 @@ export default function LewisGame({
 
   const timer = useGameTimer(300);
   const { setRunning: setTimerRunning } = timer;
-  const isTheoryMode = sectionTab === 'compare' && compareSubTab !== 'practice';
+  const isTheoryMode = sectionTab === 'theory' || (sectionTab === 'compare' && compareSubTab !== 'practice');
+
+  const pendingTheoryJumpRef = useRef(null);
+
+  const openExampleFromTheory = useCallback((targetFormula, targetSaltMode = 'ion') => {
+    pendingTheoryJumpRef.current = { formula: targetFormula, saltMode: targetSaltMode };
+    setBondFilter('all');
+    setSectionTab('draw');
+  }, []);
 
   useEffect(() => {
     setTimerRunning(!isTheoryMode);
@@ -1475,6 +1486,55 @@ export default function LewisGame({
   const svgElRef = useRef(null);
   const panDragRef = useRef(null);
   const [canvasBase, setCanvasBase] = useState({ w: 620, h: 435 });
+
+  useEffect(() => {
+    const req = pendingTheoryJumpRef.current;
+    if (!req || sectionTab !== 'draw') return;
+    const foundIdx = filteredItems.findIndex((m) => m.formula === req.formula);
+    if (foundIdx < 0) {
+      resetCurriculumFilter();
+      return;
+    }
+    const targetMol = filteredItems[foundIdx];
+    pendingTheoryJumpRef.current = null;
+    setMolIdx(foundIdx);
+    const supportsSwitch = Boolean((targetMol?.isSalt && !targetMol?.disallowCovalentMetalBridge) || targetMol?.isIonic);
+    const nextMode = supportsSwitch ? req.saltMode : saltMode;
+    if (supportsSwitch) setSaltMode(nextMode);
+    if (typeof targetMol?.sample === 'function') {
+      const s = supportsSwitch ? targetMol.sample(nextMode) : targetMol.sample();
+      const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
+      const isIonicSample = Boolean((targetMol.isIonic || targetMol.isSalt) && nextMode === 'ion');
+      const rawFitted = fitSampleToCanvas(s.nodes, rect);
+      const polyNetCharge = !targetMol.isSalt && !targetMol.isIonic && rawFitted.length >= 2 ? extractNetIonCharge(targetMol) : '';
+      const fittedNodes = polyNetCharge
+        ? rawFitted.map((n) => {
+            const next = { ...n, charge: '', ionBracket: false };
+            delete next.chargeAuto;
+            return next;
+          })
+        : rawFitted.map((n) => (isIonicSample && n.charge ? { ...n, chargeAuto: true } : n));
+      setNodes(fittedNodes);
+      setEdges(s.edges);
+      if (polyNetCharge) {
+        const sampleGrpId = `ig_sample_${targetMol.id}`;
+        setIonGroups([{ id: sampleGrpId, atomIds: fittedNodes.map((n) => n.id), charge: polyNetCharge }]);
+        setSelectedIonGroupId(sampleGrpId);
+      } else {
+        setIonGroups([]);
+        setSelectedIonGroupId(null);
+      }
+      setPlacePos(null);
+      setPendingFrom(null);
+      setSelected(null);
+      setIsAnswerShown(true);
+      const st = countBondStats(s.edges);
+      setFeedback({
+        ok: true,
+        msg: `Đã mở mẫu ${targetMol.formula} từ Lý thuyết (${st.ionic ? `${st.ionic} tia ion ⚡ · ` : ''}${st.sigma}σ, ${st.pi}π${st.dative ? `, ${st.dative} cho–nhận →` : ''}).`,
+      });
+    }
+  }, [sectionTab, filteredItems, canvasBase.w, canvasBase.h, saltMode, resetCurriculumFilter]);
 
   useEffect(() => {
     const el = canvasRef.current;
@@ -1944,6 +2004,7 @@ export default function LewisGame({
     setPendingFrom(null);
     setPlacePos(null);
     setFeedback(null);
+    setIsAnswerShown(false);
     setShowHint(false);
     setTugPreviewFormula(null);
     setTugComparePairId(null);
@@ -1957,9 +2018,9 @@ export default function LewisGame({
   );
   const allowMetalBridge = Boolean(supportsIonicModeSwitch && saltMode !== 'ion');
 
-  const loadSample = (overrideSaltMode) => {
-    if (!teacherMode || !mol) return;
-    pushHistory(nodes, edges);
+  const renderSampleForCurrentMol = (overrideSaltMode, { pushToHistory = true, playSnap = true } = {}) => {
+    if (!mol || typeof mol.sample !== 'function') return;
+    if (pushToHistory) pushHistory(nodes, edges);
     const mode = overrideSaltMode || saltMode;
     const s = supportsIonicModeSwitch ? mol.sample(mode) : mol.sample();
     const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
@@ -1987,6 +2048,7 @@ export default function LewisGame({
     setPlacePos(null);
     setPendingFrom(null);
     setSelected(null);
+    setIsAnswerShown(true);
     const st = countBondStats(s.edges);
     setFeedback({
       ok: true,
@@ -1998,7 +2060,12 @@ export default function LewisGame({
           : `Đang hiển thị ${mol.formula} chế độ "CTCT Octet quy ước" — ${st.sigma}σ, ${st.pi}π (quy ước sư phạm để đối chiếu e / CTCT; bản chất thực vẫn là liên kết ion).`
         : `Đã hiện đáp án mẫu ${mol.formula} (${st.sigma}σ, ${st.pi}π${st.dative ? `, ${st.dative} mũi tên →` : ''}).`,
     });
-    playSound('snap', soundEnabled);
+    if (playSnap) playSound('snap', soundEnabled);
+  };
+
+  const loadSample = (overrideSaltMode) => {
+    if (!teacherMode || !mol) return;
+    renderSampleForCurrentMol(overrideSaltMode, { pushToHistory: true, playSnap: true });
   };
 
   const loadSandboxSample = () => {
@@ -2054,6 +2121,7 @@ export default function LewisGame({
     setSelected({ kind: 'node', id: nn.id });
     setPlacePos(null);
     setFeedback(null);
+    setIsAnswerShown(false);
   };
 
   const upsertEdge = (fromId, toId, rawType) => {
@@ -2828,39 +2896,51 @@ export default function LewisGame({
 
   return (
     <div className="space-y-2">
-      {/* Thanh chuyển 3 tab chính nằm TRÊN CÙNG ngay dưới header */}
+      {/* Thanh chuyển 4 tab chính nền tối đồng bộ toàn Hub nằm TRÊN CÙNG */}
       <div
         data-testid="lewis-subtab-bar"
-        className="bg-white border border-slate-200 rounded-2xl p-1.5 shadow-xs flex flex-wrap items-center justify-between gap-2"
+        className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
       >
-        <Tabs
-          tone="light"
-          className="bg-slate-50 border-slate-200"
-          value={sectionTab === 'sandbox' ? 'draw' : sectionTab}
-          onChange={(nextTab) => setSectionTab(nextTab)}
-          items={[
-            {
-              id: 'draw',
-              label: `Vẽ e · Lewis · CTCT (${items.length})`,
-              testId: 'lewis-tab-draw',
-              className: 'px-2.5 py-1',
-            },
-            {
-              id: 'compare',
-              label: 'Minh họa & t°s, t°nc',
-              icon: <Sparkles className="w-3.5 h-3.5" />,
-              testId: 'lewis-tab-compare',
-              className: 'px-2.5 py-1',
-            },
-            {
-              id: 'hbond',
-              label: 'Liên kết Hydrogen',
-              icon: <span className="font-mono font-bold">···</span>,
-              testId: 'lewis-tab-hbond',
-              className: 'px-2.5 py-1',
-            },
-          ]}
-        />
+        <button
+          type="button"
+          data-testid="lewis-tab-theory"
+          onClick={() => { setSectionTab('theory'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5 shrink-0" /> 1. Lý thuyết Liên kết (Ion · CHT · Cho–Nhận)
+        </button>
+        <button
+          type="button"
+          data-testid="lewis-tab-draw"
+          onClick={() => { setSectionTab('draw'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
+            sectionTab === 'draw' || sectionTab === 'sandbox' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          2. Vẽ e · Lewis · CTCT ({items.length})
+        </button>
+        <button
+          type="button"
+          data-testid="lewis-tab-compare"
+          onClick={() => { setSectionTab('compare'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'compare' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 shrink-0" /> 3. Minh họa &amp; t°s, t°nc
+        </button>
+        <button
+          type="button"
+          data-testid="lewis-tab-hbond"
+          onClick={() => { setSectionTab('hbond'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+            sectionTab === 'hbond' ? 'bg-sky-300 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          <span className="font-mono font-bold">···</span> 4. Liên kết Hydrogen
+        </button>
       </div>
 
       {!isTheoryMode && (
@@ -2896,7 +2976,7 @@ export default function LewisGame({
       />
       )}
 
-      {sectionTab !== 'compare' && sectionTab !== 'hbond' && (
+      {sectionTab !== 'theory' && sectionTab !== 'compare' && sectionTab !== 'hbond' && (
         <SandboxModeBar
           mode={isSandbox ? 'sandbox' : 'kntt'}
           knttLabel="Theo bài học KNTT"
@@ -2910,6 +2990,7 @@ export default function LewisGame({
             setPendingFrom(null);
             setPlacePos(null);
             setFeedback(null);
+            setIsAnswerShown(false);
             setSandboxFcTable(null);
             lewisCluster.clearGroupSelection();
             if (m === 'sandbox') {
@@ -2933,7 +3014,11 @@ export default function LewisGame({
               value={viewMode}
               onChange={(vmId) => {
                 setViewMode(vmId);
-                setFeedback(null);
+                if (isAnswerShown && !isSandbox && mol) {
+                  renderSampleForCurrentMol(saltMode, { pushToHistory: false, playSnap: false });
+                } else {
+                  setFeedback(null);
+                }
                 playSound('click', soundEnabled);
               }}
               items={VIEW_MODES}
@@ -2942,7 +3027,12 @@ export default function LewisGame({
         />
       )}
 
-      {sectionTab === 'hbond' ? (
+      {sectionTab === 'theory' ? (
+        <LewisBondTheoryPanel
+          soundEnabled={soundEnabled}
+          onOpenOnBoard={openExampleFromTheory}
+        />
+      ) : sectionTab === 'hbond' ? (
         <HydrogenBondPanel
           onScore={handleCompareScore}
           soundEnabled={soundEnabled}
@@ -3196,32 +3286,12 @@ export default function LewisGame({
                       onChange={(nextMode) => {
                         if (nextMode === saltMode) return;
                         setSaltMode(nextMode);
-                        // Với 8 hợp chất ion đơn giản: nếu đang hiển thị cấu trúc/đáp án trên bảng vẽ, chuyển đổi tức thì giữa Bản chất Ion (⚡) ↔ CTCT Octet quy ước
-                        if (mol?.isIonic && (edges.length > 0 || (teacherMode && nodes.length > 0))) {
-                          const s = mol.sample(nextMode);
-                          const rect = canvasRef.current?.getBoundingClientRect() || { width: canvasBase.w, height: canvasBase.h };
-                          zoomPan.fitView();
-                          const isIonicSample = nextMode === 'ion';
-                          const rawFitted = fitSampleToCanvas(s.nodes, rect);
-                          const fittedNodes = rawFitted.map((n) => (isIonicSample && n.charge ? { ...n, chargeAuto: true } : n));
-                          setNodes(fittedNodes);
-                          setEdges(s.edges);
+                        // Nếu đang bật "Hiện đáp án" (cả 8 hợp chất ion đơn giản lẫn 10 muối có oxygen như MgSO₄, Na₂SO₄, CaCO₃...)
+                        // tự động dựng lại đầy đủ nguyên tử, cặp e, ngoặc [ ] và nét liên kết theo chế độ mới ngay lập tức!
+                        if ((isAnswerShown && !isSandbox && mol) || (mol?.isIonic && (edges.length > 0 || (teacherMode && nodes.length > 0)))) {
+                          renderSampleForCurrentMol(nextMode, { pushToHistory: false, playSnap: true });
                           setHistory([]);
-                          setIonGroups([]);
-                          setSelectedIonGroupId(null);
-                          setPlacePos(null);
-                          setPendingFrom(null);
-                          setSelected(null);
-                          const st = countBondStats(s.edges);
-                          setFeedback({
-                            ok: true,
-                            msg:
-                              nextMode === 'ion'
-                                ? `Đang hiển thị ${mol.formula} chế độ "Bản chất Ion (⚡)" — ${st.ionic} tia điện tĩnh điện ⚡, không có gạch cộng hóa trị.`
-                                : `Đang hiển thị ${mol.formula} chế độ "CTCT Octet quy ước" — ${st.sigma}σ, ${st.pi}π (quy ước sư phạm để đối chiếu e / CTCT; bản chất thực vẫn là liên kết ion).`,
-                          });
                           lewisCluster.clearGroupSelection();
-                          playSound('snap', soundEnabled);
                           return;
                         }
                         setNodes((prev) =>
@@ -3241,6 +3311,7 @@ export default function LewisGame({
                         setPendingFrom(null);
                         setSelected(null);
                         setFeedback(null);
+                        setIsAnswerShown(false);
                         lewisCluster.clearGroupSelection();
                         playSound('click', soundEnabled);
                       }}
@@ -3493,6 +3564,7 @@ export default function LewisGame({
                         setPendingFrom(null);
                         setPlacePos(null);
                         setFeedback(null);
+                        setIsAnswerShown(false);
                         playSound('click', soundEnabled);
                       }}
                       className="px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-amber-300 text-red-700 font-bold cursor-pointer transition"
@@ -4773,6 +4845,7 @@ export default function LewisGame({
                       setPendingFrom(null);
                       setPlacePos(null);
                       setFeedback(null);
+                      setIsAnswerShown(false);
                     }}
                     className="bg-white hover:bg-red-50 text-red-700 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-200 hover:border-red-200 cursor-pointer"
                   >
@@ -4802,6 +4875,14 @@ export default function LewisGame({
                   {feedback.ok ? <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" /> : <XCircle className="w-5 h-5 text-red-600 shrink-0" />}
                   <span>{feedback.msg}</span>
                 </div>
+              )}
+              {feedback?.ok && effectiveNodes.length > 0 && (
+                <LewisBeforeAfterBox
+                  mol={effectiveMol}
+                  nodes={effectiveNodes}
+                  edges={edges}
+                  saltMode={saltMode}
+                />
               )}
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-sm text-amber-950">

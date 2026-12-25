@@ -3,6 +3,7 @@ import { Check, ArrowRight, Eye, Lightbulb, RotateCcw, BookOpen } from '../Icons
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
+import { Ch1AtomicGuideAndStepsPanel, Ch1AtomicTrapsPanel } from '../shared/Grade10StagePanels';
 import {
   OrbitalEnergyDiagramPanel,
   OrbitalIonRemovalBar,
@@ -266,6 +267,7 @@ export default function OrbitalGame({
   onResetFilter,
   gradeFilter = 'all',
   initialTab = 'ao',
+  onTheoryViewChange,
 }) {
   const {
     filteredItems,
@@ -276,9 +278,11 @@ export default function OrbitalGame({
   const aoItems = useMemo(() => filteredItems.filter((i) => i.subTab === 'ao'), [filteredItems]);
   const trendItems = useMemo(() => filteredItems.filter((i) => i.subTab === 'trend'), [filteredItems]);
 
-  const [tab, setTab] = useState(initialTab === 'trend' ? 'trend' : 'ao');
+  const [tab, setTab] = useState(
+    ['trend', 'ch1_guide', 'ch1_traps'].includes(initialTab) ? initialTab : 'ao',
+  );
   useEffect(() => {
-    if (initialTab === 'ao' || initialTab === 'trend') {
+    if (['ao', 'trend', 'ch1_guide', 'ch1_traps'].includes(initialTab)) {
       setTab(initialTab);
     }
   }, [initialTab]);
@@ -330,6 +334,14 @@ export default function OrbitalGame({
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
+  const { setRunning: setTimerRunning } = timer;
+  const isTheoryTab = tab === 'ch1_guide' || tab === 'ch1_traps';
+
+  useEffect(() => {
+    setTimerRunning(!isTheoryTab);
+    onTheoryViewChange?.(isTheoryTab);
+    return () => onTheoryViewChange?.(false);
+  }, [isTheoryTab, setTimerRunning, onTheoryViewChange]);
 
   const safeAoIdx = aoItems.length > 0 ? Math.min(aoIdx, aoItems.length - 1) : 0;
   const safeTrendIdx = trendItems.length > 0 ? Math.min(trendIdx, trendItems.length - 1) : 0;
@@ -722,6 +734,58 @@ export default function OrbitalGame({
 
   return (
     <div className="space-y-4">
+      {/* Thanh chuyển chặng chính nằm TRÊN CÙNG (Barem 4 Chặng Ch. 1) */}
+      <div
+        data-testid="orbital-subtab-bar"
+        className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
+      >
+        <button
+          type="button"
+          data-testid="orbital-tab-ch1-guide"
+          onClick={() => { setTab('ch1_guide'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+            tab === 'ch1_guide' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5" /> 1. Lý thuyết &amp; Ví dụ Ch. 1
+        </button>
+        <button
+          type="button"
+          data-testid="orbital-tab-ch1-traps"
+          onClick={() => { setTab('ch1_traps'); playSound('click', soundEnabled); }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
+            tab === 'ch1_traps' ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+          }`}
+        >
+          2. Bẫy hay gặp (4)
+        </button>
+        {aoItems.length > 0 && (
+          <button
+            type="button"
+            data-testid="orbital-tab-ao"
+            onClick={() => { setTab('ao'); playSound('click', soundEnabled); }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+              tab === 'ao' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            3. Ô lượng tử ({aoItems.length})
+          </button>
+        )}
+        {trendItems.length > 0 && (
+          <button
+            type="button"
+            data-testid="orbital-tab-trend"
+            onClick={() => { setTab('trend'); playSound('click', soundEnabled); }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+              tab === 'trend' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            4. Quy luật BTH ({trendItems.length})
+          </button>
+        )}
+      </div>
+
+      {!isTheoryTab && (
       <GameHUD
         label={
           practiceMode === 'sandbox'
@@ -751,36 +815,21 @@ export default function OrbitalGame({
         timer={timer}
         score={localScore}
         streak={globalStreak}
-        selector={
-          practiceMode === 'kntt' && (
-            <div className="flex gap-1.5">
-              {aoItems.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setTab('ao')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                    tab === 'ao' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200'
-                  }`}
-                >
-                  Tab A: Ô lượng tử ({aoItems.length})
-                </button>
-              )}
-              {trendItems.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setTab('trend')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                    tab === 'trend' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200'
-                  }`}
-                >
-                  Tab B: Quy luật BTH ({trendItems.length})
-                </button>
-              )}
-            </div>
-          )
-        }
       />
+      )}
 
+      {tab === 'ch1_guide' ? (
+        <Ch1AtomicGuideAndStepsPanel
+          soundEnabled={soundEnabled}
+          onGoStage={(next) => setTab(next)}
+        />
+      ) : tab === 'ch1_traps' ? (
+        <Ch1AtomicTrapsPanel
+          soundEnabled={soundEnabled}
+          onGoStage={(next) => setTab(next)}
+        />
+      ) : (
+      <>
       <SandboxModeBar
         mode={practiceMode}
         onChange={(m) => {
@@ -1773,6 +1822,8 @@ export default function OrbitalGame({
         ]}
       />
         </>
+      )}
+      </>
       )}
     </div>
   );

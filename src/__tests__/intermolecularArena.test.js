@@ -84,8 +84,8 @@ describe('Mục 6 — Phần B: Đấu trường t°s/t°nc & Lưới sàng lọ
     expect(html).toContain('data-testid="inter-tab-arena"');
     expect(html).toContain('data-testid="inter-tab-hbond-filter"');
     expect(html).toContain('data-testid="inter-mode-shortcut-hbond-filter"');
-    expect(html).toContain('Đấu trường So sánh t°s / t°nc');
-    expect(html).toContain('Sàng lọc 11 chất (LK Hydrogen)');
+    expect(html).toContain('So sánh t°s');
+    expect(html).toContain('Sàng lọc 11 chất');
   });
 
   it('IntermolecularArenaPanel và HBondFilterGridPanel render đầy đủ biểu đồ cột HF, Phễu 3 tầng, ghép Alkane, 4 thẻ đối đầu và 11 thẻ lọc', () => {

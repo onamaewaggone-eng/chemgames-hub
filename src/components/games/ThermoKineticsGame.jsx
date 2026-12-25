@@ -537,7 +537,7 @@ export default function ThermoKineticsGame({
             sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B] shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5 shrink-0" /> Lý thuyết trực quan
+          <BookOpen className="w-3.5 h-3.5 shrink-0" /> 1. Lý thuyết trực quan
         </button>
         <button
           type="button"
@@ -547,7 +547,7 @@ export default function ThermoKineticsGame({
             sectionTab === 'enthalpy_lab' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
-          <Flame className="w-3.5 h-3.5 shrink-0" /> Sơ đồ Enthalpy &amp; Bẫy <DfH with298={false} /> vs <EbSym />
+          <Flame className="w-3.5 h-3.5 shrink-0" /> 2. Sơ đồ Enthalpy &amp; Bẫy
         </button>
         <button
           type="button"
@@ -557,7 +557,7 @@ export default function ThermoKineticsGame({
             sectionTab === 'kinetics_lab' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
-          <Zap className="w-3.5 h-3.5 shrink-0" /> Buồng Va chạm (5 yếu tố) &amp; Van&apos;t Hoff
+          <Zap className="w-3.5 h-3.5 shrink-0" /> 3. Buồng Va chạm &amp; Van&apos;t Hoff
         </button>
         <button
           type="button"
@@ -567,7 +567,7 @@ export default function ThermoKineticsGame({
             sectionTab === 'practice' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5 shrink-0" /> Bài tập luyện tập ({items.length})
+          <Sparkles className="w-3.5 h-3.5 shrink-0" /> 4. Bài tập ({items.length})
         </button>
       </div>
 

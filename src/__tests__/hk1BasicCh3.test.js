@@ -208,16 +208,20 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     );
 
     const i1 = html.indexOf('data-testid="inter-tab-theory"');
-    const i2 = html.indexOf('data-testid="inter-tab-arena"');
-    const i3 = html.indexOf('data-testid="inter-tab-hbond-filter"');
-    const i4 = html.indexOf('data-testid="inter-tab-ion-crystal"');
-    const i5 = html.indexOf('data-testid="inter-tab-practice"');
+    const i2 = html.indexOf('data-testid="inter-tab-ch3-steps"');
+    const i3 = html.indexOf('data-testid="inter-tab-ch3-traps"');
+    const i4 = html.indexOf('data-testid="inter-tab-practice"');
+    const i5 = html.indexOf('data-testid="inter-tab-arena"');
+    const i6 = html.indexOf('data-testid="inter-tab-hbond-filter"');
+    const i7 = html.indexOf('data-testid="inter-tab-ion-crystal"');
 
     expect(i1).toBeGreaterThan(-1);
     expect(i2).toBeGreaterThan(i1);
     expect(i3).toBeGreaterThan(i2);
     expect(i4).toBeGreaterThan(i3);
     expect(i5).toBeGreaterThan(i4);
+    expect(i6).toBeGreaterThan(i5);
+    expect(i7).toBeGreaterThan(i6);
     expect(html).not.toMatch(LATEX_RE);
 
     const crystalHtml = renderToStaticMarkup(

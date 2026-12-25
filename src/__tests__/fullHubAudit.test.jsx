@@ -14,6 +14,10 @@ import LewisGame from '../components/games/LewisGame';
 import LabGame from '../components/games/LabGame';
 import IRGame from '../components/games/IRGame';
 import NomenclatureGame from '../components/games/NomenclatureGame';
+import OrbitalGame from '../components/games/OrbitalGame';
+import PeriodicTrendGame from '../components/games/PeriodicTrendGame/PeriodicTrendGame';
+import { DATA_HALOGEN_PRACTICE } from '../data/halogenPracticeData';
+import { DATA_REDOX_REALWORLD } from '../data/redoxRealWorldData';
 
 const DATA_DIR = path.resolve(process.cwd(), 'src/data');
 const LATEX_RE = /\$[^$\n]+\$|\\(frac|rightarrow|leftarrow|leftrightarrow|rightleftharpoons|text|Delta|times|cdot|alpha|beta|gamma|sigma|pi)|_\{[^}]*\}|\^\{[^}]*\}/;
@@ -170,7 +174,7 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
     expect(irNotify).toHaveBeenLastCalledWith(false);
     cleanup();
 
-    // 2g. LewisGame — Tab Minh họa & t°s, t°nc (Lý thuyết)
+    // 2g. LewisGame — Tab 1 Lý thuyết Liên kết & Tab 3 Minh họa t°s, t°nc đều ẩn HUD + nút Mở trên Bảng vẽ + Phân tích đếm e Trước→Sau
     const lewisNotify = vi.fn();
     const lewisItems = ALL_DATA.filter((x) => x.gameId === 'lewis');
     const lewis = render(
@@ -185,6 +189,20 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
       }),
     );
     expect(lewis.getByTestId('lewis-subtab-bar')).toBeTruthy();
+    fireEvent.click(lewis.getByTestId('lewis-tab-theory'));
+    expect(lewis.getByTestId('lewis-theory-panel')).toBeTruthy();
+    expect(lewis.container.textContent).not.toContain('Thời gian');
+    expect(lewisNotify).toHaveBeenLastCalledWith(true);
+
+    // Chuyển qua cơ chế Cho–Nhận (NH₄⁺), đổi Trước ⇄ Sau và bấm "Mở trên Bảng vẽ"
+    fireEvent.click(lewis.getByTestId('lewis-mech-dative'));
+    fireEvent.click(lewis.getByTestId('lewis-theory-phase-toggle'));
+    fireEvent.click(lewis.getByTestId('lewis-theory-open-board-btn'));
+    expect(lewis.container.textContent).toContain('Thời gian');
+    expect(lewisNotify).toHaveBeenLastCalledWith(false);
+    expect(lewis.getByTestId('lewis-before-after-box')).toBeTruthy();
+    expect(lewis.getByTestId('lewis-before-after-box').textContent).toContain('NH₄⁺');
+
     fireEvent.click(lewis.getByTestId('lewis-tab-compare'));
     expect(lewis.container.textContent).not.toContain('Thời gian');
     expect(lewisNotify).toHaveBeenLastCalledWith(true);
@@ -252,5 +270,152 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
       }),
     );
     expect(nom.container.textContent).toContain('Danh pháp hóa học');
+  });
+
+  it('4. Barem 4 Chặng toàn bộ Hóa học 10 (Ch. 1, Ch. 2, Ch. 3, Ch. 4): Chặng 1–3 ẩn GameHUD & gọi onTheoryViewChange(true)', () => {
+    // Ch. 1 — OrbitalGame
+    const orbNotify = vi.fn();
+    const orbItems = ALL_DATA.filter((x) => x.gameId === 'orbital');
+    const orb = render(
+      React.createElement(OrbitalGame, {
+        items: orbItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        gradeFilter: '10',
+        onTheoryViewChange: orbNotify,
+      }),
+    );
+    expect(orb.getByTestId('orbital-subtab-bar')).toBeTruthy();
+    fireEvent.click(orb.getByTestId('orbital-tab-ch1-guide'));
+    expect(orb.getByTestId('ch1-guide-steps-panel')).toBeTruthy();
+    expect(orb.container.textContent).not.toContain('Thời gian');
+    expect(orbNotify).toHaveBeenLastCalledWith(true);
+    fireEvent.click(orb.getByTestId('orbital-tab-ch1-traps'));
+    expect(orb.getByTestId('ch1-traps-panel')).toBeTruthy();
+    expect(orb.container.textContent).not.toContain('Thời gian');
+    expect(orbNotify).toHaveBeenLastCalledWith(true);
+    fireEvent.click(orb.getByTestId('orbital-tab-ao'));
+    expect(orb.container.textContent).toContain('Thời gian');
+    expect(orbNotify).toHaveBeenLastCalledWith(false);
+    cleanup();
+
+    // Ch. 2 — PeriodicTrendGame
+    const ptNotify = vi.fn();
+    const ptItems = ALL_DATA.filter((x) => x.gameId === 'periodic_trend');
+    const pt = render(
+      React.createElement(PeriodicTrendGame, {
+        items: ptItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        onTheoryViewChange: ptNotify,
+      }),
+    );
+    expect(pt.getByTestId('periodic-subtab-bar')).toBeTruthy();
+    fireEvent.click(pt.getByTestId('periodic-tab-theory'));
+    expect(pt.getByTestId('ch2-theory-stage-panel')).toBeTruthy();
+    expect(pt.container.textContent).not.toContain('Thời gian');
+    expect(ptNotify).toHaveBeenLastCalledWith(true);
+    fireEvent.click(pt.getByTestId('periodic-tab-steps'));
+    expect(pt.getByTestId('ch2-steps-panel')).toBeTruthy();
+    expect(pt.container.textContent).not.toContain('Thời gian');
+    fireEvent.click(pt.getByTestId('periodic-tab-traps'));
+    expect(pt.getByTestId('ch2-traps-panel')).toBeTruthy();
+    expect(pt.container.textContent).not.toContain('Thời gian');
+    fireEvent.click(pt.getByTestId('periodic-tab-practice'));
+    expect(pt.container.textContent).toContain('Thời gian');
+    expect(ptNotify).toHaveBeenLastCalledWith(false);
+    cleanup();
+
+    // Ch. 3 — IntermolecularGame Chặng 2 & 3
+    const ch3Notify = vi.fn();
+    const interItems = ALL_DATA.filter((x) => x.gameId === 'intermolecular');
+    const ch3 = render(
+      React.createElement(IntermolecularGame, {
+        items: interItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        gradeFilter: '10',
+        onTheoryViewChange: ch3Notify,
+      }),
+    );
+    fireEvent.click(ch3.getByTestId('inter-tab-ch3-steps'));
+    expect(ch3.getByTestId('ch3-steps-panel')).toBeTruthy();
+    expect(ch3.container.textContent).not.toContain('Thời gian');
+    expect(ch3Notify).toHaveBeenLastCalledWith(true);
+    fireEvent.click(ch3.getByTestId('inter-tab-ch3-traps'));
+    expect(ch3.getByTestId('ch3-traps-panel')).toBeTruthy();
+    expect(ch3.container.textContent).not.toContain('Thời gian');
+    expect(ch3Notify).toHaveBeenLastCalledWith(true);
+    cleanup();
+
+    // Ch. 4 — BalanceGame Chặng 3 (4 Bẫy) & Chặng 4 mở rộng (10 câu thực tế)
+    const ch4Notify = vi.fn();
+    const balItems = ALL_DATA.filter((x) => x.gameId === 'balance');
+    const ch4 = render(
+      React.createElement(BalanceGame, {
+        items: balItems,
+        allAllowedItems: balItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        gradeFilter: '10',
+        onTheoryViewChange: ch4Notify,
+      }),
+    );
+    fireEvent.click(ch4.getByTestId('balance-subtab-redox-traps'));
+    expect(ch4.getByTestId('ch4-traps-panel')).toBeTruthy();
+    expect(ch4.container.textContent).not.toContain('Thời gian');
+    expect(ch4Notify).toHaveBeenLastCalledWith(true);
+    fireEvent.click(ch4.getByTestId('balance-subtab-realworld'));
+    expect(ch4.getByTestId('ch4-redox-realworld-panel')).toBeTruthy();
+    expect(ch4.container.textContent).toContain('Thời gian');
+    expect(ch4Notify).toHaveBeenLastCalledWith(false);
+    cleanup();
+  });
+
+  it('5. Chống trùng lặp ID & đề bài trên toàn bộ ngân hàng câu hỏi Hóa học 10 (kể cả Ch. 4 thực tế 10 câu & Ch. 7 Halogen 51 câu)', () => {
+    const g10Core = ALL_DATA.filter((it) => it.grade === 10);
+    const combined = [
+      ...g10Core,
+      ...DATA_HALOGEN_PRACTICE,
+      ...DATA_REDOX_REALWORLD,
+    ];
+
+    // Kiểm tra 100% ID duy nhất toàn bộ Lớp 10
+    const seenIds = new Set();
+    for (const it of combined) {
+      expect(seenIds.has(it.id), `Trùng ID Lớp 10: ${it.id}`).toBe(false);
+      seenIds.add(it.id);
+    }
+
+    // Kiểm tra 100% câu hỏi/đề bài dài (> 25 ký tự) không trùng nhau chéo giữa các module Lớp 10
+    const seenPrompts = new Map();
+    for (const it of combined) {
+      const rawText = (it.question || it.prompt || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (rawText.length <= 25) continue;
+      // Ngoại trừ các câu dạng kéo thả/sắp xếp dùng chung câu lệnh ngắn hoặc công thức khung giống nhau theo đề tài
+      if (it.gameId === 'lewis' || it.gameId === 'orbital' || it.gameId === 'balance') continue;
+      expect(
+        seenPrompts.has(rawText),
+        `Trùng đề bài giữa ${it.id} và ${seenPrompts.get(rawText)}: ${rawText.slice(0, 80)}`,
+      ).toBe(false);
+      seenPrompts.set(rawText, it.id);
+    }
+
+    // Kiểm tra đủ 10 câu thực tế Ch. 4 (5 Đúng/Sai + 5 Trả lời ngắn), đủ gợi ý & giải thích
+    expect(DATA_REDOX_REALWORLD).toHaveLength(10);
+    expect(DATA_REDOX_REALWORLD.filter((q) => q.mode === 'true_false')).toHaveLength(5);
+    expect(DATA_REDOX_REALWORLD.filter((q) => q.mode === 'short_answer')).toHaveLength(5);
+    for (const q of DATA_REDOX_REALWORLD) {
+      expect(Array.isArray(q.stepByStepHint) && q.stepByStepHint.length >= 2, `Thiếu hint ở ${q.id}`).toBe(true);
+      expect(Boolean(q.coreExplanation && q.coreExplanation.length > 20), `Thiếu giải thích ở ${q.id}`).toBe(true);
+    }
   });
 });
