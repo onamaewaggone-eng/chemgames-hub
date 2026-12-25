@@ -2100,7 +2100,7 @@ export const DATA_MOLE = [
       { label: 'Bước 2: Tính hằng số cân bằng Kc', formula: 'Kc = [HI]² / ([H₂]·[I₂]) = 1,6² / (0,2 × 0,2)', hint: 'Lấy 2,56 chia cho 0,04.', expected: 64, unit: 'Kc', tolerance: 0.2 },
     ],
     stepByStepHint: ['Ở cân bằng: [HI] = 1,6 M; [H₂] = [I₂] = 0,2 M.', 'Kc = 1,6² / (0,2 × 0,2) = 2,56 / 0,04 = 64.'],
-    coreExplanation: 'Luôn lập 3 dòng (Ban đầu – Phản ứng – Cân bằng) theo nồng độ mol/L rồi thay vào biểu thức Kc = [sản phẩm]^hệ số / [chất đầu]^hệ số.',
+    coreExplanation: 'Luôn lập 3 dòng (Ban đầu – Phản ứng – Cân bằng) theo nồng độ mol/L rồi thay vào biểu thức Kc bằng tích nồng độ cân bằng của các sản phẩm chia cho tích nồng độ cân bằng của các chất đầu (mỗi nồng độ lũy thừa theo hệ số tỉ lượng).',
   },
   {
     id: 'mole_11_15',

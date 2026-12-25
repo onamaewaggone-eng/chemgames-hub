@@ -106,6 +106,10 @@ export default function IsomerGame({
   const [activeCustomPrompt, setActiveCustomPrompt] = useState('');
 
   const timer = useGameTimer(300);
+  const { setRunning: setTimerRunning } = timer;
+  useEffect(() => {
+    setTimerRunning(activeTab !== 'sandbox');
+  }, [activeTab, setTimerRunning]);
   const canvasRef = useRef(null);
   const svgElRef = useRef(null);
   const panDragRef = useRef(null);

@@ -256,10 +256,10 @@ const RAW_DATA_GRADE_10 = [
     q: 'Một phản ứng có hệ số nhiệt độ Van\'t Hoff γ = 3. Để tốc độ phản ứng tăng lên 9 lần, cần tăng nhiệt độ thêm bao nhiêu độ C?',
     options: ['Tăng thêm 20 °C', 'Tăng thêm 30 °C', 'Tăng thêm 10 °C', 'Tăng thêm 90 °C'], ans: 0,
     stepByStepHint: [
-      'Ta có 3^(ΔT/10) = 9 = 3².',
+      'Ta có 3ⁿ = 9 = 3² (với n = ΔT / 10).',
       'Suy ra ΔT / 10 = 2 ⇒ ΔT = 20 °C.'
     ],
-    coreExplanation: 'Mối quan hệ giữa tốc độ và nhiệt độ theo quy tắc Van\'t Hoff là hàm mũ (γ^(ΔT/10)), không phải tỉ lệ tuyến tính.'
+    coreExplanation: 'Mối quan hệ giữa tốc độ và nhiệt độ theo quy tắc Van\'t Hoff là hàm mũ (γⁿ với n = ΔT / 10), không phải tỉ lệ tuyến tính.'
   },
   {
     id: 'drl_10_22', gameId: 'drill', grade: 10, chapterId: 'k10_c6', title: 'Tính tốc độ trung bình của phản ứng',
@@ -322,10 +322,10 @@ const RAW_DATA_GRADE_10 = [
     q: 'Một phản ứng hóa học ở 25 °C kết thúc sau 40 phút. Biết hệ số nhiệt độ Van\'t Hoff γ = 2. Nếu thực hiện phản ứng đó ở 45 °C thì thời gian để phản ứng kết thúc là bao nhiêu phút?',
     options: ['10 phút', '20 phút', '5 phút', '160 phút'], ans: 0,
     stepByStepHint: [
-      'Tăng nhiệt độ từ 25 °C lên 45 °C (ΔT = 20 °C) làm tốc độ phản ứng tăng: v₂ / v₁ = 2^(20/10) = 4 lần.',
+      'Tăng nhiệt độ từ 25 °C lên 45 °C (ΔT = 20 °C) làm tốc độ phản ứng tăng: v₂ / v₁ = 2² = 4 lần.',
       'Tốc độ tăng 4 lần ⇒ thời gian kết thúc giảm 4 lần: t₂ = 40 / 4 = 10 phút.',
     ],
-    coreExplanation: 'Thời gian phản ứng tỉ lệ NGHỊCH với tốc độ phản ứng (v càng nhanh thì thời gian phản ứng càng ngắn): t₂ = t₁ / γ^((T₂ - T₁)/10).'
+    coreExplanation: 'Thời gian phản ứng tỉ lệ NGHỊCH với tốc độ phản ứng (v càng nhanh thì thời gian phản ứng càng ngắn): t₂ = t₁ / γⁿ (với n = (T₂ − T₁) / 10).'
   },
   {
     id: 'drl_10_28', gameId: 'drill', grade: 10, chapterId: 'k10_c3', lesson: 'k10_b10', difficulty: 4,

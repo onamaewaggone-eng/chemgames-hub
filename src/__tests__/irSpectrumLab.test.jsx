@@ -1,0 +1,226 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, fireEvent, cleanup } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import {
+  IR_GROUPS,
+  IR_BAND_DEFS,
+  IR_OVERLAY_ZONES,
+  IR_CHEAT_SHEET_ROWS,
+  IR_LAB_SPECTRA,
+  IR_STEP2_SPECTRA,
+  IR_LEVEL1_QUESTIONS,
+  IR_LEVEL2_QUESTIONS,
+  IR_LEVEL3_QUESTIONS,
+  evaluateIRTransmittance,
+  buildIRCurvePath,
+  classifyIRChecklist,
+} from '../data/irSpectrumLabData';
+import IRSpectrumLabPanel from '../components/games/IRSpectrumLabPanel';
+import IRGame from '../components/games/IRGame';
+import { ALL_DATA } from '../data';
+
+const LATEX_RE = /\\frac|\\rightarrow|\\text|\$(?!\{)[^$\n]+\$/;
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('Đọc Phổ IR — Lưỡi · Kiếm · Răng (Data & Spectrum Engine)', () => {
+  it('có đủ 6 nhóm chức, 6 chất đại diện Bước 2, 3 ngân hàng Level 1–3, 0% LaTeX và đường phổ %T mượt', () => {
+    expect(IR_GROUPS.map((g) => g.id)).toEqual(['alcohol', 'amine', 'acid', 'aldehyde', 'ketone', 'ester']);
+    expect(IR_OVERLAY_ZONES.map((z) => z.id)).toEqual(['tongue', 'teeth', 'sword1', 'sword2']);
+    expect(Object.keys(IR_BAND_DEFS)).toHaveLength(6);
+    expect(IR_CHEAT_SHEET_ROWS).toHaveLength(6);
+    expect(IR_STEP2_SPECTRA).toHaveLength(6);
+    expect(IR_LEVEL1_QUESTIONS.length).toBeGreaterThanOrEqual(6);
+    expect(IR_LEVEL2_QUESTIONS.length).toBeGreaterThanOrEqual(6);
+    expect(IR_LEVEL3_QUESTIONS.length).toBeGreaterThanOrEqual(6);
+
+    const formulas = IR_STEP2_SPECTRA.map((s) => s.formula);
+    for (const f of ['CH₃CH₂OH', 'CH₃CH₂CH₂NH₂', 'CH₃COOH', 'CH₃CH₂CHO', 'CH₃COCH₃', 'CH₃COOC₂H₅']) {
+      expect(formulas, `Thiếu chất đại diện ${f}`).toContain(f);
+    }
+
+    expect(JSON.stringify(IR_LAB_SPECTRA)).not.toMatch(LATEX_RE);
+    expect(JSON.stringify(IR_LEVEL1_QUESTIONS)).not.toMatch(LATEX_RE);
+    expect(JSON.stringify(IR_LEVEL2_QUESTIONS)).not.toMatch(LATEX_RE);
+    expect(JSON.stringify(IR_LEVEL3_QUESTIONS)).not.toMatch(LATEX_RE);
+
+    // Ethanol: có Lưỡi O–H sâu ở 3340, phẳng ở 1720
+    const ethanol = IR_LAB_SPECTRA.find((s) => s.id === 'ir_lab_ethanol');
+    expect(evaluateIRTransmittance(ethanol, 3340)).toBeLessThan(35);
+    expect(evaluateIRTransmittance(ethanol, 1720)).toBeGreaterThan(88);
+
+    // Acetone: phẳng ở 3340, bẫy C–H ở 2930, Kiếm C=O ở 1715
+    const acetone = IR_LAB_SPECTRA.find((s) => s.id === 'ir_lab_acetone');
+    expect(evaluateIRTransmittance(acetone, 3340)).toBeGreaterThan(88);
+    expect(evaluateIRTransmittance(acetone, 2930)).toBeLessThan(40);
+    expect(evaluateIRTransmittance(acetone, 1715)).toBeLessThan(20);
+
+    // Ethyl acetate: song kiếm 1742 & 1240
+    const ester = IR_LAB_SPECTRA.find((s) => s.id === 'ir_lab_ethyl_acetate');
+    expect(evaluateIRTransmittance(ester, 1742)).toBeLessThan(20);
+    expect(evaluateIRTransmittance(ester, 1240)).toBeLessThan(22);
+
+    const pathStr = buildIRCurvePath(ethanol, (w) => 56 + ((4000 - w) / 3500) * 742, (t) => 48 + ((100 - t) / 100) * 204);
+    expect(pathStr.startsWith('M ')).toBe(true);
+    expect(pathStr.split(' L ').length).toBeGreaterThan(600);
+  });
+
+  it('classifyIRChecklist phân loại chính xác toàn bộ 6 loại chất hữu cơ', () => {
+    expect(classifyIRChecklist({ tongue: true, teeth: false, sword1: false, sword2: false }).groupId).toBe('alcohol');
+    expect(classifyIRChecklist({ tongue: false, teeth: true, sword1: false, sword2: false }).groupId).toBe('amine');
+    expect(classifyIRChecklist({ tongue: true, teeth: false, sword1: true, sword2: false }).groupId).toBe('acid');
+    expect(classifyIRChecklist({ tongue: false, teeth: true, sword1: true, sword2: false }).groupId).toBe('aldehyde');
+    expect(classifyIRChecklist({ tongue: false, teeth: false, sword1: true, sword2: false }).groupId).toBe('ketone');
+    expect(classifyIRChecklist({ tongue: false, teeth: false, sword1: true, sword2: true }).groupId).toBe('ester');
+  });
+});
+
+describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 → 4)', () => {
+  it('Bước 1 (Lý thuyết + 4 Mini-SVG + Bảng 6 nhóm) & Bước 2 (Wizard độc quyền từng dải, nhãn trên 100%T, Combo tự tick)', () => {
+    const { getByTestId, queryByTestId } = render(
+      React.createElement(IRSpectrumLabPanel, { soundEnabled: false }),
+    );
+
+    // Mặc định mở Bước 1
+    expect(getByTestId('ir-panel-step1')).toBeTruthy();
+    expect(getByTestId('ir-lab-mantra').textContent).toContain('Tìm Lưỡi → Tìm Kiếm → Đếm Răng');
+    expect(getByTestId('ir-mini-svg-tongue')).toBeTruthy();
+    expect(getByTestId('ir-mini-svg-sword1')).toBeTruthy();
+    expect(getByTestId('ir-mini-svg-teeth')).toBeTruthy();
+    expect(getByTestId('ir-mini-svg-sword2')).toBeTruthy();
+    expect(getByTestId('ir-lab-cheatsheet').textContent).toContain('Ketone keo kiệt');
+
+    // Chuyển sang Bước 2 (Từng bước giải bài toán) -> mặc định Ethanol Bước 1
+    fireEvent.click(getByTestId('ir-subtab-2'));
+    expect(getByTestId('ir-panel-step2')).toBeTruthy();
+    expect(getByTestId('ir-fingerprint-pill')).toBeTruthy();
+
+    // Dải độc quyền Bước 1 của Ethanol: chỉ có tongue_alc, KHÔNG có sword1; nhãn nằm trên 100%T (y < 48)
+    const badge1 = getByTestId('ir-band-badge-tongue_alc');
+    expect(Number(badge1.getAttribute('y'))).toBeLessThan(48);
+    expect(queryByTestId('ir-svg-band-sword1')).toBeNull();
+
+    // Sang Bước 2 của Ethanol: chuyển độc quyền sang sword1, tắt tongue_alc
+    fireEvent.click(getByTestId('ir-wizard-next'));
+    expect(getByTestId('ir-svg-band-sword1')).toBeTruthy();
+    expect(queryByTestId('ir-svg-band-tongue_alc')).toBeNull();
+
+    // Đổi sang Ethyl acetate -> Bước 3 tự tick cả sword1 & sword2 trên thanh Combo
+    fireEvent.click(getByTestId('ir-step2-sub-ir_lab_ethyl_acetate'));
+    fireEvent.click(getByTestId('ir-wizard-step-3'));
+    expect(getByTestId('ir-svg-band-sword2')).toBeTruthy();
+    expect(getByTestId('ir-wizard-combo-sword1').textContent).toContain('✓');
+    expect(getByTestId('ir-wizard-combo-sword2').textContent).toContain('✓');
+  });
+
+  it('Bước 3 (3 Phòng né bẫy) & Bước 4 (3 Level: Gợi ý L1, Bẫy C–H L2, 60s + 3 tim + CTPT→CTCT L3) + tích hợp IRGame.jsx', () => {
+    const irItems = ALL_DATA.filter((x) => x.gameId === 'ir');
+    const { getByTestId, queryByTestId } = render(
+      React.createElement(IRGame, {
+        items: irItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: true,
+        isTeacher: true,
+        globalStreak: 0,
+        onResetFilter: () => {},
+      }),
+    );
+
+    expect(getByTestId('ir-spectrum-lab-panel')).toBeTruthy();
+    expect(getByTestId('quick-custom-open-btn')).toBeTruthy();
+
+    // Bước 3: kiểm tra cả 3 Phòng né bẫy
+    fireEvent.click(getByTestId('ir-subtab-3'));
+    expect(getByTestId('ir-trap-room-1')).toBeTruthy();
+    expect(getByTestId('ir-svg-fingerprint-mask')).toBeTruthy();
+    fireEvent.click(getByTestId('ir-trap1-mask-btn'));
+    expect(queryByTestId('ir-svg-fingerprint-mask')).toBeNull();
+
+    fireEvent.click(getByTestId('ir-trap-tab-2'));
+    expect(getByTestId('ir-trap-room-2')).toBeTruthy();
+    expect(getByTestId('ir-lab-ch-trap-highlight')).toBeTruthy();
+
+    fireEvent.click(getByTestId('ir-trap-tab-3'));
+    expect(getByTestId('ir-trap-room-3')).toBeTruthy();
+    fireEvent.click(getByTestId('ir-trap3-arena-ohnh'));
+    fireEvent.click(getByTestId('ir-trap3-pick-ir_lab_propylamine'));
+    expect(getByTestId('ir-svg-band-teeth_nh')).toBeTruthy();
+
+    // Bước 4 — Level 1: bấm Gợi ý bật overlay & trả lời đúng câu 1 (Alcohol)
+    fireEvent.click(getByTestId('ir-subtab-4'));
+    expect(getByTestId('ir-panel-step4')).toBeTruthy();
+    fireEvent.click(getByTestId('ir-l1-hint-btn'));
+    expect(getByTestId('ir-l1-hint-box')).toBeTruthy();
+    expect(getByTestId('ir-svg-band-tongue_alc')).toBeTruthy();
+    fireEvent.click(getByTestId('ir-l1-opt-alcohol'));
+    expect(getByTestId('ir-practice-score').textContent).toContain('10 điểm');
+
+    // Level 2: câu 1 là Butanone (bẫy C–H sâu) -> chọn nhầm Alcohol kích hoạt khoanh đỏ Bẫy C–H
+    fireEvent.click(getByTestId('ir-level-btn-2'));
+    fireEvent.click(getByTestId('ir-l2-opt-alcohol'));
+    expect(getByTestId('ir-l2-ch-trap-banner')).toBeTruthy();
+    expect(getByTestId('ir-lab-ch-trap-highlight')).toBeTruthy();
+
+    // Level 3: 60s · 3 tim · KHÔNG bật sẵn overlay · CTPT C₃H₆O -> chọn CH₃COCH₃
+    fireEvent.click(getByTestId('ir-level-btn-3'));
+    expect(getByTestId('ir-l3-timer').textContent).toContain('60s');
+    expect(getByTestId('ir-l3-hearts').textContent).toContain('♥♥♥');
+    expect(getByTestId('ir-l3-ctpt').textContent).toContain('C₃H₆O');
+    expect(queryByTestId('ir-svg-band-sword1')).toBeNull();
+    fireEvent.click(getByTestId('ir-l3-opt-ch3coch3'));
+    expect(getByTestId('ir-practice-score').textContent).toContain('10 điểm');
+
+    // Tab Phổ IR & MS (SGK 11–12) cũ vẫn hoạt động bình thường
+    fireEvent.click(getByTestId('ir-main-tab-ms'));
+    expect(queryByTestId('ir-spectrum-lab-panel')).toBeNull();
+
+    // 0% LaTeX trong SSR
+    const ssrHtml = renderToStaticMarkup(
+      React.createElement(IRSpectrumLabPanel, { soundEnabled: false }),
+    );
+    expect(ssrHtml).not.toMatch(LATEX_RE);
+  });
+
+  it('chấm đỏ trên SVG dùng createSVGPoint + getScreenCTM().inverse() bám khít con trỏ và clamp trong [PAD_L, SVG_W - PAD_R]', () => {
+    const { getByTestId } = render(
+      React.createElement(IRSpectrumLabPanel, { soundEnabled: false }),
+    );
+
+    // Mở Bước 2 để hiển thị đồ thị SVG
+    fireEvent.click(getByTestId('ir-subtab-2'));
+    const svgEl = getByTestId('ir-spectrum-svg');
+
+    // Giả lập màn hình rộng có khoảng trống letterbox 2 bên (offsetX = 220px, scale = 0.9)
+    svgEl.getScreenCTM = () => ({
+      inverse: () => ({ a: 1 / 0.9, e: -220 / 0.9 }),
+    });
+    svgEl.createSVGPoint = () => ({
+      x: 0,
+      y: 0,
+      matrixTransform(m) {
+        return { x: this.x * m.a + m.e, y: this.y };
+      },
+    });
+
+    // Di chuột tại clientX = 220 + 427 * 0.9 = 604.3 => svgP.x = 427 (giữa phổ, ~2250 cm⁻¹)
+    fireEvent.pointerMove(svgEl, { clientX: 220 + 427 * 0.9, clientY: 150 });
+    const circleMid = getByTestId('ir-lab-scrubber').querySelector('circle');
+    expect(Math.abs(Number(circleMid.getAttribute('cx')) - 427)).toBeLessThan(1);
+
+    // Di chuột vượt mép trái (svgP.x = 10 < PAD_L = 56) => clamp về 56 (4000 cm⁻¹)
+    fireEvent.pointerMove(svgEl, { clientX: 220 + 10 * 0.9, clientY: 150 });
+    const circleLeft = getByTestId('ir-lab-scrubber').querySelector('circle');
+    expect(Number(circleLeft.getAttribute('cx'))).toBeCloseTo(56, 1);
+
+    // Di chuột vượt mép phải (svgP.x = 815 > SVG_W - PAD_R = 798) => clamp về 798 (500 cm⁻¹)
+    fireEvent.pointerMove(svgEl, { clientX: 220 + 815 * 0.9, clientY: 150 });
+    const circleRight = getByTestId('ir-lab-scrubber').querySelector('circle');
+    expect(Number(circleRight.getAttribute('cx'))).toBeCloseTo(798, 1);
+  });
+});

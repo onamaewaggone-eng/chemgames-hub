@@ -1298,6 +1298,7 @@ export default function LewisGame({
   onResetFilter,
   gradeFilter = '10',
   initialNavigation = null,
+  onTheoryViewChange,
 }) {
   const {
     filteredItems: curriculumItems,
@@ -1440,7 +1441,9 @@ export default function LewisGame({
 
   useEffect(() => {
     setTimerRunning(!isTheoryMode);
-  }, [isTheoryMode, setTimerRunning]);
+    onTheoryViewChange?.(isTheoryMode);
+    return () => onTheoryViewChange?.(false);
+  }, [isTheoryMode, setTimerRunning, onTheoryViewChange]);
 
   const handleCompareScore = useCallback(
     (pts, isCorrect, meta = null) => {
@@ -2825,6 +2828,42 @@ export default function LewisGame({
 
   return (
     <div className="space-y-2">
+      {/* Thanh chuyển 3 tab chính nằm TRÊN CÙNG ngay dưới header */}
+      <div
+        data-testid="lewis-subtab-bar"
+        className="bg-white border border-slate-200 rounded-2xl p-1.5 shadow-xs flex flex-wrap items-center justify-between gap-2"
+      >
+        <Tabs
+          tone="light"
+          className="bg-slate-50 border-slate-200"
+          value={sectionTab === 'sandbox' ? 'draw' : sectionTab}
+          onChange={(nextTab) => setSectionTab(nextTab)}
+          items={[
+            {
+              id: 'draw',
+              label: `Vẽ e · Lewis · CTCT (${items.length})`,
+              testId: 'lewis-tab-draw',
+              className: 'px-2.5 py-1',
+            },
+            {
+              id: 'compare',
+              label: 'Minh họa & t°s, t°nc',
+              icon: <Sparkles className="w-3.5 h-3.5" />,
+              testId: 'lewis-tab-compare',
+              className: 'px-2.5 py-1',
+            },
+            {
+              id: 'hbond',
+              label: 'Liên kết Hydrogen',
+              icon: <span className="font-mono font-bold">···</span>,
+              testId: 'lewis-tab-hbond',
+              className: 'px-2.5 py-1',
+            },
+          ]}
+        />
+      </div>
+
+      {!isTheoryMode && (
       <GameHUD
         label={
           sectionTab === 'hbond'
@@ -2839,57 +2878,23 @@ export default function LewisGame({
           sectionTab === 'hbond'
             ? 'Liên kết Hydrogen'
             : sectionTab === 'compare'
-            ? compareSubTab === 'practice'
-              ? 'Bài tập t°s, t°nc'
-              : 'Liên kết & t°s, t°nc'
+            ? 'Bài tập t°s, t°nc'
             : effectiveMol?.formula || 'Công thức Lewis'
         }
         subtitle={
           sectionTab === 'hbond'
             ? '(Mô phỏng ··· · Độ phân cực δ⁺/δ⁻ & Đối chứng)'
             : sectionTab === 'compare'
-            ? compareSubTab === 'practice'
-              ? '(Sắp xếp & Bản chất · Đang bấm giờ)'
-              : '(Chế độ Lý thuyết — Không bấm giờ)'
+            ? '(Sắp xếp & Bản chất · Đang bấm giờ)'
             : effectiveMol
             ? `(${isSandbox ? effectiveMol.name : formatLewisBilingualLabel(effectiveMol)})`
             : '(Chưa có chất khớp bộ lọc)'
         }
         timer={timer}
-        hideTimer={isTheoryMode}
         score={localScore}
         streak={globalStreak}
-        selector={
-          <Tabs
-            tone="light"
-            className="bg-white/95 border-white/20"
-            value={sectionTab === 'sandbox' ? 'draw' : sectionTab}
-            onChange={(nextTab) => setSectionTab(nextTab)}
-            items={[
-              {
-                id: 'draw',
-                label: `Vẽ e · Lewis · CTCT (${items.length})`,
-                testId: 'lewis-tab-draw',
-                className: 'px-2.5 py-1',
-              },
-              {
-                id: 'compare',
-                label: 'Minh họa & t°s, t°nc',
-                icon: <Sparkles className="w-3.5 h-3.5" />,
-                testId: 'lewis-tab-compare',
-                className: 'px-2.5 py-1',
-              },
-              {
-                id: 'hbond',
-                label: 'Liên kết Hydrogen',
-                icon: <span className="font-mono font-bold">···</span>,
-                testId: 'lewis-tab-hbond',
-                className: 'px-2.5 py-1',
-              },
-            ]}
-          />
-        }
       />
+      )}
 
       {sectionTab !== 'compare' && sectionTab !== 'hbond' && (
         <SandboxModeBar

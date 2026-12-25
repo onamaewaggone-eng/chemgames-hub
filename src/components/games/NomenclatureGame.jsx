@@ -550,7 +550,7 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
 
 /* ---------- COMPONENT CHÍNH: GAME 5 DANH PHÁP HÓA HỌC ---------- */
 export default function NomenclatureGame({
-  items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, onBackHome, gradeFilter = 'all', lockedGrade = null, allowedGrades = [8, 9, 10, 11, 12],
+  items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, onBackHome, gradeFilter = 'all', lockedGrade = null, allowedGrades = [8, 9, 10, 11, 12], onTheoryViewChange,
 }) {
   const availableGroups = useMemo(() => {
     const topicSet = new Set(items.map(i => i.topicId));
@@ -601,6 +601,12 @@ export default function NomenclatureGame({
     setTimerRunning(!showSetup && !zoomData);
   }, [showSetup, zoomData, setTimerRunning]);
 
+  useEffect(() => {
+    const isLearnView = Boolean(showSetup && setupTab === 'learn');
+    onTheoryViewChange?.(isLearnView);
+    return () => onTheoryViewChange?.(false);
+  }, [showSetup, setupTab, onTheoryViewChange]);
+
   // Đóng dropdown lọc tự động khi click ra ngoài hoặc bấm Esc
   useEffect(() => {
     if (!openDropdown) return;
@@ -620,12 +626,24 @@ export default function NomenclatureGame({
     };
   }, [openDropdown]);
 
+  const allTopicsKey = useMemo(() => allTopicIds.join(','), [allTopicIds]);
+
   useEffect(() => {
     setSelectedTopics(prev => {
       const valid = prev.filter(id => allTopicIds.includes(id));
       return valid.length === 0 ? allTopicIds : valid;
     });
-  }, [allTopicIds.join(',')]);
+    setIdx(0);
+    setChips([]);
+    setTyped('');
+    setShowSol(false);
+    setRes(null);
+  }, [allTopicsKey]);
+
+  const effectiveSelectedTopics = useMemo(() => {
+    const valid = selectedTopics.filter(id => allTopicIds.includes(id));
+    return valid.length > 0 ? valid : allTopicIds;
+  }, [selectedTopics, allTopicIds]);
 
   useEffect(() => {
     setActiveLessonId(defaultLessonForGrade);
@@ -637,13 +655,13 @@ export default function NomenclatureGame({
   }, [defaultLessonForGrade]);
 
   const filteredPool = useMemo(() => {
-    const base = sortItemsByCurriculum(items.filter(it => selectedTopics.includes(it.topicId)));
+    const base = sortItemsByCurriculum(items.filter(it => effectiveSelectedTopics.includes(it.topicId)));
     if (activeMode === 'draw') {
       const drawable = base.filter(it => Boolean(it.drawSpec));
       return drawable.length > 0 ? drawable : base;
     }
     return base;
-  }, [items, selectedTopics, activeMode]);
+  }, [items, effectiveSelectedTopics, activeMode]);
 
   useReportWorksheetItems(filteredPool);
 

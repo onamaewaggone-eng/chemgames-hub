@@ -160,7 +160,7 @@ const RAW_DATA_GRADE_12 = [
       'Nhóm formate HCOO–C₃H₇: mạch propyl thẳng và mạch nhánh isopropyl (2 ĐP).',
       'Nhóm acetate CH₃COO–C₂H₅ (1 ĐP) và nhóm propionate C₂H₅COO–CH₃ (1 ĐP) → tổng 4 đồng phân ester.'
     ],
-    coreExplanation: 'Với ester no đơn chức mạch hở CₙH₂ₙO₂, số đồng phân ester bằng 2^(n-2) (với n < 5): C₂H₄O₂ có 1, C₃H₆O₂ có 2, C₄H₈O₂ có đúng 4 đồng phân ester.',
+    coreExplanation: 'Với ester no đơn chức mạch hở CₙH₂ₙO₂, số đồng phân ester bằng 2ⁿ⁻² (với n < 5): C₂H₄O₂ có 1, C₃H₆O₂ có 2, C₄H₈O₂ có đúng 4 đồng phân ester.',
     sample: () => ({
       nodes: [
         { id: 'c1', el: 'C', x: 90, y: 185 }, { id: 'o1', el: 'O', x: 90, y: 95 },
@@ -305,7 +305,7 @@ const RAW_DATA_GRADE_12 = [
       'Bậc II (3 ĐP — 2 gốc nối N): C–N–C–C–C, C–N–CH(CH₃)₂ và C–C–N–C–C.',
       'Bậc III (1 ĐP — 3 gốc nối N): (CH₃)₂N–C₂H₅.'
     ],
-    coreExplanation: 'Công thức tính nhanh số đồng phân amine no đơn chức mạch hở CₙH₂ₙ₊₃N (n < 5) là 2^(n-1): C₂H₇N có 2, C₃H₉N có 4 và C₄H₁₁N có đúng 8 đồng phân.',
+    coreExplanation: 'Công thức tính nhanh số đồng phân amine no đơn chức mạch hở CₙH₂ₙ₊₃N (n < 5) là 2ⁿ⁻¹: C₂H₇N có 2, C₃H₉N có 4 và C₄H₁₁N có đúng 8 đồng phân.',
     sample: () => ({
       nodes: [
         { id: 'n1', el: 'N', x: 245, y: 175 }, { id: 'c1', el: 'C', x: 155, y: 115 },

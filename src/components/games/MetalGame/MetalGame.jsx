@@ -107,6 +107,52 @@ export default function MetalGame({
     }
   }, [availableTopics, topicFilter]);
 
+  const topicItems = useMemo(() => {
+    if (topicFilter === 'all') return sortedInputItems;
+    return sortedInputItems.filter((it) => it.topicId === topicFilter);
+  }, [sortedInputItems, topicFilter]);
+
+  const modeCounts = useMemo(() => {
+    const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
+    const base = diffBucket === 'all' ? topicItems : topicItems.filter((it) => bucket.match(Number(it.difficulty) || 2));
+    const counts = { all: base.length, choice: 0, order: 0, chain_reagent: 0 };
+    base.forEach((it) => {
+      if (it.mode === 'choice') counts.choice += 1;
+      else if (it.mode === 'order') counts.order += 1;
+      else if (it.mode === 'chain' || it.mode === 'reagent') counts.chain_reagent += 1;
+    });
+    return counts;
+  }, [topicItems, diffBucket]);
+
+  const diffCounts = useMemo(() => {
+    const base = topicItems.filter((it) => {
+      if (modeFilter === 'choice') return it.mode === 'choice';
+      if (modeFilter === 'order') return it.mode === 'order';
+      if (modeFilter === 'chain_reagent') return it.mode === 'chain' || it.mode === 'reagent';
+      return true;
+    });
+    const counts = { all: base.length, basic: 0, apply: 0, advanced: 0 };
+    base.forEach((it) => {
+      const d = Number(it.difficulty) || 2;
+      if (d <= 2) counts.basic += 1;
+      else if (d === 3) counts.apply += 1;
+      else counts.advanced += 1;
+    });
+    return counts;
+  }, [topicItems, modeFilter]);
+
+  useEffect(() => {
+    if (modeFilter !== 'all' && (modeCounts[modeFilter] || 0) === 0) {
+      setModeFilter('all');
+    }
+  }, [modeFilter, modeCounts]);
+
+  useEffect(() => {
+    if (diffBucket !== 'all' && (diffCounts[diffBucket] || 0) === 0) {
+      setDiffBucket('all');
+    }
+  }, [diffBucket, diffCounts]);
+
   const filteredItems = useMemo(() => {
     const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
     return sortedInputItems.filter((it) => {
@@ -269,9 +315,9 @@ export default function MetalGame({
               setModeFilter(nextMode);
               playSound('click', soundEnabled);
             }}
-            items={MODE_FILTERS.map((m) => ({
+            items={MODE_FILTERS.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0).map((m) => ({
               id: m.id,
-              label: m.label,
+              label: `${m.label} (${modeCounts[m.id] || 0})`,
               className: 'px-2.5 py-1',
             }))}
           />
@@ -364,7 +410,10 @@ export default function MetalGame({
               setIdx(0);
               playSound('click', soundEnabled);
             }}
-            items={DIFFICULTY_BUCKETS.map((b) => ({ id: b.id, label: b.label }))}
+            items={DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0).map((b) => ({
+              id: b.id,
+              label: `${b.label} (${diffCounts[b.id] || 0})`,
+            }))}
           />
         </div>
       </Card>

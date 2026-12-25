@@ -137,7 +137,7 @@ describe('PHẦN 1: Chuẩn hóa phân loại thẻ Lớp 10 (Ch. 1 → Ch. 7 KN
 });
 
 describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
-  it('đăng ký đúng ThermoKineticsGame trong GAMES và ALL_DATA (14 Ch.5 + 14 Ch.6 = 28 câu, 0 LaTeX)', () => {
+  it('đăng ký đúng ThermoKineticsGame trong GAMES và ALL_DATA (38 Ch.5 + 36 Ch.6 = 74 câu, đủ Trắc nghiệm mọi mức, 0 LaTeX)', () => {
     expect(GAMES).toHaveLength(16);
     const g16 = GAMES.find((g) => g.id === 'thermo_kinetics');
     expect(g16).toBeDefined();
@@ -145,9 +145,33 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(g16.short).toBe('13. Năng lượng & Tốc độ');
     expect(g16.grades).toEqual([10]);
 
-    expect(DATA_THERMO_KINETICS.length).toBeGreaterThanOrEqual(38);
-    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(19);
-    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6')).toHaveLength(19);
+    expect(DATA_THERMO_KINETICS).toHaveLength(74);
+    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(38);
+    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6')).toHaveLength(36);
+
+    // Kiểm tra phủ đều Trắc nghiệm 4 lựa chọn cho cả 3 mức (Cơ bản 1-2, Vận dụng 3, Nâng cao 4-5) ở cả Ch. 5 và Ch. 6
+    for (const chId of ['k10_c5', 'k10_c6']) {
+      const chChoices = DATA_THERMO_KINETICS.filter((x) => x.chapterId === chId && x.mode === 'choice');
+      expect(chChoices.filter((x) => x.difficulty <= 2).length, `${chId} Cơ bản thiếu Trắc nghiệm`).toBeGreaterThanOrEqual(5);
+      expect(chChoices.filter((x) => x.difficulty === 3).length, `${chId} Vận dụng thiếu Trắc nghiệm`).toBeGreaterThanOrEqual(5);
+      expect(chChoices.filter((x) => x.difficulty >= 4).length, `${chId} Nâng cao thiếu Trắc nghiệm`).toBeGreaterThanOrEqual(5);
+      for (const c of chChoices) {
+        expect(c.options).toHaveLength(4);
+        expect(c.ans).toBeGreaterThanOrEqual(0);
+        expect(c.ans).toBeLessThan(4);
+      }
+    }
+
+    // Kiểm tra không trùng lặp đề bài và không đưa chuyển dịch cân bằng Hóa 11 vào 17 câu mới Ch. 6
+    const normalizedQuestions = new Set();
+    for (const q of DATA_THERMO_KINETICS) {
+      const key = q.question.trim().toLowerCase();
+      expect(normalizedQuestions.has(key), `Trùng câu hỏi: ${q.id}`).toBe(false);
+      normalizedQuestions.add(key);
+    }
+    const newCh6 = DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6' && Number(x.id.split('_').pop()) >= 20);
+    expect(newCh6).toHaveLength(17);
+    expect(JSON.stringify(newCh6)).not.toMatch(/chuyển dịch cân bằng|Le Chatelier|hằng số cân bằng/i);
 
     const allInStore = ALL_DATA.filter((x) => x.gameId === 'thermo_kinetics');
     expect(allInStore).toHaveLength(DATA_THERMO_KINETICS.length);
@@ -358,7 +382,7 @@ describe('PHẦN 3 & 4: Chương 7 Halogen (Lab, Mole, Drill) & Đồng bộ App
       selectedLessons: ['g10_enthalpy'],
       diffBucket: 'all',
     });
-    expect(ch5Only).toHaveLength(19);
+    expect(ch5Only).toHaveLength(38);
 
     // Kiểm tra chấm điểm các câu mở rộng Chương 5 & Chương 6
     expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_11'), '-110,5').ok).toBe(true);
@@ -368,5 +392,13 @@ describe('PHẦN 3 & 4: Chương 7 Halogen (Lab, Mole, Drill) & Đồng bộ App
     expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c6_12'), '15').ok).toBe(true);
     const c6Tf = DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c6_14');
     expect(evaluateThermoKineticsAnswer(c6Tf, { a: true, b: true, c: false, d: true }).ok).toBe(true);
+
+    // Kiểm tra 6 câu thực tế mới (bình gas 12 kg, NH₄Cl, dịch truyền glucose 5%, lon CaO, Van't Hoff)
+    expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_35'), { a: true, b: false, c: true, d: true }).ok).toBe(true);
+    expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_36'), '24,5').ok).toBe(true);
+    expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_37'), '390').ok).toBe(true);
+    expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_38'), { a: true, b: false, c: true, d: true }).ok).toBe(true);
+    expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c6_35'), '2,4').ok).toBe(true);
+    expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c6_36'), { a: true, b: false, c: true, d: true }).ok).toBe(true);
   });
 });

@@ -740,3 +740,26 @@ Mỗi khi người dùng kéo nối (Smart Snap) hoặc bấm kiểm tra liên k
     - Thanh banner header Bước 7 hiển thị bộ đếm **`Đã đúng: X/4`**, nút **`↻ Làm lại 4 câu`** và nút tổng **`👁 Hiện tất cả đáp án` / `🙈 Ẩn tất cả về chế độ thử thách`**.
   - **`src/App.jsx`:** Thu gọn padding/gap thanh công cụ header (`px-3 sm:px-4`, `gap-1.5 min-w-0 max-w-full`) và nút `Thoát chế độ giáo viên` (`px-2 py-1 whitespace-nowrap shrink-0`) chống cắt mép phải trên màn hình laptop.
 - **Kiểm thử tự động & Build mới nhất:** Cập nhật `src/__tests__/balancingData.test.js`, `src/__tests__/hk1BasicCh3.test.js`, `src/__tests__/intermolecularGame.test.js`, `src/__tests__/hk2Ch5Ch6.test.js` — toàn bộ `npx vitest run --no-isolate --testTimeout=15000` đạt **42/42 test files, 274/274 tests PASS (100%)**, `npm run build` sạch lỗi (**186 modules**).
+
+### 8.14. Cập nhật kiến trúc, UI/UX & Dữ liệu (12/2026) — Đọc Phổ IR (4 bước), Bơm ngân hàng Ch. 5–6 (74 câu) & Audit toàn Hub
+
+#### 1. Quy chuẩn Layout & HUD cho các tab Lý thuyết (Global UX Spec)
+- **Phân cấp giao diện:** Thanh chuyển tab chính (giữa các chế độ Lý thuyết / Sơ đồ / Mô phỏng / Luyện tập) luôn đặt **trên cùng**, ngay dưới tiêu đề module.
+- **Ẩn HUD khi đọc lý thuyết (`isTheoryViewActive` + `onTheoryViewChange`):** Tại `src/App.jsx` và tất cả các module có tab Lý thuyết/Sandbox (`NomenclatureGame`, `BalanceGame`, `LabGame`, `IsomerGame`, `LewisGame`, `IntermolecularGame`, `HybridizationGame`, `ThermoKineticsGame`, `IRGame`), khi mở tab Lý thuyết phải:
+  - Ẩn hoàn toàn thanh `speedrun-mode-bar` (`Luyện tập thường / Tốc độ 60s / 90s`) và tạm dừng đếm ngược nếu đang chạy.
+  - Ẩn `GameHUD` (banner số câu, nút Câu tiếp, đồng hồ, điểm số) và tự động tạm dừng timer nền (`useGameTimer`).
+  - Tự động reset tab/bộ lọc phụ thuộc khối lớp khi đổi khối `8–9–10–11–12` (vd: `BalanceGame` thoát tab Lớp 10 về `quick`, `NomenclatureGame` tính `effectiveSelectedTopics` đồng bộ không nháy rỗng).
+- **Bộ lọc động & Responsive:**
+  - Các bộ lọc Độ khó / Dạng bài (`MoleGame`, `MetalGame`, `PeriodicTrendGame`, `IntermolecularGame`, `ThermoKineticsGame`) tính count động, tự ẩn nút `(0)` và tự reset về `'all'` khi đổi chủ đề/khối lớp.
+  - `SearchableQuestionSelect` trong `src/components/SharedUI.jsx` đã thu gọn `min-w` co giãn an toàn trên màn hình `1366×768`.
+
+#### 2. Quy chuẩn Dữ liệu, Đọc Phổ IR & Ngân hàng câu hỏi
+- **100% Unicode thuần:** Toàn bộ công thức hóa học và ký hiệu mũ trong `src/data/*` dùng Unicode thuần (VD: `ΔᵣH°₂₉₈`, `ΔfH°₂₉₈`, `Eₐ`, `H₂O`, `SO₄²⁻`, `Fe³⁺`, `2ⁿ⁻²`, `γⁿ`, `→`, `⇌`). Tuyệt đối không dùng LaTeX (`$...$`) và đã dọn sạch các ký tự mũ `^` thô còn sót; cập nhật đúng số câu thực tế trên `constants.js` (`103` PT cân bằng, `28` thử thách BTH, `60` phân tử Lewis) và `LabGame.jsx` (`DATA_HALOGEN_PRACTICE.length`).
+- **Module 11 (`thermo_kinetics` — Ch. 5 & Ch. 6):** Đã hoàn thiện **74 câu** (38 câu Ch. 5 + 36 câu Ch. 6; gồm **39 Trắc nghiệm · 9 Đúng/Sai · 26 Trả lời ngắn**), phủ đều `≥ 5` câu Trắc nghiệm ở mọi mức độ (`1–2`, `3`, `4–5`), bổ sung 6 bài toán thực tế (bình gas 12 kg, túi chườm lạnh `NH₄Cl`, dịch truyền glucose 5%, lon tự nóng `CaO`, hệ số nhiệt độ Van't Hoff `γ`).
+- **Module 16 (`IRGame.jsx` & `IRSpectrumLabPanel.jsx` — Đọc Phổ IR: Lưỡi · Kiếm · Răng):** Hoàn thiện lộ trình sư phạm 4 bước (`1. Lý thuyết & Mini-SVG` → `2. Từng bước giải 6 chất đại diện` với overlay độc quyền từng bước → `3. 3 Phòng né bẫy` → `4. Bài tập 3 Level` kèm 60s/3 tim/CTPT → CTCT); đồ thị Dark Mode `4000 → 500 cm⁻¹` có 2 làn nhãn phía trên `100%T` (`PAD_T = 48`), pill vùng vân tay góc dưới phải và chấm đỏ soi phổ dùng ma trận chuẩn `svgEl.createSVGPoint()` + `getScreenCTM().inverse()` bám khít con trỏ ở mọi tỉ lệ màn hình.
+- **Kiểm thử tự động & Build mới nhất:** Bổ sung `src/__tests__/irSpectrumLab.test.jsx` (5 tests) và `src/__tests__/fullHubAudit.test.jsx` (3 tests) — toàn bộ `npx vitest run --no-isolate --testTimeout=15000` đạt **44/44 test files, 282/282 tests PASS (100%)**, `npm run build` sạch **0 lỗi (188 modules)**.
+
+#### 3. Roadmap chờ triển khai (sau khi reset quota)
+- [ ] **Module 12 (`LabGame.jsx` — Ch. 7: Nhóm Halogen & Muối Halide):** Nâng cấp tab Lý thuyết trực quan (Đơn chất `F₂ → I₂`, `HX` & muối halide `X⁻`) và bơm thêm 20 Trắc nghiệm + 8 Đúng/Sai + 8 Trả lời ngắn thực tế (không trùng 27 câu nhận biết cũ).
+- [ ] **Module 9 (`BalanceGame.jsx` — Ch. 4):** Bổ sung 10–15 câu Đúng/Sai & Trả lời ngắn gắn thực tế (máy đo nồng độ cồn, túi khí `NaN₃`, bình lặn `Na₂O₂/KO₂`, chuẩn độ `KMnO₄`).
+- [ ] **Nút `Tra cứu` trên Topbar:** Bổ sung popup tra cứu nhanh (Bảng tính tan, Dãy hoạt động kim loại, Công thức tính toán, Tên quặng & phiên âm).

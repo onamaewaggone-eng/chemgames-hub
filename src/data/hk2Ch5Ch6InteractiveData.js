@@ -510,7 +510,7 @@ export function evaluateVantHoffAttempt(params, userAnswerRaw) {
     return {
       ok: true,
       calc,
-      msg: `Chính xác! Kết quả là ${formatChemNumber(calc.answer, 2)}${unit} (v₂/v₁ = ${formatChemNumber(calc.gamma, 2)}^(${formatChemNumber(calc.exponent, 2)}) = ${formatChemNumber(calc.rateFactor, 2)}).`,
+      msg: `Chính xác! Kết quả là ${formatChemNumber(calc.answer, 2)}${unit} (v₂/v₁ = γⁿ = ${formatChemNumber(calc.rateFactor, 2)} lần, với γ = ${formatChemNumber(calc.gamma, 2)} và n = ${formatChemNumber(calc.exponent, 2)}).`,
     };
   }
 
@@ -523,8 +523,8 @@ export function evaluateVantHoffAttempt(params, userAnswerRaw) {
   ) {
     const dirNote =
       calc.t2Temp > calc.t1Temp
-        ? 'Nhiệt độ tăng làm tốc độ tăng nên thời gian hoàn thành phản ứng phải GIẢM (chia cho γ^((T₂−T₁)/10), không được nhân)!'
-        : 'Nhiệt độ giảm làm tốc độ chậm đi nên thời gian phản ứng phải TĂNG lên (t₂ = t₁ / γ^((T₂−T₁)/10))!';
+        ? 'Nhiệt độ tăng làm tốc độ tăng nên thời gian hoàn thành phản ứng phải GIẢM (chia cho γⁿ với n = (T₂ − T₁)/10, không được nhân)!'
+        : 'Nhiệt độ giảm làm tốc độ chậm đi nên thời gian phản ứng phải TĂNG lên (t₂ = t₁ / γⁿ với n = (T₂ − T₁)/10)!';
     return {
       ok: false,
       inverseTimeTrap: true,

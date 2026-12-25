@@ -255,6 +255,7 @@ export default function HybridizationGame({
   onResetFilter,
   gradeFilter = '10',
   initialTab = 'basic_overlap',
+  onTheoryViewChange,
 }) {
   const {
     filteredItems: curriculumItems,
@@ -279,6 +280,13 @@ export default function HybridizationGame({
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(600);
+  const { setRunning: setTimerRunning } = timer;
+  const isTheoryTab = sectionTab === 'lesson';
+  useEffect(() => {
+    setTimerRunning(!isTheoryTab);
+    onTheoryViewChange?.(isTheoryTab);
+    return () => onTheoryViewChange?.(false);
+  }, [isTheoryTab, setTimerRunning, onTheoryViewChange]);
   const dropdownRef = useRef(null);
 
   // Mode 1: Máy xay lai hóa
@@ -712,12 +720,66 @@ export default function HybridizationGame({
 
   return (
     <div className="space-y-4">
+      {/* Thanh chuyển tab chính nằm TRÊN CÙNG ngay dưới header */}
+      <div
+        data-testid="hyb-subtab-bar"
+        className="bg-white border border-slate-200 rounded-2xl p-2 shadow-xs overflow-x-auto"
+      >
+        <Tabs
+          tone="light"
+          className="bg-slate-50 border-slate-200"
+          value={sectionTab === 'sandbox' ? 'practice' : sectionTab}
+          onChange={(nextTab) => {
+            setSectionTab(nextTab);
+            playSound('click', soundEnabled);
+          }}
+          items={[
+            {
+              id: 'basic_overlap',
+              label: '🧩 Ghép 4 kiểu xen phủ',
+              badge: 'Cơ bản',
+              testId: 'hyb-tab-basic-overlap',
+              className: 'px-2.5 py-1',
+            },
+            {
+              id: 'basic_sigmapi',
+              label: '👆 Click đếm σ, π & cặp e',
+              badge: 'Cơ bản',
+              testId: 'hyb-tab-basic-sigmapi',
+              className: 'px-2.5 py-1',
+            },
+            {
+              id: 'basic_eb',
+              label: '⚡ Click tính E_b',
+              badge: 'Cơ bản',
+              testId: 'hyb-tab-basic-eb',
+              className: 'px-2.5 py-1',
+            },
+            {
+              id: 'lesson',
+              label: 'Bài giảng trực quan',
+              badge: 'Chuyên đề',
+              icon: <BookOpen className="w-3.5 h-3.5" />,
+              testId: 'hyb-tab-lesson',
+              className: 'px-2.5 py-1',
+            },
+            {
+              id: 'practice',
+              label: `Luyện tập (${items.length})`,
+              badge: 'Chuyên đề',
+              icon: <Sparkles className="w-3.5 h-3.5" />,
+              testId: 'hyb-tab-practice',
+              className: 'px-2.5 py-1',
+            },
+          ]}
+        />
+      </div>
+
+      {!isTheoryTab && (
       <GameHUD
         label={
           sectionTab === 'basic_overlap' || sectionTab === 'basic_sigmapi' || sectionTab === 'basic_eb'
             ? 'THPT · Lớp 10 [Cơ bản HK1] • Chủ đề 3'
-            : sectionTab === 'lesson'
-            ? 'THPT · Lớp 10 [Chuyên đề] • Bài giảng trực quan'
             : sectionTab === 'sandbox'
             ? 'Chuyên đề · Bộ giải Lai hóa & VSEPR (sp → sp³d²)'
             : `${modeBadgeTitle} [Chuyên đề]`
@@ -729,8 +791,6 @@ export default function HybridizationGame({
             ? '👆 Click đếm σ, π & cặp e (Cơ bản)'
             : sectionTab === 'basic_eb'
             ? '⚡ Click tính năng lượng E_b (Cơ bản)'
-            : sectionTab === 'lesson'
-            ? 'Bài giảng Lai hóa & Xen phủ'
             : sectionTab === 'sandbox'
             ? sbAnalysis.valid
               ? `VSEPR: ${sbAnalysis.formula} (${sbAnalysis.notation})`
@@ -746,67 +806,15 @@ export default function HybridizationGame({
             ? '8 phân tử sát đề thi HK1 (không lai hóa)'
             : sectionTab === 'basic_eb'
             ? 'Click từng liên kết cộng E_b & Ngoại lệ Halogen'
-            : sectionTab === 'lesson'
-            ? '(σ, π • sp/sp²/sp³ • VSEPR)'
             : sectionTab === 'sandbox'
             ? 'Dự đoán lai hóa, hình học & góc liên kết'
             : item?.formula || ''
         }
         timer={timer}
-        hideTimer={sectionTab === 'lesson'}
         score={localScore}
         streak={globalStreak}
-        selector={
-          <Tabs
-            tone="light"
-            className="bg-white/95 border-white/20"
-            value={sectionTab === 'sandbox' ? 'practice' : sectionTab}
-            onChange={(nextTab) => {
-              setSectionTab(nextTab);
-              playSound('click', soundEnabled);
-            }}
-            items={[
-              {
-                id: 'basic_overlap',
-                label: '🧩 Ghép 4 kiểu xen phủ',
-                badge: 'Cơ bản',
-                testId: 'hyb-tab-basic-overlap',
-                className: 'px-2.5 py-1',
-              },
-              {
-                id: 'basic_sigmapi',
-                label: '👆 Click đếm σ, π & cặp e',
-                badge: 'Cơ bản',
-                testId: 'hyb-tab-basic-sigmapi',
-                className: 'px-2.5 py-1',
-              },
-              {
-                id: 'basic_eb',
-                label: '⚡ Click tính E_b',
-                badge: 'Cơ bản',
-                testId: 'hyb-tab-basic-eb',
-                className: 'px-2.5 py-1',
-              },
-              {
-                id: 'lesson',
-                label: 'Bài giảng trực quan',
-                badge: 'Chuyên đề',
-                icon: <BookOpen className="w-3.5 h-3.5" />,
-                testId: 'hyb-tab-lesson',
-                className: 'px-2.5 py-1',
-              },
-              {
-                id: 'practice',
-                label: `Luyện tập (${items.length})`,
-                badge: 'Chuyên đề',
-                icon: <Sparkles className="w-3.5 h-3.5" />,
-                testId: 'hyb-tab-practice',
-                className: 'px-2.5 py-1',
-              },
-            ]}
-          />
-        }
       />
+      )}
 
       {(sectionTab === 'practice' || sectionTab === 'sandbox') && (
         <SandboxModeBar

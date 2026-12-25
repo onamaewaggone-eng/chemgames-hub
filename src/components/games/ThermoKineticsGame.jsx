@@ -324,6 +324,7 @@ export default function ThermoKineticsGame({
   globalStreak = 0,
   gradeFilter = 'all',
   initialSectionTab = 'practice',
+  onTheoryViewChange,
 }) {
   const {
     filteredItems: curriculumItems,
@@ -342,6 +343,14 @@ export default function ThermoKineticsGame({
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(420);
+  const { setRunning: setTimerRunning } = timer;
+  const isTheoryTab = sectionTab === 'theory';
+
+  useEffect(() => {
+    setTimerRunning(!isTheoryTab);
+    onTheoryViewChange?.(isTheoryTab);
+    return () => onTheoryViewChange?.(false);
+  }, [isTheoryTab, setTimerRunning, onTheoryViewChange]);
 
   const [pickedOptIdx, setPickedOptIdx] = useState(null);
   const [tfAnswers, setTfAnswers] = useState({});
@@ -361,6 +370,12 @@ export default function ThermoKineticsGame({
     });
     return counts;
   }, [curriculumItems]);
+
+  useEffect(() => {
+    if (modeFilter !== 'all' && (modeCounts[modeFilter] || 0) === 0) {
+      setModeFilter('all');
+    }
+  }, [modeFilter, modeCounts]);
 
   const resetAttemptState = () => {
     setPickedOptIdx(null);
@@ -509,48 +524,7 @@ export default function ThermoKineticsGame({
 
   return (
     <div className="space-y-4">
-      <GameHUD
-        label={
-          sectionTab === 'enthalpy_lab'
-            ? (
-              <>
-                Hóa học 10 KNTT · Ch. 5 • Sơ đồ Enthalpy &amp; Bẫy <DfH with298={false} /> vs <EbSym />
-              </>
-            )
-            : sectionTab === 'kinetics_lab'
-              ? "Hóa học 10 KNTT · Ch. 6 • Buồng Va chạm (5 yếu tố) & Van't Hoff"
-              : sectionTab === 'theory'
-                ? 'Hóa học 10 KNTT · Ch. 5 & Ch. 6 • Lý thuyết trực quan'
-                : item
-                  ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
-                  : 'Năng lượng Hóa học & Tốc độ Phản ứng'
-        }
-        title={
-          sectionTab === 'enthalpy_lab'
-            ? (
-              <>
-                Mô phỏng Giản đồ Enthalpy &amp; 2 Con đường tính <DrH />
-              </>
-            )
-            : sectionTab === 'kinetics_lab'
-              ? "Mô phỏng Va chạm & Van't Hoff"
-              : sectionTab === 'theory'
-                ? (
-                  <>
-                    Lý thuyết trực quan: <DrH /> (7 bước) &amp; Hàng rào E<sub>a</sub>
-                  </>
-                )
-                : filteredItems.length
-                  ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
-                  : '0 câu hỏi'
-        }
-        subtitle={sectionTab === 'practice' && item ? getChapterLabel(item.grade, item.chapterId) : undefined}
-        timer={timer}
-        score={localScore}
-        streak={globalStreak}
-      />
-
-      {/* Thanh 4 sub-tab riêng full-width, luôn hiện đủ 4 nút trên mọi kích thước màn hình */}
+      {/* Thanh 4 sub-tab chính nằm TRÊN CÙNG ngay dưới header */}
       <div
         data-testid="tk-subtab-bar"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
@@ -597,6 +571,41 @@ export default function ThermoKineticsGame({
         </button>
       </div>
 
+      {!isTheoryTab && (
+      <GameHUD
+        label={
+          sectionTab === 'enthalpy_lab'
+            ? (
+              <>
+                Hóa học 10 KNTT · Ch. 5 • Sơ đồ Enthalpy &amp; Bẫy <DfH with298={false} /> vs <EbSym />
+              </>
+            )
+            : sectionTab === 'kinetics_lab'
+              ? "Hóa học 10 KNTT · Ch. 6 • Buồng Va chạm (5 yếu tố) & Van't Hoff"
+              : item
+                ? `Lớp ${item.grade} • ${MODE_BADGE_MAP[item.mode] || 'Luyện tập'}`
+                : 'Năng lượng Hóa học & Tốc độ Phản ứng'
+        }
+        title={
+          sectionTab === 'enthalpy_lab'
+            ? (
+              <>
+                Mô phỏng Giản đồ Enthalpy &amp; 2 Con đường tính <DrH />
+              </>
+            )
+            : sectionTab === 'kinetics_lab'
+              ? "Mô phỏng Va chạm & Van't Hoff"
+              : filteredItems.length
+                ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
+                : '0 câu hỏi'
+        }
+        subtitle={sectionTab === 'practice' && item ? getChapterLabel(item.grade, item.chapterId) : undefined}
+        timer={timer}
+        score={localScore}
+        streak={globalStreak}
+      />
+      )}
+
       {sectionTab === 'enthalpy_lab' ? (
         <EnthalpyInteractivePanel
           soundEnabled={soundEnabled}
@@ -632,7 +641,7 @@ export default function ThermoKineticsGame({
             <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
               <Filter className="w-3 h-3 text-[#E84A27]" /> Dạng bài:
             </span>
-            {THERMO_KINETICS_MODES.map((m) => (
+            {THERMO_KINETICS_MODES.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0).map((m) => (
               <button
                 key={m.id}
                 type="button"

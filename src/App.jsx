@@ -537,12 +537,15 @@ function AppShell({
     setSpeedrunCopied(false);
   }, []);
 
+  const [isTheoryViewActive, setIsTheoryViewActive] = useState(false);
+
   useEffect(() => {
     stopSpeedrunToNormal();
+    setIsTheoryViewActive(false);
   }, [activeGame, stopSpeedrunToNormal]);
 
   useEffect(() => {
-    if (speedrun.phase !== 'running' || activeGame === 'home') return undefined;
+    if (speedrun.phase !== 'running' || activeGame === 'home' || isTheoryViewActive) return undefined;
     const timer = setInterval(() => {
       setSpeedrun((prev) => {
         if (prev.phase !== 'running') return prev;
@@ -553,7 +556,7 @@ function AppShell({
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [speedrun.phase, activeGame, buildFinishedSpeedrunState]);
+  }, [speedrun.phase, activeGame, isTheoryViewActive, buildFinishedSpeedrunState]);
 
   const handleScore = useCallback((pts, isCorrect, meta = null) => {
     try {
@@ -751,6 +754,7 @@ function AppShell({
     onGradeChange: handleGradeChange,
     lessonFilter,
     onLessonChange: handleLessonChange,
+    onTheoryViewChange: setIsTheoryViewActive,
   };
 
   const copyTextToClipboard = async (text, promptTitle) => {
@@ -2382,7 +2386,8 @@ function AppShell({
 
           {activeGame !== 'home' && (
             <div className="space-y-2">
-              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s */}
+              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s (ẩn hoàn toàn khi đang ở tab Lý thuyết) */}
+              {!isTheoryViewActive && (
               <div
                 data-testid="speedrun-mode-bar"
                 className="bg-white rounded-2xl px-3 py-1.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
@@ -2492,8 +2497,9 @@ function AppShell({
                   </div>
                 )}
               </div>
+              )}
 
-              {speedrun.phase === 'finished' && (
+              {!isTheoryViewActive && speedrun.phase === 'finished' && (
                 <div
                   data-testid="speedrun-result-card"
                   className="bg-[#1B263B] text-white rounded-2xl p-4 sm:p-5 border border-amber-400 shadow-md space-y-3"

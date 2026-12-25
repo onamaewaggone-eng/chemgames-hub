@@ -3,15 +3,29 @@ import { ArrowRight, BookOpen, Info } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import IRSpectrumLabPanel from './IRSpectrumLabPanel';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 
-/* ---------- GAME 3: PHỔ IR & MS ---------- */
-export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+/* ---------- GAME 16: ĐỌC PHỔ IR (LƯỠI – KIẾM – RĂNG) & PHỔ IR – MS ---------- */
+export default function IRGame({
+  items,
+  onScore,
+  soundEnabled,
+  teacherMode,
+  isTeacher = false,
+  globalStreak,
+  onResetFilter,
+  gradeFilter = 'all',
+  initialTab = 'lab',
+  onTheoryViewChange,
+}) {
+  const [sectionTab, setSectionTab] = useState(initialTab === 'ms' ? 'ms' : 'lab'); // 'lab' | 'ms'
+  const [labSubTab, setLabSubTab] = useState('step1');
   const {
     filteredItems,
     resetCurriculumFilter,
     filterProps,
-  } = useCurriculumFilter(items, { gradeFilter });
+  } = useCurriculumFilter(items || [], { gradeFilter });
 
   const [idx, setIdx] = useState(0);
   const [hovered, setHovered] = useState(null);
@@ -20,11 +34,17 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTe
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
+  const { setRunning: setTimerRunning } = timer;
+  const isTheoryTab = sectionTab === 'lab' && labSubTab !== 'step4';
+
+  useEffect(() => {
+    setTimerRunning(sectionTab === 'ms');
+    onTheoryViewChange?.(isTheoryTab);
+    return () => onTheoryViewChange?.(false);
+  }, [sectionTab, isTheoryTab, setTimerRunning, onTheoryViewChange]);
 
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
   useEffect(() => { setIdx(0); setPicked(null); setHovered(null); }, [filterKey]);
-
-  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const spec = filteredItems[safeIdx];
@@ -64,9 +84,55 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTe
 
   return (
     <div className="space-y-4">
+      {/* Thanh chuyển 2 chế độ nằm TRÊN CÙNG ngay dưới header */}
+      <div
+        data-testid="ir-main-tabs"
+        className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs"
+      >
+        <button
+          type="button"
+          data-testid="ir-main-tab-lab"
+          onClick={() => {
+            setSectionTab('lab');
+            playSound('click', soundEnabled);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
+            sectionTab === 'lab'
+              ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }`}
+        >
+          🎯 Đọc Phổ IR (Lưỡi – Kiếm – Răng)
+        </button>
+        <button
+          type="button"
+          data-testid="ir-main-tab-ms"
+          onClick={() => {
+            setSectionTab('ms');
+            playSound('click', soundEnabled);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
+            sectionTab === 'ms'
+              ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+              : 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:bg-orange-100/70'
+          }`}
+        >
+          🧪 Luyện Phổ IR &amp; MS (SGK 11–12 · {filteredItems.length})
+        </button>
+      </div>
+
+      {sectionTab === 'ms' && (
       <GameHUD
-        label={spec ? `Lớp ${spec.grade} • ${getChapterLabel(spec.grade, spec.chapterId)}` : 'Phổ IR & MS'}
-        title={filteredItems.length ? `Phổ #${safeIdx + 1} / ${filteredItems.length} • M⁺ = ${spec.ms}` : '0 phổ'}
+        label={
+          spec
+            ? `Lớp ${spec.grade} • ${getChapterLabel(spec.grade, spec.chapterId)}`
+            : 'Phổ IR & MS'
+        }
+        title={
+          filteredItems.length
+            ? `Phổ #${safeIdx + 1} / ${filteredItems.length} • M⁺ = ${spec.ms}`
+            : '0 phổ'
+        }
         subtitle="(Đỉnh ion phân tử MS)"
         timer={timer} score={localScore} streak={globalStreak}
         selector={
@@ -75,8 +141,7 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTe
           </button>
         }
       />
-
-      <CurriculumFilterBar {...filterProps} />
+      )}
 
       <QuickCustomQuestionBar
         gameId="ir"
@@ -87,11 +152,27 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTe
         soundEnabled={soundEnabled}
       />
 
-      {!spec ? (
-        <EmptyFilterState onReset={resetCurriculumFilter} />
+      {sectionTab === 'lab' ? (
+        <IRSpectrumLabPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          onSubTabChange={setLabSubTab}
+          onScore={(pts, ok, meta) => {
+            if (ok) setLocalScore((s) => s + pts);
+            onScore?.(pts, ok, meta);
+          }}
+        />
       ) : (
         <>
-          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={spec} />
+          <CurriculumFilterBar {...filterProps} />
+
+          {!items || items.length === 0 ? (
+            <EmptyFilterState onReset={onResetFilter} />
+          ) : !spec ? (
+            <EmptyFilterState onReset={resetCurriculumFilter} />
+          ) : (
+            <>
+              <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={spec} />
 
       {showCheat && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-amber-950">
@@ -145,18 +226,20 @@ export default function IRGame({ items, onScore, soundEnabled, teacherMode, isTe
         })}
       </div>
 
-      {picked && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <p className="text-sm text-slate-700"><b>Giải thích bản chất:</b> {spec.coreExplanation}</p>
-          <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5">Phổ tiếp <ArrowRight className="w-4 h-4" /></button>
-        </div>
-      )}
+          {picked && (
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <p className="text-sm text-slate-700"><b>Giải thích bản chất:</b> {spec.coreExplanation}</p>
+              <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5">Phổ tiếp <ArrowRight className="w-4 h-4" /></button>
+            </div>
+          )}
+            </>
+          )}
         </>
       )}
 
       <QuickGuideCard steps={[
-        'Kết hợp phân tử khối M⁺ (từ phổ MS) với các mũi hấp thụ đặc trưng trên phổ IR.',
-        'Lớp 11 luyện Alcohol, Aldehyde, Ketone, Acid; Lớp 12 luyện Ester và Amine.'
+        'Tab "Đọc Phổ IR (Lưỡi – Kiếm – Răng)": dùng thần chú Tìm Lưỡi → Tìm Kiếm → Đếm Răng, luyện 4 bước suy luận và Chốt Đơn Nhanh.',
+        'Tab "Luyện Phổ IR & MS": kết hợp phân tử khối M⁺ (MS) với các mũi IR đặc trưng theo chương trình Lớp 11–12.'
       ]} />
     </div>
   );

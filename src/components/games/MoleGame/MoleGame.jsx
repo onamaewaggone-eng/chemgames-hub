@@ -364,6 +364,24 @@ export default function MoleGame({
     }
   }, [availableTopics, topicFilter]);
 
+  const diffCounts = useMemo(() => {
+    const base = topicFilter === 'all' ? sortedInputItems : sortedInputItems.filter((it) => it.topicId === topicFilter);
+    const counts = { all: base.length, basic: 0, apply: 0, advanced: 0 };
+    base.forEach((it) => {
+      const d = Number(it.difficulty) || 2;
+      if (d <= 2) counts.basic += 1;
+      else if (d === 3) counts.apply += 1;
+      else counts.advanced += 1;
+    });
+    return counts;
+  }, [sortedInputItems, topicFilter]);
+
+  useEffect(() => {
+    if (diffBucket !== 'all' && (diffCounts[diffBucket] || 0) === 0) {
+      setDiffBucket('all');
+    }
+  }, [diffBucket, diffCounts]);
+
   const filteredItems = useMemo(() => {
     const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
     return sortedInputItems.filter((it) => {
@@ -908,7 +926,7 @@ export default function MoleGame({
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
           <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>
-          {DIFFICULTY_BUCKETS.map((b) => (
+          {DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0).map((b) => (
             <button
               key={b.id}
               type="button"
@@ -919,7 +937,7 @@ export default function MoleGame({
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
-              {b.label}
+              {b.label} ({diffCounts[b.id] || 0})
             </button>
           ))}
         </div>

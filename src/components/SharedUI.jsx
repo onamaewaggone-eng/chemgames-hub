@@ -93,7 +93,7 @@ export function SearchableQuestionSelect({
         type="button"
         data-testid="searchable-question-select-trigger"
         onClick={() => setOpen((v) => !v)}
-        className="min-w-[320px] sm:min-w-[420px] max-w-full bg-white border border-amber-300 hover:border-[#E84A27] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
+        className="w-full sm:w-auto sm:min-w-[260px] lg:min-w-[380px] max-w-full bg-white border border-amber-300 hover:border-[#E84A27] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
         <span className="truncate">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -102,7 +102,7 @@ export function SearchableQuestionSelect({
       {open && (
         <div
           data-testid="searchable-question-select-menu"
-          className="absolute left-0 z-50 mt-1.5 w-full min-w-[320px] sm:min-w-[440px] bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden"
+          className="absolute left-0 z-50 mt-1.5 w-full min-w-[260px] sm:min-w-[380px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden"
         >
           <div className="p-2 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
             <Search className="w-4 h-4 text-slate-400 shrink-0 ml-1" />

@@ -100,6 +100,7 @@ export default function BalanceGame({
   gradeFilter = 'all',
   onGradeChange,
   initialTab = 'quick',
+  onTheoryViewChange,
 }) {
   const [sectionTab, setSectionTab] = useState(
     initialTab === 'redox4step' || initialTab === 'lesson15' ? initialTab : 'quick',
@@ -152,6 +153,24 @@ export default function BalanceGame({
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
+  const { setRunning: setTimerRunning } = timer;
+  const isTheoryTab = sectionTab === 'lesson15';
+  const showGrade10RedoxTabs =
+    hasGrade10Allowed &&
+    (lockedGrade === null || lockedGrade === undefined || Number(lockedGrade) === 10) &&
+    (gradeFilter === 'all' || String(gradeFilter) === '10');
+
+  useEffect(() => {
+    if (!showGrade10RedoxTabs && sectionTab !== 'quick') {
+      setSectionTab('quick');
+    }
+  }, [showGrade10RedoxTabs, sectionTab]);
+
+  useEffect(() => {
+    setTimerRunning(!isTheoryTab);
+    onTheoryViewChange?.(isTheoryTab);
+    return () => onTheoryViewChange?.(false);
+  }, [isTheoryTab, setTimerRunning, onTheoryViewChange]);
 
   // Đồng bộ 2 chiều với bộ lọc Khối lớp ở Sidebar (App.jsx)
   useEffect(() => {
@@ -551,6 +570,63 @@ export default function BalanceGame({
 
   return (
     <div className="space-y-4">
+      {/* Thanh Sub-tab nằm TRÊN CÙNG ngay dưới header */}
+      <div
+        data-testid="balance-subtabs"
+        className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs"
+      >
+        <button
+          type="button"
+          data-testid="balance-subtab-quick"
+          onClick={() => {
+            setSectionTab('quick');
+            playSound('click', soundEnabled);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
+            sectionTab === 'quick'
+              ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }`}
+        >
+          ⚖ Cân bằng nhanh (8–12)
+        </button>
+        {showGrade10RedoxTabs && (
+          <>
+            <button
+              type="button"
+              data-testid="balance-subtab-redox4step"
+              onClick={() => {
+                setSectionTab('redox4step');
+                playSound('click', soundEnabled);
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
+                sectionTab === 'redox4step'
+                  ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                  : 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:bg-orange-100/70'
+              }`}
+            >
+              ⚡ Oxi hóa – Khử (4 bước KNTT)
+            </button>
+            <button
+              type="button"
+              data-testid="balance-subtab-lesson15"
+              onClick={() => {
+                setSectionTab('lesson15');
+                playSound('click', soundEnabled);
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
+                sectionTab === 'lesson15'
+                  ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                  : 'bg-emerald-50/70 text-emerald-950 border-emerald-200 hover:bg-emerald-100/70'
+              }`}
+            >
+              📖 Lý thuyết trọng tâm (Bài 15)
+            </button>
+          </>
+        )}
+      </div>
+
+      {!isTheoryTab && (
       <GameHUD
         label={
           sectionTab === 'redox4step'
@@ -609,58 +685,7 @@ export default function BalanceGame({
           )
         }
       />
-
-      {/* Thanh Sub-tab: Cân bằng nhanh (8–12) | Oxi hóa – Khử (4 bước KNTT) */}
-      <div
-        data-testid="balance-subtabs"
-        className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs"
-      >
-        <button
-          type="button"
-          data-testid="balance-subtab-quick"
-          onClick={() => {
-            setSectionTab('quick');
-            playSound('click', soundEnabled);
-          }}
-          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
-            sectionTab === 'quick'
-              ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
-              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-          }`}
-        >
-          ⚖ Cân bằng nhanh (8–12)
-        </button>
-        <button
-          type="button"
-          data-testid="balance-subtab-redox4step"
-          onClick={() => {
-            setSectionTab('redox4step');
-            playSound('click', soundEnabled);
-          }}
-          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
-            sectionTab === 'redox4step'
-              ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-              : 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:bg-orange-100/70'
-          }`}
-        >
-          ⚡ Oxi hóa – Khử (4 bước KNTT)
-        </button>
-        <button
-          type="button"
-          data-testid="balance-subtab-lesson15"
-          onClick={() => {
-            setSectionTab('lesson15');
-            playSound('click', soundEnabled);
-          }}
-          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition border ${
-            sectionTab === 'lesson15'
-              ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
-              : 'bg-emerald-50/70 text-emerald-950 border-emerald-200 hover:bg-emerald-100/70'
-          }`}
-        >
-          📖 Lý thuyết trọng tâm (Bài 15)
-        </button>
-      </div>
+      )}
 
       {sectionTab === 'lesson15' ? (
         <RedoxLesson15Panel
