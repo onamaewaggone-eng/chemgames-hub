@@ -412,6 +412,9 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
     onSubTabChange?.(activeTab);
   }, [activeTab, onSubTabChange]);
 
+  // --- STATE BƯỚC 1: Accordion xem nhanh phổ mẫu trong Bảng tóm tắt 6 nhóm (mặc định đóng) ---
+  const [expandedCheatRowId, setExpandedCheatRowId] = useState(null);
+
   // --- STATE BƯỚC 2: Từng bước giải bài toán (6 chất đại diện, overlay ĐỘC QUYỀN theo bước) ---
   const [step2SubId, setStep2SubId] = useState(IR_STEP2_SPECTRA[0].id);
   const [wizardStep, setWizardStep] = useState(1);
@@ -662,12 +665,17 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
             </div>
           </div>
 
-          {/* Bảng tóm tắt 6 loại chất gọn trong 1 màn hình */}
+          {/* Bảng tóm tắt 6 loại chất tương tác — click vào hàng để xổ phổ IR SVG minh họa */}
           <div data-testid="ir-lab-cheatsheet" className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h3 className="text-xs sm:text-sm font-extrabold text-white">
-                Bảng tóm tắt 6 loại chất hữu cơ (1 trang nhìn là thuộc)
-              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-xs sm:text-sm font-extrabold text-white">
+                  Bảng tóm tắt 6 loại chất hữu cơ (1 trang nhìn là thuộc)
+                </h3>
+                <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">
+                  Bấm vào từng dòng để xem phổ IR minh họa ▾
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('step2')}
@@ -680,25 +688,122 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-700 text-slate-300 bg-slate-950/70">
-                    <th className="py-1.5 px-2.5 font-extrabold">Nhóm chất</th>
-                    <th className="py-1.5 px-2.5 font-extrabold text-pink-300">Lưỡi O–H</th>
-                    <th className="py-1.5 px-2.5 font-extrabold text-amber-300">Răng N–H / –CHO</th>
-                    <th className="py-1.5 px-2.5 font-extrabold text-sky-300">Kiếm 1 (C=O)</th>
-                    <th className="py-1.5 px-2.5 font-extrabold text-emerald-300">Kiếm 2 (C–O)</th>
-                    <th className="py-1.5 px-2.5 font-extrabold text-orange-300">Mẹo chốt nhanh</th>
+                    <th className="py-2 px-2.5 font-extrabold">Nhóm chất</th>
+                    <th className="py-2 px-2.5 font-extrabold text-pink-300">Lưỡi O–H</th>
+                    <th className="py-2 px-2.5 font-extrabold text-amber-300">Răng N–H / –CHO</th>
+                    <th className="py-2 px-2.5 font-extrabold text-sky-300">Kiếm 1 (C=O)</th>
+                    <th className="py-2 px-2.5 font-extrabold text-emerald-300">Kiếm 2 (C–O)</th>
+                    <th className="py-2 px-2.5 font-extrabold text-orange-300">Mẹo chốt nhanh</th>
+                    <th className="py-2 px-2.5 font-extrabold text-slate-300 text-right whitespace-nowrap">Phổ mẫu</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80">
-                  {IR_CHEAT_SHEET_ROWS.map((row) => (
-                    <tr key={row.groupId} className="hover:bg-slate-800/40">
-                      <td className="py-1.5 px-2.5 font-extrabold text-white whitespace-nowrap">{row.group}</td>
-                      <td className="py-1.5 px-2.5 text-pink-200">{row.tongue}</td>
-                      <td className="py-1.5 px-2.5 text-amber-200">{row.teeth}</td>
-                      <td className="py-1.5 px-2.5 text-sky-200">{row.sword1}</td>
-                      <td className="py-1.5 px-2.5 text-emerald-200">{row.sword2}</td>
-                      <td className="py-1.5 px-2.5 text-slate-200 font-medium">{row.cue}</td>
-                    </tr>
-                  ))}
+                  {IR_CHEAT_SHEET_ROWS.map((row) => {
+                    const isOpen = expandedCheatRowId === row.groupId;
+                    const rowSpectrum = getSpectrumById(row.spectrumId);
+                    const toggleRow = () => {
+                      setExpandedCheatRowId((prev) => (prev === row.groupId ? null : row.groupId));
+                      playSound('click', soundEnabled);
+                    };
+                    return (
+                      <React.Fragment key={row.groupId}>
+                        <tr
+                          data-testid={`ir-cheat-row-${row.groupId}`}
+                          role="button"
+                          tabIndex={0}
+                          aria-expanded={isOpen}
+                          onClick={toggleRow}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              toggleRow();
+                            }
+                          }}
+                          className={`cursor-pointer transition-colors ${
+                            isOpen
+                              ? 'bg-slate-800/90 ring-1 ring-inset ring-orange-400/50'
+                              : 'hover:bg-slate-800/60'
+                          }`}
+                        >
+                          <td className="py-2 px-2.5 font-extrabold text-white whitespace-nowrap">{row.group}</td>
+                          <td className="py-2 px-2.5 text-pink-200">{row.tongue}</td>
+                          <td className="py-2 px-2.5 text-amber-200">{row.teeth}</td>
+                          <td className="py-2 px-2.5 text-sky-200">{row.sword1}</td>
+                          <td className="py-2 px-2.5 text-emerald-200">{row.sword2}</td>
+                          <td className="py-2 px-2.5 text-slate-200 font-medium">{row.cue}</td>
+                          <td className="py-2 px-2.5 text-right whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition ${
+                                isOpen
+                                  ? 'bg-orange-500 text-white border-orange-400'
+                                  : 'bg-slate-950/80 text-slate-200 border-slate-700 hover:border-orange-400'
+                              }`}
+                            >
+                              {isOpen ? 'Thu gọn ▴' : '👁 Xem phổ ▾'}
+                            </span>
+                          </td>
+                        </tr>
+
+                        {isOpen && (
+                          <tr data-testid={`ir-cheat-expand-${row.groupId}`} className="bg-slate-950/90">
+                            <td colSpan={7} className="p-3">
+                              <div className="rounded-2xl bg-slate-950 border border-slate-700/90 p-3 space-y-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-400/50 text-orange-200 text-xs font-extrabold">
+                                      Ví dụ: {row.exampleName} ({row.exampleFormula})
+                                    </span>
+                                    {(row.highlightBands || []).map((bId) => {
+                                      const b = IR_BAND_DEFS[bId];
+                                      if (!b) return null;
+                                      const pillCls =
+                                        bId.startsWith('tongue')
+                                          ? 'bg-pink-500/20 text-pink-200 border-pink-400/50'
+                                          : bId.startsWith('teeth')
+                                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                                            : bId === 'sword1'
+                                              ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
+                                              : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50';
+                                      return (
+                                        <span
+                                          key={bId}
+                                          className={`px-2 py-0.5 rounded-full border text-[11px] font-bold ${pillCls}`}
+                                        >
+                                          ● {b.tag}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setExpandedCheatRowId(null);
+                                      playSound('click', soundEnabled);
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Đóng ✕
+                                  </button>
+                                </div>
+
+                                <IRSpectrumChart
+                                  spectrum={rowSpectrum}
+                                  activeBandIds={row.highlightBands || []}
+                                  badgeTitle={`Phổ IR minh họa · ${row.group} — ${row.exampleName} (${row.exampleFormula})`}
+                                />
+
+                                <div className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-200 leading-relaxed">
+                                  <strong className="text-orange-300">Chốt nhanh nhận diện: </strong>
+                                  {row.quickRule}
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

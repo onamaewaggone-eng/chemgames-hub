@@ -95,6 +95,25 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     expect(getByTestId('ir-mini-svg-sword2')).toBeTruthy();
     expect(getByTestId('ir-lab-cheatsheet').textContent).toContain('Ketone keo kiệt');
 
+    // Bảng tóm tắt 6 loại chất tương tác: mặc định đóng tất cả, click hàng mở phổ SVG highlight đúng màu & click lại thu gọn
+    expect(queryByTestId('ir-cheat-expand-ester')).toBeNull();
+    fireEvent.click(getByTestId('ir-cheat-row-ester'));
+    const esterExpand = getByTestId('ir-cheat-expand-ester');
+    expect(esterExpand.textContent).toContain('CH₃COOC₂H₅');
+    expect(esterExpand.textContent).toContain('Chốt nhanh nhận diện');
+    expect(getByTestId('ir-svg-band-sword1')).toBeTruthy();
+    expect(getByTestId('ir-svg-band-sword2')).toBeTruthy();
+    // Click lại hàng đang mở -> thu gọn
+    fireEvent.click(getByTestId('ir-cheat-row-ester'));
+    expect(queryByTestId('ir-cheat-expand-ester')).toBeNull();
+    // Click hàng khác (Aldehyde) -> mở ví dụ CH₃CHO + highlight C=O & 2 răng thỏ
+    fireEvent.click(getByTestId('ir-cheat-row-aldehyde'));
+    expect(getByTestId('ir-cheat-expand-aldehyde').textContent).toContain('CH₃CHO');
+    expect(getByTestId('ir-svg-band-sword1')).toBeTruthy();
+    expect(getByTestId('ir-svg-band-teeth_cho')).toBeTruthy();
+    fireEvent.click(getByTestId('ir-cheat-row-aldehyde'));
+    expect(queryByTestId('ir-cheat-expand-aldehyde')).toBeNull();
+
     // Chuyển sang Bước 2 (Từng bước giải bài toán) -> mặc định Ethanol Bước 1
     fireEvent.click(getByTestId('ir-subtab-2'));
     expect(getByTestId('ir-panel-step2')).toBeTruthy();

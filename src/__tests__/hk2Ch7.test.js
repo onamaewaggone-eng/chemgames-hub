@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -15,6 +15,7 @@ import {
   HX_BOND_ACID_SERIES,
   HX_CLASSIC_TRAPS,
 } from '../data/hk2Ch7HalogenData';
+import { DATA_HALOGEN_PRACTICE } from '../data/halogenPracticeData';
 import LabGame from '../components/games/LabGame';
 import HalogenInteractiveLabPanel from '../components/games/HalogenInteractiveLabPanel';
 
@@ -162,5 +163,119 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
     const oxoTrap = HX_CLASSIC_TRAPS.find((t) => t.id === 'oxoacid_reverse');
     expect(glassTrap.equation).toContain('SiO₂ + 4HF → SiF₄↑ + 2H₂O');
     expect(oxoTrap.equation).toContain('HClO₄ > HBrO₄ > HIO₄');
+  });
+
+  it('Ngân hàng Bài tập Ch. 7 (halogenPracticeData.js): đủ 51 câu duy nhất (27 TN + 10 Đ/S + 14 TLN), 0 LaTeX, đủ gợi ý & giải thích', () => {
+    expect(DATA_HALOGEN_PRACTICE).toHaveLength(51);
+
+    const ids = DATA_HALOGEN_PRACTICE.map((q) => q.id);
+    expect(new Set(ids).size).toBe(51);
+
+    const prompts = DATA_HALOGEN_PRACTICE.map((q) => q.question.trim().toLowerCase());
+    expect(new Set(prompts).size).toBe(51);
+
+    const lab10Prompts = new Set(
+      ALL_DATA.filter((it) => it.gameId === 'lab' && it.grade === 10).map((it) => (it.prompt || '').trim().toLowerCase()),
+    );
+    for (const q of DATA_HALOGEN_PRACTICE) {
+      expect(lab10Prompts.has(q.question.trim().toLowerCase())).toBe(false);
+      expect(Array.isArray(q.stepByStepHint) && q.stepByStepHint.length >= 2, `Thiếu hint ở ${q.id}`).toBe(true);
+      expect(Boolean(q.coreExplanation && q.coreExplanation.length > 15), `Thiếu giải thích ở ${q.id}`).toBe(true);
+      if (q.mode === 'choice') {
+        expect(q.options).toHaveLength(4);
+        expect(q.ans).toBeGreaterThanOrEqual(0);
+        expect(q.ans).toBeLessThanOrEqual(3);
+      }
+      if (q.mode === 'true_false') {
+        expect(q.statements).toHaveLength(4);
+      }
+    }
+
+    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'choice')).toHaveLength(27);
+    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'true_false')).toHaveLength(10);
+    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'short_answer')).toHaveLength(14);
+
+    const byId = Object.fromEntries(DATA_HALOGEN_PRACTICE.map((q) => [q.id, q]));
+    expect(byId.hal_ch7_44.answer).toBe(67.4);
+    expect(byId.hal_ch7_45.answer).toBe(710);
+    expect(byId.hal_ch7_46.answer).toBe(50);
+    expect(byId.hal_ch7_47.answer).toBe(79.33);
+    expect(byId.hal_ch7_48.answer).toBe(1.07);
+    expect(byId.hal_ch7_49.answer).toBe(250);
+    expect(byId.hal_ch7_50.answer).toBe(3.72);
+    expect(byId.hal_ch7_51.answer).toBe(49.8);
+
+    const raw = fs.readFileSync(path.resolve(process.cwd(), 'src/data/halogenPracticeData.js'), 'utf8');
+    expect(raw).not.toMatch(LATEX_RE);
+    expect(raw).not.toMatch(/[A-Za-z0-9γ)]\^\(?[0-9nT+-]/);
+  });
+
+  it('Barem 4 Chặng trong LabGame: Chặng 1–3 ẩn GameHUD & gọi onTheoryViewChange(true); Chặng 4 mở HUD & lọc động 51 câu không có nút (0)', () => {
+    const lab10Items = ALL_DATA.filter((it) => it.gameId === 'lab' && it.grade === 10);
+    const notifyTheory = vi.fn();
+
+    const { getByTestId, container } = render(
+      React.createElement(LabGame, {
+        items: lab10Items,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: false,
+        globalStreak: 0,
+        gradeFilter: '10',
+        onTheoryViewChange: notifyTheory,
+      }),
+    );
+
+    // Chặng 1: Lý thuyết 2 nhánh
+    fireEvent.click(getByTestId('ch7-theory-toggle-btn'));
+    expect(getByTestId('ch7-branch-a-panel')).toBeTruthy();
+    expect(container.textContent).not.toContain('Thời gian');
+    expect(notifyTheory).toHaveBeenLastCalledWith(true);
+
+    // Click thẻ I₂ trên Nhánh A
+    fireEvent.click(getByTestId('ch7-hal-card-I2'));
+    expect(getByTestId('ch7-hal-detail-box').textContent).toContain('FeI₂');
+
+    // Sang Nhánh B
+    fireEvent.click(getByTestId('ch7-branch-b'));
+    expect(getByTestId('ch7-branch-b-panel')).toBeTruthy();
+    expect(getByTestId('ch7-branch-b-panel').textContent).toContain('SiO₂ + 4HF');
+
+    // Chặng 2: Quy trình giải & 2 ví dụ tương tác
+    fireEvent.click(getByTestId('lab-tab-halogen-steps'));
+    expect(getByTestId('ch7-steps-panel')).toBeTruthy();
+    expect(getByTestId('ch7-ex1-area')).toBeTruthy();
+    expect(container.textContent).not.toContain('Thời gian');
+    expect(notifyTheory).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(getByTestId('ch7-ex-tab-2'));
+    expect(getByTestId('ch7-ex2-area')).toBeTruthy();
+    fireEvent.change(getByTestId('ch7-ex2a-input'), { target: { value: '0,05' } });
+    fireEvent.click(getByTestId('ch7-ex2a-check'));
+    expect(getByTestId('ch7-ex2-area').textContent).toContain('Chính xác!');
+    fireEvent.change(getByTestId('ch7-ex2b-input'), { target: { value: '3,2' } });
+    fireEvent.click(getByTestId('ch7-ex2b-check'));
+    expect(getByTestId('ch7-ex2-area').textContent).toContain('3,2 mol');
+
+    // Chặng 3: 4 bẫy kinh điển
+    fireEvent.click(getByTestId('lab-tab-halogen-traps'));
+    expect(getByTestId('ch7-traps-panel')).toBeTruthy();
+    expect(getByTestId('ch7-trap-card-1')).toBeTruthy();
+    expect(getByTestId('ch7-trap-card-4')).toBeTruthy();
+    expect(container.textContent).not.toContain('Thời gian');
+    expect(notifyTheory).toHaveBeenLastCalledWith(true);
+    fireEvent.click(getByTestId('ch7-trap-1-opt-1'));
+    expect(getByTestId('ch7-traps-panel').textContent).toContain('Vượt qua: 1/4 bẫy');
+
+    // Chặng 4: Bài tập Ch. 7 (51 câu)
+    fireEvent.click(getByTestId('lab-tab-halogen-practice'));
+    expect(getByTestId('ch7-halogen-practice-panel')).toBeTruthy();
+    expect(container.textContent).toContain('Thời gian');
+    expect(notifyTheory).toHaveBeenLastCalledWith(false);
+    expect(getByTestId('ch7-mode-all').textContent).toContain('(51)');
+    expect(getByTestId('ch7-mode-choice').textContent).toContain('(27)');
+    expect(getByTestId('ch7-mode-true_false').textContent).toContain('(10)');
+    expect(getByTestId('ch7-mode-short_answer').textContent).toContain('(14)');
+    expect(getByTestId('ch7-diff-filter-bar').textContent).not.toContain('(0)');
   });
 });

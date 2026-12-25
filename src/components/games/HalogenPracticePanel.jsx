@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   AlertTriangle,
 } from '../Icons';
 import { DATA_HALOGEN_PRACTICE, HALOGEN_PRACTICE_MODES } from '../../data/halogenPracticeData';
+import { DIFFICULTY_BUCKETS } from '../CurriculumFilterBar';
 import { SearchableQuestionSelect } from '../SharedUI';
 import { playSound, renderHintSteps } from '../../utils/helpers';
 
@@ -19,12 +20,20 @@ function parseNum(raw) {
   return Number(cleaned);
 }
 
+function getDifficultyBadge(d) {
+  const num = Number(d || 2);
+  if (num <= 2) return { label: `Cơ bản · Mức ${num}`, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+  if (num === 3) return { label: 'Vận dụng · Mức 3', cls: 'bg-amber-50 text-amber-900 border-amber-200' };
+  return { label: `Nâng cao · Mức ${num}`, cls: 'bg-rose-50 text-rose-800 border-rose-200' };
+}
+
 export default function HalogenPracticePanel({
   soundEnabled = true,
   teacherMode = false,
   onAwardPoints,
 }) {
   const [modeFilter, setModeFilter] = useState('all');
+  const [diffBucket, setDiffBucket] = useState('all');
   const [idx, setIdx] = useState(0);
   const [mcqChoice, setMcqChoice] = useState(null);
   const [tfChoices, setTfChoices] = useState({});
@@ -34,10 +43,51 @@ export default function HalogenPracticePanel({
   const [showAnswer, setShowAnswer] = useState(false);
   const [solvedIds, setSolvedIds] = useState(() => new Set());
 
-  const list = useMemo(
+  const modeCounts = useMemo(() => {
+    const counts = { all: DATA_HALOGEN_PRACTICE.length };
+    for (const q of DATA_HALOGEN_PRACTICE) {
+      counts[q.mode] = (counts[q.mode] || 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const visibleModes = useMemo(
+    () => HALOGEN_PRACTICE_MODES.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0),
+    [modeCounts],
+  );
+
+  const modeList = useMemo(
     () => (modeFilter === 'all' ? DATA_HALOGEN_PRACTICE : DATA_HALOGEN_PRACTICE.filter((q) => q.mode === modeFilter)),
     [modeFilter],
   );
+
+  const diffCounts = useMemo(() => {
+    const counts = {};
+    for (const b of DIFFICULTY_BUCKETS) {
+      counts[b.id] = modeList.filter((q) => b.match(Number(q.difficulty || 2))).length;
+    }
+    return counts;
+  }, [modeList]);
+
+  const visibleDiffs = useMemo(
+    () => DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0),
+    [diffCounts],
+  );
+
+  useEffect(() => {
+    if (diffBucket !== 'all' && (diffCounts[diffBucket] || 0) === 0) {
+      setDiffBucket('all');
+      setIdx(0);
+    }
+  }, [diffBucket, diffCounts]);
+
+  const list = useMemo(() => {
+    const bucketObj = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
+    return modeList
+      .filter((q) => bucketObj.match(Number(q.difficulty || 2)))
+      .sort((a, b) => Number(a.difficulty || 2) - Number(b.difficulty || 2));
+  }, [modeList, diffBucket]);
+
   const safeIdx = Math.min(idx, Math.max(0, list.length - 1));
   const q = list[safeIdx];
 
@@ -51,7 +101,7 @@ export default function HalogenPracticePanel({
   };
 
   const selectQuestion = (nextIdx) => {
-    setIdx(nextIdx);
+    setIdx(Math.max(0, Math.min(nextIdx, Math.max(0, list.length - 1))));
     resetLocal();
     playSound('click', soundEnabled);
   };
@@ -110,17 +160,19 @@ export default function HalogenPracticePanel({
   };
 
   if (!q) return null;
+  const diffMeta = getDifficultyBadge(q.difficulty);
 
   return (
     <div className="space-y-4" data-testid="ch7-halogen-practice-panel">
-      {/* Thanh lọc dạng bài + bộ chọn nhanh */}
+      {/* Thanh lọc dạng bài + độ khó + chọn nhanh */}
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
-            {HALOGEN_PRACTICE_MODES.map((m) => (
+          <div className="flex flex-wrap gap-1.5" data-testid="ch7-mode-filter-bar">
+            {visibleModes.map((m) => (
               <button
                 key={m.id}
                 type="button"
+                data-testid={`ch7-mode-${m.id}`}
                 onClick={() => {
                   setModeFilter(m.id);
                   setIdx(0);
@@ -133,7 +185,7 @@ export default function HalogenPracticePanel({
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
                 }`}
               >
-                {m.label}
+                {m.label} ({modeCounts[m.id] || 0})
               </button>
             ))}
           </div>
@@ -142,8 +194,58 @@ export default function HalogenPracticePanel({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
+        {/* Bộ lọc độ khó tăng dần (tự ẩn nhóm 0 câu) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="ch7-diff-filter-bar">
+            <span className="text-xs font-extrabold text-slate-500 mr-1">Độ khó:</span>
+            {visibleDiffs.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                data-testid={`ch7-diff-${b.id}`}
+                onClick={() => {
+                  setDiffBucket(b.id);
+                  setIdx(0);
+                  resetLocal();
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold border cursor-pointer transition ${
+                  diffBucket === b.id
+                    ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+                }`}
+              >
+                {b.label} ({diffCounts[b.id] || 0})
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => selectQuestion((safeIdx - 1 + list.length) % list.length)}
+              className="bg-slate-100 text-[#1B263B] hover:bg-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+            >
+              ← Câu trước
+            </button>
+            <button
+              type="button"
+              onClick={() => selectQuestion((safeIdx + 1) % list.length)}
+              className="bg-[#E84A27] text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0"
+            >
+              Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Chọn nhanh theo tìm kiếm + lưới số câu gọn */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <SearchableQuestionSelect
+            items={list}
+            currentIndex={safeIdx}
+            onSelectIndex={(i) => selectQuestion(i)}
+          />
+          <div className="flex flex-wrap gap-1.5 py-0.5 flex-1">
             {list.map((item, i) => {
               const active = i === safeIdx;
               const done = solvedIds.has(item.id);
@@ -165,35 +267,20 @@ export default function HalogenPracticePanel({
               );
             })}
           </div>
-          <button
-            type="button"
-            onClick={() => selectQuestion((safeIdx + 1) % list.length)}
-            className="bg-[#E84A27] text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0"
-          >
-            Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
-
-        {teacherMode && (
-          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-extrabold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-              Chế độ giáo viên · Chọn nhanh câu:
-            </span>
-            <SearchableQuestionSelect
-              items={list}
-              currentIndex={safeIdx}
-              onSelectIndex={(i) => selectQuestion(i)}
-            />
-          </div>
-        )}
       </div>
 
       {/* Thẻ câu hỏi chính */}
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
-            Câu {safeIdx + 1}/{list.length} · {q.tag}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
+              Câu {safeIdx + 1}/{list.length} · {q.tag}
+            </span>
+            <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>
+              {diffMeta.label}
+            </span>
+          </div>
           {solvedIds.has(q.id) && (
             <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Đã hoàn thành

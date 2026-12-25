@@ -5,6 +5,7 @@ import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import HalogenInteractiveLabPanel from './HalogenInteractiveLabPanel';
 import HalogenTheoryFourStep from './HalogenTheoryFourStep';
+import { HalogenStepsPanel, HalogenTrapsPanel } from './HalogenGuidedAndTrapsPanel';
 import HalogenPracticePanel from './HalogenPracticePanel';
 import { DATA_HALOGEN_PRACTICE } from '../../data/halogenPracticeData';
 import { playSound, useGameTimer } from '../../utils/helpers';
@@ -111,12 +112,12 @@ export default function LabGame({
   const showHalogenCh7Tab = gradeFilter === 'all' || String(gradeFilter) === '10';
   const [sectionTab, setSectionTab] = useState(
     showHalogenCh7Tab ? initialSectionTab : 'classic',
-  ); // 'classic' | 'halogen_theory' | 'halogen_ch7' | 'halogen_practice'
+  ); // 'classic' | 'halogen_theory' | 'halogen_steps' | 'halogen_traps' | 'halogen_practice' | 'halogen_ch7'
 
   useEffect(() => {
     if (
       showHalogenCh7Tab &&
-      ['halogen_ch7', 'classic', 'halogen_practice', 'halogen_theory'].includes(initialSectionTab)
+      ['halogen_ch7', 'classic', 'halogen_practice', 'halogen_theory', 'halogen_steps', 'halogen_traps'].includes(initialSectionTab)
     ) {
       setSectionTab(initialSectionTab);
     }
@@ -137,7 +138,8 @@ export default function LabGame({
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(300);
   const { setRunning: setTimerRunning } = timer;
-  const isTheoryTab = sectionTab === 'halogen_theory' && showHalogenCh7Tab;
+  const isTheoryTab =
+    showHalogenCh7Tab && ['halogen_theory', 'halogen_steps', 'halogen_traps'].includes(sectionTab);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -215,24 +217,12 @@ export default function LabGame({
 
   return (
     <div className="space-y-4">
-      {/* Thanh chuyển tab chính nằm TRÊN CÙNG ngay dưới header */}
+      {/* Thanh chuyển tab chính (Barem 4 Chặng + Mô phỏng 3 Trạm + Ống nghiệm) nằm TRÊN CÙNG */}
       {showHalogenCh7Tab && (
         <div
           data-testid="lab-subtab-bar"
           className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
         >
-          <button
-            type="button"
-            data-testid="lab-tab-classic"
-            onClick={() => { setSectionTab('classic'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
-              sectionTab === 'classic'
-                ? 'bg-[#E84A27] text-white'
-                : 'bg-white/15 text-slate-200 hover:bg-white/25'
-            }`}
-          >
-            <FlaskConical className="w-3.5 h-3.5" /> Ống nghiệm nhận biết ({filteredItems.length})
-          </button>
           <button
             type="button"
             data-testid="ch7-theory-toggle-btn"
@@ -243,19 +233,31 @@ export default function LabGame({
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5" /> Lý thuyết Ch. 7 (4 bước)
+            <BookOpen className="w-3.5 h-3.5" /> 1. Lý thuyết Ch. 7
           </button>
           <button
             type="button"
-            data-testid="lab-tab-halogen-ch7"
-            onClick={() => { setSectionTab('halogen_ch7'); playSound('click', soundEnabled); }}
+            data-testid="lab-tab-halogen-steps"
+            onClick={() => { setSectionTab('halogen_steps'); playSound('click', soundEnabled); }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
-              sectionTab === 'halogen_ch7'
+              sectionTab === 'halogen_steps'
                 ? 'bg-amber-400 text-[#1B263B]'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
-            🧪 Mô phỏng &amp; Bẫy Halogen (Ch. 7)
+            2. Quy trình giải
+          </button>
+          <button
+            type="button"
+            data-testid="lab-tab-halogen-traps"
+            onClick={() => { setSectionTab('halogen_traps'); playSound('click', soundEnabled); }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
+              sectionTab === 'halogen_traps'
+                ? 'bg-amber-400 text-[#1B263B]'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            3. 4 Bẫy hay gặp
           </button>
           <button
             type="button"
@@ -267,7 +269,31 @@ export default function LabGame({
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
-            <Zap className="w-3.5 h-3.5" /> Bài tập Ch. 7 ({DATA_HALOGEN_PRACTICE.length})
+            <Zap className="w-3.5 h-3.5" /> 4. Bài tập Ch. 7 ({DATA_HALOGEN_PRACTICE.length})
+          </button>
+          <button
+            type="button"
+            data-testid="lab-tab-halogen-ch7"
+            onClick={() => { setSectionTab('halogen_ch7'); playSound('click', soundEnabled); }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
+              sectionTab === 'halogen_ch7'
+                ? 'bg-sky-300 text-[#1B263B]'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            🧪 Mô phỏng 3 Trạm
+          </button>
+          <button
+            type="button"
+            data-testid="lab-tab-classic"
+            onClick={() => { setSectionTab('classic'); playSound('click', soundEnabled); }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
+              sectionTab === 'classic'
+                ? 'bg-[#E84A27] text-white'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            <FlaskConical className="w-3.5 h-3.5" /> Ống nghiệm nhận biết ({filteredItems.length})
           </button>
         </div>
       )}
@@ -316,7 +342,24 @@ export default function LabGame({
 
       {sectionTab === 'halogen_theory' && showHalogenCh7Tab ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <HalogenTheoryFourStep soundEnabled={soundEnabled} />
+          <HalogenTheoryFourStep
+            soundEnabled={soundEnabled}
+            onGoStage={(stage) => setSectionTab(stage)}
+          />
+        </div>
+      ) : sectionTab === 'halogen_steps' && showHalogenCh7Tab ? (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <HalogenStepsPanel
+            soundEnabled={soundEnabled}
+            onGoStage={(stage) => setSectionTab(stage)}
+          />
+        </div>
+      ) : sectionTab === 'halogen_traps' && showHalogenCh7Tab ? (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <HalogenTrapsPanel
+            soundEnabled={soundEnabled}
+            onGoStage={(stage) => setSectionTab(stage)}
+          />
         </div>
       ) : sectionTab === 'halogen_ch7' && showHalogenCh7Tab ? (
         <HalogenInteractiveLabPanel
