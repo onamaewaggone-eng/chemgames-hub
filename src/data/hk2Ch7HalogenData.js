@@ -21,6 +21,17 @@ export const HALIDE_SALT_SOLUTIONS = [
   { id: 'NaI', label: 'NaI (aq)', ion: 'I⁻', halogen: 'I₂', rank: 1 },
 ];
 
+/**
+ * Hằng số dùng chung cho năng lượng liên kết H–X (kJ/mol) theo SGK KNTT (Phần 3.6).
+ * Dùng chung ở phần Lý thuyết, hình vẽ và Trạm 3.
+ */
+export const HX_BOND_ENERGIES = {
+  HF: 565,
+  HCl: 432,
+  HBr: 366,
+  HI: 297,
+};
+
 const HEXANE_TONE_BY_HALOGEN = {
   'Cl₂': { key: 'cl2_pale_green', label: 'Tầng Hexane trên: vàng lục rất nhạt (Cl₂)' },
   'Br₂': { key: 'br2_orange_red', label: 'Tầng Hexane trên: nâu đỏ / da cam đậm (Br₂)' },
@@ -29,12 +40,13 @@ const HEXANE_TONE_BY_HALOGEN = {
 
 /**
  * Mô phỏng hóa học cho Trạm 1: chọn Thuốc thử (F₂, Cl₂, Br₂, I₂, AgNO₃) + Ống nghiệm muối (NaF, NaCl, NaBr, NaI)
- * kèm 3 công tắc phụ trợ: withHexane (tách tầng), withStarch (hồ tinh bột), withSunlight (chiếu ánh sáng).
+ * kèm 3 công tắc phụ trợ: withHexane (tách tầng), hexaneShaken (đã lắc & để yên chiết sang hexane), withStarch (hồ tinh bột), withSunlight (chiếu ánh sáng).
  */
 export function simulateHalogenTubeExperiment({
   reagent = 'Cl₂',
   salt = 'NaBr',
   withHexane = false,
+  hexaneShaken = true,
   withStarch = false,
   withSunlight = false,
 } = {}) {
@@ -156,11 +168,17 @@ export function simulateHalogenTubeExperiment({
     const displaced = saltObj.halogen; // 'Br₂' hoặc 'I₂'
     const hexInfo = HEXANE_TONE_BY_HALOGEN[displaced];
     const starchBlue = Boolean(withStarch && displaced === 'I₂');
+    const extractedToHexane = Boolean(withHexane && hexaneShaken && !starchBlue);
     const liquidToneKey = starchBlue
       ? 'starch_blue_purple'
-      : displaced === 'Br₂'
-        ? 'bromine_water'
-        : 'iodine_water';
+      : extractedToHexane
+        ? 'clear_after_hexane'
+        : displaced === 'Br₂'
+          ? 'bromine_water'
+          : 'iodine_water';
+    const hexaneLayerKey = withHexane && hexInfo
+      ? (hexaneShaken ? hexInfo.key : 'clear_organic')
+      : null;
 
     const phenomParts = [
       displaced === 'Br₂'
@@ -183,7 +201,8 @@ export function simulateHalogenTubeExperiment({
       precipitateFormula: null,
       precipitateKey: null,
       liquidToneKey,
-      hexaneLayerKey: withHexane && hexInfo ? hexInfo.key : null,
+      hexaneLayerKey,
+      hexaneShaken: Boolean(withHexane && hexaneShaken),
       hexaneLabel: withHexane && hexInfo ? hexInfo.label : null,
       starchBlue,
       sunlightDarkened: false,
@@ -200,13 +219,19 @@ export function simulateHalogenTubeExperiment({
   const freeHalogen = reagentObj.id; // đơn chất thuốc thử ban đầu tan vật lí
   const hexInfo = HEXANE_TONE_BY_HALOGEN[freeHalogen];
   const starchBlue = Boolean(withStarch && freeHalogen === 'I₂');
+  const extractedToHexane = Boolean(withHexane && hexaneShaken && !starchBlue);
   const liquidToneKey = starchBlue
     ? 'starch_blue_purple'
-    : freeHalogen === 'Cl₂'
-      ? 'chlorine_water'
-      : freeHalogen === 'Br₂'
-        ? 'bromine_water'
-        : 'iodine_water';
+    : extractedToHexane
+      ? 'clear_after_hexane'
+      : freeHalogen === 'Cl₂'
+        ? 'chlorine_water'
+        : freeHalogen === 'Br₂'
+          ? 'bromine_water'
+          : 'iodine_water';
+  const hexaneLayerKey = withHexane && hexInfo
+    ? (hexaneShaken ? hexInfo.key : 'clear_organic')
+    : null;
 
   const phenomParts = [
     `KHÔNG xảy ra phản ứng đẩy halogen (chỉ còn màu vật lí của ${reagentObj.id} ban đầu).`,
@@ -227,7 +252,8 @@ export function simulateHalogenTubeExperiment({
     precipitateFormula: null,
     precipitateKey: null,
     liquidToneKey,
-    hexaneLayerKey: withHexane && hexInfo ? hexInfo.key : null,
+    hexaneLayerKey,
+    hexaneShaken: Boolean(withHexane && hexaneShaken),
     hexaneLabel: withHexane && hexInfo ? hexInfo.label : null,
     starchBlue,
     sunlightDarkened: false,
@@ -396,7 +422,7 @@ export const HX_BOND_ACID_SERIES = [
     xSymbol: 'F',
     atomRadiusPx: 14,
     bondLengthPm: 92,
-    bondEnergyKj: 565,
+    bondEnergyKj: HX_BOND_ENERGIES.HF,
     acidStrength: 'Yếu',
     acidRank: 1,
     electronegativityX: '3,98',
@@ -410,12 +436,12 @@ export const HX_BOND_ACID_SERIES = [
     xSymbol: 'Cl',
     atomRadiusPx: 20,
     bondLengthPm: 127,
-    bondEnergyKj: 431,
+    bondEnergyKj: HX_BOND_ENERGIES.HCl,
     acidStrength: 'Mạnh',
     acidRank: 2,
     electronegativityX: '3,16',
     dissociationEq: 'HCl → H⁺ + Cl⁻ (phân li hoàn toàn)',
-    dissociationNote: 'Bán kính Cl lớn hơn F, liên kết dài ra (127 pm), E_b giảm còn 431 kJ/mol → dễ đứt H⁺ trong nước.',
+    dissociationNote: 'Bán kính Cl lớn hơn F, liên kết dài ra (127 pm), E_b giảm còn 432 kJ/mol → dễ đứt H⁺ trong nước.',
     isWeakAcid: false,
   },
   {
@@ -424,7 +450,7 @@ export const HX_BOND_ACID_SERIES = [
     xSymbol: 'Br',
     atomRadiusPx: 25,
     bondLengthPm: 141,
-    bondEnergyKj: 366,
+    bondEnergyKj: HX_BOND_ENERGIES.HBr,
     acidStrength: 'Rất mạnh',
     acidRank: 3,
     electronegativityX: '2,96',
@@ -438,7 +464,7 @@ export const HX_BOND_ACID_SERIES = [
     xSymbol: 'I',
     atomRadiusPx: 30,
     bondLengthPm: 161,
-    bondEnergyKj: 297,
+    bondEnergyKj: HX_BOND_ENERGIES.HI,
     acidStrength: 'Mạnh nhất',
     acidRank: 4,
     electronegativityX: '2,66',

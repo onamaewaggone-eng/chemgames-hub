@@ -1617,9 +1617,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Dung dịch AgNO₃', 'Quỳ tím', 'Dung dịch BaCl₂', 'Dung dịch NaOH'],
     correctReagent: 'Dung dịch AgNO₃',
     tubes: [
-      { substance: 'NaF', correctPhenom: 'Không xuất hiện kết tủa (AgF tan)', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không ↓' } },
-      { substance: 'NaCl', correctPhenom: 'Kết tủa trắng (AgCl)', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng' } },
-      { substance: 'NaI', correctPhenom: 'Kết tủa vàng đậm (AgI)', visual: { liquid: '#FEF9C3', precip: '#EAB308', gas: false, mirror: false, badge: '↓ Vàng đậm' } },
+      { substance: 'NaF', correctPhenom: 'Không xuất hiện kết tủa (AgF tan)', visual: { liquid: '#EEF6FB', precip: null, gas: false, mirror: false, badge: 'Không ↓' } },
+      { substance: 'NaCl', correctPhenom: 'Kết tủa trắng (AgCl)', visual: { liquid: '#EEF6FB', precip: '#FFFFFF', precipBorder: '#475569', darkBackdrop: true, gas: false, mirror: false, badge: '↓ Trắng' } },
+      { substance: 'NaI', correctPhenom: 'Kết tủa vàng đậm (AgI)', visual: { liquid: '#EEF6FB', precip: '#EAB308', precipBorder: '#A16207', gas: false, mirror: false, badge: '↓ Vàng đậm' } },
     ],
     phenomPool: ['Không xuất hiện kết tủa (AgF tan)', 'Kết tủa trắng (AgCl)', 'Kết tủa vàng đậm (AgI)', 'Sủi bọt khí vàng lục'],
     stepByStepHint: [
@@ -1634,9 +1634,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Dung dịch AgNO₃', 'Dung dịch HCl', 'Quỳ tím', 'Dung dịch NaOH'],
     correctReagent: 'Dung dịch AgNO₃',
     tubes: [
-      { substance: 'NaCl', correctPhenom: 'Kết tủa trắng (AgCl)', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng' } },
-      { substance: 'NaBr', correctPhenom: 'Kết tủa vàng nhạt (AgBr)', visual: { liquid: '#FEFCE8', precip: '#FEF08A', gas: false, mirror: false, badge: '↓ Vàng nhạt' } },
-      { substance: 'NaI', correctPhenom: 'Kết tủa vàng đậm (AgI)', visual: { liquid: '#FEF9C3', precip: '#CA8A04', gas: false, mirror: false, badge: '↓ Vàng đậm' } },
+      { substance: 'NaCl', correctPhenom: 'Kết tủa trắng (AgCl)', visual: { liquid: '#EEF6FB', precip: '#FFFFFF', precipBorder: '#475569', darkBackdrop: true, gas: false, mirror: false, badge: '↓ Trắng' } },
+      { substance: 'NaBr', correctPhenom: 'Kết tủa vàng nhạt (AgBr)', visual: { liquid: '#EEF6FB', precip: '#FEF08A', precipBorder: '#CA8A04', gas: false, mirror: false, badge: '↓ Vàng nhạt' } },
+      { substance: 'NaI', correctPhenom: 'Kết tủa vàng đậm (AgI)', visual: { liquid: '#EEF6FB', precip: '#EAB308', precipBorder: '#A16207', gas: false, mirror: false, badge: '↓ Vàng đậm' } },
     ],
     phenomPool: ['Kết tủa trắng (AgCl)', 'Kết tủa vàng nhạt (AgBr)', 'Kết tủa vàng đậm (AgI)', 'Không có hiện tượng'],
     stepByStepHint: [
@@ -1651,8 +1651,8 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Dung dịch KI + hồ tinh bột', 'Dung dịch AgNO₃', 'Dung dịch BaCl₂', 'Đá vôi CaCO₃'],
     correctReagent: 'Dung dịch KI + hồ tinh bột',
     tubes: [
-      { substance: 'Nước Cl₂', correctPhenom: 'Dung dịch chuyển màu xanh tím', visual: { liquid: '#3730A3', precip: null, gas: false, mirror: false, badge: 'Xanh tím (I₂)' } },
-      { substance: 'HCl loãng', correctPhenom: 'Không chuyển màu xanh tím', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không đổi màu' } },
+      { substance: 'Nước Cl₂', correctPhenom: 'Dung dịch chuyển màu xanh tím', visual: { liquid: '#3730A3', initialLiquid: '#ECFCCB', precip: null, gas: false, mirror: false, badge: 'Xanh tím (I₂)' } },
+      { substance: 'HCl loãng', correctPhenom: 'Không chuyển màu xanh tím', visual: { liquid: '#EEF6FB', precip: null, gas: false, mirror: false, badge: 'Không đổi màu' } },
     ],
     phenomPool: ['Dung dịch chuyển màu xanh tím', 'Không chuyển màu xanh tím', 'Tạo kết tủa đỏ gạch', 'Có lớp bạc sáng bóng'],
     stepByStepHint: [
@@ -1667,8 +1667,8 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Dung dịch KI + hồ tinh bột', 'Dung dịch NaCl', 'Dung dịch BaCl₂', 'Nước cất'],
     correctReagent: 'Dung dịch KI + hồ tinh bột',
     tubes: [
-      { substance: 'Nước Br₂', correctPhenom: 'Đẩy I₂ tạo màu xanh tím đặc trưng', visual: { liquid: '#3730A3', precip: null, gas: false, mirror: false, badge: 'Xanh tím (I₂)' } },
-      { substance: 'NaBr', correctPhenom: 'Không có hiện tượng đổi màu', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không hiện tượng' } },
+      { substance: 'Nước Br₂', correctPhenom: 'Đẩy I₂ tạo màu xanh tím đặc trưng', visual: { liquid: '#3730A3', initialLiquid: '#FDBA74', precip: null, gas: false, mirror: false, badge: 'Xanh tím (I₂)' } },
+      { substance: 'NaBr', correctPhenom: 'Không có hiện tượng đổi màu', visual: { liquid: '#EEF6FB', precip: null, gas: false, mirror: false, badge: 'Không hiện tượng' } },
     ],
     phenomPool: ['Đẩy I₂ tạo màu xanh tím đặc trưng', 'Không có hiện tượng đổi màu', 'Sủi bọt khí H₂', 'Tạo kết tủa trắng'],
     stepByStepHint: [
@@ -1699,9 +1699,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Quỳ tím (kèm AgNO₃)', 'Nước cất', 'Dung dịch Na₂SO₄', 'Hồ tinh bột'],
     correctReagent: 'Quỳ tím (kèm AgNO₃)',
     tubes: [
-      { substance: 'HCl', correctPhenom: 'Làm quỳ tím hóa đỏ (và ↓ trắng với AgNO₃)', visual: { liquid: '#FECACA', precip: '#FFFFFF', gas: false, mirror: false, badge: 'Đỏ + ↓ Trắng' } },
-      { substance: 'NaCl', correctPhenom: 'Quỳ không đổi màu, tạo ↓ trắng AgCl với AgNO₃', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng AgCl' } },
-      { substance: 'NaF', correctPhenom: 'Không tạo kết tủa với AgNO₃ (AgF tan)', visual: { liquid: '#E0F2FE', precip: null, gas: false, mirror: false, badge: 'Không ↓' } },
+      { substance: 'HCl', correctPhenom: 'Làm quỳ tím hóa đỏ (và ↓ trắng với AgNO₃)', visual: { kind: 'paper-strip', twoStep: true, liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#DC2626', label: 'Đỏ' }], precip: '#FFFFFF', precipBorder: '#475569', darkBackdrop: true, gas: false, mirror: false, badge: 'Quỳ đỏ + ↓ Trắng AgCl' } },
+      { substance: 'NaCl', correctPhenom: 'Quỳ không đổi màu, tạo ↓ trắng AgCl với AgNO₃', visual: { kind: 'paper-strip', twoStep: true, liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#8B5CF6', label: 'Giữ tím' }], precip: '#FFFFFF', precipBorder: '#475569', darkBackdrop: true, gas: false, mirror: false, badge: 'Quỳ tím + ↓ Trắng AgCl' } },
+      { substance: 'NaF', correctPhenom: 'Không tạo kết tủa với AgNO₃ (AgF tan)', visual: { kind: 'paper-strip', twoStep: true, liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#8B5CF6', label: 'Giữ tím' }], precip: null, gas: false, mirror: false, badge: 'Quỳ tím · Không ↓' } },
     ],
     phenomPool: ['Làm quỳ tím hóa đỏ (và ↓ trắng với AgNO₃)', 'Quỳ không đổi màu, tạo ↓ trắng AgCl với AgNO₃', 'Không tạo kết tủa với AgNO₃ (AgF tan)', 'Tạo kết tủa vàng đậm'],
     stepByStepHint: [
@@ -1717,10 +1717,10 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Dung dịch AgNO₃', 'Nước cất', 'Dung dịch BaCl₂', 'Hồ tinh bột'],
     correctReagent: 'Dung dịch AgNO₃',
     tubes: [
-      { substance: 'NaF', correctPhenom: 'Không hiện tượng (AgF tan hoàn toàn)', visual: { liquid: '#E0F2FE', precip: null, gas: false, mirror: false, badge: 'Không ↓ (AgF tan)' } },
-      { substance: 'NaCl', correctPhenom: 'Kết tủa trắng AgCl', visual: { liquid: '#F8FAFC', precip: '#FFFFFF', gas: false, mirror: false, badge: '↓ Trắng AgCl' } },
-      { substance: 'NaBr', correctPhenom: 'Kết tủa vàng nhạt AgBr', visual: { liquid: '#FEF9C3', precip: '#FEF08A', gas: false, mirror: false, badge: '↓ Vàng nhạt AgBr' } },
-      { substance: 'NaI', correctPhenom: 'Kết tủa vàng đậm AgI', visual: { liquid: '#FEF08A', precip: '#FACC15', gas: false, mirror: false, badge: '↓ Vàng đậm AgI' } },
+      { substance: 'NaF', correctPhenom: 'Không hiện tượng (AgF tan hoàn toàn)', visual: { liquid: '#EEF6FB', precip: null, gas: false, mirror: false, badge: 'Không ↓ (AgF tan)' } },
+      { substance: 'NaCl', correctPhenom: 'Kết tủa trắng AgCl', visual: { liquid: '#EEF6FB', precip: '#FFFFFF', precipBorder: '#475569', darkBackdrop: true, gas: false, mirror: false, badge: '↓ Trắng AgCl' } },
+      { substance: 'NaBr', correctPhenom: 'Kết tủa vàng nhạt AgBr', visual: { liquid: '#EEF6FB', precip: '#FEF08A', precipBorder: '#CA8A04', gas: false, mirror: false, badge: '↓ Vàng nhạt AgBr' } },
+      { substance: 'NaI', correctPhenom: 'Kết tủa vàng đậm AgI', visual: { liquid: '#EEF6FB', precip: '#EAB308', precipBorder: '#A16207', gas: false, mirror: false, badge: '↓ Vàng đậm AgI' } },
     ],
     phenomPool: ['Không hiện tượng (AgF tan hoàn toàn)', 'Kết tủa trắng AgCl', 'Kết tủa vàng nhạt AgBr', 'Kết tủa vàng đậm AgI'],
     stepByStepHint: [
@@ -1735,8 +1735,8 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Giấy quỳ tím ẩm', 'Dung dịch NaNO₃', 'Nước cất', 'Dung dịch KOH'],
     correctReagent: 'Giấy quỳ tím ẩm',
     tubes: [
-      { substance: 'Nước Javel', correctPhenom: 'Quỳ chuyển xanh rồi MẤT MÀU (tẩy trắng)', visual: { liquid: '#F8FAFC', precip: null, gas: false, mirror: false, badge: 'Tẩy mất màu' } },
-      { substance: 'NaCl (aq)', correctPhenom: 'Quỳ tím giữ nguyên màu, không tẩy', visual: { liquid: '#E2E8F0', precip: null, gas: false, mirror: false, badge: 'Không đổi màu' } },
+      { substance: 'Nước Javel', correctPhenom: 'Quỳ chuyển xanh rồi MẤT MÀU (tẩy trắng)', visual: { kind: 'paper-strip', liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#2563EB', label: 'Xanh' }, { color: '#F8FAFC', label: 'Mất màu' }], precip: null, gas: false, mirror: false, badge: 'Xanh → Mất màu' } },
+      { substance: 'NaCl (aq)', correctPhenom: 'Quỳ tím giữ nguyên màu, không tẩy', visual: { kind: 'paper-strip', liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#8B5CF6', label: 'Giữ tím' }], precip: null, gas: false, mirror: false, badge: 'Giữ màu tím' } },
     ],
     phenomPool: ['Quỳ chuyển xanh rồi MẤT MÀU (tẩy trắng)', 'Quỳ tím giữ nguyên màu, không tẩy', 'Kết tủa vàng đậm', 'Sủi bọt khí H₂'],
     stepByStepHint: [
@@ -1751,9 +1751,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Giấy quỳ tím', 'Dung dịch NaCl', 'Dung dịch K₂SO₄', 'Hồ tinh bột'],
     correctReagent: 'Giấy quỳ tím',
     tubes: [
-      { substance: 'HCl', correctPhenom: 'Quỳ hóa đỏ bền (không mất màu)', visual: { liquid: '#FECACA', precip: null, gas: false, mirror: false, badge: 'Đỏ bền' } },
-      { substance: 'NaOH', correctPhenom: 'Quỳ hóa xanh bền', visual: { liquid: '#BFDBFE', precip: null, gas: false, mirror: false, badge: 'Xanh bền' } },
-      { substance: 'Nước Cl₂', correctPhenom: 'Quỳ hóa đỏ rồi NHANH MẤT MÀU (HClO tẩy trắng)', visual: { liquid: '#FEF9C3', precip: null, gas: false, mirror: false, badge: 'Đỏ → Mất màu' } },
+      { substance: 'HCl', correctPhenom: 'Quỳ hóa đỏ bền (không mất màu)', visual: { kind: 'paper-strip', liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#DC2626', label: 'Đỏ bền' }], precip: null, gas: false, mirror: false, badge: 'Đỏ bền' } },
+      { substance: 'NaOH', correctPhenom: 'Quỳ hóa xanh bền', visual: { kind: 'paper-strip', liquid: '#EEF6FB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#2563EB', label: 'Xanh bền' }], precip: null, gas: false, mirror: false, badge: 'Xanh bền' } },
+      { substance: 'Nước Cl₂', correctPhenom: 'Quỳ hóa đỏ rồi NHANH MẤT MÀU (HClO tẩy trắng)', visual: { kind: 'paper-strip', liquid: '#ECFCCB', initialLiquid: '#ECFCCB', paperStages: [{ color: '#8B5CF6', label: 'Tím' }, { color: '#DC2626', label: 'Đỏ' }, { color: '#F8FAFC', label: 'Mất màu' }], precip: null, gas: false, mirror: false, badge: 'Đỏ → Mất màu' } },
     ],
     phenomPool: ['Quỳ hóa đỏ bền (không mất màu)', 'Quỳ hóa xanh bền', 'Quỳ hóa đỏ rồi NHANH MẤT MÀU (HClO tẩy trắng)', 'Tạo ↓ trắng'],
     stepByStepHint: [
@@ -1768,9 +1768,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Dung dịch H₂SO₄ đặc', 'Dung dịch NaNO₃', 'Nước cất', 'Dung dịch KOH'],
     correctReagent: 'Dung dịch H₂SO₄ đặc',
     tubes: [
-      { substance: 'NaCl (rắn)', correctPhenom: 'Khí không màu HCl (làm đỏ quỳ ẩm), không khử S⁺⁶', visual: { liquid: '#F1F5F9', precip: null, gas: true, mirror: false, badge: 'Khí HCl' } },
-      { substance: 'NaBr (rắn)', correctPhenom: 'Khí HBr kèm hơi màu NÂU ĐỎ Br₂ và khí SO₂', visual: { liquid: '#FED7AA', precip: null, gas: true, mirror: false, badge: 'Hơi nâu đỏ Br₂' } },
-      { substance: 'NaI (rắn)', correctPhenom: 'Hơi màu TÍM I₂ (kèm khí H₂S mùi trứng thối / ↓ vàng S)', visual: { liquid: '#DDD6FE', precip: '#FDE047', gas: true, mirror: false, badge: 'Hơi tím I₂ + H₂S' } },
+      { substance: 'NaCl (rắn)', correctPhenom: 'Khí không màu HCl (làm đỏ quỳ ẩm), không khử S⁺⁶', visual: { kind: 'vapor', liquid: '#EEF6FB', vaporColor: '#E2E8F0', vaporLabel: 'Khí HCl không màu', solidBottom: '#FFFFFF', sulfurPrecip: false, precip: null, gas: true, mirror: false, badge: 'Khí HCl không màu' } },
+      { substance: 'NaBr (rắn)', correctPhenom: 'Khí HBr kèm hơi màu NÂU ĐỎ Br₂ và khí SO₂', visual: { kind: 'vapor', liquid: '#FDBA74', vaporColor: '#C2410C', vaporLabel: 'Hơi nâu đỏ Br₂', solidBottom: '#FED7AA', sulfurPrecip: false, precip: null, gas: true, mirror: false, badge: 'Hơi nâu đỏ Br₂' } },
+      { substance: 'NaI (rắn)', correctPhenom: 'Hơi màu TÍM I₂ (kèm khí H₂S mùi trứng thối / ↓ vàng S)', visual: { kind: 'vapor', liquid: '#DDD6FE', vaporColor: '#7E22CE', vaporLabel: 'Hơi tím I₂', solidBottom: '#FDE047', sulfurPrecip: true, precip: '#FDE047', gas: true, mirror: false, badge: 'Hơi tím I₂ + S vàng' } },
     ],
     phenomPool: ['Khí không màu HCl (làm đỏ quỳ ẩm), không khử S⁺⁶', 'Khí HBr kèm hơi màu NÂU ĐỎ Br₂ và khí SO₂', 'Hơi màu TÍM I₂ (kèm khí H₂S mùi trứng thối / ↓ vàng S)', 'Không phản ứng'],
     stepByStepHint: [
@@ -1785,9 +1785,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Nước Cl₂ + Hexane (C₆H₁₄)', 'Dung dịch NaOH', 'Quỳ tím', 'Dung dịch HCl loãng'],
     correctReagent: 'Nước Cl₂ + Hexane (C₆H₁₄)',
     tubes: [
-      { substance: 'NaCl (aq)', correctPhenom: 'Không có phản ứng đẩy halogen (tầng hexane trên giữ nguyên không màu/vàng cực nhạt)', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không phản ứng' } },
-      { substance: 'NaBr (aq)', correctPhenom: 'Tầng hexane phía trên chuyển màu NÂU ĐỎ / VÀNG CAM đậm do Br₂ tan vào dung môi hữu cơ', visual: { liquid: '#FED7AA', precip: null, gas: false, mirror: false, badge: 'Tầng nâu đỏ Br₂' } },
-      { substance: 'NaI (aq)', correctPhenom: 'Tầng hexane phía trên chuyển màu TÍM HỒNG đặc trưng do I₂ sinh ra tan vào hexane', visual: { liquid: '#E9D5FF', precip: null, gas: false, mirror: false, badge: 'Tầng tím I₂' } },
+      { substance: 'NaCl (aq)', correctPhenom: 'Không có phản ứng đẩy halogen (tầng hexane trên giữ nguyên không màu/vàng cực nhạt)', visual: { kind: 'two-layer', liquid: '#EEF6FB', hexaneColor: '#F8FAFC', waterColor: '#EEF6FB', hexaneLabel: 'Hexane: không màu', waterLabel: 'Nước: không màu', precip: null, gas: false, mirror: false, badge: 'Hexane không màu' } },
+      { substance: 'NaBr (aq)', correctPhenom: 'Tầng hexane phía trên chuyển màu NÂU ĐỎ / VÀNG CAM đậm do Br₂ tan vào dung môi hữu cơ', visual: { kind: 'two-layer', liquid: '#EEF6FB', hexaneColor: '#EA580C', waterColor: '#EEF6FB', hexaneLabel: 'Hexane: da cam/nâu đỏ (Br₂)', waterLabel: 'Nước: gần không màu', precip: null, gas: false, mirror: false, badge: 'Hexane nâu đỏ (Br₂)' } },
+      { substance: 'NaI (aq)', correctPhenom: 'Tầng hexane phía trên chuyển màu TÍM HỒNG đặc trưng do I₂ sinh ra tan vào hexane', visual: { kind: 'two-layer', liquid: '#EEF6FB', hexaneColor: '#9333EA', waterColor: '#EEF6FB', hexaneLabel: 'Hexane: tím (I₂)', waterLabel: 'Nước: gần không màu', precip: null, gas: false, mirror: false, badge: 'Hexane tím (I₂)' } },
     ],
     phenomPool: [
       'Không có phản ứng đẩy halogen (tầng hexane trên giữ nguyên không màu/vàng cực nhạt)',
@@ -1807,9 +1807,9 @@ const RAW_DATA_GRADE_10 = [
     reagents: ['Mẩu giấy màu / Giấy thử đặc trưng', 'Dung dịch BaCl₂', 'Kim loại Cu dư', 'Dung dịch NaNO₃'],
     correctReagent: 'Mẩu giấy màu / Giấy thử đặc trưng',
     tubes: [
-      { substance: 'Cl₂ qua H₂SO₄ đặc (khô) + Giấy khô', correctPhenom: 'Giấy màu khô KHÔNG mất màu (không có H₂O để tạo acid HClO tẩy trắng)', visual: { liquid: '#FEF08A', precip: null, gas: false, mirror: false, badge: 'Giữ nguyên màu' } },
-      { substance: 'Khí Cl₂ + Bông tẩm ẩm (giấy quỳ ẩm)', correctPhenom: 'Giấy quỳ ẩm hóa ĐỎ rồi MẤT MÀU TRẮNG ngay do HCl và HClO', visual: { liquid: '#F8FAFC', precip: null, gas: true, mirror: false, badge: 'Đỏ → Mất màu trắng' } },
-      { substance: 'Khí Cl₂ + Giấy tẩm KI–hồ tinh bột', correctPhenom: 'Giấy chuyển ngay sang màu XANH TÍM đặc trưng do I₂ giải phóng gặp tinh bột', visual: { liquid: '#C7D2FE', precip: '#3730A3', gas: false, mirror: false, badge: 'Hóa xanh tím' } },
+      { substance: 'Cl₂ qua H₂SO₄ đặc (khô) + Giấy khô', correctPhenom: 'Giấy màu khô KHÔNG mất màu (không có H₂O để tạo acid HClO tẩy trắng)', visual: { kind: 'gas-jar', jarGasColor: '#D9F99D', paperStages: [{ color: '#F43F5E', label: 'Giấy màu khô' }, { color: '#F43F5E', label: 'Không đổi màu' }], liquid: '#D9F99D', precip: null, gas: false, mirror: false, badge: 'Giữ nguyên màu' } },
+      { substance: 'Khí Cl₂ + Bông tẩm ẩm (giấy quỳ ẩm)', correctPhenom: 'Giấy quỳ ẩm hóa ĐỎ rồi MẤT MÀU TRẮNG ngay do HCl và HClO', visual: { kind: 'gas-jar', jarGasColor: '#D9F99D', paperStages: [{ color: '#8B5CF6', label: 'Quỳ ẩm' }, { color: '#DC2626', label: 'Hóa đỏ' }, { color: '#F8FAFC', label: 'Mất màu' }], liquid: '#D9F99D', precip: null, gas: true, mirror: false, badge: 'Đỏ → Mất màu trắng' } },
+      { substance: 'Khí Cl₂ + Giấy tẩm KI–hồ tinh bột', correctPhenom: 'Giấy chuyển ngay sang màu XANH TÍM đặc trưng do I₂ giải phóng gặp tinh bột', visual: { kind: 'gas-jar', jarGasColor: '#D9F99D', paperStages: [{ color: '#F8FAFC', label: 'Giấy KI + HTB' }, { color: '#312E81', label: 'Xanh tím (I₂)' }], liquid: '#D9F99D', precip: '#3730A3', gas: false, mirror: false, badge: 'Hóa xanh tím' } },
     ],
     phenomPool: [
       'Giấy màu khô KHÔNG mất màu (không có H₂O để tạo acid HClO tẩy trắng)',

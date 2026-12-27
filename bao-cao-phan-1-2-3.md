@@ -28,25 +28,15 @@
 
 ---
 
-## Phần 3: Lab Nhận biết (Lớp 10, Chương 7 Halogen)
-### Kế hoạch ngắn
-1. **3.1 & 3.2 Kiểu hình ống nghiệm mới & bảng màu chuẩn lớp 10 (`src/data/grade10.js` trường `visual` + `src/components/games/LabGame.jsx`)**:
-   - Tạo bảng màu hiện tượng dùng chung lớp 10 (`COLORLESS_LIQUID`, `AGCL_WHITE` trên nền sẫm + viền rõ, `AGBR_PALE_YELLOW`, `AGI_DEEP_YELLOW` đồng nhất).
-   - Bổ sung kiểu hình `visual.kind`:
-     - `two-layer` cho `lab_10_11` (lớp hexane trên / lớp nước dưới gần như không màu, ranh giới & nhãn rõ).
-     - `paper-strip` cho `lab_10_6`, `lab_10_8`, `lab_10_9` (giấy quỳ đổi màu theo giai đoạn, giữ màu thật dung dịch, nút `"Xem lại"`, hỗ trợ `prefers-reduced-motion` hiện các giai đoạn cạnh nhau; `lab_10_6` vẽ 2 bước quỳ tím rồi `AgNO₃`).
-     - `gas-jar` cho `lab_10_12` (bình khí `Cl₂` vàng lục treo mẩu giấy).
-     - `vapor` cho `lab_10_10` (hơi màu phía trên hỗn hợp + giữ chất rắn vàng S).
-   - Giữ nguyên hiển thị cho thí nghiệm khối lớp khác.
-2. **3.3 Chế độ `"Lọ mất nhãn"` + thẻ bấm chọn hiện tượng (`LabGame.jsx`)**:
-   - Thêm nút chuyển `"Học hiện tượng"` (mặc định) / `"Lọ mất nhãn"` (trừ `lab_10_12`).
-   - Trong `"Lọ mất nhãn"`: nhãn X, Y, Z(, T) xáo ngẫu nhiên cố định trong câu, 0 lộ tên chất trong DOM/title/aria-label trước khi kiểm tra; bấm `"Nhỏ thuốc thử"` mới hiện hiện tượng (sai thuốc thử báo `"Thuốc thử này chưa phân biệt được các ống, thử chất khác"`); học sinh gán tên chất từng ống rồi bấm `"Kiểm tra"`.
-   - Thay ô `<select>` chọn hiện tượng bị cắt chữ bằng thẻ bấm chọn hiện đủ chữ.
-3. **3.4 & 3.5 Trạm 1 & Trạm 2 (`HalogenInteractiveLabPanel.jsx` + `hk2Ch7HalogenData.js`)**:
-   - Trạm 1 khi thêm hexane: tách 2 bước thêm hexane → `"Lắc và để yên"` để `Br₂`/`I₂` chiết lên lớp hexane đậm, lớp nước phía dưới nhạt gần như không màu.
-   - Trạm 2: ẩn số oxi hóa của S (`?`) và tên muối trên thang khử trước khi chạy từng muối; chạy đủ 4 muối hiện tổng kết tính khử tăng dần `F⁻ → I⁻`; `NaF` vẽ cốc nhựa ghi `"HF ăn mòn thủy tinh"`.
-4. **3.6 & 3.7 Số liệu H–X chung, biểu đồ t° sôi HX & tối ưu mobile 390px (`hk2Ch7HalogenData.js`, `HalogenTheoryFourStep.jsx`, `HalogenGuidedAndTrapsPanel.jsx`, `HalogenInteractiveLabPanel.jsx`)**:
-   - Dùng 1 hằng số chung `HX_BOND_ENERGIES = { HF: 565, HCl: 432, HBr: 366, HI: 297 }` ở lý thuyết, hình vẽ, Trạm 3 (không sửa câu hỏi/đáp án/lời giải, chỉ liệt kê id lệch số vào báo cáo).
-   - Sửa chồng chữ biểu đồ t° sôi HX và ghi `"HF cao bất thường vì có liên kết hydrogen"`.
-   - Tối ưu mobile `390px` (chữ ≥13px) cho sơ đồ điều chế `Cl₂`, hình vi mô Trạm 3 và hình tách lớp hexane.
-5. **3.8 Nghiệm thu**: viết test tự động Phần 3, chạy build & test qua, commit Phần 3.
+## Phần 3: Lab Nhận biết (Lớp 10, Chương 7 Halogen) — ĐÃ HOÀN THÀNH
+- **3.1 & 3.2 Kiểu hình ống nghiệm mới & bảng màu chuẩn lớp 10**:
+  - Cập nhật duy nhất trường `visual` của `lab_10_1`–`lab_10_12` trong `src/data/grade10.js` (không đổi câu hỏi/đáp án/lời giải) và bổ sung 4 kiểu vẽ mới trong `src/components/games/LabGame.jsx`: `two-layer` (`lab_10_11`), `paper-strip` (`lab_10_6` 2 bước quỳ tím → `AgNO₃`, `lab_10_8`, `lab_10_9`, có nút `"Xem lại"` và hỗ trợ `prefers-reduced-motion`), `gas-jar` (`lab_10_12`), `vapor` (`lab_10_10`).
+  - Thống nhất bảng màu lớp 10: dung dịch không màu `#EEF6FB`, `AgCl` trắng có nền tương phản sẫm + viền `#475569`, `AgBr` vàng nhạt `#FEF08A`, `AgI` vàng đậm `#EAB308`, luôn kèm chữ mô tả. Thí nghiệm các khối lớp khác giữ nguyên ống nghiệm cổ điển.
+- **3.3 Chế độ `"Lọ mất nhãn"` + thẻ bấm chọn hiện tượng**:
+  - Thêm nút chuyển `"Học hiện tượng"` (mặc định) / `"Lọ mất nhãn"` cho các bài nhận biết lớp 10 (trừ `lab_10_12`). Trong `"Lọ mất nhãn"`: xáo ngẫu nhiên `X, Y, Z(, T)` giữ cố định trong lúc làm, 0 lộ tên chất trong DOM/title/aria-label phần ống nghiệm trước khi bấm `"Kiểm tra"`; nhỏ sai thuốc thử báo `"Thuốc thử này chưa phân biệt được các ống, thử chất khác"`.
+  - Thay ô `<select>` hiện tượng bị cắt chữ bằng thẻ bấm chọn hiện đủ chữ, giữ nguyên cách chấm.
+- **3.4 Trạm 1 (Hexane 2 bước)**: Tách 2 bước thêm lớp Hexane → bấm `"Lắc và để yên"` (`ch7-st1-shake-hexane`) để `Br₂`/`I₂` chiết lên lớp hexane trên, lớp nước dưới nhạt gần như không màu (`#EEF6FB`).
+- **3.5 Trạm 2 (`NaX + H₂SO₄ đặc`)**: Ẩn nhãn số oxi hóa của S (`S: ?`) và tên muối trên thang khử trước khi chạy từng muối; chạy đủ 4 muối hiện tổng kết tính khử tăng dần từ `F⁻` đến `I⁻`; `NaF` vẽ cốc nhựa ghi `"HF ăn mòn thủy tinh"`.
+- **3.6 Số liệu H–X & biểu đồ t° sôi HX**: Dùng chung 1 hằng số `HX_BOND_ENERGIES = { HF: 565, HCl: 432, HBr: 366, HI: 297 }` ở lý thuyết (`HalogenTheoryFourStep.jsx`) và Trạm 3 (`HalogenInteractiveLabPanel.jsx`, `hk2Ch7HalogenData.js`). Dời nhãn biểu đồ t° sôi HX hết chồng chữ & ghi `"HF cao bất thường vì có liên kết hydrogen"`.
+- **3.7 Điện thoại 390px**: Bố cục dọc / đánh số `(1)–(4)` kèm chú thích HTML cho sơ đồ điều chế `Cl₂`, hình vi mô Trạm 3 và hình tách lớp hexane để chữ hiển thị ≥13px ở `390px`.
+- **3.8 Nghiệm thu**: `part3HalogenLab.test.jsx` (8/8), `hk2Ch7.test.js` (7/7), `npm run build` (`14.31s`), toàn bộ Vitest `47/49` file (`310/313` test, chỉ còn đúng 3 test lỗi nền do `FEATURES.scoring = false`).

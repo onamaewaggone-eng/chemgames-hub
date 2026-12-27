@@ -156,7 +156,7 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
   it('Trạm 3: đúng dãy HF < HCl < HBr < HI, thông số d(H–X) & E_b(H–X) ngược chiều và bẫy SiO₂ + oxoacid', () => {
     expect(HX_BOND_ACID_SERIES.map((m) => m.formula)).toEqual(['HF', 'HCl', 'HBr', 'HI']);
     expect(HX_BOND_ACID_SERIES.map((m) => m.bondLengthPm)).toEqual([92, 127, 141, 161]);
-    expect(HX_BOND_ACID_SERIES.map((m) => m.bondEnergyKj)).toEqual([565, 431, 366, 297]);
+    expect(HX_BOND_ACID_SERIES.map((m) => m.bondEnergyKj)).toEqual([565, 432, 366, 297]);
     expect(HX_BOND_ACID_SERIES.map((m) => m.acidRank)).toEqual([1, 2, 3, 4]);
 
     const glassTrap = HX_CLASSIC_TRAPS.find((t) => t.id === 'hf_glass_etch');
