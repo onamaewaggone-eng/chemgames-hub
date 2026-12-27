@@ -4,7 +4,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import IRSpectrumLabPanel from './IRSpectrumLabPanel';
-import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed } from '../../utils/helpers';
 
 /* ---------- GAME 16: ĐỌC PHỔ IR (LƯỠI – KIẾM – RĂNG) & PHỔ IR – MS ---------- */
 export default function IRGame({
@@ -48,6 +48,10 @@ export default function IRGame({
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const spec = filteredItems[safeIdx];
+  const shuffledOptions = useMemo(
+    () => (spec ? getShuffledOptionsBySeed(spec.options, spec.id, spec.options?.indexOf(spec.name)) : []),
+    [spec],
+  );
 
   const wnToX = (wn) => 50 + ((4000 - wn) / 3600) * 620;
   const tToY = (t) => 25 + ((100 - t) / 100) * 210;
@@ -218,7 +222,8 @@ export default function IRGame({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {spec.options.map(opt => {
+        {shuffledOptions.map((optObj) => {
+          const opt = optObj.text;
           const isP = picked === opt, isR = opt === spec.name;
           let cls = 'bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
           if (picked) cls = isR ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : isP ? 'bg-red-50 border-red-400 text-red-900' : 'bg-white border-slate-200 text-slate-400';

@@ -3,7 +3,7 @@ import {
   Flame, Sparkles, Layers, Info, Zap, Check, CheckCircle2,
   AlertTriangle, ArrowRight, RotateCcw, HelpCircle, Lightbulb, Eye, BookOpen,
 } from '../Icons';
-import { playSound, renderHintSteps } from '../../utils/helpers';
+import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
 import { SearchableQuestionSelect } from '../SharedUI';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import { PentaneVsNeopentaneSvg } from './IntermolecularTheorySvgs';
@@ -72,6 +72,11 @@ export default function BondComparisonPanel({
   );
   const safeQIdx = Math.min(qIdx, Math.max(0, filteredQuestions.length - 1));
   const currentQ = filteredQuestions[safeQIdx];
+  const shuffledMcqOptions = useMemo(
+    () => (currentQ?.type === 'mcq' ? getShuffledOptionsBySeed(currentQ.options, currentQ.id, currentQ.ans ?? 0) : []),
+    [currentQ],
+  );
+  const correctMcqDisplayIdx = shuffledMcqOptions.findIndex((o) => o.isCorrect);
   const activeLevelMeta = PRACTICE_LEVELS.find(l => l.id === levelFilter) || PRACTICE_LEVELS[0];
 
   const bpToY = (val) => {
@@ -166,7 +171,7 @@ export default function BondComparisonPanel({
         setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn 1 đáp án trước khi kiểm tra!' });
         return;
       }
-      isCorrect = mcqChoice === currentQ.ans;
+      isCorrect = Boolean(shuffledMcqOptions[mcqChoice]?.isCorrect);
     }
 
     setShowProof(true);
@@ -1640,10 +1645,10 @@ export default function BondComparisonPanel({
             {/* DẠNG TRẮC NGHIỆM */}
             {currentQ.type === 'mcq' && (
               <div className="grid grid-cols-1 gap-2.5">
-                {currentQ.options.map((opt, idx) => {
+                {shuffledMcqOptions.map((opt, idx) => {
                   const isSel = mcqChoice === idx;
                   const isSubmittedFinal = Boolean(feedback && !feedback.incomplete);
-                  const isRightOpt = idx === currentQ.ans;
+                  const isRightOpt = opt.isCorrect;
                   const letter = ['A', 'B', 'C', 'D'][idx];
                   let optCls = isSel
                     ? 'bg-orange-50 border-[#E84A27] text-[#1B263B]'
@@ -1671,7 +1676,7 @@ export default function BondComparisonPanel({
                       <span className={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${badgeCls}`}>
                         {letter}
                       </span>
-                      <span className="text-sm font-semibold leading-relaxed pt-0.5 flex-1">{opt}</span>
+                      <span className="text-sm font-semibold leading-relaxed pt-0.5 flex-1">{opt.text}</span>
                     </button>
                   );
                 })}
@@ -1775,7 +1780,7 @@ export default function BondComparisonPanel({
                           ? `${String(currentQ.answer).replace('.', ',')}${currentQ.unit ? ` ${currentQ.unit}` : ''}`
                           : currentQ.type === 'true_false'
                             ? (currentQ.statements || []).map((st) => `${st.id.toUpperCase()}: ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' · ')
-                            : `${['A', 'B', 'C', 'D'][currentQ.ans]}. ${currentQ.options[currentQ.ans]}`}
+                            : `${['A', 'B', 'C', 'D'][correctMcqDisplayIdx >= 0 ? correctMcqDisplayIdx : currentQ.ans]}. ${shuffledMcqOptions[correctMcqDisplayIdx]?.text ?? currentQ.options[currentQ.ans]}`}
                     </span>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">

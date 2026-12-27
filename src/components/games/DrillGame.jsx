@@ -3,7 +3,7 @@ import { ArrowRight, Check, RotateCcw } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
-import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed } from '../../utils/helpers';
 
 /**
  * Phân tích lựa chọn sai ở câu hỏi trắc nghiệm nhanh DrillGame để chỉ rõ bẫy kiến thức KNTT 2018.
@@ -70,10 +70,15 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     setIncompleteNotice(null);
   }, [filterKey]);
 
-  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
-
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const shuffledOptions = useMemo(
+    () => (item ? getShuffledOptionsBySeed(item.options, item.id, item.ans ?? 0) : []),
+    [item],
+  );
+  const correctDisplayIdx = shuffledOptions.findIndex((opt) => opt.isCorrect);
+
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const jump = (i) => {
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
@@ -99,7 +104,8 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     }
     setIncompleteNotice(null);
     setSubmitted(true);
-    if (picked === item.ans) {
+    const chosen = shuffledOptions[picked];
+    if (chosen?.isCorrect) {
       playSound('correct', soundEnabled);
       if (!scoredIds.has(item.id)) {
         setScoredIds(prev => new Set(prev).add(item.id));
@@ -108,7 +114,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
       }
     } else {
       playSound('wrong', soundEnabled);
-      const misconception = detectDrillMisconception(item, picked);
+      const misconception = detectDrillMisconception(item, chosen?.origIdx);
       onScore(0, false, { id: item.id, topic: item.topic || item.title, title: item.title, misconception });
     }
   };
@@ -155,10 +161,10 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         <h3 className="text-lg sm:text-xl font-extrabold text-[#1B263B] leading-snug">{item.q}</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {item.options.map((opt, i) => {
+          {shuffledOptions.map((opt, i) => {
             const letter = ['A', 'B', 'C', 'D'][i];
             const isPicked = picked === i;
-            const isRight = i === item.ans;
+            const isRight = opt.isCorrect;
             let cls = isPicked
               ? 'bg-[#1B263B] border-[#1B263B] text-white'
               : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
@@ -187,7 +193,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                     ? 'bg-white text-[#1B263B]'
                     : 'bg-[#1B263B] text-white'
                 }`}>{letter}</span>
-                <span className="text-sm sm:text-base leading-snug">{opt}</span>
+                <span className="text-sm sm:text-base leading-snug">{opt.text}</span>
               </button>
             );
           })}
@@ -228,20 +234,25 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           </div>
         )}
 
-        {submitted && picked !== null && (
+        {submitted && picked !== null && (() => {
+          const pickedOpt = shuffledOptions[picked];
+          const isPickedCorrect = Boolean(pickedOpt?.isCorrect);
+          const pickedMisconception = !isPickedCorrect ? detectDrillMisconception(item, pickedOpt?.origIdx) : null;
+          const correctLetter = ['A', 'B', 'C', 'D'][correctDisplayIdx >= 0 ? correctDisplayIdx : item.ans];
+          return (
           <div
             data-testid="drill-feedback"
             className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-              picked === item.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-red-50 border-red-200 text-red-950'
+              isPickedCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-red-50 border-red-200 text-red-950'
             }`}
           >
             <div className="text-sm space-y-1">
               <div className="font-extrabold">
-                {picked === item.ans ? '✓ Đúng — Chính xác! (+15 điểm)' : `✗ Sai — Đáp án đúng là ${['A', 'B', 'C', 'D'][item.ans]}.`}
+                {isPickedCorrect ? '✓ Đúng — Chính xác! (+15 điểm)' : `✗ Sai — Đáp án đúng là ${correctLetter}.`}
               </div>
-              {picked !== item.ans && detectDrillMisconception(item, picked) && (
+              {pickedMisconception && (
                 <div className="bg-white/80 border border-red-200 text-red-900 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed my-1">
-                  {detectDrillMisconception(item, picked)}
+                  {pickedMisconception}
                 </div>
               )}
               <div><b>Giải thích bản chất:</b> {item.coreExplanation}</div>
@@ -254,7 +265,8 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
               Câu tiếp theo <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        )}
+          );
+        })()}
           </div>
         </>
       )}

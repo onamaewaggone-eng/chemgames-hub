@@ -11,7 +11,7 @@ import {
 import { DATA_HALOGEN_PRACTICE, HALOGEN_PRACTICE_MODES } from '../../data/halogenPracticeData';
 import { DIFFICULTY_BUCKETS } from '../CurriculumFilterBar';
 import { SearchableQuestionSelect } from '../SharedUI';
-import { playSound, renderHintSteps } from '../../utils/helpers';
+import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
 
 function parseNum(raw) {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
@@ -90,6 +90,11 @@ export default function HalogenPracticePanel({
 
   const safeIdx = Math.min(idx, Math.max(0, list.length - 1));
   const q = list[safeIdx];
+  const shuffledOptions = useMemo(
+    () => (q?.mode === 'choice' ? getShuffledOptionsBySeed(q.options, q.id, q.ans ?? 0) : []),
+    [q],
+  );
+  const correctDisplayIdx = shuffledOptions.findIndex((o) => o.isCorrect);
 
   const resetLocal = () => {
     setMcqChoice(null);
@@ -116,7 +121,7 @@ export default function HalogenPracticePanel({
         setFeedback({ ok: false, incomplete: true, msg: 'Vui lòng chọn 1 đáp án trước khi nộp bài.' });
         return;
       }
-      ok = mcqChoice === q.ans;
+      ok = Boolean(shuffledOptions[mcqChoice]?.isCorrect);
     } else if (q.mode === 'true_false') {
       const stmts = q.statements || [];
       if (stmts.some((st) => typeof tfChoices[st.id] !== 'boolean')) {
@@ -293,10 +298,10 @@ export default function HalogenPracticePanel({
         {/* Trắc nghiệm */}
         {q.mode === 'choice' && (
           <div className="grid grid-cols-1 gap-2.5">
-            {q.options.map((opt, i) => {
+            {shuffledOptions.map((opt, i) => {
               const isSel = mcqChoice === i;
               const isSubmitted = Boolean(feedback && !feedback.incomplete);
-              const isRight = i === q.ans;
+              const isRight = opt.isCorrect;
               const letter = ['A', 'B', 'C', 'D'][i];
               let cls = isSel
                 ? 'bg-orange-50 border-[#E84A27] text-[#1B263B]'
@@ -328,7 +333,7 @@ export default function HalogenPracticePanel({
                   <span className={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${badge}`}>
                     {letter}
                   </span>
-                  <span className="text-sm font-semibold leading-relaxed pt-0.5 flex-1">{opt}</span>
+                  <span className="text-sm font-semibold leading-relaxed pt-0.5 flex-1">{opt.text}</span>
                 </button>
               );
             })}
@@ -475,7 +480,7 @@ export default function HalogenPracticePanel({
               ĐÁP ÁN CHUẨN:{' '}
               <span className="text-[#1B263B]">
                 {q.mode === 'choice'
-                  ? `${['A', 'B', 'C', 'D'][q.ans]}. ${q.options[q.ans]}`
+                  ? `${['A', 'B', 'C', 'D'][correctDisplayIdx >= 0 ? correctDisplayIdx : q.ans]}. ${shuffledOptions[correctDisplayIdx]?.text ?? q.options[q.ans]}`
                   : q.mode === 'short_answer'
                     ? `${String(q.answer).replace('.', ',')}${q.unit ? ` ${q.unit}` : ''}`
                     : (q.statements || []).map((st) => `${st.id.toUpperCase()}: ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' · ')}

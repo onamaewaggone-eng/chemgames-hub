@@ -1129,6 +1129,12 @@ function AppShell({
     ],
   );
 
+  const worksheetItems = useMemo(() => {
+    if (activeGame === 'home') return [];
+    if (Array.isArray(liveWorksheetItems)) return liveWorksheetItems;
+    return filteredByGame[activeGame] || [];
+  }, [activeGame, liveWorksheetItems, filteredByGame]);
+
   if (accessState.isLocked) {
     return (
       <AccessGate
@@ -1302,12 +1308,6 @@ function AppShell({
       </div>
     </div>
   );
-
-  const worksheetItems = useMemo(() => {
-    if (activeGame === 'home') return [];
-    if (Array.isArray(liveWorksheetItems)) return liveWorksheetItems;
-    return filteredByGame[activeGame] || [];
-  }, [activeGame, liveWorksheetItems, filteredByGame]);
 
   return (
     <>

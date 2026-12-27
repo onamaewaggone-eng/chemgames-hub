@@ -158,4 +158,27 @@ export function renderHintSteps(steps) {
   );
 }
 
+/**
+ * Xáo trộn xác định mảng phương án dựa trên seedKey (như item.id),
+ * giữ nguyên mảng gốc và ổn định thứ tự trong suốt quá trình làm bài / sau khi nộp.
+ */
+export function getShuffledOptionsBySeed(options, seedKey, correctIdx = 0) {
+  const list = (options || []).map((text, origIdx) => ({
+    text,
+    origIdx,
+    isCorrect: origIdx === (correctIdx ?? 0),
+  }));
+  const seed = String(seedKey || '');
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  for (let i = list.length - 1; i > 0; i--) {
+    hash = (hash * 1664525 + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
 // Thanh điều khiển Chế độ Giáo viên (Teacher Mode) dùng chung cho cả 8 game

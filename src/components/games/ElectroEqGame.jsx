@@ -3,7 +3,7 @@ import { Check, ArrowRight, Eye } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
-import { playSound, useGameTimer } from '../../utils/helpers';
+import { playSound, useGameTimer, getShuffledOptionsBySeed } from '../../utils/helpers';
 
 /**
  * Phát hiện lỗi sai nhận thức (misconceptions) theo từng chế độ trong ElectroEqGame:
@@ -129,10 +129,24 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
   useEffect(() => { setIdx(0); resetLocal(); }, [filterKey]);
 
-  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
-
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+
+  const shuffledLists = useMemo(() => {
+    if (!item) return {};
+    return {
+      q1Options: item.q1Options ? getShuffledOptionsBySeed(item.q1Options, `${item.id}_q1`, item.q1Ans ?? 0) : [],
+      q2Options: item.q2Options ? getShuffledOptionsBySeed(item.q2Options, `${item.id}_q2`, item.q2Ans ?? 0) : [],
+      ePinOptions: item.ePinOptions ? getShuffledOptionsBySeed(item.ePinOptions, `${item.id}_epin`, item.ePinOptions.indexOf(item.correctEPin)) : [],
+      cathodeOptions: item.cathodeOptions ? getShuffledOptionsBySeed(item.cathodeOptions, `${item.id}_cat`, item.cathodeOptions.indexOf(item.correctCathode)) : [],
+      anodeOptions: item.anodeOptions ? getShuffledOptionsBySeed(item.anodeOptions, `${item.id}_an`, item.anodeOptions.indexOf(item.correctAnode)) : [],
+      centralOptions: item.centralOptions ? getShuffledOptionsBySeed(item.centralOptions, `${item.id}_cen`, item.centralOptions.indexOf(item.correctCentral)) : [],
+      ligandOptions: item.ligandOptions ? getShuffledOptionsBySeed(item.ligandOptions, `${item.id}_lig`, item.ligandOptions.indexOf(item.correctLigand)) : [],
+      geomOptions: item.geomOptions ? getShuffledOptionsBySeed(item.geomOptions, `${item.id}_geom`, item.geomOptions.indexOf(item.correctGeom)) : [],
+    };
+  }, [item]);
+
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const jump = (i) => {
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
@@ -326,16 +340,16 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div>
               <div className="text-xs font-extrabold text-slate-600 mb-2">1. {item.q1Label}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {item.q1Options.map((o, i) => (
-                  <button key={i} onClick={() => { setAbQ1(i); setFeedback(null); }} className={`p-3 rounded-xl border-2 text-xs sm:text-sm font-bold text-left cursor-pointer ${abQ1 === i ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{o}</button>
+                {shuffledLists.q1Options.map((opt) => (
+                  <button key={opt.origIdx} onClick={() => { setAbQ1(opt.origIdx); setFeedback(null); }} className={`p-3 rounded-xl border-2 text-xs sm:text-sm font-bold text-left cursor-pointer ${abQ1 === opt.origIdx ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{opt.text}</button>
                 ))}
               </div>
             </div>
             <div>
               <div className="text-xs font-extrabold text-slate-600 mb-2">2. {item.q2Label}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {item.q2Options.map((o, i) => (
-                  <button key={i} onClick={() => { setAbQ2(i); setFeedback(null); }} className={`p-3 rounded-xl border-2 text-xs sm:text-sm font-bold text-left cursor-pointer ${abQ2 === i ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{o}</button>
+                {shuffledLists.q2Options.map((opt) => (
+                  <button key={opt.origIdx} onClick={() => { setAbQ2(opt.origIdx); setFeedback(null); }} className={`p-3 rounded-xl border-2 text-xs sm:text-sm font-bold text-left cursor-pointer ${abQ2 === opt.origIdx ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{opt.text}</button>
                 ))}
               </div>
             </div>
@@ -408,7 +422,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold text-slate-600">4. Sức điện động chuẩn E°pin:</div>
               <div className="grid grid-cols-2 gap-1.5">
-                {item.ePinOptions.map(ev => (
+                {shuffledLists.ePinOptions.map(({ text: ev }) => (
                   <button key={ev} onClick={() => { setGalEPin(ev); setFeedback(null); }} className={`py-2 rounded-xl border-2 font-extrabold text-xs cursor-pointer ${galEPin === ev ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{ev}</button>
                 ))}
               </div>
@@ -429,7 +443,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="bg-blue-50/70 border-2 border-blue-200 rounded-2xl p-4 space-y-2.5">
               <div className="text-xs font-black uppercase text-blue-900">Cực âm — Cathode (-) (Quá trình khử)</div>
               <div className="space-y-2">
-                {item.cathodeOptions.map(opt => (
+                {shuffledLists.cathodeOptions.map(({ text: opt }) => (
                   <button key={opt} onClick={() => { setElCat(opt); setFeedback(null); }} className={`w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold cursor-pointer ${elCat === opt ? 'bg-blue-700 text-white border-blue-700' : 'bg-white border-blue-200 text-slate-800'}`}>{opt}</button>
                 ))}
               </div>
@@ -437,7 +451,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="bg-red-50/70 border-2 border-red-200 rounded-2xl p-4 space-y-2.5">
               <div className="text-xs font-black uppercase text-red-900">Cực dương — Anode (+) (Quá trình oxi hóa)</div>
               <div className="space-y-2">
-                {item.anodeOptions.map(opt => (
+                {shuffledLists.anodeOptions.map(({ text: opt }) => (
                   <button key={opt} onClick={() => { setElAn(opt); setFeedback(null); }} className={`w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold cursor-pointer ${elAn === opt ? 'bg-red-600 text-white border-red-600' : 'bg-white border-red-200 text-slate-800'}`}>{opt}</button>
                 ))}
               </div>
@@ -521,7 +535,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               <div>
                 <div className="text-xs font-extrabold text-slate-500 uppercase mb-1.5">1. Nguyên tử trung tâm</div>
                 <div className="flex flex-wrap gap-2">
-                  {item.centralOptions.map(o => (
+                  {shuffledLists.centralOptions.map(({ text: o }) => (
                     <button key={o} onClick={() => { setCxCentral(o); setFeedback(null); }} className={`px-4 py-2 rounded-xl border-2 text-sm font-extrabold cursor-pointer ${cxCentral === o ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>{o}</button>
                   ))}
                 </div>
@@ -529,7 +543,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               <div>
                 <div className="text-xs font-extrabold text-slate-500 uppercase mb-1.5">2. Phối tử (Ligand)</div>
                 <div className="flex flex-wrap gap-2">
-                  {item.ligandOptions.map(o => (
+                  {shuffledLists.ligandOptions.map(({ text: o }) => (
                     <button key={o} onClick={() => { setCxLigand(o); setFeedback(null); }} className={`px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold cursor-pointer ${cxLigand === o ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>{o}</button>
                   ))}
                 </div>
@@ -537,7 +551,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               <div>
                 <div className="text-xs font-extrabold text-slate-500 uppercase mb-1.5">3. Dạng hình học phức chất</div>
                 <div className="flex flex-wrap gap-2">
-                  {item.geomOptions.map(o => (
+                  {shuffledLists.geomOptions.map(({ text: o }) => (
                     <button key={o} onClick={() => { setCxGeom(o); setFeedback(null); }} className={`px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold cursor-pointer ${cxGeom === o ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>{o}</button>
                   ))}
                 </div>
