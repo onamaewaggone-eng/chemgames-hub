@@ -3,9 +3,12 @@ import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu as MenuIcon, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
   Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool, Zap, FlaskConical, Layers,
-  Hand, Box, Link2, Pin, CheckCircle2,
+  Hand, Box, Link2, Pin, CheckCircle2, KeyRound,
 } from './components/Icons';
 import { Button, Chip, Card, Menu } from './components/shared/UiKit';
+import ModalShell from './components/shared/ModalShell';
+import { RoomCodeGeneratorPanel } from './components/SharedUI';
+import { FEATURES } from './config/features';
 import {
   ALL_DATA,
   CURRICULUM_TREE,
@@ -277,6 +280,8 @@ function AppShell({
   const [externalChem3DState, setExternalChem3DState] = useState(null);
   const [syncedStepReveal, setSyncedStepReveal] = useState(null);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [roomModalOpen, setRoomModalOpen] = useState(false);
+  const [question3DModel, setQuestion3DModel] = useState(null);
 
   // Chế độ Thử thách Tốc độ (60s / 90s)
   const [speedrun, setSpeedrun] = useState({
@@ -343,6 +348,10 @@ function AppShell({
     accessState.isScopedStudent || accessState.isGuestPreview || accessState.isRoomStudent
       ? false
       : teacherMode;
+
+  const isStudentView = Boolean(
+    (accessState.isRoomStudent || accessState.isScopedStudent) && !effectiveTeacherMode,
+  );
 
   // Khóa cứng học sinh ở đúng game & lớp được giao (chặn sửa state & chặn nút Back)
   useEffect(() => {
@@ -582,36 +591,43 @@ function AppShell({
           chapterId: matched?.chapterId || '',
           chapterLabel: resolvedChapterLabel,
           comboCount: nextComboCount,
+          enableScoring: FEATURES.scoring,
         });
         return saveStudentProgress(next);
       });
 
-      setSpeedrun(prev => {
-        if (prev.phase !== 'running') return prev;
-        const nowMs = Date.now();
-        const elapsedSinceLastSec = prev.lastAnswerMs > 0 ? (nowMs - prev.lastAnswerMs) / 1000 : 2;
-        const nextSpeedrunCombo = safeOk ? prev.combo + 1 : 0;
-        const earnedPts = calcSpeedrunQuestionPoints({
-          isCorrect: safeOk,
-          nextStreak: nextSpeedrunCombo,
-          elapsedSinceLastSec,
+      if (FEATURES.scoring) {
+        setSpeedrun(prev => {
+          if (prev.phase !== 'running') return prev;
+          const nowMs = Date.now();
+          const elapsedSinceLastSec = prev.lastAnswerMs > 0 ? (nowMs - prev.lastAnswerMs) / 1000 : 2;
+          const nextSpeedrunCombo = safeOk ? prev.combo + 1 : 0;
+          const earnedPts = calcSpeedrunQuestionPoints({
+            isCorrect: safeOk,
+            nextStreak: nextSpeedrunCombo,
+            elapsedSinceLastSec,
+          });
+          return {
+            ...prev,
+            points: prev.points + earnedPts,
+            correctCount: prev.correctCount + (safeOk ? 1 : 0),
+            totalCount: prev.totalCount + 1,
+            combo: nextSpeedrunCombo,
+            maxCombo: Math.max(prev.maxCombo, nextSpeedrunCombo),
+            lastAnswerMs: nowMs,
+          };
         });
-        return {
-          ...prev,
-          points: prev.points + earnedPts,
-          correctCount: prev.correctCount + (safeOk ? 1 : 0),
-          totalCount: prev.totalCount + 1,
-          combo: nextSpeedrunCombo,
-          maxCombo: Math.max(prev.maxCombo, nextSpeedrunCombo),
-          lastAnswerMs: nowMs,
-        };
-      });
+      }
 
       if (safeOk) {
-        setTotalScore(s => s + safePts);
-        setStreak(st => st + 1);
+        if (FEATURES.scoring) {
+          setTotalScore(s => s + safePts);
+          setStreak(st => st + 1);
+        }
       } else {
-        setStreak(0);
+        if (FEATURES.scoring) {
+          setStreak(0);
+        }
         const resolvedGameId = matched?.gameId || activeGame || 'unknown';
         const resolvedGameObj = GAMES.find(g => g.id === resolvedGameId);
         const resolvedGameTitle = resolvedGameObj ? resolvedGameObj.title : 'ChemGames Hub';
@@ -746,7 +762,8 @@ function AppShell({
     soundEnabled,
     teacherMode: effectiveTeacherMode,
     isTeacher: accessState.isTeacher,
-    globalStreak: streak,
+    isStudentView,
+    globalStreak: FEATURES.scoring ? streak : 0,
     onResetFilter: resetFilters,
     lockedGrade: lockedGradeNum,
     allowedGrades: effectiveAllowedGrades,
@@ -1080,6 +1097,8 @@ function AppShell({
     setPeriodicTableOpen(false);
     setToolkitOpen(false);
     setBackupOpen(false);
+    setRoomModalOpen(false);
+    setQuestion3DModel(null);
     setAccessState(exitAccessSession());
     playSound('click', soundEnabled);
   };
@@ -1100,6 +1119,11 @@ function AppShell({
     return () => ro.disconnect();
   }, [visibleGames.length, gradeFilter, syncSidebarScrollIndicator]);
 
+  const activeQuestionObj = useMemo(() => {
+    if (!liveQuestionId) return null;
+    return ALL_DATA.find((it) => it.id === liveQuestionId) || null;
+  }, [liveQuestionId]);
+
   const teacherSessionValue = useMemo(
     () => ({
       sessionStats,
@@ -1107,11 +1131,13 @@ function AppShell({
       gradeFilter,
       activeGame,
       isTeacher: Boolean(accessState.isTeacher),
+      isStudentView,
       syncedQuestionTarget,
       syncedStepReveal,
       onActivateRoomCode: handleActivateRoomCode,
       onOpenChem3D: handleOpenChem3DFromQuestion,
       onStepRevealChange: handleStepRevealChange,
+      onReportQuestion3DModel: setQuestion3DModel,
       liveSyncBadge: liveSyncStatus.label,
     }),
     [
@@ -1120,6 +1146,7 @@ function AppShell({
       gradeFilter,
       activeGame,
       accessState.isTeacher,
+      isStudentView,
       syncedQuestionTarget,
       syncedStepReveal,
       handleActivateRoomCode,
@@ -1171,13 +1198,14 @@ function AppShell({
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Đóng bảng chọn trò chơi"
-          className="lg:hidden p-1.5 text-slate-300 hover:text-white cursor-pointer"
+          className={`${isStudentView ? '' : 'lg:hidden '}p-1.5 text-slate-300 hover:text-white cursor-pointer`}
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Bộ lọc Khối lớp trên Sidebar (ẩn nút Tất cả và các lớp khác khi lockedGrade !== null) */}
+      {/* Bộ lọc Khối lớp trên Sidebar (ẩn hoàn toàn ở màn hình học sinh tối giản) */}
+      {!isStudentView && (
       <div className="p-3 border-b border-white/10 space-y-2 bg-white/[0.03]">
         <div className="flex items-center justify-between gap-1 text-xs font-semibold text-slate-300">
           <span className="flex items-center gap-1.5"><Filter className="w-3.5 h-3.5" /> {lockedGradeNum !== null ? 'Khối lớp cố định' : 'Chọn khối lớp'}</span>
@@ -1202,6 +1230,7 @@ function AppShell({
           ))}
         </div>
       </div>
+      )}
 
       {/* Danh sách điều hướng */}
       <div className="relative flex-1 min-h-0 flex flex-col">
@@ -1210,7 +1239,7 @@ function AppShell({
           onScroll={syncSidebarScrollIndicator}
           className="flex-1 overflow-y-auto p-2.5 pb-10 space-y-1"
         >
-          {!accessState.isScopedStudent && (
+          {!accessState.isScopedStudent && !isStudentView && (
             <button
               type="button"
               onClick={() => { setActiveGame('home'); setActiveSubTab(''); setMobileMenuOpen(false); }}
@@ -1312,14 +1341,16 @@ function AppShell({
   return (
     <>
     <div className="no-print min-h-screen bg-[#F4F6F9] text-slate-900 flex">
-      {/* Sidebar Desktop */}
-      <aside className="hidden lg:block w-72 bg-[#1B263B] text-white shrink-0 sticky top-0 h-screen shadow-xl">
-        {renderSidebarContent()}
-      </aside>
+      {/* Sidebar Desktop (ẩn mặc định ở màn hình học sinh tối giản kể cả trên máy tính) */}
+      {!isStudentView && (
+        <aside className="hidden lg:block w-72 bg-[#1B263B] text-white shrink-0 sticky top-0 h-screen shadow-xl">
+          {renderSidebarContent()}
+        </aside>
+      )}
 
-      {/* Sidebar Mobile Drawer */}
+      {/* Sidebar Drawer (Mobile hoặc khi học sinh bấm nút Menu) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className={`fixed inset-0 z-50 flex ${isStudentView ? '' : 'lg:hidden'}`}>
           <div className="w-72 bg-[#1B263B] text-white h-full shadow-2xl">{renderSidebarContent()}</div>
           <div className="flex-1 bg-slate-900/50 backdrop-blur-[1px]" onClick={() => setMobileMenuOpen(false)} />
         </div>
@@ -1328,6 +1359,221 @@ function AppShell({
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
+        {isStudentView ? (
+          <header
+            data-testid="student-minimal-header"
+            className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2"
+          >
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                type="button"
+                data-testid="student-menu-btn"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Mở menu danh sách trò chơi"
+                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1B263B] cursor-pointer shrink-0"
+              >
+                <MenuIcon className="w-5 h-5" />
+              </button>
+              <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
+                {activeGame === 'home'
+                  ? 'Bài tập được giao'
+                  : getGameTitle(currentGameMeta)}
+              </h1>
+            </div>
+
+            <Menu
+              label="⋯"
+              buttonTestId="student-overflow-menu-btn"
+              menuTestId="student-overflow-menu"
+              variant="secondary"
+              size="sm"
+              panelClassName="w-72"
+            >
+              {({ close }) => (
+                <div className="space-y-1.5 text-xs">
+                  {/* Tên phòng & trạng thái kết nối */}
+                  {(accessState.roomCode || activeLiveRoomCode) && (
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-1.5">
+                      {accessState.roomCode && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-600 font-semibold">Phòng học:</span>
+                          <span
+                            data-testid="room-code-active-badge"
+                            className="font-mono font-bold text-[#1B263B]"
+                          >
+                            Phòng: {accessState.roomCode}
+                          </span>
+                        </div>
+                      )}
+                      <div
+                        data-testid="live-sync-status-badge"
+                        className="text-xs font-semibold text-slate-700"
+                      >
+                        {liveSyncStatus.label}
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="toggle-sync-navigation-btn"
+                        onClick={() => {
+                          setFollowTeacherNav((v) => !v);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition flex items-center gap-1.5 ${
+                          followTeacherNav
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <Link2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>Đồng bộ màn hình bài tập</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Tra cứu */}
+                  <div className="space-y-1 pt-1">
+                    <div className="px-1 text-[11px] font-bold text-slate-500">Tra cứu</div>
+                    <button
+                      type="button"
+                      data-testid="open-periodic-table-btn"
+                      onClick={() => {
+                        close();
+                        setPeriodicTableOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <Table2 className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Bảng tuần hoàn</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="open-chem-toolkit-btn"
+                      onClick={() => {
+                        close();
+                        setToolkitOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <FlaskConical className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Công cụ Hóa</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="open-chem3d-library-btn"
+                      onClick={() => {
+                        close();
+                        setChem3dLibraryMode(true);
+                        setChem3dOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <Box className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Thư viện 3D (8–12)</span>
+                    </button>
+                    {question3DModel && (
+                      <button
+                        type="button"
+                        data-testid="student-menu-3d-model-btn"
+                        onClick={() => {
+                          close();
+                          handleOpenChem3DFromQuestion(question3DModel);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                      >
+                        <Box className="w-4 h-4 text-slate-600 shrink-0" />
+                        <span className="truncate">Minh họa 3D: {question3DModel.title}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Tiện ích lớp học */}
+                  <div className="space-y-1 pt-1.5 border-t border-slate-100">
+                    {canUseAnnotateButton && (
+                      <button
+                        type="button"
+                        data-testid="toggle-annotate-btn"
+                        onClick={() => {
+                          close();
+                          setAnnotateEnabled((v) => !v);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer flex items-center gap-2 transition ${
+                          annotateEnabled
+                            ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                            : 'bg-white hover:bg-slate-50 border-slate-200 text-[#1B263B]'
+                        }`}
+                      >
+                        <PenTool className="w-4 h-4 shrink-0" />
+                        <span>{annotateEnabled ? 'Tắt bút giảng bài' : 'Bút giảng bài'}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSoundEnabled((s) => !s)}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      {soundEnabled ? <Volume2 className="w-4 h-4 text-slate-600 shrink-0" /> : <VolumeX className="w-4 h-4 text-slate-600 shrink-0" />}
+                      <span>{soundEnabled ? 'Âm thanh: Đang bật' : 'Âm thanh: Đang tắt'}</span>
+                    </button>
+
+                    {activeGame !== 'home' && (
+                      <button
+                        type="button"
+                        data-testid="raise-hand-btn"
+                        onClick={() => {
+                          handleToggleRaiseHand();
+                          close();
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer flex items-center gap-2 transition ${
+                          studentHandRaised
+                            ? 'bg-amber-400 border-amber-500 text-[#1B263B] font-bold'
+                            : 'bg-white hover:bg-slate-50 border-slate-200 text-[#1B263B]'
+                        }`}
+                      >
+                        <Hand className="w-4 h-4 shrink-0" />
+                        <span>{studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      data-testid="open-user-guide-btn"
+                      onClick={() => {
+                        close();
+                        setGuideOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Hướng dẫn sử dụng</span>
+                    </button>
+                  </div>
+
+                  {/* Rời lớp */}
+                  <div className="pt-1.5 border-t border-slate-100">
+                    <button
+                      type="button"
+                      data-testid="exit-guest-preview-btn"
+                      onClick={() => {
+                        close();
+                        handleLogout();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>Rời lớp</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </Menu>
+          </header>
+        ) : (
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -1435,6 +1681,23 @@ function AppShell({
                 <span aria-hidden="true">👨‍🏫</span>
                 <span>Chế độ Giáo viên</span>
               </span>
+            )}
+
+            {/* Nút Tạo mã lớp trên thanh trên cùng (chỉ hiện ở chế độ giáo viên, có ở Trang chủ và mọi trò) */}
+            {accessState.isTeacher && (
+              <Button
+                variant="navy"
+                size="sm"
+                data-testid="header-create-room-code-btn"
+                onClick={() => {
+                  setRoomModalOpen(true);
+                  playSound('click', soundEnabled);
+                }}
+                leftIcon={<KeyRound className="w-4 h-4" />}
+                title="Tạo mã phòng 6 ký tự cho học sinh vào thẳng lớp / chương"
+              >
+                <span>Tạo mã lớp</span>
+              </Button>
             )}
 
             {/* Menu 1: Công cụ giáo viên (chỉ hiện khi accessState.isTeacher) */}
@@ -1707,15 +1970,19 @@ function AppShell({
               </Button>
             )}
 
-            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-[#1B263B] px-2 py-1 rounded-lg text-xs font-bold shrink-0">
-              <Trophy className="w-3.5 h-3.5 text-amber-600" />
-              <span className="font-mono tabular-nums">{totalScore}</span>
-            </div>
+            {FEATURES.scoring && (
+              <>
+                <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-[#1B263B] px-2 py-1 rounded-lg text-xs font-bold shrink-0">
+                  <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                  <span className="font-mono tabular-nums">{totalScore}</span>
+                </div>
 
-            <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs font-semibold shrink-0">
-              <Flame className="w-3.5 h-3.5 text-slate-600" />
-              <span className="font-mono tabular-nums">{streak}</span>
-            </div>
+                <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs font-semibold shrink-0">
+                  <Flame className="w-3.5 h-3.5 text-slate-600" />
+                  <span className="font-mono tabular-nums">{streak}</span>
+                </div>
+              </>
+            )}
 
             <button
               type="button"
@@ -1772,6 +2039,7 @@ function AppShell({
             )}
           </div>
         </header>
+        )}
 
         {/* Workspace */}
         <TeacherSessionContext.Provider value={teacherSessionValue}>
@@ -1837,7 +2105,8 @@ function AppShell({
 
           {activeGame === 'home' && !accessState.isScopedStudent && (
             <div className="space-y-5">
-              {/* Hero Banner */}
+              {/* Hero Banner (ẩn ở màn hình học sinh tối giản để vào thẳng danh sách bài được giao) */}
+              {!isStudentView && (
               <div className="bg-[#1B263B] text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-sm relative overflow-hidden">
                 <div className="relative z-10 max-w-3xl space-y-3">
                   <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-lg text-xs font-semibold text-amber-300">
@@ -1862,29 +2131,33 @@ function AppShell({
                   </p>
                 </div>
               </div>
+              )}
 
-              {/* Thanh Tiến độ cá nhân: Chuỗi ngày học, Huy hiệu chương, Ôn câu hay sai & Sao lưu ẩn danh */}
+              {/* Thanh Tiến độ cá nhân: khi FEATURES.scoring = false chỉ giữ Ôn câu hay sai & Sao lưu, không để khoảng trống */}
+              {!isStudentView && (
               <div
                 data-testid="student-progress-bar"
                 className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5 text-xs"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    data-testid="student-rank-badge"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1B263B] text-amber-300 font-bold"
-                  >
-                    <Trophy className="w-3.5 h-3.5" />
-                    <span>{chemRank.title} · <span className="font-mono tabular-nums">{studentProgress.xp} XP</span></span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
-                    <Flame className="w-3.5 h-3.5 text-slate-600" />
-                    <span>Chuỗi học: <b className="font-mono tabular-nums">{studentProgress.streak}</b> ngày</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
-                    <Trophy className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Huy hiệu: <b className="font-mono tabular-nums">{earnedBadges.length}</b> chương</span>
-                  </span>
-                </div>
+                {FEATURES.scoring && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      data-testid="student-rank-badge"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1B263B] text-amber-300 font-bold"
+                    >
+                      <Trophy className="w-3.5 h-3.5" />
+                      <span>{chemRank.title} · <span className="font-mono tabular-nums">{studentProgress.xp} XP</span></span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                      <Flame className="w-3.5 h-3.5 text-slate-600" />
+                      <span>Chuỗi học: <b className="font-mono tabular-nums">{studentProgress.streak}</b> ngày</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+                      <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Huy hiệu: <b className="font-mono tabular-nums">{earnedBadges.length}</b> chương</span>
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -1918,9 +2191,12 @@ function AppShell({
                   </button>
                 </div>
               </div>
+              )}
 
               {/* Nhiệm vụ hằng ngày & Phân tích điểm mạnh/yếu theo Chương */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {!isStudentView && (
+              <div className={`grid grid-cols-1 ${FEATURES.scoring ? 'lg:grid-cols-2' : ''} gap-3`}>
+                {FEATURES.scoring && (
                 <div
                   data-testid="daily-quests-card"
                   className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5"
@@ -1966,6 +2242,7 @@ function AppShell({
                     })}
                   </div>
                 </div>
+                )}
 
                 <div
                   data-testid="topic-analytics-card"
@@ -2040,6 +2317,7 @@ function AppShell({
                   )}
                 </div>
               </div>
+              )}
 
               {wrongReviewMode && visibleGames.length === 0 && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-2">
@@ -2386,8 +2664,8 @@ function AppShell({
 
           {activeGame !== 'home' && (
             <div className="space-y-2">
-              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s (ẩn hoàn toàn khi đang ở tab Lý thuyết) */}
-              {!isTheoryViewActive && (
+              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s (ẩn ở màn hình học sinh tối giản & tab Lý thuyết) */}
+              {!isStudentView && !isTheoryViewActive && (
               <div
                 data-testid="speedrun-mode-bar"
                 className="bg-white rounded-2xl px-3 py-1.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
@@ -2499,7 +2777,7 @@ function AppShell({
               </div>
               )}
 
-              {!isTheoryViewActive && speedrun.phase === 'finished' && (
+              {!isStudentView && !isTheoryViewActive && speedrun.phase === 'finished' && (
                 <div
                   data-testid="speedrun-result-card"
                   className="bg-[#1B263B] text-white rounded-2xl p-4 sm:p-5 border border-amber-400 shadow-md space-y-3"
@@ -2648,7 +2926,7 @@ function AppShell({
             </div>
           )}
 
-          {!accessState.isTeacher && activeGame !== 'home' && speedrun.phase === 'running' && (
+          {!isStudentView && !accessState.isTeacher && activeGame !== 'home' && speedrun.phase === 'running' && (
             <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
@@ -2701,6 +2979,7 @@ function AppShell({
         </main>
         </TeacherSessionContext.Provider>
 
+        {!isStudentView && (
         <footer className="px-4 sm:px-6 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-slate-600">
           <span>design by: <span className="font-bold text-[#1B263B]">CongTien99</span></span>
           <span aria-hidden="true">•</span>
@@ -2714,6 +2993,7 @@ function AppShell({
             <span>Hướng dẫn sử dụng (HDSD)</span>
           </button>
         </footer>
+        )}
       </div>
     </div>
 
@@ -2808,6 +3088,35 @@ function AppShell({
           onClose={() => setToolkitOpen(false)}
         />
       </Suspense>
+    )}
+
+    {roomModalOpen && accessState.isTeacher && (
+      <ModalShell
+        open={roomModalOpen && accessState.isTeacher}
+        onClose={() => setRoomModalOpen(false)}
+        title="Tạo mã lớp 6 ký tự"
+        subtitle="Chọn khối lớp và chương để tạo mã cho học sinh vào thẳng bài tập"
+        maxWidthClass="max-w-2xl"
+        testId="header-room-code-modal"
+      >
+        <div className="p-4 bg-[#F4F6F9]">
+          <RoomCodeGeneratorPanel
+            initialGrade={
+              activeQuestionObj?.grade
+                ? String(activeQuestionObj.grade)
+                : gradeFilter && gradeFilter !== 'all'
+                  ? String(gradeFilter)
+                  : '10'
+            }
+            initialChapterIds={activeQuestionObj?.chapterId ? [activeQuestionObj.chapterId] : []}
+            gameId={activeGame}
+            hideGameToggle={activeGame === 'home'}
+            onActivateRoomCode={handleActivateRoomCode}
+            liveSyncBadge={liveSyncStatus.label}
+            testId="header-room-code-panel"
+          />
+        </div>
+      </ModalShell>
     )}
 
     {backupOpen && (

@@ -37,6 +37,9 @@ import {
   INTERMOLECULAR_THEORY_TABLES,
 } from '../../data/intermolecularData';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES } from '../../config/features';
 
 const DIFFICULTY_META = {
   1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -1009,7 +1012,9 @@ export default function IntermolecularGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter });
 
-  const [sectionTab, setSectionTab] = useState(initialTab); // 'theory' | 'arena' | 'hbond_filter' | 'ion_crystal' | 'practice'
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
+  const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialTab)); // 'theory' | 'arena' | 'hbond_filter' | 'ion_crystal' | 'practice'
   const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'order' | 'choice' | 'true_false' | 'short_answer'
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
@@ -1087,7 +1092,7 @@ export default function IntermolecularGame({
   const awardQuestionPoints = (targetItem, pts = 20) => {
     if (!targetItem || scoredIds.has(targetItem.id)) return true;
     setScoredIds((prev) => new Set(prev).add(targetItem.id));
-    setLocalScore((s) => s + pts);
+    if (FEATURES.scoring) setLocalScore((s) => s + pts);
     onScore?.(pts, true, {
       id: targetItem.id,
       topic: targetItem.title || 'LK Hydrogen & van der Waals',
@@ -1224,9 +1229,46 @@ export default function IntermolecularGame({
   const diffMeta = DIFFICULTY_META[item?.difficulty] || DIFFICULTY_META[1];
   const isFinalSubmitted = Boolean(submitState && !submitState.incomplete);
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'theory',
+        label: 'Lý thuyết',
+        render: ({ close }) => (
+          <IntermolecularTheoryPanel
+            soundEnabled={soundEnabled}
+            onStartPractice={() => close()}
+            onOpenHBondModel={onOpenHBondModel}
+          />
+        ),
+      },
+      {
+        id: 'ch3_steps',
+        label: 'Quy trình Δχ & t°s',
+        render: ({ close }) => (
+          <Ch3BondingStepsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+        ),
+      },
+      {
+        id: 'ch3_traps',
+        label: 'Bẫy hay gặp (4)',
+        render: ({ close }) => (
+          <Ch3BondingTrapsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+        ),
+      },
+    ],
+  });
+
+  const studentInterLine = filteredItems.length > 0 && item
+    ? `Câu ${safeIdx + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(item.grade, item.chapterId)) || 'Chương 3'}`
+    : 'Hydrogen & t° sôi';
+
   return (
     <div className="space-y-4">
-      {/* Thanh chuyển tab chính nằm TRÊN CÙNG ngay dưới header */}
+      {/* Thanh chuyển tab chính (ẩn ở màn hình học sinh tối giản; Lý thuyết/Bẫy gom vào nút "Lý thuyết") */}
+      {!isStudentView && (
       <div
         data-testid="inter-subtab-bar"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
@@ -1302,9 +1344,12 @@ export default function IntermolecularGame({
           Ion – Tinh thể
         </button>
       </div>
+      )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={studentInterLine}
+        studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'arena'
             ? 'Hóa học 10 KNTT · Ch. 3 • Đấu trường So sánh t°s / t°nc'
@@ -1334,18 +1379,20 @@ export default function IntermolecularGame({
       />
       )}
 
-      {sectionTab === 'theory' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'theory' ? (
         <IntermolecularTheoryPanel
           soundEnabled={soundEnabled}
           onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
           onOpenHBondModel={onOpenHBondModel}
         />
-      ) : sectionTab === 'ch3_steps' ? (
+      ) : !isStudentView && sectionTab === 'ch3_steps' ? (
         <Ch3BondingStepsPanel
           soundEnabled={soundEnabled}
           onGoStage={(next) => setSectionTab(next)}
         />
-      ) : sectionTab === 'ch3_traps' ? (
+      ) : !isStudentView && sectionTab === 'ch3_traps' ? (
         <Ch3BondingTrapsPanel
           soundEnabled={soundEnabled}
           onGoStage={(next) => setSectionTab(next)}
@@ -1381,7 +1428,8 @@ export default function IntermolecularGame({
             soundEnabled={soundEnabled}
           />
 
-          {/* Bộ lọc 4 dạng bài */}
+          {/* Bộ lọc 4 dạng bài — ẩn ở màn hình học sinh tối giản */}
+          {!isStudentView && (
           <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center gap-1.5" data-testid="inter-mode-filters">
             <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
               <Filter className="w-3 h-3 text-[#E84A27]" /> Dạng bài:
@@ -1410,6 +1458,7 @@ export default function IntermolecularGame({
               🧪 Sàng lọc 11 chất (LK Hydrogen)
             </button>
           </div>
+          )}
 
           {!item ? (
             <EmptyFilterState
@@ -1667,7 +1716,7 @@ export default function IntermolecularGame({
                 )}
 
                 {/* Thanh nút hành động chung */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
                   {!isFinalSubmitted && (
                     <button
                       type="button"
@@ -1683,7 +1732,7 @@ export default function IntermolecularGame({
                       }
                       className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
                     >
-                      <Check className="w-4 h-4" /> {item.mode === 'order' ? 'Nộp bài & Xem giải thích' : 'Nộp bài'}
+                      <Check className="w-4 h-4" /> Nộp bài
                     </button>
                   )}
 
@@ -1705,7 +1754,7 @@ export default function IntermolecularGame({
                     <Lightbulb className="w-3.5 h-3.5" /> {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
                   </button>
 
-                  {teacherMode && (
+                  {teacherMode && !isStudentView && (
                     <button
                       type="button"
                       data-testid="inter-solve-btn"
@@ -1715,7 +1764,7 @@ export default function IntermolecularGame({
                       <Eye className="w-4 h-4" /> Đáp án mẫu
                     </button>
                   )}
-                </div>
+                </StudentStickyActionBar>
 
                 {/* Gợi ý từng bước (không làm lộ đáp án ở chế độ HS) */}
                 {showHint && !isFinalSubmitted && item.stepByStepHint?.length > 0 && (
@@ -1777,6 +1826,19 @@ export default function IntermolecularGame({
                     {isFinalSubmitted && item.coreExplanation && (
                       <div className="text-xs text-slate-700 bg-white/85 border border-slate-200 rounded-xl p-3 font-medium">
                         <b>Giải thích bản chất:</b> {item.coreExplanation}
+                      </div>
+                    )}
+
+                    {isFinalSubmitted && filteredItems.length > 1 && (
+                      <div className="flex justify-end pt-1">
+                        <button
+                          type="button"
+                          data-testid="inter-feedback-next-btn"
+                          onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
+                          className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                        >
+                          Câu tiếp <ArrowRight className="w-4 h-4" />
+                        </button>
                       </div>
                     )}
 

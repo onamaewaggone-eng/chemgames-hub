@@ -8,7 +8,10 @@ import HalogenTheoryFourStep from './HalogenTheoryFourStep';
 import { HalogenStepsPanel, HalogenTrapsPanel } from './HalogenGuidedAndTrapsPanel';
 import HalogenPracticePanel from './HalogenPracticePanel';
 import { DATA_HALOGEN_PRACTICE } from '../../data/halogenPracticeData';
-import { playSound, useGameTimer } from '../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /* ---------- GAME 10: PHÒNG LAB NHẬN BIẾT & THUỐC THỬ (LỚP 9–12) ---------- */
 function TestTubeSVG({ tube, reacted }) {
@@ -103,6 +106,8 @@ export default function LabGame({
   initialSectionTab = 'classic',
   onTheoryViewChange,
 }) {
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
   const {
     filteredItems,
     resetCurriculumFilter,
@@ -183,12 +188,14 @@ export default function LabGame({
       const alreadyScored = scoredIds.has(lab.id);
       if (!alreadyScored) {
         setScoredIds(prev => new Set(prev).add(lab.id));
-        setLocalScore(s => s + 20);
+        if (FEATURES.scoring) {
+          setLocalScore(s => s + 20);
+        }
         onScore(20, true, { id: lab.id, topic: lab.title, title: lab.title });
       }
       setResult({
         ok: true,
-        msg: `Thí nghiệm thành công rực rỡ! Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
+        msg: `Thí nghiệm thành công rực rỡ! Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
@@ -210,15 +217,45 @@ export default function LabGame({
     if (!meta?.id) return;
     if (!scoredIds.has(meta.id)) {
       setScoredIds((prev) => new Set(prev).add(meta.id));
-      setLocalScore((s) => s + points);
+      if (FEATURES.scoring) {
+        setLocalScore((s) => s + points);
+      }
       onScore?.(points, true, { id: meta.id, topic: meta.topicName || meta.title, title: meta.title });
     }
   };
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: showHalogenCh7Tab
+      ? [
+          {
+            id: 'halogen_theory',
+            label: 'Lý thuyết Ch. 7',
+            render: ({ close }) => <HalogenTheoryFourStep soundEnabled={soundEnabled} onGoStage={() => close()} />,
+          },
+          {
+            id: 'halogen_steps',
+            label: 'Quy trình giải',
+            render: ({ close }) => <HalogenStepsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />,
+          },
+          {
+            id: 'halogen_traps',
+            label: 'Bẫy hay gặp (4)',
+            render: ({ close }) => <HalogenTrapsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />,
+          },
+        ]
+      : [],
+  });
+
+  const studentLabLine = filteredItems.length > 0 && lab
+    ? `Câu ${safeIdx + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(lab.grade, lab.chapterId)) || `Lớp ${lab.grade}`}`
+    : 'Lab Nhận biết';
+
   return (
     <div className="space-y-4">
-      {/* Thanh chuyển tab chính (Barem 4 Chặng + Mô phỏng 3 Trạm + Ống nghiệm) nằm TRÊN CÙNG */}
-      {showHalogenCh7Tab && (
+      {/* Thanh chuyển tab chính (ẩn ở màn hình học sinh tối giản; Lý thuyết/Bẫy gom vào nút "Lý thuyết") */}
+      {showHalogenCh7Tab && !isStudentView && (
         <div
           data-testid="lab-subtab-bar"
           className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
@@ -298,8 +335,10 @@ export default function LabGame({
         </div>
       )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={studentLabLine}
+        studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'halogen_ch7' || sectionTab === 'halogen_practice'
             ? 'Hóa học 10 KNTT · Chương 7 • Nhóm Halogen & Hydrogen Halide'
@@ -340,21 +379,23 @@ export default function LabGame({
       />
       )}
 
-      {sectionTab === 'halogen_theory' && showHalogenCh7Tab ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'halogen_theory' && showHalogenCh7Tab ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <HalogenTheoryFourStep
             soundEnabled={soundEnabled}
             onGoStage={(stage) => setSectionTab(stage)}
           />
         </div>
-      ) : sectionTab === 'halogen_steps' && showHalogenCh7Tab ? (
+      ) : !isStudentView && sectionTab === 'halogen_steps' && showHalogenCh7Tab ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <HalogenStepsPanel
             soundEnabled={soundEnabled}
             onGoStage={(stage) => setSectionTab(stage)}
           />
         </div>
-      ) : sectionTab === 'halogen_traps' && showHalogenCh7Tab ? (
+      ) : !isStudentView && sectionTab === 'halogen_traps' && showHalogenCh7Tab ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <HalogenTrapsPanel
             soundEnabled={soundEnabled}
@@ -394,9 +435,11 @@ export default function LabGame({
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B]">{lab.prompt}</h3>
+          {!isStudentView && (
           <button onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
             <Eye className="w-3.5 h-3.5" /> Mô phỏng mẫu
           </button>
+          )}
         </div>
 
         {/* Bước 1: Chọn lọ thuốc thử */}
@@ -447,19 +490,31 @@ export default function LabGame({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
+        <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
+          <button type="button" data-testid="lab-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
             <Check className="w-4 h-4" /> Nhỏ thuốc thử &amp; Kiểm tra
           </button>
-          <button onClick={() => { setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null); }} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+          <button type="button" onClick={() => { setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null); }} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
             Rửa ống nghiệm
           </button>
-        </div>
+        </StudentStickyActionBar>
 
         {result && (
-          <div className={`rounded-2xl p-4 border text-sm space-y-1 ${result.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
-            <div className="font-bold">{result.msg}</div>
-            {result.ok && <div className="text-xs"><b>Giải thích bản chất:</b> {lab.coreExplanation}</div>}
+          <div data-testid="lab-feedback" className={`rounded-2xl p-4 border text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${result.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
+            <div className="space-y-1">
+              <div className="font-bold">{result.msg}</div>
+              {result.ok && <div className="text-xs"><b>Giải thích bản chất:</b> {lab.coreExplanation}</div>}
+            </div>
+            {filteredItems.length > 1 && (
+              <button
+                type="button"
+                data-testid="lab-next-btn"
+                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5"
+              >
+                Câu tiếp <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
         )}
           </div>

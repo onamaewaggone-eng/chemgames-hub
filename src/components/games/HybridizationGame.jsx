@@ -44,7 +44,10 @@ import {
   VSEPR_SP3_COMPARISON,
   VSEPR_QUICK_TABLE,
 } from '../../data/hybridizationData';
-import { playSound, useGameTimer } from '../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 const ALL_SUB_IDS = HYB_FILTER_TREE.flatMap((g) => g.children.map((c) => c.id));
 
@@ -263,7 +266,9 @@ export default function HybridizationGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
 
-  const [sectionTab, setSectionTab] = useState(initialTab); // 'basic_overlap' | 'basic_sigmapi' | 'basic_eb' | 'lesson' | 'practice' | 'sandbox'
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
+  const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialTab)); // 'basic_overlap' | 'basic_sigmapi' | 'basic_eb' | 'lesson' | 'practice' | 'sandbox'
   const [sbInputMode, setSbInputMode] = useState('mn'); // 'mn' | 'formula'
   const [sbM, setSbM] = useState(3);
   const [sbN, setSbN] = useState(1);
@@ -484,12 +489,12 @@ export default function HybridizationGame({
         const alreadyScored = scoredIds.has(item.id);
         if (!alreadyScored) {
           setScoredIds((prev) => new Set(prev).add(item.id));
-          setLocalScore((s) => s + 20);
+          if (FEATURES.scoring) setLocalScore((s) => s + 20);
           onScore(20, true, { id: item.id, topic: item.title, title: item.title });
         }
         setFeedback({
           ok: true,
-          msg: `Chính xác! ${item.reqS} AO s + ${item.reqP} AO p → ${item.reqS + item.reqP} AO lai hóa ${item.targetHyb} (${item.targetGeom}, góc ${item.targetAngle}).${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
+          msg: `Chính xác! ${item.reqS} AO s + ${item.reqP} AO p → ${item.reqS + item.reqP} AO lai hóa ${item.targetHyb} (${item.targetGeom}, góc ${item.targetAngle}).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
         });
       } else {
         playSound('wrong', soundEnabled);
@@ -526,12 +531,12 @@ export default function HybridizationGame({
       const alreadyScored = scoredIds.has(item.id);
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
-        setLocalScore((s) => s + 20);
+        if (FEATURES.scoring) setLocalScore((s) => s + 20);
         onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
-        msg: `Va chạm thành công! AO ${item.reqAO1} + AO ${item.reqAO2} → liên kết ${item.reqBond === 'sigma' ? 'σ (xen phủ trục)' : 'π (xen phủ bên)'} trong ${item.formula}.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
+        msg: `Va chạm thành công! AO ${item.reqAO1} + AO ${item.reqAO2} → liên kết ${item.reqBond === 'sigma' ? 'σ (xen phủ trục)' : 'π (xen phủ bên)'} trong ${item.formula}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -553,12 +558,12 @@ export default function HybridizationGame({
       const alreadyScored = scoredIds.has(item.id);
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
-        setLocalScore((s) => s + 15);
+        if (FEATURES.scoring) setLocalScore((s) => s + 15);
         onScore(15, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
-        msg: `Chính xác! ${item.formula} có đúng ${item.sigma} liên kết σ (tô xanh) và ${item.pi} liên kết π (tô đỏ).${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+15 điểm)'}`,
+        msg: `Chính xác! ${item.formula} có đúng ${item.sigma} liên kết σ (tô xanh) và ${item.pi} liên kết π (tô đỏ).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -588,12 +593,12 @@ export default function HybridizationGame({
       const alreadyScored = scoredIds.has(item.id);
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
-        setLocalScore((s) => s + 20);
+        if (FEATURES.scoring) setLocalScore((s) => s + 20);
         onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
-        msg: `Chính xác cả 3 ý cho ${item.formula}!${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
+        msg: `Chính xác cả 3 ý cho ${item.formula}!${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -700,7 +705,7 @@ export default function HybridizationGame({
     if (hybOk && geomOk) {
       playSound('correct', soundEnabled);
       onScore(20, true, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do — Lai hóa & VSEPR', title: sbAnalysis.formula });
-      setSbResult({ ok: true, msg: `Xuất sắc! ${sbAnalysis.formula} (${sbAnalysis.notation}): lai hóa ${sbAnalysis.hybridization}, dạng ${sbAnalysis.geometry}, góc liên kết ${sbAnalysis.angle}. (+20 điểm)` });
+      setSbResult({ ok: true, msg: `Xuất sắc! ${sbAnalysis.formula} (${sbAnalysis.notation}): lai hóa ${sbAnalysis.hybridization}, dạng ${sbAnalysis.geometry}, góc liên kết ${sbAnalysis.angle}.${formatPointsSuffix(20)}` });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do — Lai hóa & VSEPR', title: sbAnalysis.formula, misconception: `${sbAnalysis.formula} có SN = ${sbAnalysis.stericNumber} → ${sbAnalysis.hybridization} (${sbAnalysis.geometry})` });
@@ -714,13 +719,35 @@ export default function HybridizationGame({
   const awardBasicPoints = (awardId, pts = 15, meta = {}) => {
     if (!awardId || scoredIds.has(awardId)) return;
     setScoredIds((prev) => new Set(prev).add(awardId));
-    setLocalScore((s) => s + pts);
+    if (FEATURES.scoring) setLocalScore((s) => s + pts);
     onScore?.(pts, true, { id: awardId, ...meta });
   };
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'lesson',
+        label: 'Bài giảng trực quan',
+        render: ({ close }) => (
+          <HybridLessonPanel
+            onGoPractice={() => close()}
+            onOpen3DModel={(mod) => handleOpen3DModel(mod)}
+          />
+        ),
+      },
+    ],
+  });
+
+  const studentHybLine = filteredItems.length > 0 && item
+    ? `Câu ${(idx % filteredItems.length) + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(item.grade, item.chapterId)) || 'Chuyên đề 1'}`
+    : 'Xen phủ & Lai hóa';
+
   return (
     <div className="space-y-4">
-      {/* Thanh chuyển tab chính nằm TRÊN CÙNG ngay dưới header */}
+      {/* Thanh chuyển tab chính (ẩn ở màn hình học sinh tối giản; Lý thuyết gom vào nút "Lý thuyết") */}
+      {!isStudentView && (
       <div
         data-testid="hyb-subtab-bar"
         className="bg-white border border-slate-200 rounded-2xl p-2 shadow-xs overflow-x-auto"
@@ -774,9 +801,12 @@ export default function HybridizationGame({
           ]}
         />
       </div>
+      )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={studentHybLine}
+        studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'basic_overlap' || sectionTab === 'basic_sigmapi' || sectionTab === 'basic_eb'
             ? 'THPT · Lớp 10 [Cơ bản HK1] • Chủ đề 3'
@@ -832,25 +862,27 @@ export default function HybridizationGame({
         />
       )}
 
-      {sectionTab === 'basic_overlap' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'basic_overlap' ? (
         <OrbitalOverlapBasicPanel
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
           onAwardPoints={awardBasicPoints}
         />
-      ) : sectionTab === 'basic_sigmapi' ? (
+      ) : !isStudentView && sectionTab === 'basic_sigmapi' ? (
         <SigmaPiCounterPanel
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
           onAwardPoints={awardBasicPoints}
         />
-      ) : sectionTab === 'basic_eb' ? (
+      ) : !isStudentView && sectionTab === 'basic_eb' ? (
         <BondEnergyPanel
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
           onAwardPoints={awardBasicPoints}
         />
-      ) : sectionTab === 'lesson' ? (
+      ) : !isStudentView && sectionTab === 'lesson' ? (
         <HybridLessonPanel
           onGoPractice={() => setSectionTab('practice')}
           onOpen3DModel={(mod) => handleOpen3DModel(mod)}
@@ -1219,7 +1251,8 @@ export default function HybridizationGame({
         <>
           <CurriculumFilterBar {...filterProps} />
 
-          {/* Thanh lọc Nội dung đa tầng */}
+          {/* Thanh lọc Nội dung đa tầng — ẩn ở màn hình học sinh tối giản */}
+          {!isStudentView && (
           <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative" ref={dropdownRef}>
@@ -1363,8 +1396,9 @@ export default function HybridizationGame({
               )}
             </div>
           </Card>
+          )}
 
-          {(teacherMode || showVseprBuilder) && (
+          {!isStudentView && (teacherMode || showVseprBuilder) && (
             <TeacherVseprQuickBuilder soundEnabled={soundEnabled} onOpen3DModel={handleOpen3DModel} />
           )}
 
@@ -1634,7 +1668,7 @@ export default function HybridizationGame({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                     <Button
                       variant="primary"
                       size="md"
@@ -1652,14 +1686,16 @@ export default function HybridizationGame({
                     >
                       Làm lại
                     </Button>
-                    <Button
-                      variant="amber"
-                      size="md"
-                      onClick={handleShowSample}
-                      leftIcon={<Eye className="w-4 h-4" />}
-                    >
-                      Đáp án mẫu
-                    </Button>
+                    {!isStudentView && (
+                      <Button
+                        variant="amber"
+                        size="md"
+                        onClick={handleShowSample}
+                        leftIcon={<Eye className="w-4 h-4" />}
+                      >
+                        Đáp án mẫu
+                      </Button>
+                    )}
                     <Button
                       variant="primary"
                       size="md"
@@ -1669,7 +1705,7 @@ export default function HybridizationGame({
                     >
                       Câu tiếp
                     </Button>
-                  </div>
+                  </StudentStickyActionBar>
                 </Card>
               )}
 
@@ -1888,7 +1924,7 @@ export default function HybridizationGame({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                     <Button
                       variant="primary"
                       size="md"
@@ -1906,14 +1942,16 @@ export default function HybridizationGame({
                     >
                       Làm lại
                     </Button>
-                    <Button
-                      variant="amber"
-                      size="md"
-                      onClick={handleShowSample}
-                      leftIcon={<Eye className="w-4 h-4" />}
-                    >
-                      Đáp án mẫu
-                    </Button>
+                    {!isStudentView && (
+                      <Button
+                        variant="amber"
+                        size="md"
+                        onClick={handleShowSample}
+                        leftIcon={<Eye className="w-4 h-4" />}
+                      >
+                        Đáp án mẫu
+                      </Button>
+                    )}
                     <Button
                       variant="primary"
                       size="md"
@@ -1923,7 +1961,7 @@ export default function HybridizationGame({
                     >
                       Câu tiếp
                     </Button>
-                  </div>
+                  </StudentStickyActionBar>
                 </Card>
               )}
 
@@ -2089,7 +2127,7 @@ export default function HybridizationGame({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                     <Button
                       variant="primary"
                       size="md"
@@ -2106,14 +2144,16 @@ export default function HybridizationGame({
                     >
                       Làm lại
                     </Button>
-                    <Button
-                      variant="amber"
-                      size="md"
-                      onClick={handleShowSample}
-                      leftIcon={<Eye className="w-4 h-4" />}
-                    >
-                      Đáp án mẫu
-                    </Button>
+                    {!isStudentView && (
+                      <Button
+                        variant="amber"
+                        size="md"
+                        onClick={handleShowSample}
+                        leftIcon={<Eye className="w-4 h-4" />}
+                      >
+                        Đáp án mẫu
+                      </Button>
+                    )}
                     <Button
                       variant="primary"
                       size="md"
@@ -2123,7 +2163,7 @@ export default function HybridizationGame({
                     >
                       Câu tiếp
                     </Button>
-                  </div>
+                  </StudentStickyActionBar>
                 </Card>
               )}
 
@@ -2289,7 +2329,7 @@ export default function HybridizationGame({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                       <Button
                         variant="primary"
                         size="md"
@@ -2307,14 +2347,16 @@ export default function HybridizationGame({
                       >
                         Làm lại
                       </Button>
-                      <Button
-                        variant="amber"
-                        size="md"
-                        onClick={handleShowSample}
-                        leftIcon={<Eye className="w-4 h-4" />}
-                      >
-                        Đáp án mẫu
-                      </Button>
+                      {!isStudentView && (
+                        <Button
+                          variant="amber"
+                          size="md"
+                          onClick={handleShowSample}
+                          leftIcon={<Eye className="w-4 h-4" />}
+                        >
+                          Đáp án mẫu
+                        </Button>
+                      )}
                       <Button
                         variant="primary"
                         size="md"
@@ -2324,7 +2366,7 @@ export default function HybridizationGame({
                       >
                         Câu tiếp
                       </Button>
-                    </div>
+                    </StudentStickyActionBar>
                   </Card>
                 </div>
               )}

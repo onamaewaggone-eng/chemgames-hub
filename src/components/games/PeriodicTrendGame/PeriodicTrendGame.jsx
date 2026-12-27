@@ -8,7 +8,9 @@ import SandboxModeBar from '../../shared/SandboxModeBar';
 import Period3RadiusSlider from '../../shared/Period3RadiusSlider';
 import { Ch2PeriodicStepsPanel, Ch2PeriodicTrapsPanel } from '../../shared/Grade10StagePanels';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
-import { useReportWorksheetItems } from '../../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix } from '../../../config/features';
 import {
   PERIODIC_DATA_36,
   getPeriodicElement,
@@ -112,6 +114,8 @@ export default function PeriodicTrendGame({
   onResetFilter,
   onTheoryViewChange,
 }) {
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
   const [sectionTab, setSectionTab] = useState('practice'); // 'ch2_theory' | 'ch2_steps' | 'ch2_traps' | 'practice'
   const [topicFilter, setTopicFilter] = useState('all');
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
@@ -307,7 +311,9 @@ export default function PeriodicTrendGame({
       setTrendMisconception(null);
       if (!scoredIds.has(item.id)) {
         setScoredIds((prev) => new Set(prev).add(item.id));
-        setLocalScore((s) => s + 25);
+        if (FEATURES.scoring) {
+          setLocalScore((s) => s + 25);
+        }
         onScore(25, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
       }
     } else {
@@ -442,9 +448,36 @@ export default function PeriodicTrendGame({
     }
   };
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'ch2_theory',
+        label: 'Lý thuyết Ch. 2',
+        render: () => <Period3RadiusSlider soundEnabled={soundEnabled} defaultOpen />,
+      },
+      {
+        id: 'ch2_steps',
+        label: 'Quy trình giải',
+        render: ({ close }) => (
+          <Ch2PeriodicStepsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+        ),
+      },
+      {
+        id: 'ch2_traps',
+        label: 'Bẫy hay gặp (4)',
+        render: ({ close }) => (
+          <Ch2PeriodicTrapsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+        ),
+      },
+    ],
+  });
+
   return (
-    <div className="space-y-4">
-      {/* Thanh chuyển 4 chặng nằm TRÊN CÙNG (Barem 4 Chặng Ch. 2) */}
+    <div className="space-y-4 min-w-0">
+      {/* Thanh chuyển 4 chặng nằm TRÊN CÙNG (ẩn ở màn hình học sinh; gom Lý thuyết/Bẫy vào nút "Lý thuyết") */}
+      {!isStudentView && (
       <div
         data-testid="periodic-subtab-bar"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
@@ -490,9 +523,12 @@ export default function PeriodicTrendGame({
           <Sparkles className="w-3.5 h-3.5" /> 4. Bài tập Quy luật BTH ({items.length})
         </button>
       </div>
+      )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={`Câu ${safeIdx + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(item.grade, item.chapterId)) || 'Chương 2'}`}
+        studentTheoryButton={studentTheory?.button}
         label={practiceMode === 'sandbox' ? 'Bài tập Tự do • Khám phá Quy luật BTH (Z = 1 → 36)' : `Hóa học 10 • ${item.topicName}`}
         title={practiceMode === 'sandbox' ? `Tự do (${sbElements.length} nguyên tố)` : `Thử thách #${safeIdx + 1} / ${filteredItems.length}`}
         subtitle={practiceMode === 'sandbox' ? 'Pha 1: Xếp lưới · Pha 2: Chốt thứ tự · X-Ray 36 nguyên tố' : getChapterLabel(item.grade, item.chapterId)}
@@ -513,7 +549,9 @@ export default function PeriodicTrendGame({
       />
       )}
 
-      {sectionTab === 'ch2_theory' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'ch2_theory' ? (
         <div data-testid="ch2-theory-stage-panel" className="space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -972,7 +1010,8 @@ export default function PeriodicTrendGame({
         currentItem={item}
       />
 
-      {/* Thẻ Lý thuyết trọng tâm Chương 2 KNTT (Click-to-Expand thu gọn mặc định) */}
+      {/* Thẻ Lý thuyết trọng tâm Chương 2 KNTT (ẩn ở màn hình học sinh vì đã gom vào nút Lý thuyết) */}
+      {!isStudentView && (
       <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
         <button
           type="button"
@@ -1010,8 +1049,10 @@ export default function PeriodicTrendGame({
           </div>
         )}
       </div>
+      )}
 
-      {/* Bộ lọc dạng quy luật */}
+      {/* Bộ lọc dạng quy luật — ẩn ở màn hình học sinh tối giản */}
+      {!isStudentView && (
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[#1B263B]">
           <span className="flex items-center gap-1.5 uppercase tracking-wider">
@@ -1065,9 +1106,11 @@ export default function PeriodicTrendGame({
           ))}
         </div>
       </div>
+      )}
 
       {/* Đề bài */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4 min-w-0 max-w-full">
+        {!isStudentView && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-white text-xs font-extrabold">Hóa 10</span>
@@ -1078,6 +1121,7 @@ export default function PeriodicTrendGame({
             {item.direction === 'asc' ? 'Chiều: Tăng dần (<)' : 'Chiều: Giảm dần (>)'}
           </span>
         </div>
+        )}
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4">
           {submitted && (
@@ -1192,8 +1236,8 @@ export default function PeriodicTrendGame({
           )}
 
           {/* Lưới Bảng tuần hoàn Chu kỳ (1–4) × Nhóm (IA–VIIA) */}
-          <div className="overflow-x-auto pb-1">
-            <div className="min-w-[660px] bg-[#F4F6F9] border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div className="w-full max-w-full overflow-x-auto pb-1">
+            <div className="min-w-[560px] bg-[#F4F6F9] border border-slate-200 rounded-2xl p-2.5 sm:p-3 space-y-2">
               {allPlaced && (
                 <div className="flex items-center justify-between text-[11px] font-bold text-indigo-700 bg-indigo-50/90 border border-indigo-200/70 rounded-xl px-3 py-1.5">
                   <span>→ Cùng chu kỳ (trái → phải): Z⁺ tăng, R giảm, χ tăng, tính phi kim &amp; acid tăng</span>
@@ -1406,7 +1450,7 @@ export default function PeriodicTrendGame({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               data-testid="pt-submit-btn"
@@ -1422,7 +1466,7 @@ export default function PeriodicTrendGame({
             >
               <RotateCcw className="w-3.5 h-3.5" /> Chọn lại thứ tự
             </button>
-          </div>
+          </StudentStickyActionBar>
 
           {orderNotice && (
             <div
@@ -1454,7 +1498,7 @@ export default function PeriodicTrendGame({
                 )}
                 <span>
                   {submitOk
-                    ? `✓ Đúng — Chính xác tuyệt đối! (+25 điểm) — Đáp án: ${item.answer.join(` ${compareSign} `)}`
+                    ? `✓ Đúng — Chính xác tuyệt đối!${formatPointsSuffix(25)} — Đáp án: ${item.answer.join(` ${compareSign} `)}`
                     : `✗ Sai — Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`}
                 </span>
               </div>

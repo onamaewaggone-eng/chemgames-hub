@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Check, CheckCircle2, XCircle, Eye, RotateCcw, ArrowRight } from '../Icons';
 import { REDOX_FOUR_STEP_DATA, verifyRedoxEquationAtomBalance } from '../../data/redoxFourStepData';
 import { playSound } from '../../utils/helpers';
+import { formatPointsSuffix } from '../../config/features';
 
 /**
  * Hiển thị nguyên tố kèm số oxi hóa đặt NGAY TRÊN ĐẦU ký hiệu nguyên tố (chuẩn SGK GDPT 2018: dấu trước, số sau).
@@ -245,7 +246,7 @@ export default function RedoxFourStepPanel({
         ok: true,
         text: alreadyScored
           ? `Hoàn hảo! ${item.step4Coefficients.balancedEquationUnicode}. (Đã ghi nhận điểm bài này)`
-          : `Hoàn hảo! ${item.step4Coefficients.balancedEquationUnicode}. (+25 điểm) — ${item.step4Coefficients.explanation}`,
+          : `Hoàn hảo! ${item.step4Coefficients.balancedEquationUnicode}.${formatPointsSuffix(25)} — ${item.step4Coefficients.explanation}`,
       });
     } else if (atomCheck.allBalanced) {
       playSound('wrong', soundEnabled);

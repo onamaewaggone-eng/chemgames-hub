@@ -86,3 +86,8 @@ export function useActiveQuestionId() {
 export function useTeacherSessionInfo() {
   return useContext(TeacherSessionContext);
 }
+
+export function useIsStudentView() {
+  const ctx = useContext(TeacherSessionContext);
+  return Boolean(ctx?.isStudentView);
+}

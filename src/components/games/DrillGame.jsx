@@ -4,6 +4,9 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix } from '../../config/features';
 
 /**
  * Phân tích lựa chọn sai ở câu hỏi trắc nghiệm nhanh DrillGame để chỉ rõ bẫy kiến thức KNTT 2018.
@@ -48,6 +51,7 @@ export function detectDrillMisconception(item, pickedOptIdx) {
 
 /* ---------- GAME 8: LUYỆN NHANH TRỌNG TÂM 9–12 ---------- */
 export default function DrillGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+  const isStudentView = useIsStudentView();
   const {
     filteredItems,
     resetCurriculumFilter,
@@ -109,7 +113,9 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
       playSound('correct', soundEnabled);
       if (!scoredIds.has(item.id)) {
         setScoredIds(prev => new Set(prev).add(item.id));
-        setLocalScore(s => s + 15);
+        if (FEATURES.scoring) {
+          setLocalScore(s => s + 15);
+        }
         onScore(15, true, { id: item.id, topic: item.topic || item.title, title: item.title });
       }
     } else {
@@ -152,11 +158,13 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         <>
           <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={item} />
 
-          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+          <div className={`bg-white rounded-2xl ${isStudentView ? 'p-4 sm:p-5 space-y-4' : 'p-5 sm:p-6 space-y-5'} border border-slate-200 shadow-xs`}>
+        {!isStudentView && (
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Lớp {item.grade}</span>
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">{item.topic}</span>
         </div>
+        )}
 
         <h3 className="text-lg sm:text-xl font-extrabold text-[#1B263B] leading-snug">{item.q}</h3>
 
@@ -199,13 +207,13 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2">
           {!submitted && (
             <button
               type="button"
               data-testid="drill-submit-btn"
               onClick={handleSubmit}
-              className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+              className={`${isStudentView ? 'flex-1 sm:flex-none justify-center ' : ''}bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5`}
             >
               <Check className="w-4 h-4" /> Nộp bài
             </button>
@@ -223,7 +231,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           >
             <RotateCcw className="w-3.5 h-3.5" /> Làm lại
           </button>
-        </div>
+        </StudentStickyActionBar>
 
         {incompleteNotice && !submitted && (
           <div
@@ -248,7 +256,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           >
             <div className="text-sm space-y-1">
               <div className="font-extrabold">
-                {isPickedCorrect ? '✓ Đúng — Chính xác! (+15 điểm)' : `✗ Sai — Đáp án đúng là ${correctLetter}.`}
+                {isPickedCorrect ? `✓ Đúng — Chính xác!${formatPointsSuffix(15)}` : `✗ Sai — Đáp án đúng là ${correctLetter}.`}
               </div>
               {pickedMisconception && (
                 <div className="bg-white/80 border border-red-200 text-red-900 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed my-1">

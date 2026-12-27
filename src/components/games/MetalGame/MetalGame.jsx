@@ -16,8 +16,10 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../S
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../../shared/QuickCustomQuestionBar';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
-import { useReportWorksheetItems } from '../../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import { playSound, useGameTimer, getChapterLabel } from '../../../utils/helpers';
+import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../../config/features';
 
 const MODE_FILTERS = [
   { id: 'all', label: 'Tất cả dạng bài' },
@@ -68,6 +70,7 @@ export default function MetalGame({
   globalStreak,
   onResetFilter,
 }) {
+  const isStudentView = useIsStudentView();
   const [topicFilter, setTopicFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [diffBucket, setDiffBucket] = useState('all');
@@ -217,7 +220,9 @@ export default function MetalGame({
     const already = scoredIds.has(item.id);
     if (!already) {
       setScoredIds((prev) => new Set(prev).add(item.id));
-      setLocalScore((s) => s + pts);
+      if (FEATURES.scoring) {
+        setLocalScore((s) => s + pts);
+      }
       onScore(pts, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
     }
     return already;
@@ -276,8 +281,8 @@ export default function MetalGame({
       setOrderFeedback({
         ok: true,
         msg: already
-          ? `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}. (Đã ghi nhận điểm câu này)`
-          : `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}. (+20 điểm)`,
+          ? `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}.${formatAlreadyScoredNote()}`
+          : `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -341,7 +346,8 @@ export default function MetalGame({
         soundEnabled={soundEnabled}
       />
 
-      {/* Bộ lọc Chủ đề (topicId) & Độ khó */}
+      {/* Bộ lọc Chủ đề (topicId) & Độ khó — ẩn ở màn hình học sinh tối giản */}
+      {!isStudentView && (
       <Card padding="sm" className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#1B263B]">
           <span className="flex items-center gap-1.5">
@@ -417,9 +423,11 @@ export default function MetalGame({
           />
         </div>
       </Card>
+      )}
 
       {/* Thẻ câu hỏi chính */}
       <Card padding="lg" className="space-y-5">
+        {!isStudentView && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone="navy">Lớp {item.grade}</Chip>
@@ -439,6 +447,7 @@ export default function MetalGame({
             {MODE_BADGE[item.mode] || 'Trắc nghiệm'}
           </Chip>
         </div>
+        )}
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="text-xs font-semibold text-slate-600">{item.title}</div>
@@ -528,7 +537,7 @@ export default function MetalGame({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
               <Button
                 variant="primary"
                 size="md"
@@ -550,7 +559,7 @@ export default function MetalGame({
               >
                 Xếp lại
               </Button>
-            </div>
+            </StudentStickyActionBar>
 
             {orderFeedback?.incomplete && (
               <div
@@ -613,7 +622,7 @@ export default function MetalGame({
             </div>
 
             {!choiceSubmitted && (
-              <div className="flex flex-wrap items-center gap-2">
+              <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"
                   size="md"
@@ -633,7 +642,7 @@ export default function MetalGame({
                     Chọn lại
                   </Button>
                 )}
-              </div>
+              </StudentStickyActionBar>
             )}
 
             {choiceNotice && (
@@ -669,7 +678,7 @@ export default function MetalGame({
                   {item.mode === 'order' ? (
                     <span>{orderFeedback?.msg}</span>
                   ) : isChoiceCorrect ? (
-                    '✓ Đúng — Chính xác! (+15 điểm)'
+                    `✓ Đúng — Chính xác!${formatPointsSuffix(15)}`
                   ) : (
                     <>✗ Sai — Đáp án đúng: {correctOptionText}</>
                   )}
@@ -691,6 +700,7 @@ export default function MetalGame({
           </div>
         )}
 
+        {!isStudentView && (
         <div className="flex items-center justify-between pt-2 border-t border-slate-100">
           <Button
             variant="secondary"
@@ -708,6 +718,7 @@ export default function MetalGame({
             Câu tiếp
           </Button>
         </div>
+        )}
       </Card>
 
       <QuickGuideCard

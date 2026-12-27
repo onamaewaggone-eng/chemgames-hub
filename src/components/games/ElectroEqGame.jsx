@@ -4,6 +4,8 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /**
  * Phát hiện lỗi sai nhận thức (misconceptions) theo từng chế độ trong ElectroEqGame:
@@ -92,6 +94,7 @@ export function detectElectroEqMisconception(item, state = {}) {
 
 /* ---------- GAME 11: MÔ PHỎNG CÂN BẰNG (11) & PIN ĐIỆN – ĐIỆN PHÂN – PHỨC CHẤT (12) ---------- */
 export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+  const isStudentView = useIsStudentView();
   const {
     filteredItems,
     resetCurriculumFilter,
@@ -190,12 +193,16 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       const alreadyScored = scoredIds.has(item.id);
       if (!alreadyScored) {
         setScoredIds(prev => new Set(prev).add(item.id));
-        setLocalScore(s => s + 20);
+        if (FEATURES.scoring) {
+          setLocalScore(s => s + 20);
+        }
         onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
       setFeedback({
         ok: true,
-        msg: alreadyScored ? '✓ Đúng — Chính xác tuyệt đối! (Đã ghi nhận điểm bài này)' : '✓ Đúng — Chính xác tuyệt đối! (+20 điểm)',
+        msg: alreadyScored
+          ? `✓ Đúng — Chính xác tuyệt đối!${formatAlreadyScoredNote()}`
+          : `✓ Đúng — Chính xác tuyệt đối!${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -565,7 +572,9 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       <div className="flex flex-wrap gap-2">
         <button type="button" data-testid="electro-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"><Check className="w-4 h-4" /> Nộp bài</button>
         <button type="button" onClick={resetLocal} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Làm lại</button>
+        {!isStudentView && (
         <button type="button" onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"><Eye className="w-4 h-4" /> Đáp án mẫu</button>
+        )}
         <button type="button" onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">Bài tiếp <ArrowRight className="w-4 h-4" /></button>
       </div>
 

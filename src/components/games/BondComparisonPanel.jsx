@@ -4,6 +4,7 @@ import {
   AlertTriangle, ArrowRight, RotateCcw, HelpCircle, Lightbulb, Eye, BookOpen,
 } from '../Icons';
 import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { formatPointsSuffix } from '../../config/features';
 import { SearchableQuestionSelect } from '../SharedUI';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import { PentaneVsNeopentaneSvg } from './IntermolecularTheorySvgs';
@@ -187,7 +188,7 @@ export default function BondComparisonPanel({
         ok: true,
         msg: alreadySolved
           ? `✓ Đúng — Chính xác! Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`
-          : `✓ Đúng — Chính xác! (+15 điểm) Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`,
+          : `✓ Đúng — Chính xác!${formatPointsSuffix(15)} Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);

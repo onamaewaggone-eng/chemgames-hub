@@ -10,6 +10,7 @@ import {
 } from '../Icons';
 import { DATA_REDOX_REALWORLD, REDOX_REALWORLD_MODES } from '../../data/redoxRealWorldData';
 import { playSound, renderHintSteps } from '../../utils/helpers';
+import { formatPointsSuffix } from '../../config/features';
 
 function parseNum(raw) {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
@@ -92,7 +93,7 @@ export default function RedoxRealWorldPanel({
       }
       setFeedback({
         ok: true,
-        msg: already ? '✓ Chính xác!' : '✓ Chính xác! (+15 điểm) Xem lời giải chi tiết bên dưới.',
+        msg: already ? '✓ Chính xác!' : `✓ Chính xác!${formatPointsSuffix(15)} Xem lời giải chi tiết bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);

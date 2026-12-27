@@ -12,7 +12,10 @@ import {
   cloneBoxes,
 } from './OrbitalEnergyAndIonSim';
 import { getElectronConfig, validateOrbitalFill, ELEMENTS_BY_Z, AUFBAU_SUBSHELLS_36 } from '../../utils/chemEngine';
-import { playSound, useGameTimer } from '../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /* ---------- GAME 9: VẼ Ô LƯỢNG TỬ (ORBITAL AO — NGUYÊN TỬ & ION) & TUẦN HOÀN ---------- */
 export const ORBITAL_SUBSHELLS = [
@@ -286,6 +289,8 @@ export default function OrbitalGame({
       setTab(initialTab);
     }
   }, [initialTab]);
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
   const [sbZ, setSbZ] = useState(26);
   const [sbCharge, setSbCharge] = useState(2);
@@ -575,7 +580,7 @@ export default function OrbitalGame({
     if (res.ok) {
       playSound('correct', soundEnabled);
       onScore(20, true, { id: `sb_orb_${sbZ}_${sbCharge}`, topic: 'Bài tập Tự do — Ô lượng tử', title: sbConfig.symbol });
-      setSbFeedback({ ok: true, msg: `${res.feedback} (+20 điểm)` });
+      setSbFeedback({ ok: true, msg: `${res.feedback}${formatPointsSuffix(20)}` });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: `sb_orb_${sbZ}_${sbCharge}`, topic: 'Bài tập Tự do — Ô lượng tử', title: sbConfig.symbol, misconception: res.misconception });
@@ -660,7 +665,7 @@ export default function OrbitalGame({
       ok: true,
       msgs: [
         `Xuất sắc! Đạt chuẩn Nguyên lý vững bền, Pauli & Quy tắc Hund cho ${curAo.symbol} (${curAo.configText}).`,
-        `Chốt nhanh chuẩn: ${summaryText}.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+20 điểm)'}`,
+        `Chốt nhanh chuẩn: ${summaryText}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       ],
     });
   };
@@ -703,7 +708,9 @@ export default function OrbitalGame({
       const alreadyScored = scoredIds.has(curTrend.id);
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(curTrend.id));
-        setLocalScore((s) => s + 15);
+        if (FEATURES.scoring) {
+          setLocalScore((s) => s + 15);
+        }
         onScore(15, true, {
           id: curTrend.id,
           topic: curTrend.property || curTrend.title,
@@ -712,7 +719,7 @@ export default function OrbitalGame({
       }
       setTrendFeedback({
         ok: true,
-        msg: `✓ Đúng — Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? ' (Đã ghi nhận điểm bài này)' : ' (+15 điểm)'}`,
+        msg: `✓ Đúng — Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -732,9 +739,37 @@ export default function OrbitalGame({
     ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     : [1, 2, 3, 4, 5, 6, 7, 8];
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'ch1_guide',
+        label: 'Lý thuyết & Ví dụ Ch. 1',
+        render: ({ close }) => (
+          <Ch1AtomicGuideAndStepsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+        ),
+      },
+      {
+        id: 'ch1_traps',
+        label: 'Bẫy hay gặp (4)',
+        render: ({ close }) => (
+          <Ch1AtomicTrapsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+        ),
+      },
+    ],
+  });
+
+  const studentOrbitalLine = tab === 'ao' && curAo
+    ? `Câu ${safeAoIdx + 1}/${aoItems.length} · ${formatShortChapterLabel(getChapterLabel(curAo.grade, curAo.chapterId)) || 'Chương 1'}`
+    : curTrend
+      ? `Câu ${safeTrendIdx + 1}/${trendItems.length} · ${formatShortChapterLabel(getChapterLabel(curTrend.grade, curTrend.chapterId)) || 'Chương 2'}`
+      : 'Ô lượng tử';
+
   return (
     <div className="space-y-4">
-      {/* Thanh chuyển chặng chính nằm TRÊN CÙNG (Barem 4 Chặng Ch. 1) */}
+      {/* Thanh chuyển chặng chính nằm TRÊN CÙNG (ẩn ở màn hình học sinh tối giản) */}
+      {!isStudentView && (
       <div
         data-testid="orbital-subtab-bar"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
@@ -784,9 +819,12 @@ export default function OrbitalGame({
           </button>
         )}
       </div>
+      )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={studentOrbitalLine}
+        studentTheoryButton={studentTheory?.button}
         label={
           practiceMode === 'sandbox'
             ? 'Bài tập Tự do • Ô lượng tử & Cấu hình Electron (Z = 1 → 36)'
@@ -818,12 +856,14 @@ export default function OrbitalGame({
       />
       )}
 
-      {tab === 'ch1_guide' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && tab === 'ch1_guide' ? (
         <Ch1AtomicGuideAndStepsPanel
           soundEnabled={soundEnabled}
           onGoStage={(next) => setTab(next)}
         />
-      ) : tab === 'ch1_traps' ? (
+      ) : !isStudentView && tab === 'ch1_traps' ? (
         <Ch1AtomicTrapsPanel
           soundEnabled={soundEnabled}
           onGoStage={(next) => setTab(next)}
@@ -1623,9 +1663,10 @@ export default function OrbitalGame({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
             <button
               type="button"
+              data-testid="orbital-check-btn"
               onClick={checkOrbital}
               className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
             >
@@ -1643,6 +1684,7 @@ export default function OrbitalGame({
             >
               Xóa hết
             </button>
+            {!isStudentView && (
             <button
               type="button"
               onClick={loadAoSample}
@@ -1650,14 +1692,16 @@ export default function OrbitalGame({
             >
               <Eye className="w-4 h-4" /> Đáp án mẫu
             </button>
+            )}
             <button
               type="button"
+              data-testid="orbital-next-btn"
               onClick={() => resetAo((safeAoIdx + 1) % aoItems.length)}
               className="ml-auto bg-[#1B263B] text-white font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
             >
-              {isIon ? 'Bài tiếp' : 'Nguyên tố tiếp'} <ArrowRight className="w-4 h-4" />
+              {isIon ? 'Bài tiếp' : 'Câu tiếp'} <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </StudentStickyActionBar>
 
           {aoFeedback && (
             <div
@@ -1754,7 +1798,7 @@ export default function OrbitalGame({
             })}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={handleTrendCheck}
@@ -1772,6 +1816,7 @@ export default function OrbitalGame({
             >
               Làm lại
             </button>
+            {!isStudentView && (
             <button
               type="button"
               onClick={() => {
@@ -1785,6 +1830,7 @@ export default function OrbitalGame({
             >
               <Eye className="w-4 h-4" /> Đáp án mẫu
             </button>
+            )}
             <button
               type="button"
               onClick={() => resetTrend((safeTrendIdx + 1) % trendItems.length)}
@@ -1792,7 +1838,7 @@ export default function OrbitalGame({
             >
               Bài tiếp <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </StudentStickyActionBar>
 
           {trendFeedback && (
             <div

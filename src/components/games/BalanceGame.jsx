@@ -39,6 +39,9 @@ import {
 import { sortItemsByCurriculum } from '../../data/curriculum';
 import { balanceEquation, validateUserBalance } from '../../utils/chemEngine';
 import { playSound, gcdArray, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /**
  * Phát hiện lỗi sai đặc trưng khi cân bằng phương trình hóa học:
@@ -105,6 +108,8 @@ export default function BalanceGame({
   initialTab = 'quick',
   onTheoryViewChange,
 }) {
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
   const [sectionTab, setSectionTab] = useState(
     ['redox4step', 'lesson15', 'redox_traps', 'redox_realworld'].includes(initialTab) ? initialTab : 'quick',
   ); // 'quick' | 'redox4step' | 'lesson15' | 'redox_traps' | 'redox_realworld'
@@ -528,7 +533,7 @@ export default function BalanceGame({
         topic: 'Bài tập Tự do — Cân bằng PTHH',
         title: sandboxSolved.formattedEquation || sandboxEquationStr,
       });
-      setSandboxStatus({ type: 'ok', msg: `${res.feedback} (+15 điểm)` });
+      setSandboxStatus({ type: 'ok', msg: `${res.feedback}${formatPointsSuffix(15)}` });
     } else if (res.isBalanced && !res.isSimplified) {
       playSound('click', soundEnabled);
       setSandboxStatus({ type: 'warn', msg: res.feedback });
@@ -560,20 +565,68 @@ export default function BalanceGame({
     const alreadyScored = scoredIds.has(eq.id);
     if (!alreadyScored) {
       setScoredIds((prev) => new Set(prev).add(eq.id));
-      setLocalScore((s) => s + 15);
+      if (FEATURES.scoring) {
+        setLocalScore((s) => s + 15);
+      }
       onScore(15, true, { id: eq.id, topic: eq.chapter || eq.title, title: eq.title });
     }
     setStatus({
       type: 'ok',
       msg: alreadyScored
-        ? 'Chính xác! Hệ số nguyên dương tối giản. (Đã ghi nhận điểm bài này)'
-        : 'Chính xác! Hệ số nguyên dương tối giản. (+15 điểm)',
+        ? `Chính xác! Hệ số nguyên dương tối giản.${formatAlreadyScoredNote()}`
+        : `Chính xác! Hệ số nguyên dương tối giản.${formatPointsSuffix(15)}`,
     });
   };
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: showGrade10RedoxTabs
+      ? [
+          {
+            id: 'lesson15',
+            label: 'Lý thuyết Bài 15',
+            render: ({ close }) => (
+              <RedoxLesson15Panel
+                soundEnabled={soundEnabled}
+                onPracticeSimilar={(item) => {
+                  close();
+                  handlePracticeSimilarFromLesson(item);
+                }}
+              />
+            ),
+          },
+          {
+            id: 'redox_traps',
+            label: 'Bẫy OXH–K (4)',
+            render: ({ close }) => (
+              <Ch4RedoxTrapsPanel
+                soundEnabled={soundEnabled}
+                onGoStage={() => close()}
+              />
+            ),
+          },
+        ]
+      : [
+          {
+            id: 'ox_theory',
+            label: 'Lý thuyết Chương 4',
+            render: () => <RedoxTheoryFourStep soundEnabled={soundEnabled} />,
+          },
+        ],
+  });
+
+  const studentLineText =
+    sectionTab === 'redox4step'
+      ? `Câu ${redoxIdx + 1}/${REDOX_FOUR_STEP_DATA.length} · Chương 4`
+      : filteredEquations.length > 0
+        ? `Câu ${safeIdx + 1}/${filteredEquations.length}${eq ? ` · ${formatShortChapterLabel(eq.chapter || getChapterLabel(eq.grade, eq.chapterId))}` : ''}`
+        : 'Cân bằng PT';
+
   return (
     <div className="space-y-4">
-      {/* Thanh Sub-tab nền tối đồng bộ nằm TRÊN CÙNG theo mạch giảng dạy */}
+      {/* Thanh Sub-tab nền tối đồng bộ (ẩn ở màn hình học sinh tối giản; Lý thuyết/Bẫy gom vào 1 nút "Lý thuyết") */}
+      {!isStudentView && (
       <div
         data-testid="balance-subtabs"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
@@ -670,9 +723,12 @@ export default function BalanceGame({
           </button>
         )}
       </div>
+      )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={studentLineText}
+        studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'redox4step'
             ? 'Lớp 10 • Ch. 4: Phản ứng oxi hóa – khử • Oxi hóa – Khử'
@@ -738,12 +794,14 @@ export default function BalanceGame({
       />
       )}
 
-      {sectionTab === 'lesson15' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'lesson15' ? (
         <RedoxLesson15Panel
           soundEnabled={soundEnabled}
           onPracticeSimilar={handlePracticeSimilarFromLesson}
         />
-      ) : sectionTab === 'redox_traps' ? (
+      ) : !isStudentView && sectionTab === 'redox_traps' ? (
         <Ch4RedoxTrapsPanel
           soundEnabled={soundEnabled}
           onGoStage={(next) => setSectionTab(next)}
@@ -754,14 +812,16 @@ export default function BalanceGame({
           onAwardPoints={(meta, pts) => {
             if (!meta?.id || scoredIds.has(meta.id)) return;
             setScoredIds((prev) => new Set(prev).add(meta.id));
-            setLocalScore((s) => s + pts);
+            if (FEATURES.scoring) {
+              setLocalScore((s) => s + pts);
+            }
             onScore?.(pts, true, { id: meta.id, topic: meta.topicName || meta.title, title: meta.title });
           }}
         />
       ) : sectionTab === 'redox4step' ? (
         <RedoxFourStepPanel
           onScore={(pts, ok, meta) => {
-            if (ok) setLocalScore((s) => s + pts);
+            if (ok && FEATURES.scoring) setLocalScore((s) => s + pts);
             onScore?.(pts, ok, meta);
           }}
           soundEnabled={soundEnabled}
@@ -1046,7 +1106,8 @@ export default function BalanceGame({
         </div>
       ) : (
         <>
-          {/* Bộ lọc nhanh Khối lớp (đồng bộ 2 chiều với Sidebar) + Bộ lọc phụ Dạng phản ứng */}
+          {/* Bộ lọc nhanh Khối lớp + Dạng phản ứng — ẩn ở màn hình học sinh tối giản */}
+          {!isStudentView && (
           <Card padding="sm" className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2" data-testid="balance-grade-pills">
               <span className="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
@@ -1112,11 +1173,12 @@ export default function BalanceGame({
               </div>
             )}
           </Card>
+          )}
 
           <CurriculumFilterBar {...filterProps} />
 
-          {/* Ẩn thanh Lý thuyết thu gọn khi đã có tab "1. Lý thuyết Bài 15" trên thanh chặng Ch. 4 */}
-          {!showGrade10RedoxTabs && (
+          {/* Ẩn thanh Lý thuyết thu gọn khi đã có tab "1. Lý thuyết Bài 15" hoặc ở màn hình học sinh */}
+          {!showGrade10RedoxTabs && !isStudentView && (
           <Card padding="none" className="overflow-hidden">
             <button
               type="button"
@@ -1174,7 +1236,7 @@ export default function BalanceGame({
                   teacherMode={teacherMode}
                   soundEnabled={soundEnabled}
                   onScore={(pts, ok, meta) => {
-                    if (ok) setLocalScore((s) => s + pts);
+                    if (ok && FEATURES.scoring) setLocalScore((s) => s + pts);
                     onScore?.(pts, ok, meta);
                   }}
                   onNext={() => setIdx((safeIdx + 1) % filteredEquations.length)}
@@ -1420,7 +1482,7 @@ export default function BalanceGame({
                           })}
                         </div>
 
-                        <div className={`flex justify-center ${isTwoColRedox ? 'flex-nowrap gap-1.5 overflow-x-auto' : 'flex-wrap gap-2'}`}>
+                        <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap justify-center gap-2">
                           <Button
                             variant="primary"
                             size={isTwoColRedox ? 'sm' : 'md'}
@@ -1464,7 +1526,7 @@ export default function BalanceGame({
                               Câu tiếp
                             </Button>
                           )}
-                        </div>
+                        </StudentStickyActionBar>
 
                         {status && (
                           <div

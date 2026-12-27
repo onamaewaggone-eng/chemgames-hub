@@ -12,6 +12,7 @@ import { DATA_HALOGEN_PRACTICE, HALOGEN_PRACTICE_MODES } from '../../data/haloge
 import { DIFFICULTY_BUCKETS } from '../CurriculumFilterBar';
 import { SearchableQuestionSelect } from '../SharedUI';
 import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { formatPointsSuffix } from '../../config/features';
 
 function parseNum(raw) {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
@@ -153,7 +154,7 @@ export default function HalogenPracticePanel({
         ok: true,
         msg: already
           ? '✓ Chính xác! Bạn đã nắm vững kiến thức Chương 7.'
-          : '✓ Chính xác! (+15 điểm) Xem giải thích chi tiết bên dưới.',
+          : `✓ Chính xác!${formatPointsSuffix(15)} Xem giải thích chi tiết bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);

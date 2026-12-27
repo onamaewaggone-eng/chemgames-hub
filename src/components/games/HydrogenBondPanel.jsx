@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { formatPointsSuffix } from '../../config/features';
 import {
   RotateCcw,
   Trash2,
@@ -685,7 +686,7 @@ export default function HydrogenBondPanel({
         ok: true,
         msg: already
           ? `Chính xác! ${res.label}. (Đã ghi nhận điểm bài này)`
-          : `Chính xác! ${res.label}. (+20 điểm)`,
+          : `Chính xác! ${res.label}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);

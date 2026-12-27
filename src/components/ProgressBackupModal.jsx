@@ -5,6 +5,7 @@ import {
   encodeProgressBackup,
   decodeProgressBackup,
 } from '../utils/studentProgress';
+import { FEATURES } from '../config/features';
 
 export default function ProgressBackupModal({
   open,
@@ -58,21 +59,25 @@ export default function ProgressBackupModal({
     >
       <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#F4F6F9] text-xs sm:text-sm">
         {/* Tóm tắt thành tích hiện tại */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="bg-white rounded-2xl p-3 border border-slate-200">
-            <div className="text-[11px] font-bold uppercase text-slate-400">Chuỗi ngày học</div>
-            <div className="text-lg font-black text-[#E84A27] flex items-center gap-1 mt-0.5">
-              <Flame className="w-4 h-4" />
-              <span>{progress?.streak || 0} ngày</span>
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl p-3 border border-slate-200">
-            <div className="text-[11px] font-bold uppercase text-slate-400">Huy hiệu chương</div>
-            <div className="text-lg font-black text-[#1B263B] flex items-center gap-1 mt-0.5">
-              <Trophy className="w-4 h-4 text-amber-500" />
-              <span>{badges.length} chương</span>
-            </div>
-          </div>
+        <div className={`grid ${FEATURES.scoring ? 'grid-cols-3' : 'grid-cols-1'} gap-2.5`}>
+          {FEATURES.scoring && (
+            <>
+              <div className="bg-white rounded-2xl p-3 border border-slate-200">
+                <div className="text-[11px] font-bold uppercase text-slate-400">Chuỗi ngày học</div>
+                <div className="text-lg font-black text-[#E84A27] flex items-center gap-1 mt-0.5">
+                  <Flame className="w-4 h-4" />
+                  <span>{progress?.streak || 0} ngày</span>
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl p-3 border border-slate-200">
+                <div className="text-[11px] font-bold uppercase text-slate-400">Huy hiệu chương</div>
+                <div className="text-lg font-black text-[#1B263B] flex items-center gap-1 mt-0.5">
+                  <Trophy className="w-4 h-4 text-amber-500" />
+                  <span>{badges.length} chương</span>
+                </div>
+              </div>
+            </>
+          )}
           <div className="bg-white rounded-2xl p-3 border border-slate-200">
             <div className="text-[11px] font-bold uppercase text-slate-400">Câu cần ôn lại</div>
             <div className="text-lg font-black text-indigo-700 mt-0.5">{wrongCount} câu</div>
@@ -80,7 +85,7 @@ export default function ProgressBackupModal({
         </div>
 
         {/* Huy hiệu chương đã đạt */}
-        {badges.length > 0 && (
+        {FEATURES.scoring && badges.length > 0 && (
           <div className="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
             <div className="text-xs font-extrabold uppercase text-[#1B263B]">Huy hiệu chương đã mở khóa</div>
             <div className="flex flex-wrap gap-1.5">

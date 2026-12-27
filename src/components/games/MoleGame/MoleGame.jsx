@@ -5,8 +5,10 @@ import {
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
-import { useReportWorksheetItems } from '../../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import SandboxModeBar from '../../shared/SandboxModeBar';
+import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../../config/features';
 import { parseFormula } from '../../../utils/chemEngine';
 import { playSound, useGameTimer, getChapterLabel } from '../../../utils/helpers';
 
@@ -308,6 +310,7 @@ export default function MoleGame({
   globalStreak,
   onResetFilter,
 }) {
+  const isStudentView = useIsStudentView();
   const [topicFilter, setTopicFilter] = useState('all');
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
   const [sbFormula, setSbFormula] = useState('Fe2(SO4)3');
@@ -461,7 +464,7 @@ export default function MoleGame({
       playSound('correct', soundEnabled);
       onScore(20, true, { id: `sb_mole_${sbFormula}_${sbTaskType}`, topic: 'Bài tập Tự do — Tính toán', title: sbProblem.question });
       setSbShowSteps(true);
-      setSbFeedback({ ok: true, msg: `Chính xác! Đáp số: ${formatNumberVN(sbProblem.expected)} ${sbProblem.unit}. (+20 điểm)` });
+      setSbFeedback({ ok: true, msg: `Chính xác! Đáp số: ${formatNumberVN(sbProblem.expected)} ${sbProblem.unit}.${formatPointsSuffix(20)}` });
     } else {
       playSound('wrong', soundEnabled);
       const mis = detectMoleMisconception(
@@ -488,7 +491,9 @@ export default function MoleGame({
     const alreadyScored = scoredIds.has(item.id);
     if (!alreadyScored) {
       setScoredIds((prev) => new Set(prev).add(item.id));
-      setLocalScore((s) => s + pts);
+      if (FEATURES.scoring) {
+        setLocalScore((s) => s + pts);
+      }
       onScore(pts, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
     }
     return alreadyScored;
@@ -556,8 +561,8 @@ export default function MoleGame({
       setInputFeedback({
         ok: true,
         msg: already
-          ? `Chính xác! Đáp số: ${formatNumberVN(item.answer)} ${item.unit}. (Đã ghi nhận điểm bài này)`
-          : `Chính xác! Đáp số: ${formatNumberVN(item.answer)} ${item.unit}. (+20 điểm)`,
+          ? `Chính xác! Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatAlreadyScoredNote()}`
+          : `Chính xác! Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -881,7 +886,8 @@ export default function MoleGame({
         currentItem={item}
       />
 
-      {/* Bộ lọc Chủ đề (topicId) */}
+      {/* Bộ lọc Chủ đề (topicId) — ẩn hoàn toàn ở màn hình học sinh tối giản */}
+      {!isStudentView && (
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[#1B263B]">
           <span className="flex items-center gap-1.5 uppercase tracking-wider">
@@ -942,9 +948,11 @@ export default function MoleGame({
           ))}
         </div>
       </div>
+      )}
 
       {/* Thẻ bài toán chính */}
-      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+      <div className={`bg-white rounded-2xl ${isStudentView ? 'p-4 sm:p-5 space-y-3.5' : 'p-5 sm:p-6 space-y-5'} border border-slate-200 shadow-xs`}>
+        {!isStudentView && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-white text-xs font-extrabold">
@@ -961,11 +969,14 @@ export default function MoleGame({
             Chế độ: {PLAY_MODES.find((m) => m.id === effectiveMode)?.label}
           </span>
         </div>
+        )}
 
-        <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5">
+        <div className={`bg-[#F4F6F9] border border-slate-200 rounded-2xl ${isStudentView ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'}`}>
+          {!isStudentView && (
           <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
             {item.title}
           </div>
+          )}
           <h3 className="text-base sm:text-xl font-extrabold text-[#1B263B] leading-relaxed">
             {item.question}
           </h3>
@@ -1017,16 +1028,16 @@ export default function MoleGame({
               })}
             </div>
             {!choiceSubmitted && (
-              <div>
+              <StudentStickyActionBar isStudentView={isStudentView}>
                 <button
                   type="button"
                   data-testid="mole-choice-submit-btn"
                   onClick={handleSubmitChoice}
-                  className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm"
+                  className={`${isStudentView ? 'w-full sm:w-auto justify-center ' : ''}bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm`}
                 >
                   <Check className="w-4 h-4" /> Nộp bài
                 </button>
-              </div>
+              </StudentStickyActionBar>
             )}
             {choiceNotice && !choiceSubmitted && (
               <div
@@ -1047,7 +1058,7 @@ export default function MoleGame({
               >
                 <div>
                   {shuffledOptions[pickedOpt]?.isCorrect
-                    ? `✓ Đúng — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}. (+15 điểm)`
+                    ? `✓ Đúng — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(15)}`
                     : `✗ Sai — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.`}
                 </div>
                 {choiceMisconception && (
@@ -1077,13 +1088,16 @@ export default function MoleGame({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={handleCheckInput}
-                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-3 rounded-xl cursor-pointer flex items-center justify-center gap-2 shrink-0"
-              >
-                <Check className="w-4 h-4" /> Kiểm tra
-              </button>
+              <StudentStickyActionBar isStudentView={isStudentView} className="shrink-0">
+                <button
+                  type="button"
+                  data-testid="mole-input-check-btn"
+                  onClick={handleCheckInput}
+                  className="w-full sm:w-auto bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-3 rounded-xl cursor-pointer flex items-center justify-center gap-2 shrink-0"
+                >
+                  <Check className="w-4 h-4" /> Kiểm tra
+                </button>
+              </StudentStickyActionBar>
             </div>
 
             <div className="text-xs text-slate-500">
@@ -1137,6 +1151,7 @@ export default function MoleGame({
                       >
                         <HelpCircle className="w-3.5 h-3.5" /> {isHintOpen ? 'Ẩn gợi ý' : 'Gợi ý bước'}
                       </button>
+                      {!isStudentView && (
                       <button
                         type="button"
                         onClick={() => revealStepAnswer(sIdx)}
@@ -1145,6 +1160,7 @@ export default function MoleGame({
                       >
                         <Eye className="w-3.5 h-3.5" /> {isValRevealed ? 'Đã mở' : 'Mở đáp số'}
                       </button>
+                      )}
                     </div>
                   </div>
 
@@ -1190,9 +1206,11 @@ export default function MoleGame({
           </div>
         )}
 
-        {/* Thanh điều hướng dưới cùng */}
+        {/* Thanh điều hướng dưới cùng (ở màn hình học sinh chỉ hiện sau khi nộp hoặc chế độ từng bước) */}
+        {(!isStudentView || choiceSubmitted || (inputFeedback && !inputFeedback.incomplete) || effectiveMode === 'step') && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-2">
+            {!isStudentView && (
             <button
               type="button"
               onClick={() => { setShowSolutionBox((v) => !v); playSound('click', soundEnabled); }}
@@ -1200,6 +1218,7 @@ export default function MoleGame({
             >
               <Lightbulb className="w-4 h-4" /> {showSolutionBox ? 'Ẩn lời giải' : 'Xem lời giải & Bản chất'}
             </button>
+            )}
             <button
               type="button"
               onClick={() => { resetQuestionState(); playSound('click', soundEnabled); }}
@@ -1210,6 +1229,7 @@ export default function MoleGame({
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
+            {!isStudentView && (
             <button
               type="button"
               onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
@@ -1217,8 +1237,10 @@ export default function MoleGame({
             >
               Câu trước
             </button>
+            )}
             <button
               type="button"
+              data-testid="mole-next-btn"
               onClick={() => jump((safeIdx + 1) % filteredItems.length)}
               className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 transition"
             >
@@ -1226,6 +1248,7 @@ export default function MoleGame({
             </button>
           </div>
         </div>
+        )}
 
         {/* Hộp lời giải chi tiết */}
         {(showSolutionBox || (effectiveMode === 'choice' && choiceSubmitted) || (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete)) && (

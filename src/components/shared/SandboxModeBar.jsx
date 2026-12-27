@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, FlaskConical } from '../Icons';
 import { Card, Tabs } from './UiKit';
+import { useIsStudentView } from '../../utils/worksheetContext';
 
 /**
  * Thanh chuyển chế độ dùng chung cho các trò chơi thuật toán:
@@ -15,6 +16,8 @@ export default function SandboxModeBar({
   testPrefix = 'game',
   rightSlot = null,
 }) {
+  const isStudentView = useIsStudentView();
+  if (isStudentView) return null;
   return (
     <Card
       padding="sm"

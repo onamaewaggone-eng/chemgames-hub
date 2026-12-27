@@ -8,7 +8,9 @@ import { EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
 import BondPolaritySlider from '../shared/BondPolaritySlider';
-import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionInfo, useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import { resolveItem3DModel } from '../../utils/chem3dMapper';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisBondTheoryPanel, { LewisBeforeAfterBox } from './LewisBondTheoryPanel';
@@ -1307,6 +1309,8 @@ export default function LewisGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
 
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
   const [sectionTab, setSectionTab] = useState(() => initialNavigation?.tab || 'draw'); // 'draw' | 'compare' | 'hbond' | 'sandbox'
   const [hbondTargetPreset, setHbondTargetPreset] = useState(() =>
     initialNavigation?.presetId
@@ -2509,7 +2513,7 @@ export default function LewisGame({
         setFeedback({
           ok: true,
           msg: canAward
-            ? `${res.feedback} (+20 điểm)`
+            ? `${res.feedback}${formatPointsSuffix(20)}`
             : `${res.feedback} (Đã ghi nhận điểm bài này)`,
         });
       } else {
@@ -2607,14 +2611,16 @@ export default function LewisGame({
       const alreadyScored = scoredIds.has(mol.id);
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(mol.id));
-        setLocalScore((s) => s + 20);
+        if (FEATURES.scoring) {
+          setLocalScore((s) => s + 20);
+        }
         onScore(20, true, { id: mol.id, topic: `${mol.formula} (${mol.name})`, title: mol.title });
       }
       setFeedback({
         ok: true,
         msg: alreadyScored
-          ? `Chính xác! ${label}. (Đã ghi nhận điểm bài này)`
-          : `Chính xác! ${label}. (+20 điểm)`,
+          ? `Chính xác! ${label}.${formatAlreadyScoredNote()}`
+          : `Chính xác! ${label}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -2894,9 +2900,40 @@ export default function LewisGame({
   const selectedQuota = selectedNode ? getAtomQuota(selectedNode, edges, effectiveNodes) : null;
   const selectedEdge = selected?.kind === 'edge' ? edges.find((e) => e.id === selected.id) : null;
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'theory',
+        label: 'Lý thuyết Liên kết',
+        render: ({ close }) => (
+          <LewisBondTheoryPanel
+            soundEnabled={soundEnabled}
+            onOpenOnBoard={(ex) => {
+              close();
+              openExampleFromTheory(ex);
+            }}
+          />
+        ),
+      },
+    ],
+  });
+
+  useEffect(() => {
+    if (!isStudentView) return undefined;
+    teacherSession?.onReportQuestion3DModel?.(matched3DModel || null);
+    return () => teacherSession?.onReportQuestion3DModel?.(null);
+  }, [isStudentView, matched3DModel, teacherSession?.onReportQuestion3DModel]);
+
+  const studentLewisLine = filteredItems.length > 0 && mol
+    ? `Câu ${safeMolIdx + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(mol.grade, mol.chapterId)) || 'Chương 3'}`
+    : 'Công thức Lewis';
+
   return (
     <div className="space-y-2">
-      {/* Thanh chuyển 4 tab chính nền tối đồng bộ toàn Hub nằm TRÊN CÙNG */}
+      {/* Thanh chuyển 4 tab chính nền tối (ẩn ở màn hình học sinh tối giản) */}
+      {!isStudentView && (
       <div
         data-testid="lewis-subtab-bar"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
@@ -2942,9 +2979,12 @@ export default function LewisGame({
           <span className="font-mono font-bold">···</span> 4. Liên kết Hydrogen
         </button>
       </div>
+      )}
 
-      {!isTheoryMode && (
+      {(!isTheoryMode || isStudentView) && (
       <GameHUD
+        studentLine={studentLewisLine}
+        studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'hbond'
             ? 'Lớp 10 • Ch. 3: Liên kết hóa học (Bài 11)'
@@ -3027,7 +3067,9 @@ export default function LewisGame({
         />
       )}
 
-      {sectionTab === 'theory' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'theory' ? (
         <LewisBondTheoryPanel
           soundEnabled={soundEnabled}
           onOpenOnBoard={openExampleFromTheory}
@@ -3202,7 +3244,8 @@ export default function LewisGame({
               </div>
             </Card>
           ) : (
-            /* Card gọn 2 hàng: Hàng 1 = Nhóm liên kết + Lọc chương thu gọn; Hàng 2 = Chọn chất + Chất tiếp + Tùy chọn vẽ + Đáp án mẫu (GV) */
+            /* Card gọn 2 hàng (ẩn ở màn hình học sinh tối giản) */
+            !isStudentView ? (
             <Card padding="none" className="px-3 py-2 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5" data-testid="lewis-filter-tabs">
@@ -3457,9 +3500,11 @@ export default function LewisGame({
                 )}
               </div>
             </Card>
+            ) : null
           )}
 
-          {/* Hàng công cụ trực quan thu gọn trên CÙNG 1 HÀNG NGANG (mặc định đóng cả 2) */}
+          {/* Hàng công cụ trực quan thu gọn (ẩn ở màn hình học sinh tối giản; 3D đã đưa vào menu "⋯") */}
+          {!isStudentView && (
           <div
             data-testid="lewis-utility-pills-row"
             className="grid grid-cols-1 md:grid-cols-2 gap-2 items-stretch"
@@ -3510,6 +3555,7 @@ export default function LewisGame({
               </div>
             </div>
           </div>
+          )}
 
           {!isSandbox && !mol ? (
             <EmptyFilterState onReset={() => { setBondFilter('all'); resetCurriculumFilter(); }} />
@@ -4764,7 +4810,7 @@ export default function LewisGame({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2">
+              <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   data-testid="lewis-check-btn"
@@ -4773,6 +4819,16 @@ export default function LewisGame({
                 >
                   <Check className="w-4 h-4" /> Kiểm tra
                 </button>
+                {isStudentView && filteredItems.length > 1 && (
+                  <button
+                    type="button"
+                    data-testid="lewis-student-next-btn"
+                    onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
+                    className="bg-[#1B263B] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
+                  >
+                    Câu tiếp <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -4863,7 +4919,7 @@ export default function LewisGame({
                     <HelpCircle className="w-4 h-4" /> Gợi ý
                   </button>
                 </div>
-              </div>
+              </StudentStickyActionBar>
 
               {feedback && (
                 <div

@@ -13,6 +13,7 @@ import {
 import { Button, Card, Chip } from '../shared/UiKit';
 import { REDOX_CATEGORY_META, DIFFICULTY_LEVEL_META } from '../../data/balancingData';
 import { playSound, renderHintSteps } from '../../utils/helpers';
+import { formatPointsSuffix } from '../../config/features';
 
 /**
  * Chuẩn hóa chuỗi biểu thức đại số chứa ẩn x, y, n: bỏ khoảng trắng, chuẩn dấu trừ,
@@ -193,7 +194,7 @@ export default function SymbolicBalanceCard({
         results,
         msg: scored
           ? 'Chính xác tuyệt đối mọi hệ số đại số! (Đã ghi nhận điểm bài này)'
-          : 'Chính xác tuyệt đối mọi hệ số đại số! (+20 điểm)',
+          : `Chính xác tuyệt đối mọi hệ số đại số!${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);

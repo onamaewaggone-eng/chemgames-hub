@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Filter, BookOpen, Layers, RotateCcw } from './Icons';
 import { getLessonMeta, sortItemsByCurriculum } from '../data/curriculum';
-import { useReportWorksheetItems } from '../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView } from '../utils/worksheetContext';
 
 export const DIFFICULTY_BUCKETS = [
   { id: 'all', label: 'Tất cả độ khó', match: () => true },
@@ -241,6 +241,7 @@ export default function CurriculumFilterBar({
   showDifficulty = true,
   className = '',
 }) {
+  const isStudentView = useIsStudentView();
   const [mobileOpen, setMobileOpen] = useState(true);
   const resolvedChapters = useMemo(
     () => (Array.isArray(chapterGroups) && chapterGroups.length > 0 ? chapterGroups : computeChapterGroups(groups)),
@@ -261,6 +262,7 @@ export default function CurriculumFilterBar({
   const showLessonRow = (!showChapterRow && groups.length > 1) || (showChapterRow && visibleSubLessons.length > 1);
   const showDiffRow = showDifficulty && hasMultipleDifficulties;
 
+  if (isStudentView) return null;
   if (!showChapterRow && !showLessonRow && !showDiffRow) return null;
 
   const isFiltered = selectedLessons.length > 0 || diffBucket !== 'all';

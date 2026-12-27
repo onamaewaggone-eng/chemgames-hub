@@ -175,7 +175,7 @@ describe('Lỗi 2: Trộn đáp án xác định cho DrillGame và các trò tr�
       fireEvent.click(getByTestId('drill-submit-btn'));
 
       const rightFeedback = getByTestId('drill-feedback').textContent;
-      expect(rightFeedback).toContain('✓ Đúng — Chính xác! (+15 điểm)');
+      expect(rightFeedback).toContain('✓ Đúng — Chính xác!');
       expect(scoreCalls[scoreCalls.length - 1].ok).toBe(true);
       expect(scoreCalls[scoreCalls.length - 1].pts).toBe(15);
 

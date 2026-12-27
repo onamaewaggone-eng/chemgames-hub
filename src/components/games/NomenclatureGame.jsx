@@ -9,7 +9,9 @@ import { StructureView, StructureZoomModal, speakEnglish } from '../shared/Struc
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { DATA_NOMENCLATURE, NOMENCLATURE_GROUPS } from '../../data/nomenclatureData';
 import { sortItemsByCurriculum, getLessonOrder } from '../../data/curriculum';
-import { useReportWorksheetItems } from '../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import {
   NOMENCLATURE_LESSONS,
   LESSON_GRADES,
@@ -475,7 +477,7 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
 
   return (
     <div className="space-y-4">
-      <div className="text-xs font-bold text-slate-500">Chọn 1 công thức bên trái, sau đó bấm tên đúng tương ứng bên phải (+10 điểm/cặp):</div>
+      <div className="text-xs font-bold text-slate-500">Chọn 1 công thức bên trái, sau đó bấm tên đúng tương ứng bên phải{FEATURES.scoring ? ' (+10 điểm/cặp)' : ''}:</div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2.5">
           {pairItems.map(it => {
@@ -572,7 +574,9 @@ export default function NomenclatureGame({
     return match ? match.id : NOMENCLATURE_LESSONS[0].id;
   }, [gradeFilter]);
 
-  const [showSetup, setShowSetup] = useState(true);
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
+  const [showSetup, setShowSetup] = useState(() => !isStudentView);
   const [setupTab, setSetupTab] = useState('learn');
   const [activeLessonId, setActiveLessonId] = useState(defaultLessonForGrade);
   const [selectedModes, setSelectedModes] = useState(['chips', 'type', 'draw', 'match']);
@@ -739,14 +743,16 @@ export default function NomenclatureGame({
       const alreadyScored = scoredIds.has(q.id);
       if (!alreadyScored) {
         setScoredIds(prev => new Set(prev).add(q.id));
-        setLocalScore(s => s + 20);
+        if (FEATURES.scoring) {
+          setLocalScore(s => s + 20);
+        }
         onScore(20, true, { id: q.id, topic: q.title, title: q.title });
       }
       setRes({
         ok: true,
         msg: alreadyScored
-          ? `Chính xác! Tên chuẩn: "${q.answer}". (Đã ghi nhận điểm câu này)`
-          : `Chính xác! Tên chuẩn: "${q.answer}". (+20 điểm)`,
+          ? `Chính xác! Tên chuẩn: "${q.answer}".${formatAlreadyScoredNote()}`
+          : `Chính xác! Tên chuẩn: "${q.answer}".${formatPointsSuffix(20)}`,
       });
       setShowSol(true);
     } else {
@@ -761,8 +767,40 @@ export default function NomenclatureGame({
           ? matchedMisconception.feedback
           : `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại!`,
       });
+      if (isStudentView) {
+        setShowSol(true);
+      }
     }
   };
+
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'learn',
+        label: 'Quy tắc đặt tên',
+        render: ({ close }) => (
+          <LearnRulesPanel
+            activeLessonId={activeLessonId}
+            onSelectLesson={setActiveLessonId}
+            allTopicIds={allTopicIds}
+            items={items}
+            soundEnabled={soundEnabled}
+            allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
+            onResetFilter={onResetFilter}
+            onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
+            onPracticeLesson={() => close()}
+            onCustomizeLesson={() => close()}
+          />
+        ),
+      },
+    ],
+  });
+
+  const studentNomLine = filteredPool.length > 0 && q
+    ? `Câu ${safeIdx + 1}/${filteredPool.length} · ${formatShortChapterLabel(getChapterLabel(q.grade, q.chapterId)) || 'Danh pháp'}`
+    : 'Danh pháp hóa học';
 
   return (
     <div className="space-y-4">
@@ -894,7 +932,7 @@ export default function NomenclatureGame({
               <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside bg-slate-50 rounded-2xl p-4 border border-slate-100">
                 <li><b>Kéo thả ghép tên:</b> bấm chọn các mảnh theo đúng thứ tự (có mảnh thừa gây nhiễu).</li>
                 <li><b>Gõ tên:</b> gõ tiếng Anh, chấp nhận cả tên thay thế IUPAC lẫn tên thường SGK.</li>
-                <li><b>Ghép cặp:</b> nối công thức với tên đúng (+10 điểm/cặp).</li>
+                <li><b>Ghép cặp:</b> nối công thức với tên đúng{FEATURES.scoring ? ' (+10 điểm/cặp)' : ''}.</li>
                 <li><b>Vẽ CTCT:</b> đọc tên, vẽ công thức khung tự động điền H.</li>
               </ul>
 
@@ -922,6 +960,8 @@ export default function NomenclatureGame({
       ) : (
         <>
           <GameHUD
+            studentLine={studentNomLine}
+            studentTheoryButton={studentTheory?.button}
             label={`Lớp ${q.grade} • ${getChapterLabel(q.grade, q.chapterId)}`}
         title={activeMode === 'match' ? `Ghép cặp (${filteredPool.length} chất)` : `Chất #${safeIdx + 1} / ${filteredPool.length}`}
         timer={timer} score={localScore} streak={globalStreak}
@@ -956,6 +996,8 @@ export default function NomenclatureGame({
 
       <TeacherPanel enabled={teacherMode} items={filteredPool} currentIndex={safeIdx} onSelectIndex={jump} currentItem={q} />
 
+      {isStudentView && studentTheory?.panel}
+
       {activeMode === 'match' ? (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
           <MatchBoard
@@ -967,7 +1009,9 @@ export default function NomenclatureGame({
               if (ok) {
                 if (itemId && !scoredMatchIds.has(itemId)) {
                   setScoredMatchIds(prev => new Set(prev).add(itemId));
-                  setLocalScore(s => s + pts);
+                  if (FEATURES.scoring) {
+                    setLocalScore(s => s + pts);
+                  }
                   onScore(pts, true, pairMeta);
                 }
               } else {
@@ -989,13 +1033,17 @@ export default function NomenclatureGame({
                   const alreadyScored = scoredIds.has(drawKey);
                   if (!alreadyScored) {
                     setScoredIds(prev => new Set(prev).add(drawKey));
-                    setLocalScore(s => s + 25);
+                    if (FEATURES.scoring) {
+                      setLocalScore(s => s + 25);
+                    }
                     onScore(25, true, { id: drawKey, topic: q.title, title: q.title });
                   }
                   setShowSol(true);
                   setRes({
                     ok,
-                    msg: alreadyScored ? `${msg.replace(' (+25 điểm)', '')} (Đã ghi nhận điểm câu này)` : msg,
+                    msg: alreadyScored
+                      ? `${msg.replace(' (+25 điểm)', '')}${formatAlreadyScoredNote()}`
+                      : `${msg.replace(' (+25 điểm)', '')}${formatPointsSuffix(25)}`,
                   });
                 } else {
                   onScore(0, false, { id: drawKey, topic: q.title, title: q.title });
@@ -1134,20 +1182,22 @@ export default function NomenclatureGame({
               />
             )}
 
-            <div className="flex flex-wrap gap-2">
-              <button onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
+            <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
+              <button type="button" data-testid="nomenclature-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
                 <Check className="w-4 h-4" /> Kiểm tra
               </button>
-              <button onClick={() => setShowSol(s => !s)} className="bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5">
+              {!isStudentView && (
+              <button type="button" onClick={() => setShowSol(s => !s)} className="bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5">
                 <Eye className="w-4 h-4" /> Đáp án &amp; Đánh số
               </button>
-              <button onClick={() => speakEnglish(q.answer)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5" title="Nghe phát âm tiếng Anh">
+              )}
+              <button type="button" onClick={() => speakEnglish(q.answer)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5" title="Nghe phát âm tiếng Anh">
                 <Volume2 className="w-4 h-4" /> Đọc tên
               </button>
-              <button onClick={() => jump((safeIdx + 1) % filteredPool.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
+              <button type="button" data-testid="nomenclature-next-btn" onClick={() => jump((safeIdx + 1) % filteredPool.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
                 Câu tiếp <ArrowRight className="w-4 h-4" />
               </button>
-            </div>
+            </StudentStickyActionBar>
 
             {res && <div className={`p-3.5 rounded-xl border text-sm font-semibold ${res.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>{res.msg}</div>}
             {res && !res.ok && q.misconception && (

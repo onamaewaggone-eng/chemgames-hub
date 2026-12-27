@@ -12,7 +12,9 @@ import { parseClassLeaderboardText } from '../utils/speedrunScore';
 import { persistActiveRoomCode } from '../utils/liveRoomSync';
 import { resolveItem3DModel } from '../utils/chem3dMapper';
 import { extractStepByStepReveal } from '../utils/chem3dEngine';
-import { useReportActiveQuestionId, useTeacherSessionInfo } from '../utils/worksheetContext';
+import { useReportActiveQuestionId, useTeacherSessionInfo, useIsStudentView } from '../utils/worksheetContext';
+import { FEATURES } from '../config/features';
+import { StudentMinimalTopLine, formatShortChapterLabel } from './shared/StudentMinimalUI';
 
 const SUB_SUP_SEARCH_MAP = {
   '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
@@ -160,6 +162,223 @@ export function SearchableQuestionSelect({
   );
 }
 
+/**
+ * Bảng tạo mã phòng 6 ký tự dùng chung (tách từ TeacherPanel để dùng lại ở cả menu "Lớp học" và nút "Tạo mã lớp" trên thanh trên cùng).
+ */
+export function RoomCodeGeneratorPanel({
+  initialGrade = '10',
+  initialChapterIds = [],
+  gameId = 'home',
+  hideGameToggle = false,
+  onActivateRoomCode = null,
+  liveSyncBadge = '',
+  studentNameInput = '',
+  onStudentNameChange = null,
+  showCsvNameInput = false,
+  testId = 'teacher-room-code-panel',
+}) {
+  const normalizedInitGrade =
+    initialGrade && ['all', '8', '9', '10', '11', '12'].includes(String(initialGrade))
+      ? String(initialGrade)
+      : '10';
+  const normalizedInitChapters = Array.isArray(initialChapterIds) ? initialChapterIds.filter(Boolean) : [];
+  const initChaptersKey = normalizedInitChapters.join(',');
+  const effectiveGameId = hideGameToggle || !gameId || gameId === 'home' ? 'home' : String(gameId);
+
+  const [roomGrade, setRoomGrade] = useState(normalizedInitGrade);
+  const [roomChapters, setRoomChapters] = useState(normalizedInitChapters);
+  const [roomOnlyThisGame, setRoomOnlyThisGame] = useState(!hideGameToggle && effectiveGameId !== 'home');
+  const [copiedTarget, setCopiedTarget] = useState('');
+
+  useEffect(() => {
+    setRoomGrade(normalizedInitGrade);
+    setRoomChapters(normalizedInitChapters);
+  }, [normalizedInitGrade, initChaptersKey, effectiveGameId]);
+
+  useEffect(() => {
+    setRoomOnlyThisGame(!hideGameToggle && effectiveGameId !== 'home');
+  }, [hideGameToggle, effectiveGameId]);
+
+  const gradeChapters = useMemo(() => {
+    if (roomGrade === 'all') return [];
+    return getChaptersByGrade(Number(roomGrade));
+  }, [roomGrade]);
+
+  const roomCode = useMemo(() => (
+    encodeRoomCode({
+      grade: roomGrade,
+      chapterIds: roomChapters,
+      gameId: !hideGameToggle && roomOnlyThisGame ? effectiveGameId : 'home',
+      guest: true,
+    })
+  ), [roomGrade, roomChapters, roomOnlyThisGame, hideGameToggle, effectiveGameId]);
+
+  const roomJoinUrl = useMemo(
+    () => (roomCode ? buildRoomJoinUrl({ code: roomCode }) : ''),
+    [roomCode],
+  );
+
+  useEffect(() => {
+    if (!roomCode) return;
+    persistActiveRoomCode(roomCode);
+    onActivateRoomCode?.(roomCode);
+  }, [roomCode, onActivateRoomCode]);
+
+  const toggleRoomChapter = (chId) => {
+    setRoomChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
+  };
+
+  const handleCopyText = async (text, tag) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      }
+      setCopiedTarget(tag);
+      window.setTimeout(() => setCopiedTarget(''), 2200);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  return (
+    <div
+      data-testid={testId}
+      className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="font-bold text-[#1B263B]">
+          Mã phòng 6 ký tự (HS mở thẳng lớp / chương không cần đăng nhập)
+        </div>
+        {showCsvNameInput && FEATURES.scoring && onStudentNameChange && (
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={studentNameInput}
+              onChange={(e) => onStudentNameChange(e.target.value)}
+              placeholder="Tên lớp / Mã HS khi xuất CSV..."
+              className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 placeholder-slate-500 outline-none focus:border-[#E84A27] w-48"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-bold text-slate-600">Khối lớp:</span>
+        {['all', '8', '9', '10', '11', '12'].map((gId) => (
+          <button
+            key={gId}
+            type="button"
+            data-testid={`room-gen-grade-${gId}`}
+            onClick={() => {
+              setRoomGrade(gId);
+              setRoomChapters([]);
+            }}
+            className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition ${
+              roomGrade === gId
+                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            {gId === 'all' ? 'Tất cả' : CURRICULUM_TREE[Number(gId)]?.label || `Lớp ${gId}`}
+          </button>
+        ))}
+
+        {!hideGameToggle && effectiveGameId !== 'home' && (
+          <label
+            data-testid="room-gen-only-game-toggle"
+            className="ml-auto inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              checked={roomOnlyThisGame}
+              onChange={(e) => setRoomOnlyThisGame(e.target.checked)}
+              className="accent-[#E84A27]"
+            />
+            <span>Mở thẳng game này ({effectiveGameId})</span>
+          </label>
+        )}
+      </div>
+
+      {gradeChapters.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <span className="font-bold text-slate-600 mr-1">Lọc chương:</span>
+          <button
+            type="button"
+            data-testid="room-gen-chapter-all"
+            onClick={() => setRoomChapters([])}
+            className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
+              roomChapters.length === 0
+                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                : 'bg-slate-50 text-slate-700 border-slate-200'
+            }`}
+          >
+            Tất cả chương
+          </button>
+          {gradeChapters.map((ch) => {
+            const active = roomChapters.includes(ch.id);
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                data-testid={`room-gen-chapter-${ch.id}`}
+                onClick={() => toggleRoomChapter(ch.id)}
+                className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
+                  active
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {ch.code}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B263B] text-white rounded-xl p-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold text-slate-300">Mã lớp:</span>
+            <span
+              data-testid="generated-room-code"
+              className="font-mono text-xl font-bold text-amber-300 select-all"
+            >
+              {roomCode}
+            </span>
+          </div>
+          <div
+            data-testid="teacher-live-room-status"
+            className="text-xs font-semibold text-slate-200"
+          >
+            {liveSyncBadge || `Đang chờ HS vào mã ${roomCode}...`}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="copy-room-code-btn"
+            onClick={() => handleCopyText(roomCode, 'code')}
+            className="px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold flex items-center gap-1.5 cursor-pointer"
+          >
+            {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="copy-room-join-link-btn"
+            onClick={() => handleCopyText(roomJoinUrl, 'link')}
+            className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold flex items-center gap-1.5 cursor-pointer"
+          >
+            {copiedTarget === 'link' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span className="font-mono">{copiedTarget === 'link' ? 'Đã copy link!' : 'Copy /join?code=...'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TeacherPanel({
   enabled,
   items,
@@ -175,17 +394,24 @@ export function TeacherPanel({
   const [openRoomGen, setOpenRoomGen] = useState(false);
   const [openLeaderboard, setOpenLeaderboard] = useState(false);
   const [leaderboardPaste, setLeaderboardPaste] = useState('');
-  const [copiedTarget, setCopiedTarget] = useState('');
   const [csvFeedback, setCsvFeedback] = useState(false);
   const [studentNameInput, setStudentNameInput] = useState('');
   const [localRevealOpen, setLocalRevealOpen] = useState(false);
   const [localRevealStep, setLocalRevealStep] = useState(1);
 
   const teacherSession = useTeacherSessionInfo();
+  const isStudentView = useIsStudentView();
   useReportActiveQuestionId(currentItem?.id || null);
 
   const matched3DModel = useMemo(() => resolveItem3DModel(currentItem), [currentItem]);
   const revealContent = useMemo(() => extractStepByStepReveal(currentItem), [currentItem]);
+
+  useEffect(() => {
+    teacherSession?.onReportQuestion3DModel?.(hide3D ? null : (matched3DModel || null));
+    return () => {
+      teacherSession?.onReportQuestion3DModel?.(null);
+    };
+  }, [matched3DModel, hide3D, teacherSession?.onReportQuestion3DModel]);
 
   // Sang câu mới tự động quay về Bước 1 để không lộ đáp án câu tiếp theo khi đang trình chiếu 1-1
   useEffect(() => {
@@ -215,48 +441,11 @@ export function TeacherPanel({
     }
   }, [syncedQuestionTarget, items, currentIndex, onSelectIndex]);
 
-  const [roomGrade, setRoomGrade] = useState(() => (currentItem?.grade ? String(currentItem.grade) : '10'));
-  const [roomChapters, setRoomChapters] = useState(() => (currentItem?.chapterId ? [currentItem.chapterId] : []));
-  const [roomOnlyThisGame, setRoomOnlyThisGame] = useState(true);
-
   useEffect(() => {
     if (preserveOpen) return;
     setOpenHint(false);
     setOpenCore(false);
   }, [currentItem?.id, preserveOpen]);
-
-  useEffect(() => {
-    if (!currentItem) return;
-    setRoomGrade(currentItem.grade ? String(currentItem.grade) : '10');
-    setRoomChapters(currentItem.chapterId ? [currentItem.chapterId] : []);
-  }, [currentItem?.grade, currentItem?.chapterId, currentItem?.gameId]);
-
-  const gradeChapters = useMemo(() => {
-    if (roomGrade === 'all') return [];
-    return getChaptersByGrade(Number(roomGrade));
-  }, [roomGrade]);
-
-  const roomCode = useMemo(() => {
-    if (!currentItem) return '';
-    return encodeRoomCode({
-      grade: roomGrade,
-      chapterIds: roomChapters,
-      gameId: roomOnlyThisGame ? (currentItem.gameId || 'home') : 'home',
-      guest: true,
-    });
-  }, [roomGrade, roomChapters, roomOnlyThisGame, currentItem]);
-
-  const roomJoinUrl = useMemo(
-    () => (roomCode ? buildRoomJoinUrl({ code: roomCode }) : ''),
-    [roomCode],
-  );
-
-  // Khi Giáo viên mở/tạo Mã phòng 6 ký tự trên TeacherPanel -> tự động khởi tạo phòng P2P WebRTC
-  useEffect(() => {
-    if (!openRoomGen || !roomCode) return;
-    persistActiveRoomCode(roomCode);
-    teacherSession?.onActivateRoomCode?.(roomCode);
-  }, [openRoomGen, roomCode]);
 
   const classLeaderboard = useMemo(
     () => parseClassLeaderboardText(leaderboardPaste),
@@ -268,13 +457,14 @@ export function TeacherPanel({
   const canControlReveal = Boolean(enabled || teacherSession?.isTeacher);
   const remoteReveal = teacherSession?.syncedStepReveal;
   const isRemoteRevealActive = Boolean(
-    !canControlReveal &&
+    !isStudentView &&
+      !canControlReveal &&
       remoteReveal?.active &&
       (!remoteReveal.questionId || remoteReveal.questionId === currentItem.id),
   );
-  const show3DBtn = !hide3D && Boolean(matched3DModel);
-  const showStepBtn = !hideStepPresentation && canControlReveal && Boolean(matched3DModel);
-  const showRevealPanel = !hideStepPresentation && (canControlReveal ? localRevealOpen : isRemoteRevealActive);
+  const show3DBtn = !isStudentView && !hide3D && Boolean(matched3DModel);
+  const showStepBtn = !isStudentView && !hideStepPresentation && canControlReveal && Boolean(matched3DModel);
+  const showRevealPanel = !isStudentView && !hideStepPresentation && (canControlReveal ? localRevealOpen : isRemoteRevealActive);
   const activeRevealStep = canControlReveal ? localRevealStep : (remoteReveal?.step || 1);
 
   const handleOpen3DForQuestion = () => {
@@ -305,22 +495,6 @@ export function TeacherPanel({
       open3d: false,
       modelId: matched3DModel?.id || null,
     });
-  };
-
-  const toggleRoomChapter = (chId) => {
-    setRoomChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
-  };
-
-  const handleCopyText = async (text, tag) => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      }
-      setCopiedTarget(tag);
-      window.setTimeout(() => setCopiedTarget(''), 2200);
-    } catch {
-      /* ignore */
-    }
   };
 
   const handleExportCsv = () => {
@@ -567,39 +741,43 @@ export function TeacherPanel({
                       <span>Tạo mã phòng 6 ký tự</span>
                     </button>
 
-                    <button
-                      type="button"
-                      data-testid="teacher-export-csv-btn"
-                      onClick={() => {
-                        handleExportCsv();
-                        close();
-                      }}
-                      className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
-                        csvFeedback
-                          ? 'bg-emerald-600 text-white border-emerald-600 font-bold'
-                          : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" />
-                      <span>{csvFeedback ? 'Đã xuất CSV!' : 'Xuất bảng điểm CSV'}</span>
-                    </button>
+                    {FEATURES.scoring && (
+                      <>
+                        <button
+                          type="button"
+                          data-testid="teacher-export-csv-btn"
+                          onClick={() => {
+                            handleExportCsv();
+                            close();
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
+                            csvFeedback
+                              ? 'bg-emerald-600 text-white border-emerald-600 font-bold'
+                              : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Download className="w-3.5 h-3.5 shrink-0" />
+                          <span>{csvFeedback ? 'Đã xuất CSV!' : 'Xuất bảng điểm CSV'}</span>
+                        </button>
 
-                    <button
-                      type="button"
-                      data-testid="teacher-leaderboard-btn"
-                      onClick={() => {
-                        setOpenLeaderboard((v) => !v);
-                        close();
-                      }}
-                      className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
-                        openLeaderboard
-                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                          : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Trophy className="w-3.5 h-3.5 shrink-0" />
-                      <span>BXH lớp</span>
-                    </button>
+                        <button
+                          type="button"
+                          data-testid="teacher-leaderboard-btn"
+                          onClick={() => {
+                            setOpenLeaderboard((v) => !v);
+                            close();
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-2 transition ${
+                            openLeaderboard
+                              ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                              : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Trophy className="w-3.5 h-3.5 shrink-0" />
+                          <span>BXH lớp</span>
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </Menu>
@@ -620,134 +798,20 @@ export function TeacherPanel({
           )}
 
           {openRoomGen && (
-            <div
-              data-testid="teacher-room-code-panel"
-              className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-bold text-[#1B263B]">
-                  Mã phòng 6 ký tự (HS mở thẳng lớp / chương không cần đăng nhập)
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={studentNameInput}
-                    onChange={(e) => setStudentNameInput(e.target.value)}
-                    placeholder="Tên lớp / Mã HS khi xuất CSV..."
-                    className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 placeholder-slate-500 outline-none focus:border-[#E84A27] w-48"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-slate-600">Khối lớp:</span>
-                {['all', '8', '9', '10', '11', '12'].map((gId) => (
-                  <button
-                    key={gId}
-                    type="button"
-                    onClick={() => {
-                      setRoomGrade(gId);
-                      setRoomChapters([]);
-                    }}
-                    className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition ${
-                      roomGrade === gId
-                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {gId === 'all' ? 'Tất cả' : CURRICULUM_TREE[Number(gId)]?.label || `Lớp ${gId}`}
-                  </button>
-                ))}
-
-                <label className="ml-auto inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={roomOnlyThisGame}
-                    onChange={(e) => setRoomOnlyThisGame(e.target.checked)}
-                    className="accent-[#E84A27]"
-                  />
-                  <span>Mở thẳng game này ({currentItem.gameId})</span>
-                </label>
-              </div>
-
-              {gradeChapters.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                  <span className="font-bold text-slate-600 mr-1">Lọc chương:</span>
-                  <button
-                    type="button"
-                    onClick={() => setRoomChapters([])}
-                    className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
-                      roomChapters.length === 0
-                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                        : 'bg-slate-50 text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    Tất cả chương
-                  </button>
-                  {gradeChapters.map((ch) => {
-                    const active = roomChapters.includes(ch.id);
-                    return (
-                      <button
-                        key={ch.id}
-                        type="button"
-                        onClick={() => toggleRoomChapter(ch.id)}
-                        className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
-                          active
-                            ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        {ch.code}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B263B] text-white rounded-xl p-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-slate-300">Mã lớp:</span>
-                    <span
-                      data-testid="generated-room-code"
-                      className="font-mono text-xl font-bold text-amber-300 select-all"
-                    >
-                      {roomCode}
-                    </span>
-                  </div>
-                  <div
-                    data-testid="teacher-live-room-status"
-                    className="text-xs font-semibold text-slate-200"
-                  >
-                    {teacherSession?.liveSyncBadge || `Đang chờ HS vào mã ${roomCode}...`}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    data-testid="copy-room-code-btn"
-                    onClick={() => handleCopyText(roomCode, 'code')}
-                    className="px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="copy-room-join-link-btn"
-                    onClick={() => handleCopyText(roomJoinUrl, 'link')}
-                    className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {copiedTarget === 'link' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span className="font-mono">{copiedTarget === 'link' ? 'Đã copy link!' : 'Copy /join?code=...'}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <RoomCodeGeneratorPanel
+              initialGrade={currentItem?.grade ? String(currentItem.grade) : '10'}
+              initialChapterIds={currentItem?.chapterId ? [currentItem.chapterId] : []}
+              gameId={currentItem?.gameId || 'home'}
+              hideGameToggle={!currentItem?.gameId || currentItem.gameId === 'home'}
+              onActivateRoomCode={teacherSession?.onActivateRoomCode}
+              liveSyncBadge={teacherSession?.liveSyncBadge}
+              studentNameInput={studentNameInput}
+              onStudentNameChange={setStudentNameInput}
+              showCsvNameInput={FEATURES.scoring}
+            />
           )}
 
-          {openLeaderboard && (
+          {FEATURES.scoring && openLeaderboard && (
             <div
               data-testid="teacher-leaderboard-panel"
               className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs"
@@ -863,8 +927,56 @@ export function EmptyFilterState({ onReset }) {
   );
 }
 
-export function GameHUD({ label, title, subtitle, selector, timer, score, streak = 0, hideTimer = false }) {
+function buildDefaultStudentHudLine(title, subtitle, label) {
+  const titleStr = typeof title === 'string' ? title.trim() : '';
+  const subStr = typeof subtitle === 'string' ? subtitle.trim() : '';
+  const labelStr = typeof label === 'string' ? label.trim() : '';
+
+  let countPart = titleStr;
+  const numMatch = titleStr.match(/(\d+)\s*\/\s*(\d+)/);
+  if (numMatch) {
+    countPart = `Câu ${numMatch[1]}/${numMatch[2]}`;
+  } else {
+    const subNum = subStr.match(/(\d+)\s*\/\s*(\d+)/);
+    if (subNum) {
+      countPart = `Câu ${subNum[1]}/${subNum[2]}`;
+    }
+  }
+
+  let chapterPart = formatShortChapterLabel(subStr);
+  if (!chapterPart || /\d+\s*\/\s*\d+/.test(chapterPart)) {
+    const labelPieces = labelStr.split(/[•·]/).map((s) => s.trim());
+    const foundCh = labelPieces.find((p) => /^(Ch\.?|Chương|CĐ)/i.test(p));
+    chapterPart = foundCh ? formatShortChapterLabel(foundCh) : '';
+  }
+
+  return [countPart, chapterPart].filter(Boolean).join(' · ') || 'Luyện tập';
+}
+
+export function GameHUD({
+  label,
+  title,
+  subtitle,
+  selector,
+  timer,
+  score,
+  streak = 0,
+  hideTimer = false,
+  studentLine = null,
+  studentTheoryButton = null,
+}) {
+  const isStudentView = useIsStudentView();
   const showTimer = !hideTimer && Boolean(timer);
+
+  if (isStudentView) {
+    const lineText = studentLine || buildDefaultStudentHudLine(title, subtitle, label);
+    return (
+      <StudentMinimalTopLine
+        lineText={lineText}
+        theoryButton={studentTheoryButton}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col md:flex-row items-stretch gap-2">
@@ -908,24 +1020,28 @@ export function GameHUD({ label, title, subtitle, selector, timer, score, streak
         </div>
       )}
 
-      <div className="md:w-36 shrink-0 bg-white rounded-2xl px-3.5 py-2 border border-slate-200 flex items-center justify-between gap-2 shadow-xs">
-        <div>
-          <div className="text-xs text-slate-600 font-semibold">Điểm</div>
-          <div className="text-xl font-bold text-[#1B263B] font-mono tabular-nums leading-snug">{score}</div>
+      {FEATURES.scoring && (
+        <div className="md:w-36 shrink-0 bg-white rounded-2xl px-3.5 py-2 border border-slate-200 flex items-center justify-between gap-2 shadow-xs">
+          <div>
+            <div className="text-xs text-slate-600 font-semibold">Điểm</div>
+            <div className="text-xl font-bold text-[#1B263B] font-mono tabular-nums leading-snug">{score}</div>
+          </div>
+          <div
+            className="flex items-center gap-1 bg-slate-100 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums"
+            title="Chuỗi đúng liên tiếp"
+          >
+            <Flame className="w-3.5 h-3.5 text-slate-600" />
+            <span>{streak}</span>
+          </div>
         </div>
-        <div
-          className="flex items-center gap-1 bg-slate-100 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg text-xs font-semibold font-mono tabular-nums"
-          title="Chuỗi đúng liên tiếp"
-        >
-          <Flame className="w-3.5 h-3.5 text-slate-600" />
-          <span>{streak}</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
 
 export function QuickGuideCard({ steps }) {
+  const isStudentView = useIsStudentView();
+  if (isStudentView) return null;
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs mt-2">
       <div className="flex items-center gap-2 text-sm font-bold text-[#1B263B] mb-2.5">

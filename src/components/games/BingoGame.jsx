@@ -4,6 +4,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer } from '../../utils/helpers';
+import { FEATURES, formatPointsSuffix } from '../../config/features';
 
 /* ---------- GAME 7: BINGO 4.0 ---------- */
 function checkBingoWin(marked) {
@@ -68,14 +69,18 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
             next.add(bingoKey);
             return next;
           });
-          setLocalScore(s => s + 50);
+          if (FEATURES.scoring) {
+            setLocalScore(s => s + 50);
+          }
           onScore(50, true, { id: cellKey, topic: cur.c, title: cur.c });
         }
       } else {
         playSound('correct', soundEnabled);
         if (!scoredIds.has(cellKey)) {
           setScoredIds(prev => new Set(prev).add(cellKey));
-          setLocalScore(s => s + 10);
+          if (FEATURES.scoring) {
+            setLocalScore(s => s + 10);
+          }
           onScore(10, true, { id: cellKey, topic: cur.c, title: cur.c });
         }
         setStep(s => s + 1);
@@ -92,6 +97,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
         label={deck ? `Bingo 4.0 • Lớp ${deck.grade}` : 'Bingo 4.0'}
         title={winLine ? '🎉 BINGO!' : `Manh mối #${step + 1}`}
         subtitle={`${marked.length}/16 ô`}
+        studentLine={deck ? `Manh mối ${step + 1}/16 · Lớp ${deck.grade}` : 'Bingo 4.0'}
         timer={timer} score={localScore} streak={globalStreak}
         selector={
           filteredItems.length > 0 && (
@@ -161,7 +167,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
             <div className="flex items-center gap-2.5 text-emerald-900">
               <Trophy className="w-7 h-7 text-amber-500 shrink-0" />
               <div>
-                <div className="font-extrabold text-base">CHÚC MỪNG BINGO! (+50 điểm)</div>
+                <div className="font-extrabold text-base">CHÚC MỪNG BINGO!{formatPointsSuffix(50)}</div>
                 <div className="text-xs text-emerald-700">Bạn đã hoàn thành 1 hàng 4 ô liên tiếp cực nhanh!</div>
               </div>
             </div>
@@ -208,7 +214,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
 
       <QuickGuideCard steps={[
         'Đọc manh mối trên thanh xanh đậm và chọn đúng ô hóa chất/khái niệm tương ứng trên bảng 4×4.',
-        'Đánh dấu đủ 4 ô thẳng hàng (ngang, dọc hoặc chéo) để nổ BINGO và nhận thưởng +50 điểm!'
+        `Đánh dấu đủ 4 ô thẳng hàng (ngang, dọc hoặc chéo) để nổ BINGO${FEATURES.scoring ? ' và nhận thưởng +50 điểm' : ''}!`
       ]} />
     </div>
   );

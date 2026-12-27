@@ -155,6 +155,7 @@ export function recordStudentAttempt(
     comboCount = 0,
     nowMs = Date.now(),
     dateStr = getTodayDateStr(nowMs),
+    enableScoring = true,
   } = {},
 ) {
   const base = normalizeProgress(prevProgress);
@@ -170,24 +171,31 @@ export function recordStudentAttempt(
   let wrongReviewedToday = sameDay ? base.daily.wrongReviewedToday : 0;
   let nextXp = base.xp || 0;
 
-  // Cập nhật chuỗi ngày học (Daily Streak)
+  // Cập nhật chuỗi ngày học (Daily Streak) — chỉ ghi khi bật tính điểm
   let nextStreak = base.streak;
-  if (!base.lastStudyDate) {
-    nextStreak = 1;
-  } else if (base.lastStudyDate === dateStr) {
-    nextStreak = Math.max(1, base.streak);
-  } else if (isYesterdayStr(base.lastStudyDate, dateStr)) {
-    nextStreak = base.streak + 1;
-  } else {
-    nextStreak = 1;
+  let nextBestStreak = base.bestStreak;
+  let nextLastStudyDate = base.lastStudyDate;
+  if (enableScoring) {
+    if (!base.lastStudyDate) {
+      nextStreak = 1;
+    } else if (base.lastStudyDate === dateStr) {
+      nextStreak = Math.max(1, base.streak);
+    } else if (isYesterdayStr(base.lastStudyDate, dateStr)) {
+      nextStreak = base.streak + 1;
+    } else {
+      nextStreak = 1;
+    }
+    nextBestStreak = Math.max(base.bestStreak, nextStreak);
+    nextLastStudyDate = dateStr;
   }
-  const nextBestStreak = Math.max(base.bestStreak, nextStreak);
   let nextTotalCorrect = base.totalCorrect;
 
   if (isCorrect) {
-    correctToday += 1;
-    maxComboToday = Math.max(maxComboToday, Number(comboCount) || 1);
-    nextXp += 10;
+    if (enableScoring) {
+      correctToday += 1;
+      maxComboToday = Math.max(maxComboToday, Number(comboCount) || 1);
+      nextXp += 10;
+    }
   }
 
   // Ghi nhận thống kê theo từng Chương/Chuyên đề cho Phân tích năng lực
@@ -208,8 +216,10 @@ export function recordStudentAttempt(
       nextTotalCorrect += 1;
       solvedSet.add(cleanId);
       if (nextWrong[cleanId]) {
-        wrongReviewedToday += 1;
-        nextXp += 15;
+        if (enableScoring) {
+          wrongReviewedToday += 1;
+          nextXp += 15;
+        }
         const nextConsecutive = (nextWrong[cleanId].consecutiveCorrect || 0) + 1;
         if (nextConsecutive >= 2) {
           delete nextWrong[cleanId];
@@ -236,18 +246,20 @@ export function recordStudentAttempt(
     v: 1,
     streak: nextStreak,
     bestStreak: nextBestStreak,
-    lastStudyDate: dateStr,
+    lastStudyDate: nextLastStudyDate,
     totalCorrect: nextTotalCorrect,
     xp: nextXp,
     wrongItems: nextWrong,
     solvedIds: Array.from(solvedSet),
     topicStats: nextTopicStats,
-    daily: {
-      dateStr,
-      correctToday,
-      maxComboToday,
-      wrongReviewedToday,
-    },
+    daily: enableScoring
+      ? {
+          dateStr,
+          correctToday,
+          maxComboToday,
+          wrongReviewedToday,
+        }
+      : base.daily,
   };
 }
 

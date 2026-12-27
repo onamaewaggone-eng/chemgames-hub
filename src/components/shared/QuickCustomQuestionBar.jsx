@@ -13,6 +13,7 @@ import {
 } from '../Icons';
 import { playSound } from '../../utils/helpers';
 import { formatUnicodeFormula } from '../../utils/chemEngine';
+import { useIsStudentView } from '../../utils/worksheetContext';
 
 const SUB_TO_ASCII = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
 const SUP_TO_ASCII = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-' };
@@ -109,7 +110,8 @@ export default function QuickCustomQuestionBar({
   onScore,
   soundEnabled = true,
 }) {
-  const canCreate = Boolean(teacherMode || isTeacher);
+  const isStudentView = useIsStudentView();
+  const canCreate = !isStudentView && Boolean(teacherMode || isTeacher);
   const [composerOpen, setComposerOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
 

@@ -25,6 +25,9 @@ import KineticsCollisionLabPanel from './KineticsCollisionLabPanel';
 export { CatalystActivationSvg, KineticsCurveSvg };
 import { THERMO_KINETICS_MODES } from '../../data/thermoKineticsData';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { FEATURES } from '../../config/features';
 
 const DIFFICULTY_META = {
   1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -332,7 +335,9 @@ export default function ThermoKineticsGame({
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter });
 
-  const [sectionTab, setSectionTab] = useState(initialSectionTab); // 'enthalpy_lab' | 'kinetics_lab' | 'practice' | 'theory'
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
+  const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialSectionTab)); // 'enthalpy_lab' | 'kinetics_lab' | 'practice' | 'theory'
   useEffect(() => {
     if (['enthalpy_lab', 'kinetics_lab', 'practice', 'theory'].includes(initialSectionTab)) {
       setSectionTab(initialSectionTab);
@@ -408,7 +413,7 @@ export default function ThermoKineticsGame({
   const awardQuestionPoints = (targetItem, points) => {
     if (!targetItem) return;
     if (!scoredIds.has(targetItem.id)) {
-      setLocalScore((s) => s + points);
+      if (FEATURES.scoring) setLocalScore((s) => s + points);
       setScoredIds((prev) => new Set(prev).add(targetItem.id));
     }
     onScore?.(points, true, {
@@ -522,9 +527,28 @@ export default function ThermoKineticsGame({
   const diffMeta = DIFFICULTY_META[item?.difficulty] || DIFFICULTY_META[2];
   const isFinalSubmitted = Boolean(submitState && !submitState.incomplete);
 
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'theory',
+        label: 'Lý thuyết trực quan',
+        render: ({ close }) => (
+          <ThermoKineticsTheoryPanel soundEnabled={soundEnabled} onStartPractice={() => close()} />
+        ),
+      },
+    ],
+  });
+
+  const studentTkLine = filteredItems.length > 0 && item
+    ? `Câu ${safeIdx + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(item.grade, item.chapterId)) || 'Chương 5–6'}`
+    : 'Năng lượng & Tốc độ';
+
   return (
     <div className="space-y-4">
-      {/* Thanh 4 sub-tab chính nằm TRÊN CÙNG ngay dưới header */}
+      {/* Thanh 4 sub-tab chính (ẩn ở màn hình học sinh tối giản; Lý thuyết gom vào nút "Lý thuyết") */}
+      {!isStudentView && (
       <div
         data-testid="tk-subtab-bar"
         className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
@@ -570,9 +594,12 @@ export default function ThermoKineticsGame({
           <Sparkles className="w-3.5 h-3.5 shrink-0" /> 4. Bài tập ({items.length})
         </button>
       </div>
+      )}
 
-      {!isTheoryTab && (
+      {(!isTheoryTab || isStudentView) && (
       <GameHUD
+        studentLine={studentTkLine}
+        studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'enthalpy_lab'
             ? (
@@ -606,19 +633,21 @@ export default function ThermoKineticsGame({
       />
       )}
 
-      {sectionTab === 'enthalpy_lab' ? (
+      {isStudentView && studentTheory?.panel}
+
+      {!isStudentView && sectionTab === 'enthalpy_lab' ? (
         <EnthalpyInteractivePanel
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
           onAwardPoints={awardQuestionPoints}
         />
-      ) : sectionTab === 'kinetics_lab' ? (
+      ) : !isStudentView && sectionTab === 'kinetics_lab' ? (
         <KineticsCollisionLabPanel
           soundEnabled={soundEnabled}
           teacherMode={teacherMode}
           onAwardPoints={awardQuestionPoints}
         />
-      ) : sectionTab === 'theory' ? (
+      ) : !isStudentView && sectionTab === 'theory' ? (
         <ThermoKineticsTheoryPanel
           soundEnabled={soundEnabled}
           onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
@@ -636,7 +665,8 @@ export default function ThermoKineticsGame({
             soundEnabled={soundEnabled}
           />
 
-          {/* Bộ lọc dạng bài */}
+          {/* Bộ lọc dạng bài — ẩn ở màn hình học sinh tối giản */}
+          {!isStudentView && (
           <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center gap-1.5" data-testid="tk-mode-filters">
             <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
               <Filter className="w-3 h-3 text-[#E84A27]" /> Dạng bài:
@@ -657,6 +687,7 @@ export default function ThermoKineticsGame({
               </button>
             ))}
           </div>
+          )}
 
           {!item ? (
             <EmptyFilterState
@@ -825,7 +856,7 @@ export default function ThermoKineticsGame({
                 )}
 
                 {/* Nút hành động */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
                   {!isFinalSubmitted && (
                     <button
                       type="button"
@@ -861,7 +892,7 @@ export default function ThermoKineticsGame({
                     <Lightbulb className="w-3.5 h-3.5" /> {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
                   </button>
 
-                  {teacherMode && (
+                  {teacherMode && !isStudentView && (
                     <button
                       type="button"
                       data-testid="tk-solve-btn"
@@ -871,7 +902,7 @@ export default function ThermoKineticsGame({
                       <Eye className="w-4 h-4" /> Đáp án mẫu
                     </button>
                   )}
-                </div>
+                </StudentStickyActionBar>
 
                 {/* Gợi ý từng bước */}
                 {showHint && !isFinalSubmitted && item.stepByStepHint?.length > 0 && (
@@ -913,6 +944,19 @@ export default function ThermoKineticsGame({
                     {isFinalSubmitted && item.coreExplanation && (
                       <div className="text-xs text-slate-700 bg-white/85 border border-slate-200 rounded-xl p-3 font-medium">
                         <b>Giải thích bản chất:</b> {item.coreExplanation}
+                      </div>
+                    )}
+
+                    {isFinalSubmitted && filteredItems.length > 1 && (
+                      <div className="flex justify-end pt-1">
+                        <button
+                          type="button"
+                          data-testid="tk-feedback-next-btn"
+                          onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
+                          className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                        >
+                          Câu tiếp <ArrowRight className="w-4 h-4" />
+                        </button>
                       </div>
                     )}
                   </div>
