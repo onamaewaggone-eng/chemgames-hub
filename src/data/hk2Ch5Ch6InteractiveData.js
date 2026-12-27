@@ -324,17 +324,129 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
 }
 
 // =================================================================================================
-// PHẦN 2 — CHƯƠNG 6: THUYẾT VA CHẠM (5 YẾU TỐ), VAN'T HOFF & ĐỊNH LUẬT TÁC DỤNG KHỐI LƯỢNG
+// PHẦN 2 — CHƯƠNG 6: THUYẾT VA CHẠM (2 CHẾ ĐỘ & 5 YẾU TỐ), VAN'T HOFF & ĐỊNH LUẬT TÁC DỤNG KHỐI LƯỢNG
 // =================================================================================================
 
+export const ENTHALPY_DFH_AXIS = {
+  minKJ: -1300,
+  maxKJ: 250,
+};
+
 /**
- * Tính các thông số vật lý – động học cho buồng mô phỏng va chạm hiệu quả (5 yếu tố).
- * Đảm bảo đơn điệu tăng theo cả 5 yếu tố: conc (C), pressure (P), tempC (T), surfaceMode ('powder'), hasCatalyst (XT).
+ * Quy đổi giá trị ΣΔfH° (kJ) sang tọa độ y trên trục chung duy nhất cho mọi phản ứng (2.4).
+ * Đảm bảo chiều dài mũi tên ΔrH° tỉ lệ chính xác với độ lớn |ΔrH°| (vd CH4 / HCl ≈ 4,35 lần).
+ */
+export function computeEnthalpyAxisLayout(sumBefore, sumAfter, { topY = 38, bottomY = 278 } = {}) {
+  const minVal = ENTHALPY_DFH_AXIS.minKJ;
+  const maxVal = ENTHALPY_DFH_AXIS.maxKJ;
+  const spanVal = maxVal - minVal;
+  const spanY = bottomY - topY;
+  const mapY = (val) => {
+    const clamped = Math.max(minVal, Math.min(maxVal, Number(val) || 0));
+    return round2(topY + ((maxVal - clamped) / spanVal) * spanY);
+  };
+  const yZero = mapY(0);
+  const yReactant = mapY(sumBefore);
+  const yProduct = mapY(sumAfter);
+  const arrowLength = round2(Math.abs(yProduct - yReactant));
+  const isCloseLevels = arrowLength < 44;
+  return {
+    minKJ: minVal,
+    maxKJ: maxVal,
+    topY,
+    bottomY,
+    yZero,
+    yReactant,
+    yProduct,
+    arrowLength,
+    isCloseLevels,
+    mapY,
+  };
+}
+
+/**
+ * Quy đổi sơ đồ năng lượng liên kết Eb trên trục riêng: mốc 0 là các nguyên tử tự do ở trên cùng (2.4).
+ * Mũi tên lên (phá liên kết, thu +sumBreak) và mũi tên xuống (tạo liên kết, tỏa -sumForm) đúng tỉ lệ.
+ */
+export function computeEbAxisLayout(sumBreak, sumForm, { topY = 44, bottomY = 264 } = {}) {
+  const b = Math.max(0, Number(sumBreak) || 0);
+  const f = Math.max(0, Number(sumForm) || 0);
+  const maxDrop = Math.max(b, f, 100);
+  const spanY = bottomY - topY;
+  const yFreeAtoms = topY;
+  const yReactants = round2(topY + (b / maxDrop) * spanY);
+  const yProducts = round2(topY + (f / maxDrop) * spanY);
+  return {
+    yFreeAtoms,
+    yReactants,
+    yProducts,
+    breakArrowLen: round2(yReactants - yFreeAtoms),
+    formArrowLen: round2(yProducts - yFreeAtoms),
+    deltaArrowLen: round2(Math.abs(yProducts - yReactants)),
+  };
+}
+
+/**
+ * Hàm mũ chuẩn cho đồ thị thể tích khí theo thời gian V(t) = Vmax · (1 − e^(−k·t)) (2.5).
+ * Độ dốc lớn nhất tại t = 0, lượng khí sinh ra trong các khoảng thời gian bằng nhau giảm dần.
+ */
+export function sampleGasVolumeCurve({ vMax = 100, k = 0.6, tMax = 10, steps = 40 } = {}) {
+  const safeSteps = Math.max(2, Math.floor(steps));
+  const pts = [];
+  for (let i = 0; i <= safeSteps; i++) {
+    const t = (i / safeSteps) * tMax;
+    const v = vMax * (1 - Math.exp(-k * t));
+    pts.push({ t: round2(t), v: round2(v) });
+  }
+  return pts;
+}
+
+export const KINETICS_SIM_DEFAULTS = {
+  t0C: 20,
+  catalystFactor: 4, // số minh họa
+  powderSurfaceFactor: 3, // số minh họa
+};
+
+/**
+ * Hàm thuần tính hệ số tốc độ phản ứng so với mức ban đầu theo đúng lý thuyết SGK KNTT (2.1):
+ * - Chế độ "Khí + khí" ('gas_gas'): C(A) × P² × 2^((T − T0)/10) × hệ_số_xúc_tác
+ * - Chế độ "Rắn + dung dịch" ('solid_solution'): C × hệ_số_bề_mặt × 2^((T − T0)/10) (áp suất không ảnh hưởng)
+ */
+export function computeKineticsRateFactor({
+  mode = 'gas_gas',
+  concFactor = 1,
+  pressureFactor = 1,
+  tempC = 20,
+  t0C = KINETICS_SIM_DEFAULTS.t0C,
+  catalystOn = false,
+  catalystFactor = KINETICS_SIM_DEFAULTS.catalystFactor,
+  surfaceMode = 'block',
+  surfaceFactor = KINETICS_SIM_DEFAULTS.powderSurfaceFactor,
+} = {}) {
+  const safeC = Math.max(0.5, Math.min(4, Number(concFactor) || 1));
+  const safeP = Math.max(1, Math.min(3, Number(pressureFactor) || 1));
+  const safeT = Math.max(20, Math.min(80, Number(tempC) || t0C));
+  const vantHoffTerm = Math.pow(2, (safeT - t0C) / 10);
+
+  if (mode === 'solid_solution') {
+    const sTerm = surfaceMode === 'powder' ? surfaceFactor : 1;
+    return round2(safeC * sTerm * vantHoffTerm);
+  }
+
+  // Chế độ 'gas_gas': v = k · C(A) · C(B) => C(A) × P² × 2^((T - T0)/10) × catalyst
+  const catTerm = catalystOn ? catalystFactor : 1;
+  return round2(safeC * safeP * safeP * vantHoffTerm * catTerm);
+}
+
+/**
+ * Tính các thông số vật lý – động học cho buồng mô phỏng va chạm hiệu quả (hỗ trợ cả 2 chế độ 2.1 và tương thích ngược).
  */
 export function computeCollisionMetrics({
+  mode = 'legacy',
   conc = 1,
   pressure = 1,
-  tempC = 25,
+  tempC = 20,
+  t0C = KINETICS_SIM_DEFAULTS.t0C,
   surfaceMode = 'block',
   hasCatalyst = false,
 } = {}) {
@@ -344,41 +456,62 @@ export function computeCollisionMetrics({
   const isPowder = surfaceMode === 'powder';
   const cat = Boolean(hasCatalyst);
 
-  // Rào năng lượng hoạt hóa (kJ/mol) — Xúc tác hạ trực tiếp đỉnh E_a, giữ nguyên Δ_rH°₂₉₈
+  // Rào năng lượng hoạt hóa (kJ/mol) — Xúc tác hạ trực tiếp đỉnh Ea, giữ nguyên ΔrH°298
   const eaNoCatalyst = 78;
-  const eaBarrier = cat ? 44 : eaNoCatalyst;
+  const eaBarrier = mode === 'solid_solution' ? eaNoCatalyst : cat ? 44 : eaNoCatalyst;
   const deltaH = -45;
 
-  // Hệ số từng yếu tố
-  const speedMultiplier = 0.7 + ((safeTemp - 20) / 60) * 1.65; // 20 °C -> 0.7, 80 °C -> 2.35
-  const surfaceFactor = isPowder ? 2.15 : 1.0;
+  // Vận tốc chuyển động trực quan trên Canvas theo T
+  const speedMultiplier = 0.75 + ((safeTemp - 20) / 60) * 1.65;
+  const surfaceFactor = isPowder ? KINETICS_SIM_DEFAULTS.powderSurfaceFactor : 1.0;
+  const catalystFactor = cat ? KINETICS_SIM_DEFAULTS.catalystFactor : 1.0;
 
-  // Tỉ lệ hạt có động năng vượt ngưỡng E_a (mô phỏng phân bố Maxwell-Boltzmann trực quan)
+  // Tỉ lệ hạt đủ năng lượng (E ≥ Ea): CHỈ tăng theo T hoặc Xúc tác, không vượt 100% (số minh họa)
   const tempNorm = (safeTemp - 20) / 60; // 0..1
-  const rawFraction = cat
-    ? 0.34 + tempNorm * 0.44
-    : 0.1 + tempNorm * 0.32;
-  const effectiveFraction = Math.min(0.88, round2(rawFraction));
+  const effectiveCat = mode === 'solid_solution' ? false : cat;
+  const rawFraction = effectiveCat
+    ? 0.34 + tempNorm * 0.54
+    : 0.1 + tempNorm * 0.38;
+  const effectiveFraction = Math.min(0.95, round2(rawFraction));
 
-  // Tổng mật độ va chạm và số va chạm hiệu quả / giây
-  const totalCollisionsPerSec = round1(
-    4.5 * safeConc * safePressure * speedMultiplier * surfaceFactor,
-  );
-  const effectiveRatePerSec = round1(totalCollisionsPerSec * effectiveFraction);
+  let rateFactor;
+  if (mode === 'gas_gas' || mode === 'solid_solution') {
+    rateFactor = computeKineticsRateFactor({
+      mode,
+      concFactor: safeConc,
+      pressureFactor: safePressure,
+      tempC: safeTemp,
+      t0C,
+      catalystOn: effectiveCat,
+      surfaceMode: isPowder ? 'powder' : 'block',
+    });
+  } else {
+    // Tương thích ngược cho test gọi không truyền mode
+    const vantHoffTerm = Math.pow(2, (safeTemp - t0C) / 10);
+    rateFactor = round2(safeConc * safePressure * safePressure * vantHoffTerm * surfaceFactor * catalystFactor);
+  }
+
+  const baseRatePerSec = 2.0;
+  const effectiveRatePerSec = round1(baseRatePerSec * rateFactor);
+  const totalCollisionsPerSec = round1(effectiveRatePerSec / Math.max(0.05, effectiveFraction));
 
   return {
+    mode,
     conc: safeConc,
     pressure: safePressure,
     tempC: safeTemp,
+    t0C,
     surfaceMode: isPowder ? 'powder' : 'block',
-    hasCatalyst: cat,
+    hasCatalyst: effectiveCat,
     eaNoCatalyst,
     eaBarrier,
     deltaH,
     speedMultiplier: round2(speedMultiplier),
     surfaceFactor,
+    catalystFactor,
+    rateFactor,
     effectiveFraction,
-    effectivePercent: Math.round(effectiveFraction * 100),
+    effectivePercent: Math.min(100, Math.round(effectiveFraction * 100)),
     totalCollisionsPerSec,
     effectiveRatePerSec,
   };

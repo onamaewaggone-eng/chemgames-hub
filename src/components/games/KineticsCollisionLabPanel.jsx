@@ -12,6 +12,8 @@ import {
 } from '../Icons';
 import {
   computeCollisionMetrics,
+  computeKineticsRateFactor,
+  KINETICS_SIM_DEFAULTS,
   VANT_HOFF_PRESETS,
   computeVantHoff,
   evaluateVantHoffAttempt,
@@ -24,164 +26,216 @@ import { DrH } from './EnthalpySevenStepTheory';
 import { playSound } from '../../utils/helpers';
 
 const CANVAS_W = 460;
-const CANVAS_H = 260;
+const CANVAS_H = 240;
+const CHAMBER_LEFT = 10;
+const CHAMBER_BASE_W = CANVAS_W - 38; // 422px => P×2 còn 211px (1/2), P×3 còn 141px (1/3)
 
-const BASELINE_COLLISION_RATE = computeCollisionMetrics({
-  conc: 1.5,
-  pressure: 1,
-  tempC: 30,
-  surfaceMode: 'block',
-  hasCatalyst: false,
-}).effectiveRatePerSec;
+function computePistonX(mode, pressure) {
+  if (mode === 'solid_solution') return CHAMBER_LEFT + CHAMBER_BASE_W;
+  const p = Math.max(1, Math.min(3, Number(pressure) || 1));
+  return Math.round(CHAMBER_LEFT + CHAMBER_BASE_W / p);
+}
 
-function createParticles(conc, pistonX) {
-  const countPerType = Math.round(7 * conc); // 7..21 hạt mỗi loại
+function createParticles(mode, conc, pistonX) {
+  const countA = Math.round(10 * conc); // Thanh nồng độ A chỉ đổi số hạt A (10..30)
+  const countB = mode === 'gas_gas' ? 10 : 0; // Trong Rắn + dung dịch, các hạt động là HCl(aq) va chạm bề mặt Zn(s)
   const particles = [];
-  const maxX = Math.max(120, pistonX - 18);
-  for (let i = 0; i < countPerType * 2; i++) {
-    const type = i % 2 === 0 ? 'A' : 'B';
+  const maxX = Math.max(CHAMBER_LEFT + 32, pistonX - 10);
+  const total = countA + countB;
+  for (let i = 0; i < total; i++) {
+    const type = i < countA ? 'A' : 'B';
     const angle = (i * 2.39996) % (Math.PI * 2);
-    const baseSpeed = 1.05 + ((i * 17) % 10) * 0.09;
+    const baseSpeed = 1.0 + ((i * 17) % 10) * 0.08;
     particles.push({
       type,
-      x: 24 + ((i * 61) % Math.max(60, maxX - 36)),
-      y: 24 + ((i * 43) % (CANVAS_H - 48)),
+      energyRank: (i * 37 % 100) / 100, // 0..0.99 dùng để đánh dấu hạt đủ năng lượng E >= Ea
+      x: CHAMBER_LEFT + 14 + ((i * 61) % Math.max(24, maxX - CHAMBER_LEFT - 24)),
+      y: 22 + ((i * 43) % (CANVAS_H - 44)),
       vx: Math.cos(angle) * baseSpeed,
       vy: Math.sin(angle) * baseSpeed,
-      r: type === 'A' ? 6.5 : 5.5,
+      r: type === 'A' ? 6 : 5.5,
       cooldown: 0,
     });
   }
   return particles;
 }
 
-/**
- * Giản đồ hàng rào năng lượng hoạt hóa Ea đồng bộ trực tiếp với nút Xúc tác & Nhiệt độ.
- */
-function ActivationBarrierSvg({ hasCatalyst, tempC, metrics }) {
-  const peakYNoCat = 46;
-  const peakYCat = 104;
-  const reactantY = 148;
-  const productY = 198;
+const COMPARE_SCENARIOS = [
+  {
+    id: 'conc_x2',
+    label: 'Tăng nồng độ ×2',
+    apply: (mode) => ({ mode, concFactor: 2, pressureFactor: 1, tempC: 20, catalystOn: false, surfaceMode: 'block' }),
+    expectedDir: 'faster',
+    reason: 'Tăng nồng độ gấp đôi làm số hạt trong cùng thể tích tăng gấp đôi, tốc độ tăng ×2.',
+  },
+  {
+    id: 'pressure_x2',
+    label: 'Tăng áp suất ×2',
+    apply: (mode) => ({ mode, concFactor: 1, pressureFactor: 2, tempC: 20, catalystOn: false, surfaceMode: 'block' }),
+    expectedDir: (mode) => (mode === 'gas_gas' ? 'faster' : 'same'),
+    reason: (mode) =>
+      mode === 'gas_gas'
+        ? 'Nén thể tích khí còn 1/2 làm nồng độ cả A và B tăng gấp đôi, tốc độ tăng 2² = ×4.'
+        : 'Rắn + dung dịch không có chất khí tham gia nên tăng áp suất KHÔNG đổi tốc độ (×1).',
+  },
+  {
+    id: 'temp_plus20',
+    label: 'Tăng nhiệt độ +20 °C',
+    apply: (mode) => ({ mode, concFactor: 1, pressureFactor: 1, tempC: 40, catalystOn: false, surfaceMode: 'block' }),
+    expectedDir: 'faster',
+    reason: 'Giả sử γ = 2: tăng 20 °C (2 lần 10 °C) làm tốc độ tăng 2² = ×4.',
+  },
+  {
+    id: 'catalyst_on',
+    label: 'Thêm xúc tác',
+    apply: (mode) => ({ mode, concFactor: 1, pressureFactor: 1, tempC: 20, catalystOn: true, surfaceMode: 'block' }),
+    expectedDir: (mode) => (mode === 'gas_gas' ? 'faster' : 'same'),
+    reason: (mode) =>
+      mode === 'gas_gas'
+        ? 'Chất xúc tác hạ năng lượng hoạt hóa Ea nên nhiều hạt đủ năng lượng hơn (tăng ×4 minh họa).'
+        : 'Chế độ Rắn + dung dịch không dùng xúc tác nên tốc độ không đổi.',
+  },
+  {
+    id: 'surface_powder',
+    label: 'Nghiền chất rắn thành bột mịn',
+    apply: (mode) => ({ mode, concFactor: 1, pressureFactor: 1, tempC: 20, catalystOn: false, surfaceMode: 'powder' }),
+    expectedDir: (mode) => (mode === 'solid_solution' ? 'faster' : 'same'),
+    reason: (mode) =>
+      mode === 'solid_solution'
+        ? 'Chia nhỏ chất rắn làm tăng mạnh diện tích tiếp xúc, tốc độ tăng ×3 (số minh họa).'
+        : 'Phản ứng Khí + khí không có chất rắn nên diện tích bề mặt không ảnh hưởng.',
+  },
+];
 
-  // Mức năng lượng trung bình của hạt tăng theo T (20..80 °C)
-  const tempNorm = (tempC - 20) / 60;
-  const avgEnergyY = Math.round(reactantY - 12 - tempNorm * 44);
+const FACTOR_EXPLANATIONS = {
+  conc: 'Nhiều hạt hơn trong cùng thể tích, va chạm nhiều hơn.',
+  pressure: 'Nhiều hạt hơn trong cùng thể tích, va chạm nhiều hơn.',
+  temp: 'Hạt chạy nhanh hơn, nhiều hạt đủ năng lượng Ea hơn.',
+  catalyst: 'Ea thấp hơn nên nhiều hạt đủ năng lượng hơn. Chất xúc tác không bị tiêu hao.',
+  surface: 'Chia nhỏ chất rắn, nhiều chỗ để va chạm hơn.',
+};
+
+/**
+ * Giản đồ hàng rào năng lượng hoạt hóa Ea (2.3):
+ * - Đã bỏ đường "Năng lượng TB" để không đè đỉnh Ea ở 80 °C có xúc tác.
+ * - Hai đường có và không có xúc tác cùng mức Chất đầu, cùng mức Sản phẩm, cùng ΔrH; chỉ đỉnh khác nhau.
+ */
+function ActivationBarrierSvg({ hasCatalyst, metrics }) {
+  const peakYNoCat = 48;
+  const peakYCat = 104;
+  const reactantY = 152;
+  const productY = 204;
 
   return (
     <svg
-      viewBox="0 0 380 250"
+      viewBox="0 0 360 250"
       className="w-full h-auto bg-white rounded-2xl border border-slate-200"
       role="img"
       aria-label="Giản đồ hàng rào năng lượng hoạt hóa đồng bộ với chất xúc tác"
       data-testid="kinetics-ea-svg"
     >
-      <rect x="6" y="6" width="368" height="238" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-      <text x="190" y="25" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1B263B">
-        Hàng rào Năng lượng Hoạt hóa (E<tspan dy="2.5" fontSize="8.5">a</tspan><tspan dy="-2.5">)</tspan>
+      <rect x="4" y="4" width="352" height="242" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="180" y="25" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
+        Hàng rào Năng lượng Hoạt hóa (E<tspan dy="2.5" fontSize="10">a</tspan><tspan dy="-2.5">)</tspan>
       </text>
 
       {/* Trục */}
-      <line x1="36" y1="224" x2="36" y2="34" stroke="#475569" strokeWidth="1.5" />
-      <polygon points="36,28 32,36 40,36" fill="#475569" />
-      <text x="30" y="42" textAnchor="end" fontSize="9.5" fontWeight="800" fill="#475569">
+      <line x1="34" y1="224" x2="34" y2="34" stroke="#475569" strokeWidth="1.6" />
+      <polygon points="34,27 29,36 39,36" fill="#475569" />
+      <text x="27" y="42" textAnchor="end" fontSize="13" fontWeight="800" fill="#475569">
         E
       </text>
-      <line x1="36" y1="224" x2="360" y2="224" stroke="#475569" strokeWidth="1.5" />
-      <text x="356" y="237" textAnchor="end" fontSize="9" fontWeight="700" fill="#64748B">
+      <line x1="34" y1="224" x2="346" y2="224" stroke="#475569" strokeWidth="1.6" />
+      <text x="344" y="240" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
         Tiến trình PƯ
       </text>
 
-      {/* Đường mức Chất đầu & Sản phẩm */}
-      <line x1="48" y1={reactantY} x2="262" y2={reactantY} stroke="#94A3B8" strokeWidth="1" strokeDasharray="3 3" />
-      <line x1="48" y1={reactantY} x2="96" y2={reactantY} stroke="#1B263B" strokeWidth="3.5" strokeLinecap="round" />
-      <text x="72" y={reactantY + 15} textAnchor="middle" fontSize="10" fontWeight="800" fill="#1B263B">
+      {/* Đường mức Chất đầu & Sản phẩm (cùng chung cho cả 2 đường cong) */}
+      <line x1="42" y1={reactantY} x2="254" y2={reactantY} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
+      <line x1="42" y1={reactantY} x2="96" y2={reactantY} stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
+      <text x="69" y={reactantY + 18} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
         Chất đầu
       </text>
 
-      <line x1="258" y1={productY} x2="348" y2={productY} stroke="#1B263B" strokeWidth="3.5" strokeLinecap="round" />
-      <text x="303" y={productY + 15} textAnchor="middle" fontSize="10" fontWeight="800" fill="#1B263B">
+      <line x1="246" y1={productY} x2="338" y2={productY} stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
+      <text x="292" y={productY + 17} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
         Sản phẩm
       </text>
 
-      {/* Vạch năng lượng trung bình theo T — nhãn đặt thoáng ở bên phải, không đè đường cong */}
-      <line x1="44" y1={avgEnergyY} x2="356" y2={avgEnergyY} stroke="#2563EB" strokeWidth="1.3" strokeDasharray="4 3" />
-      <rect x="234" y={avgEnergyY - 16} width="124" height="15" rx="4" fill="#EFF6FF" opacity="0.95" />
-      <text x="354" y={avgEnergyY - 5} textAnchor="end" fontSize="8.8" fontWeight="800" fill="#1D4ED8">
-        Năng lượng TB ({tempC} °C)
-      </text>
-
-      {/* Đường cong KHÔNG xúc tác (luôn vẽ; mờ đi khi bật Có XT để so sánh) */}
+      {/* Đường cong KHÔNG xúc tác (luôn vẽ; mờ đi khi bật Có XT để so sánh trực tiếp) */}
       <path
         data-testid="kinetics-ea-curve-nocat"
-        d={`M 96 ${reactantY} C 132 ${reactantY}, 145 ${peakYNoCat}, 178 ${peakYNoCat} C 211 ${peakYNoCat}, 228 ${productY}, 258 ${productY}`}
+        d={`M 96 ${reactantY} C 128 ${reactantY}, 140 ${peakYNoCat}, 170 ${peakYNoCat} C 200 ${peakYNoCat}, 216 ${productY}, 246 ${productY}`}
         fill="none"
-        stroke="#E84A27"
-        strokeWidth={hasCatalyst ? 2 : 3.2}
-        opacity={hasCatalyst ? 0.35 : 1}
+        stroke="#C93C1B"
+        strokeWidth={hasCatalyst ? 2.2 : 3.4}
+        opacity={hasCatalyst ? 0.4 : 1}
       />
 
-      {/* Đường cong CÓ xúc tác — CHỈ hiển thị khi bấm Có XT */}
+      {/* Đường cong CÓ xúc tác — cùng điểm đầu (96, reactantY) và điểm cuối (246, productY), chỉ đỉnh thấp hơn */}
       {hasCatalyst && (
         <path
           data-testid="kinetics-ea-curve-cat"
-          d={`M 96 ${reactantY} C 132 ${reactantY}, 145 ${peakYCat}, 178 ${peakYCat} C 211 ${peakYCat}, 228 ${productY}, 258 ${productY}`}
+          d={`M 96 ${reactantY} C 128 ${reactantY}, 140 ${peakYCat}, 170 ${peakYCat} C 200 ${peakYCat}, 216 ${productY}, 246 ${productY}`}
           fill="none"
-          stroke="#059669"
-          strokeWidth="3.2"
+          stroke="#047857"
+          strokeWidth="3.4"
           strokeDasharray="6 4"
         />
       )}
 
       {/* Mũi tên Ea đang hoạt động */}
       <line
-        x1="178"
+        x1="170"
         y1={reactantY}
-        x2="178"
-        y2={(hasCatalyst ? peakYCat : peakYNoCat) + 6}
-        stroke={hasCatalyst ? '#059669' : '#E84A27'}
-        strokeWidth="2.2"
+        x2="170"
+        y2={(hasCatalyst ? peakYCat : peakYNoCat) + 7}
+        stroke={hasCatalyst ? '#047857' : '#C93C1B'}
+        strokeWidth="2.4"
       />
       <polygon
         points={
           hasCatalyst
-            ? `178,${peakYCat} 173,${peakYCat + 8} 183,${peakYCat + 8}`
-            : `178,${peakYNoCat} 173,${peakYNoCat + 8} 183,${peakYNoCat + 8}`
+            ? `170,${peakYCat} 165,${peakYCat + 8} 175,${peakYCat + 8}`
+            : `170,${peakYNoCat} 165,${peakYNoCat + 8} 175,${peakYNoCat + 8}`
         }
-        fill={hasCatalyst ? '#059669' : '#E84A27'}
+        fill={hasCatalyst ? '#047857' : '#C93C1B'}
       />
 
-      {/* Hộp chú thích giá trị Ea */}
+      {/* Hộp chú thích giá trị Ea đặt thoáng bên phải, không bao giờ bị đè */}
       {hasCatalyst ? (
         <g data-testid="kinetics-ea-cat-callout">
-          <rect x="188" y={peakYCat - 36} width="174" height="24" rx="7" fill="#ECFDF5" stroke="#34D399" />
-          <text x="275" y={peakYCat - 21} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#065F46">
-            Có XT: E<tspan dy="2" fontSize="7.5">a</tspan><tspan dy="-2"> = {metrics.eaBarrier} kJ/mol (Thấp hơn)</tspan>
+          <rect x="190" y="64" width="158" height="40" rx="8" fill="#ECFDF5" stroke="#047857" />
+          <text x="269" y="81" textAnchor="middle" fontSize="13" fontWeight="800" fill="#047857">
+            Có XT: E<tspan dy="2" fontSize="9.5">a</tspan><tspan dy="-2"> = {metrics.eaBarrier} kJ/mol</tspan>
+          </text>
+          <text x="269" y="98" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#047857">
+            (Thấp hơn · Không đổi ΔrH)
           </text>
         </g>
       ) : (
         <g data-testid="kinetics-ea-nocat-callout">
-          <rect x="190" y={peakYNoCat - 6} width="160" height="24" rx="7" fill="#FFF7ED" stroke="#FB923C" />
-          <text x="270" y={peakYNoCat + 9} textAnchor="middle" fontSize="9.8" fontWeight="800" fill="#C2410C">
-            Không XT: E<tspan dy="2" fontSize="7.5">a</tspan><tspan dy="-2"> = {metrics.eaBarrier} kJ/mol</tspan>
+          <rect x="190" y="42" width="158" height="30" rx="8" fill="#FFF7ED" stroke="#C93C1B" />
+          <text x="269" y="62" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
+            E<tspan dy="2" fontSize="9.5">a</tspan><tspan dy="-2"> = {metrics.eaBarrier} kJ/mol</tspan>
           </text>
         </g>
       )}
 
-      {/* ΔrH°298 KHÔNG ĐỔI */}
-      <line x1="274" y1={reactantY} x2="274" y2={productY - 5} stroke="#2563EB" strokeWidth="2" />
-      <polygon points={`274,${productY} 270,${productY - 7} 278,${productY - 7}`} fill="#2563EB" />
-      <rect x="282" y="160" width="84" height="24" rx="6" fill="#EFF6FF" stroke="#93C5FD" />
-      <text x="324" y="176" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1D4ED8">
-        Δ<tspan dy="2" fontSize="7.5">r</tspan><tspan dy="-2">H° không đổi</tspan>
+      {/* ΔrH° KHÔNG ĐỔI */}
+      <line x1="258" y1={reactantY} x2="258" y2={productY - 6} stroke="#1D4ED8" strokeWidth="2.2" />
+      <polygon points={`258,${productY} 253,${productY - 8} 263,${productY - 8}`} fill="#1D4ED8" />
+      <rect x="266" y="163" width="84" height="28" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
+      <text x="308" y="182" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1D4ED8">
+        Δ<tspan dy="2" fontSize="9.5">r</tspan><tspan dy="-2">H cùng mức</tspan>
       </text>
     </svg>
   );
 }
 
 /**
- * Hạng mục 2 — Chương 6:
- * 1) Buồng mô phỏng va chạm hiệu quả (60fps Canvas, 5 yếu tố độc lập) + Giản đồ E_a SVG đồng bộ
+ * Hạng mục 2 — Chương 6 (Phần 2.1, 2.2, 2.3, 2.6):
+ * 1) Buồng mô phỏng va chạm hiệu quả (2 chế độ Khí+Khí / Rắn+Dung dịch, nén thể tích 1/P thật, thang log, so sánh Trước/Sau) + Giản đồ Ea
  * 2) Khung Luyện & Modify GV: Van't Hoff & Định luật tác dụng khối lượng
  */
 export default function KineticsCollisionLabPanel({
@@ -189,38 +243,65 @@ export default function KineticsCollisionLabPanel({
   teacherMode = false,
   onAwardPoints,
 }) {
-  // ===== 5 yếu tố độc lập cho buồng mô phỏng =====
-  const [conc, setConc] = useState(1.5);
+  const [simMode, setSimMode] = useState('gas_gas'); // 'gas_gas' | 'solid_solution'
+  const [conc, setConc] = useState(1);
   const [pressure, setPressure] = useState(1);
-  const [tempC, setTempC] = useState(30);
+  const [tempC, setTempC] = useState(KINETICS_SIM_DEFAULTS.t0C); // T0 = 20 °C
   const [surfaceMode, setSurfaceMode] = useState('block'); // 'block' | 'powder'
   const [hasCatalyst, setHasCatalyst] = useState(false);
   const [isRunning, setIsRunning] = useState(true);
+  const [lastFactor, setLastFactor] = useState('conc');
+
+  // Trạng thái so sánh Trước / Sau (2.2, không tính điểm)
+  const [compareId, setCompareId] = useState(COMPARE_SCENARIOS[0].id);
+  const [prediction, setPrediction] = useState(''); // 'faster' | 'slower' | 'same'
+  const [compareResult, setCompareResult] = useState(null);
 
   const metrics = useMemo(
-    () => computeCollisionMetrics({ conc, pressure, tempC, surfaceMode, hasCatalyst }),
-    [conc, pressure, tempC, surfaceMode, hasCatalyst],
+    () =>
+      computeCollisionMetrics({
+        mode: simMode,
+        conc,
+        pressure,
+        tempC,
+        t0C: KINETICS_SIM_DEFAULTS.t0C,
+        surfaceMode,
+        hasCatalyst,
+      }),
+    [simMode, conc, pressure, tempC, surfaceMode, hasCatalyst],
   );
-  const relativeSpeedFactor = Math.max(0.1, Math.round((metrics.effectiveRatePerSec / BASELINE_COLLISION_RATE) * 10) / 10);
+
+  const rateFactor = metrics.rateFactor;
+  // Thang log chứa mốc ×1, ×10, ×100, ×1000, ×10000 (chứa gọn tối đa 6912×)
+  const logMaxExp = 4; // 10^4 = 10000
+  const logPct = Math.max(0, Math.min(100, (Math.log10(Math.max(1, rateFactor)) / logMaxExp) * 100));
 
   // Refs cho vòng lặp Canvas (không gọi setState mỗi frame)
   const canvasRef = useRef(null);
-  const simParamsRef = useRef({ ...metrics, isRunning });
+  const simParamsRef = useRef({ ...metrics, simMode, isRunning });
   const particlesRef = useRef([]);
   const flashesRef = useRef([]);
+  const productsRef = useRef([]);
 
   useEffect(() => {
-    simParamsRef.current = { ...metrics, isRunning };
-    const pistonX = Math.round(CANVAS_W - 14 - ((metrics.pressure - 1) / 2) * (CANVAS_W * 0.44));
-    const targetCount = Math.round(7 * metrics.conc) * 2;
-    if (particlesRef.current.length !== targetCount) {
-      particlesRef.current = createParticles(metrics.conc, pistonX);
+    simParamsRef.current = { ...metrics, simMode, isRunning };
+    const pistonX = computePistonX(simMode, metrics.pressure);
+    const targetA = Math.round(10 * metrics.conc);
+    const targetB = simMode === 'gas_gas' ? 10 : 0;
+    const curA = particlesRef.current.filter((p) => p.type === 'A').length;
+    const curB = particlesRef.current.filter((p) => p.type === 'B').length;
+    if (curA !== targetA || curB !== targetB) {
+      particlesRef.current = createParticles(simMode, metrics.conc, pistonX);
+      productsRef.current = [];
     } else {
+      // Nén áp suất: giữ NGUYÊN số hạt, dồn các hạt vào bên trong khoang 1/P
       particlesRef.current.forEach((p) => {
-        if (p.x > pistonX - p.r - 4) p.x = pistonX - p.r - 6;
+        if (p.x > pistonX - p.r - 4) {
+          p.x = Math.max(CHAMBER_LEFT + p.r + 4, pistonX - p.r - 6 - Math.random() * 14);
+        }
       });
     }
-  }, [metrics, isRunning]);
+  }, [metrics, simMode, isRunning]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -229,18 +310,23 @@ export default function KineticsCollisionLabPanel({
     const ctx = !isJsdom && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
     if (!ctx) return undefined;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     if (particlesRef.current.length === 0) {
-      particlesRef.current = createParticles(simParamsRef.current.conc, CANVAS_W - 14);
+      particlesRef.current = createParticles(simParamsRef.current.simMode, simParamsRef.current.conc, computePistonX(simParamsRef.current.simMode, simParamsRef.current.pressure));
     }
 
     let rafId = 0;
 
-    const drawSolidTargets = (surfaceModeVal, pistonX) => {
+    const drawSolidTargets = (modeVal, surfaceModeVal, pistonX) => {
+      if (modeVal !== 'solid_solution') return [];
       if (surfaceModeVal === 'block') {
-        // 1 khối rắn lớn ở đáy giữa buồng — hạt va chạm mặt ngoài khối rắn mới phát sáng
-        const bw = 72;
-        const bh = 44;
-        const bx = Math.max(18, Math.round((pistonX - bw) / 2));
+        const bw = 78;
+        const bh = 46;
+        const bx = Math.max(20, Math.round((pistonX - bw) / 2));
         const by = CANVAS_H - bh - 12;
         ctx.fillStyle = '#475569';
         ctx.strokeStyle = '#1B263B';
@@ -248,16 +334,15 @@ export default function KineticsCollisionLabPanel({
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Khối rắn', bx + bw / 2, by + bh / 2 + 3);
+        ctx.fillText('Zn rắn', bx + bw / 2, by + bh / 2 + 4);
         return [{ kind: 'rect', x: bx, y: by, w: bw, h: bh }];
       }
 
-      // Bột mịn: vỡ thành 12 hạt rắn nhỏ phân tán đều khắp buồng để hạt tiếp xúc từ nhiều phía
       const grains = [];
-      const usableW = Math.max(110, pistonX - 44);
-      const rows = [CANVAS_H - 36, CANVAS_H - 96, 68];
+      const usableW = Math.max(120, pistonX - 44);
+      const rows = [CANVAS_H - 34, CANVAS_H - 92, 66];
       for (let i = 0; i < 12; i++) {
         const col = i % 4;
         const row = Math.floor(i / 4);
@@ -276,53 +361,59 @@ export default function KineticsCollisionLabPanel({
       return grains;
     };
 
-    const tick = () => {
+    const drawFrame = () => {
       const params = simParamsRef.current;
-      const pistonX = Math.round(CANVAS_W - 20 - ((params.pressure - 1) / 2) * (CANVAS_W * 0.42));
+      const pistonX = computePistonX(params.simMode, params.pressure);
 
-      // Nền buồng phản ứng
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.fillStyle = '#F8FAFC';
+      ctx.fillStyle = '#F1F5F9';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Vùng khí nén bởi Piston
+      // Khoang phản ứng (thể tích thật 1/P trong Khí + khí)
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(8, 8, pistonX - 8, CANVAS_H - 16);
+      ctx.fillRect(CHAMBER_LEFT, 8, pistonX - CHAMBER_LEFT, CANVAS_H - 16);
       ctx.strokeStyle = '#CBD5E1';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(8, 8, pistonX - 8, CANVAS_H - 16);
+      ctx.strokeRect(CHAMBER_LEFT, 8, pistonX - CHAMBER_LEFT, CANVAS_H - 16);
 
-      // Vẽ thanh Piston nén bên phải kèm nhãn chữ "Piston" theo chiều dọc
-      ctx.fillStyle = '#1B263B';
-      ctx.fillRect(pistonX, 8, 18, CANVAS_H - 16);
-      ctx.save();
-      ctx.translate(pistonX + 9, CANVAS_H / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = '#F8FAFC';
-      ctx.font = 'bold 10.5px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Piston', 0, 0);
-      ctx.restore();
-      if (pistonX < CANVAS_W - 26) {
-        ctx.fillStyle = '#94A3B8';
-        ctx.fillRect(pistonX + 18, CANVAS_H / 2 - 6, CANVAS_W - pistonX - 22, 12);
+      // Vẽ Piston nén trong chế độ Khí + khí
+      if (params.simMode === 'gas_gas') {
+        ctx.fillStyle = '#1B263B';
+        ctx.fillRect(pistonX, 8, 20, CANVAS_H - 16);
+        ctx.save();
+        ctx.translate(pistonX + 10, CANVAS_H / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Piston', 0, 0);
+        ctx.restore();
+        if (pistonX + 20 < CANVAS_W - 6) {
+          ctx.fillStyle = '#94A3B8';
+          ctx.fillRect(pistonX + 20, CANVAS_H / 2 - 6, CANVAS_W - pistonX - 24, 12);
+        }
+        // Ghi tỉ lệ thể tích khoang khí
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'left';
+        const volLabel = params.pressure === 1 ? 'V = V₀' : `V = V₀ / ${formatChemNumber(params.pressure, 1)}`;
+        ctx.fillText(volLabel, CHAMBER_LEFT + 8, 24);
       }
 
-      const solidNodes = drawSolidTargets(params.surfaceMode, pistonX);
+      const solidNodes = drawSolidTargets(params.simMode, params.surfaceMode, pistonX);
       const particles = particlesRef.current;
       const speedScale = params.speedMultiplier;
 
-      if (params.isRunning) {
-        // Cập nhật vị trí hạt
+      if (params.isRunning && !prefersReducedMotion) {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           if (p.cooldown > 0) p.cooldown -= 1;
           p.x += p.vx * speedScale;
           p.y += p.vy * speedScale;
 
-          if (p.x - p.r < 10) {
-            p.x = 10 + p.r;
+          if (p.x - p.r < CHAMBER_LEFT + 2) {
+            p.x = CHAMBER_LEFT + 2 + p.r;
             p.vx = Math.abs(p.vx);
           } else if (p.x + p.r > pistonX - 2) {
             p.x = pistonX - 2 - p.r;
@@ -336,9 +427,10 @@ export default function KineticsCollisionLabPanel({
             p.vy = -Math.abs(p.vy);
           }
 
-          // Va chạm với bề mặt rắn (mặt ngoài khối lớn hoặc các hạt bột mịn phân tán)
+          // Va chạm bề mặt chất rắn trong chế độ Rắn + dung dịch
           for (let s = 0; s < solidNodes.length; s++) {
             const sn = solidNodes[s];
+            const isEnergetic = p.energyRank < params.effectiveFraction;
             if (sn.kind === 'rect') {
               const closestX = Math.max(sn.x, Math.min(p.x, sn.x + sn.w));
               const closestY = Math.max(sn.y, Math.min(p.y, sn.y + sn.h));
@@ -348,8 +440,9 @@ export default function KineticsCollisionLabPanel({
                 if (Math.abs(dx) > Math.abs(dy)) p.vx = -p.vx;
                 else p.vy = -p.vy;
                 p.cooldown = 16;
-                if (Math.random() < params.effectiveFraction * 0.55) {
+                if (isEnergetic) {
                   flashesRef.current.push({ x: closestX, y: closestY, life: 1 });
+                  productsRef.current.push({ x: closestX, y: closestY - 6, life: 1 });
                 }
               }
             } else {
@@ -361,35 +454,44 @@ export default function KineticsCollisionLabPanel({
                 p.vx = (dx / dist) * Math.hypot(p.vx, p.vy);
                 p.vy = (dy / dist) * Math.hypot(p.vx, p.vy);
                 p.cooldown = 14;
-                if (Math.random() < params.effectiveFraction * 0.9) {
-                  flashesRef.current.push({ x: (p.x + sn.x) / 2, y: (p.y + sn.y) / 2, life: 1 });
+                if (isEnergetic) {
+                  const mx = (p.x + sn.x) / 2;
+                  const my = (p.y + sn.y) / 2;
+                  flashesRef.current.push({ x: mx, y: my, life: 1 });
+                  productsRef.current.push({ x: mx, y: my - 4, life: 1 });
                 }
               }
             }
           }
         }
 
-        // Va chạm giữa hạt A và hạt B
-        for (let i = 0; i < particles.length; i++) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const a = particles[i];
-            const b = particles[j];
-            if (a.type === b.type) continue;
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const minD = a.r + b.r;
-            if (dx * dx + dy * dy < minD * minD) {
-              const tvx = a.vx;
-              const tvy = a.vy;
-              a.vx = b.vx;
-              a.vy = b.vy;
-              b.vx = tvx;
-              b.vy = tvy;
-              if (a.cooldown === 0 && b.cooldown === 0) {
-                a.cooldown = 14;
-                b.cooldown = 14;
-                if (Math.random() < params.effectiveFraction) {
-                  flashesRef.current.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, life: 1 });
+        // Va chạm A–B trong chế độ Khí + khí: chỉ hạt đủ năng lượng (E >= Ea) mới chớp sáng & tạo sản phẩm
+        if (params.simMode === 'gas_gas') {
+          for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const a = particles[i];
+              const b = particles[j];
+              if (a.type === b.type) continue;
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minD = a.r + b.r;
+              if (dx * dx + dy * dy < minD * minD) {
+                const tvx = a.vx;
+                const tvy = a.vy;
+                a.vx = b.vx;
+                a.vy = b.vy;
+                b.vx = tvx;
+                b.vy = tvy;
+                if (a.cooldown === 0 && b.cooldown === 0) {
+                  a.cooldown = 14;
+                  b.cooldown = 14;
+                  const effective = a.energyRank < params.effectiveFraction || b.energyRank < params.effectiveFraction;
+                  if (effective) {
+                    const mx = (a.x + b.x) / 2;
+                    const my = (a.y + b.y) / 2;
+                    flashesRef.current.push({ x: mx, y: my, life: 1 });
+                    productsRef.current.push({ x: mx, y: my, life: 1 });
+                  }
                 }
               }
             }
@@ -397,19 +499,42 @@ export default function KineticsCollisionLabPanel({
         }
       }
 
-      // Vẽ hạt
+      // Vẽ hạt (hạt đủ năng lượng E >= Ea có viền sáng vàng rõ rệt)
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
+        const isEnergetic = p.energyRank < params.effectiveFraction;
+        if (isEnergetic) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r + 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+          ctx.fill();
+        }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.type === 'A' ? '#E84A27' : '#2563EB';
+        ctx.fillStyle = p.type === 'A' ? '#C93C1B' : '#1D4ED8';
         ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = isEnergetic ? '#F59E0B' : '#FFFFFF';
+        ctx.lineWidth = isEnergetic ? 2.2 : 1.2;
         ctx.stroke();
       }
 
-      // Vẽ hiệu ứng lóe sáng va chạm hiệu quả
+      // Vẽ hạt sản phẩm xanh lá sinh ra từ va chạm hiệu quả
+      const prods = productsRef.current;
+      for (let i = prods.length - 1; i >= 0; i--) {
+        const pr = prods[i];
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(4, 120, 87, ${pr.life})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${pr.life})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        pr.y -= 0.45;
+        pr.life -= 0.02;
+        if (pr.life <= 0) prods.splice(i, 1);
+      }
+
+      // Hiệu ứng chớp sáng va chạm hiệu quả
       const flashes = flashesRef.current;
       for (let i = flashes.length - 1; i >= 0; i--) {
         const fl = flashes[i];
@@ -418,18 +543,16 @@ export default function KineticsCollisionLabPanel({
         ctx.strokeStyle = `rgba(245, 158, 11, ${fl.life})`;
         ctx.lineWidth = 2.6;
         ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(fl.x, fl.y, 6 * fl.life, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(250, 204, 21, ${fl.life})`;
-        ctx.fill();
         fl.life -= 0.055;
         if (fl.life <= 0) flashes.splice(i, 1);
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      if (!prefersReducedMotion) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    drawFrame();
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
@@ -550,25 +673,65 @@ export default function KineticsCollisionLabPanel({
   };
 
   const resetCollisionDefaults = () => {
-    setConc(1.5);
+    setConc(1);
     setPressure(1);
-    setTempC(30);
+    setTempC(KINETICS_SIM_DEFAULTS.t0C);
     setSurfaceMode('block');
     setHasCatalyst(false);
+    setLastFactor('conc');
+    setCompareResult(null);
+    setPrediction('');
+    playSound('click', soundEnabled);
+  };
+
+  const handleSwitchSimMode = (nextMode) => {
+    setSimMode(nextMode);
+    setConc(1);
+    setPressure(1);
+    setTempC(KINETICS_SIM_DEFAULTS.t0C);
+    setSurfaceMode('block');
+    setHasCatalyst(false);
+    setLastFactor(nextMode === 'gas_gas' ? 'conc' : 'surface');
+    setCompareResult(null);
+    setPrediction('');
+    playSound('click', soundEnabled);
+  };
+
+  const handleRunCompare = () => {
+    const sc = COMPARE_SCENARIOS.find((x) => x.id === compareId) || COMPARE_SCENARIOS[0];
+    const params = sc.apply(simMode);
+    const afterFactor = computeKineticsRateFactor(params);
+    const expectedDir = typeof sc.expectedDir === 'function' ? sc.expectedDir(simMode) : sc.expectedDir;
+    const reason = typeof sc.reason === 'function' ? sc.reason(simMode) : sc.reason;
+    const predOk = prediction ? prediction === expectedDir : null;
+    // Đồng bộ trực tiếp lên buồng mô phỏng
+    setConc(params.concFactor);
+    setPressure(params.pressureFactor);
+    setTempC(params.tempC);
+    setHasCatalyst(params.catalystOn);
+    setSurfaceMode(params.surfaceMode);
+    setCompareResult({
+      label: sc.label,
+      beforeFactor: 1,
+      afterFactor,
+      expectedDir,
+      predOk,
+      reason,
+    });
     playSound('click', soundEnabled);
   };
 
   return (
-    <div className="space-y-4" data-testid="kinetics-collision-lab-panel">
-      {/* KHỐI 1: BUỒNG MÔ PHỎNG TỐC ĐỘ PHẢN ỨNG (5 YẾU TỐ) + GIẢN ĐỒ Ea */}
+    <div className="space-y-4 pb-6" data-testid="kinetics-collision-lab-panel">
+      {/* KHỐI 1: BUỒNG MÔ PHỎNG TỐC ĐỘ PHẢN ỨNG (2 CHẾ ĐỘ) + GIẢN ĐỒ Ea */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wide text-[#E84A27]">
+            <div className="text-[13px] font-bold uppercase tracking-wide text-[#C93C1B]">
               Hóa học 10 KNTT · Chương 6 · Mô phỏng Tốc độ phản ứng
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#1B263B]">
-              Buồng Mô phỏng 5 Yếu tố Ảnh hưởng Tốc độ &amp; Hàng rào E<sub>a</sub>
+              Buồng Va chạm &amp; Hàng rào Năng lượng Hoạt hóa E<sub>a</sub>
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -579,7 +742,7 @@ export default function KineticsCollisionLabPanel({
                 setIsRunning((v) => !v);
                 playSound('click', soundEnabled);
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#1B263B] text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#1B263B] text-white text-[13px] font-bold cursor-pointer flex items-center gap-1.5"
             >
               {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{isRunning ? 'Tạm dừng' : 'Chạy tiếp'}</span>
@@ -588,75 +751,144 @@ export default function KineticsCollisionLabPanel({
               type="button"
               data-testid="kinetics-reset-sim"
               onClick={resetCollisionDefaults}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer flex items-center gap-1"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#1B263B] text-[13px] font-bold cursor-pointer flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Đặt lại
             </button>
           </div>
         </div>
 
-        {/* 2 cột: Trái là Buồng mô phỏng, Phải là Giản đồ Ea */}
+        {/* Bộ chọn 2 chế độ riêng biệt (2.1) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2" data-testid="kinetics-mode-switcher">
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-testid="kinetics-mode-gas"
+              onClick={() => handleSwitchSimMode('gas_gas')}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-[14px] font-semibold border cursor-pointer transition ${
+                simMode === 'gas_gas'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
+              }`}
+            >
+              Khí + khí: A(g) + B(g)
+            </button>
+            <button
+              type="button"
+              data-testid="kinetics-mode-solid"
+              onClick={() => handleSwitchSimMode('solid_solution')}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-[14px] font-semibold border cursor-pointer transition ${
+                simMode === 'solid_solution'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
+              }`}
+            >
+              Rắn + dung dịch: Zn(s) + HCl(aq)
+            </button>
+          </div>
+          <div className="text-[13px] font-semibold text-[#475569] px-2" data-testid="kinetics-mode-equation">
+            {simMode === 'gas_gas'
+              ? 'Phản ứng minh họa, v = k·C(A)·C(B)'
+              : 'Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g)'}
+          </div>
+        </div>
+
+        {/* 2 cột: Trái là Buồng mô phỏng (sticky trên mobile <= 40% chiều cao), Phải là Giản đồ Ea */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-7 space-y-2.5">
+          <div className="lg:col-span-7 space-y-2.5 sticky top-12 z-10 bg-white lg:static pt-1 lg:pt-0">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2 space-y-1.5 overflow-hidden">
               <div
                 data-testid="kinetics-chamber-legend"
-                className="flex flex-wrap items-center justify-between gap-2 px-2 pt-0.5 text-[11px] font-bold text-slate-600"
+                className="flex flex-wrap items-center justify-between gap-1.5 px-1.5 text-[13px] font-semibold text-[#475569]"
               >
-                <span>🔴 Chất A &nbsp;·&nbsp; 🔵 Chất B &nbsp;·&nbsp; 🔘 Chất rắn &nbsp;·&nbsp; 🟡 Va chạm hiệu quả</span>
-                <span className="text-slate-500">Nén Piston bên phải để tăng áp suất</span>
+                <span>
+                  {simMode === 'gas_gas'
+                    ? '🔴 Khí A · 🔵 Khí B · 🟡 Viền sáng (E ≥ Ea) · 🟢 Sản phẩm (Va chạm hiệu quả)'
+                    : '🔴 HCl(aq) · 🔘 Zn(s) · 🟡 Viền sáng (E ≥ Ea) · 🟢 Sản phẩm (Va chạm hiệu quả)'}
+                </span>
               </div>
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
                 height={CANVAS_H}
                 data-testid="kinetics-collision-canvas"
-                className="w-full h-auto rounded-xl block"
+                data-piston-x={computePistonX(simMode, pressure)}
+                data-chamber-ratio={simMode === 'gas_gas' ? Math.round((100 / pressure)) : 100}
+                className="w-full max-h-[28vh] lg:max-h-none object-contain rounded-xl block bg-white"
               />
             </div>
 
-            {/* Đúng 2 ô chỉ số rõ ràng, thống nhất 1 công thức (bỏ Đếm trực tiếp Canvas) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-xl bg-[#1B263B] text-white p-3">
-                <div className="text-slate-300 font-semibold">Tốc độ phản ứng</div>
-                <div className="flex flex-wrap items-baseline gap-2 mt-0.5" data-testid="kinetics-eff-rate">
-                  <span className="text-lg font-mono font-black text-amber-300">
-                    {relativeSpeedFactor.toFixed(1).replace('.', ',')}×
-                  </span>
-                  <span className="text-xs font-mono text-slate-200">
-                    ({formatChemNumber(metrics.effectiveRatePerSec, 1)} va chạm hiệu quả / giây)
+            {/* Thanh tốc độ thang log (×1, ×10, ×100, ×1000, ×10000) + Tỉ lệ hạt đủ năng lượng */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="rounded-xl bg-[#1B263B] text-white p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-[13px]">
+                  <span className="text-slate-200 font-semibold">Tốc độ so với ban đầu</span>
+                  <span className="text-lg font-bold text-amber-300 tabular-nums" data-testid="kinetics-eff-rate">
+                    {rateFactor.toFixed(1).replace('.', ',')}×
                   </span>
                 </div>
+                <div className="space-y-1" data-testid="kinetics-log-scale-bar">
+                  <div className="h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-amber-400 transition-all duration-200"
+                      style={{ width: `${Math.max(4, logPct)}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[13px] text-slate-300 tabular-nums">
+                    <span>×1</span>
+                    <span>×10</span>
+                    <span>×100</span>
+                    <span>×1000</span>
+                    <span>×10000</span>
+                  </div>
+                </div>
               </div>
-              <div className="rounded-xl bg-orange-50 border border-orange-200 p-3">
-                <div className="text-slate-600 font-semibold">Tỉ lệ hạt đủ năng lượng</div>
-                <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
-                  <span className="text-lg font-mono font-black text-[#E84A27]" data-testid="kinetics-eff-pct">
+
+              <div className="rounded-xl bg-[#FFFBEB] border border-amber-200 p-3 flex flex-col justify-between">
+                <div className="text-[13px] text-[#92400E] font-semibold">
+                  Hạt đủ năng lượng (E ≥ E<sub>a</sub>) · số minh họa
+                </div>
+                <div className="flex flex-wrap items-baseline gap-2 mt-1">
+                  <span className="text-lg font-bold text-[#C93C1B] tabular-nums" data-testid="kinetics-eff-pct">
                     {metrics.effectivePercent}%
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-600">
-                    (chỉ tăng khi tăng T hoặc Có XT)
+                  <span className="text-[13px] font-medium text-[#475569]">
+                    (chỉ tăng khi tăng T hoặc có xúc tác)
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* Câu giải thích đúng yếu tố vừa thay đổi (2.2) */}
+            <div
+              data-testid="kinetics-factor-explanation"
+              className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 text-[14px] font-semibold text-[#1D4ED8]"
+            >
+              {lastFactor === 'temp' ? (
+                <>Hạt chạy nhanh hơn, nhiều hạt đủ năng lượng E<sub>a</sub> hơn.</>
+              ) : lastFactor === 'catalyst' ? (
+                <>E<sub>a</sub> thấp hơn nên nhiều hạt đủ năng lượng hơn. Chất xúc tác không bị tiêu hao.</>
+              ) : (
+                FACTOR_EXPLANATIONS[lastFactor] || FACTOR_EXPLANATIONS.conc
+              )}
             </div>
           </div>
 
           <div className="lg:col-span-5 space-y-2.5">
-            <ActivationBarrierSvg hasCatalyst={hasCatalyst} tempC={tempC} metrics={metrics} />
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
-              <b>Ghi nhớ:</b> Khi tăng <b>C</b>, <b>P</b> hoặc nghiền nhỏ <b>S</b>, số lần va chạm tăng lên. Khi tăng <b>T</b> hoặc thêm <b>Xúc tác</b> (hạ hàng rào E<sub>a</sub> từ 78 → 44 kJ/mol), tỉ lệ hạt đủ năng lượng tạo <b>va chạm hiệu quả</b> tăng vọt nhưng <b><DrH /> không đổi</b>.
+            <ActivationBarrierSvg hasCatalyst={simMode === 'gas_gas' && hasCatalyst} metrics={metrics} />
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[14px] text-[#1B263B] leading-relaxed">
+              <b>Ghi nhớ:</b> Tăng <b>C</b>, <b>P</b> hoặc chia nhỏ <b>S</b> giúp tăng số va chạm. Tăng <b>T</b> hoặc thêm <b>Xúc tác</b> làm tăng tỉ lệ hạt đủ năng lượng vượt rào E<sub>a</sub>, còn <b><DrH /> không đổi</b>.
             </div>
           </div>
         </div>
 
-        {/* 5 bộ điều khiển độc lập chuẩn SGK KNTT */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1" data-testid="kinetics-5-controls">
-          {/* 1. Nồng độ C */}
+        {/* Các thanh điều khiển theo chế độ (2.1) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1" data-testid="kinetics-5-controls">
+          {/* 1. Nồng độ */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#1B263B]">
-              <span>1. Nồng độ (C)</span>
-              <span className="font-mono text-[#E84A27]">{formatChemNumber(conc, 1)}x</span>
+            <div className="flex items-center justify-between text-[13px] font-bold text-[#1B263B]">
+              <span>{simMode === 'gas_gas' ? '1. Nồng độ khí A' : '1. Nồng độ HCl(aq)'}</span>
+              <span className="text-[#C93C1B] tabular-nums">{formatChemNumber(conc, 1)}×</span>
             </div>
             <input
               type="range"
@@ -665,123 +897,265 @@ export default function KineticsCollisionLabPanel({
               step="0.5"
               data-testid="kinetics-ctrl-conc"
               value={conc}
-              onChange={(e) => setConc(Number(e.target.value))}
-              className="w-full accent-[#E84A27] cursor-pointer"
+              onChange={(e) => {
+                setConc(Number(e.target.value));
+                setLastFactor('conc');
+              }}
+              className="w-full accent-[#C93C1B] cursor-pointer"
             />
-            <div className="text-[11px] text-slate-600">Tăng số hạt trong buồng</div>
+            <div className="text-[13px] text-[#475569]">
+              {simMode === 'gas_gas' ? 'Chỉ đổi số hạt khí A' : 'Đổi số hạt HCl trong dung dịch'}
+            </div>
           </div>
 
-          {/* 2. Áp suất nén khí P */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#1B263B]">
-              <span>2. Áp suất khí (P)</span>
-              <span className="font-mono text-[#E84A27]">{formatChemNumber(pressure, 1)}x</span>
+          {/* 2. Áp suất (Khóa trong chế độ Rắn + dung dịch) */}
+          <div className={`rounded-xl border p-3 space-y-1.5 ${simMode === 'solid_solution' ? 'border-slate-200 bg-slate-100/80' : 'border-slate-200 bg-slate-50'}`}>
+            <div className="flex items-center justify-between text-[13px] font-bold text-[#1B263B]">
+              <span>2. Áp suất (P)</span>
+              <span className="text-[#C93C1B] tabular-nums">{formatChemNumber(pressure, 1)}×</span>
             </div>
             <input
               type="range"
               min="1"
               max="3"
               step="0.5"
+              disabled={simMode === 'solid_solution'}
               data-testid="kinetics-ctrl-pressure"
               value={pressure}
-              onChange={(e) => setPressure(Number(e.target.value))}
-              className="w-full accent-[#E84A27] cursor-pointer"
+              onChange={(e) => {
+                setPressure(Number(e.target.value));
+                setLastFactor('pressure');
+              }}
+              className="w-full accent-[#C93C1B] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             />
-            <div className="text-[11px] text-slate-600">Nén piston giảm thể tích</div>
+            <div className="text-[13px] text-[#475569]" data-testid="kinetics-pressure-note">
+              {simMode === 'solid_solution'
+                ? 'Áp suất chỉ ảnh hưởng khi có chất khí tham gia'
+                : `Nén khoang khí còn 1/${formatChemNumber(pressure, 1)} thể tích`}
+            </div>
           </div>
 
           {/* 3. Nhiệt độ T */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#1B263B]">
+            <div className="flex items-center justify-between text-[13px] font-bold text-[#1B263B]">
               <span>3. Nhiệt độ (T)</span>
-              <span className="font-mono text-[#E84A27]">{tempC} °C</span>
+              <span className="text-[#C93C1B] tabular-nums">{tempC} °C</span>
             </div>
             <input
               type="range"
               min="20"
               max="80"
-              step="5"
+              step="10"
               data-testid="kinetics-ctrl-temp"
               value={tempC}
-              onChange={(e) => setTempC(Number(e.target.value))}
-              className="w-full accent-[#E84A27] cursor-pointer"
+              onChange={(e) => {
+                setTempC(Number(e.target.value));
+                setLastFactor('temp');
+              }}
+              className="w-full accent-[#C93C1B] cursor-pointer"
             />
-            <div className="text-[11px] text-slate-600">Hạt chuyển động nhanh hơn</div>
+            <div className="text-[13px] text-[#475569]">Giả sử γ = 2 (T₀ = 20 °C)</div>
           </div>
 
-          {/* 4. Diện tích bề mặt rắn S */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-            <div className="text-xs font-bold text-[#1B263B]">4. Bề mặt rắn (S)</div>
-            <div className="grid grid-cols-2 gap-1">
+          {/* 4. Diện tích bề mặt rắn (ẩn ở Khí + khí) */}
+          <div
+            data-testid="kinetics-surface-control"
+            className={simMode === 'solid_solution' ? 'rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2' : 'hidden'}
+          >
+            <div className="text-[13px] font-bold text-[#1B263B]">4. Bề mặt rắn · số minh họa</div>
+            <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 data-testid="kinetics-surface-block"
                 onClick={() => {
                   setSurfaceMode('block');
+                  setLastFactor('surface');
                   playSound('click', soundEnabled);
                 }}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-[13px] font-bold border cursor-pointer transition ${
                   surfaceMode === 'block'
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-white text-slate-700 border-slate-200'
+                    : 'bg-white text-[#1B263B] border-slate-300'
                 }`}
               >
-                Khối lớn
+                Khối lớn (×1)
               </button>
               <button
                 type="button"
                 data-testid="kinetics-surface-powder"
                 onClick={() => {
                   setSurfaceMode('powder');
+                  setLastFactor('surface');
                   playSound('click', soundEnabled);
                 }}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-[13px] font-bold border cursor-pointer transition ${
                   surfaceMode === 'powder'
-                    ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                    : 'bg-white text-slate-700 border-slate-200'
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-white text-[#1B263B] border-slate-300'
                 }`}
               >
-                Bột mịn
+                Bột mịn (×3)
               </button>
             </div>
           </div>
 
-          {/* 5. Chất xúc tác XT */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-            <div className="text-xs font-bold text-[#1B263B]">5. Chất xúc tác (XT)</div>
-            <div className="grid grid-cols-2 gap-1">
+          {/* 5. Chất xúc tác (ẩn ở Rắn + dung dịch) */}
+          <div
+            data-testid="kinetics-catalyst-control"
+            className={simMode === 'gas_gas' ? 'rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2' : 'hidden'}
+          >
+            <div className="text-[13px] font-bold text-[#1B263B]">4. Xúc tác · số minh họa</div>
+            <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 data-testid="kinetics-cat-off"
                 onClick={() => {
                   setHasCatalyst(false);
+                  setLastFactor('catalyst');
                   playSound('click', soundEnabled);
                 }}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-[13px] font-bold border cursor-pointer transition ${
                   !hasCatalyst
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-white text-slate-700 border-slate-200'
+                    : 'bg-white text-[#1B263B] border-slate-300'
                 }`}
               >
-                Không XT
+                Không XT (×1)
               </button>
               <button
                 type="button"
                 data-testid="kinetics-cat-on"
                 onClick={() => {
                   setHasCatalyst(true);
+                  setLastFactor('catalyst');
                   playSound('click', soundEnabled);
                 }}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-[13px] font-bold border cursor-pointer transition ${
                   hasCatalyst
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white text-slate-700 border-slate-200'
+                    ? 'bg-[#047857] text-white border-[#047857]'
+                    : 'bg-white text-[#1B263B] border-slate-300'
                 }`}
               >
-                Có XT
+                Có XT (×4)
               </button>
             </div>
           </div>
+        </div>
+
+        {/* So sánh Trước / Sau (2.2 — Dự đoán, Chạy, xem 2 thanh Trước & Sau, không tính điểm) */}
+        <div
+          data-testid="kinetics-compare-panel"
+          className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[15px] font-bold text-[#1B263B]">
+              Thí nghiệm đối chứng: So sánh Trước / Sau
+            </div>
+            <span className="text-[13px] text-[#475569]">Chọn 1 yếu tố → Dự đoán → Bấm Chạy</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <label className="md:col-span-4 space-y-1 block">
+              <span className="text-[13px] font-semibold text-[#1B263B]">Yếu tố thay đổi</span>
+              <select
+                data-testid="kinetics-compare-factor"
+                value={compareId}
+                onChange={(e) => {
+                  setCompareId(e.target.value);
+                  setCompareResult(null);
+                }}
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[14px] font-semibold text-[#1B263B]"
+              >
+                {COMPARE_SCENARIOS.map((sc) => (
+                  <option key={sc.id} value={sc.id}>{sc.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <div className="md:col-span-5 space-y-1">
+              <span className="text-[13px] font-semibold text-[#1B263B] block">Dự đoán của bạn</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: 'faster', label: 'Nhanh hơn' },
+                  { id: 'slower', label: 'Chậm hơn' },
+                  { id: 'same', label: 'Không đổi' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    data-testid={`kinetics-predict-${opt.id}`}
+                    onClick={() => {
+                      setPrediction(opt.id);
+                      setCompareResult(null);
+                      playSound('click', soundEnabled);
+                    }}
+                    className={`min-h-[44px] px-2 py-1.5 rounded-xl text-[13px] font-semibold border cursor-pointer transition ${
+                      prediction === opt.id
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-3 flex gap-1.5">
+              <button
+                type="button"
+                data-testid="kinetics-compare-run"
+                onClick={handleRunCompare}
+                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-[15px] font-semibold cursor-pointer"
+              >
+                Chạy
+              </button>
+              <button
+                type="button"
+                data-testid="kinetics-compare-reset"
+                onClick={resetCollisionDefaults}
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-[#1B263B] text-[14px] font-semibold cursor-pointer"
+              >
+                Đặt lại
+              </button>
+            </div>
+          </div>
+
+          {compareResult && (
+            <div data-testid="kinetics-compare-result" className="rounded-xl bg-white border border-slate-200 p-3.5 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[14px]">
+                <div className="space-y-1">
+                  <div className="flex justify-between font-semibold text-[#475569]">
+                    <span>Trước (mức chuẩn)</span>
+                    <span className="tabular-nums">1,0×</span>
+                  </div>
+                  <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-slate-500"
+                      style={{ width: `${Math.max(12, Math.round((1 / Math.max(1, compareResult.afterFactor)) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <div className="flex justify-between font-bold text-[#1B263B]">
+                    <span>Sau ({compareResult.label})</span>
+                    <span className="text-[#C93C1B] tabular-nums">{compareResult.afterFactor.toFixed(1).replace('.', ',')}×</span>
+                  </div>
+                  <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#C93C1B]"
+                      style={{ width: `${Math.max(12, Math.min(100, Math.round((compareResult.afterFactor / Math.max(1, compareResult.afterFactor)) * 100)))}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="text-[14px] text-[#1B263B]">
+                {compareResult.predOk === true && <span className="font-bold text-[#047857] mr-1.5">✓ Dự đoán đúng!</span>}
+                {compareResult.predOk === false && <span className="font-bold text-[#B91C1C] mr-1.5">✗ Chưa đúng dự đoán.</span>}
+                <span>{compareResult.reason}</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

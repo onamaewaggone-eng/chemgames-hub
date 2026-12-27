@@ -421,85 +421,87 @@ function Step3WalletMetaphorSvg() {
   );
 }
 
-/* ==================== SVG BƯỚC 4: TRỤC 3 TẦNG MỐC 0 MẶT ĐẤT ==================== */
+/* ==================== SVG BƯỚC 4: TRỤC 3 TẦNG MỐC 0 MẶT ĐẤT (XẾP ĐÚNG THEO GIÁ TRỊ) ==================== */
 function Step4GroundZeroSvg() {
+  // Tọa độ y theo thang giá trị thật: +143 > +90,3 > 0 > -241,8 > -285,8 > -393,5
+  const belowItems = [
+    { title: 'H₂O(g)', val: '−241,8 kJ/mol', y: 236, x: 92 },
+    { title: 'H₂O(l)', val: '−285,8 kJ/mol', y: 274, x: 268 },
+    { title: 'CO₂(g)', val: '−393,5 kJ/mol', y: 318, x: 438 },
+  ];
   return (
     <svg
-      viewBox="0 0 640 326"
+      viewBox="0 0 640 378"
       className="w-full h-auto bg-white rounded-2xl border border-slate-200"
       role="img"
       aria-label="Trục 3 tầng nhiệt tạo thành chuẩn với mốc 0 mặt đất cho đơn chất bền nhất"
       data-testid="ch5-step4-svg"
     >
-      <rect x="10" y="10" width="620" height="306" rx="16" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+      <rect x="10" y="10" width="620" height="358" rx="16" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
 
       {/* Trục tung dọc bên trái */}
-      <line x1="56" y1="296" x2="56" y2="28" stroke="#475569" strokeWidth="2.2" />
+      <line x1="56" y1="352" x2="56" y2="28" stroke="#475569" strokeWidth="2.2" />
       <polygon points="56,20 50,31 62,31" fill="#475569" />
-      <text x="48" y="38" textAnchor="end" fontSize="11" fontWeight="900" fill="#1B263B">
-        Δ<tspan dy="3" fontSize="8">f</tspan><tspan dy="-3">H°</tspan>
+      <text x="48" y="38" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">
+        Δ<tspan dy="3" fontSize="9.5">f</tspan><tspan dy="-3">H°</tspan>
       </text>
 
       {/* TẦNG TRÊN (> 0) */}
-      <rect x="72" y="24" width="544" height="86" rx="12" fill="#FEF2F2" stroke="#FECACA" strokeWidth="1.2" />
-      <text x="86" y="43" fontSize="11" fontWeight="900" fill="#B91C1C">
+      <rect x="72" y="22" width="544" height="90" rx="12" fill="#FEF2F2" stroke="#FECACA" strokeWidth="1.2" />
+      <text x="86" y="42" fontSize="12.5" fontWeight="800" fill="#B91C1C">
         TẦNG TRÊN (&gt; 0 kJ/mol — Thu nhiệt khi tạo thành)
       </text>
-      <g transform="translate(100, 56)">
-        <rect x="0" y="0" width="215" height="38" rx="10" fill="#FFFFFF" stroke="#F87171" strokeWidth="1.6" />
-        <text x="107" y="24" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#991B1B">
-          O<tspan dy="3" fontSize="9">3</tspan><tspan dy="-3">(g): +143,0 kJ/mol</tspan>
+      <g transform="translate(96, 52)">
+        <rect x="0" y="0" width="230" height="44" rx="10" fill="#FFFFFF" stroke="#F87171" strokeWidth="1.6" />
+        <text x="115" y="27" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#B91C1C">
+          O<tspan dy="3" fontSize="9.5">3</tspan><tspan dy="-3">(g): +143,0 kJ/mol</tspan>
         </text>
       </g>
-      <g transform="translate(345, 56)">
-        <rect x="0" y="0" width="215" height="38" rx="10" fill="#FFFFFF" stroke="#F87171" strokeWidth="1.6" />
-        <text x="107" y="24" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#991B1B">
+      <g transform="translate(352, 60)">
+        <rect x="0" y="0" width="230" height="42" rx="10" fill="#FFFFFF" stroke="#F87171" strokeWidth="1.6" />
+        <text x="115" y="26" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#B91C1C">
           NO(g): +90,3 kJ/mol
         </text>
       </g>
 
       {/* MẶT ĐẤT = 0 kJ/mol (Đậm màu xanh lá) */}
-      <rect x="72" y="122" width="544" height="74" rx="12" fill="#ECFDF5" stroke="#10B981" strokeWidth="2.4" />
-      <line x1="48" y1="159" x2="72" y2="159" stroke="#059669" strokeWidth="3.2" />
-      <text x="44" y="163" textAnchor="end" fontSize="12" fontWeight="900" fill="#059669">
+      <rect x="72" y="122" width="544" height="76" rx="12" fill="#ECFDF5" stroke="#047857" strokeWidth="2.2" />
+      <line x1="48" y1="160" x2="72" y2="160" stroke="#047857" strokeWidth="3" />
+      <text x="44" y="165" textAnchor="end" fontSize="13.5" fontWeight="900" fill="#047857">
         0
       </text>
-      <text x="344" y="142" textAnchor="middle" fontSize="12" fontWeight="900" fill="#065F46">
-        🌿 MẶT ĐẤT = 0 kJ/mol (Đơn chất bền nhất ở 25 °C, 1 bar)
+      <text x="344" y="143" textAnchor="middle" fontSize="13" fontWeight="800" fill="#047857">
+        MẶT ĐẤT = 0 kJ/mol (Đơn chất bền nhất ở 25 °C, 1 bar)
       </text>
       {[
-        { label: 'O₂(g)', x: 118, w: 66 },
-        { label: 'H₂(g)', x: 194, w: 66 },
-        { label: 'N₂(g)', x: 270, w: 66 },
-        { label: 'Cl₂(g)', x: 348, w: 70 },
-        { label: 'C(graphite)', x: 446, w: 106 },
-        { label: 'Br₂(l)', x: 546, w: 72 },
+        { label: 'O₂(g)', x: 118, w: 68 },
+        { label: 'H₂(g)', x: 196, w: 68 },
+        { label: 'N₂(g)', x: 274, w: 68 },
+        { label: 'Cl₂(g)', x: 352, w: 72 },
+        { label: 'C(graphite)', x: 448, w: 106 },
+        { label: 'Br₂(l)', x: 548, w: 74 },
       ].map((el) => (
-        <g key={el.label} transform={`translate(${el.x - el.w / 2}, 152)`}>
-          <rect x="0" y="0" width={el.w} height="30" rx="8" fill="#FFFFFF" stroke="#059669" strokeWidth="1.4" />
-          <text x={el.w / 2} y="19" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#065F46">
+        <g key={el.label} transform={`translate(${el.x - el.w / 2}, 154)`}>
+          <rect x="0" y="0" width={el.w} height="32" rx="8" fill="#FFFFFF" stroke="#047857" strokeWidth="1.4" />
+          <text x={el.w / 2} y="21" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#047857">
             {el.label}
           </text>
         </g>
       ))}
 
-      {/* TẦNG DƯỚI (< 0) */}
-      <rect x="72" y="208" width="544" height="94" rx="12" fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1.2" />
-      <text x="86" y="227" fontSize="11" fontWeight="900" fill="#1D4ED8">
-        TẦNG DƯỚI (&lt; 0 kJ/mol — Tỏa nhiệt khi tạo thành)
+      {/* TẦNG DƯỚI (< 0) — Xếp bậc giảm dần theo giá trị thật: H2O(g) -241,8 > H2O(l) -285,8 > CO2(g) -393,5 */}
+      <rect x="72" y="208" width="544" height="150" rx="12" fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1.2" />
+      <text x="86" y="227" fontSize="12.5" fontWeight="800" fill="#1D4ED8">
+        TẦNG DƯỚI (&lt; 0 kJ/mol — Xếp cao xuống thấp theo giá trị)
       </text>
-      {[
-        { title: 'H₂O(g)', val: '−241,8', x: 86, w: 162 },
-        { title: 'H₂O(l)', val: '−285,8', x: 262, w: 162 },
-        { title: 'CO₂(g)', val: '−393,5', x: 438, w: 162 },
-      ].map((it) => (
-        <g key={it.title} transform={`translate(${it.x}, 240)`}>
-          <rect x="0" y="0" width={it.w} height="48" rx="10" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.6" />
-          <text x={it.w / 2} y="20" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1B263B">
-            {it.title}
-          </text>
-          <text x={it.w / 2} y="38" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1D4ED8">
-            {it.val} kJ/mol
+      {belowItems.map((it) => (
+        <g key={it.title} data-testid={`ch5-step4-level-${it.title}`} data-level-y={it.y}>
+          {/* Vạch gióng từ trục tung tới thẻ */}
+          <line x1="56" y1={it.y + 16} x2={it.x} y2={it.y + 16} stroke="#60A5FA" strokeWidth="1.4" strokeDasharray="4 3" />
+          <circle cx="56" cy={it.y + 16} r="3.5" fill="#1D4ED8" />
+          <rect x={it.x} y={it.y} width="166" height="32" rx="9" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.6" />
+          <text x={it.x + 83} y={it.y + 21} textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1B263B">
+            {it.title}: <tspan fill="#1D4ED8">{it.val}</tspan>
           </text>
         </g>
       ))}
@@ -927,18 +929,18 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                 onClick={() => goStep(s.id)}
                 className={`px-2.5 py-2 rounded-xl border text-left transition cursor-pointer flex items-center gap-2 min-w-0 ${
                   active
-                    ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-                    : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
+                    ? 'bg-[#C93C1B] text-white border-[#C93C1B] shadow-xs'
+                    : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#C93C1B]'
                 }`}
               >
                 <span
-                  className={`w-5 h-5 rounded-md text-[11px] font-black flex items-center justify-center shrink-0 ${
-                    active ? 'bg-white text-[#E84A27]' : 'bg-[#1B263B] text-amber-300'
+                  className={`w-6 h-6 rounded-md text-[13px] font-bold flex items-center justify-center shrink-0 ${
+                    active ? 'bg-white text-[#C93C1B]' : 'bg-[#1B263B] text-amber-300'
                   }`}
                 >
                   {s.id}
                 </span>
-                <span className="text-[11px] font-bold truncate">{s.short}</span>
+                <span className="text-[13px] font-semibold leading-tight whitespace-normal">{s.short}</span>
               </button>
             );
           })}
