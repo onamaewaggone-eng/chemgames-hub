@@ -1184,7 +1184,7 @@ function AppShell({
           }}
           className={`flex items-center gap-2.5 text-left ${accessState.isScopedStudent ? 'cursor-default' : 'cursor-pointer'}`}
         >
-          <div className="w-9 h-9 rounded-xl bg-[#E84A27] flex items-center justify-center shadow-sm shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#C93C1B] flex items-center justify-center shadow-sm shrink-0">
             <Atom className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -1245,7 +1245,7 @@ function AppShell({
               onClick={() => { setActiveGame('home'); setActiveSubTab(''); setMobileMenuOpen(false); }}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
                 activeGame === 'home'
-                  ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
+                  ? 'bg-white/15 text-white border-l-[3px] border-[#C93C1B] font-bold'
                   : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
               }`}
             >
@@ -1262,7 +1262,7 @@ function AppShell({
                 ? `${visibleGames.length} Trò chơi tương tác`
                 : `Trò chơi ${getGradeLabel(gradeFilter)} (${visibleGames.length})`}
             </span>
-            <span className="text-[11px] font-normal text-slate-400" title="Số lượng câu hỏi / học liệu trong mỗi mục">
+            <span className="text-[13px] font-normal text-slate-400" title="Số lượng câu hỏi / học liệu trong mỗi mục">
               Số câu
             </span>
           </div>
@@ -1279,7 +1279,7 @@ function AppShell({
                 onClick={() => navigateToGame(g.id, '')}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
                   isActive
-                    ? 'bg-white/15 text-white border-l-[3px] border-[#E84A27] font-bold'
+                    ? 'bg-white/15 text-white border-l-[3px] border-[#C93C1B] font-bold'
                     : 'text-slate-200 hover:bg-white/10 hover:text-white border-l-[3px] border-transparent font-semibold'
                 }`}
               >
@@ -1295,7 +1295,7 @@ function AppShell({
                       )}
                     </div>
                     {showHalogenSub && (
-                      <div className="text-[11px] text-amber-300/90 font-semibold leading-tight mt-0.5 truncate">
+                      <div className="text-[13px] text-amber-300/90 font-semibold leading-tight mt-0.5 truncate">
                         Ch. 7: Nhóm Halogen
                       </div>
                     )}
@@ -1303,7 +1303,7 @@ function AppShell({
                 </div>
                 <span
                   title={`${count} câu hỏi / học liệu tương tác`}
-                  className="px-2 py-0.5 rounded-lg text-[11px] font-semibold font-mono tabular-nums shrink-0 bg-white/15 text-slate-200 whitespace-nowrap"
+                  className="px-2 py-0.5 rounded-lg text-[13px] font-semibold font-mono tabular-nums shrink-0 bg-white/15 text-slate-200 whitespace-nowrap"
                 >
                   {count} câu
                 </span>
@@ -1323,7 +1323,7 @@ function AppShell({
               onClick={() => {
                 sidebarNavRef.current?.scrollBy({ top: 180, behavior: 'smooth' });
               }}
-              className="pointer-events-auto px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-amber-200 text-[11px] font-bold border border-white/15 backdrop-blur-xs cursor-pointer transition"
+              className="pointer-events-auto px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-amber-200 text-[13px] font-bold border border-white/15 backdrop-blur-xs cursor-pointer transition"
             >
               Cuộn xem thêm ↓
             </button>
@@ -1432,7 +1432,7 @@ function AppShell({
 
                   {/* Tra cứu */}
                   <div className="space-y-1 pt-1">
-                    <div className="px-1 text-[11px] font-bold text-slate-500">Tra cứu</div>
+                    <div className="px-1 text-[13px] font-bold text-slate-500">Tra cứu</div>
                     <button
                       type="button"
                       data-testid="open-periodic-table-btn"
@@ -1621,7 +1621,7 @@ function AppShell({
                   className={`px-2 py-0.5 rounded-lg text-xs font-bold cursor-pointer transition ${
                     allowStudentAnnotate
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-[#1B263B] text-white hover:bg-[#E84A27]'
+                      : 'bg-[#1B263B] text-white hover:bg-[#C93C1B]'
                   }`}
                 >
                   {allowStudentAnnotate ? 'Đang mở bút HS' : 'Cho HS vẽ chỉ chỗ sai'}
@@ -2081,7 +2081,7 @@ function AppShell({
                 type="button"
                 data-testid="submit-zalo-top-btn"
                 onClick={handleSubmitZaloReport}
-                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition"
+                className="bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition"
               >
                 <Send className="w-3.5 h-3.5" /> Nộp kết quả cho thầy
               </button>
@@ -2306,7 +2306,7 @@ function AppShell({
                                   playSound('click', soundEnabled);
                                 }
                               }}
-                              className="shrink-0 px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs cursor-pointer"
+                              className="shrink-0 px-3 py-1.5 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold text-xs cursor-pointer"
                             >
                               Luyện ngay
                             </button>
@@ -2374,7 +2374,7 @@ function AppShell({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                           <span>Ô lượng tử &amp; Cấu hình e</span>
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -2398,7 +2398,7 @@ function AppShell({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                           <span>Bảng tuần hoàn &amp; Hub 6 tab</span>
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -2434,7 +2434,7 @@ function AppShell({
                             type="button"
                             data-testid="g10-ch3-hbond-btn"
                             onClick={() => navigateToGame('intermolecular', '')}
-                            className="px-2.5 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold cursor-pointer transition text-center"
+                            className="px-2.5 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs font-bold cursor-pointer transition text-center"
                           >
                             Hydrogen &amp; t°s
                           </button>
@@ -2459,7 +2459,7 @@ function AppShell({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                           <span>⚡ Oxi hóa – Khử (4 bước)</span>
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -2483,7 +2483,7 @@ function AppShell({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                           <span>🔥 Sơ đồ Enthalpy</span>
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -2507,7 +2507,7 @@ function AppShell({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                           <span>⚡ Buồng Va chạm &amp; Van&apos;t Hoff</span>
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -2531,7 +2531,7 @@ function AppShell({
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                           <span>🧪 Lab Ch. 7: Nhóm Halogen</span>
-                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white shrink-0">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -2593,13 +2593,13 @@ function AppShell({
                                   <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#1B263B] flex items-center justify-center shrink-0">
                                     <Icon className="w-4 h-4" />
                                   </div>
-                                  <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold font-mono bg-slate-100 text-slate-700">
+                                  <span className="px-2 py-0.5 rounded-lg text-[13px] font-semibold font-mono bg-slate-100 text-slate-700">
                                     {count} câu
                                   </span>
                                 </div>
                                 <div>
                                   <div className="font-bold text-xs sm:text-sm text-[#1B263B]">{getGameTitle(g)}</div>
-                                  <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">{g.desc}</div>
+                                  <div className="text-[13px] text-slate-600 line-clamp-2 mt-0.5">{g.desc}</div>
                                 </div>
                               </button>
                             );
@@ -2650,7 +2650,7 @@ function AppShell({
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
                         <span>Vào bài tập</span>
-                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#E84A27] text-white">
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white">
                           <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
@@ -2734,7 +2734,7 @@ function AppShell({
                       type="button"
                       data-testid="speedrun-finish-btn"
                       onClick={() => setSpeedrun(prev => buildFinishedSpeedrunState(prev))}
-                      className="px-3 py-1 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold cursor-pointer"
+                      className="px-3 py-1 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold cursor-pointer"
                     >
                       Kết thúc &amp; lấy mã
                     </button>
@@ -2819,7 +2819,7 @@ function AppShell({
                           setTimeout(() => setSpeedrunCopied(false), 2500);
                         }
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                      className="px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
                     >
                       {speedrunCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       <span>{speedrunCopied ? 'Đã copy mã gửi lớp!' : 'Copy mã gửi Zalo / Meet'}</span>
@@ -2969,7 +2969,7 @@ function AppShell({
                 type="button"
                 data-testid="submit-zalo-bottom-btn"
                 onClick={handleSubmitZaloReport}
-                className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition ml-auto"
+                className="bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs transition ml-auto"
               >
                 <Send className="w-3.5 h-3.5" /> Nộp kết quả cho thầy
               </button>

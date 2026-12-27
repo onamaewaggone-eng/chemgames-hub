@@ -39,13 +39,15 @@ import {
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ChemText from '../shared/ChemText';
+import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
 const DIFFICULTY_META = {
   1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   2: { label: 'Mức 2 · Thông hiểu', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   3: { label: 'Mức 3 · Vận dụng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  4: { label: 'Mức 4 · Bẫy & Nâng cao', cls: 'bg-orange-50 text-[#E84A27] border-orange-200' },
+  4: { label: 'Mức 4 · Bẫy & Nâng cao', cls: 'bg-orange-50 text-[#C93C1B] border-orange-200' },
   5: { label: 'Mức 5 · Chuyên sâu', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
@@ -330,7 +332,7 @@ export function IntermolecularTheoryPanel({
       {/* Banner giới thiệu + Nút qua Bài tập luyện tập */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#E84A27]">
+          <div className="text-[13px] font-extrabold uppercase tracking-wider text-[#C93C1B]">
             Hóa học 10 KNTT · Chương 3 (Bài 11 / 13)
           </div>
           <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
@@ -343,7 +345,7 @@ export function IntermolecularTheoryPanel({
         <button
           type="button"
           onClick={onStartPractice}
-          className="px-4 py-2.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
+          className="px-4 py-2.5 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
         >
           <span>Vào Bài tập Luyện tập</span>
           <ArrowRight className="w-4 h-4" />
@@ -378,10 +380,10 @@ export function IntermolecularTheoryPanel({
                   setOpenCondTrap((prev) => !prev);
                   playSound('click', soundEnabled);
                 }}
-                className={`px-3 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                className={`px-3 py-1 rounded-xl text-[13px] font-extrabold border cursor-pointer transition ${
                   openCondTrap
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+                    : 'bg-white text-[#C93C1B] border-orange-200 hover:border-[#C93C1B]'
                 }`}
               >
                 {openCondTrap ? '▴ Thu gọn' : '▾ Xem thông số χ, r & Bẫy HCl'}
@@ -437,10 +439,10 @@ export function IntermolecularTheoryPanel({
                   setOpenWaterNet((prev) => !prev);
                   playSound('click', soundEnabled);
                 }}
-                className={`px-3 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
+                className={`px-3 py-1 rounded-xl text-[13px] font-extrabold border cursor-pointer transition ${
                   openWaterNet
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+                    : 'bg-white text-[#C93C1B] border-orange-200 hover:border-[#C93C1B]'
                 }`}
               >
                 {openWaterNet ? '▴ Thu gọn' : '▾ Xem sơ đồ 4 liên kết & D(nước đá)'}
@@ -474,7 +476,7 @@ export function IntermolecularTheoryPanel({
             <div className="font-extrabold text-[#1B263B] text-sm">
               Thẻ 3: Phân biệt Liên phân tử và Nội phân tử
             </div>
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[13px] font-semibold text-slate-500">
               Bấm vào từng chất bên dưới để xem CTCT SVG &amp; giải thích:
             </span>
           </div>
@@ -490,11 +492,11 @@ export function IntermolecularTheoryPanel({
                   className={`px-3 py-1.5 rounded-xl font-extrabold border-2 cursor-pointer transition flex items-center gap-1.5 ${
                     isOpen
                       ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
-                      : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
+                      : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#C93C1B]'
                   }`}
                 >
                   <span>{ex.chipLabel}</span>
-                  <span className={isOpen ? 'text-amber-300' : 'text-[#E84A27]'}>
+                  <span className={isOpen ? 'text-amber-300' : 'text-[#C93C1B]'}>
                     {isOpen ? '▴' : '▾'}
                   </span>
                 </button>
@@ -509,7 +511,7 @@ export function IntermolecularTheoryPanel({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-black text-[#1B263B]">{activeExample.chipLabel}</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 font-bold text-[11px]">
+                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 font-bold text-[13px]">
                   {activeExample.kindLabel}
                 </span>
               </div>
@@ -526,7 +528,7 @@ export function IntermolecularTheoryPanel({
               <div className="font-extrabold text-sm">
                 Thẻ 4: 4 kiểu liên kết hydrogen trong dung dịch (C₂H₅OH + H₂O)
               </div>
-              <div className="text-[11px] font-bold text-indigo-700">
+              <div className="text-[13px] font-bold text-indigo-700">
                 Bấm chọn từng kiểu để xem CTCT chiều đẩy electron, điện tích δ⁺/δ⁻ &amp; cản trở không gian ▾
               </div>
             </div>
@@ -552,7 +554,7 @@ export function IntermolecularTheoryPanel({
                   data-testid={`chip-ethanol-pair-${pair.id}`}
                   onClick={() => toggleVal(openEthanolPairId, pair.id, setOpenEthanolPairId)}
                   className={`rounded-xl px-3 py-2 border text-left cursor-pointer transition flex items-center justify-between gap-1 ${
-                    isSel ? `${pair.cls} ${pair.activeCls}` : `${pair.cls} hover:border-[#E84A27]`
+                    isSel ? `${pair.cls} ${pair.activeCls}` : `${pair.cls} hover:border-[#C93C1B]`
                   }`}
                 >
                   <span>{pair.chipLabel}</span>
@@ -587,7 +589,7 @@ export function IntermolecularTheoryPanel({
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
-            <span className="w-7 h-7 rounded-xl bg-[#E84A27] text-white flex items-center justify-center text-xs font-black">
+            <span className="w-7 h-7 rounded-xl bg-[#C93C1B] text-white flex items-center justify-center text-xs font-black">
               2
             </span>
             <span>Tương tác van der Waals (Lưỡng cực tạm thời – cảm ứng)</span>
@@ -624,11 +626,11 @@ export function IntermolecularTheoryPanel({
                     className={`px-3 py-1.5 rounded-xl font-extrabold border-2 cursor-pointer transition flex items-center gap-1.5 ${
                       isOpen
                         ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                        : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
+                        : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#C93C1B]'
                     }`}
                   >
                     <span>{tab.label}</span>
-                    <span className={isOpen ? 'text-amber-300' : 'text-[#E84A27]'}>
+                    <span className={isOpen ? 'text-amber-300' : 'text-[#C93C1B]'}>
                       {isOpen ? '▴' : '▾'}
                     </span>
                   </button>
@@ -654,9 +656,9 @@ export function IntermolecularTheoryPanel({
                     <div key={h.formula} className="bg-white rounded-xl p-2 border border-slate-200 space-y-0.5">
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-black text-sm text-[#1B263B]">{h.formula}</span>
-                        <span className="text-[10px] font-bold text-slate-500">M = {h.m} · {h.eCount}e</span>
+                        <span className="text-[13px] font-bold text-slate-500">M = {h.m} · {h.eCount}e</span>
                       </div>
-                      <div className="font-extrabold text-[#E84A27] text-[11px]">{h.bp}</div>
+                      <div className="font-extrabold text-[#C93C1B] text-[13px]">{h.bp}</div>
                       <div className="text-[10.5px] text-slate-600">{h.state}</div>
                     </div>
                   ))}
@@ -733,12 +735,12 @@ export function IntermolecularTheoryPanel({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[#1B263B] font-black text-base">
-            <span className="w-7 h-7 rounded-xl bg-[#E84A27] text-white flex items-center justify-center text-xs font-black">
+            <span className="w-7 h-7 rounded-xl bg-[#C93C1B] text-white flex items-center justify-center text-xs font-black">
               4
             </span>
             <span>4 bẫy nhiệt độ sôi &amp; liên kết hydrogen hay gặp</span>
           </div>
-          <span className="text-xs font-bold text-[#E84A27]">
+          <span className="text-xs font-bold text-[#C93C1B]">
             Tránh mất điểm ở câu trắc nghiệm và Đúng / Sai
           </span>
         </div>
@@ -830,7 +832,7 @@ export function IntermolecularTheoryPanel({
                   ))}
                 </div>
                 <p className="text-slate-700 leading-relaxed">{grp.mechanism}</p>
-                <div className="pt-1 border-t border-slate-200/70 text-[11px] font-semibold text-slate-600 leading-relaxed">
+                <div className="pt-1 border-t border-slate-200/70 text-[13px] font-semibold text-slate-600 leading-relaxed">
                   💡 {grp.note}
                 </div>
               </div>
@@ -857,7 +859,7 @@ export function IntermolecularTheoryPanel({
             </span>
             <span>Thang độ bền 4 loại liên kết (bấm từng thanh để xem cơ chế)</span>
           </div>
-          <span className="text-xs font-extrabold text-[#E84A27]">
+          <span className="text-xs font-extrabold text-[#C93C1B]">
             Ion &gt; Cộng hóa trị &gt; Hydrogen &gt;&gt; van der Waals
           </span>
         </div>
@@ -884,7 +886,7 @@ export function IntermolecularTheoryPanel({
                       <span className={`px-2.5 py-0.5 rounded-full border font-extrabold ${tier.badgeCls}`}>
                         {tier.energy}
                       </span>
-                      <span className="font-black text-[#E84A27]">{isOpen ? '▴' : '▾'}</span>
+                      <span className="font-black text-[#C93C1B]">{isOpen ? '▴' : '▾'}</span>
                     </div>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-white/80 overflow-hidden">
@@ -916,7 +918,7 @@ export function IntermolecularTheoryPanel({
             className="px-3.5 py-2 rounded-xl bg-[#F4F6F9] hover:bg-slate-200/70 border border-slate-200 text-xs font-extrabold text-[#1B263B] cursor-pointer transition flex items-center gap-2"
           >
             <span>📊 Bảng tra cứu số liệu thực nghiệm (Halogen, Khí hiếm, Hydride nhóm VA/VIA/VIIA)</span>
-            <span className="text-[#E84A27]">{openRefTables ? '▴ Thu gọn' : '▾ Mở rộng'}</span>
+            <span className="text-[#C93C1B]">{openRefTables ? '▴ Thu gọn' : '▾ Mở rộng'}</span>
           </button>
 
           {openRefTables && (
@@ -940,7 +942,7 @@ export function IntermolecularTheoryPanel({
                           <td className="px-3 py-2">{row.eCount}e / {row.m}</td>
                           <td className="px-3 py-2">{row.state}</td>
                           <td className="px-3 py-2">{row.mp}</td>
-                          <td className="px-3 py-2 font-bold text-[#E84A27]">{row.bp}</td>
+                          <td className="px-3 py-2 font-bold text-[#C93C1B]">{row.bp}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -975,7 +977,7 @@ export function IntermolecularTheoryPanel({
                 {INTERMOLECULAR_THEORY_TABLES.hydrides.map((row) => (
                   <div key={row.group} className="p-3 rounded-xl bg-[#F4F6F9] border border-slate-200 text-xs space-y-0.5">
                     <div className="font-extrabold text-[#1B263B]">
-                      {row.group}: <span className="text-[#E84A27]">{row.list}</span>
+                      {row.group}: <span className="text-[#C93C1B]">{row.list}</span>
                     </div>
                     <div className="text-slate-600 font-medium">{row.note}</div>
                   </div>
@@ -1308,7 +1310,7 @@ export default function IntermolecularGame({
           data-testid="inter-tab-practice"
           onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
           className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap transition ${
-            sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            sectionTab === 'practice' ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" /> 4. Bài tập ({items.length})
@@ -1431,8 +1433,8 @@ export default function IntermolecularGame({
           {/* Bộ lọc 4 dạng bài — ẩn ở màn hình học sinh tối giản */}
           {!isStudentView && (
           <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center gap-1.5" data-testid="inter-mode-filters">
-            <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
-              <Filter className="w-3 h-3 text-[#E84A27]" /> Dạng bài:
+            <span className="text-[13px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
+              <Filter className="w-3 h-3 text-[#C93C1B]" /> Dạng bài:
             </span>
             {INTERMOLECULAR_MODES.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0).map((m) => (
               <button
@@ -1443,7 +1445,7 @@ export default function IntermolecularGame({
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                   modeFilter === m.id
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
                 }`}
               >
                 {m.label} ({modeCounts[m.id] || 0})
@@ -1499,7 +1501,7 @@ export default function IntermolecularGame({
                       type="button"
                       data-testid="inter-next-btn"
                       onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
                     >
                       Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -1507,11 +1509,11 @@ export default function IntermolecularGame({
                 </div>
 
                 <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  {(item.mode !== 'order' || isFinalSubmitted) && (
-                    <div className="text-xs font-extrabold text-slate-500">{item.title}</div>
+                  {!isStudentView && (item.mode !== 'order' || isFinalSubmitted) && (
+                    <div className="text-[13px] font-bold text-[#475569]"><ChemText text={item.title} /></div>
                   )}
-                  <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-relaxed">
-                    {item.question}
+                  <h3 className="chem-question-text">
+                    <ChemText text={item.question} />
                   </h3>
                 </div>
 
@@ -1520,7 +1522,7 @@ export default function IntermolecularGame({
                   <div className="space-y-3" data-testid="inter-order-area">
                     <div className="min-h-[54px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
                       {orderPicked.length === 0 ? (
-                        <span className="text-xs font-semibold text-slate-500">
+                        <span className="text-[13px] font-medium text-[#475569]">
                           Bấm lần lượt các chất bên dưới theo chiều TĂNG DẦN (&lt;) — bấm lại thẻ đã chọn để gỡ ra...
                         </span>
                       ) : (
@@ -1528,8 +1530,8 @@ export default function IntermolecularGame({
                           const posOk = isFinalSubmitted && item.answer?.[i] === sym;
                           const chipCls = isFinalSubmitted
                             ? posOk
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-red-600 text-white'
+                              ? 'bg-[#047857] text-white'
+                              : 'bg-[#B91C1C] text-white'
                             : 'bg-[#1B263B] text-white';
                           return (
                             <React.Fragment key={sym}>
@@ -1540,12 +1542,12 @@ export default function IntermolecularGame({
                                   setOrderPicked((p) => p.filter((x) => x !== sym));
                                   setSubmitState(null);
                                 }}
-                                className={`px-3.5 py-2 rounded-xl text-sm font-black cursor-pointer ${chipCls}`}
+                                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-[16px] font-semibold cursor-pointer ${chipCls}`}
                               >
                                 {sym}
                               </button>
                               {i < orderPicked.length - 1 && (
-                                <span className="font-black text-[#E84A27] text-base">&lt;</span>
+                                <span className="font-bold text-[#C93C1B] text-base">&lt;</span>
                               )}
                             </React.Fragment>
                           );
@@ -1567,10 +1569,10 @@ export default function IntermolecularGame({
                               setSubmitState(null);
                               playSound('click', soundEnabled);
                             }}
-                            className={`px-4 py-2.5 rounded-xl border-2 text-sm font-extrabold transition ${
+                            className={`min-h-[44px] px-4 py-2.5 rounded-xl border-2 text-[16px] sm:text-[17px] font-medium transition ${
                               used
-                                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                                : 'bg-white border-slate-300 hover:border-[#E84A27] text-[#1B263B] cursor-pointer shadow-2xs'
+                                ? 'bg-slate-100 text-[#475569] opacity-50 border-slate-200 cursor-not-allowed'
+                                : 'bg-white border-slate-300 hover:border-[#1B263B] text-[#1B263B] cursor-pointer shadow-2xs'
                             }`}
                           >
                             {sym}
@@ -1586,42 +1588,24 @@ export default function IntermolecularGame({
                   <div className="grid grid-cols-1 gap-2.5" data-testid="inter-choice-area">
                     {shuffledChoices.map((ch, cIdx) => {
                       const isPicked = pickedOptIdx === cIdx;
-                      let cls = isPicked
-                        ? 'bg-[#1B263B]/5 border-[#1B263B] text-[#1B263B]'
-                        : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-                      let badgeCls = isPicked ? 'bg-[#1B263B] text-white' : 'bg-slate-200 text-[#1B263B]';
-                      if (isFinalSubmitted) {
-                        cls = ch.isCorrect
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                      const optState = isFinalSubmitted
+                        ? ch.isCorrect
+                          ? 'correct'
                           : isPicked
-                            ? 'bg-red-50 border-red-400 text-red-900'
-                            : 'bg-slate-50 border-slate-200 text-slate-500';
-                        badgeCls = ch.isCorrect
-                          ? 'bg-emerald-600 text-white'
-                          : isPicked
-                            ? 'bg-red-600 text-white'
-                            : 'bg-slate-200 text-slate-600';
-                      }
+                            ? 'wrong'
+                            : 'muted'
+                        : 'default';
                       return (
-                        <button
+                        <OptionButton
                           key={cIdx}
-                          type="button"
+                          testId={`inter-choice-${cIdx}`}
+                          letter={['A', 'B', 'C', 'D'][cIdx]}
+                          label={ch.text}
+                          selected={isPicked}
+                          state={optState}
                           disabled={isFinalSubmitted}
-                          data-testid={`inter-choice-${cIdx}`}
                           onClick={() => handlePickChoice(cIdx)}
-                          className={`p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-bold flex items-start gap-3 transition cursor-pointer ${cls}`}
-                        >
-                          <span className={`w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${badgeCls}`}>
-                            {['A', 'B', 'C', 'D'][cIdx]}
-                          </span>
-                          <span className="leading-relaxed flex-1">{ch.text}</span>
-                          {isFinalSubmitted && ch.isCorrect && (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                          )}
-                          {isFinalSubmitted && isPicked && !ch.isCorrect && (
-                            <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                          )}
-                        </button>
+                        />
                       );
                     })}
                   </div>
@@ -1640,17 +1624,17 @@ export default function IntermolecularGame({
                           className={`p-3.5 rounded-2xl border-2 space-y-2 transition ${
                             revealed
                               ? stOk
-                                ? 'bg-emerald-50/70 border-emerald-300'
-                                : 'bg-red-50/70 border-red-300'
+                                ? 'bg-[#ECFDF5] border-[#A7F3D0]'
+                                : 'bg-[#FEF2F2] border-[#FECACA]'
                               : 'bg-slate-50 border-slate-200'
                           }`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div className="text-xs sm:text-sm font-bold text-[#1B263B] leading-relaxed">
-                              <span className="inline-block px-2 py-0.5 rounded-md bg-[#1B263B] text-white text-xs font-black mr-2">
+                            <div className="chem-option-text text-[#1B263B]">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-[#1B263B] text-white text-[13px] font-bold mr-2">
                                 {st.id})
                               </span>
-                              {st.text}
+                              <ChemText text={st.text} />
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               {[
@@ -1667,12 +1651,10 @@ export default function IntermolecularGame({
                                     setSubmitState(null);
                                     playSound('click', soundEnabled);
                                   }}
-                                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition ${
+                                  className={`min-h-[44px] px-4 py-2 rounded-xl text-[15px] font-semibold border-2 cursor-pointer transition ${
                                     val === opt.boolVal
-                                      ? opt.boolVal
-                                        ? 'bg-emerald-600 text-white border-emerald-600'
-                                        : 'bg-[#E84A27] text-white border-[#E84A27]'
-                                      : 'bg-white text-slate-700 border-slate-300 hover:border-[#1B263B]'
+                                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                                      : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
                                   }`}
                                 >
                                   {opt.label}
@@ -1681,8 +1663,8 @@ export default function IntermolecularGame({
                             </div>
                           </div>
                           {revealed && (
-                            <div className="text-xs font-semibold text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200">
-                              {st.explain}
+                            <div className="chem-explanation-text text-[#1B263B] bg-white/85 rounded-xl px-3 py-2 border border-slate-200">
+                              <ChemText text={st.explain} />
                             </div>
                           )}
                         </div>
@@ -1694,7 +1676,7 @@ export default function IntermolecularGame({
                 {/* -------- DẠNG 4: TRẢ LỜI NGẮN -------- */}
                 {item.mode === 'short_answer' && (
                   <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center" data-testid="inter-short-area">
-                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#E84A27] bg-white overflow-hidden">
+                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
                       <input
                         type="text"
                         inputMode="text"
@@ -1704,11 +1686,11 @@ export default function IntermolecularGame({
                         onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
                         onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
                         placeholder="Nhập kết quả (VD: 3 hoặc -88)..."
-                        className="flex-1 px-4 py-3 outline-none font-extrabold text-base text-[#1B263B]"
+                        className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
                       />
                       {item.unit && (
-                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-extrabold text-sm text-[#1B263B]">
-                          {item.unit}
+                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B]">
+                          <ChemText text={item.unit} />
                         </span>
                       )}
                     </div>
@@ -1718,8 +1700,9 @@ export default function IntermolecularGame({
                 {/* Thanh nút hành động chung */}
                 <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
                   {!isFinalSubmitted && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="md"
                       data-testid="inter-check-btn"
                       onClick={
                         item.mode === 'order'
@@ -1730,146 +1713,136 @@ export default function IntermolecularGame({
                               ? handleSubmitTrueFalse
                               : handleSubmitShort
                       }
-                      className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
+                      leftIcon={<Check className="w-4 h-4" />}
+                      className={isStudentView ? 'flex-1 sm:flex-none' : ''}
                     >
-                      <Check className="w-4 h-4" /> Nộp bài
-                    </button>
+                      Nộp bài
+                    </Button>
                   )}
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="md"
                     data-testid="inter-reset-btn"
                     onClick={() => { resetAttemptState(); playSound('click', soundEnabled); }}
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<RotateCcw className="w-4 h-4" />}
                   >
-                    <RotateCcw className="w-3.5 h-3.5" /> Làm lại
-                  </button>
+                    Làm lại
+                  </Button>
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="amber"
+                    size="md"
                     data-testid="inter-hint-btn"
                     onClick={() => { setShowHint((h) => !h); playSound('click', soundEnabled); }}
-                    className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<Lightbulb className="w-4 h-4" />}
                   >
-                    <Lightbulb className="w-3.5 h-3.5" /> {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
-                  </button>
+                    {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+                  </Button>
 
                   {teacherMode && !isStudentView && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="md"
                       data-testid="inter-solve-btn"
                       onClick={handleTeacherSolve}
-                      className="ml-auto bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
+                      className="ml-auto"
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
+                      Đáp án mẫu
+                    </Button>
                   )}
                 </StudentStickyActionBar>
 
                 {/* Gợi ý từng bước (không làm lộ đáp án ở chế độ HS) */}
                 {showHint && !isFinalSubmitted && item.stepByStepHint?.length > 0 && (
-                  <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs sm:text-sm text-indigo-950">
-                    <div className="font-extrabold mb-1 flex items-center gap-1.5">
-                      <Zap className="w-4 h-4 text-indigo-600" /> Gợi ý suy luận:
-                    </div>
+                  <HintBox title="Gợi ý suy luận">
                     {renderHintSteps(item.stepByStepHint)}
-                  </div>
+                  </HintBox>
                 )}
 
                 {/* Kết quả & Giải thích / Bẫy nhận thức (CHỈ hiện sau khi nộp bài) */}
                 {submitState && (
-                  <div
-                    data-testid="inter-feedback"
-                    className={`rounded-2xl p-4 border text-xs sm:text-sm space-y-2 ${
-                      submitState.incomplete
-                        ? 'bg-amber-50 border-amber-300 text-amber-900'
-                        : submitState.ok
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                          : 'bg-red-50 border-red-200 text-red-900'
-                    }`}
-                  >
-                    <div className="font-extrabold flex items-center gap-1.5">
-                      {submitState.incomplete ? (
-                        <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-                      ) : submitState.ok ? (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                      ) : (
-                        <XCircle className="w-4 h-4 shrink-0 text-red-600" />
-                      )}
-                      <span>
-                        {submitState.incomplete
+                  <div className="space-y-3">
+                    <FeedbackBanner
+                      tone={submitState.incomplete ? 'hint' : submitState.ok ? 'ok' : 'bad'}
+                      testId="inter-feedback"
+                      title={
+                        submitState.incomplete
                           ? submitState.msg
                           : submitState.ok
                             ? `✓ Đúng — ${submitState.msg}`
-                            : `✗ Sai — ${submitState.msg}`}
-                      </span>
-                    </div>
+                            : `✗ Sai — ${submitState.msg}`
+                      }
+                    >
+                      {isFinalSubmitted && !submitState.ok && item.mode === 'choice' && (
+                        <div className="bg-white/85 border border-emerald-200 rounded-xl p-2.5 text-[#047857] font-semibold">
+                          Đáp án đúng: <ChemText text={shuffledChoices.find((c) => c.isCorrect)?.text || item.options?.[item.ans ?? 0]} />
+                        </div>
+                      )}
 
-                    {isFinalSubmitted && !submitState.ok && item.mode === 'choice' && (
-                      <div className="bg-white/80 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 font-bold">
-                        Đáp án đúng: {shuffledChoices.find((c) => c.isCorrect)?.text || item.options?.[item.ans ?? 0]}
-                      </div>
-                    )}
+                      {isFinalSubmitted && !submitState.ok && item.mode === 'order' && !submitState.isReversed && (
+                        <div className="bg-white/85 border border-emerald-200 rounded-xl p-2.5 text-[#047857] font-semibold">
+                          Thứ tự đúng: {(item.answer || []).join(' < ')}
+                        </div>
+                      )}
 
-                    {isFinalSubmitted && !submitState.ok && item.mode === 'order' && !submitState.isReversed && (
-                      <div className="bg-white/80 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 font-bold">
-                        Thứ tự đúng: {(item.answer || []).join(' < ')}
-                      </div>
-                    )}
+                      {isFinalSubmitted && !submitState.ok && item.misconception && (
+                        <div className="bg-white/85 border border-red-200 rounded-xl p-2.5 text-[#B91C1C] font-medium">
+                          ⚠️ <b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
+                        </div>
+                      )}
 
-                    {isFinalSubmitted && !submitState.ok && item.misconception && (
-                      <div className="bg-white/80 border border-red-200 rounded-xl p-2.5 text-xs text-red-800 font-semibold">
-                        ⚠️ <b>Cảnh báo bẫy:</b> {item.misconception}
-                      </div>
-                    )}
+                      {isFinalSubmitted && item.coreExplanation && (
+                        <div className="text-[#1B263B] bg-white/90 border border-slate-200 rounded-xl p-3">
+                          <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+                        </div>
+                      )}
 
-                    {isFinalSubmitted && item.coreExplanation && (
-                      <div className="text-xs text-slate-700 bg-white/85 border border-slate-200 rounded-xl p-3 font-medium">
-                        <b>Giải thích bản chất:</b> {item.coreExplanation}
-                      </div>
-                    )}
+                      {/* Bảng số liệu nhiệt độ sôi / nóng chảy thực nghiệm cho Dạng 1 */}
+                      {isFinalSubmitted && item.mode === 'order' && item.xrayData?.length > 0 && (
+                        <div className="pt-1 overflow-x-auto" data-testid="inter-xray-table">
+                          <div className="text-[13px] font-bold text-[#1B263B] mb-1.5 flex items-center gap-1">
+                            <Flame className="w-3.5 h-3.5 text-[#C93C1B]" />
+                            Bảng số liệu thực nghiệm ({item.metricType === 'mp' ? 'nhiệt độ nóng chảy' : 'nhiệt độ sôi'}, °C):
+                          </div>
+                          <table className="w-full text-sm text-left bg-white border border-slate-200 rounded-xl overflow-hidden text-[#1B263B]">
+                            <thead>
+                              <tr className="bg-[#1B263B] text-white font-bold text-[13px]">
+                                <th className="px-3 py-2">Chất</th>
+                                <th className="px-3 py-2">M (g/mol)</th>
+                                <th className="px-3 py-2">{item.metricType === 'mp' ? 't° nóng chảy' : 't° sôi'}</th>
+                                <th className="px-3 py-2">Bản chất tương tác</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {item.xrayData.map((row) => (
+                                <tr key={row.sym} className="border-t border-slate-100 font-medium text-[#1B263B]">
+                                  <td className="px-3 py-2 font-bold">{row.sym}</td>
+                                  <td className="px-3 py-2 tabular-nums">{String(row.m).replace('.', ',')}</td>
+                                  <td className="px-3 py-2 font-bold text-[#C93C1B] tabular-nums">{String(row.value).replace('.', ',')}</td>
+                                  <td className="px-3 py-2 text-[#475569]">{row.bondNote}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </FeedbackBanner>
 
                     {isFinalSubmitted && filteredItems.length > 1 && (
-                      <div className="flex justify-end pt-1">
-                        <button
-                          type="button"
+                      <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+                        <Button
+                          variant="primary"
+                          size="md"
                           data-testid="inter-feedback-next-btn"
                           onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                          className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                          rightIcon={<ArrowRight className="w-4 h-4" />}
+                          className={isStudentView ? 'w-full sm:w-auto' : ''}
                         >
-                          Câu tiếp <ArrowRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Bảng số liệu nhiệt độ sôi / nóng chảy thực nghiệm cho Dạng 1 */}
-                    {isFinalSubmitted && item.mode === 'order' && item.xrayData?.length > 0 && (
-                      <div className="pt-1 overflow-x-auto" data-testid="inter-xray-table">
-                        <div className="text-xs font-extrabold text-[#1B263B] mb-1.5 flex items-center gap-1">
-                          <Flame className="w-3.5 h-3.5 text-[#E84A27]" />
-                          Bảng số liệu thực nghiệm ({item.metricType === 'mp' ? 'nhiệt độ nóng chảy' : 'nhiệt độ sôi'}, °C):
-                        </div>
-                        <table className="w-full text-sm text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
-                          <thead>
-                            <tr className="bg-[#1B263B] text-white font-extrabold text-xs">
-                              <th className="px-3 py-2">Chất</th>
-                              <th className="px-3 py-2">M (g/mol)</th>
-                              <th className="px-3 py-2">{item.metricType === 'mp' ? 't° nóng chảy' : 't° sôi'}</th>
-                              <th className="px-3 py-2">Bản chất tương tác</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {item.xrayData.map((row) => (
-                              <tr key={row.sym} className="border-t border-slate-100 font-semibold text-slate-700">
-                                <td className="px-3 py-2 font-black text-[#1B263B]">{row.sym}</td>
-                                <td className="px-3 py-2 tabular-nums">{String(row.m).replace('.', ',')}</td>
-                                <td className="px-3 py-2 font-black text-[#E84A27] tabular-nums">{String(row.value).replace('.', ',')}</td>
-                                <td className="px-3 py-2">{row.bondNote}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          Câu tiếp
+                        </Button>
+                      </StudentStickyActionBar>
                     )}
                   </div>
                 )}

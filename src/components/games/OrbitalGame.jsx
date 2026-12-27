@@ -16,6 +16,8 @@ import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
+import ChemText from '../shared/ChemText';
+import { Button, FeedbackBanner } from '../shared/UiKit';
 
 /* ---------- GAME 9: VẼ Ô LƯỢNG TỬ (ORBITAL AO — NGUYÊN TỬ & ION) & TUẦN HOÀN ---------- */
 export const ORBITAL_SUBSHELLS = [
@@ -800,7 +802,7 @@ export default function OrbitalGame({
             data-testid="orbital-tab-ao"
             onClick={() => { setTab('ao'); playSound('click', soundEnabled); }}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
-              tab === 'ao' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              tab === 'ao' ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
             3. Ô lượng tử ({aoItems.length})
@@ -812,7 +814,7 @@ export default function OrbitalGame({
             data-testid="orbital-tab-trend"
             onClick={() => { setTab('trend'); playSound('click', soundEnabled); }}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
-              tab === 'trend' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+              tab === 'trend' ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
             4. Quy luật BTH ({trendItems.length})
@@ -899,7 +901,7 @@ export default function OrbitalGame({
                   data-testid="orbital-sandbox-z-select"
                   value={sbZ}
                   onChange={(e) => { setSbZ(Number(e.target.value)); resetSandboxBoxes(); }}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] text-sm font-extrabold text-[#1B263B] bg-white outline-none"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#C93C1B] text-sm font-extrabold text-[#1B263B] bg-white outline-none"
                 >
                   {Array.from({ length: 36 }, (_, idxZ) => idxZ + 1).map((zNum) => {
                     const elInfo = ELEMENTS_BY_Z[zNum];
@@ -941,7 +943,7 @@ export default function OrbitalGame({
                     className={`px-3 py-2 rounded-xl text-xs font-extrabold border-2 cursor-pointer transition ${
                       sbCharge === chg
                         ? chg > 0
-                          ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                          ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                           : chg < 0
                             ? 'bg-blue-600 text-white border-blue-600'
                             : 'bg-[#1B263B] text-white border-[#1B263B]'
@@ -964,7 +966,7 @@ export default function OrbitalGame({
                     Z = {sbConfig.z} · {sbConfig.name}
                   </span>
                   {sbCharge !== 0 && (
-                    <span className="px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-xs font-extrabold text-[#E84A27]">
+                    <span className="px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-xs font-extrabold text-[#C93C1B]">
                       {sbCharge > 0 ? `Cation: nhường ${sbCharge}e` : `Anion: nhận ${Math.abs(sbCharge)}e`}
                     </span>
                   )}
@@ -979,7 +981,7 @@ export default function OrbitalGame({
                   {sbCompactAr && (
                     <div className="px-3.5 py-2 rounded-xl border-2 border-[#1B263B]/25 bg-slate-200/80 text-[#1B263B] flex flex-col items-center justify-center shrink-0 min-h-[48px]">
                       <span className="text-sm font-black">[Ar]</span>
-                      <span className="text-[10px] font-bold text-slate-600">18e lõi</span>
+                      <span className="text-[13px] font-bold text-slate-600">18e lõi</span>
                     </div>
                   )}
                   {sbVisibleSubshells.map((sub) => {
@@ -998,9 +1000,9 @@ export default function OrbitalGame({
                                 bi > 0 ? '-ml-[2px]' : 'rounded-l-lg'
                               } ${bi === subArr.length - 1 ? 'rounded-r-lg' : ''} ${
                                 val === 0
-                                  ? 'bg-white border-slate-300 text-slate-300 hover:border-[#E84A27]'
+                                  ? 'bg-white border-slate-300 text-slate-300 hover:border-[#C93C1B]'
                                   : val === 1
-                                    ? 'bg-amber-50 border-amber-400 text-[#E84A27]'
+                                    ? 'bg-amber-50 border-amber-400 text-[#C93C1B]'
                                     : 'bg-blue-50 border-blue-500 text-[#1B263B]'
                               }`}
                             >
@@ -1009,7 +1011,7 @@ export default function OrbitalGame({
                           ))}
                         </div>
                         <div className="text-xs font-extrabold text-[#1B263B]">
-                          {sub.label}<sup className="text-[#E84A27]">{subTotal > 0 ? subTotal : ''}</sup>
+                          {sub.label}<sup className="text-[#C93C1B]">{subTotal > 0 ? subTotal : ''}</sup>
                         </div>
                       </div>
                     );
@@ -1022,7 +1024,7 @@ export default function OrbitalGame({
                   type="button"
                   data-testid="orbital-sandbox-check-btn"
                   onClick={handleCheckSandbox}
-                  className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+                  className="bg-[#C93C1B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
                 >
                   <Check className="w-4 h-4" /> Kiểm tra
                 </button>
@@ -1115,10 +1117,10 @@ export default function OrbitalGame({
               className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-100/80 transition"
             >
               <span className="flex items-center gap-2 text-xs font-extrabold text-[#1B263B]">
-                <BookOpen className="w-4 h-4 text-[#E84A27] shrink-0" />
+                <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
                 <span>Lý thuyết Chương 1: 1 amu · Đồng vị &amp; Phổ MS · Trạng thái kích thích vs Pauli · Electron hóa trị Cr, Cu</span>
               </span>
-              <span className="text-[11px] font-extrabold text-[#E84A27]">
+              <span className="text-[13px] font-extrabold text-[#C93C1B]">
                 {showCh1Theory ? '▴ Thu gọn' : '▾ Xem lý thuyết'}
               </span>
             </button>
@@ -1163,14 +1165,14 @@ export default function OrbitalGame({
                           active
                             ? 'bg-[#1B263B] text-white border-[#1B263B]'
                             : elCharge > 0
-                              ? 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:border-[#E84A27]'
+                              ? 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:border-[#C93C1B]'
                               : elCharge < 0
                                 ? 'bg-blue-50/70 text-[#1B263B] border-blue-200 hover:border-blue-500'
                                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1B263B]'
                         }`}
                       >
                         <span>{el.symbol}</span>
-                        <span className={`text-[10px] ${active ? 'text-amber-300' : 'text-slate-500'}`}>
+                        <span className={`text-[13px] ${active ? 'text-amber-300' : 'text-slate-500'}`}>
                           (Z={el.z})
                         </span>
                       </button>
@@ -1180,7 +1182,7 @@ export default function OrbitalGame({
                     <>
                       {neutralList.length > 0 && (
                         <div data-testid="orbital-neutral-group" className="space-y-1">
-                          <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">
+                          <div className="text-[13px] font-extrabold text-slate-500 uppercase tracking-wide">
                             Nguyên tử trung hòa ({neutralList.length})
                           </div>
                           <div className="flex flex-wrap gap-1.5">{neutralList.map(renderPill)}</div>
@@ -1188,7 +1190,7 @@ export default function OrbitalGame({
                       )}
                       {ionList.length > 0 && (
                         <div data-testid="orbital-ion-group" className="space-y-1">
-                          <div className="text-[11px] font-extrabold text-[#E84A27] uppercase tracking-wide">
+                          <div className="text-[13px] font-extrabold text-[#C93C1B] uppercase tracking-wide">
                             Ion ({ionList.length})
                           </div>
                           <div className="flex flex-wrap gap-1.5">{ionList.map(renderPill)}</div>
@@ -1221,7 +1223,7 @@ export default function OrbitalGame({
                   data-testid="orbital-ion-type"
                   className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${
                     charge > 0
-                      ? 'bg-orange-100 text-[#E84A27] border-orange-300'
+                      ? 'bg-orange-100 text-[#C93C1B] border-orange-300'
                       : 'bg-blue-100 text-blue-800 border-blue-300'
                   }`}
                 >
@@ -1287,7 +1289,7 @@ export default function OrbitalGame({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
                       orderMode === 'shell'
-                        ? 'bg-[#E84A27] text-white shadow-2xs'
+                        ? 'bg-[#C93C1B] text-white shadow-2xs'
                         : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -1303,7 +1305,7 @@ export default function OrbitalGame({
                       setShow4pManual((v) => !v);
                       playSound('click', soundEnabled);
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                    className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border cursor-pointer transition ${
                       include4p
                         ? 'bg-amber-100 text-amber-950 border-amber-300'
                         : 'bg-white text-slate-600 border-slate-200 hover:border-[#1B263B]'
@@ -1315,7 +1317,7 @@ export default function OrbitalGame({
               </div>
             )}
 
-            <div className="text-[11px] font-bold text-slate-500 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[13px] font-bold text-slate-500 flex flex-wrap items-center justify-between gap-2">
               <span>
                 {isCompactAr
                   ? 'Chế độ rút gọn lõi [Ar] (18e): Bấm các ô 3d và 4s để xếp phần electron hóa trị của ion.'
@@ -1339,7 +1341,7 @@ export default function OrbitalGame({
                       className={`px-2.5 py-0.5 rounded-md border font-extrabold cursor-pointer transition ${
                         showEnergyDiagram
                           ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                          : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#E84A27]'
+                          : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#C93C1B]'
                       }`}
                     >
                       {showEnergyDiagram ? '▴ Ẩn sơ đồ năng lượng' : '▾ Sơ đồ năng lượng'}
@@ -1350,8 +1352,8 @@ export default function OrbitalGame({
                       onClick={handleToggleIonSim}
                       className={`px-2.5 py-0.5 rounded-md border font-extrabold cursor-pointer transition ${
                         ionSimActive
-                          ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                          : 'bg-orange-50 text-[#E84A27] border-orange-200 hover:bg-orange-100'
+                          ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
+                          : 'bg-orange-50 text-[#C93C1B] border-orange-200 hover:bg-orange-100'
                       }`}
                     >
                       {ionSimActive ? 'Đang mô phỏng ion' : '⚡ Mất / Nhận e'}
@@ -1409,23 +1411,23 @@ export default function OrbitalGame({
                       data-testid={`orbital-shell-group-${grp.n}`}
                       className={`rounded-xl p-2.5 border transition ${
                         isOuterShell
-                          ? 'bg-orange-50/80 border-[#E84A27] shadow-2xs'
+                          ? 'bg-orange-50/80 border-[#C93C1B] shadow-2xs'
                           : 'bg-white/90 border-slate-200'
                       }`}
                     >
                       <div className={`flex items-center justify-between gap-2 ${ionSimActive ? 'mb-5' : 'mb-2'}`}>
                         <span
-                          className={`text-[11px] font-extrabold ${
-                            isOuterShell ? 'text-[#E84A27]' : 'text-[#1B263B]'
+                          className={`text-[13px] font-extrabold ${
+                            isOuterShell ? 'text-[#C93C1B]' : 'text-[#1B263B]'
                           }`}
                         >
                           {grp.name}
                           {isOuterShell ? ' — ngoài cùng' : ''}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold font-mono ${
+                          className={`px-1.5 py-0.5 rounded-md text-[13px] font-extrabold font-mono ${
                             isOuterShell
-                              ? 'bg-[#E84A27] text-white'
+                              ? 'bg-[#C93C1B] text-white'
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
@@ -1468,20 +1470,20 @@ export default function OrbitalGame({
                                           : isJustAdded
                                             ? 'bg-emerald-50 border-emerald-500 text-emerald-700 z-10'
                                             : val === 0
-                                              ? 'bg-white border-slate-300 text-slate-300 hover:border-[#E84A27]'
+                                              ? 'bg-white border-slate-300 text-slate-300 hover:border-[#C93C1B]'
                                               : val === 1
-                                                ? 'bg-amber-50 border-amber-400 text-[#E84A27]'
+                                                ? 'bg-amber-50 border-amber-400 text-[#C93C1B]'
                                                 : 'bg-blue-50 border-blue-500 text-[#1B263B]'
                                       }`}
                                       title={`Phân lớp ${sub.label} — ô #${bi + 1} (n = ${sub.n}, l = ${sub.l})`}
                                     >
                                       {isJustRemoved && (
-                                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-red-600 whitespace-nowrap">
+                                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[13px] font-black text-red-600 whitespace-nowrap">
                                           ↗−1e
                                         </span>
                                       )}
                                       {isJustAdded && (
-                                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-emerald-700 whitespace-nowrap">
+                                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[13px] font-black text-emerald-700 whitespace-nowrap">
                                           ↙+1e
                                         </span>
                                       )}
@@ -1492,7 +1494,7 @@ export default function OrbitalGame({
                               </div>
                               <div className="text-xs font-extrabold text-[#1B263B]">
                                 {sub.label}
-                                <sup className="text-[#E84A27]">{subTotal > 0 ? subTotal : ''}</sup>
+                                <sup className="text-[#C93C1B]">{subTotal > 0 ? subTotal : ''}</sup>
                               </div>
                             </div>
                           );
@@ -1511,7 +1513,7 @@ export default function OrbitalGame({
                     title="Lõi khí hiếm Argon: 1s² 2s² 2p⁶ 3s² 3p⁶ (18 electron cố định)"
                   >
                     <span className="text-sm sm:text-base font-black">[Ar]</span>
-                    <span className="text-[10px] font-bold text-slate-600">18e lõi cố định</span>
+                    <span className="text-[13px] font-bold text-slate-600">18e lõi cố định</span>
                   </div>
                 )}
 
@@ -1550,20 +1552,20 @@ export default function OrbitalGame({
                                   : isJustAdded
                                     ? 'bg-emerald-50 border-emerald-500 text-emerald-700 z-10'
                                     : val === 0
-                                      ? 'bg-white border-slate-300 text-slate-300 hover:border-[#E84A27]'
+                                      ? 'bg-white border-slate-300 text-slate-300 hover:border-[#C93C1B]'
                                       : val === 1
-                                        ? 'bg-amber-50 border-amber-400 text-[#E84A27]'
+                                        ? 'bg-amber-50 border-amber-400 text-[#C93C1B]'
                                         : 'bg-blue-50 border-blue-500 text-[#1B263B]'
                               }`}
                               title={`Phân lớp ${sub.label} — ô #${bi + 1} (n + l = ${sub.nPlusL})`}
                             >
                               {isJustRemoved && (
-                                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-red-600 whitespace-nowrap">
+                                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[13px] font-black text-red-600 whitespace-nowrap">
                                   ↗−1e
                                 </span>
                               )}
                               {isJustAdded && (
-                                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] font-black text-emerald-700 whitespace-nowrap">
+                                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[13px] font-black text-emerald-700 whitespace-nowrap">
                                   ↙+1e
                                 </span>
                               )}
@@ -1574,11 +1576,11 @@ export default function OrbitalGame({
                       </div>
                       <div className="text-xs font-extrabold text-[#1B263B]">
                         {sub.label}
-                        <sup className="text-[#E84A27]">{subTotal > 0 ? subTotal : ''}</sup>
+                        <sup className="text-[#C93C1B]">{subTotal > 0 ? subTotal : ''}</sup>
                       </div>
                       {!isCompactAr && (
                         <span
-                          className="text-[10px] font-mono font-semibold text-slate-500"
+                          className="text-[13px] font-mono font-semibold text-slate-500"
                           title={`Số lượng tử chính n = ${sub.n}, số lượng tử phụ l = ${sub.l} → n + l = ${sub.nPlusL}`}
                         >
                           n+l={sub.nPlusL}
@@ -1601,7 +1603,7 @@ export default function OrbitalGame({
             {!isCompactAr && (
               <div
                 data-testid="orbital-order-explanation"
-                className="text-[11px] sm:text-xs text-slate-600 bg-white/90 border border-slate-200/80 rounded-xl px-3 py-2 leading-relaxed"
+                className="text-[13px] sm:text-xs text-slate-600 bg-white/90 border border-slate-200/80 rounded-xl px-3 py-2 leading-relaxed"
               >
                 <b className="text-[#1B263B]">Ghi nhớ:</b> Điền vào phân lớp trống theo năng lượng (<b>4s → 3d → 4p</b>). Khi viết cấu hình e, gom theo số thứ tự lớp (<b>n = 1 → 2 → 3 → 4</b>) nên <b>3d đứng trước 4s</b> — khi 3d đã có e, năng lượng 3d thường hạ thấp hơn 4s.
               </div>
@@ -1627,7 +1629,7 @@ export default function OrbitalGame({
                     }}
                     className={`w-9 h-9 rounded-xl text-sm font-extrabold border-2 cursor-pointer ${
                       outerAns === String(num)
-                        ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                        ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                         : 'bg-white text-slate-700 border-slate-200 hover:border-[#1B263B]'
                     }`}
                   >
@@ -1664,64 +1666,60 @@ export default function OrbitalGame({
           </div>
 
           <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
-            <button
-              type="button"
+            <Button
+              variant={aoFeedback?.ok ? 'secondary' : 'primary'}
+              size="md"
               data-testid="orbital-check-btn"
               onClick={checkOrbital}
-              className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+              leftIcon={<Check className="w-4 h-4" />}
             >
-              <Check className="w-4 h-4" /> Kiểm tra
-            </button>
-            <button
-              type="button"
+              Kiểm tra
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => {
                 setBoxes(createEmptyOrbitals());
                 setOuterAns('');
                 setUnpairedAns('');
                 setAoFeedback(null);
               }}
-              className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
             >
               Xóa hết
-            </button>
+            </Button>
             {!isStudentView && (
-            <button
-              type="button"
-              onClick={loadAoSample}
-              className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
-            >
-              <Eye className="w-4 h-4" /> Đáp án mẫu
-            </button>
+            <Button variant="secondary" size="md" onClick={loadAoSample} leftIcon={<Eye className="w-4 h-4" />}>
+              Đáp án mẫu
+            </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant={aoFeedback?.ok ? 'primary' : 'secondary'}
+              size="md"
               data-testid="orbital-next-btn"
               onClick={() => resetAo((safeAoIdx + 1) % aoItems.length)}
-              className="ml-auto bg-[#1B263B] text-white font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="ml-auto"
             >
-              {isIon ? 'Bài tiếp' : 'Câu tiếp'} <ArrowRight className="w-4 h-4" />
-            </button>
+              {isIon ? 'Bài tiếp' : 'Câu tiếp'}
+            </Button>
           </StudentStickyActionBar>
 
           {aoFeedback && (
-            <div
-              className={`rounded-2xl p-4 border text-sm space-y-1 ${
-                aoFeedback.ok
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-red-50 border-red-200 text-red-900'
-              }`}
+            <FeedbackBanner
+              tone={aoFeedback.ok ? 'ok' : 'bad'}
+              title={aoFeedback.ok ? '✓ Đúng' : '✗ Sai'}
             >
               {aoFeedback.msgs.map((m, i) => (
-                <div key={i} className="font-semibold">
-                  {m}
+                <div key={i} className="font-medium">
+                  <ChemText text={m} />
                 </div>
               ))}
               {aoFeedback.ok && (
-                <div className="pt-1 text-xs text-emerald-800">
-                  <b>Bản chất:</b> {curAo.coreExplanation}
+                <div className="pt-1 text-[#1B263B]">
+                  <b>Bản chất:</b> <ChemText text={curAo.coreExplanation} />
                 </div>
               )}
-            </div>
+            </FeedbackBanner>
           )}
         </div>
       )}
@@ -1729,7 +1727,7 @@ export default function OrbitalGame({
       {tab === 'trend' && curTrend && (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">
+            <span className="px-3 py-1 rounded-lg bg-[#FFFBEB] text-[#92400E] border border-amber-200 text-[13px] font-bold">
               {curTrend.property}
             </span>
             <div className="flex gap-1.5">
@@ -1738,10 +1736,10 @@ export default function OrbitalGame({
                   key={tr.id}
                   type="button"
                   onClick={() => resetTrend(i)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold border cursor-pointer ${
+                  className={`min-h-[38px] px-3 py-1 rounded-xl text-[13px] font-bold border cursor-pointer ${
                     safeTrendIdx === i
                       ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                      : 'bg-slate-50 text-[#475569] border-slate-200'
                   }`}
                 >
                   Bài {i + 1}
@@ -1750,7 +1748,7 @@ export default function OrbitalGame({
             </div>
           </div>
 
-          <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B]">{curTrend.prompt}</h3>
+          <h3 className="chem-question-text"><ChemText text={curTrend.prompt} /></h3>
 
           {/* Khung sắp xếp theo thứ tự tăng dần */}
           <div className="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-2 min-h-[76px]">
@@ -1758,14 +1756,14 @@ export default function OrbitalGame({
               const chosen = selectedOrder[slotIdx];
               return (
                 <React.Fragment key={slotIdx}>
-                  {slotIdx > 0 && <span className="text-xl font-black text-[#E84A27]">&lt;</span>}
+                  {slotIdx > 0 && <span className="text-xl font-bold text-[#C93C1B]">&lt;</span>}
                   <button
                     type="button"
                     onClick={() => chosen && setSelectedOrder((p) => p.filter((x) => x !== chosen))}
-                    className={`min-w-[105px] px-3.5 py-2.5 rounded-xl border-2 text-sm font-extrabold transition cursor-pointer ${
+                    className={`min-h-[44px] min-w-[105px] px-3.5 py-2.5 rounded-xl border-2 text-[16px] font-semibold transition cursor-pointer ${
                       chosen
-                        ? 'bg-[#1B263B] text-white border-[#1B263B] hover:bg-red-600 hover:border-red-600'
-                        : 'bg-white text-slate-400 border-dashed border-slate-300'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] hover:bg-[#B91C1C] hover:border-[#B91C1C]'
+                        : 'bg-white text-[#475569] border-dashed border-slate-300'
                     }`}
                     title={chosen ? 'Bấm để bỏ chọn' : 'Chưa chọn'}
                   >
@@ -1786,10 +1784,10 @@ export default function OrbitalGame({
                   type="button"
                   disabled={used}
                   onClick={() => handleTrendPick(el)}
-                  className={`px-4 py-2.5 rounded-xl border-2 text-sm font-extrabold transition ${
+                  className={`min-h-[44px] px-4 py-2.5 rounded-xl border-2 text-[16px] font-medium transition ${
                     used
-                      ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
-                      : 'bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-300 cursor-pointer'
+                      ? 'bg-slate-100 text-[#475569] opacity-50 border-slate-200 cursor-not-allowed'
+                      : 'bg-white hover:border-[#1B263B] text-[#1B263B] border-slate-300 cursor-pointer'
                   }`}
                 >
                   {el}
@@ -1799,26 +1797,28 @@ export default function OrbitalGame({
           </div>
 
           <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
-            <button
-              type="button"
+            <Button
+              variant={trendFeedback && !trendFeedback.incomplete ? 'secondary' : 'primary'}
+              size="md"
               onClick={handleTrendCheck}
-              className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+              leftIcon={<Check className="w-4 h-4" />}
             >
-              <Check className="w-4 h-4" /> Kiểm tra thứ tự
-            </button>
-            <button
-              type="button"
+              Kiểm tra thứ tự
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => {
                 setSelectedOrder([]);
                 setTrendFeedback(null);
               }}
-              className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
             >
               Làm lại
-            </button>
+            </Button>
             {!isStudentView && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => {
                 setSelectedOrder([...curTrend.correctOrder]);
                 setTrendFeedback({
@@ -1826,37 +1826,33 @@ export default function OrbitalGame({
                   msg: `Đáp án chuẩn: ${curTrend.correctOrder.join(' < ')}.`,
                 });
               }}
-              className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+              leftIcon={<Eye className="w-4 h-4" />}
             >
-              <Eye className="w-4 h-4" /> Đáp án mẫu
-            </button>
+              Đáp án mẫu
+            </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant={trendFeedback && !trendFeedback.incomplete ? 'primary' : 'secondary'}
+              size="md"
               onClick={() => resetTrend((safeTrendIdx + 1) % trendItems.length)}
-              className="ml-auto bg-[#1B263B] text-white font-semibold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="ml-auto"
             >
-              Bài tiếp <ArrowRight className="w-4 h-4" />
-            </button>
+              Bài tiếp
+            </Button>
           </StudentStickyActionBar>
 
           {trendFeedback && (
-            <div
-              className={`rounded-2xl p-4 border text-sm ${
-                trendFeedback.incomplete
-                  ? 'bg-amber-50 border-amber-300 text-amber-900'
-                  : trendFeedback.ok
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-red-50 border-red-200 text-red-900'
-              }`}
+            <FeedbackBanner
+              tone={trendFeedback.incomplete ? 'hint' : trendFeedback.ok ? 'ok' : 'bad'}
+              title={trendFeedback.msg}
             >
-              <div className="font-bold">{trendFeedback.msg}</div>
               {!trendFeedback.incomplete && curTrend.coreExplanation && (
-                <div className="mt-1 text-xs">
-                  <b>Giải thích bản chất:</b> {curTrend.coreExplanation}
+                <div className="mt-1 text-[#1B263B]">
+                  <b>Giải thích bản chất:</b> <ChemText text={curTrend.coreExplanation} />
                 </div>
               )}
-            </div>
+            </FeedbackBanner>
           )}
         </div>
       )}

@@ -248,10 +248,10 @@ export default function BondComparisonPanel({
                 className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer transition ${
                   active
                     ? t.isPractice
-                      ? 'bg-[#E84A27] text-white shadow-xs'
+                      ? 'bg-[#C93C1B] text-white shadow-xs'
                       : 'bg-[#1B263B] text-white shadow-xs'
                     : t.isPractice
-                    ? 'bg-orange-50 text-[#E84A27] border border-orange-200 hover:bg-orange-100'
+                    ? 'bg-orange-50 text-[#C93C1B] border border-orange-200 hover:bg-orange-100'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -272,7 +272,7 @@ export default function BondComparisonPanel({
               <span className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs font-black uppercase">
                 Chìa khóa Chương 2 → Chương 3: Độ âm điện (χ) &amp; Bán kính nguyên tử
               </span>
-              <span className="text-xs sm:text-[13.5px] font-bold text-[#E84A27]">
+              <span className="text-xs sm:text-[13.5px] font-bold text-[#C93C1B]">
                 Khi nóng chảy hay sôi chất cộng hóa trị, chỉ thắng lực hút giữa các phân tử, không phá vỡ liên kết cộng hóa trị bên trong phân tử.
               </span>
             </div>
@@ -280,7 +280,7 @@ export default function BondComparisonPanel({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
               <div className="lg:col-span-7 bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-1.5">
                 <div className="font-extrabold text-indigo-950">1. Độ âm điện (χ) — Sức kéo electron (tạo cực δ⁻ / δ⁺):</div>
-                <div className="flex flex-wrap items-center gap-1 font-extrabold text-[11px]">
+                <div className="flex flex-wrap items-center gap-1 font-extrabold text-[13px]">
                   {[
                     ['F', '3,98', 'bg-teal-600 text-white'],
                     ['O', '3,44', 'bg-red-600 text-white'],
@@ -315,7 +315,7 @@ export default function BondComparisonPanel({
             <div className="bg-white rounded-2xl p-4 border-2 border-violet-200 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-900 text-xs font-black">1. LIÊN KẾT ION (Mạng tinh thể)</span>
-                <span className="text-[11px] font-bold text-slate-500">Δχ ≥ 1,7 · Kim loại + Phi kim</span>
+                <span className="text-[13px] font-bold text-slate-500">Δχ ≥ 1,7 · Kim loại + Phi kim</span>
               </div>
               <svg viewBox="0 0 320 115" className="w-full h-auto bg-violet-50/40 rounded-xl border border-violet-100">
                 <circle cx="60" cy="58" r="22" fill="#EDE9FE" stroke="#7C3AED" strokeWidth="2.2" />
@@ -352,7 +352,7 @@ export default function BondComparisonPanel({
             <div className="bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-black">2. LIÊN KẾT CHT (Nội phân tử)</span>
-                <span className="text-[11px] font-bold text-slate-500">Δχ &lt; 1,7 · Phi kim + Phi kim</span>
+                <span className="text-[13px] font-bold text-slate-500">Δχ &lt; 1,7 · Phi kim + Phi kim</span>
               </div>
               <svg viewBox="0 0 320 115" className="w-full h-auto bg-amber-50/40 rounded-xl border border-amber-100">
                 <text x="80" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill="#166534">Không cực (0 ≤ Δχ &lt; 0,4)</text>
@@ -388,7 +388,7 @@ export default function BondComparisonPanel({
             <div className="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-black">3. LIÊN KẾT HYDROGEN (Liên phân tử)</span>
-                <span className="text-[11px] font-bold text-slate-500">H(δ⁺) gắn F, O, N ··· F, O, N</span>
+                <span className="text-[13px] font-bold text-slate-500">H(δ⁺) gắn F, O, N ··· F, O, N</span>
               </div>
               <svg viewBox="0 0 320 115" className="w-full h-auto bg-sky-50/40 rounded-xl border border-sky-100">
                 <line x1="65" y1="62" x2="35" y2="85" stroke="#1B263B" strokeWidth="3" />
@@ -430,7 +430,7 @@ export default function BondComparisonPanel({
             <div className="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">4. TƯƠNG TÁC VAN DER WAALS (vdW)</span>
-                <span className="text-[11px] font-bold text-slate-500">Mọi phân tử · M, số e &amp; tiếp xúc</span>
+                <span className="text-[13px] font-bold text-slate-500">Mọi phân tử · M, số e &amp; tiếp xúc</span>
               </div>
               <svg viewBox="0 0 320 115" className="w-full h-auto bg-slate-50 rounded-xl border border-slate-200">
                 <ellipse cx="82" cy="58" rx="46" ry="26" fill="#E0E7FF" stroke="#6366F1" strokeWidth="2" />
@@ -595,7 +595,7 @@ export default function BondComparisonPanel({
                           {p.rankTag}
                         </span>
                         <div className="font-black text-[#1B263B]">{p.formula}</div>
-                        <div className="text-[11px] font-semibold text-slate-600">{p.deltaSummary}</div>
+                        <div className="text-[13px] font-semibold text-slate-600">{p.deltaSummary}</div>
                       </button>
                     );
                   })}
@@ -737,10 +737,10 @@ export default function BondComparisonPanel({
                   <div key={h.formula} className="bg-white rounded-xl p-3 border border-slate-200 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="font-black text-sm text-[#1B263B]">{h.formula}</span>
-                      <span className="text-[11px] font-bold text-slate-500">M = {h.M} · {h.eCount}e</span>
+                      <span className="text-[13px] font-bold text-slate-500">M = {h.M} · {h.eCount}e</span>
                     </div>
                     <div className="font-extrabold" style={{ color: st.color }}>t°s = {h.bp}</div>
-                    <div className="text-[11px] font-semibold text-slate-600">{h.state}</div>
+                    <div className="text-[13px] font-semibold text-slate-600">{h.state}</div>
                   </div>
                 );
               })}
@@ -795,7 +795,7 @@ export default function BondComparisonPanel({
                       ))}
                     </div>
                     <p className="text-slate-700 leading-relaxed">{grp.mechanism}</p>
-                    <div className="pt-1 border-t border-slate-100 text-[11px] font-semibold text-slate-600 leading-relaxed">
+                    <div className="pt-1 border-t border-slate-100 text-[13px] font-semibold text-slate-600 leading-relaxed">
                       💡 {grp.note}
                     </div>
                   </div>
@@ -816,14 +816,14 @@ export default function BondComparisonPanel({
               className="w-full flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer"
             >
               <div>
-                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-black uppercase">
+                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[13px] font-black uppercase">
                   Trọng tâm bẫy thi Chương 3 KNTT
                 </span>
                 <h4 className="text-sm font-black text-[#1B263B] mt-1">
                   Ngoại lệ Octet / Duet • Muối Ion toàn phi kim • Bẫy Δχ (HF, NaH) • Liên kết cực vs Phân tử cực
                 </h4>
               </div>
-              <span className="text-xs font-extrabold text-[#E84A27] shrink-0">
+              <span className="text-xs font-extrabold text-[#C93C1B] shrink-0">
                 {showOctetDeepDive ? 'Thu gọn ▲' : 'Bấm xem chi tiết ▼'}
               </span>
             </button>
@@ -888,7 +888,7 @@ export default function BondComparisonPanel({
               <h4 className="text-sm sm:text-base font-black text-[#1B263B]">
                 Liên kết phân cực vs Phân tử phân cực &amp; 3 nhóm ngoại lệ Octet
               </h4>
-              <span className="text-xs font-bold text-[#E84A27]">
+              <span className="text-xs font-bold text-[#C93C1B]">
                 Có liên kết phân cực chưa chắc cả phân tử đã phân cực!
               </span>
             </div>
@@ -1100,7 +1100,7 @@ export default function BondComparisonPanel({
                 <div className="space-y-1.5 text-xs">
                   {[
                     { name: <>MgO</>, val: '2850 °C', pct: 100, cls: 'bg-[#BE185D]' },
-                    { name: <>Na<sub>2</sub>O</>, val: '1132 °C', pct: 48, cls: 'bg-[#E84A27]' },
+                    { name: <>Na<sub>2</sub>O</>, val: '1132 °C', pct: 48, cls: 'bg-[#C93C1B]' },
                     { name: <>NaF</>, val: '993 °C', pct: 42, cls: 'bg-violet-600' },
                     { name: <>LiF</>, val: '848 °C', pct: 36, cls: 'bg-indigo-600' },
                     { name: <>NaCl</>, val: '801 °C', pct: 33, cls: 'bg-[#1B263B]' },
@@ -1139,7 +1139,7 @@ export default function BondComparisonPanel({
                 className={`px-3 py-1.5 rounded-xl font-extrabold border cursor-pointer transition shrink-0 ${
                   showDetail
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-white text-[#E84A27] border-orange-200 hover:border-[#E84A27]'
+                    : 'bg-white text-[#C93C1B] border-orange-200 hover:border-[#C93C1B]'
                 }`}
               >
                 {showDetail ? '▴ Thu gọn giải thích chi tiết' : '📖 Xem giải thích & so sánh chi tiết ▾'}
@@ -1204,7 +1204,7 @@ export default function BondComparisonPanel({
                     data-testid={`boiling-series-btn-${b.id}`}
                     onClick={() => setSeriesKey(b.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 cursor-pointer ${
-                      seriesKey === b.id ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 text-slate-700 border-slate-200'
+                      seriesKey === b.id ? 'bg-[#C93C1B] text-white border-[#C93C1B]' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
                     {b.label}
@@ -1262,7 +1262,7 @@ export default function BondComparisonPanel({
                       <span className="font-bold text-slate-500">M = {formatTempText(it.M)}</span>
                     </div>
                     <div className="font-extrabold" style={{ color: st.color }}>t°s = {formatTempText(it.bp)} °C · {it.state}</div>
-                    <div className="text-[11px] text-slate-600">{it.force}</div>
+                    <div className="text-[13px] text-slate-600">{it.force}</div>
                   </div>
                 );
               })}
@@ -1277,12 +1277,12 @@ export default function BondComparisonPanel({
           {/* QUY TRÌNH 4 BƯỚC SO SÁNH NHIỆT ĐỘ SÔI */}
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div className="flex items-center gap-2 text-sm font-black text-[#1B263B] uppercase">
-              <BookOpen className="w-4 h-4 text-[#E84A27]" /> Quy trình 4 bước so sánh nhiệt độ sôi (Dành cho chất phân tử)
+              <BookOpen className="w-4 h-4 text-[#C93C1B]" /> Quy trình 4 bước so sánh nhiệt độ sôi (Dành cho chất phân tử)
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-100 text-slate-700 uppercase text-[11px]">
+                  <tr className="bg-slate-100 text-slate-700 uppercase text-[13px]">
                     <th className="p-2.5 rounded-tl-xl font-extrabold w-20">Bước</th>
                     <th className="p-2.5 font-extrabold">Dấu hiệu nhận biết</th>
                     <th className="p-2.5 font-extrabold">Quy luật áp dụng</th>
@@ -1293,7 +1293,7 @@ export default function BondComparisonPanel({
                   {BOILING_STEPS.map(row => (
                     <tr key={row.step} className="hover:bg-slate-50/70">
                       <td className="p-2.5 align-top">
-                        <span className={`px-2 py-1 rounded-lg font-black text-[11px] inline-block ${BOND_COMPARISON_THEME.stepBadges[row.step] || 'bg-slate-100 text-slate-900'}`}>{row.step}</span>
+                        <span className={`px-2 py-1 rounded-lg font-black text-[13px] inline-block ${BOND_COMPARISON_THEME.stepBadges[row.step] || 'bg-slate-100 text-slate-900'}`}>{row.step}</span>
                       </td>
                       <td className="p-2.5 align-top font-bold text-slate-800">{row.sign}</td>
                       <td className="p-2.5 align-top text-slate-700 leading-relaxed">{row.rule}</td>
@@ -1360,7 +1360,7 @@ export default function BondComparisonPanel({
           </div>
           <button
             onClick={() => { setSubTab('practice'); playSound('click', soundEnabled); }}
-            className="bg-[#E84A27] hover:bg-[#d13f1e] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm"
+            className="bg-[#C93C1B] hover:bg-[#AE3215] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm"
           >
             <Zap className="w-4 h-4" /> Vào Bài tập (Bấm giờ) <ArrowRight className="w-4 h-4" />
           </button>
@@ -1400,7 +1400,7 @@ export default function BondComparisonPanel({
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 flex items-center justify-between gap-2">
               <div className="flex items-start gap-2">
-                <Info className="w-4 h-4 text-[#E84A27] shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-[#C93C1B] shrink-0 mt-0.5" />
                 <span className="leading-relaxed font-medium">
                   {levelFilter === 'all'
                     ? `Lộ trình ${PRACTICE_QUESTIONS.length} câu từ dễ đến khó: Ion → CHT & vdW → Liên kết Hydrogen → Hỗn hợp Chương 3 KNTT.`
@@ -1408,12 +1408,12 @@ export default function BondComparisonPanel({
                 </span>
               </div>
               <span
-                className="relative group inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 cursor-help shrink-0"
+                className="relative group inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[13px] font-bold text-slate-600 cursor-help shrink-0"
                 title={activeLevelMeta.detailNote}
               >
                 <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
                 <span className="hidden sm:inline">Chi tiết</span>
-                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute right-0 bottom-full mb-2 w-72 sm:w-80 z-30 bg-[#1B263B] text-white text-[11px] font-medium leading-relaxed p-2.5 rounded-xl shadow-lg">
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute right-0 bottom-full mb-2 w-72 sm:w-80 z-30 bg-[#1B263B] text-white text-[13px] font-medium leading-relaxed p-2.5 rounded-xl shadow-lg">
                   {activeLevelMeta.detailNote}
                 </span>
               </span>
@@ -1446,7 +1446,7 @@ export default function BondComparisonPanel({
             </div>
             <button
               onClick={() => switchQuestion((safeQIdx + 1) % filteredQuestions.length)}
-              className="bg-[#E84A27] text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0"
+              className="bg-[#C93C1B] text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shrink-0"
             >
               Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -1486,10 +1486,10 @@ export default function BondComparisonPanel({
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
+                <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#C93C1B] border border-orange-200 text-xs font-extrabold">
                   Câu {safeQIdx + 1}/{filteredQuestions.length} · {currentQ.tag}
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">
+                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[13px] font-extrabold">
                   Tiêu chí: {getMetricLabel(currentQ.metric)}
                 </span>
               </div>
@@ -1508,7 +1508,7 @@ export default function BondComparisonPanel({
             {currentQ.type === 'sort' && (
               <div className="space-y-4">
                 <div>
-                  <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-2">
+                  <div className="text-[13px] font-extrabold uppercase text-slate-500 mb-2">
                     Thứ tự bạn chọn (thấp nhất → cao nhất · bấm thẻ để bỏ ra):
                   </div>
                   <div className="min-h-[70px] p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap items-center gap-2">
@@ -1525,7 +1525,7 @@ export default function BondComparisonPanel({
                               title="Bấm để bỏ ra"
                             >
                               <span className="font-black text-sm leading-tight">{formula}</span>
-                              <span className="text-[10px] font-semibold text-amber-300">{obj?.sub || `M = ${obj?.M}`}</span>
+                              <span className="text-[13px] font-semibold text-amber-300">{obj?.sub || `M = ${obj?.M}`}</span>
                             </button>
                             {idx < sortOrder.length - 1 && (
                               <span className="text-slate-400 font-black text-base">&lt;</span>
@@ -1538,7 +1538,7 @@ export default function BondComparisonPanel({
                 </div>
 
                 <div>
-                  <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Chọn chất để xếp vào dãy (đã cho sẵn phân tử khối M):</div>
+                  <div className="text-[13px] font-extrabold uppercase text-slate-500 mb-2">Chọn chất để xếp vào dãy (đã cho sẵn phân tử khối M):</div>
                   <div className="flex flex-wrap gap-2">
                     {currentQ.pool.map(item => {
                       const picked = sortOrder.includes(item.formula);
@@ -1550,11 +1550,11 @@ export default function BondComparisonPanel({
                           className={`px-4 py-2.5 rounded-xl border-2 transition flex flex-col items-center min-w-[92px] ${
                             picked
                               ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
-                              : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#E84A27] hover:bg-orange-50 cursor-pointer'
+                              : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#C93C1B] hover:bg-orange-50 cursor-pointer'
                           }`}
                         >
                           <span className="font-black text-sm leading-tight">{item.formula}</span>
-                          <span className={`text-[11px] font-bold mt-0.5 ${picked ? 'text-slate-300' : 'text-slate-500'}`}>
+                          <span className={`text-[13px] font-bold mt-0.5 ${picked ? 'text-slate-300' : 'text-slate-500'}`}>
                             {item.sub || `M = ${item.M}`}
                           </span>
                         </button>
@@ -1584,7 +1584,7 @@ export default function BondComparisonPanel({
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="text-sm font-semibold text-[#1B263B] flex-1">
-                          <span className="font-black uppercase text-[#E84A27] mr-1.5">{st.id})</span>
+                          <span className="font-black uppercase text-[#C93C1B] mr-1.5">{st.id})</span>
                           {st.text}
                         </div>
                         <div className="flex gap-1.5 shrink-0">
@@ -1603,7 +1603,7 @@ export default function BondComparisonPanel({
                               className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
                                 chosen === opt.val
                                   ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                                  : 'bg-white text-slate-700 border-slate-300 hover:border-[#E84A27]'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:border-[#C93C1B]'
                               }`}
                             >
                               {opt.label}
@@ -1635,7 +1635,7 @@ export default function BondComparisonPanel({
                     setFeedback(null);
                   }}
                   placeholder="Nhập số..."
-                  className="w-36 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] bg-white text-base font-bold font-mono text-[#1B263B] outline-none"
+                  className="w-36 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#C93C1B] bg-white text-base font-bold font-mono text-[#1B263B] outline-none"
                 />
                 {currentQ.unit && (
                   <span className="text-sm font-bold text-slate-600">{currentQ.unit}</span>
@@ -1652,9 +1652,9 @@ export default function BondComparisonPanel({
                   const isRightOpt = opt.isCorrect;
                   const letter = ['A', 'B', 'C', 'D'][idx];
                   let optCls = isSel
-                    ? 'bg-orange-50 border-[#E84A27] text-[#1B263B]'
+                    ? 'bg-orange-50 border-[#C93C1B] text-[#1B263B]'
                     : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700';
-                  let badgeCls = isSel ? 'bg-[#E84A27] text-white' : 'bg-slate-100 text-slate-600';
+                  let badgeCls = isSel ? 'bg-[#C93C1B] text-white' : 'bg-slate-100 text-slate-600';
                   if (isSubmittedFinal) {
                     optCls = isRightOpt
                       ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
@@ -1690,7 +1690,7 @@ export default function BondComparisonPanel({
                 type="button"
                 data-testid="bond-practice-check-btn"
                 onClick={handleCheckPractice}
-                className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+                className="bg-[#C93C1B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
               >
                 <Check className="w-4 h-4" /> Nộp bài
               </button>
@@ -1784,7 +1784,7 @@ export default function BondComparisonPanel({
                             : `${['A', 'B', 'C', 'D'][correctMcqDisplayIdx >= 0 ? correctMcqDisplayIdx : currentQ.ans]}. ${shuffledMcqOptions[correctMcqDisplayIdx]?.text ?? currentQ.options[currentQ.ans]}`}
                     </span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[13px] font-extrabold">
                     Minh chứng: {currentQ.metric}
                   </span>
                 </div>
@@ -1808,7 +1808,7 @@ export default function BondComparisonPanel({
                           )}
                           <td className="p-2.5 font-black text-[#1B263B] text-sm">{row.formula}</td>
                           <td className="p-2.5 font-bold text-slate-600 tabular-nums">{row.M}</td>
-                          <td className="p-2.5 font-black text-[#E84A27] tabular-nums">{row.value}</td>
+                          <td className="p-2.5 font-black text-[#C93C1B] tabular-nums">{row.value}</td>
                           <td className="p-2.5 text-slate-700 font-medium">{row.force}</td>
                         </tr>
                       ))}

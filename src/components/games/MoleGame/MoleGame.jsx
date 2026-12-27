@@ -8,6 +8,8 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum'
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
+import ChemText from '../../shared/ChemText';
+import { Button, OptionButton, FeedbackBanner } from '../../shared/UiKit';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../../config/features';
 import { parseFormula } from '../../../utils/chemEngine';
 import { playSound, useGameTimer, getChapterLabel } from '../../../utils/helpers';
@@ -23,7 +25,7 @@ const DIFFICULTY_META = {
   1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   2: { label: 'Mức 2 · Thông hiểu', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   3: { label: 'Mức 3 · Vận dụng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  4: { label: 'Mức 4 · Vận dụng cao', cls: 'bg-orange-50 text-[#E84A27] border-orange-200' },
+  4: { label: 'Mức 4 · Vận dụng cao', cls: 'bg-orange-50 text-[#C93C1B] border-orange-200' },
   5: { label: 'Mức 5 · Nâng cao', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
@@ -656,7 +658,7 @@ export default function MoleGame({
                   }}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
                     selectedMode === m.id
-                      ? 'bg-[#E84A27] text-white shadow-xs'
+                      ? 'bg-[#C93C1B] text-white shadow-xs'
                       : 'bg-white/15 text-slate-200 hover:bg-white/25'
                   }`}
                 >
@@ -697,7 +699,7 @@ export default function MoleGame({
                   value={sbFormula}
                   onChange={(e) => { setSbFormula(e.target.value); setSbFeedback(null); setSbShowSteps(false); }}
                   placeholder="Ví dụ: Fe2(SO4)3, CuSO4.5H2O, Ca3(PO4)2..."
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] font-extrabold text-sm text-[#1B263B] outline-none"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#C93C1B] font-extrabold text-sm text-[#1B263B] outline-none"
                 />
                 {sbParsed.valid && (
                   <span
@@ -714,7 +716,7 @@ export default function MoleGame({
                     key={preset}
                     type="button"
                     onClick={() => { setSbFormula(preset); setSbFeedback(null); setSbShowSteps(false); }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border cursor-pointer ${
                       sbFormula === preset ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
@@ -741,7 +743,7 @@ export default function MoleGame({
                     type="button"
                     onClick={() => { setSbTaskType(t.id); setSbFeedback(null); setSbShowSteps(false); }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ${
-                      sbTaskType === t.id ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 text-slate-700 border-slate-200'
+                      sbTaskType === t.id ? 'bg-[#C93C1B] text-white border-[#C93C1B]' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
                     {t.label}
@@ -778,14 +780,14 @@ export default function MoleGame({
           {sbProblem.valid ? (
             <>
               <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4">
-                <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1">Đề bài tự động</div>
+                <div className="text-[13px] font-extrabold uppercase text-slate-500 mb-1">Đề bài tự động</div>
                 <div className="text-base sm:text-lg font-extrabold text-[#1B263B]" data-testid="mole-sandbox-question">
                   {sbProblem.question}
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-                <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#E84A27] bg-white overflow-hidden">
+                <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -804,7 +806,7 @@ export default function MoleGame({
                   type="button"
                   data-testid="mole-sandbox-check-btn"
                   onClick={handleCheckSandbox}
-                  className="bg-[#E84A27] text-white font-bold px-6 py-3 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                  className="bg-[#C93C1B] text-white font-bold px-6 py-3 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
                 >
                   <Check className="w-4 h-4" /> Kiểm tra
                 </button>
@@ -862,7 +864,7 @@ export default function MoleGame({
               {sbShowSteps && (
                 <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-1 text-xs sm:text-sm text-amber-950">
                   <div className="font-extrabold text-[#1B263B]">
-                    Đáp số chuẩn: <span className="text-[#E84A27]">{formatNumberVN(sbProblem.expected)} {sbProblem.unit}</span>
+                    Đáp số chuẩn: <span className="text-[#C93C1B]">{formatNumberVN(sbProblem.expected)} {sbProblem.unit}</span>
                   </div>
                   {sbProblem.steps.map((st, idxS) => (
                     <div key={idxS} className="text-slate-700">• {st}</div>
@@ -891,13 +893,13 @@ export default function MoleGame({
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[#1B263B]">
           <span className="flex items-center gap-1.5 uppercase tracking-wider">
-            <Filter className="w-3.5 h-3.5 text-[#E84A27]" /> Lọc theo chủ đề ({availableTopics.length} chuyên đề)
+            <Filter className="w-3.5 h-3.5 text-[#C93C1B]" /> Lọc theo chủ đề ({availableTopics.length} chuyên đề)
           </span>
           {(topicFilter !== 'all' || diffBucket !== 'all') && (
             <button
               type="button"
               onClick={() => { setTopicFilter('all'); setDiffBucket('all'); }}
-              className="text-[11px] font-bold text-[#E84A27] hover:underline cursor-pointer"
+              className="text-[13px] font-bold text-[#C93C1B] hover:underline cursor-pointer"
             >
               Xem tất cả ({sortedInputItems.length} bài)
             </button>
@@ -931,7 +933,7 @@ export default function MoleGame({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>
+          <span className="text-[13px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>
           {DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0).map((b) => (
             <button
               key={b.id}
@@ -939,7 +941,7 @@ export default function MoleGame({
               onClick={() => { setDiffBucket(b.id); setIdx(0); playSound('click', soundEnabled); }}
               className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                 diffBucket === b.id
-                  ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                  ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -965,7 +967,7 @@ export default function MoleGame({
               {diffMeta.label}
             </span>
           </div>
-          <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
+          <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#C93C1B] border border-orange-200 text-xs font-extrabold">
             Chế độ: {PLAY_MODES.find((m) => m.id === effectiveMode)?.label}
           </span>
         </div>
@@ -973,12 +975,12 @@ export default function MoleGame({
 
         <div className={`bg-[#F4F6F9] border border-slate-200 rounded-2xl ${isStudentView ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'}`}>
           {!isStudentView && (
-          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-            {item.title}
+          <div className="text-[13px] font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+            <ChemText text={item.title} />
           </div>
           )}
-          <h3 className="text-base sm:text-xl font-extrabold text-[#1B263B] leading-relaxed">
-            {item.question}
+          <h3 className="chem-question-text">
+            <ChemText text={item.question} />
           </h3>
         </div>
 
@@ -990,81 +992,58 @@ export default function MoleGame({
                 const letter = ['A', 'B', 'C', 'D'][i];
                 const isPicked = pickedOpt === i;
                 const isRight = opt.isCorrect;
-                let cls = isPicked
-                  ? 'bg-[#1B263B] border-[#1B263B] text-white'
-                  : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-                if (choiceSubmitted) {
-                  cls = isRight
-                    ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                const optState = choiceSubmitted
+                  ? isRight
+                    ? 'correct'
                     : isPicked
-                    ? 'bg-red-50 border-red-400 text-red-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-500';
-                }
+                    ? 'wrong'
+                    : 'muted'
+                  : 'default';
                 return (
-                  <button
+                  <OptionButton
                     key={i}
-                    type="button"
-                    data-testid={`mole-choice-${i}`}
+                    testId={`mole-choice-${i}`}
+                    letter={letter}
+                    label={opt.text}
+                    selected={isPicked}
+                    state={optState}
                     disabled={choiceSubmitted}
                     onClick={() => handlePickOption(i)}
-                    className={`p-4 rounded-2xl border-2 font-bold text-left transition flex items-center gap-3 cursor-pointer ${cls}`}
-                  >
-                    <span
-                      className={`w-8 h-8 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
-                        choiceSubmitted && isRight
-                          ? 'bg-emerald-600 text-white'
-                          : choiceSubmitted && isPicked
-                          ? 'bg-red-500 text-white'
-                          : isPicked
-                          ? 'bg-white text-[#1B263B]'
-                          : 'bg-[#1B263B] text-white'
-                      }`}
-                    >
-                      {letter}
-                    </span>
-                    <span className="text-sm sm:text-base">{opt.text}</span>
-                  </button>
+                  />
                 );
               })}
             </div>
             {!choiceSubmitted && (
               <StudentStickyActionBar isStudentView={isStudentView}>
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="md"
                   data-testid="mole-choice-submit-btn"
                   onClick={handleSubmitChoice}
-                  className={`${isStudentView ? 'w-full sm:w-auto justify-center ' : ''}bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm`}
+                  leftIcon={<Check className="w-4 h-4" />}
+                  className={isStudentView ? 'w-full sm:w-auto' : ''}
                 >
-                  <Check className="w-4 h-4" /> Nộp bài
-                </button>
+                  Nộp bài
+                </Button>
               </StudentStickyActionBar>
             )}
             {choiceNotice && !choiceSubmitted && (
-              <div
-                data-testid="mole-choice-feedback"
-                className="p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-900 text-xs sm:text-sm font-bold"
-              >
-                {choiceNotice}
-              </div>
+              <FeedbackBanner tone="hint" testId="mole-choice-feedback" title={choiceNotice} />
             )}
             {choiceSubmitted && pickedOpt !== null && (
-              <div
-                data-testid="mole-choice-feedback"
-                className={`p-3.5 rounded-xl border text-xs sm:text-sm font-bold space-y-1 ${
+              <FeedbackBanner
+                tone={shuffledOptions[pickedOpt]?.isCorrect ? 'ok' : 'bad'}
+                testId="mole-choice-feedback"
+                title={
                   shuffledOptions[pickedOpt]?.isCorrect
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-red-50 border-red-200 text-red-900'
-                }`}
-              >
-                <div>
-                  {shuffledOptions[pickedOpt]?.isCorrect
                     ? `✓ Đúng — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(15)}`
-                    : `✗ Sai — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.`}
-                </div>
+                    : `✗ Sai — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.`
+                }
+              >
                 {choiceMisconception && (
-                  <div className="font-semibold text-red-800">{choiceMisconception}</div>
+                  <div className="font-medium text-[#B91C1C]"><ChemText text={choiceMisconception} /></div>
                 )}
-              </div>
+              </FeedbackBanner>
             )}
           </div>
         )}
@@ -1073,7 +1052,7 @@ export default function MoleGame({
         {effectiveMode === 'input' && (
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#E84A27] bg-white overflow-hidden">
+              <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
                 <input
                   type="text"
                   inputMode="decimal"
@@ -1081,41 +1060,36 @@ export default function MoleGame({
                   onChange={(e) => setTypedAnswer(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') handleCheckInput(); }}
                   placeholder="Nhập đáp số (ví dụ: 0,25 hoặc 24.5)..."
-                  className="flex-1 px-4 py-3 outline-none font-extrabold text-base text-[#1B263B]"
+                  className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
                 />
-                <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-extrabold text-sm text-[#1B263B] shrink-0">
-                  {item.unit}
+                <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B] shrink-0">
+                  <ChemText text={item.unit} />
                 </span>
               </div>
 
               <StudentStickyActionBar isStudentView={isStudentView} className="shrink-0">
-                <button
-                  type="button"
+                <Button
+                  variant={inputFeedback && !inputFeedback.incomplete ? 'secondary' : 'primary'}
+                  size="md"
                   data-testid="mole-input-check-btn"
                   onClick={handleCheckInput}
-                  className="w-full sm:w-auto bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold px-5 py-3 rounded-xl cursor-pointer flex items-center justify-center gap-2 shrink-0"
+                  leftIcon={<Check className="w-4 h-4" />}
+                  className="w-full sm:w-auto shrink-0"
                 >
-                  <Check className="w-4 h-4" /> Kiểm tra
-                </button>
+                  Kiểm tra
+                </Button>
               </StudentStickyActionBar>
             </div>
 
-            <div className="text-xs text-slate-500">
+            <div className="text-[13px] text-[#475569]">
               Hệ thống tự động quy đổi dấu phẩy (<code>,</code>) sang dấu chấm (<code>.</code>) và chấp nhận sai số làm tròn ±{formatNumberVN(item.tolerance ?? 0.05)} {item.unit}.
             </div>
 
             {inputFeedback && (
-              <div
-                className={`p-3.5 rounded-xl border text-sm font-semibold ${
-                  inputFeedback.incomplete
-                    ? 'bg-amber-50 border-amber-300 text-amber-900'
-                    : inputFeedback.ok
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-red-50 border-red-200 text-red-800'
-                }`}
-              >
-                {inputFeedback.msg}
-              </div>
+              <FeedbackBanner
+                tone={inputFeedback.incomplete ? 'hint' : inputFeedback.ok ? 'ok' : 'bad'}
+                title={inputFeedback.msg}
+              />
             )}
           </div>
         )}
@@ -1166,7 +1140,7 @@ export default function MoleGame({
 
                   {isHintOpen && (
                     <div className="bg-white border border-indigo-200 rounded-xl p-3 text-xs sm:text-sm space-y-1 text-indigo-950">
-                      <div className="font-extrabold text-[#E84A27]">{step.formula}</div>
+                      <div className="font-extrabold text-[#C93C1B]">{step.formula}</div>
                       <div className="text-slate-600">{step.hint}</div>
                     </div>
                   )}
@@ -1189,7 +1163,7 @@ export default function MoleGame({
                     <button
                       type="button"
                       onClick={() => handleCheckStep(sIdx)}
-                      className="bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition shrink-0"
+                      className="bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition shrink-0"
                     >
                       <Check className="w-3.5 h-3.5" /> Kiểm tra bước
                     </button>
@@ -1208,59 +1182,65 @@ export default function MoleGame({
 
         {/* Thanh điều hướng dưới cùng (ở màn hình học sinh chỉ hiện sau khi nộp hoặc chế độ từng bước) */}
         {(!isStudentView || choiceSubmitted || (inputFeedback && !inputFeedback.incomplete) || effectiveMode === 'step') && (
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <StudentStickyActionBar
+          isStudentView={isStudentView && (choiceSubmitted || (inputFeedback && !inputFeedback.incomplete))}
+          className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"
+        >
           <div className="flex flex-wrap items-center gap-2">
             {!isStudentView && (
-            <button
-              type="button"
+            <Button
+              variant="theory"
+              size="md"
               onClick={() => { setShowSolutionBox((v) => !v); playSound('click', soundEnabled); }}
-              className="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold cursor-pointer flex items-center gap-1.5"
+              leftIcon={<Lightbulb className="w-4 h-4" />}
             >
-              <Lightbulb className="w-4 h-4" /> {showSolutionBox ? 'Ẩn lời giải' : 'Xem lời giải & Bản chất'}
-            </button>
+              {showSolutionBox ? 'Ẩn lời giải' : 'Xem lời giải & Bản chất'}
+            </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => { resetQuestionState(); playSound('click', soundEnabled); }}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+              leftIcon={<RotateCcw className="w-4 h-4" />}
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Làm lại
-            </button>
+              Làm lại
+            </Button>
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
             {!isStudentView && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1B263B] text-xs font-bold cursor-pointer"
             >
               Câu trước
-            </button>
+            </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant={choiceSubmitted || (inputFeedback && !inputFeedback.incomplete) ? 'primary' : 'secondary'}
+              size="md"
               data-testid="mole-next-btn"
               onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 transition"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              Câu tiếp <ArrowRight className="w-4 h-4" />
-            </button>
+              Câu tiếp
+            </Button>
           </div>
-        </div>
+        </StudentStickyActionBar>
         )}
 
         {/* Hộp lời giải chi tiết */}
         {(showSolutionBox || (effectiveMode === 'choice' && choiceSubmitted) || (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete)) && (
-          <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2 text-sm text-amber-950">
-            <div className="font-extrabold text-[#1B263B]">
-              Đáp số chuẩn: <span className="text-[#E84A27]">{formatNumberVN(item.answer)} {item.unit}</span>
+          <div className="bg-[#FFFBEB] border border-amber-200 rounded-2xl p-4 space-y-2 chem-explanation-text text-[#92400E]">
+            <div className="font-bold text-[#1B263B]">
+              Đáp số chuẩn: <span className="text-[#C93C1B]">{formatNumberVN(item.answer)} <ChemText text={item.unit} /></span>
             </div>
             {item.steps && item.steps.length > 0 && (
-              <ul className="list-disc list-inside text-xs sm:text-sm space-y-1 text-slate-700">
+              <ul className="list-disc list-inside space-y-1 text-[#1B263B]">
                 {item.steps.map((s, i) => (
                   <li key={i}>
-                    <b>{s.label}:</b> {s.formula} = <b>{formatNumberVN(s.expected)} {s.unit}</b>
+                    <b><ChemText text={s.label} />:</b> <ChemText text={s.formula} /> = <b>{formatNumberVN(s.expected)} <ChemText text={s.unit} /></b>
                   </li>
                 ))}
               </ul>

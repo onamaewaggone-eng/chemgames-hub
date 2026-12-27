@@ -245,11 +245,11 @@ export default function QuickCustomQuestionBar({
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
                 composerOpen
                   ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-white hover:bg-[#E84A27] hover:text-white hover:border-[#E84A27] text-[#1B263B] border-amber-300 shadow-2xs'
+                  : 'bg-white hover:bg-[#C93C1B] hover:text-white hover:border-[#C93C1B] text-[#1B263B] border-amber-300 shadow-2xs'
               }`}
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>{composerOpen ? 'Đóng khung tạo câu' : '➕ Tạo câu tự do'}</span>
+              <span>{composerOpen ? 'Đóng khung tạo câu' : 'Tạo câu tự do'}</span>
             </button>
           )}
 
@@ -263,7 +263,7 @@ export default function QuickCustomQuestionBar({
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
                 boardOpen
-                  ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                  ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                   : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-200'
               }`}
             >
@@ -277,7 +277,7 @@ export default function QuickCustomQuestionBar({
           )}
         </div>
 
-        <span className="text-[11px] font-bold text-amber-900/80">
+        <span className="text-[13px] font-bold text-[#92400E]">
           Tạo nhanh câu hỏi ngoài SGK
         </span>
       </div>
@@ -312,7 +312,7 @@ export default function QuickCustomQuestionBar({
                 value={promptDraft}
                 onChange={(e) => { setPromptDraft(e.target.value); setFormError(''); }}
                 placeholder="VD: Gọi tên CH3COOC2H5 hoặc So sánh Fe2+ và Fe3+"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#E84A27] text-sm font-bold text-[#1B263B] outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#C93C1B] text-sm font-bold text-[#1B263B] outline-none"
               />
             </label>
 
@@ -326,7 +326,7 @@ export default function QuickCustomQuestionBar({
                 value={answerDraft}
                 onChange={(e) => { setAnswerDraft(e.target.value); setFormError(''); }}
                 placeholder="VD: ethyl ethanoate; ethyl acetate"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#E84A27] text-sm font-bold text-[#1B263B] outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#C93C1B] text-sm font-bold text-[#1B263B] outline-none"
               />
             </label>
           </div>
@@ -383,7 +383,7 @@ export default function QuickCustomQuestionBar({
             <button
               type="submit"
               data-testid="quick-custom-publish-btn"
-              className="px-5 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs"
+              className="px-5 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
               <Check className="w-4 h-4" /> Đưa lên bảng
             </button>
@@ -395,11 +395,11 @@ export default function QuickCustomQuestionBar({
       {boardOpen && currentQ && (
         <div
           data-testid="quick-custom-board"
-          className="bg-white rounded-2xl p-5 border-2 border-[#E84A27] shadow-sm space-y-4"
+          className="bg-white rounded-2xl p-5 border-2 border-[#C93C1B] shadow-sm space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-[#E84A27] text-white text-xs font-black">
+              <span className="px-2.5 py-1 rounded-lg bg-[#C93C1B] text-white text-xs font-black">
                 Câu tự do #{safeIdx + 1} / {questions.length}
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-[#F4F6F9] text-[#1B263B] text-xs font-bold">
@@ -495,13 +495,13 @@ export default function QuickCustomQuestionBar({
                 onChange={(e) => { setTypedAnswer(e.target.value); setEvalState(null); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleCheckText(); }}
                 placeholder="Nhập câu trả lời của em (có thể gõ ASCII như H2SO4, Fe3+)..."
-                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] outline-none font-bold text-sm text-[#1B263B]"
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#C93C1B] outline-none font-bold text-sm text-[#1B263B]"
               />
               <button
                 type="button"
                 data-testid="quick-custom-check-btn"
                 onClick={handleCheckText}
-                className="px-5 py-2.5 rounded-xl bg-[#E84A27] text-white font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                className="px-5 py-2.5 rounded-xl bg-[#C93C1B] text-white font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               >
                 <Check className="w-4 h-4" /> Kiểm tra
               </button>

@@ -12,6 +12,8 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../data/curriculum';
 import { useReportWorksheetItems, useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
+import ChemText from '../shared/ChemText';
+import { Button, FeedbackBanner, HintBox } from '../shared/UiKit';
 import {
   NOMENCLATURE_LESSONS,
   LESSON_GRADES,
@@ -110,7 +112,7 @@ function LearnRulesPanel({
           onClick={() => { setLargeCards(v => !v); playSound('click', soundEnabled); }}
           className={`px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
             largeCards
-              ? 'bg-[#E84A27] text-white border-[#E84A27]'
+              ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
               : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
           }`}
           title="Chuyển kích thước thẻ CTCT giữa 2 cột gọn và 1 cột phóng lớn"
@@ -131,7 +133,7 @@ function LearnRulesPanel({
                 type="button"
                 onClick={() => { onSelectLesson(sub.id); playSound('click', soundEnabled); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-                  isSubAct ? 'bg-white text-[#E84A27] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
+                  isSubAct ? 'bg-white text-[#C93C1B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
                 }`}
               >
                 {sub.subLabel}
@@ -152,7 +154,7 @@ function LearnRulesPanel({
         {lesson.showCarbonTable && (
           <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2">
             <div className="text-xs font-extrabold text-[#1B263B] uppercase flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#E84A27]" /> Bảng 10 tiền tố số nguyên tử Carbon (1C → 10C)
+              <Sparkles className="w-3.5 h-3.5 text-[#C93C1B]" /> Bảng 10 tiền tố số nguyên tử Carbon (1C → 10C)
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               {CARBON_PREFIXES.map(cp => (
@@ -163,7 +165,7 @@ function LearnRulesPanel({
                   title={`Bấm nghe phát âm mẫu: ${cp.ex}`}
                   className="bg-amber-50/70 hover:bg-amber-100 border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs flex items-center justify-between cursor-pointer"
                 >
-                  <span className="font-black text-[#E84A27]">{cp.c}C</span>
+                  <span className="font-black text-[#C93C1B]">{cp.c}C</span>
                   <span className="font-extrabold text-[#1B263B]">{cp.pre}</span>
                 </button>
               ))}
@@ -211,10 +213,10 @@ function LearnRulesPanel({
                       <div
                         onClick={openZoom}
                         title="Bấm để phóng to / thu nhỏ CTCT"
-                        className="relative group bg-white rounded-lg border border-slate-100 hover:border-[#E84A27] px-2 py-2 flex items-center justify-center min-h-[96px] cursor-zoom-in transition"
+                        className="relative group bg-white rounded-lg border border-slate-100 hover:border-[#C93C1B] px-2 py-2 flex items-center justify-center min-h-[96px] cursor-zoom-in transition"
                       >
                         <StructureView item={structItem} showSol={true} compact={!largeCards} />
-                        <span className="absolute top-1.5 right-1.5 bg-slate-100/90 group-hover:bg-[#E84A27] group-hover:text-white text-slate-600 text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 transition">
+                        <span className="absolute top-1.5 right-1.5 bg-slate-100/90 group-hover:bg-[#C93C1B] group-hover:text-white text-slate-600 text-[13px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 transition">
                           <Plus className="w-3 h-3" /> Phóng to
                         </span>
                       </div>
@@ -223,13 +225,13 @@ function LearnRulesPanel({
                       <div className="flex items-start justify-between gap-2 pt-0.5">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm sm:text-base font-black text-[#E84A27] break-words">{ex.name}</span>
+                            <span className="text-sm sm:text-base font-black text-[#C93C1B] break-words">{ex.name}</span>
                             {ex.altName && (
                               <button
                                 type="button"
                                 onClick={() => speakEnglish(ex.altName)}
                                 title={`Bấm nghe tên thường: ${ex.altName}`}
-                                className="text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-1"
+                                className="text-[13px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-1"
                               >
                                 {ex.altName}
                                 <Volume2 className="w-3 h-3" />
@@ -275,7 +277,7 @@ function LearnRulesPanel({
             <button
               type="button"
               onClick={() => onPracticeLesson(matchedTopicIds)}
-              className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 shadow-xs"
+              className="bg-[#C93C1B] hover:bg-[#AE3215] text-white font-extrabold text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 shadow-xs"
             >
               Vào thi ngay phần này ({matchedCount} chất) <ArrowRight className="w-4 h-4" />
             </button>
@@ -428,7 +430,7 @@ function MiniDrawBoard({ item, onResult, soundEnabled }) {
         </svg>
       </div>
 
-      <button onClick={checkDraw} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
+      <button onClick={checkDraw} className="bg-[#C93C1B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
         <Check className="w-4 h-4" /> Kiểm tra CTCT
       </button>
     </div>
@@ -490,7 +492,7 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
                 onClick={() => { setSelLeft(it.id); playSound('click', soundEnabled); }}
                 className={`w-full p-3.5 rounded-xl border-2 text-left font-extrabold text-sm transition cursor-pointer ${
                   isDone ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-60'
-                    : isSel ? 'bg-orange-50 border-[#E84A27] text-[#E84A27]'
+                    : isSel ? 'bg-orange-50 border-[#C93C1B] text-[#C93C1B]'
                       : 'bg-white border-slate-200 hover:border-slate-400 text-[#1B263B]'
                 }`}
               >
@@ -837,7 +839,7 @@ export default function NomenclatureGame({
                 setupTab === 'learn' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-[#E84A27]" /> 1. Học quy tắc đặt tên
+              <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
             </button>
             <button
               type="button"
@@ -846,7 +848,7 @@ export default function NomenclatureGame({
                 setupTab === 'quiz' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
               }`}
             >
-              <GraduationCap className="w-4 h-4 text-[#E84A27]" /> 2. Lọc &amp; Vào thi ({items.length} chất)
+              <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Lọc &amp; Vào thi ({items.length} chất)
             </button>
           </div>
 
@@ -940,7 +942,7 @@ export default function NomenclatureGame({
                 <button
                   onClick={() => startPlay()}
                   disabled={selectedTopics.length === 0}
-                  className="bg-[#E84A27] hover:bg-[#d13f1e] disabled:opacity-40 text-white font-extrabold px-6 py-2.5 rounded-xl cursor-pointer shadow-xs"
+                  className="bg-[#C93C1B] hover:bg-[#AE3215] disabled:opacity-40 text-white font-extrabold px-6 py-2.5 rounded-xl cursor-pointer shadow-xs"
                 >
                   Bắt đầu ({items.filter(it => selectedTopics.includes(it.topicId)).length} chất)
                 </button>
@@ -971,7 +973,7 @@ export default function NomenclatureGame({
               <button
                 key={m.id}
                 onClick={() => { setActiveMode(m.id); setRes(null); setShowSol(false); playSound('click', soundEnabled); }}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${activeMode === m.id ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'}`}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${activeMode === m.id ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'}`}
               >
                 {m.label}
               </button>
@@ -1089,7 +1091,7 @@ export default function NomenclatureGame({
               <button
                 type="button"
                 onClick={() => { setQuizZoom(100); playSound('click', soundEnabled); }}
-                className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-slate-700 tabular-nums cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[13px] font-extrabold text-slate-700 tabular-nums cursor-pointer"
                 title="Đặt lại 100%"
                 aria-label="Đặt lại thu phóng công thức 100%"
               >
@@ -1118,7 +1120,7 @@ export default function NomenclatureGame({
                   });
                   playSound('click', soundEnabled);
                 }}
-                className="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold cursor-pointer flex items-center gap-1"
+                className="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[13px] font-extrabold cursor-pointer flex items-center gap-1"
               >
                 <Plus className="w-3 h-3" /> Toàn màn hình
               </button>
@@ -1178,44 +1180,56 @@ export default function NomenclatureGame({
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleCheck(); }}
                 placeholder="Nhập tên IUPAC hoặc tên thường (ví dụ: iron(III) oxide, o-xylene, cis-but-2-ene)..."
-                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-bold text-[#1B263B]"
+                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#C93C1B] outline-none font-bold text-[#1B263B]"
               />
             )}
 
             <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
-              <button type="button" data-testid="nomenclature-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
-                <Check className="w-4 h-4" /> Kiểm tra
-              </button>
+              <Button
+                variant={res ? 'secondary' : 'primary'}
+                size="md"
+                data-testid="nomenclature-check-btn"
+                onClick={handleCheck}
+                leftIcon={<Check className="w-4 h-4" />}
+              >
+                Kiểm tra
+              </Button>
               {!isStudentView && (
-              <button type="button" onClick={() => setShowSol(s => !s)} className="bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5">
-                <Eye className="w-4 h-4" /> Đáp án &amp; Đánh số
-              </button>
+              <Button variant="theory" size="md" onClick={() => setShowSol(s => !s)} leftIcon={<Eye className="w-4 h-4" />}>
+                Đáp án &amp; Đánh số
+              </Button>
               )}
-              <button type="button" onClick={() => speakEnglish(q.answer)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5" title="Nghe phát âm tiếng Anh">
-                <Volume2 className="w-4 h-4" /> Đọc tên
-              </button>
-              <button type="button" data-testid="nomenclature-next-btn" onClick={() => jump((safeIdx + 1) % filteredPool.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
-                Câu tiếp <ArrowRight className="w-4 h-4" />
-              </button>
+              <Button variant="secondary" size="md" onClick={() => speakEnglish(q.answer)} leftIcon={<Volume2 className="w-4 h-4" />} title="Nghe phát âm tiếng Anh">
+                Đọc tên
+              </Button>
+              <Button
+                variant={res ? 'primary' : 'secondary'}
+                size="md"
+                data-testid="nomenclature-next-btn"
+                onClick={() => jump((safeIdx + 1) % filteredPool.length)}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="ml-auto"
+              >
+                Câu tiếp
+              </Button>
             </StudentStickyActionBar>
 
-            {res && <div className={`p-3.5 rounded-xl border text-sm font-semibold ${res.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>{res.msg}</div>}
+            {res && (
+              <FeedbackBanner
+                tone={res.ok ? 'ok' : 'bad'}
+                title={res.ok ? `✓ Đúng — ${res.msg}` : `✗ Sai — ${res.msg}`}
+              />
+            )}
             {res && !res.ok && q.misconception && (
-              <div data-testid="nomenclature-misconception" className="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-sm text-amber-950 flex items-start gap-2.5">
-                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <b className="text-amber-800">Bẫy hay sai:</b> {q.misconception}
-                </div>
-              </div>
+              <HintBox testId="nomenclature-misconception" title="Bẫy hay sai">
+                <ChemText text={q.misconception} />
+              </HintBox>
             )}
             {showSol && (
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <b>Đáp án: {q.answer}</b>
-                  {q.altAnswers?.length > 0 && <span className="text-amber-800"> (hoặc: {q.altAnswers.join(', ')})</span>}
-                  {' — '}{q.coreExplanation}
-                </div>
-              </div>
+              <HintBox title={`Đáp án: ${q.answer}`}>
+                {q.altAnswers?.length > 0 && <span className="text-[#92400E]"> (hoặc: {q.altAnswers.join(', ')})</span>}
+                {' — '}<ChemText text={q.coreExplanation} />
+              </HintBox>
             )}
           </div>
         </>

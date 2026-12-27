@@ -17,7 +17,8 @@ import {
   ChevronDown,
   HelpCircle,
 } from '../Icons';
-import { Button, Card, Chip, Tabs } from '../shared/UiKit';
+import { Button, Card, Chip, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
+import ChemText from '../shared/ChemText';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
@@ -921,7 +922,7 @@ export default function HybridizationGame({
                       setSbM(Number(e.target.value) || 0);
                       setSbResult(null);
                     }}
-                    className="w-16 px-2 py-1 rounded-xl border border-slate-300 focus:border-[#E84A27] outline-none bg-white text-center text-xs font-bold font-mono tabular-nums text-[#1B263B]"
+                    className="w-16 px-2 py-1 rounded-xl border border-slate-300 focus:border-[#C93C1B] outline-none bg-white text-center text-xs font-bold font-mono tabular-nums text-[#1B263B]"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -959,7 +960,7 @@ export default function HybridizationGame({
                       setSbN(Number(e.target.value) || 0);
                       setSbResult(null);
                     }}
-                    className="w-16 px-2 py-1 rounded-xl border border-slate-300 focus:border-[#E84A27] outline-none bg-white text-center text-xs font-bold font-mono tabular-nums text-[#1B263B]"
+                    className="w-16 px-2 py-1 rounded-xl border border-slate-300 focus:border-[#C93C1B] outline-none bg-white text-center text-xs font-bold font-mono tabular-nums text-[#1B263B]"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -995,7 +996,7 @@ export default function HybridizationGame({
                     setSbResult(null);
                   }}
                   placeholder="Ví dụ: BeCl2, BF3, CH4, NH3, H2O, SO2, CO2, PCl5, SF6, XeF4..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#E84A27] bg-white outline-none font-bold font-mono text-sm text-[#1B263B]"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#C93C1B] bg-white outline-none font-bold font-mono text-sm text-[#1B263B]"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1269,7 +1270,7 @@ export default function HybridizationGame({
                     setDropdownOpen((o) => !o);
                     playSound('click', soundEnabled);
                   }}
-                  className="min-w-[260px] sm:min-w-[300px] bg-white hover:bg-slate-50 border border-slate-300 focus:border-[#E84A27] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-[#1B263B] flex items-center justify-between gap-2 cursor-pointer transition"
+                  className="min-w-[260px] sm:min-w-[300px] bg-white hover:bg-slate-50 border border-slate-300 focus:border-[#C93C1B] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-[#1B263B] flex items-center justify-between gap-2 cursor-pointer transition"
                 >
                   <span className="truncate">{dropdownSummary}</span>
                   <ChevronDown
@@ -1670,7 +1671,7 @@ export default function HybridizationGame({
 
                   <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                     <Button
-                      variant="primary"
+                      variant={feedback && !feedback.incomplete ? 'secondary' : 'primary'}
                       size="md"
                       data-testid="blender-submit-btn"
                       onClick={handleBlend}
@@ -1697,7 +1698,7 @@ export default function HybridizationGame({
                       </Button>
                     )}
                     <Button
-                      variant="primary"
+                      variant={feedback && !feedback.incomplete ? 'primary' : 'secondary'}
                       size="md"
                       onClick={() => jump((idx + 1) % filteredItems.length)}
                       rightIcon={<ArrowRight className="w-4 h-4" />}
@@ -1926,7 +1927,7 @@ export default function HybridizationGame({
 
                   <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                     <Button
-                      variant="primary"
+                      variant={feedback && !feedback.incomplete ? 'secondary' : 'primary'}
                       size="md"
                       data-testid="collision-submit-btn"
                       onClick={handleCollide}
@@ -1953,7 +1954,7 @@ export default function HybridizationGame({
                       </Button>
                     )}
                     <Button
-                      variant="primary"
+                      variant={feedback && !feedback.incomplete ? 'primary' : 'secondary'}
                       size="md"
                       onClick={() => jump((idx + 1) % filteredItems.length)}
                       rightIcon={<ArrowRight className="w-4 h-4" />}
@@ -2129,7 +2130,7 @@ export default function HybridizationGame({
 
                   <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                     <Button
-                      variant="primary"
+                      variant={feedback && !feedback.incomplete ? 'secondary' : 'primary'}
                       size="md"
                       onClick={handleCheckSigmaPi}
                       leftIcon={<Check className="w-4 h-4" />}
@@ -2155,7 +2156,7 @@ export default function HybridizationGame({
                       </Button>
                     )}
                     <Button
-                      variant="primary"
+                      variant={feedback && !feedback.incomplete ? 'primary' : 'secondary'}
                       size="md"
                       onClick={() => jump((idx + 1) % filteredItems.length)}
                       rightIcon={<ArrowRight className="w-4 h-4" />}
@@ -2331,7 +2332,7 @@ export default function HybridizationGame({
 
                     <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
                       <Button
-                        variant="primary"
+                        variant={feedback && !feedback.incomplete ? 'secondary' : 'primary'}
                         size="md"
                         data-testid="vsepr-submit-btn"
                         onClick={handleCheckVsepr}
@@ -2358,7 +2359,7 @@ export default function HybridizationGame({
                         </Button>
                       )}
                       <Button
-                        variant="primary"
+                        variant={feedback && !feedback.incomplete ? 'primary' : 'secondary'}
                         size="md"
                         onClick={() => jump((idx + 1) % filteredItems.length)}
                         rightIcon={<ArrowRight className="w-4 h-4" />}
@@ -2374,56 +2375,35 @@ export default function HybridizationGame({
               {/* Hộp phản hồi kết quả + Giải thích nhân quả (π) + Bẫy hay sai (misconception) */}
               {feedback && (
                 <div className="space-y-2.5" data-testid="hyb-feedback-area">
-                  <div
-                    className={`rounded-2xl p-4 border text-sm flex items-start gap-2.5 ${
+                  <FeedbackBanner
+                    tone={feedback.incomplete ? 'hint' : feedback.ok ? 'ok' : 'bad'}
+                    title={
                       feedback.incomplete
-                        ? 'bg-amber-50 border-amber-200 text-amber-900'
+                        ? feedback.msg
                         : feedback.ok
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                          : 'bg-red-50 border-red-200 text-red-900'
-                    }`}
+                          ? `✓ Đúng — ${feedback.msg}`
+                          : `✗ Sai — ${feedback.msg}`
+                    }
                   >
-                    {feedback.incomplete ? (
-                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                    ) : feedback.ok ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                    )}
-                    <div className="space-y-1.5 flex-1">
-                      <div className="font-bold">
-                        {feedback.incomplete
-                          ? feedback.msg
-                          : feedback.ok
-                            ? `✓ Đúng — ${feedback.msg}`
-                            : `✗ Sai — ${feedback.msg}`}
+                    {!feedback.incomplete && item.causalReason && (
+                      <div
+                        data-testid="hyb-causal-reason"
+                        className="bg-white/85 border border-slate-200 rounded-xl px-3 py-2 text-[#1B263B] font-medium"
+                      >
+                        <b>Giải thích nhân quả:</b> <ChemText text={item.causalReason} />
                       </div>
-                      {!feedback.incomplete && item.causalReason && (
-                        <div
-                          data-testid="hyb-causal-reason"
-                          className="text-xs bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-semibold"
-                        >
-                          <b>Giải thích nhân quả:</b> {item.causalReason}
-                        </div>
-                      )}
-                      {!feedback.incomplete && item.coreExplanation && (
-                        <div className="text-xs leading-relaxed bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
-                          <b>Giải thích bản chất:</b> {item.coreExplanation}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                    )}
+                    {!feedback.incomplete && item.coreExplanation && (
+                      <div className="bg-white/90 border border-slate-200 rounded-xl px-3 py-2 text-[#1B263B]">
+                        <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+                      </div>
+                    )}
+                  </FeedbackBanner>
 
                   {!feedback.ok && !feedback.incomplete && item.misconception && (
-                    <div
-                      data-testid="hyb-misconception-box"
-                      className="rounded-2xl p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-2.5"
-                    >
-                      <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                      <div>
-                        <b>Bẫy hay sai:</b> {item.misconception}
-                      </div>
-                    </div>
+                    <HintBox testId="hyb-misconception-box" title="Bẫy hay sai">
+                      <ChemText text={item.misconception} />
+                    </HintBox>
                   )}
                 </div>
               )}

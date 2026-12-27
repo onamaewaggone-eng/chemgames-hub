@@ -11,7 +11,8 @@ import {
   ArrowLeftRight,
   X,
 } from '../../Icons';
-import { Button, Card, Chip, Tabs } from '../../shared/UiKit';
+import { Button, Card, Chip, Tabs, OptionButton, FeedbackBanner } from '../../shared/UiKit';
+import ChemText from '../../shared/ChemText';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../../shared/QuickCustomQuestionBar';
@@ -450,10 +451,10 @@ export default function MetalGame({
         )}
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div className="text-xs font-semibold text-slate-600">{item.title}</div>
-          <h3 className="text-base sm:text-xl font-bold text-[#1B263B] leading-relaxed">{item.question}</h3>
+          {!isStudentView && <div className="text-[13px] font-semibold text-[#475569]"><ChemText text={item.title} /></div>}
+          <h3 className="chem-question-text"><ChemText text={item.question} /></h3>
           {item.mode === 'chain' && item.chainDisplay && (
-            <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base font-bold font-mono text-[#1B263B]">
+            <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-[#1B263B]">
               {item.chainDisplay.split('→').map((part, pIdx, arr) => {
                 const isBlank = part.includes('[ ? ]');
                 return (
@@ -491,7 +492,7 @@ export default function MetalGame({
                     <button
                       type="button"
                       onClick={() => handleToggleOrderToken(tok)}
-                      className="px-3.5 py-2 rounded-xl bg-[#1B263B] hover:bg-red-600 text-white font-bold font-mono text-sm cursor-pointer transition"
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#1B263B] hover:bg-[#B91C1C] text-white font-semibold text-[16px] cursor-pointer transition"
                     >
                       {i + 1}. {tok}
                     </button>
@@ -525,9 +526,9 @@ export default function MetalGame({
                     data-testid={`metal-pool-${tok}`}
                     disabled={used || Boolean(orderFeedback?.ok)}
                     onClick={() => handleToggleOrderToken(tok)}
-                    className={`px-4 py-2.5 rounded-xl border font-bold font-mono text-sm transition cursor-pointer ${
+                    className={`min-h-[44px] px-4 py-2.5 rounded-xl border font-medium text-[16px] sm:text-[17px] transition cursor-pointer ${
                       used
-                        ? 'bg-slate-100 border-slate-200 text-slate-500 opacity-50 cursor-not-allowed'
+                        ? 'bg-slate-100 border-slate-200 text-[#475569] opacity-50 cursor-not-allowed'
                         : 'bg-white border-slate-300 hover:border-[#1B263B] text-[#1B263B] shadow-2xs'
                     }`}
                   >
@@ -537,16 +538,18 @@ export default function MetalGame({
               })}
             </div>
 
-            <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="primary"
-                size="md"
-                data-testid="metal-submit-btn"
-                onClick={handleCheckOrder}
-                leftIcon={<Check className="w-4 h-4" />}
-              >
-                Nộp bài
-              </Button>
+            <StudentStickyActionBar isStudentView={isStudentView && !showExplanation} className="flex flex-wrap items-center gap-2">
+              {!showExplanation && (
+                <Button
+                  variant="primary"
+                  size="md"
+                  data-testid="metal-submit-btn"
+                  onClick={handleCheckOrder}
+                  leftIcon={<Check className="w-4 h-4" />}
+                >
+                  Nộp bài
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 size="md"
@@ -562,13 +565,7 @@ export default function MetalGame({
             </StudentStickyActionBar>
 
             {orderFeedback?.incomplete && (
-              <div
-                data-testid="metal-feedback"
-                className="p-3.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-sm font-semibold flex items-start gap-2.5"
-              >
-                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <span>{orderFeedback.msg}</span>
-              </div>
+              <FeedbackBanner tone="hint" testId="metal-feedback" title={orderFeedback.msg} />
             )}
           </div>
         ) : (
@@ -579,44 +576,24 @@ export default function MetalGame({
                 const letter = ['A', 'B', 'C', 'D'][i];
                 const isPicked = pickedOpt === i;
                 const isRight = opt.isCorrect;
-                let cls = isPicked
-                  ? 'bg-slate-100 border-[#1B263B] text-[#1B263B] font-bold'
-                  : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B] font-semibold';
-                let badgeCls = isPicked ? 'bg-[#1B263B] text-white' : 'bg-slate-200 text-[#1B263B]';
-                if (choiceSubmitted) {
-                  cls = isRight
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold'
+                const optState = choiceSubmitted
+                  ? isRight
+                    ? 'correct'
                     : isPicked
-                      ? 'bg-red-50 border-red-300 text-red-900 font-bold'
-                      : 'bg-slate-50 border-slate-200 text-slate-500 font-normal';
-                  badgeCls = isRight
-                    ? 'bg-emerald-600 text-white'
-                    : isPicked
-                      ? 'bg-red-600 text-white'
-                      : 'bg-slate-200 text-slate-600';
-                }
+                    ? 'wrong'
+                    : 'muted'
+                  : 'default';
                 return (
-                  <button
+                  <OptionButton
                     key={i}
-                    type="button"
-                    data-testid={`metal-choice-${i}`}
+                    testId={`metal-choice-${i}`}
+                    letter={letter}
+                    label={opt.text}
+                    selected={isPicked}
+                    state={optState}
                     disabled={choiceSubmitted}
                     onClick={() => handlePickOption(i)}
-                    className={`p-4 rounded-2xl border text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
-                  >
-                    <span
-                      className={`w-7 h-7 rounded-xl text-xs font-bold font-mono flex items-center justify-center shrink-0 ${badgeCls}`}
-                    >
-                      {letter}
-                    </span>
-                    <span className="text-sm sm:text-base leading-snug flex-1">{opt.text}</span>
-                    {choiceSubmitted && isRight && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                    )}
-                    {choiceSubmitted && isPicked && !isRight && (
-                      <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                    )}
-                  </button>
+                  />
                 );
               })}
             </div>
@@ -629,6 +606,7 @@ export default function MetalGame({
                   data-testid="metal-submit-btn"
                   onClick={handleSubmitChoice}
                   leftIcon={<Check className="w-4 h-4" />}
+                  className={isStudentView ? 'flex-1 sm:flex-none' : ''}
                 >
                   Nộp bài
                 </Button>
@@ -646,57 +624,42 @@ export default function MetalGame({
             )}
 
             {choiceNotice && (
-              <div
-                data-testid="metal-feedback"
-                className="p-3.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-sm font-semibold flex items-start gap-2.5"
-              >
-                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <span>{choiceNotice}</span>
-              </div>
+              <FeedbackBanner tone="hint" testId="metal-feedback" title={choiceNotice} />
             )}
           </div>
         )}
 
         {/* Giải thích bản chất & Điều hướng */}
         {showExplanation && (
-          <div
-            data-testid="metal-feedback"
-            className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-              explanationIsOk
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                : 'bg-red-50 border-red-200 text-red-900'
-            }`}
-          >
-            <div className="flex items-start gap-2.5 text-sm">
-              {explanationIsOk ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-              ) : (
-                <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-              )}
-              <div className="space-y-1">
-                <div className="font-bold">
-                  {item.mode === 'order' ? (
-                    <span>{orderFeedback?.msg}</span>
-                  ) : isChoiceCorrect ? (
-                    `✓ Đúng — Chính xác!${formatPointsSuffix(15)}`
-                  ) : (
-                    <>✗ Sai — Đáp án đúng: {correctOptionText}</>
-                  )}
-                </div>
-                <div className="text-slate-800">
-                  <b>Giải thích bản chất:</b> {item.coreExplanation}
-                </div>
-              </div>
-            </div>
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="shrink-0"
+          <div className="space-y-3">
+            <FeedbackBanner
+              tone={explanationIsOk ? 'ok' : 'bad'}
+              testId="metal-feedback"
+              title={
+                item.mode === 'order'
+                  ? orderFeedback?.msg
+                  : isChoiceCorrect
+                    ? `✓ Đúng — Chính xác!${formatPointsSuffix(15)}`
+                    : `✗ Sai — Đáp án đúng: ${correctOptionText}`
+              }
             >
-              Câu tiếp theo
-            </Button>
+              <div className="text-[#1B263B]">
+                <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+              </div>
+            </FeedbackBanner>
+            {isStudentView && (
+              <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                  className="w-full sm:w-auto"
+                >
+                  Câu tiếp
+                </Button>
+              </StudentStickyActionBar>
+            )}
           </div>
         )}
 
@@ -710,7 +673,7 @@ export default function MetalGame({
             Câu trước
           </Button>
           <Button
-            variant="primary"
+            variant={showExplanation ? 'primary' : 'secondary'}
             size="md"
             onClick={() => jump((safeIdx + 1) % filteredItems.length)}
             rightIcon={<ArrowRight className="w-4 h-4" />}

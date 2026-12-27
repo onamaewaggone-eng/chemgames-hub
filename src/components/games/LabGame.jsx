@@ -12,6 +12,8 @@ import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
+import ChemText from '../shared/ChemText';
+import { Button, FeedbackBanner } from '../shared/UiKit';
 
 /* ---------- GAME 10: PHÒNG LAB NHẬN BIẾT & THUỐC THỬ (LỚP 9–12) ---------- */
 function TestTubeSVG({ tube, reacted }) {
@@ -326,7 +328,7 @@ export default function LabGame({
             onClick={() => { setSectionTab('classic'); playSound('click', soundEnabled); }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'classic'
-                ? 'bg-[#E84A27] text-white'
+                ? 'bg-[#C93C1B] text-white'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
@@ -370,7 +372,7 @@ export default function LabGame({
             <button
               type="button"
               onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-1.5 rounded-xl cursor-pointer flex items-center gap-1"
+              className="bg-[#C93C1B] text-white text-xs font-bold px-3.5 py-1.5 rounded-xl cursor-pointer flex items-center gap-1"
             >
               Bài tiếp <ArrowRight className="w-4 h-4" />
             </button>
@@ -434,30 +436,31 @@ export default function LabGame({
 
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B]">{lab.prompt}</h3>
+          <h3 className="chem-question-text"><ChemText text={lab.prompt} /></h3>
           {!isStudentView && (
-          <button onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
-            <Eye className="w-3.5 h-3.5" /> Mô phỏng mẫu
-          </button>
+          <Button variant="secondary" size="sm" onClick={showSample} leftIcon={<Eye className="w-3.5 h-3.5" />}>
+            Mô phỏng mẫu
+          </Button>
           )}
         </div>
 
         {/* Bước 1: Chọn lọ thuốc thử */}
         <div className="space-y-2">
-          <div className="text-xs font-extrabold uppercase text-slate-500">Bước 1: Chọn thuốc thử tối ưu</div>
+          <div className="text-[13px] font-bold uppercase text-[#475569]">Bước 1: Chọn thuốc thử tối ưu</div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {lab.reagents.map(r => (
               <button
                 key={r}
+                type="button"
                 onClick={() => { setPickedReagent(r); setResult(null); playSound('click', soundEnabled); }}
-                className={`p-3 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 text-center ${
+                className={`min-h-[44px] p-3 rounded-xl border-2 text-[16px] sm:text-[17px] font-medium transition cursor-pointer flex items-center justify-center gap-1.5 text-center ${
                   pickedReagent === r
-                    ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
                     : 'bg-slate-50 hover:bg-white text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
                 }`}
               >
                 <FlaskConical className="w-4 h-4 shrink-0" />
-                <span>{r}</span>
+                <span><ChemText text={r} /></span>
               </button>
             ))}
           </div>
@@ -465,21 +468,21 @@ export default function LabGame({
 
         {/* Giá ống nghiệm trực quan + Bước 2 ghép hiện tượng */}
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
-          <div className="text-xs font-extrabold uppercase text-slate-500">Bước 2: Ghép hiện tượng đặc trưng cho từng ống nghiệm</div>
+          <div className="text-[13px] font-bold uppercase text-[#475569]">Bước 2: Ghép hiện tượng đặc trưng cho từng ống nghiệm</div>
           <div className={`grid grid-cols-1 ${lab.tubes.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
             {lab.tubes.map((t, i) => (
               <div key={t.substance} className="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col items-center gap-3 shadow-2xs">
-                <div className="text-[11px] font-bold text-slate-400 uppercase">Ống nghiệm #{i + 1}</div>
+                <div className="text-[13px] font-semibold text-[#475569] uppercase">Ống nghiệm #{i + 1}</div>
                 <TestTubeSVG tube={t} reacted={reacted} />
                 <select
                   value={phenomMap[t.substance] || ''}
                   onChange={(e) => { setPhenomMap(p => ({ ...p, [t.substance]: e.target.value })); setResult(null); }}
-                  className={`w-full text-xs font-bold rounded-xl px-3 py-2.5 border-2 outline-none cursor-pointer ${
+                  className={`w-full min-h-[44px] text-[15px] font-medium rounded-xl px-3 py-2.5 border-2 outline-none cursor-pointer ${
                     reacted && phenomMap[t.substance] === t.correctPhenom
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                      ? 'bg-[#ECFDF5] border-[#047857] text-[#047857]'
                       : reacted && phenomMap[t.substance] !== t.correctPhenom
-                      ? 'bg-red-50 border-red-400 text-red-900'
-                      : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-[#E84A27]'
+                      ? 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]'
+                      : 'bg-slate-50 border-slate-200 text-[#1B263B] focus:border-[#1B263B]'
                   }`}
                 >
                   <option value="">-- Chọn hiện tượng quan sát --</option>
@@ -490,30 +493,52 @@ export default function LabGame({
           </div>
         </div>
 
-        <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap gap-2">
-          <button type="button" data-testid="lab-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2">
-            <Check className="w-4 h-4" /> Nhỏ thuốc thử &amp; Kiểm tra
-          </button>
-          <button type="button" onClick={() => { setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null); }} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+        <StudentStickyActionBar isStudentView={isStudentView && !result?.ok} className="flex flex-wrap gap-2">
+          <Button
+            variant={result?.ok ? 'secondary' : 'primary'}
+            size="md"
+            data-testid="lab-check-btn"
+            onClick={handleCheck}
+            leftIcon={<Check className="w-4 h-4" />}
+            className={isStudentView ? 'flex-1 sm:flex-none' : ''}
+          >
+            Nhỏ thuốc thử &amp; Kiểm tra
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            onClick={() => { setPickedReagent(''); setPhenomMap({}); setReacted(false); setResult(null); }}
+          >
             Rửa ống nghiệm
-          </button>
+          </Button>
         </StudentStickyActionBar>
 
         {result && (
-          <div data-testid="lab-feedback" className={`rounded-2xl p-4 border text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${result.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`}>
-            <div className="space-y-1">
-              <div className="font-bold">{result.msg}</div>
-              {result.ok && <div className="text-xs"><b>Giải thích bản chất:</b> {lab.coreExplanation}</div>}
-            </div>
+          <div className="space-y-3">
+            <FeedbackBanner
+              tone={result.ok ? 'ok' : 'bad'}
+              testId="lab-feedback"
+              title={result.ok ? `✓ Đúng — ${result.msg}` : `✗ Sai — ${result.msg}`}
+            >
+              {result.ok && (
+                <div className="text-[#1B263B]">
+                  <b>Giải thích bản chất:</b> <ChemText text={lab.coreExplanation} />
+                </div>
+              )}
+            </FeedbackBanner>
             {filteredItems.length > 1 && (
-              <button
-                type="button"
-                data-testid="lab-next-btn"
-                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5"
-              >
-                Câu tiếp <ArrowRight className="w-4 h-4" />
-              </button>
+              <StudentStickyActionBar isStudentView={isStudentView && Boolean(result?.ok)} className="flex justify-end">
+                <Button
+                  variant={result.ok ? 'primary' : 'secondary'}
+                  size="md"
+                  data-testid="lab-next-btn"
+                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                  className={isStudentView ? 'w-full sm:w-auto' : ''}
+                >
+                  Câu tiếp
+                </Button>
+              </StudentStickyActionBar>
             )}
           </div>
         )}

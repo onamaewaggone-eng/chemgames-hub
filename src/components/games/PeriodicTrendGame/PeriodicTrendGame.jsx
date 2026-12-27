@@ -11,6 +11,8 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum'
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix } from '../../../config/features';
+import ChemText from '../../shared/ChemText';
+import { Button, FeedbackBanner } from '../../shared/UiKit';
 import {
   PERIODIC_DATA_36,
   getPeriodicElement,
@@ -30,7 +32,7 @@ const DIFFICULTY_META = {
   1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   2: { label: 'Mức 2 · Thông hiểu', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   3: { label: 'Mức 3 · Vận dụng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  4: { label: 'Mức 4 · Bắc cầu (chéo)', cls: 'bg-orange-50 text-[#E84A27] border-orange-200' },
+  4: { label: 'Mức 4 · Bắc cầu (chéo)', cls: 'bg-orange-50 text-[#C93C1B] border-orange-200' },
   5: { label: 'Mức 5 · Tổng hợp nâng cao', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
@@ -517,7 +519,7 @@ export default function PeriodicTrendGame({
           data-testid="periodic-tab-practice"
           onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
           className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition ${
-            sectionTab === 'practice' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            sectionTab === 'practice' ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" /> 4. Bài tập Quy luật BTH ({items.length})
@@ -556,7 +558,7 @@ export default function PeriodicTrendGame({
           <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-extrabold uppercase tracking-wider text-[#E84A27]">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#C93C1B]">
                   Chặng 1 · Lý thuyết &amp; Minh họa trực quan · Chương 2: Bảng tuần hoàn
                 </div>
                 <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
@@ -638,7 +640,7 @@ export default function PeriodicTrendGame({
                     key={pr.label}
                     type="button"
                     onClick={() => applySandboxPreset(pr.els, pr.prop, pr.dir)}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-[13px] font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 cursor-pointer"
                   >
                     {pr.label}
                   </button>
@@ -666,11 +668,11 @@ export default function PeriodicTrendGame({
                           : 'bg-[#1B263B] text-white border-[#1B263B] cursor-pointer'
                         : locked
                           ? 'bg-slate-100 text-slate-400 border-slate-200 opacity-50 cursor-not-allowed'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-[#E84A27] cursor-pointer'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-[#C93C1B] cursor-pointer'
                     }`}
                   >
-                    {el.symbol} <span className="text-[10px] opacity-70">{el.Z}</span>
-                    {!eligible && <span className="ml-0.5 text-[9px] opacity-75">✕</span>}
+                    {el.symbol} <span className="text-[13px] opacity-70">{el.Z}</span>
+                    {!eligible && <span className="ml-0.5 text-[13px] opacity-75">✕</span>}
                   </button>
                 );
               })}
@@ -693,7 +695,7 @@ export default function PeriodicTrendGame({
                       setSbResult(null);
                       playSound('click', soundEnabled);
                     }}
-                    className="px-3 py-1 rounded-lg bg-[#E84A27] text-white text-xs font-extrabold cursor-pointer shrink-0"
+                    className="px-3 py-1 rounded-lg bg-[#C93C1B] text-white text-xs font-extrabold cursor-pointer shrink-0"
                   >
                     Bỏ {sbIneligible.join(', ')}
                   </button>
@@ -716,7 +718,7 @@ export default function PeriodicTrendGame({
                     type="button"
                     onClick={() => { setSbProperty(c.id); setSbOrderPicked([]); setSbResult(null); }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ${
-                      sbProperty === c.id ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 text-slate-700 border-slate-200'
+                      sbProperty === c.id ? 'bg-[#C93C1B] text-white border-[#C93C1B]' : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >
                     {c.label}
@@ -781,7 +783,7 @@ export default function PeriodicTrendGame({
                           placed
                             ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-50'
                             : sbSelectedCard === sym
-                              ? 'bg-orange-50 border-[#E84A27] text-[#1B263B]'
+                              ? 'bg-orange-50 border-[#C93C1B] text-[#1B263B]'
                               : 'bg-white border-slate-300 text-[#1B263B]'
                         }`}
                       >
@@ -799,13 +801,13 @@ export default function PeriodicTrendGame({
               <div className="overflow-x-auto pb-1">
                 <div className="min-w-[680px] bg-[#F4F6F9] border border-slate-200 rounded-2xl p-2.5 space-y-1.5">
                   <div className="grid grid-cols-9 gap-1">
-                    <div className="px-1.5 py-1 rounded bg-[#1B263B] text-white text-[10px] font-extrabold text-center">CK \ N</div>
+                    <div className="px-1.5 py-1 rounded bg-[#1B263B] text-white text-[13px] font-extrabold text-center">CK \ N</div>
                     {[...GRID_GROUPS, 'VIIIA'].map((g) => (
-                      <div key={g} className="px-1.5 py-1 rounded bg-[#1B263B] text-white text-[10px] font-extrabold text-center">{g}</div>
+                      <div key={g} className="px-1.5 py-1 rounded bg-[#1B263B] text-white text-[13px] font-extrabold text-center">{g}</div>
                     ))}
                     {GRID_PERIODS.map((per) => (
                       <React.Fragment key={per}>
-                        <div className="px-1.5 py-1.5 rounded bg-slate-200 text-[#1B263B] text-[10px] font-black flex items-center justify-center">CK {per}</div>
+                        <div className="px-1.5 py-1.5 rounded bg-slate-200 text-[#1B263B] text-[13px] font-black flex items-center justify-center">CK {per}</div>
                         {[...GRID_GROUPS, 'VIIIA'].map((grp) => {
                           const symHere = sbElements.find((sym) => {
                             const el = getPeriodicElement(sym);
@@ -825,12 +827,12 @@ export default function PeriodicTrendGame({
                                   : elHere
                                     ? 'bg-white border-2 border-[#1B263B]'
                                     : sbSelectedCard
-                                      ? 'bg-orange-50/60 border-dashed border-[#E84A27] cursor-pointer'
+                                      ? 'bg-orange-50/60 border-dashed border-[#C93C1B] cursor-pointer'
                                       : 'bg-white/70 border-slate-200'
                               }`}
                             >
                               {elHere ? (
-                                <div className="text-[10px] leading-tight">
+                                <div className="text-[13px] leading-tight">
                                   <div className="font-black text-[#1B263B]">{elHere.symbol} <span className="font-normal text-slate-500">{elHere.Z}</span></div>
                                   {sbResult && sbXray.electronegativity && (
                                     <div className="text-indigo-700 font-bold">χ={elHere.electronegativity ?? '—'}</div>
@@ -840,7 +842,7 @@ export default function PeriodicTrendGame({
                                   )}
                                 </div>
                               ) : (
-                                <div className="text-[9px] text-slate-300 text-center font-bold">{invalidEmpty ? '' : `${per}${grp}`}</div>
+                                <div className="text-[13px] text-slate-300 text-center font-bold">{invalidEmpty ? '' : `${per}${grp}`}</div>
                               )}
                             </button>
                           );
@@ -850,7 +852,7 @@ export default function PeriodicTrendGame({
                   </div>
                   {sbElements.some((s) => getPeriodicElement(s)?.group?.endsWith('B')) && (
                     <div className="pt-1.5 border-t border-slate-200 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-extrabold text-slate-600">Chuyển tiếp CK 4 (Nhóm B):</span>
+                      <span className="text-[13px] font-extrabold text-slate-600">Chuyển tiếp CK 4 (Nhóm B):</span>
                       {['IIIB', 'IVB', 'VB', 'VIB', 'VIIB', 'VIIIB', 'IB', 'IIB'].map((bg) => {
                         const elsHere = sbElements.filter((s) => {
                           const el = getPeriodicElement(s);
@@ -861,7 +863,7 @@ export default function PeriodicTrendGame({
                             key={bg}
                             type="button"
                             onClick={() => { if (sbSelectedCard) tryPlaceSbElement(sbSelectedCard, 4, bg); }}
-                            className="px-2 py-1 rounded border border-slate-300 bg-white text-[10px] font-bold text-[#1B263B] cursor-pointer"
+                            className="px-2 py-1 rounded border border-slate-300 bg-white text-[13px] font-bold text-[#1B263B] cursor-pointer"
                           >
                             {bg}{elsHere.length ? `: ${elsHere.join(', ')}` : ''}
                           </button>
@@ -892,7 +894,7 @@ export default function PeriodicTrendGame({
                         {sym}
                       </button>
                       {i < sbOrderPicked.length - 1 && (
-                        <span className="font-black text-[#E84A27]">{sbDirection === 'asc' ? '<' : '>'}</span>
+                        <span className="font-black text-[#C93C1B]">{sbDirection === 'asc' ? '<' : '>'}</span>
                       )}
                     </React.Fragment>
                   ))
@@ -914,7 +916,7 @@ export default function PeriodicTrendGame({
                           ? 'bg-red-50 text-red-400 border-red-200 cursor-not-allowed line-through'
                           : used
                             ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                            : 'bg-white border-slate-300 hover:border-[#E84A27] text-[#1B263B] cursor-pointer'
+                            : 'bg-white border-slate-300 hover:border-[#C93C1B] text-[#1B263B] cursor-pointer'
                       }`}
                     >
                       {sym}{!eligible ? ' (Không xét)' : ''}
@@ -928,7 +930,7 @@ export default function PeriodicTrendGame({
                   data-testid="periodic-sandbox-submit-btn"
                   disabled={sbComparableElements.length < 2}
                   onClick={handleSubmitSandboxOrder}
-                  className="bg-[#E84A27] disabled:opacity-45 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                  className="bg-[#C93C1B] disabled:opacity-45 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
                 >
                   <Check className="w-4 h-4" /> Nộp bài &amp; Soi X-Ray
                 </button>
@@ -1020,10 +1022,10 @@ export default function PeriodicTrendGame({
           className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition"
         >
           <span className="flex items-center gap-2 text-xs font-extrabold text-[#1B263B]">
-            <BookOpen className="w-4 h-4 text-[#E84A27] shrink-0" />
+            <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
             <span>Lý thuyết Chương 2: Quy tắc Nhóm B · Bán kính ion đẳng e · Ngoại lệ Acid HF–HI vs HClO₄–HIO₄</span>
           </span>
-          <span className="text-[11px] font-extrabold text-[#E84A27]">
+          <span className="text-[13px] font-extrabold text-[#C93C1B]">
             {showCh2Theory ? '▴ Thu gọn' : '▾ Xem lý thuyết'}
           </span>
         </button>
@@ -1056,13 +1058,13 @@ export default function PeriodicTrendGame({
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[#1B263B]">
           <span className="flex items-center gap-1.5 uppercase tracking-wider">
-            <Filter className="w-3.5 h-3.5 text-[#E84A27]" /> Lọc theo dạng quy luật tuần hoàn
+            <Filter className="w-3.5 h-3.5 text-[#C93C1B]" /> Lọc theo dạng quy luật tuần hoàn
           </span>
           {topicFilter !== 'all' && (
             <button
               type="button"
               onClick={() => setTopicFilter('all')}
-              className="text-[11px] font-bold text-[#E84A27] hover:underline cursor-pointer"
+              className="text-[13px] font-bold text-[#C93C1B] hover:underline cursor-pointer"
             >
               Xem tất cả ({items.length})
             </button>
@@ -1089,7 +1091,7 @@ export default function PeriodicTrendGame({
           })}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>
+          <span className="text-[13px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>
           {DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0).map((b) => (
             <button
               key={b.id}
@@ -1097,7 +1099,7 @@ export default function PeriodicTrendGame({
               onClick={() => { setDiffBucket(b.id); setIdx(0); playSound('click', soundEnabled); }}
               className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                 diffBucket === b.id
-                  ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                  ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -1117,7 +1119,7 @@ export default function PeriodicTrendGame({
             <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">{item.topicName}</span>
             <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>{diffMeta.label}</span>
           </div>
-          <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
+          <span className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#C93C1B] border border-orange-200 text-xs font-extrabold">
             {item.direction === 'asc' ? 'Chiều: Tăng dần (<)' : 'Chiều: Giảm dần (>)'}
           </span>
         </div>
@@ -1127,14 +1129,14 @@ export default function PeriodicTrendGame({
           {submitted && (
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">{item.title}</div>
           )}
-          <h3 className="text-base sm:text-xl font-extrabold text-[#1B263B] leading-snug">{item.question}</h3>
+          <h3 className="chem-question-text"><ChemText text={item.question} /></h3>
         </div>
 
         {/* PHA 1: THẺ NGUYÊN TỐ + LƯỚI BẢNG TUẦN HOÀN TƯƠNG TÁC */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs sm:text-sm font-extrabold text-[#1B263B] flex items-center gap-1.5">
-              <span className="w-6 h-6 rounded-full bg-[#E84A27] text-white text-xs font-black inline-flex items-center justify-center">1</span>
+              <span className="w-6 h-6 rounded-full bg-[#C93C1B] text-white text-xs font-black inline-flex items-center justify-center">1</span>
               <span>Pha 1: Kéo thả hoặc bấm chọn thẻ nguyên tố rồi bấm vào đúng ô Chu kỳ × Nhóm</span>
             </div>
             {!allPlaced && (
@@ -1177,20 +1179,20 @@ export default function PeriodicTrendGame({
                       isPlaced
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-55 cursor-default'
                         : isSel
-                        ? 'bg-orange-50 border-[#E84A27] text-[#1B263B] shadow-sm scale-[1.02]'
+                        ? 'bg-orange-50 border-[#C93C1B] text-[#1B263B] shadow-sm scale-[1.02]'
                         : 'bg-white border-slate-300 hover:border-[#1B263B] text-[#1B263B] shadow-2xs'
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-lg font-black">{el.symbol}</span>
-                      <span className="text-[11px] font-bold text-slate-500">Z = {el.Z}</span>
+                      <span className="text-[13px] font-bold text-slate-500">Z = {el.Z}</span>
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-600">{el.name}</div>
+                    <div className="text-[13px] font-semibold text-slate-600">{el.name}</div>
                     {showConfig && (
-                      <div className="text-[11px] font-extrabold text-indigo-700 mt-0.5">{el.electronConfig}</div>
+                      <div className="text-[13px] font-extrabold text-indigo-700 mt-0.5">{el.electronConfig}</div>
                     )}
                     {item.displayMode === 'oxide_hydroxide' && (
-                      <div className="text-[10px] font-bold text-[#E84A27] mt-0.5">
+                      <div className="text-[13px] font-bold text-[#C93C1B] mt-0.5">
                         {el.highestOxide} · {el.hydroxide}
                       </div>
                     )}
@@ -1210,7 +1212,7 @@ export default function PeriodicTrendGame({
           {submitted && (
             <div className="bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2">
               <div className="text-xs font-extrabold text-indigo-950 uppercase flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#E84A27]" /> Soi thông số đa chiều (Multi-Metric X-Ray) — Tích chọn nhiều đại lượng để đối chiếu ngay trên ô nguyên tố:
+                <Sparkles className="w-4 h-4 text-[#C93C1B]" /> Soi thông số đa chiều (Multi-Metric X-Ray) — Tích chọn nhiều đại lượng để đối chiếu ngay trên ô nguyên tố:
               </div>
               <div className="flex flex-wrap gap-2">
                 {XRAY_METRICS.map((m) => (
@@ -1239,14 +1241,14 @@ export default function PeriodicTrendGame({
           <div className="w-full max-w-full overflow-x-auto pb-1">
             <div className="min-w-[560px] bg-[#F4F6F9] border border-slate-200 rounded-2xl p-2.5 sm:p-3 space-y-2">
               {allPlaced && (
-                <div className="flex items-center justify-between text-[11px] font-bold text-indigo-700 bg-indigo-50/90 border border-indigo-200/70 rounded-xl px-3 py-1.5">
+                <div className="flex items-center justify-between text-[13px] font-bold text-indigo-700 bg-indigo-50/90 border border-indigo-200/70 rounded-xl px-3 py-1.5">
                   <span>→ Cùng chu kỳ (trái → phải): Z⁺ tăng, R giảm, χ tăng, tính phi kim &amp; acid tăng</span>
                   <span>↓ Cùng nhóm A (trên → dưới): Lớp e tăng, R tăng, χ giảm, tính kim loại &amp; base tăng</span>
                 </div>
               )}
 
               <div className="grid grid-cols-8 gap-1.5 items-stretch">
-                <div className="px-2 py-1.5 rounded-lg bg-[#1B263B] text-white text-[11px] font-extrabold flex items-center justify-center">
+                <div className="px-2 py-1.5 rounded-lg bg-[#1B263B] text-white text-[13px] font-extrabold flex items-center justify-center">
                   CK \ Nhóm
                 </div>
                 {GRID_GROUPS.map((grp) => (
@@ -1296,7 +1298,7 @@ export default function PeriodicTrendGame({
                               : placedEl
                               ? 'bg-white border-2 border-[#1B263B] shadow-xs'
                               : selectedCard
-                              ? 'bg-orange-50/50 border-2 border-dashed border-[#E84A27]/60 hover:bg-orange-100/60 cursor-pointer'
+                              ? 'bg-orange-50/50 border-2 border-dashed border-[#C93C1B]/60 hover:bg-orange-100/60 cursor-pointer'
                               : 'bg-white/70 border-slate-200'
                           }`}
                         >
@@ -1304,24 +1306,24 @@ export default function PeriodicTrendGame({
                             <div className="space-y-1">
                               <div className="flex items-center justify-between gap-1">
                                 <span className="text-sm font-black text-[#1B263B]">{placedEl.symbol}</span>
-                                <span className="text-[10px] font-bold text-slate-500">Z={placedEl.Z}</span>
+                                <span className="text-[13px] font-bold text-slate-500">Z={placedEl.Z}</span>
                               </div>
 
                               {!submitted && item.displayMode === 'oxide_hydroxide' && (
-                                <div className="text-[10px] font-bold text-[#E84A27] leading-tight">
+                                <div className="text-[13px] font-bold text-[#C93C1B] leading-tight">
                                   {placedEl.highestOxide} · {placedEl.hydroxide}
                                 </div>
                               )}
 
                               {submitted && xrayFlags.electronegativity && (
                                 <div className="space-y-0.5">
-                                  <div className="text-[10px] font-extrabold text-indigo-700">
+                                  <div className="text-[13px] font-extrabold text-indigo-700">
                                     χ = {placedEl.electronegativity ?? '—'}
                                   </div>
                                   {placedEl.electronegativity && (
                                     <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                                       <div
-                                        className="h-full bg-[#E84A27] rounded-full"
+                                        className="h-full bg-[#C93C1B] rounded-full"
                                         style={{ width: `${Math.min(100, (placedEl.electronegativity / 4) * 100)}%` }}
                                       />
                                     </div>
@@ -1339,7 +1341,7 @@ export default function PeriodicTrendGame({
                                     }}
                                     title={`Bán kính ${placedEl.atomicRadius} pm`}
                                   />
-                                  <span className="text-[10px] font-extrabold text-sky-800">
+                                  <span className="text-[13px] font-extrabold text-sky-800">
                                     {placedEl.atomicRadius} pm
                                   </span>
                                 </div>
@@ -1354,12 +1356,12 @@ export default function PeriodicTrendGame({
                               {submitted && xrayFlags.acidBase && (
                                 <div className="text-[9.5px] font-bold text-amber-800 leading-tight">
                                   {placedEl.highestOxide} / {placedEl.hydroxide}
-                                  <div className="text-[9px] text-slate-600">{placedEl.acidBaseStrength}</div>
+                                  <div className="text-[13px] text-slate-600">{placedEl.acidBaseStrength}</div>
                                 </div>
                               )}
                             </div>
                           ) : (
-                            <div className="h-full flex items-center justify-center text-[10px] font-bold text-slate-300 select-none">
+                            <div className="h-full flex items-center justify-center text-[13px] font-bold text-slate-300 select-none">
                               {isDisabledEmpty ? '' : bgEl ? `${per}${grp}` : ''}
                             </div>
                           )}
@@ -1404,7 +1406,7 @@ export default function PeriodicTrendGame({
                       {label}
                     </button>
                     {i < orderPicked.length - 1 && (
-                      <span className="text-base font-black text-[#E84A27]">{compareSign}</span>
+                      <span className="text-base font-black text-[#C93C1B]">{compareSign}</span>
                     )}
                   </React.Fragment>
                 );
@@ -1436,7 +1438,7 @@ export default function PeriodicTrendGame({
                   className={`px-4 py-2.5 rounded-xl border-2 font-extrabold text-sm transition cursor-pointer ${
                     used
                       ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-50 cursor-not-allowed'
-                      : 'bg-white border-slate-300 hover:border-[#E84A27] text-[#1B263B] shadow-2xs'
+                      : 'bg-white border-slate-300 hover:border-[#C93C1B] text-[#1B263B] shadow-2xs'
                   }`}
                 >
                   {sym}
@@ -1450,76 +1452,66 @@ export default function PeriodicTrendGame({
             })}
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              data-testid="pt-submit-btn"
-              onClick={handleSubmitOrder}
-              className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 shadow-xs"
-            >
-              <Check className="w-4 h-4" /> Nộp bài
-            </button>
-            <button
-              type="button"
+          <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2">
+            {!submitted && (
+              <Button
+                variant="primary"
+                size="md"
+                data-testid="pt-submit-btn"
+                onClick={handleSubmitOrder}
+                leftIcon={<Check className="w-4 h-4" />}
+                className={isStudentView ? 'flex-1 sm:flex-none' : ''}
+              >
+                Nộp bài
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => { setOrderPicked([]); setOrderNotice(null); setSubmitted(false); setSubmitOk(false); setTrendMisconception(null); playSound('click', soundEnabled); }}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+              leftIcon={<RotateCcw className="w-4 h-4" />}
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Chọn lại thứ tự
-            </button>
+              Chọn lại thứ tự
+            </Button>
           </StudentStickyActionBar>
 
           {orderNotice && (
-            <div
-              data-testid="pt-order-notice"
-              className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold flex items-start gap-2"
-            >
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <span>{orderNotice}</span>
-            </div>
+            <FeedbackBanner tone="hint" testId="pt-order-notice" title={orderNotice} />
           )}
         </div>
 
         {/* Kết quả & Tư duy nhân quả gốc rễ */}
         {submitted && (
-          <div
-            data-testid="pt-feedback"
-            className={`rounded-2xl p-4 border space-y-2 ${
-              submitOk
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                : 'bg-red-50 border-red-200 text-red-900'
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-extrabold text-sm flex items-center gap-1.5">
-                {submitOk ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                ) : (
-                  <XCircle className="w-4 h-4 text-red-600 shrink-0" />
-                )}
-                <span>
-                  {submitOk
-                    ? `✓ Đúng — Chính xác tuyệt đối!${formatPointsSuffix(25)} — Đáp án: ${item.answer.join(` ${compareSign} `)}`
-                    : `✗ Sai — Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5"
-              >
-                Thử thách tiếp <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="text-xs sm:text-sm leading-relaxed">
+          <div className="space-y-3">
+            <FeedbackBanner
+              tone={submitOk ? 'ok' : 'bad'}
+              testId="pt-feedback"
+              title={
+                submitOk
+                  ? `✓ Đúng — Chính xác tuyệt đối!${formatPointsSuffix(25)} — Đáp án: ${item.answer.join(` ${compareSign} `)}`
+                  : `✗ Sai — Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`
+              }
+            >
               {!submitOk && trendMisconception && (
-                <div className="mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-bold">
-                  {trendMisconception.msg}
+                <div className="mb-2 p-2.5 rounded-xl bg-[#FFFBEB] border border-amber-200 text-[#92400E] font-medium">
+                  <ChemText text={trendMisconception.msg} />
                 </div>
               )}
-              <div className="bg-white/85 border border-slate-200 rounded-xl p-3 text-slate-800">
-                <b>Tư duy nhân quả gốc rễ:</b> {item.coreExplanation}
+              <div className="bg-white/90 border border-slate-200 rounded-xl p-3 text-[#1B263B]">
+                <b>Tư duy nhân quả gốc rễ:</b> <ChemText text={item.coreExplanation} />
               </div>
-            </div>
+            </FeedbackBanner>
+            <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className={isStudentView ? 'w-full sm:w-auto' : ''}
+              >
+                Câu tiếp
+              </Button>
+            </StudentStickyActionBar>
           </div>
         )}
 
@@ -1534,7 +1526,7 @@ export default function PeriodicTrendGame({
           <button
             type="button"
             onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-            className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 transition"
+            className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 transition"
           >
             Câu tiếp <ArrowRight className="w-4 h-4" />
           </button>

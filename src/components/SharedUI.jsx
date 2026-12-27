@@ -14,6 +14,7 @@ import { resolveItem3DModel } from '../utils/chem3dMapper';
 import { extractStepByStepReveal } from '../utils/chem3dEngine';
 import { useReportActiveQuestionId, useTeacherSessionInfo, useIsStudentView } from '../utils/worksheetContext';
 import { FEATURES } from '../config/features';
+import ChemText from './shared/ChemText';
 import { StudentMinimalTopLine, formatShortChapterLabel } from './shared/StudentMinimalUI';
 
 const SUB_SUP_SEARCH_MAP = {
@@ -66,20 +67,20 @@ export function SearchableQuestionSelect({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [open]);
 
-  const entries = useMemo(
-    () =>
-      (items || []).map((it, i) => {
-        const badge = getQuestionTypeBadge(it);
-        const title = getLabel
-          ? getLabel(it, i)
-          : `${badge ? `${badge} ` : ''}#${i + 1}${it?.grade ? ` [L${it.grade}]` : ''} ${it?.title || it?.tag || it?.prompt || it?.question || ''}`;
-        const haystack = normalizeChemSearchText(
-          `${i + 1} #${i + 1} ${badge} ${it?.title || ''} ${it?.tag || ''} ${it?.formula || ''} ${it?.question || ''} ${it?.prompt || ''}`,
-        );
-        return { it, i, title, badge, haystack };
-      }),
-    [items, getLabel],
-  );
+  const entries = useMemo(() => {
+    const uniqueGrades = new Set((items || []).map((it) => it?.grade).filter(Boolean));
+    const showGradeTag = uniqueGrades.size > 1;
+    return (items || []).map((it, i) => {
+      const badge = getQuestionTypeBadge(it);
+      const title = getLabel
+        ? getLabel(it, i)
+        : `${badge ? `${badge} ` : ''}#${i + 1}${showGradeTag && it?.grade ? ` [L${it.grade}]` : ''} ${it?.title || it?.tag || it?.prompt || it?.question || ''}`;
+      const haystack = normalizeChemSearchText(
+        `${i + 1} #${i + 1} ${badge} ${it?.title || ''} ${it?.tag || ''} ${it?.formula || ''} ${it?.question || ''} ${it?.prompt || ''}`,
+      );
+      return { it, i, title, badge, haystack };
+    });
+  }, [items, getLabel]);
 
   const filtered = useMemo(() => {
     const q = normalizeChemSearchText(query);
@@ -95,7 +96,7 @@ export function SearchableQuestionSelect({
         type="button"
         data-testid="searchable-question-select-trigger"
         onClick={() => setOpen((v) => !v)}
-        className="w-full sm:w-auto sm:min-w-[260px] lg:min-w-[380px] max-w-full bg-white border border-amber-300 hover:border-[#E84A27] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
+        className="w-full sm:w-auto sm:min-w-[260px] lg:min-w-[380px] max-w-full bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
         <span className="truncate">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -146,7 +147,7 @@ export function SearchableQuestionSelect({
                     }}
                     className={`w-full text-left py-2.5 px-3 text-sm transition cursor-pointer flex items-start gap-2 ${
                       active
-                        ? 'bg-orange-50 text-[#E84A27] font-bold'
+                        ? 'bg-orange-50 text-[#C93C1B] font-bold'
                         : 'text-[#1B263B] hover:bg-slate-50 font-medium'
                     }`}
                   >
@@ -256,7 +257,7 @@ export function RoomCodeGeneratorPanel({
               value={studentNameInput}
               onChange={(e) => onStudentNameChange(e.target.value)}
               placeholder="Tên lớp / Mã HS khi xuất CSV..."
-              className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 placeholder-slate-500 outline-none focus:border-[#E84A27] w-48"
+              className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 placeholder-slate-500 outline-none focus:border-[#C93C1B] w-48"
             />
           </div>
         )}
@@ -359,7 +360,7 @@ export function RoomCodeGeneratorPanel({
             type="button"
             data-testid="copy-room-code-btn"
             onClick={() => handleCopyText(roomCode, 'code')}
-            className="px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold flex items-center gap-1.5 cursor-pointer"
           >
             {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
@@ -602,20 +603,20 @@ export function TeacherPanel({
           </div>
 
           {activeRevealStep === 1 && (
-            <div data-testid="reveal-step-1-content" className="space-y-2">
-              <div className="bg-white/10 rounded-xl p-3 text-slate-100 leading-relaxed font-semibold">
+            <div data-testid="reveal-step-1-content" className="space-y-3">
+              <div className="bg-white/10 rounded-xl p-4 text-slate-100 chem-presentation-question">
                 <span className="text-amber-300 font-bold">Trọng tâm câu hỏi: </span>
-                {revealContent.step1Prompt}
+                <ChemText text={revealContent.step1Prompt} />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-200">
                 <span>Đang ẩn gợi ý và đáp án để học sinh tự suy nghĩ trước.</span>
                 {matched3DModel && (
                   <button
                     type="button"
                     onClick={handleOpen3DForQuestion}
-                    className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1B263B] font-bold cursor-pointer inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1B263B] text-sm font-bold cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    <Box className="w-3.5 h-3.5" />
+                    <Box className="w-4 h-4" />
                     <span>Mở mô hình 3D ngay</span>
                   </button>
                 )}
@@ -624,18 +625,18 @@ export function TeacherPanel({
           )}
 
           {activeRevealStep === 2 && (
-            <div data-testid="reveal-step-2-content" className="space-y-2">
+            <div data-testid="reveal-step-2-content" className="space-y-3 text-lg">
               {revealContent.step2Equation && (
-                <div className="bg-slate-800 border border-slate-600 rounded-xl p-2.5 font-mono font-bold text-amber-300">
-                  Phương trình / Hệ cân bằng: {revealContent.step2Equation}
+                <div className="bg-slate-800 border border-slate-600 rounded-xl p-3 font-bold text-amber-300 text-xl">
+                  Phương trình / Hệ cân bằng: <ChemText text={revealContent.step2Equation} />
                 </div>
               )}
-              <div className="bg-white/10 rounded-xl p-3 space-y-1.5">
+              <div className="bg-white/10 rounded-xl p-4 space-y-2">
                 <div className="font-bold text-amber-300">Hướng dẫn phân tích &amp; Bảo toàn từng bước:</div>
                 {revealContent.step2Hints.length > 0 ? (
-                  <ol className="list-decimal list-inside space-y-1 text-slate-100 leading-relaxed">
+                  <ol className="list-decimal list-inside space-y-1.5 text-slate-100 leading-relaxed">
                     {revealContent.step2Hints.map((h, idx) => (
-                      <li key={idx}>{h}</li>
+                      <li key={idx}><ChemText text={h} /></li>
                     ))}
                   </ol>
                 ) : (
@@ -646,24 +647,24 @@ export function TeacherPanel({
           )}
 
           {activeRevealStep === 3 && (
-            <div data-testid="reveal-step-3-content" className="space-y-2">
-              <div className="bg-emerald-500/20 border border-emerald-400 rounded-xl p-3">
-                <div className="text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+            <div data-testid="reveal-step-3-content" className="space-y-3">
+              <div className="bg-emerald-500/20 border border-emerald-400 rounded-xl p-4">
+                <div className="text-sm font-bold text-emerald-300 inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
                   <span>Đáp án chuẩn xác</span>
                 </div>
-                <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                  {revealContent.step3Answer}
+                <div className="chem-presentation-answer text-white mt-1">
+                  <ChemText text={revealContent.step3Answer} />
                 </div>
               </div>
               {revealContent.step3Core && (
-                <div className="bg-white/10 rounded-xl p-3 text-slate-100 leading-relaxed">
+                <div className="bg-white/10 rounded-xl p-4 text-slate-100 text-lg leading-relaxed max-w-[75ch]">
                   <b className="text-amber-300">Giải thích bản chất: </b>
-                  {revealContent.step3Core}
+                  <ChemText text={revealContent.step3Core} />
                 </div>
               )}
-              <div className="text-xs text-slate-300 font-semibold inline-flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <div className="text-sm text-slate-200 font-semibold inline-flex items-center gap-1.5">
+                <Info className="w-4 h-4 text-amber-300 shrink-0" />
                 <span>{revealContent.knttStandardNote}</span>
               </div>
             </div>
@@ -832,7 +833,7 @@ export function TeacherPanel({
                       onClick={() => {
                         downloadScoreCsv(classLeaderboard.entries, 'chemgames-bxh-ca-lop.csv');
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Xuất CSV cả lớp</span>
@@ -847,7 +848,7 @@ export function TeacherPanel({
                 value={leaderboardPaste}
                 onChange={(e) => setLeaderboardPaste(e.target.value)}
                 placeholder="Dán các dòng tin nhắn chứa mã điểm (VD: Minh Anh 10A1 | SCORE-K10-9.5-1420-19-20-60S-X4-...) vào đây..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-mono text-xs text-slate-800 placeholder-slate-500"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#C93C1B] outline-none font-mono text-xs text-slate-800 placeholder-slate-500"
               />
 
               {classLeaderboard.top3.length > 0 && (
@@ -919,7 +920,7 @@ export function EmptyFilterState({ onReset }) {
       <button
         type="button"
         onClick={onReset}
-        className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer transition"
+        className="bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer transition"
       >
         Hiển thị tất cả Lớp &amp; Chương
       </button>

@@ -6,6 +6,8 @@ import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import ChemText from '../shared/ChemText';
+import { Button, OptionButton, FeedbackBanner } from '../shared/UiKit';
 import { FEATURES, formatPointsSuffix } from '../../config/features';
 
 /**
@@ -134,7 +136,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         timer={timer} score={localScore} streak={globalStreak}
         selector={
           filteredItems.length > 0 && (
-            <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
+            <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#C93C1B] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
               Câu tiếp <ArrowRight className="w-4 h-4" />
             </button>
           )
@@ -166,60 +168,51 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         </div>
         )}
 
-        <h3 className="text-lg sm:text-xl font-extrabold text-[#1B263B] leading-snug">{item.q}</h3>
+        <h3 className="chem-question-text"><ChemText text={item.q} /></h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {shuffledOptions.map((opt, i) => {
             const letter = ['A', 'B', 'C', 'D'][i];
             const isPicked = picked === i;
             const isRight = opt.isCorrect;
-            let cls = isPicked
-              ? 'bg-[#1B263B] border-[#1B263B] text-white'
-              : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-            if (submitted) {
-              cls = isRight
-                ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+            const optState = submitted
+              ? isRight
+                ? 'correct'
                 : isPicked
-                ? 'bg-red-50 border-red-400 text-red-900'
-                : 'bg-slate-50 border-slate-200 text-slate-500';
-            }
+                ? 'wrong'
+                : 'muted'
+              : 'default';
             return (
-              <button
+              <OptionButton
                 key={i}
-                type="button"
-                data-testid={`drill-choice-${i}`}
+                testId={`drill-choice-${i}`}
+                letter={letter}
+                label={opt.text}
+                selected={isPicked}
+                state={optState}
                 disabled={submitted}
                 onClick={() => handlePick(i)}
-                className={`p-4 rounded-2xl border-2 font-bold text-left transition flex items-start gap-3 cursor-pointer ${cls}`}
-              >
-                <span className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
-                  submitted && isRight
-                    ? 'bg-emerald-600 text-white'
-                    : submitted && isPicked
-                    ? 'bg-red-500 text-white'
-                    : isPicked
-                    ? 'bg-white text-[#1B263B]'
-                    : 'bg-[#1B263B] text-white'
-                }`}>{letter}</span>
-                <span className="text-sm sm:text-base leading-snug">{opt.text}</span>
-              </button>
+              />
             );
           })}
         </div>
 
         <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2">
           {!submitted && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="md"
               data-testid="drill-submit-btn"
               onClick={handleSubmit}
-              className={`${isStudentView ? 'flex-1 sm:flex-none justify-center ' : ''}bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5`}
+              leftIcon={<Check className="w-4 h-4" />}
+              className={isStudentView ? 'flex-1 sm:flex-none' : ''}
             >
-              <Check className="w-4 h-4" /> Nộp bài
-            </button>
+              Nộp bài
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="md"
             data-testid="drill-reset-btn"
             onClick={() => {
               setPicked(null);
@@ -227,19 +220,14 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
               setIncompleteNotice(null);
               playSound('click', soundEnabled);
             }}
-            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+            leftIcon={<RotateCcw className="w-4 h-4" />}
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Làm lại
-          </button>
+            Làm lại
+          </Button>
         </StudentStickyActionBar>
 
         {incompleteNotice && !submitted && (
-          <div
-            data-testid="drill-feedback"
-            className="rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-900 text-sm font-bold"
-          >
-            {incompleteNotice}
-          </div>
+          <FeedbackBanner tone="hint" testId="drill-feedback" title={incompleteNotice} />
         )}
 
         {submitted && picked !== null && (() => {
@@ -248,30 +236,32 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           const pickedMisconception = !isPickedCorrect ? detectDrillMisconception(item, pickedOpt?.origIdx) : null;
           const correctLetter = ['A', 'B', 'C', 'D'][correctDisplayIdx >= 0 ? correctDisplayIdx : item.ans];
           return (
-          <div
-            data-testid="drill-feedback"
-            className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-              isPickedCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-red-50 border-red-200 text-red-950'
-            }`}
-          >
-            <div className="text-sm space-y-1">
-              <div className="font-extrabold">
-                {isPickedCorrect ? `✓ Đúng — Chính xác!${formatPointsSuffix(15)}` : `✗ Sai — Đáp án đúng là ${correctLetter}.`}
-              </div>
+          <div className="space-y-3">
+            <FeedbackBanner
+              tone={isPickedCorrect ? 'ok' : 'bad'}
+              testId="drill-feedback"
+              title={isPickedCorrect ? `✓ Đúng — Chính xác!${formatPointsSuffix(15)}` : `✗ Sai — Đáp án đúng là ${correctLetter}.`}
+            >
               {pickedMisconception && (
-                <div className="bg-white/80 border border-red-200 text-red-900 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed my-1">
-                  {pickedMisconception}
+                <div className="bg-white/80 border border-red-200 text-[#B91C1C] rounded-xl px-3 py-2 text-[15px] font-medium leading-relaxed my-1">
+                  <ChemText text={pickedMisconception} />
                 </div>
               )}
-              <div><b>Giải thích bản chất:</b> {item.coreExplanation}</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              className="bg-[#E84A27] text-white font-bold text-xs px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5"
-            >
-              Câu tiếp theo <ArrowRight className="w-4 h-4" />
-            </button>
+              <div className="text-[#1B263B]">
+                <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+              </div>
+            </FeedbackBanner>
+            <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className={isStudentView ? 'w-full sm:w-auto' : ''}
+              >
+                Câu tiếp
+              </Button>
+            </StudentStickyActionBar>
           </div>
           );
         })()}

@@ -3,7 +3,7 @@ import {
   RotateCcw, Trash2, Check, HelpCircle, ArrowRight, ArrowLeftRight, BookOpen,
   Eye, CheckCircle2, XCircle, MousePointer2, Layers, Sparkles, Filter, Hand, Sliders, ChevronDown, Box,
 } from '../Icons';
-import { Button, Card, Tabs } from '../shared/UiKit';
+import { Button, Card, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
@@ -11,6 +11,7 @@ import BondPolaritySlider from '../shared/BondPolaritySlider';
 import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionInfo, useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
+import ChemText from '../shared/ChemText';
 import { resolveItem3DModel } from '../../utils/chem3dMapper';
 import BondComparisonPanel from './BondComparisonPanel';
 import LewisBondTheoryPanel, { LewisBeforeAfterBox } from './LewisBondTheoryPanel';
@@ -2953,7 +2954,7 @@ export default function LewisGame({
           data-testid="lewis-tab-draw"
           onClick={() => { setSectionTab('draw'); playSound('click', soundEnabled); }}
           className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
-            sectionTab === 'draw' || sectionTab === 'sandbox' ? 'bg-[#E84A27] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            sectionTab === 'draw' || sectionTab === 'sandbox' ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'
           }`}
         >
           2. Vẽ e · Lewis · CTCT ({items.length})
@@ -3111,7 +3112,7 @@ export default function LewisGame({
                   onChange={(e) => setSandboxFormula(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') buildSandboxScaffold(sandboxFormula); }}
                   placeholder="Nhập công thức: SO4^2-, NO2-, PCl5, SF6, XeF4, NaCl, MgO..."
-                  className="flex-1 min-w-52 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-mono font-bold text-sm text-[#1B263B] placeholder-slate-500"
+                  className="flex-1 min-w-52 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#C93C1B] outline-none font-mono font-bold text-sm text-[#1B263B] placeholder-slate-500"
                 />
                 <Button
                   variant="navy"
@@ -3229,7 +3230,7 @@ export default function LewisGame({
                   onClick={() => setShowTugOverlay((v) => !v)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition ${
                     showTugOverlay
-                      ? 'bg-[#E84A27] text-white border-[#E84A27] font-bold'
+                      ? 'bg-[#C93C1B] text-white border-[#C93C1B] font-bold'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
@@ -3528,14 +3529,14 @@ export default function LewisGame({
                   className={`w-full ${crystal3dOpen ? '' : 'h-full'} min-h-[42px] px-3.5 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-50 transition`}
                 >
                   <span className="flex items-center gap-2 min-w-0 flex-1 text-xs font-extrabold text-[#1B263B]">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[#1B263B] border border-slate-200 text-[11px] font-extrabold shrink-0 whitespace-nowrap">
-                      <Box className="w-3 h-3 text-[#E84A27]" /> Mô phỏng 3D tinh thể
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[#1B263B] border border-slate-200 text-[13px] font-extrabold shrink-0 whitespace-nowrap">
+                      <Box className="w-3 h-3 text-[#C93C1B]" /> Mô phỏng 3D tinh thể
                     </span>
                     <span className="truncate min-w-0" data-testid="lewis-3d-pill-title">
                       {lewis3DDisplay.pillText}
                     </span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1B263B] shrink-0 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 text-[13px] font-extrabold text-[#1B263B] shrink-0 whitespace-nowrap">
                     <span>{crystal3dOpen ? 'Thu gọn' : 'Mở'}</span>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${crystal3dOpen ? 'rotate-180' : ''}`} />
                   </span>
@@ -3628,7 +3629,7 @@ export default function LewisGame({
                         className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1 transition ${
                           crystal3dOpen
                             ? 'bg-[#1B263B] text-amber-300'
-                            : 'bg-[#E84A27] hover:bg-[#d13f1e] text-white'
+                            : 'bg-[#C93C1B] hover:bg-[#AE3215] text-white'
                         }`}
                       >
                         <Box className="w-3.5 h-3.5" />
@@ -3785,7 +3786,7 @@ export default function LewisGame({
                 {/* Chú giải màu đồng bộ với các nút nguyên tố */}
                 <div
                   data-testid="lewis-palette-legend"
-                  className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-600 mb-1.5 leading-tight"
+                  className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-slate-600 mb-1.5 leading-tight"
                 >
                   {Object.entries(ELEMENT_META).map(([el, m]) => (
                     <span key={`lg_${el}`} className="inline-flex items-center gap-0.5 font-mono font-semibold">
@@ -3817,9 +3818,9 @@ export default function LewisGame({
                       >
                         <div className="flex items-center gap-0.5 font-mono">
                           <span className="font-bold text-xs leading-none">{el}</span>
-                          <span className="text-[10px] font-semibold opacity-80">({m.valence}e)</span>
+                          <span className="text-[13px] font-semibold opacity-80">({m.valence}e)</span>
                         </div>
-                        <span className="text-[10px] font-semibold font-mono opacity-85 mt-0.5 leading-tight text-center">
+                        <span className="text-[13px] font-semibold font-mono opacity-85 mt-0.5 leading-tight text-center">
                           {lim.ionicMetal
                             ? `Ion ${lim.ionCharge}`
                             : `${lim.normal}LK${lim.dativeOut > 0 ? `·${lim.dativeOut}→` : ''}`}
@@ -3847,7 +3848,7 @@ export default function LewisGame({
                       }
                     }}
                     title="Bọc hoặc gỡ ngoặc vuông [ ... ] quanh 1 nguyên tử tạo ion (như [Na]⁺, [Cl]⁻)"
-                    className={`px-1.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
+                    className={`px-1.5 py-1.5 rounded-xl border text-[13px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
                       tool === 'ion_bracket'
                         ? 'bg-[#1B263B] text-white border-[#1B263B]'
                         : selectedNode && selectedNode.ionBracket
@@ -3865,7 +3866,7 @@ export default function LewisGame({
                     data-testid="lewis-ion-group-bracket-btn"
                     onClick={handleToggleIonGroupBracket}
                     title="Kéo khung bao quanh cụm nguyên tử để bọc ngoặc vuông [ ] (hoặc bấm ngay sau khi đã chọn ≥ 2 nguyên tử)"
-                    className={`px-1.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
+                    className={`px-1.5 py-1.5 rounded-xl border text-[13px] font-bold cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap transition ${
                       tool === 'ion_group_marquee'
                         ? 'bg-[#1B263B] text-white border-[#1B263B]'
                         : activeIonGroup
@@ -3882,7 +3883,7 @@ export default function LewisGame({
                 {tool === 'ion_group_marquee' && (
                   <div
                     data-testid="lewis-ion-group-marquee-hint"
-                    className="text-[11px] font-semibold text-purple-900 bg-purple-50 border border-purple-200 rounded-lg px-2 py-1 leading-snug"
+                    className="text-[13px] font-semibold text-purple-900 bg-purple-50 border border-purple-200 rounded-lg px-2 py-1 leading-snug"
                   >
                     Kéo khung bao quanh cụm nguyên tử để bọc [ ]
                   </div>
@@ -3911,11 +3912,11 @@ export default function LewisGame({
                             ? `Gán điện tích ${ch.label} cho ${activeIonGroup ? 'cụm ion đang chọn' : 'nguyên tử đang chọn'}`
                             : 'Bấm chọn 1 nguyên tử (hoặc cụm ion) trên bảng vẽ để gán điện tích'
                         }
-                        className={`py-1 rounded-lg text-[11px] font-bold font-mono border transition ${
+                        className={`py-1 rounded-lg text-[13px] font-bold font-mono border transition ${
                           !canCharge
                             ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed'
                             : (currentChargeVal || '') === ch.val
-                            ? 'bg-[#E84A27] text-white border-[#E84A27] cursor-pointer'
+                            ? 'bg-[#C93C1B] text-white border-[#C93C1B] cursor-pointer'
                             : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-100 cursor-pointer'
                         }`}
                       >
@@ -3950,18 +3951,18 @@ export default function LewisGame({
                           if (manualChargeErr) setManualChargeErr('');
                         }}
                         placeholder="vd: 2−, +1"
-                        className="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-mono text-[#1B263B] outline-none focus:border-[#1B263B]"
+                        className="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[13px] font-mono text-[#1B263B] outline-none focus:border-[#1B263B]"
                       />
                       <button
                         type="submit"
                         data-testid="lewis-manual-charge-apply"
-                        className="px-2 py-1 rounded-lg bg-[#1B263B] hover:bg-[#273854] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                        className="px-2 py-1 rounded-lg bg-[#1B263B] hover:bg-[#273854] text-white text-[13px] font-bold cursor-pointer whitespace-nowrap"
                       >
                         Gán
                       </button>
                     </div>
                     {manualChargeErr && (
-                      <div data-testid="lewis-manual-charge-err" className="text-[11px] font-semibold text-amber-800 leading-snug">
+                      <div data-testid="lewis-manual-charge-err" className="text-[13px] font-semibold text-amber-800 leading-snug">
                         {manualChargeErr}
                       </div>
                     )}
@@ -4282,7 +4283,7 @@ export default function LewisGame({
                       title="Chuyển nhanh giữa Công thức Lewis (hiện chấm e riêng) và Công thức cấu tạo CTCT (chỉ hiện gạch liên kết —, =, ≡)"
                       className={`pointer-events-auto px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition shadow-2xs ${
                         viewMode === 'ctct'
-                          ? 'bg-[#E84A27] text-white border-[#E84A27]'
+                          ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                           : 'bg-white/95 hover:bg-slate-100 text-[#1B263B] border-slate-300'
                       }`}
                     >
@@ -4784,7 +4785,7 @@ export default function LewisGame({
                           <span className="font-bold font-mono text-xs sm:text-sm">
                             {val.ok ? '✓' : '⚠'} Khung ion {val.formulaLabel}: {val.eDrawn}/{val.eRequired} e⁻
                           </span>
-                          <span className="font-mono text-[11px] font-semibold opacity-85">
+                          <span className="font-mono text-[13px] font-semibold opacity-85">
                             ΣFC = {fcSumText} {val.fcMatchesCharge ? '=' : '≠'} q ({val.chargeDisplay})
                           </span>
                         </div>
@@ -4800,7 +4801,7 @@ export default function LewisGame({
                           </ul>
                         )}
                         {showFC && val.atomChecks.length > 0 && (
-                          <div className="text-[11px] font-mono text-slate-700 pt-0.5 border-t border-black/10">
+                          <div className="text-[13px] font-mono text-slate-700 pt-0.5 border-t border-black/10">
                             Điện tích hình thức (FC): {fcDetail}
                           </div>
                         )}
@@ -4811,23 +4812,26 @@ export default function LewisGame({
               )}
 
               <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
+                <Button
+                  variant={feedback?.ok ? 'secondary' : 'primary'}
+                  size="md"
                   data-testid="lewis-check-btn"
                   onClick={handleCheck}
-                  className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-bold text-sm px-5 py-2 rounded-xl cursor-pointer flex items-center gap-2 transition shadow-xs"
+                  leftIcon={<Check className="w-4 h-4" />}
                 >
-                  <Check className="w-4 h-4" /> Kiểm tra
-                </button>
+                  Kiểm tra
+                </Button>
                 {isStudentView && filteredItems.length > 1 && (
-                  <button
-                    type="button"
+                  <Button
+                    variant={feedback?.ok ? 'primary' : 'secondary'}
+                    size="md"
                     data-testid="lewis-student-next-btn"
                     onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
-                    className="bg-[#1B263B] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                    className="ml-auto"
                   >
-                    Câu tiếp <ArrowRight className="w-4 h-4" />
-                  </button>
+                    Câu tiếp
+                  </Button>
                 )}
                 <button
                   type="button"
@@ -4922,15 +4926,11 @@ export default function LewisGame({
               </StudentStickyActionBar>
 
               {feedback && (
-                <div
-                  data-testid="lewis-feedback"
-                  className={`rounded-2xl p-3.5 border text-sm font-semibold flex items-start gap-2.5 ${
-                    feedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'
-                  }`}
-                >
-                  {feedback.ok ? <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" /> : <XCircle className="w-5 h-5 text-red-600 shrink-0" />}
-                  <span>{feedback.msg}</span>
-                </div>
+                <FeedbackBanner
+                  tone={feedback.ok ? 'ok' : 'bad'}
+                  testId="lewis-feedback"
+                  title={feedback.ok ? `✓ Đúng — ${feedback.msg}` : `✗ Sai — ${feedback.msg}`}
+                />
               )}
               {feedback?.ok && effectiveNodes.length > 0 && (
                 <LewisBeforeAfterBox

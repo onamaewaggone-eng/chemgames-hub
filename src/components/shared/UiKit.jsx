@@ -1,18 +1,20 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ChevronDown } from '../Icons';
+import { ChevronDown, CheckCircle2, XCircle, AlertTriangle, BookOpen } from '../Icons';
+import ChemText from './ChemText';
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-[#E84A27] text-white border border-[#E84A27] hover:bg-[#d13f1e] shadow-xs',
-  secondary: 'bg-white text-[#1B263B] border border-slate-200 hover:bg-slate-50',
+  primary: 'bg-[#C93C1B] text-white border border-[#C93C1B] hover:bg-[#AE3215] shadow-xs',
+  secondary: 'bg-white text-[#1B263B] border border-slate-300 hover:bg-slate-50',
   navy: 'bg-[#1B263B] text-white border border-[#1B263B] hover:bg-slate-800 shadow-xs',
-  ghost: 'bg-transparent text-slate-700 border border-transparent hover:bg-slate-100',
-  amber: 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100',
+  ghost: 'bg-transparent text-[#475569] border border-transparent hover:bg-slate-100 hover:text-[#1B263B]',
+  amber: 'bg-[#FFFBEB] text-[#92400E] border border-amber-300 hover:bg-amber-100',
+  theory: 'bg-[#EFF6FF] text-[#1D4ED8] border border-blue-200 hover:bg-blue-100',
 };
 
 const BUTTON_SIZES = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-3.5 py-2 text-sm',
-  lg: 'px-4 py-2.5 text-base',
+  sm: 'min-h-[38px] px-3 py-1.5 text-[14px]',
+  md: 'min-h-[44px] px-4 py-2 text-[15px] sm:text-[16px]',
+  lg: 'min-h-[46px] px-5 py-2.5 text-[16px]',
 };
 
 export function Button({
@@ -45,11 +47,12 @@ export function Button({
 }
 
 const CHIP_TONES = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+  neutral: 'bg-slate-100 text-[#475569] border-slate-200',
   navy: 'bg-[#1B263B] text-white border-[#1B263B]',
-  ok: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  bad: 'bg-red-50 text-red-800 border-red-200',
-  hint: 'bg-amber-50 text-amber-900 border-amber-200',
+  ok: 'bg-[#ECFDF5] text-[#047857] border-emerald-200',
+  bad: 'bg-[#FEF2F2] text-[#B91C1C] border-red-200',
+  hint: 'bg-[#FFFBEB] text-[#92400E] border-amber-200',
+  theory: 'bg-[#EFF6FF] text-[#1D4ED8] border-blue-200',
 };
 
 export function Chip({
@@ -252,5 +255,155 @@ export function Menu({
         {typeof children === 'function' ? children({ close: () => setOpen(false), open }) : children}
       </div>
     </div>
+  );
+}
+
+/**
+ * Thẻ câu hỏi chuẩn chung cho các trò chơi: câu hỏi 20/18px (600, giãn dòng 1.5),
+ * tự động định dạng chỉ số dưới cho Δ_fH, E_a, E_b, C_M, V_m khi hiển thị.
+ */
+export function QuestionCard({
+  question,
+  header = null,
+  className = '',
+  children,
+  ...rest
+}) {
+  return (
+    <Card padding="lg" className={`space-y-4 ${className}`} {...rest}>
+      {header}
+      {question !== undefined && question !== null && (
+        <h3 className="chem-question-text bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+          {typeof question === 'string' ? <ChemText text={question} /> : question}
+        </h3>
+      )}
+      {children}
+    </Card>
+  );
+}
+
+/**
+ * Ô đáp án chuẩn chung: chữ 17/16px (500), cao >=44px, trạng thái chọn #1B263B,
+ * Đúng #047857/#ECFDF5, Sai #B91C1C/#FEF2F2.
+ */
+export function OptionButton({
+  letter,
+  label,
+  selected = false,
+  state = 'default', // 'default' | 'correct' | 'wrong' | 'muted'
+  disabled = false,
+  onClick,
+  className = '',
+  testId,
+  ...rest
+}) {
+  let boxCls = 'bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
+  let badgeCls = 'bg-[#1B263B] text-white';
+
+  if (state === 'correct') {
+    boxCls = 'bg-[#ECFDF5] border-[#047857] text-[#047857]';
+    badgeCls = 'bg-[#047857] text-white';
+  } else if (state === 'wrong') {
+    boxCls = 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]';
+    badgeCls = 'bg-[#B91C1C] text-white';
+  } else if (state === 'muted') {
+    boxCls = 'bg-slate-50 border-slate-200 text-[#475569] opacity-70';
+    badgeCls = 'bg-slate-300 text-[#1B263B]';
+  } else if (selected) {
+    boxCls = 'bg-[#1B263B]/5 border-[#1B263B] text-[#1B263B] ring-2 ring-[#1B263B]/15';
+    badgeCls = 'bg-[#1B263B] text-white';
+  }
+
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      disabled={disabled}
+      onClick={onClick}
+      className={`min-h-[48px] text-left p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-start gap-3 disabled:cursor-default ${boxCls} ${className}`}
+      {...rest}
+    >
+      {letter !== undefined && letter !== null && (
+        <span className={`w-7 h-7 rounded-lg text-[13px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}`}>
+          {letter}
+        </span>
+      )}
+      <span className="chem-option-text flex-1">
+        {typeof label === 'string' ? <ChemText text={label} /> : label}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Khung phản hồi Đúng / Sai / Gợi ý / Lý thuyết thống nhất màu sắc, biểu tượng và cỡ chữ 16px (max 75ch).
+ */
+export function FeedbackBanner({
+  tone = 'ok', // 'ok' | 'bad' | 'hint' | 'theory'
+  title,
+  children,
+  className = '',
+  testId,
+  ...rest
+}) {
+  const styles = {
+    ok: {
+      wrap: 'bg-emerald-50 border-emerald-200 text-[#047857]',
+      icon: <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0 mt-0.5" />,
+      defaultTitle: 'Đúng',
+    },
+    bad: {
+      wrap: 'bg-red-50 border-red-200 text-[#B91C1C]',
+      icon: <XCircle className="w-5 h-5 text-[#B91C1C] shrink-0 mt-0.5" />,
+      defaultTitle: 'Sai',
+    },
+    hint: {
+      wrap: 'bg-amber-50 border-amber-200 text-[#92400E]',
+      icon: <AlertTriangle className="w-5 h-5 text-[#92400E] shrink-0 mt-0.5" />,
+      defaultTitle: 'Lưu ý',
+    },
+    theory: {
+      wrap: 'bg-blue-50 border-blue-200 text-[#1D4ED8]',
+      icon: <BookOpen className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />,
+      defaultTitle: 'Lý thuyết',
+    },
+  }[tone] || {
+    wrap: 'bg-emerald-50 border-emerald-200 text-[#047857]',
+    icon: <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0 mt-0.5" />,
+    defaultTitle: 'Đúng',
+  };
+
+  return (
+    <div
+      data-testid={testId}
+      className={`rounded-2xl border p-4 flex items-start gap-2.5 ${styles.wrap} ${className}`}
+      {...rest}
+    >
+      {styles.icon}
+      <div className="chem-explanation-text flex-1 space-y-1.5">
+        {title !== null && (
+          <div className="font-bold">
+            {typeof title === 'string' ? <ChemText text={title} /> : (title || styles.defaultTitle)}
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function HintBox({ title = 'Gợi ý', children, className = '', testId }) {
+  return (
+    <FeedbackBanner tone="hint" title={title} className={className} testId={testId}>
+      {children}
+    </FeedbackBanner>
+  );
+}
+
+export function TheoryBox({ title = 'Lý thuyết', children, className = '', testId }) {
+  return (
+    <FeedbackBanner tone="theory" title={title} className={className} testId={testId}>
+      {children}
+    </FeedbackBanner>
   );
 }

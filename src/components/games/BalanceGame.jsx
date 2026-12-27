@@ -15,7 +15,8 @@ import {
   RotateCcw,
   ChevronDown,
 } from '../Icons';
-import { Button, Card, Chip, Tabs } from '../shared/UiKit';
+import { Button, Card, Chip, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
+import ChemText from '../shared/ChemText';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import RedoxPracticePanel from './RedoxPracticePanel';
@@ -672,7 +673,7 @@ export default function BalanceGame({
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
                 sectionTab === 'redox4step'
-                  ? 'bg-[#E84A27] text-white'
+                  ? 'bg-[#C93C1B] text-white'
                   : 'bg-white/15 text-slate-200 hover:bg-white/25'
               }`}
             >
@@ -687,7 +688,7 @@ export default function BalanceGame({
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap transition ${
                 sectionTab === 'quick'
-                  ? 'bg-[#E84A27] text-white'
+                  ? 'bg-[#C93C1B] text-white'
                   : 'bg-white/15 text-slate-200 hover:bg-white/25'
               }`}
             >
@@ -717,7 +718,7 @@ export default function BalanceGame({
               setSectionTab('quick');
               playSound('click', soundEnabled);
             }}
-            className="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap bg-[#E84A27] text-white"
+            className="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap bg-[#C93C1B] text-white"
           >
             Cân bằng nhanh (8–12)
           </button>
@@ -870,7 +871,7 @@ export default function BalanceGame({
                     if (e.key === 'Enter') applySandboxEquation(sandboxInput);
                   }}
                   placeholder="Ví dụ: KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O"
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#E84A27] outline-none font-bold font-mono text-sm text-[#1B263B]"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#C93C1B] outline-none font-bold font-mono text-sm text-[#1B263B]"
                 />
                 <Button
                   variant="navy"
@@ -938,7 +939,7 @@ export default function BalanceGame({
                           placeholder="1"
                           value={sandboxCoeffs[i] === '' ? '' : (sandboxCoeffs[i] ?? 1)}
                           onChange={(e) => setSandboxVal(i, e.target.value)}
-                          className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none"
+                          className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#C93C1B] rounded-xl outline-none"
                         />
                         <span className="text-xl font-bold font-mono text-[#1B263B] px-1.5">{r.f}</span>
                       </div>
@@ -976,7 +977,7 @@ export default function BalanceGame({
                             placeholder="1"
                             value={sandboxCoeffs[k] === '' ? '' : (sandboxCoeffs[k] ?? 1)}
                             onChange={(e) => setSandboxVal(k, e.target.value)}
-                            className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none"
+                            className="w-12 h-11 text-center text-xl font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#C93C1B] rounded-xl outline-none"
                           />
                           <span className="text-xl font-bold font-mono text-[#1B263B] px-1.5">{p.f}</span>
                         </div>
@@ -1285,7 +1286,7 @@ export default function BalanceGame({
                             {eq.isRedox && eq.redoxCategory && REDOX_CATEGORY_META[eq.redoxCategory] && (
                               <span
                                 data-testid="redox-category-badge"
-                                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold border whitespace-nowrap ${REDOX_CATEGORY_META[eq.redoxCategory].badgeCls}`}
+                                className={`px-2 py-0.5 rounded-lg text-[13px] font-bold border whitespace-nowrap ${REDOX_CATEGORY_META[eq.redoxCategory].badgeCls}`}
                               >
                                 {REDOX_CATEGORY_META[eq.redoxCategory].shortLabel}
                               </span>
@@ -1293,7 +1294,7 @@ export default function BalanceGame({
                             {eq.levelTag && DIFFICULTY_LEVEL_META[eq.levelTag] && (
                               <span
                                 data-testid="balance-difficulty-badge"
-                                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold border whitespace-nowrap ${DIFFICULTY_LEVEL_META[eq.levelTag].badgeCls}`}
+                                className={`px-2 py-0.5 rounded-lg text-[13px] font-bold border whitespace-nowrap ${DIFFICULTY_LEVEL_META[eq.levelTag].badgeCls}`}
                               >
                                 {DIFFICULTY_LEVEL_META[eq.levelTag].label}
                               </span>
@@ -1336,7 +1337,7 @@ export default function BalanceGame({
                             const meta = appliedMeta?.eqId === eq.id ? appliedMeta.terms?.[i] : null;
                             const boxCls =
                               meta?.kind === 'ox'
-                                ? `bg-orange-50 border-2 border-[#E84A27] shadow-sm ${appliedMeta?.pulsing ? 'animate-pulse ring-2 ring-orange-300' : ''}`
+                                ? `bg-orange-50 border-2 border-[#C93C1B] shadow-sm ${appliedMeta?.pulsing ? 'animate-pulse ring-2 ring-orange-300' : ''}`
                                 : meta?.kind === 'red'
                                   ? `bg-indigo-50 border-2 border-indigo-600 shadow-sm ${appliedMeta?.pulsing ? 'animate-pulse ring-2 ring-indigo-300' : ''}`
                                   : meta?.kind === 'pending'
@@ -1349,9 +1350,9 @@ export default function BalanceGame({
                                   {meta?.badge && (
                                     <span
                                       data-testid={`coeff-badge-r-${i}`}
-                                      className={`absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[11px] font-mono font-extrabold ${
+                                      className={`absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[13px] font-mono font-extrabold ${
                                         meta.kind === 'ox'
-                                          ? 'bg-[#E84A27] text-white'
+                                          ? 'bg-[#C93C1B] text-white'
                                           : 'bg-indigo-600 text-white'
                                       }`}
                                     >
@@ -1387,7 +1388,7 @@ export default function BalanceGame({
                                       onChange={(e) => setVal(i, e.target.value)}
                                       className={`${
                                         isTwoColRedox ? 'w-11 h-10 text-lg' : 'w-12 h-11 text-xl'
-                                      } text-center font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none`}
+                                      } text-center font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#C93C1B] rounded-xl outline-none`}
                                     />
                                     <span className={`${isTwoColRedox ? 'text-base sm:text-lg px-1' : 'text-xl px-1.5'} font-bold font-mono text-[#1B263B]`}>
                                       {r.f}
@@ -1396,7 +1397,7 @@ export default function BalanceGame({
                                   {meta?.pendingLabel && (
                                     <span
                                       data-testid={`coeff-pending-r-${i}`}
-                                      className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md"
+                                      className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md"
                                     >
                                       {meta.pendingLabel}
                                     </span>
@@ -1411,7 +1412,7 @@ export default function BalanceGame({
                             const meta = appliedMeta?.eqId === eq.id ? appliedMeta.terms?.[k] : null;
                             const boxCls =
                               meta?.kind === 'ox'
-                                ? `bg-orange-50 border-2 border-[#E84A27] shadow-sm ${appliedMeta?.pulsing ? 'animate-pulse ring-2 ring-orange-300' : ''}`
+                                ? `bg-orange-50 border-2 border-[#C93C1B] shadow-sm ${appliedMeta?.pulsing ? 'animate-pulse ring-2 ring-orange-300' : ''}`
                                 : meta?.kind === 'red'
                                   ? `bg-indigo-50 border-2 border-indigo-600 shadow-sm ${appliedMeta?.pulsing ? 'animate-pulse ring-2 ring-indigo-300' : ''}`
                                   : meta?.kind === 'pending'
@@ -1424,9 +1425,9 @@ export default function BalanceGame({
                                   {meta?.badge && (
                                     <span
                                       data-testid={`coeff-badge-p-${i}`}
-                                      className={`absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[11px] font-mono font-extrabold ${
+                                      className={`absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[13px] font-mono font-extrabold ${
                                         meta.kind === 'ox'
-                                          ? 'bg-[#E84A27] text-white'
+                                          ? 'bg-[#C93C1B] text-white'
                                           : 'bg-indigo-600 text-white'
                                       }`}
                                     >
@@ -1462,7 +1463,7 @@ export default function BalanceGame({
                                       onChange={(e) => setVal(k, e.target.value)}
                                       className={`${
                                         isTwoColRedox ? 'w-11 h-10 text-lg' : 'w-12 h-11 text-xl'
-                                      } text-center font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#E84A27] rounded-xl outline-none`}
+                                      } text-center font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#C93C1B] rounded-xl outline-none`}
                                     />
                                     <span className={`${isTwoColRedox ? 'text-base sm:text-lg px-1' : 'text-xl px-1.5'} font-bold font-mono text-[#1B263B]`}>
                                       {p.f}
@@ -1471,7 +1472,7 @@ export default function BalanceGame({
                                   {meta?.pendingLabel && (
                                     <span
                                       data-testid={`coeff-pending-p-${i}`}
-                                      className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md"
+                                      className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md"
                                     >
                                       {meta.pendingLabel}
                                     </span>
@@ -1482,11 +1483,11 @@ export default function BalanceGame({
                           })}
                         </div>
 
-                        <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap justify-center gap-2">
+                        <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
                           <Button
-                            variant="primary"
-                            size={isTwoColRedox ? 'sm' : 'md'}
-                            className="whitespace-nowrap px-3 py-2 text-sm"
+                            variant={status?.type === 'ok' ? 'secondary' : 'primary'}
+                            size="md"
+                            className="whitespace-nowrap"
                             data-testid="balance-check-btn"
                             onClick={handleCheck}
                             leftIcon={<Check className="w-4 h-4" />}
@@ -1495,8 +1496,8 @@ export default function BalanceGame({
                           </Button>
                           <Button
                             variant="secondary"
-                            size={isTwoColRedox ? 'sm' : 'md'}
-                            className="whitespace-nowrap px-3 py-2 text-sm"
+                            size="md"
+                            className="whitespace-nowrap"
                             onClick={() => {
                               setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
                               setStatus(null);
@@ -1508,8 +1509,8 @@ export default function BalanceGame({
                           </Button>
                           <Button
                             variant={showHint ? 'navy' : 'amber'}
-                            size={isTwoColRedox ? 'sm' : 'md'}
-                            className="whitespace-nowrap px-3 py-2 text-sm"
+                            size="md"
+                            className="whitespace-nowrap"
                             onClick={() => setShowHint((h) => !h)}
                             leftIcon={<HelpCircle className="w-4 h-4" />}
                           >
@@ -1517,9 +1518,9 @@ export default function BalanceGame({
                           </Button>
                           {filteredEquations.length > 1 && (
                             <Button
-                              variant="primary"
-                              size={isTwoColRedox ? 'sm' : 'md'}
-                              className="whitespace-nowrap px-3 py-2 text-sm"
+                              variant={status?.type === 'ok' ? 'primary' : 'secondary'}
+                              size="md"
+                              className="whitespace-nowrap ml-auto"
                               onClick={() => setIdx((safeIdx + 1) % filteredEquations.length)}
                               rightIcon={<ArrowRight className="w-4 h-4" />}
                             >
@@ -1529,52 +1530,36 @@ export default function BalanceGame({
                         </StudentStickyActionBar>
 
                         {status && (
-                          <div
-                            data-testid="balance-status"
-                            className={`rounded-2xl p-3.5 border text-sm font-semibold flex items-start gap-2.5 ${
+                          <FeedbackBanner
+                            tone={status.type === 'ok' ? 'ok' : status.type === 'warn' || status.type === 'info' ? 'hint' : 'bad'}
+                            testId="balance-status"
+                            title={
                               status.type === 'ok'
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                : status.type === 'warn' || status.type === 'info'
-                                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                                : 'bg-red-50 border-red-200 text-red-800'
-                            }`}
+                                ? `✓ Đúng — ${status.msg}`
+                                : status.type === 'err'
+                                  ? `✗ Sai — ${status.msg}`
+                                  : status.msg
+                            }
                           >
-                            {status.type === 'ok' ? (
-                              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                            ) : status.type === 'warn' || status.type === 'info' ? (
-                              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                            ) : (
-                              <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                            )}
-                            <div className="space-y-1.5 flex-1">
-                              <div>
-                                {status.type === 'ok'
-                                  ? `✓ Đúng — ${status.msg}`
-                                  : status.type === 'err'
-                                    ? `✗ Sai — ${status.msg}`
-                                    : status.msg}
+                            {(status.type === 'ok' || status.type === 'err') && eq.coreExplanation && (
+                              <div className="bg-white/90 border border-slate-200 rounded-xl px-3 py-2 text-[#1B263B]">
+                                <b>Giải thích bản chất:</b> <ChemText text={eq.coreExplanation} />
                               </div>
-                              {(status.type === 'ok' || status.type === 'err') && eq.coreExplanation && (
-                                <div className="text-xs font-normal bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
-                                  <b>Giải thích bản chất:</b> {eq.coreExplanation}
-                                </div>
-                              )}
-                            </div>
-                          </div>
+                            )}
+                          </FeedbackBanner>
                         )}
                         {showHint && (
-                          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-950 space-y-2">
-                            <div className="font-bold text-amber-900">Gợi ý:</div>
+                          <HintBox title="Gợi ý">
                             {renderHintSteps(eq.stepByStepHint)}
                             {eq.environmentNote && (
                               <div
                                 data-testid="balance-hint-environment-note"
-                                className="rounded-xl bg-white/90 border border-amber-300 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-950"
+                                className="rounded-xl bg-white/90 border border-amber-300 px-3 py-2 text-[15px] font-medium text-[#92400E]"
                               >
-                                <b>Vai trò chất &amp; Môi trường:</b> {eq.environmentNote}
+                                <b>Vai trò chất &amp; Môi trường:</b> <ChemText text={eq.environmentNote} />
                               </div>
                             )}
-                          </div>
+                          </HintBox>
                         )}
                       </Card>
                       </div>

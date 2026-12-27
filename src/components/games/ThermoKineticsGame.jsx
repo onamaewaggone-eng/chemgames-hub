@@ -27,13 +27,15 @@ import { THERMO_KINETICS_MODES } from '../../data/thermoKineticsData';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ChemText from '../shared/ChemText';
+import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
 const DIFFICULTY_META = {
   1: { label: 'Mức 1 · Nhận biết', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   2: { label: 'Mức 2 · Thông hiểu', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   3: { label: 'Mức 3 · Vận dụng', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  4: { label: 'Mức 4 · Bẫy & Nâng cao', cls: 'bg-orange-50 text-[#E84A27] border-orange-200' },
+  4: { label: 'Mức 4 · Bẫy & Nâng cao', cls: 'bg-orange-50 text-[#C93C1B] border-orange-200' },
   5: { label: 'Mức 5 · Thực tiễn / VDC', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
@@ -249,7 +251,7 @@ export function ThermoKineticsTheoryPanel({
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#E84A27]">
+            <div className="text-[13px] font-extrabold uppercase tracking-wider text-[#C93C1B]">
               Hóa học 10 KNTT · Lý thuyết trực quan
             </div>
             <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
@@ -259,7 +261,7 @@ export function ThermoKineticsTheoryPanel({
           <button
             type="button"
             onClick={onStartPractice}
-            className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
+            className="px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 shadow-xs transition"
           >
             <span>Vào Bài tập Luyện tập</span>
             <ArrowRight className="w-4 h-4" />
@@ -277,7 +279,7 @@ export function ThermoKineticsTheoryPanel({
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
               subTab === 'ch5'
                 ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
             }`}
           >
             🔥 Chương 5: Năng lượng Hóa học (7 bước)
@@ -292,7 +294,7 @@ export function ThermoKineticsTheoryPanel({
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
               subTab === 'ch6'
                 ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
             }`}
           >
             ⚡ Chương 6: Tốc độ Phản ứng (4 bước)
@@ -568,7 +570,7 @@ export default function ThermoKineticsGame({
           data-testid="tk-tab-enthalpy-lab"
           onClick={() => { setSectionTab('enthalpy_lab'); playSound('click', soundEnabled); }}
           className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
-            sectionTab === 'enthalpy_lab' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+            sectionTab === 'enthalpy_lab' ? 'bg-[#C93C1B] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
           <Flame className="w-3.5 h-3.5 shrink-0" /> 2. Sơ đồ Enthalpy &amp; Bẫy
@@ -578,7 +580,7 @@ export default function ThermoKineticsGame({
           data-testid="tk-tab-kinetics-lab"
           onClick={() => { setSectionTab('kinetics_lab'); playSound('click', soundEnabled); }}
           className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
-            sectionTab === 'kinetics_lab' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+            sectionTab === 'kinetics_lab' ? 'bg-[#C93C1B] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
           <Zap className="w-3.5 h-3.5 shrink-0" /> 3. Buồng Va chạm &amp; Van&apos;t Hoff
@@ -588,7 +590,7 @@ export default function ThermoKineticsGame({
           data-testid="tk-tab-practice"
           onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
           className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
-            sectionTab === 'practice' ? 'bg-[#E84A27] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
+            sectionTab === 'practice' ? 'bg-[#C93C1B] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" /> 4. Bài tập ({items.length})
@@ -668,8 +670,8 @@ export default function ThermoKineticsGame({
           {/* Bộ lọc dạng bài — ẩn ở màn hình học sinh tối giản */}
           {!isStudentView && (
           <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-wrap items-center gap-1.5" data-testid="tk-mode-filters">
-            <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
-              <Filter className="w-3 h-3 text-[#E84A27]" /> Dạng bài:
+            <span className="text-[13px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
+              <Filter className="w-3 h-3 text-[#C93C1B]" /> Dạng bài:
             </span>
             {THERMO_KINETICS_MODES.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0).map((m) => (
               <button
@@ -680,7 +682,7 @@ export default function ThermoKineticsGame({
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                   modeFilter === m.id
                     ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
                 }`}
               >
                 {m.label} ({modeCounts[m.id] || 0})
@@ -729,7 +731,7 @@ export default function ThermoKineticsGame({
                       type="button"
                       data-testid="tk-next-btn"
                       onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#E84A27] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
                     >
                       Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -737,9 +739,9 @@ export default function ThermoKineticsGame({
                 </div>
 
                 <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  <div className="text-xs font-extrabold text-slate-500">{item.title}</div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-relaxed">
-                    {item.question}
+                  {!isStudentView && <div className="text-[13px] font-bold text-[#475569]"><ChemText text={item.title} /></div>}
+                  <h3 className="chem-question-text">
+                    <ChemText text={item.question} />
                   </h3>
                 </div>
 
@@ -748,29 +750,23 @@ export default function ThermoKineticsGame({
                   <div className="grid grid-cols-1 gap-2.5" data-testid="tk-choice-area">
                     {shuffledChoices.map((ch, cIdx) => {
                       const isPicked = pickedOptIdx === cIdx;
-                      let cls = isPicked
-                        ? 'bg-[#1B263B] border-[#1B263B] text-white'
-                        : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-                      if (isFinalSubmitted) {
-                        cls = ch.isCorrect
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                      const optState = isFinalSubmitted
+                        ? ch.isCorrect
+                          ? 'correct'
                           : isPicked
-                            ? 'bg-red-50 border-red-400 text-red-900'
-                            : 'bg-slate-50 border-slate-200 text-slate-500';
-                      }
+                            ? 'wrong'
+                            : 'muted'
+                        : 'default';
                       return (
-                        <button
+                        <OptionButton
                           key={cIdx}
-                          type="button"
+                          letter={String.fromCharCode(65 + cIdx)}
+                          label={ch.text}
+                          selected={isPicked}
+                          state={optState}
                           disabled={isFinalSubmitted}
                           onClick={() => handleSelectChoice(cIdx)}
-                          className={`text-left px-4 py-3 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-start gap-2.5 cursor-pointer transition ${cls}`}
-                        >
-                          <span className="w-6 h-6 rounded-lg bg-white border border-slate-200 text-[#1B263B] font-black text-xs flex items-center justify-center shrink-0">
-                            {String.fromCharCode(65 + cIdx)}
-                          </span>
-                          <span className="leading-relaxed">{ch.text}</span>
-                        </button>
+                        />
                       );
                     })}
                   </div>
@@ -785,19 +781,19 @@ export default function ThermoKineticsGame({
                       return (
                         <div
                           key={st.id}
-                          className={`rounded-xl border-2 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                          className={`rounded-xl border-2 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
                             showRight
                               ? val === st.isTrue
-                                ? 'bg-emerald-50/70 border-emerald-300'
-                                : 'bg-red-50/70 border-red-300'
+                                ? 'bg-[#ECFDF5] border-[#A7F3D0]'
+                                : 'bg-[#FEF2F2] border-[#FECACA]'
                               : 'bg-slate-50 border-slate-200'
                           }`}
                         >
-                          <div className="text-xs sm:text-sm font-bold text-[#1B263B] leading-relaxed">
-                            <span className="inline-block px-1.5 py-0.5 rounded bg-white border border-slate-200 font-black mr-2">
+                          <div className="chem-option-text text-[#1B263B]">
+                            <span className="inline-block px-2 py-0.5 rounded bg-white border border-slate-200 font-bold mr-2 text-[14px]">
                               {st.id})
                             </span>
-                            {st.text}
+                            <ChemText text={st.text} />
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {[
@@ -813,12 +809,10 @@ export default function ThermoKineticsGame({
                                   setSubmitState(null);
                                   playSound('click', soundEnabled);
                                 }}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold border-2 cursor-pointer transition ${
+                                className={`min-h-[44px] px-4 py-2 rounded-xl text-[15px] font-semibold border-2 cursor-pointer transition ${
                                   val === opt.bool
-                                    ? opt.bool
-                                      ? 'bg-emerald-600 text-white border-emerald-600'
-                                      : 'bg-[#E84A27] text-white border-[#E84A27]'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#1B263B]'
+                                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                                    : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
                                 }`}
                               >
                                 {opt.label}
@@ -834,7 +828,7 @@ export default function ThermoKineticsGame({
                 {/* -------- DẠNG 3: TRẢ LỜI NGẮN -------- */}
                 {item.mode === 'short_answer' && (
                   <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center" data-testid="tk-short-area">
-                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#E84A27] bg-white overflow-hidden">
+                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
                       <input
                         type="text"
                         inputMode="text"
@@ -844,11 +838,11 @@ export default function ThermoKineticsGame({
                         onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
                         onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
                         placeholder={item.placeholder || 'Nhập kết quả số...'}
-                        className="flex-1 px-4 py-3 outline-none font-extrabold text-base text-[#1B263B]"
+                        className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
                       />
                       {item.unit && (
-                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-extrabold text-sm text-[#1B263B]">
-                          {item.unit}
+                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B]">
+                          <ChemText text={item.unit} />
                         </span>
                       )}
                     </div>
@@ -858,8 +852,9 @@ export default function ThermoKineticsGame({
                 {/* Nút hành động */}
                 <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
                   {!isFinalSubmitted && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="md"
                       data-testid="tk-check-btn"
                       onClick={
                         item.mode === 'choice'
@@ -868,96 +863,88 @@ export default function ThermoKineticsGame({
                             ? handleSubmitTrueFalse
                             : handleSubmitShort
                       }
-                      className="bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 transition"
+                      leftIcon={<Check className="w-4 h-4" />}
+                      className={isStudentView ? 'flex-1 sm:flex-none' : ''}
                     >
-                      <Check className="w-4 h-4" /> Nộp bài
-                    </button>
+                      Nộp bài
+                    </Button>
                   )}
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="md"
                     data-testid="tk-reset-btn"
                     onClick={() => { resetAttemptState(); playSound('click', soundEnabled); }}
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<RotateCcw className="w-4 h-4" />}
                   >
-                    <RotateCcw className="w-3.5 h-3.5" /> Làm lại
-                  </button>
+                    Làm lại
+                  </Button>
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="amber"
+                    size="md"
                     data-testid="tk-hint-btn"
                     onClick={() => { setShowHint((h) => !h); playSound('click', soundEnabled); }}
-                    className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                    leftIcon={<Lightbulb className="w-4 h-4" />}
                   >
-                    <Lightbulb className="w-3.5 h-3.5" /> {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
-                  </button>
+                    {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+                  </Button>
 
                   {teacherMode && !isStudentView && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="md"
                       data-testid="tk-solve-btn"
                       onClick={handleTeacherSolve}
-                      className="ml-auto bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                      leftIcon={<Eye className="w-4 h-4" />}
+                      className="ml-auto"
                     >
-                      <Eye className="w-4 h-4" /> Đáp án mẫu
-                    </button>
+                      Đáp án mẫu
+                    </Button>
                   )}
                 </StudentStickyActionBar>
 
                 {/* Gợi ý từng bước */}
                 {showHint && !isFinalSubmitted && item.stepByStepHint?.length > 0 && (
-                  <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs sm:text-sm text-indigo-950">
-                    <div className="font-extrabold mb-1 flex items-center gap-1.5">
-                      <Zap className="w-4 h-4 text-indigo-600" /> Gợi ý phương pháp giải:
-                    </div>
+                  <HintBox title="Gợi ý phương pháp giải">
                     {renderHintSteps(item.stepByStepHint)}
-                  </div>
+                  </HintBox>
                 )}
 
                 {/* Phản hồi sau khi nộp bài */}
                 {submitState && (
-                  <div
-                    data-testid="tk-feedback"
-                    className={`rounded-2xl p-4 border text-xs sm:text-sm space-y-2 ${
-                      submitState.incomplete
-                        ? 'bg-amber-50 border-amber-300 text-amber-900'
-                        : submitState.ok
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                          : 'bg-red-50 border-red-200 text-red-900'
-                    }`}
-                  >
-                    <div className="font-extrabold flex items-center gap-1.5">
-                      {submitState.ok ? (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                      ) : (
-                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <div className="space-y-3">
+                    <FeedbackBanner
+                      tone={submitState.incomplete ? 'hint' : submitState.ok ? 'ok' : 'bad'}
+                      testId="tk-feedback"
+                      title={submitState.msg}
+                    >
+                      {isFinalSubmitted && !submitState.ok && item.misconception && (
+                        <div className="bg-white/85 border border-red-200 rounded-xl p-3 text-[15px] text-[#B91C1C] font-medium">
+                          ⚠️ <b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
+                        </div>
                       )}
-                      <span>{submitState.msg}</span>
-                    </div>
 
-                    {isFinalSubmitted && !submitState.ok && item.misconception && (
-                      <div className="bg-white/80 border border-red-200 rounded-xl p-2.5 text-xs text-red-800 font-semibold">
-                        ⚠️ <b>Cảnh báo bẫy:</b> {item.misconception}
-                      </div>
-                    )}
-
-                    {isFinalSubmitted && item.coreExplanation && (
-                      <div className="text-xs text-slate-700 bg-white/85 border border-slate-200 rounded-xl p-3 font-medium">
-                        <b>Giải thích bản chất:</b> {item.coreExplanation}
-                      </div>
-                    )}
+                      {isFinalSubmitted && item.coreExplanation && (
+                        <div className="text-[#1B263B] bg-white/90 border border-slate-200 rounded-xl p-3">
+                          <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+                        </div>
+                      )}
+                    </FeedbackBanner>
 
                     {isFinalSubmitted && filteredItems.length > 1 && (
-                      <div className="flex justify-end pt-1">
-                        <button
-                          type="button"
+                      <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+                        <Button
+                          variant="primary"
+                          size="md"
                           data-testid="tk-feedback-next-btn"
                           onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                          className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                          rightIcon={<ArrowRight className="w-4 h-4" />}
+                          className={isStudentView ? 'w-full sm:w-auto' : ''}
                         >
-                          Câu tiếp <ArrowRight className="w-4 h-4" />
-                        </button>
-                      </div>
+                          Câu tiếp
+                        </Button>
+                      </StudentStickyActionBar>
                     )}
                   </div>
                 )}

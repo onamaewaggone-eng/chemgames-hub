@@ -5,6 +5,8 @@ import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { FEATURES, formatPointsSuffix } from '../../config/features';
+import ChemText from '../shared/ChemText';
+import { Button } from '../shared/UiKit';
 
 /* ---------- GAME 7: BINGO 4.0 ---------- */
 function checkBingoWin(marked) {
@@ -105,7 +107,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
               <select value={safeDeckIdx} onChange={(e) => setDeckIdx(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer">
                 {filteredItems.map((d, i) => <option key={d.id} value={i} className="text-slate-900">{d.title}</option>)}
               </select>
-              <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#E84A27] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
+              <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#C93C1B] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
                 <Users className="w-3.5 h-3.5" /> {mode === 'solo' ? 'Phòng lớp' : 'Solo'}
               </button>
             </div>
@@ -134,7 +136,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
         <div className="bg-indigo-950 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
-              <div className="text-[10px] uppercase text-indigo-300 font-bold">Mã phòng lớp</div>
+              <div className="text-[13px] uppercase text-indigo-300 font-bold">Mã phòng lớp</div>
               <div className="text-lg font-black tracking-widest text-amber-300">{roomCode}</div>
             </div>
             <div className="text-xs text-indigo-100">
@@ -142,7 +144,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
               <div className="opacity-80">Giáo viên đọc manh mối trên màn chiếu — Học sinh bấm nhanh thẻ 4×4.</div>
             </div>
           </div>
-          <button onClick={() => newGame(deck)} className="bg-[#E84A27] hover:bg-[#d63e1d] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+          <button onClick={() => newGame(deck)} className="bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
             Trộn bảng mới
           </button>
         </div>
@@ -152,28 +154,29 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
         {!winLine && cur ? (
           <div className="bg-[#1B263B] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold">Manh mối hiện tại ({step + 1}/16)</div>
-              <div className="text-base sm:text-lg font-bold mt-0.5">{cur.q}</div>
+              <div className="text-[13px] uppercase tracking-wider text-amber-300 font-bold">Manh mối hiện tại ({step + 1}/16)</div>
+              <div className="text-[18px] sm:text-[20px] font-semibold leading-[1.5] mt-0.5"><ChemText text={cur.q} /></div>
             </div>
             <button
+              type="button"
               onClick={() => { setStep(s => (s + 1) % clues.length); playSound('click', soundEnabled); }}
-              className="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 cursor-pointer"
+              className="min-h-[44px] bg-white/15 hover:bg-white/25 text-white text-[15px] font-semibold px-4 py-2 rounded-xl shrink-0 cursor-pointer"
             >
               Đổi manh mối
             </button>
           </div>
         ) : winLine ? (
-          <div className="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-emerald-900">
+          <div className="bg-[#ECFDF5] border-2 border-[#047857] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-[#047857]">
               <Trophy className="w-7 h-7 text-amber-500 shrink-0" />
               <div>
-                <div className="font-extrabold text-base">CHÚC MỪNG BINGO!{formatPointsSuffix(50)}</div>
-                <div className="text-xs text-emerald-700">Bạn đã hoàn thành 1 hàng 4 ô liên tiếp cực nhanh!</div>
+                <div className="font-bold text-base">CHÚC MỪNG BINGO!{formatPointsSuffix(50)}</div>
+                <div className="text-[15px]">Bạn đã hoàn thành 1 hàng 4 ô liên tiếp cực nhanh!</div>
               </div>
             </div>
-            <button onClick={() => newGame(deck)} className="bg-[#E84A27] text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
-              <RotateCcw className="w-4 h-4" /> Chơi ván mới
-            </button>
+            <Button variant="primary" size="md" onClick={() => newGame(deck)} leftIcon={<RotateCcw className="w-4 h-4" />}>
+              Chơi ván mới
+            </Button>
           </div>
         ) : null}
 
@@ -185,18 +188,19 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
             return (
               <button
                 key={`${item.c}_${i}`}
+                type="button"
                 onClick={() => handleCell(item, i)}
-                className={`min-h-[68px] sm:min-h-[82px] p-2 rounded-2xl border-2 font-extrabold text-xs sm:text-sm md:text-base transition flex flex-col items-center justify-center text-center cursor-pointer select-none ${
+                className={`min-h-[68px] sm:min-h-[82px] p-2 rounded-2xl border-2 font-medium text-[15px] sm:text-[17px] transition flex flex-col items-center justify-center text-center cursor-pointer select-none ${
                   isW
                     ? 'bg-amber-400 border-amber-600 text-[#1B263B] scale-[1.02] shadow-md'
                     : isM
-                    ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
+                    ? 'bg-[#047857] border-[#047857] text-white shadow-xs'
                     : isErr
-                    ? 'bg-red-100 border-red-500 text-red-700'
+                    ? 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]'
                     : 'bg-slate-50 hover:bg-white hover:border-[#1B263B] border-slate-200 text-[#1B263B]'
                 }`}
               >
-                <span>{item.c}</span>
+                <span><ChemText text={item.c} /></span>
                 {isM && <CheckCircle2 className="w-4 h-4 mt-1 opacity-90" />}
               </button>
             );
@@ -204,9 +208,9 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
         </div>
 
         <div className="flex justify-end">
-          <button onClick={() => newGame(deck)} className="text-xs font-bold text-slate-600 hover:text-[#1B263B] bg-slate-100 px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
-            <RotateCcw className="w-3.5 h-3.5" /> Trộn lại bảng 4×4
-          </button>
+          <Button variant="secondary" size="md" onClick={() => newGame(deck)} leftIcon={<RotateCcw className="w-4 h-4" />}>
+            Trộn lại bảng 4×4
+          </Button>
         </div>
       </div>
         </>
