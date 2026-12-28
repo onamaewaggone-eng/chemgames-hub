@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { playSound } from '../../utils/helpers';
 import { HX_BOND_ENERGIES } from '../../data/hk2Ch7HalogenData';
+import {
+  HinhHalogenSvg,
+  HinhHexaneSvg,
+  HinhKetTuaSvg,
+} from '../shared/Grade10TheoryDiagrams';
 
 function useIsNarrowScreen(maxWidth = 639) {
   const [narrow, setNarrow] = useState(() => {
@@ -216,6 +221,10 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
               </span>
             </div>
 
+            <div className="bg-white rounded-xl border border-slate-200 p-3 flex justify-center">
+              <HinhHalogenSvg testId="ch7-theory-halogen-svg" className="w-full max-w-[480px] h-auto block select-none" />
+            </div>
+
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               {HALOGEN_ELEMENTS.map((h) => {
                 const isSel = h.id === activeHal.id;
@@ -296,119 +305,23 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                 2. Tách lớp trong dung môi hữu cơ (Hexane nhẹ hơn nước nên nổi ở lớp trên):
               </div>
 
-              {isNarrow ? (
-                /* Bố cục dọc riêng cho màn hẹp (390px) đảm bảo chữ SVG >= 13px */
-                <svg
-                  viewBox="0 0 330 330"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label="2 ống nghiệm thủy tinh tách lớp bromine và iodine trong hexane"
-                  data-testid="ch7-hexane-diagram-svg"
-                >
-                  <defs>
-                    <clipPath id="ch7-clip-m1">
-                      <path d="M 38 42 L 38 128 A 22 22 0 0 0 82 128 L 82 42 Z" />
-                    </clipPath>
-                    <clipPath id="ch7-clip-m2">
-                      <path d="M 38 206 L 38 292 A 22 22 0 0 0 82 292 L 82 206 Z" />
-                    </clipPath>
-                  </defs>
-
-                  {/* Ống 1: NaBr + Cl2 + Hexane */}
-                  <text x="165" y="23" textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#1B263B">
-                    Ống 1: NaBr + Cl₂ + Hexane
-                  </text>
-                  <g clipPath="url(#ch7-clip-m1)">
-                    <path d="M 36 68 Q 60 74 84 68 L 84 104 L 36 104 Z" fill="#EA580C" opacity="0.92" />
-                    <rect x="36" y="104" width="48" height="48" fill="#EEF6FB" opacity="0.9" />
-                    <line x1="36" y1="104" x2="84" y2="104" stroke="#9A3412" strokeWidth="1.5" strokeDasharray="3 2" />
-                  </g>
-                  <path d="M 32 40 Q 36 40 38 45 L 38 128 A 22 22 0 0 0 82 128 L 82 45 Q 84 40 88 40" fill="none" stroke="#475569" strokeWidth="2.3" strokeLinecap="round" />
-                  <ellipse cx="60" cy="40" rx="28" ry="3.5" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-                  <line x1="84" y1="86" x2="100" y2="86" stroke="#C2410C" strokeWidth="1.6" />
-                  <text x="105" y="81" fontSize="15.5" fontWeight="800" fill="#C2410C">Lớp trên (Hexane)</text>
-                  <text x="105" y="101" fontSize="15.5" fontWeight="700" fill="#EA580C">Da cam / nâu đỏ (Br₂)</text>
-                  <line x1="84" y1="128" x2="100" y2="128" stroke="#475569" strokeWidth="1.4" />
-                  <text x="105" y="133" fontSize="15.5" fontWeight="700" fill="#475569">Lớp dưới: Nước nhạt</text>
-
-                  <line x1="16" y1="166" x2="314" y2="166" stroke="#E2E8F0" strokeWidth="1.5" />
-
-                  {/* Ống 2: NaI + Cl2 + Hexane */}
-                  <text x="165" y="189" textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#1B263B">
-                    Ống 2: NaI + Cl₂ + Hexane
-                  </text>
-                  <g clipPath="url(#ch7-clip-m2)">
-                    <path d="M 36 232 Q 60 238 84 232 L 84 268 L 36 268 Z" fill="#9333EA" opacity="0.92" />
-                    <rect x="36" y="268" width="48" height="48" fill="#EEF6FB" opacity="0.9" />
-                    <line x1="36" y1="268" x2="84" y2="268" stroke="#6B21A8" strokeWidth="1.5" strokeDasharray="3 2" />
-                  </g>
-                  <path d="M 32 204 Q 36 204 38 209 L 38 292 A 22 22 0 0 0 82 292 L 82 209 Q 84 204 88 204" fill="none" stroke="#475569" strokeWidth="2.3" strokeLinecap="round" />
-                  <ellipse cx="60" cy="204" rx="28" ry="3.5" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-                  <line x1="84" y1="250" x2="100" y2="250" stroke="#7E22CE" strokeWidth="1.6" />
-                  <text x="105" y="245" fontSize="15.5" fontWeight="800" fill="#7E22CE">Lớp trên (Hexane)</text>
-                  <text x="105" y="265" fontSize="15.5" fontWeight="700" fill="#9333EA">Tím (I₂)</text>
-                  <line x1="84" y1="292" x2="100" y2="292" stroke="#475569" strokeWidth="1.4" />
-                  <text x="105" y="297" fontSize="15.5" fontWeight="700" fill="#475569">Lớp dưới: Nước nhạt</text>
-                </svg>
-              ) : (
-                <svg
-                  viewBox="0 0 460 198"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label="2 ống nghiệm thủy tinh tách lớp bromine và iodine trong hexane"
-                  data-testid="ch7-hexane-diagram-svg"
-                >
-                  <defs>
-                    <linearGradient id="ch7-glass-s1" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.7" />
-                      <stop offset="25%" stopColor="#FFFFFF" stopOpacity="0.1" />
-                      <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
-                    </linearGradient>
-                    <clipPath id="ch7-clip-t1">
-                      <path d="M 60 36 L 60 132 A 22 22 0 0 0 104 132 L 104 36 Z" />
-                    </clipPath>
-                    <clipPath id="ch7-clip-t2">
-                      <path d="M 288 36 L 288 132 A 22 22 0 0 0 332 132 L 332 36 Z" />
-                    </clipPath>
-                  </defs>
-
-                  <text x="108" y="20" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
-                    Ống 1: NaBr + Cl₂ + Hexane
-                  </text>
-                  <g clipPath="url(#ch7-clip-t1)">
-                    <path d="M 58 66 Q 82 72 106 66 L 106 106 L 58 106 Z" fill="#EA580C" opacity="0.92" />
-                    <rect x="58" y="106" width="48" height="52" fill="#EEF6FB" opacity="0.9" />
-                    <line x1="58" y1="106" x2="106" y2="106" stroke="#9A3412" strokeWidth="1.3" strokeDasharray="3 2" />
-                  </g>
-                  <path d="M 54 34 Q 58 34 60 39 L 60 132 A 22 22 0 0 0 104 132 L 104 39 Q 106 34 110 34" fill="url(#ch7-glass-s1)" stroke="#475569" strokeWidth="2.3" strokeLinecap="round" />
-                  <ellipse cx="82" cy="34" rx="28" ry="3.5" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-                  <line x1="66" y1="44" x2="66" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
-                  <line x1="106" y1="84" x2="124" y2="84" stroke="#C2410C" strokeWidth="1.6" />
-                  <text x="128" y="80" fontSize="12.5" fontWeight="800" fill="#C2410C">Lớp trên (Hexane)</text>
-                  <text x="128" y="96" fontSize="12.5" fontWeight="700" fill="#EA580C">Da cam đậm (Br₂)</text>
-                  <line x1="106" y1="128" x2="124" y2="128" stroke="#475569" strokeWidth="1.4" />
-                  <text x="128" y="132" fontSize="12.5" fontWeight="700" fill="#475569">Lớp dưới: Nước</text>
-
-                  <text x="336" y="20" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
-                    Ống 2: NaI + Cl₂ + Hexane
-                  </text>
-                  <g clipPath="url(#ch7-clip-t2)">
-                    <path d="M 286 66 Q 310 72 334 66 L 334 106 L 286 106 Z" fill="#9333EA" opacity="0.92" />
-                    <rect x="286" y="106" width="48" height="52" fill="#EEF6FB" opacity="0.9" />
-                    <line x1="286" y1="106" x2="334" y2="106" stroke="#6B21A8" strokeWidth="1.3" strokeDasharray="3 2" />
-                  </g>
-                  <path d="M 282 34 Q 286 34 288 39 L 288 132 A 22 22 0 0 0 332 132 L 332 39 Q 334 34 338 34" fill="url(#ch7-glass-s1)" stroke="#475569" strokeWidth="2.3" strokeLinecap="round" />
-                  <ellipse cx="310" cy="34" rx="28" ry="3.5" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-                  <line x1="294" y1="44" x2="294" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
-                  <line x1="334" y1="84" x2="350" y2="84" stroke="#7E22CE" strokeWidth="1.6" />
-                  <text x="354" y="80" fontSize="12.5" fontWeight="800" fill="#7E22CE">Lớp trên (Hexane)</text>
-                  <text x="354" y="96" fontSize="12.5" fontWeight="700" fill="#9333EA">Tím (I₂)</text>
-                  <line x1="334" y1="128" x2="350" y2="128" stroke="#475569" strokeWidth="1.4" />
-                  <text x="354" y="132" fontSize="12.5" fontWeight="700" fill="#475569">Lớp dưới: Nước</text>
-
-                  <rect x="40" y="166" width="380" height="8" rx="4" fill="#CBD5E1" />
-                </svg>
-              )}
+              <div className="flex justify-center">
+                <HinhHexaneSvg testId="ch7-hexane-diagram-svg" className="w-full max-w-[480px] h-auto block select-none" />
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 text-center text-[13px] font-semibold text-[#1B263B]">
+                <div className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1.5">
+                  <div>NaCl + Cl₂</div>
+                  <div className="text-[#475569]">Hexane: không màu</div>
+                </div>
+                <div className="rounded-lg bg-orange-50/70 border border-orange-200 px-2 py-1.5">
+                  <div>NaBr + Cl₂</div>
+                  <div className="text-[#C2410C]">Hexane: da cam (Br₂)</div>
+                </div>
+                <div className="rounded-lg bg-purple-50/70 border border-purple-200 px-2 py-1.5">
+                  <div>NaI + Cl₂</div>
+                  <div className="text-[#7E22CE]">Hexane: tím (I₂)</div>
+                </div>
+              </div>
 
               <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[15px] text-[#1B263B] leading-relaxed">
                 Br₂ và I₂ không phân cực nên tan tốt trong lớp hexane nổi phía trên (nhẹ hơn nước), còn lớp nước phía dưới gần như không màu.
@@ -743,69 +656,9 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
               <div className="text-[15px] font-black text-[#1B263B]">
                 3. Nhận biết 4 ion Halide (X⁻) bằng dung dịch AgNO₃:
               </div>
-              <svg
-                viewBox={isNarrow ? '0 0 330 348' : '0 0 420 198'}
-                className="w-full h-auto"
-                role="img"
-                aria-label="4 ống nghiệm thủy tinh nhỏ AgNO3 nhận biết NaF, NaCl, NaBr, NaI"
-              >
-                <defs>
-                  <linearGradient id="ch7-glass-s4" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
-                    <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.1" />
-                    <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
-                  </linearGradient>
-                </defs>
-                {[
-                  { x: isNarrow ? 85 : 56, yOff: 0, lbl: 'NaF', desc: 'Không kết tủa', sub: '(AgF tan)', liq: '#EEF6FB', precip: null },
-                  { x: isNarrow ? 245 : 158, yOff: 0, lbl: 'NaCl', desc: 'AgCl ↓', sub: 'Trắng sữa', liq: '#EEF6FB', precip: '#FFFFFF', pStroke: '#475569', darkBg: true },
-                  { x: isNarrow ? 85 : 260, yOff: isNarrow ? 172 : 0, lbl: 'NaBr', desc: 'AgBr ↓', sub: 'Vàng nhạt', liq: '#EEF6FB', precip: '#FEF08A', pStroke: '#CA8A04' },
-                  { x: isNarrow ? 245 : 362, yOff: isNarrow ? 172 : 0, lbl: 'NaI', desc: 'AgI ↓', sub: 'Vàng đậm', liq: '#EEF6FB', precip: '#EAB308', pStroke: '#A16207' },
-                ].map((t, idx) => (
-                  <g key={t.lbl} transform={`translate(0, ${t.yOff})`}>
-                    <defs>
-                      <clipPath id={`ag-clip-${idx}`}>
-                        <path d={`M ${t.x - 19} 50 L ${t.x - 19} 118 A 19 19 0 0 0 ${t.x + 19} 118 L ${t.x + 19} 50 Z`} />
-                      </clipPath>
-                    </defs>
-                    {t.darkBg && (
-                      <rect x={t.x - 28} y="92" width="56" height="52" rx="10" fill="#334155" opacity="0.24" />
-                    )}
-                    <path d={`M ${t.x - 4} 22 L ${t.x + 4} 22 L ${t.x + 1.5} 36 L ${t.x - 1.5} 36 Z`} fill="#E2E8F0" stroke="#64748B" strokeWidth="1.2" />
-                    <circle cx={t.x} cy="43" r="2.6" fill="#38BDF8" />
-                    <text x={t.x} y="16" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">{t.lbl}</text>
-
-                    <g clipPath={`url(#ag-clip-${idx})`}>
-                      <path d={`M ${t.x - 20} 80 Q ${t.x} 85 ${t.x + 20} 80 L ${t.x + 20} 142 L ${t.x - 20} 142 Z`} fill={t.liq} opacity="0.86" />
-                      {t.precip && (
-                        <>
-                          <path
-                            d={`M ${t.x - 19} 114 Q ${t.x} 108 ${t.x + 19} 114 L ${t.x + 19} 142 L ${t.x - 19} 142 Z`}
-                            fill={t.precip}
-                            stroke={t.pStroke}
-                            strokeWidth="1.8"
-                          />
-                          <circle cx={t.x - 7} cy="122" r="2.2" fill={t.pStroke} opacity="0.45" />
-                          <circle cx={t.x + 5} cy="125" r="2.4" fill={t.pStroke} opacity="0.45" />
-                          <circle cx={t.x} cy="119" r="1.8" fill={t.pStroke} opacity="0.4" />
-                        </>
-                      )}
-                    </g>
-
-                    <path
-                      d={`M ${t.x - 24} 48 Q ${t.x - 20} 48 ${t.x - 19} 53 L ${t.x - 19} 118 A 19 19 0 0 0 ${t.x + 19} 118 L ${t.x + 19} 53 Q ${t.x + 20} 48 ${t.x + 24} 48`}
-                      fill="url(#ch7-glass-s4)"
-                      stroke="#475569"
-                      strokeWidth="2.1"
-                      strokeLinecap="round"
-                    />
-                    <line x1={t.x - 13} y1="58" x2={t.x - 13} y2="116" stroke="#FFFFFF" strokeWidth="2.6" opacity="0.65" strokeLinecap="round" />
-
-                    <text x={t.x} y="156" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">{t.desc}</text>
-                    <text x={t.x} y="172" textAnchor="middle" fontSize="13" fontWeight="700" fill="#475569">{t.sub}</text>
-                  </g>
-                ))}
-              </svg>
+              <div className="flex justify-center">
+                <HinhKetTuaSvg testId="ch7-theory-kettua-svg" className="w-full max-w-[480px] h-auto block select-none" />
+              </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px] sm:text-[14px] border-collapse">

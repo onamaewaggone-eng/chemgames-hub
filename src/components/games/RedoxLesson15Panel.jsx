@@ -3,6 +3,65 @@ import { Check, CheckCircle2, XCircle, ArrowRight, Sparkles } from '../Icons';
 import { Card, Button } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
 import { playSound } from '../../utils/helpers';
+import { CHEM_INK } from '../../config/chemVisualPalette';
+import { HinhZnCuSvg, HinhSoOxiSvg } from '../shared/Grade10TheoryDiagrams';
+
+const LESSON15_OX_DIAGRAM_ROWS = {
+  NS: [
+    {
+      el: 'N',
+      color: CHEM_INK.xanh,
+      minVal: -3,
+      maxVal: 7,
+      points: [
+        [-3, 'NH₃', false],
+        [0, 'N₂', false],
+        [2, 'NO', false],
+        [4, 'NO₂', true],
+        [5, 'HNO₃', false],
+      ],
+    },
+    {
+      el: 'S',
+      color: '#94700A',
+      minVal: -3,
+      maxVal: 7,
+      points: [
+        [-2, 'H₂S', false],
+        [0, 'S', false],
+        [4, 'SO₂', false],
+        [6, 'H₂SO₄', false],
+      ],
+    },
+  ],
+  FeCl: [
+    {
+      el: 'Fe',
+      color: CHEM_INK.cam,
+      minVal: -1,
+      maxVal: 7,
+      points: [
+        [0, 'Fe', false],
+        [2, 'FeO', false],
+        [2.67, 'Fe₃O₄', true, '+8/3'],
+        [3.35, 'Fe₂O₃', false, '+3'],
+      ],
+    },
+    {
+      el: 'Cl',
+      color: CHEM_INK.la,
+      minVal: -1,
+      maxVal: 7,
+      points: [
+        [-1, 'HCl', false],
+        [0, 'Cl₂', false],
+        [1, 'NaClO', true],
+        [5, 'KClO₃', false],
+        [7, 'HClO₄', false],
+      ],
+    },
+  ],
+};
 
 const TOC_ITEMS = [
   { id: 'sec-1', label: 'I. Số oxi hóa & 4 Quy tắc' },
@@ -321,42 +380,16 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
             </div>
           </div>
 
-          {/* Sơ đồ trực quan Zn + CuSO4 -> ZnSO4 + Cu */}
-          <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-3 space-y-1.5">
-            <svg viewBox="0 0 460 128" className="w-full h-auto" role="img" aria-label="Sơ đồ trao đổi 2 electron giữa Zn và Cu2+">
-              <defs>
-                <marker id="l15-arr-e" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                  <polygon points="0,0 8,4 0,8" fill="#E84A27" />
-                </marker>
-              </defs>
-              {/* Mũi tên cong chuyển 2e từ Zn sang Cu2+ */}
-              <path d="M 62 46 Q 112 8 164 46" fill="none" stroke="#E84A27" strokeWidth="2.8" markerEnd="url(#l15-arr-e)" />
-              <rect x="74" y="8" width="76" height="22" rx="10" fill="#FFF7ED" stroke="#FB923C" />
-              <text x="112" y="23" textAnchor="middle" fontSize="12" fontWeight="900" fill="#C2410C">Nhường 2e</text>
-
-              {/* Công thức PTHH */}
-              <text x="60" y="60" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#E84A27">0</text>
-              <text x="60" y="82" textAnchor="middle" fontSize="18" fontWeight="900" fill="#1B263B">Zn</text>
-              <text x="104" y="82" textAnchor="middle" fontSize="17" fontWeight="800" fill="#64748B">+</text>
-              <text x="164" y="60" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#4338CA">+2</text>
-              <text x="180" y="82" textAnchor="middle" fontSize="18" fontWeight="900" fill="#1B263B">CuSO₄</text>
-              <text x="242" y="82" textAnchor="middle" fontSize="18" fontWeight="900" fill="#1B263B">→</text>
-              <text x="292" y="60" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#E84A27">+2</text>
-              <text x="308" y="82" textAnchor="middle" fontSize="18" fontWeight="900" fill="#1B263B">ZnSO₄</text>
-              <text x="366" y="82" textAnchor="middle" fontSize="17" fontWeight="800" fill="#64748B">+</text>
-              <text x="404" y="60" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#4338CA">0</text>
-              <text x="404" y="82" textAnchor="middle" fontSize="18" fontWeight="900" fill="#1B263B">Cu</text>
-
-              <text x="115" y="112" textAnchor="middle" fontSize="12" fontWeight="800" fill="#C2410C">Zn: 0 → +2 (Chất khử)</text>
-              <text x="330" y="112" textAnchor="middle" fontSize="12" fontWeight="800" fill="#4338CA">Cu²⁺: +2 → 0 (Chất oxi hóa)</text>
-            </svg>
+          {/* Sơ đồ trực quan Zn + CuSO4 -> ZnSO4 + Cu (dùng chuẩn HinhZnCuSvg) */}
+          <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-3 flex justify-center">
+            <HinhZnCuSvg testId="lesson15-zncu-svg" className="w-full max-w-[480px] h-auto block select-none" />
           </div>
         </div>
 
-        {/* Widget Trục Số oxi hóa tương tác */}
+        {/* Widget Trục Số oxi hóa trực quan & tương tác */}
         <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3" data-testid="lesson15-axis-widget">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-black text-[#1B263B]">Trục số oxi hóa tương tác (chọn nguyên tố &amp; bấm từng mốc):</div>
+            <div className="font-black text-[#1B263B]">Trục số oxi hóa trực quan &amp; tương tác (chọn nguyên tố &amp; bấm từng mốc):</div>
             <div className="flex flex-wrap gap-1.5">
               {Object.keys(OX_AXES).map((el) => (
                 <button
@@ -376,6 +409,28 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
                   {OX_AXES[el].label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* 2 cặp thang số oxi hóa SVG thống nhất (N & S; Fe & Cl) theo đúng số liệu của web */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col items-center">
+              <div className="text-xs font-extrabold text-[#1B263B] mb-1">Thang số oxi hóa của N và S</div>
+              <HinhSoOxiSvg
+                rows={LESSON15_OX_DIAGRAM_ROWS.NS}
+                testId="lesson15-sooxi-ns-svg"
+                ariaLabel="Thang số oxi hóa của nitrogen và sulfur"
+                className="w-full max-w-[480px] h-auto block select-none"
+              />
+            </div>
+            <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col items-center">
+              <div className="text-xs font-extrabold text-[#1B263B] mb-1">Thang số oxi hóa của Fe và Cl</div>
+              <HinhSoOxiSvg
+                rows={LESSON15_OX_DIAGRAM_ROWS.FeCl}
+                testId="lesson15-sooxi-fecl-svg"
+                ariaLabel="Thang số oxi hóa của iron và chlorine"
+                className="w-full max-w-[480px] h-auto block select-none"
+              />
             </div>
           </div>
 

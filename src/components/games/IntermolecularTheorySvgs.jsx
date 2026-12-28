@@ -7,7 +7,7 @@ import {
   HBondLine,
   WaterMolecule2D,
 } from '../shared/ChemSvgPrimitives';
-import { HinhPentaneSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
+import { HinhPentaneSvg, HinhVdwSvg, HinhHeXeSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 
 const LOOP_PHASES = [
@@ -96,7 +96,7 @@ export function VanDerWaalsNatureInteractiveSvg({
     if (nextStage === 'shifted') {
       triggerShiftSequence();
     } else if (nextStage === 'loop') {
-      setLoopPhase(0);
+      setLoopPhase(2);
       setLoopPlaying(true);
     } else if (nextStage === 'he_xe') {
       setHeXeExcited(true);
@@ -296,22 +296,26 @@ export function VanDerWaalsNatureInteractiveSvg({
     );
   };
 
-  // Tọa độ đầu-cuối cho 3 đường nối lực hút nối trực tiếp mép đám mây 1 → mép đám mây 2
-  const isNarrow = useIsNarrowViewport();
-  const vdwStepForNarrow = !dipole.attract && dipole.atom1 === 'sym' ? 0 : dipole.attract ? 2 : 1;
-  const forceX1 = dipole.atom1 === 'right' ? 282 : 242;
-  const forceX2 = dipole.atom2 === 'right' ? 398 : 358;
-  const forceMid = (forceX1 + forceX2) / 2;
+  const vdwStep =
+    activeStage === 'balanced'
+      ? 0
+      : activeStage === 'shifted'
+        ? (dipole.attract ? 2 : 1)
+        : loopPhase === 0
+          ? 0
+          : loopPhase === 1
+            ? 1
+            : 2;
 
   return (
     <div className="space-y-2.5" data-testid="vdw-nature-interactive">
-      {/* 4 nút chế độ trên cùng */}
+      {/* 4 nút chế độ trên cùng (3 bước hinhVdw + He vs Xe) */}
       <div className="flex flex-wrap items-center gap-1.5" data-testid="vdw-mode-toolbar">
         {[
-          { id: 'balanced', label: '⚖ Cân bằng (đối xứng)', testId: 'vdw-nature-state-balanced', activeCls: 'bg-[#2563EB] text-white border-[#2563EB]' },
-          { id: 'shifted', label: '⚡ Xô lệch tức thời', testId: 'vdw-nature-state-shifted', activeCls: 'bg-[#4F46E5] text-white border-[#4F46E5]' },
-          { id: 'loop', label: '🔄 Lưỡng cực chung', testId: 'vdw-nature-mode-general', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
-          { id: 'he_xe', label: 'So sánh He vs Xe', testId: 'vdw-nature-mode-he_xe', activeCls: 'bg-[#E84A27] text-white border-[#E84A27]' },
+          { id: 'balanced', label: '1. Phân bố đều', testId: 'vdw-nature-state-balanced', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
+          { id: 'shifted', label: '2. Lệch tạm thời', testId: 'vdw-nature-state-shifted', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
+          { id: 'loop', label: '3. Hút nhau', testId: 'vdw-nature-mode-general', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
+          { id: 'he_xe', label: 'So sánh He vs Xe', testId: 'vdw-nature-mode-he_xe', activeCls: 'bg-[#C93C1B] text-white border-[#C93C1B]' },
         ].map((btn) => {
           const isActive = activeStage === btn.id;
           return (
@@ -319,11 +323,14 @@ export function VanDerWaalsNatureInteractiveSvg({
               key={btn.id}
               type="button"
               data-testid={btn.testId}
-              onClick={() => selectStage(btn.id)}
+              onClick={() => {
+                if (btn.id === 'loop') setLoopPhase(2);
+                selectStage(btn.id);
+              }}
               className={`px-2.5 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer transition ${
                 isActive
                   ? `${btn.activeCls} shadow-xs`
-                  : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#4F46E5]'
+                  : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
               }`}
             >
               {btn.label}
@@ -332,134 +339,16 @@ export function VanDerWaalsNatureInteractiveSvg({
         })}
       </div>
 
-      {/* CHẾ ĐỘ 1, 2, 3: MÔ PHỎNG LƯỠNG CỰC TẠM THỜI – CẢM ỨNG */}
+      {/* CHẾ ĐỘ 1, 2, 3: MÔ PHỎNG LƯỠNG CỰC TẠM THỜI – CẢM ỨNG (3 bước chuẩn HinhVdwSvg) */}
       {(activeStage === 'balanced' || activeStage === 'shifted' || activeStage === 'loop') && (
         <div className="space-y-2">
-          {isNarrow ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-2">
-              <HinhVdwSvg step={vdwStepForNarrow} testId="svg-vdw-nature-general" />
-            </div>
-          ) : (
-          <svg
-            viewBox="0 0 640 250"
-            className="w-full h-auto bg-white rounded-xl border border-slate-200"
-            data-testid="svg-vdw-nature-general"
-            role="img"
-            aria-label="Mô phỏng tương tác van der Waals lưỡng cực tạm thời và cảm ứng"
-          >
-            <defs>
-              {/* Hạt nhân cam/vàng hổ phách nổi */}
-              <radialGradient id="vdw-nucleus-amber" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#fde68a" />
-                <stop offset="40%" stopColor="#fb923c" />
-                <stop offset="100%" stopColor="#ea580c" />
-              </radialGradient>
-
-              {/* Đám mây đối xứng: xanh trời tan mượt ra 0% ở rìa */}
-              <radialGradient id="vdw-halo-sym" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
-                <stop offset="65%" stopColor="#60a5fa" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#60a5fa" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="vdw-cloud-sym" cx="50%" cy="50%" r="52%">
-                <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.88" />
-                <stop offset="52%" stopColor="#7dd3fc" stopOpacity="0.54" />
-                <stop offset="84%" stopColor="#38bdf8" stopOpacity="0.26" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </radialGradient>
-
-              {/* Quầng phân cực rộng tan ra 0% */}
-              <radialGradient id="vdw-halo-right" cx="68%" cy="50%" r="54%">
-                <stop offset="0%" stopColor="#f97316" stopOpacity="0.26" />
-                <stop offset="55%" stopColor="#fb7185" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="vdw-halo-left" cx="32%" cy="50%" r="54%">
-                <stop offset="0%" stopColor="#f97316" stopOpacity="0.26" />
-                <stop offset="55%" stopColor="#fb7185" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </radialGradient>
-
-              {/* Thân đám mây phân cực phủ rộng sát rìa: δ⁺ xanh trời mềm ↔ δ⁻ san hô/đỏ cam mềm */}
-              <linearGradient id="vdw-cloud-right" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.48" />
-                <stop offset="32%" stopColor="#60a5fa" stopOpacity="0.34" />
-                <stop offset="64%" stopColor="#fb7185" stopOpacity="0.54" />
-                <stop offset="92%" stopColor="#f97316" stopOpacity="0.64" />
-                <stop offset="100%" stopColor="#f97316" stopOpacity="0.16" />
-              </linearGradient>
-              <linearGradient id="vdw-cloud-left" x1="100%" y1="50%" x2="0%" y2="50%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.48" />
-                <stop offset="32%" stopColor="#60a5fa" stopOpacity="0.34" />
-                <stop offset="64%" stopColor="#fb7185" stopOpacity="0.54" />
-                <stop offset="92%" stopColor="#f97316" stopOpacity="0.64" />
-                <stop offset="100%" stopColor="#f97316" stopOpacity="0.16" />
-              </linearGradient>
-            </defs>
-
-            {/* 3 đường nối lực hút van der Waals xanh lá (#047857) */}
-            {dipole.attract ? (
-              <g data-testid="vdw-attraction-lines">
-                <path
-                  d={`M ${forceX1} 112 Q ${forceMid} 102 ${forceX2} 112`}
-                  fill="none"
-                  stroke={CHEM_INK.la}
-                  strokeWidth="2.4"
-                  strokeDasharray="1 8"
-                  strokeLinecap="round"
-                  className="vdw-dash-pulse"
-                />
-                <line
-                  x1={forceX1}
-                  y1="132"
-                  x2={forceX2}
-                  y2="132"
-                  stroke={CHEM_INK.la}
-                  strokeWidth="3.4"
-                  strokeDasharray="1 8"
-                  strokeLinecap="round"
-                  className="vdw-dash-pulse"
-                />
-                <path
-                  d={`M ${forceX1} 152 Q ${forceMid} 162 ${forceX2} 152`}
-                  fill="none"
-                  stroke={CHEM_INK.la}
-                  strokeWidth="2.4"
-                  strokeDasharray="1 8"
-                  strokeLinecap="round"
-                  className="vdw-dash-pulse"
-                />
-                <rect
-                  x={forceMid - 94}
-                  y="70"
-                  width="188"
-                  height="26"
-                  rx="13"
-                  fill="#ECFDF5"
-                  stroke="#6EE7B7"
-                  strokeWidth="1.2"
-                />
-                <text
-                  x={forceMid}
-                  y="87"
-                  textAnchor="middle"
-                  fontSize="13"
-                  fontWeight="800"
-                  fill={CHEM_INK.la}
-                >
-                  Lực hút van der Waals yếu
-                </text>
-              </g>
-            ) : (
-              <text x="320" y="136" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#64748B">
-                {activeStage === 'balanced' ? 'chưa có lực hút' : 'đang cảm ứng...'}
-              </text>
-            )}
-
-            {renderSoftAtom({ cx: 165, state: dipole.atom1, isFirst: true })}
-            {renderSoftAtom({ cx: 475, state: dipole.atom2, isFirst: false })}
-          </svg>
-          )}
+          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
+            <HinhVdwSvg
+              step={vdwStep}
+              testId="svg-vdw-nature-general"
+              className="w-full max-w-[480px] h-auto block select-none"
+            />
+          </div>
 
           {/* Thanh điều khiển cho Xô lệch tức thời */}
           {activeStage === 'shifted' && (
@@ -562,7 +451,7 @@ export function VanDerWaalsNatureInteractiveSvg({
         </div>
       )}
 
-      {/* CHẾ ĐỘ 4: SO SÁNH HE VS XE (ĐỒNG BỘ VỚI MỤC 1 BÊN PHẢI) */}
+      {/* CHẾ ĐỘ 4: SO SÁNH HE VS XE (DÙNG CHUẨN HinhHeXeSvg) */}
       {activeStage === 'he_xe' && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 bg-orange-50/70 border border-orange-200 rounded-xl px-3 py-1.5 text-xs">
@@ -576,197 +465,19 @@ export function VanDerWaalsNatureInteractiveSvg({
               }}
               className={`px-2.5 py-1 rounded-lg font-extrabold border cursor-pointer transition ${
                 heXeExcited
-                  ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                  : 'bg-white text-[#E84A27] border-orange-300 hover:bg-orange-100'
+                  ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
+                  : 'bg-white text-[#C93C1B] border-orange-300 hover:bg-orange-100'
               }`}
             >
-              {heXeExcited ? '⚖ Về trạng thái tròn' : '⚡ Kích thích lệch'}
+              {heXeExcited ? '⚖ Trạng thái cân bằng' : '⚡ Xem lệch cực'}
             </button>
           </div>
-
-          <svg
-            viewBox="0 0 640 264"
-            className="w-full h-auto bg-white rounded-xl border border-slate-200"
-            data-testid="svg-vdw-nature-hexe"
-            role="img"
-            aria-label="So sánh tương tác van der Waals giữa Helium và Xenon"
-          >
-            <defs>
-              <radialGradient id="vdw-hexe-nuc" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#fde68a" />
-                <stop offset="40%" stopColor="#fb923c" />
-                <stop offset="100%" stopColor="#ea580c" />
-              </radialGradient>
-              <radialGradient id="vdw-he-soft" cx="50%" cy="50%" r="52%">
-                <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.92" />
-                <stop offset="60%" stopColor="#7dd3fc" stopOpacity="0.52" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="vdw-xe-soft-sym" cx="50%" cy="50%" r="52%">
-                <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.9" />
-                <stop offset="56%" stopColor="#818cf8" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="vdw-xe-soft-shifted" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.5" />
-                <stop offset="34%" stopColor="#60a5fa" stopOpacity="0.34" />
-                <stop offset="66%" stopColor="#fb7185" stopOpacity="0.56" />
-                <stop offset="94%" stopColor="#f97316" stopOpacity="0.66" />
-                <stop offset="100%" stopColor="#f97316" stopOpacity="0.16" />
-              </linearGradient>
-            </defs>
-
-            {/* TRÁI: He (M = 4, 2e, -268,9 °C) */}
-            <text x="130" y="26" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#1B263B">
-              He (M = 4 · 2e)
-            </text>
-            <text x="130" y="45" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#64748b">
-              t° sôi: -268,9 °C
-            </text>
-
-            {/* 1 nét đứt mỏng yếu giữa 2 nguyên tử He */}
-            <line
-              x1="106"
-              y1="142"
-              x2="154"
-              y2="142"
-              stroke="#3b82f6"
-              strokeWidth="1.6"
-              strokeDasharray="4 4"
-              strokeOpacity={heXeExcited ? '0.62' : '0.22'}
-              className={heXeExcited ? 'vdw-dash-pulse' : ''}
+          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
+            <HinhHeXeSvg
+              testId="svg-vdw-nature-hexe"
+              className="w-full max-w-[480px] h-auto block select-none"
             />
-
-            {[72, 188].map((hx, idx) => (
-              <g key={`he_${idx}`}>
-                <ellipse
-                  cx={heXeExcited ? hx + 3 : hx}
-                  cy="142"
-                  rx={heXeExcited ? 32 : 29}
-                  ry={heXeExcited ? 27 : 29}
-                  fill="url(#vdw-he-soft)"
-                  stroke="#38bdf8"
-                  strokeOpacity="0.32"
-                  strokeWidth="1.2"
-                  className="vdw-smooth"
-                />
-                {/* 2 chấm e⁻ nhỏ gọn */}
-                <circle cx={hx - 14 + (heXeExcited ? 4 : 0)} cy="133" r="2.6" fill="#0284c7" fillOpacity="0.7" />
-                <circle cx={hx + 15 + (heXeExcited ? 4 : 0)} cy="151" r="2.6" fill="#0284c7" fillOpacity="0.7" />
-                {/* Hạt nhân cam nhỏ */}
-                <circle cx={hx} cy="142" r="10.5" fill="url(#vdw-hexe-nuc)" stroke="#ffffff" strokeWidth="1.4" />
-                <text x={hx} y="146" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#ffffff">He</text>
-              </g>
-            ))}
-
-            <text x="130" y="220" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#475569">
-              Mây e⁻ nhỏ gọn · khó lệch
-            </text>
-            <text x="130" y="239" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#94a3b8">
-              Lực hút van der Waals rất yếu
-            </text>
-
-            {/* Vách ngăn */}
-            <line x1="256" y1="16" x2="256" y2="248" stroke="#e2e8f0" strokeWidth="1.6" strokeDasharray="4 4" />
-
-            {/* PHẢI: Xe (M = 131, 54e, -108,1 °C) */}
-            <text x="450" y="26" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#3730a3">
-              Xe (M = 131 · 54e)
-            </text>
-            <text x="450" y="45" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#E84A27">
-              t° sôi: -108,1 °C (cao hơn +160,8 °C)
-            </text>
-
-            {/* 3 đường lực hút đậm nổi bật giữa 2 Xe (hạ thấp cách xa pill δ⁺ / δ⁻) */}
-            <g>
-              <path
-                d="M 426 126 Q 450 118 474 126"
-                fill="none"
-                stroke="#3b82f6"
-                strokeWidth={heXeExcited ? '2.6' : '1.4'}
-                strokeDasharray="6 4"
-                strokeLinecap="round"
-                strokeOpacity={heXeExcited ? '0.95' : '0.25'}
-                className={heXeExcited ? 'vdw-dash-pulse' : ''}
-              />
-              <line
-                x1="424"
-                y1="142"
-                x2="476"
-                y2="142"
-                stroke="#4f46e5"
-                strokeWidth={heXeExcited ? '3.8' : '1.6'}
-                strokeDasharray="7 4"
-                strokeLinecap="round"
-                strokeOpacity={heXeExcited ? '1' : '0.28'}
-                className={heXeExcited ? 'vdw-dash-pulse' : ''}
-              />
-              <path
-                d="M 426 158 Q 450 166 474 158"
-                fill="none"
-                stroke="#3b82f6"
-                strokeWidth={heXeExcited ? '2.6' : '1.4'}
-                strokeDasharray="6 4"
-                strokeLinecap="round"
-                strokeOpacity={heXeExcited ? '0.95' : '0.25'}
-                className={heXeExcited ? 'vdw-dash-pulse' : ''}
-              />
-            </g>
-
-            {/* Cặp nguyên tử Xe mềm rộng, biến dạng mạnh khi kích thích */}
-            {[344, 540].map((xx, idx) => {
-              const cloudCx = heXeExcited ? xx + 12 : xx;
-              const nucCx = heXeExcited ? xx - 14 : xx;
-              const dots = heXeExcited ? XE_DOTS_RIGHT : XE_DOTS_SYM;
-              return (
-                <g key={`xe_${idx}`}>
-                  <ellipse
-                    cx={cloudCx}
-                    cy="142"
-                    rx={heXeExcited ? 68 : 54}
-                    ry={heXeExcited ? 42 : 48}
-                    fill={heXeExcited ? 'url(#vdw-xe-soft-shifted)' : 'url(#vdw-xe-soft-sym)'}
-                    stroke="#6366f1"
-                    strokeOpacity="0.26"
-                    strokeWidth="1.2"
-                    className={heXeExcited ? 'vdw-smooth' : 'vdw-cloud-breathe vdw-smooth'}
-                  />
-                  {dots.map(([dx, dy], dIdx) => (
-                    <circle
-                      key={dIdx}
-                      cx={xx + dx}
-                      cy={142 + dy}
-                      r={heXeExcited && dx > 0 ? 3.2 : 2.6}
-                      fill={heXeExcited && dx > 0 ? '#e11d48' : '#0284c7'}
-                      fillOpacity={heXeExcited && dx > 0 ? '0.78' : '0.58'}
-                      stroke="#ffffff"
-                      strokeWidth="0.8"
-                      className="vdw-smooth"
-                    />
-                  ))}
-                  <circle cx={nucCx} cy="142" r="13.5" fill="url(#vdw-hexe-nuc)" stroke="#ffffff" strokeWidth="1.5" className="vdw-smooth" />
-                  <text x={nucCx} y="146.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#ffffff" className="vdw-smooth">
-                    Xe
-                  </text>
-                  {heXeExcited && (
-                    <>
-                      {renderPolarityPill(xx - 26, 76, 'pos')}
-                      {renderPolarityPill(xx + 42, 76, 'neg')}
-                    </>
-                  )}
-                </g>
-              );
-            })}
-
-            {/* Ngắt 2 dòng gọn có padding thoáng 2 bên, không chạm viền khung */}
-            <text x="450" y="220" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#3730a3">
-              Mây e⁻ rộng &amp; mềm · biến dạng mạnh
-            </text>
-            <text x="450" y="239" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1d4ed8">
-              Nét lực hút đậm rõ hơn hẳn He
-            </text>
-          </svg>
-
+          </div>
           <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-xs font-extrabold text-indigo-950 text-center">
             ↑ M &amp; số e → đám mây e⁻ dễ biến dạng → lực van der Waals mạnh hơn → ↑ t° sôi
           </div>

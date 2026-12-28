@@ -3,6 +3,8 @@ import { ArrowRight, AlertTriangle } from '../Icons';
 import { DrH } from './EnthalpySevenStepTheory';
 import { sampleGasVolumeCurve } from '../../data/hk2Ch5Ch6InteractiveData';
 import { playSound } from '../../utils/helpers';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import { HinhNangLuongSvg } from '../shared/Grade10TheoryDiagrams';
 
 const CH6_STEP_META = [
   { id: 1, short: 'v trung bình & TDKL', title: 'Bước 1 — Tốc độ trung bình & Định luật tác dụng khối lượng' },
@@ -230,6 +232,14 @@ function FiveFactorsMiniSvgs() {
  * Đồ thị Hàng rào năng lượng hoạt hóa Ea (không lặp tiêu đề trong SVG, chữ rõ >=13px trên mobile).
  */
 export function CatalystActivationSvg() {
+  const isNarrow = useIsNarrowViewport();
+  if (isNarrow) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200 p-2 flex justify-center">
+        <HinhNangLuongSvg testId="ch6-step3-ea-svg" className="w-full max-w-[480px] h-auto block select-none" />
+      </div>
+    );
+  }
   return (
     <svg
       viewBox="0 0 600 236"

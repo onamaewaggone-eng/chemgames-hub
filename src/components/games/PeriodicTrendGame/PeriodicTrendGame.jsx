@@ -7,6 +7,7 @@ import CurriculumFilterBar, { DIFFICULTY_BUCKETS } from '../../CurriculumFilterB
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import Period3RadiusSlider from '../../shared/Period3RadiusSlider';
 import { Ch2PeriodicStepsPanel, Ch2PeriodicTrapsPanel } from '../../shared/Grade10StagePanels';
+import { HinhBanKinhSvg, HinhBanKinhIonSvg, HinhAcidBaseSvg } from '../../shared/Grade10TheoryDiagrams';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../../shared/StudentMinimalUI';
@@ -457,7 +458,31 @@ export default function PeriodicTrendGame({
       {
         id: 'ch2_theory',
         label: 'Lý thuyết Ch. 2',
-        render: () => <Period3RadiusSlider soundEnabled={soundEnabled} defaultOpen />,
+        render: () => (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13.5px] text-slate-700 leading-relaxed">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                <div className="font-black text-[#1B263B]">1. Xu hướng bán kính &amp; BTH</div>
+                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[176px]">
+                  <HinhBanKinhSvg className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+                </div>
+              </div>
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                <div className="font-black text-[#1B263B]">2. Bán kính ion đẳng e</div>
+                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[176px]">
+                  <HinhBanKinhIonSvg className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+                </div>
+              </div>
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                <div className="font-black text-[#1B263B]">3. Tính Acid – Base (CK 3)</div>
+                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[176px]">
+                  <HinhAcidBaseSvg className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+                </div>
+              </div>
+            </div>
+            <Period3RadiusSlider soundEnabled={soundEnabled} defaultOpen />
+          </div>
+        ),
       },
       {
         id: 'ch2_steps',
@@ -574,18 +599,27 @@ export default function PeriodicTrendGame({
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13.5px] text-slate-700 leading-relaxed">
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
-                <div className="font-black text-[#1B263B]">1. Quy tắc Nhóm B &amp; Ngoại lệ BTH</div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
+                <div className="font-black text-[#1B263B]">1. Quy tắc Nhóm B, Xu hướng &amp; Ngoại lệ BTH</div>
+                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+                  <HinhBanKinhSvg testId="ch2-theory-bankinh-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
+                </div>
                 <div>• Cấu hình <b>(n−1)dˣ nsʸ</b>: x+y ∈ &#123;3..7&#125; → <b>IIIB–VIIB</b>; x+y ∈ &#123;8, 9, 10&#125; → <b>VIIIB</b>; x+y = 11 → <b>IB</b>; x+y = 12 → <b>IIB</b>.</div>
                 <div>• Ngoại lệ: <b>He (1s²)</b> họ s nhưng thuộc nhóm <b>VIIIA</b>; <b>H</b> là phi kim ở <b>IA</b>.</div>
               </div>
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
                 <div className="font-black text-[#1B263B]">2. Bán kính ion đẳng e &amp; Cùng NT</div>
+                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+                  <HinhBanKinhIonSvg testId="ch2-theory-bankinh-ion-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
+                </div>
                 <div>• Đẳng 10e: <b>Al³⁺ &lt; Mg²⁺ &lt; Na⁺ &lt; F⁻ &lt; O²⁻ &lt; N³⁻</b> (cùng số lớp, Z càng lớn hạt nhân hút vỏ càng co nhỏ).</div>
                 <div>• Cùng 1 nguyên tố: <b>r(cation) &lt; r(nguyên tử) &lt; r(anion)</b>.</div>
               </div>
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
                 <div className="font-black text-[#1B263B]">3. Tính Acid – Base (CK &amp; Nhóm A)</div>
+                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+                  <HinhAcidBaseSvg testId="ch2-theory-acidbase-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
+                </div>
                 <div>• Cùng CK (→): Base giảm, Acid tăng (NaOH &gt; Mg(OH)₂ &gt; Al(OH)₃; H₂SiO₃ &lt; H₃PO₄ &lt; H₂SO₄ &lt; HClO₄).</div>
                 <div>• Cùng nhóm A (↓): Base tăng, Oxoacid giảm (trái chiều HX: HF &lt; HCl &lt; HBr &lt; HI).</div>
               </div>

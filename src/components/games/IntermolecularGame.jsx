@@ -19,6 +19,14 @@ import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import AlcoholChainSlider from '../shared/AlcoholChainSlider';
+import StaticChem3DCanvas from '../shared/StaticChem3DCanvas';
+import {
+  HinhNuocSvg,
+  HinhLuongCucSvg,
+  HinhHeXeSvg,
+  HinhPentaneSvg,
+  HinhSoiSvg,
+} from '../shared/Grade10TheoryDiagrams';
 import IntermolecularArenaPanel from './IntermolecularArenaPanel';
 import HBondFilterGridPanel from './HBondFilterGridPanel';
 import BondCrystalPracticePanel from './BondCrystalPracticePanel';
@@ -389,6 +397,9 @@ export function IntermolecularTheoryPanel({
                 {openCondTrap ? '▴ Thu gọn' : '▾ Xem thông số χ, r & Bẫy HCl'}
               </button>
             </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[178px]">
+              <HinhNuocSvg testId="inter-theory-hinhnuoc-svg" className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+            </div>
             <div className="space-y-1 leading-relaxed">
               <div>• <b>Nguyên tử H linh động (δ⁺):</b> gắn trực tiếp với nguyên tử F, O hoặc N.</div>
               <div>• <b>Nguyên tử nhận (δ⁻):</b> F, O hoặc N còn ít nhất <b>1 cặp electron tự do</b> để hút H(δ⁺).</div>
@@ -430,7 +441,7 @@ export function IntermolecularTheoryPanel({
           <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-extrabold text-[#1B263B] text-sm">
-                Thẻ 2: Mạng 4 liên kết hydrogen của H₂O &amp; Nước đá nổi
+                Thẻ 2: Mạng 4 liên kết hydrogen của H₂O &amp; Chuỗi HF
               </div>
               <button
                 type="button"
@@ -447,6 +458,20 @@ export function IntermolecularTheoryPanel({
               >
                 {openWaterNet ? '▴ Thu gọn' : '▾ Xem sơ đồ 4 liên kết & D(nước đá)'}
               </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <StaticChem3DCanvas
+                modelId="hbond_h2o_network"
+                caption="Mạng nước 3D (H₂O)"
+                heightClass="h-[140px]"
+                testId="inter-static-3d-h2o-network"
+              />
+              <StaticChem3DCanvas
+                modelId="hbond_hf_chain"
+                caption="Chuỗi gấp khúc 3D (HF)"
+                heightClass="h-[140px]"
+                testId="inter-static-3d-hf-chain"
+              />
             </div>
             <div className="space-y-1 leading-relaxed">
               <div>• 1 phân tử H₂O tạo tối đa <b>4 liên kết hydrogen</b> ⇒ xếp cấu trúc tứ diện rỗng.</div>
@@ -467,6 +492,25 @@ export function IntermolecularTheoryPanel({
                 </div>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Biểu đồ nhiệt độ sôi dãy HX (HF - HCl - HBr - HI, cùng thang đo quanh 0 °C) */}
+        <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
+          <div className="font-extrabold text-[#1B263B] text-sm">
+            Nhiệt độ sôi dãy HX: HF (+19,5 °C) bất thường so với HCl (−84,9 °C), HBr (−66,7 °C), HI (−35,8 °C)
+          </div>
+          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
+            <HinhSoiSvg
+              testId="inter-theory-hx-soi-svg"
+              data={[
+                ['HF', 19.5],
+                ['HCl', -84.9],
+                ['HBr', -66.7],
+                ['HI', -35.8],
+              ]}
+              className="w-full max-w-[480px] h-auto block select-none"
+            />
           </div>
         </div>
 
@@ -674,7 +718,6 @@ export function IntermolecularTheoryPanel({
                 <div className="font-extrabold text-[#1B263B]">
                   Quy luật 2 — Tăng theo diện tích tiếp xúc (cùng M, mạch thẳng &gt; mạch nhánh):
                 </div>
-                {vdwStage !== 'area' && <PentaneVsNeopentaneSvg />}
                 <div className="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-1.5">
                   <div>
                     • <b>C₅H₁₂ (M = 72):</b> <b>Pentane</b> mạch thẳng (CH₃–CH₂–CH₂–CH₂–CH₃) nhiều điểm tiếp xúc (<b>36,1 °C</b>) &gt; <b>Neopentane</b> mạch nhánh gọn hình cầu (<b>9,5 °C</b>).
@@ -724,6 +767,41 @@ export function IntermolecularTheoryPanel({
                 </div>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* 3 thẻ hình minh họa đồng bộ cho 3 yếu tố của tương tác van der Waals (cao bằng nhau, mỗi thẻ 1 hình, rộng tối đa 480px) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1" data-testid="inter-vdw-3cards-grid">
+          <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
+            <div className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
+              Phân tử phân cực (HCl hút đầu trái dấu)
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[180px]">
+              <HinhLuongCucSvg testId="inter-theory-luongcuc-svg" className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+            </div>
+          </div>
+
+          <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
+            <div className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
+              Nhiều electron hơn hút mạnh hơn (He vs Xe)
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[180px]">
+              <HinhHeXeSvg testId="inter-theory-hexe-svg" className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+            </div>
+          </div>
+
+          <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
+            <div className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
+              Diện tích tiếp xúc (Pentane vs Neopentane)
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[180px]">
+              <HinhPentaneSvg
+                testId="svg-pentane-neopentane"
+                pentaneBp="36,1 °C"
+                neopentaneBp="9,5 °C"
+                className="w-full max-w-[480px] max-h-[164px] h-auto block select-none"
+              />
+            </div>
           </div>
         </div>
       </div>

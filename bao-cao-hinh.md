@@ -9,9 +9,9 @@
 | Phần 6 (`hinh 0`) | `be8724b` | `hinh 0: sua not` |
 | Phần 1 (`hinh 1`) | `5df7e93` | `hinh 1: bo ve dung chung` |
 | Phần 2 (`hinh 2`) | `1fd9327` | `hinh 2: nang cap thu vien 3d va chem3dMapper` |
-| Phần 3 (`hinh 3`) | *(sắp commit)* | `hinh 3: dong bo hinh svg lop 10` |
-| Phần 4 (`hinh 4`) | *(đang làm)* | Hình trong các tab lý thuyết lớp 10 |
-| Phần 5 (`hinh 5`) | *(chờ)* | Kiểm thử, đối chiếu góc & nghiệm thu |
+| Phần 3 (`hinh 3`) | `cc25dce` | `hinh 3: dong bo hinh svg lop 10` |
+| Phần 4 (`hinh 4`) | *(sắp commit)* | `hinh 4: bo sung hinh tab ly thuyet lop 10` |
+| Phần 5 (`hinh 5`) | *(đang làm)* | Kiểm thử, đối chiếu góc & nghiệm thu |
 
 ## Bảng tiến độ Phần 6 (6.1 → 6.6)
 | Mục | Trạng thái | Ghi chú / Kết quả kiểm chứng |
@@ -635,4 +635,32 @@
 
 - **Kiểm thử Phần 3**: thêm `src/__tests__/part3GameSvgs.test.jsx` (6/6 qua). Cập nhật 3 bộ test cũ kiểm tra quy ước trước Prompt C để khớp chuẩn mới (không xóa/skip test): `src/__tests__/interactiveSliders.test.js` (màu nét LK H `#1D4ED8` & vdW `#047857`), `src/__tests__/intermolecularGame.test.js` (bán kính tỉ lệ thực `ION_RADII_PM` trong `PhaseBreakDiagram`, nhãn `minh họa` của `HinhPentaneSvg`, màu nét `#1D4ED8` & `#047857`), `src/__tests__/hydrogenBond.test.js` (nhãn `minh họa` của `HinhPentaneSvg`).
 - **Kết quả chạy trước commit**: **57/57** file test qua (**349/349** test), `npm run build` thành công.
+
+## Bảng tiến độ Phần 4 (4.1 → 4.12)
+| Mục | Trạng thái | Ghi chú / Kết quả kiểm chứng |
+|---|---|---|
+| 4.1 Ô lượng tử (`orbital-tab-ch1-guide` & `"Lý thuyết Chương 1"`) | **Xong** | Gắn `HinhDongViSvg`, `HinhMucSvg`, `HinhHundSvg` ngay dưới tiêu đề 3 thẻ cốt lõi trong `Ch1AtomicGuideAndStepsPanel` (chiều cao bằng nhau, `max-w-[480px]`); thêm thẻ 4 hiển thị mẫu 3D tĩnh `ao_s` và 3 AO `ao_px`, `ao_py`, `ao_pz` đặt cạnh nhau cùng góc nhìn (`rotX=0.34, rotY=-0.62`, bật trục `x, y, z`), bấm vào mở đúng mẫu trong `Chem3DViewerModal`; bổ sung `HinhDongViSvg` và `HinhHundSvg` vào accordion `"Lý thuyết Chương 1"` (`OrbitalGame.jsx`). |
+| 4.2 Bảng tuần hoàn (`periodic-tab-theory`) | **Xong** | Gắn `HinhBanKinhSvg`, `HinhBanKinhIonSvg`, `HinhAcidBaseSvg` vào 3 thẻ Chặng 1 trong `PeriodicTrendGame.jsx` (cùng chiều cao, `max-w-[480px]`) và đồng bộ luôn trong ngăn `"Lý thuyết Ch. 2"` của học sinh. |
+| 4.3 Lewis (`lewis-tab-theory`) | **Xong** | 3 cơ chế (`lewis-mech-ionic`, `lewis-mech-covalent`, `lewis-mech-dative`) dùng `HinhIonSvg`, `HinhGopChungSvg` (đủ Trước: H + Cl đứng riêng / Sau: góp chung) và `HinhChoNhanSvg` (đủ Trước: NH₃ + H⁺ / Sau: `[NH₄]⁺`), giữ nút Trước/Sau. Thay hình tinh thể ion giòn bị cắt chữ bằng `HinhGionSvg`. Thang t°nc (`BondComparisonPanel.jsx`) tô màu thống nhất theo loại chất (ion / LK hydrogen / vdW) kèm chú thích màu rõ ràng. Biểu đồ đường t° sôi tự dời nhãn lên/xuống tránh đè đường gấp khúc và bỏ `min-w-[460px]` để không tràn ngang ở 390 px. |
+| 4.4 Hydrogen & t° sôi (`inter-tab-theory`) | **Xong** | Gắn `HinhNuocSvg` ở Thẻ 1 LK hydrogen; gắn 2 mẫu 3D tĩnh `hbond_h2o_network` (Nước) và `hbond_hf_chain` (HF) ở Thẻ 2 (bấm mở 3D); gắn `HinhSoiSvg` cho dãy HX giữ nguyên số liệu web (`+19,5`, `−84,9`, `−66,7`, `−35,8`). Mục van der Waals dùng đủ 4 hình: `HinhVdwSvg` 3 bước (`1. Phân bố đều`, `2. Lệch tạm thời`, `3. Hút nhau`) thay SVG cũ ở `svg-vdw-nature-general`, `HinhLuongCucSvg` (phân tử phân cực), `HinhHeXeSvg` (nhiều electron hơn hút mạnh hơn), `HinhPentaneSvg` (diện tích tiếp xúc, bỏ hình trùng trong tab mở rộng). |
+| 4.5 Xen phủ & Lai hóa (`hyb-tab-lesson`) | **Xong** | Thêm lưới 4 hình `XenPhuSvg` (`s–s`, `s–p`, `p–p` trục, `p–p` bên π) ở mục Xen phủ; thêm 3 khung 3D tĩnh cao bằng nhau `hyb_sp_becl2`, `hyb_sp2_bf3`, `hyb_sp3_ch4` ngay dưới tiêu đề 3 thẻ Lai hóa; thêm 3 khung 3D tĩnh cùng góc nhìn (`rotX=0.22, rotY=0.48`) cho `CH₄`, `NH₃`, `H₂O` ngay dưới tiêu đề 3 thẻ VSEPR. |
+| 4.6 Cân bằng PT, Bài 15 (`balance-subtab-lesson15`) | **Xong** | Thay hình `Zn + CuSO₄` bằng `HinhZnCuSvg`; thêm 2 cặp thang số oxi hóa `HinhSoOxiSvg` cho **N & S** và **Fe & Cl** (đúng số liệu web gồm `Fe₃O₄ +8/3`), giữ 7 ứng dụng thực tiễn ở dạng chữ. |
+| 4.7 Năng lượng & Tốc độ (`tk-tab-theory`) | **Xong** | Đối chiếu giản đồ xúc tác `CatalystActivationSvg` (`ch6-step3-ea-svg`) với `HinhNangLuongSvg`: đã thỏa `đỉnh không XT > đỉnh có XT > max(CĐ, SP)` và cùng tông màu `#1B263B / #047857 / #C93C1B / #1D4ED8`; bổ sung hiển thị `HinhNangLuongSvg` cho màn hẹp (`< 640 px`) để cỡ chữ ≥ 14 px. |
+| 4.8 Lab, Chương 7 (`ch7-theory-toggle-btn`) | **Xong** | Gắn `HinhHalogenSvg` ngay trên 4 thẻ chữ `F₂, Cl₂, Br₂, I₂` (giữ nguyên phần chữ & hồ sơ phản ứng bên dưới); thay sơ đồ tách lớp hexane bằng `HinhHexaneSvg`; thay sơ đồ AgNO₃ bằng `HinhKetTuaSvg` (giữ nguyên bảng ion bên dưới). |
+| 4.9 Tab `"Bẫy hay gặp"` & `"Quy trình giải"` | **Xong** | Gắn hình tương ứng (`dongvi`, `muc`, `hund`, `bankinh_ion`, `nuoc`, `gion`, `sooxi`) vào các thẻ bẫy phù hợp trong `InteractiveTrapsGrid`, CHỈ hiển thị sau khi người học chọn đáp án hoặc bấm `"Xem bản chất"`; các thẻ không có hình phù hợp giữ nguyên. |
+| 4.10 Trình bày (≤ 1 hình/thẻ, dưới tiêu đề, `max-w-[480px]`, cao đều) | **Xong** | Toàn bộ lưới 3 thẻ cạnh nhau (Ch. 1, Ch. 2, Ch. 3 vdW, Lai hóa, VSEPR) đều đặt hình ngay dưới tiêu đề, rộng tối đa 480 px và đồng đều chiều cao khung hình. |
+| 4.11 Mẫu 3D vẽ tĩnh & bấm mở 3D | **Xong** | `StaticChem3DCanvas` chỉ vẽ 1 lần khi hiển thị (và khi đổi kích thước qua `ResizeObserver`), không chạy `requestAnimationFrame` vòng lặp; bấm vào gọi `onOpenChem3D` mở đúng mẫu đó trong `Chem3DViewerModal`. |
+| 4.12 Ghi nhận số liệu lệch nhau (không tự sửa) | **Xong** | Đã rà toàn mã nguồn và ghi đầy đủ bên dưới (giữ nguyên dữ liệu hiện có). |
+
+### Số liệu lệch nhau ghi nhận trên web (Mục 4.12 — không tự sửa theo quy tắc)
+1. **Nhiệt độ nóng chảy của `MgO` (`2852 °C` vs `2850 °C`)**:
+   - Ghi **`2852 °C`**: `src/data/bondComparisonData.js` (dòng 113, 243, 252, 284, 292, 303, 312, 320, 331, 346, 356, 990, 1000, 1190), `src/data/grade10.js` (dòng 516, 527), `src/data/intermolecularArenaData.js` (dòng 179, 231), `src/data/lewisData.js` (dòng 1969, 1975), `src/components/shared/PhaseBreakDiagram.jsx` (dòng 27), `src/components/games/BondComparisonPanel.jsx` (dòng 991).
+   - Ghi **`2850 °C`**: `src/components/games/BondComparisonPanel.jsx` (dòng 1102 — thang t°nc hợp chất ion tiêu biểu), `src/data/grade10.js` (dòng 1496 — `"khoảng 2850 °C"`).
+2. **Nhiệt độ sôi của `I₂` (`184,3 °C` vs `185 °C` vs `185,5 °C`)**:
+   - Ghi **`184,3 °C`**: `src/data/bondComparisonData.js` (dòng 101, 427), `src/components/games/IntermolecularGame.jsx` (Mục 2 `vdw_mass`).
+   - Ghi **`185 °C`**: `src/data/halogenPracticeData.js` (dòng 402), `src/components/games/HalogenTheoryFourStep.jsx` (dòng 78).
+   - Ghi **`185,5 °C`**: `src/data/bondComparisonData.js` (dòng 1691), `src/data/intermolecularData.js` (dòng 18, 216).
+
+- **Kiểm thử Phần 4**: thêm `src/__tests__/part4TheoryDiagrams.test.jsx` (8/8 qua). Toàn bộ **58/58** file test qua (**357/357** test), `npm run build` thành công.
+
 

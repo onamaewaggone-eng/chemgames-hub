@@ -4,6 +4,36 @@ import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { useSvgUid } from './ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
+import StaticChem3DCanvas from './StaticChem3DCanvas';
+import {
+  HinhDongViSvg,
+  HinhHundSvg,
+  HinhMucSvg,
+  HinhBanKinhIonSvg,
+  HinhNuocSvg,
+  HinhGionSvg,
+  HinhSoOxiSvg,
+} from './Grade10TheoryDiagrams';
+
+function renderTrapDiagram(diagramKey) {
+  if (!diagramKey) return null;
+  const map = {
+    dongvi: <HinhDongViSvg testId="trap-diag-dongvi" />,
+    muc: <HinhMucSvg testId="trap-diag-muc" />,
+    hund: <HinhHundSvg testId="trap-diag-hund" />,
+    bankinh_ion: <HinhBanKinhIonSvg testId="trap-diag-bankinh-ion" />,
+    nuoc: <HinhNuocSvg testId="trap-diag-nuoc" />,
+    gion: <HinhGionSvg testId="trap-diag-gion" />,
+    sooxi: <HinhSoOxiSvg testId="trap-diag-sooxi" />,
+  };
+  const el = map[diagramKey];
+  if (!el) return null;
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
+      <div className="w-full max-w-[480px]">{el}</div>
+    </div>
+  );
+}
 
 function parseNum(raw) {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
@@ -176,6 +206,7 @@ function InteractiveTrapsGrid({
                         </div>
                       )}
                     </div>
+                    {renderTrapDiagram(trap.diagramKey)}
                   </div>
                 )}
               </div>
@@ -526,11 +557,14 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         </div>
       </div>
 
-      {/* Chặng 1: 3 thẻ cốt lõi */}
+      {/* Chặng 1: 3 thẻ cốt lõi kèm hình minh họa chuẩn (đặt ngay dưới tiêu đề, cùng chiều cao, rộng tối đa 480 px) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 flex flex-col">
           <div className="font-black text-[#1B263B]">1. Hạt nhân, Đồng vị &amp; Phổ khối MS</div>
-          <p className="text-[13.5px] text-slate-700 leading-relaxed">
+          <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+            <HinhDongViSvg testId="ch1-theory-dongvi-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
+          </div>
+          <p className="text-[13.5px] text-slate-700 leading-relaxed flex-1">
             Số hiệu nguyên tử <b>Z = p = e</b>; số khối <b>A = Z + N</b>. Đồng vị có cùng Z, khác N. Từ phổ khối MS tính nguyên tử khối trung bình:
           </p>
           <div className="font-mono text-xs font-bold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[#E84A27]">
@@ -538,9 +572,12 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 flex flex-col">
           <div className="font-black text-[#1B263B]">2. Mức năng lượng vs Cấu hình e</div>
-          <p className="text-[13.5px] text-slate-700 leading-relaxed">
+          <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+            <HinhMucSvg testId="ch1-theory-muc-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
+          </div>
+          <p className="text-[13.5px] text-slate-700 leading-relaxed flex-1">
             Điền theo năng lượng tăng dần: <b>1s 2s 2p 3s 3p 4s 3d 4p</b>. Sau khi điền xong phải <b>sắp xếp lại theo lớp</b>: <b>3d trước 4s</b> (VD Fe: [Ar] 3d⁶ 4s²).
           </p>
           <div className="font-mono text-xs font-bold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-sky-800">
@@ -548,13 +585,73 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
           </div>
         </div>
 
-        <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-1.5">
+        <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-2 flex flex-col">
           <div className="font-black text-amber-950">3. Quy tắc Hund, Pauli &amp; Ngoại lệ</div>
-          <p className="text-[13.5px] text-amber-950 leading-relaxed">
+          <div className="bg-white rounded-xl border border-amber-200 p-2 flex items-center justify-center min-h-[188px]">
+            <HinhHundSvg testId="ch1-theory-hund-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
+          </div>
+          <p className="text-[13.5px] text-amber-950 leading-relaxed flex-1">
             Mỗi AO tối đa <b>2e ngược spin (↑↓)</b>; điền độc thân tối đa (↑) trước khi ghép đôi. Nhớ 2 ngoại lệ bão hòa / bán bão hòa sớm:
           </p>
           <div className="font-mono text-xs font-bold bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 text-[#1B263B]">
             Cr (24): [Ar] 3d⁵ 4s¹ · Cu (29): [Ar] 3d¹⁰ 4s¹
+          </div>
+        </div>
+      </div>
+
+      {/* Hình dạng Orbital AO s và 3 AO pₓ, p_y, p_z (vẽ tĩnh 3D có trục x, y, z cùng góc nhìn; bấm mở 3D) */}
+      <div
+        data-testid="ch1-orbital-3d-static-card"
+        className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-black text-[#1B263B]">
+            4. Hình dạng Orbital nguyên tử (AO s và ba AO p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>)
+          </div>
+          <span className="text-xs font-semibold text-slate-600">
+            Bấm vào từng hình để mở mô hình 3D xoay tương tác
+          </span>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div className="lg:col-span-3 flex flex-col">
+            <StaticChem3DCanvas
+              modelId="ao_s"
+              caption="AO s (hình cầu)"
+              rotX={0.34}
+              rotY={-0.62}
+              showAxes
+              heightClass="h-[150px]"
+              testId="ch1-static-3d-ao-s"
+            />
+          </div>
+          <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <StaticChem3DCanvas
+              modelId="ao_px"
+              caption="AO pₓ (trục x)"
+              rotX={0.34}
+              rotY={-0.62}
+              showAxes
+              heightClass="h-[150px]"
+              testId="ch1-static-3d-ao-px"
+            />
+            <StaticChem3DCanvas
+              modelId="ao_py"
+              caption="AO p_y (trục y)"
+              rotX={0.34}
+              rotY={-0.62}
+              showAxes
+              heightClass="h-[150px]"
+              testId="ch1-static-3d-ao-py"
+            />
+            <StaticChem3DCanvas
+              modelId="ao_pz"
+              caption="AO p_z (trục z)"
+              rotX={0.34}
+              rotY={-0.62}
+              showAxes
+              heightClass="h-[150px]"
+              testId="ch1-static-3d-ao-pz"
+            />
           </div>
         </div>
       </div>
@@ -741,6 +838,7 @@ const CH1_TRAPS = [
     wrongBelief: 'Nghĩ rằng hạt nhân nguyên tử nào cũng luôn có đủ 2 loại hạt proton và neutron.',
     coreTruth: 'Đồng vị phổ biến nhất của hydrogen là ¹H (Z = 1, A = 1) có N = A − Z = 0, nên hạt nhân chỉ có 1 proton và KHÔNG có neutron.',
     keyRule: '¹H: p = 1, e = 1, n = 0 (ngoại lệ duy nhất không có neutron)',
+    diagramKey: 'dongvi',
   },
   {
     id: 2,
@@ -756,6 +854,7 @@ const CH1_TRAPS = [
     wrongBelief: 'Điền 4s trước 3d rồi rút luôn 2e ở 3d (cắt đuôi 3d⁶ → 3d⁴ 4s²) khi tạo Fe²⁺.',
     coreTruth: 'Thứ tự điền e là 4s → 3d, nhưng viết cấu hình phải xếp theo lớp (3d trước 4s) và khi nhường e tạo cation phải rút từ lớp ngoài cùng 4s trước.',
     keyRule: 'Fe (26): [Ar] 3d⁶ 4s² → −2e (ở 4s) → Fe²⁺: [Ar] 3d⁶ → −1e (ở 3d) → Fe³⁺: [Ar] 3d⁵',
+    diagramKey: 'muc',
   },
   {
     id: 3,
@@ -771,6 +870,7 @@ const CH1_TRAPS = [
     wrongBelief: 'Viết theo quy tắc chung 3d⁴ 4s² (Cr) và 3d⁹ 4s² (Cu) mà quên hiệu ứng bền bán bão hòa d⁵ và bão hòa d¹⁰.',
     coreTruth: '1 electron từ 4s chuyển sang 3d giúp phân lớp 3d đạt trạng thái bền bán bão hòa (3d⁵ ở Cr) và bão hòa (3d¹⁰ ở Cu).',
     keyRule: 'Cr (Z = 24): [Ar] 3d⁵ 4s¹ (6e độc thân) · Cu (Z = 29): [Ar] 3d¹⁰ 4s¹ (1e độc thân)',
+    diagramKey: 'hund',
   },
   {
     id: 4,
@@ -1056,6 +1156,7 @@ const CH2_TRAPS = [
     wrongBelief: 'Tưởng Z càng lớn hoặc cùng số electron thì bán kính càng lớn / bằng nhau.',
     coreTruth: 'Khi cùng số lớp và số electron (đẳng electron), điện tích hạt nhân Z⁺ càng lớn sẽ kéo mạnh lớp vỏ electron về tâm làm bán kính càng co nhỏ.',
     keyRule: 'Đẳng 10e: r(Al³⁺) < r(Mg²⁺) < r(Na⁺) < r(F⁻) < r(O²⁻) < r(N³⁻)',
+    diagramKey: 'bankinh_ion',
   },
   {
     id: 4,
@@ -1326,6 +1427,7 @@ const CH3_TRAPS = [
     wrongBelief: 'Chỉ nhìn độ âm điện lớn hơn mà quên điều kiện kích thước nguyên tử nhỏ (chỉ F, O, N ở chu kì 2 thỏa mãn).',
     coreTruth: 'Điều kiện tạo liên kết hydrogen cần nguyên tử có độ âm điện lớn VÀ kích thước nhỏ (chỉ gặp ở F, O, N). Cl ở chu kì 3 có bán kính lớn nên mật độ điện tích âm nhỏ → t°s(HCl) = −85 °C thấp hơn hẳn NH₃ (−33 °C).',
     keyRule: 'Chỉ H gắn trực tiếp vào F, O, N mới tạo liên kết hydrogen mạnh',
+    diagramKey: 'nuoc',
   },
   {
     id: 3,
@@ -1341,6 +1443,7 @@ const CH3_TRAPS = [
     wrongBelief: 'Thấy NaCl chứa ion Na⁺ và Cl⁻ nên tưởng ở trạng thái rắn nó cũng dẫn điện.',
     coreTruth: 'Ở trạng thái rắn, các ion Na⁺ và Cl⁻ bị giữ chặt tại các nút mạng tinh thể, không chuyển động tự do được nên KHÔNG dẫn điện. Khi nóng chảy hoặc tan trong nước, các ion tách rời di chuyển tự do mới dẫn điện tốt.',
     keyRule: 'Tinh thể ion rắn: KHÔNG dẫn điện · Nóng chảy / Dung dịch: Dẫn điện tốt',
+    diagramKey: 'gion',
   },
   {
     id: 4,
@@ -1392,6 +1495,7 @@ const CH4_TRAPS = [
     wrongBelief: 'Áp dụng máy móc lúc nào H cũng +1 và O cũng −2 cho cả hydride kim loại, peroxide, superoxide và OF₂.',
     coreTruth: 'Quy tắc chuẩn GDPT 2018 có 4 nhóm ngoại lệ hay thi: Hydride kim loại (NaH, CaH₂: H = −1); OF₂ (O = +2 vì F luôn −1); Peroxide (H₂O₂, Na₂O₂: O = −1); Superoxide (KO₂: O = −1/2) và số oxi hóa trung bình Fe₃O₄ (+8/3).',
     keyRule: 'NaH/CaH₂ (H = −1) · OF₂ (O = +2) · H₂O₂/Na₂O₂ (O = −1) · KO₂ (O = −1/2) · Fe₃O₄ (Fe = +8/3)',
+    diagramKey: 'sooxi',
   },
   {
     id: 2,

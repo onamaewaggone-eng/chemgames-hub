@@ -4,6 +4,8 @@ import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import { ScientificSvgDefs } from './HybridSvgDiagrams';
 import { AtomBall, useSvgUid } from '../shared/ChemSvgPrimitives';
+import { XenPhuSvg } from '../shared/Grade10TheoryDiagrams';
+import StaticChem3DCanvas from '../shared/StaticChem3DCanvas';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
 import Chem3DViewerModal from '../Chem3DViewerModal';
@@ -190,6 +192,36 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
       {/* PHẦN 1: XEN PHỦ ORBITAL */}
       {tab === 'overlap' && (
         <Card padding="lg" className="space-y-4">
+          {/* Lưới 4 hình xen phủ orbital (clipPath phần giao thật; bấm để chuyển xem chi tiết) */}
+          <div className="space-y-2" data-testid="lesson-4-overlap-grid">
+            <div className="text-sm font-black text-[#1B263B]">
+              4 kiểu xen phủ orbital cơ bản (vùng xanh lá là phần giao thật của hai orbital):
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {[
+                { kind: 'ss', targetId: 'ss' },
+                { kind: 'sp', targetId: 'sp' },
+                { kind: 'pp', targetId: 'pp_sigma' },
+                { kind: 'pi', targetId: 'pp_pi' },
+              ].map((item) => {
+                const isSel = ovId === item.targetId;
+                return (
+                  <button
+                    key={item.kind}
+                    type="button"
+                    data-testid={`lesson-overlap-tile-${item.kind}`}
+                    onClick={() => setOvId(item.targetId)}
+                    className={`rounded-xl border-2 p-2 bg-white transition cursor-pointer flex items-center justify-center ${
+                      isSel ? 'border-[#1B263B] shadow-xs' : 'border-slate-200 hover:border-[#C93C1B]'
+                    }`}
+                  >
+                    <XenPhuSvg kind={item.kind} testId={`lesson-xenphu-${item.kind}`} className="w-full max-w-[200px] h-auto block select-none" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <Tabs
             value={ovId}
             onChange={setOvId}
@@ -409,7 +441,20 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {HYB_CARDS.map((card) => (
+            {HYB_CARDS.map((card) => {
+              const previewId =
+                card.type === 'sp'
+                  ? 'hyb_sp_becl2'
+                  : card.type === 'sp²'
+                    ? 'hyb_sp2_bf3'
+                    : 'hyb_sp3_ch4';
+              const previewCaption =
+                card.type === 'sp'
+                  ? 'BeCl₂ · sp (180°)'
+                  : card.type === 'sp²'
+                    ? 'BF₃ · sp² (120°)'
+                    : 'CH₄ · sp³ (109,5°)';
+              return (
               <Card key={card.type} padding="md" className="flex flex-col justify-between gap-3">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -420,6 +465,13 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                       {card.angle}
                     </Chip>
                   </div>
+                  <StaticChem3DCanvas
+                    modelId={previewId}
+                    caption={previewCaption}
+                    heightClass="h-[156px]"
+                    onOpen3D={(m) => triggerOpen3D(m.id)}
+                    testId={`lesson-hyb-static-3d-${card.type}`}
+                  />
                   <div className="text-xs font-bold font-mono bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
                     {card.mix}
                   </div>
@@ -461,7 +513,8 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                   </div>
                 </div>
               </Card>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -519,6 +572,16 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                       {item.angle}
                     </Chip>
                   </div>
+                  <StaticChem3DCanvas
+                    modelId={item.modelId}
+                    caption={`${item.f} · ${item.angle}`}
+                    rotX={0.22}
+                    rotY={0.48}
+                    showAxes={false}
+                    heightClass="h-[156px]"
+                    onOpen3D={(m) => triggerOpen3D(m.id)}
+                    testId={`lesson-vsepr-static-3d-${item.modelId}`}
+                  />
                   <div className="flex flex-wrap gap-1.5">
                     <Chip tone="neutral" className="font-mono">
                       {item.bp}

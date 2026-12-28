@@ -4,6 +4,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
 import { Ch1AtomicGuideAndStepsPanel, Ch1AtomicTrapsPanel } from '../shared/Grade10StagePanels';
+import { HinhDongViSvg, HinhHundSvg } from '../shared/Grade10TheoryDiagrams';
 import {
   OrbitalEnergyDiagramPanel,
   OrbitalIonRemovalBar,
@@ -1127,14 +1128,20 @@ export default function OrbitalGame({
             </button>
             {showCh1Theory && (
               <div className="px-4 pb-3.5 pt-2 border-t border-slate-200 bg-white grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-slate-700 leading-relaxed" data-testid="orbital-ch1-theory-body">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="font-black text-[#1B263B]">1. Đơn vị amu, Đồng vị H &amp; Phổ khối lượng (MS)</div>
+                  <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[172px]">
+                    <HinhDongViSvg testId="orbital-acc-dongvi-svg" className="w-full max-w-[480px] max-h-[160px] h-auto block select-none" />
+                  </div>
                   <div>• <b>1 amu</b> = 1/12 khối lượng nguyên tử ¹²C ≈ <b>1,6605 × 10⁻²⁷ kg</b> = <b>1,6605 × 10⁻²⁴ g</b>.</div>
                   <div>• Chỉ protium (<b>¹₁H</b>) <b>không có neutron</b>; deuterium (²₁H) có 1n, tritium (³₁H) có 2n.</div>
                   <div>• Đồng vị giống tính chất hóa học (cùng cấu hình e), khác tính chất vật lí (M, tỉ khối, t°s). Ion <b>z &gt; 1</b> (VD Mg²⁺) trên phổ MS có số khối <b>A = (m/z) × z</b>.</div>
                 </div>
-                <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
                   <div className="font-black text-[#1B263B]">2. Cơ bản vs Kích thích vs Sai Pauli · Electron hóa trị</div>
+                  <div className="bg-white rounded-xl border border-amber-200 p-2 flex items-center justify-center min-h-[172px]">
+                    <HinhHundSvg testId="orbital-acc-hund-svg" className="w-full max-w-[480px] max-h-[160px] h-auto block select-none" />
+                  </div>
                   <div>• <b>Trạng thái kích thích</b> (1s²2s²2p⁵3s¹): đúng Pauli, KHÔNG sai. <b>Cấu hình sai Pauli</b>: 1s²2s³ hoặc 2 mũi tên cùng chiều ↑↑.</div>
                   <div>• <b>Thuận từ</b> (còn e độc thân: Cu 3d¹⁰4s¹) vs <b>Nghịch từ</b> (ghép đôi hết: Cu⁺ [Ar]3d¹⁰).</div>
                   <div>• <b>Electron hóa trị</b>: nguyên tố s, p = e lớp ngoài cùng; nguyên tố d = <b>ns + (n−1)d</b> (khi d chưa bão hòa). Ngoại lệ: <b>Cr ([Ar]3d⁵4s¹)</b>, <b>Cu ([Ar]3d¹⁰4s¹)</b>.</div>

@@ -19,6 +19,7 @@ import {
   VdwLine,
   WaterMolecule2D,
 } from '../shared/ChemSvgPrimitives';
+import { HinhGionSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 import {
   BOILING_SERIES,
@@ -998,10 +999,28 @@ export default function BondComparisonPanel({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700" data-testid="melting-type-legend">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-[#7C5CE0] inline-block" /> Hợp chất ion
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-[#1D4ED8] inline-block" /> Phân tử có LK hydrogen
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-sm bg-[#64748B] inline-block" /> Phân tử không phân cực (van der Waals)
+            </span>
+          </div>
+
           <div className="space-y-2">
             {MELTING_COMPARE.map(item => {
               const isSel = activeMp === item.formula;
               const style = BOND_COMPARISON_THEME.meltingStyles[item.formula] || { color: '#64748B', barPct: 10 };
+              const typeColor =
+                item.formula === 'H₂O'
+                  ? '#1D4ED8'
+                  : item.formula === 'CH₄'
+                    ? '#64748B'
+                    : '#7C5CE0';
               return (
                 <button
                   key={item.formula}
@@ -1016,14 +1035,14 @@ export default function BondComparisonPanel({
                       <span className="text-base font-black text-[#1B263B] min-w-[54px]">{item.formula}</span>
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">{item.type}</span>
                     </div>
-                    <div className="text-sm font-black tabular-nums" style={{ color: style.color }}>
-                      t°nc = {formatTempText(item.mp)} °C <span className="text-xs font-semibold text-slate-400">· t°s = {formatTempText(item.bp)} °C</span>
+                    <div className="text-sm font-black tabular-nums" style={{ color: typeColor }}>
+                      t°nc = {formatTempText(item.mp)} °C <span className="text-xs font-semibold text-slate-500">· t°s = {formatTempText(item.bp)} °C</span>
                     </div>
                   </div>
                   <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
-                      style={{ width: `${style.barPct}%`, backgroundColor: style.color }}
+                      style={{ width: `${style.barPct}%`, backgroundColor: typeColor }}
                     />
                   </div>
                 </button>
@@ -1042,101 +1061,41 @@ export default function BondComparisonPanel({
               <div className="text-xs sm:text-sm font-black text-[#1B263B]">
                 Vì sao tinh thể ion cứng nhưng giòn (dễ vỡ khi chịu lực)?
               </div>
-              <svg viewBox="0 0 460 154" className="w-full h-auto bg-white rounded-xl border border-slate-200" role="img" aria-label="Minh họa tinh thể ion cứng nhưng giòn khi bị trượt lớp">
-                <text x="104" y="20" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#065F46">
-                  Trạng thái bình thường
-                </text>
-                {[
-                  { x: 48, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                  { x: 86, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 124, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                  { x: 162, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 48, y: 90, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 86, y: 90, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                  { x: 124, y: 90, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 162, y: 90, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                ].map((ion, i) => (
-                  <g key={`n_${i}`}>
-                    <circle cx={ion.x} cy={ion.y} r="15" fill={ion.bg} stroke={ion.c} strokeWidth="2" />
-                    <text x={ion.x} y={ion.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill={ion.c}>
-                      {ion.sign}
-                    </text>
-                  </g>
-                ))}
-                <text x="104" y="132" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#334155">
-                  Ion (+) và (−) xếp xen kẽ, hút nhau chặt
-                </text>
-
-                <line x1="196" y1="71" x2="226" y2="71" stroke="#64748B" strokeWidth="2.5" />
-                <polygon points="234,71 223,65 223,77" fill="#64748B" />
-
-                <text x="348" y="20" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#B91C1C">
-                  Khi bị lực đẩy trượt 1 nấc
-                </text>
-                <line x1="244" y1="52" x2="274" y2="52" stroke="#DC2626" strokeWidth="3" />
-                <polygon points="282,52 271,46 271,58" fill="#DC2626" />
-                <text x="262" y="39" textAnchor="middle" fontSize="10" fontWeight="800" fill="#DC2626">Lực đẩy</text>
-
-                {[
-                  { x: 306, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                  { x: 344, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 382, y: 52, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                  { x: 420, y: 52, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                ].map((ion, i) => (
-                  <g key={`t_${i}`}>
-                    <circle cx={ion.x} cy={ion.y} r="15" fill={ion.bg} stroke={ion.c} strokeWidth="2" />
-                    <text x={ion.x} y={ion.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill={ion.c}>
-                      {ion.sign}
-                    </text>
-                  </g>
-                ))}
-
-                <line x1="306" y1="70" x2="306" y2="82" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
-                <line x1="344" y1="70" x2="344" y2="82" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
-                <line x1="382" y1="70" x2="382" y2="82" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
-                <text x="344" y="79" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">⚡ ĐẨY NHAU ⚡</text>
-
-                {[
-                  { x: 268, y: 100, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 306, y: 100, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                  { x: 344, y: 100, sign: '−', c: '#2563EB', bg: '#EFF6FF' },
-                  { x: 382, y: 100, sign: '+', c: '#E84A27', bg: '#FFF7ED' },
-                ].map((ion, i) => (
-                  <g key={`b_${i}`}>
-                    <circle cx={ion.x} cy={ion.y} r="15" fill={ion.bg} stroke={ion.c} strokeWidth="2" />
-                    <text x={ion.x} y={ion.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill={ion.c}>
-                      {ion.sign}
-                    </text>
-                  </g>
-                ))}
-                <text x="348" y="136" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#991B1B">
-                  (+) đối diện (+), (−) đối diện (−) → đẩy nhau tách vỡ
-                </text>
-              </svg>
+              <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
+                <HinhGionSvg testId="ionic-brittle-svg" className="w-full max-w-[480px] h-auto block select-none" />
+              </div>
               <div className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Khi chịu lực tác động làm một lớp ion trượt đi 1 nấc, các ion cùng dấu tiến lại đối diện nhau, đẩy nhau mạnh làm tinh thể ion nứt vỡ ngay lập tức.
               </div>
             </div>
 
             <div className="lg:col-span-5 rounded-2xl border border-violet-200 bg-violet-50/60 p-4 space-y-2.5 flex flex-col justify-between">
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="text-xs sm:text-sm font-black text-violet-950">
                   Thang nhiệt độ nóng chảy hợp chất ion tiêu biểu
                 </div>
+                <div className="flex flex-wrap items-center gap-3 text-[12px] font-bold text-slate-700" data-testid="ionic-scale-legend">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[#5B21B6] inline-block" /> Ion điện tích lớn (|q₁·q₂| ≥ 2)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[#7C5CE0] inline-block" /> Ion 1 : 1
+                  </span>
+                </div>
                 <div className="space-y-1.5 text-xs">
                   {[
-                    { name: <>MgO</>, val: '2850 °C', pct: 100, cls: 'bg-[#BE185D]' },
-                    { name: <>Na<sub>2</sub>O</>, val: '1132 °C', pct: 48, cls: 'bg-[#C93C1B]' },
-                    { name: <>NaF</>, val: '993 °C', pct: 42, cls: 'bg-violet-600' },
-                    { name: <>LiF</>, val: '848 °C', pct: 36, cls: 'bg-indigo-600' },
-                    { name: <>NaCl</>, val: '801 °C', pct: 33, cls: 'bg-[#1B263B]' },
+                    { name: <>MgO</>, val: '2850 °C', pct: 100, cls: 'bg-[#5B21B6]' },
+                    { name: <>Na<sub>2</sub>O</>, val: '1132 °C', pct: 48, cls: 'bg-[#5B21B6]' },
+                    { name: <>NaF</>, val: '993 °C', pct: 42, cls: 'bg-[#7C5CE0]' },
+                    { name: <>LiF</>, val: '848 °C', pct: 36, cls: 'bg-[#7C5CE0]' },
+                    { name: <>NaCl</>, val: '801 °C', pct: 33, cls: 'bg-[#7C5CE0]' },
                   ].map((r, i) => (
                     <div key={i} className="space-y-0.5">
                       <div className="flex justify-between font-bold text-[#1B263B]">
-                        <span className="font-mono">{r.name}</span>
+                        <span>{r.name}</span>
                         <span className="tabular-nums text-violet-900">{r.val}</span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-white border border-violet-100 overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full bg-white border border-violet-100 overflow-hidden">
                         <div className={`h-full rounded-full ${r.cls}`} style={{ width: `${r.pct}%` }} />
                       </div>
                     </div>
@@ -1244,38 +1203,69 @@ export default function BondComparisonPanel({
               <p className="text-xs text-slate-500 mt-0.5">{series.subtitle}</p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 overflow-x-auto">
-              <svg viewBox="0 0 600 225" className="w-full min-w-[460px] h-auto">
-                <line x1="55" y1={bpToY(0)} x2="570" y2={bpToY(0)} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="5 4" />
-                <text x="48" y={bpToY(0) + 4} textAnchor="end" fontSize="10.5" fontWeight="700" fill="#64748B">0 °C</text>
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+              {(() => {
+                const svgW = isNarrow ? 340 : 600;
+                const svgH = isNarrow ? 252 : 244;
+                const xAxis = isNarrow ? 48 : 58;
+                const xStart = isNarrow ? 82 : 120;
+                const xStep = isNarrow
+                  ? (svgW - xStart - 34) / Math.max(1, series.items.length - 1)
+                  : 135;
+                const yBottom = isNarrow ? 210 : 204;
+                const pts = series.items.map((it, i) => ({
+                  it,
+                  cx: xStart + i * xStep,
+                  cy: bpToY(it.bp) + 12,
+                }));
+                return (
+                  <svg
+                    viewBox={`0 0 ${svgW} ${svgH}`}
+                    data-testid="boiling-line-chart-svg"
+                    className="w-full h-auto"
+                    fontFamily="Inter, system-ui, sans-serif"
+                  >
+                    <line x1={xAxis} y1={bpToY(0) + 12} x2={svgW - 14} y2={bpToY(0) + 12} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="5 4" />
+                    <text x={xAxis - 6} y={bpToY(0) + 16} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="700" fill="#64748B">0°</text>
 
-                <line x1="55" y1="22" x2="55" y2="195" stroke="#CBD5E1" strokeWidth="1.5" />
-                <text x="16" y="112" transform="rotate(-90 16 112)" textAnchor="middle" fontSize="11" fontWeight="800" fill="#475569">Nhiệt độ sôi (°C)</text>
+                    <line x1={xAxis} y1="22" x2={xAxis} y2={yBottom} stroke="#CBD5E1" strokeWidth="1.5" />
+                    {!isNarrow && (
+                      <text x="16" y="116" transform="rotate(-90 16 116)" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#475569">Nhiệt độ sôi (°C)</text>
+                    )}
 
-                <polyline
-                  fill="none"
-                  stroke="#1B263B"
-                  strokeWidth="3"
-                  points={series.items.map((it, i) => `${120 + i * 135},${bpToY(it.bp).toFixed(1)}`).join(' ')}
-                />
+                    <polyline
+                      fill="none"
+                      stroke="#1B263B"
+                      strokeWidth="3"
+                      points={pts.map((p) => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(' ')}
+                    />
 
-                {series.items.map((it, i) => {
-                  const cx = 120 + i * 135;
-                  const cy = bpToY(it.bp);
-                  const st = BOND_COMPARISON_THEME.seriesStyles[it.formula] || { color: '#1B263B', highlight: false };
-                  return (
-                    <g key={it.formula}>
-                      <line x1={cx} y1={cy} x2={cx} y2="195" stroke="#E2E8F0" strokeDasharray="3 3" />
-                      <circle cx={cx} cy={cy} r={st.highlight ? 9 : 7} fill={st.color} stroke="#FFFFFF" strokeWidth="2.5" />
-                      <rect x={cx - 34} y={cy - 28} width="68" height="18" rx="6" fill={st.highlight ? st.color : '#1B263B'} />
-                      <text x={cx} y={cy - 15.5} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#FFFFFF">
-                        {formatTempLabel(it.bp)}
-                      </text>
-                      <text x={cx} y="212" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">{it.formula}</text>
-                    </g>
-                  );
-                })}
-              </svg>
+                    {pts.map(({ it, cx, cy }, i) => {
+                      const st = BOND_COMPARISON_THEME.seriesStyles[it.formula] || { color: '#1B263B', highlight: false };
+                      const prevY = i > 0 ? pts[i - 1].cy : cy;
+                      const nextY = i < pts.length - 1 ? pts[i + 1].cy : cy;
+                      // Đặt nhãn về phía trống (ngược phía trung bình 2 điểm lân cận) để không bao giờ đè lên đường gấp khúc
+                      const neighborsAvgY = (prevY + nextY) / 2;
+                      const putBelow = cy < 54 || (neighborsAvgY < cy - 10 && cy < yBottom - 44);
+                      const pillW = isNarrow ? 64 : 74;
+                      const pillH = isNarrow ? 21 : 20;
+                      const pillY = Math.max(6, Math.min(yBottom - pillH - 6, putBelow ? cy + 13 : cy - pillH - 13));
+                      const pillX = Math.max(xAxis + 4, Math.min(svgW - pillW - 4, cx - pillW / 2));
+                      return (
+                        <g key={it.formula}>
+                          <line x1={cx} y1={cy} x2={cx} y2={yBottom} stroke="#E2E8F0" strokeDasharray="3 3" />
+                          <circle cx={cx} cy={cy} r={st.highlight ? 8.5 : 6.5} fill={st.highlight ? '#C93C1B' : '#1B263B'} stroke="#FFFFFF" strokeWidth="2.5" />
+                          <rect x={pillX} y={pillY} width={pillW} height={pillH} rx="6" fill={st.highlight ? '#C93C1B' : '#1B263B'} />
+                          <text x={pillX + pillW / 2} y={pillY + (isNarrow ? 15 : 14)} textAnchor="middle" fontSize={isNarrow ? '13' : '11.5'} fontWeight="800" fill="#FFFFFF">
+                            {formatTempLabel(it.bp)}
+                          </text>
+                          <text x={cx} y={svgH - 8} textAnchor="middle" fontSize={isNarrow ? '13.5' : '13'} fontWeight="900" fill="#1B263B">{it.formula}</text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                );
+              })()}
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">

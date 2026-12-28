@@ -1080,9 +1080,16 @@ export function HinhSoOxiSvg({
             <ChemSvgLabel x={20} y={y + 6} size={18} weight={800} fill={row.color}>
               {row.el}
             </ChemSvgLabel>
-            {row.points.map(([val, formula, raised]) => {
+            {row.points.map(([val, formula, raised, customValLabel]) => {
               const px = xOf(val);
-              const valText = val > 0 ? `+${val}` : val < 0 ? `−${Math.abs(val)}` : '0';
+              const valText =
+                customValLabel !== undefined
+                  ? customValLabel
+                  : val > 0
+                    ? `+${val}`
+                    : val < 0
+                      ? `−${Math.abs(val)}`
+                      : '0';
               return (
                 <g key={`${row.el}_${val}_${formula}`}>
                   <circle cx={px} cy={y} r={6} fill={row.color} />
