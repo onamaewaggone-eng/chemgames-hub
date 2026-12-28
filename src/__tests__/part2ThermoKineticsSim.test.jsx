@@ -12,7 +12,7 @@ import {
   computeKineticsRateFactor,
   sampleGasVolumeCurve,
 } from '../data/hk2Ch5Ch6InteractiveData';
-import KineticsCollisionLabPanel from '../components/games/KineticsCollisionLabPanel';
+import KineticsCollisionLabPanel, { computeChamberWidthRatio } from '../components/games/KineticsCollisionLabPanel';
 import EnthalpyInteractivePanel from '../components/games/EnthalpyInteractivePanel';
 import EnthalpySevenStepTheory from '../components/games/EnthalpySevenStepTheory';
 import KineticsFourStepTheory from '../components/games/KineticsFourStepTheory';
@@ -39,6 +39,14 @@ describe('Phần 2 — Nghiệm thu Năng lượng & Tốc độ (Chương 5 & 6
     expect(sP3).toBe(1);
     expect(computeKineticsRateFactor({ mode: 'solid_solution', concFactor: 1, pressureFactor: 1, tempC: 20, surfaceMode: 'powder' })).toBe(3);
     expect(computeKineticsRateFactor({ mode: 'solid_solution', concFactor: 1, pressureFactor: 1, tempC: 50, surfaceMode: 'block' })).toBe(8);
+  });
+
+  it('Việc 1 (sau nghiệm thu): Hàm thuần tính bề rộng khoang khí P ×1 → 1, P ×2 → 1/2, P ×3 → 1/3; Rắn+DD luôn 1', () => {
+    expect(computeChamberWidthRatio('gas_gas', 1)).toBeCloseTo(1, 5);
+    expect(computeChamberWidthRatio('gas_gas', 2)).toBeCloseTo(1 / 2, 5);
+    expect(computeChamberWidthRatio('gas_gas', 3)).toBeCloseTo(1 / 3, 5);
+    expect(computeChamberWidthRatio('solid_solution', 1)).toBe(1);
+    expect(computeChamberWidthRatio('solid_solution', 3)).toBe(1);
   });
 
   it('2.1, 2.2, 2.3 UI Buồng va chạm: 2 chế độ, nén 1/P thật, thang log, bỏ "Năng lượng TB", giải thích yếu tố & so sánh Trước/Sau', () => {

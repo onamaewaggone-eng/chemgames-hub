@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import App from '../App';
 import ChemToolkitModal from '../components/ChemToolkitModal';
 import { TeacherPanel } from '../components/SharedUI';
+import { FEATURES } from '../config/features';
 import { encodeRoomCode, resolveAccessState } from '../utils/accessControl';
 import {
   STANDARD_MOLAR_VOLUME_25C,
@@ -215,17 +216,23 @@ describe('Giai đoạn 3 — Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
     expect(board.top3[2].studentName).toBe('Lê Minh Chi');
     expect(Number(board.averageScore10)).toBeCloseTo((10 + 9.5 + 8) / 3, 1);
 
-    const panelHtml = renderToStaticMarkup(
-      React.createElement(TeacherPanel, {
-        enabled: true,
-        items: [{ id: 'drl_10_1', grade: 10, chapterId: 'c10_1', gameId: 'drill', topicName: 'Nguyên tử' }],
-        currentIndex: 0,
-        onSelectIndex: () => {},
-        currentItem: { id: 'drl_10_1', grade: 10, chapterId: 'c10_1', gameId: 'drill', topicName: 'Nguyên tử' },
-      }),
-    );
-    expect(panelHtml).toContain('data-testid="teacher-leaderboard-btn"');
-    expect(LATEX_RE.test(panelHtml)).toBe(false);
+    const prevScoring = FEATURES.scoring;
+    FEATURES.scoring = true;
+    try {
+      const panelHtml = renderToStaticMarkup(
+        React.createElement(TeacherPanel, {
+          enabled: true,
+          items: [{ id: 'drl_10_1', grade: 10, chapterId: 'c10_1', gameId: 'drill', topicName: 'Nguyên tử' }],
+          currentIndex: 0,
+          onSelectIndex: () => {},
+          currentItem: { id: 'drl_10_1', grade: 10, chapterId: 'c10_1', gameId: 'drill', topicName: 'Nguyên tử' },
+        }),
+      );
+      expect(panelHtml).toContain('data-testid="teacher-leaderboard-btn"');
+      expect(LATEX_RE.test(panelHtml)).toBe(false);
+    } finally {
+      FEATURES.scoring = prevScoring;
+    }
   });
 
   it('4. Nhiệm vụ hằng ngày, Huy hiệu XP, Phân tích điểm yếu <60% & tương thích ngược mã CGV5-', () => {
@@ -303,22 +310,28 @@ describe('Giai đoạn 3 — Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
   });
 
   it('5. App.jsx render nút Công cụ Hóa, Daily Quests, Topic Analytics ở Home & thanh Speedrun khi vào game (0 LaTeX)', () => {
-    const homeHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1' }, () =>
-      renderToStaticMarkup(React.createElement(App)),
-    );
-    expect(homeHtml).toContain('data-testid="open-chem-toolkit-btn"');
-    expect(homeHtml).toContain('data-testid="student-rank-badge"');
-    expect(homeHtml).toContain('data-testid="daily-quests-card"');
-    expect(homeHtml).toContain('data-testid="topic-analytics-card"');
-    expect(homeHtml).not.toContain('role="dialog"');
-    expect(LATEX_RE.test(homeHtml)).toBe(false);
+    const prevScoring = FEATURES.scoring;
+    FEATURES.scoring = true;
+    try {
+      const homeHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1' }, () =>
+        renderToStaticMarkup(React.createElement(App)),
+      );
+      expect(homeHtml).toContain('data-testid="open-chem-toolkit-btn"');
+      expect(homeHtml).toContain('data-testid="student-rank-badge"');
+      expect(homeHtml).toContain('data-testid="daily-quests-card"');
+      expect(homeHtml).toContain('data-testid="topic-analytics-card"');
+      expect(homeHtml).not.toContain('role="dialog"');
+      expect(LATEX_RE.test(homeHtml)).toBe(false);
 
-    const gameHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1&game=lewis&grade=10' }, () =>
-      renderToStaticMarkup(React.createElement(App)),
-    );
-    expect(gameHtml).toContain('data-testid="speedrun-mode-bar"');
-    expect(gameHtml).toContain('data-testid="speedrun-start-60-btn"');
-    expect(gameHtml).toContain('data-testid="speedrun-start-90-btn"');
-    expect(LATEX_RE.test(gameHtml)).toBe(false);
+      const gameHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1&game=lewis&grade=10' }, () =>
+        renderToStaticMarkup(React.createElement(App)),
+      );
+      expect(gameHtml).toContain('data-testid="speedrun-mode-bar"');
+      expect(gameHtml).toContain('data-testid="speedrun-start-60-btn"');
+      expect(gameHtml).toContain('data-testid="speedrun-start-90-btn"');
+      expect(LATEX_RE.test(gameHtml)).toBe(false);
+    } finally {
+      FEATURES.scoring = prevScoring;
+    }
   });
 });

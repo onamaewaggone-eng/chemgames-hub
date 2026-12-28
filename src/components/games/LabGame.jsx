@@ -94,12 +94,13 @@ function TestTubeSVG({
   hideRealIdentity = false,
   paperStep = 2,
   reducedMotion = false,
+  uniformBackdrop = false,
 }) {
   const v = tube.visual || {};
   const shownLabel = displayLabel || tube.substance;
   const safeId = safeKey || tube.substance.replace(/\W/g, '_');
   const ariaLabel = hideRealIdentity
-    ? `Ống nghiệm ${shownLabel}`
+    ? `${shownLabel}`
     : `Ống nghiệm ${tube.substance}`;
   const badgeText = hideRealIdentity ? getBlindObservableCaption(v) : v.badge;
 
@@ -107,12 +108,14 @@ function TestTubeSVG({
   if (v.kind === 'two-layer') {
     const upperColor = reacted ? (v.hexaneColor || '#F8FAFC') : null;
     const lowerColor = reacted ? (v.waterColor || '#EEF6FB') : '#EEF6FB';
-    const upperDesc = hideRealIdentity
-      ? (v.hexaneColor === '#EA580C' ? 'Da cam / nâu đỏ' : v.hexaneColor === '#9333EA' ? 'Tím' : 'Không màu')
-      : (v.hexaneLabel || 'Hexane');
-    const lowerDesc = hideRealIdentity
-      ? 'Gần như không màu'
-      : (v.waterLabel || 'Nước: không màu');
+    const rawUpper = hideRealIdentity
+      ? (v.hexaneColor === '#EA580C' ? 'da cam / nâu đỏ' : v.hexaneColor === '#9333EA' ? 'tím' : 'không màu')
+      : (v.hexaneLabel || 'không màu');
+    const rawLower = hideRealIdentity
+      ? 'gần như không màu'
+      : (v.waterLabel || 'gần như không màu');
+    const upperDesc = String(rawUpper).replace(/^hexane\s*:\s*/i, '');
+    const lowerDesc = String(rawLower).replace(/^nước\s*:\s*/i, '');
 
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="two-layer">
@@ -187,8 +190,8 @@ function TestTubeSVG({
         </div>
         {reacted && (
           <div className="mt-1.5 w-full rounded-xl bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-[13px] text-[#92400E] space-y-0.5 text-left">
-            <div><b>Lớp trên (Hexane):</b> {upperDesc}</div>
-            <div><b>Lớp dưới (Nước):</b> {lowerDesc}</div>
+            <div><b>Lớp trên (hexane):</b> {upperDesc}</div>
+            <div><b>Lớp dưới (nước):</b> {lowerDesc}</div>
           </div>
         )}
       </div>
@@ -219,8 +222,17 @@ function TestTubeSVG({
             </linearGradient>
           </defs>
 
-          {v.darkBackdrop && hasPrecip && (
-            <rect x="24" y="96" width="72" height="66" rx="14" fill="#334155" opacity="0.22" />
+          {(uniformBackdrop || (v.darkBackdrop && hasPrecip)) && (
+            <rect
+              data-testid={`dark-backdrop-${safeId}`}
+              x="24"
+              y="96"
+              width="72"
+              height="66"
+              rx="14"
+              fill="#CBD5E1"
+              opacity="0.58"
+            />
           )}
 
           {/* Dung dịch giữ màu thật, không nhuộm theo màu quỳ */}
@@ -318,9 +330,12 @@ function TestTubeSVG({
                 );
               })}
             </div>
-            {badgeText && (
+            {/* Chỉ hiện nhãn bổ sung cho bài 2 bước (kết tủa AgNO₃), tránh lặp chuỗi đổi màu giấy quỳ */}
+            {v.twoStep && (
               <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-[#92400E] border border-amber-300 text-[13px] font-bold text-center">
-                {badgeText}
+                {v.precip
+                  ? (hideRealIdentity ? '↓ Trắng' : '↓ Trắng AgCl')
+                  : 'Không ↓'}
               </span>
             )}
           </div>
@@ -407,11 +422,6 @@ function TestTubeSVG({
                 </React.Fragment>
               ))}
             </div>
-            {badgeText && (
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-[#92400E] border border-amber-300 text-[13px] font-bold">
-                {badgeText}
-              </span>
-            )}
           </div>
         )}
       </div>
@@ -499,9 +509,9 @@ function TestTubeSVG({
     );
   }
 
-  // 5) ỐNG NGHIỆM CHUẨN (giữ nguyên toàn bộ khối 9, 11, 12; nâng độ tương phản cho AgCl lớp 10)
+  // 5) ỐNG NGHIỆM CHUẨN (giữ nguyên toàn bộ khối 9, 11, 12; dùng cùng nền tương phản cho mọi ống trong bài có AgCl)
   const liquidColor = reacted ? (v.liquid || '#EEF6FB') : (v.initialLiquid || '#E2E8F0');
-  const needsDarkBackdrop = Boolean(v.darkBackdrop && reacted && v.precip);
+  const needsDarkBackdrop = Boolean(uniformBackdrop || (v.darkBackdrop && reacted && v.precip));
 
   return (
     <div className="flex flex-col items-center">
@@ -517,7 +527,7 @@ function TestTubeSVG({
           </linearGradient>
         </defs>
 
-        {/* Nền tương phản sẫm sau ống cho kết tủa trắng AgCl để nhìn rõ trên nền thẻ trắng */}
+        {/* Nền tương phản chung sau tất cả các ống trong thí nghiệm có kết tủa trắng AgCl để không lộ đáp án mà vẫn nhìn rõ ↓ trắng */}
         {needsDarkBackdrop && (
           <rect
             data-testid={`dark-backdrop-${safeId}`}
@@ -526,8 +536,8 @@ function TestTubeSVG({
             width="72"
             height="76"
             rx="14"
-            fill="#334155"
-            opacity="0.24"
+            fill="#CBD5E1"
+            opacity="0.58"
           />
         )}
 
@@ -937,6 +947,10 @@ export default function LabGame({
       ? 'md:grid-cols-3'
       : 'md:grid-cols-2';
 
+  const hasUniformContrastBackdrop = Boolean(
+    lab?.tubes?.some((t) => t.visual?.darkBackdrop),
+  );
+
   return (
     <div className="space-y-4">
       {/* Thanh chuyển tab chính (ẩn ở màn hình học sinh tối giản; Lý thuyết/Bẫy gom vào nút "Lý thuyết") */}
@@ -1251,10 +1265,11 @@ export default function LabGame({
                       </div>
                       <div className={`grid grid-cols-1 ${blindGridCols} gap-4`}>
                         {blindTubes.map((slot) => {
-                          const isCorrectBottle = blindChecked && blindGuesses[slot.label] === slot.tube.substance;
+                          const guessedSub = blindGuesses[slot.label] || '';
+                          const isCorrectBottle = blindChecked && guessedSub === slot.tube.substance;
                           const shownLabel = blindChecked
-                            ? `${slot.label}: ${slot.tube.substance}`
-                            : `Ống ${slot.label}`;
+                            ? `Lọ ${slot.label}: ${slot.tube.substance}`
+                            : `Lọ ${slot.label}`;
                           return (
                             <div
                               key={`blind_slot_${slot.label}`}
@@ -1267,9 +1282,6 @@ export default function LabGame({
                                   : 'border-slate-200'
                               }`}
                             >
-                              <div className="text-[13px] font-bold text-[#475569] uppercase">
-                                Lọ {slot.label}
-                              </div>
                               <TestTubeSVG
                                 tube={slot.tube}
                                 reacted={blindDropped}
@@ -1278,18 +1290,19 @@ export default function LabGame({
                                 hideRealIdentity={!blindChecked}
                                 paperStep={paperStep}
                                 reducedMotion={reducedMotion}
+                                uniformBackdrop={hasUniformContrastBackdrop}
                               />
                               {blindChecked && (
                                 <span
-                                  className={`mt-1 px-2.5 py-1 rounded-lg text-[13px] font-bold ${
+                                  className={`mt-1 px-2.5 py-1 rounded-lg text-[13px] font-bold text-center ${
                                     isCorrectBottle
                                       ? 'bg-[#ECFDF5] text-[#047857]'
                                       : 'bg-[#FEF2F2] text-[#B91C1C]'
                                   }`}
                                 >
                                   {isCorrectBottle
-                                    ? '✓ Đúng'
-                                    : `✗ Sai (Đáp án: ${slot.tube.substance})`}
+                                    ? `✓ Đúng (${slot.tube.substance})`
+                                    : `✗ Bạn chọn: ${guessedSub}. Đáp án: ${slot.tube.substance}`}
                                 </span>
                               )}
                             </div>
@@ -1319,6 +1332,22 @@ export default function LabGame({
                               <div className="flex flex-wrap gap-2 flex-1">
                                 {candidateSubstances.map((sub) => {
                                   const selected = blindGuesses[slot.label] === sub;
+                                  const isActual = sub === slot.tube.substance;
+                                  let btnCls = selected
+                                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                                    : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#1B263B]';
+                                  let mark = null;
+                                  if (blindChecked) {
+                                    if (isActual) {
+                                      btnCls = 'bg-[#ECFDF5] text-[#047857] border-[#047857] font-bold';
+                                      mark = '✓ ';
+                                    } else if (selected && !isActual) {
+                                      btnCls = 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C] font-bold';
+                                      mark = '✗ ';
+                                    } else {
+                                      btnCls = 'bg-slate-50 text-[#475569] border-slate-200 opacity-60';
+                                    }
+                                  }
                                   return (
                                     <button
                                       key={`${slot.label}_${sub}`}
@@ -1330,12 +1359,11 @@ export default function LabGame({
                                         setResult(null);
                                         playSound('click', soundEnabled);
                                       }}
-                                      className={`min-h-[44px] px-3.5 py-2 rounded-xl border-2 text-[15px] font-medium cursor-pointer transition ${
-                                        selected
-                                          ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                                          : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
-                                      } ${blindChecked ? 'opacity-80 cursor-default' : ''}`}
+                                      className={`min-h-[44px] px-3.5 py-2 rounded-xl border-2 text-[15px] font-medium transition inline-flex items-center gap-1 ${btnCls} ${
+                                        blindChecked ? 'cursor-default' : 'cursor-pointer'
+                                      }`}
                                     >
+                                      {mark && <span aria-hidden="true" className="font-black">{mark}</span>}
                                       <ChemText text={sub} />
                                     </button>
                                   );
@@ -1386,19 +1414,23 @@ export default function LabGame({
                       <div className={`grid grid-cols-1 ${learnGridCols} gap-4`}>
                         {lab.tubes.map((t, i) => {
                           const chosen = phenomMap[t.substance] || '';
+                          const vesselTitle = t.visual?.kind === 'gas-jar'
+                            ? `Bình #${i + 1}`
+                            : `Ống nghiệm #${i + 1}`;
                           return (
                             <div
                               key={t.substance}
                               className="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col items-center gap-3 shadow-2xs min-w-0"
                             >
                               <div className="text-[13px] font-semibold text-[#475569] uppercase">
-                                Ống nghiệm #{i + 1}
+                                {vesselTitle}
                               </div>
                               <TestTubeSVG
                                 tube={t}
                                 reacted={reacted}
                                 paperStep={paperStep}
                                 reducedMotion={reducedMotion}
+                                uniformBackdrop={hasUniformContrastBackdrop}
                               />
                               {/* Thẻ bấm chọn hiện tượng (hiển thị đủ chữ, không bị cắt như select) */}
                               <div

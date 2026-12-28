@@ -180,12 +180,23 @@ export function simulateHalogenTubeExperiment({
       ? (hexaneShaken ? hexInfo.key : 'clear_organic')
       : null;
 
-    const phenomParts = [
-      displaced === 'Br₂'
-        ? 'Phản ứng đẩy xảy ra: dung dịch chuyển màu vàng cam / nâu đỏ (sinh ra Br₂).'
-        : 'Phản ứng đẩy xảy ra: sinh ra I₂ làm dung dịch chuyển màu vàng nâu đậm.',
-    ];
-    if (withHexane && hexInfo) phenomParts.push(hexInfo.label + '.');
+    const phenomParts = [];
+    if (extractedToHexane) {
+      phenomParts.push(
+        displaced === 'Br₂'
+          ? 'Br₂ chuyển sang lớp hexane ở trên, lớp này có màu da cam / nâu đỏ. Lớp nước ở dưới nhạt gần như không màu.'
+          : 'I₂ chuyển sang lớp hexane ở trên, lớp này có màu tím. Lớp nước ở dưới nhạt gần như không màu.',
+      );
+    } else {
+      phenomParts.push(
+        displaced === 'Br₂'
+          ? 'Dung dịch chuyển màu vàng cam / nâu đỏ do sinh ra Br₂.'
+          : 'Dung dịch chuyển màu vàng nâu đậm do sinh ra I₂.',
+      );
+      if (withHexane && !hexaneShaken) {
+        phenomParts.push('Lớp hexane không màu nổi phía trên — bấm "Lắc và để yên" để chiết halogen sang lớp hexane.');
+      }
+    }
     if (starchBlue) phenomParts.push('Nhỏ hồ tinh bột: xuất hiện phức màu xanh tím đậm đặc trưng của I₂!');
 
     return {
@@ -236,7 +247,17 @@ export function simulateHalogenTubeExperiment({
   const phenomParts = [
     `KHÔNG xảy ra phản ứng đẩy halogen (chỉ còn màu vật lí của ${reagentObj.id} ban đầu).`,
   ];
-  if (withHexane && hexInfo) phenomParts.push(`${hexInfo.label} (từ chính thuốc thử ${reagentObj.id}).`);
+  if (extractedToHexane && hexInfo) {
+    if (freeHalogen === 'Br₂') {
+      phenomParts.push('Br₂ từ thuốc thử chuyển sang lớp hexane ở trên (màu da cam / nâu đỏ), lớp nước ở dưới nhạt gần như không màu.');
+    } else if (freeHalogen === 'I₂') {
+      phenomParts.push('I₂ từ thuốc thử chuyển sang lớp hexane ở trên (màu tím), lớp nước ở dưới nhạt gần như không màu.');
+    } else {
+      phenomParts.push(`${hexInfo.label} (từ chính thuốc thử ${reagentObj.id}).`);
+    }
+  } else if (withHexane && !hexaneShaken) {
+    phenomParts.push('Lớp hexane không màu nổi phía trên — bấm "Lắc và để yên" để quan sát lớp hữu cơ.');
+  }
   if (starchBlue) phenomParts.push('Hồ tinh bột chuyển xanh tím do chính thuốc thử I₂ nhỏ vào, không phải I₂ mới sinh.');
 
   return {

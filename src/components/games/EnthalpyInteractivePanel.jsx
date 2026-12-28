@@ -19,6 +19,7 @@ import {
   formatChemNumber,
 } from '../../data/hk2Ch5Ch6InteractiveData';
 import { DrH, DfH, EbSym } from './EnthalpySevenStepTheory';
+import ChemText from '../shared/ChemText';
 import { playSound } from '../../utils/helpers';
 
 function cloneReaction(rxn) {
@@ -60,20 +61,28 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
   const sumAfter = dfhCalc?.sumAfter ?? 0;
 
   if (isNarrow) {
-    // Bố cục dọc gọn cho điện thoại 390px — chữ SVG hiển thị tối thiểu 13px (tỉ lệ 1:1 với 350px)
-    const layout = computeEnthalpyAxisLayout(sumBefore, sumAfter, { topY: 42, bottomY: 312 });
-    const midY = (layout.yReactant + layout.yProduct) / 2;
-    const clampedCalloutY = Math.max(54, Math.min(266, midY));
-    const reactLabelY = layout.isCloseLevels
-      ? (layout.yReactant <= layout.yProduct ? Math.max(32, layout.yReactant - 14) : Math.min(326, layout.yReactant + 20))
-      : Math.max(32, layout.yReactant - 10);
-    const prodLabelY = layout.isCloseLevels
-      ? (layout.yProduct >= layout.yReactant ? Math.min(326, layout.yProduct + 20) : Math.max(32, layout.yProduct - 14))
-      : Math.min(326, layout.yProduct + 18);
+    // Bố cục dọc gọn cho điện thoại 390px — chữ SVG hiển thị tối thiểu 13px, không đường cắt chữ
+    const layout = computeEnthalpyAxisLayout(sumBefore, sumAfter, { topY: 58, bottomY: 308 });
+    const reactNearZero = Math.abs(layout.yReactant - layout.yZero) < 28;
+    const reactLabelY =
+      sumBefore === 0 && isExo
+        ? layout.yZero - 10
+        : reactNearZero
+          ? layout.yReactant + 18
+          : layout.yReactant <= layout.yProduct
+            ? Math.max(46, layout.yReactant - 10)
+            : Math.min(324, layout.yReactant + 18);
+    const prodLabelY =
+      sumAfter > 0
+        ? Math.max(46, layout.yProduct - 10)
+        : layout.yProduct < layout.yReactant
+          ? Math.max(46, layout.yProduct - 10)
+          : Math.min(324, layout.yProduct + 18);
+    const zeroNoteY = sumAfter > 0 ? layout.yZero + 16 : layout.yZero - 7;
 
     return (
       <svg
-        viewBox="0 0 360 355"
+        viewBox="0 0 360 368"
         className="w-full h-auto bg-white rounded-2xl border border-slate-200"
         role="img"
         aria-label={`Giản đồ enthalpy tỉ lệ thật của phản ứng ${reaction.equation}`}
@@ -81,22 +90,25 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
         data-arrow-length={layout.arrowLength}
       >
         <defs>
-          <marker id="ent-arrow-orange-m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <polygon points="0,0 8,4 0,8" fill="#C93C1B" />
+          <marker id="ent-arrow-orange-m" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+            <polygon points="0,0.5 10,4 0,7.5" fill="#C93C1B" />
           </marker>
-          <marker id="ent-arrow-blue-m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <polygon points="0,0 8,4 0,8" fill="#1D4ED8" />
+          <marker id="ent-arrow-blue-m" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+            <polygon points="0,0.5 10,4 0,7.5" fill="#1D4ED8" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="352" height="347" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-        <line x1="58" y1="324" x2="58" y2="26" stroke="#475569" strokeWidth="2" />
-        <polygon points="58,18 53,28 63,28" fill="#475569" />
-        <text x="50" y="30" textAnchor="end" fontSize="13.5" fontWeight="800" fill="#1B263B">H (kJ)</text>
+        <rect x="4" y="4" width="352" height="360" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
+        {/* Tiêu đề trục đặt tách hẳn ở đỉnh trên trái, không đè số trục */}
+        <text x="14" y="23" textAnchor="start" fontSize="13.5" fontWeight="800" fill="#1B263B">
+          ΣΔ<tspan dy="2.5" fontSize="10">f</tspan><tspan dy="-2.5">H° (kJ)</tspan>
+        </text>
+        <line x1="58" y1="326" x2="58" y2="38" stroke="#475569" strokeWidth="2" />
+        <polygon points="58,31 53,40 63,40" fill="#475569" />
 
         {/* Vạch 0: Đơn chất bền */}
         <line x1="54" y1={layout.yZero} x2="346" y2={layout.yZero} stroke="#047857" strokeWidth="1.5" strokeDasharray="5 4" />
-        <text x="50" y={layout.yZero + 5} textAnchor="end" fontSize="13" fontWeight="800" fill="#047857">0</text>
-        <text x="344" y={layout.yZero - 6} textAnchor="end" fontSize="13" fontWeight="700" fill="#047857">
+        <text x="50" y={layout.yZero + 4} textAnchor="end" fontSize="13" fontWeight="800" fill="#047857">0</text>
+        <text x="344" y={zeroNoteY} textAnchor="end" fontSize="13" fontWeight="700" fill="#047857">
           Đơn chất bền, Δ<tspan dy="2.5" fontSize="10">f</tspan><tspan dy="-2.5">H = 0</tspan>
         </text>
 
@@ -125,7 +137,7 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
           Sau: {formatChemNumber(sumAfter, 1)} kJ
         </text>
 
-        {/* Mũi tên ΔrH tỉ lệ thật */}
+        {/* Mũi tên ΔrH tỉ lệ thật — đỉnh chạm đúng mức sản phẩm */}
         <line
           data-testid="enthalpy-delta-arrow"
           data-y1={layout.yReactant}
@@ -135,70 +147,104 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
           x2="195"
           y2={layout.yProduct}
           stroke={isExo ? '#C93C1B' : '#1D4ED8'}
-          strokeWidth="3.2"
+          strokeWidth="3"
           markerEnd={isExo ? 'url(#ent-arrow-orange-m)' : 'url(#ent-arrow-blue-m)'}
         />
 
-        {/* Đường dẫn + hộp nhãn ΔrH đặt gọn bên phải dưới không đè */}
+        {/* Hộp nhãn ΔrH đặt gọn bên dưới không đè */}
         <rect
-          x="68"
-          y="324"
-          width="278"
+          x="16"
+          y="334"
+          width="328"
           height="24"
           rx="7"
           fill={isExo ? '#FFF7ED' : '#EFF6FF'}
           stroke={isExo ? '#C93C1B' : '#1D4ED8'}
         />
-        <text x="207" y="341" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={isExo ? '#C93C1B' : '#1D4ED8'}>
+        <text x="180" y="351" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={isExo ? '#C93C1B' : '#1D4ED8'}>
           Δ<tspan dy="2" fontSize="10">r</tspan><tspan dy="-2">H°</tspan><tspan dy="2" fontSize="9.5">298</tspan><tspan dy="-2"> = {deltaDisplay} ({isExo ? 'Tỏa' : 'Thu'})</tspan>
         </text>
       </svg>
     );
   }
 
-  const layout = computeEnthalpyAxisLayout(sumBefore, sumAfter, { topY: 38, bottomY: 278 });
+  const layout = computeEnthalpyAxisLayout(sumBefore, sumAfter, { topY: 62, bottomY: 282 });
   const midY = (layout.yReactant + layout.yProduct) / 2;
-  const calloutY = Math.max(48, Math.min(232, midY - 26));
-  // Nếu hai mức gần nhau, đẩy nhãn ra trên/dưới rõ ràng kèm đường dẫn
-  const rLabelY = layout.isCloseLevels
-    ? (layout.yReactant <= layout.yProduct ? Math.max(28, layout.yReactant - 14) : Math.min(296, layout.yReactant + 24))
-    : Math.max(28, layout.yReactant - 12);
-  const pLabelY = layout.isCloseLevels
-    ? (layout.yProduct >= layout.yReactant ? Math.min(296, layout.yProduct + 24) : Math.max(28, layout.yProduct - 14))
-    : Math.max(28, layout.yProduct - 12);
+  const calloutY = Math.max(66, Math.min(242, midY - 26));
+
+  // Đặt cả 2 dòng nhãn Chất đầu về CÙNG MỘT PHÍA còn trống để không vạch nào cắt ngang chữ (CH4, HCl, NO, CaCO3)
+  let rFormulaY;
+  let rValY;
+  if (sumBefore === 0 && isExo) {
+    // HCl (0 -> -184,6): đặt cả 2 dòng phía TRÊN vạch 0
+    rFormulaY = layout.yZero - 24;
+    rValY = layout.yZero - 9;
+  } else if (sumBefore === 0 && !isExo) {
+    // NO (0 -> +180,6): đặt cả 2 dòng phía DƯỚI vạch 0
+    rFormulaY = layout.yZero + 16;
+    rValY = layout.yZero + 31;
+  } else if (Math.abs(layout.yReactant - layout.yZero) < 36 || sumBefore < -500) {
+    // CH4 (-74,6 sát vạch 0) hoặc CaCO3 (-1206,9 dưới cùng): đặt cả 2 dòng phía DƯỚI vạch Chất đầu
+    rFormulaY = layout.yReactant + 16;
+    rValY = layout.yReactant + 31;
+  } else {
+    rFormulaY = layout.yReactant - 24;
+    rValY = layout.yReactant - 9;
+  }
+
+  // Đặt cả 2 dòng nhãn Sản phẩm về phía thoáng, không cắt vạch 0 hoặc vạch sản phẩm
+  let pFormulaY;
+  let pValY;
+  if (!isExo) {
+    // CaCO3 (lên -1028,6) hoặc NO (lên +180,6): đặt cả 2 dòng phía TRÊN vạch sản phẩm
+    pFormulaY = layout.yProduct - 24;
+    pValY = layout.yProduct - 9;
+  } else {
+    // CH4, HCl (tỏa nhiệt đi xuống): đặt cả 2 dòng phía DƯỚI vạch sản phẩm (hoặc trên nếu quá sát đáy)
+    if (layout.yProduct > 252) {
+      pFormulaY = layout.yProduct - 24;
+      pValY = layout.yProduct - 9;
+    } else {
+      pFormulaY = layout.yProduct + 17;
+      pValY = layout.yProduct + 32;
+    }
+  }
+
+  // Vị trí nhãn "Đơn chất bền, ΔfH = 0" tránh va chạm với nhãn sản phẩm NO (khi sumAfter > 0)
+  const zeroBadgeY = sumAfter > 0 ? layout.yZero + 6 : layout.yZero - 23;
 
   return (
     <svg
-      viewBox="0 0 720 318"
-      className="w-full max-h-[340px] h-auto bg-white rounded-2xl border border-slate-200"
+      viewBox="0 0 720 338"
+      className="w-full max-h-[360px] h-auto bg-white rounded-2xl border border-slate-200"
       role="img"
       aria-label={`Giản đồ enthalpy tỉ lệ thật của phản ứng ${reaction.equation}`}
       data-testid="enthalpy-dynamic-svg"
       data-arrow-length={layout.arrowLength}
     >
       <defs>
-        <marker id="ent-arrow-orange" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <polygon points="0,0 8,4 0,8" fill="#C93C1B" />
+        <marker id="ent-arrow-orange" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+          <polygon points="0,0.5 10,4 0,7.5" fill="#C93C1B" />
         </marker>
-        <marker id="ent-arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <polygon points="0,0 8,4 0,8" fill="#1D4ED8" />
+        <marker id="ent-arrow-blue" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+          <polygon points="0,0.5 10,4 0,7.5" fill="#1D4ED8" />
         </marker>
       </defs>
 
-      <rect x="8" y="8" width="704" height="302" rx="14" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.2" />
+      <rect x="8" y="8" width="704" height="322" rx="14" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.2" />
+
+      {/* Tên trục tách riêng hẳn lên góc trên trái, không đè số +200 */}
+      <text x="20" y="28" textAnchor="start" fontSize="12.5" fontWeight="900" fill="#1B263B">
+        ΣΔ<tspan dy="2.5" fontSize="9.5">f</tspan><tspan dy="-2.5">H° (kJ)</tspan>
+      </text>
 
       {/* Trục đứng chung ΣΔfH° (kJ) từ +250 xuống −1300 */}
-      <line x1="74" y1="292" x2="74" y2="26" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="74,18 69,28 79,28" fill="#475569" />
-      <text x="64" y="32" textAnchor="end" fontSize="12" fontWeight="900" fill="#1B263B">
-        ΣΔ<tspan dy="2.5" fontSize="9">f</tspan><tspan dy="-2.5">H°</tspan>
-      </text>
-      <text x="64" y="45" textAnchor="end" fontSize="10.5" fontWeight="700" fill="#475569">
-        (kJ)
-      </text>
-      <line x1="74" y1="292" x2="688" y2="292" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="694,292 685,287 685,297" fill="#475569" />
-      <text x="684" y="306" textAnchor="end" fontSize="11" fontWeight="700" fill="#475569">
+      <line x1="74" y1="312" x2="74" y2="44" stroke="#475569" strokeWidth="1.8" />
+      <polygon points="74,36 69,46 79,46" fill="#475569" />
+
+      <line x1="74" y1="312" x2="688" y2="312" stroke="#475569" strokeWidth="1.8" />
+      <polygon points="694,312 685,307 685,317" fill="#475569" />
+      <text x="684" y="326" textAnchor="end" fontSize="11.5" fontWeight="700" fill="#475569">
         Tiến trình phản ứng (trục chung mọi phản ứng)
       </text>
 
@@ -208,7 +254,7 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
         return (
           <g key={tick}>
             <line x1="68" y1={ty} x2="78" y2={ty} stroke="#94A3B8" strokeWidth="1.4" />
-            <text x="64" y={ty + 4} textAnchor="end" fontSize="10.5" fontWeight="700" fill="#475569">
+            <text x="64" y={ty + 4} textAnchor="end" fontSize="11" fontWeight="700" fill="#475569">
               {tick > 0 ? `+${tick}` : tick}
             </text>
           </g>
@@ -220,8 +266,8 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
       <text x="64" y={layout.yZero + 4} textAnchor="end" fontSize="11.5" fontWeight="900" fill="#047857">
         0
       </text>
-      <rect x="498" y={layout.yZero - 22} width="186" height="19" rx="5" fill="#ECFDF5" stroke="#A7F3D0" />
-      <text x="591" y={layout.yZero - 9} textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">
+      <rect x="498" y={zeroBadgeY} width="186" height="19" rx="5" fill="#ECFDF5" stroke="#A7F3D0" />
+      <text x="591" y={zeroBadgeY + 13} textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">
         Đơn chất bền, Δ<tspan dy="2" fontSize="8.5">f</tspan><tspan dy="-2">H = 0</tspan>
       </text>
 
@@ -231,10 +277,10 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
 
       {/* Vạch Chất đầu (Trái) */}
       <line x1="92" y1={layout.yReactant} x2="252" y2={layout.yReactant} stroke="#1B263B" strokeWidth="4.5" strokeLinecap="round" />
-      <text x="172" y={rLabelY} textAnchor="middle" fontSize="12" fontWeight="900" fill="#1B263B">
+      <text x="172" y={rFormulaY} textAnchor="middle" fontSize="12" fontWeight="900" fill="#1B263B">
         {reaction.reactantsFormula}
       </text>
-      <text x="172" y={layout.isCloseLevels ? rLabelY + 14 : layout.yReactant + 16} textAnchor="middle" fontSize="11" fontWeight="700" fill="#475569">
+      <text x="172" y={rValY} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#475569">
         Chất đầu · {formatChemNumber(sumBefore, 1)} kJ
       </text>
 
@@ -250,7 +296,7 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
       />
       <text
         x="577"
-        y={pLabelY}
+        y={pFormulaY}
         textAnchor="middle"
         fontSize="12"
         fontWeight="900"
@@ -260,16 +306,16 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
       </text>
       <text
         x="577"
-        y={layout.isCloseLevels ? pLabelY + 14 : layout.yProduct + 16}
+        y={pValY}
         textAnchor="middle"
-        fontSize="11"
+        fontSize="11.5"
         fontWeight="700"
         fill="#475569"
       >
         Sản phẩm · {formatChemNumber(sumAfter, 1)} kJ
       </text>
 
-      {/* Mũi tên thẳng đứng dài ĐÚNG TỈ LỆ |ΔrH°| */}
+      {/* Mũi tên thẳng đứng dài ĐÚNG TỈ LỆ |ΔrH°|, đỉnh chạm đúng mức sản phẩm */}
       <line
         data-testid="enthalpy-delta-arrow"
         data-y1={layout.yReactant}
@@ -279,7 +325,7 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
         x2="286"
         y2={layout.yProduct}
         stroke={isExo ? '#C93C1B' : '#1D4ED8'}
-        strokeWidth="3.4"
+        strokeWidth="3.2"
         markerEnd={isExo ? 'url(#ent-arrow-orange)' : 'url(#ent-arrow-blue)'}
       />
 
@@ -346,11 +392,11 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
         data-testid="enthalpy-eb-axis-svg"
       >
         <defs>
-          <marker id="eb-arr-up" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <polygon points="0,0 8,4 0,8" fill="#B91C1C" />
+          <marker id="eb-arr-up" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+            <polygon points="0,0.5 10,4 0,7.5" fill="#B91C1C" />
           </marker>
-          <marker id="eb-arr-down" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-            <polygon points="0,0 8,4 0,8" fill="#047857" />
+          <marker id="eb-arr-down" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+            <polygon points="0,0.5 10,4 0,7.5" fill="#047857" />
           </marker>
         </defs>
         <rect x="6" y="6" width="688" height="246" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
@@ -440,7 +486,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
                 THU (+)
               </span>
             </div>
-            <div className="mt-2 space-y-1 text-xs font-mono text-red-950">
+            <div className="mt-2 space-y-1 text-xs tabular-nums text-red-950">
               {(reaction.reactantEb || []).map((item) => (
                 <div key={item.id} className="flex items-center justify-between gap-2">
                   <span className="truncate">
@@ -457,7 +503,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
             <span>
               +Σ<EbSym />(trước)
             </span>
-            <span className="font-mono text-sm">+{formatChemNumber(ebCalc.sumBefore, 1)} kJ</span>
+            <span className="tabular-nums text-sm">+{formatChemNumber(ebCalc.sumBefore, 1)} kJ</span>
           </div>
         </div>
 
@@ -479,7 +525,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
                 TỎA (−)
               </span>
             </div>
-            <div className="mt-2 space-y-1 text-xs font-mono text-emerald-950">
+            <div className="mt-2 space-y-1 text-xs tabular-nums text-emerald-950">
               {(reaction.productEb || []).map((item) => (
                 <div key={item.id} className="flex items-center justify-between gap-2">
                   <span className="truncate">
@@ -496,7 +542,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
             <span>
               −Σ<EbSym />(sau)
             </span>
-            <span className="font-mono text-sm">−{formatChemNumber(ebCalc.sumAfter, 1)} kJ</span>
+            <span className="tabular-nums text-sm">−{formatChemNumber(ebCalc.sumAfter, 1)} kJ</span>
           </div>
         </div>
 
@@ -513,14 +559,14 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
           <div className="text-xs font-extrabold text-amber-300 uppercase tracking-wide">
             Kết quả theo <span className="normal-case"><EbSym /></span>
           </div>
-          <div className="space-y-1">
-            <div className="text-xs text-slate-200 font-mono">
+          <div className="space-y-1 tabular-nums">
+            <div className="text-xs text-slate-200">
               <DrH /> = Trước − Sau
             </div>
-            <div className="text-xs text-slate-300 font-mono">
+            <div className="text-xs text-slate-300">
               = {formatChemNumber(ebCalc.sumBefore, 1)} − {formatChemNumber(ebCalc.sumAfter, 1)}
             </div>
-            <div className="text-xl font-black font-mono text-amber-300">
+            <div className="text-xl font-black text-amber-300">
               = {formatChemNumber(ebCalc.deltaH, 1, true)} kJ
             </div>
           </div>
@@ -744,7 +790,7 @@ export default function EnthalpyInteractivePanel({
                       {isCh4 && ch4WaterState === 'l' ? 'Tỏa nhiệt · Có lỏng (l)' : displayRxn.categoryTag}
                     </span>
                   </div>
-                  <div className={`text-xs font-mono leading-snug ${active ? 'text-slate-100' : 'text-slate-600'}`}>
+                  <div className={`text-xs font-medium leading-snug ${active ? 'text-slate-100' : 'text-slate-600'}`}>
                     {displayRxn.equation}
                   </div>
                 </div>
@@ -1067,16 +1113,18 @@ export default function EnthalpyInteractivePanel({
         {pathMode === 'dfh' || isEbLocked ? (
           <>
             <StaircaseEnthalpySvg reaction={activeReaction} dfhCalc={dfhCalc} />
-            <div className="rounded-xl p-3 bg-orange-50/70 border border-orange-200 text-xs space-y-1">
+            <div className="rounded-xl p-3 bg-orange-50/70 border border-orange-200 text-[14px] space-y-1">
               <div className="font-bold text-[#1B263B]">
                 Con đường 1 — Theo <DfH /> (Sau − Trước)
               </div>
-              <div className="font-mono font-bold text-[#E84A27]">
+              <div className="font-bold text-[#C93C1B] tabular-nums">
                 <DrH /> = Σ<DfH with298={false} />(sp) − Σ<DfH with298={false} />(cđ) ={' '}
                 {formatChemNumber(dfhCalc.sumAfter, 1)} − ({formatChemNumber(dfhCalc.sumBefore, 1)}) ={' '}
                 {formatChemNumber(dfhCalc.deltaH, 1, true)} kJ
               </div>
-              <div className="text-slate-600">{activeReaction.note}</div>
+              <div className="text-[#475569] leading-relaxed">
+                <ChemText text={activeReaction.note} />
+              </div>
             </div>
           </>
         ) : (
@@ -1102,7 +1150,7 @@ export default function EnthalpyInteractivePanel({
                 <div>
                   <div className="text-slate-500 font-semibold">Chất đầu (Trước):</div>
                   {activeReaction.reactantDfH.map((x) => (
-                    <div key={x.id} className="font-mono text-slate-700">
+                    <div key={x.id} className="tabular-nums text-slate-700">
                       {x.coeff} × {x.label}: <b>{formatChemNumber(x.val, 1)}</b>
                     </div>
                   ))}
@@ -1110,7 +1158,7 @@ export default function EnthalpyInteractivePanel({
                 <div>
                   <div className="text-slate-500 font-semibold">Sản phẩm (Sau):</div>
                   {activeReaction.productDfH.map((x) => (
-                    <div key={x.id} className="font-mono text-slate-700">
+                    <div key={x.id} className="tabular-nums text-slate-700">
                       {x.coeff} × {x.label}: <b>{formatChemNumber(x.val, 1)}</b>
                     </div>
                   ))}
@@ -1131,7 +1179,7 @@ export default function EnthalpyInteractivePanel({
                   <div className="space-y-0.5 min-w-0">
                     <div className="text-slate-500 font-semibold">Đứt (Trước):</div>
                     {activeReaction.reactantEb.map((x) => (
-                      <div key={x.id} className="flex items-center justify-between gap-2 font-mono text-slate-700">
+                      <div key={x.id} className="flex items-center justify-between gap-2 tabular-nums text-slate-700">
                         <span className="truncate">
                           {x.count} × {x.label.replace('(trong ', '(')}:
                         </span>
@@ -1142,7 +1190,7 @@ export default function EnthalpyInteractivePanel({
                   <div className="space-y-0.5 min-w-0">
                     <div className="text-slate-500 font-semibold">Tạo (Sau):</div>
                     {activeReaction.productEb.map((x) => (
-                      <div key={x.id} className="flex items-center justify-between gap-2 font-mono text-slate-700">
+                      <div key={x.id} className="flex items-center justify-between gap-2 tabular-nums text-slate-700">
                         <span className="truncate">
                           {x.count} × {x.label.replace('(trong ', '(')}:
                         </span>

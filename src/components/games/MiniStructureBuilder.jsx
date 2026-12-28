@@ -46,7 +46,7 @@ export const DEFAULT_EB_LOOKUP = {
   'N–N': 160,
   'N=N': 418,
   'N≡N': 945,
-  'H–Cl': 431,
+  'H–Cl': 432,
   'H–F': 565,
   'H–Br': 366,
   'Cl–Cl': 243,

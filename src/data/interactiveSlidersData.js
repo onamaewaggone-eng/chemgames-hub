@@ -747,7 +747,7 @@ export const GROUP_TRENDS_DATA = {
     metricUpLabel: 'Độ dài LK H–X & Tính acid (↑)',
     metricDownLabel: 'Độ âm điện χ & Năng lượng LK E_b (↓)',
     summaryNote:
-      'Bẫy ngược độ âm điện: Từ HF → HI độ âm điện χ giảm nhưng bán kính X tăng làm độ dài liên kết H–X tăng, năng lượng liên kết E_b giảm mạnh (~565 → ~298 kJ/mol, giá trị tham khảo) → dễ tách H⁺ hơn → tính acid tăng dần.',
+      'Bẫy ngược độ âm điện: Từ HF → HI độ âm điện χ giảm nhưng bán kính X tăng làm độ dài liên kết H–X tăng, năng lượng liên kết E_b giảm mạnh (~565 → ~297 kJ/mol, giá trị tham khảo) → dễ tách H⁺ hơn → tính acid tăng dần.',
     items: [
       {
         symbol: 'F',

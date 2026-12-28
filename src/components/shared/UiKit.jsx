@@ -324,11 +324,11 @@ export function OptionButton({
       {...rest}
     >
       {letter !== undefined && letter !== null && (
-        <span className={`w-7 h-7 rounded-lg text-[13px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}`}>
+        <span className={`w-7 h-7 rounded-lg text-[13px] font-bold flex items-center justify-center shrink-0 ${badgeCls}`}>
           {letter}
         </span>
       )}
-      <span className="chem-option-text flex-1">
+      <span className="chem-option-text flex-1 pt-[2px]">
         {typeof label === 'string' ? <ChemText text={label} /> : label}
       </span>
     </button>

@@ -492,6 +492,23 @@ function AppShell({
     setLessonFilter(nextLesson || 'all');
   }, []);
 
+  const [isDesktopLg, setIsDesktopLg] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.innerWidth !== 'number') return true;
+    return window.innerWidth >= 1024;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.addEventListener) return undefined;
+    const onResize = () => {
+      if (typeof window.innerWidth === 'number') {
+        setIsDesktopLg(window.innerWidth >= 1024);
+      }
+    };
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const currentGameMeta = GAMES.find(g => g.id === activeGame);
 
   const buildFinishedSpeedrunState = useCallback((curr) => {
@@ -1574,39 +1591,41 @@ function AppShell({
               )}
             </Menu>
           </header>
-        ) : (
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Mở menu danh sách trò chơi"
-              className="lg:hidden p-2 rounded-xl bg-slate-100 text-[#1B263B] cursor-pointer"
-            >
-              <MenuIcon className="w-5 h-5" />
-            </button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
-                  {activeGame === 'home'
-                    ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học'
-                    : `${currentDisplayNum > 0 ? `${currentDisplayNum}. ` : ''}${getGameTitle(currentGameMeta)}`}
-                </h1>
-                {currentGameMeta?.badgeTag && (
-                  <Chip tone="hint">
-                    {currentGameMeta.badgeTag}
-                  </Chip>
-                )}
-              </div>
-              <div className="text-xs text-slate-600 font-semibold hidden sm:block">
-                {gradeFilter === 'all'
-                  ? `Đang xem tất cả các khối lớp (KHTN 8–9 & Hóa 10–11–12 • ${GAMES.length} trò chơi)`
-                  : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng${lockedGradeNum !== null ? ' · Khóa lớp' : ''})`}
+        ) : (() => {
+          const teacherTitleRow = (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Mở menu danh sách trò chơi"
+                className="lg:hidden p-2 rounded-xl bg-slate-100 text-[#1B263B] cursor-pointer shrink-0"
+              >
+                <MenuIcon className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
+                    {activeGame === 'home'
+                      ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học'
+                      : `${currentDisplayNum > 0 ? `${currentDisplayNum}. ` : ''}${getGameTitle(currentGameMeta)}`}
+                  </h1>
+                  {currentGameMeta?.badgeTag && (
+                    <Chip tone="hint">
+                      {currentGameMeta.badgeTag}
+                    </Chip>
+                  )}
+                </div>
+                <div className="text-xs text-slate-600 font-semibold hidden sm:block">
+                  {gradeFilter === 'all'
+                    ? `Đang xem tất cả các khối lớp (KHTN 8–9 & Hóa 10–11–12 • ${GAMES.length} trò chơi)`
+                    : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng${lockedGradeNum !== null ? ' · Khóa lớp' : ''})`}
+                </div>
               </div>
             </div>
-          </div>
+          );
 
-          <div className="flex items-center flex-wrap gap-1.5 min-w-0 max-w-full">
+          const teacherActionsRow = (
+            <div className="flex items-center flex-wrap gap-1.5 min-w-0 max-w-full">
             {/* Cảnh báo luôn hiện ngoài menu khi có học sinh Giơ tay / Cần hỗ trợ */}
             {accessState.isTeacher && raisedHandAlert?.active && (
               <div
@@ -2038,9 +2057,35 @@ function AppShell({
                 </button>
               </div>
             )}
-          </div>
-        </header>
-        )}
+            </div>
+          );
+
+          if (isDesktopLg) {
+            return (
+              <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                {teacherTitleRow}
+                {teacherActionsRow}
+              </header>
+            );
+          }
+
+          return (
+            <>
+              <header
+                data-testid="teacher-mobile-sticky-header"
+                className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2"
+              >
+                {teacherTitleRow}
+              </header>
+              <div
+                data-testid="teacher-mobile-scroll-toolbar"
+                className="bg-white border-b border-slate-200 px-3 py-2"
+              >
+                {teacherActionsRow}
+              </div>
+            </>
+          );
+        })()}
 
         {/* Workspace */}
         <TeacherSessionContext.Provider value={teacherSessionValue}>

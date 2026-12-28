@@ -1,16 +1,20 @@
 import React from 'react';
 
 /**
- * Biểu thức chính quy nhận diện các ký hiệu hóa học thô cần hiển thị chỉ số dưới:
- * Δ_fH, Δ_rH, E_a, E_b, C_M, V_m (không sửa dữ liệu gốc, chỉ xử lý khi hiển thị).
+ * Biểu thức chính quy nhận diện các ký hiệu hóa học cần hiển thị chỉ số dưới:
+ * Δ_fH / ΔfH, Δ_rH / ΔrH, E_a / Ea, E_b / Eb, C_M, V_m (không sửa dữ liệu gốc, chỉ xử lý khi hiển thị).
  */
-const RAW_CHEM_SYMBOL_RE = /(Δ_fH|Δ_rH|E_a|E_b|C_M|V_m)/g;
+const RAW_CHEM_SYMBOL_RE = /(Δ_?fH|Δ_?rH|\bE_?a\b|\bE_?b\b|\bC_M\b|\bV_m\b)/g;
 
 const SYMBOL_PARTS = {
   'Δ_fH': ['Δ', 'f', 'H'],
+  'ΔfH': ['Δ', 'f', 'H'],
   'Δ_rH': ['Δ', 'r', 'H'],
+  'ΔrH': ['Δ', 'r', 'H'],
   'E_a': ['E', 'a', ''],
+  'Ea': ['E', 'a', ''],
   'E_b': ['E', 'b', ''],
+  'Eb': ['E', 'b', ''],
   'C_M': ['C', 'M', ''],
   'V_m': ['V', 'm', ''],
 };

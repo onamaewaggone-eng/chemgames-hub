@@ -11,6 +11,7 @@ import { TeacherPanel } from '../components/SharedUI';
 import PeriodicTableModal from '../components/PeriodicTableModal';
 import ProgressBackupModal from '../components/ProgressBackupModal';
 import { ALL_DATA, CURRICULUM_TREE } from '../data';
+import { FEATURES } from '../config/features';
 import {
   ROOM_CODE_ALPHABET,
   encodeRoomCode,
@@ -138,20 +139,26 @@ describe('Giai đoạn 1 — Trải nghiệm dạy & học ChemGames Hub v5.0', 
     expect(roomAppHtml).toContain('Công thức Lewis &amp; e');
     expect(roomAppHtml).not.toContain('Phổ IR &amp; MS');
 
-    // TeacherPanel có đủ nút Tạo mã phòng 6 ký tự và Xuất bảng điểm CSV
-    const tpHtml = renderToStaticMarkup(
-      React.createElement(TeacherPanel, {
-        enabled: true,
-        items: [ALL_DATA.find((x) => x.grade === 10 && x.chapterId === 'k10_c3')],
-        currentIndex: 0,
-        onSelectIndex: () => {},
-        currentItem: ALL_DATA.find((x) => x.grade === 10 && x.chapterId === 'k10_c3'),
-      }),
-    );
-    expect(tpHtml).toContain('data-testid="teacher-room-code-btn"');
-    expect(tpHtml).toContain('Tạo mã phòng 6 ký tự');
-    expect(tpHtml).toContain('data-testid="teacher-export-csv-btn"');
-    expect(tpHtml).toContain('Xuất bảng điểm CSV');
+    // TeacherPanel có đủ nút Tạo mã phòng 6 ký tự và Xuất bảng điểm CSV (bật cờ tính điểm trong phạm vi test)
+    const prevScoring = FEATURES.scoring;
+    FEATURES.scoring = true;
+    try {
+      const tpHtml = renderToStaticMarkup(
+        React.createElement(TeacherPanel, {
+          enabled: true,
+          items: [ALL_DATA.find((x) => x.grade === 10 && x.chapterId === 'k10_c3')],
+          currentIndex: 0,
+          onSelectIndex: () => {},
+          currentItem: ALL_DATA.find((x) => x.grade === 10 && x.chapterId === 'k10_c3'),
+        }),
+      );
+      expect(tpHtml).toContain('data-testid="teacher-room-code-btn"');
+      expect(tpHtml).toContain('Tạo mã phòng 6 ký tự');
+      expect(tpHtml).toContain('data-testid="teacher-export-csv-btn"');
+      expect(tpHtml).toContain('Xuất bảng điểm CSV');
+    } finally {
+      FEATURES.scoring = prevScoring;
+    }
   });
 
   it('2. Widget Bảng tuần hoàn: đủ nhóm A CK 1–6 + Sc..Zn + Ag, Au, Hg, tìm kiếm chuẩn & 0 LaTeX', () => {

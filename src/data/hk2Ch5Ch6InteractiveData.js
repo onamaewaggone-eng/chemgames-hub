@@ -89,7 +89,7 @@ export const ENTHALPY_REACTIONS = [
     productEb: [
       { id: 'eb_p1', label: 'H–Cl (trong 2HCl)', count: 2, val: 432 },
     ],
-    note: 'Cả H₂(g) và Cl₂(g) đều là đơn chất bền (ΔfH°₂₉₈ = 0). Năng lượng tỏa ra khi tạo 2 liên kết H–Cl (864 kJ) lớn hơn năng lượng phá vỡ H–H và Cl–Cl (679 kJ) nên ΔrH°₂₉₈ = −185 kJ < 0.',
+    note: 'Cả H₂(g) và Cl₂(g) đều là đơn chất bền (ΔfH°₂₉₈ = 0). Theo ΔfH°₂₉₈: −184,6 kJ; theo Eb: −185 kJ, lệch nhẹ do Eb là giá trị trung bình hoặc làm tròn.',
   },
   {
     id: 'caco3_decomp',

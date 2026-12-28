@@ -346,7 +346,7 @@ export function KineticsCurveSvg({ soundEnabled = true }) {
     x0: 48,
     x1: 334,
     yBottom: 184,
-    yTop: 58,
+    yTop: 76,
     vMax: 100,
     tMax: 10,
   });
@@ -354,7 +354,7 @@ export function KineticsCurveSvg({ soundEnabled = true }) {
     x0: 48,
     x1: 334,
     yBottom: 184,
-    yTop: 58,
+    yTop: 76,
     vMax: 100,
     tMax: 10,
   });
@@ -455,9 +455,9 @@ export function KineticsCurveSvg({ soundEnabled = true }) {
           <polygon points="346,184 337,179 337,189" fill="#475569" />
           <text x="342" y="204" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">t (thời gian)</text>
 
-          {/* Đường cực đại chung Vmax */}
-          <line x1="48" y1="58" x2="338" y2="58" stroke="#475569" strokeWidth="1.4" strokeDasharray="5 4" />
-          <text x="336" y="49" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">
+          {/* Đường cực đại chung Vmax (hạ xuống y=76 để chừa vùng thoáng phía trên cho nhãn đường nhanh) */}
+          <line x1="48" y1="76" x2="338" y2="76" stroke="#475569" strokeWidth="1.4" strokeDasharray="5 4" />
+          <text x="336" y="67" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">
             V<tspan dy="2.5" fontSize="9.5">max</tspan><tspan dy="-2.5"> BẰNG NHAU</tspan>
           </text>
 
@@ -470,8 +470,11 @@ export function KineticsCurveSvg({ soundEnabled = true }) {
             strokeWidth="3.2"
             strokeLinecap="round"
           />
-          <rect x="64" y="64" width="128" height="24" rx="6" fill="#FFF7ED" stroke="#C93C1B" />
-          <text x="128" y="81" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
+          {/* Nhãn đường nhanh đặt ở khoảng trống phía trên, nối bằng đường dẫn không che đường cong */}
+          <line x1="120" y1="62" x2="120" y2="96" stroke="#C93C1B" strokeWidth="1.4" strokeDasharray="3 2" />
+          <circle cx="120" cy="96" r="3" fill="#C93C1B" />
+          <rect x="56" y="38" width="128" height="24" rx="6" fill="#FFF7ED" stroke="#C93C1B" />
+          <text x="120" y="55" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
             {fastLabel}
           </text>
 
@@ -485,8 +488,10 @@ export function KineticsCurveSvg({ soundEnabled = true }) {
             strokeDasharray="6 3"
             strokeLinecap="round"
           />
-          <rect x="196" y="138" width="134" height="24" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
-          <text x="263" y="155" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1D4ED8">
+          <line x1="216" y1="148" x2="196" y2="112" stroke="#1D4ED8" strokeWidth="1.4" strokeDasharray="3 2" />
+          <circle cx="196" cy="112" r="3" fill="#1D4ED8" />
+          <rect x="196" y="148" width="134" height="24" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
+          <text x="263" y="165" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1D4ED8">
             {slowLabel}
           </text>
         </svg>

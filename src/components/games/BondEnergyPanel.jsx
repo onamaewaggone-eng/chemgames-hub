@@ -59,7 +59,7 @@ const QUICK_EB_PRESETS = [
   { type: 'C=O', energy: 745 },
   { type: 'O–H', energy: 467 },
   { type: 'N–H', energy: 391 },
-  { type: 'H–Cl', energy: 431 },
+  { type: 'H–Cl', energy: 432 },
   { type: 'Cl–Cl', energy: 243 },
 ];
 
