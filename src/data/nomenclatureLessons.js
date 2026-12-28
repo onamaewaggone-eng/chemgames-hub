@@ -151,8 +151,8 @@ export const NOMENCLATURE_LESSONS = [
         parts: ['hydrogen', 'tên gốc halogen (-ide)'],
         note: 'Ở thể khí gọi là hydrogen halide (HF: hydrogen fluoride); khi tan thành dung dịch acid mới gọi là hydrofluoric acid.',
         examples: [
-          { itemId: 'nom_10_h1', name: 'hydrogen fluoride', altName: 'hydrofluoric acid', breakdown: 'Khí HF → hydrogen + fluoride' },
-          { itemId: 'nom_10_h2', name: 'hydrogen bromide', altName: 'hydrobromic acid', breakdown: 'Khí HBr → hydrogen + bromide' },
+          { itemId: 'nom_10_h1', name: 'hydrogen fluoride', breakdown: 'Khí HF → hydrogen + fluoride' },
+          { itemId: 'nom_10_h2', name: 'hydrogen bromide', breakdown: 'Khí HBr → hydrogen + bromide' },
         ],
       },
       {
