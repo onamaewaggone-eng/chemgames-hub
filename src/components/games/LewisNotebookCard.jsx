@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BookOpen, Zap } from '../Icons';
 import { Card, Button } from '../shared/UiKit';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
@@ -346,12 +346,21 @@ function getAnionLayout(meta, cationBoxRight = 150) {
   return { left, right, cx, top, bottom, label, width: right + 64 };
 }
 
-export default function LewisNotebookCard({ mol }) {
-  const [open, setOpen] = useState(true);
+export default function LewisNotebookCard({ mol, autoExpand = false, hidden = false }) {
+  const [open, setOpen] = useState(Boolean(autoExpand));
   const isNarrow = useIsNarrowViewport();
   const dativeMarkerId = useSvgUid('nbdat');
+
+  useEffect(() => {
+    setOpen(false);
+  }, [mol?.id]);
+
+  useEffect(() => {
+    if (autoExpand) setOpen(true);
+  }, [autoExpand]);
+
   const meta = mol?.notebookMeta;
-  if (!meta) return null;
+  if (hidden || !meta) return null;
 
   const cationBox = getCationLayout(meta);
   const A = getAnionLayout(meta, cationBox.right);

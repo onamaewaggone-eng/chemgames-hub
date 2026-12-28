@@ -779,25 +779,156 @@ export const TUG_MOLECULES = {
     conclusion: 'PHÂN CỰC',
     specialNote: 'CCl₄ thì KHÔNG phân cực, nhưng CHCl₃ có 4 đầu không giống nhau (1 H khác 3 Cl) nên là phân tử PHÂN CỰC.',
   },
+  'SF₆': {
+    formula: 'SF₆',
+    name: 'Sulfur hexafluoride',
+    shapeType: 'octahedral',
+    centerEl: 'S',
+    centerLonePairs: 0,
+    terminals: [
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+    ],
+    bondsPolar: true,
+    bondPairLabel: 'S–F',
+    deltaChi: '3,98 − 2,58 = 1,40',
+    chiNote: 'χ(S) = 2,58 · χ(F) = 3,98 (6 đầu F giống hệt nhau kéo đều 6 hướng đối xứng bát diện)',
+    pullDirectionText: 'Các liên kết đối xứng nên lực kéo triệt tiêu hoàn toàn (ΣF = 0)',
+    step1Answer: 'Tâm S không còn cặp e tự do (0 cặp)',
+    step1Passes: true,
+    step2Answer: '6 nguyên tử xung quanh giống hệt nhau (đều là F), sắp xếp bát diện đối xứng',
+    step2Passes: true,
+    netPullText: 'Tổng lực kéo = 0',
+    netDir: 'zero',
+    isPolar: false,
+    conclusion: 'KHÔNG phân cực',
+    specialNote: 'Các liên kết đối xứng nên lực kéo triệt tiêu (ΣF = 0), phân tử SF₆ KHÔNG phân cực dù từng liên kết S–F phân cực mạnh.',
+  },
+  'PCl₅': {
+    formula: 'PCl₅',
+    name: 'Phosphorus pentachloride',
+    shapeType: 'trigonal_bipyramidal',
+    centerEl: 'P',
+    centerLonePairs: 0,
+    terminals: [
+      { el: 'Cl', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'Cl', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'Cl', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'Cl', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'Cl', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+    ],
+    bondsPolar: true,
+    bondPairLabel: 'P–Cl',
+    deltaChi: '3,16 − 2,19 = 0,97',
+    chiNote: 'χ(P) = 2,19 · χ(Cl) = 3,16 (2 đầu trục đối xứng nhau, 3 đầu xích đạo đối xứng 120°)',
+    pullDirectionText: 'Các liên kết đối xứng nên lực kéo triệt tiêu hoàn toàn (ΣF = 0)',
+    step1Answer: 'Tâm P không còn cặp e tự do (0 cặp)',
+    step1Passes: true,
+    step2Answer: '5 nguyên tử xung quanh giống hệt nhau (đều là Cl), sắp xếp lưỡng tháp tam giác đối xứng',
+    step2Passes: true,
+    netPullText: 'Tổng lực kéo = 0',
+    netDir: 'zero',
+    isPolar: false,
+    conclusion: 'KHÔNG phân cực',
+    specialNote: 'Các liên kết đối xứng nên lực kéo triệt tiêu: cặp Cl trục trên–dưới triệt tiêu nhau và 3 Cl xích đạo hợp góc 120° cũng triệt tiêu nhau.',
+  },
+  'XeF₄': {
+    formula: 'XeF₄',
+    name: 'Xenon tetrafluoride',
+    shapeType: 'square_planar',
+    centerEl: 'Xe',
+    centerLonePairs: 2,
+    terminals: [
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+      { el: 'F', bondType: 'single', pullDir: 'outward', lonePairs: 3 },
+    ],
+    bondsPolar: true,
+    bondPairLabel: 'Xe–F',
+    deltaChi: '3,98 − 2,60 = 1,38',
+    chiNote: 'χ(Xe) ≈ 2,60 · χ(F) = 3,98 (4 nguyên tử F nằm ở 4 đỉnh hình vuông phẳng đối xứng)',
+    pullDirectionText: 'Các liên kết đối xứng nên lực kéo triệt tiêu hoàn toàn (ΣF = 0)',
+    step1Answer: 'Tâm Xe có 2 cặp e tự do nằm đối diện nhau trên–dưới trục vuông góc mặt phẳng',
+    step1Passes: true,
+    step2Answer: '4 nguyên tử F giống hệt nhau tạo hình vuông phẳng đối xứng',
+    step2Passes: true,
+    netPullText: 'Tổng lực kéo = 0',
+    netDir: 'zero',
+    isPolar: false,
+    conclusion: 'KHÔNG phân cực',
+    specialNote: 'Các liên kết đối xứng nên lực kéo triệt tiêu: 4 nguyên tử F đồng phẳng đối xứng từng cặp và 2 cặp e tự do cũng đối xứng trên–dưới.',
+  },
 };
 
 // Danh sách phân tử đơn chất 2 nguyên tử hoặc cộng hóa trị đối xứng hoàn toàn khác
 const DIATOMIC_HOMO_SET = new Set(['H₂', 'F₂', 'Cl₂', 'Br₂', 'I₂', 'O₂', 'N₂']);
 const SYMMETRIC_HC_SET = new Set(['C₂H₆', 'C₂H₄', 'C₂H₂']);
+const IONIC_METAL_PREFIX_RE = /^(Na|K|Li|Mg|Ca|Ba|Al|Fe|Cu|Zn)(?=[A-Z₀-₉0-9(])/;
 
 /**
- * Chuẩn hóa tên công thức Unicode/ASCII để tra cứu vào TUG_MOLECULES.
+ * Chuẩn hóa tên công thức Unicode/ASCII (kể cả điện tích như SO4^2-, NO2-, NH4+) sang Unicode chuẩn.
  */
-export function normalizePolarityFormulaKey(rawFormula = '') {
-  const s = String(rawFormula || '').trim();
+export function formatFormulaUnicode(rawFormula = '') {
+  const s = String(rawFormula || '').trim().replace(/\s+/g, '');
   if (!s) return '';
   const subMap = {
     '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
     '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
   };
-  return s.replace(/([A-Za-z])(\d)/g, (_, a, d) => `${a}${subMap[d] || d}`)
-    .replace(/([₀-₉])(\d)/g, (_, a, d) => `${a}${subMap[d] || d}`)
-    .replace(/\s+/g, '');
+  const supMap = {
+    '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+    '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+    '+': '⁺', '-': '⁻', '−': '⁻',
+  };
+
+  let core = s;
+  let chargeSup = '';
+  const caretCharge = core.match(/\^([0-9]*[+\-−]|[+\-−][0-9]*)$/);
+  if (caretCharge) {
+    core = core.slice(0, caretCharge.index);
+    const rawCh = caretCharge[1].replace(/^1([+\-−])$/, '$1');
+    chargeSup = rawCh.replace(/./g, (c) => supMap[c] || c);
+  } else {
+    const tailCharge = core.match(/([0-9]?[+\-−]|[²³]?[⁺⁻])$/);
+    if (tailCharge && core.length > tailCharge[0].length) {
+      const prevChar = core[tailCharge.index - 1];
+      if (tailCharge[0].match(/^[+\-−⁺⁻²³]/) || (tailCharge[0].length === 2 && !/\d/.test(prevChar))) {
+        core = core.slice(0, tailCharge.index);
+        const rawCh = tailCharge[0].replace(/^1([+\-−])$/, '$1');
+        chargeSup = rawCh.replace(/./g, (c) => supMap[c] || c);
+      }
+    }
+  }
+
+  const formattedCore = core
+    .replace(/([A-Za-z)])(\d+)/g, (_, a, digits) => `${a}${digits.replace(/\d/g, (d) => subMap[d] || d)}`)
+    .replace(/([₀-₉])(\d+)/g, (_, a, digits) => `${a}${digits.replace(/\d/g, (d) => subMap[d] || d)}`);
+
+  return `${formattedCore}${chargeSup}`;
+}
+
+/**
+ * Chuẩn hóa tên công thức Unicode/ASCII để tra cứu vào TUG_MOLECULES.
+ */
+export function normalizePolarityFormulaKey(rawFormula = '') {
+  return formatFormulaUnicode(rawFormula);
+}
+
+/**
+ * Kiểm tra xem một chất/công thức có phải là hợp chất ion hay muối hay không (dùng chung cho cả KNTT và Sandbox).
+ */
+export function isIonicCompoundFormula(formula, molMeta = null) {
+  if (molMeta?.isIonic || molMeta?.isSalt || molMeta?.bondGroup === 'ionic') return true;
+  const key = formatFormulaUnicode(formula);
+  if (!key || /[⁺⁻]/.test(key)) return false;
+  if (IONIC_METAL_PREFIX_RE.test(key)) return true;
+  if (/^NH₄(Cl|Br|I|F|NO₃|OH)|^\(NH₄\)/.test(key)) return true;
+  return false;
 }
 
 /**
@@ -805,11 +936,22 @@ export function normalizePolarityFormulaKey(rawFormula = '') {
  */
 export function resolveTugOfWarProfile(formula, molMeta = null) {
   const key = normalizePolarityFormulaKey(formula);
-  if (molMeta?.isIonic || molMeta?.isSalt) {
+  if (isIonicCompoundFormula(key, molMeta)) {
     return {
       isIonicCompound: true,
-      formula: molMeta.formula || key,
-      message: 'Hợp chất ion — lực hút tĩnh điện ion trái dấu, không xét kéo co CHT',
+      formula: molMeta?.formula || key,
+      message: 'Hợp chất ion — lực hút tĩnh điện ion trái dấu, không xét kéo co cặp electron chung',
+    };
+  }
+  if (/[⁺⁻]/.test(key) || (typeof molMeta?.charge === 'number' && molMeta.charge !== 0)) {
+    return {
+      isIonicCompound: false,
+      isPolyatomicIon: true,
+      formula: key,
+      name: molMeta?.name || `Ion ${key}`,
+      message: 'Đây là ion, không xét phân tử phân cực',
+      conclusion: 'Ion (không xét phân cực phân tử)',
+      isPolar: null,
     };
   }
   if (TUG_MOLECULES[key]) {
@@ -875,29 +1017,14 @@ export function resolveTugOfWarProfile(formula, molMeta = null) {
     };
   }
 
-  // Các phân tử/ion đa nguyên tử khác trong DATA_LEWIS (O₃, NO₂, HNO₃, H₂SO₃, H₂SO₄, H₃PO₄, H₂CO₃, HClO₄, NH₄⁺, H₃O⁺...)
-  const ionNote = /⁺|⁻/.test(key);
+  // Các chất chưa có dữ liệu mô phỏng kéo co chi tiết: KHÔNG tự kết luận mặc định là PHÂN CỰC
   return {
     isIonicCompound: false,
-    isFallbackCovalent: true,
+    isUnsupportedTug: true,
     formula: key,
     name: molMeta?.name || key,
-    shapeType: 'fallback_info',
-    bondsPolar: true,
-    bondPairLabel: key,
-    deltaChi: 'Phân bố e không đối xứng hoặc là ion đa nguyên tử',
-    chiNote: 'Xét hiệu độ âm điện từng liên kết và sự đối xứng quanh nguyên tử trung tâm',
-    pullDirectionText: ionNote
-      ? `Ion đa nguyên tử ${key} mang điện tích tổng thể nên tương tác mạnh trong môi trường phân cực`
-      : `Phân tử ${key} có nhóm nguyên tử lệch đối xứng (hoặc có nhóm –O–H phân cực)`,
-    step1Answer: key.includes('O') && /H/.test(key) ? 'Có nhóm phân cực (nhiều nguyên tử khác loại xung quanh)' : 'Cấu trúc bất đối xứng',
-    step1Passes: false,
-    step2Answer: 'Các nguyên tử xung quanh không đối xứng đều nhau',
-    step2Passes: false,
-    netPullText: ionNote ? 'Ion mang điện tích' : 'Tổng lực kéo ≠ 0',
-    netDir: 'down',
-    isPolar: true,
-    conclusion: ionNote ? 'ION ĐA NGUYÊN TỬ' : 'PHÂN CỰC',
-    specialNote: 'Để xem minh họa vector kéo co chi tiết nhất, hãy bấm các chất mẫu bên trên như CO₂, BeCl₂, SO₃, BF₃, CCl₄, H₂O, SO₂, OF₂!',
+    message: 'Chưa có hình kéo co cho chất này',
+    conclusion: 'Chưa có dữ liệu kéo co',
+    isPolar: null,
   };
 }

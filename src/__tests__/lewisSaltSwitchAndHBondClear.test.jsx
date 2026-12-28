@@ -71,12 +71,15 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
       fireEvent.pointerDown(renderedNodes[1], { button: 0 });
       expect(getRenderedLewisEdges(container)).toHaveLength(1);
 
-      // Chuyển ngược 'ctct_dative' -> 'ion': edges bắt buộc về 0, không gọi sample
+      // Chuyển ngược 'ctct_dative' -> 'ion': giữ riêng bài vẽ của từng cách biểu diễn (ion chưa vẽ nên 0 cạnh, 0 nguyên tử), không gọi sample; quay lại 'ctct_dative' vẫn còn nguyên bài vẽ cũ
       fireEvent.click(getByText('Bản chất Ion (⚡)'));
       expect(sampleSpy).not.toHaveBeenCalled();
       expect(getRenderedLewisEdges(container)).toHaveLength(0);
-      expect(getRenderedLewisNodes(container)).toHaveLength(2);
+      expect(getRenderedLewisNodes(container)).toHaveLength(0);
       expect(queryByTestId('lewis-feedback')).toBeNull();
+      fireEvent.click(getByText('CTCT Octet quy ước'));
+      expect(getRenderedLewisNodes(container)).toHaveLength(2);
+      expect(getRenderedLewisEdges(container)).toHaveLength(1);
 
       sampleSpy.mockRestore();
       unmount();
@@ -136,9 +139,9 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
         ionRenderedEdges.filter((el) => el.getAttribute('data-bond-type') === 'ionic').length,
       ).toBeGreaterThan(0);
 
-      // 4. Bấm "↻ Xóa bảng" -> reset isAnswerShown = false; chuyển lại 'ion' -> 'ctct_dative' sẽ KHÔNG tự nạp đáp án nữa
+      // 4. Bấm "Xóa hết" -> reset isAnswerShown = false; chuyển lại 'ion' -> 'ctct_dative' sẽ KHÔNG tự nạp đáp án nữa
       sampleSpy.mockClear();
-      fireEvent.click(getByText('↻ Xóa bảng'));
+      fireEvent.click(getByText('Xóa hết'));
       expect(getRenderedLewisEdges(container)).toHaveLength(0);
       fireEvent.click(getByText('CTCT Octet quy ước'));
       expect(sampleSpy).not.toHaveBeenCalled();
@@ -152,9 +155,9 @@ describe('LewisGame — Chặn tự bung đáp án muối có oxygen khi chuyể
   it('Hồi quy 6 tổ hợp (2 chế độ Ion/Octet × 3 chế độ CT electron/Lewis/CTCT) cho 3 muối NaCl, MgSO₄, CaCO₃ khi đang bật Hiện đáp án', () => {
     const targetFormulas = ['NaCl', 'MgSO₄', 'CaCO₃'];
     const viewModes = [
-      { id: 'electron', label: '1. Công thức electron' },
-      { id: 'lewis', label: '2. Công thức Lewis' },
-      { id: 'ctct', label: '3. Công thức cấu tạo (CTCT)' },
+      { id: 'electron', label: '1. CT electron' },
+      { id: 'lewis', label: '2. CT Lewis' },
+      { id: 'ctct', label: '3. CTCT' },
     ];
 
     for (const formula of targetFormulas) {

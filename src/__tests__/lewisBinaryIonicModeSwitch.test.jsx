@@ -140,13 +140,13 @@ describe('8 hợp chất ion đơn giản — Bản chất Ion (⚡) & CTCT Octe
       expect(view.getAllByTestId('lewis-lone-dot').length).toBe(expectedLoneDots);
 
       // Tab 1 (Công thức electron): vẽ đúng số cặp e dùng chung giữa kim loại – phi kim + đủ chấm e tự do
-      fireEvent.click(view.getByText('1. Công thức electron'));
+      fireEvent.click(view.getByText('1. CT electron'));
       expect(view.getAllByTestId('lewis-shared-pair').length).toBe(expectedSharedPairs);
       expect(view.getAllByTestId('lewis-lone-dot').length).toBe(expectedLoneDots);
       expect(view.getByTestId('lewis-e-counter').textContent).toContain(`e: ${spec.totalE}/${spec.totalE}`);
 
       // Tab 3 (CTCT): ẩn toàn bộ chấm e tự do, giữ gạch nối đơn/đôi và đúng σ, π
-      fireEvent.click(view.getByText('3. Công thức cấu tạo (CTCT)'));
+      fireEvent.click(view.getByText('3. CTCT'));
       expect(view.queryAllByTestId('lewis-lone-dot').length).toBe(0);
       expect(view.container.querySelectorAll(`[data-bond-type="${spec.covType}"]`).length).toBe(spec.covEdges);
       expect(view.getByTestId('lewis-canvas-stats').textContent).toContain(`σ: ${spec.sigma}`);
@@ -159,7 +159,7 @@ describe('8 hợp chất ion đơn giản — Bản chất Ion (⚡) & CTCT Octe
       expect(view.getByTestId('lewis-canvas-stats').textContent).toContain(`⚡ ion: ${spec.ionicSparks}`);
 
       // Trả lại Tab 2 (Lewis) cho vòng lặp sau
-      fireEvent.click(view.getByText('2. Công thức Lewis'));
+      fireEvent.click(view.getByText('2. CT Lewis'));
     }
   });
 });

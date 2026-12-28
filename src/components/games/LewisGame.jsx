@@ -31,6 +31,7 @@ import {
 } from '../../utils/helpers';
 import { ELEMENT_META, CHARGE_CHIPS } from '../../data/constants';
 import { LEWIS_FILTER_TABS } from '../../data/lewisData';
+import { isIonicCompoundFormula, formatFormulaUnicode } from '../../data/lewisPolarityData';
 import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
 
 // Chuẩn hóa hạn mức theo cấu hình electron lớp ngoài cùng (15 nguyên tố):
@@ -87,9 +88,9 @@ export function fitSampleToCanvas(rawNodes, rect) {
 }
 
 const VIEW_MODES = [
-  { id: 'electron', label: '1. Công thức electron' },
-  { id: 'lewis', label: '2. Công thức Lewis' },
-  { id: 'ctct', label: '3. Công thức cấu tạo (CTCT)' },
+  { id: 'electron', label: '1. CT electron', title: '1. Công thức electron', ariaLabel: '1. Công thức electron', testId: 'lewis-viewmode-electron' },
+  { id: 'lewis', label: '2. CT Lewis', title: '2. Công thức Lewis', ariaLabel: '2. Công thức Lewis', testId: 'lewis-viewmode-lewis' },
+  { id: 'ctct', label: '3. CTCT', title: '3. Công thức cấu tạo (CTCT)', ariaLabel: '3. Công thức cấu tạo (CTCT)', testId: 'lewis-viewmode-ctct' },
 ];
 
 function parseCharge(chargeStr) {
@@ -1378,6 +1379,7 @@ export default function LewisGame({
   const [sliderExpanded, setSliderExpanded] = useState(false);
   const [crystal3dOpen, setCrystal3dOpen] = useState(false);
   const prevNonCtctModeRef = useRef('lewis');
+  const saltDraftsRef = useRef({ ion: null, ctct_dative: null });
   const teacherSession = useTeacherSessionInfo();
 
   const isTugFullWidthCompare = Boolean(showTugOverlay && tugMultiCompareActive);
@@ -1419,6 +1421,7 @@ export default function LewisGame({
     setEdges([]);
     setIonGroups([]);
     setHistory([]);
+    saltDraftsRef.current = { ion: null, ctct_dative: null };
     setSelected(null);
     setPendingFrom(null);
     setPlacePos(null);
@@ -1439,8 +1442,6 @@ export default function LewisGame({
   const safeMolIdx = filteredItems.length > 0 ? Math.min(molIdx, filteredItems.length - 1) : 0;
   const mol = filteredItems[safeMolIdx];
   const nextMol = filteredItems.length > 1 ? filteredItems[(safeMolIdx + 1) % filteredItems.length] : null;
-  const matched3DModel = useMemo(() => resolveItem3DModel(mol), [mol]);
-  const lewis3DDisplay = resolveLewis3DDisplay(mol, matched3DModel);
   useReportActiveQuestionId(mol?.id || null);
 
   const timer = useGameTimer(300);
@@ -1621,17 +1622,18 @@ export default function LewisGame({
 
   const effectiveMol = useMemo(() => {
     if (!isSandbox) return mol;
+    const formattedSandboxFormula = formatFormulaUnicode(sandboxAnalysis?.formula || sandboxActiveFormula || '?');
     if (sandboxAnalysis?.valid) {
       return {
         id: `sb_lewis_${sandboxActiveFormula}`,
-        formula: sandboxAnalysis.formula,
+        formula: formattedSandboxFormula,
         name: `Tự do · Trung tâm ${sandboxAnalysis.centralElement}`,
         atoms: sandboxAnalysis.atoms,
         charge: sandboxAnalysis.charge,
         totalValence: sandboxAnalysis.totalValence,
         grade: 10,
         chapterId: 'k10_c3',
-        isIonic: false,
+        isIonic: isIonicCompoundFormula(sandboxActiveFormula),
         isSalt: false,
         stepByStepHint: [
           `Tổng số e hóa trị V = ${sandboxAnalysis.totalValence}e (trung tâm ${sandboxAnalysis.centralElement}).`,
@@ -1641,15 +1643,28 @@ export default function LewisGame({
     }
     return {
       id: 'sb_lewis_invalid',
-      formula: sandboxActiveFormula || '?',
+      formula: formattedSandboxFormula,
       name: 'Công thức chưa hợp lệ',
       atoms: {},
       totalValence: 0,
       grade: 10,
       chapterId: 'k10_c3',
+      isIonic: isIonicCompoundFormula(sandboxActiveFormula),
+      isSalt: false,
       stepByStepHint: [],
     };
   }, [isSandbox, mol, sandboxAnalysis, sandboxActiveFormula]);
+
+  const isIonicOrSaltCurrent = useMemo(
+    () => isIonicCompoundFormula(isSandbox ? sandboxActiveFormula : mol?.formula, isSandbox ? null : mol),
+    [isSandbox, sandboxActiveFormula, mol],
+  );
+  const shouldShowTugPanel = Boolean(showTugOverlay && !isIonicOrSaltCurrent);
+  const matched3DModel = useMemo(
+    () => resolveItem3DModel(isSandbox ? effectiveMol : mol),
+    [isSandbox, effectiveMol, mol],
+  );
+  const lewis3DDisplay = resolveLewis3DDisplay(isSandbox ? effectiveMol : mol, matched3DModel);
 
   const isIonicSaltCtx = Boolean(!isSandbox && mol?.isSalt && saltMode === 'ion');
 
@@ -2001,6 +2016,7 @@ export default function LewisGame({
   const switchMol = (idx) => {
     setMolIdx(idx);
     setSaltMode('ion');
+    saltDraftsRef.current = { ion: null, ctct_dative: null };
     setNodes([]);
     setEdges([]);
     setIonGroups([]);
@@ -3011,61 +3027,49 @@ export default function LewisGame({
             ? `(${isSandbox ? effectiveMol.name : formatLewisBilingualLabel(effectiveMol)})`
             : '(Chưa có chất khớp bộ lọc)'
         }
+        selector={
+          sectionTab !== 'theory' && sectionTab !== 'compare' && sectionTab !== 'hbond' ? (
+            <Tabs
+              aria-label="Chọn chế độ luyện tập"
+              tone="onDark"
+              size="sm"
+              value={isSandbox ? 'sandbox' : 'kntt'}
+              onChange={(m) => {
+                setShowHint(false);
+                setTool('select');
+                setHistory([]);
+                setIonGroups([]);
+                saltDraftsRef.current = { ion: null, ctct_dative: null };
+                setSelected(null);
+                setPendingFrom(null);
+                setPlacePos(null);
+                setFeedback(null);
+                setIsAnswerShown(false);
+                setSandboxFcTable(null);
+                lewisCluster.clearGroupSelection();
+                if (m === 'sandbox') {
+                  setSbEnforceQuota(false);
+                  setSbAutoLoneE(false);
+                  setSectionTab('sandbox');
+                  buildSandboxScaffold(sandboxFormula);
+                } else {
+                  setSectionTab('draw');
+                  setNodes([]);
+                  setEdges([]);
+                }
+                playSound('click', soundEnabled);
+              }}
+              items={[
+                { id: 'kntt', label: 'Theo bài học KNTT', testId: 'lewis-mode-kntt' },
+                { id: 'sandbox', label: 'Bài tập Tự do (Sandbox)', testId: 'lewis-mode-sandbox' },
+              ]}
+            />
+          ) : null
+        }
         timer={timer}
         score={localScore}
         streak={globalStreak}
       />
-      )}
-
-      {sectionTab !== 'theory' && sectionTab !== 'compare' && sectionTab !== 'hbond' && (
-        <SandboxModeBar
-          mode={isSandbox ? 'sandbox' : 'kntt'}
-          knttLabel="Theo bài học KNTT"
-          sandboxLabel="Bài tập Tự do (Sandbox)"
-          onChange={(m) => {
-            setShowHint(false);
-            setTool('select');
-            setHistory([]);
-            setIonGroups([]);
-            setSelected(null);
-            setPendingFrom(null);
-            setPlacePos(null);
-            setFeedback(null);
-            setIsAnswerShown(false);
-            setSandboxFcTable(null);
-            lewisCluster.clearGroupSelection();
-            if (m === 'sandbox') {
-              setSbEnforceQuota(false);
-              setSbAutoLoneE(false);
-              setSectionTab('sandbox');
-              buildSandboxScaffold(sandboxFormula);
-            } else {
-              setSectionTab('draw');
-              setNodes([]);
-              setEdges([]);
-            }
-            playSound('click', soundEnabled);
-          }}
-          testPrefix="lewis"
-          rightSlot={
-            <Tabs
-              data-testid="lewis-viewmode-tabs"
-              tone="light"
-              size="md"
-              value={viewMode}
-              onChange={(vmId) => {
-                setViewMode(vmId);
-                if (isAnswerShown && !isSandbox && mol) {
-                  renderSampleForCurrentMol(saltMode, { pushToHistory: false, playSnap: false });
-                } else {
-                  setFeedback(null);
-                }
-                playSound('click', soundEnabled);
-              }}
-              items={VIEW_MODES}
-            />
-          }
-        />
       )}
 
       {isStudentView && studentTheory?.panel}
@@ -3111,8 +3115,8 @@ export default function LewisGame({
                   value={sandboxFormula}
                   onChange={(e) => setSandboxFormula(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') buildSandboxScaffold(sandboxFormula); }}
-                  placeholder="Nhập công thức: SO4^2-, NO2-, PCl5, SF6, XeF4, NaCl, MgO..."
-                  className="flex-1 min-w-52 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#C93C1B] outline-none font-mono font-bold text-sm text-[#1B263B] placeholder-slate-500"
+                  placeholder="Nhập công thức: SO₄²⁻, NO₂⁻, PCl₅, SF₆, XeF₄, NaCl, MgO..."
+                  className="flex-1 min-w-52 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#C93C1B] outline-none font-bold text-sm text-[#1B263B] placeholder-slate-500"
                 />
                 <Button
                   variant="navy"
@@ -3121,16 +3125,6 @@ export default function LewisGame({
                   onClick={() => buildSandboxScaffold(sandboxFormula)}
                 >
                   Dựng khung phân tử
-                </Button>
-                <Button
-                  variant={showDrawOptions ? 'navy' : 'secondary'}
-                  size="sm"
-                  data-testid="lewis-draw-options-btn"
-                  onClick={() => setShowDrawOptions((v) => !v)}
-                  leftIcon={<Sliders className="w-3.5 h-3.5" />}
-                  rightIcon={<ChevronDown className={`w-3.5 h-3.5 transition-transform ${showDrawOptions ? 'rotate-180' : ''}`} />}
-                >
-                  Tùy chọn vẽ
                 </Button>
                 {teacherMode && (
                   <Button
@@ -3146,25 +3140,79 @@ export default function LewisGame({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                {['SO4^2-', 'NO2-', 'PCl5', 'SF6', 'XeF4', 'NaCl', 'MgO', 'NH4+'].map((preset) => (
+                {[
+                  { raw: 'SO4^2-', label: 'SO₄²⁻' },
+                  { raw: 'NO2-', label: 'NO₂⁻' },
+                  { raw: 'PCl5', label: 'PCl₅' },
+                  { raw: 'SF6', label: 'SF₆' },
+                  { raw: 'XeF4', label: 'XeF₄' },
+                  { raw: 'NaCl', label: 'NaCl' },
+                  { raw: 'MgO', label: 'MgO' },
+                  { raw: 'NH4+', label: 'NH₄⁺' },
+                ].map((preset) => (
                   <button
-                    key={preset}
+                    key={preset.raw}
                     type="button"
-                    onClick={() => buildSandboxScaffold(preset)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border cursor-pointer transition ${
-                      sandboxActiveFormula === preset
+                    data-testid={`lewis-sandbox-preset-${preset.raw}`}
+                    onClick={() => buildSandboxScaffold(preset.raw)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ${
+                      sandboxActiveFormula === preset.raw
                         ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    {preset}
+                    {preset.label}
                   </button>
                 ))}
                 {sandboxAnalysis?.valid && (
-                  <span className="ml-auto px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold font-mono text-amber-900">
+                  <span className="ml-auto px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
                     V = {sandboxAnalysis.totalValence}e hóa trị · Trung tâm: {sandboxAnalysis.centralElement}
                   </span>
                 )}
+              </div>
+
+              {/* Hàng điều khiển cố định: trái là Kéo co (chỉ chất CHT) + Tùy chọn vẽ; phải là 3 nút loại công thức */}
+              <div
+                data-testid="lewis-fixed-controls-row"
+                className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"
+              >
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {!isIonicOrSaltCurrent && (
+                    <Button
+                      variant={showTugOverlay ? 'orange' : 'secondary'}
+                      size="sm"
+                      data-testid="lewis-tug-toggle-btn"
+                      onClick={() => setShowTugOverlay((v) => !v)}
+                    >
+                      🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
+                    </Button>
+                  )}
+                  <Button
+                    variant={showDrawOptions ? 'navy' : 'secondary'}
+                    size="sm"
+                    data-testid="lewis-draw-options-btn"
+                    onClick={() => setShowDrawOptions((v) => !v)}
+                    leftIcon={<Sliders className="w-3.5 h-3.5" />}
+                    rightIcon={<ChevronDown className={`w-3.5 h-3.5 transition-transform ${showDrawOptions ? 'rotate-180' : ''}`} />}
+                  >
+                    Tùy chọn vẽ
+                  </Button>
+                </div>
+
+                <div className="ml-auto max-w-full">
+                  <Tabs
+                    data-testid="lewis-viewmode-tabs"
+                    tone="light"
+                    size="sm"
+                    value={viewMode}
+                    onChange={(vmId) => {
+                      setViewMode(vmId);
+                      setFeedback(null);
+                      playSound('click', soundEnabled);
+                    }}
+                    items={VIEW_MODES}
+                  />
+                </div>
               </div>
 
               {sandboxErrorText && (
@@ -3224,19 +3272,6 @@ export default function LewisGame({
                   Hiện FC: {showFC ? 'BẬT' : 'TẮT'}
                 </button>
 
-                <button
-                  type="button"
-                  data-testid="lewis-tug-toggle-btn"
-                  onClick={() => setShowTugOverlay((v) => !v)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition ${
-                    showTugOverlay
-                      ? 'bg-[#C93C1B] text-white border-[#C93C1B] font-bold'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
-                </button>
-
                 {!effectiveEnforceQuota && (
                   <span className="text-xs font-semibold text-slate-600">
                     (Tắt khóa hạn mức giúp vẽ phân tử mở rộng Octet: PCl₅, SF₆, SO₄²⁻, XeF₄)
@@ -3245,7 +3280,7 @@ export default function LewisGame({
               </div>
             </Card>
           ) : (
-            /* Card gọn 2 hàng (ẩn ở màn hình học sinh tối giản) */
+            /* Card gọn cố định hàng (ẩn ở màn hình học sinh tối giản) */
             !isStudentView ? (
             <Card padding="none" className="px-3 py-2 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3269,7 +3304,7 @@ export default function LewisGame({
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
                         }`}
                       >
-                        {ft.label} (<span className="font-mono tabular-nums">{filterCounts[ft.id] || 0}</span>)
+                        {ft.label} (<span className="tabular-nums">{filterCounts[ft.id] || 0}</span>)
                       </button>
                     );
                   })}
@@ -3291,6 +3326,7 @@ export default function LewisGame({
                 <CurriculumFilterBar {...filterProps} />
               </div>
 
+              {/* Hàng chọn chất duy nhất (1 cặp Trước / Chất kế tiếp không lặp ở thanh GV) */}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
                 {filteredItems.length > 0 ? (
                   <div className="flex items-center gap-2 flex-wrap">
@@ -3299,7 +3335,7 @@ export default function LewisGame({
                       data-testid="lewis-mol-select"
                       value={safeMolIdx}
                       onChange={(e) => switchMol(Number(e.target.value))}
-                      className="bg-slate-50 text-[#1B263B] text-xs sm:text-sm font-bold font-mono rounded-xl px-3 py-1.5 border border-slate-200 outline-none cursor-pointer max-w-[340px]"
+                      className="bg-slate-50 text-[#1B263B] text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 border border-slate-200 outline-none cursor-pointer max-w-[340px]"
                     >
                       {filteredItems.map((m, i) => (
                         <option key={m.id} value={i}>
@@ -3308,7 +3344,15 @@ export default function LewisGame({
                       ))}
                     </select>
                     <Button
-                      variant="primary"
+                      variant="secondary"
+                      size="sm"
+                      data-testid="lewis-prev-mol-btn"
+                      onClick={() => switchMol((safeMolIdx - 1 + filteredItems.length) % filteredItems.length)}
+                    >
+                      ◀ Trước
+                    </Button>
+                    <Button
+                      variant="secondary"
                       size="sm"
                       data-testid="lewis-next-mol-btn"
                       title={nextMol ? `Chuyển sang: ${formatLewisBilingualLabel(nextMol)}` : 'Chuyển chất kế tiếp'}
@@ -3320,50 +3364,63 @@ export default function LewisGame({
                 ) : (
                   <div className="text-xs font-semibold text-slate-600">Không có phân tử nào khớp cả 2 bộ lọc.</div>
                 )}
+              </div>
 
+              {/* Hàng điều khiển cố định: không nhảy vị trí khi đổi chất ion ↔ cộng hóa trị */}
+              <div
+                data-testid="lewis-fixed-controls-row"
+                className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100"
+              >
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {supportsIonicModeSwitch && (
-                    <Tabs
-                      data-testid="lewis-saltmode-tabs"
-                      tone="light"
-                      value={saltMode}
-                      onChange={(nextMode) => {
-                        if (nextMode === saltMode) return;
-                        setSaltMode(nextMode);
-                        // Nếu đang bật "Hiện đáp án" (cả 8 hợp chất ion đơn giản lẫn 10 muối có oxygen như MgSO₄, Na₂SO₄, CaCO₃...)
-                        // tự động dựng lại đầy đủ nguyên tử, cặp e, ngoặc [ ] và nét liên kết theo chế độ mới ngay lập tức!
-                        if ((isAnswerShown && !isSandbox && mol) || (mol?.isIonic && (edges.length > 0 || (teacherMode && nodes.length > 0)))) {
-                          renderSampleForCurrentMol(nextMode, { pushToHistory: false, playSnap: true });
-                          setHistory([]);
+                  {isIonicOrSaltCurrent ? (
+                    supportsIonicModeSwitch && (
+                      <Tabs
+                        data-testid="lewis-saltmode-tabs"
+                        tone="light"
+                        value={saltMode}
+                        onChange={(nextMode) => {
+                          if (nextMode === saltMode) return;
+                          const prevMode = saltMode;
+                          setSaltMode(nextMode);
+                          if (isAnswerShown && !isSandbox && mol) {
+                            renderSampleForCurrentMol(nextMode, { pushToHistory: false, playSnap: true });
+                            lewisCluster.clearGroupSelection();
+                            return;
+                          }
+                          // Lưu riêng bài vẽ & lịch sử của chế độ cũ, khôi phục bài vẽ của chế độ mới (KHÔNG tự điền đáp án)
+                          saltDraftsRef.current[prevMode] = {
+                            nodes,
+                            edges,
+                            ionGroups,
+                            history,
+                          };
+                          const restored = saltDraftsRef.current[nextMode];
+                          setNodes(restored?.nodes || []);
+                          setEdges(restored?.edges || []);
+                          setIonGroups(restored?.ionGroups || []);
+                          setHistory(restored?.history || []);
+                          setPlacePos(null);
+                          setPendingFrom(null);
+                          setSelected(null);
+                          setFeedback(null);
                           lewisCluster.clearGroupSelection();
-                          return;
-                        }
-                        setNodes((prev) =>
-                          prev.map((n) => ({
-                            id: n.id,
-                            el: n.el,
-                            x: n.x,
-                            y: n.y,
-                            loneE: 0,
-                            charge: '',
-                          })),
-                        );
-                        setEdges([]);
-                        setHistory([]);
-                        setIonGroups([]);
-                        setPlacePos(null);
-                        setPendingFrom(null);
-                        setSelected(null);
-                        setFeedback(null);
-                        setIsAnswerShown(false);
-                        lewisCluster.clearGroupSelection();
-                        playSound('click', soundEnabled);
-                      }}
-                      items={[
-                        { id: 'ion', label: 'Bản chất Ion (⚡)', testId: 'lewis-saltmode-ion' },
-                        { id: 'ctct_dative', label: 'CTCT Octet quy ước', testId: 'lewis-saltmode-ctct_dative' },
-                      ]}
-                    />
+                          playSound('click', soundEnabled);
+                        }}
+                        items={[
+                          { id: 'ion', label: 'Bản chất Ion (⚡)', testId: 'lewis-saltmode-ion' },
+                          { id: 'ctct_dative', label: 'CTCT Octet quy ước', testId: 'lewis-saltmode-ctct_dative' },
+                        ]}
+                      />
+                    )
+                  ) : (
+                    <Button
+                      variant={showTugOverlay ? 'orange' : 'secondary'}
+                      size="sm"
+                      data-testid="lewis-tug-toggle-btn"
+                      onClick={() => setShowTugOverlay((v) => !v)}
+                    >
+                      🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
+                    </Button>
                   )}
 
                   <Button
@@ -3376,14 +3433,25 @@ export default function LewisGame({
                   >
                     Tùy chọn vẽ
                   </Button>
-                  <Button
-                    variant={showTugOverlay ? 'orange' : 'secondary'}
+                </div>
+
+                <div className="ml-auto max-w-full">
+                  <Tabs
+                    data-testid="lewis-viewmode-tabs"
+                    tone="light"
                     size="sm"
-                    data-testid="lewis-tug-toggle-btn"
-                    onClick={() => setShowTugOverlay((v) => !v)}
-                  >
-                    🧲 Lực kéo co nội phân tử: {showTugOverlay ? 'BẬT' : 'TẮT'}
-                  </Button>
+                    value={viewMode}
+                    onChange={(vmId) => {
+                      setViewMode(vmId);
+                      if (isAnswerShown && !isSandbox && mol) {
+                        renderSampleForCurrentMol(saltMode, { pushToHistory: false, playSnap: false });
+                      } else {
+                        setFeedback(null);
+                      }
+                      playSound('click', soundEnabled);
+                    }}
+                    items={VIEW_MODES}
+                  />
                 </div>
               </div>
 
@@ -3504,11 +3572,11 @@ export default function LewisGame({
             ) : null
           )}
 
-          {/* Hàng công cụ trực quan thu gọn (ẩn ở màn hình học sinh tối giản; 3D đã đưa vào menu "⋯") */}
+          {/* Hàng công cụ trực quan thu gọn (ẩn ở màn hình học sinh tối giản; trong Sandbox chỉ hiện 3D nếu chất có mẫu khớp) */}
           {!isStudentView && (
           <div
             data-testid="lewis-utility-pills-row"
-            className="grid grid-cols-1 md:grid-cols-2 gap-2 items-stretch"
+            className={`grid grid-cols-1 ${!isSandbox || matched3DModel ? 'md:grid-cols-2' : ''} gap-2 items-stretch`}
           >
             <div className={sliderExpanded ? 'md:col-span-2 min-w-0' : 'min-w-0'}>
               <BondPolaritySlider
@@ -3517,6 +3585,7 @@ export default function LewisGame({
               />
             </div>
 
+            {(!isSandbox || matched3DModel) && (
             <div className={crystal3dOpen ? 'md:col-span-2 min-w-0' : 'min-w-0'}>
               <div className={`bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden ${crystal3dOpen ? '' : 'h-full'}`}>
                 <button
@@ -3530,7 +3599,7 @@ export default function LewisGame({
                 >
                   <span className="flex items-center gap-2 min-w-0 flex-1 text-xs font-extrabold text-[#1B263B]">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[#1B263B] border border-slate-200 text-[13px] font-extrabold shrink-0 whitespace-nowrap">
-                      <Box className="w-3 h-3 text-[#C93C1B]" /> Mô phỏng 3D tinh thể
+                      <Box className="w-3 h-3 text-[#C93C1B]" /> Mô phỏng 3D
                     </span>
                     <span className="truncate min-w-0" data-testid="lewis-3d-pill-title">
                       {lewis3DDisplay.pillText}
@@ -3555,6 +3624,7 @@ export default function LewisGame({
                 )}
               </div>
             </div>
+            )}
           </div>
           )}
 
@@ -3562,7 +3632,7 @@ export default function LewisGame({
             <EmptyFilterState onReset={() => { setBondFilter('all'); resetCurriculumFilter(); }} />
           ) : (
             <>
-              {/* Compact Teacher Bar (~44px, 1 dòng ngang, không lặp dropdown chọn chất) */}
+              {/* Compact Teacher Bar gọn, bỏ các nút lặp Trước / Chất kế tiếp / Xóa bảng / 3D */}
               {!isSandbox && teacherMode && (
                 <div
                   data-testid="lewis-compact-teacher-bar"
@@ -3572,70 +3642,20 @@ export default function LewisGame({
                     <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-[#1B263B] font-extrabold">
                       👨‍🏫 GV
                     </span>
-                    <span className="font-mono text-amber-950">
+                    <span className="text-amber-950 font-bold">
                       {safeMolIdx + 1}/{filteredItems.length} · {mol.formula}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => switchMol((safeMolIdx - 1 + filteredItems.length) % filteredItems.length)}
-                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[#1B263B] font-bold cursor-pointer transition"
-                    >
-                      ◀ Trước
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
-                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[#1B263B] font-bold cursor-pointer transition"
-                    >
-                      Chất kế tiếp →
-                    </button>
-                    <button
-                      type="button"
                       data-testid="lewis-solve-btn"
                       onClick={() => loadSample()}
-                      className="px-2.5 py-1 rounded-lg bg-[#1B263B] hover:bg-[#273854] text-white font-bold cursor-pointer inline-flex items-center gap-1 transition"
+                      className="px-3 py-1.5 rounded-lg bg-[#1B263B] hover:bg-[#273854] text-white font-bold cursor-pointer inline-flex items-center gap-1.5 transition"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Hiện đáp án</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        pushHistory(nodes, edges, ionGroups);
-                        setNodes([]);
-                        setEdges([]);
-                        setIonGroups([]);
-                        setSelected(null);
-                        setPendingFrom(null);
-                        setPlacePos(null);
-                        setFeedback(null);
-                        setIsAnswerShown(false);
-                        playSound('click', soundEnabled);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-amber-300 text-red-700 font-bold cursor-pointer transition"
-                    >
-                      ↻ Xóa bảng
-                    </button>
-                    {matched3DModel && (
-                      <button
-                        type="button"
-                        data-testid="lewis-gv-3d-btn"
-                        onClick={() => {
-                          setCrystal3dOpen((v) => !v);
-                          playSound('click', soundEnabled);
-                        }}
-                        className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer inline-flex items-center gap-1 transition ${
-                          crystal3dOpen
-                            ? 'bg-[#1B263B] text-amber-300'
-                            : 'bg-[#C93C1B] hover:bg-[#AE3215] text-white'
-                        }`}
-                      >
-                        <Box className="w-3.5 h-3.5" />
-                        <span>3D</span>
-                      </button>
-                    )}
                   </div>
                 </div>
               )}
@@ -3711,15 +3731,15 @@ export default function LewisGame({
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            {/* Panel Lực kéo co nội phân tử — giữ cố định vị trí trong cây React để không mất state khi chuyển full-width */}
-            {showTugOverlay && (
+          <div className={`grid grid-cols-1 lg:grid-cols-12 gap-3 ${isStudentView ? 'pb-24 sm:pb-0' : ''}`}>
+            {/* Panel Lực kéo co nội phân tử — chỉ hiện với chất cộng hóa trị (ẩn với hợp chất ion/muối) */}
+            {shouldShowTugPanel && (
               <div
                 data-testid="lewis-tug-slot"
                 className={
                   isTugFullWidthCompare
-                    ? 'lg:col-span-12 min-w-0'
-                    : 'lg:col-span-9 lg:col-start-4 lg:row-start-1 min-w-0'
+                    ? 'lg:col-span-12 min-w-0 order-1'
+                    : 'lg:col-span-9 lg:col-start-4 lg:row-start-1 min-w-0 order-1'
                 }
               >
                 <LewisPolarityPanel
@@ -3747,8 +3767,8 @@ export default function LewisGame({
             )}
 
             {/* Thanh gập bảng vẽ Lewis nháp (mặc định ĐÓNG khi đang so sánh cặp/nhóm kéo co) */}
-            {isTugFullWidthCompare && (
-              <div className="lg:col-span-12">
+            {shouldShowTugPanel && isTugFullWidthCompare && (
+              <div className="lg:col-span-12 order-2">
                 <button
                   type="button"
                   data-testid="lewis-scratch-toggle-btn"
@@ -3772,29 +3792,17 @@ export default function LewisGame({
               </div>
             )}
 
-            {/* Thanh công cụ bên trái */}
+            {/* Thanh công cụ nguyên tử & liên kết (trên điện thoại xếp dưới bảng vẽ để HS thấy ngay bảng vẽ trên cùng) */}
             <div
               data-testid="lewis-left-toolbar"
               className={`${
-                isTugFullWidthCompare && !tugScratchOpen ? 'hidden' : 'lg:col-span-3'
+                shouldShowTugPanel && isTugFullWidthCompare && !tugScratchOpen ? 'hidden' : 'lg:col-span-3'
               } ${
-                !isTugFullWidthCompare ? 'lg:col-start-1 lg:row-start-1 lg:row-span-2' : ''
-              } bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5 h-fit`}
+                !(shouldShowTugPanel && isTugFullWidthCompare) ? 'lg:col-start-1 lg:row-start-1 lg:row-span-2' : ''
+              } order-2 lg:order-1 bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5 h-fit`}
             >
               <div>
-                <div className="text-xs font-bold text-slate-700 mb-1">Nguyên tử (Bấm / Kéo)</div>
-                {/* Chú giải màu đồng bộ với các nút nguyên tố */}
-                <div
-                  data-testid="lewis-palette-legend"
-                  className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-slate-600 mb-1.5 leading-tight"
-                >
-                  {Object.entries(ELEMENT_META).map(([el, m]) => (
-                    <span key={`lg_${el}`} className="inline-flex items-center gap-0.5 font-mono font-semibold">
-                      <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: m.hex }} />
-                      {el}
-                    </span>
-                  ))}
-                </div>
+                <div className="text-[13px] font-bold text-[#1B263B] mb-1.5">Nguyên tử (Bấm / Kéo)</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {Object.entries(isSandbox ? { ...ELEMENT_META, ...EXTRA_SANDBOX_META } : ELEMENT_META).map(([el, m]) => {
                     const lim = ATOM_LIMITS[el] || { normal: m.valence, dativeOut: 0 };
@@ -3814,13 +3822,13 @@ export default function LewisGame({
                             : `Hạn mức góp chung: ${lim.normal} LK · Cho–nhận tối đa: ${lim.dativeOut} cặp`
                         }
                         style={{ backgroundColor: m.fill, color: m.hex, borderColor: m.hex }}
-                        className="border rounded-xl py-1 px-1 flex flex-col items-center justify-center cursor-grab transition hover:opacity-90"
+                        className="border rounded-xl py-1.5 px-1 flex flex-col items-center justify-center cursor-grab transition hover:opacity-90"
                       >
-                        <div className="flex items-center gap-0.5 font-mono">
-                          <span className="font-bold text-xs leading-none">{el}</span>
-                          <span className="text-[13px] font-semibold opacity-80">({m.valence}e)</span>
+                        <div className="flex items-center gap-0.5">
+                          <span className="font-bold text-sm leading-none">{el}</span>
+                          <span className="text-[13px] font-semibold text-[#1B263B]">({m.valence}e)</span>
                         </div>
-                        <span className="text-[13px] font-semibold font-mono opacity-85 mt-0.5 leading-tight text-center">
+                        <span className="text-[13px] font-semibold text-[#1B263B] mt-0.5 leading-tight text-center">
                           {lim.ionicMetal
                             ? `Ion ${lim.ionCharge}`
                             : `${lim.normal}LK${lim.dativeOut > 0 ? `·${lim.dativeOut}→` : ''}`}
@@ -4124,15 +4132,30 @@ export default function LewisGame({
               )}
             </div>
 
-            {/* Cột bảng vẽ chính */}
+            {/* Cột bảng vẽ chính (trên điện thoại xếp trên cùng ngay dưới yêu cầu bài) */}
             <div
               data-testid="lewis-canvas-workspace"
               className={`${
-                isTugFullWidthCompare && !tugScratchOpen ? 'hidden' : 'lg:col-span-9'
+                shouldShowTugPanel && isTugFullWidthCompare && !tugScratchOpen ? 'hidden' : 'lg:col-span-9'
               } ${
-                !isTugFullWidthCompare ? 'lg:col-start-4' : ''
-              } flex flex-col gap-2.5 min-w-0`}
+                !(shouldShowTugPanel && isTugFullWidthCompare) ? 'lg:col-start-4' : ''
+              } order-1 lg:order-2 flex flex-col gap-2.5 min-w-0`}
             >
+              {isStudentView && !isSandbox && mol && (
+                <div
+                  data-testid="lewis-student-prompt"
+                  className="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-[17px] sm:text-[18px] font-semibold text-[#1B263B] leading-snug shadow-2xs"
+                >
+                  Vẽ{' '}
+                  {viewMode === 'electron'
+                    ? 'công thức electron'
+                    : viewMode === 'ctct'
+                    ? 'công thức cấu tạo'
+                    : 'công thức Lewis'}{' '}
+                  của <b>{mol.formula}</b>
+                  {mol.name ? ` (${mol.name})` : ''}
+                </div>
+              )}
               <div
                 ref={canvasRef}
                 onDragOver={(e) => {
@@ -4251,7 +4274,7 @@ export default function LewisGame({
                   }
                 }}
                 style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.3px, transparent 1.3px)', backgroundSize: '20px 20px' }}
-                className={`relative w-full min-h-[420px] h-[56vh] max-h-[580px] bg-white rounded-2xl border border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
+                className={`relative w-full min-h-[280px] h-[44vh] max-h-[380px] lg:min-h-[420px] lg:h-[56vh] lg:max-h-[580px] bg-white rounded-2xl border border-dashed border-slate-300 overflow-hidden select-none touch-none shadow-inner ${
                   tool === 'pan' || zoomPan.spacePressed
                     ? 'cursor-grab'
                     : tool === 'marquee' || tool === 'ion_group_marquee'
@@ -4271,7 +4294,7 @@ export default function LewisGame({
                   data-testid="lewis-canvas-stats"
                   className="absolute top-2.5 left-2.5 right-2.5 xl:left-auto xl:max-w-[74%] flex flex-wrap items-center justify-end gap-1.5 pointer-events-none z-10"
                 >
-                  {!isSandbox && (
+                  {isStudentView && !isSandbox && (
                     <button
                       type="button"
                       data-testid="lewis-toggle-ctct-btn"
@@ -4982,8 +5005,14 @@ export default function LewisGame({
                 </div>
               )}
 
-              {/* Thẻ Tổng kết ghi vở – Bản chất liên kết (tự hiện cho nhóm LK ion & Muối) */}
-              {!isSandbox && mol && <LewisNotebookCard mol={mol} />}
+              {/* Thẻ Tổng kết ghi vở – Bản chất liên kết (mặc định thu gọn 1 dòng; ẩn ở màn hình HS trước khi bấm Kiểm tra) */}
+              {!isSandbox && mol && (
+                <LewisNotebookCard
+                  mol={mol}
+                  autoExpand={Boolean(feedback || isAnswerShown)}
+                  hidden={Boolean(isStudentView && !feedback)}
+                />
+              )}
             </div>
           </div>
 

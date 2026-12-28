@@ -427,6 +427,7 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
         onResetToActiveMol: () => {},
       }),
     );
+    fireEvent.click(tugView.getByTestId('tug-compare-drawer-btn'));
     fireEvent.click(tugView.getByTestId('tug-group-grp_4_trend'));
     const groupWrap = tugView.getByTestId('tug-group-compare-view');
     expect(groupWrap.textContent).toContain('CH₄');
@@ -456,7 +457,7 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     expect(grpTrend.summary).toContain('0,96');
     expect(grpTrend.summary).toContain('1,24');
 
-    // 1B. LewisGame: bật Kéo co + chọn nhóm so sánh -> full-width & thanh gập bảng vẽ nháp mặc định ĐÓNG
+    // 1B. LewisGame: chọn chất CHT (H₂O) -> bật Kéo co + chọn nhóm so sánh -> full-width & thanh gập bảng vẽ nháp mặc định ĐÓNG
     const lewisView = render(
       React.createElement(LewisGame, {
         items: DATA_LEWIS,
@@ -467,8 +468,12 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
         onResetFilter: () => {},
       }),
     );
+    const selEl = lewisView.getByTestId('lewis-mol-select');
+    const h2oOpt = Array.from(selEl.options).find((o) => o.textContent?.includes('(H₂O)'));
+    fireEvent.change(selEl, { target: { value: h2oOpt.value } });
     fireEvent.click(lewisView.getByTestId('lewis-tug-toggle-btn'));
     expect(lewisView.getByTestId('lewis-left-toolbar').className).not.toContain('hidden');
+    fireEvent.click(lewisView.getByTestId('tug-compare-drawer-btn'));
     fireEvent.click(lewisView.getByTestId('tug-group-grp_4_trend'));
     expect(lewisView.getByTestId('lewis-tug-slot').className).toContain('lg:col-span-12');
     expect(lewisView.getByTestId('lewis-left-toolbar').className).toContain('hidden');

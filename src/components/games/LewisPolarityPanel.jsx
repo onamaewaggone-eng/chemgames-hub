@@ -22,6 +22,7 @@ const ATOM_PALETTE = {
   Cl: { fill: '#DCFCE7', stroke: '#16A34A', text: '#15803D' },
   Br: { fill: '#FFEDD5', stroke: '#9A3412', text: '#7C2D12' },
   I: { fill: '#E0E7FF', stroke: '#4F46E5', text: '#4338CA' },
+  Xe: { fill: '#E0E7FF', stroke: '#4338CA', text: '#3730A3' },
 };
 
 function atomStyleOf(el) {
@@ -416,6 +417,82 @@ function TugSvgDiagram({ profile, compact = false }) {
           <AtomCircle keyId="tl" x={lx} y={ly} el={t0.el} deltaTag={profile.bondsPolar ? (outward ? 'δ⁻' : 'δ⁺') : ''} deltaPos="bottom" />
           <AtomCircle keyId="tc" x={cx} y={cy} el={profile.centerEl} deltaTag={profile.bondsPolar ? (outward ? 'δ⁺' : 'δ⁻') : ''} deltaPos="bottom" />
           <AtomCircle keyId="tr" x={rx} y={ry} el={t1.el} deltaTag={profile.bondsPolar ? (outward ? 'δ⁻' : 'δ⁺') : ''} deltaPos="bottom" />
+        </g>
+      );
+    }
+
+    // 4b. Bát diện đối xứng (SF₆), Lưỡng tháp tam giác (PCl₅), Vuông phẳng (XeF₄)
+    if (st === 'octahedral' || st === 'trigonal_bipyramidal' || st === 'square_planar') {
+      const cy = 112;
+      const coords =
+        st === 'octahedral'
+          ? [
+              { x: cx, y: 34, dp: 'top' },
+              { x: cx, y: 186, dp: 'bottom' },
+              { x: cx - 78, y: cy - 26, dp: 'top' },
+              { x: cx + 78, y: cy - 26, dp: 'top' },
+              { x: cx - 78, y: cy + 28, dp: 'bottom' },
+              { x: cx + 78, y: cy + 28, dp: 'bottom' },
+            ]
+          : st === 'trigonal_bipyramidal'
+          ? [
+              { x: cx, y: 34, dp: 'top' },
+              { x: cx, y: 186, dp: 'bottom' },
+              { x: cx - 84, y: cy, dp: 'bottom' },
+              { x: cx + 72, y: cy - 28, dp: 'top' },
+              { x: cx + 72, y: cy + 28, dp: 'bottom' },
+            ]
+          : [
+              { x: cx - 72, y: cy - 48, dp: 'top' },
+              { x: cx + 72, y: cy - 48, dp: 'top' },
+              { x: cx - 72, y: cy + 48, dp: 'bottom' },
+              { x: cx + 72, y: cy + 48, dp: 'bottom' },
+            ];
+      return (
+        <g>
+          {st === 'square_planar' && (
+            <>
+              <LonePairHalo cx={cx} cy={cy - 44} count={1} />
+              <LonePairHalo cx={cx} cy={cy + 44} count={1} />
+            </>
+          )}
+          {coords.map((pt, idx) =>
+            drawBondSegment(cx, cy, pt.x, pt.y, profile.terminals[idx]?.bondType || 'single', `bsym${idx}`),
+          )}
+          {coords.map((pt, idx) => {
+            const dx = pt.x - cx;
+            const dy = pt.y - cy;
+            const d = Math.hypot(dx, dy) || 1;
+            const ux = dx / d;
+            const uy = dy / d;
+            const nx = -uy;
+            const ny = ux;
+            const off = 11;
+            return (
+              <PullArrow
+                key={`psym${idx}`}
+                keyId={`psym${idx}`}
+                x1={cx + ux * 24 + nx * off}
+                y1={cy + uy * 24 + ny * off}
+                x2={pt.x - ux * 22 + nx * off}
+                y2={pt.y - uy * 22 + ny * off}
+                showCross={false}
+              />
+            );
+          })}
+          <AtomCircle keyId="csym" x={cx} y={cy} el={profile.centerEl} deltaTag="δ⁺" deltaPos="bottom" />
+          {coords.map((pt, idx) => (
+            <AtomCircle
+              key={`tsym${idx}`}
+              keyId={`tsym${idx}`}
+              x={pt.x}
+              y={pt.y}
+              r={17}
+              el={profile.terminals[idx]?.el || 'F'}
+              deltaTag="δ⁻"
+              deltaPos={pt.dp}
+            />
+          ))}
         </g>
       );
     }
@@ -822,6 +899,7 @@ export default function LewisPolarityPanel({
   const [isolatedFormula, setIsolatedFormula] = useState(null);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomPct, setZoomPct] = useState(100);
+  const [showCompareDrawer, setShowCompareDrawer] = useState(false);
   const effectiveFormula = previewFormula || activeFormula || 'CO₂';
   const effectiveMeta = previewFormula ? null : activeMolMeta;
   const profile = resolveTugOfWarProfile(effectiveFormula, effectiveMeta);
@@ -914,33 +992,12 @@ export default function LewisPolarityPanel({
         </span>
       </div>
 
-      {/* Thanh chuyển nhanh nhóm bẫy + 2 nút so sánh nhanh */}
+      {/* Dòng đầu gọn: tiêu đề chất hiện tại + nút mở bảng "So sánh chất khác" (mặc định đóng) */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-extrabold text-[#1B263B] mr-1">
-            🧲 Kéo co ({profile.formula}):
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs sm:text-sm font-extrabold text-[#1B263B]">
+            🧲 Lực kéo co nội phân tử ({profile.formula})
           </span>
-          {TUG_QUICK_TRAP_FORMULAS.map((f) => {
-            const active = !activeComparison && !activeGroup && profile.formula === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                data-testid={`tug-trap-${f}`}
-                onClick={() => {
-                  setActiveGroupId(null);
-                  onSelectTrapFormula(f);
-                }}
-                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold border transition ${
-                  active
-                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                }`}
-              >
-                {f}
-              </button>
-            );
-          })}
           {previewFormula && activeFormula && previewFormula !== activeFormula && (
             <button
               type="button"
@@ -948,7 +1005,7 @@ export default function LewisPolarityPanel({
                 setActiveGroupId(null);
                 onResetToActiveMol();
               }}
-              className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-orange-50 text-[#E84A27] border border-orange-300 hover:bg-orange-100"
+              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-[#C93C1B] border border-orange-300 hover:bg-orange-100 cursor-pointer"
             >
               Về chất đang vẽ ({activeFormula})
             </button>
@@ -956,49 +1013,6 @@ export default function LewisPolarityPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {TUG_COMPARISON_PAIRS.map((pair) => {
-            const isOn = comparePairId === pair.id;
-            return (
-              <button
-                key={pair.id}
-                type="button"
-                data-testid={`tug-compare-${pair.id}`}
-                onClick={() => {
-                  setActiveGroupId(null);
-                  onSelectComparePair(isOn ? null : pair.id);
-                }}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold border transition ${
-                  isOn
-                    ? 'bg-[#E84A27] text-white border-[#E84A27]'
-                    : 'bg-orange-50 text-[#C2410C] border-orange-300 hover:bg-orange-100'
-                }`}
-              >
-                So sánh {pair.label}
-              </button>
-            );
-          })}
-          {TUG_COMPARISON_GROUPS.map((grp) => {
-            const isOn = activeGroup?.id === grp.id;
-            return (
-              <button
-                key={grp.id}
-                type="button"
-                data-testid={`tug-group-${grp.id}`}
-                onClick={() => {
-                  if (comparePairId) onSelectComparePair(null);
-                  setIsolatedFormula(null);
-                  setActiveGroupId(isOn ? null : grp.id);
-                }}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold border cursor-pointer transition ${
-                  isOn
-                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                    : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100'
-                }`}
-              >
-                ⚖️ {grp.label}
-              </button>
-            );
-          })}
           {activeGroup && (
             <button
               type="button"
@@ -1007,34 +1021,122 @@ export default function LewisPolarityPanel({
                 setZoomPct(100);
                 setZoomOpen(true);
               }}
-              className="px-2.5 py-1 rounded-xl text-[11px] font-extrabold border border-[#E84A27] bg-white text-[#E84A27] hover:bg-orange-50 cursor-pointer transition"
+              className="px-2.5 py-1 rounded-xl text-xs font-extrabold border border-[#C93C1B] bg-white text-[#C93C1B] hover:bg-orange-50 cursor-pointer transition"
             >
               🔍 Phóng to toàn màn hình
             </button>
           )}
+          <button
+            type="button"
+            data-testid="tug-compare-drawer-btn"
+            onClick={() => setShowCompareDrawer((v) => !v)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+              showCompareDrawer
+                ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-100'
+            }`}
+          >
+            {showCompareDrawer ? 'Thu gọn so sánh ▲' : 'So sánh chất khác ▾'}
+          </button>
         </div>
       </div>
 
-      {/* Nếu đang chọn Hợp chất ion */}
+      {showCompareDrawer && (
+        <div data-testid="tug-compare-drawer" className="space-y-2 pb-2 border-b border-slate-200">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-bold text-slate-600 mr-1">Chất mẫu:</span>
+            {TUG_QUICK_TRAP_FORMULAS.map((f) => {
+              const active = !activeComparison && !activeGroup && profile.formula === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  data-testid={`tug-trap-${f}`}
+                  onClick={() => {
+                    setActiveGroupId(null);
+                    onSelectTrapFormula(f);
+                  }}
+                  className={`px-2 py-0.5 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                    active
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                  }`}
+                >
+                  {f}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {TUG_COMPARISON_PAIRS.map((pair) => {
+              const isOn = comparePairId === pair.id;
+              return (
+                <button
+                  key={pair.id}
+                  type="button"
+                  data-testid={`tug-compare-${pair.id}`}
+                  onClick={() => {
+                    setActiveGroupId(null);
+                    onSelectComparePair(isOn ? null : pair.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border cursor-pointer transition ${
+                    isOn
+                      ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
+                      : 'bg-orange-50 text-[#9A3412] border-orange-300 hover:bg-orange-100'
+                  }`}
+                >
+                  So sánh {pair.label}
+                </button>
+              );
+            })}
+            {TUG_COMPARISON_GROUPS.map((grp) => {
+              const isOn = activeGroup?.id === grp.id;
+              return (
+                <button
+                  key={grp.id}
+                  type="button"
+                  data-testid={`tug-group-${grp.id}`}
+                  onClick={() => {
+                    if (comparePairId) onSelectComparePair(null);
+                    setIsolatedFormula(null);
+                    setActiveGroupId(isOn ? null : grp.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-xl text-xs font-extrabold border cursor-pointer transition ${
+                    isOn
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100'
+                  }`}
+                >
+                  ⚖️ {grp.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Nếu đang chọn Hợp chất ion, Ion đa nguyên tử, hoặc chất chưa có dữ liệu kéo co */}
       {profile.isIonicCompound && !activeComparison && !activeGroup ? (
         <div
           data-testid="lewis-tug-ionic-notice"
           className="bg-violet-50 border border-violet-200 rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-violet-900"
         >
           <span className="font-bold">⚡ {profile.message}.</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-violet-700">Xem nhanh CHT:</span>
-            {['CO₂', 'CCl₄', 'SO₂'].map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => onSelectTrapFormula(f)}
-                className="px-2.5 py-1 rounded-lg bg-white border border-violet-300 text-violet-800 font-bold hover:bg-violet-100"
-              >
-                {f}
-              </button>
-            ))}
-          </div>
+        </div>
+      ) : profile.isPolyatomicIon && !activeComparison && !activeGroup ? (
+        <div
+          data-testid="lewis-tug-polyion-notice"
+          className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3 text-sm font-semibold text-amber-950"
+        >
+          {profile.formula}: <b>{profile.message}</b>.
+        </div>
+      ) : profile.isUnsupportedTug && !activeComparison && !activeGroup ? (
+        <div
+          data-testid="lewis-tug-unsupported-notice"
+          className="bg-white border border-slate-200 rounded-xl px-3.5 py-3 text-sm font-semibold text-slate-700"
+        >
+          {profile.formula}: {profile.message}.
         </div>
       ) : activeComparison ? (
         /* Chế độ So sánh nhanh (CO₂ vs SO₂ hoặc SO₂ vs SO₃) */

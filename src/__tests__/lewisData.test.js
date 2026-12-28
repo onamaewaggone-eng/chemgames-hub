@@ -232,18 +232,19 @@ describe('DATA_LEWIS & LewisGame core logic', () => {
     expect(hno3.coreExplanation).toContain('4');
     expect(hno3.coreExplanation).toContain('+5');
 
-    // Render LewisNotebookCard cho NaOH, NH₄Cl, CaF₂
+    // Render LewisNotebookCard (trạng thái đã mở) cho NaOH, NH₄Cl, CaF₂
     for (const f of ['NaOH', 'NH₄Cl', 'CaF₂']) {
       const m = DATA_LEWIS.find((x) => x.formula === f);
-      const cardHtml = renderToStaticMarkup(React.createElement(LewisNotebookCard, { mol: m }));
+      const cardHtml = renderToStaticMarkup(React.createElement(LewisNotebookCard, { mol: m, autoExpand: true }));
       expect(cardHtml).toContain('data-testid="notebook-summary-svg"');
       expect(cardHtml).toContain(f);
     }
 
-    // Toggle "Lực kéo co nội phân tử" luôn hiển thị ngay trên thanh công cụ Tab 1
+    // Toggle "Lực kéo co nội phân tử" hiển thị ngay trên thanh công cụ với chất cộng hóa trị (ẩn ở chất ion theo mục 1.2)
+    const covalentItems = DATA_LEWIS.filter((x) => !x.isIonic && !x.isSalt);
     const gameHtml = renderToStaticMarkup(
       React.createElement(LewisGame, {
-        items: DATA_LEWIS,
+        items: covalentItems,
         onScore: () => {},
         soundEnabled: false,
         teacherMode: false,

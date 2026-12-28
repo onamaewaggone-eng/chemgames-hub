@@ -137,6 +137,7 @@ export function Tabs({
             role="tab"
             aria-selected={active}
             aria-label={item.ariaLabel}
+            title={item.title}
             data-testid={item.testId}
             disabled={item.disabled}
             onClick={() => !item.disabled && onChange?.(item.id)}

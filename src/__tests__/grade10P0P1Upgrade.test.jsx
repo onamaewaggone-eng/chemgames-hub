@@ -120,9 +120,9 @@ describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) — ChemGames Hub v5.
     expect(getByTestId('lewis-compact-teacher-bar')).toBeTruthy();
     expect(getByTestId('lewis-utility-pills-row')).toBeTruthy();
 
-    // 2. Nút "Chất kế tiếp →", Legend màu và Ghost Placeholder trên canvas trống
+    // 2. Nút "Chất kế tiếp →" và Ghost Placeholder trên canvas trống (đã bỏ hàng chấm màu thừa trên palette)
     expect(getByTestId('lewis-next-mol-btn').textContent).toContain('Chất kế tiếp →');
-    expect(getByTestId('lewis-palette-legend')).toBeTruthy();
+    expect(queryByTestId('lewis-palette-legend')).toBeNull();
     expect(getByTestId('lewis-empty-placeholder').textContent).toContain(
       'Bấm hoặc kéo nguyên tử từ cột trái vào đây để bắt đầu lắp phân tử',
     );
@@ -131,13 +131,12 @@ describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) — ChemGames Hub v5.
     expect(getByTestId('lewis-e-counter').getAttribute('title')).toContain('octet');
     expect(getByTestId('lewis-dative-stat').getAttribute('title')).toContain('cho – nhận');
 
-    // 4. Nút "⇄ Xem CTCT tương ứng" chuyển đổi qua lại giữa Lewis và CTCT
-    const ctctToggle = getByTestId('lewis-toggle-ctct-btn');
-    expect(ctctToggle.textContent).toContain('Xem CTCT tương ứng');
-    fireEvent.click(ctctToggle);
-    expect(getByTestId('lewis-toggle-ctct-btn').textContent).toContain('Quay lại Lewis');
-    fireEvent.click(getByTestId('lewis-toggle-ctct-btn'));
-    expect(getByTestId('lewis-toggle-ctct-btn').textContent).toContain('Xem CTCT tương ứng');
+    // 4. Bộ 3 nút loại công thức (1. CT electron / 2. CT Lewis / 3. CTCT) đặt ở mép phải hàng Tùy chọn vẽ
+    const ctctTab = getByTestId('lewis-viewmode-ctct');
+    expect(ctctTab.textContent).toContain('3. CTCT');
+    fireEvent.click(ctctTab);
+    expect(getByTestId('ctct-lone-hidden-note')).toBeTruthy();
+    fireEvent.click(getByTestId('lewis-viewmode-lewis'));
 
     // 5. Công cụ [ Ion ] bọc ngoặc vuông [ ] và gán điện tích
     expect(getByTestId('lewis-ion-tool-group')).toBeTruthy();
@@ -339,7 +338,6 @@ describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) — ChemGames Hub v5.
     expect(na2sPill).toContain('Mạng tinh thể Ion (NaCl)');
     expect(na2sPill).not.toContain('Phân tử Nước');
     expect(na2sPill).not.toContain('(Na₂S)');
-    expect(getByTestId('lewis-palette-legend').querySelectorAll('span.rounded-full').length).toBe(15);
     unmount();
 
     // 2. 9 nhãn pill Redox duy nhất (#3 Cu + HNO₃(đ) vs #4 Cu + HNO₃(l)), HUD đồng bộ 9 bài & Bước 2 tự xóa lỗi khi đổi lựa chọn
