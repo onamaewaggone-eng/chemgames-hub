@@ -216,17 +216,17 @@ export default function IntermolecularArenaPanel({
           >
             {/* Lưới ngang tham chiếu */}
             <line x1={plotLeft - 8} y1={topMargin} x2={svgW - 14} y2={topMargin} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x={plotLeft - 12} y={topMargin + 4} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="600" fill={CHEM_INK.phu}>
+            <text x={plotLeft - 12} y={topMargin + 4} textAnchor="end" fontSize={isNarrow ? '14' : '12'} fontWeight="600" fill={CHEM_INK.phu}>
               +{Math.round(maxPos)}°
             </text>
 
             <line x1={plotLeft - 8} y1={yZero + negZoneH * 0.5} x2={svgW - 14} y2={yZero + negZoneH * 0.5} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x={plotLeft - 12} y={yZero + negZoneH * 0.5 + 4} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="600" fill={CHEM_INK.phu}>
+            <text x={plotLeft - 12} y={yZero + negZoneH * 0.5 + 4} textAnchor="end" fontSize={isNarrow ? '14' : '12'} fontWeight="600" fill={CHEM_INK.phu}>
               −{Math.round(maxNeg * 0.5)}°
             </text>
 
             <line x1={plotLeft - 8} y1={yZero + negZoneH} x2={svgW - 14} y2={yZero + negZoneH} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x={plotLeft - 12} y={yZero + negZoneH + 4} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="600" fill={CHEM_INK.phu}>
+            <text x={plotLeft - 12} y={yZero + negZoneH + 4} textAnchor="end" fontSize={isNarrow ? '14' : '12'} fontWeight="600" fill={CHEM_INK.phu}>
               −{Math.round(maxNeg)}°
             </text>
 
@@ -271,12 +271,20 @@ export default function IntermolecularArenaPanel({
                     stroke={isSel ? CHEM_INK.navy : 'none'}
                     strokeWidth={isSel ? 2.5 : 0}
                   />
-                  {/* Nhãn giá trị nhiệt độ */}
+                  {/* Nhãn giá trị nhiệt độ có nền nhẹ tránh lưới ngang cắt chữ */}
+                  <rect
+                    x={cx - pillW / 2}
+                    y={(isPos ? barY - 10 : barY + barH + 18) - 13}
+                    width={pillW}
+                    height={17}
+                    rx={4}
+                    fill="#F8FAFC"
+                  />
                   <text
                     x={cx}
                     y={isPos ? barY - 10 : barY + barH + 18}
                     textAnchor="middle"
-                    fontSize={isNarrow ? (colCount >= 6 ? '13' : '13.5') : (colCount >= 6 ? '11.5' : '13')}
+                    fontSize={isNarrow ? (colCount >= 6 ? '13.5' : '14') : (colCount >= 6 ? '12' : '13')}
                     fontWeight="700"
                     fill={isHighlightBar ? CHEM_INK.cam : CHEM_INK.navy}
                   >

@@ -22,10 +22,11 @@ import {
 } from '../../data/hk1BasicCh3Data';
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
-import { AtomBall, BondStick, ChemSvgLabel, ElectronDot, useSvgUid } from '../shared/ChemSvgPrimitives';
+import { AtomBall, BondStick, ChemSvgLabel, ElectronDot, VdwLine, useSvgUid } from '../shared/ChemSvgPrimitives';
 import { HinhPhanCucSvg, HinhDanDienSvg } from '../shared/Grade10TheoryDiagrams';
 import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
-import { CHEM_INK } from '../../config/chemVisualPalette';
+import ChemText from '../shared/ChemText';
+import { CHEM_INK, LUC } from '../../config/chemVisualPalette';
 
 const MAX_DELTA_CHI = 3.2;
 
@@ -52,12 +53,14 @@ function MiniVdwContactSvg({ activeDuelId, onSelectDuel }) {
   const isC4 = activeDuelId === 'ca_c4';
   const straightLabel = isC4 ? 'Butane (−0,5 °C)' : 'Pentane (36,1 °C)';
   const branchLabel = isC4 ? 'Isobutane (−11,7 °C)' : 'Neopentane (9,5 °C)';
+  const nChain = isC4 ? 4 : 5;
+  const chainXs = Array.from({ length: nChain }, (_, i) => 28 + i * (isC4 ? 40 : 31));
 
   return (
-    <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-2.5 space-y-2" data-testid="mini-vdw-contact-svg">
+    <div className="rounded-xl border border-[#CBD5E1] bg-white p-2.5 space-y-2" data-testid="mini-vdw-contact-svg">
       <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <span className="text-xs font-bold text-[#1B263B]">Hình trực quan tiếp xúc van der Waals:</span>
-        <div className="flex gap-1">
+        <span className="text-[13px] font-bold text-[#1B263B]">Hình trực quan tiếp xúc van der Waals:</span>
+        <div className="flex gap-1.5">
           {[
             { id: 'ca_c5', label: 'C₅H₁₂ (Pentane)' },
             { id: 'ca_c4', label: 'C₄H₁₀ (Butane)' },
@@ -66,10 +69,10 @@ function MiniVdwContactSvg({ activeDuelId, onSelectDuel }) {
               key={b.id}
               type="button"
               onClick={() => onSelectDuel(b.id)}
-              className={`px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer transition ${
+              className={`px-2.5 py-1 rounded-lg border text-[13px] font-bold cursor-pointer transition ${
                 activeDuelId === b.id
-                  ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
-                  : 'bg-white text-slate-700 border-slate-200'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#1B263B] border-[#CBD5E1]'
               }`}
             >
               {b.label}
@@ -78,43 +81,61 @@ function MiniVdwContactSvg({ activeDuelId, onSelectDuel }) {
         </div>
       </div>
 
-      <svg viewBox="0 0 380 120" className="w-full h-auto bg-white rounded-lg border border-indigo-200 select-none">
-        {/* Trái: Mạch thẳng - 2 vỏ viên nang dài + 5 tia tím-lam */}
-        <text x="95" y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#4338CA">
+      <svg
+        viewBox="0 0 360 186"
+        className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-lg border border-[#CBD5E1] select-none block"
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        {/* Trái: Mạch thẳng */}
+        <ChemSvgLabel x={92} y={24} size={14} weight={700} fill={CHEM_INK.navy}>
           {straightLabel}
-        </text>
-        <rect x="24" y="44" width="142" height="28" rx="8" fill="#E0E7FF" fillOpacity="0.6" />
-        <rect x="20" y="24" width="150" height="22" rx="11" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="1.6" />
-        <rect x="20" y="70" width="150" height="22" rx="11" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="1.6" />
-        {[38, 66, 95, 124, 152].map((xp, idx) => (
-          <path
-            key={idx}
-            d={`M ${xp} 48 Q ${xp - 3} 54 ${xp + 2} 59 T ${xp} 68`}
-            fill="none"
-            stroke="#4F46E5"
-            strokeWidth="2"
-            strokeDasharray="2.5 1.8"
-          />
+        </ChemSvgLabel>
+        {chainXs.slice(1).map((cx, i) => (
+          <g key={`c-top-${i}`}>
+            <BondStick x1={chainXs[i]} y1={60 + (i % 2 ? -5 : 5)} x2={cx} y2={60 + ((i + 1) % 2 ? -5 : 5)} width={4} />
+            <BondStick x1={chainXs[i]} y1={116 + (i % 2 ? 5 : -5)} x2={cx} y2={116 + ((i + 1) % 2 ? 5 : -5)} width={4} />
+          </g>
         ))}
-        <text x="95" y="109" textAnchor="middle" fontSize="9" fontWeight="700" fill="#4338CA">
-          Tiếp xúc rộng · vdW mạnh · t°s cao hơn
-        </text>
+        {chainXs.map((cx, i) => (
+          <g key={`c-vdw-${i}`}>
+            <VdwLine x1={cx} y1={72} x2={cx} y2={104} />
+            <AtomBall x={cx} y={60 + (i % 2 ? -5 : 5)} r={9} element="C" label="" />
+            <AtomBall x={cx} y={116 + (i % 2 ? 5 : -5)} r={9} element="C" label="" />
+          </g>
+        ))}
+        <ChemSvgLabel x={92} y={154} size={13.5} weight={700} fill={LUC.vdw.mau}>
+          Tiếp xúc rộng
+        </ChemSvgLabel>
+        <ChemSvgLabel x={92} y={174} size={13.5} weight={600} fill={CHEM_INK.phu}>
+          vdW mạnh · t°s cao
+        </ChemSvgLabel>
 
-        <line x1="190" y1="10" x2="190" y2="112" stroke="#E2E8F0" strokeWidth="1.4" strokeDasharray="3 3" />
+        <line x1="184" y1="12" x2="184" y2="176" stroke="#CBD5E1" strokeWidth="1.4" strokeDasharray="4 4" />
 
-        {/* Phải: Mạch nhánh - 2 cầu tròn chạm hẹp + 2 tia tím-lam */}
-        <text x="285" y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#64748B">
+        {/* Phải: Mạch nhánh thu gọn */}
+        <ChemSvgLabel x={272} y={24} size={14} weight={700} fill={CHEM_INK.navy}>
           {branchLabel}
-        </text>
-        <circle cx="242" cy="58" r="26" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1.6" strokeDasharray="3 2" />
-        <text x="242" y="61" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1B263B">Nhánh</text>
-        <circle cx="328" cy="58" r="26" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1.6" strokeDasharray="3 2" />
-        <text x="328" y="61" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1B263B">Nhánh</text>
-        <path d="M 271 50 Q 278 46 285 50 T 299 50" fill="none" stroke="#6366F1" strokeWidth="2" />
-        <path d="M 271 66 Q 278 62 285 66 T 299 66" fill="none" stroke="#6366F1" strokeWidth="2" />
-        <text x="285" y="109" textAnchor="middle" fontSize="9" fontWeight="700" fill="#475569">
-          Tiếp xúc hẹp · vdW yếu · t°s thấp hơn
-        </text>
+        </ChemSvgLabel>
+        {[232, 312].map((cx) => (
+          <g key={`b-${cx}`}>
+            <circle cx={cx} cy={88} r={28} fill="#EAF0F8" stroke="#94A3B8" strokeWidth="1.4" />
+            <BondStick x1={cx - 12} y1={76} x2={cx + 12} y2={100} width={3.5} />
+            <BondStick x1={cx + 12} y1={76} x2={cx - 12} y2={100} width={3.5} />
+            <AtomBall x={cx - 12} y={76} r={7} element="C" label="" />
+            <AtomBall x={cx + 12} y={76} r={7} element="C" label="" />
+            <AtomBall x={cx - 12} y={100} r={7} element="C" label="" />
+            <AtomBall x={cx + 12} y={100} r={7} element="C" label="" />
+            <AtomBall x={cx} y={88} r={8} element="C" label="" />
+          </g>
+        ))}
+        <VdwLine x1={262} y1={82} x2={282} y2={82} />
+        <VdwLine x1={262} y1={94} x2={282} y2={94} />
+        <ChemSvgLabel x={272} y={154} size={13.5} weight={700} fill={CHEM_INK.phu}>
+          Tiếp xúc hẹp
+        </ChemSvgLabel>
+        <ChemSvgLabel x={272} y={174} size={13.5} weight={600} fill={CHEM_INK.phu}>
+          vdW yếu · t°s thấp
+        </ChemSvgLabel>
       </svg>
     </div>
   );
@@ -994,7 +1015,7 @@ export default function BondCrystalPracticePanel({
                   <div className="rounded-lg bg-[#F4F6F9] border border-dashed border-slate-300 px-2.5 py-2 text-xs">
                     {assignedObj ? (
                       <div className="font-semibold text-[#1B263B]">
-                        ↳ {assignedObj.essence} <span className="text-[#E84A27]">(bấm để bỏ)</span>
+                        ↳ <ChemText text={assignedObj.essence} /> <span className="text-[#E84A27]">(bấm để bỏ)</span>
                       </div>
                     ) : (
                       <span className="text-slate-500">
@@ -1035,7 +1056,7 @@ export default function BondCrystalPracticePanel({
                       : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27] cursor-pointer'
                   }`}
                 >
-                  {ess.essence}
+                  <ChemText text={ess.essence} />
                 </button>
               );
             })}

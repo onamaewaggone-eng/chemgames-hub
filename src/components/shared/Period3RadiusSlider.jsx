@@ -258,7 +258,7 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
             <div className="lg:col-span-7 bg-white rounded-2xl p-3 border border-slate-200">
               <svg
-                viewBox={isNarrow ? '0 0 340 424' : '0 0 510 258'}
+                viewBox={isNarrow ? '0 0 340 424' : '0 0 536 258'}
                 className="w-full h-auto"
                 role="img"
                 aria-label={`Mô hình 3 lớp electron của ${current.symbol} (Z=${current.z}) với bán kính ${current.radiusPm} pm`}
@@ -387,19 +387,19 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
                     <line x1="256" y1="18" x2="256" y2="232" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 3" />
 
                     {/* Khung phải: Đối chiếu kích thước 2 nguyên tử theo ĐÚNG MỘT TỈ LỆ bán kính */}
-                    <ChemSvgLabel x={384} y={28} size={14} weight={700}>
+                    <ChemSvgLabel x={396} y={28} size={14} weight={700}>
                       So kích thước (cùng tỉ lệ bán kính)
                     </ChemSvgLabel>
 
                     {/* Cầu Na tham chiếu */}
-                    <AtomBall x={324} y={118} r={cmpRefR} element="Na" label="Na" fontSize={16} />
-                    <ChemSvgLabel x={324} y={190} size={13.5} weight={700}>
+                    <AtomBall x={334} y={118} r={cmpRefR} element="Na" label="Na" fontSize={16} />
+                    <ChemSvgLabel x={334} y={190} size={13.5} weight={700}>
                       Na · 190 pm
                     </ChemSvgLabel>
 
                     {/* Cầu nguyên tố đang chọn + vòng nét đứt Na làm mốc */}
                     <circle
-                      cx={446}
+                      cx={458}
                       cy={118}
                       r={cmpRefR}
                       fill="none"
@@ -408,18 +408,18 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
                       strokeDasharray="4 4"
                     />
                     <AtomBall
-                      x={446}
+                      x={458}
                       y={118}
                       r={cmpCurR}
                       element={current.symbol}
                       label={cmpCurR >= 20 ? current.symbol : ''}
                       fontSize={14}
                     />
-                    <ChemSvgLabel x={446} y={190} size={13.5} weight={700} fill={CHEM_INK.cam}>
+                    <ChemSvgLabel x={458} y={190} size={13.5} weight={700} fill={CHEM_INK.cam}>
                       {current.symbol} · {current.radiusPm} pm
                     </ChemSvgLabel>
 
-                    <ChemSvgLabel x={384} y={222} size={13} weight={500} fill={CHEM_INK.phu}>
+                    <ChemSvgLabel x={396} y={224} size={13} weight={500} fill={CHEM_INK.phu}>
                       Vòng nét đứt = kích thước Na (190 pm)
                     </ChemSvgLabel>
                   </g>

@@ -252,7 +252,8 @@ export default function HydrogenBondPanel({
       const rect = canvasRef.current?.getBoundingClientRect();
       const w = rect?.width > 80 ? rect.width : canvasBase.w;
       const h = rect?.height > 80 ? rect.height : canvasBase.h;
-      setNodes(fitSceneToCanvas(raw.nodes, w, h));
+      const fitted = fitSceneToCanvas(raw.nodes, w, h);
+      setNodes(fitted);
       setEdges(raw.edges.map((e) => ({ ...e })));
       setHistory([]);
       setSelected(null);
@@ -260,7 +261,7 @@ export default function HydrogenBondPanel({
       setHbondDrag(null);
       setPlacePos(null);
       cluster.clearGroupSelection();
-      zoomPan.reset100();
+      fitCanvasView(fitted);
       if (modeLabel) {
         setFeedback({ ok: true, msg: modeLabel });
       } else {
@@ -284,6 +285,13 @@ export default function HydrogenBondPanel({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePreset.id, teacherMode, presetReloadTick]);
+
+  useEffect(() => {
+    if (canvasBase.w > 80 && nodes.length > 0) {
+      fitCanvasView(nodes);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasBase.w]);
 
   const switchGroup = (gid) => {
     setCustomSceneMeta(null);

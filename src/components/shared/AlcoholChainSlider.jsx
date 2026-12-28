@@ -242,7 +242,7 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
               </svg>
             ) : (
             <svg
-              viewBox="0 0 580 232"
+              viewBox="0 0 600 242"
               className="w-full h-auto"
               role="img"
               aria-label={`Mô phỏng phân tử ${current.formula} với đầu OH ưa nước tạo liên kết hydrogen và đuôi kị nước ${current.n} carbon tạo tương tác van der Waals`}
@@ -251,7 +251,7 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
             >
               <rect
                 x={tailBoxX}
-                y="26"
+                y="32"
                 width={tailBoxW}
                 height="162"
                 rx="16"
@@ -260,13 +260,13 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 strokeWidth="1.4"
                 strokeDasharray="5 4"
               />
-              <ChemSvgLabel x={tailBoxX + tailBoxW / 2} y={18} size={13} weight={700} fill={LUC.vdw.mau}>
+              <ChemSvgLabel x={Math.max(tailBoxX + tailBoxW / 2, 316)} y={22} size={13} weight={700} fill={LUC.vdw.mau}>
                 Đuôi kị nước ({current.tailLabel})
               </ChemSvgLabel>
 
               <rect
                 x="14"
-                y="26"
+                y="32"
                 width="202"
                 height="162"
                 rx="16"
@@ -275,7 +275,7 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 stroke="#FCA5A5"
                 strokeWidth="1.2"
               />
-              <ChemSvgLabel x={115} y={18} size={13} weight={700} fill={LUC.hb.mau}>
+              <ChemSvgLabel x={115} y={22} size={13} weight={700} fill={LUC.hb.mau}>
                 Đầu –OH ưa nước &amp; H₂O
               </ChemSvgLabel>
 
@@ -368,8 +368,8 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 </g>
               ))}
 
-              <ChemSvgLabel x={290} y={216} size={13} weight={600} fill={CHEM_INK.phu}>
-                Mạch C càng dài → lực vdW (xanh dương) tăng (t°s ↑), đồng thời cản H₂O (độ tan ↓)
+              <ChemSvgLabel x={300} y={224} size={13} weight={600} fill={CHEM_INK.phu}>
+                Mạch C dài hơn → lực vdW (xanh dương) tăng (t°s ↑), cản H₂O (độ tan ↓)
               </ChemSvgLabel>
             </svg>
             )}

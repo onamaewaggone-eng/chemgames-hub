@@ -1439,7 +1439,7 @@ export default function BondEnergyPanel({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold font-mono text-[#1B263B]">{item.bond}</span>
                     <span className="font-mono font-bold text-[#1B263B] tabular-nums">
-                      {item.eb} kJ/mol <span className="font-sans font-normal text-slate-600">· {item.note}</span>
+                      {item.eb} kJ/mol <span className="font-sans font-normal text-slate-600">· <ChemText text={item.note} /></span>
                     </span>
                   </div>
                   <div className="w-full h-3 rounded-full bg-white border border-slate-200 overflow-hidden">
@@ -1521,7 +1521,7 @@ export default function BondEnergyPanel({
                 className="min-w-0 box-border rounded-xl border border-slate-200 bg-[#F4F6F9] p-3.5 space-y-2.5"
               >
                 <div className="text-xs sm:text-sm font-bold text-[#1B263B]">
-                  Câu nhanh {idx + 1}. {q.prompt}
+                  Câu nhanh {idx + 1}. <ChemText text={q.prompt} />
                 </div>
 
                 {q.type === 'tf' ? (
@@ -1565,7 +1565,7 @@ export default function BondEnergyPanel({
                             : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
                         }`}
                       >
-                        {opt}
+                        <ChemText text={opt} />
                       </button>
                     ))}
                   </div>
@@ -1716,13 +1716,13 @@ export default function BondEnergyPanel({
                     <polygon points="456,92 446,87 446,97" fill={CHEM_INK.navy} />
 
                     {/* Nhãn trục dời hẳn sang khoảng trống không đè đường cong */}
-                    <ChemSvgLabel x={78} y={24} anchor="start" size={13.5} weight={800}>
+                    <ChemSvgLabel x={78} y={24} anchor="start" size={14} weight={800}>
                       E (kJ/mol)
                     </ChemSvgLabel>
-                    <ChemSvgLabel x={56} y={97} anchor="end" size={13} weight={700} fill={CHEM_INK.phu}>
+                    <ChemSvgLabel x={56} y={97} anchor="end" size={13.5} weight={700} fill={CHEM_INK.phu}>
                       0
                     </ChemSvgLabel>
-                    <ChemSvgLabel x={346} y={142} size={13.5} weight={700}>
+                    <ChemSvgLabel x={346} y={114} size={13.5} weight={700}>
                       Khoảng cách 2 hạt nhân H (pm)
                     </ChemSvgLabel>
 
@@ -1743,26 +1743,26 @@ export default function BondEnergyPanel({
                     <circle cx={r0X} cy={minY} r="5.5" fill={CHEM_INK.cam} stroke="#FFFFFF" strokeWidth="2" />
 
                     {/* Giá trị r0 và E */}
-                    <ChemSvgLabel x={r0X} y={82} size={13.5} weight={800} fill={CHEM_INK.xanh}>
+                    <ChemSvgLabel x={r0X} y={82} size={14} weight={800} fill={CHEM_INK.xanh}>
                       r₀ = 74 pm
                     </ChemSvgLabel>
-                    <ChemSvgLabel x={58} y={minY + 5} anchor="end" size={13.5} weight={800} fill={CHEM_INK.cam}>
+                    <ChemSvgLabel x={58} y={minY + 5} anchor="end" size={14} weight={800} fill={CHEM_INK.cam}>
                       −432
                     </ChemSvgLabel>
 
-                    {/* Chú thích 3 vùng tách thoáng khỏi đường cong */}
-                    <rect x="142" y="32" width="166" height="26" rx="8" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.2" />
-                    <ChemSvgLabel x={225} y={49} size={13} weight={700} fill="#B91C1C">
+                    {/* Chú thích 3 vùng vừa khít hộp, không tràn viền */}
+                    <rect x="118" y="30" width="186" height="26" rx="8" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.2" />
+                    <ChemSvgLabel x={211} y={48} size={13.5} weight={700} fill="#B91C1C">
                       Lực đẩy 2 hạt nhân lớn
                     </ChemSvgLabel>
 
-                    <rect x="174" y="192" width="212" height="30" rx="8" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1.2" />
-                    <ChemSvgLabel x={280} y={211} size={13} weight={700} fill={CHEM_INK.la}>
+                    <rect x="150" y="192" width="268" height="30" rx="8" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1.2" />
+                    <ChemSvgLabel x={284} y={211} size={13.5} weight={700} fill={CHEM_INK.la}>
                       Đáy bền nhất: E = −432 kJ/mol
                     </ChemSvgLabel>
 
-                    <rect x="318" y="48" width="144" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
-                    <ChemSvgLabel x={390} y={66} size={13} weight={700} fill={CHEM_INK.phu}>
+                    <rect x="282" y="54" width="182" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
+                    <ChemSvgLabel x={373} y={73} size={13.5} weight={700} fill={CHEM_INK.phu}>
                       2 nguyên tử H tách xa
                     </ChemSvgLabel>
                   </svg>

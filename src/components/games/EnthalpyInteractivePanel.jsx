@@ -375,15 +375,107 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
  * Con đường 2 (2.4): Trục riêng theo Eb (mốc 0 là nguyên tử tự do ở trên cùng) + Sơ đồ 3 khối Lego.
  */
 function BondLegoHorizontalPanel({ reaction, ebCalc }) {
+  const isNarrow = useIsNarrowScreen(639);
   const isExo = (ebCalc?.deltaH ?? 0) < 0;
-  const ebLayout = computeEbAxisLayout(ebCalc?.sumBefore || 0, ebCalc?.sumAfter || 0, { topY: 46, bottomY: 224 });
+  const ebLayout = computeEbAxisLayout(
+    ebCalc?.sumBefore || 0,
+    ebCalc?.sumAfter || 0,
+    isNarrow ? { topY: 66, bottomY: 244 } : { topY: 46, bottomY: 224 },
+  );
 
   return (
     <div
       data-testid="enthalpy-eb-lego-panel"
       className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 space-y-3"
     >
-      {/* Trục riêng theo Eb: mốc 0 là các nguyên tử tự do ở trên cùng */}
+      {/* Trục riêng theo Eb: mốc 0 là các nguyên tử tự do ở trên cùng (bản mobile 360px giữ chữ >= 13px) */}
+      {isNarrow ? (
+        <svg
+          viewBox="0 0 360 326"
+          className="w-full h-auto bg-white rounded-2xl border border-slate-200"
+          role="img"
+          aria-label={`Sơ đồ trục năng lượng liên kết Eb cho phản ứng ${reaction.equation}`}
+          data-testid="enthalpy-eb-axis-svg"
+        >
+          <defs>
+            <marker id="eb-arr-up-m" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+              <polygon points="0,0.5 10,4 0,7.5" fill="#B91C1C" />
+            </marker>
+            <marker id="eb-arr-down-m" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+              <polygon points="0,0.5 10,4 0,7.5" fill="#047857" />
+            </marker>
+          </defs>
+          <rect x="4" y="4" width="352" height="318" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
+          <text x="180" y="26" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1D4ED8">
+            Trục riêng E<tspan dy="2" fontSize="10">b</tspan><tspan dy="-2"> (Mốc 0: nguyên tử tự do)</tspan>
+          </text>
+
+          {/* Mốc 0 */}
+          <line x1="16" y1={ebLayout.yFreeAtoms} x2="344" y2={ebLayout.yFreeAtoms} stroke="#7C3AED" strokeWidth="2.4" strokeDasharray="6 4" />
+          <rect x="46" y={ebLayout.yFreeAtoms - 28} width="268" height="24" rx="8" fill="#F5F3FF" stroke="#A78BFA" />
+          <text x="180" y={ebLayout.yFreeAtoms - 11} textAnchor="middle" fontSize="13" fontWeight="800" fill="#5B21B6">
+            Mốc 0: {reaction.freeAtomsLabel || 'Nguyên tử tự do'}
+          </text>
+
+          {/* Chất đầu (Trái) */}
+          <line x1="18" y1={ebLayout.yReactants} x2="152" y2={ebLayout.yReactants} stroke="#1B263B" strokeWidth="4" strokeLinecap="round" />
+          <text x="85" y={ebLayout.yReactants + 20} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
+            {reaction.reactantsFormula}
+          </text>
+
+          {/* Sản phẩm (Phải) */}
+          <line x1="208" y1={ebLayout.yProducts} x2="342" y2={ebLayout.yProducts} stroke={isExo ? '#047857' : '#1D4ED8'} strokeWidth="4" strokeLinecap="round" />
+          <text x="275" y={ebLayout.yProducts + 20} textAnchor="middle" fontSize="13.5" fontWeight="800" fill={isExo ? '#047857' : '#1D4ED8'}>
+            {reaction.productsFormula}
+          </text>
+
+          {/* Mũi tên phá liên kết */}
+          <line
+            data-testid="enthalpy-eb-break-arrow"
+            data-arrow-length={ebLayout.breakArrowLen}
+            x1="138"
+            y1={ebLayout.yReactants - 4}
+            x2="138"
+            y2={ebLayout.yFreeAtoms + 6}
+            stroke="#B91C1C"
+            strokeWidth="3"
+            markerEnd="url(#eb-arr-up-m)"
+          />
+          <rect x="14" y={(ebLayout.yReactants + ebLayout.yFreeAtoms) / 2 - 22} width="114" height="44" rx="8" fill="#FEF2F2" stroke="#FECACA" />
+          <text x="71" y={(ebLayout.yReactants + ebLayout.yFreeAtoms) / 2 - 4} textAnchor="middle" fontSize="13" fontWeight="700" fill="#B91C1C">
+            Phá (thu +)
+          </text>
+          <text x="71" y={(ebLayout.yReactants + ebLayout.yFreeAtoms) / 2 + 15} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#B91C1C">
+            +{formatChemNumber(ebCalc.sumBefore, 1)}
+          </text>
+
+          {/* Mũi tên tạo liên kết */}
+          <line
+            data-testid="enthalpy-eb-form-arrow"
+            data-arrow-length={ebLayout.formArrowLen}
+            x1="222"
+            y1={ebLayout.yFreeAtoms + 6}
+            x2="222"
+            y2={ebLayout.yProducts - 6}
+            stroke="#047857"
+            strokeWidth="3"
+            markerEnd="url(#eb-arr-down-m)"
+          />
+          <rect x="232" y={(ebLayout.yProducts + ebLayout.yFreeAtoms) / 2 - 22} width="114" height="44" rx="8" fill="#ECFDF5" stroke="#A7F3D0" />
+          <text x="289" y={(ebLayout.yProducts + ebLayout.yFreeAtoms) / 2 - 4} textAnchor="middle" fontSize="13" fontWeight="700" fill="#047857">
+            Tạo (tỏa −)
+          </text>
+          <text x="289" y={(ebLayout.yProducts + ebLayout.yFreeAtoms) / 2 + 15} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#047857">
+            −{formatChemNumber(ebCalc.sumAfter, 1)}
+          </text>
+
+          {/* Kết quả ΔrH ở đáy */}
+          <rect x="20" y="280" width="320" height="32" rx="9" fill={isExo ? '#FFF7ED' : '#EFF6FF'} stroke={isExo ? '#C93C1B' : '#1D4ED8'} />
+          <text x="180" y="301" textAnchor="middle" fontSize="14" fontWeight="800" fill={isExo ? '#C93C1B' : '#1D4ED8'}>
+            Δ<tspan dy="2" fontSize="10">r</tspan><tspan dy="-2">H° = {formatChemNumber(ebCalc.deltaH, 1, true)} kJ ({isExo ? 'Tỏa' : 'Thu'})</tspan>
+          </text>
+        </svg>
+      ) : (
       <svg
         viewBox="0 0 700 258"
         className="w-full h-auto bg-white rounded-2xl border border-slate-200"
@@ -472,6 +564,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
           {isExo ? 'Tỏa nhiệt (Trước − Sau)' : 'Thu nhiệt (Trước − Sau)'}
         </text>
       </svg>
+      )}
 
       <div className="flex flex-col lg:flex-row items-stretch gap-2.5">
         {/* Khối 1: Cắt liên kết cũ (THU +) */}

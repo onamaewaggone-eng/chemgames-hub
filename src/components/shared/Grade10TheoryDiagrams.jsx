@@ -185,7 +185,7 @@ export function HinhMucSvg({
 
   return (
     <svg
-      viewBox="0 0 340 272"
+      viewBox={showNPlusL ? '0 0 388 272' : '0 0 340 272'}
       className={className}
       role="img"
       aria-label="Thứ tự mức năng lượng 1s 2s 2p 3s 3p 4s 3d 4p"
@@ -239,10 +239,22 @@ export function HinhMucSvg({
       >
         Năng lượng
       </text>
-      <ChemSvgLabel x={106} y={88} anchor="start" size={14.5} weight={700} fill={CHEM_INK.cam}>
+      <ChemSvgLabel
+        x={showNPlusL ? 156 : 106}
+        y={88}
+        anchor="start"
+        size={14.5}
+        weight={700}
+        fill={CHEM_INK.cam}
+      >
         4s thấp hơn 3d
       </ChemSvgLabel>
-      <path d="M94 84H103" stroke={CHEM_INK.cam} strokeWidth="1.6" strokeDasharray="2 2" />
+      <path
+        d={showNPlusL ? 'M144 84H153' : 'M94 84H103'}
+        stroke={CHEM_INK.cam}
+        strokeWidth="1.6"
+        strokeDasharray="2 2"
+      />
     </svg>
   );
 }
@@ -1229,7 +1241,7 @@ export function HinhZnCuSvg({ className = SVG_BASE_CLASS, testId = 'hinh-zn-cu-s
       {/* Đường cong truyền 2e kèm đoạn cuối thẳng mt >= 12px, tách hoàn toàn khỏi nhãn Zn / Cu²⁺ và chữ 2e */}
       <path d="M104 75Q136 44 162 63" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.4" />
       <ChemArrow x1={160} y1={61} x2={172} y2={74} color={CHEM_INK.cam} strokeWidth={2.4} />
-      <ChemSvgLabel x={140} y={44} size={14.5} weight={700} fill={CHEM_INK.cam}>
+      <ChemSvgLabel x={152} y={50} size={14.5} weight={700} fill={CHEM_INK.cam}>
         nhường 2e
       </ChemSvgLabel>
 
@@ -1239,7 +1251,7 @@ export function HinhZnCuSvg({ className = SVG_BASE_CLASS, testId = 'hinh-zn-cu-s
       </ChemSvgLabel>
       <ChemArrow x1={116} y1={142} x2={200} y2={150} color={CHEM_INK.phu} />
 
-      <ChemSvgLabel x={240} y={34} size={14} weight={500} fill={CHEM_INK.phu}>
+      <ChemSvgLabel x={252} y={28} size={14} weight={500} fill={CHEM_INK.phu}>
         dung dịch CuSO₄
       </ChemSvgLabel>
       <ChemSvgLabel x={170} y={214} size={14} weight={500} fill={CHEM_INK.phu}>
@@ -1284,12 +1296,12 @@ export function HinhSoOxiSvg({
   testId = 'hinh-so-oxi-svg',
   ariaLabel = 'Thang số oxi hóa của các nguyên tố',
 }) {
-  const rowGap = 100;
-  const totalH = 26 + rows.length * rowGap;
+  const rowGap = 104;
+  const totalH = 48 + rows.length * rowGap;
 
   return (
     <svg
-      viewBox={`0 0 340 ${totalH}`}
+      viewBox={`0 0 388 ${totalH}`}
       className={className}
       role="img"
       aria-label={ariaLabel}
@@ -1297,15 +1309,15 @@ export function HinhSoOxiSvg({
       fontFamily="Inter, system-ui, sans-serif"
     >
       {rows.map((row, rIdx) => {
-        const y = 58 + rIdx * rowGap;
+        const y = 74 + rIdx * rowGap;
         const minV = row.minVal ?? -3;
         const maxV = row.maxVal ?? 7;
         const span = Math.max(1, maxV - minV);
-        const xOf = (v) => 46 + ((v - minV) / span) * 268;
+        const xOf = (v) => 48 + ((v - minV) / span) * 282;
         return (
           <g key={row.el} data-ox-axis-row={row.el}>
-            <path d={`M38 ${y}H326`} stroke="#94A3B8" strokeWidth="2" />
-            <ChemSvgLabel x={18} y={y + 6} size={18} weight={800} fill={row.color}>
+            <path d={`M40 ${y}H342`} stroke="#94A3B8" strokeWidth="2" />
+            <ChemSvgLabel x={20} y={y + 6} size={18} weight={800} fill={row.color}>
               {row.el}
             </ChemSvgLabel>
             {row.points.map(([val, formula, raised, customValLabel, opts]) => {
@@ -1326,14 +1338,14 @@ export function HinhSoOxiSvg({
                   <circle cx={px} cy={y} r={6} fill={row.color} />
                   {raised && (
                     <path
-                      d={`M${px} ${y - 30}V${y - 8}`}
+                      d={`M${px} ${y - 28}V${y - 8}`}
                       stroke="#94A3B8"
                       strokeWidth="1.4"
                     />
                   )}
                   <ChemSvgLabel
                     x={px + labelOffsetX}
-                    y={y + (raised ? -35 : -14)}
+                    y={y + (raised ? -34 : -14)}
                     size={16.5}
                     weight={700}
                   >
@@ -1341,7 +1353,7 @@ export function HinhSoOxiSvg({
                   </ChemSvgLabel>
                   {dropBottom && (
                     <path
-                      d={`M${px} ${y + 8}V${y + 30}`}
+                      d={`M${px} ${y + 8}V${y + 25}`}
                       stroke="#94A3B8"
                       strokeWidth="1.4"
                     />

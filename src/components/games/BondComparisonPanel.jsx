@@ -633,7 +633,7 @@ export default function BondComparisonPanel({
                     </svg>
                   ) : (
                   <svg
-                    viewBox="0 0 500 144"
+                    viewBox="0 0 500 156"
                     data-testid={`tab2-4types-svg-${activePair.id}`}
                     className="w-full max-w-2xl mx-auto h-auto"
                     fontFamily="Inter, system-ui, sans-serif"
@@ -643,9 +643,9 @@ export default function BondComparisonPanel({
                         <rect x="14" y="60" width="62" height="28" rx="8" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.6" />
                         <ChemSvgLabel x={45} y={79} size={13} weight={800} fill="#92400E">C₂H₅–</ChemSvgLabel>
                         <ChemArrow x1={78} y1={74} x2={122} y2={74} color="#B45309" />
-                        <ChemSvgLabel x={98} y={62} size={13} weight={700} fill="#92400E">đẩy e</ChemSvgLabel>
-                        <BondStick x1={142} y1={88} x2={142} y2={114} width={4} />
-                        <AtomBall x={142} y={124} r={11} element="H" label="H" fontSize={13} />
+                        <ChemSvgLabel x={98} y={96} size={13} weight={700} fill="#92400E">đẩy e</ChemSvgLabel>
+                        <BondStick x1={142} y1={88} x2={142} y2={116} width={4} />
+                        <AtomBall x={142} y={128} r={11} element="H" label="H" fontSize={13} />
                       </g>
                     ) : (
                       <g>
@@ -659,7 +659,7 @@ export default function BondComparisonPanel({
                     <AtomBall x={142} y={74} r={17} element="O" label="O" fontSize={14} />
                     <ElectronDot x={165} y={68} r={3} fill={CHEM_INK.cam} />
                     <ElectronDot x={165} y={80} r={3} fill={CHEM_INK.cam} />
-                    <ChemSvgLabel x={142} y={46} size={13} weight={700} fill={CHEM_INK.cam}>
+                    <ChemSvgLabel x={128} y={48} size={13} weight={700} fill={CHEM_INK.cam}>
                       {activePair.id === 'best'
                         ? 'δ⁻ lớn nhất (O ethanol)'
                         : activePair.id === 'cc'
@@ -684,7 +684,7 @@ export default function BondComparisonPanel({
                     )}
 
                     <AtomBall x={304} y={74} r={13} element="H" label="H" fontSize={13} />
-                    <ChemSvgLabel x={304} y={46} size={13} weight={700} fill={CHEM_INK.xanh}>
+                    <ChemSvgLabel x={318} y={48} size={13} weight={700} fill={CHEM_INK.xanh}>
                       {activePair.id === 'best'
                         ? 'δ⁺ lớn nhất (H nước)'
                         : activePair.id === 'ww'
@@ -700,7 +700,7 @@ export default function BondComparisonPanel({
                     {donIsEthanol ? (
                       <g>
                         <ChemArrow x1={424} y1={74} x2={387} y2={74} color="#B45309" />
-                        <ChemSvgLabel x={406} y={62} size={13} weight={700} fill="#92400E">đẩy e</ChemSvgLabel>
+                        <ChemSvgLabel x={406} y={96} size={13} weight={700} fill="#92400E">đẩy e</ChemSvgLabel>
                         <rect x="426" y="60" width="62" height="28" rx="8" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.6" />
                         <ChemSvgLabel x={457} y={79} size={13} weight={800} fill="#92400E">–C₂H₅</ChemSvgLabel>
                       </g>
