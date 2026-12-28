@@ -12,7 +12,7 @@ export const GAMES = [
   { id: 'lab', num: 5, title: 'Lab Nhận biết & Thuốc thử', short: '5. Lab Nhận biết', icon: FlaskConical, grades: [8, 9, 10, 11, 12], levelTag: 'Lớp 8–12 · Ống nghiệm', desc: 'Phòng thí nghiệm ảo 2–3 ống nghiệm: nhận biết phân bón, acid–base, ion halide, carbohydrate, Biuret và phức chất thế phối tử Cu²⁺.' },
 
   // KHTN 9 (Ch. VI Kim loại – Ch. VII–VIII Hữu cơ mở đầu) & THPT
-  { id: 'metal', num: 6, title: 'Kim loại & Phi kim', short: '6. Kim loại – Phi kim', icon: Shield, grades: [9, 10, 12], levelTag: 'KHTN 9 – Hóa 12', desc: '63 câu hỏi KHTN 9, Hóa 10 & Hóa 12: Dãy hoạt động, Thế điện cực E°, Halogen, H₂SO₄, Gang/Thép, Kiềm–Kiềm thổ, Al–Fe qua 3 dạng bài.' },
+  { id: 'metal', num: 6, title: 'Kim loại & Phi kim', short: '6. Kim loại – Phi kim', icon: Shield, grades: [9, 10, 11, 12], levelTag: 'KHTN 9 – Hóa 12', desc: '63 câu hỏi KHTN 9, Hóa 10, Hóa 11 & Hóa 12: Dãy hoạt động, Thế điện cực E°, Halogen, Nitrogen–Sulfur, H₂SO₄, Gang/Thép, Kiềm–Kiềm thổ, Al–Fe qua 3 dạng bài.' },
   { id: 'isomer', num: 7, title: 'CTCT & Đồng phân', short: '7. CTCT & Đồng phân', icon: Hexagon, grades: [9, 11, 12], levelTag: 'Lớp 9 · 11 · 12', desc: '3 chế độ: Tìm đồng phân, Yêu cầu vẽ CTCT (kèm phát âm TTS & bắt lỗi mạch/nhánh/nhóm chức) và Vẽ tự do (Sandbox ChemDraw zig-zag, vòng benzen, k).' },
 
   // Hóa học 10 KNTT theo tiến trình Ch. 1 → Ch. 2 → Ch. 3 → CĐ 1 → Ch. 5–6

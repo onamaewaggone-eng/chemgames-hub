@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Filter, BookOpen, Layers, RotateCcw } from './Icons';
 import { getLessonMeta, sortItemsByCurriculum } from '../data/curriculum';
+import { filterVisibleItems } from '../data';
 import { useReportWorksheetItems, useIsStudentView } from '../utils/worksheetContext';
 
 export const DIFFICULTY_BUCKETS = [
@@ -14,7 +15,7 @@ export const DIFFICULTY_BUCKETS = [
  * Nhóm danh sách câu hỏi theo Bài học / Chủ đề đúng thứ tự tiến trình SGK KNTT (không sắp ABC).
  */
 export function computeCurriculumGroups(items) {
-  const sorted = sortItemsByCurriculum(items || []);
+  const sorted = sortItemsByCurriculum(filterVisibleItems(items));
   const map = new Map();
   for (const it of sorted) {
     const meta = getLessonMeta(it);
@@ -77,7 +78,7 @@ export function reconcileSelectedLessons(prevKeys, validKeys) {
  * Lọc danh sách đã sắp xếp theo bài học (multi-select) và độ khó.
  */
 export function filterItemsBySelection(items, { selectedLessons = [], diffBucket = 'all' } = {}) {
-  const sorted = sortItemsByCurriculum(items || []);
+  const sorted = sortItemsByCurriculum(filterVisibleItems(items));
   const activeLessons = Array.isArray(selectedLessons) ? selectedLessons : [];
   const lessonSet = activeLessons.length > 0 ? new Set(activeLessons) : null;
   const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
@@ -102,7 +103,7 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
   const [selectedLessons, setSelectedLessons] = useState([]);
   const [diffBucket, setDiffBucket] = useState('all');
 
-  const sortedItems = useMemo(() => sortItemsByCurriculum(items || []), [items]);
+  const sortedItems = useMemo(() => sortItemsByCurriculum(filterVisibleItems(items)), [items]);
   const groups = useMemo(() => computeCurriculumGroups(sortedItems), [sortedItems]);
   const chapterGroups = useMemo(() => computeChapterGroups(groups), [groups]);
 

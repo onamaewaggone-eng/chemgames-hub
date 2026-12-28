@@ -1635,6 +1635,7 @@ export const DATA_MOLE = [
   // Bổ sung 4 bài tính toán Chương 7 — Nhóm Halogen (Gói 10B)
   {
     id: 'mole_10_30',
+    hidden: true,
     gameId: 'mole',
     grade: 10,
     chapterId: 'k10_c7',
@@ -1683,6 +1684,7 @@ export const DATA_MOLE = [
   },
   {
     id: 'mole_10_32',
+    hidden: true,
     gameId: 'mole',
     grade: 10,
     chapterId: 'k10_c7',
@@ -1706,6 +1708,7 @@ export const DATA_MOLE = [
   },
   {
     id: 'mole_10_33',
+    hidden: true,
     gameId: 'mole',
     grade: 10,
     chapterId: 'k10_c7',

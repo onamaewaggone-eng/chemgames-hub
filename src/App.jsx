@@ -11,6 +11,7 @@ import { RoomCodeGeneratorPanel } from './components/SharedUI';
 import { FEATURES } from './config/features';
 import {
   ALL_DATA,
+  filterVisibleItems,
   CURRICULUM_TREE,
   GAMES,
   GRADE_FILTERS,
@@ -696,7 +697,7 @@ function AppShell({
     GAMES.forEach(g => { map[g.id] = (filteredByGame[g.id] || []).length; });
     const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
     if (!wrongReviewMode && (activeGrade === 'all' || String(activeGrade) === '10') && (map.lab || 0) > 0) {
-      map.lab += DATA_HALOGEN_PRACTICE.length;
+      map.lab += filterVisibleItems(DATA_HALOGEN_PRACTICE).length;
     }
     return map;
   }, [filteredByGame, lockedGradeNum, gradeFilter, wrongReviewMode]);

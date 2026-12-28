@@ -83,9 +83,9 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
     // Ch. 3 trước Ch. 4
     expect(indexById(g10Sorted, 'hybridization')).toBeLessThan(indexById(g10Sorted, 'balance'));
 
-    // Ch. 4 trước Ch. 5–6 (ThermoKineticsGame) trước Ch. 7 (Lab & Bingo)
+    // Ch. 4 trước Ch. 5–6 (ThermoKineticsGame) trước Ch. 7 (Lab, Bingo & Metal Ch. 7 Halogen sau khi chuyển 12 câu N–S sang Lớp 11)
     expect(indexById(g10Sorted, 'balance')).toBeLessThan(indexById(g10Sorted, 'thermo_kinetics'));
-    expect(indexById(g10Sorted, 'metal')).toBeLessThan(indexById(g10Sorted, 'thermo_kinetics'));
+    expect(indexById(g10Sorted, 'thermo_kinetics')).toBeLessThan(indexById(g10Sorted, 'metal'));
     expect(indexById(g10Sorted, 'thermo_kinetics')).toBeLessThan(indexById(g10Sorted, 'lab'));
     expect(indexById(g10Sorted, 'thermo_kinetics')).toBeLessThan(indexById(g10Sorted, 'bingo'));
     expect(indexById(g10Sorted, 'lab')).toBeLessThan(indexById(g10Sorted, 'bingo'));
@@ -157,7 +157,7 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
       if (grade === '10') {
         expect(visible).toHaveLength(13);
         expect(renderedLabels[0]).toBe('1. Ô lượng tử & BTH');
-        expect(renderedLabels[visible.length - 1]).toBe('13. Bingo 4.0');
+        expect(renderedLabels[visible.length - 1]).toBe('13. Kim loại – Phi kim');
       }
     }
 

@@ -174,7 +174,7 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(JSON.stringify(newCh6)).not.toMatch(/chuyển dịch cân bằng|Le Chatelier|hằng số cân bằng/i);
 
     const allInStore = ALL_DATA.filter((x) => x.gameId === 'thermo_kinetics');
-    expect(allInStore).toHaveLength(DATA_THERMO_KINETICS.length);
+    expect(allInStore).toHaveLength(DATA_THERMO_KINETICS.filter((x) => !x.hidden).length);
 
     for (const q of DATA_THERMO_KINETICS) {
       expect(q.gameId).toBe('thermo_kinetics');
@@ -377,12 +377,14 @@ describe('PHẦN 3 & 4: Chương 7 Halogen (Lab, Mole, Drill) & Đồng bộ App
     );
     expect(teacherGuideHtml).toContain('Ch. 1 → Ch. 7');
 
-    // Kiểm tra filterItemsBySelection với Game 16 Ch.5 / Ch.6
+    // Kiểm tra filterItemsBySelection với Game 16 Ch.5 / Ch.6 (đã lọc 2 câu Ch.5 hidden)
     const ch5Only = filterItemsBySelection(DATA_THERMO_KINETICS, {
       selectedLessons: ['g10_enthalpy'],
       diffBucket: 'all',
     });
-    expect(ch5Only).toHaveLength(38);
+    expect(ch5Only).toHaveLength(
+      DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5' && !x.hidden).length,
+    );
 
     // Kiểm tra chấm điểm các câu mở rộng Chương 5 & Chương 6
     expect(evaluateThermoKineticsAnswer(DATA_THERMO_KINETICS.find((x) => x.id === 'tk_c5_11'), '-110,5').ok).toBe(true);

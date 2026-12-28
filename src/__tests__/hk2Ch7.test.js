@@ -267,13 +267,13 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
     fireEvent.click(getByTestId('ch7-trap-1-opt-1'));
     expect(getByTestId('ch7-traps-panel').textContent).toContain('Vượt qua: 1/4 bẫy');
 
-    // Chặng 4: Bài tập Ch. 7 (51 câu)
+    // Chặng 4: Bài tập Ch. 7 (50 câu hiển thị sau khi ẩn hal_ch7_27)
     fireEvent.click(getByTestId('lab-tab-halogen-practice'));
     expect(getByTestId('ch7-halogen-practice-panel')).toBeTruthy();
     expect(container.textContent).toContain('Thời gian');
     expect(notifyTheory).toHaveBeenLastCalledWith(false);
-    expect(getByTestId('ch7-mode-all').textContent).toContain('(51)');
-    expect(getByTestId('ch7-mode-choice').textContent).toContain('(27)');
+    expect(getByTestId('ch7-mode-all').textContent).toContain('(50)');
+    expect(getByTestId('ch7-mode-choice').textContent).toContain('(26)');
     expect(getByTestId('ch7-mode-true_false').textContent).toContain('(10)');
     expect(getByTestId('ch7-mode-short_answer').textContent).toContain('(14)');
     expect(getByTestId('ch7-diff-filter-bar').textContent).not.toContain('(0)');

@@ -545,17 +545,17 @@ export const PRACTICE_QUESTIONS = [
     tag: 'Mức 2 · Phân biệt Lực nội phân tử (Độ bền liên kết CHT E_b)',
     prompt: 'KHÔNG phải so t°s! Hãy xếp 4 phân tử HX theo chiều ĐỘ BỀN LIÊN KẾT CỘNG HÓA TRỊ (năng lượng liên kết E_b bên trong phân tử) TĂNG DẦN:',
     pool: [
-      { formula: 'HCl', M: '36,5', sub: 'M = 36,5', value: 'E_b = 427 kJ/mol', force: 'Độ dài H–Cl ngắn hơn H–Br' },
-      { formula: 'HI', M: '128', sub: 'M = 128', value: 'E_b = 295 kJ/mol', force: 'Bán kính I lớn nhất → liên kết dài, dễ đứt nhất' },
+      { formula: 'HCl', M: '36,5', sub: 'M = 36,5', value: 'E_b = 432 kJ/mol', force: 'Độ dài H–Cl ngắn hơn H–Br' },
+      { formula: 'HI', M: '128', sub: 'M = 128', value: 'E_b = 297 kJ/mol', force: 'Bán kính I lớn nhất → liên kết dài, dễ đứt nhất' },
       { formula: 'HF', M: '20', sub: 'M = 20', value: 'E_b = 565 kJ/mol', force: 'Bán kính F nhỏ nhất → liên kết ngắn, bền nhất' },
-      { formula: 'HBr', M: '81', sub: 'M = 81', value: 'E_b = 363 kJ/mol', force: 'Độ dài H–Br lớn hơn H–Cl' },
+      { formula: 'HBr', M: '81', sub: 'M = 81', value: 'E_b = 366 kJ/mol', force: 'Độ dài H–Br lớn hơn H–Cl' },
     ],
     correctOrder: ['HI', 'HBr', 'HCl', 'HF'],
     stepByStepHint: [
       'Đề hỏi ĐỘ BỀN LIÊN KẾT CHT (cắt đứt H–X thành nguyên tử H và X), tức là lực NỘI PHÂN TỬ!',
       'Bán kính nguyên tử X càng nhỏ (F < Cl < Br < I) → độ dài liên kết H–X càng ngắn → năng lượng liên kết E_b càng lớn.',
     ],
-    coreExplanation: 'Độ bền liên kết CHT tăng ngược chiều bán kính: HI (295) < HBr (363) < HCl (427) < HF (565 kJ/mol). Hãy so sánh với t°s (HCl < HBr < HI < HF) để thấy lực nội phân tử và lực liên phân tử hoàn toàn khác nhau!',
+    coreExplanation: 'Độ bền liên kết CHT tăng ngược chiều bán kính: HI (297) < HBr (366) < HCl (432) < HF (565 kJ/mol). Hãy so sánh với t°s (HCl < HBr < HI < HF) để thấy lực nội phân tử và lực liên phân tử hoàn toàn khác nhau!',
     misconception: 'Hay áp dụng nhầm thứ tự nhiệt độ sôi (HCl < HBr < HI < HF) sang độ bền liên kết cộng hóa trị H–X; đun sôi phá lực liên phân tử, còn E_b phá liên kết nội phân tử.',
   },
   {

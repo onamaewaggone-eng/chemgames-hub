@@ -190,7 +190,7 @@ describe('Gói nâng cấp Hóa học 10 KNTT toàn diện (Chương 1 → Chư�
       expect(it, `Thiếu ${id}`).toBeDefined();
       expect(it.chapterId).toBe('k10_c7');
       expect(JSON.stringify(it)).not.toMatch(LATEX_RE);
-      expect(ALL_DATA.some((x) => x.id === id)).toBe(true);
+      expect(ALL_DATA.some((x) => x.id === id)).toBe(!it.hidden);
     }
 
     const poolMole = DATA_MOLE.find((x) => x.id === 'mole_10_39');

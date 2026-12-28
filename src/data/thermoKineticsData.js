@@ -100,6 +100,7 @@ export const DATA_THERMO_KINETICS = [
   },
   {
     id: 'tk_c5_05',
+    hidden: true,
     gameId: 'thermo_kinetics',
     grade: 10,
     chapterId: 'k10_c5',
@@ -806,6 +807,7 @@ export const DATA_THERMO_KINETICS = [
   },
   {
     id: 'tk_c6_16',
+    hidden: true,
     gameId: 'thermo_kinetics',
     grade: 10,
     chapterId: 'k10_c6',
@@ -1072,6 +1074,7 @@ export const DATA_THERMO_KINETICS = [
   },
   {
     id: 'tk_c5_27',
+    hidden: true,
     gameId: 'thermo_kinetics',
     grade: 10,
     chapterId: 'k10_c5',

@@ -7,8 +7,9 @@ export const METAL_TOPICS = [
   { id: 'g9_activity', grade: 9, label: 'Dãy hoạt động hóa học' },
   { id: 'g9_nonmetal_alloy', grade: 9, label: 'Phi kim (C, Si, Cl₂) & Gang – Thép' },
   // Lớp 10
-  { id: 'g10_n_s', grade: 10, label: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄' },
   { id: 'g10_halogen', grade: 10, label: 'Nhóm Halogen & Nhận biết ion X⁻' },
+  // Lớp 11
+  { id: 'g10_n_s', grade: 11, label: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄' },
   // Lớp 12
   { id: 'g12_general_prep', grade: 12, label: 'Đại cương, Thế E°, Điều chế & Ăn mòn' },
   { id: 'g12_ia_iia', grade: 12, label: 'Kim loại Kiềm (IA) & Kiềm thổ (IIA)' },
@@ -450,7 +451,7 @@ export const DATA_METAL = [
     coreExplanation: 'Hồ tinh bột là thuốc thử nhạy để nhận biết I₂ và ngược lại I₂ dùng nhận biết tinh bột.',
   },
   {
-    id: 'met_10_10', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_10', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 1, mode: 'choice',
     title: 'Tính trơ hóa học của đơn chất Nitrogen (N₂)',
     question: 'Ở điều kiện thường, khí nitrogen (N₂) khá trơ về mặt hóa học. Nguyên nhân chính là do:',
@@ -467,7 +468,7 @@ export const DATA_METAL = [
     coreExplanation: 'Do liên kết ba N≡N rất bền nên N₂ thường chỉ tham gia phản ứng ở nhiệt độ cao, áp suất cao hoặc tia lửa điện.',
   },
   {
-    id: 'met_10_11', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_11', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 2, mode: 'choice',
     title: 'Tính chất của khí Ammonia (NH₃)',
     question: 'Khí ammonia (NH₃) tan rất nhiều trong nước tạo dung dịch có tính chất nào sau đây?',
@@ -484,7 +485,7 @@ export const DATA_METAL = [
     coreExplanation: 'Nguyên tử N trong NH₃ còn cặp electron hóa trị riêng nên NH₃ đóng vai trò là base (nhận proton H⁺) và chất khử.',
   },
   {
-    id: 'met_10_12', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_12', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 2, mode: 'choice',
     title: 'Kim loại thụ động với HNO₃ đặc nguội & H₂SO₄ đặc nguội',
     question: 'Những kim loại nào sau đây bị thụ động hóa (không phản ứng) trong dung dịch HNO₃ đặc nguội và H₂SO₄ đặc nguội?',
@@ -496,7 +497,7 @@ export const DATA_METAL = [
     coreExplanation: 'Al, Fe, Cr thụ động trong HNO₃ đặc nguội và H₂SO₄ đặc nguội nên có thể dùng thùng sắt/nhôm để chuyên chở H₂SO₄ đặc nguội.',
   },
   {
-    id: 'met_10_13', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_13', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 3, mode: 'choice',
     title: 'Phân biệt H₂SO₄ loãng và H₂SO₄ đặc nóng với Cu',
     question: 'Cho mảnh Cu vào hai ống nghiệm chứa dung dịch H₂SO₄ loãng (1) và H₂SO₄ đặc nóng (2). Hiện tượng đúng là:',
@@ -513,7 +514,7 @@ export const DATA_METAL = [
     coreExplanation: 'H₂SO₄ đặc nóng oxi hóa được hầu hết kim loại (trừ Au, Pt) và giải phóng sản phẩm khử chứa S (chủ yếu SO₂), KHÔNG sinh ra H₂.',
   },
   {
-    id: 'met_10_14', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_14', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 3, mode: 'choice',
     title: 'Cách pha loãng H₂SO₄ đặc an toàn trong phòng thí nghiệm',
     question: 'Khi pha loãng dung dịch H₂SO₄ đặc, thao tác đúng chuẩn an toàn hóa chất là:',
@@ -530,7 +531,7 @@ export const DATA_METAL = [
     coreExplanation: 'Nguyên tắc an toàn: luôn rót từ từ acid đặc vào nước theo đũa thủy tinh, tuyệt đối không làm ngược lại.',
   },
   {
-    id: 'met_10_15', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_15', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 3, mode: 'chain',
     title: 'Chuỗi chuyển hóa sản xuất Sulfuric acid (Phương pháp tiếp xúc)',
     question: 'Hoàn thành sơ đồ sản xuất H₂SO₄ trong công nghiệp: FeS₂ → SO₂ → [ ? ] → H₂SO₄·nSO₃ (oleum) → H₂SO₄.',
@@ -543,7 +544,7 @@ export const DATA_METAL = [
     coreExplanation: 'Ba giai đoạn tiếp xúc: đốt quặng pyrite/sulfur tạo SO₂ → oxi hóa thành SO₃ (V₂O₅) → hấp thụ SO₃ tạo oleum rồi pha loãng.',
   },
   {
-    id: 'met_10_16', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_16', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 4, mode: 'chain',
     title: 'Chuỗi chuyển hóa của Nitrogen (tổng hợp NH₃ và HNO₃)',
     question: 'Hoàn thành chuỗi phản ứng: N₂ → NH₃ → [ ? ] → NO₂ → HNO₃.',
@@ -556,7 +557,7 @@ export const DATA_METAL = [
     coreExplanation: 'Chuỗi phản ứng Ostwald sản xuất nitric acid: 4NH₃ + 5O₂ → 4NO + 6H₂O → NO₂ → HNO₃.',
   },
   {
-    id: 'met_10_17', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_17', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 4, mode: 'reagent',
     title: 'Nhận biết ion Sulfate (SO₄²⁻)',
     question: 'Thuốc thử chuẩn dùng để nhận biết sự có mặt của ion sulfate (SO₄²⁻) trong dung dịch H₂SO₄ hoặc muối sulfate là:',
@@ -573,7 +574,7 @@ export const DATA_METAL = [
     coreExplanation: 'Kết tủa BaSO₄ rất bền không tan trong acid mạnh, giúp phân biệt với BaCO₃ hay BaSO₃ (tan và sủi bọt khí trong HCl).',
   },
   {
-    id: 'met_10_18', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_18', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 4, mode: 'reagent',
     title: 'Nhận biết các dung dịch NH₄Cl, (NH₄)₂SO₄, Na₂SO₄, NaCl',
     question: 'Chỉ dùng MỘT thuốc thử duy nhất nào dưới đây để phân biệt 4 dung dịch: NH₄Cl, (NH₄)₂SO₄, Na₂SO₄, NaCl?',
@@ -594,7 +595,7 @@ export const DATA_METAL = [
     coreExplanation: 'Dung dịch Ba(OH)₂ cung cấp đồng thời OH⁻ (nhận biết NH₄⁺ tạo khí NH₃ mùi khai) và Ba²⁺ (nhận biết SO₄²⁻ tạo kết tủa BaSO₄).',
   },
   {
-    id: 'met_10_19', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_19', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 5, mode: 'choice',
     title: 'Phân biệt khí SO₂ và khí CO₂',
     question: 'Để phân biệt hai khí không màu CO₂ và SO₂, có thể dùng thuốc thử nào sau đây?',
@@ -611,7 +612,7 @@ export const DATA_METAL = [
     coreExplanation: 'SO₂ + Br₂ + 2H₂O → 2HBr + H₂SO₄ (mất màu nâu đỏ nước bromine).',
   },
   {
-    id: 'met_10_20', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_20', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 5, mode: 'order',
     title: 'Sắp xếp số oxi hóa của Sulfur theo chiều tăng dần',
     question: 'Sắp xếp các chất chứa sulfur sau theo chiều SỐ OXI HÓA CỦA S TĂNG DẦN:',
@@ -622,7 +623,7 @@ export const DATA_METAL = [
     coreExplanation: 'Vì -2 < 0 < +4 < +6 nên H₂S chỉ có tính khử, S và SO₂ vừa oxi hóa vừa khử, còn H₂SO₄ đặc chỉ có tính oxi hóa.',
   },
   {
-    id: 'met_10_21', gameId: 'metal', grade: 10, chapterId: 'k10_c4',
+    id: 'met_10_21', gameId: 'metal', grade: 11, chapterId: 'k11_c2',
     topicId: 'g10_n_s', topicName: 'Nitrogen, HNO₃ & Sulfur, H₂SO₄', difficulty: 5, mode: 'choice',
     title: 'Hiện tượng nhỏ H₂SO₄ đặc vào đường mía (Saccharose)',
     question: 'Nhỏ vài giọt H₂SO₄ đặc vào cốc đựng đường saccharose (C₁₂H₂₂O₁₁). Hiện tượng hóa học xảy ra là:',

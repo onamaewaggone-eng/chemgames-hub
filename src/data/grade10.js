@@ -163,7 +163,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Enthalpy tạo thành chuẩn đo nhiệt phản ứng tạo 1 mol chất từ các đơn chất bền nhất; do đó với chính đơn chất bền thì không có biến đổi nên ΔfH°₂₉₈ = 0.'
   },
   {
-    id: 'drl_10_13', gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo ΔfH°: Nung đá vôi',
+    id: 'drl_10_13', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo ΔfH°: Nung đá vôi',
     topic: 'Ch. 5: Tính ΔᵣH° theo ΔfH°',
     q: 'Cho ΔfH°₂₉₈ (kJ/mol): CaCO₃(s) = -1207; CaO(s) = -635; CO₂(g) = -393,5. Tính ΔᵣH°₂₉₈ của phản ứng CaCO₃(s) → CaO(s) + CO₂(g):',
     options: ['+178,5 kJ (thu nhiệt)', '-178,5 kJ (tỏa nhiệt)', '+2235,5 kJ (thu nhiệt)', '-2235,5 kJ (tỏa nhiệt)'], ans: 0,
@@ -174,7 +174,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Luôn lấy TỔNG sản phẩm TRỪ chất đầu khi tính theo nhiệt tạo thành ΔfH°. Kết quả dương (+178,5 kJ) chứng tỏ nung đá vôi cần cung cấp nhiệt liên tục.'
   },
   {
-    id: 'drl_10_14', gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo ΔfH°: Đốt cháy CH₄',
+    id: 'drl_10_14', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo ΔfH°: Đốt cháy CH₄',
     topic: 'Ch. 5: Tính ΔᵣH° theo ΔfH°',
     q: 'Cho ΔfH°₂₉₈ (kJ/mol): CH₄(g) = -74,6; CO₂(g) = -393,5; H₂O(l) = -285,8. Tính ΔᵣH°₂₉₈ của phản ứng CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l):',
     options: ['-890,5 kJ', '+890,5 kJ', '-604,7 kJ', '-965,1 kJ'], ans: 0,
@@ -185,7 +185,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Đốt cháy 1 mol khí methane tỏa ra 890,5 kJ nhiệt lượng nên CH₄ là nhiên liệu sạch có năng suất tỏa nhiệt cao.'
   },
   {
-    id: 'drl_10_15', gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo E_b: H₂ + Cl₂ → 2HCl',
+    id: 'drl_10_15', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo E_b: H₂ + Cl₂ → 2HCl',
     topic: 'Ch. 5: Tính ΔᵣH° theo E_b',
     q: 'Cho năng lượng liên kết E_b (kJ/mol): H–H = 436; Cl–Cl = 243; H–Cl = 432. Tính ΔᵣH°₂₉₈ của phản ứng H₂(g) + Cl₂(g) → 2HCl(g):',
     options: ['-185 kJ', '+185 kJ', '+247 kJ', '-247 kJ'], ans: 0,
@@ -196,7 +196,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Ngược chiều với ΔfH°, khi tính theo E_b phải lấy TỔNG năng lượng phá vỡ (chất đầu) TRỪ năng lượng tỏa ra khi hình thành liên kết mới (sản phẩm).'
   },
   {
-    id: 'drl_10_16', gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo E_b: Tổng hợp NH₃',
+    id: 'drl_10_16', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Tính ΔᵣH°₂₉₈ theo E_b: Tổng hợp NH₃',
     topic: 'Ch. 5: Tính ΔᵣH° theo E_b',
     q: 'Cho E_b (kJ/mol): N≡N = 945; H–H = 436; N–H = 391. Tính ΔᵣH°₂₉₈ của phản ứng N₂(g) + 3H₂(g) → 2NH₃(g):',
     options: ['-93 kJ', '+93 kJ', '-1080 kJ', '+990 kJ'], ans: 0,
@@ -366,7 +366,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Liên kết hydrogen liên phân tử đòi hỏi H linh động (đã gắn với F, O, N) hút cặp e tự do của F, O, N phân tử khác; còn HCl, H₂S, CH₄ chỉ tương tác với nhau bằng lực van der Waals.',
   },
   {
-    id: 'drl_10_30', gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 3,
+    id: 'drl_10_30', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 3,
     title: 'Ngoại lệ số oxi hóa: Hydride kim loại (NaH) và OF₂',
     topic: 'Ch. 4: Số oxi hóa ngoại lệ',
     q: 'Số oxi hóa của nguyên tố H trong CaH₂ (calcium hydride) và của nguyên tố O trong OF₂ lần lượt là bao nhiêu?',
@@ -399,7 +399,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Ghi nhớ cặp đối xứng: Chất khử ⟷ bị oxi hóa ⟷ Quá trình oxi hóa; Chất oxi hóa ⟷ bị khử ⟷ Quá trình khử.',
   },
   {
-    id: 'drl_10_32', gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 4,
+    id: 'drl_10_32', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 4,
     title: 'Chiều ngược giữa Tính oxi hóa Halogen (F₂→I₂) và Lực acid HX',
     topic: 'Ch. 7: Bẫy nhóm VIIA (Halogen)',
     q: 'Nhận định nào ĐÚNG khi so sánh dãy đơn chất Halogen (F₂ → I₂) và dung dịch Hydrogen halide (HF → HI)?',
@@ -676,22 +676,22 @@ const RAW_DATA_GRADE_10 = [
   },
   {
     id: 'drl_10_47', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 4,
-    title: 'Chất thuận từ (Cu) vs Chất nghịch từ (Cu⁺)',
+    title: 'Từ tính của nguyên tử Cu và ion Cu⁺ ở trạng thái tự do',
     topic: 'Ch. 1: Cấu hình e & Từ tính',
-    q: 'Cho nguyên tử Cu (Z = 29, cấu hình [Ar] 3d¹⁰ 4s¹) và ion Cu⁺ ([Ar] 3d¹⁰). So sánh tính chất từ tính nào ĐÚNG?',
+    q: 'Xét nguyên tử Cu tự do (Z = 29, cấu hình [Ar] 3d¹⁰ 4s¹) và ion Cu⁺ tự do ([Ar] 3d¹⁰). Nhận định nào về từ tính là ĐÚNG?',
     options: [
-      'Cu có 1 electron độc thân ở 4s¹ nên là chất THUẬN TỪ (bị nam châm hút nhẹ), còn Cu⁺ có mọi electron đều ghép đôi nên là chất NGHỊCH TỪ',
-      'Cả Cu và Cu⁺ đều là chất nghịch từ vì phân lớp 3d đều đã bão hòa đủ 10 electron',
-      'Cu là chất nghịch từ vì chỉ có 1 electron ở lớp ngoài cùng, còn Cu⁺ là chất thuận từ',
-      'Cu⁺ mất 1 electron ở phân lớp 3d nên trở thành chất thuận từ với 1 electron độc thân',
+      'Nguyên tử Cu có 1 electron độc thân nên thuận từ, còn ion Cu⁺ không có electron độc thân nên nghịch từ',
+      'Nguyên tử Cu và ion Cu⁺ đều nghịch từ vì phân lớp 3d của cả hai đều đã có đủ 10 electron',
+      'Nguyên tử Cu nghịch từ vì chỉ có 1 electron ở lớp ngoài cùng, còn ion Cu⁺ thì thuận từ',
+      'Ion Cu⁺ thuận từ vì đã mất 1 electron ở phân lớp 3d nên còn lại 1 electron độc thân',
     ],
     ans: 0,
-    misconception: 'Quên kiểm tra electron độc thân cuối cùng ở 4s¹ của Cu ([Ar] 3d¹⁰ 4s¹), hoặc tách nhầm electron từ 3d trước khi tạo ion Cu⁺!',
+    misconception: 'Quên xét electron ở 4s¹ của Cu, hoặc tách nhầm electron từ 3d khi tạo ion Cu⁺.',
     stepByStepHint: [
-      'Chất còn ít nhất 1 electron độc thân (↑) có từ tính nên là chất thuận từ; mọi AO đều ghép đôi (↑↓) là chất nghịch từ.',
-      'Cu ([Ar] 3d¹⁰ 4s¹) có 1e độc thân ở 4s ⇒ thuận từ; nhường 1e ở 4s tạo Cu⁺ ([Ar] 3d¹⁰, 0e độc thân) ⇒ nghịch từ.',
+      'Nguyên tử hoặc ion có electron độc thân thì thuận từ; mọi electron đều ghép đôi thì nghịch từ.',
+      'Nguyên tử Cu ([Ar] 3d¹⁰ 4s¹) có 1 electron độc thân ở 4s. Khi tạo Cu⁺, electron 4s này tách ra nên không còn electron độc thân.',
     ],
-    coreExplanation: 'Electron độc thân tạo mômen từ riêng khiến chất có tính thuận từ (Cu, Fe, NO); khi mọi electron ghép đôi hoàn toàn (Cu⁺, Zn, Ne), chất mang tính nghịch từ.',
+    coreExplanation: 'Từ tính của nguyên tử, ion tự do phụ thuộc vào số electron độc thân. Lưu ý: kết luận này dùng cho nguyên tử Cu riêng lẻ. Kim loại đồng ở dạng khối là chất nghịch từ, vì các electron 4s đã tham gia liên kết kim loại.',
   },
   {
     id: 'drl_10_48', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 3,
@@ -765,7 +765,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Nguyên tố khối d gồm các nguyên tố mà electron cuối cùng điền vào phân lớp d — vì vậy Cr (3d⁵4s¹) và Cu (3d¹⁰4s¹) đều thuộc khối d (nhóm B), không phải khối s.',
   },
   {
-    id: 'drl_10_52', gameId: 'drill', grade: 10, chapterId: 'k10_c2', difficulty: 3,
+    id: 'drl_10_52', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c2', difficulty: 3,
     title: 'So sánh tính Acid–Base kết hợp chu kì và nhóm (Hydroxide)',
     topic: 'Ch. 2: Quy luật tính Acid – Base',
     q: 'Dãy nào sau đây sắp xếp ĐÚNG đồng thời theo chiều TĂNG DẦN tính acid (hàng 1) và TĂNG DẦN tính base (hàng 2) của các hydroxide cao nhất?',
@@ -841,7 +841,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Mẹo nhận diện nhanh 3 giây: có đơn chất tham gia hoặc tạo thành ⇒ phản ứng oxi hóa – khử (thế luôn đúng); trao đổi giữa các ion/chất điện li ⇒ không đổi số oxi hóa.',
   },
   {
-    id: 'drl_10_68', gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 4,
+    id: 'drl_10_68', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 4,
     title: 'Ngoại lệ số oxi hóa: KO₂, H₂O₂, OF₂, NaH, FeS₂',
     topic: 'Ch. 4: Số oxi hóa ngoại lệ',
     q: 'Theo chuẩn GDPT 2018 (dấu trước, số sau), dãy số oxi hóa nào sau đây ĐÚNG tương ứng của O trong KO₂, O trong OF₂, H trong NaH và S trong FeS₂?',
@@ -938,7 +938,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Phản ứng tự oxi hóa – khử của Cl₂ trong dung dịch kiềm phụ thuộc rõ rệt vào nhiệt độ: nhiệt độ thường cho Cl⁺¹ (NaClO), đun nóng cho Cl⁺⁵ bền hơn (KClO₃).',
   },
   {
-    id: 'drl_10_58', gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 4,
+    id: 'drl_10_58', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 4,
     title: 'Bẫy Halogen đẩy nhau: Vì sao F₂ không đẩy Cl₂ từ NaCl (aq)?',
     topic: 'Ch. 7: Tính oxi hóa Halogen',
     q: 'Quá trình thí nghiệm nào sau đây KHÔNG diễn ra theo đúng dự đoán đẩy halogen thông thường?',
@@ -968,7 +968,7 @@ const RAW_DATA_GRADE_10 = [
       'Từ F₂ đến I₂ nhiệt độ sôi giảm dần vì độ âm điện giảm dần trong nhóm VIIA',
     ],
     ans: 0,
-    misconception: 'Quên phương trình HF + SiO₂ → SiF₄ + 2H₂O nên đựng HF vào chai thủy tinh, hoặc nhớ nhầm nhiệt độ sôi F₂ → I₂ giảm dần (thực tế tăng dần -188 °C → 184,5 °C nhờ lực van der Waals)!',
+    misconception: 'Quên phương trình 4HF + SiO₂ → SiF₄ + 2H₂O nên đựng HF vào chai thủy tinh, hoặc nhớ nhầm nhiệt độ sôi F₂ → I₂ giảm dần (thực tế tăng dần -188 °C → 184,5 °C nhờ lực van der Waals)!',
     stepByStepHint: [
       'HF tác dụng đặc trưng với SiO₂ (thành phần chính thủy tinh): 4HF + SiO₂ → SiF₄↑ + 2H₂O.',
       'AgF tan trong nước; nhiệt độ sôi F₂ < Cl₂ < Br₂ < I₂ tăng theo khối lượng phân tử và số electron.',
@@ -995,7 +995,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Muối NaF và NaCl phản ứng trao đổi với H₂SO₄ đặc tạo HF/HCl; còn NaBr và NaI tham gia phản ứng oxi hóa – khử mạnh với H₂SO₄ đặc tạo Br₂/SO₂ hoặc I₂/H₂S.',
   },
   {
-    id: 'drl_10_72', gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 3,
+    id: 'drl_10_72', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c7', difficulty: 3,
     title: 'Thí nghiệm khóa K: Khí Cl₂ khô vs Cl₂ ẩm & Tách Halogen bằng Hexane',
     topic: 'Ch. 7: Thí nghiệm Halogen thực hành',
     q: 'Khi dẫn luồng khí Cl₂ đi qua ống hình trụ có khóa K ở giữa (bên trái đựng giấy màu ẩm, bên phải đặt bình H₂SO₄ đặc hút ẩm nối với mẩu giấy màu khô), kết quả nào ĐÚNG?',
@@ -1054,14 +1054,14 @@ const RAW_DATA_GRADE_10 = [
   },
   {
     id: 'drl_10_62', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 4,
-    title: 'Xác định số Electron hóa trị (s, p vs họ d & Cr, Cu)',
+    title: 'Xác định số electron hóa trị của Ca, Cr, Mn',
     topic: 'Ch. 1: Electron hóa trị',
-    q: 'Số electron hóa trị của các nguyên tử Ca (Z = 20: [Ar]4s²), Cr (Z = 24: [Ar]3d⁵4s¹), Mn (Z = 25: [Ar]3d⁵4s²) và Cu (Z = 29: [Ar]3d¹⁰4s¹) lần lượt là:',
+    q: 'Số electron hóa trị của các nguyên tử Ca (Z = 20: [Ar]4s²), Cr (Z = 24: [Ar]3d⁵4s¹) và Mn (Z = 25: [Ar]3d⁵4s²) lần lượt là:',
     options: [
-      'Ca: 2e; Cr: 6e; Mn: 7e; Cu: 11e (hoặc 1e lớp 4s khi 3d¹⁰ đã bão hòa; riêng Cr, Mn dùng cả 3d + 4s chưa bão hòa)',
-      'Đều bằng số electron lớp ngoài cùng 4s: Ca (2e), Cr (1e), Mn (2e), Cu (1e)',
-      'Ca: 2e; Cr: 5e; Mn: 5e; Cu: 10e',
-      'Ca: 4e; Cr: 6e; Mn: 7e; Cu: 9e',
+      'Ca: 2; Cr: 6; Mn: 7',
+      'Ca: 2; Cr: 1; Mn: 2',
+      'Ca: 2; Cr: 5; Mn: 5',
+      'Ca: 4; Cr: 6; Mn: 7',
     ],
     ans: 0,
     misconception: 'Áp dụng quy tắc "electron hóa trị = e lớp ngoài cùng" (chỉ đúng với nguyên tố họ s, p) cho nguyên tố chuyển tiếp họ d như Cr (chỉ tính 1e) hay Mn (chỉ tính 2e)!',
@@ -1149,7 +1149,7 @@ const RAW_DATA_GRADE_10 = [
     coreExplanation: 'Quy luật biến thiên tuần hoàn tính acid chỉ áp dụng chặt chẽ cho oxide cao nhất và hydroxide ứng với hóa trị cao nhất (N⁺⁵: HNO₃; S⁺⁶: H₂SO₄; Cl⁺⁷: HClO₄).',
   },
   {
-    id: 'drl_10_67', gameId: 'drill', grade: 10, chapterId: 'k10_c2', difficulty: 4,
+    id: 'drl_10_67', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c2', difficulty: 4,
     title: 'Ngoại lệ ngược chiều: Hydrohalic acid (HF→HI) vs Acid có oxygen',
     topic: 'Ch. 2: Quy luật tính Acid & Ngoại lệ VIIA',
     q: 'Trong nhóm VIIA từ trên xuống dưới (F → Cl → Br → I), so sánh chiều biến thiên tính acid của 2 dãy sau đây thế nào mới ĐÚNG?',

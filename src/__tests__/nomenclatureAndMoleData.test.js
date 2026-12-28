@@ -125,6 +125,6 @@ describe('Part B: DATA_MOLE & hub integration', () => {
     expect(moleMeta.levelTag).toBe('KHTN 8 – Hóa 12');
 
     const moleItemsInAll = ALL_DATA.filter((x) => x.gameId === 'mole');
-    expect(moleItemsInAll.length).toBe(DATA_MOLE.length);
+    expect(moleItemsInAll.length).toBe(DATA_MOLE.filter((x) => !x.hidden).length);
   });
 });

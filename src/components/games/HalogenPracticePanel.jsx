@@ -9,6 +9,7 @@ import {
   AlertTriangle,
 } from '../Icons';
 import { DATA_HALOGEN_PRACTICE, HALOGEN_PRACTICE_MODES } from '../../data/halogenPracticeData';
+import { filterVisibleItems } from '../../data';
 import { DIFFICULTY_BUCKETS } from '../CurriculumFilterBar';
 import { SearchableQuestionSelect } from '../SharedUI';
 import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
@@ -44,13 +45,15 @@ export default function HalogenPracticePanel({
   const [showAnswer, setShowAnswer] = useState(false);
   const [solvedIds, setSolvedIds] = useState(() => new Set());
 
+  const visiblePracticeItems = useMemo(() => filterVisibleItems(DATA_HALOGEN_PRACTICE), []);
+
   const modeCounts = useMemo(() => {
-    const counts = { all: DATA_HALOGEN_PRACTICE.length };
-    for (const q of DATA_HALOGEN_PRACTICE) {
+    const counts = { all: visiblePracticeItems.length };
+    for (const q of visiblePracticeItems) {
       counts[q.mode] = (counts[q.mode] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [visiblePracticeItems]);
 
   const visibleModes = useMemo(
     () => HALOGEN_PRACTICE_MODES.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0),
@@ -58,8 +61,8 @@ export default function HalogenPracticePanel({
   );
 
   const modeList = useMemo(
-    () => (modeFilter === 'all' ? DATA_HALOGEN_PRACTICE : DATA_HALOGEN_PRACTICE.filter((q) => q.mode === modeFilter)),
-    [modeFilter],
+    () => (modeFilter === 'all' ? visiblePracticeItems : visiblePracticeItems.filter((q) => q.mode === modeFilter)),
+    [modeFilter, visiblePracticeItems],
   );
 
   const diffCounts = useMemo(() => {
@@ -196,7 +199,7 @@ export default function HalogenPracticePanel({
             ))}
           </div>
           <span className="text-xs font-bold text-emerald-700">
-            Đã hoàn thành: {solvedIds.size}/{DATA_HALOGEN_PRACTICE.length} câu
+            Đã hoàn thành: {solvedIds.size}/{visiblePracticeItems.length} câu
           </span>
         </div>
 

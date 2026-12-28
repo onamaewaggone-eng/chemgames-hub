@@ -39,10 +39,10 @@ describe('Part 2: DATA_METAL integrity & curriculum coverage (Grades 9, 10, 12)'
     const ids = DATA_METAL.map((x) => x.id);
     expect(new Set(ids).size).toBe(DATA_METAL.length);
 
-    for (const grade of [9, 10, 12]) {
-      const ofGrade = DATA_METAL.filter((x) => x.grade === grade);
-      expect(ofGrade.length, `Grade ${grade} should have >= 20 items`).toBeGreaterThanOrEqual(20);
-    }
+    expect(DATA_METAL.filter((x) => x.grade === 9).length).toBeGreaterThanOrEqual(20);
+    expect(DATA_METAL.filter((x) => x.grade === 10).length).toBe(9);
+    expect(DATA_METAL.filter((x) => x.grade === 11).length).toBe(12);
+    expect(DATA_METAL.filter((x) => x.grade === 12).length).toBeGreaterThanOrEqual(20);
   });
 
   it('validates schema, Unicode-only text, modes, chapters, and answers', () => {
@@ -50,7 +50,7 @@ describe('Part 2: DATA_METAL integrity & curriculum coverage (Grades 9, 10, 12)'
 
     for (const item of DATA_METAL) {
       expect(item.gameId).toBe('metal');
-      expect([9, 10, 12]).toContain(item.grade);
+      expect([9, 10, 11, 12]).toContain(item.grade);
       expect(validTopics.has(item.topicId)).toBe(true);
       expect(['choice', 'order', 'chain', 'reagent']).toContain(item.mode);
       expect(Number.isInteger(item.difficulty)).toBe(true);

@@ -145,7 +145,7 @@ export const DATA_HALOGEN_PRACTICE = [
         id: 'd',
         text: 'Độ dài liên kết H–X tăng dần và năng lượng liên kết E(H–X) giảm dần từ HF đến HI làm khả năng phân li ra H⁺ tăng dần.',
         isTrue: true,
-        explain: 'Đúng. Liên kết H–I dài và kém bền nhất (295 kJ/mol) nên dễ tách H⁺ nhất.',
+        explain: 'Đúng. Liên kết H–I dài và kém bền nhất (297 kJ/mol) nên dễ tách H⁺ nhất.',
       },
     ],
     stepByStepHint: [
@@ -430,7 +430,7 @@ export const DATA_HALOGEN_PRACTICE = [
     ans: 0,
     stepByStepHint: [
       'Tính oxi hóa giảm dần F₂ > Cl₂ > Br₂ > I₂ nên mức độ phản ứng với H₂ giảm dần rất rõ rệt.',
-      'Chỉ có phản ứng H₂ + I₂ ⇌ 2HI là phản ứng thuận nghịch, thu nhiệt nhẹ.',
+      'Chỉ có phản ứng H₂ + I₂ ⇌ 2HI là phản ứng thuận nghịch, cần đun nóng và có xúc tác.',
     ],
     coreExplanation: 'Mức độ mãnh liệt khi tác dụng với H₂ giảm dần từ F₂ (nổ trong bóng tối) → Cl₂ (chiếu sáng/đốt) → Br₂ (200–400 °C) → I₂ (thuận nghịch, xúc tác Pt), phản ánh tính oxi hóa giảm dần.',
     misconception: 'Nhầm phản ứng H₂ + Br₂ hay H₂ + Cl₂ cũng là phản ứng thuận nghịch như H₂ + I₂ ⇌ 2HI.',
@@ -586,6 +586,7 @@ export const DATA_HALOGEN_PRACTICE = [
   },
   {
     id: 'hal_ch7_27',
+    hidden: true,
     mode: 'choice',
     difficulty: 1,
     tag: 'HX · Chiều tăng tính acid',
@@ -602,7 +603,7 @@ export const DATA_HALOGEN_PRACTICE = [
       'Từ F → I, bán kính nguyên tử tăng nhanh làm độ dài liên kết H–X tăng và năng lượng liên kết Eb(H–X) giảm mạnh.',
       'Liên kết H–X càng kém bền càng dễ phân li ra ion H⁺ ⇒ tính acid tăng từ HF (acid yếu) đến HI (acid mạnh nhất).',
     ],
-    coreExplanation: 'Do năng lượng liên kết giảm dần (H–F 565 > H–Cl 427 > H–Br 363 > H–I 295 kJ/mol), tính acid tăng dần: HF < HCl < HBr < HI.',
+    coreExplanation: 'Do năng lượng liên kết giảm dần (H–F 565 > H–Cl 432 > H–Br 366 > H–I 297 kJ/mol), tính acid tăng dần: HF < HCl < HBr < HI.',
     misconception: 'Nhìn độ âm điện χ(F) lớn nhất rồi kết luận nhầm HF là acid mạnh nhất.',
   },
   {
@@ -1037,7 +1038,7 @@ export const DATA_HALOGEN_PRACTICE = [
       },
       {
         id: 'd',
-        text: 'Muối KClO₃ có tính oxi hóa mạnh, được ứng dụng trong sản xuất thuốc nổ đen, đầu que diêm và pháo hoa.',
+        text: 'Muối KClO₃ có tính oxi hóa mạnh, được ứng dụng trong sản xuất đầu que diêm và pháo hoa.',
         isTrue: true,
         explain: 'Đúng. KClO₃ giàu oxygen và giải phóng O₂ mạnh khi đun nóng hoặc ma sát.',
       },

@@ -1438,6 +1438,7 @@ export const DATA_INTERMOLECULAR = [
   },
   {
     id: 'inter_choice_ch3_2',
+    hidden: true,
     gameId: 'intermolecular',
     mode: 'choice',
     grade: 10,
@@ -1462,6 +1463,7 @@ export const DATA_INTERMOLECULAR = [
   },
   {
     id: 'inter_choice_ch3_3',
+    hidden: true,
     gameId: 'intermolecular',
     mode: 'choice',
     grade: 10,
@@ -1486,6 +1488,7 @@ export const DATA_INTERMOLECULAR = [
   },
   {
     id: 'inter_sa_ch3_4',
+    hidden: true,
     gameId: 'intermolecular',
     mode: 'short_answer',
     grade: 10,

@@ -65,7 +65,11 @@ export {
 } from './hybridizationData';
 export { GAMES, GRADE_FILTERS, ELEMENT_META, CHARGE_CHIPS } from './constants';
 
-export const ALL_DATA = [
+export function filterVisibleItems(items = []) {
+  return Array.isArray(items) ? items.filter((item) => !item?.hidden) : [];
+}
+
+export const ALL_DATA = filterVisibleItems([
   ...DATA_GRADE_8.filter(item => item.gameId !== 'nomenclature'),
   ...DATA_GRADE_9.filter(item => item.gameId !== 'nomenclature'),
   ...DATA_GRADE_10.filter(item => item.gameId !== 'nomenclature'),
@@ -77,4 +81,4 @@ export const ALL_DATA = [
   ...DATA_PERIODIC_TREND,
   ...DATA_INTERMOLECULAR,
   ...DATA_THERMO_KINETICS,
-];
+]);

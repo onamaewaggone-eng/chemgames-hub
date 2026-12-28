@@ -8,6 +8,7 @@ import HalogenTheoryFourStep from './HalogenTheoryFourStep';
 import { HalogenStepsPanel, HalogenTrapsPanel } from './HalogenGuidedAndTrapsPanel';
 import HalogenPracticePanel from './HalogenPracticePanel';
 import { DATA_HALOGEN_PRACTICE } from '../../data/halogenPracticeData';
+import { filterVisibleItems } from '../../data';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
@@ -990,7 +991,7 @@ export default function LabGame({
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
-            <Zap className="w-3.5 h-3.5" /> 4. Bài tập Ch. 7 ({DATA_HALOGEN_PRACTICE.length})
+            <Zap className="w-3.5 h-3.5" /> 4. Bài tập Ch. 7 ({filterVisibleItems(DATA_HALOGEN_PRACTICE).length})
           </button>
           <button
             type="button"
@@ -1034,7 +1035,7 @@ export default function LabGame({
             sectionTab === 'halogen_ch7'
               ? 'Mô phỏng & Bẫy Nhóm Halogen (3 Trạm)'
               : sectionTab === 'halogen_practice'
-                ? `Bài tập Chương 7: Nhóm Halogen (${DATA_HALOGEN_PRACTICE.length} câu)`
+                ? `Bài tập Chương 7: Nhóm Halogen (${filterVisibleItems(DATA_HALOGEN_PRACTICE).length} câu)`
                 : filteredItems.length
                   ? `Thí nghiệm #${safeIdx + 1} / ${filteredItems.length}`
                   : '0 thí nghiệm'

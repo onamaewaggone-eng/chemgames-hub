@@ -45,8 +45,10 @@ describe('PHẦN 1: Game 15 — IntermolecularGame & DATA_INTERMOLECULAR', () =>
     expect(tfs.length).toBeGreaterThanOrEqual(6);
     expect(shorts.length).toBeGreaterThanOrEqual(8);
 
-    // Đủ 4 dạng xuất hiện trong ALL_DATA
-    expect(ALL_DATA.filter((x) => x.gameId === 'intermolecular').length).toBe(DATA_INTERMOLECULAR.length);
+    // Đủ 4 dạng xuất hiện trong ALL_DATA (lọc các câu hidden: true)
+    expect(ALL_DATA.filter((x) => x.gameId === 'intermolecular').length).toBe(
+      DATA_INTERMOLECULAR.filter((x) => !x.hidden).length,
+    );
 
     for (const stItem of tfs) {
       expect(stItem.statements).toHaveLength(4);

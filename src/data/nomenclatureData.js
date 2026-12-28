@@ -218,7 +218,7 @@ export const DATA_NOMENCLATURE = [
   {
     id: 'nom_8_ac7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 3,
     title: 'H₂S (Hydrosulfuric acid)', formula: 'H₂S (dung dịch)', renderType: 'formula',
-    answer: 'hydrosulfuric acid', altAnswers: ['hydrogen sulfide'],
+    answer: 'hydrosulfuric acid', altAnswers: [],
     chips: ['hydro', 'sulfur', 'ic ', 'ous ', 'acid'],
     stepByStepHint: ['Dung dịch acid không có oxygen của S: hydro + sulfur + ic + acid → hydrosulfuric acid.'],
     coreExplanation: 'Dung dịch H₂S có tính acid rất yếu (mùi trứng thối); khi ở thể khí gọi là hydrogen sulfide.'
@@ -618,7 +618,7 @@ export const DATA_NOMENCLATURE = [
   {
     id: 'nom_10_h1', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 1,
     title: 'HF (Hydrogen fluoride)', formula: 'HF (khí)', renderType: 'formula',
-    answer: 'hydrogen fluoride', altAnswers: ['hydrofluoric acid'],
+    answer: 'hydrogen fluoride', altAnswers: [],
     chips: ['hydrogen ', 'fluor', 'chlor', 'ide', 'ate'],
     stepByStepHint: ['Hợp chất khí HX gọi là: hydrogen + tên gốc halide (-ide).', 'F → hydrogen fluoride.'],
     coreExplanation: 'Hydrogen fluoride tạo liên kết hydrogen liên phân tử rất mạnh nên có t°s (+19,5 °C) cao bất thường.'
@@ -626,7 +626,7 @@ export const DATA_NOMENCLATURE = [
   {
     id: 'nom_10_h2', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
     title: 'HBr (Hydrogen bromide)', formula: 'HBr (khí)', renderType: 'formula',
-    answer: 'hydrogen bromide', altAnswers: ['hydrobromic acid'],
+    answer: 'hydrogen bromide', altAnswers: [],
     chips: ['hydrogen ', 'brom', 'iod', 'ide', 'ate'],
     stepByStepHint: ['Khí HBr gọi là hydrogen bromide (dung dịch gọi là hydrobromic acid).'],
     coreExplanation: 'Trong dãy HF → HCl → HBr → HI, độ bền liên kết giảm dần nên tính acid và tính khử tăng dần.'
@@ -650,7 +650,7 @@ export const DATA_NOMENCLATURE = [
   {
     id: 'nom_10_h5', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 1,
     title: 'HCl (Hydrogen chloride)', formula: 'HCl (khí)', renderType: 'formula',
-    answer: 'hydrogen chloride', altAnswers: ['hydrochloric acid'],
+    answer: 'hydrogen chloride', altAnswers: [],
     chips: ['hydrogen ', 'chlor', 'ide', 'ate', 'hydro'],
     stepByStepHint: ['Ở thể khí, HCl gọi là hydrogen chloride (khi tan vào nước mới là hydrochloric acid).'],
     coreExplanation: 'Khí hydrogen chloride tan rất nhiều trong nước tạo dung dịch acid HCl.'
@@ -658,7 +658,7 @@ export const DATA_NOMENCLATURE = [
   {
     id: 'nom_10_h6', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
     title: 'HI (Hydrogen iodide)', formula: 'HI (khí)', renderType: 'formula',
-    answer: 'hydrogen iodide', altAnswers: ['hydroiodic acid'],
+    answer: 'hydrogen iodide', altAnswers: [],
     chips: ['hydrogen ', 'iod', 'brom', 'ide', 'ate'],
     stepByStepHint: ['Khí HI gọi là hydrogen iodide.'],
     coreExplanation: 'HI có tính khử mạnh nhất trong dãy hydrogen halide, khử được H₂SO₄ đặc tạo H₂S.'

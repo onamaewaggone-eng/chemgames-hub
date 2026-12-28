@@ -773,7 +773,7 @@ export const DATA_LEWIS = [
       'Tổng e hóa trị = 1 + 7 = 8e.',
       'Nối đơn H–I (2e) và đặt đủ 3 cặp e tự do (6e) quanh nguyên tử I.',
     ],
-    explanation: 'Bán kính nguyên tử I lớn làm liên kết H–I dài và kém bền nhiệt nhất trong dãy HX (E_b = 295 kJ/mol).',
+    explanation: 'Bán kính nguyên tử I lớn làm liên kết H–I dài và kém bền nhiệt nhất trong dãy HX (E_b = 297 kJ/mol).',
   }),
   makeStarSingleItem({
     id: 'lew_10_h2o',

@@ -2872,7 +2872,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
     levelTag: 'medium',
     redoxCategory: 'basic_sub',
     isRedox: true,
-    title: 'H₂S + SO₂ → S + H₂O (Phản ứng đồng hóa tạo lưu huỳnh)',
+    title: 'H₂S + SO₂ → S + H₂O (Phản ứng tạo sulfur)',
     reactants: [
       { f: 'H₂S', a: { H: 2, S: 1 } },
       { f: 'SO₂', a: { S: 1, O: 2 } },
@@ -2912,7 +2912,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'S⁻² → S⁰ + 2e (nhân 2); S⁺⁴ + 4e → S⁰ (nhân 1) ⇒ đặt 2 H₂S và 1 SO₂.',
       'Cộng tổng S bên trái = 2 + 1 = 3 ⇒ đặt 3 S và 2 H₂O.',
     ],
-    coreExplanation: 'Hai hợp chất chứa S ở hai mức số oxi hóa trái dấu (−2 và +4) gặp nhau tạo đơn chất lưu huỳnh vàng (0) và nước.',
+    coreExplanation: 'Hai hợp chất chứa S ở hai mức số oxi hóa trái dấu (−2 và +4) gặp nhau tạo đơn chất sulfur vàng (0) và nước.',
     misconception: 'Quên cộng tổng S từ cả H₂S và SO₂ nên đặt nhầm hệ số 2 thay vì 3 trước S.',
   },
   {
