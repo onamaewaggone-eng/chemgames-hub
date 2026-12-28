@@ -79,7 +79,7 @@ function Step1HeatExchangeSvg() {
       role="img"
       aria-label="Minh họa phản ứng tỏa nhiệt làm nóng xung quanh và thu nhiệt làm mát xung quanh"
       data-testid="ch5-step1-svg"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <defs>
         <marker id={`${uid}-red`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">

@@ -64,7 +64,7 @@ export function HinhDongViSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dong-
       role="img"
       aria-label="Ba đồng vị của hydrogen có cùng 1 proton, khác số neutron"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {isotopes.map((iso) => (
         <g key={iso.label}>
@@ -135,7 +135,7 @@ export function HinhHundSvg({ className = SVG_BASE_CLASS, testId = 'hinh-hund-sv
       role="img"
       aria-label="Cách điền electron đúng và sai theo quy tắc Hund và nguyên lí Pauli"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ChemSvgLabel x={170} y={20} size={14} weight={600}>
         Quy tắc Hund, phân lớp 2p³
@@ -190,7 +190,7 @@ export function HinhMucSvg({
       role="img"
       aria-label="Thứ tự mức năng lượng 1s 2s 2p 3s 3p 4s 3d 4p"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {levels.map(([name, count, npl], i) => {
         const y = 246 - i * 31;
@@ -273,7 +273,7 @@ export function HinhBanKinhSvg({ className = SVG_BASE_CLASS, testId = 'hinh-ban-
       role="img"
       aria-label="Bán kính nguyên tử giảm trong chu kì, tăng trong nhóm"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {rows.map((row, j) =>
         row.map((el, i) => {
@@ -325,7 +325,7 @@ export function HinhBanKinhIonSvg({ className = SVG_BASE_CLASS, testId = 'hinh-b
       role="img"
       aria-label="Bán kính ion cùng 10 electron giảm từ N3- đến Al3+, đơn vị pm"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {items.map((it) => (
         <g key={it.label}>
@@ -363,7 +363,7 @@ export function HinhAcidBaseSvg({ className = SVG_BASE_CLASS, testId = 'hinh-aci
       role="img"
       aria-label="Hydroxide chu kì 3 chuyển dần từ base mạnh sang acid rất mạnh"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {bars.map(([formula, desc, fill, darkBg], idx) => {
         const y = 6 + idx * 29;
@@ -401,7 +401,7 @@ export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId
       role="img"
       aria-label={isAfter ? 'Ion Na+ nhỏ hơn ion Cl-' : 'Na nhường 1 electron vào vị trí trống ở lớp ngoài của Cl'}
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {isAfter ? (
         <g>
@@ -478,7 +478,7 @@ export function HinhGopChungSvg({ isAfter = true, className = SVG_BASE_CLASS, te
       role="img"
       aria-label={isAfter ? 'H và Cl góp chung một cặp electron' : 'H và Cl đứng riêng trước khi góp chung electron'}
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {isAfter ? (
         <g>
@@ -542,7 +542,7 @@ export function HinhChoNhanSvg({ isAfter = false, className = SVG_BASE_CLASS, te
       role="img"
       aria-label={isAfter ? 'Ion NH4+ sau khi N đưa cặp electron dùng chung cho H+' : 'N trong NH3 cho cặp electron vào orbital trống của H+'}
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {!isAfter ? (
         <g>
@@ -630,7 +630,7 @@ export function HinhGionSvg({ className = SVG_BASE_CLASS, testId = 'hinh-gion-sv
       role="img"
       aria-label="Tinh thể ion giòn vì khi trượt các ion cùng dấu đẩy nhau"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {renderGrid(24, 0)}
       {renderGrid(192, 32)}
@@ -708,7 +708,7 @@ export function XenPhuSvg({ kind = 'ss', className = 'w-full h-auto block select
       role="img"
       aria-label={`Xen phủ ${cfg.title}`}
       data-testid={testId || `xen-phu-svg-${kind}`}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <defs>
         <radialGradient id={`${id}a`} cx="0.5" cy="0.5" r="0.55">
@@ -761,7 +761,7 @@ export function HinhNuocSvg({ className = SVG_BASE_CLASS, testId = 'hinh-nuoc-sv
       role="img"
       aria-label="Hai phân tử nước nối nhau bằng liên kết hydrogen với góc H-O-H 104,5 độ"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <WaterMolecule2D x={84} y={96} rotateDeg={52.25} />
       <WaterMolecule2D x={256} y={96} rotateDeg={54} />
@@ -818,7 +818,7 @@ function VdwAtomWithElectrons({ x, y, R, shifted, gradId }) {
         fontSize={18}
         fontWeight={800}
         fill="#FFFFFF"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         +
       </text>
@@ -871,7 +871,7 @@ export function HinhVdwSvg({ step = 0, className = SVG_BASE_CLASS, testId = 'hin
       aria-label={`Lực van der Waals, bước ${k + 1}`}
       data-testid={testId}
       data-vdw-step={k}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {k === 2 && (
         <g>
@@ -895,7 +895,7 @@ export function HinhVdwSvg({ step = 0, className = SVG_BASE_CLASS, testId = 'hin
               fontSize={14}
               fontWeight={500}
               fill={CHEM_INK.phu}
-              fontFamily="Inter, system-ui, sans-serif"
+              fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
             >
               Chưa lệch
             </text>
@@ -914,7 +914,7 @@ export function HinhVdwSvg({ step = 0, className = SVG_BASE_CLASS, testId = 'hin
         fontSize={16}
         fontWeight={700}
         fill={CHEM_INK.navy}
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {titles[k]}
       </text>
@@ -925,7 +925,7 @@ export function HinhVdwSvg({ step = 0, className = SVG_BASE_CLASS, testId = 'hin
         fontSize={14}
         fontWeight={500}
         fill={CHEM_INK.phu}
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {subtitles[k]}
       </text>
@@ -946,7 +946,7 @@ export function HinhHaiLucSvg({ className = SVG_BASE_CLASS, testId = 'hinh-hai-l
       role="img"
       aria-label="Hai phân tử ethanol: liên kết hydrogen nét đỏ đậm giữa H và O, lực van der Waals nét xanh mảnh giữa hai gốc C2H5"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <HBondLine x1={207} y1={106} x2={206} y2={146} />
       <VdwLine x1={50} y1={82} x2={50} y2={134} />
@@ -984,7 +984,7 @@ export function HinhLuongCucSvg({ className = SVG_BASE_CLASS, testId = 'hinh-luo
       role="img"
       aria-label="Hai phân tử HCl hút nhau giữa đầu âm và đầu dương"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {pairs.map(([a, b], i) => (
         <g key={i}>
@@ -1049,7 +1049,7 @@ export function HinhHeXeSvg({ className = SVG_BASE_CLASS, testId = 'hinh-he-xe-s
       role="img"
       aria-label="He có 2 electron, sôi ở -269 độ C. Xe có 54 electron, sôi ở -108 độ C"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {renderAtom(82, 40, hePts, 4.5)}
       {renderAtom(250, 62, xePts, 2.9)}
@@ -1120,7 +1120,7 @@ export function HinhPentaneSvg({
       role="img"
       aria-label="Pentane tiếp xúc nhiều nên sôi cao hơn neopentane"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ElectronCloudEllipse cx={78} cy={44} rx={72} ry={25} />
       <ElectronCloudEllipse cx={78} cy={92} rx={72} ry={25} colors={orangeCloud} />
@@ -1161,100 +1161,117 @@ export function HinhSoiSvg({
     ['HI', -35.8],
   ],
   highlightIndex = 0,
+  highlightIndices = null,
   caption = 'HF cao nhất vì có liên kết hydrogen',
+  barTestIdPrefix = null,
+  selectedFormula = null,
+  onSelectFormula = null,
   className = SVG_BASE_CLASS,
   testId = 'hinh-soi-svg',
 }) {
-  const yOf = (v) => 58 - v * 1.35;
+  const maxPos = Math.max(20, ...data.map(([, v]) => (v > 0 ? v : 0)));
+  const maxNeg = Math.max(20, ...data.map(([, v]) => (v < 0 ? Math.abs(v) : 0)));
+  const isDefaultHx = data.length === 4 && maxPos <= 25 && maxNeg <= 95;
+  const zeroY = isDefaultHx ? 58 : Math.round(32 + (maxPos / (maxPos + maxNeg)) * 136);
+  const scale = isDefaultHx ? 1.35 : 136 / (maxPos + maxNeg);
+  const yOf = (v) => zeroY - v * scale;
+  const count = data.length;
+  const startX = count <= 4 ? 108 : 80;
+  const stepX = count <= 4 ? 62 : Math.floor(244 / Math.max(1, count - 1));
+  const barW = count <= 4 ? 40 : Math.min(34, Math.max(22, stepX - 10));
+  const hiSet = Array.isArray(highlightIndices) ? new Set(highlightIndices) : new Set([highlightIndex]);
+
   return (
     <svg
       viewBox="0 0 340 234"
       className={className}
       role="img"
-      aria-label="Biểu đồ nhiệt độ sôi dãy HX theo cùng một thang đo quanh mốc 0 độ C"
+      aria-label="Biểu đồ nhiệt độ sôi theo cùng một thang đo quanh mốc 0 độ C"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
-      <path d="M20 58H330" stroke={CHEM_INK.navy} strokeWidth="1.6" />
-      <ChemSvgLabel x={20} y={50} anchor="start" size={14} weight={500} fill={CHEM_INK.phu}>
+      <path d={`M20 ${zeroY}H330`} stroke={CHEM_INK.navy} strokeWidth="1.6" />
+      <ChemSvgLabel x={20} y={zeroY - 8} anchor="start" size={14} weight={500} fill={CHEM_INK.phu}>
         0 °C
       </ChemSvgLabel>
       {data.map(([name, val], i) => {
-        const x = 108 + i * 62;
-        const top = Math.min(yOf(val), 58);
-        const h = Math.abs(val) * 1.35;
-        const isHi = i === highlightIndex;
-        const formatted = `${val > 0 ? '+' : '−'}${String(Math.abs(val)).replace('.', ',')}`;
+        const x = startX + i * stepX;
+        const top = Math.min(yOf(val), zeroY);
+        const h = Math.max(5, Math.abs(val) * scale);
+        const isHi = hiSet.has(i);
+        const barFill = isHi ? CHEM_INK.cam : '#8FA3BD';
+        const isSel = selectedFormula && selectedFormula === name;
+        const formatted = `${val > 0 ? '+' : val < 0 ? '−' : ''}${String(Math.abs(val)).replace('.', ',')}`;
         return (
-          <g key={name}>
-            <rect x={x - 20} y={top} width={40} height={h} rx={4} fill={isHi ? CHEM_INK.cam : '#8FA3BD'} />
-            <ChemSvgLabel x={x} y={val > 0 ? top - 8 : top + h + 18} size={14} weight={600}>
+          <g
+            key={name}
+            data-testid={barTestIdPrefix ? `${barTestIdPrefix}-${name}` : undefined}
+            data-bar-fill={barFill}
+            onClick={onSelectFormula ? () => onSelectFormula(name) : undefined}
+            className={onSelectFormula ? 'cursor-pointer' : undefined}
+          >
+            <rect
+              x={x - barW / 2}
+              y={top}
+              width={barW}
+              height={h}
+              rx={4}
+              fill={barFill}
+              stroke={isSel ? CHEM_INK.navy : 'none'}
+              strokeWidth={isSel ? 2.2 : 0}
+            />
+            <ChemSvgLabel x={x} y={val >= 0 ? top - 8 : top + h + 18} size={count > 4 ? 13 : 14} weight={600}>
               {formatted}
             </ChemSvgLabel>
-            <ChemSvgLabel x={x} y={val > 0 ? 78 : 50} size={14} weight={700}>
+            <ChemSvgLabel x={x} y={val >= 0 ? zeroY + 20 : zeroY - 8} size={count > 4 ? 13 : 14} weight={700}>
               {name}
             </ChemSvgLabel>
           </g>
         );
       })}
-      <ChemSvgLabel x={20} y={226} anchor="start" size={14} weight={600} fill={CHEM_INK.cam}>
-        {caption}
-      </ChemSvgLabel>
+      {caption ? (
+        <ChemSvgLabel x={20} y={226} anchor="start" size={14} weight={600} fill={CHEM_INK.cam}>
+          {caption}
+        </ChemSvgLabel>
+      ) : null}
     </svg>
   );
 }
 
 /* ==================== CHƯƠNG 4: OXI HÓA - KHỬ ==================== */
 
+// 8. Zn + CuSO₄ chuẩn hinh-mau-3.js (hinhZnCuSO4): chữ "2e" nằm ngoài thanh kẽm, không đè mép
 export function HinhZnCuSvg({ className = SVG_BASE_CLASS, testId = 'hinh-zn-cu-svg' }) {
   return (
     <svg
-      viewBox="0 0 340 222"
+      viewBox="0 0 340 268"
       className={className}
       role="img"
-      aria-label="Zn nhường 2 electron cho Cu2+ trong dung dịch CuSO4"
+      aria-label="Zn nhường 2 electron cho ion Cu2+, tạo Zn2+ và Cu"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
-      <path
-        d="M40 40V176Q40 192 56 192H284Q300 192 300 176V40"
-        fill="none"
-        stroke={CHEM_INK.kinh}
-        strokeWidth="3"
-      />
-      <path d="M42 66H298V176Q298 190 284 190H56Q42 190 42 176Z" fill="#BFE0F5" />
-      <rect x="66" y="16" width="62" height="150" rx="5" fill="#A9B8C4" stroke="#5F7280" strokeWidth="1.6" />
-      <path d="M128 84Q138 92 130 104Q140 114 131 124Q139 136 128 146V84z" fill="#C96F3B" />
-
-      <ChemSvgLabel x={97} y={40} size={16} weight={700}>
-        Zn
+      <path d="M36 74H304V214Q304 226 292 226H48Q36 226 36 214Z" fill="#CFE6F7" />
+      <path d="M34 46V214Q34 228 48 228H292Q306 228 306 214V46" fill="none" stroke={CHEM_INK.kinh} strokeWidth="3" />
+      <rect x="70" y="24" width="62" height="182" rx="6" fill="#A9B6C2" stroke={CHEM_INK.kinh} strokeWidth="2" />
+      {[150, 164, 178, 192].map((y) => (
+        <circle key={y} cx="134" cy={y} r="7" fill={ATOM_PALETTE.Cu.c} stroke={ATOM_PALETTE.Cu.dk} />
+      ))}
+      <ChemSvgLabel x={101} y={48} size={14.5} weight={700}>
+        Kẽm
       </ChemSvgLabel>
-      <AtomBall x={97} y={96} r={17} element="Zn" label="" />
-      <ChemSvgLabel x={97} y={101} size={14} weight={700}>
-        Zn
+      <AtomBall x={101} y={108} r={20} element="Zn" label="Zn" />
+      <ChemArrow x1={136} y1={108} x2={206} y2={108} color={CHEM_INK.cam} />
+      <ChemSvgLabel x={171} y={98} size={16} weight={700} fill={CHEM_INK.cam}>
+        2e
       </ChemSvgLabel>
-      <AtomBall x={184} y={96} r={21} element="Cu" label="" />
-      <ChemSvgLabel x={184} y={101} size={14} weight={700}>
-        Cu²⁺
+      <AtomBall x={232} y={108} r={23} element="Cu" label="Cu²⁺" />
+      <ChemArrow x1={146} y1={180} x2={206} y2={180} color={CHEM_INK.phu} />
+      <AtomBall x={232} y={180} r={23} element="Zn" label="Zn²⁺" />
+      <ChemSvgLabel x={222} y={62} size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Dung dịch CuSO₄
       </ChemSvgLabel>
-
-      {/* Đường cong truyền 2e kèm đoạn cuối thẳng mt >= 12px, tách hoàn toàn khỏi nhãn Zn / Cu²⁺ và chữ 2e */}
-      <path d="M104 75Q136 44 162 63" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.4" />
-      <ChemArrow x1={160} y1={61} x2={172} y2={74} color={CHEM_INK.cam} strokeWidth={2.4} />
-      <ChemSvgLabel x={152} y={50} size={14.5} weight={700} fill={CHEM_INK.cam}>
-        nhường 2e
-      </ChemSvgLabel>
-
-      <AtomBall x={226} y={150} r={21} element="Zn" label="" />
-      <ChemSvgLabel x={226} y={155} size={14} weight={700}>
-        Zn²⁺
-      </ChemSvgLabel>
-      <ChemArrow x1={116} y1={142} x2={200} y2={150} color={CHEM_INK.phu} />
-
-      <ChemSvgLabel x={252} y={28} size={14} weight={500} fill={CHEM_INK.phu}>
-        dung dịch CuSO₄
-      </ChemSvgLabel>
-      <ChemSvgLabel x={170} y={214} size={14} weight={500} fill={CHEM_INK.phu}>
+      <ChemSvgLabel x={170} y={255} size={14.5} weight={600} fill={CHEM_INK.phu}>
         Zn tan ra, Cu đỏ bám lên thanh kẽm
       </ChemSvgLabel>
     </svg>
@@ -1306,7 +1323,7 @@ export function HinhSoOxiSvg({
       role="img"
       aria-label={ariaLabel}
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {rows.map((row, rIdx) => {
         const y = 74 + rIdx * rowGap;
@@ -1387,7 +1404,7 @@ export function HinhNangLuongSvg({ className = SVG_BASE_CLASS, testId = 'hinh-na
       role="img"
       aria-label="Xúc tác làm giảm năng lượng hoạt hóa, không đổi biến thiên enthalpy"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ChemArrow x1={30} y1={204} x2={30} y2={12} color={CHEM_INK.phu} />
       <ChemArrow x1={30} y1={204} x2={332} y2={204} color={CHEM_INK.phu} />
@@ -1459,7 +1476,7 @@ export function HinhHalogenSvg({ className = SVG_BASE_CLASS, testId = 'hinh-halo
       role="img"
       aria-label="F2 khí lục nhạt, Cl2 khí vàng lục, Br2 lỏng nâu đỏ, I2 rắn đen tím"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {bottles.map((b, i) => {
         const clipId = `${baseUid}_${i}`;
@@ -1526,7 +1543,7 @@ export function HinhKetTuaSvg({ className = SVG_BASE_CLASS, testId = 'hinh-ket-t
       role="img"
       aria-label="AgCl trắng, AgBr vàng nhạt, AgI vàng đậm"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <TestTubeRackBg width={300} height={190} />
       {tubes.map(([label, precip], i) => (
@@ -1555,7 +1572,7 @@ export function HinhHexaneSvg({ className = SVG_BASE_CLASS, testId = 'hinh-hexan
       role="img"
       aria-label="Lớp hexane ở trên: không màu, da cam, tím"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <TestTubeRackBg width={300} height={190} />
       {tubes.map(([label, topColor], i) => (
@@ -1596,7 +1613,7 @@ export function HinhPhanCucSvg({
       role="img"
       aria-label={arias[k]}
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {k === 0 && (
         <g>
@@ -1682,7 +1699,7 @@ export function HinhToaThuSvg({ className = SVG_BASE_CLASS, testId = 'hinh-toa-t
       role="img"
       aria-label="Phản ứng tỏa nhiệt làm môi trường nóng lên, thu nhiệt làm môi trường lạnh đi"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {items.map(([x, isExo, a, b]) => (
         <g key={a}>
@@ -1723,7 +1740,7 @@ export function HinhKyHieuSvg({ className = SVG_BASE_CLASS, testId = 'hinh-ky-hi
       role="img"
       aria-label="Ý nghĩa từng kí hiệu trong biến thiên enthalpy chuẩn của phản ứng"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <SvgCardBox x={40} y={6} w={260} h={86} fill="#F3F6FA" />
       {sym.map(([x, t, m, isSub]) => (
@@ -1774,7 +1791,7 @@ export function HinhDauHSvg({
           : 'Tỏa nhiệt: sản phẩm có enthalpy thấp hơn chất đầu'
       }
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ChemArrow x1={30} y1={180} x2={30} y2={12} color={CHEM_INK.phu} />
       <ChemArrow x1={30} y1={180} x2={330} y2={180} color={CHEM_INK.phu} />
@@ -1817,7 +1834,7 @@ export function HinhMoc0Svg({ className = SVG_BASE_CLASS, testId = 'hinh-moc-0-s
       role="img"
       aria-label="Nhiệt tạo thành chuẩn của các chất so với mốc 0 của đơn chất bền"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <rect x={52} y={28} width={280} height={Y(0) - 28} rx={8} fill="#FDEEE8" />
       <rect x={52} y={Y(0)} width={280} height={338 - Y(0)} rx={8} fill="#EAF1FE" />
@@ -1918,7 +1935,7 @@ export function HinhTaoThanhSvg({
       role="img"
       aria-label="Biến thiên enthalpy bằng tổng nhiệt tạo thành của sản phẩm trừ tổng của chất đầu"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {renderCol(6, 'TRƯỚC (chất đầu)', CHEM_INK.navy, v.truoc, v.t)}
       {renderCol(178, 'SAU (sản phẩm)', CHEM_INK.la, v.sau, v.s)}
@@ -1936,8 +1953,91 @@ export function HinhTaoThanhSvg({
   );
 }
 
-// 14. NĂNG LƯỢNG — Bước 6: Theo năng lượng liên kết Eb (đứt 679 kJ đi lên, tạo 864 kJ đi xuống, đúng tỉ lệ)
-export function HinhLienKetSvg({ className = SVG_BASE_CLASS, testId = 'hinh-lien-ket-svg' }) {
+// 14. NĂNG LƯỢNG — Bước 6: Theo năng lượng liên kết Eb (mặc định H2 + Cl2 -> 2HCl theo hinhLienKet, hoặc phản ứng khí bất kỳ cùng bố cục)
+export function HinhLienKetSvg({
+  customReaction = null,
+  className = SVG_BASE_CLASS,
+  testId = 'hinh-lien-ket-svg',
+}) {
+  if (customReaction) {
+    const {
+      freeAtomsLabel = 'Nguyên tử tự do',
+      reactantsFormula = 'Chất đầu',
+      productsFormula = 'Sản phẩm',
+      sumBefore = 679,
+      sumAfter = 864,
+      deltaH = -185,
+    } = customReaction;
+    const fmt = (v, signed = false) => {
+      const n = Number(v) || 0;
+      const abs = Math.abs(n).toFixed(Math.abs(n % 1) < 1e-6 ? 0 : 1).replace('.', ',');
+      if (signed) return `${n > 0 ? '+' : n < 0 ? '−' : ''}${abs}`;
+      return abs;
+    };
+    const maxE = Math.max(sumBefore, sumAfter, 100);
+    const scale = 148 / maxE;
+    const y0 = 66;
+    const y1 = y0 + sumBefore * scale;
+    const y2 = y0 + sumAfter * scale;
+    const isExo = deltaH < 0;
+    const dColor = isExo ? CHEM_INK.cam : CHEM_INK.xanh;
+    return (
+      <svg
+        viewBox="0 0 360 306"
+        className={className}
+        role="img"
+        aria-label={`Đứt liên kết thu ${fmt(sumBefore)} kJ, tạo liên kết tỏa ${fmt(sumAfter)} kJ`}
+        data-testid={testId}
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+      >
+        <text x={180} y={22} textAnchor="middle" fontSize={14} fontWeight={600} fill={CHEM_INK.phu}>
+          Mốc 0: Nguyên tử tự do
+        </text>
+        <text x={180} y={44} textAnchor="middle" fontSize={14} fontWeight={700} fill={CHEM_INK.navy}>
+          {freeAtomsLabel}
+        </text>
+        <path d={`M50 ${y0}H310`} stroke={CHEM_INK.navy} strokeWidth="3.5" />
+
+        <path d={`M8 ${y1}H164`} stroke={CHEM_INK.navy} strokeWidth="3.5" />
+        <text x={86} y={y1 + 22} textAnchor="middle" fontSize={14} fontWeight={700} fill={CHEM_INK.navy}>
+          {reactantsFormula}
+        </text>
+
+        <path d={`M204 ${y2}H352`} stroke={CHEM_INK.navy} strokeWidth="3.5" />
+        <text x={278} y={y2 + 22} textAnchor="middle" fontSize={14} fontWeight={700} fill={CHEM_INK.navy}>
+          {productsFormula}
+        </text>
+
+        <g data-testid="enthalpy-eb-break-arrow" data-arrow-length={Math.round(y1 - y0)}>
+          <ChemArrow x1={96} y1={y1 - 4} x2={96} y2={y0 + 5} color={CHEM_INK.cam} />
+        </g>
+        <text x={86} y={(y0 + y1) / 2 - 4} textAnchor="end" fontSize={14} fontWeight={600} fill={CHEM_INK.cam}>
+          Đứt: thu
+        </text>
+        <text x={86} y={(y0 + y1) / 2 + 15} textAnchor="end" fontSize={14.5} fontWeight={700} fill={CHEM_INK.cam}>
+          {fmt(sumBefore)} kJ
+        </text>
+
+        <g data-testid="enthalpy-eb-form-arrow" data-arrow-length={Math.round(y2 - y0)}>
+          <ChemArrow x1={260} y1={y0 + 5} x2={260} y2={y2 - 5} color={CHEM_INK.la} />
+        </g>
+        <text x={270} y={(y0 + y2) / 2 - 4} textAnchor="start" fontSize={14} fontWeight={600} fill={CHEM_INK.la}>
+          Tạo: tỏa
+        </text>
+        <text x={270} y={(y0 + y2) / 2 + 15} textAnchor="start" fontSize={14.5} fontWeight={700} fill={CHEM_INK.la}>
+          {fmt(sumAfter)} kJ
+        </text>
+
+        <DashedGuidePath d={`M164 ${y1}H194`} />
+        <DashedGuidePath d={`M174 ${y2}H204`} />
+        <ChemArrow x1={184} y1={y1 + (isExo ? 2 : -2)} x2={184} y2={y2 + (isExo ? -2 : 2)} color={dColor} />
+        <text x={180} y={294} textAnchor="middle" fontSize={15.5} fontWeight={700} fill={dColor}>
+          <DeltaHTspan sub="r" /> = {fmt(sumBefore)} − {fmt(sumAfter)} = {fmt(deltaH, true)} kJ
+        </text>
+      </svg>
+    );
+  }
+
   const y0 = 84;
   const y1 = y0 + 679 * 0.16;
   const y2 = y0 + 864 * 0.16;
@@ -1948,7 +2048,7 @@ export function HinhLienKetSvg({ className = SVG_BASE_CLASS, testId = 'hinh-lien
       role="img"
       aria-label="Đứt liên kết H-H và Cl-Cl thu 679 kJ, tạo hai liên kết H-Cl tỏa 864 kJ"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <text x={180} y={18} textAnchor="middle" fontSize={14.5} fontWeight={600} fill={CHEM_INK.phu}>
         Nguyên tử tự do
@@ -1979,7 +2079,9 @@ export function HinhLienKetSvg({ className = SVG_BASE_CLASS, testId = 'hinh-lien
       ))}
 
       {/* Mũi tên Đứt (thu 679 kJ) & Tạo (tỏa 864 kJ) */}
-      <ChemArrow x1={92} y1={y1 - 4} x2={92} y2={y0 + 5} color={CHEM_INK.cam} />
+      <g data-testid="enthalpy-eb-break-arrow" data-arrow-length={Math.round(y1 - y0)}>
+        <ChemArrow x1={92} y1={y1 - 4} x2={92} y2={y0 + 5} color={CHEM_INK.cam} />
+      </g>
       <text x={82} y={134} textAnchor="end" fontSize={14} fontWeight={600} fill={CHEM_INK.cam}>
         Đứt: thu
       </text>
@@ -1987,7 +2089,9 @@ export function HinhLienKetSvg({ className = SVG_BASE_CLASS, testId = 'hinh-lien
         679 kJ
       </text>
 
-      <ChemArrow x1={262} y1={y0 + 5} x2={262} y2={y2 - 5} color={CHEM_INK.la} />
+      <g data-testid="enthalpy-eb-form-arrow" data-arrow-length={Math.round(y2 - y0)}>
+        <ChemArrow x1={262} y1={y0 + 5} x2={262} y2={y2 - 5} color={CHEM_INK.la} />
+      </g>
       <text x={272} y={144} textAnchor="start" fontSize={14} fontWeight={600} fill={CHEM_INK.la}>
         Tạo: tỏa
       </text>
@@ -2025,7 +2129,7 @@ export function HinhXucTacSvg({
       role="img"
       aria-label="Xúc tác hạ đỉnh năng lượng hoạt hóa, không đổi biến thiên enthalpy"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ChartAxes2D w={368} h={246} xLabel="Tiến trình phản ứng" yLabel="Năng lượng" />
       <DashedGuidePath d="M84 124H350" />
@@ -2083,7 +2187,7 @@ export function HinhNongDoSvg({ className = SVG_BASE_CLASS, testId = 'hinh-nong-
       role="img"
       aria-label="Nồng độ chất đầu giảm nhanh lúc đầu rồi chậm dần, sản phẩm thì ngược lại"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ChartAxes2D w={340} h={220} xLabel="Thời gian" yLabel="Nồng độ" />
       <DashedGuidePath d="M210 40V188" />
@@ -2120,7 +2224,7 @@ export function HinhTheTichSvg({
       role="img"
       aria-label="Hai phản ứng cho cùng thể tích khí cuối cùng, phản ứng nhanh đạt sớm hơn"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <ChartAxes2D w={340} h={220} xLabel="Thời gian" yLabel="Thể tích khí" />
       <DashedGuidePath d="M34 58H326" />
@@ -2182,7 +2286,7 @@ export function HinhDuongCheoSvg({ className = SVG_BASE_CLASS, testId = 'hinh-du
       role="img"
       aria-label="Thứ tự điền electron theo các đường chéo"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {arrows.map((a) => (
         <ChemArrow key={a.s} x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} color={a.color} />
@@ -2255,7 +2359,7 @@ export function HinhDieuCheSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dieu
       role="img"
       aria-label="Điều chế chlorine: sinh khí, rửa HCl, làm khô, thu khí"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {/* Bình cầu 1 + phễu nhỏ HCl đặc + đèn cồn */}
       <path d="M36 78V94A29 29 0 1 0 58 94V78Z" fill={KHI} stroke={k} strokeWidth="2.4" />
@@ -2326,7 +2430,7 @@ export function HinhDanDienSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dan-
       role="img"
       aria-label="NaCl nóng chảy: Na+ về cực âm, Cl- về cực dương"
       data-testid={testId}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <path d="M40 92H300V180Q300 192 288 192H52Q40 192 40 180Z" fill="#FCE4CF" />
       <path d="M36 68V180Q36 196 52 196H288Q304 196 304 180V68" fill="none" stroke={CHEM_INK.kinh} strokeWidth="3" />
@@ -2367,6 +2471,570 @@ export function HinhDanDienSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dan-
       ))}
       <text x={170} y={218} textAnchor="middle" fontSize={14} fontWeight={500} fill={CHEM_INK.phu}>
         Ion chuyển động tự do nên dẫn điện, đèn sáng
+      </text>
+    </svg>
+  );
+}
+
+/* ==================== HÌNH MẪU ĐỢT 3 (hinh-mau-3.js) ==================== */
+
+// 1. THẾ NĂNG H₂ (hinhTheNangH2): hàm Morse r₀ = 74 pm, đáy −432 kJ/mol, tên trục dưới hình
+export function HinhTheNangH2Svg({ className = SVG_BASE_CLASS, testId = 'h2-potential-curve-svg' }) {
+  const X = (r) => 40 + r * 0.98;
+  const Y = (E) => 104 - E * 0.24;
+  const E = (r) => 432 * ((1 - Math.exp(-0.0195 * (r - 74))) ** 2 - 1);
+  return (
+    <svg
+      viewBox="0 0 350 288"
+      className={className}
+      role="img"
+      aria-label="Thế năng của hai nguyên tử H theo khoảng cách, thấp nhất ở 74 pm"
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      <ChemArrow x1={56} y1={248} x2={56} y2={26} color={CHEM_INK.phu} />
+      <ChemArrow x1={56} y1={Y(0)} x2={340} y2={Y(0)} color={CHEM_INK.phu} />
+      <ChemSvgLabel x={66} y={26} anchor="start" size={14.5} weight={600} fill={CHEM_INK.phu}>
+        E (kJ/mol)
+      </ChemSvgLabel>
+      <ChemSvgLabel x={48} y={Y(0) + 5} anchor="end" size={14.5} weight={600} fill={CHEM_INK.phu}>
+        0
+      </ChemSvgLabel>
+      <DashedGuidePath d={`M56 ${Y(-432)}H${X(74)}V${Y(0)}`} />
+      <SmoothCurve fn={(x) => Y(E((x - 40) / 0.98))} a={X(32.5)} b={332} color={CHEM_INK.cam} dataMorseCurve />
+      <circle cx={X(74)} cy={Y(-432)} r={5.5} fill={CHEM_INK.cam} stroke="#FFFFFF" strokeWidth="1.5" />
+      <ChemSvgLabel x={X(74) + 4} y={Y(0) - 10} anchor="start" size={14.5} weight={700} fill={CHEM_INK.xanh}>
+        r₀ = 74 pm
+      </ChemSvgLabel>
+      <ChemSvgLabel x={50} y={Y(-432) + 5} anchor="end" size={14.5} weight={700} fill={CHEM_INK.cam}>
+        −432
+      </ChemSvgLabel>
+      <ChemSvgLabel x={88} y={56} anchor="start" size={14.5} weight={600} fill={CHEM_INK.cam}>
+        Quá gần: đẩy nhau
+      </ChemSvgLabel>
+      <ChemSvgLabel x={338} y={152} anchor="end" size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Tách xa: E gần 0
+      </ChemSvgLabel>
+      <ChemSvgLabel x={X(74)} y={234} anchor="start" size={14.5} weight={700} fill={CHEM_INK.la}>
+        Đáy: bền nhất
+      </ChemSvgLabel>
+      <ChemSvgLabel x={198} y={276} size={14.5} weight={500} fill={CHEM_INK.phu}>
+        Khoảng cách hai hạt nhân H (pm)
+      </ChemSvgLabel>
+    </svg>
+  );
+}
+
+// 2. TỐC ĐỘ TRUNG BÌNH (hinhTocDoTB): hai đầu dây cung nằm ĐÚNG trên đường cong
+export const TOC_DO_TB_CURVE = (x) => 188 - 150 * Math.exp(-(x - 50) / 95);
+export const TOC_DO_TB_POINTS = Object.freeze({ a: 96, b: 232 });
+
+export function HinhTocDoTBSvg({ className = SVG_BASE_CLASS, testId = 'ch6-step1-avg-rate-svg' }) {
+  const f = TOC_DO_TB_CURVE;
+  const { a, b } = TOC_DO_TB_POINTS;
+  const fa = f(a);
+  const fb = f(b);
+  return (
+    <svg
+      viewBox="0 0 350 262"
+      className={className}
+      role="img"
+      aria-label="Tốc độ trung bình là độ dốc của dây cung nối hai điểm trên đường nồng độ"
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      <ChemArrow x1={50} y1={200} x2={50} y2={14} color={CHEM_INK.phu} />
+      <ChemArrow x1={50} y1={200} x2={342} y2={200} color={CHEM_INK.phu} />
+      <ChemSvgLabel x={60} y={20} anchor="start" size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Nồng độ C
+      </ChemSvgLabel>
+      <ChemSvgLabel x={336} y={222} anchor="end" size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Thời gian t
+      </ChemSvgLabel>
+      <DashedGuidePath d={`M50 ${fa}H${a}M50 ${fb}H${a}M${a} ${fb}V200M${b} ${fb}V200`} />
+      <SmoothCurve fn={f} a={50} b={330} color={CHEM_INK.navy} />
+      <path d={`M${a} ${fa}V${fb}H${b}`} fill="none" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+      <path
+        data-testid="toc-do-tb-chord"
+        data-x1={a}
+        data-y1={fa.toFixed(3)}
+        data-x2={b}
+        data-y2={fb.toFixed(3)}
+        d={`M${a} ${fa}L${b} ${fb}`}
+        stroke={CHEM_INK.cam}
+        strokeWidth="3"
+      />
+      <circle data-testid="toc-do-tb-pt1" cx={a} cy={fa} r={5.5} fill={CHEM_INK.cam} stroke="#FFFFFF" strokeWidth="1.5" />
+      <circle data-testid="toc-do-tb-pt2" cx={b} cy={fb} r={5.5} fill={CHEM_INK.cam} stroke="#FFFFFF" strokeWidth="1.5" />
+      <ChemSvgLabel x={42} y={fa + 5} anchor="end" size={14.5} weight={700}>
+        C₁
+      </ChemSvgLabel>
+      <ChemSvgLabel x={42} y={fb + 5} anchor="end" size={14.5} weight={700}>
+        C₂
+      </ChemSvgLabel>
+      <ChemSvgLabel x={a} y={219} size={14.5} weight={700}>
+        t₁
+      </ChemSvgLabel>
+      <ChemSvgLabel x={b} y={219} size={14.5} weight={700}>
+        t₂
+      </ChemSvgLabel>
+      <ChemSvgLabel x={a - 7} y={(fa + fb) / 2 + 12} anchor="end" size={14.5} weight={700} fill={CHEM_INK.xanh}>
+        ΔC
+      </ChemSvgLabel>
+      <ChemSvgLabel x={(a + b) / 2} y={fb + 18} size={14.5} weight={700} fill={CHEM_INK.xanh}>
+        Δt
+      </ChemSvgLabel>
+      <ChemSvgLabel x={180} y={86} anchor="start" size={14.5} weight={700} fill={CHEM_INK.cam}>
+        Dây cung
+      </ChemSvgLabel>
+      <ChemSvgLabel x={180} y={250} size={14.5} weight={600} fill={CHEM_INK.cam}>
+        Tốc độ trung bình = độ dốc dây cung
+      </ChemSvgLabel>
+    </svg>
+  );
+}
+
+// 3. CHU KÌ 3 (hinhChuKi3): mũi tên hút nhỏ không đè electron, hai nguyên tử vẽ cùng tỉ lệ
+export function HinhChuKi3Svg({
+  symbol = 'Cl',
+  z = 17,
+  shells = [2, 8, 7],
+  radiusPm = 79,
+  className = SVG_BASE_CLASS,
+  testId = 'p3-bohr-svg',
+}) {
+  const cx = 88;
+  const cy = 84;
+  const B = [30, 48, 66];
+  const isNa = symbol === 'Na';
+  const curR = (38 * radiusPm) / 190;
+
+  return (
+    <svg
+      viewBox="0 0 360 214"
+      className={className}
+      role="img"
+      aria-label={`Cấu tạo lớp electron của ${symbol} và so sánh bán kính với Na`}
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      {shells.map((n, k) => (
+        <g key={`shell-${k}`}>
+          <circle cx={cx} cy={cy} r={B[k] || 66} fill="none" stroke="#94A3B8" strokeWidth="1.6" />
+          {Array.from({ length: n }, (_, i) => {
+            const g = (i / n) * 2 * Math.PI + (k === 1 ? Math.PI / 8 : 0);
+            const r = B[k] || 66;
+            return (
+              <circle
+                key={`e-${k}-${i}`}
+                cx={(cx + r * Math.cos(g)).toFixed(1)}
+                cy={(cy + r * Math.sin(g)).toFixed(1)}
+                r={4}
+                fill={k === shells.length - 1 ? CHEM_INK.e : '#64748B'}
+                stroke="#FFFFFF"
+                strokeWidth="1"
+              />
+            );
+          })}
+        </g>
+      ))}
+      {[45, 135, 225, 315].map((d) => {
+        const g = (d * Math.PI) / 180;
+        const c = Math.cos(g);
+        const s = Math.sin(g);
+        return (
+          <ChemArrow
+            key={d}
+            x1={cx + 44 * c}
+            y1={cy + 44 * s}
+            x2={cx + 20 * c}
+            y2={cy + 20 * s}
+            color={CHEM_INK.cam}
+            headLen={9}
+          />
+        );
+      })}
+      <circle cx={cx} cy={cy} r={17} fill={CHEM_INK.navy} />
+      <ChemSvgLabel x={cx} y={cy + 5} size={14.5} weight={700} fill="#FFFFFF">
+        +{z}
+      </ChemSvgLabel>
+      <ChemSvgLabel x={cx} y={176} size={14.5} weight={700}>
+        {shells.length} lớp ({shells.join(', ')})
+      </ChemSvgLabel>
+      <ChemSvgLabel x={cx} y={198} size={13.5} weight={500} fill={CHEM_INK.cam}>
+        Hạt nhân hút electron
+      </ChemSvgLabel>
+
+      <path d="M178 14V200" stroke="#CBD5E1" />
+      <AtomBall x={isNa ? 271 : 228} y={84} r={38} element="Na" />
+      {isNa ? (
+        <>
+          <ChemSvgLabel x={271} y={148} size={14.5} weight={700}>
+            Na
+          </ChemSvgLabel>
+          <ChemSvgLabel x={271} y={168} size={14.5} weight={600} fill={CHEM_INK.phu}>
+            190 pm
+          </ChemSvgLabel>
+          <ChemSvgLabel x={271} y={198} size={13.5} weight={500} fill={CHEM_INK.phu}>
+            Lớn nhất chu kì 3
+          </ChemSvgLabel>
+        </>
+      ) : (
+        <>
+          <circle cx={314} cy={84} r={38} fill="none" stroke="#94A3B8" strokeWidth="1.6" strokeDasharray="4 4" />
+          <AtomBall x={314} y={84} r={curR} element={symbol} label={curR > 12 ? symbol : ''} />
+          <ChemSvgLabel x={228} y={148} size={14.5} weight={700}>
+            Na
+          </ChemSvgLabel>
+          <ChemSvgLabel x={314} y={148} size={14.5} weight={700}>
+            {symbol}
+          </ChemSvgLabel>
+          <ChemSvgLabel x={228} y={168} size={14.5} weight={600} fill={CHEM_INK.phu}>
+            190 pm
+          </ChemSvgLabel>
+          <ChemSvgLabel x={314} y={168} size={14.5} weight={600} fill={CHEM_INK.phu}>
+            {radiusPm} pm
+          </ChemSvgLabel>
+          <ChemSvgLabel x={271} y={198} size={13.5} weight={500} fill={CHEM_INK.phu}>
+            Vòng nét đứt: cỡ Na
+          </ChemSvgLabel>
+        </>
+      )}
+    </svg>
+  );
+}
+
+// 4. VÌ SAO N TẠO LK HYDROGEN CÒN Cl HẦU NHƯ KHÔNG (hinhNvaCl)
+export function HinhNvaClSvg({ className = SVG_BASE_CLASS, testId = 'svg-hcl-trap-radius' }) {
+  const renderMinusRing = (cx, cy, R, n) =>
+    Array.from({ length: n }, (_, i) => {
+      const g = ((i / n) * 2 - 0.5) * Math.PI;
+      return (
+        <ChemSvgLabel
+          key={`${cx}-${i}`}
+          x={Number((cx + R * Math.cos(g)).toFixed(1))}
+          y={Number((cy + R * Math.sin(g) + 6).toFixed(1))}
+          size={18}
+          weight={800}
+          fill="#C5281C"
+        >
+          −
+        </ChemSvgLabel>
+      );
+    });
+
+  return (
+    <svg
+      viewBox="0 0 360 228"
+      className={className}
+      role="img"
+      aria-label="N nhỏ nên điện tích âm tập trung, tạo được liên kết hydrogen. Cl lớn nên điện tích trải rộng, hút yếu"
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      <AtomBall x={66} y={72} r={22} element="N" />
+      {renderMinusRing(66, 72, 31, 8)}
+      <HBondLine x1={104} y1={72} x2={134} y2={72} />
+      <AtomBall x={150} y={72} r={13} element="H" />
+      <path d="M184 14V214" stroke="#CBD5E1" />
+      <AtomBall x={272} y={72} r={36} element="Cl" />
+      {renderMinusRing(272, 72, 46, 8)}
+
+      <ChemSvgLabel x={92} y={146} size={16} weight={700}>
+        N nhỏ
+      </ChemSvgLabel>
+      <ChemSvgLabel x={92} y={168} size={14.5} weight={600} fill={CHEM_INK.phu}>
+        δ− tập trung
+      </ChemSvgLabel>
+      <ChemSvgLabel x={92} y={196} size={14.5} weight={700} fill={LUC.hb.mau}>
+        Hút mạnh H (δ+)
+      </ChemSvgLabel>
+
+      <ChemSvgLabel x={272} y={146} size={16} weight={700}>
+        Cl lớn
+      </ChemSvgLabel>
+      <ChemSvgLabel x={272} y={168} size={14.5} weight={600} fill={CHEM_INK.phu}>
+        δ− trải rộng
+      </ChemSvgLabel>
+      <ChemSvgLabel x={272} y={196} size={14.5} weight={700} fill={CHEM_INK.phu}>
+        Hút yếu
+      </ChemSvgLabel>
+    </svg>
+  );
+}
+
+// 5. F₂ ĐẨY NHAU (hinhDayNhauF2): mũi tên xám ngược chiều, không dùng nét đứt đỏ
+export function HinhDayNhauF2Svg({ className = SVG_BASE_CLASS, testId = 'ff-lone-pair-svg' }) {
+  return (
+    <svg
+      viewBox="0 0 340 190"
+      className={className}
+      role="img"
+      aria-label="Các cặp electron riêng của hai nguyên tử F đẩy nhau nên liên kết F-F yếu"
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      <BondStick x1={112} y1={82} x2={228} y2={82} />
+      <AtomBall x={112} y={82} r={27} element="F" />
+      <AtomBall x={228} y={82} r={27} element="F" />
+
+      <g data-lone-pairs-atom="F-left">
+        <ElectronDot x={106} y={44} />
+        <ElectronDot x={118} y={44} />
+        <ElectronDot x={106} y={120} />
+        <ElectronDot x={118} y={120} />
+        <ElectronDot x={74} y={76} />
+        <ElectronDot x={74} y={88} />
+      </g>
+      <g data-lone-pairs-atom="F-right">
+        <ElectronDot x={222} y={44} />
+        <ElectronDot x={234} y={44} />
+        <ElectronDot x={222} y={120} />
+        <ElectronDot x={234} y={120} />
+        <ElectronDot x={266} y={76} />
+        <ElectronDot x={266} y={88} />
+      </g>
+
+      {[44, 120].map((y) => (
+        <g key={y}>
+          <ChemArrow x1={166} y1={y} x2={136} y2={y} color={CHEM_INK.phu} />
+          <ChemArrow x1={174} y1={y} x2={204} y2={y} color={CHEM_INK.phu} />
+        </g>
+      ))}
+      <ChemSvgLabel x={170} y={24} size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Các cặp electron riêng đẩy nhau
+      </ChemSvgLabel>
+      <ChemSvgLabel x={170} y={158} size={16} weight={700}>
+        F–F: 159 kJ/mol
+      </ChemSvgLabel>
+      <ChemSvgLabel x={170} y={180} size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Cl–Cl: 243 kJ/mol, bền hơn
+      </ChemSvgLabel>
+    </svg>
+  );
+}
+
+// 6. MUỐI HALIDE RẮN + H₂SO₄ ĐẶC (hinhMuoiVoiAcid): cả 3 muối rắn đều TRẮNG (#FFFFFF), chỉ khí có màu
+export function HinhMuoiVoiAcidSvg({ className = SVG_BASE_CLASS, testId = 'ch7-halide-h2so4-svg' }) {
+  const baseUid = useSvgUid('om');
+  const rows = [
+    ['NaCl', '#F6F8FB', 'Khí HCl', 'không màu', 'S giữ nguyên +6'],
+    ['NaBr', '#C9793F', 'SO₂ và Br₂', 'hơi nâu đỏ', 'S: +6 xuống +4'],
+    ['NaI', '#A874CF', 'H₂S và I₂', 'hơi tím', 'S: +6 xuống −2'],
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 372 282"
+      className={className}
+      role="img"
+      aria-label="Muối NaCl, NaBr, NaI rắn tác dụng với sulfuric acid đặc"
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      {rows.map(([m, khi, a, b, c], i) => {
+        const x = 64 + i * 122;
+        const clipId = `${baseUid}_${i}`;
+        return (
+          <g key={m}>
+            <defs>
+              <clipPath id={clipId}>
+                <path d={`M${x - 26} 34V136A26 26 0 0 0 ${x + 26} 136V34Z`} />
+              </clipPath>
+            </defs>
+            <g clipPath={`url(#${clipId})`}>
+              <rect x={x - 26} y={34} width={52} height={60} fill={khi} />
+              <rect x={x - 26} y={92} width={52} height={72} fill="#DCE9F5" />
+              <path
+                data-salt-solid={m}
+                data-salt-fill="#FFFFFF"
+                d={`M${x - 26} 164V146Q${x - 12} 136 ${x} 143T${x + 26} 144V164Z`}
+                fill="#FFFFFF"
+                stroke="#94A3B8"
+                strokeWidth="1.4"
+              />
+            </g>
+            {[
+              [-10, 126],
+              [8, 116],
+              [-3, 104],
+            ].map(([p, q], bi) => (
+              <circle key={bi} cx={x + p} cy={q} r={3.4} fill="#FFFFFF" stroke="#7C8AA0" strokeWidth="1.2" />
+            ))}
+            <path
+              d={`M${x - 30} 32H${x - 26}V136A26 26 0 0 0 ${x + 26} 136V32H${x + 30}`}
+              fill="none"
+              stroke={CHEM_INK.kinh}
+              strokeWidth="2.6"
+            />
+            <ChemArrow x1={x} y1={30} x2={x} y2={6} color={CHEM_INK.phu} />
+            <ChemSvgLabel x={x} y={184} size={16} weight={700}>
+              {m} rắn
+            </ChemSvgLabel>
+            <ChemSvgLabel x={x} y={206} size={14.5} weight={600}>
+              {a}
+            </ChemSvgLabel>
+            <ChemSvgLabel x={x} y={225} size={14.5} weight={600} fill={CHEM_INK.phu}>
+              {b}
+            </ChemSvgLabel>
+            <ChemSvgLabel x={x} y={248} size={14} weight={500} fill={CHEM_INK.phu}>
+              {c}
+            </ChemSvgLabel>
+          </g>
+        );
+      })}
+      <ChemSvgLabel x={186} y={274} size={14.5} weight={700} fill={CHEM_INK.cam}>
+        Tính khử tăng dần: Cl⁻, Br⁻, I⁻
+      </ChemSvgLabel>
+    </svg>
+  );
+}
+
+// 7. MẠCH ALCOHOL (hinhMachAlcohol): n là số C (1..6), giữ đúng bố cục 360x246 cho n <= 4 và tự nới rộng cho n = 5, 6
+export function HinhMachAlcoholSvg({
+  n = 2,
+  className = SVG_BASE_CLASS,
+  testId = 'alc-chain-svg',
+}) {
+  const count = Math.max(1, Math.min(6, Number(n) || 2));
+  const Cx = (i) => 158 + i * 46;
+  const dy = (i) => (i % 2 ? 14 : 0);
+  const svgW = Math.max(360, Cx(count - 1) + 44);
+  const blueW = svgW - 140;
+
+  const renderBondsRow = (y) =>
+    Array.from({ length: count }, (_, i) =>
+      i ? (
+        <BondStick key={`b-${y}-${i}`} x1={Cx(i - 1)} y1={y + dy(i - 1)} x2={Cx(i)} y2={y + dy(i)} />
+      ) : (
+        <BondStick key={`b-${y}-0`} x1={106} y1={y} x2={Cx(0)} y2={y} />
+      ),
+    );
+
+  const renderBallsRow = (y) => (
+    <g>
+      <AtomBall x={106} y={y} r={19} element="O" />
+      {Array.from({ length: count }, (_, i) => (
+        <AtomBall
+          key={`c-${y}-${i}`}
+          x={Cx(i)}
+          y={y + dy(i)}
+          r={19}
+          element="C"
+          label={i === count - 1 ? 'CH₃' : 'CH₂'}
+          fontSize={12.5}
+        />
+      ))}
+    </g>
+  );
+
+  return (
+    <svg
+      viewBox={`0 0 ${svgW} 246`}
+      className={className}
+      role="img"
+      aria-label={`Hai phân tử alcohol có ${count} carbon và một phân tử nước`}
+      data-testid={testId}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      <rect x={6} y={34} width={124} height={170} rx={12} fill="#FEF1F0" />
+      <rect x={134} y={34} width={blueW} height={170} rx={12} fill="#EEF4FF" />
+      <ChemSvgLabel x={68} y={24} size={14.5} weight={700} fill={LUC.hb.mau}>
+        Đầu ưa nước
+      </ChemSvgLabel>
+      <ChemSvgLabel x={134 + blueW / 2} y={24} size={14.5} weight={700} fill={LUC.vdw.mau}>
+        Đuôi kị nước
+      </ChemSvgLabel>
+
+      {renderBondsRow(74)}
+      {renderBondsRow(156)}
+      <BondStick x1={106} y1={74} x2={102} y2={107} />
+      <BondStick x1={106} y1={156} x2={80} y2={180} />
+      <HBondLine x1={102} y1={118} x2={104} y2={136} />
+      <HBondLine x1={88} y1={74} x2={60} y2={74} />
+      <BondStick x1={30} y1={74} x2={52} y2={74} />
+      <BondStick x1={30} y1={74} x2={24} y2={106} />
+      <AtomBall x={30} y={74} r={17} element="O" />
+      <AtomBall x={52} y={74} r={11} element="H" />
+      <AtomBall x={23} y={104} r={11} element="H" />
+      <AtomBall x={102} y={105} r={11} element="H" />
+      <AtomBall x={80} y={180} r={11} element="H" />
+      {renderBallsRow(74)}
+      {renderBallsRow(156)}
+      {Array.from({ length: count }, (_, i) => (
+        <VdwLine key={`vdw-${i}`} x1={Cx(i)} y1={95 + dy(i)} x2={Cx(i)} y2={135 + dy(i)} />
+      ))}
+      <ChemSvgLabel x={svgW / 2} y={232} size={14.5} weight={600} fill={CHEM_INK.phu}>
+        Đuôi dài hơn: sôi cao hơn, tan kém hơn
+      </ChemSvgLabel>
+    </svg>
+  );
+}
+
+// 9. SƠ ĐỒ ENTHALPY (hinhEnthalpy): một hình gọn rõ cho cả máy tính và điện thoại
+export function HinhEnthalpySvg({
+  dau = 'CH₄(g) + 2O₂(g)',
+  hd = -74.6,
+  sau = 'CO₂(g) + 2H₂O(g)',
+  hs = -877.1,
+  arrowLengthOverride = null,
+  className = SVG_BASE_CLASS,
+  testId = 'enthalpy-dynamic-svg',
+}) {
+  const so = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',');
+  const tren = Math.max(0, hd, hs);
+  const duoi = Math.min(0, hd, hs);
+  const span = Math.max(1, tren - duoi);
+  const Y = (v) => 70 + ((tren - v) / span) * 176;
+  const d = Number((hs - hd).toFixed(1));
+  const toa = d < 0;
+  const m = toa ? CHEM_INK.cam : CHEM_INK.xanh;
+  const yd = Y(hd);
+  const ys = Y(hs);
+
+  const renderLevel = (x, y, ten, v, len) => (
+    <g>
+      <path d={`M${x} ${y}H${x + 146}`} stroke={CHEM_INK.navy} strokeWidth="3.5" />
+      <ChemSvgLabel x={x + 73} y={len ? y - 27 : y + 20} size={14} weight={700}>
+        {ten}
+      </ChemSvgLabel>
+      <ChemSvgLabel x={x + 73} y={len ? y - 9 : y + 38} size={14} weight={600} fill={CHEM_INK.phu}>
+        {v ? `${so(v)} kJ` : '0 kJ'}
+      </ChemSvgLabel>
+    </g>
+  );
+
+  return (
+    <svg
+      viewBox="0 0 372 340"
+      className={className}
+      role="img"
+      aria-label={`Sơ đồ enthalpy, biến thiên ${so(d)} kJ`}
+      data-testid={testId}
+      data-arrow-length={arrowLengthOverride ?? Math.abs(d)}
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+    >
+      <ChemArrow x1={34} y1={294} x2={34} y2={14} color={CHEM_INK.phu} />
+      <text x={44} y={20} textAnchor="start" fontSize={14.5} fontWeight={600} fill={CHEM_INK.phu}>
+        Σ<DeltaHTspan sub="f" />
+      </text>
+      {Boolean(hd && hs) && <DashedGuidePath d={`M34 ${Y(0)}H362`} />}
+      <ChemSvgLabel x={27} y={Y(0) + 5} anchor="end" size={14.5} weight={700} fill={CHEM_INK.la}>
+        0
+      </ChemSvgLabel>
+      {renderLevel(44, yd, dau, hd, toa && !hd)}
+      {renderLevel(216, ys, sau, hs, !toa)}
+      <DashedGuidePath d={`M190 ${yd}H208`} />
+      <g data-testid="enthalpy-delta-arrow" data-y1={yd.toFixed(1)} data-y2={ys.toFixed(1)}>
+        <ChemArrow x1={203} y1={yd + (toa ? 3 : -3)} x2={203} y2={ys + (toa ? -1 : 1)} color={m} />
+      </g>
+      {Math.abs(yd - ys) > 50 && (
+        <ChemSvgLabel x={214} y={(yd + ys) / 2 + 2} anchor="start" size={14.5} weight={700} fill={m}>
+          {toa ? 'Tỏa nhiệt' : 'Thu nhiệt'}
+        </ChemSvgLabel>
+      )}
+      <text x={186} y={328} textAnchor="middle" fontSize={16} fontWeight={700} fill={m}>
+        <DeltaHTspan sub="r" /> = {so(d)} kJ
       </text>
     </svg>
   );

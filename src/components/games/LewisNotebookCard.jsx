@@ -398,7 +398,7 @@ export default function LewisNotebookCard({ mol, autoExpand = false, hidden = fa
         data-testid="notebook-summary-svg"
         viewBox={`0 0 340 ${totalH}`}
         className="w-full mx-auto h-auto"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         <defs>
           <marker id={dativeMarkerId} viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">

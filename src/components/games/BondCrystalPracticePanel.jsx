@@ -81,10 +81,28 @@ function MiniVdwContactSvg({ activeDuelId, onSelectDuel }) {
         </div>
       </div>
 
+      {!isC4 ? (
+        <InlineChem3DCanvas
+          testId="crystal-pentane-3d"
+          heightClass="h-[320px] sm:h-[400px]"
+          models={[
+            {
+              id: 'vdw_pentane',
+              label: 'Pentane',
+              caption: 'Pentane: t°s = 36,1 °C (mạch thẳng, diện tích tiếp xúc rộng, lực van der Waals mạnh hơn).',
+            },
+            {
+              id: 'vdw_neopentane',
+              label: 'Neopentane',
+              caption: 'Neopentane: t°s = 9,5 °C (mạch nhánh thu gọn, diện tích tiếp xúc hẹp, lực van der Waals yếu hơn).',
+            },
+          ]}
+        />
+      ) : (
       <svg
         viewBox="0 0 360 186"
         className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-lg border border-[#CBD5E1] select-none block"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {/* Trái: Mạch thẳng */}
         <ChemSvgLabel x={92} y={24} size={14} weight={700} fill={CHEM_INK.navy}>
@@ -137,6 +155,7 @@ function MiniVdwContactSvg({ activeDuelId, onSelectDuel }) {
           vdW yếu · t°s thấp
         </ChemSvgLabel>
       </svg>
+      )}
     </div>
   );
 }

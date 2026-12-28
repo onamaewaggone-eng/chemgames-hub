@@ -571,7 +571,7 @@ export function CollisionOrbitalSvgContent({
     const isAcetylene = item.formula === 'C₂H₂';
 
     return (
-      <g data-testid="triple-bond-25d-svg" transform={`translate(${cxOffset}, 0)`} fontFamily="Inter, system-ui, sans-serif">
+      <g data-testid="triple-bond-25d-svg" transform={`translate(${cxOffset}, 0)`} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
         <ScientificSvgDefs prefix={prefix} />
         <line x1={isNarrow ? 112 : 30} y1="112" x2={isNarrow ? 428 : 510} y2="112" stroke="#CBD5E1" strokeWidth="1.5" />
         <text x={isNarrow ? 426 : 506} y="102" textAnchor="end" fontSize={labelSize} fontWeight="700" fill="#475569">
@@ -684,10 +684,10 @@ export function CollisionOrbitalSvgContent({
   const xRight = collided ? (isPiMode ? 312 : 314) : (isNarrow ? 356 : 390);
 
   return (
-    <g data-testid="collision-svg-content" transform={`translate(${cxOffset}, 0)`} fontFamily="Inter, system-ui, sans-serif">
+    <g data-testid="collision-svg-content" transform={`translate(${cxOffset}, 0)`} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
       <ScientificSvgDefs prefix={prefix} />
       <line x1={isNarrow ? 112 : 35} y1="108" x2={isNarrow ? 428 : 505} y2="108" stroke="#CBD5E1" strokeWidth="1.8" />
-      <text x={isNarrow ? 424 : 500} y="94" textAnchor="end" fontSize={labelSize} fontWeight="700" fill="#475569">
+      <text x={isNarrow ? 424 : 500} y="134" textAnchor="end" fontSize={labelSize} fontWeight="700" fill="#475569">
         trục liên kết
       </text>
 

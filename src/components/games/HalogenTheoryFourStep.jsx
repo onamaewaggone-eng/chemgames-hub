@@ -6,6 +6,8 @@ import {
   HinhHalogenSvg,
   HinhHexaneSvg,
   HinhKetTuaSvg,
+  HinhMuoiVoiAcidSvg,
+  HinhSoiSvg,
 } from '../shared/Grade10TheoryDiagrams';
 
 function useIsNarrowScreen(maxWidth = 639) {
@@ -405,56 +407,22 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
               <div className="text-[15px] font-black text-[#1B263B]">
                 1. Nhiệt độ sôi bất thường của HF &amp; Xu hướng dãy HX:
               </div>
-              {/* Biểu đồ t° sôi HX: dời nhãn thoáng, không đè vạch 0 °C, chữ >= 13px */}
-              <svg
-                viewBox="0 0 360 238"
-                className="w-full h-auto"
-                role="img"
-                aria-label="Biểu đồ nhiệt độ sôi HF, HCl, HBr, HI"
-                data-testid="ch7-hx-bp-svg"
-              >
-                {/* Vạch 0 °C cách xa nhãn −35 °C */}
-                <line x1="52" y1="86" x2="344" y2="86" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 3" />
-                <text x="46" y="90" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">0 °C</text>
-
-                {/* Trục tọa độ */}
-                <line x1="52" y1="22" x2="52" y2="206" stroke="#1B263B" strokeWidth="2" />
-                <line x1="52" y1="206" x2="346" y2="206" stroke="#1B263B" strokeWidth="2" />
-
-                {/* Đường nối điểm nhiệt độ sôi */}
-                <polyline
-                  points="92,62 168,176 244,154 316,120"
-                  fill="none"
-                  stroke="#1B263B"
-                  strokeWidth="2.6"
-                  strokeLinejoin="round"
+              {/* Biểu đồ t° sôi HX thống nhất (+19,5; −84,9; −66,7; −35,8) dùng chung HinhSoiSvg */}
+              <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+                <HinhSoiSvg
+                  testId="ch7-hx-bp-svg"
+                  data={[
+                    ['HF', 19.5],
+                    ['HCl', -84.9],
+                    ['HBr', -66.7],
+                    ['HI', -35.8],
+                  ]}
+                  caption="HF có liên kết hydrogen nên cao bất thường"
+                  className="w-full max-w-[480px] h-auto block select-none"
                 />
-
-                {[
-                  { x: 92, y: 62, lbl: 'HF', val: '+19,5 °C', c: '#C93C1B', vx: 92, vy: 44, anchor: 'middle' },
-                  { x: 168, y: 176, lbl: 'HCl', val: '−85 °C', c: '#1D4ED8', vx: 168, vy: 196, anchor: 'middle' },
-                  { x: 244, y: 154, lbl: 'HBr', val: '−67 °C', c: '#1D4ED8', vx: 244, vy: 174, anchor: 'middle' },
-                  { x: 316, y: 120, lbl: 'HI', val: '−35 °C', c: '#1D4ED8', vx: 316, vy: 106, anchor: 'middle' },
-                ].map((pt) => (
-                  <g key={pt.lbl}>
-                    <circle cx={pt.x} cy={pt.y} r="6" fill={pt.c} stroke="#FFFFFF" strokeWidth="2" />
-                    <text x={pt.vx} y={pt.vy} textAnchor={pt.anchor} fontSize="13" fontWeight="800" fill={pt.c}>
-                      {pt.val}
-                    </text>
-                    <text x={pt.x} y="226" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">
-                      {pt.lbl}
-                    </text>
-                  </g>
-                ))}
-
-                {/* Ghi chú liên kết hydrogen thoáng ở góc trên phải */}
-                <rect x="148" y="14" width="194" height="30" rx="8" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="1.2" />
-                <text x="245" y="34" textAnchor="middle" fontSize="13" fontWeight="800" fill="#92400E">
-                  HF có liên kết hydrogen
-                </text>
-              </svg>
+              </div>
               <div className="rounded-xl bg-[#FFFBEB] border border-amber-200 px-3 py-2 text-[14px] font-semibold text-[#92400E]">
-                HF cao bất thường vì có liên kết hydrogen. Từ HCl (−85 °C) đến HI (−35 °C) tăng dần theo tương tác van der Waals.
+                HF (+19,5 °C) cao bất thường vì có liên kết hydrogen. Từ HCl (−84,9 °C), HBr (−66,7 °C) đến HI (−35,8 °C) tăng dần theo tương tác van der Waals.
               </div>
             </div>
 
@@ -543,84 +511,12 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                 <div className="text-[15px] font-black text-[#1B263B]">
                   4. Tính khử ion Halide (F⁻ &lt; Cl⁻ &lt; Br⁻ &lt; I⁻) với H₂SO₄ đặc:
                 </div>
-                <svg
-                  viewBox={isNarrow ? '0 0 340 218' : '0 0 420 212'}
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label="3 ống nghiệm muối rắn NaCl, NaBr, NaI tác dụng với H2SO4 đặc"
-                >
-                  {[
-                    { x: isNarrow ? 58 : 74, lbl: 'NaCl rắn', gas: 'Khí HCl', mode: 'hcl', tagC: '#334155', l1: 'Trao đổi', l2: 'khí không màu' },
-                    { x: isNarrow ? 170 : 210, lbl: 'NaBr rắn', gas: 'SO₂ + Br₂', mode: 'br2', tagC: '#9A3412', l1: 'S (+6 → +4)', l2: 'hơi nâu đỏ' },
-                    { x: isNarrow ? 282 : 346, lbl: 'NaI rắn', gas: 'H₂S + I₂', mode: 'i2', tagC: '#581C87', l1: 'S (+6 → −2)', l2: 'hơi tím đen' },
-                  ].map((t, idx) => (
-                    <g key={t.lbl}>
-                      <defs>
-                        <clipPath id={`h2so4-clip-${idx}`}>
-                          <path d={`M ${t.x - 21} 48 L ${t.x - 21} 122 A 21 21 0 0 0 ${t.x + 21} 122 L ${t.x + 21} 48 Z`} />
-                        </clipPath>
-                      </defs>
-
-                      <text x={t.x} y="18" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">{t.lbl}</text>
-
-                      {t.mode === 'hcl' && (
-                        <g opacity="0.65">
-                          <ellipse cx={t.x} cy="36" rx="16" ry="7" fill="#E2E8F0" />
-                          <ellipse cx={t.x + 6} cy="28" rx="11" ry="5" fill="#F1F5F9" />
-                        </g>
-                      )}
-                      {t.mode === 'br2' && (
-                        <g opacity="0.82">
-                          <ellipse cx={t.x} cy="37" rx="18" ry="8" fill="#9A3412" />
-                          <ellipse cx={t.x - 5} cy="28" rx="12" ry="6" fill="#C2410C" />
-                        </g>
-                      )}
-                      {t.mode === 'i2' && (
-                        <g opacity="0.85">
-                          <ellipse cx={t.x} cy="37" rx="18" ry="8" fill="#581C87" />
-                          <ellipse cx={t.x + 5} cy="28" rx="12" ry="6" fill="#7E22CE" />
-                        </g>
-                      )}
-
-                      <g clipPath={`url(#h2so4-clip-${idx})`}>
-                        {t.mode === 'br2' && <rect x={t.x - 22} y="48" width="44" height="40" fill="#9A3412" opacity="0.55" />}
-                        {t.mode === 'i2' && <rect x={t.x - 22} y="48" width="44" height="40" fill="#581C87" opacity="0.6" />}
-
-                        <path
-                          d={`M ${t.x - 22} 86 Q ${t.x} 91 ${t.x + 22} 86 L ${t.x + 22} 145 L ${t.x - 22} 145 Z`}
-                          fill={t.mode === 'hcl' ? '#EEF6FB' : t.mode === 'br2' ? '#FDBA74' : '#DDD6FE'}
-                          opacity="0.9"
-                        />
-
-                        <path
-                          d={`M ${t.x - 20} 124 Q ${t.x} 118 ${t.x + 20} 124 L ${t.x + 20} 146 L ${t.x - 20} 146 Z`}
-                          fill={t.mode === 'i2' ? '#FDE047' : '#FFFFFF'}
-                          stroke="#94A3B8"
-                          strokeWidth="1"
-                        />
-
-                        <circle cx={t.x - 6} cy="112" r="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="1" />
-                        <circle cx={t.x + 7} cy="100" r="3.4" fill="#FFFFFF" stroke="#64748B" strokeWidth="1" />
-                        <circle cx={t.x} cy="92" r="2.6" fill="#FFFFFF" stroke="#64748B" strokeWidth="1" />
-                      </g>
-
-                      <path
-                        d={`M ${t.x - 26} 46 Q ${t.x - 22} 46 ${t.x - 21} 51 L ${t.x - 21} 122 A 21 21 0 0 0 ${t.x + 21} 122 L ${t.x + 21} 51 Q ${t.x + 22} 46 ${t.x + 26} 46`}
-                        fill="url(#ch7-glass-s4)"
-                        stroke="#475569"
-                        strokeWidth="2.1"
-                        strokeLinecap="round"
-                      />
-                      <line x1={t.x - 14} y1="56" x2={t.x - 14} y2="120" stroke="#FFFFFF" strokeWidth="2.6" opacity="0.65" strokeLinecap="round" />
-
-                      <text x={t.x} y="166" textAnchor="middle" fontSize="13.5" fontWeight="900" fill={t.tagC}>{t.gas}</text>
-                      <text x={t.x} y="185" textAnchor="middle" fontSize="13" fontWeight="700" fill={t.tagC}>
-                        <tspan x={t.x} dy="0">{t.l1}</tspan>
-                        <tspan x={t.x} dy="17">{t.l2}</tspan>
-                      </text>
-                    </g>
-                  ))}
-                </svg>
+                <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+                  <HinhMuoiVoiAcidSvg
+                    testId="ch7-halide-h2so4-svg"
+                    className="w-full max-w-[480px] h-auto block select-none"
+                  />
+                </div>
               </div>
 
               <div className="rounded-xl bg-[#FFFBEB] border border-amber-300 p-3 space-y-1.5 text-[15px] text-[#92400E] leading-relaxed">

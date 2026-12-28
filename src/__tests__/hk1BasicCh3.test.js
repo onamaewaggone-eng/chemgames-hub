@@ -394,11 +394,12 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
       React.createElement(IntermolecularArenaPanel, { soundEnabled: false, teacherMode: false, onAwardPoints: () => {} }),
     );
     fireEvent.click(arenaView.getByTestId('arena-series-via'));
-    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('+100 °C');
+    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('+100');
+    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('0 °C');
     fireEvent.click(arenaView.getByTestId('arena-series-liquefy'));
-    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('−269 °C');
+    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('−269');
     fireEvent.click(arenaView.getByTestId('arena-series-organic'));
-    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('+118 °C');
+    expect(arenaView.getByTestId('arena-hx-barchart').textContent).toContain('+118');
     arenaView.unmount();
 
     // Việc 5: Kéo co nhóm 3–4 chất cùng hàng

@@ -17,7 +17,7 @@ import {
   interpolateHybridOrbitals,
 } from './chem3dEngine';
 
-const FONT_FAMILY = 'Inter, system-ui, sans-serif';
+const FONT_FAMILY = '"Inter Variable", Inter, system-ui, sans-serif';
 
 /**
  * Tính các mức năng lượng (tọa độ Y trên canvas, Y nhỏ = năng lượng cao hơn) cho giản đồ enthalpy.
@@ -1232,9 +1232,17 @@ export function renderChem3DScene(
 
     if (label && (el === 'so' || r > (compact ? 8.5 : 11))) {
       const hasLp = scene.lp.some((l) => l[0] === i);
+      const hasLobes = scene.lobes.length > 0 || scene.clouds.length > 0;
+      const isCentralWithLobes = hasLobes && (i === 0 || scene.atoms.length <= 7);
       const isNumberBadge = el === 'so';
       tasks.push([
-        isNumberBadge ? 90 + q.z * 0.01 : hasLp ? 80 + q.z * 0.01 : q.z + 0.001,
+        isNumberBadge
+          ? 90 + q.z * 0.01
+          : isCentralWithLobes
+            ? 85 + q.z * 0.01
+            : hasLp
+              ? 80 + q.z * 0.01
+              : q.z + 0.001,
         () => {
           ctx.save();
           ctx.globalAlpha = alpha;

@@ -11,6 +11,7 @@ import {
   BondStick,
   ChemSvgLabel,
   HBondLine,
+  NhanDau,
   VdwLine,
   WaterMolecule2D,
 } from './ChemSvgPrimitives';
@@ -75,16 +76,17 @@ const PHASE_BREAK_META = {
 function ScissorCutBadge({
   x,
   y,
-  label = '✂ Đứt khi nóng chảy/sôi',
+  label = 'Đứt khi nóng chảy/sôi',
   placement = 'above',
   offsetY = -44,
   width = 174,
   fontSize = 13,
 }) {
+  const cleanLabel = String(label || '').replace(/[✂🔒]/g, '').trim();
   const rectY = placement === 'below' ? y + Math.abs(offsetY) : y + offsetY;
   const textY = rectY + 17;
-  const lineY1 = placement === 'below' ? y - 20 : Math.min(y - 22, rectY + 24);
-  const lineY2 = placement === 'below' ? rectY : y + 22;
+  const lineY1 = placement === 'below' ? y - 14 : Math.max(y - 16, rectY + 24);
+  const lineY2 = placement === 'below' ? Math.min(rectY, y + 16) : y + 16;
 
   return (
     <g>
@@ -93,9 +95,9 @@ function ScissorCutBadge({
         y1={lineY1}
         x2={x}
         y2={lineY2}
-        stroke={CHEM_INK.cam}
-        strokeWidth="2.6"
-        strokeDasharray="4 3"
+        stroke={CHEM_INK.navy}
+        strokeWidth="2.4"
+        strokeLinecap="round"
       />
       <rect
         x={x - width / 2}
@@ -103,19 +105,19 @@ function ScissorCutBadge({
         width={width}
         height={24}
         rx={12}
-        fill="#FFF7ED"
-        stroke={CHEM_INK.cam}
-        strokeWidth="1.5"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="1.4"
       />
       <text
         x={x}
         y={textY}
         textAnchor="middle"
         fontSize={fontSize}
-        fontWeight="800"
+        fontWeight="700"
         fill={CHEM_INK.cam}
       >
-        {label}
+        {cleanLabel}
       </text>
     </g>
   );
@@ -164,15 +166,15 @@ function IonicBreakSvg({ meta, isNarrow }) {
           viewBox="0 0 340 248"
           data-testid="phase-break-svg-MgF2"
           className="w-full h-auto bg-slate-50 rounded-2xl border border-slate-200"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
         >
-          <line x1={lx + an.r + 4} y1={cy} x2={cx - cat.r - 4} y2={cy} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-          <line x1={cx + cat.r + 4} y1={cy} x2={rx - an.r - 4} y2={cy} stroke="#7C5CE0" strokeWidth={arrowWidth} />
+          <line x1={lx + an.r + 4} y1={cy} x2={cx - cat.r - 4} y2={cy} stroke="#94A3B8" strokeWidth="1.8" />
+          <line x1={cx + cat.r + 4} y1={cy} x2={rx - an.r - 4} y2={cy} stroke="#94A3B8" strokeWidth="1.8" />
           <IonNode x={lx} y={cy} ion={an} />
           <IonNode x={cx} y={cy} ion={cat} side="top" />
           <IonNode x={rx} y={cy} ion={an} />
-          <ScissorCutBadge x={(lx + cx) / 2} y={cy} label="✂ Cắt LK ion" offsetY={-68} width={118} fontSize={14} />
-          <ScissorCutBadge x={(cx + rx) / 2} y={cy} label="✂ Cắt LK ion" placement="below" offsetY={32} width={118} fontSize={14} />
+          <ScissorCutBadge x={(lx + cx) / 2} y={cy} label="Cắt LK ion" offsetY={-68} width={118} fontSize={14} />
+          <ScissorCutBadge x={(cx + rx) / 2} y={cy} label="Cắt LK ion" placement="below" offsetY={32} width={118} fontSize={14} />
           <ChemSvgLabel x={85} y={224} size={14} weight={700} fill={CHEM_INK.phu}>
             {cat.sym}: r = {cat.rPm}
           </ChemSvgLabel>
@@ -192,11 +194,11 @@ function IonicBreakSvg({ meta, isNarrow }) {
         viewBox="0 0 550 236"
         data-testid="phase-break-svg-MgF2"
         className="w-full max-w-[560px] mx-auto h-auto bg-slate-50 rounded-2xl border border-slate-200"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
-        <line x1={leftX + an.r + 6} y1={cy} x2={centerX - cat.r - 6} y2={cy} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-        <line x1={centerX + cat.r + 6} y1={cy} x2={rightX - an.r - 6} y2={cy} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-        <line x1={centerX} y1={cy + cat.r + 6} x2={centerX} y2={cy + 62} stroke="#7C5CE0" strokeWidth={arrowWidth * 0.75} strokeDasharray="3 3" opacity="0.7" />
+        <line x1={leftX + an.r + 6} y1={cy} x2={centerX - cat.r - 6} y2={cy} stroke="#94A3B8" strokeWidth="1.8" />
+        <line x1={centerX + cat.r + 6} y1={cy} x2={rightX - an.r - 6} y2={cy} stroke="#94A3B8" strokeWidth="1.8" />
+        <line x1={centerX} y1={cy + cat.r + 6} x2={centerX} y2={cy + 62} stroke="#94A3B8" strokeWidth="1.6" opacity="0.7" />
 
         {/* Hàng gợi ý mạng tinh thể bên dưới */}
         <AtomBall x={leftX} y={cy + 78} r={cat.r * 0.8} element={cat.el} label="" />
@@ -219,7 +221,7 @@ function IonicBreakSvg({ meta, isNarrow }) {
         </ChemSvgLabel>
 
         <ScissorCutBadge x={(leftX + centerX) / 2 - 4} y={cy} offsetY={-74} width={174} fontSize={13} />
-        <ScissorCutBadge x={(centerX + rightX) / 2 + 4} y={cy} label="✂ Cắt LK ion" placement="below" offsetY={26} width={120} fontSize={13} />
+        <ScissorCutBadge x={(centerX + rightX) / 2 + 4} y={cy} label="Cắt LK ion" placement="below" offsetY={26} width={120} fontSize={13} />
       </svg>
     );
   }
@@ -235,20 +237,20 @@ function IonicBreakSvg({ meta, isNarrow }) {
         viewBox="0 0 340 272"
         data-testid={`phase-break-svg-${formula}`}
         className="w-full h-auto bg-slate-50 rounded-2xl border border-slate-200"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
-        <line x1={col1 + cat.r + 4} y1={row1} x2={col2 - an.r - 4} y2={row1} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-        <line x1={col1 + an.r + 4} y1={row2} x2={col2 - cat.r - 4} y2={row2} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-        <line x1={col1} y1={row1 + cat.r + 4} x2={col1} y2={row2 - an.r - 4} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-        <line x1={col2} y1={row1 + an.r + 4} x2={col2} y2={row2 - cat.r - 4} stroke="#7C5CE0" strokeWidth={arrowWidth} />
+        <line x1={col1 + cat.r + 4} y1={row1} x2={col2 - an.r - 4} y2={row1} stroke="#94A3B8" strokeWidth="1.8" />
+        <line x1={col1 + an.r + 4} y1={row2} x2={col2 - cat.r - 4} y2={row2} stroke="#94A3B8" strokeWidth="1.8" />
+        <line x1={col1} y1={row1 + cat.r + 4} x2={col1} y2={row2 - an.r - 4} stroke="#94A3B8" strokeWidth="1.8" />
+        <line x1={col2} y1={row1 + an.r + 4} x2={col2} y2={row2 - cat.r - 4} stroke="#94A3B8" strokeWidth="1.8" />
 
         <IonNode x={col1} y={row1} ion={cat} side="left" />
         <IonNode x={col2} y={row1} ion={an} />
         <IonNode x={col1} y={row2} ion={an} />
         <IonNode x={col2} y={row2} ion={cat} side="right" />
 
-        <ScissorCutBadge x={(col1 + col2) / 2} y={row1} label="✂ Cắt LK ion" offsetY={-64} width={128} fontSize={14} />
-        <line x1={(col1 + col2) / 2} y1={row2 - 20} x2={(col1 + col2) / 2} y2={row2 + 20} stroke={CHEM_INK.cam} strokeWidth="2.4" strokeDasharray="4 3" />
+        <ScissorCutBadge x={(col1 + col2) / 2} y={row1} label="Cắt LK ion" offsetY={-64} width={128} fontSize={14} />
+        <line x1={(col1 + col2) / 2} y1={row2 - 14} x2={(col1 + col2) / 2} y2={row2 + 14} stroke={CHEM_INK.navy} strokeWidth="2.4" strokeLinecap="round" />
 
         <ChemSvgLabel x={88} y={252} size={14} weight={700} fill={CHEM_INK.phu}>
           r({cat.sym}) = {cat.rPm}
@@ -270,12 +272,12 @@ function IonicBreakSvg({ meta, isNarrow }) {
       viewBox="0 0 550 232"
       data-testid={`phase-break-svg-${formula}`}
       className="w-full max-w-[560px] mx-auto h-auto bg-slate-50 rounded-2xl border border-slate-200"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
-      <line x1={col1 + cat.r + 4} y1={row1} x2={col2 - an.r - 4} y2={row1} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-      <line x1={col1 + an.r + 4} y1={row2} x2={col2 - cat.r - 4} y2={row2} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-      <line x1={col1} y1={row1 + cat.r + 4} x2={col1} y2={row2 - an.r - 4} stroke="#7C5CE0" strokeWidth={arrowWidth} />
-      <line x1={col2} y1={row1 + an.r + 4} x2={col2} y2={row2 - cat.r - 4} stroke="#7C5CE0" strokeWidth={arrowWidth} />
+      <line x1={col1 + cat.r + 4} y1={row1} x2={col2 - an.r - 4} y2={row1} stroke="#94A3B8" strokeWidth="1.8" />
+      <line x1={col1 + an.r + 4} y1={row2} x2={col2 - cat.r - 4} y2={row2} stroke="#94A3B8" strokeWidth="1.8" />
+      <line x1={col1} y1={row1 + cat.r + 4} x2={col1} y2={row2 - an.r - 4} stroke="#94A3B8" strokeWidth="1.8" />
+      <line x1={col2} y1={row1 + an.r + 4} x2={col2} y2={row2 - cat.r - 4} stroke="#94A3B8" strokeWidth="1.8" />
 
       <IonNode x={col1} y={row1} ion={cat} side="left" />
       <IonNode x={col2} y={row1} ion={an} />
@@ -290,9 +292,9 @@ function IonicBreakSvg({ meta, isNarrow }) {
       </ChemSvgLabel>
 
       <ScissorCutBadge x={(col1 + col2) / 2} y={row1} offsetY={-54} width={174} fontSize={13} />
-      <line x1={(col1 + col2) / 2} y1={row2 - 22} x2={(col1 + col2) / 2} y2={row2 + 22} stroke={CHEM_INK.cam} strokeWidth="2.4" strokeDasharray="4 3" />
+      <line x1={(col1 + col2) / 2} y1={row2 - 14} x2={(col1 + col2) / 2} y2={row2 + 14} stroke={CHEM_INK.navy} strokeWidth="2.4" strokeLinecap="round" />
       <ChemSvgLabel x={(col1 + col2) / 2} y={row2 + 40} size={13} weight={700} fill={CHEM_INK.cam}>
-        ✂ Cắt lực hút ion
+        Cắt lực hút ion
       </ChemSvgLabel>
     </svg>
   );
@@ -307,25 +309,21 @@ function WaterBreakSvg({ isNarrow }) {
         viewBox="0 0 340 220"
         data-testid="phase-break-svg-H2O"
         className="w-full h-auto bg-sky-50/50 rounded-2xl border border-sky-200"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         <WaterMolecule2D x={72} y={108} rotateDeg={52.25} bondLen={40} oxygenR={18} hydrogenR={12} showLonePairs={false} />
         <WaterMolecule2D x={256} y={108} rotateDeg={54} bondLen={40} oxygenR={18} hydrogenR={12} showLonePairs={false} />
         <HBondLine x1={h1[0][0] + 15} y1={108} x2={234} y2={108} />
-        <ScissorCutBadge x={176} y={108} label="✂ Đứt khi sôi" offsetY={-64} width={132} fontSize={14} />
+        <ScissorCutBadge x={176} y={108} label="Đứt khi sôi" offsetY={-64} width={132} fontSize={14} />
 
-        <ChemSvgLabel x={118} y={134} size={14} weight={800} fill={CHEM_INK.xanh}>
-          δ⁺
-        </ChemSvgLabel>
-        <ChemSvgLabel x={232} y={84} size={14} weight={800} fill={CHEM_INK.cam}>
-          δ⁻
-        </ChemSvgLabel>
+        <NhanDau x={118} y={142} sign="+" />
+        <NhanDau x={232} y={76} sign="-" />
 
         <ChemSvgLabel x={170} y={182} size={14} weight={700} fill={CHEM_INK.hBond}>
           Nét đứt đỏ (LK Hydrogen)
         </ChemSvgLabel>
         <ChemSvgLabel x={170} y={204} size={14} weight={700} fill={CHEM_INK.la}>
-          🔒 O–H Không bị đứt
+          O–H không bị đứt
         </ChemSvgLabel>
       </svg>
     );
@@ -339,7 +337,7 @@ function WaterBreakSvg({ isNarrow }) {
       viewBox="0 0 550 212"
       data-testid="phase-break-svg-H2O"
       className="w-full max-w-[560px] mx-auto h-auto bg-sky-50/50 rounded-2xl border border-sky-200"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <WaterMolecule2D x={82} y={106} rotateDeg={52.25} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
       <WaterMolecule2D x={272} y={106} rotateDeg={52.25} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
@@ -348,27 +346,19 @@ function WaterBreakSvg({ isNarrow }) {
       <HBondLine x1={h1[0][0] + 16} y1={106} x2={250} y2={106} />
       <HBondLine x1={h2[0][0] + 16} y1={106} x2={440} y2={106} />
 
-      <ScissorCutBadge x={190} y={106} label="✂ Đứt khi nóng chảy/sôi" offsetY={-66} width={174} fontSize={13} />
-      <ScissorCutBadge x={380} y={106} label="✂ Cắt nét đứt đỏ" offsetY={-66} width={144} fontSize={13} />
+      <ScissorCutBadge x={190} y={106} label="Đứt khi nóng chảy/sôi" offsetY={-66} width={174} fontSize={13} />
+      <ScissorCutBadge x={380} y={106} label="Cắt nét đứt đỏ" offsetY={-66} width={144} fontSize={13} />
 
-      <ChemSvgLabel x={136} y={132} size={13.5} weight={800} fill={CHEM_INK.xanh}>
-        δ⁺
-      </ChemSvgLabel>
-      <ChemSvgLabel x={246} y={84} size={13.5} weight={800} fill={CHEM_INK.cam}>
-        δ⁻
-      </ChemSvgLabel>
-      <ChemSvgLabel x={326} y={132} size={13.5} weight={800} fill={CHEM_INK.xanh}>
-        δ⁺
-      </ChemSvgLabel>
-      <ChemSvgLabel x={436} y={84} size={13.5} weight={800} fill={CHEM_INK.cam}>
-        δ⁻
-      </ChemSvgLabel>
+      <NhanDau x={136} y={140} sign="+" />
+      <NhanDau x={246} y={76} sign="-" />
+      <NhanDau x={326} y={140} sign="+" />
+      <NhanDau x={436} y={76} sign="-" />
 
       <ChemSvgLabel x={190} y={184} size={13.5} weight={700} fill={CHEM_INK.hBond}>
         Nét đứt đỏ (LK Hydrogen)
       </ChemSvgLabel>
       <ChemSvgLabel x={402} y={184} size={13.5} weight={700} fill={CHEM_INK.la}>
-        🔒 O–H Không bị đứt
+        O–H không bị đứt
       </ChemSvgLabel>
     </svg>
   );
@@ -401,12 +391,12 @@ function MethaneBreakSvg({ isNarrow }) {
         viewBox="0 0 340 226"
         data-testid="phase-break-svg-CH4"
         className="w-full h-auto bg-slate-50 rounded-2xl border border-slate-200"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {renderMethane(68, 108, 0.85)}
         {renderMethane(272, 108, 0.85)}
         <VdwLine x1={116} y1={108} x2={224} y2={108} />
-        <ScissorCutBadge x={170} y={108} label="✂ Đứt khi sôi" offsetY={-66} width={132} fontSize={14} />
+        <ScissorCutBadge x={170} y={108} label="Đứt khi sôi" offsetY={-66} width={132} fontSize={14} />
 
         <ChemSvgLabel x={170} y={168} size={14} weight={700} fill={CHEM_INK.vdw}>
           Nét đứt xanh dương · Tương tác van der Waals
@@ -415,7 +405,7 @@ function MethaneBreakSvg({ isNarrow }) {
           lưỡng cực tạm thời (δ⁺/δ⁻)
         </ChemSvgLabel>
         <ChemSvgLabel x={170} y={212} size={14} weight={700} fill={CHEM_INK.la}>
-          🔒 C–H Không bị đứt
+          C–H không bị đứt
         </ChemSvgLabel>
       </svg>
     );
@@ -426,13 +416,13 @@ function MethaneBreakSvg({ isNarrow }) {
       viewBox="0 0 550 216"
       data-testid="phase-break-svg-CH4"
       className="w-full max-w-[560px] mx-auto h-auto bg-slate-50 rounded-2xl border border-slate-200"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {renderMethane(114, 108, 1)}
       {renderMethane(436, 108, 1)}
 
       <VdwLine x1={174} y1={108} x2={376} y2={108} />
-      <ScissorCutBadge x={275} y={108} label="✂ Đứt khi nóng chảy/sôi" offsetY={-64} width={174} fontSize={13} />
+      <ScissorCutBadge x={275} y={108} label="Đứt khi nóng chảy/sôi" offsetY={-64} width={174} fontSize={13} />
 
       <ChemSvgLabel x={275} y={154} size={13.5} weight={700} fill={CHEM_INK.vdw}>
         Nét đứt xanh dương · Tương tác van der Waals
@@ -441,10 +431,10 @@ function MethaneBreakSvg({ isNarrow }) {
         lưỡng cực tạm thời (δ⁺/δ⁻)
       </ChemSvgLabel>
       <ChemSvgLabel x={114} y={194} size={13} weight={700} fill={CHEM_INK.la}>
-        🔒 C–H Không bị đứt
+        C–H không bị đứt
       </ChemSvgLabel>
       <ChemSvgLabel x={436} y={194} size={13} weight={700} fill={CHEM_INK.la}>
-        🔒 C–H Không bị đứt
+        C–H không bị đứt
       </ChemSvgLabel>
     </svg>
   );

@@ -35,6 +35,15 @@
 
 :root {
   --color-brand-navy: #1B263B;
+}
+
+svg,
+svg text,
+canvas {
+  font-family: var(--font-sans);
+}
+
+:root {
   --color-brand-orange: #E84A27;
   --color-action-primary: #C93C1B;
   --color-action-primary-hover: #AE3215;

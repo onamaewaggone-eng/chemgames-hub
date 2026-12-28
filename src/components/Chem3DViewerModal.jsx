@@ -9,6 +9,7 @@ import {
 } from '../data/chem3dCatalog';
 import { clamp3DZoom, hitTestProjectedAtoms } from '../utils/chem3dEngine';
 import {
+  computeEnthalpyCurveProfile,
   getInitialCameraForModel,
   renderChem3DScene,
   shouldDefaultShowAxes,
@@ -58,6 +59,20 @@ function extractFirstSentence(text) {
   if (!clean) return '';
   const match = clean.match(/^.*?[.!?](?:\s|$)/);
   return match ? match[0].trim() : clean;
+}
+
+export function getDynamic3DModelTitle(model, sliderVal) {
+  if (!model) return '';
+  if (model.renderKind === 'sim_enthalpy') {
+    const prof = computeEnthalpyCurveProfile({
+      isExo: model.isExo !== false,
+      sliderVal: Number.isFinite(sliderVal) ? sliderVal : undefined,
+    });
+    return prof.isExo
+      ? 'Giản đồ Năng lượng — Phản ứng Tỏa nhiệt (ΔᵣH < 0)'
+      : 'Giản đồ Năng lượng — Phản ứng Thu nhiệt (ΔᵣH > 0)';
+  }
+  return model.title || '';
 }
 
 export default function Chem3DViewerModal({
@@ -575,8 +590,8 @@ export default function Chem3DViewerModal({
         {/* Thanh tiêu đề gọn, tương phản cao */}
         <div className="bg-[#1B263B] text-white px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0 flex-1">
-            <h3 className="font-bold text-sm sm:text-base line-clamp-2 sm:truncate leading-snug">
-              <ChemText text={activeModel.title} />
+            <h3 data-testid="chem3d-modal-title" className="font-bold text-sm sm:text-base line-clamp-2 sm:truncate leading-snug">
+              <ChemText text={getDynamic3DModelTitle(activeModel, sliderVal)} />
             </h3>
             {!studentMinimal && (
               <div className="text-[13px] text-slate-200 font-medium truncate">

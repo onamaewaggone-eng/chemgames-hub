@@ -9,6 +9,7 @@ import {
   HinhXucTacSvg,
   HinhNongDoSvg,
   HinhTheTichSvg,
+  HinhTocDoTBSvg,
 } from '../shared/Grade10TheoryDiagrams';
 
 const CH6_STEP_META = [
@@ -35,61 +36,9 @@ const CH6_STEP_META = [
  */
 function AverageRateSlopeSvg() {
   return (
-    <svg
-      viewBox="0 0 360 210"
-      className="w-full h-auto bg-white rounded-2xl border border-slate-200"
-      role="img"
-      aria-label="Minh họa tốc độ trung bình là độ dốc đoạn thẳng nối hai điểm trên đồ thị nồng độ theo thời gian"
-      data-testid="ch6-step1-avg-rate-svg"
-    >
-      <rect x="4" y="4" width="352" height="202" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-      <text x="180" y="24" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
-        Tốc độ trung bình trên đồ thị C(t)
-      </text>
-
-      {/* Trục C và t */}
-      <line x1="48" y1="36" x2="48" y2="174" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="48,30 43,39 53,39" fill="#475569" />
-      <text x="41" y="42" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">C</text>
-
-      <line x1="48" y1="174" x2="338" y2="174" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="344,174 335,169 335,179" fill="#475569" />
-      <text x="342" y="194" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">t</text>
-
-      {/* Đường cong C(t) giảm dần của chất tham gia */}
-      <path d="M 56 50 C 96 108, 178 148, 326 160" fill="none" stroke="#1B263B" strokeWidth="3" />
-
-      {/* Hai điểm (t1, C1) và (t2, C2) */}
-      <line x1="48" y1="76" x2="90" y2="76" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
-      <line x1="90" y1="76" x2="90" y2="174" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
-      <line x1="48" y1="142" x2="230" y2="142" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
-      <line x1="230" y1="142" x2="230" y2="174" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
-
-      {/* Đoạn thẳng (dây cung) nối 2 điểm — độ dốc biểu diễn tốc độ trung bình */}
-      <line x1="90" y1="76" x2="230" y2="142" stroke="#C93C1B" strokeWidth="3" />
-      {/* Tam giác ΔC / Δt */}
-      <line x1="90" y1="142" x2="230" y2="142" stroke="#1D4ED8" strokeWidth="1.6" strokeDasharray="4 3" />
-      <line x1="90" y1="76" x2="90" y2="142" stroke="#1D4ED8" strokeWidth="1.6" strokeDasharray="4 3" />
-
-      <circle cx="90" cy="76" r="5" fill="#C93C1B" stroke="#FFFFFF" strokeWidth="1.5" />
-      <circle cx="230" cy="142" r="5" fill="#C93C1B" stroke="#FFFFFF" strokeWidth="1.5" />
-
-      <text x="42" y="80" textAnchor="end" fontSize="13" fontWeight="700" fill="#1B263B">C₁</text>
-      <text x="42" y="146" textAnchor="end" fontSize="13" fontWeight="700" fill="#1B263B">C₂</text>
-      <text x="90" y="192" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1B263B">t₁</text>
-      <text x="230" y="192" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1B263B">t₂</text>
-
-      <text x="106" y="128" fontSize="13" fontWeight="800" fill="#1D4ED8">ΔC</text>
-      <text x="160" y="159" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1D4ED8">Δt</text>
-
-      <rect x="174" y="54" width="166" height="44" rx="8" fill="#FFF7ED" stroke="#C93C1B" />
-      <text x="257" y="73" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
-        Độ dốc dây cung
-      </text>
-      <text x="257" y="90" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1B263B">
-        = |ΔC / Δt|
-      </text>
-    </svg>
+    <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+      <HinhTocDoTBSvg testId="ch6-step1-avg-rate-svg" className="w-full max-w-[480px] h-auto block select-none" />
+    </div>
   );
 }
 
@@ -192,15 +141,19 @@ function FiveFactorsMiniSvgs() {
       title: '5. Xúc tác (XT)',
       renderBefore: () => (
         <g>
-          <path d="M 10 48 Q 40 6 70 54" fill="none" stroke="#C93C1B" strokeWidth="2.4" />
-          <text x="40" y="18" textAnchor="middle" fontSize="11" fontWeight="800" fill="#C93C1B">Ea cao</text>
+          <path d="M 10 52 Q 40 16 70 56" fill="none" stroke="#C93C1B" strokeWidth="2.4" />
+          <text x="40" y="20" textAnchor="middle" fontSize="11" fontWeight="800" fill="#C93C1B">
+            E<tspan dy="2.5" fontSize="8">a</tspan><tspan dy="-2.5"> cao</tspan>
+          </text>
         </g>
       ),
       renderAfter: () => (
         <g>
-          <path d="M 10 48 Q 40 6 70 54" fill="none" stroke="#C93C1B" strokeWidth="1.4" opacity="0.35" />
-          <path d="M 10 48 Q 40 26 70 54" fill="none" stroke="#047857" strokeWidth="2.6" strokeDasharray="4 2" />
-          <text x="40" y="28" textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">Ea thấp</text>
+          <path d="M 10 52 Q 40 18 70 56" fill="none" stroke="#C93C1B" strokeWidth="1.4" opacity="0.3" />
+          <path d="M 10 52 Q 40 34 70 56" fill="none" stroke="#047857" strokeWidth="2.6" strokeDasharray="4 2" />
+          <text x="40" y="20" textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">
+            E<tspan dy="2.5" fontSize="8">a</tspan><tspan dy="-2.5"> thấp</tspan>
+          </text>
         </g>
       ),
     },

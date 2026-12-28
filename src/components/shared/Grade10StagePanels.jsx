@@ -7,6 +7,7 @@ import { CHEM_INK } from '../../config/chemVisualPalette';
 import InlineChem3DCanvas from './InlineChem3DCanvas';
 import {
   HinhDongViSvg,
+  HinhDuongCheoSvg,
   HinhHundSvg,
   HinhMucSvg,
   HinhBanKinhIonSvg,
@@ -307,197 +308,18 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
           <div className="text-[14px] font-black text-[#1B263B]">
             Sơ đồ đường chéo Klechkovski (Quy tắc mũi tên chéo từ 1s đến 7f):
           </div>
-          <svg
-            viewBox={isNarrow ? '0 0 340 296' : '0 0 470 264'}
-            className="w-full h-auto bg-white rounded-xl border border-slate-200"
-            role="img"
-            aria-label="Sơ đồ đường chéo Klechkovski lưới 7 hàng 1s đến 7f với các mũi tên chéo song song"
-            data-testid="ch1-klechkovski-svg"
-            fontFamily="Inter, system-ui, sans-serif"
-          >
-            <defs>
-              <marker id={`${klechUid}-green`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <polygon points="0 0, 8 4, 0 8" fill={CHEM_INK.la} />
-              </marker>
-              <marker id={`${klechUid}-orange`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <polygon points="0 0, 8 4, 0 8" fill={CHEM_INK.cam} />
-              </marker>
-            </defs>
-
-            {(() => {
-              const colStep = isNarrow ? 68 : 80;
-              const colBase = isNarrow ? 92 : 104;
-              const rowStep = isNarrow ? 31 : 30;
-              const rowBase = 40;
-              const boxW = isNarrow ? 34 : 38;
-              const boxH = 22;
-              const rows = [
-                { n: 1, subs: ['1s'] },
-                { n: 2, subs: ['2s', '2p'] },
-                { n: 3, subs: ['3s', '3p', '3d'] },
-                { n: 4, subs: ['4s', '4p', '4d', '4f'] },
-                { n: 5, subs: ['5s', '5p', '5d', '5f'] },
-                { n: 6, subs: ['6s', '6p', '6d', '6f'] },
-                { n: 7, subs: ['7s', '7p', '7d', '7f'] },
-              ];
-              // Các đường chéo (rIdx bắt đầu, cIdx bắt đầu) -> (rIdx kết thúc, cIdx kết thúc)
-              const diags = [
-                { sr: 0, sc: 0, er: 0, ec: 0, hi: false }, // 1s
-                { sr: 1, sc: 0, er: 1, ec: 0, hi: false }, // 2s
-                { sr: 1, sc: 1, er: 2, ec: 0, hi: false }, // 2p -> 3s
-                { sr: 2, sc: 1, er: 3, ec: 0, hi: true },  // 3p -> 4s
-                { sr: 2, sc: 2, er: 4, ec: 0, hi: true },  // 3d -> 4p -> 5s
-                { sr: 3, sc: 2, er: 5, ec: 0, hi: false }, // 4d -> 5p -> 6s
-                { sr: 3, sc: 3, er: 6, ec: 0, hi: false }, // 4f -> 5d -> 6p -> 7s
-                { sr: 4, sc: 3, er: 6, ec: 1, hi: false }, // 5f -> 6d -> 7p
-              ].map((d) => {
-                const sx = colBase + d.sc * colStep;
-                const sy = rowBase + d.sr * rowStep;
-                const ex = colBase + d.ec * colStep;
-                const ey = rowBase + d.er * rowStep;
-                const dx = ex - sx || -colStep;
-                const dy = ey - sy || rowStep;
-                const L = Math.hypot(dx, dy);
-                const ux = dx / L;
-                const uy = dy / L;
-                // Kéo dài hai đầu vượt ra ngoài ô để ĐẦU MŨI TÊN nằm hoàn toàn ở khoảng trống, KHÔNG bị ô che!
-                return {
-                  ...d,
-                  x1: sx - ux * (isNarrow ? 26 : 30),
-                  y1: sy - uy * (isNarrow ? 13 : 14),
-                  x2: ex + ux * (isNarrow ? 30 : 34),
-                  y2: ey + uy * (isNarrow ? 15 : 16),
-                };
-              });
-
-              return (
-                <>
-                  {/* Tiêu đề cột s, p, d, f */}
-                  {['s (2e)', 'p (6e)', 'd (10e)', 'f (14e)'].map((lbl, cIdx) => (
-                    <text
-                      key={lbl}
-                      x={colBase + cIdx * colStep}
-                      y="18"
-                      textAnchor="middle"
-                      fontSize={isNarrow ? '13.5' : '12'}
-                      fontWeight="800"
-                      fill={CHEM_INK.phu}
-                    >
-                      {lbl}
-                    </text>
-                  ))}
-
-                  {/* Thân đường chéo vẽ trước dưới các ô */}
-                  {diags.map((a, idx) => (
-                    <line
-                      key={`line-${idx}`}
-                      x1={a.x1}
-                      y1={a.y1}
-                      x2={a.x2}
-                      y2={a.y2}
-                      stroke={a.hi ? CHEM_INK.cam : CHEM_INK.la}
-                      strokeWidth={a.hi ? '2.5' : '1.8'}
-                      strokeOpacity={a.hi ? '0.92' : '0.78'}
-                    />
-                  ))}
-
-                  {/* Lưới 7 hàng (n = 1..7) từ 1s đến 7f */}
-                  {rows.map((row, rIdx) => {
-                    const cy = rowBase + rIdx * rowStep;
-                    return (
-                      <g key={row.n}>
-                        <text
-                          x={isNarrow ? 20 : 24}
-                          y={cy + 4.5}
-                          textAnchor="middle"
-                          fontSize={isNarrow ? '13.5' : '12'}
-                          fontWeight="800"
-                          fill={CHEM_INK.phu}
-                        >
-                          n={row.n}
-                        </text>
-                        {row.subs.map((sub, cIdx) => {
-                          const cx = colBase + cIdx * colStep;
-                          const is4s = sub === '4s';
-                          const is3d = sub === '3d';
-                          return (
-                            <g key={sub}>
-                              <rect
-                                x={cx - boxW / 2}
-                                y={cy - boxH / 2}
-                                width={boxW}
-                                height={boxH}
-                                rx="6"
-                                fill={is4s ? '#FFFBEB' : is3d ? '#EFF6FF' : '#FFFFFF'}
-                                stroke={is4s ? CHEM_INK.cam : is3d ? CHEM_INK.xanh : '#CBD5E1'}
-                                strokeWidth={is4s || is3d ? '2.2' : '1.4'}
-                              />
-                              <text
-                                x={cx}
-                                y={cy + 4.5}
-                                textAnchor="middle"
-                                fontSize={isNarrow ? '13.5' : '12'}
-                                fontWeight="800"
-                                fill={is4s ? CHEM_INK.cam : is3d ? CHEM_INK.xanh : CHEM_INK.navy}
-                              >
-                                {sub}
-                              </text>
-                            </g>
-                          );
-                        })}
-                      </g>
-                    );
-                  })}
-
-                  {/* Đầu mũi tên vẽ ĐÈ LÊN TRÊN ở khoảng trống ngoài ô để nhìn rõ hướng chéo từ phải-trên xuống trái-dưới */}
-                  {diags.map((a, idx) => {
-                    const segDx = a.x2 - a.x1;
-                    const segDy = a.y2 - a.y1;
-                    const segL = Math.hypot(segDx, segDy) || 1;
-                    const tipStartX = a.x2 - (segDx / segL) * 14;
-                    const tipStartY = a.y2 - (segDy / segL) * 14;
-                    return (
-                      <line
-                        key={`tip-${idx}`}
-                        x1={tipStartX}
-                        y1={tipStartY}
-                        x2={a.x2}
-                        y2={a.y2}
-                        stroke={a.hi ? CHEM_INK.cam : CHEM_INK.la}
-                        strokeWidth={a.hi ? '2.6' : '2'}
-                        markerEnd={`url(#${klechUid}-${a.hi ? 'orange' : 'green'})`}
-                        data-klech-arrowhead="true"
-                      />
-                    );
-                  })}
-
-                  {!isNarrow && (
-                    <g>
-                      <rect x="374" y="54" width="88" height="82" rx="9" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="1.2" />
-                      <text x="418" y="74" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={CHEM_INK.cam}>4s ↔ 3d</text>
-                      <text x="418" y="92" textAnchor="middle" fontSize="11" fontWeight="700" fill={CHEM_INK.navy}>Điền: 4s trước</text>
-                      <text x="418" y="108" textAnchor="middle" fontSize="11" fontWeight="700" fill={CHEM_INK.navy}>Viết: 3d trước</text>
-                      <text x="418" y="124" textAnchor="middle" fontSize="11" fontWeight="800" fill="#B91C1C">Mất e: rút 4s</text>
-                    </g>
-                  )}
-
-                  <rect x="10" y={isNarrow ? 256 : 234} width={isNarrow ? 320 : 450} height={isNarrow ? 32 : 24} rx="6" fill="#F1F5F9" />
-                  <text
-                    x={isNarrow ? 170 : 235}
-                    y={isNarrow ? 276 : 250}
-                    textAnchor="middle"
-                    fontSize={isNarrow ? '13.5' : '11.5'}
-                    fontWeight="700"
-                    fill={CHEM_INK.navy}
-                  >
-                    {isNarrow
-                      ? '1s → 2s → 2p → 3s → 3p → 4s → 3d...'
-                      : 'Thứ tự điền: 1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p → 5s → 4d...'}
-                  </text>
-                </>
-              );
-            })()}
-          </svg>
+          <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+            <HinhDuongCheoSvg
+              testId="ch1-klechkovski-svg"
+              className="w-full max-w-[480px] h-auto block select-none"
+            />
+          </div>
+          <div className="rounded-xl bg-[#FFFBEB] border border-amber-300 px-3 py-2 text-[13.5px] text-[#92400E] flex flex-wrap items-center gap-x-4 gap-y-1">
+            <b className="text-[#C93C1B]">4s ↔ 3d:</b>
+            <span><b>Điền:</b> 4s trước</span>
+            <span><b>Viết:</b> 3d trước</span>
+            <span className="text-[#B91C1C] font-bold"><b>Mất e:</b> rút 4s trước</span>
+          </div>
           <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-1.5 text-xs text-red-950 leading-relaxed">
             <b>Lưu ý tạo cation kim loại chuyển tiếp:</b> Luôn rút electron ở lớp ngoài cùng <b>4s trước</b> rồi mới đến 3d (VD: Fe [Ar] 3d⁶ 4s² → <b>Fe²⁺: [Ar] 3d⁶</b>).
           </div>
@@ -662,7 +484,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
             role="img"
             aria-label="Phổ khối lượng MS của nguyên tố Cu với hai vạch mảnh ở m/z 63 (69,15%) và m/z 65 (30,85%)"
             data-testid="ch1-ms-svg"
-            fontFamily="Inter, system-ui, sans-serif"
+            fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
           >
             <line x1="50" y1="14" x2="50" y2="98" stroke={CHEM_INK.navy} strokeWidth="1.8" />
             <line x1="50" y1="98" x2="320" y2="98" stroke={CHEM_INK.navy} strokeWidth="1.8" />

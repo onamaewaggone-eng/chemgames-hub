@@ -213,23 +213,23 @@ export default function LewisBondTheoryPanel({ soundEnabled = true, onOpenOnBoar
             <div className="text-[14.5px] font-black text-[#1B263B]">
               Bảng đếm tổng số electron của từng nguyên tố (Trước → Sau):
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-[13px] border-collapse bg-white rounded-xl overflow-hidden">
+            <div>
+              <table className="w-full table-fixed text-[13px] border-collapse bg-white rounded-xl overflow-hidden">
                 <thead>
                   <tr className="bg-[#1B263B] text-white">
-                    <th className="p-2.5 text-left">Nguyên tố</th>
-                    <th className="p-2.5 text-left">Trước liên kết</th>
-                    <th className="p-2.5 text-left">Biến đổi</th>
-                    <th className="p-2.5 text-left">Sau liên kết</th>
+                    <th className="w-[18%] p-1.5 sm:p-2.5 text-left break-words">Nguyên tố</th>
+                    <th className="w-[24%] p-1.5 sm:p-2.5 text-left break-words">Trước liên kết</th>
+                    <th className="w-[28%] p-1.5 sm:p-2.5 text-left break-words">Biến đổi</th>
+                    <th className="w-[30%] p-1.5 sm:p-2.5 text-left break-words">Sau liên kết</th>
                   </tr>
                 </thead>
                 <tbody>
                   {mech.rows.map((r) => (
                     <tr key={r.el} className={`border-t border-slate-200 ${r.tone}`}>
-                      <td className="p-2.5 font-mono font-black whitespace-nowrap">{r.el}</td>
-                      <td className="p-2.5 font-semibold">{r.before}</td>
-                      <td className="p-2.5 font-semibold">{r.action}</td>
-                      <td className="p-2.5 font-extrabold">{r.after}</td>
+                      <td className="p-1.5 sm:p-2.5 font-mono font-black break-words">{r.el}</td>
+                      <td className="p-1.5 sm:p-2.5 font-semibold break-words">{r.before}</td>
+                      <td className="p-1.5 sm:p-2.5 font-semibold break-words">{r.action}</td>
+                      <td className="p-1.5 sm:p-2.5 font-extrabold break-words">{r.after}</td>
                     </tr>
                   ))}
                 </tbody>

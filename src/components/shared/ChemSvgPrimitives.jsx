@@ -52,7 +52,7 @@ export function AtomBall({ x, y, r, element = 'C', label, fontSize, stroke = nul
           fontSize={textSize}
           fontWeight="700"
           fill={style.tx}
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
         >
           {shownLabel}
         </text>
@@ -209,7 +209,7 @@ export function NhanDau({ x, y, sign = '+' }) {
         fontSize={15}
         fontWeight={700}
         fill="#FFFFFF"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {isPos ? 'δ+' : 'δ−'}
       </text>
@@ -227,10 +227,10 @@ export function SvgCardBox({ x, y, w, h, fill = '#FFFFFF', stroke = '#CBD5E1', r
 /**
  * Đường cong mượt 61 điểm (hàm duong trong hinh-mau-2.js).
  */
-export function SmoothCurve({ fn, a, b, color = CHEM_INK.navy, dash = '', strokeWidth = 3 }) {
+export function SmoothCurve({ fn, a, b, color = CHEM_INK.navy, dash = '', strokeWidth = 3, dataMorseCurve = false }) {
   const d = Array.from({ length: 61 }, (_, i) => {
     const x = a + ((b - a) * i) / 60;
-    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${fn(x).toFixed(1)}`;
+    return `${i ? ' L ' : 'M '}${x.toFixed(1)} ${fn(x).toFixed(1)}`;
   }).join('');
   return (
     <path
@@ -240,6 +240,7 @@ export function SmoothCurve({ fn, a, b, color = CHEM_INK.navy, dash = '', stroke
       strokeWidth={strokeWidth}
       strokeLinejoin="round"
       strokeDasharray={dash || undefined}
+      data-morse-curve={dataMorseCurve ? 'true' : undefined}
     />
   );
 }
@@ -272,7 +273,7 @@ export function ChartLegendRow({ y, items = [] }) {
             fontSize={15}
             fontWeight={600}
             fill={color}
-            fontFamily="Inter, system-ui, sans-serif"
+            fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
           >
             {label}
           </text>
@@ -297,7 +298,7 @@ export function ChartAxes2D({ w, h, xLabel, yLabel }) {
         fontSize={15}
         fontWeight={600}
         fill={CHEM_INK.phu}
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {yLabel}
       </text>
@@ -308,7 +309,7 @@ export function ChartAxes2D({ w, h, xLabel, yLabel }) {
         fontSize={15}
         fontWeight={500}
         fill={CHEM_INK.phu}
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {xLabel}
       </text>
@@ -384,7 +385,7 @@ export function ChemSvgLabel({
       fontSize={Math.max(15.5, size)}
       fontWeight={weight}
       fill={fill}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       {...rest}
     >
       {children}

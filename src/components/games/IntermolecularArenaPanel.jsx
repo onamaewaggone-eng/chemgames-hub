@@ -19,6 +19,7 @@ import {
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { CHEM_INK } from '../../config/chemVisualPalette';
+import { HinhSoiSvg } from '../shared/Grade10TheoryDiagrams';
 
 /**
  * Component con: Đấu trường So sánh t°s / t°nc (Mục 6)
@@ -207,105 +208,28 @@ export default function IntermolecularArenaPanel({
           ))}
         </div>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3">
-          <svg
-            viewBox={`0 0 ${svgW} ${svgH}`}
-            className="w-full max-h-[285px] h-auto"
-            data-testid="arena-hx-barchart"
-            fontFamily="Inter, system-ui, sans-serif"
-          >
-            {/* Lưới ngang tham chiếu */}
-            <line x1={plotLeft - 8} y1={topMargin} x2={svgW - 14} y2={topMargin} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x={plotLeft - 12} y={topMargin + 4} textAnchor="end" fontSize={isNarrow ? '14' : '12'} fontWeight="600" fill={CHEM_INK.phu}>
-              +{Math.round(maxPos)}°
-            </text>
-
-            <line x1={plotLeft - 8} y1={yZero + negZoneH * 0.5} x2={svgW - 14} y2={yZero + negZoneH * 0.5} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x={plotLeft - 12} y={yZero + negZoneH * 0.5 + 4} textAnchor="end" fontSize={isNarrow ? '14' : '12'} fontWeight="600" fill={CHEM_INK.phu}>
-              −{Math.round(maxNeg * 0.5)}°
-            </text>
-
-            <line x1={plotLeft - 8} y1={yZero + negZoneH} x2={svgW - 14} y2={yZero + negZoneH} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x={plotLeft - 12} y={yZero + negZoneH + 4} textAnchor="end" fontSize={isNarrow ? '14' : '12'} fontWeight="600" fill={CHEM_INK.phu}>
-              −{Math.round(maxNeg)}°
-            </text>
-
-            {/* Trục đứng */}
-            <line x1={plotLeft - 8} y1="20" x2={plotLeft - 8} y2="262" stroke="#94A3B8" strokeWidth="1.6" />
-
-            {/* Đường trục mốc 0 °C đậm rõ */}
-            <line x1={plotLeft - 10} y1={yZero} x2={svgW - 12} y2={yZero} stroke={CHEM_INK.navy} strokeWidth="1.8" />
-            <rect x="4" y={yZero - 11} width={plotLeft - 16} height="22" rx="6" fill={CHEM_INK.navy} />
-            <text x={(plotLeft - 16) / 2 + 4} y={yZero + 4} textAnchor="middle" fontSize={isNarrow ? '13' : '11.5'} fontWeight="800" fill="#FFFFFF">
-              0 °C
-            </text>
-
-            {activeItems.map((item, idx) => {
-              const cx = Math.round(plotLeft + stepX * (idx + 0.5));
-              const isPos = item.bp >= 0;
-              const barH = Math.max(8, isPos ? item.bp * posScale : Math.abs(item.bp) * negScale);
-              const barY = isPos ? yZero - barH : yZero;
-              const isSel = selectedHx === item.formula;
-              // Một màu xanh xám thống nhất (#8FA3BD) cho các cột thường (HCl, HBr, HI...) và tô nổi cam (#C93C1B) cho chất có LK Hydrogen vượt trội (HF, H₂O...)
-              const isHighlightBar = seriesId === 'viia' ? idx === 0 : isPos;
-              const barFill = isHighlightBar ? CHEM_INK.cam : '#8FA3BD';
-
-              return (
-                <g
-                  key={item.formula}
-                  data-testid={`arena-hx-bar-${item.formula}`}
-                  data-bar-fill={barFill}
-                  onClick={() => {
-                    setSelectedHx(item.formula);
-                    playSound('click', soundEnabled);
-                  }}
-                  className="cursor-pointer"
-                >
-                  <rect
-                    x={cx - colW / 2}
-                    y={barY}
-                    width={colW}
-                    height={barH}
-                    rx={5}
-                    fill={barFill}
-                    stroke={isSel ? CHEM_INK.navy : 'none'}
-                    strokeWidth={isSel ? 2.5 : 0}
-                  />
-                  {/* Nhãn giá trị nhiệt độ có nền nhẹ tránh lưới ngang cắt chữ */}
-                  <rect
-                    x={cx - pillW / 2}
-                    y={(isPos ? barY - 10 : barY + barH + 18) - 13}
-                    width={pillW}
-                    height={17}
-                    rx={4}
-                    fill="#F8FAFC"
-                  />
-                  <text
-                    x={cx}
-                    y={isPos ? barY - 10 : barY + barH + 18}
-                    textAnchor="middle"
-                    fontSize={isNarrow ? (colCount >= 6 ? '13.5' : '14') : (colCount >= 6 ? '12' : '13')}
-                    fontWeight="700"
-                    fill={isHighlightBar ? CHEM_INK.cam : CHEM_INK.navy}
-                  >
-                    {item.bpLabel}
-                  </text>
-
-                  {/* Nhãn công thức đặt ở phía đối diện trục 0 °C */}
-                  <text
-                    x={cx}
-                    y={isPos ? yZero + 20 : yZero - 10}
-                    textAnchor="middle"
-                    fontSize={isNarrow ? (colCount >= 6 ? '13' : '14') : (colCount >= 6 ? '12.5' : '14')}
-                    fontWeight="800"
-                    fill={isHighlightBar ? CHEM_INK.cam : CHEM_INK.navy}
-                  >
-                    {item.formula}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+        <div className="bg-white border border-[#CBD5E1] rounded-2xl p-3 flex justify-center">
+          <HinhSoiSvg
+            testId="arena-hx-barchart"
+            barTestIdPrefix="arena-hx-bar"
+            data={activeItems.map((it) => [it.formula, it.bp])}
+            highlightIndices={
+              seriesId === 'viia'
+                ? [0]
+                : activeItems.map((it, i) => (it.bp >= 0 ? i : -1)).filter((i) => i >= 0)
+            }
+            caption={
+              seriesId === 'viia'
+                ? 'HF cao nhất vì có liên kết hydrogen'
+                : activeSeries.badge
+            }
+            selectedFormula={selectedHx}
+            onSelectFormula={(formula) => {
+              setSelectedHx(formula);
+              playSound('click', soundEnabled);
+            }}
+            className="w-full max-w-[480px] h-auto block select-none"
+          />
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs text-amber-950 font-semibold">

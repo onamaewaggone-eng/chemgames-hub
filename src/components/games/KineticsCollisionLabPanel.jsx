@@ -288,7 +288,7 @@ export default function KineticsCollisionLabPanel({
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12px "Inter Variable", Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Zn rắn', bx + bw / 2, by + bh / 2 + 4);
         return [{ kind: 'rect', x: bx, y: by, w: bw, h: bh }];
@@ -338,7 +338,7 @@ export default function KineticsCollisionLabPanel({
         ctx.translate(pistonX + 10, CANVAS_H / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = '#F8FAFC';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 11px "Inter Variable", Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('Piston', 0, 0);

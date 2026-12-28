@@ -130,7 +130,7 @@ function TestTubeSVG({
 
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="two-layer">
-        <svg viewBox="0 0 184 176" className="w-[184px] max-w-full h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
+        <svg viewBox="0 0 184 176" className="w-[184px] max-w-full h-auto" role="img" aria-label={ariaLabel} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
           <defs>
             <clipPath id={`${uid}_clip`}>
               <path d="M 32 36 L 32 132 A 23 23 0 0 0 78 132 L 78 36 Z" />
@@ -221,7 +221,7 @@ function TestTubeSVG({
 
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="paper-strip">
-        <svg viewBox="0 0 120 176" className="w-28 sm:w-32 h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
+        <svg viewBox="0 0 120 176" className="w-28 sm:w-32 h-auto" role="img" aria-label={ariaLabel} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
           <defs>
             <clipPath id={`${uid}_clip`}>
               <path d="M 37 36 L 37 132 A 23 23 0 0 0 83 132 L 83 36 Z" />
@@ -434,7 +434,7 @@ function TestTubeSVG({
   if (v.kind === 'vapor') {
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="vapor">
-        <svg viewBox="0 0 116 176" className="w-28 h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
+        <svg viewBox="0 0 116 176" className="w-28 h-auto" role="img" aria-label={ariaLabel} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
           <defs>
             <clipPath id={`${uid}_clip`}>
               <path d="M 35 46 L 35 132 A 23 23 0 0 0 81 132 L 81 46 Z" />
@@ -514,7 +514,7 @@ function TestTubeSVG({
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 100 172" className="w-24 sm:w-28 h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
+      <svg viewBox="0 0 100 172" className="w-24 sm:w-28 h-auto" role="img" aria-label={ariaLabel} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
         <defs>
           <clipPath id={`${uid}_clip`}>
             <path d="M 27 36 L 27 132 A 23 23 0 0 0 73 132 L 73 36 Z" />

@@ -97,9 +97,9 @@ export function SearchableQuestionSelect({
         type="button"
         data-testid="searchable-question-select-trigger"
         onClick={() => setOpen((v) => !v)}
-        className="w-full min-w-0 max-w-full bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
+        className="w-full min-w-0 max-w-full overflow-hidden bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
-        <span className="truncate min-w-0">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
+        <span className="block flex-1 truncate min-w-0">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -707,8 +707,8 @@ export function TeacherPanel({
           data-testid="teacher-unified-bar"
           className="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 shadow-xs space-y-2"
         >
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-amber-900 min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 min-w-0 flex-1 basis-[240px]">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-300/70 text-[#1B263B] font-extrabold shrink-0">
                 <Presentation className="w-3.5 h-3.5 shrink-0" />
                 <span>GV</span>
@@ -717,11 +717,11 @@ export function TeacherPanel({
                 items={items}
                 currentIndex={currentIndex}
                 onSelectIndex={onSelectIndex}
-                className="flex-1 min-w-[180px] max-w-[360px]"
+                className="flex-1 min-w-0 max-w-[300px]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 title="Gợi ý từng bước"

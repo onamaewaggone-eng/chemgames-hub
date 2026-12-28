@@ -1518,16 +1518,9 @@ export const HBOND_PRESETS = [
       'Trong dung dịch rượu – nước tồn tại đồng thời 4 kiểu liên kết hydrogen (rượu–rượu, nước–nước, rượu–nước và nước–rượu). Sự hình thành liên kết hydrogen mạnh giữa C₂H₅OH và H₂O giải thích vì sao ethylic alcohol tan vô hạn trong nước.',
     singleUnit: () => makeEthanolMolecule('mix_et', 220, 235, false),
     scaffold: () => {
-      const et = makeEthanolMolecule('mix_et', 120, 240, false);
-      // Chỉnh H của -OH hướng chếch xuống phải giữ khoảng cách O-H ~80px về H₂O thứ 2
-      const hoNode = et.nodes.find((n) => n.id === 'mix_et_ho');
-      if (hoNode) {
-        hoNode.x = 358;
-        hoNode.y = 278;
-      }
-      const wTop = makeWaterMolecule('mix_w1', 465, 112, -56, 48, 60, -10);
-      const wBot = makeWaterMolecule('mix_w2', 515, 326, 60, -16, 20, 58);
-      return mergeMolecules([et, wTop, wBot]);
+      const et = makeEthanolMolecule('mix_et', 140, 230, false);
+      const wTop = makeWaterMolecule('mix_w1', 465, 196, -56, 32, 48, -32);
+      return mergeMolecules([et, wTop]);
     },
     sample: () => {
       const base = HBOND_PRESETS[2].scaffold();
@@ -1536,7 +1529,6 @@ export const HBOND_PRESETS = [
         edges: [
           ...base.edges,
           { id: 'hb_mix_1', from: 'mix_w1_h1', to: 'mix_et_o', type: 'hbond' },
-          { id: 'hb_mix_2', from: 'mix_et_ho', to: 'mix_w2_o', type: 'hbond' },
         ],
       };
     },

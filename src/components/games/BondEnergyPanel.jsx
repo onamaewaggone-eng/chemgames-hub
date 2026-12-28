@@ -12,6 +12,7 @@ import {
 } from '../Icons';
 import { Card, Button, Chip } from '../shared/UiKit';
 import { AtomBall, BondStick, ChemSvgLabel, ElectronDot } from '../shared/ChemSvgPrimitives';
+import { HinhDayNhauF2Svg, HinhTheNangH2Svg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK } from '../../config/chemVisualPalette';
 import {
   BOND_ENERGY_MOLECULES,
@@ -1115,6 +1116,7 @@ export default function BondEnergyPanel({
               className="w-full max-h-[265px] bg-white rounded-xl border border-slate-200 select-none"
               role="img"
               aria-label={`Tính tổng E_b phân tử ${mol.shortName}`}
+              fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
             >
               {mol.bonds.map((bond) => {
                 const a1 = atomMap.get(bond.from);
@@ -1124,7 +1126,6 @@ export default function BondEnergyPanel({
                 const { sx1, sy1, sx2, sy2, nx, ny } = trimBondLine(a1.x, a1.y, a2.x, a2.y, r + 1, r + 1);
                 const isSel = selectedBondIds.has(bond.id);
                 const activeColor = BOND_COLOR_MAP[bond.bondType] || '#E84A27';
-                const strokeColor = isSel ? activeColor : '#475569';
                 const mx = (sx1 + sx2) / 2;
                 const my = (sy1 + sy2) / 2;
                 const off = 4.2;
@@ -1142,58 +1143,69 @@ export default function BondEnergyPanel({
                       x2={sx2}
                       y2={sy2}
                       stroke="transparent"
-                      strokeWidth="20"
+                      strokeWidth="22"
                       strokeLinecap="round"
                     />
-                    {bond.order === 2 ? (
-                      <>
+                    {isSel ? (
+                      bond.order === 2 ? (
+                        <>
+                          <line
+                            x1={sx1 + nx * off}
+                            y1={sy1 + ny * off}
+                            x2={sx2 + nx * off}
+                            y2={sy2 + ny * off}
+                            stroke={activeColor}
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                          />
+                          <line
+                            x1={sx1 - nx * off}
+                            y1={sy1 - ny * off}
+                            x2={sx2 - nx * off}
+                            y2={sy2 - ny * off}
+                            stroke={activeColor}
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                          />
+                        </>
+                      ) : (
                         <line
-                          x1={sx1 + nx * off}
-                          y1={sy1 + ny * off}
-                          x2={sx2 + nx * off}
-                          y2={sy2 + ny * off}
-                          stroke={strokeColor}
-                          strokeWidth={isSel ? '4' : '2.4'}
+                          x1={sx1}
+                          y1={sy1}
+                          x2={sx2}
+                          y2={sy2}
+                          stroke={activeColor}
+                          strokeWidth="5.5"
                           strokeLinecap="round"
                         />
-                        <line
-                          x1={sx1 - nx * off}
-                          y1={sy1 - ny * off}
-                          x2={sx2 - nx * off}
-                          y2={sy2 - ny * off}
-                          stroke={strokeColor}
-                          strokeWidth={isSel ? '4' : '2.4'}
-                          strokeLinecap="round"
-                        />
-                      </>
+                      )
                     ) : (
-                      <line
-                        x1={sx1}
-                        y1={sy1}
-                        x2={sx2}
-                        y2={sy2}
-                        stroke={strokeColor}
-                        strokeWidth={isSel ? '4.2' : '2.6'}
-                        strokeLinecap="round"
+                      <BondStick
+                        x1={a1.x}
+                        y1={a1.y}
+                        x2={a2.x}
+                        y2={a2.y}
+                        order={bond.order === 2 ? 2 : 1}
+                        width={6}
                       />
                     )}
                     {isSel && (
                       <g pointerEvents="none">
                         <rect
-                          x={mx - 15}
-                          y={my - 9}
-                          width="30"
-                          height="16"
+                          x={mx - 18}
+                          y={my - 10}
+                          width="36"
+                          height="18"
                           rx="6"
                           fill="#FFFFFF"
                           stroke={activeColor}
-                          strokeWidth="1.2"
+                          strokeWidth="1.4"
                         />
                         <text
                           x={mx}
-                          y={my + 3}
+                          y={my + 3.5}
                           textAnchor="middle"
-                          fontSize="9.5"
+                          fontSize="11"
                           fontWeight="700"
                           fill={activeColor}
                         >
@@ -1207,22 +1219,9 @@ export default function BondEnergyPanel({
 
               {mol.atoms.map((atom) => {
                 const r = mol.atomR || 18;
-                const fill =
-                  atom.el === 'C' ? '#F1F5F9' : atom.el === 'O' ? '#FEE2E2' : '#FFFFFF';
-                const stroke = atom.el === 'O' ? '#DC2626' : '#1B263B';
                 return (
                   <g key={atom.id} pointerEvents="none">
-                    <circle cx={atom.x} cy={atom.y} r={r} fill={fill} stroke={stroke} strokeWidth="2" />
-                    <text
-                      x={atom.x}
-                      y={atom.y + 5}
-                      textAnchor="middle"
-                      fontSize="13.5"
-                      fontWeight="700"
-                      fill="#1B263B"
-                    >
-                      {atom.el}
-                    </text>
+                    <AtomBall x={atom.x} y={atom.y} r={r} element={atom.el} label={atom.el} fontSize={13.5} />
                   </g>
                 );
               })}
@@ -1459,51 +1458,9 @@ export default function BondEnergyPanel({
             })}
           </div>
 
-          {/* Hình SVG minh họa F–F với ĐỦ 3 cặp electron riêng mỗi F đẩy nhau mạnh */}
-          <div className="lg:col-span-5 rounded-2xl border border-amber-200 bg-amber-50/50 p-3 space-y-2 min-w-0 box-border">
-            <svg
-              viewBox="0 0 340 162"
-              data-testid="ff-lone-pair-svg"
-              className="w-full h-auto bg-white rounded-xl border border-amber-200 select-none"
-              role="img"
-              aria-label="Minh họa 2 nguyên tử F bán kính nhỏ, mỗi F có đủ 3 cặp electron riêng đẩy nhau mạnh"
-              fontFamily="Inter, system-ui, sans-serif"
-            >
-              <BondStick x1={116} y1={80} x2={224} y2={80} width={5.5} />
-              <AtomBall x={116} y={80} r={22} element="F" label="F" fontSize={15} />
-              <AtomBall x={224} y={80} r={22} element="F" label="F" fontSize={15} />
-
-              {/* ĐỦ 3 cặp electron riêng trên nguyên tử F trái (trên, dưới, trái) */}
-              <g data-lone-pairs-atom="F-left">
-                <ElectronDot x={110} y={48} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={122} y={48} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={110} y={112} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={122} y={112} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={84} y={74} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={84} y={86} r={4} fill={CHEM_INK.cam} />
-              </g>
-
-              {/* ĐỦ 3 cặp electron riêng trên nguyên tử F phải (trên, dưới, phải) */}
-              <g data-lone-pairs-atom="F-right">
-                <ElectronDot x={218} y={48} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={230} y={48} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={218} y={112} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={230} y={112} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={256} y={74} r={4} fill={CHEM_INK.cam} />
-                <ElectronDot x={256} y={86} r={4} fill={CHEM_INK.cam} />
-              </g>
-
-              {/* Mũi tên đẩy giữa các cặp electron riêng trên và dưới */}
-              <path d="M 134 48 H 206" stroke={CHEM_INK.cam} strokeWidth="2" strokeDasharray="4 3" />
-              <path d="M 134 112 H 206" stroke={CHEM_INK.cam} strokeWidth="2" strokeDasharray="4 3" />
-
-              <ChemSvgLabel x={170} y={24} size={13.5} weight={700} fill={CHEM_INK.cam}>
-                ↔ 3 cặp e riêng mỗi F đẩy nhau mạnh
-              </ChemSvgLabel>
-              <ChemSvgLabel x={170} y={148} size={13.5} weight={700}>
-                F nhỏ → F–F (159) yếu hơn Cl–Cl (243)
-              </ChemSvgLabel>
-            </svg>
+          {/* Hình SVG minh họa F–F chuẩn hinh-mau-3.js (hinhDayNhauF2): mũi tên xám đẩy nhau, không dùng nét đứt đỏ */}
+          <div className="lg:col-span-5 rounded-2xl border border-[#CBD5E1] bg-white p-3 flex justify-center min-w-0 box-border">
+            <HinhDayNhauF2Svg testId="ff-lone-pair-svg" className="w-full max-w-[480px] h-auto block select-none" />
           </div>
         </div>
 
@@ -1678,96 +1635,8 @@ export default function BondEnergyPanel({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div className="lg:col-span-7 space-y-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-3">
-              {(() => {
-                // Đường thế năng Morse trơn liên tục (không gãy khúc ở bên phải):
-                // E(r) = D * (1 - exp(-a*(r - r0)))^2 - D, với r0 = 74 pm, D = 432 kJ/mol
-                const xOfR = (r) => 66 + (r / 270) * 372; // r=74 -> x=168
-                const yOfE = (E) => 92 - (E / 432) * 84;  // E=0 -> y=92, E=-432 -> y=176
-                const a = 0.022;
-                const pts = [];
-                for (let r = 38; r <= 270; r += 3) {
-                  const u = 1 - Math.exp(-a * (r - 74));
-                  const E = 432 * (u * u - 1);
-                  const y = yOfE(E);
-                  if (y >= 26) {
-                    pts.push(`${xOfR(r).toFixed(1)},${y.toFixed(1)}`);
-                  }
-                }
-                const smoothMorseD = `M ${pts.join(' L ')}`;
-                const r0X = xOfR(74);
-                const minY = yOfE(-432);
-
-                return (
-                  <svg
-                    viewBox="0 0 470 242"
-                    data-testid="h2-potential-curve-svg"
-                    className="w-full h-auto"
-                    role="img"
-                    aria-label="Đồ thị thế năng liên kết phân tử H2 mượt theo hàm Morse với r0 = 74 pm và E = -432 kJ/mol"
-                    fontFamily="Inter, system-ui, sans-serif"
-                  >
-                    {/* Đường mốc E = 0 */}
-                    <line x1="66" y1="92" x2="444" y2="92" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="4 4" />
-                    {/* Trục tung & trục hoành */}
-                    <line x1="66" y1="22" x2="66" y2="206" stroke={CHEM_INK.navy} strokeWidth="2" />
-                    <polygon points="66,14 61,24 71,24" fill={CHEM_INK.navy} />
-                    <line x1="66" y1="92" x2="448" y2="92" stroke={CHEM_INK.navy} strokeWidth="1.8" />
-                    <polygon points="456,92 446,87 446,97" fill={CHEM_INK.navy} />
-
-                    {/* Nhãn trục dời hẳn sang khoảng trống không đè đường cong */}
-                    <ChemSvgLabel x={78} y={24} anchor="start" size={14} weight={800}>
-                      E (kJ/mol)
-                    </ChemSvgLabel>
-                    <ChemSvgLabel x={56} y={97} anchor="end" size={13.5} weight={700} fill={CHEM_INK.phu}>
-                      0
-                    </ChemSvgLabel>
-                    <ChemSvgLabel x={346} y={114} size={13.5} weight={700}>
-                      Khoảng cách 2 hạt nhân H (pm)
-                    </ChemSvgLabel>
-
-                    {/* Đường cong thế năng H2 mượt theo thế Morse */}
-                    <path
-                      d={smoothMorseD}
-                      fill="none"
-                      stroke={CHEM_INK.cam}
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      data-morse-curve="true"
-                    />
-
-                    {/* Đường gióng đáy thế năng */}
-                    <line x1={r0X} y1="92" x2={r0X} y2={minY} stroke={CHEM_INK.xanh} strokeWidth="1.6" strokeDasharray="4 3" />
-                    <line x1="66" y1={minY} x2={r0X} y2={minY} stroke={CHEM_INK.xanh} strokeWidth="1.6" strokeDasharray="4 3" />
-                    <circle cx={r0X} cy={minY} r="5.5" fill={CHEM_INK.cam} stroke="#FFFFFF" strokeWidth="2" />
-
-                    {/* Giá trị r0 và E */}
-                    <ChemSvgLabel x={r0X} y={82} size={14} weight={800} fill={CHEM_INK.xanh}>
-                      r₀ = 74 pm
-                    </ChemSvgLabel>
-                    <ChemSvgLabel x={58} y={minY + 5} anchor="end" size={14} weight={800} fill={CHEM_INK.cam}>
-                      −432
-                    </ChemSvgLabel>
-
-                    {/* Chú thích 3 vùng vừa khít hộp, không tràn viền */}
-                    <rect x="118" y="30" width="186" height="26" rx="8" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.2" />
-                    <ChemSvgLabel x={211} y={48} size={13.5} weight={700} fill="#B91C1C">
-                      Lực đẩy 2 hạt nhân lớn
-                    </ChemSvgLabel>
-
-                    <rect x="150" y="192" width="268" height="30" rx="8" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1.2" />
-                    <ChemSvgLabel x={284} y={211} size={13.5} weight={700} fill={CHEM_INK.la}>
-                      Đáy bền nhất: E = −432 kJ/mol
-                    </ChemSvgLabel>
-
-                    <rect x="282" y="54" width="182" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
-                    <ChemSvgLabel x={373} y={73} size={13.5} weight={700} fill={CHEM_INK.phu}>
-                      2 nguyên tử H tách xa
-                    </ChemSvgLabel>
-                  </svg>
-                );
-              })()}
+            <div className="rounded-2xl border border-[#CBD5E1] bg-white p-3 flex justify-center">
+              <HinhTheNangH2Svg testId="h2-potential-curve-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[13.5px] text-slate-700 leading-relaxed">
               Đáy đường cong ứng với độ dài liên kết bền nhất <b>r<sub>0</sub> = 74 pm</b> (năng lượng thấp nhất −432 kJ/mol); khi 2 hạt nhân tiến gần hơn nữa, lực đẩy tĩnh điện giữa hai hạt nhân tăng vọt.

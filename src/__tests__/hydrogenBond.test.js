@@ -351,7 +351,9 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
     });
     expect(tab2Html.indexOf('tab2-4types-btn-cc')).toBeLessThan(tab2Html.indexOf('tab2-4types-btn-aw'));
     expect(tab2Html).toContain('CO<sub>2</sub>, SO<sub>3</sub>, BF<sub>3</sub>, CCl<sub>4</sub>');
-    expect(tab2Html).toContain('Vạch xanh: chỗ tiếp xúc (minh họa)');
+    expect(tab2Html).toContain('bond-compare-pentane-3d');
+    expect(tab2Html).toContain('36,1 °C');
+    expect(tab2Html).toContain('9,5 °C');
     expect(tab2Html).not.toContain('C(CH₃)₄');
 
     // Kiểm tra chống trùng ID, đủ các câu bổ sung mới và 0 LaTeX/HEX trong dữ liệu Hóa học thuần

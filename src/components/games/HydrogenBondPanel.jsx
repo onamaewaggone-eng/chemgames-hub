@@ -182,7 +182,7 @@ export default function HydrogenBondPanel({
     wheelTargetRef: canvasRef,
   });
 
-  // Fit vừa khung nhưng tuyệt đối không phóng đại phình nguyên tử (giữ margin thoáng & cap <= 125% theo ZoomableSvg)
+  // Fit vừa khung: trên màn hẹp (390px) thu lề gọn để phân tử chiếm >= 90% chiều ngang
   const fitCanvasView = useCallback(
     (targetNodes) => {
       const list = Array.isArray(targetNodes) ? targetNodes : [];
@@ -190,10 +190,11 @@ export default function HydrogenBondPanel({
         zoomPan.reset100();
         return;
       }
-      const pad = list.length <= 10 ? 136 : 112;
+      const isNarrowCanvas = canvasBase.w < 540;
+      const pad = isNarrowCanvas ? 28 : list.length <= 10 ? 116 : 92;
       zoomPan.fitView(list, pad);
     },
-    [zoomPan],
+    [zoomPan, canvasBase.w],
   );
 
   const pushHistory = useCallback((n, e) => {
@@ -2027,10 +2028,16 @@ export default function HydrogenBondPanel({
                 const isSingleSel = selected?.kind === 'node' && selected.id === node.id;
                 const isGroupSel = cluster.selectedIdSet.has(node.id);
                 const isPending = pendingFromId === node.id;
-                const pCharge = showPolarity ? partialCharges[node.id] : null;
+                const vbScale =
+                  zoomPan.viewBox?.w > 0 && canvasBase.w > 0
+                    ? canvasBase.w / zoomPan.viewBox.w
+                    : zoomPan.zoom || 1;
+                const atomFontSize = Math.max(15, Math.min(26, Math.ceil(12 / Math.max(0.35, vbScale))));
+                const showPolarityBadgeHere = 11 * vbScale >= 10.8;
+                const pCharge = showPolarity && showPolarityBadgeHere ? partialCharges[node.id] : null;
                 const badgeAngle = pCharge ? computePolarityBadgeAngle(node, effectiveNodes, edges) : 0;
                 const atomR = node.el === 'H' ? 21 : 22;
-                const badgeDist = atomR + 15;
+                const badgeDist = atomR + 16;
                 const badgeX = node.x + Math.cos(badgeAngle) * badgeDist;
                 const badgeY = node.y + Math.sin(badgeAngle) * badgeDist;
 
@@ -2065,19 +2072,19 @@ export default function HydrogenBondPanel({
                       strokeWidth={isSingleSel || isGroupSel || isPending ? 3.4 : 2.2}
                     />
 
-                    {/* Ký hiệu nguyên tố luôn giữ nguyên chiều đọc thẳng chuẩn khi Xoay / Lật */}
+                    {/* Ký hiệu nguyên tố luôn giữ nguyên chiều đọc thẳng chuẩn khi Xoay / Lật và >= 11px trên mobile */}
                     <text
                       x={node.x}
-                      y={node.y + 5.5}
+                      y={node.y + atomFontSize * 0.35}
                       textAnchor="middle"
                       fill={m.hex}
-                      fontSize="15"
+                      fontSize={atomFontSize}
                       fontWeight="800"
                     >
                       {node.el}
                     </text>
 
-                    {/* Nhãn độ phân cực từng phần δ⁺ / δ⁻ đặt vào góc trống thoáng nhất, tránh bị H hay liên kết che */}
+                    {/* Nhãn độ phân cực từng phần δ⁺ / δ⁻ (ẩn tự động nếu bị thu nhỏ dưới 11 px trên màn hẹp) */}
                     {pCharge && (
                       <g
                         data-testid={`polarity-badge-${pCharge === 'δ⁺' ? 'pos' : 'neg'}`}
@@ -2085,20 +2092,20 @@ export default function HydrogenBondPanel({
                         className="pointer-events-none"
                       >
                         <rect
-                          x={-11.5}
-                          y={-8.5}
-                          width={23}
-                          height={16.5}
-                          rx={8}
+                          x={-13}
+                          y={-9.5}
+                          width={26}
+                          height={19}
+                          rx={9}
                           fill={pCharge === 'δ⁺' ? '#DBEAFE' : '#FFE4E6'}
                           stroke={pCharge === 'δ⁺' ? '#2563EB' : '#E11D48'}
                           strokeWidth={1.2}
                         />
                         <text
-                          y={3.2}
+                          y={3.8}
                           textAnchor="middle"
-                          fontSize="9.5"
-                          fontWeight="900"
+                          fontSize="11"
+                          fontWeight="800"
                           fill={pCharge === 'δ⁺' ? '#1D4ED8' : '#BE123C'}
                         >
                           {pCharge}

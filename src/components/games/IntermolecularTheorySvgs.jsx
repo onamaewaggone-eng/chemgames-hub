@@ -10,7 +10,7 @@ import {
   HBondLine,
   WaterMolecule2D,
 } from '../shared/ChemSvgPrimitives';
-import { HinhPentaneSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
+import { HinhNvaClSvg, HinhPentaneSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, LUC, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 
 /**
@@ -95,87 +95,10 @@ export function VanDerWaalsNatureInteractiveSvg({
  * giải thích vì sao χ(Cl) = 3,16 > χ(N) = 3,04 nhưng HCl KHÔNG tạo liên kết hydrogen.
  */
 export function HclTrapRadiusSvg() {
-  const isNarrow = useIsNarrowViewport();
-  if (isNarrow) {
-    return (
-      <svg
-        viewBox="0 0 340 294"
-        data-testid="svg-hcl-trap-radius"
-        className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-        fontFamily="Inter, system-ui, sans-serif"
-      >
-        <ChemSvgLabel x={170} y={22} size={14} weight={800} fill={CHEM_INK.xanh}>
-          N (2 lớp e · r = 75 pm) — δ⁻ tập trung
-        </ChemSvgLabel>
-        <circle cx="96" cy="74" r="24" fill="#DBEAFE" fillOpacity="0.65" stroke={CHEM_INK.xanh} strokeWidth="2" />
-        <AtomBall x={96} y={74} r={16} element="N" label="N" fontSize={14} />
-        <HBondLine x1={124} y1={74} x2={208} y2={74} />
-        <AtomBall x={228} y={74} r={14} element="H" label="H" fontSize={14} />
-        <ChemSvgLabel x={228} y={50} size={14} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
-        <ChemSvgLabel x={170} y={122} size={14} weight={700} fill={CHEM_INK.la}>
-          ✓ NH₃ (−33,4 °C): Tạo liên kết hydrogen
-        </ChemSvgLabel>
-
-        <line x1="16" y1="142" x2="324" y2="142" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
-
-        <ChemSvgLabel x={170} y={168} size={14} weight={800}>
-          Cl (3 lớp e · r = 100 pm) — vỏ rộng, δ⁻ loãng
-        </ChemSvgLabel>
-        <circle cx="96" cy="222" r="34" fill="#ECFDF5" stroke="#2B9348" strokeWidth="1.8" strokeDasharray="5 3" />
-        <AtomBall x={96} y={222} r={18} element="Cl" label="Cl" fontSize={14} />
-        <line x1="134" y1="222" x2="206" y2="222" stroke="#CBD5E1" strokeWidth="2.8" strokeDasharray="4 4" />
-        <ChemSvgLabel x={170} y={227} size={16} weight={800} fill="#B91C1C">✕</ChemSvgLabel>
-        <AtomBall x={228} y={222} r={14} element="H" label="H" fontSize={14} />
-        <ChemSvgLabel x={228} y={198} size={14} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
-        <ChemSvgLabel x={170} y={278} size={14} weight={700} fill="#B91C1C">
-          ✕ HCl (−85 °C): KHÔNG tạo liên kết hydrogen
-        </ChemSvgLabel>
-      </svg>
-    );
-  }
-
   return (
-    <svg
-      viewBox="0 0 460 156"
-      data-testid="svg-hcl-trap-radius"
-      className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-      fontFamily="Inter, system-ui, sans-serif"
-    >
-      <circle cx="76" cy="70" r="24" fill="#DBEAFE" fillOpacity="0.6" stroke={CHEM_INK.xanh} strokeWidth="2" />
-      <AtomBall x={76} y={70} r={16} element="N" label="N" fontSize={14} />
-      <ChemSvgLabel x={112} y={24} size={13} weight={800} fill={CHEM_INK.xanh}>
-        N (2 lớp e · r = 75 pm)
-      </ChemSvgLabel>
-      <ChemSvgLabel x={82} y={114} size={13} weight={700} fill="#C5281C">
-        δ⁻ tập trung
-      </ChemSvgLabel>
-
-      <HBondLine x1={104} y1={70} x2={152} y2={70} />
-      <AtomBall x={170} y={70} r={13} element="H" label="H" fontSize={13} />
-      <ChemSvgLabel x={170} y={48} size={13} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
-      <ChemSvgLabel x={114} y={142} size={13} weight={700} fill={CHEM_INK.la}>
-        ✓ NH₃ (−33,4 °C): Có LK H
-      </ChemSvgLabel>
-
-      <line x1="226" y1="14" x2="226" y2="144" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
-
-      <circle cx="296" cy="70" r="34" fill="#ECFDF5" stroke="#2B9348" strokeWidth="1.8" strokeDasharray="5 3" />
-      <AtomBall x={296} y={70} r={18} element="Cl" label="Cl" fontSize={14} />
-      <ChemSvgLabel x={346} y={24} size={13} weight={800}>
-        Cl (3 lớp e · r = 100 pm)
-      </ChemSvgLabel>
-      <ChemSvgLabel x={298} y={118} size={13} weight={600} fill={CHEM_INK.phu}>
-        vỏ rộng → δ⁻ trải rộng
-      </ChemSvgLabel>
-
-      <line x1="334" y1="70" x2="386" y2="70" stroke="#CBD5E1" strokeWidth="2.8" strokeDasharray="3 4" />
-      <ChemSvgLabel x={360} y={75} size={16} weight={800} fill="#B91C1C">✕</ChemSvgLabel>
-      <AtomBall x={404} y={70} r={13} element="H" label="H" fontSize={13} />
-      <ChemSvgLabel x={404} y={48} size={13} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
-      <ChemSvgLabel x={344} y={142} size={13} weight={700} fill="#B91C1C">
-        ✕ HCl (−85 °C): KHÔNG có LK H
-      </ChemSvgLabel>
-    </svg>
+    <div className="bg-white rounded-xl border border-[#CBD5E1] p-2 flex justify-center">
+      <HinhNvaClSvg testId="svg-hcl-trap-radius" className="w-full max-w-[480px] h-auto block select-none" />
+    </div>
   );
 }
 
@@ -201,7 +124,7 @@ export function WaterTetrahedralSvg() {
       className="w-full max-w-[440px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
       role="img"
       aria-label="Một phân tử nước tạo 4 liên kết hydrogen với 4 phân tử nước xung quanh, mỗi góc H-O-H bằng 104,5 độ"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <HBondLine x1={centerH[0][0] - 10} y1={centerH[0][1] - 8} x2={topLeftO[0] + 14} y2={topLeftO[1] + 10} />
       <HBondLine x1={centerH[1][0] + 10} y1={centerH[1][1] - 8} x2={topRightO[0] - 14} y2={topRightO[1] + 10} />
@@ -263,7 +186,7 @@ export function StructureExampleSvg({ kind }) {
         role="img"
         aria-label="Hai phân tử acetic acid nối nhau bằng hai liên kết hydrogen"
         className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         <HBondLine x1={178} y1={136} x2={214} y2={136} />
         <HBondLine x1={182} y1={40} x2={146} y2={40} />
@@ -287,7 +210,7 @@ export function StructureExampleSvg({ kind }) {
         role="img"
         aria-label="Ethylene glycol có liên kết hydrogen trong cùng một phân tử"
         className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         <BondStick x1={120} y1={46} x2={218} y2={46} />
         <BondStick x1={120} y1={46} x2={92} y2={106} />
@@ -318,7 +241,7 @@ export function StructureExampleSvg({ kind }) {
       role="img"
       aria-label="A và T có 2 liên kết hydrogen, G và C có 3"
       className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <path d="M36 10V160" stroke="#475569" strokeWidth="9" strokeLinecap="round" />
       <path d="M304 10V160" stroke="#475569" strokeWidth="9" strokeLinecap="round" />
@@ -416,7 +339,7 @@ export function EthanolWaterPairSvg({ pairId }) {
         viewBox="0 0 500 132"
         data-testid={`svg-c2h5oh-pair-${pairId}`}
         className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
         {acceptorIsAlc ? (
           <g>
@@ -495,7 +418,7 @@ export function VanDerWaalsTrapsSvg() {
       viewBox="0 0 500 176"
       data-testid="svg-vdw-traps"
       className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       {/* Bẫy 1 */}
       <rect x="8" y="8" width="236" height="160" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />

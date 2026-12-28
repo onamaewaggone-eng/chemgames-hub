@@ -7,7 +7,7 @@ import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../util
 import { formatPointsSuffix } from '../../config/features';
 import { SearchableQuestionSelect } from '../SharedUI';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
-import { PentaneVsNeopentaneSvg } from './IntermolecularTheorySvgs';
+import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import {
   AtomBall,
@@ -19,7 +19,7 @@ import {
   VdwLine,
   WaterMolecule2D,
 } from '../shared/ChemSvgPrimitives';
-import { HinhGionSvg, HinhPhanCucSvg } from '../shared/Grade10TheoryDiagrams';
+import { HinhGionSvg, HinhNuocSvg, HinhPhanCucSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 import {
   BOILING_SERIES,
@@ -374,22 +374,9 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-black">3. LIÊN KẾT HYDROGEN (Liên phân tử)</span>
                 <span className="text-[13px] font-bold text-slate-500">H(δ⁺) gắn F, O, N ··· F, O, N</span>
               </div>
-              <svg viewBox="0 0 340 148" className="w-full h-auto bg-sky-50/40 rounded-xl border border-sky-100" fontFamily="Inter, system-ui, sans-serif">
-                {(() => {
-                  const h1 = computeBentCoords2D(72, 74, 38, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
-                  return (
-                    <>
-                      <WaterMolecule2D x={72} y={74} rotateDeg={52.25} bondLen={38} oxygenR={17} hydrogenR={11} showLonePairs={false} />
-                      <WaterMolecule2D x={258} y={74} rotateDeg={54} bondLen={38} oxygenR={17} hydrogenR={11} showLonePairs={false} />
-                      <HBondLine x1={h1[0][0] + 14} y1={74} x2={236} y2={74} />
-                      <ChemSvgLabel x={174} y={32} size={14} weight={700} fill={CHEM_INK.hBond}>LK Hydrogen</ChemSvgLabel>
-                      <ChemSvgLabel x={114} y={102} size={13.5} weight={700} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
-                      <ChemSvgLabel x={242} y={48} size={13.5} weight={700} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
-                      <ChemSvgLabel x={170} y={136} size={13.5} weight={600} fill={CHEM_INK.phu}>Nét đứt đỏ (LK Hydrogen · H–O–H = 104,5°)</ChemSvgLabel>
-                    </>
-                  );
-                })()}
-              </svg>
+              <div className="bg-white rounded-xl border border-[#CBD5E1] p-2 flex justify-center">
+                <HinhNuocSvg testId="bond-card-hbond-svg" className="w-full max-w-[480px] h-auto block select-none" />
+              </div>
               <div className="rounded-xl bg-sky-50/70 border border-sky-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Nét đứt đỏ biểu diễn lực hút tĩnh điện giữa nguyên tử H(δ<sup>+</sup>) của phân tử nước này với cặp electron riêng trên nguyên tử O(δ<sup>−</sup>) của phân tử nước bên cạnh.
               </div>
@@ -405,20 +392,9 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">4. TƯƠNG TÁC VAN DER WAALS (vdW)</span>
                 <span className="text-[13px] font-bold text-slate-500">Mọi phân tử · M, số e &amp; tiếp xúc</span>
               </div>
-              <svg viewBox="0 0 340 148" className="w-full h-auto bg-slate-50 rounded-xl border border-slate-200" fontFamily="Inter, system-ui, sans-serif">
-                <ellipse cx="80" cy="68" rx="54" ry="30" fill="#DBEAFE" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
-                <ChemSvgLabel x={52} y={73} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
-                <ChemSvgLabel x={108} y={73} size={14} weight={800} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
-                <ChemSvgLabel x={80} y={122} size={13.5} weight={600} fill={CHEM_INK.phu}>Lưỡng cực tạm thời</ChemSvgLabel>
-
-                <VdwLine x1={140} y1={68} x2={200} y2={68} />
-                <ChemSvgLabel x={170} y={48} size={14} weight={700} fill={CHEM_INK.vdw}>Lực vdW</ChemSvgLabel>
-
-                <ellipse cx="260" cy="68" rx="54" ry="30" fill="#DBEAFE" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
-                <ChemSvgLabel x={232} y={73} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
-                <ChemSvgLabel x={288} y={73} size={14} weight={800} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
-                <ChemSvgLabel x={260} y={122} size={13.5} weight={600} fill={CHEM_INK.phu}>Lưỡng cực cảm ứng</ChemSvgLabel>
-              </svg>
+              <div className="bg-white rounded-xl border border-[#CBD5E1] p-2 flex justify-center">
+                <HinhVdwSvg step={2} testId="bond-card-vdw-svg" className="w-full max-w-[480px] h-auto block select-none" />
+              </div>
               <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Sự chuyển động không ngừng của electron tạo lưỡng cực tạm thời trên phân tử này, cảm ứng sang phân tử lân cận gây lực hút yếu giữa mọi phân tử.
               </div>
@@ -580,7 +556,7 @@ export default function BondComparisonPanel({
                       viewBox="0 0 340 198"
                       data-testid={`tab2-4types-svg-${activePair.id}`}
                       className="w-full mx-auto h-auto"
-                      fontFamily="Inter, system-ui, sans-serif"
+                      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
                     >
                       <ChemSvgLabel x={170} y={22} size={14} weight={800} fill={tierColor}>
                         {activePair.rankTag}
@@ -636,7 +612,7 @@ export default function BondComparisonPanel({
                     viewBox="0 0 500 156"
                     data-testid={`tab2-4types-svg-${activePair.id}`}
                     className="w-full max-w-2xl mx-auto h-auto"
-                    fontFamily="Inter, system-ui, sans-serif"
+                    fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
                   >
                     {accIsEthanol ? (
                       <g>
@@ -757,8 +733,23 @@ export default function BondComparisonPanel({
               })}
             </div>
 
-            <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
-              <PentaneVsNeopentaneSvg />
+            <div className="bg-white rounded-xl p-3 border border-[#CBD5E1] space-y-2">
+              <InlineChem3DCanvas
+                testId="bond-compare-pentane-3d"
+                heightClass="h-[320px] sm:h-[400px]"
+                models={[
+                  {
+                    id: 'vdw_pentane',
+                    label: 'Pentane',
+                    caption: 'Pentane (mạch không phân nhánh) sôi ở 36,1 °C — diện tích tiếp xúc lớn hơn neopentane (9,5 °C).',
+                  },
+                  {
+                    id: 'vdw_neopentane',
+                    label: 'Neopentane',
+                    caption: 'Neopentane (mạch phân nhánh gọn) sôi ở 9,5 °C — diện tích tiếp xúc nhỏ hơn pentane (36,1 °C).',
+                  },
+                ]}
+              />
               <p className="text-xs text-slate-700 font-semibold leading-relaxed">
                 • {VDW_AND_SOLUBILITY_VISUAL_DATA.contactAreaNote}
               </p>
@@ -909,7 +900,7 @@ export default function BondComparisonPanel({
                 <div className="font-black text-[#1B263B]">
                   1. Liên kết phân cực nhưng PHÂN TỬ KHÔNG PHÂN CỰC (đối xứng triệt tiêu)
                 </div>
-                <svg viewBox="0 0 380 166" className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu" fontFamily="Inter, system-ui, sans-serif">
+                <svg viewBox="0 0 380 166" className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu" fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
                   <BondStick x1={96} y1={56} x2={190} y2={56} order={2} width={6} />
                   <BondStick x1={190} y1={56} x2={284} y2={56} order={2} width={6} />
                   <AtomBall x={90} y={56} r={18} element="O" label="O" fontSize={14} />
@@ -1200,7 +1191,7 @@ export default function BondComparisonPanel({
                     viewBox={`0 0 ${svgW} ${svgH}`}
                     data-testid="boiling-line-chart-svg"
                     className="w-full h-auto"
-                    fontFamily="Inter, system-ui, sans-serif"
+                    fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
                   >
                     <line x1={xAxis} y1={bpToY(0) + 12} x2={svgW - 14} y2={bpToY(0) + 12} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="5 4" />
                     <text x={xAxis - 6} y={bpToY(0) + 16} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="700" fill="#64748B">0°</text>

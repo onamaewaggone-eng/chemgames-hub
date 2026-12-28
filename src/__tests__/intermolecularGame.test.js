@@ -229,31 +229,38 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       expect(htmlByKey[k]).toContain('nét nối lực hút');
     }
 
-    // Lưới ion MgO, MgF₂, NaCl có độ dày đường lực hút & bán kính tỉ lệ thực từ ION_RADII_PM (0.185 px/pm)
+    // Lưới ion MgO, MgF₂, NaCl dùng nét liền mảnh xám (#94A3B8, 1.8) & bán kính tỉ lệ thực từ ION_RADII_PM (0.185 px/pm)
     expect(htmlByKey['MgO']).toContain('data-testid="phase-break-svg-MgO"');
-    expect(htmlByKey['MgO']).toContain('stroke-width="5.5"');
+    expect(htmlByKey['MgO']).toContain('stroke="#94A3B8"');
+    expect(htmlByKey['MgO']).toContain('stroke-width="1.8"');
     expect(htmlByKey['MgO']).toContain('r="13.3"');
     expect(htmlByKey['MgO']).toContain('r="25.9"');
     expect(htmlByKey['MgF₂']).toContain('data-testid="phase-break-svg-MgF2"');
-    expect(htmlByKey['MgF₂']).toContain('stroke-width="3.4"');
+    expect(htmlByKey['MgF₂']).toContain('stroke-width="1.8"');
     expect(htmlByKey['MgF₂']).toContain('r="24.6"');
     expect(htmlByKey['MgF₂']).toContain('r = 72 pm');
     expect(htmlByKey['NaCl']).toContain('data-testid="phase-break-svg-NaCl"');
-    expect(htmlByKey['NaCl']).toContain('stroke-width="1.9"');
+    expect(htmlByKey['NaCl']).toContain('stroke-width="1.8"');
     expect(htmlByKey['NaCl']).toContain('r="18.9"');
     expect(htmlByKey['NaCl']).toContain('r="33.5"');
 
-    // H₂O: chỉ cắt nét đứt đỏ LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và chú thích nóng chảy/sôi
+    // H₂O: chỉ cắt nét đứt đỏ LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và không có emoji trong hình SVG
     expect(htmlByKey['H₂O']).toContain('data-testid="phase-break-svg-H2O"');
-    expect(htmlByKey['H₂O']).toContain('🔒 O–H Không bị đứt');
-    expect(htmlByKey['H₂O']).toContain('δ⁺');
-    expect(htmlByKey['H₂O']).toContain('δ⁻');
+    const h2oSvg = htmlByKey['H₂O'].match(/<svg[^>]*data-testid="phase-break-svg-H2O"[\s\S]*?<\/svg>/)?.[0] || '';
+    expect(h2oSvg).toContain('O–H không bị đứt');
+    expect(h2oSvg).not.toContain('🔒');
+    expect(h2oSvg).not.toContain('✂');
+    expect(h2oSvg).toContain('δ+');
+    expect(h2oSvg).toContain('δ−');
     expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen.');
     expect(htmlByKey['H₂O']).toContain('Nét đứt đỏ (LK Hydrogen)');
 
     // CH₄: chỉ cắt lực van der Waals nét đứt xanh dương, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
     expect(htmlByKey['CH₄']).toContain('data-testid="phase-break-svg-CH4"');
-    expect(htmlByKey['CH₄']).toContain('🔒 C–H Không bị đứt');
+    const ch4Svg = htmlByKey['CH₄'].match(/<svg[^>]*data-testid="phase-break-svg-CH4"[\s\S]*?<\/svg>/)?.[0] || '';
+    expect(ch4Svg).toContain('C–H không bị đứt');
+    expect(ch4Svg).not.toContain('🔒');
+    expect(ch4Svg).not.toContain('✂');
     expect(htmlByKey['CH₄']).toContain('Nét đứt xanh dương · Tương tác van der Waals');
     expect(htmlByKey['CH₄']).toContain('lưỡng cực tạm thời (δ⁺/δ⁻)');
 

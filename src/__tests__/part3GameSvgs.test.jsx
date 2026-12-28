@@ -23,22 +23,22 @@ afterEach(() => {
 });
 
 describe('Phần 3 — Đồng bộ hình SVG theo từng trò lớp 10', () => {
-  it('3.1 p3-bohr-svg: dòng "3 lớp e..." không chạm vòng ngoài & 2 nguyên tử so sánh dùng chung tỉ lệ', () => {
+  it('3.1 p3-bohr-svg: dùng mẫu hinhChuKi3 cho mọi nguyên tố & hiển thị cỡ Na tham chiếu', () => {
     const view = render(<Period3RadiusSlider defaultExpanded soundEnabled={false} />);
     fireEvent.click(view.getByTestId('p3-pill-Cl'));
     const svg = view.getByTestId('p3-bohr-svg');
     const html = svg.outerHTML;
-    expect(html).toContain('3 lớp e (2, 8, 7)');
-    // Vòng ngoài tối đa cy=94 + r3Max=80 = 174; chữ ở y=224 -> cách nhau >= 50px
-    expect(html).toContain('y="224"');
-    expect(html).toContain('Na · 190 pm');
-    expect(html).toContain('Cl · 79 pm');
+    expect(html).toContain('3 lớp (2, 8, 7)');
+    expect(html).toContain('Vòng nét đứt: cỡ Na');
+    expect(html).toContain('79 pm');
+    expect(html).not.toContain('<marker');
   });
 
-  it('3.2 ch1-klechkovski-svg vẽ đầu mũi tên đè lên trên ngoài ô; phổ khối MS Cu dùng vạch mảnh giữ 69,15% và 30,85%', () => {
+  it('3.2 ch1-klechkovski-svg dùng mẫu hinhDuongCheo với mũi tên mt gọn; phổ khối MS Cu dùng vạch mảnh giữ 69,15% và 30,85%', () => {
     const html = renderToStaticMarkup(<Ch1AtomicGuideAndStepsPanel soundEnabled={false} />);
     expect(html).toContain('data-testid="ch1-klechkovski-svg"');
-    expect(html).toContain('data-klech-arrowhead="true"');
+    expect(html).not.toContain('<marker');
+    expect(html).toContain('1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s …');
     expect(html).toContain('data-testid="ch1-ms-svg"');
     expect(html).toContain('69,15%');
     expect(html).toContain('30,85%');

@@ -82,7 +82,7 @@ function LiveOverlapBuilderSvg({ ao1, ao2, overlapMode }) {
       className="w-full h-36 rounded-xl bg-white border border-slate-200 select-none"
       role="img"
       aria-label={`Xem trước lắp ghép ${ao1} và ${ao2} kiểu ${overlapMode}`}
-      fontFamily="Inter, system-ui, sans-serif"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
       <defs>
         <radialGradient id={`${uid}a`} cx="0.5" cy="0.5" r="0.55">

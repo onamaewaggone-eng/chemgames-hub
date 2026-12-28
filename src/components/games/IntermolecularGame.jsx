@@ -342,7 +342,7 @@ export function IntermolecularTheoryPanel({
             Liên kết Hydrogen, Tương tác van der Waals &amp; Nhiệt độ sôi – nóng chảy
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Chế độ xem gọn: bấm vào từng thẻ hoặc chip bên dưới để mở rộng CTCT, sơ đồ SVG và số liệu thực nghiệm.
+            Chế độ xem gọn: bấm vào từng thẻ hoặc chip bên dưới để mở rộng CTCT, hình minh họa và số liệu thực nghiệm.
           </p>
         </div>
         <button
@@ -369,7 +369,9 @@ export function IntermolecularTheoryPanel({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start">
+          {/* Cột trái: Thẻ 1 + Biểu đồ nhiệt độ sôi HX (cân chiều cao với cột phải 3D mạng nước) */}
+          <div className="space-y-3.5">
           {/* Thẻ 1: Điều kiện & Bẫy HCl */}
           <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -430,6 +432,26 @@ export function IntermolecularTheoryPanel({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Biểu đồ nhiệt độ sôi dãy HX (HF - HCl - HBr - HI) đặt dưới Thẻ 1 ở cột trái */}
+          <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
+            <div className="font-extrabold text-[#1B263B] text-sm">
+              Nhiệt độ sôi dãy HX: HF (+19,5 °C) bất thường so với HCl (−84,9 °C), HBr (−66,7 °C), HI (−35,8 °C)
+            </div>
+            <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+              <HinhSoiSvg
+                testId="inter-theory-hx-soi-svg"
+                data={[
+                  ['HF', 19.5],
+                  ['HCl', -84.9],
+                  ['HBr', -66.7],
+                  ['HI', -35.8],
+                ]}
+                className="w-full max-w-[480px] h-auto block select-none"
+              />
+            </div>
+          </div>
           </div>
 
           {/* Thẻ 2: Mạng 4 liên kết hydrogen 3D (Nước đá / HF / Ethanol và nước) */}
@@ -501,26 +523,7 @@ export function IntermolecularTheoryPanel({
           </div>
         </div>
 
-        {/* Biểu đồ nhiệt độ sôi dãy HX (HF - HCl - HBr - HI, cùng thang đo quanh 0 °C) */}
-        <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
-          <div className="font-extrabold text-[#1B263B] text-sm">
-            Nhiệt độ sôi dãy HX: HF (+19,5 °C) bất thường so với HCl (−84,9 °C), HBr (−66,7 °C), HI (−35,8 °C)
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
-            <HinhSoiSvg
-              testId="inter-theory-hx-soi-svg"
-              data={[
-                ['HF', 19.5],
-                ['HCl', -84.9],
-                ['HBr', -66.7],
-                ['HI', -35.8],
-              ]}
-              className="w-full max-w-[480px] h-auto block select-none"
-            />
-          </div>
-        </div>
-
-        {/* Thẻ 3: Liên phân tử vs Nội phân tử (3 chip bấm CTCT SVG) */}
+        {/* Thẻ 3: Liên phân tử vs Nội phân tử (3 chip bấm CTCT) */}
         <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="font-extrabold text-[#1B263B] text-sm">

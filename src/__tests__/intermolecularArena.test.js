@@ -100,8 +100,9 @@ describe('Mục 6 — Phần B: Đấu trường t°s/t°nc & Lưới sàng lọ
     expect(arenaHtml).toContain('data-testid="arena-funnel-card"');
     expect(arenaHtml).toContain('data-testid="arena-alkane-match"');
     expect(arenaHtml).toContain('data-testid="arena-duels-grid"');
-    expect(arenaHtml).toContain('+19,5 °C');
-    expect(arenaHtml).toContain('−84,9 °C');
+    expect(arenaHtml).toContain('+19,5');
+    expect(arenaHtml).toContain('−84,9');
+    expect(arenaHtml).toContain('0 °C');
     expect(arenaHtml).toContain('−164 °C');
     expect(arenaHtml).toContain('Chạm chọn chất thắng');
     expect(arenaHtml).toContain('Nước đá khô CO₂');

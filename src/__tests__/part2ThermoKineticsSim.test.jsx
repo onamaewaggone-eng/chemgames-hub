@@ -101,7 +101,8 @@ describe('Phần 2 — Nghiệm thu Năng lượng & Tốc độ (Chương 5 & 6
     // Kiểm tra trên DOM SVG thật
     const { getByTestId } = render(<EnthalpyInteractivePanel soundEnabled={false} teacherMode={true} />);
     const ch4SvgArrow = Number(getByTestId('enthalpy-dynamic-svg').getAttribute('data-arrow-length'));
-    expect(getByTestId('enthalpy-dynamic-svg').textContent).toContain('Đơn chất bền');
+    expect(getByTestId('enthalpy-dynamic-svg').textContent).toContain('Tỏa nhiệt');
+    expect(getByTestId('enthalpy-dynamic-svg').textContent).toContain('−74,6 kJ');
 
     fireEvent.click(getByTestId('enthalpy-rxn-hcl_synth'));
     const hclSvgArrow = Number(getByTestId('enthalpy-dynamic-svg').getAttribute('data-arrow-length'));
@@ -109,9 +110,9 @@ describe('Phần 2 — Nghiệm thu Năng lượng & Tốc độ (Chương 5 & 6
     expect(domRatio).toBeGreaterThanOrEqual(4.3);
     expect(domRatio).toBeLessThanOrEqual(4.4);
 
-    // Chuyển sang Eb -> thấy trục riêng mốc nguyên tử tự do
+    // Chuyển sang Eb -> thấy hình liên kết theo mốc nguyên tử tự do
     fireEvent.click(getByTestId('enthalpy-path-eb'));
-    expect(getByTestId('enthalpy-eb-axis-svg').textContent).toContain('Mốc 0');
+    expect(getByTestId('enthalpy-eb-axis-svg').textContent).toContain('Nguyên tử tự do');
 
     // CH4 nước lỏng khóa Eb
     const ch4Liq = buildCh4WaterVariant(ch4, 'l');
