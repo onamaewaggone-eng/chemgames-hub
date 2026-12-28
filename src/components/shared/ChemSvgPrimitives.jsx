@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import {
   CHEM_INK,
+  LUC,
   RAD,
   STANDARD_BOND_ANGLES_DEG,
   computeBentCoords2D,
@@ -136,34 +137,202 @@ export function LonePairLobe({ cx, cy, angleDeg = 0, rx = 15, ry = 11, dotOffset
 }
 
 /**
- * Nét liên kết hydrogen: nét chấm tròn màu xanh dương (#1D4ED8).
+ * Nét liên kết hydrogen chuẩn lớp 10 (LUC.hb): ĐỎ (#D61F1F), nét đứt, dày (4.5, "8 6").
  */
-export function HBondLine({ x1, y1, x2, y2, strokeWidth = 4 }) {
+export function HBondLine({ x1, y1, x2, y2, strokeWidth = LUC.hb.day }) {
   return (
     <path
+      className="hb"
+      data-force-kind="hb"
       d={`M${x1} ${y1}L${x2} ${y2}`}
-      stroke={CHEM_INK.hBond}
+      stroke={LUC.hb.mau}
       strokeWidth={strokeWidth}
-      strokeDasharray="1 9"
-      strokeLinecap="round"
+      strokeDasharray={LUC.hb.dut}
       fill="none"
     />
   );
 }
 
 /**
- * Nét lực van der Waals: nét chấm tròn màu xanh lá (#047857), phân biệt rõ với liên kết hydrogen.
+ * Nét lực van der Waals chuẩn lớp 10 (LUC.vdw): XANH DƯƠNG (#1D4ED8), nét đứt, mảnh hơn rõ rệt (2.4, "5 5").
  */
-export function VdwLine({ x1, y1, x2, y2, strokeWidth = 4 }) {
+export function VdwLine({ x1, y1, x2, y2, strokeWidth = LUC.vdw.day }) {
   return (
     <path
+      className="vdw"
+      data-force-kind="vdw"
       d={`M${x1} ${y1}L${x2} ${y2}`}
-      stroke={CHEM_INK.vdw}
+      stroke={LUC.vdw.mau}
       strokeWidth={strokeWidth}
-      strokeDasharray="1 8"
-      strokeLinecap="round"
+      strokeDasharray={LUC.vdw.dut}
       fill="none"
     />
+  );
+}
+
+/**
+ * Đường dựng hình không gian (LUC.khung): TÍM (#7C5CBF), nét đứt mảnh nhất (2, "6 6"), không phải liên kết.
+ */
+export function GuideLine({ x1, y1, x2, y2, strokeWidth = LUC.khung.day }) {
+  return (
+    <path
+      className="khung"
+      data-force-kind="khung"
+      d={`M${x1} ${y1}L${x2} ${y2}`}
+      stroke={LUC.khung.mau}
+      strokeWidth={strokeWidth}
+      strokeDasharray={LUC.khung.dut}
+      fill="none"
+    />
+  );
+}
+
+/**
+ * Nhãn điện tích riêng phần δ+ (xanh dương) hoặc δ− (đỏ) theo hàm nhanDau() trong hinh-mau-2.js.
+ */
+export function NhanDau({ x, y, sign = '+' }) {
+  const isPos = sign === '+';
+  return (
+    <g>
+      <rect
+        x={x - 17}
+        y={y - 12}
+        width={34}
+        height={24}
+        rx={12}
+        fill={isPos ? CHEM_INK.xanh : '#C5281C'}
+      />
+      <text
+        x={x}
+        y={y + 5}
+        textAnchor="middle"
+        fontSize={15}
+        fontWeight={700}
+        fill="#FFFFFF"
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        {isPos ? 'δ+' : 'δ−'}
+      </text>
+    </g>
+  );
+}
+
+/**
+ * Ô nền chữ nhật bo góc chuẩn (hàm o trong hinh-mau-2.js).
+ */
+export function SvgCardBox({ x, y, w, h, fill = '#FFFFFF', stroke = '#CBD5E1', rx = 10 }) {
+  return <rect x={x} y={y} width={w} height={h} rx={rx} fill={fill} stroke={stroke} strokeWidth={1.5} />;
+}
+
+/**
+ * Đường cong mượt 61 điểm (hàm duong trong hinh-mau-2.js).
+ */
+export function SmoothCurve({ fn, a, b, color = CHEM_INK.navy, dash = '', strokeWidth = 3 }) {
+  const d = Array.from({ length: 61 }, (_, i) => {
+    const x = a + ((b - a) * i) / 60;
+    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${fn(x).toFixed(1)}`;
+  }).join('');
+  return (
+    <path
+      d={d}
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinejoin="round"
+      strokeDasharray={dash || undefined}
+    />
+  );
+}
+
+/**
+ * Đường gióng nét đứt xám (hàm net trong hinh-mau-2.js).
+ */
+export function DashedGuidePath({ d, stroke = '#94A3B8', strokeWidth = 1.5, dash = '4 4' }) {
+  return <path d={d} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={dash} />;
+}
+
+/**
+ * Hàng chú thích đặt ngoài vùng đường cong đồ thị (hàm chuThich trong hinh-mau-2.js).
+ */
+export function ChartLegendRow({ y, items = [] }) {
+  return (
+    <g>
+      {items.map(([x, label, color, dashed], idx) => (
+        <g key={`${x}-${idx}`}>
+          <path
+            d={`M${x} ${y - 5}h28`}
+            stroke={color}
+            strokeWidth={3}
+            strokeDasharray={dashed ? '7 5' : undefined}
+          />
+          <text
+            x={x + 36}
+            y={y}
+            textAnchor="start"
+            fontSize={15}
+            fontWeight={600}
+            fill={color}
+            fontFamily="Inter, system-ui, sans-serif"
+          >
+            {label}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/**
+ * Cặp trục đồ thị 2D chuẩn với mũi tên mt (hàm truc2 trong hinh-mau-2.js).
+ */
+export function ChartAxes2D({ w, h, xLabel, yLabel }) {
+  return (
+    <g>
+      <ChemArrow x1={34} y1={h - 32} x2={34} y2={12} color={CHEM_INK.phu} />
+      <ChemArrow x1={34} y1={h - 32} x2={w - 8} y2={h - 32} color={CHEM_INK.phu} />
+      <text
+        x={46}
+        y={22}
+        textAnchor="start"
+        fontSize={15}
+        fontWeight={600}
+        fill={CHEM_INK.phu}
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        {yLabel}
+      </text>
+      <text
+        x={w - 10}
+        y={h - 10}
+        textAnchor="end"
+        fontSize={15}
+        fontWeight={500}
+        fill={CHEM_INK.phu}
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        {xLabel}
+      </text>
+    </g>
+  );
+}
+
+/**
+ * Nhãn Δ_rH°_298 hoặc Δ_fH°_298 dùng chỉ số dưới thật (hàm dH / sb trong hinh-mau-2.js).
+ */
+export function DeltaHTspan({ sub = 'r' }) {
+  return (
+    <>
+      Δ
+      <tspan dy="4" fontSize="70%">
+        {sub}
+      </tspan>
+      <tspan dy="-4">{'\u200B'}</tspan>
+      H°
+      <tspan dy="4" fontSize="70%">
+        298
+      </tspan>
+      <tspan dy="-4">{'\u200B'}</tspan>
+    </>
   );
 }
 

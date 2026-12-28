@@ -821,16 +821,18 @@ export default function HydrogenBondPanel({
             />
           )}
 
-          {/* Nét chấm tròn Liên kết Hydrogen (···) */}
+          {/* Nét đứt đỏ Liên kết Hydrogen chuẩn LUC.hb (#D61F1F, 4.5, "8 6") */}
           <line
+            className="hb"
+            data-force-kind="hb"
             x1={x1}
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke={isSel ? '#E84A27' : '#E11D48'}
-            strokeWidth={4.2}
-            strokeDasharray="0.8 8.5"
-            strokeLinecap="round"
+            stroke={isSel ? '#B91C1C' : '#D61F1F'}
+            strokeWidth={4.5}
+            strokeDasharray="8 6"
+            strokeLinecap="butt"
           />
 
           {showElectrostatic && len > 58 && (

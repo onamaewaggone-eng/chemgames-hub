@@ -4,6 +4,7 @@ import {
   ATOM_PALETTE,
   CHEM_INK,
   HALOGEN_PALETTE,
+  LUC,
   ORBITAL_LOBE_PALETTE,
   RAD,
   getAtomRadius3D,
@@ -88,12 +89,23 @@ export function shouldDefaultShowAxes(model) {
  * Góc nhìn ban đầu tối ưu để phân tử thẳng nằm ngang (không nhìn dọc trục) và thấy rõ hình khối.
  */
 export function getInitialCameraForModel(model) {
-  const axesOn = shouldDefaultShowAxes(model);
-  if (axesOn) return { rotX: 0.35, rotY: -0.6, rotZ: 0 };
-  if (model?.id === 'mol_nacl_lattice' || model?.renderKind === 'metallic_lattice') {
-    return { rotX: 0.32, rotY: 0.55, rotZ: 0 };
+  if (model?.defaultCamera) {
+    return {
+      rotX: model.defaultCamera.rotX ?? 0.22,
+      rotY: model.defaultCamera.rotY ?? 0.48,
+      rotZ: model.defaultCamera.rotZ ?? 0,
+      zoom: model.defaultCamera.zoom ?? 1,
+    };
   }
-  return { rotX: 0.22, rotY: 0.48, rotZ: 0 };
+  if (model?.id === 'hbond_h2o_network') {
+    return { rotX: 0.4, rotY: 2.75, rotZ: 0, zoom: 1.2 };
+  }
+  const axesOn = shouldDefaultShowAxes(model);
+  if (axesOn) return { rotX: 0.35, rotY: -0.6, rotZ: 0, zoom: 1 };
+  if (model?.id === 'mol_nacl_lattice' || model?.renderKind === 'metallic_lattice') {
+    return { rotX: 0.32, rotY: 0.55, rotZ: 0, zoom: 1 };
+  }
+  return { rotX: 0.22, rotY: 0.48, rotZ: 0, zoom: 1 };
 }
 
 /**
@@ -1202,21 +1214,29 @@ export function renderChem3DScene(
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         ctx.fill();
+        if (el === 'so') {
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = '#E07A7A';
+          ctx.stroke();
+        }
         ctx.restore();
       },
     ]);
 
-    if (label && r > (compact ? 8.5 : 11)) {
+    if (label && (el === 'so' || r > (compact ? 8.5 : 11))) {
       const hasLp = scene.lp.some((l) => l[0] === i);
+      const isNumberBadge = el === 'so';
       tasks.push([
-        hasLp ? 80 + q.z * 0.01 : q.z + 0.001,
+        isNumberBadge ? 90 + q.z * 0.01 : hasLp ? 80 + q.z * 0.01 : q.z + 0.001,
         () => {
           ctx.save();
           ctx.globalAlpha = alpha;
           const A = getAtomStyle(el);
           ctx.fillStyle = A.tx;
-          const fs = Math.max(compact ? 10 : 13, Math.min(24, Math.round(r * 0.68)));
-          ctx.font = `700 ${fs}px ${FONT_FAMILY}`;
+          const fs = isNumberBadge
+            ? Math.max(13, Math.min(22, Math.round(r * 0.92)))
+            : Math.max(compact ? 10 : 13, Math.min(24, Math.round(r * 0.68)));
+          ctx.font = `${isNumberBadge ? 800 : 700} ${fs}px ${FONT_FAMILY}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(label, q.x, q.y + 1);
@@ -1246,16 +1266,21 @@ export function renderChem3DScene(
     const q = surfacePoint(j, i);
     const ord = Array.isArray(bd) ? bd[2] : bd.order;
 
-    if (ord === 'hbond' || ord === -1 || ord === 'vdw' || ord === -2) {
-      const isHbond = ord === 'hbond' || ord === -1;
+    if (ord === 'hbond' || ord === -1 || ord === 'vdw' || ord === -2 || ord === 'khung' || ord === -3) {
+      const k = ord === 'hbond' || ord === -1 ? 'hb' : ord === 'vdw' || ord === -2 ? 'vdw' : 'khung';
+      const [day, tl, gach, ho] = {
+        hb: [3.5, 0.085, 0.13, 0.1],
+        vdw: [1.8, 0.045, 0.1, 0.1],
+        khung: [1.8, 0.04, 0.13, 0.12],
+      }[k];
       tasks.push([
         (p.z + q.z) / 2,
         () => {
           ctx.save();
-          ctx.strokeStyle = isHbond ? CHEM_INK.xanh : CHEM_INK.la;
-          ctx.lineWidth = Math.max(2.6, 0.07 * p.f);
-          ctx.lineCap = 'round';
-          ctx.setLineDash([0.1, Math.max(6.5, 0.17 * p.f)]);
+          ctx.strokeStyle = LUC[k].mau;
+          ctx.lineWidth = Math.max(day, tl * p.f);
+          ctx.lineCap = 'butt';
+          ctx.setLineDash([Math.max(4, gach * p.f), Math.max(4, ho * p.f)]);
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(q.x, q.y);

@@ -35,6 +35,7 @@ export const ATOM_PALETTE = {
   Pt: { lt: '#CBD5E1', c: '#475569', dk: '#1E293B', tx: '#FFFFFF', cov: 136, name: 'Platinum (Pt)' },
   Ag: { lt: '#F1F5F9', c: '#94A3B8', dk: '#475569', tx: '#1B263B', cov: 145, name: 'Silver (Ag)' },
   LP: { lt: '#FEF9C3', c: '#F2C230', dk: '#B98A0C', tx: '#1B263B', cov: 44,  name: 'Cặp electron tự do' },
+  so: { lt: '#FFFFFF', c: '#FFF1F1', dk: '#F08A8A', tx: '#B01010', cov: 31,  name: 'Số thứ tự liên kết hydrogen' },
 
   // Khí hiếm & một số nguyên tố nhóm A dùng trong biểu đồ so sánh lớp 10
   He: { lt: '#E0F2FE', c: '#7DD3FC', dk: '#0284C7', tx: '#1B263B', cov: 28,  name: 'Helium (He)' },
@@ -76,7 +77,17 @@ export const ION_RADII_PM = {
   'Zn2+': 74,  'Zn²⁺': 74,
 };
 
-// Bộ màu nét & nhấn theo file mẫu hinh-mau.html và designTokens.js
+// Quy ước nét chuẩn toàn bộ lớp 10 (2D, 3D, bảng vẽ, chú giải) theo hinh-mau-2.js:
+// - Liên kết hydrogen (hb): ĐỎ, nét đứt, dày
+// - Lực van der Waals (vdw): XANH DƯƠNG, nét đứt, mảnh hơn rõ rệt
+// - Đường dựng hình không gian (khung): TÍM, nét đứt, mảnh nhất (không phải liên kết)
+export const LUC = {
+  hb: { mau: '#D61F1F', day: 4.5, dut: '8 6' },
+  vdw: { mau: '#1D4ED8', day: 2.4, dut: '5 5' },
+  khung: { mau: '#7C5CBF', day: 2, dut: '6 6' },
+};
+
+// Bộ màu nét & nhấn theo file mẫu hinh-mau.html, hinh-mau-2.js và designTokens.js
 export const CHEM_INK = {
   navy: '#1B263B',
   phu: '#475569',
@@ -86,8 +97,9 @@ export const CHEM_INK = {
   vang: '#F2C230',
   e: '#C93C1B',
   kinh: '#64748B',
-  hBond: '#1D4ED8',
-  vdw: '#047857',
+  hBond: LUC.hb.mau,
+  vdw: LUC.vdw.mau,
+  khung: LUC.khung.mau,
   tubeRackBg: '#DDE6F0',
 };
 

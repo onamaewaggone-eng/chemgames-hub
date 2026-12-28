@@ -113,7 +113,7 @@ export const CHEM_3D_CATEGORIES = [
 
 // Helper chuyển đổi mô hình buildScene3D sang mảng atoms / bonds chuẩn của catalog
 function sceneToAtomsBonds(scene, notes = []) {
-  const orderMap = { 1: 'single', 2: 'double', 3: 'triple', 0: 'ionic', '-1': 'hbond', '-2': 'vdw' };
+  const orderMap = { 1: 'single', 2: 'double', 3: 'triple', 0: 'ionic', '-1': 'hbond', '-2': 'vdw', '-3': 'khung' };
   const atoms = scene.a.map(([el, x, y, z, r, label], idx) => ({
     el,
     pos: [Number(x.toFixed(4)), Number(y.toFixed(4)), Number(z.toFixed(4))],
@@ -343,24 +343,72 @@ const HYB_C6H6_BONDS = HYB_C6H6_RING.flatMap((_, i) => [
   { a: i, b: i + 6, order: 'single' },
 ]);
 
-const HBOND_H2O_SCENE = sceneToAtomsBonds(
-  buildScene3D((g) => {
+// Mạng nước 3D chuẩn hinh-mau-2.js mục 12: phân tử H2O trung tâm, 4 liên kết hydrogen đỏ đánh số 1–4, 6 cạnh tím nét đứt (-3) nối 4 O ngoài thành tứ diện
+const HBOND_H2O_SCENE = (() => {
+  const L = 2.7;
+  const m = buildScene3D((g) => {
     g.them('O', null);
     const h = [D3(180 - 52.25), D3(180 + 52.25)];
     const n = [[0, 0.61, 0.79], [0, 0.61, -0.79]];
     h.forEach((v) => {
-      const k = g.them('H', 0, v, 1);
-      const o = g.them('O', k, v, 1.8, -1);
-      attachWaterReceivers(g, o, scaleVec3D(v, -1));
+      const k = g.them('H', 0, v, 1.1);
+      const q = g.them('O', k, v, L, -1);
+      // 2 nguyên tử H của phân tử nước nhận liên kết H (góc H-O-H = 104,5°)
+      [60.75, -60.75].forEach((ang) => g.them('H', q, rotateAroundAxis3D(scaleVec3D(v, -1), 115, ang), 1.1));
     });
     n.forEach((v, i) => {
-      const k = g.them('H', 0, v, 1.8, -1);
-      const o = g.them('O', k, v, 1);
-      g.them('H', o, rotateAroundAxis3D(scaleVec3D(v, -1), 104.5, i ? 60 : 120), 1);
+      const k = g.them('H', 0, v, L, -1);
+      const q = g.them('O', k, v, 1.1);
+      g.them('H', q, rotateAroundAxis3D(scaleVec3D(v, -1), 104.5, i ? 60 : 120), 1.1);
     });
-  }),
-  ['Oxygen phân tử nước trung tâm (nối 4 liên kết hydrogen tứ diện)'],
-);
+  });
+
+  m.a.forEach((t) => {
+    t[4] = t[0] === 'O' ? 0.6 : 0.43;
+  });
+
+  // Chèn 4 hạt đánh số 1..4 giữa 4 liên kết hydrogen
+  let num = 0;
+  m.b.filter((b) => b[2] < 0).forEach(([i, j]) => {
+    const p = m.a[i];
+    const q = m.a[j];
+    const u = p[0] === 'O' ? 0.56 : 0.44;
+    m.a.push([
+      'so',
+      p[1] + (q[1] - p[1]) * u,
+      p[2] + (q[2] - p[2]) * u,
+      p[3] + (q[3] - p[3]) * u,
+      0.42,
+      String(++num),
+    ]);
+    const s = m.a.length - 1;
+    m.b.push([i, s, -1], [s, j, -1]);
+  });
+  const dau = m.a.length - 4;
+  m.b = m.b.filter(([i, j, b]) => b > 0 || i >= dau || j >= dau);
+
+  // 6 cạnh dựng hình tím (-3) nối đôi một 4 nguyên tử O ngoài thành hình tứ diện (không đi vào O trung tâm)
+  const dinh = m.a.flatMap((t, i) => (t[0] === 'O' && i ? [i] : []));
+  dinh.forEach((p, i) => {
+    dinh.slice(i + 1).forEach((q) => m.b.push([p, q, -3]));
+  });
+
+  // Xoay cả mẫu để một đỉnh O hướng thẳng lên (+y), nhìn ra ngay hình chóp
+  const d = [1, 2, 3].map((k) => m.a[dinh[2]][k] - m.a[0][k]);
+  const D = Math.hypot(...d) || 1;
+  const [x, y, z] = d.map((t) => t / D);
+  const goc = m.a[0].slice(1, 4);
+  m.a.forEach((t) => {
+    const [a, b, c] = [1, 2, 3].map((k) => t[k] - goc[k - 1]);
+    const kVal = (a * -z + c * x) / (1 + y);
+    const e = a * x + b * y + c * z;
+    t[1] = a * y - b * x + z * -kVal;
+    t[2] = e;
+    t[3] = c * y - b * z + x * kVal;
+  });
+
+  return sceneToAtomsBonds(m, ['Oxygen phân tử nước trung tâm (nối 4 liên kết hydrogen tứ diện)']);
+})();
 
 const HBOND_HF_SCENE = sceneToAtomsBonds(
   buildScene3D((g) => {
@@ -1454,11 +1502,12 @@ export const CHEM_3D_CATALOG = [
     category: 'molecule',
     renderKind: 'molecule',
     bondAngle: 'Mỗi H₂O nối 4 phân tử xung quanh · góc H–O–H 104,5°',
-    desc: 'Lực hút tĩnh điện giữa Hδ⁺ và cặp e tự do trên Oδ⁻ phân tử lân cận tạo mạng tứ diện làm tăng vọt t°s của H₂O lên 100 °C và tạo cấu trúc rỗng xốp của nước đá.',
+    desc: 'Phân tử nước ở giữa có 4 liên kết hydrogen (nét đứt đỏ, đánh số 1 đến 4) hướng ra bốn đỉnh tứ diện. Nét tím nét đứt chỉ là đường dựng hình tứ diện, không phải liên kết.',
+    defaultCamera: { rotX: 0.4, rotY: 2.75, rotZ: 0, zoom: 1.2 },
     atoms: HBOND_H2O_SCENE.atoms,
     bonds: HBOND_H2O_SCENE.bonds,
     groups: [
-      { id: 'hb_bridge', label: 'Phân tử nước trung tâm & 4 liên kết Hydrogen O–H···O', iupac: 'Hydrogen bond', atomIndices: [0, 1, 2, 3, 6], color: '#1D4ED8' },
+      { id: 'hb_bridge', label: 'Phân tử nước trung tâm & 4 liên kết Hydrogen O–H···O', iupac: 'Hydrogen bond', atomIndices: [0, 1, 2, 3, 6], color: '#D61F1F' },
     ],
   },
   {
@@ -1470,11 +1519,11 @@ export const CHEM_3D_CATALOG = [
     category: 'molecule',
     renderKind: 'molecule',
     bondAngle: 'O–H···O thẳng hàng · C–O–H ~108,5° · H–O–H 104,5°',
-    desc: 'H của nhóm –OH trong ethanol tạo liên kết hydrogen với O của phân tử nước giúp ethanol tan vô hạn trong nước và có t°s = 78,3 °C.',
+    desc: 'H của nhóm –OH trong ethanol tạo liên kết hydrogen (nét đứt đỏ) với O của phân tử nước giúp ethanol tan vô hạn trong nước và có t°s = 78,3 °C.',
     atoms: HBOND_ETHANOL_WATER_SCENE.atoms,
     bonds: HBOND_ETHANOL_WATER_SCENE.bonds,
     groups: [
-      { id: 'etoh_hb', label: 'Cầu nối Hydrogen –O–H···O', iupac: 'Hydrogen bridge', atomIndices: [2, 8, 9], color: '#1D4ED8' },
+      { id: 'etoh_hb', label: 'Cầu nối Hydrogen –O–H···O', iupac: 'Hydrogen bridge', atomIndices: [2, 8, 9], color: '#D61F1F' },
     ],
   },
   {
@@ -1486,11 +1535,11 @@ export const CHEM_3D_CATALOG = [
     category: 'molecule',
     renderKind: 'molecule',
     bondAngle: 'Đầu Cl (δ−) hút đầu H (δ+) của phân tử kia',
-    desc: 'Giữa các phân tử HCl phân cực có lực hút tĩnh điện van der Waals giữa đầu mang điện âm (Cl, δ−) của phân tử này và đầu mang điện dương (H, δ+) của phân tử kế bên.',
+    desc: 'Giữa các phân tử HCl phân cực có lực hút tĩnh điện van der Waals (nét đứt xanh dương mảnh) giữa đầu mang điện âm (Cl, δ−) của phân tử này và đầu mang điện dương (H, δ+) của phân tử kế bên.',
     atoms: VDW_HCL_SCENE.atoms,
     bonds: VDW_HCL_SCENE.bonds,
     groups: [
-      { id: 'vdw_dip', label: 'Tương tác lưỡng cực Cl(δ−)···H(δ+)', iupac: 'van der Waals interaction', atomIndices: [1, 2], color: '#047857' },
+      { id: 'vdw_dip', label: 'Tương tác lưỡng cực Cl(δ−)···H(δ+)', iupac: 'van der Waals interaction', atomIndices: [1, 2], color: '#1D4ED8' },
     ],
   },
   {

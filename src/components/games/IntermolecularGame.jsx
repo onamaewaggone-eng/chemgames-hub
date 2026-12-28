@@ -19,12 +19,12 @@ import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import AlcoholChainSlider from '../shared/AlcoholChainSlider';
-import StaticChem3DCanvas from '../shared/StaticChem3DCanvas';
+import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
 import {
   HinhNuocSvg,
   HinhLuongCucSvg,
   HinhHeXeSvg,
-  HinhPentaneSvg,
+  HinhHaiLucSvg,
   HinhSoiSvg,
 } from '../shared/Grade10TheoryDiagrams';
 import IntermolecularArenaPanel from './IntermolecularArenaPanel';
@@ -33,10 +33,8 @@ import BondCrystalPracticePanel from './BondCrystalPracticePanel';
 import { Ch3BondingStepsPanel, Ch3BondingTrapsPanel } from '../shared/Grade10StagePanels';
 import {
   HclTrapRadiusSvg,
-  WaterTetrahedralSvg,
   StructureExampleSvg,
   EthanolWaterPairSvg,
-  PentaneVsNeopentaneSvg,
   VanDerWaalsTrapsSvg,
   VanDerWaalsNatureInteractiveSvg,
 } from './IntermolecularTheorySvgs';
@@ -313,8 +311,8 @@ export function IntermolecularTheoryPanel({
   const [openWaterNet, setOpenWaterNet] = useState(Boolean(initialExpanded.waterNet));
   const [openExampleId, setOpenExampleId] = useState(initialExpanded.exampleId ?? null);
   const [openEthanolPairId, setOpenEthanolPairId] = useState(initialExpanded.ethanolPairId ?? null);
-  const [openVdwTabId, setOpenVdwTabId] = useState(initialExpanded.vdwTabId ?? null);
-  const [vdwStage, setVdwStage] = useState('shifted'); // 'balanced' | 'shifted' | 'loop' | 'he_xe' | 'area' | 'traps'
+  const [openVdwTabId, setOpenVdwTabId] = useState(initialExpanded.vdwTabId ?? 'vdw_mass');
+  const [vdwStage, setVdwStage] = useState('balanced'); // 'balanced' | 'shifted' | 'loop'
   const [openBondRank, setOpenBondRank] = useState(initialExpanded.bondRank ?? null);
   const [openRefTables, setOpenRefTables] = useState(Boolean(initialExpanded.refTables));
 
@@ -326,9 +324,6 @@ export function IntermolecularTheoryPanel({
   const handleToggleVdwTab = (tabId) => {
     const next = openVdwTabId === tabId ? null : tabId;
     setOpenVdwTabId(next);
-    if (next === 'vdw_mass') setVdwStage('he_xe');
-    else if (next === 'vdw_area') setVdwStage('area');
-    else if (next === 'vdw_traps') setVdwStage('traps');
     playSound('click', soundEnabled);
   };
 
@@ -437,11 +432,11 @@ export function IntermolecularTheoryPanel({
             )}
           </div>
 
-          {/* Thẻ 2: Mạng 4 LK H quanh H₂O & Nước đá nổi */}
+          {/* Thẻ 2: Mạng 4 liên kết hydrogen 3D (Nước đá / HF / Ethanol và nước) */}
           <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-extrabold text-[#1B263B] text-sm">
-                Thẻ 2: Mạng 4 liên kết hydrogen của H₂O &amp; Chuỗi HF
+                Thẻ 2: Mạng 4 liên kết hydrogen của H₂O, chuỗi HF &amp; Ethanol–Nước (3D)
               </div>
               <button
                 type="button"
@@ -456,31 +451,42 @@ export function IntermolecularTheoryPanel({
                     : 'bg-white text-[#C93C1B] border-orange-200 hover:border-[#C93C1B]'
                 }`}
               >
-                {openWaterNet ? '▴ Thu gọn' : '▾ Xem sơ đồ 4 liên kết & D(nước đá)'}
+                {openWaterNet ? '▴ Thu gọn' : '▾ Xem giải thích D(nước đá)'}
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <StaticChem3DCanvas
-                modelId="hbond_h2o_network"
-                caption="Mạng nước 3D (H₂O)"
-                heightClass="h-[140px]"
-                testId="inter-static-3d-h2o-network"
-              />
-              <StaticChem3DCanvas
-                modelId="hbond_hf_chain"
-                caption="Chuỗi gấp khúc 3D (HF)"
-                heightClass="h-[140px]"
-                testId="inter-static-3d-hf-chain"
-              />
-            </div>
+
+            <InlineChem3DCanvas
+              testId="inter-water-network-3d"
+              heightClass="h-[320px] sm:h-[400px]"
+              models={[
+                {
+                  id: 'hbond_h2o_network',
+                  label: 'Nước đá',
+                  caption:
+                    'Góc H–O–H = 104,5°, bốn liên kết hydrogen hướng ra bốn đỉnh tứ diện. Nét tím là đường dựng hình, không phải liên kết.',
+                },
+                {
+                  id: 'hbond_hf_chain',
+                  label: 'HF',
+                  caption:
+                    'Chuỗi gấp khúc HF liên kết bằng liên kết hydrogen (nét đứt đỏ), góc F–F–F ≈ 116°.',
+                },
+                {
+                  id: 'hbond_ethanol_water',
+                  label: 'Ethanol và nước',
+                  caption:
+                    'Liên kết hydrogen (nét đứt đỏ) giữa nhóm –OH của ethanol và phân tử nước, giúp tan vô hạn.',
+                },
+              ]}
+            />
+
             <div className="space-y-1 leading-relaxed">
-              <div>• 1 phân tử H₂O tạo tối đa <b>4 liên kết hydrogen</b> ⇒ xếp cấu trúc tứ diện rỗng.</div>
+              <div>• 1 phân tử H₂O tạo tối đa <b>4 liên kết hydrogen</b> (2 nguyên tử H δ⁺ + 2 cặp electron tự do trên O δ⁻) ⇒ xếp cấu trúc tứ diện rỗng.</div>
               <div>• Khối lượng riêng nước đá (0 °C) nhỏ hơn nước lỏng (4 °C) nên đá nổi trên mặt nước.</div>
             </div>
 
             {openWaterNet && (
-              <div className="pt-2 space-y-2.5 border-t border-slate-200" data-testid="detail-water-net">
-                <WaterTetrahedralSvg />
+              <div className="pt-2 space-y-2 border-t border-slate-200" data-testid="detail-water-net">
                 <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-1 leading-relaxed">
                   <div>
                     • <b>Lý do tạo 4 liên kết:</b> 1 phân tử H₂O có <b>2 nguyên tử H (δ⁺)</b> + <b>2 cặp electron tự do trên O (δ⁻)</b> ⇒ tổng <b>2 + 2 = 4</b> liên kết hydrogen.
@@ -770,37 +776,54 @@ export function IntermolecularTheoryPanel({
           </div>
         </div>
 
-        {/* 3 thẻ hình minh họa đồng bộ cho 3 yếu tố của tương tác van der Waals (cao bằng nhau, mỗi thẻ 1 hình, rộng tối đa 480px) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1" data-testid="inter-vdw-3cards-grid">
+        {/* 3 thẻ hình minh họa đồng bộ cho 3 yếu tố của tương tác van der Waals */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 pt-1" data-testid="inter-vdw-3cards-grid">
           <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
-            <div className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
+            <div className="font-extrabold text-[#1B263B] text-sm">
               Phân tử phân cực (HCl hút đầu trái dấu)
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[180px]">
-              <HinhLuongCucSvg testId="inter-theory-luongcuc-svg" className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+            <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex items-center justify-center flex-1">
+              <HinhLuongCucSvg testId="inter-theory-luongcuc-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
           </div>
 
           <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
-            <div className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
+            <div className="font-extrabold text-[#1B263B] text-sm">
               Nhiều electron hơn hút mạnh hơn (He vs Xe)
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[180px]">
-              <HinhHeXeSvg testId="inter-theory-hexe-svg" className="w-full max-w-[480px] max-h-[164px] h-auto block select-none" />
+            <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex items-center justify-center flex-1">
+              <HinhHeXeSvg testId="inter-theory-hexe-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
           </div>
 
           <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
-            <div className="font-extrabold text-[#1B263B] text-xs sm:text-sm">
-              Diện tích tiếp xúc (Pentane vs Neopentane)
+            <div className="font-extrabold text-[#1B263B] text-sm">
+              Diện tích tiếp xúc 3D (Pentane vs Neopentane)
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[180px]">
-              <HinhPentaneSvg
-                testId="svg-pentane-neopentane"
-                pentaneBp="36,1 °C"
-                neopentaneBp="9,5 °C"
-                className="w-full max-w-[480px] max-h-[164px] h-auto block select-none"
-              />
+            <InlineChem3DCanvas
+              testId="inter-vdw-pentane-3d"
+              heightClass="h-[320px] sm:h-[400px]"
+              models={[
+                {
+                  id: 'vdw_pentane',
+                  label: 'Pentane',
+                  caption: 'Pentane mạch thẳng (C₅H₁₂): diện tích tiếp xúc lớn · sôi ở 36,1 °C (so với Neopentane: 9,5 °C).',
+                },
+                {
+                  id: 'vdw_neopentane',
+                  label: 'Neopentane',
+                  caption: 'Neopentane dạng cầu (C₅H₁₂): diện tích tiếp xúc nhỏ · sôi ở 9,5 °C (so với Pentane: 36,1 °C).',
+                },
+              ]}
+            />
+          </div>
+
+          <div className="bg-[#F4F6F9] rounded-2xl p-3.5 border border-slate-200 space-y-2 flex flex-col">
+            <div className="font-extrabold text-[#1B263B] text-sm">
+              So sánh trực tiếp hai loại lực trên hai phân tử ethanol
+            </div>
+            <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex items-center justify-center flex-1">
+              <HinhHaiLucSvg testId="inter-theory-hailuc-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
           </div>
         </div>

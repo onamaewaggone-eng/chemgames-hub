@@ -243,18 +243,18 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(htmlByKey['NaCl']).toContain('r="18.9"');
     expect(htmlByKey['NaCl']).toContain('r="33.5"');
 
-    // H₂O: chỉ cắt nét chấm ··· LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và chú thích nóng chảy/sôi
+    // H₂O: chỉ cắt nét đứt đỏ LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và chú thích nóng chảy/sôi
     expect(htmlByKey['H₂O']).toContain('data-testid="phase-break-svg-H2O"');
     expect(htmlByKey['H₂O']).toContain('🔒 O–H Không bị đứt');
     expect(htmlByKey['H₂O']).toContain('δ⁺');
     expect(htmlByKey['H₂O']).toContain('δ⁻');
-    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét chấm ··· Liên kết Hydrogen.');
-    expect(htmlByKey['H₂O']).toContain('Nét chấm ··· (LK Hydrogen)');
+    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen.');
+    expect(htmlByKey['H₂O']).toContain('Nét đứt đỏ (LK Hydrogen)');
 
-    // CH₄: chỉ cắt lực van der Waals ~~~ mờ, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
+    // CH₄: chỉ cắt lực van der Waals nét đứt xanh dương, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
     expect(htmlByKey['CH₄']).toContain('data-testid="phase-break-svg-CH4"');
     expect(htmlByKey['CH₄']).toContain('🔒 C–H Không bị đứt');
-    expect(htmlByKey['CH₄']).toContain('~~~ Tương tác van der Waals (rất yếu)');
+    expect(htmlByKey['CH₄']).toContain('Nét đứt xanh dương · Tương tác van der Waals');
     expect(htmlByKey['CH₄']).toContain('lưỡng cực tạm thời (δ⁺/δ⁻)');
 
     // Rà soát các câu đếm 4 kiểu LK hydrogen (H₂O + HF, NH₃ + H₂O, CH₃OH + H₂O)
@@ -317,10 +317,11 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(compactHtml).not.toContain('data-testid="ref-tables-content"');
     expect(compactHtml).not.toMatch(LATEX_RE);
 
-    // 2. Mở rộng Mục 1 Thẻ 1 (Điều kiện & Bẫy HCl + SVG bán kính N vs Cl) & Thẻ 2 (4 LK H + D nước đá)
+    // 2. Mở rộng Mục 1 Thẻ 1 (Điều kiện & Bẫy HCl + SVG bán kính N vs Cl) & Thẻ 2 (khung 3D mạng nước + D nước đá)
     const condAndWaterHtml = renderTheory({ condTrap: true, waterNet: true });
     expect(condAndWaterHtml).toContain('data-testid="svg-hcl-trap-radius"');
-    expect(condAndWaterHtml).toContain('data-testid="svg-h2o-tetrahedral"');
+    expect(condAndWaterHtml).toContain('data-testid="inter-water-network-3d"');
+    expect(condAndWaterHtml).not.toContain('data-testid="svg-h2o-tetrahedral"');
     for (const token of [
       'χ(F) = 3,98 (r = 72 pm)',
       'χ(O) = 3,44 (r = 73 pm)',
@@ -379,12 +380,10 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(vdwMassHtml).toContain('-62 °C');
 
     const vdwAreaHtml = renderTheory({ vdwTabId: 'vdw_area' });
-    expect(vdwAreaHtml).toContain('data-testid="svg-pentane-neopentane"');
+    expect(vdwAreaHtml).toContain('data-testid="inter-vdw-pentane-3d"');
     expect(vdwAreaHtml).toContain('Pentane');
     expect(vdwAreaHtml).toContain('36,1 °C');
     expect(vdwAreaHtml).toContain('9,5 °C');
-    expect(vdwAreaHtml).toContain('Vạch xanh: chỗ tiếp xúc (minh họa)');
-    expect(vdwAreaHtml).not.toContain('C(CH₃)₄');
     expect(vdwAreaHtml).toContain('Butane (−0,5 °C)');
     expect(vdwAreaHtml).toContain('Isobutane (−11,7 °C)');
 
@@ -508,9 +507,9 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(htmlWeakest).toContain('data-testid="pill-c2h5oh-pair-weakest"');
     expect(htmlWeakest).toContain('Kém bền nhất: O(nước, δ⁻ vừa) ··· H(ethanol, δ⁺ nhỏ nhất)');
 
-    // Đồng bộ màu theo chuẩn bộ vẽ dùng chung: LK Hydrogen xanh dương (#1D4ED8), bẫy Cl···H giữ xám (#CBD5E1), vdW xanh lá (#047857)
-    expect(htmlBase).toContain('stroke="#1D4ED8"');
+    // Đồng bộ màu theo chuẩn Phần 1.3b: LK Hydrogen đỏ (#D61F1F), bẫy Cl···H giữ xám (#CBD5E1), vdW xanh dương (#1D4ED8)
+    expect(htmlBase).toContain('stroke="#D61F1F"');
     expect(htmlBase).toContain('stroke="#CBD5E1"');
-    expect(htmlBase).toContain('stroke="#047857"');
+    expect(htmlBase).toContain('stroke="#1D4ED8"');
   });
 });

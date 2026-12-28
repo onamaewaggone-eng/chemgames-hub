@@ -113,7 +113,7 @@ describe('Phần 1 (hinh 1): Bộ vẽ dùng chung SVG & 3D', () => {
     expect(new Set(clipIds).size).toBe(2);
 
     const paths = Array.from(container.querySelectorAll('path'));
-    expect(paths.some((p) => p.getAttribute('stroke') === CHEM_INK.hBond && p.getAttribute('stroke-dasharray') === '1 9')).toBe(true);
-    expect(paths.some((p) => p.getAttribute('stroke') === CHEM_INK.vdw && p.getAttribute('stroke-dasharray') === '1 8')).toBe(true);
+    expect(paths.some((p) => p.getAttribute('stroke') === CHEM_INK.hBond && p.getAttribute('stroke-dasharray') === '8 6')).toBe(true);
+    expect(paths.some((p) => p.getAttribute('stroke') === CHEM_INK.vdw && p.getAttribute('stroke-dasharray') === '5 5')).toBe(true);
   });
 });

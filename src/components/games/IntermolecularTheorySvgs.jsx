@@ -1,321 +1,56 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import {
   AtomBall,
+  BondStick,
+  ChemArrow,
   ChemSvgLabel,
+  ElectronDot,
   HBondLine,
   WaterMolecule2D,
 } from '../shared/ChemSvgPrimitives';
-import { HinhPentaneSvg, HinhVdwSvg, HinhHeXeSvg } from '../shared/Grade10TheoryDiagrams';
-import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
-
-const LOOP_PHASES = [
-  { id: 0, label: 'Dao động đối xứng' },
-  { id: 1, label: 'Tạo lưỡng cực tạm' },
-  { id: 2, label: 'Cảm ứng & hút nhau' },
-  { id: 3, label: 'Đảo chiều lưỡng cực' },
-];
-
-// Vị trí 8 chấm e⁻ (tọa độ tương đối so với tâm nguyên tử) cho 3 trạng thái: đối xứng, lệch phải, lệch trái
-const E_DOTS_SYM = [
-  [-46, -24], [-54, 14], [-22, -48], [-18, 46],
-  [22, -46], [48, -22], [54, 16], [18, 48],
-];
-const E_DOTS_RIGHT = [
-  [-48, -14], [-42, 22], // 2 chấm thưa phía δ⁺
-  [18, -32], [44, -28], [68, -14], [76, 8], [52, 28], [24, 30], // 6 chấm dày phía δ⁻
-];
-const E_DOTS_LEFT = [
-  [48, -14], [42, 22], // 2 chấm thưa phía δ⁺
-  [-18, -32], [-44, -28], [-68, -14], [-76, 8], [-52, 28], [-24, 30], // 6 chấm dày phía δ⁻
-];
-
-// Chấm e⁻ cho Xe (8 chấm) và He (2 chấm)
-const XE_DOTS_SYM = [
-  [-32, -18], [-36, 12], [-14, -34], [-12, 34],
-  [14, -34], [32, -18], [36, 12], [12, 34],
-];
-const XE_DOTS_RIGHT = [
-  [-32, -10], [-28, 16], // 2 chấm phía δ⁺
-  [12, -22], [30, -20], [48, -10], [52, 8], [34, 20], [16, 22], // 6 chấm phía δ⁻
-];
-
-/** Tính phần trăm vị trí trên thang tuyến tính chung [-100 °C → +100 °C] */
-const linearBpPercent = (tempC) => Math.max(2, Math.min(98, ((tempC + 100) / 200) * 100));
+import { HinhPentaneSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
+import { CHEM_INK, LUC, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 
 /**
- * Sơ đồ tương tác nâng cao cho Mục 2 — Tương tác van der Waals:
- * - Đám mây electron mềm nhiều điểm dừng radialGradient, viền mảnh mờ (opacity 0.26), chấm e⁻ & hạt nhân cam nổi.
- * - 4 chế độ trực tiếp: Cân bằng (đối xứng) · Xô lệch tức thời (trễ 0,4s) · Lưỡng cực chung (Play/Pause + 0,5x/1x) · So sánh He vs Xe.
- * - 2 chế độ đồng bộ 2 chiều từ cột phải: Diện tích tiếp xúc (Pentane + Kéo lại gần) & 2 bẫy nâng cao (thang tuyến tính -100 °C → +100 °C).
+ * Sơ đồ tương tác 3 bước cho Mục 2 — Tương tác van der Waals (chuẩn Phần 2.1):
+ * - Mở ra ở bước 1 ('balanced'), bỏ tự chạy và thanh Tạm dừng/Chậm/Vừa, hình luôn khớp 100% với nút đang chọn.
+ * - 3 nút: '1. Phân bố đều', '2. Lệch tạm thời', '3. Hút nhau' (electron trượt mượt trong 0,7s).
  */
 export function VanDerWaalsNatureInteractiveSvg({
   soundEnabled = true,
   syncedStage = null,
   onStageChange = null,
 }) {
-  const [internalStage, setInternalStage] = useState('shifted'); // 'balanced' | 'shifted' | 'loop' | 'he_xe' | 'area' | 'traps'
-  const activeStage = syncedStage || internalStage;
-
-  // Trạng thái nhịp trễ 0,4s cho chế độ "Xô lệch tức thời": 1 = mới lệch NT1, 2 = NT2 đã cảm ứng
-  const [shiftStep, setShiftStep] = useState(2);
-  const shiftTimerRef = useRef(null);
-
-  // Trạng thái vòng lặp cho chế độ "Lưỡng cực chung"
-  const [loopPlaying, setLoopPlaying] = useState(true);
-  const [loopSpeed, setLoopSpeed] = useState(1); // 0.5 | 1
-  const [loopPhase, setLoopPhase] = useState(2); // 0..3
-
-  // Trạng thái nút "Kích thích lệch" cho "So sánh He vs Xe"
-  const [heXeExcited, setHeXeExcited] = useState(true);
-
-  // Trạng thái nút "Kéo lại gần" cho "Diện tích tiếp xúc (Pentane)"
-  const [areaApproached, setAreaApproached] = useState(true);
-
-  const clearShiftTimer = () => {
-    if (shiftTimerRef.current) {
-      clearTimeout(shiftTimerRef.current);
-      shiftTimerRef.current = null;
-    }
-  };
-
-  const triggerShiftSequence = () => {
-    clearShiftTimer();
-    setShiftStep(1);
-    shiftTimerRef.current = setTimeout(() => {
-      setShiftStep(2);
-      shiftTimerRef.current = null;
-    }, 400);
-  };
+  const [internalStage, setInternalStage] = useState('balanced');
+  const normalizedSynced =
+    syncedStage === 'balanced' || syncedStage === 'shifted' || syncedStage === 'loop'
+      ? syncedStage
+      : null;
+  const activeStage = normalizedSynced || internalStage;
 
   const selectStage = (nextStage) => {
-    clearShiftTimer();
     setInternalStage(nextStage);
     if (onStageChange) onStageChange(nextStage);
-    if (nextStage === 'shifted') {
-      triggerShiftSequence();
-    } else if (nextStage === 'loop') {
-      setLoopPhase(2);
-      setLoopPlaying(true);
-    } else if (nextStage === 'he_xe') {
-      setHeXeExcited(true);
-    }
     playSound('click', soundEnabled);
   };
 
-  // Cleanup timer khi unmount hoặc đổi stage
-  useEffect(() => {
-    if (activeStage !== 'shifted') {
-      clearShiftTimer();
-    }
-    return () => clearShiftTimer();
-  }, [activeStage]);
-
-  // Vòng lặp tự động cho chế độ "Lưỡng cực chung" (3,6s ở 1x, 7,2s ở 0,5x)
-  useEffect(() => {
-    if (activeStage !== 'loop' || !loopPlaying) return undefined;
-    const stepMs = loopSpeed === 0.5 ? 1800 : 900;
-    const id = setInterval(() => {
-      setLoopPhase((p) => (p + 1) % 4);
-    }, stepMs);
-    return () => clearInterval(id);
-  }, [activeStage, loopPlaying, loopSpeed]);
-
-  // Trạng thái hiển thị của 2 nguyên tử trong 3 chế độ lưỡng cực ('balanced' | 'shifted' | 'loop')
-  const getDipoleVisual = () => {
-    if (activeStage === 'balanced') {
-      return {
-        atom1: 'sym',
-        atom2: 'sym',
-        attract: false,
-        caption: '2 nguyên tử trung hòa: mây e⁻ phân bố đối xứng, dao động nhẹ quanh hạt nhân (+) — chưa có lực hút.',
-      };
-    }
-    if (activeStage === 'shifted') {
-      if (shiftStep === 1) {
-        return {
-          atom1: 'right',
-          atom2: 'sym',
-          attract: false,
-          caption: 'Tức thời (0,0s): Đám mây e⁻ nguyên tử 1 dồn lệch sang phải tạo lưỡng cực tạm thời...',
-        };
-      }
-      return {
-        atom1: 'right',
-        atom2: 'right',
-        attract: true,
-        caption: 'Sau ~0,4s: Nguyên tử 2 bị cảm ứng lệch theo → xuất hiện lực hút van der Waals yếu giữa δ⁻ và δ⁺.',
-      };
-    }
-    // loop
-    if (loopPhase === 0) return { atom1: 'sym', atom2: 'sym', attract: false };
-    if (loopPhase === 1) return { atom1: 'right', atom2: 'sym', attract: false };
-    if (loopPhase === 2) return { atom1: 'right', atom2: 'right', attract: true };
-    return { atom1: 'left', atom2: 'left', attract: true };
-  };
-
-  const dipole = getDipoleVisual();
-
-  const renderPolarityPill = (x, y, type) => {
-    const isPos = type === 'pos';
-    return (
-      <g key={`${type}_${x}_${y}`}>
-        <rect
-          x={x - 21}
-          y={y - 12}
-          width="42"
-          height="24"
-          rx="12"
-          fill={isPos ? '#e0f2fe' : '#ffe4e6'}
-          stroke={isPos ? '#7dd3fc' : '#fda4af'}
-          strokeWidth="1.2"
-        />
-        <text
-          x={x}
-          y={y + 4.5}
-          textAnchor="middle"
-          fontSize="13.5"
-          fontWeight="900"
-          fill={isPos ? '#0369a1' : '#be123c'}
-        >
-          {isPos ? 'δ⁺' : 'δ⁻'}
-        </text>
-      </g>
-    );
-  };
-
-  const renderSoftAtom = ({ cx, state, isFirst }) => {
-    const isSym = state === 'sym';
-    const isRight = state === 'right';
-    const isLeft = state === 'left';
-    const cy = 132;
-    const cloudCx = cx + (isRight ? 20 : isLeft ? -20 : 0);
-    const rx = isSym ? 72 : 94;
-    const ry = isSym ? 72 : 56;
-    const nucCx = cx + (isRight ? -24 : isLeft ? 24 : 0);
-    const dots = isSym ? E_DOTS_SYM : isRight ? E_DOTS_RIGHT : E_DOTS_LEFT;
-
-    return (
-      <g>
-        {/* Lớp quầng mây mềm mờ tan ra 0% ở rìa */}
-        <ellipse
-          cx={cloudCx}
-          cy={cy}
-          rx={rx + 12}
-          ry={ry + 10}
-          fill={isSym ? 'url(#vdw-halo-sym)' : isRight ? 'url(#vdw-halo-right)' : 'url(#vdw-halo-left)'}
-          className={isSym ? 'vdw-cloud-breathe vdw-smooth' : 'vdw-smooth'}
-        />
-
-        {/* Thân đám mây phân cực phủ rộng ra sát rìa, viền mảnh mờ opacity 0.26 */}
-        <ellipse
-          cx={cloudCx}
-          cy={cy}
-          rx={rx}
-          ry={ry}
-          fill={isSym ? 'url(#vdw-cloud-sym)' : isRight ? 'url(#vdw-cloud-right)' : 'url(#vdw-cloud-left)'}
-          stroke={isSym ? '#38bdf8' : '#6366f1'}
-          strokeOpacity="0.26"
-          strokeWidth="1.2"
-          className={isSym ? 'vdw-cloud-breathe vdw-smooth' : 'vdw-smooth'}
-        />
-
-        {/* 8 chấm electron e⁻ phân bố đều hoặc dồn mật độ dày về phía δ⁻ */}
-        {dots.map(([dx, dy], idx) => {
-          const isNegSide = (isRight && dx > 0) || (isLeft && dx < 0);
-          return (
-            <circle
-              key={idx}
-              cx={cx + dx}
-              cy={cy + dy}
-              r={isSym ? 3.2 : isNegSide ? 3.5 : 2.8}
-              fill={isSym ? '#0284c7' : isNegSide ? '#e11d48' : '#0284c7'}
-              fillOpacity={isSym ? '0.68' : isNegSide ? '0.78' : '0.52'}
-              stroke="#ffffff"
-              strokeWidth="0.9"
-              className="vdw-smooth"
-            />
-          );
-        })}
-
-        {/* Hạt nhân (+) cam/vàng hổ phách nổi bật có viền trắng mỏng 1.5px */}
-        <circle
-          cx={nucCx}
-          cy={cy}
-          r="14"
-          fill="url(#vdw-nucleus-amber)"
-          stroke="#ffffff"
-          strokeWidth="1.5"
-          className="vdw-smooth"
-        />
-        <text
-          x={nucCx}
-          y={cy + 5.5}
-          textAnchor="middle"
-          fontSize="17"
-          fontWeight="900"
-          fill="#ffffff"
-          className="vdw-smooth"
-        >
-          +
-        </text>
-
-        {/* Pill δ⁺ / δ⁻ đặt hẳn PHÍA TRÊN bên ngoài đám mây (cách mép >= 22px) */}
-        {isRight && (
-          <>
-            {renderPolarityPill(cx - 42, 38, 'pos')}
-            {renderPolarityPill(cx + 62, 38, 'neg')}
-          </>
-        )}
-        {isLeft && (
-          <>
-            {renderPolarityPill(cx - 62, 38, 'neg')}
-            {renderPolarityPill(cx + 42, 38, 'pos')}
-          </>
-        )}
-
-        {/* Nhãn sạch thoáng ngay dưới mỗi nguyên tử */}
-        <text x={cx} y="220" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">
-          {isSym
-            ? isFirst
-              ? 'Nguyên tử 1'
-              : 'Nguyên tử 2'
-            : isFirst
-              ? 'Lưỡng cực tạm thời'
-              : 'Lưỡng cực cảm ứng'}
-        </text>
-        <text x={cx} y="238" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#64748b">
-          {isSym
-            ? 'mây e⁻ đối xứng (δ = 0)'
-            : isFirst
-              ? 'tự xô lệch trước'
-              : 'bị hút lệch theo'}
-        </text>
-      </g>
-    );
-  };
-
-  const vdwStep =
-    activeStage === 'balanced'
-      ? 0
-      : activeStage === 'shifted'
-        ? (dipole.attract ? 2 : 1)
-        : loopPhase === 0
-          ? 0
-          : loopPhase === 1
-            ? 1
-            : 2;
+  const vdwStep = activeStage === 'balanced' ? 0 : activeStage === 'shifted' ? 1 : 2;
+  const stepCaptions = [
+    'Bước 1: Electron phân bố đều quanh hai hạt nhân — hai nguyên tử chưa có lực hút.',
+    'Bước 2: Trong chốc lát electron dồn sang một bên, tạo lưỡng cực tạm thời (δ+ / δ−).',
+    'Bước 3: Nguyên tử bên cạnh bị cảm ứng lệch theo, đầu δ− hút đầu δ+ (lực van der Waals nét đứt xanh dương mảnh).',
+  ];
 
   return (
     <div className="space-y-2.5" data-testid="vdw-nature-interactive">
-      {/* 4 nút chế độ trên cùng (3 bước hinhVdw + He vs Xe) */}
+      {/* 3 nút bước cố định chuẩn Phần 2.1 */}
       <div className="flex flex-wrap items-center gap-1.5" data-testid="vdw-mode-toolbar">
         {[
-          { id: 'balanced', label: '1. Phân bố đều', testId: 'vdw-nature-state-balanced', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
-          { id: 'shifted', label: '2. Lệch tạm thời', testId: 'vdw-nature-state-shifted', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
-          { id: 'loop', label: '3. Hút nhau', testId: 'vdw-nature-mode-general', activeCls: 'bg-[#1B263B] text-white border-[#1B263B]' },
-          { id: 'he_xe', label: 'So sánh He vs Xe', testId: 'vdw-nature-mode-he_xe', activeCls: 'bg-[#C93C1B] text-white border-[#C93C1B]' },
+          { id: 'balanced', label: '1. Phân bố đều', testId: 'vdw-nature-state-balanced' },
+          { id: 'shifted', label: '2. Lệch tạm thời', testId: 'vdw-nature-state-shifted' },
+          { id: 'loop', label: '3. Hút nhau', testId: 'vdw-nature-mode-general' },
         ].map((btn) => {
           const isActive = activeStage === btn.id;
           return (
@@ -323,14 +58,12 @@ export function VanDerWaalsNatureInteractiveSvg({
               key={btn.id}
               type="button"
               data-testid={btn.testId}
-              onClick={() => {
-                if (btn.id === 'loop') setLoopPhase(2);
-                selectStage(btn.id);
-              }}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer transition ${
+              aria-pressed={isActive}
+              onClick={() => selectStage(btn.id)}
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-[13px] font-bold cursor-pointer transition ${
                 isActive
-                  ? `${btn.activeCls} shadow-xs`
-                  : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
+                  : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
               }`}
             >
               {btn.label}
@@ -339,500 +72,20 @@ export function VanDerWaalsNatureInteractiveSvg({
         })}
       </div>
 
-      {/* CHẾ ĐỘ 1, 2, 3: MÔ PHỎNG LƯỠNG CỰC TẠM THỜI – CẢM ỨNG (3 bước chuẩn HinhVdwSvg) */}
-      {(activeStage === 'balanced' || activeStage === 'shifted' || activeStage === 'loop') && (
-        <div className="space-y-2">
-          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
-            <HinhVdwSvg
-              step={vdwStep}
-              testId="svg-vdw-nature-general"
-              className="w-full max-w-[480px] h-auto block select-none"
-            />
-          </div>
+      <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+        <HinhVdwSvg
+          step={vdwStep}
+          testId="svg-vdw-nature-general"
+          className="w-full max-w-[480px] h-auto block select-none"
+        />
+      </div>
 
-          {/* Thanh điều khiển cho Xô lệch tức thời */}
-          {activeStage === 'shifted' && (
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-indigo-200 px-3 py-2 text-xs">
-              <span className="font-semibold text-slate-700">{dipole.caption}</span>
-              <button
-                type="button"
-                data-testid="vdw-shift-replay-btn"
-                onClick={() => {
-                  triggerShiftSequence();
-                  playSound('click', soundEnabled);
-                }}
-                className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold cursor-pointer shrink-0 transition"
-              >
-                ↻ Chạy lại trễ 0,4s
-              </button>
-            </div>
-          )}
-
-          {/* Thanh điều khiển gọn cho Lưỡng cực chung: Play/Pause + tốc độ 0,5x/1x + 4 chấm pha gọn */}
-          {activeStage === 'loop' && (
-            <div
-              className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
-              data-testid="vdw-loop-controls"
-            >
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  data-testid="vdw-loop-playpause"
-                  onClick={() => {
-                    setLoopPlaying((v) => !v);
-                    playSound('click', soundEnabled);
-                  }}
-                  className={`px-2.5 py-1 rounded-lg font-extrabold border cursor-pointer transition ${
-                    loopPlaying
-                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                      : 'bg-[#E84A27] text-white border-[#E84A27]'
-                  }`}
-                >
-                  {loopPlaying ? '⏸ Tạm dừng' : '▶ Tiếp tục'}
-                </button>
-                <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden">
-                  {[
-                    { val: 0.5, label: 'Chậm 0,5x' },
-                    { val: 1, label: 'Vừa 1x' },
-                  ].map((sp) => (
-                    <button
-                      key={sp.val}
-                      type="button"
-                      data-testid={`vdw-loop-speed-${sp.val}`}
-                      onClick={() => {
-                        setLoopSpeed(sp.val);
-                        playSound('click', soundEnabled);
-                      }}
-                      className={`px-2 py-1 font-bold cursor-pointer transition ${
-                        loopSpeed === sp.val
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      {sp.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Chỉ báo 4 chấm pha nhỏ gọn cố định chiều cao */}
-              <div className="flex items-center gap-2" data-testid="vdw-loop-phase-dots">
-                <div className="flex items-center gap-1.5">
-                  {LOOP_PHASES.map((ph) => (
-                    <button
-                      key={ph.id}
-                      type="button"
-                      title={ph.label}
-                      aria-label={ph.label}
-                      onClick={() => {
-                        setLoopPhase(ph.id);
-                        playSound('click', soundEnabled);
-                      }}
-                      className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                        loopPhase === ph.id
-                          ? 'w-6 bg-[#4F46E5]'
-                          : 'w-2.5 bg-slate-300 hover:bg-slate-400'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="font-bold text-[#1B263B] whitespace-nowrap">
-                  {LOOP_PHASES[loopPhase]?.label}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {activeStage === 'balanced' && (
-            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">
-              {dipole.caption}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* CHẾ ĐỘ 4: SO SÁNH HE VS XE (DÙNG CHUẨN HinhHeXeSvg) */}
-      {activeStage === 'he_xe' && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-orange-50/70 border border-orange-200 rounded-xl px-3 py-1.5 text-xs">
-            <span className="font-extrabold text-[#1B263B]">So sánh biến dạng đám mây e⁻: He (2e) vs Xe (54e)</span>
-            <button
-              type="button"
-              data-testid="vdw-hexe-excite-btn"
-              onClick={() => {
-                setHeXeExcited((v) => !v);
-                playSound('click', soundEnabled);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-extrabold border cursor-pointer transition ${
-                heXeExcited
-                  ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
-                  : 'bg-white text-[#C93C1B] border-orange-300 hover:bg-orange-100'
-              }`}
-            >
-              {heXeExcited ? '⚖ Trạng thái cân bằng' : '⚡ Xem lệch cực'}
-            </button>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
-            <HinhHeXeSvg
-              testId="svg-vdw-nature-hexe"
-              className="w-full max-w-[480px] h-auto block select-none"
-            />
-          </div>
-          <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-xs font-extrabold text-indigo-950 text-center">
-            ↑ M &amp; số e → đám mây e⁻ dễ biến dạng → lực van der Waals mạnh hơn → ↑ t° sôi
-          </div>
-        </div>
-      )}
-
-      {/* CHẾ ĐỘ ĐỒNG BỘ MỤC 2: DIỆN TÍCH TIẾP XÚC (n-PENTANE vs NEOPENTANE + KÉO LẠI GẦN) */}
-      {activeStage === 'area' && (
-        <div className="space-y-2" data-testid="vdw-stage-area">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-1.5 text-xs">
-            <span className="font-extrabold text-indigo-950">
-              Đồng bộ Mục 2 · Diện tích tiếp xúc (C₅H₁₂ · M = 72)
-            </span>
-            <button
-              type="button"
-              data-testid="vdw-area-approach-btn"
-              onClick={() => {
-                setAreaApproached((v) => !v);
-                playSound('click', soundEnabled);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-extrabold border cursor-pointer transition ${
-                areaApproached
-                  ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
-                  : 'bg-white text-[#4F46E5] border-indigo-300 hover:bg-indigo-100'
-              }`}
-            >
-              {areaApproached ? '↔ Tách ra xa' : '🧲 Kéo lại gần'}
-            </button>
-          </div>
-
-          <svg
-            viewBox="0 0 640 256"
-            className="w-full h-auto bg-white rounded-xl border border-slate-200"
-            role="img"
-            aria-label="So sánh diện tích tiếp xúc giữa n-pentane và neopentane"
-          >
-            <defs>
-              <linearGradient id="vdw-rod-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#f0f9ff" />
-                <stop offset="100%" stopColor="#dbeafe" />
-              </linearGradient>
-              <radialGradient id="vdw-sphere-grad" cx="38%" cy="32%" r="68%">
-                <stop offset="0%" stopColor="#fffbeb" />
-                <stop offset="70%" stopColor="#fef3c7" stopOpacity="0.88" />
-                <stop offset="100%" stopColor="#fde68a" stopOpacity="0.55" />
-              </radialGradient>
-              <linearGradient id="vdw-contact-band" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#bae6fd" stopOpacity="0.3" />
-                <stop offset="50%" stopColor="#93c5fd" stopOpacity="0.62" />
-                <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.3" />
-              </linearGradient>
-            </defs>
-
-            {/* TRÁI: n-pentane mạch thẳng */}
-            <text x="164" y="25" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#1d4ed8">
-              n-pentane (mạch thẳng)
-            </text>
-            <text x="164" y="44" textAnchor="middle" fontSize="12" fontWeight="700" fill="#475569">
-              CH₃–CH₂–CH₂–CH₂–CH₃
-            </text>
-
-            {/* Dải tô sáng vùng tiếp xúc rộng khi kéo lại gần */}
-            {areaApproached && (
-              <g data-testid="vdw-area-contact-wide">
-                <rect
-                  x="30"
-                  y="104"
-                  width="268"
-                  height="52"
-                  rx="14"
-                  fill="url(#vdw-contact-band)"
-                  stroke="#3b82f6"
-                  strokeOpacity="0.4"
-                  strokeWidth="1.2"
-                  strokeDasharray="5 4"
-                />
-                {[56, 100, 144, 188, 232, 274].map((xp, idx) => (
-                  <line
-                    key={idx}
-                    x1={xp}
-                    y1="106"
-                    x2={xp}
-                    y2="154"
-                    stroke="#2563eb"
-                    strokeWidth="2.8"
-                    strokeDasharray="5 4"
-                    strokeLinecap="round"
-                    className="vdw-dash-pulse"
-                  />
-                ))}
-              </g>
-            )}
-
-            {/* Thanh viên nang 1 (trên) */}
-            <g style={{ transform: areaApproached ? 'translateY(10px)' : 'translateY(-6px)' }} className="vdw-smooth">
-              <rect x="24" y="58" width="280" height="40" rx="20" fill="url(#vdw-rod-grad)" stroke="#2563eb" strokeWidth="2.2" />
-              <text x="164" y="83" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">
-                CH₃ — CH₂ — CH₂ — CH₂ — CH₃
-              </text>
-            </g>
-
-            {/* Thanh viên nang 2 (dưới) */}
-            <g style={{ transform: areaApproached ? 'translateY(-10px)' : 'translateY(6px)' }} className="vdw-smooth">
-              <rect x="24" y="162" width="280" height="40" rx="20" fill="url(#vdw-rod-grad)" stroke="#2563eb" strokeWidth="2.2" />
-              <text x="164" y="187" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1B263B">
-                CH₃ — CH₂ — CH₂ — CH₂ — CH₃
-              </text>
-            </g>
-
-            <rect x="48" y="216" width="232" height="28" rx="14" fill="#fff7ed" stroke="#fb923c" strokeWidth="1.4" />
-            <text x="164" y="234.5" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#c2410c">
-              t° sôi: 36,1 °C (tiếp xúc rộng)
-            </text>
-
-            {/* Vách ngăn */}
-            <line x1="326" y1="16" x2="326" y2="244" stroke="#e2e8f0" strokeWidth="1.6" strokeDasharray="4 4" />
-
-            {/* PHẢI: neopentane mạch nhánh gọn (nới rộng vòng ngoài r=56, lùi CH₃ vào trong + tăng cỡ chữ nét rõ) */}
-            <text x="484" y="25" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#b45309">
-              neopentane (mạch nhánh gọn)
-            </text>
-            <text x="484" y="44" textAnchor="middle" fontSize="12" fontWeight="700" fill="#475569">
-              C(CH₃)₄ · dạng hình cầu
-            </text>
-
-            {/* Vùng tiếp xúc hẹp duy nhất ở giữa 2 khối cầu */}
-            {areaApproached && (
-              <g data-testid="vdw-area-contact-narrow">
-                <ellipse
-                  cx="484"
-                  cy="130"
-                  rx="18"
-                  ry="24"
-                  fill="#fef3c7"
-                  fillOpacity="0.9"
-                  stroke="#f59e0b"
-                  strokeOpacity="0.6"
-                  strokeWidth="1.2"
-                  strokeDasharray="4 3"
-                />
-                <line x1="468" y1="122" x2="500" y2="122" stroke="#2563eb" strokeWidth="2.6" strokeDasharray="4 3" className="vdw-dash-pulse" />
-                <line x1="468" y1="138" x2="500" y2="138" stroke="#2563eb" strokeWidth="2.6" strokeDasharray="4 3" className="vdw-dash-pulse" />
-              </g>
-            )}
-
-            {/* 2 khối cầu neopentane với CH₃ lùi sâu vào trong, không dính mép nét đứt */}
-            {[
-              { cx: 404, shift: areaApproached ? 'translateX(14px)' : 'translateX(-6px)' },
-              { cx: 564, shift: areaApproached ? 'translateX(-14px)' : 'translateX(6px)' },
-            ].map((sp, idx) => (
-              <g key={`neo_${idx}`} style={{ transform: sp.shift }} className="vdw-smooth">
-                {/* Vỏ cầu nét đứt ngoài rộng rãi (r=56) */}
-                <circle
-                  cx={sp.cx}
-                  cy="130"
-                  r="56"
-                  fill="url(#vdw-sphere-grad)"
-                  stroke="#d97706"
-                  strokeOpacity="0.68"
-                  strokeWidth="2"
-                  strokeDasharray="5 4"
-                />
-                {/* 4 liên kết ngắn tới 4 nhóm CH₃ */}
-                {[
-                  [-21, -20],
-                  [21, -20],
-                  [-21, 20],
-                  [21, 20],
-                ].map(([dx, dy], bIdx) => (
-                  <line
-                    key={bIdx}
-                    x1={sp.cx}
-                    y1="130"
-                    x2={sp.cx + dx}
-                    y2={130 + dy}
-                    stroke="#b45309"
-                    strokeOpacity="0.45"
-                    strokeWidth="2"
-                  />
-                ))}
-                <circle cx={sp.cx} cy="130" r="11" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
-                <text x={sp.cx} y="134.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#78350f">
-                  C
-                </text>
-                {[
-                  [-24, -22],
-                  [24, -22],
-                  [-24, 24],
-                  [24, 24],
-                ].map(([dx, dy], lIdx) => (
-                  <g key={lIdx}>
-                    <rect
-                      x={sp.cx + dx - 17}
-                      y={130 + dy - 10}
-                      width="34"
-                      height="20"
-                      rx="6"
-                      fill="#ffffff"
-                      fillOpacity="0.92"
-                      stroke="#fcd34d"
-                      strokeWidth="1"
-                    />
-                    <text
-                      x={sp.cx + dx}
-                      y={130 + dy + 4}
-                      textAnchor="middle"
-                      fontSize="11.5"
-                      fontWeight="900"
-                      fill="#78350f"
-                    >
-                      CH₃
-                    </text>
-                  </g>
-                ))}
-              </g>
-            ))}
-
-            <rect x="368" y="216" width="232" height="28" rx="14" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="1.4" />
-            <text x="484" y="234.5" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#334155">
-              t° sôi: 9,5 °C (chạm 1 vùng nhỏ)
-            </text>
-          </svg>
-
-          <div className="rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-xs font-bold text-[#1B263B] text-center">
-            Cùng M = 72: mạch thẳng áp sát dọc chiều dài → nhiều nét lực hút van der Waals hơn hẳn khối cầu gọn!
-          </div>
-        </div>
-      )}
-
-      {/* CHẾ ĐỘ ĐỒNG BỘ MỤC 3: 2 BẪY NÂNG CAO (THANG TUYẾN TÍNH CHUNG -100 °C → +100 °C CÓ MỐC 0 °C) */}
-      {activeStage === 'traps' && (
-        <div className="space-y-2.5" data-testid="vdw-stage-traps">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl px-3 py-1.5 text-xs">
-            <span className="font-extrabold text-amber-950">
-              Đồng bộ Mục 3 · Đối chiếu trực quan 2 bẫy nâng cao
-            </span>
-            <span className="px-2 py-0.5 rounded-lg bg-white border border-amber-200 font-bold text-[11px] text-[#1B263B]">
-              Thang tuyến tính chung: -100 °C → +100 °C
-            </span>
-          </div>
-
-          {[
-            {
-              key: 'pair1',
-              title: 'Cặp 1: M & số e chênh lệch lớn',
-              diffBadge: 'Cao hơn +15,5 °C',
-              borderCls: 'border-indigo-200',
-              noteCls: 'bg-indigo-50/75 text-indigo-950',
-              note: '→ M & số e của CCl₄ lớn hơn nhiều nên lực khuếch tán van der Waals áp đảo độ phân cực.',
-              items: [
-                {
-                  formula: 'CCl₄',
-                  meta: 'M = 154 · 74e',
-                  polarLabel: 'KHÔNG phân cực',
-                  polarCls: 'bg-teal-50 border-teal-200 text-teal-800',
-                  temp: 76.7,
-                  tempText: '76,7 °C',
-                  barCls: 'bg-gradient-to-r from-[#4F46E5] to-[#E84A27]',
-                  valCls: 'text-[#E84A27]',
-                },
-                {
-                  formula: 'CHCl₃',
-                  meta: 'M = 119,5 · 58e',
-                  polarLabel: 'Phân cực',
-                  polarCls: 'bg-sky-50 border-sky-200 text-sky-800',
-                  temp: 61.2,
-                  tempText: '61,2 °C',
-                  barCls: 'bg-sky-500',
-                  valCls: 'text-slate-700',
-                },
-              ],
-            },
-            {
-              key: 'pair2',
-              title: 'Cặp 2: Cùng tổng số electron (18e)',
-              diffBadge: 'Cao hơn +10,7 °C',
-              borderCls: 'border-sky-200',
-              noteCls: 'bg-sky-50/80 text-sky-950',
-              note: '→ Cùng 18e nên lực khuếch tán gần tương đương; CH₃F có thêm tương tác lưỡng cực – lưỡng cực (CH₃F không tạo liên kết hydrogen mạnh với chính nó).',
-              items: [
-                {
-                  formula: 'CH₃F',
-                  meta: 'M = 34 · 18e',
-                  polarLabel: 'Phân cực (δ⁺–δ⁻)',
-                  polarCls: 'bg-rose-50 border-rose-200 text-rose-800',
-                  temp: -78.3,
-                  tempText: '-78,3 °C',
-                  barCls: 'bg-gradient-to-r from-[#2563EB] to-[#E84A27]',
-                  valCls: 'text-[#E84A27]',
-                },
-                {
-                  formula: 'C₂H₆',
-                  meta: 'M = 30 · 18e',
-                  polarLabel: 'KHÔNG phân cực',
-                  polarCls: 'bg-slate-100 border-slate-300 text-slate-700',
-                  temp: -89.0,
-                  tempText: '-89,0 °C',
-                  barCls: 'bg-slate-400',
-                  valCls: 'text-slate-700',
-                },
-              ],
-            },
-          ].map((pair) => (
-            <div key={pair.key} className={`bg-white rounded-xl border ${pair.borderCls} p-3 space-y-2 text-xs`}>
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <span className="font-black text-[#1B263B]">{pair.title}</span>
-                <span className="px-2 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[#E84A27] font-extrabold text-[11px]">
-                  {pair.diffBadge}
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                {pair.items.map((it) => {
-                  const pct = linearBpPercent(it.temp);
-                  return (
-                    <div key={it.formula} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-black text-sm text-[#1B263B]">{it.formula}</span>
-                          <span className="text-[11px] font-bold text-slate-600">{it.meta}</span>
-                          <span className={`px-2 py-0.5 rounded-md border font-bold text-[10.5px] ${it.polarCls}`}>
-                            {it.polarLabel}
-                          </span>
-                        </div>
-                        <span className={`font-black font-mono ${it.valCls}`}>{it.tempText}</span>
-                      </div>
-                      {/* Thanh đo tuyến tính [-100 °C → +100 °C] kèm vạch mốc 0 °C mảnh ở giữa */}
-                      <div className="relative h-3 w-full rounded-full bg-slate-100 overflow-hidden border border-slate-200/80">
-                        <div
-                          className={`h-full rounded-full ${it.barCls}`}
-                          style={{ width: `${pct.toFixed(1)}%` }}
-                        />
-                        <div
-                          title="Mốc 0 °C"
-                          className="absolute top-0 bottom-0 left-1/2 w-[1.5px] bg-slate-500/70"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-                {/* Nhãn vạch thước -100 °C | 0 °C | +100 °C */}
-                <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-500 pt-0.5">
-                  <span>-100 °C</span>
-                  <span className="text-slate-700">0 °C</span>
-                  <span>+100 °C</span>
-                </div>
-              </div>
-
-              <div className={`text-[11.5px] font-semibold rounded-lg px-2.5 py-1.5 ${pair.noteCls}`}>
-                {pair.note}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <div
+        data-testid="vdw-step-caption"
+        className="bg-white rounded-xl border border-slate-200 px-3 py-2 text-[13.5px] font-medium text-[#475569] leading-relaxed"
+      >
+        {stepCaptions[vdwStep]}
+      </div>
     </div>
   );
 }
@@ -848,7 +101,7 @@ export function HclTrapRadiusSvg() {
       <svg
         viewBox="0 0 340 294"
         data-testid="svg-hcl-trap-radius"
-        className="w-full h-auto bg-white rounded-xl border border-amber-200"
+        className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
         fontFamily="Inter, system-ui, sans-serif"
       >
         <ChemSvgLabel x={170} y={22} size={14} weight={800} fill={CHEM_INK.xanh}>
@@ -858,7 +111,7 @@ export function HclTrapRadiusSvg() {
         <AtomBall x={96} y={74} r={16} element="N" label="N" fontSize={14} />
         <HBondLine x1={124} y1={74} x2={208} y2={74} />
         <AtomBall x={228} y={74} r={14} element="H" label="H" fontSize={14} />
-        <ChemSvgLabel x={228} y={50} size={14} weight={800} fill={CHEM_INK.cam}>δ⁺</ChemSvgLabel>
+        <ChemSvgLabel x={228} y={50} size={14} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
         <ChemSvgLabel x={170} y={122} size={14} weight={700} fill={CHEM_INK.la}>
           ✓ NH₃ (−33,4 °C): Tạo liên kết hydrogen
         </ChemSvgLabel>
@@ -873,7 +126,7 @@ export function HclTrapRadiusSvg() {
         <line x1="134" y1="222" x2="206" y2="222" stroke="#CBD5E1" strokeWidth="2.8" strokeDasharray="4 4" />
         <ChemSvgLabel x={170} y={227} size={16} weight={800} fill="#B91C1C">✕</ChemSvgLabel>
         <AtomBall x={228} y={222} r={14} element="H" label="H" fontSize={14} />
-        <ChemSvgLabel x={228} y={198} size={14} weight={800} fill={CHEM_INK.cam}>δ⁺</ChemSvgLabel>
+        <ChemSvgLabel x={228} y={198} size={14} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
         <ChemSvgLabel x={170} y={278} size={14} weight={700} fill="#B91C1C">
           ✕ HCl (−85 °C): KHÔNG tạo liên kết hydrogen
         </ChemSvgLabel>
@@ -885,7 +138,7 @@ export function HclTrapRadiusSvg() {
     <svg
       viewBox="0 0 460 156"
       data-testid="svg-hcl-trap-radius"
-      className="w-full h-auto bg-white rounded-xl border border-amber-200"
+      className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
       fontFamily="Inter, system-ui, sans-serif"
     >
       <circle cx="76" cy="70" r="24" fill="#DBEAFE" fillOpacity="0.6" stroke={CHEM_INK.xanh} strokeWidth="2" />
@@ -893,13 +146,13 @@ export function HclTrapRadiusSvg() {
       <ChemSvgLabel x={112} y={24} size={13} weight={800} fill={CHEM_INK.xanh}>
         N (2 lớp e · r = 75 pm)
       </ChemSvgLabel>
-      <ChemSvgLabel x={82} y={114} size={13} weight={700} fill={CHEM_INK.xanh}>
-        δ⁻ đậm đặc
+      <ChemSvgLabel x={82} y={114} size={13} weight={700} fill="#C5281C">
+        δ⁻ tập trung
       </ChemSvgLabel>
 
       <HBondLine x1={104} y1={70} x2={152} y2={70} />
       <AtomBall x={170} y={70} r={13} element="H" label="H" fontSize={13} />
-      <ChemSvgLabel x={170} y={48} size={13} weight={800} fill={CHEM_INK.cam}>δ⁺</ChemSvgLabel>
+      <ChemSvgLabel x={170} y={48} size={13} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
       <ChemSvgLabel x={114} y={142} size={13} weight={700} fill={CHEM_INK.la}>
         ✓ NH₃ (−33,4 °C): Có LK H
       </ChemSvgLabel>
@@ -912,13 +165,13 @@ export function HclTrapRadiusSvg() {
         Cl (3 lớp e · r = 100 pm)
       </ChemSvgLabel>
       <ChemSvgLabel x={298} y={118} size={13} weight={600} fill={CHEM_INK.phu}>
-        vỏ rộng → δ⁻ loãng
+        vỏ rộng → δ⁻ trải rộng
       </ChemSvgLabel>
 
       <line x1="334" y1="70" x2="386" y2="70" stroke="#CBD5E1" strokeWidth="2.8" strokeDasharray="3 4" />
       <ChemSvgLabel x={360} y={75} size={16} weight={800} fill="#B91C1C">✕</ChemSvgLabel>
       <AtomBall x={404} y={70} r={13} element="H" label="H" fontSize={13} />
-      <ChemSvgLabel x={404} y={48} size={13} weight={800} fill={CHEM_INK.cam}>δ⁺</ChemSvgLabel>
+      <ChemSvgLabel x={404} y={48} size={13} weight={800} fill={CHEM_INK.xanh}>δ⁺</ChemSvgLabel>
       <ChemSvgLabel x={344} y={142} size={13} weight={700} fill="#B91C1C">
         ✕ HCl (−85 °C): KHÔNG có LK H
       </ChemSvgLabel>
@@ -927,9 +180,8 @@ export function HclTrapRadiusSvg() {
 }
 
 /**
- * Sơ đồ mạng 4 liên kết hydrogen quanh 1 phân tử H₂O:
- * - Góc H–O–H tính đúng bằng hàm = 104,5° (không còn 128°).
- * - Bốn phân tử H₂O xung quanh vẽ bằng hình phân tử thật thay cho ô chữ "O(H₂O)".
+ * Giữ lại export WaterTetrahedralSvg để tương thích import nếu có test/module cũ gọi,
+ * nhưng tab Lý thuyết Hydrogen đã chuyển hẳn sang khung 3D xoay được (InlineChem3DCanvas).
  */
 export function WaterTetrahedralSvg() {
   const cx = 170;
@@ -946,7 +198,7 @@ export function WaterTetrahedralSvg() {
     <svg
       viewBox="0 0 340 272"
       data-testid="svg-h2o-tetrahedral"
-      className="w-full max-w-[440px] mx-auto h-auto bg-white rounded-xl border border-sky-100"
+      className="w-full max-w-[440px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
       role="img"
       aria-label="Một phân tử nước tạo 4 liên kết hydrogen với 4 phân tử nước xung quanh, mỗi góc H-O-H bằng 104,5 độ"
       fontFamily="Inter, system-ui, sans-serif"
@@ -963,7 +215,7 @@ export function WaterTetrahedralSvg() {
 
       <WaterMolecule2D x={cx} y={cy} rotateDeg={-90} bondLen={42} oxygenR={19} hydrogenR={12.5} showLonePairs={false} />
 
-      <ChemSvgLabel x={cx} y={76} size={14} weight={700} fill={CHEM_INK.xanh}>
+      <ChemSvgLabel x={cx} y={76} size={14} weight={700} fill={LUC.hb.mau}>
         104,5°
       </ChemSvgLabel>
       <ChemSvgLabel x={cx} y={260} size={14} weight={600} fill={CHEM_INK.phu}>
@@ -974,66 +226,55 @@ export function WaterTetrahedralSvg() {
 }
 
 /**
- * CTCT SVG minh họa 3 ví dụ Liên phân tử vs Nội phân tử:
- * - 'dimer': Dimer CH₃COOH vòng 8 cạnh qua 2 cầu O–H···O=C
- * - 'glycol': Ethylene glycol HO–CH₂–CH₂–OH tạo cầu nội phân tử O–H···O
+ * CTCT SVG minh họa 3 ví dụ Liên phân tử vs Nội phân tử (dùng chuẩn hinhDimer, hinhGlycol, hinhDNA từ hinh-mau-2.js):
+ * - 'dimer': Dimer CH₃COOH vòng 8 cạnh qua 2 cầu liên kết hydrogen đỏ đứt nét
+ * - 'glycol': Ethylene glycol HO–CH₂–CH₂–OH tạo cầu nội phân tử
  * - 'dna': Cặp A=T (2 LK hydrogen) và G≡C (3 LK hydrogen)
  */
 export function StructureExampleSvg({ kind }) {
   if (kind === 'dimer') {
+    const renderHalf = (flip) => {
+      const P = (x, y) => (flip ? [360 - x, 176 - y] : [x, y]);
+      const c = P(96, 88);
+      const m = P(44, 88);
+      const o1 = P(124, 40);
+      const o2 = P(124, 136);
+      const h = P(160, 136);
+      const n = flip ? -1 : 1;
+      return (
+        <g key={flip ? 'r' : 'l'}>
+          <BondStick x1={m[0]} y1={m[1]} x2={c[0]} y2={c[1]} />
+          <BondStick x1={c[0] - 4 * n} y1={c[1] - 2} x2={o1[0] - 4 * n} y2={o1[1] - 2} width={5} />
+          <BondStick x1={c[0] + 5 * n} y1={c[1] + 3} x2={o1[0] + 5 * n} y2={o1[1] + 3} width={5} />
+          <BondStick x1={c[0]} y1={c[1]} x2={o2[0]} y2={o2[1]} />
+          <BondStick x1={o2[0]} y1={o2[1]} x2={h[0]} y2={h[1]} />
+          <AtomBall x={m[0]} y={m[1]} r={23} element="C" label="CH₃" fontSize={13.5} />
+          <AtomBall x={c[0]} y={c[1]} r={18} element="C" />
+          <AtomBall x={o1[0]} y={o1[1]} r={18} element="O" />
+          <AtomBall x={o2[0]} y={o2[1]} r={18} element="O" />
+          <AtomBall x={h[0]} y={h[1]} r={13} element="H" />
+        </g>
+      );
+    };
     return (
       <svg
-        viewBox="0 0 460 148"
+        viewBox="0 0 360 206"
         data-testid="svg-ch3cooh-dimer"
-        className="w-full h-auto bg-white rounded-xl border border-sky-200"
+        role="img"
+        aria-label="Hai phân tử acetic acid nối nhau bằng hai liên kết hydrogen"
+        className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
+        fontFamily="Inter, system-ui, sans-serif"
       >
-        {/* Phân tử 1 (trái) */}
-        <line x1="48" y1="74" x2="96" y2="74" stroke="#1B263B" strokeWidth="2.8" />
-        <line x1="96" y1="71" x2="142" y2="39" stroke="#1B263B" strokeWidth="2.4" />
-        <line x1="101" y1="76" x2="147" y2="44" stroke="#1B263B" strokeWidth="2.4" />
-        <line x1="98" y1="74" x2="146" y2="108" stroke="#1B263B" strokeWidth="2.8" />
-        <line x1="158" y1="108" x2="196" y2="108" stroke="#1B263B" strokeWidth="2.8" />
-
-        <rect x="14" y="61" width="42" height="26" rx="8" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.5" />
-        <text x="35" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">CH₃</text>
-        <circle cx="98" cy="74" r="13" fill="#FEF3C7" stroke="#92400E" strokeWidth="1.8" />
-        <text x="98" y="78" textAnchor="middle" fontSize="12" fontWeight="900" fill="#78350F">C</text>
-        <circle cx="150" cy="40" r="13" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="150" y="44" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <text x="150" y="21" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">δ⁻</text>
-        <circle cx="150" cy="108" r="13" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="150" y="112" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <circle cx="204" cy="108" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="204" y="112" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-        <text x="204" y="128" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">δ⁺</text>
-
-        {/* 2 cầu liên kết hydrogen O–H···O=C khép vòng 8 cạnh */}
-        <line x1="168" y1="40" x2="244" y2="40" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-        <line x1="218" y1="108" x2="294" y2="108" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-        <rect x="172" y="64" width="116" height="20" rx="10" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="1.3" />
-        <text x="230" y="77.5" textAnchor="middle" fontSize="9" fontWeight="900" fill="#1D4ED8">
-          Vòng 8 cạnh · 2 cầu ···
+        <HBondLine x1={178} y1={136} x2={214} y2={136} />
+        <HBondLine x1={182} y1={40} x2={146} y2={40} />
+        {renderHalf(false)}
+        {renderHalf(true)}
+        <text x={180} y={93} textAnchor="middle" fontSize={15} fontWeight={700} fill={LUC.hb.mau}>
+          Vòng 8 cạnh
         </text>
-
-        {/* Phân tử 2 (phải, xoay ngược đối xứng) */}
-        <line x1="268" y1="40" x2="302" y2="40" stroke="#1B263B" strokeWidth="2.8" />
-        <line x1="318" y1="40" x2="362" y2="74" stroke="#1B263B" strokeWidth="2.8" />
-        <line x1="313" y1="104" x2="359" y2="72" stroke="#1B263B" strokeWidth="2.4" />
-        <line x1="318" y1="109" x2="364" y2="77" stroke="#1B263B" strokeWidth="2.4" />
-        <line x1="362" y1="74" x2="410" y2="74" stroke="#1B263B" strokeWidth="2.8" />
-
-        <circle cx="256" cy="40" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="256" y="44" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-        <text x="256" y="23" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">δ⁺</text>
-        <circle cx="310" cy="40" r="13" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="310" y="44" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <circle cx="310" cy="108" r="13" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="310" y="112" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <text x="310" y="132" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">δ⁻</text>
-        <circle cx="362" cy="74" r="13" fill="#FEF3C7" stroke="#92400E" strokeWidth="1.8" />
-        <text x="362" y="78" textAnchor="middle" fontSize="12" fontWeight="900" fill="#78350F">C</text>
-        <rect x="404" y="61" width="42" height="26" rx="8" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.5" />
-        <text x="425" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">CH₃</text>
+        <text x={180} y={198} textAnchor="middle" fontSize={14} fontWeight={500} fill={CHEM_INK.phu}>
+          Hai phân tử CH₃COOH, hai liên kết hydrogen
+        </text>
       </svg>
     );
   }
@@ -1041,40 +282,30 @@ export function StructureExampleSvg({ kind }) {
   if (kind === 'glycol') {
     return (
       <svg
-        viewBox="0 0 460 124"
+        viewBox="0 0 340 200"
         data-testid="svg-glycol-intramol"
-        className="w-full h-auto bg-white rounded-xl border border-emerald-200"
+        role="img"
+        aria-label="Ethylene glycol có liên kết hydrogen trong cùng một phân tử"
+        className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
+        fontFamily="Inter, system-ui, sans-serif"
       >
-        {/* Khung mạch C gập lại trong cùng 1 phân tử */}
-        <line x1="162" y1="32" x2="298" y2="32" stroke="#1B263B" strokeWidth="3" />
-        <line x1="162" y1="32" x2="146" y2="84" stroke="#1B263B" strokeWidth="3" />
-        <line x1="298" y1="32" x2="314" y2="84" stroke="#1B263B" strokeWidth="3" />
-        <line x1="146" y1="84" x2="104" y2="100" stroke="#1B263B" strokeWidth="2.8" />
-        <line x1="314" y1="84" x2="262" y2="84" stroke="#1B263B" strokeWidth="2.8" />
-
-        {/* 2 nhóm CH₂ */}
-        <rect x="138" y="18" width="48" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-        <text x="162" y="35" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">CH₂</text>
-        <rect x="274" y="18" width="48" height="26" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-        <text x="298" y="35" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">CH₂</text>
-
-        {/* 2 nhóm -OH gập hướng vào nhau tạo cầu nội phân tử */}
-        <circle cx="146" cy="84" r="14" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="146" y="88" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <text x="146" y="111" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">δ⁻</text>
-        <circle cx="96" cy="104" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="96" y="108" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-
-        <circle cx="314" cy="84" r="14" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
-        <text x="314" y="88" textAnchor="middle" fontSize="12" fontWeight="900" fill="#991B1B">O</text>
-        <circle cx="252" cy="84" r="11" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="252" y="88" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-        <text x="252" y="111" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0369A1">δ⁺</text>
-
-        {/* Cầu nội phân tử O···H (xanh dương #1D4ED8 chuẩn LK Hydrogen, tách hẳn khỏi δ⁺) */}
-        <line x1="164" y1="84" x2="238" y2="84" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-        <text x="201" y="68" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">
-          Cầu nội phân tử (···)
+        <BondStick x1={120} y1={46} x2={218} y2={46} />
+        <BondStick x1={120} y1={46} x2={92} y2={106} />
+        <BondStick x1={218} y1={46} x2={246} y2={106} />
+        <BondStick x1={92} y1={106} x2={58} y2={128} />
+        <BondStick x1={246} y1={106} x2={204} y2={118} />
+        <HBondLine x1={116} y1={110} x2={186} y2={117} />
+        <AtomBall x={120} y={46} r={25} element="C" label="CH₂" fontSize={13.5} />
+        <AtomBall x={218} y={46} r={25} element="C" label="CH₂" fontSize={13.5} />
+        <AtomBall x={92} y={106} r={20} element="O" />
+        <AtomBall x={246} y={106} r={20} element="O" />
+        <AtomBall x={58} y={128} r={13} element="H" />
+        <AtomBall x={202} y={118} r={13} element="H" />
+        <text x={170} y={166} textAnchor="middle" fontSize={15} fontWeight={700} fill={LUC.hb.mau}>
+          Liên kết hydrogen nội phân tử
+        </text>
+        <text x={170} y={190} textAnchor="middle" fontSize={14} fontWeight={500} fill={CHEM_INK.phu}>
+          H của nhóm OH này hút O của nhóm OH kia
         </text>
       </svg>
     );
@@ -1082,40 +313,43 @@ export function StructureExampleSvg({ kind }) {
 
   return (
     <svg
-      viewBox="0 0 460 142"
+      viewBox="0 0 340 200"
       data-testid="svg-dna-pairs"
-      className="w-full h-auto bg-white rounded-xl border border-indigo-200"
+      role="img"
+      aria-label="A và T có 2 liên kết hydrogen, G và C có 3"
+      className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
+      fontFamily="Inter, system-ui, sans-serif"
     >
-      {/* Hai mạch khung xoắn kép trái - phải */}
-      <line x1="68" y1="16" x2="68" y2="126" stroke="#1B263B" strokeWidth="5" strokeLinecap="round" />
-      <line x1="392" y1="16" x2="392" y2="126" stroke="#1B263B" strokeWidth="5" strokeLinecap="round" />
-      <text x="40" y="74" textAnchor="middle" fontSize="10" fontWeight="900" fill="#475569">Mạch 1</text>
-      <text x="420" y="74" textAnchor="middle" fontSize="10" fontWeight="900" fill="#475569">Mạch 2</text>
-
-      {/* Cặp A - T (2 liên kết hydrogen) */}
-      <line x1="68" y1="44" x2="108" y2="44" stroke="#1B263B" strokeWidth="2.5" />
-      <line x1="352" y1="44" x2="392" y2="44" stroke="#1B263B" strokeWidth="2.5" />
-      <rect x="108" y="28" width="54" height="32" rx="10" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
-      <text x="135" y="49" textAnchor="middle" fontSize="14" fontWeight="900" fill="#1D4ED8">A</text>
-      <rect x="298" y="28" width="54" height="32" rx="10" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" />
-      <text x="325" y="49" textAnchor="middle" fontSize="14" fontWeight="900" fill="#B45309">T</text>
-      <line x1="166" y1="38" x2="294" y2="38" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-      <line x1="166" y1="50" x2="294" y2="50" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-      <rect x="180" y="15" width="100" height="17" rx="8.5" fill="#EFF6FF" stroke="#93C5FD" strokeWidth="1" />
-      <text x="230" y="27" textAnchor="middle" fontSize="9" fontWeight="900" fill="#1D4ED8">2 liên kết hydrogen</text>
-
-      {/* Cặp G - C (3 liên kết hydrogen) */}
-      <line x1="68" y1="98" x2="108" y2="98" stroke="#1B263B" strokeWidth="2.5" />
-      <line x1="352" y1="98" x2="392" y2="98" stroke="#1B263B" strokeWidth="2.5" />
-      <rect x="108" y="82" width="54" height="32" rx="10" fill="#DCFCE7" stroke="#16A34A" strokeWidth="1.8" />
-      <text x="135" y="103" textAnchor="middle" fontSize="14" fontWeight="900" fill="#166534">G</text>
-      <rect x="298" y="82" width="54" height="32" rx="10" fill="#FCE7F3" stroke="#DB2777" strokeWidth="1.8" />
-      <text x="325" y="103" textAnchor="middle" fontSize="14" fontWeight="900" fill="#9D174D">C</text>
-      <line x1="166" y1="88" x2="294" y2="88" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-      <line x1="166" y1="98" x2="294" y2="98" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-      <line x1="166" y1="108" x2="294" y2="108" stroke="#1D4ED8" strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-      <rect x="180" y="118" width="100" height="17" rx="8.5" fill="#EFF6FF" stroke="#93C5FD" strokeWidth="1" />
-      <text x="230" y="130" textAnchor="middle" fontSize="9" fontWeight="900" fill="#1D4ED8">3 liên kết hydrogen</text>
+      <path d="M36 10V160" stroke="#475569" strokeWidth="9" strokeLinecap="round" />
+      <path d="M304 10V160" stroke="#475569" strokeWidth="9" strokeLinecap="round" />
+      {[
+        [46, 'A', 'T', 2, '#1D4ED8', '#B45309'],
+        [120, 'G', 'C', 3, '#047857', '#A21C5B'],
+      ].map(([y, a, b, n, m1, m2]) => (
+        <g key={`${a}-${b}`}>
+          <path d={`M36 ${y}H70M270 ${y}H304`} stroke="#475569" strokeWidth="4" />
+          <rect x={70} y={y - 24} width={64} height={48} rx={12} fill={m1} />
+          <text x={102} y={y + 8} textAnchor="middle" fontSize={22} fontWeight={800} fill="#FFFFFF">
+            {a}
+          </text>
+          <rect x={206} y={y - 24} width={64} height={48} rx={12} fill={m2} />
+          <text x={238} y={y + 8} textAnchor="middle" fontSize={22} fontWeight={800} fill="#FFFFFF">
+            {b}
+          </text>
+          {Array.from({ length: n }, (_, i) => (
+            <HBondLine
+              key={i}
+              x1={144}
+              y1={y + (i - (n - 1) / 2) * 15}
+              x2={198}
+              y2={y + (i - (n - 1) / 2) * 15}
+            />
+          ))}
+        </g>
+      ))}
+      <text x={170} y={190} textAnchor="middle" fontSize={13.5} fontWeight={500} fill={CHEM_INK.phu}>
+        A nối T bằng 2, G nối C bằng 3 liên kết hydrogen
+      </text>
     </svg>
   );
 }
@@ -1161,8 +395,7 @@ const ETHANOL_PAIR_SPEC = {
 
 /**
  * CTCT SVG cho từng kiểu trong 4 kiểu liên kết hydrogen của dung dịch C₂H₅OH / H₂O.
- * Trái = nguyên tử O nhận LK H, Phải = H–O cho LK H (khớp 100% chiều đọc O(...) ··· H(...)).
- * Tiêu đề đặt ở thẻ pill HTML tự co giãn bên ngoài SVG để không bao giờ tràn khung.
+ * Dùng bộ vẽ chung (AtomBall, BondStick, HBondLine đỏ nét đứt LUC.hb, ChemArrow).
  */
 export function EthanolWaterPairSvg({ pairId }) {
   const spec = ETHANOL_PAIR_SPEC[pairId] || ETHANOL_PAIR_SPEC.best;
@@ -1180,81 +413,62 @@ export function EthanolWaterPairSvg({ pairId }) {
         </span>
       </div>
       <svg
-        viewBox="0 0 500 112"
+        viewBox="0 0 500 132"
         data-testid={`svg-c2h5oh-pair-${pairId}`}
-        className="w-full max-w-2xl mx-auto h-auto bg-white rounded-xl border border-indigo-200"
+        className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
+        fontFamily="Inter, system-ui, sans-serif"
       >
-        {/* Bên trái: Nguyên tử O nhận liên kết Hydrogen */}
         {acceptorIsAlc ? (
           <g>
-            <rect x="14" y="42" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-            <text x="44" y="60" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">C₂H₅–</text>
-            <line x1="76" y1="56" x2="114" y2="56" stroke="#D97706" strokeWidth="2.8" />
-            <polygon points="112,51 122,56 112,61" fill="#D97706" />
-            <text x="97" y="44" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
-            <line x1="140" y1="70" x2="140" y2="92" stroke="#1B263B" strokeWidth="2.4" />
-            <text x="140" y="105" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#334155">H</text>
+            <rect x="10" y="48" width="64" height="28" rx="8" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.5" />
+            <text x="42" y="67" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#92400E">C₂H₅–</text>
+            <ChemArrow x1={76} y1={62} x2={120} y2={62} color="#B45309" />
+            <text x="98" y="49" textAnchor="middle" fontSize="13" fontWeight="700" fill="#92400E">đẩy e</text>
+            <BondStick x1={140} y1={78} x2={140} y2={106} width={4} />
+            <AtomBall x={140} y={114} r={12} element="H" label="H" fontSize={13} />
           </g>
         ) : (
           <g>
-            <line x1="92" y1="34" x2="126" y2="50" stroke="#1B263B" strokeWidth="2.6" />
-            <line x1="92" y1="80" x2="126" y2="62" stroke="#1B263B" strokeWidth="2.6" />
-            <circle cx="82" cy="30" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
-            <text x="82" y="34" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-            <circle cx="82" cy="84" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
-            <text x="82" y="88" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+            <BondStick x1={92} y1={38} x2={126} y2={56} width={4} />
+            <BondStick x1={92} y1={88} x2={126} y2={68} width={4} />
+            <AtomBall x={82} y={34} r={12} element="H" label="H" fontSize={13} />
+            <AtomBall x={82} y={92} r={12} element="H" label="H" fontSize={13} />
           </g>
         )}
 
-        <circle cx="140" cy="56" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-        <text x="140" y="61" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
-        <circle cx="161" cy="51" r="2.8" fill="#DC2626" />
-        <circle cx="161" cy="61" r="2.8" fill="#DC2626" />
-        <text x="140" y="29" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
+        <AtomBall x={140} y={62} r={17} element="O" label="O" fontSize={14} />
+        <ElectronDot x={163} y={56} r={3} fill={CHEM_INK.e} />
+        <ElectronDot x={163} y={68} r={3} fill={CHEM_INK.e} />
+        <text x="140" y="28" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#C5281C">
           {spec.accDelta}
         </text>
 
-        {/* Cầu Liên kết Hydrogen ··· xanh dương #1D4ED8 chuẩn bộ vẽ dùng chung */}
-        <line
-          x1="170"
-          y1="56"
-          x2="286"
-          y2="56"
-          stroke="#1D4ED8"
-          strokeWidth="4.5"
-          strokeDasharray="2 7"
-          strokeLinecap="round"
-        />
+        <HBondLine x1={172} y1={62} x2={286} y2={62} />
         {spec.noteUnder && (
-          <text x="228" y="82" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">
+          <text x="229" y="96" textAnchor="middle" fontSize="13" fontWeight="700" fill="#92400E">
             {spec.noteUnder}
           </text>
         )}
 
-        {/* Bên phải: Nguyên tử H(δ⁺) linh động cho liên kết Hydrogen */}
-        <circle cx="304" cy="56" r="12.5" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-        <text x="304" y="60.5" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">H</text>
-        <text x="304" y="32" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
+        <AtomBall x={304} y={62} r={13} element="H" label="H" fontSize={13} />
+        <text x="304" y="28" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.xanh}>
           {spec.donDelta}
         </text>
 
-        <line x1="317" y1="56" x2="352" y2="56" stroke="#1B263B" strokeWidth="2.8" />
-        <circle cx="368" cy="56" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-        <text x="368" y="61" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
+        <BondStick x1={317} y1={62} x2={352} y2={62} width={4.5} />
+        <AtomBall x={368} y={62} r={17} element="O" label="O" fontSize={14} />
 
         {donorIsAlc ? (
           <g>
-            <line x1="424" y1="56" x2="388" y2="56" stroke="#D97706" strokeWidth="2.8" />
-            <polygon points="390,51 381,56 390,61" fill="#D97706" />
-            <text x="406" y="44" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
-            <rect x="426" y="42" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-            <text x="456" y="60" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">–C₂H₅</text>
+            <ChemArrow x1={426} y1={62} x2={388} y2={62} color="#B45309" />
+            <text x="408" y="49" textAnchor="middle" fontSize="13" fontWeight="700" fill="#92400E">đẩy e</text>
+            <rect x="428" y="48" width="64" height="28" rx="8" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.5" />
+            <text x="460" y="67" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#92400E">–C₂H₅</text>
           </g>
         ) : (
           <g>
-            <line x1="382" y1="62" x2="418" y2="84" stroke="#1B263B" strokeWidth="2.6" />
-            <circle cx="428" cy="88" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
-            <text x="428" y="92" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+            <BondStick x1={382} y1={68} x2={418} y2={92} width={4} />
+            <AtomBall x={428} y={96} r={12} element="H" label="H" fontSize={13} />
           </g>
         )}
       </svg>
@@ -1262,87 +476,66 @@ export function EthanolWaterPairSvg({ pairId }) {
   );
 }
 
-/**
- * CTCT SVG so sánh Pentane mạch thẳng (t°s = 36,1 °C) nhiều điểm tiếp xúc ~~~
- * với Neopentane dạng hình cầu (t°s = 9,5 °C) chỉ có 2 điểm tiếp xúc giữa các nhóm CH₃.
- * Đồng bộ quy ước màu tím-lam (#4F46E5 / #6366F1) cho tương tác van der Waals.
- */
 export function PentaneVsNeopentaneSvg() {
   return (
-    <div className="bg-white rounded-xl border border-indigo-200 p-2">
+    <div className="bg-white rounded-xl border border-[#CBD5E1] p-2">
       <HinhPentaneSvg testId="svg-pentane-neopentane" pentaneBp="36,1 °C" neopentaneBp="9,5 °C" />
     </div>
   );
 }
 
 /**
- * CTCT SVG cho 2 bẫy nâng cao tương tác van der Waals (sửa đúng 74e & 58e, không tràn vòng tròn):
- * - Bẫy 1: CCl₄ (74e, KHÔNG phân cực, 76,8 °C) > CHCl₃ (58e, Phân cực, 61,2 °C)
+ * CTCT SVG cho 2 bẫy nâng cao tương tác van der Waals (74e & 58e):
+ * - Bẫy 1: CCl₄ (74e, KHÔNG phân cực, 76,7 °C) > CHCl₃ (58e, Phân cực, 61,2 °C)
  * - Bẫy 2: CH₃F (18e, Phân cực, −78,3 °C) > C₂H₆ (18e, KHÔNG phân cực, −89,0 °C)
  */
 export function VanDerWaalsTrapsSvg() {
   return (
     <svg
-      viewBox="0 0 500 156"
+      viewBox="0 0 500 176"
       data-testid="svg-vdw-traps"
-      className="w-full h-auto bg-white rounded-xl border border-amber-200"
+      className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
+      fontFamily="Inter, system-ui, sans-serif"
     >
-      <defs>
-        <linearGradient id="trap-ch3f-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#DBEAFE" />
-          <stop offset="50%" stopColor="#E0E7FF" />
-          <stop offset="100%" stopColor="#FECACA" />
-        </linearGradient>
-      </defs>
-
-      {/* Bẫy 1: CCl₄ (74e) > CHCl₃ (58e) */}
-      <rect x="8" y="8" width="236" height="140" rx="12" fill="#FFFBEB" stroke="#FCD34D" strokeWidth="1.4" />
-      <text x="126" y="25" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#92400E">
+      {/* Bẫy 1 */}
+      <rect x="8" y="8" width="236" height="160" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+      <text x="126" y="30" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
         Bẫy 1: CCl₄ (74e) &gt; CHCl₃ (58e)
       </text>
 
-      {/* Mây CCl₄ to hơn hẳn */}
-      <rect x="20" y="38" width="96" height="44" rx="22" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="2" />
-      <text x="68" y="57" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">CCl₄</text>
-      <text x="68" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fill="#4338CA">74e · M = 154</text>
-      <rect x="19" y="88" width="98" height="20" rx="10" fill="#FFFFFF" stroke="#0D9488" strokeWidth="1.2" />
-      <text x="68" y="101.5" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#0F766E">KHÔNG phân cực</text>
-      <text x="68" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E84A27">76,7 °C</text>
+      <rect x="18" y="44" width="96" height="48" rx="22" fill="#EAF0F8" stroke={LUC.vdw.mau} strokeWidth="2" />
+      <text x="66" y="65" textAnchor="middle" fontSize="15" fontWeight="800" fill={CHEM_INK.navy}>CCl₄</text>
+      <text x="66" y="83" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>74e · M=154</text>
+      <text x="66" y="114" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>Không cực</text>
+      <text x="66" y="142" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.cam}>76,7 °C</text>
 
-      <text x="130" y="66" textAnchor="middle" fontSize="16" fontWeight="900" fill="#1B263B">&gt;</text>
+      <text x="128" y="74" textAnchor="middle" fontSize="18" fontWeight="800" fill={CHEM_INK.navy}>&gt;</text>
 
-      {/* Mây CHCl₃ nhỏ hơn */}
-      <rect x="148" y="42" width="84" height="36" rx="18" fill="url(#trap-ch3f-grad)" stroke="#0284C7" strokeWidth="1.8" />
-      <text x="190" y="58" textAnchor="middle" fontSize="12" fontWeight="900" fill="#0369A1">CHCl₃</text>
-      <text x="190" y="71" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#1E40AF">58e · M = 119,5</text>
-      <rect x="154" y="88" width="72" height="20" rx="10" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.2" />
-      <text x="190" y="101.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0369A1">Phân cực</text>
-      <text x="190" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#475569">61,2 °C</text>
+      <rect x="142" y="48" width="92" height="44" rx="20" fill="#EFF6FF" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
+      <text x="188" y="67" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.xanh}>CHCl₃</text>
+      <text x="188" y="84" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>58e</text>
+      <text x="188" y="114" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.xanh}>Phân cực</text>
+      <text x="188" y="142" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.phu}>61,2 °C</text>
 
-      {/* Bẫy 2: Cùng 18e: CH₃F > C₂H₆ */}
-      <rect x="256" y="8" width="236" height="140" rx="12" fill="#F0F9FF" stroke="#7DD3FC" strokeWidth="1.4" />
-      <text x="374" y="25" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#0369A1">
-        Bẫy 2 (cùng 18e): CH₃F &gt; C₂H₆
+      {/* Bẫy 2 */}
+      <rect x="256" y="8" width="236" height="160" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+      <text x="374" y="30" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
+        Bẫy 2 (18e): CH₃F &gt; C₂H₆
       </text>
 
-      {/* Mây CH₃–F phân cực rõ xanh -> đỏ */}
-      <rect x="268" y="40" width="90" height="40" rx="20" fill="url(#trap-ch3f-grad)" stroke="#2563EB" strokeWidth="1.8" />
-      <text x="313" y="58" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">CH₃–F</text>
-      <text x="292" y="72" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1D4ED8">δ⁺</text>
-      <text x="336" y="72" textAnchor="middle" fontSize="9" fontWeight="800" fill="#DC2626">δ⁻</text>
-      <rect x="277" y="88" width="72" height="20" rx="10" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.2" />
-      <text x="313" y="101.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#B91C1C">Phân cực</text>
-      <text x="313" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E84A27">−78,3 °C</text>
+      <rect x="266" y="46" width="94" height="46" rx="20" fill="#FEF2F2" stroke="#C5281C" strokeWidth="1.8" />
+      <text x="313" y="67" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.navy}>CH₃–F</text>
+      <text x="313" y="84" textAnchor="middle" fontSize="13" fontWeight="700" fill={CHEM_INK.xanh}>δ+ / δ−</text>
+      <text x="313" y="114" textAnchor="middle" fontSize="13" fontWeight="700" fill="#C5281C">Phân cực</text>
+      <text x="313" y="142" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.cam}>−78,3 °C</text>
 
-      <text x="372" y="66" textAnchor="middle" fontSize="16" fontWeight="900" fill="#1B263B">&gt;</text>
+      <text x="374" y="74" textAnchor="middle" fontSize="18" fontWeight="800" fill={CHEM_INK.navy}>&gt;</text>
 
-      {/* Mây CH₃–CH₃ xám trung hòa */}
-      <rect x="386" y="40" width="94" height="40" rx="20" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-      <text x="433" y="58" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#334155">CH₃–CH₃</text>
-      <text x="433" y="72" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#64748B">18e · cân đối</text>
-      <rect x="384" y="88" width="98" height="20" rx="10" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.2" />
-      <text x="433" y="101.5" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#334155">KHÔNG phân cực</text>
-      <text x="433" y="128" textAnchor="middle" fontSize="11" fontWeight="900" fill="#475569">−89,0 °C</text>
+      <rect x="388" y="46" width="94" height="46" rx="20" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
+      <text x="435" y="67" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.navy}>C₂H₆</text>
+      <text x="435" y="84" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>18e</text>
+      <text x="435" y="114" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>Không cực</text>
+      <text x="435" y="142" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.phu}>−89,0 °C</text>
     </svg>
   );
 }

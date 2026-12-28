@@ -95,7 +95,7 @@ export default function Chem3DViewerModal({
   const [rotX, setRotX] = useState(initialCam.rotX);
   const [rotY, setRotY] = useState(initialCam.rotY);
   const [rotZ, setRotZ] = useState(initialCam.rotZ);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(initialCam.zoom || 1);
   const [autoRotate, setAutoRotate] = useState(!reducedMotion && Boolean(!resolvedInitialModel?.renderKind?.startsWith('sim_')));
   const [showAxes, setShowAxes] = useState(shouldDefaultShowAxes(resolvedInitialModel));
 
@@ -126,7 +126,7 @@ export default function Chem3DViewerModal({
       setRotX(cam.rotX);
       setRotY(cam.rotY);
       setRotZ(cam.rotZ);
-      setZoom(1);
+      setZoom(cam.zoom || 1);
       setShowAxes(shouldDefaultShowAxes(nextMod));
       setAutoRotate(!prefersReducedMotion() && !nextMod?.renderKind?.startsWith('sim_'));
       if (nextIsHyb) {

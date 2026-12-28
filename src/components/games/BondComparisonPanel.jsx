@@ -405,10 +405,10 @@ export default function BondComparisonPanel({
                       <WaterMolecule2D x={72} y={74} rotateDeg={52.25} bondLen={38} oxygenR={17} hydrogenR={11} showLonePairs={false} />
                       <WaterMolecule2D x={258} y={74} rotateDeg={54} bondLen={38} oxygenR={17} hydrogenR={11} showLonePairs={false} />
                       <HBondLine x1={h1[0][0] + 14} y1={74} x2={236} y2={74} />
-                      <ChemSvgLabel x={174} y={32} size={14} weight={700} fill={CHEM_INK.xanh}>LK Hydrogen</ChemSvgLabel>
+                      <ChemSvgLabel x={174} y={32} size={14} weight={700} fill={CHEM_INK.hBond}>LK Hydrogen</ChemSvgLabel>
                       <ChemSvgLabel x={114} y={102} size={13.5} weight={700} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
                       <ChemSvgLabel x={242} y={48} size={13.5} weight={700} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
-                      <ChemSvgLabel x={170} y={136} size={13.5} weight={600} fill={CHEM_INK.phu}>Nét chấm xanh dương ··· (H–O–H = 104,5°)</ChemSvgLabel>
+                      <ChemSvgLabel x={170} y={136} size={13.5} weight={600} fill={CHEM_INK.phu}>Nét đứt đỏ (LK Hydrogen · H–O–H = 104,5°)</ChemSvgLabel>
                     </>
                   );
                 })()}
@@ -435,7 +435,7 @@ export default function BondComparisonPanel({
                 <ChemSvgLabel x={80} y={122} size={13.5} weight={600} fill={CHEM_INK.phu}>Lưỡng cực tạm thời</ChemSvgLabel>
 
                 <VdwLine x1={140} y1={68} x2={200} y2={68} />
-                <ChemSvgLabel x={170} y={48} size={14} weight={700} fill={CHEM_INK.la}>Lực vdW</ChemSvgLabel>
+                <ChemSvgLabel x={170} y={48} size={14} weight={700} fill={CHEM_INK.vdw}>Lực vdW</ChemSvgLabel>
 
                 <ellipse cx="260" cy="68" rx="54" ry="30" fill="#DBEAFE" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
                 <ChemSvgLabel x={232} y={73} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>

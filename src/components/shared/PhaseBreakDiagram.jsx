@@ -61,7 +61,7 @@ const PHASE_BREAK_META = {
     kind: 'hbond',
     title: 'H₂O — Tinh thể phân tử / Chất lỏng (t°nc = 0 °C · t°s = 100 °C)',
     forceLabel: 'Cắt LK Hydrogen (···) · Bảo toàn LK CHT (O–H)',
-    breakNote: 'Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét chấm ··· Liên kết Hydrogen. Không phá liên kết O–H bền bên trong.',
+    breakNote: 'Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen. Không phá liên kết O–H bền bên trong.',
   },
   'CH₄': {
     formula: 'CH₄',
@@ -321,8 +321,8 @@ function WaterBreakSvg({ isNarrow }) {
           δ⁻
         </ChemSvgLabel>
 
-        <ChemSvgLabel x={170} y={182} size={14} weight={700} fill={CHEM_INK.xanh}>
-          Nét chấm ··· (LK Hydrogen)
+        <ChemSvgLabel x={170} y={182} size={14} weight={700} fill={CHEM_INK.hBond}>
+          Nét đứt đỏ (LK Hydrogen)
         </ChemSvgLabel>
         <ChemSvgLabel x={170} y={204} size={14} weight={700} fill={CHEM_INK.la}>
           🔒 O–H Không bị đứt
@@ -349,7 +349,7 @@ function WaterBreakSvg({ isNarrow }) {
       <HBondLine x1={h2[0][0] + 16} y1={106} x2={440} y2={106} />
 
       <ScissorCutBadge x={190} y={106} label="✂ Đứt khi nóng chảy/sôi" offsetY={-66} width={174} fontSize={13} />
-      <ScissorCutBadge x={380} y={106} label="✂ Cắt nét chấm ···" offsetY={-66} width={144} fontSize={13} />
+      <ScissorCutBadge x={380} y={106} label="✂ Cắt nét đứt đỏ" offsetY={-66} width={144} fontSize={13} />
 
       <ChemSvgLabel x={136} y={132} size={13.5} weight={800} fill={CHEM_INK.xanh}>
         δ⁺
@@ -364,8 +364,8 @@ function WaterBreakSvg({ isNarrow }) {
         δ⁻
       </ChemSvgLabel>
 
-      <ChemSvgLabel x={190} y={184} size={13.5} weight={700} fill={CHEM_INK.xanh}>
-        Nét chấm ··· (LK Hydrogen)
+      <ChemSvgLabel x={190} y={184} size={13.5} weight={700} fill={CHEM_INK.hBond}>
+        Nét đứt đỏ (LK Hydrogen)
       </ChemSvgLabel>
       <ChemSvgLabel x={402} y={184} size={13.5} weight={700} fill={CHEM_INK.la}>
         🔒 O–H Không bị đứt
@@ -408,8 +408,8 @@ function MethaneBreakSvg({ isNarrow }) {
         <VdwLine x1={116} y1={108} x2={224} y2={108} />
         <ScissorCutBadge x={170} y={108} label="✂ Đứt khi sôi" offsetY={-66} width={132} fontSize={14} />
 
-        <ChemSvgLabel x={170} y={168} size={14} weight={700} fill={CHEM_INK.la}>
-          ~~~ Tương tác van der Waals (rất yếu)
+        <ChemSvgLabel x={170} y={168} size={14} weight={700} fill={CHEM_INK.vdw}>
+          Nét đứt xanh dương · Tương tác van der Waals
         </ChemSvgLabel>
         <ChemSvgLabel x={170} y={190} size={14} weight={600} fill={CHEM_INK.phu}>
           lưỡng cực tạm thời (δ⁺/δ⁻)
@@ -434,8 +434,8 @@ function MethaneBreakSvg({ isNarrow }) {
       <VdwLine x1={174} y1={108} x2={376} y2={108} />
       <ScissorCutBadge x={275} y={108} label="✂ Đứt khi nóng chảy/sôi" offsetY={-64} width={174} fontSize={13} />
 
-      <ChemSvgLabel x={275} y={154} size={13.5} weight={700} fill={CHEM_INK.la}>
-        ~~~ Tương tác van der Waals (rất yếu)
+      <ChemSvgLabel x={275} y={154} size={13.5} weight={700} fill={CHEM_INK.vdw}>
+        Nét đứt xanh dương · Tương tác van der Waals
       </ChemSvgLabel>
       <ChemSvgLabel x={275} y={176} size={13} weight={600} fill={CHEM_INK.phu}>
         lưỡng cực tạm thời (δ⁺/δ⁻)

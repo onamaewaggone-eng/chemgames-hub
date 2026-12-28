@@ -3,6 +3,7 @@ import {
   ATOM_PALETTE,
   CHEM_INK,
   HALOGEN_PALETTE,
+  LUC,
   RAD,
   computeBentCoords2D,
   STANDARD_BOND_ANGLES_DEG,
@@ -10,12 +11,20 @@ import {
 import {
   AtomBall,
   BondStick,
+  ChartAxes2D,
+  ChartLegendRow,
   ChemArrow,
   ChemSvgLabel,
   ChemTestTube,
+  DashedGuidePath,
+  DeltaHTspan,
   ElectronDot,
   ElectronShells2D,
+  GuideLine,
   HBondLine,
+  NhanDau,
+  SmoothCurve,
+  SvgCardBox,
   TestTubeRackBg,
   VdwLine,
   WaterMolecule2D,
@@ -728,15 +737,11 @@ export function HinhNuocSvg({ className = SVG_BASE_CLASS, testId = 'hinh-nuoc-sv
       <WaterMolecule2D x={84} y={96} rotateDeg={52.25} />
       <WaterMolecule2D x={256} y={96} rotateDeg={54} />
       <HBondLine x1={aH[0][0] + 17} y1={96} x2={204} y2={96} />
-      <ChemSvgLabel x={170} y={28} size={14} weight={600} fill={CHEM_INK.xanh}>
+      <ChemSvgLabel x={170} y={28} size={15} weight={700} fill={LUC.hb.mau}>
         Liên kết hydrogen
       </ChemSvgLabel>
-      <ChemSvgLabel x={131} y={128} size={14} weight={700} fill={CHEM_INK.phu}>
-        δ+
-      </ChemSvgLabel>
-      <ChemSvgLabel x={232} y={66} size={14} weight={700} fill={CHEM_INK.phu}>
-        δ−
-      </ChemSvgLabel>
+      <NhanDau x={131} y={132} sign="+" />
+      <NhanDau x={232} y={56} sign="-" />
       <ChemSvgLabel x={170} y={192} size={14} weight={500} fill={CHEM_INK.phu}>
         Mỗi góc H–O–H bằng 104,5°
       </ChemSvgLabel>
@@ -744,126 +749,297 @@ export function HinhNuocSvg({ className = SVG_BASE_CLASS, testId = 'hinh-nuoc-sv
   );
 }
 
+// 11. VAN DER WAALS chuẩn hinh-mau-2.js: 14 chấm cam electron trượt mượt trong 0,7s
+const VDW_DIEM_E = Array.from({ length: 14 }, (_, i) => {
+  const r = Math.sqrt((i + 0.9) / 14.6);
+  const g = i * 137.5 * RAD;
+  return [r * Math.cos(g), r * Math.sin(g)];
+});
+const VDW_LECH_E = [
+  [0.57, 0.01], [0.37, 0.19], [0.43, -0.38], [0.57, 0.35],
+  [0.36, -0.13], [0.67, -0.3], [0.33, 0.57], [0.25, -0.56],
+  [0.79, 0.23], [0.17, 0.34], [0.6, -0.67], [0.54, 0.72],
+  [0.01, -0.4], [0.88, -0.17],
+];
+
+function VdwAtomWithElectrons({ x, y, R, shifted, gradId }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={gradId}>
+          <stop offset="0" stopColor="#A9C6FF" />
+          <stop offset="0.5" stopColor="#F5F7FB" />
+          <stop offset="1" stopColor="#FFB4A8" />
+        </linearGradient>
+      </defs>
+      <circle cx={x} cy={y} r={R} fill="#EAF0F8" stroke="#94A3B8" strokeWidth="1.6" />
+      <circle
+        className="mo vdw-cloud-fade"
+        cx={x}
+        cy={y}
+        r={R - 1}
+        fill={`url(#${gradId})`}
+        opacity={shifted ? 1 : 0}
+      />
+      <circle cx={x} cy={y} r="11" fill="#475569" />
+      <text
+        x={x}
+        y={y + 6}
+        textAnchor="middle"
+        fontSize={18}
+        fontWeight={800}
+        fill="#FFFFFF"
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        +
+      </text>
+      {VDW_DIEM_E.map((p, i) => {
+        let [u, v] = shifted ? VDW_LECH_E[i] : p;
+        const h = Math.hypot(u, v) || 1;
+        if (h < 0.34) {
+          u *= 0.34 / h;
+          v *= 0.34 / h;
+        }
+        const tx = (x + u * R * 0.9).toFixed(1);
+        const ty = (y + v * R * 0.9).toFixed(1);
+        return (
+          <g
+            key={i}
+            className="e vdw-e-glide"
+            style={{ transform: `translate(${tx}px, ${ty}px)` }}
+          >
+            <circle r="4.5" fill={CHEM_INK.e} stroke="#FFFFFF" strokeWidth="1.2" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 export function HinhVdwSvg({ step = 0, className = SVG_BASE_CLASS, testId = 'hinh-vdw-svg' }) {
   const k = Math.max(0, Math.min(2, Number(step) || 0));
-  const shifts = [
-    [0, 0],
-    [0.26, 0],
-    [0.26, 0.26],
-  ][k];
-  const captions = [
-    'Electron phân bố đều',
-    'Electron lệch sang một bên trong chốc lát',
-    'Phân tử bên cạnh lệch theo, hai phân tử hút nhau',
+  const uid0 = useSvgUid('vdwL');
+  const uid1 = useSvgUid('vdwR');
+  const centers = k === 2 ? [94, 246] : [82, 258];
+  const shifts = [[0, 0], [1, 0], [1, 1]][k];
+  const R = 62;
+  const titles = [
+    '1. Electron phân bố đều',
+    '2. Electron dồn sang một bên',
+    '3. Đầu δ− hút đầu δ+',
   ];
-  const centers = [86, 254];
+  const subtitles = [
+    'Hai nguyên tử chưa hút nhau',
+    'Chỉ trong chốc lát, tạo lưỡng cực tạm thời',
+    'Nguyên tử bên cạnh lệch theo, hút nhau yếu',
+  ];
 
   return (
     <svg
-      viewBox="0 0 340 164"
+      viewBox="0 0 340 236"
       className={className}
       role="img"
       aria-label={`Lực van der Waals, bước ${k + 1}`}
       data-testid={testId}
+      data-vdw-step={k}
       fontFamily="Inter, system-ui, sans-serif"
     >
+      {k === 2 && (
+        <g>
+          <ChemArrow x1={66} y1={14} x2={158} y2={14} color={LUC.vdw.mau} />
+          <ChemArrow x1={274} y1={14} x2={182} y2={14} color={LUC.vdw.mau} />
+        </g>
+      )}
       {centers.map((x, i) => (
-        <g key={x}>
-          <ElectronCloudEllipse cx={x} cy={62} rx={58} ry={46} shiftX={shifts[i]} />
-          <circle cx={x} cy={62} r={9} fill="#D93A32" />
-          <path d={`M${x - 5} 62h10M${x} 57v10`} stroke="#FFFFFF" strokeWidth="2" />
-          {shifts[i] !== 0 && (
+        <g key={i}>
+          <VdwAtomWithElectrons x={x} y={92} R={R} shifted={Boolean(shifts[i])} gradId={i === 0 ? uid0 : uid1} />
+          {shifts[i] ? (
             <>
-              <ChemSvgLabel x={x - 42} y={128} size={14} weight={700}>
-                δ+
-              </ChemSvgLabel>
-              <ChemSvgLabel x={x + 42} y={128} size={14} weight={700}>
-                δ−
-              </ChemSvgLabel>
+              <NhanDau x={x - 42} y={174} sign="+" />
+              <NhanDau x={x + 42} y={174} sign="-" />
             </>
+          ) : (
+            <text
+              x={x}
+              y={179}
+              textAnchor="middle"
+              fontSize={14}
+              fontWeight={500}
+              fill={CHEM_INK.phu}
+              fontFamily="Inter, system-ui, sans-serif"
+            >
+              Chưa lệch
+            </text>
           )}
         </g>
       ))}
       {k === 2 && (
         <g data-testid="vdw-attraction-lines">
-          <VdwLine x1={150} y1={62} x2={192} y2={62} />
+          <VdwLine x1={157} y1={92} x2={184} y2={92} />
         </g>
       )}
-      <ChemSvgLabel x={170} y={154} size={14} weight={500} fill={CHEM_INK.phu}>
-        {captions[k]}
-      </ChemSvgLabel>
+      <text
+        x={170}
+        y={207}
+        textAnchor="middle"
+        fontSize={16}
+        fontWeight={700}
+        fill={CHEM_INK.navy}
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        {titles[k]}
+      </text>
+      <text
+        x={170}
+        y={228}
+        textAnchor="middle"
+        fontSize={14}
+        fontWeight={500}
+        fill={CHEM_INK.phu}
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        {subtitles[k]}
+      </text>
+    </svg>
+  );
+}
+
+// Hai loại lực cùng lúc trên hai phân tử ethanol (hinhHaiLuc trong hinh-mau-2.js)
+export function HinhHaiLucSvg({ className = SVG_BASE_CLASS, testId = 'hinh-hai-luc-svg' }) {
+  const mols = [
+    [50, 195, 210, 90, 48],
+    [50, 206, 250, 180, 168],
+  ];
+  return (
+    <svg
+      viewBox="0 0 360 232"
+      className={className}
+      role="img"
+      aria-label="Hai phân tử ethanol: liên kết hydrogen nét đỏ đậm giữa H và O, lực van der Waals nét xanh mảnh giữa hai gốc C2H5"
+      data-testid={testId}
+      fontFamily="Inter, system-ui, sans-serif"
+    >
+      <HBondLine x1={207} y1={106} x2={206} y2={146} />
+      <VdwLine x1={50} y1={82} x2={50} y2={134} />
+      {mols.map(([c, oX, hx, hy, y], i) => (
+        <g key={i}>
+          <BondStick x1={c} y1={y} x2={oX} y2={y} />
+          <BondStick x1={oX} y1={y} x2={hx} y2={hy} />
+          <AtomBall x={c} y={y} r={33} element="C" label="C₂H₅" fontSize={14} />
+          <AtomBall x={oX} y={y} r={21} element="O" />
+          <AtomBall x={hx} y={hy} r={14} element="H" />
+        </g>
+      ))}
+      <text x={64} y={113} textAnchor="start" fontSize={14.5} fontWeight={600} fill={LUC.vdw.mau}>
+        van der Waals
+      </text>
+      <text x={220} y={128} textAnchor="start" fontSize={14.5} fontWeight={700} fill={LUC.hb.mau}>
+        Liên kết hydrogen
+      </text>
+      <text x={180} y={220} textAnchor="middle" fontSize={14} fontWeight={500} fill={CHEM_INK.phu}>
+        Liên kết hydrogen mạnh hơn van der Waals
+      </text>
     </svg>
   );
 }
 
 export function HinhLuongCucSvg({ className = SVG_BASE_CLASS, testId = 'hinh-luong-cuc-svg' }) {
   const pairs = [
-    [34, 82],
-    [152, 200],
-    [270, 318],
+    [42, 100],
+    [210, 268],
   ];
   return (
     <svg
-      viewBox="0 0 340 132"
+      viewBox="0 0 340 170"
       className={className}
       role="img"
-      aria-label="Các phân tử HCl hút nhau giữa đầu âm và đầu dương"
+      aria-label="Hai phân tử HCl hút nhau giữa đầu âm và đầu dương"
       data-testid={testId}
       fontFamily="Inter, system-ui, sans-serif"
     >
       {pairs.map(([a, b], i) => (
         <g key={i}>
-          <BondStick x1={a} y1={56} x2={b} y2={56} />
-          <AtomBall x={a} y={56} r={14} element="H" />
-          <AtomBall x={b} y={56} r={22} element="Cl" />
-          <ChemSvgLabel x={a} y={98} size={14} weight={700}>
-            δ+
-          </ChemSvgLabel>
-          <ChemSvgLabel x={b} y={98} size={14} weight={700}>
-            δ−
-          </ChemSvgLabel>
+          <BondStick x1={a} y1={60} x2={b} y2={60} />
+          <AtomBall x={a} y={60} r={19} element="H" />
+          <AtomBall x={b} y={60} r={32} element="Cl" />
+          <NhanDau x={a} y={112} sign="+" />
+          <NhanDau x={b} y={112} sign="-" />
         </g>
       ))}
-      <VdwLine x1={110} y1={56} x2={134} y2={56} />
-      <VdwLine x1={228} y1={56} x2={252} y2={56} />
-      <ChemSvgLabel x={170} y={124} size={14} weight={500} fill={CHEM_INK.phu}>
-        Phân tử phân cực: đầu δ− hút đầu δ+
-      </ChemSvgLabel>
+      <VdwLine x1={141} y1={60} x2={184} y2={60} />
+      <text x={170} y={158} textAnchor="middle" fontSize={13.5} fontWeight={500} fill={CHEM_INK.phu}>
+        Đầu δ− của phân tử này hút đầu δ+ của phân tử kia
+      </text>
     </svg>
   );
 }
 
 export function HinhHeXeSvg({ className = SVG_BASE_CLASS, testId = 'hinh-he-xe-svg' }) {
-  const items = [
-    ['He', 88, 140, '2 electron', '−269 °C'],
-    ['Xe', 248, 216, '54 electron', '−108 °C'],
-  ];
+  const makeShells = (counts) =>
+    counts.flatMap((c, i) =>
+      Array.from({ length: c }, (_, j) => {
+        const g = (j / c) * 2 * Math.PI + i * 0.4;
+        const r = counts.length === 1 ? 0.62 : 0.3 + i * 0.15;
+        return [r * Math.cos(g), r * Math.sin(g)];
+      }),
+    );
+
+  const hePts = makeShells([2]);
+  const xePts = makeShells([2, 8, 18, 18, 8]);
+
+  const renderAtom = (x, R, pts, dotR) => (
+    <g>
+      <circle cx={x} cy={72} r={R} fill="#EAF0F8" stroke="#94A3B8" strokeWidth="1.6" />
+      <circle cx={x} cy={72} r={R > 50 ? 12 : 8} fill="#475569" />
+      <text
+        x={x}
+        y={R > 50 ? 78 : 77}
+        textAnchor="middle"
+        fontSize={R > 50 ? 18 : 14}
+        fontWeight={800}
+        fill="#FFFFFF"
+      >
+        +
+      </text>
+      {pts.map(([a, b], idx) => (
+        <circle
+          key={idx}
+          cx={(x + a * R).toFixed(1)}
+          cy={(72 + b * R).toFixed(1)}
+          r={dotR}
+          fill={CHEM_INK.e}
+        />
+      ))}
+    </g>
+  );
+
   return (
     <svg
-      viewBox="0 0 340 192"
+      viewBox="0 0 340 226"
       className={className}
       role="img"
-      aria-label="He nhỏ, sôi ở -269 độ C; Xe lớn, sôi ở -108 độ C"
+      aria-label="He có 2 electron, sôi ở -269 độ C. Xe có 54 electron, sôi ở -108 độ C"
       data-testid={testId}
       fontFamily="Inter, system-ui, sans-serif"
     >
-      {items.map(([sym, x, r, eTxt, bp]) => (
-        <g key={sym}>
-          <ElectronCloudEllipse cx={x} cy={62} rx={r * 0.26} ry={r * 0.26} />
-          <ChemSvgLabel x={x} y={68} size={18} weight={800}>
-            {sym}
-          </ChemSvgLabel>
-          <ChemSvgLabel x={x} y={138} size={14} weight={500} fill={CHEM_INK.phu}>
-            {eTxt}
-          </ChemSvgLabel>
-          <ChemSvgLabel x={x} y={158} size={14} weight={700}>
-            sôi ở {bp}
-          </ChemSvgLabel>
+      {renderAtom(82, 40, hePts, 4.5)}
+      {renderAtom(250, 62, xePts, 2.9)}
+      {[
+        [82, 'He: 2 electron', '−269 °C'],
+        [250, 'Xe: 54 electron', '−108 °C'],
+      ].map(([x, a, b]) => (
+        <g key={x}>
+          <text x={x} y={160} textAnchor="middle" fontSize={16} fontWeight={700} fill={CHEM_INK.navy}>
+            {a}
+          </text>
+          <text x={x} y={182} textAnchor="middle" fontSize={14.5} fontWeight={600} fill={CHEM_INK.phu}>
+            sôi ở {b}
+          </text>
         </g>
       ))}
-      <ChemSvgLabel x={170} y={185} size={14} weight={600} fill={CHEM_INK.la}>
+      <text x={170} y={216} textAnchor="middle" fontSize={14.5} fontWeight={600} fill={LUC.vdw.mau}>
         Nhiều electron hơn thì hút nhau mạnh hơn
-      </ChemSvgLabel>
+      </text>
     </svg>
   );
 }
