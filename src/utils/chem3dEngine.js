@@ -280,6 +280,9 @@ function resolveReadableAnswer(item) {
   if (Array.isArray(item.options) && Number.isInteger(item.correctIndex) && item.options[item.correctIndex] !== undefined) {
     return String(item.options[item.correctIndex]);
   }
+  if (Array.isArray(item.statements) && item.statements.length > 0) {
+    return item.statements.map((st) => `${String(st.id || '').toUpperCase()}: ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' · ');
+  }
   if (Array.isArray(item.answerCoeffs) && Array.isArray(item.reactants) && Array.isArray(item.products)) {
     return `${formatReactionEquationFromItem(item)} (Hệ số: ${item.answerCoeffs.join(' : ')})`;
   }

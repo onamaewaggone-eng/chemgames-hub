@@ -156,7 +156,8 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
 
       if (grade === '10') {
         expect(visible).toHaveLength(13);
-        expect(renderedLabels[0]).toBe('1. Ô lượng tử & BTH');
+        expect(renderedLabels[0]).toBe('1. Trọng tâm 8–12');
+        expect(renderedLabels[1]).toBe('2. Ô lượng tử & BTH');
         expect(renderedLabels[visible.length - 1]).toBe('13. Kim loại – Phi kim');
       }
     }

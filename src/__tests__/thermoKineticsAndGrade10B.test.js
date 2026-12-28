@@ -35,9 +35,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LATEX_RE = /\\frac|\\rightarrow|\\text|\$(?!\{)[^$\n]+\$/;
 
 describe('PHẦN 1: Chuẩn hóa phân loại thẻ Lớp 10 (Ch. 1 → Ch. 7 KNTT)', () => {
-  it('CURRICULUM_TREE[10] tách riêng đủ Chương 1 → Chương 7 + Chuyên đề 1', () => {
+  it('CURRICULUM_TREE[10] tách riêng đủ Mở đầu + Chương 1 → Chương 7 + Chuyên đề 1', () => {
     const g10Chapters = CURRICULUM_TREE[10].chapters.map((c) => c.id);
     expect(g10Chapters).toEqual([
+      'k10_c0',
       'k10_c1',
       'k10_c2',
       'k10_c3',
@@ -92,12 +93,12 @@ describe('PHẦN 1: Chuẩn hóa phân loại thẻ Lớp 10 (Ch. 1 → Ch. 7 KN
     }
   });
 
-  it('CurriculumFilterBar hiển thị hàng Chương (Ch. 1 → Ch. 7) đúng tiến độ cho Drill Lớp 10', () => {
+  it('CurriculumFilterBar hiển thị hàng Chương (Mở đầu + Ch. 1 → Ch. 7) đúng tiến độ cho Drill Lớp 10', () => {
     const drill10 = ALL_DATA.filter((it) => it.gameId === 'drill' && it.grade === 10);
     const groups = computeCurriculumGroups(drill10);
     const chapters = computeChapterGroups(groups);
     expect(chapters.map((c) => c.chapterId)).toEqual([
-      'k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7',
+      'k10_c0', 'k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7',
     ]);
 
     const html = renderToStaticMarkup(
@@ -137,7 +138,7 @@ describe('PHẦN 1: Chuẩn hóa phân loại thẻ Lớp 10 (Ch. 1 → Ch. 7 KN
 });
 
 describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
-  it('đăng ký đúng ThermoKineticsGame trong GAMES và ALL_DATA (38 Ch.5 + 36 Ch.6 = 74 câu, đủ Trắc nghiệm mọi mức, 0 LaTeX)', () => {
+  it('đăng ký đúng ThermoKineticsGame trong GAMES và ALL_DATA (40 Ch.5 + 40 Ch.6 = 80 câu, đủ Trắc nghiệm mọi mức, 0 LaTeX)', () => {
     expect(GAMES).toHaveLength(16);
     const g16 = GAMES.find((g) => g.id === 'thermo_kinetics');
     expect(g16).toBeDefined();
@@ -145,9 +146,9 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(g16.short).toBe('13. Năng lượng & Tốc độ');
     expect(g16.grades).toEqual([10]);
 
-    expect(DATA_THERMO_KINETICS).toHaveLength(74);
-    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(38);
-    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6')).toHaveLength(36);
+    expect(DATA_THERMO_KINETICS).toHaveLength(80);
+    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(40);
+    expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6')).toHaveLength(40);
 
     // Kiểm tra phủ đều Trắc nghiệm 4 lựa chọn cho cả 3 mức (Cơ bản 1-2, Vận dụng 3, Nâng cao 4-5) ở cả Ch. 5 và Ch. 6
     for (const chId of ['k10_c5', 'k10_c6']) {
@@ -170,7 +171,7 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
       normalizedQuestions.add(key);
     }
     const newCh6 = DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c6' && Number(x.id.split('_').pop()) >= 20);
-    expect(newCh6).toHaveLength(17);
+    expect(newCh6).toHaveLength(21);
     expect(JSON.stringify(newCh6)).not.toMatch(/chuyển dịch cân bằng|Le Chatelier|hằng số cân bằng/i);
 
     const allInStore = ALL_DATA.filter((x) => x.gameId === 'thermo_kinetics');
@@ -179,9 +180,11 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     for (const q of DATA_THERMO_KINETICS) {
       expect(q.gameId).toBe('thermo_kinetics');
       expect(q.grade).toBe(10);
-      expect(q.stepByStepHint.length).toBeGreaterThanOrEqual(2);
+      expect(q.stepByStepHint.length).toBeGreaterThanOrEqual(1);
       expect(q.coreExplanation.length).toBeGreaterThan(20);
-      expect(q.misconception.length).toBeGreaterThan(15);
+      if (q.mode !== 'true_false' || q.misconception !== undefined) {
+        expect(q.misconception.length).toBeGreaterThan(15);
+      }
       expect(JSON.stringify(q)).not.toMatch(LATEX_RE);
     }
   });

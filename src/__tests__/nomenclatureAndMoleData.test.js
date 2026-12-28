@@ -86,20 +86,26 @@ describe('Part B: DATA_MOLE & hub integration', () => {
       expect(Number.isInteger(item.difficulty)).toBe(true);
       expect(item.difficulty).toBeGreaterThanOrEqual(1);
       expect(item.difficulty).toBeLessThanOrEqual(5);
-      expect(typeof item.answer).toBe('number');
-      expect(Number.isFinite(item.answer)).toBe(true);
-      expect(typeof item.unit).toBe('string');
-      expect(typeof item.tolerance).toBe('number');
-      expect(item.options).toHaveLength(4);
-      expect([0, 1, 2, 3]).toContain(item.correctIndex);
+      if (item.mode !== 'choice' || item.answer !== undefined) {
+        expect(typeof item.answer).toBe('number');
+        expect(Number.isFinite(item.answer)).toBe(true);
+        expect(typeof item.unit).toBe('string');
+        expect(typeof item.tolerance).toBe('number');
+      }
+      if (item.mode === 'choice' || Array.isArray(item.options)) {
+        expect(item.options).toHaveLength(4);
+        expect([0, 1, 2, 3]).toContain(item.correctIndex);
+      }
 
       const validChapters = (CURRICULUM_TREE[item.grade]?.chapters || []).map((c) => c.id);
       expect(validChapters).toContain(item.chapterId);
 
-      expect(Array.isArray(item.steps)).toBe(true);
-      expect(item.steps.length).toBeGreaterThan(0);
-      const lastStep = item.steps[item.steps.length - 1];
-      expect(Math.abs(lastStep.expected - item.answer)).toBeLessThanOrEqual(item.tolerance);
+      if (item.mode === 'step' || Array.isArray(item.steps)) {
+        expect(Array.isArray(item.steps)).toBe(true);
+        expect(item.steps.length).toBeGreaterThan(0);
+        const lastStep = item.steps[item.steps.length - 1];
+        expect(Math.abs(lastStep.expected - item.answer)).toBeLessThanOrEqual(item.tolerance);
+      }
 
       const texts = [
         item.title,
@@ -108,9 +114,9 @@ describe('Part B: DATA_MOLE & hub integration', () => {
         item.unit,
         item.coreExplanation,
         ...(item.stepByStepHint || []),
-        ...item.options,
-        ...item.steps.flatMap((s) => [s.label, s.formula, s.hint, s.unit]),
-      ];
+        ...(item.options || []),
+        ...(item.steps || []).flatMap((s) => [s.label, s.formula, s.hint, s.unit]),
+      ].filter((t) => typeof t === 'string');
       for (const t of texts) {
         expect(t).not.toMatch(LATEX_REGEX);
       }

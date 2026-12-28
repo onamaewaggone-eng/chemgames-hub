@@ -9,10 +9,10 @@ import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksh
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
 import ChemText from '../../shared/ChemText';
-import { Button, OptionButton, FeedbackBanner } from '../../shared/UiKit';
+import { Button, OptionButton, FeedbackBanner, HintBox } from '../../shared/UiKit';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../../config/features';
 import { parseFormula } from '../../../utils/chemEngine';
-import { playSound, useGameTimer, getChapterLabel } from '../../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../../utils/helpers';
 
 const PLAY_MODES = [
   { id: 'auto', label: 'Hỗn hợp (theo câu)' },
@@ -346,6 +346,7 @@ export default function MoleGame({
   const [revealedHints, setRevealedHints] = useState({});
   const [revealedValues, setRevealedValues] = useState({});
   const [showSolutionBox, setShowSolutionBox] = useState(false);
+  const [showHintBox, setShowHintBox] = useState(false);
 
   const timer = useGameTimer(480);
 
@@ -410,6 +411,7 @@ export default function MoleGame({
     setRevealedHints({});
     setRevealedValues({});
     setShowSolutionBox(false);
+    setShowHintBox(false);
   };
 
   const filterKey = useMemo(
@@ -440,7 +442,19 @@ export default function MoleGame({
     );
   }
 
-  const effectiveMode = selectedMode === 'auto' ? (item.mode || 'choice') : selectedMode;
+  const hasOptions = Array.isArray(item.options) && item.options.length > 0;
+  const hasNumericAnswer = typeof item.answer === 'number' && Number.isFinite(item.answer);
+  const hasSteps = Array.isArray(item.steps) && item.steps.length > 0;
+  const defaultItemMode = item.mode || (hasOptions ? 'choice' : 'input');
+  let effectiveMode = selectedMode === 'auto' ? defaultItemMode : selectedMode;
+  if (effectiveMode === 'choice' && !hasOptions) effectiveMode = hasNumericAnswer ? 'input' : defaultItemMode;
+  if (effectiveMode === 'input' && !hasNumericAnswer) effectiveMode = hasOptions ? 'choice' : defaultItemMode;
+  if (effectiveMode === 'step' && !hasSteps) effectiveMode = defaultItemMode;
+
+  const correctOptionText = hasOptions ? item.options[item.correctIndex ?? 0] : '';
+  const canonicalAnswerDisplay = hasNumericAnswer
+    ? `${formatNumberVN(item.answer)}${item.unit ? ` ${item.unit}` : ''}`
+    : correctOptionText;
   const diffMeta = DIFFICULTY_META[item.difficulty] || DIFFICULTY_META[1];
 
   const sbParsed = useMemo(() => parseFormula(sbFormula), [sbFormula]);
@@ -527,7 +541,7 @@ export default function MoleGame({
     } else {
       playSound('wrong', soundEnabled);
       const parsedOpt = parseNumericInput(String(chosen?.text || '').replace(/[^0-9.,+-]+.*$/, ''));
-      const misconception = detectMoleMisconception(item, parsedOpt, item.answer);
+      const misconception = detectMoleMisconception(item, parsedOpt, item.answer) || (item.misconception ? `⚠️ Bẫy hay nhầm: ${item.misconception}` : null);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
       setChoiceMisconception(misconception);
     }
@@ -568,13 +582,13 @@ export default function MoleGame({
       });
     } else {
       playSound('wrong', soundEnabled);
-      const misconception = detectMoleMisconception(item, val, item.answer);
+      const misconception = detectMoleMisconception(item, val, item.answer) || (item.misconception ? `⚠️ Bẫy hay nhầm: ${item.misconception}` : null);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
       setInputFeedback({
         ok: false,
-        msg:
-          misconception ||
-          `Chưa đúng (bạn nhập ${formatNumberVN(val)} ${item.unit}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc chuyển sang "Giải từng bước"!`,
+        msg: misconception
+          ? `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). ${misconception}`
+          : `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc xem gợi ý!`,
       });
     }
   };
@@ -1036,8 +1050,8 @@ export default function MoleGame({
                 testId="mole-choice-feedback"
                 title={
                   shuffledOptions[pickedOpt]?.isCorrect
-                    ? `✓ Đúng — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(15)}`
-                    : `✗ Sai — Đáp số chuẩn: ${formatNumberVN(item.answer)} ${item.unit}.`
+                    ? `✓ Đúng — Đáp án chuẩn: ${canonicalAnswerDisplay}.${formatPointsSuffix(15)}`
+                    : `✗ Sai — Đáp án chuẩn: ${canonicalAnswerDisplay}.`
                 }
               >
                 {choiceMisconception && (
@@ -1056,15 +1070,18 @@ export default function MoleGame({
                 <input
                   type="text"
                   inputMode="decimal"
+                  data-testid="mole-input-field"
                   value={typedAnswer}
                   onChange={(e) => setTypedAnswer(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') handleCheckInput(); }}
-                  placeholder="Nhập đáp số (ví dụ: 0,25 hoặc 24.5)..."
-                  className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
+                  placeholder="Nhập số (VD: 12,5 hoặc 12.5)..."
+                  className="flex-1 min-w-0 px-3.5 py-3 outline-none font-semibold text-base text-[#1B263B]"
                 />
-                <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B] shrink-0">
-                  <ChemText text={item.unit} />
-                </span>
+                {item.unit && (
+                  <span className="px-3.5 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B] whitespace-nowrap shrink-0">
+                    <ChemText text={item.unit} />
+                  </span>
+                )}
               </div>
 
               <StudentStickyActionBar isStudentView={isStudentView} className="shrink-0">
@@ -1082,12 +1099,13 @@ export default function MoleGame({
             </div>
 
             <div className="text-[13px] text-[#475569]">
-              Hệ thống tự động quy đổi dấu phẩy (<code>,</code>) sang dấu chấm (<code>.</code>) và chấp nhận sai số làm tròn ±{formatNumberVN(item.tolerance ?? 0.05)} {item.unit}.
+              Hệ thống tự động quy đổi dấu phẩy (<code>,</code>) sang dấu chấm (<code>.</code>) và chấp nhận sai số làm tròn ±{formatNumberVN(item.tolerance ?? 0.05)}{item.unit ? ` ${item.unit}` : ''}.
             </div>
 
             {inputFeedback && (
               <FeedbackBanner
                 tone={inputFeedback.incomplete ? 'hint' : inputFeedback.ok ? 'ok' : 'bad'}
+                testId="mole-input-feedback"
                 title={inputFeedback.msg}
               />
             )}
@@ -1230,13 +1248,32 @@ export default function MoleGame({
         </StudentStickyActionBar>
         )}
 
+        {item.stepByStepHint?.length > 0 && (
+          <div className="space-y-2">
+            <Button
+              variant="amber"
+              size="sm"
+              data-testid="mole-hint-btn"
+              onClick={() => { setShowHintBox((v) => !v); playSound('click', soundEnabled); }}
+              leftIcon={<Lightbulb className="w-4 h-4" />}
+            >
+              {showHintBox ? 'Ẩn gợi ý' : 'Gợi ý từng bước'}
+            </Button>
+            {showHintBox && (
+              <HintBox title="Gợi ý phương pháp giải" testId="mole-hint-box">
+                {renderHintSteps(item.stepByStepHint)}
+              </HintBox>
+            )}
+          </div>
+        )}
+
         {/* Hộp lời giải chi tiết */}
         {(showSolutionBox || (effectiveMode === 'choice' && choiceSubmitted) || (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete)) && (
-          <div className="bg-[#FFFBEB] border border-amber-200 rounded-2xl p-4 space-y-2 chem-explanation-text text-[#92400E]">
+          <div data-testid="mole-solution-box" className="bg-[#FFFBEB] border border-amber-200 rounded-2xl p-4 space-y-2 chem-explanation-text text-[#92400E]">
             <div className="font-bold text-[#1B263B]">
-              Đáp số chuẩn: <span className="text-[#C93C1B]">{formatNumberVN(item.answer)} <ChemText text={item.unit} /></span>
+              Đáp án chuẩn: <span className="text-[#C93C1B]"><ChemText text={canonicalAnswerDisplay} /></span>
             </div>
-            {item.steps && item.steps.length > 0 && (
+            {item.steps && item.steps.length > 0 ? (
               <ul className="list-disc list-inside space-y-1 text-[#1B263B]">
                 {item.steps.map((s, i) => (
                   <li key={i}>
@@ -1244,9 +1281,15 @@ export default function MoleGame({
                   </li>
                 ))}
               </ul>
-            )}
+            ) : item.stepByStepHint && item.stepByStepHint.length > 0 ? (
+              <ol className="list-decimal list-inside space-y-1 text-[#1B263B]">
+                {item.stepByStepHint.map((s, i) => (
+                  <li key={i}><ChemText text={s} /></li>
+                ))}
+              </ol>
+            ) : null}
             <div className="text-xs sm:text-sm pt-1 border-t border-amber-200/70">
-              <b className="text-emerald-800">Bản chất hóa học:</b> {item.coreExplanation}
+              <b className="text-emerald-800">Bản chất hóa học:</b> <ChemText text={item.coreExplanation} />
             </div>
           </div>
         )}

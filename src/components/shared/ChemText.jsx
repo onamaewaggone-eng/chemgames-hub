@@ -4,7 +4,7 @@ import React from 'react';
  * Biểu thức chính quy nhận diện các ký hiệu hóa học cần hiển thị chỉ số dưới:
  * Δ_fH / ΔfH, Δ_rH / ΔrH, E_a / Ea, E_b / Eb, C_M, V_m (không sửa dữ liệu gốc, chỉ xử lý khi hiển thị).
  */
-const RAW_CHEM_SYMBOL_RE = /(Δ_?fH|Δ_?rH|\bE_?a\b|\bE_?b\b|\bC_M\b|\bV_m\b)/g;
+const RAW_CHEM_SYMBOL_RE = /(Δ_?fH|Δ_?rH|\bE_?a\b|\bE_?b\b|\bC_M\b|\bV_m\b|\bN_A\b)/g;
 
 const SYMBOL_PARTS = {
   'Δ_fH': ['Δ', 'f', 'H'],
@@ -17,6 +17,7 @@ const SYMBOL_PARTS = {
   'Eb': ['E', 'b', ''],
   'C_M': ['C', 'M', ''],
   'V_m': ['V', 'm', ''],
+  'N_A': ['N', 'A', ''],
 };
 
 /**

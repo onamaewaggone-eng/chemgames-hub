@@ -126,7 +126,7 @@ describe('Nội dung Hóa 10 (nhánh noi-dung-hoa-10-a)', () => {
       expect(ALL_DATA.some((x) => x.id === id), `${id} không được xuất hiện trong ALL_DATA`).toBe(false);
     }
     expect(filterVisibleItems(DATA_HALOGEN_PRACTICE).some((x) => x.id === 'hal_ch7_27')).toBe(false);
-    expect(filterVisibleItems(DATA_HALOGEN_PRACTICE)).toHaveLength(50);
+    expect(filterVisibleItems(DATA_HALOGEN_PRACTICE)).toHaveLength(52);
   });
 
   it('Việc 3: 12 câu met_10_10..met_10_21 chuyển sang lớp 11 (k11_c2), lớp 10 không còn chủ đề g10_n_s', () => {

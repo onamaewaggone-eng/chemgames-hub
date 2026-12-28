@@ -104,8 +104,17 @@ const LESSON_ORDER_MAP = {};
 
 Object.entries(CURRICULUM_TREE).forEach(([gradeKey, info]) => {
   const g = Number(gradeKey);
-  info.chapters.forEach((ch, chIdx) => {
-    const baseChapterOrder = g * 10000 + (chIdx + 1) * 100;
+  let regularIdx = 0;
+  info.chapters.forEach((ch) => {
+    // Chương Mở đầu (k10_c0) dùng slot 0 (100000) để không dịch chuyển thứ tự 100100..100800 của Chương 1..7 & CĐ1
+    let chapterSlot;
+    if (ch.id === 'k10_c0') {
+      chapterSlot = 0;
+    } else {
+      regularIdx += 1;
+      chapterSlot = regularIdx;
+    }
+    const baseChapterOrder = g * 10000 + chapterSlot * 100;
     CHAPTER_ORDER_MAP[ch.id] = {
       key: ch.id,
       order: baseChapterOrder,

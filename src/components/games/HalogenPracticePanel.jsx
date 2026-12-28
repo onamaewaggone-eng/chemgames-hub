@@ -297,7 +297,7 @@ export default function HalogenPracticePanel({
           )}
         </div>
 
-        <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-snug">{q.question}</h3>
+        <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B] leading-snug break-words">{q.question}</h3>
 
         {/* Trắc nghiệm */}
         {q.mode === 'choice' && (
@@ -327,6 +327,7 @@ export default function HalogenPracticePanel({
                 <button
                   key={i}
                   type="button"
+                  data-testid={`ch7-choice-${i}`}
                   onClick={() => {
                     setMcqChoice(i);
                     setFeedback(null);
@@ -403,20 +404,23 @@ export default function HalogenPracticePanel({
 
         {/* Trả lời ngắn */}
         {q.mode === 'short_answer' && (
-          <div className="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
-            <label className="text-xs sm:text-sm font-bold text-[#1B263B]">Nhập đáp số:</label>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={saInput}
-              onChange={(e) => {
-                setSaInput(e.target.value);
-                setFeedback(null);
-              }}
-              placeholder="Nhập số..."
-              className="w-36 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#C93C1B] bg-white text-base font-bold font-mono text-[#1B263B] outline-none"
-            />
-            {q.unit && <span className="text-sm font-bold text-slate-600">{q.unit}</span>}
+          <div className="flex flex-wrap items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4">
+            <label className="text-xs sm:text-sm font-bold text-[#1B263B] whitespace-nowrap">Nhập đáp số:</label>
+            <div className="flex items-center gap-2 min-w-0">
+              <input
+                type="text"
+                inputMode="decimal"
+                data-testid="ch7-sa-input"
+                value={saInput}
+                onChange={(e) => {
+                  setSaInput(e.target.value);
+                  setFeedback(null);
+                }}
+                placeholder="Nhập số..."
+                className="w-36 min-w-0 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#C93C1B] bg-white text-base font-bold text-[#1B263B] outline-none"
+              />
+              {q.unit && <span className="text-sm font-bold text-slate-600 whitespace-nowrap shrink-0">{q.unit}</span>}
+            </div>
           </div>
         )}
 
@@ -424,6 +428,7 @@ export default function HalogenPracticePanel({
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
           <button
             type="button"
+            data-testid="ch7-submit-btn"
             onClick={handleCheck}
             className="bg-[#C93C1B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
           >
@@ -431,6 +436,7 @@ export default function HalogenPracticePanel({
           </button>
           <button
             type="button"
+            data-testid="ch7-reset-btn"
             onClick={resetLocal}
             className="bg-white text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
           >
@@ -445,6 +451,7 @@ export default function HalogenPracticePanel({
           </button>
           <button
             type="button"
+            data-testid="ch7-hint-btn"
             onClick={() => setShowHint((v) => !v)}
             className="ml-auto bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
           >
@@ -454,6 +461,7 @@ export default function HalogenPracticePanel({
 
         {feedback && (
           <div
+            data-testid="ch7-feedback"
             className={`rounded-2xl p-3.5 border text-sm font-semibold flex items-start gap-2.5 ${
               feedback.incomplete
                 ? 'bg-amber-50 border-amber-300 text-amber-900'
@@ -472,14 +480,14 @@ export default function HalogenPracticePanel({
         )}
 
         {showHint && (
-          <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
+          <div data-testid="ch7-hint-box" className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
             <div className="font-bold text-indigo-700 mb-1">Gợi ý từng bước:</div>
             {renderHintSteps(q.stepByStepHint)}
           </div>
         )}
 
         {showAnswer && (
-          <div className="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div data-testid="ch7-answer-box" className="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
             <div className="font-black text-emerald-900">
               ĐÁP ÁN CHUẨN:{' '}
               <span className="text-[#1B263B]">

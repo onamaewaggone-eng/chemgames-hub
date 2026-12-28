@@ -146,6 +146,7 @@ const CHAPTER_FALLBACK_MAP = {
   k9_c7: 'sim_hc_combustion',
   k9_c8: 'sim_fermentation_ester_9',
   k9_c9: 'org_glucose',
+  k10_c0: 'mol_h2o',
   k10_c1: 'atom_bohr_c',
   k10_c2: 'atom_bohr_na',
   k10_c3: 'mol_h2o',

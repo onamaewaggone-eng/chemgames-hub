@@ -45,14 +45,25 @@ export function formatWorksheetQuestion(item) {
     answerText = `${balL} → ${balR}`;
     workLinesCount = item.isRedox ? 4 : 2;
   } else if (item.gameId === 'drill') {
-    choices = Array.isArray(item.options) ? item.options : [];
-    const ansIdx = Number.isInteger(item.ans) ? item.ans : 0;
-    answerText = choices[ansIdx] ? `${LETTERS[ansIdx]}. ${choices[ansIdx]}` : '';
-    workLinesCount = 1;
+    if (item.mode === 'true_false') {
+      const stmts = Array.isArray(item.statements) ? item.statements : [];
+      choices = stmts.map((st) => `${st.id}) ${st.text}`);
+      answerText = stmts.map((st) => `${st.id.toUpperCase()}: ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' · ');
+      workLinesCount = 2;
+    } else {
+      choices = Array.isArray(item.options) ? item.options : [];
+      const ansIdx = Number.isInteger(item.ans) ? item.ans : 0;
+      answerText = choices[ansIdx] ? `${LETTERS[ansIdx]}. ${choices[ansIdx]}` : '';
+      workLinesCount = 1;
+    }
   } else if (item.gameId === 'mole') {
     choices = Array.isArray(item.options) ? item.options : [];
     const idx = Number.isInteger(item.correctIndex) ? item.correctIndex : 0;
-    answerText = `${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}${choices[idx] ? ` (${choices[idx]})` : ''}`;
+    if (item.answer !== undefined && item.answer !== null) {
+      answerText = `${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}${choices[idx] ? ` (${choices[idx]})` : ''}`;
+    } else {
+      answerText = choices[idx] ? `${LETTERS[idx]}. ${choices[idx]}` : '';
+    }
     workLinesCount = 4;
   } else if (item.gameId === 'metal') {
     if (item.mode === 'order') {

@@ -6,6 +6,7 @@ import {
 import { Button, Menu } from './shared/UiKit';
 import { getChapterLabel, renderHintSteps } from '../utils/helpers';
 import { CURRICULUM_TREE, getChaptersByGrade } from '../data/curriculumKNTT';
+import { ALL_DATA } from '../data';
 import { encodeRoomCode, buildRoomJoinUrl } from '../utils/accessControl';
 import { downloadScoreCsv, formatCompletionDuration } from '../utils/csvExport';
 import { parseClassLeaderboardText } from '../utils/speedrunScore';
@@ -91,14 +92,14 @@ export function SearchableQuestionSelect({
   const currentEntry = entries[currentIndex] || entries[0];
 
   return (
-    <div ref={wrapRef} className={`relative ${className}`} data-testid="searchable-question-select">
+    <div ref={wrapRef} className={`relative max-w-full min-w-0 ${className}`} data-testid="searchable-question-select">
       <button
         type="button"
         data-testid="searchable-question-select-trigger"
         onClick={() => setOpen((v) => !v)}
         className="w-full sm:w-auto sm:min-w-[260px] lg:min-w-[380px] max-w-full bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
-        <span className="truncate">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
+        <span className="truncate min-w-0">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -204,6 +205,22 @@ export function RoomCodeGeneratorPanel({
     if (roomGrade === 'all') return [];
     return getChaptersByGrade(Number(roomGrade));
   }, [roomGrade]);
+
+  // Nếu giáo viên chọn sẵn 1 trò chơi cụ thể không có câu chương Mở đầu (k10_c0) thì không cho chọn riêng chương này
+  const isIntroBlockedForSelectedGame = useMemo(() => {
+    if (hideGameToggle || !roomOnlyThisGame || effectiveGameId === 'home' || roomGrade !== '10') {
+      return false;
+    }
+    return !ALL_DATA.some(
+      (it) => it.gameId === effectiveGameId && Number(it.grade) === 10 && it.chapterId === 'k10_c0',
+    );
+  }, [hideGameToggle, roomOnlyThisGame, effectiveGameId, roomGrade]);
+
+  useEffect(() => {
+    if (isIntroBlockedForSelectedGame && roomChapters.includes('k10_c0')) {
+      setRoomChapters((prev) => prev.filter((id) => id !== 'k10_c0'));
+    }
+  }, [isIntroBlockedForSelectedGame, roomChapters]);
 
   const roomCode = useMemo(() => (
     encodeRoomCode({
@@ -317,16 +334,23 @@ export function RoomCodeGeneratorPanel({
           </button>
           {gradeChapters.map((ch) => {
             const active = roomChapters.includes(ch.id);
+            const blocked = ch.id === 'k10_c0' && isIntroBlockedForSelectedGame;
             return (
               <button
                 key={ch.id}
                 type="button"
                 data-testid={`room-gen-chapter-${ch.id}`}
-                onClick={() => toggleRoomChapter(ch.id)}
-                className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
-                  active
-                    ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                disabled={blocked}
+                title={blocked ? 'Trò chơi này chưa có câu thuộc chương Mở đầu' : ch.label}
+                onClick={() => {
+                  if (!blocked) toggleRoomChapter(ch.id);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-semibold border ${
+                  blocked
+                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                    : active
+                      ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold cursor-pointer'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer'
                 }`}
               >
                 {ch.code}

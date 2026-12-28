@@ -801,7 +801,7 @@ export default function ThermoKineticsGame({
                       return (
                         <div
                           key={st.id}
-                          className={`rounded-xl border-2 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                          className={`rounded-xl border-2 p-3.5 space-y-2 ${
                             showRight
                               ? val === st.isTrue
                                 ? 'bg-[#ECFDF5] border-[#A7F3D0]'
@@ -809,36 +809,43 @@ export default function ThermoKineticsGame({
                               : 'bg-slate-50 border-slate-200'
                           }`}
                         >
-                          <div className="chem-option-text text-[#1B263B]">
-                            <span className="inline-block px-2 py-0.5 rounded bg-white border border-slate-200 font-bold mr-2 text-[14px]">
-                              {st.id})
-                            </span>
-                            <ChemText text={st.text} />
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div className="chem-option-text text-[#1B263B] break-words">
+                              <span className="inline-block px-2 py-0.5 rounded bg-white border border-slate-200 font-bold mr-2 text-[14px]">
+                                {st.id})
+                              </span>
+                              <ChemText text={st.text} />
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {[
+                                { bool: true, label: 'Đúng' },
+                                { bool: false, label: 'Sai' },
+                              ].map((opt) => (
+                                <button
+                                  key={String(opt.bool)}
+                                  type="button"
+                                  disabled={isFinalSubmitted}
+                                  onClick={() => {
+                                    setTfAnswers((p) => ({ ...p, [st.id]: opt.bool }));
+                                    setSubmitState(null);
+                                    playSound('click', soundEnabled);
+                                  }}
+                                  className={`min-h-[44px] px-4 py-2 rounded-xl text-[15px] font-semibold border-2 cursor-pointer transition ${
+                                    val === opt.bool
+                                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                                      : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {[
-                              { bool: true, label: 'Đúng' },
-                              { bool: false, label: 'Sai' },
-                            ].map((opt) => (
-                              <button
-                                key={String(opt.bool)}
-                                type="button"
-                                disabled={isFinalSubmitted}
-                                onClick={() => {
-                                  setTfAnswers((p) => ({ ...p, [st.id]: opt.bool }));
-                                  setSubmitState(null);
-                                  playSound('click', soundEnabled);
-                                }}
-                                className={`min-h-[44px] px-4 py-2 rounded-xl text-[15px] font-semibold border-2 cursor-pointer transition ${
-                                  val === opt.bool
-                                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                                    : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
+                          {showRight && st.explain && (
+                            <div className="text-[14px] text-[#475569] pt-1 border-t border-slate-200/70">
+                              <ChemText text={st.explain} />
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -858,10 +865,10 @@ export default function ThermoKineticsGame({
                         onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
                         onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
                         placeholder={item.placeholder || 'Nhập kết quả số...'}
-                        className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
+                        className="flex-1 min-w-0 px-3.5 py-3 outline-none font-semibold text-base text-[#1B263B]"
                       />
                       {item.unit && (
-                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B]">
+                        <span className="px-3 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B] whitespace-nowrap shrink-0">
                           <ChemText text={item.unit} />
                         </span>
                       )}

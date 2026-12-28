@@ -166,14 +166,14 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
     expect(oxoTrap.equation).toContain('HClO₄ > HBrO₄ > HIO₄');
   });
 
-  it('Ngân hàng Bài tập Ch. 7 (halogenPracticeData.js): đủ 51 câu duy nhất (27 TN + 10 Đ/S + 14 TLN), 0 LaTeX, đủ gợi ý & giải thích', () => {
-    expect(DATA_HALOGEN_PRACTICE).toHaveLength(51);
+  it('Ngân hàng Bài tập Ch. 7 (halogenPracticeData.js): đủ 53 câu duy nhất (28 TN + 10 Đ/S + 15 TLN), 0 LaTeX, đủ gợi ý & giải thích', () => {
+    expect(DATA_HALOGEN_PRACTICE).toHaveLength(53);
 
     const ids = DATA_HALOGEN_PRACTICE.map((q) => q.id);
-    expect(new Set(ids).size).toBe(51);
+    expect(new Set(ids).size).toBe(53);
 
     const prompts = DATA_HALOGEN_PRACTICE.map((q) => q.question.trim().toLowerCase());
-    expect(new Set(prompts).size).toBe(51);
+    expect(new Set(prompts).size).toBe(53);
 
     const lab10Prompts = new Set(
       ALL_DATA.filter((it) => it.gameId === 'lab' && it.grade === 10).map((it) => (it.prompt || '').trim().toLowerCase()),
@@ -192,9 +192,9 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
       }
     }
 
-    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'choice')).toHaveLength(27);
+    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'choice')).toHaveLength(28);
     expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'true_false')).toHaveLength(10);
-    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'short_answer')).toHaveLength(14);
+    expect(DATA_HALOGEN_PRACTICE.filter((q) => q.mode === 'short_answer')).toHaveLength(15);
 
     const byId = Object.fromEntries(DATA_HALOGEN_PRACTICE.map((q) => [q.id, q]));
     expect(byId.hal_ch7_44.answer).toBe(67.4);
@@ -271,15 +271,15 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
     fireEvent.click(getByTestId('ch7-trap-1-opt-1'));
     expect(getByTestId('ch7-traps-panel').textContent).toContain('Vượt qua: 1/4 bẫy');
 
-    // Chặng 4: Bài tập Ch. 7 (50 câu hiển thị sau khi ẩn hal_ch7_27)
+    // Chặng 4: Bài tập Ch. 7 (52 câu hiển thị sau khi ẩn hal_ch7_27 và thêm hal_ch7_52, hal_ch7_53)
     fireEvent.click(getByTestId('lab-tab-halogen-practice'));
     expect(getByTestId('ch7-halogen-practice-panel')).toBeTruthy();
     expect(container.textContent).toContain('Thời gian');
     expect(notifyTheory).toHaveBeenLastCalledWith(false);
-    expect(getByTestId('ch7-mode-all').textContent).toContain('(50)');
-    expect(getByTestId('ch7-mode-choice').textContent).toContain('(26)');
+    expect(getByTestId('ch7-mode-all').textContent).toContain('(52)');
+    expect(getByTestId('ch7-mode-choice').textContent).toContain('(27)');
     expect(getByTestId('ch7-mode-true_false').textContent).toContain('(10)');
-    expect(getByTestId('ch7-mode-short_answer').textContent).toContain('(14)');
+    expect(getByTestId('ch7-mode-short_answer').textContent).toContain('(15)');
     expect(getByTestId('ch7-diff-filter-bar').textContent).not.toContain('(0)');
     } finally {
       FEATURES.legacyGameTimers = prevLegacyTimers;

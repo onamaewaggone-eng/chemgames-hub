@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, Check, RotateCcw } from '../Icons';
+import { ArrowRight, Check, RotateCcw, Lightbulb } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
-import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, renderHintSteps } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import ChemText from '../shared/ChemText';
-import { Button, OptionButton, FeedbackBanner } from '../shared/UiKit';
+import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES, formatPointsSuffix } from '../../config/features';
 
 /**
@@ -62,7 +62,9 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
 
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
+  const [tfAnswers, setTfAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [incompleteNotice, setIncompleteNotice] = useState(null);
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
@@ -72,15 +74,18 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   useEffect(() => {
     setIdx(0);
     setPicked(null);
+    setTfAnswers({});
     setSubmitted(false);
+    setShowHint(false);
     setIncompleteNotice(null);
   }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const isTrueFalse = item?.mode === 'true_false';
   const shuffledOptions = useMemo(
-    () => (item ? getShuffledOptionsBySeed(item.options, item.id, item.ans ?? 0) : []),
-    [item],
+    () => (item && !isTrueFalse ? getShuffledOptionsBySeed(item.options, item.id, item.ans ?? 0) : []),
+    [item, isTrueFalse],
   );
   const correctDisplayIdx = shuffledOptions.findIndex((opt) => opt.isCorrect);
 
@@ -90,7 +95,9 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(nextIdx);
     setPicked(null);
+    setTfAnswers({});
     setSubmitted(false);
+    setShowHint(false);
     setIncompleteNotice(null);
   };
 
@@ -103,6 +110,33 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
 
   const handleSubmit = () => {
     if (!item || submitted) return;
+    if (isTrueFalse) {
+      const statements = item.statements || [];
+      const missing = statements.filter((st) => typeof tfAnswers[st.id] !== 'boolean');
+      if (missing.length > 0) {
+        playSound('wrong', soundEnabled);
+        setIncompleteNotice(`Hãy chọn Đúng hoặc Sai cho đủ cả ${statements.length} ý (còn thiếu ${missing.length} ý).`);
+        return;
+      }
+      setIncompleteNotice(null);
+      setSubmitted(true);
+      const allRight = statements.every((st) => tfAnswers[st.id] === st.isTrue);
+      if (allRight) {
+        playSound('correct', soundEnabled);
+        if (!scoredIds.has(item.id)) {
+          setScoredIds(prev => new Set(prev).add(item.id));
+          if (FEATURES.scoring) {
+            setLocalScore(s => s + 15);
+          }
+          onScore(15, true, { id: item.id, topic: item.topic || item.title, title: item.title });
+        }
+      } else {
+        playSound('wrong', soundEnabled);
+        onScore(0, false, { id: item.id, topic: item.topic || item.title, title: item.title, misconception: item.misconception || '' });
+      }
+      return;
+    }
+
     if (picked === null) {
       playSound('wrong', soundEnabled);
       setIncompleteNotice('Vui lòng chọn một phương án trả lời trước khi bấm Nộp bài.');
@@ -168,34 +202,102 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         </div>
         )}
 
-        <h3 className="chem-question-text"><ChemText text={item.q} /></h3>
+        <h3 className="chem-question-text break-words"><ChemText text={item.q || item.question} /></h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {shuffledOptions.map((opt, i) => {
-            const letter = ['A', 'B', 'C', 'D'][i];
-            const isPicked = picked === i;
-            const isRight = opt.isCorrect;
-            const optState = submitted
-              ? isRight
-                ? 'correct'
-                : isPicked
-                ? 'wrong'
-                : 'muted'
-              : 'default';
-            return (
-              <OptionButton
-                key={i}
-                testId={`drill-choice-${i}`}
-                letter={letter}
-                label={opt.text}
-                selected={isPicked}
-                state={optState}
-                disabled={submitted}
-                onClick={() => handlePick(i)}
-              />
-            );
-          })}
-        </div>
+        {isTrueFalse ? (
+          <div className="space-y-2.5" data-testid="drill-tf-area">
+            {(item.statements || []).map((st) => {
+              const val = tfAnswers[st.id];
+              const isStmtRight = submitted && val === st.isTrue;
+              return (
+                <div
+                  key={st.id}
+                  data-testid={`drill-tf-row-${st.id}`}
+                  className={`rounded-xl border-2 p-3.5 space-y-2 ${
+                    submitted
+                      ? isStmtRight
+                        ? 'bg-[#ECFDF5] border-[#A7F3D0]'
+                        : 'bg-[#FEF2F2] border-[#FECACA]'
+                      : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="chem-option-text text-[#1B263B] break-words">
+                      <span className="inline-block px-2 py-0.5 rounded bg-white border border-slate-200 font-bold mr-2 text-[14px]">
+                        {st.id})
+                      </span>
+                      <ChemText text={st.text} />
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {[
+                        { bool: true, label: 'Đúng' },
+                        { bool: false, label: 'Sai' },
+                      ].map((opt) => (
+                        <button
+                          key={String(opt.bool)}
+                          type="button"
+                          data-testid={`drill-tf-${st.id}-${opt.bool ? 'true' : 'false'}`}
+                          disabled={submitted}
+                          onClick={() => {
+                            setTfAnswers((p) => ({ ...p, [st.id]: opt.bool }));
+                            setIncompleteNotice(null);
+                            playSound('click', soundEnabled);
+                          }}
+                          className={`min-h-[44px] px-4 py-2 rounded-xl text-[15px] font-semibold border-2 cursor-pointer transition ${
+                            val === opt.bool
+                              ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                              : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
+                          } ${submitted ? 'cursor-default' : ''}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {submitted && (
+                    <div className={`text-[14px] font-medium pt-1 border-t ${isStmtRight ? 'border-emerald-200 text-[#047857]' : 'border-red-200 text-[#B91C1C]'}`}>
+                      <span className="font-bold mr-1">
+                        {isStmtRight ? '✓ Đúng' : `✗ Sai (Đáp án: ${st.isTrue ? 'Đúng' : 'Sai'})`}
+                      </span>
+                      {st.explain && (
+                        <span className="text-[#1B263B]">
+                          — <ChemText text={st.explain} />
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {shuffledOptions.map((opt, i) => {
+              const letter = ['A', 'B', 'C', 'D'][i];
+              const isPicked = picked === i;
+              const isRight = opt.isCorrect;
+              const optState = submitted
+                ? isRight
+                  ? 'correct'
+                  : isPicked
+                  ? 'wrong'
+                  : 'muted'
+                : 'default';
+              return (
+                <OptionButton
+                  key={i}
+                  testId={`drill-choice-${i}`}
+                  letter={letter}
+                  label={opt.text}
+                  selected={isPicked}
+                  state={optState}
+                  disabled={submitted}
+                  onClick={() => handlePick(i)}
+                />
+              );
+            })}
+          </div>
+        )}
 
         <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2">
           {!submitted && (
@@ -205,7 +307,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
               data-testid="drill-submit-btn"
               onClick={handleSubmit}
               leftIcon={<Check className="w-4 h-4" />}
-              className={isStudentView ? 'flex-1 sm:flex-none' : ''}
+              className={`whitespace-nowrap ${isStudentView ? 'flex-1 sm:flex-none' : ''}`}
             >
               Nộp bài
             </Button>
@@ -216,7 +318,9 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             data-testid="drill-reset-btn"
             onClick={() => {
               setPicked(null);
+              setTfAnswers({});
               setSubmitted(false);
+              setShowHint(false);
               setIncompleteNotice(null);
               playSound('click', soundEnabled);
             }}
@@ -224,13 +328,67 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           >
             Làm lại
           </Button>
+          {item.stepByStepHint?.length > 0 && (
+            <Button
+              variant="amber"
+              size="md"
+              data-testid="drill-hint-btn"
+              onClick={() => {
+                setShowHint((h) => !h);
+                playSound('click', soundEnabled);
+              }}
+              leftIcon={<Lightbulb className="w-4 h-4" />}
+            >
+              {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+            </Button>
+          )}
         </StudentStickyActionBar>
+
+        {showHint && item.stepByStepHint?.length > 0 && (
+          <HintBox title="Gợi ý suy luận" testId="drill-hint-box">
+            {renderHintSteps(item.stepByStepHint)}
+          </HintBox>
+        )}
 
         {incompleteNotice && !submitted && (
           <FeedbackBanner tone="hint" testId="drill-feedback" title={incompleteNotice} />
         )}
 
-        {submitted && picked !== null && (() => {
+        {submitted && isTrueFalse && (() => {
+          const statements = item.statements || [];
+          const rightCount = statements.filter((st) => tfAnswers[st.id] === st.isTrue).length;
+          const allRight = rightCount === statements.length;
+          return (
+            <div className="space-y-3">
+              <FeedbackBanner
+                tone={allRight ? 'ok' : 'bad'}
+                testId="drill-feedback"
+                title={
+                  allRight
+                    ? `✓ Đúng — Chính xác cả ${statements.length}/${statements.length} ý!${formatPointsSuffix(15)}`
+                    : `✗ Sai — Bạn làm đúng ${rightCount}/${statements.length} ý. Xem giải thích từng ý ở trên.`
+                }
+              >
+                <div className="text-[#1B263B]">
+                  <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+                </div>
+              </FeedbackBanner>
+              <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                  className={isStudentView ? 'w-full sm:w-auto' : ''}
+                >
+                  Câu tiếp
+                </Button>
+              </StudentStickyActionBar>
+            </div>
+          );
+        })()}
+
+        {submitted && !isTrueFalse && picked !== null && (() => {
           const pickedOpt = shuffledOptions[picked];
           const isPickedCorrect = Boolean(pickedOpt?.isCorrect);
           const pickedMisconception = !isPickedCorrect ? detectDrillMisconception(item, pickedOpt?.origIdx) : null;

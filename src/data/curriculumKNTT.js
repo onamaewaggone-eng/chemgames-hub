@@ -88,6 +88,13 @@ export const CURRICULUM_TREE = {
     label: 'Hóa 10',
     chapters: [
       {
+        id: 'k10_c0',
+        code: 'Mở đầu',
+        label: 'Mở đầu',
+        title: 'Nhập môn Hóa học',
+        lessons: [],
+      },
+      {
         id: 'k10_c1',
         code: 'Chương 1',
         label: 'Ch. 1: Cấu tạo nguyên tử',
