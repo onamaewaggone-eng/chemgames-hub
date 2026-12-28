@@ -50,7 +50,28 @@ function computePistonX(mode, pressure) {
   return CHAMBER_LEFT + computeChamberWidthPx(mode, pressure);
 }
 
-function createParticles(mode, conc, pistonX) {
+/**
+ * Dời hoành độ mọi hạt theo đúng tỉ lệ bề rộng khoang mới / bề rộng khoang cũ
+ * (cả khi nén lẫn khi giãn hoặc khi đổi bề ngang), bảo toàn số hạt và vị trí tương đối (< 1 px khi ×1 → ×3 → ×1).
+ */
+export function rescaleParticlesForChamberWidth(particles, oldWidthPx, newWidthPx, chamberLeft = CHAMBER_LEFT) {
+  if (!Array.isArray(particles) || particles.length === 0) return particles;
+  const safeOld = Math.max(1, Number(oldWidthPx) || CHAMBER_BASE_W);
+  const safeNew = Math.max(1, Number(newWidthPx) || CHAMBER_BASE_W);
+  if (safeOld === safeNew) return particles;
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    const r = p.r || 6;
+    const minX = chamberLeft + r + 2;
+    const oldSpan = Math.max(1, safeOld - (r + 2) * 2);
+    const newSpan = Math.max(1, safeNew - (r + 2) * 2);
+    const ratio = Math.max(0, Math.min(1, (p.x - minX) / oldSpan));
+    p.x = minX + ratio * newSpan;
+  }
+  return particles;
+}
+
+export function createParticles(mode, conc, pistonX) {
   const countA = Math.round(10 * conc); // Thanh nồng độ A chỉ đổi số hạt A (10..30)
   const countB = mode === 'gas_gas' ? 10 : 0; // Trong Rắn + dung dịch, các hạt động là HCl(aq) va chạm bề mặt Zn(s)
   const particles = [];
@@ -135,32 +156,32 @@ const FACTOR_EXPLANATIONS = {
  * - Hai đường có và không có xúc tác cùng mức Chất đầu, cùng mức Sản phẩm, cùng ΔrH; chỉ đỉnh khác nhau.
  */
 function ActivationBarrierSvg({ hasCatalyst, metrics }) {
-  const peakYNoCat = 48;
-  const peakYCat = 104;
-  const reactantY = 152;
-  const productY = 204;
+  const peakYNoCat = 46;
+  const peakYCat = 100;
+  const reactantY = 148;
+  const productY = 196;
 
   return (
     <svg
-      viewBox="0 0 360 250"
+      viewBox="0 0 360 256"
       className="w-full h-auto bg-white rounded-2xl border border-slate-200"
       role="img"
       aria-label="Giản đồ hàng rào năng lượng hoạt hóa đồng bộ với chất xúc tác"
       data-testid="kinetics-ea-svg"
     >
-      <rect x="4" y="4" width="352" height="242" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
+      <rect x="4" y="4" width="352" height="248" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
       <text x="180" y="25" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
         Hàng rào Năng lượng Hoạt hóa (E<tspan dy="2.5" fontSize="10">a</tspan><tspan dy="-2.5">)</tspan>
       </text>
 
       {/* Trục */}
-      <line x1="34" y1="224" x2="34" y2="34" stroke="#475569" strokeWidth="1.6" />
+      <line x1="34" y1="228" x2="34" y2="34" stroke="#475569" strokeWidth="1.6" />
       <polygon points="34,27 29,36 39,36" fill="#475569" />
       <text x="27" y="42" textAnchor="end" fontSize="13" fontWeight="800" fill="#475569">
         E
       </text>
-      <line x1="34" y1="224" x2="346" y2="224" stroke="#475569" strokeWidth="1.6" />
-      <text x="344" y="240" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
+      <line x1="34" y1="228" x2="346" y2="228" stroke="#475569" strokeWidth="1.6" />
+      <text x="344" y="245" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
         Tiến trình PƯ
       </text>
 
@@ -172,7 +193,7 @@ function ActivationBarrierSvg({ hasCatalyst, metrics }) {
       </text>
 
       <line x1="246" y1={productY} x2="338" y2={productY} stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
-      <text x="292" y={productY + 17} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
+      <text x="292" y={productY + 18} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
         Sản phẩm
       </text>
 
@@ -239,8 +260,8 @@ function ActivationBarrierSvg({ hasCatalyst, metrics }) {
       {/* ΔrH° KHÔNG ĐỔI */}
       <line x1="238" y1={reactantY} x2="238" y2={productY - 6} stroke="#1D4ED8" strokeWidth="2.2" />
       <polygon points={`238,${productY} 233,${productY - 8} 243,${productY - 8}`} fill="#1D4ED8" />
-      <rect x="246" y="162" width="106" height="28" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
-      <text x="299" y="180" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1D4ED8">
+      <rect x="246" y="156" width="106" height="28" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
+      <text x="299" y="174" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1D4ED8">
         Δ<tspan dy="2" fontSize="9.5">r</tspan><tspan dy="-2">H không đổi</tspan>
       </text>
     </svg>
@@ -263,7 +284,12 @@ export default function KineticsCollisionLabPanel({
   const [tempC, setTempC] = useState(KINETICS_SIM_DEFAULTS.t0C); // T0 = 20 °C
   const [surfaceMode, setSurfaceMode] = useState('block'); // 'block' | 'powder'
   const [hasCatalyst, setHasCatalyst] = useState(false);
-  const [isRunning, setIsRunning] = useState(true);
+  const [isRunning, setIsRunning] = useState(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    return true;
+  });
   const [lastFactor, setLastFactor] = useState('conc');
 
   // Trạng thái so sánh Trước / Sau (2.2, không tính điểm)
@@ -295,12 +321,14 @@ export default function KineticsCollisionLabPanel({
   const drawFrameRef = useRef(null);
   const simParamsRef = useRef({ ...metrics, simMode, isRunning });
   const particlesRef = useRef([]);
+  const prevChamberWidthRef = useRef(computeChamberWidthPx('gas_gas', 1));
   const flashesRef = useRef([]);
   const productsRef = useRef([]);
 
   useEffect(() => {
     simParamsRef.current = { ...metrics, simMode, isRunning };
-    const pistonX = computePistonX(simMode, metrics.pressure);
+    const nextChamberW = computeChamberWidthPx(simMode, metrics.pressure);
+    const pistonX = CHAMBER_LEFT + nextChamberW;
     const targetA = Math.round(10 * metrics.conc);
     const targetB = simMode === 'gas_gas' ? 10 : 0;
     const curA = particlesRef.current.filter((p) => p.type === 'A').length;
@@ -308,20 +336,11 @@ export default function KineticsCollisionLabPanel({
     if (curA !== targetA || curB !== targetB) {
       particlesRef.current = createParticles(simMode, metrics.conc, pistonX);
       productsRef.current = [];
-    } else {
-      // Nén áp suất: giữ NGUYÊN số hạt, dồn đều mọi hạt vào bên trong khoang 1/P
-      const minX = CHAMBER_LEFT + 10;
-      const maxX = Math.max(minX + 8, pistonX - 10);
-      particlesRef.current.forEach((p, idx) => {
-        if (p.x > maxX - p.r) {
-          const span = Math.max(10, maxX - minX - p.r * 2);
-          p.x = minX + p.r + (((idx * 37) % 100) / 100) * span;
-        }
-        if (p.x < minX + p.r) {
-          p.x = minX + p.r + 2;
-        }
-      });
+    } else if (prevChamberWidthRef.current !== nextChamberW) {
+      // Nén hoặc giãn thể tích: giữ NGUYÊN số hạt, dời hoành độ mọi hạt đúng tỉ lệ bề rộng mới / cũ
+      rescaleParticlesForChamberWidth(particlesRef.current, prevChamberWidthRef.current, nextChamberW, CHAMBER_LEFT);
     }
+    prevChamberWidthRef.current = nextChamberW;
     // Luôn vẽ lại ngay cả khi đang Tạm dừng hoặc máy bật prefers-reduced-motion
     drawFrameRef.current?.();
   }, [metrics, simMode, isRunning]);
@@ -333,13 +352,10 @@ export default function KineticsCollisionLabPanel({
     const ctx = !isJsdom && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
     if (!ctx) return undefined;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     if (particlesRef.current.length === 0) {
-      particlesRef.current = createParticles(simParamsRef.current.simMode, simParamsRef.current.conc, computePistonX(simParamsRef.current.simMode, simParamsRef.current.pressure));
+      const initW = computeChamberWidthPx(simParamsRef.current.simMode, simParamsRef.current.pressure);
+      particlesRef.current = createParticles(simParamsRef.current.simMode, simParamsRef.current.conc, CHAMBER_LEFT + initW);
+      prevChamberWidthRef.current = initW;
     }
 
     let rafId = 0;
@@ -422,7 +438,7 @@ export default function KineticsCollisionLabPanel({
       const particles = particlesRef.current;
       const speedScale = params.speedMultiplier;
 
-      if (params.isRunning && !prefersReducedMotion) {
+      if (params.isRunning) {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           if (p.cooldown > 0) p.cooldown -= 1;
@@ -564,32 +580,30 @@ export default function KineticsCollisionLabPanel({
         if (fl.life <= 0) flashes.splice(i, 1);
       }
 
-      if (!prefersReducedMotion) {
+      if (params.isRunning) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
 
     const renderStaticSnapshot = () => {
-      const prevRunning = simParamsRef.current.isRunning;
-      simParamsRef.current = { ...simParamsRef.current, isRunning: false };
-      if (prefersReducedMotion) {
-        drawFrame();
-      } else {
-        // Khi animation loop đang chạy hoặc tạm dừng, vẽ ngay khung hình hiện tại mà không nhân đôi rAF
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        simParamsRef.current = { ...simParamsRef.current, isRunning: prevRunning };
-        drawFrame();
-        return;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
-      simParamsRef.current = { ...simParamsRef.current, isRunning: prevRunning };
+      drawFrame();
     };
 
     drawFrameRef.current = renderStaticSnapshot;
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            renderStaticSnapshot();
+          })
+        : null;
+    ro?.observe(canvas);
     drawFrame();
     return () => {
+      ro?.disconnect();
       drawFrameRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
     };
@@ -710,14 +724,20 @@ export default function KineticsCollisionLabPanel({
   };
 
   const resetCollisionDefaults = () => {
+    const baseW = computeChamberWidthPx(simMode, 1);
+    particlesRef.current = createParticles(simMode, 1, CHAMBER_LEFT + baseW);
+    prevChamberWidthRef.current = baseW;
+    productsRef.current = [];
+    flashesRef.current = [];
     setConc(1);
     setPressure(1);
     setTempC(KINETICS_SIM_DEFAULTS.t0C);
     setSurfaceMode('block');
     setHasCatalyst(false);
-    setLastFactor('conc');
+    setLastFactor(simMode === 'gas_gas' ? 'conc' : 'surface');
     setCompareResult(null);
     setPrediction('');
+    drawFrameRef.current?.();
     playSound('click', soundEnabled);
   };
 
@@ -782,7 +802,7 @@ export default function KineticsCollisionLabPanel({
               className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#1B263B] text-white text-[13px] font-bold cursor-pointer flex items-center gap-1.5"
             >
               {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isRunning ? 'Tạm dừng' : 'Chạy tiếp'}</span>
+              <span>{isRunning ? 'Tạm dừng' : 'Chạy'}</span>
             </button>
             <button
               type="button"
@@ -848,14 +868,22 @@ export default function KineticsCollisionLabPanel({
                     }
                   />
                 </span>
-                {simMode === 'gas_gas' && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {simMode === 'gas_gas' && (
+                    <span
+                      data-testid="kinetics-volume-badge"
+                      className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-white text-[13px] font-bold shrink-0 tabular-nums"
+                    >
+                      {pressure === 1 ? 'V = V₀' : `V = V₀/${formatChemNumber(pressure, 1)}`}
+                    </span>
+                  )}
                   <span
-                    data-testid="kinetics-volume-badge"
-                    className="px-2 py-0.5 rounded-lg bg-[#1B263B] text-white text-[13px] font-bold shrink-0 tabular-nums"
+                    data-testid="kinetics-sticky-rate-badge"
+                    className="px-2 py-0.5 rounded-lg bg-[#FFF7ED] text-[#C93C1B] border border-orange-200 text-[13px] font-bold shrink-0 tabular-nums"
                   >
-                    {pressure === 1 ? 'V = V₀' : `V = V₀/${formatChemNumber(pressure, 1)}`}
+                    Tốc độ: {rateFactor < 10 ? rateFactor.toFixed(1).replace('.', ',') : formatChemNumber(rateFactor, 0)}×
                   </span>
-                )}
+                </div>
               </div>
               <canvas
                 ref={canvasRef}

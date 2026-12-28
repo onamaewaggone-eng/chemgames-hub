@@ -778,7 +778,7 @@ export default function HybridizationGame({
             },
             {
               id: 'basic_eb',
-              label: '⚡ Click tính E_b',
+              label: <>⚡ Click tính E<sub>b</sub></>,
               badge: 'Cơ bản',
               testId: 'hyb-tab-basic-eb',
               className: 'px-2.5 py-1',
@@ -821,7 +821,7 @@ export default function HybridizationGame({
             : sectionTab === 'basic_sigmapi'
             ? '👆 Click đếm σ, π & cặp e (Cơ bản)'
             : sectionTab === 'basic_eb'
-            ? '⚡ Click tính năng lượng E_b (Cơ bản)'
+            ? <>⚡ Click tính năng lượng E<sub>b</sub> (Cơ bản)</>
             : sectionTab === 'sandbox'
             ? sbAnalysis.valid
               ? `VSEPR: ${sbAnalysis.formula} (${sbAnalysis.notation})`
@@ -836,7 +836,7 @@ export default function HybridizationGame({
             : sectionTab === 'basic_sigmapi'
             ? '8 phân tử sát đề thi HK1 (không lai hóa)'
             : sectionTab === 'basic_eb'
-            ? 'Click từng liên kết cộng E_b & Ngoại lệ Halogen'
+            ? <>Click từng liên kết cộng E<sub>b</sub> &amp; Ngoại lệ Halogen</>
             : sectionTab === 'sandbox'
             ? 'Dự đoán lai hóa, hình học & góc liên kết'
             : item?.formula || ''

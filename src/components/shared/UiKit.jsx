@@ -198,9 +198,38 @@ export function Menu({
 
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const [mobilePanelStyle, setMobilePanelStyle] = useState(null);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) {
+      setMobilePanelStyle(null);
+      return undefined;
+    }
+    const updatePosition = () => {
+      if (typeof window === 'undefined' || !triggerRef.current) return;
+      const vw = window.innerWidth || 1024;
+      const vh = window.innerHeight || 768;
+      if (vw < 640) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        const top = Math.max(12, Math.min(Math.round(rect.bottom + 6), vh - 140));
+        const maxHeight = Math.max(160, vh - top - 12);
+        setMobilePanelStyle({
+          position: 'fixed',
+          left: '12px',
+          right: '12px',
+          top: `${top}px`,
+          width: 'auto',
+          minWidth: 0,
+          maxWidth: 'calc(100vw - 24px)',
+          maxHeight: `${maxHeight}px`,
+          overflowY: 'auto',
+          zIndex: 60,
+        });
+      } else {
+        setMobilePanelStyle(null);
+      }
+    };
+    updatePosition();
     const onPointerDown = (e) => {
       if (rootRef.current && !rootRef.current.contains(e.target)) {
         setOpen(false);
@@ -213,9 +242,13 @@ export function Menu({
         triggerRef.current?.focus();
       }
     };
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
@@ -246,9 +279,12 @@ export function Menu({
         role="menu"
         data-testid={menuTestId}
         hidden={!open}
+        style={open && mobilePanelStyle ? mobilePanelStyle : undefined}
         className={
           open
-            ? `absolute ${alignCls} top-full mt-1.5 z-50 min-w-60 rounded-2xl bg-white border border-slate-200 shadow-lg p-2 space-y-1 ${panelClassName}`
+            ? mobilePanelStyle
+              ? `rounded-2xl bg-white border border-slate-200 shadow-lg p-2.5 space-y-1 ${panelClassName.replace(/\bw-\S+|\bmin-w-\S+/g, '')}`
+              : `absolute ${alignCls} top-full mt-1.5 z-50 min-w-60 max-h-[80vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-lg p-2 space-y-1 ${panelClassName}`
             : 'hidden'
         }
       >

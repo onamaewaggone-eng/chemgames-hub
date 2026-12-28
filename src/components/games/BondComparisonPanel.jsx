@@ -124,7 +124,7 @@ export default function BondComparisonPanel({
   const getMetricLabel = (metric) => {
     if (metric === 't°nc') return 'Nhiệt độ nóng chảy (t°nc)';
     if (metric === 't°s') return 'Nhiệt độ sôi (t°s)';
-    if (metric === 'E_b') return 'Năng lượng liên kết CHT (E_b)';
+    if (metric === 'E_b') return <>Năng lượng liên kết CHT (E<sub>b</sub>)</>;
     if (metric === 'Phân cực') return 'Phân tử phân cực vs Không cực';
     if (metric === 'Độ tan') return 'Độ tan & Phân cực';
     if (metric === 'Octet / Δχ') return 'Ngoại lệ Octet & Thang Δχ';
@@ -1325,9 +1325,9 @@ export default function BondComparisonPanel({
                 </p>
               </div>
               <div className="bg-purple-50/80 border border-purple-200 rounded-xl p-3 text-xs space-y-1">
-                <div className="font-black text-purple-900">Bẫy 4: Đảo thứ tự ở t°nc của dãy HX &amp; nhầm E_b với t°s</div>
+                <div className="font-black text-purple-900">Bẫy 4: Đảo thứ tự ở t°nc của dãy HX &amp; nhầm E<sub>b</sub> với t°s</div>
                 <p className="text-slate-700 leading-relaxed">
-                  <b>t°s:</b> HCl &lt; HBr &lt; HI &lt; <b>HF (+19,5 °C)</b>. Nhưng <b>t°nc:</b> HCl (−114,8) &lt; HBr (−88,5) &lt; HF (−83,1) &lt; <b>HI (−50,8 °C)</b>! Còn độ bền liên kết <b>E_b</b> tăng ngược lại: HI &lt; HBr &lt; HCl &lt; HF.
+                  <b>t°s:</b> HCl &lt; HBr &lt; HI &lt; <b>HF (+19,5 °C)</b>. Nhưng <b>t°nc:</b> HCl (−114,8) &lt; HBr (−88,5) &lt; HF (−83,1) &lt; <b>HI (−50,8 °C)</b>! Còn độ bền liên kết <b>E<sub>b</sub></b> tăng ngược lại: HI &lt; HBr &lt; HCl &lt; HF.
                 </p>
               </div>
               <div className="md:col-span-2 bg-rose-50/80 border border-rose-200 rounded-xl p-3 text-xs space-y-1" data-testid="boiling-hbond-exceptions-note">

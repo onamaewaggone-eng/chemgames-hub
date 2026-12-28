@@ -389,7 +389,13 @@ function MicroHXComparisonSvg({ inWater }) {
       >
         <rect x="4" y="4" width="332" height="476" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
         <text x="170" y="25" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#1B263B">
-          {inWater ? 'Trong nước (H₂O): tách H⁺ + X⁻' : 'Bán kính X tăng → d tăng → E_b giảm'}
+          {inWater ? (
+            'Trong nước (H₂O): tách H⁺ + X⁻'
+          ) : (
+            <>
+              Bán kính X tăng → d tăng → E<tspan dy="2.5" fontSize="9.5">b</tspan><tspan dy="-2.5"> giảm</tspan>
+            </>
+          )}
         </text>
 
         {HX_BOND_ACID_SERIES.map((mol, idx) => {
@@ -1031,7 +1037,7 @@ export default function HalogenInteractiveLabPanel({
 
                 <div className="rounded-xl bg-[#1B263B] text-white p-3 space-y-1">
                   <div className="text-[13px] font-bold uppercase text-amber-300">Phương trình hóa học</div>
-                  <div className="font-mono text-[14px] font-bold leading-relaxed">{st1Sim.equation}</div>
+                  <div className="text-[14px] font-bold leading-relaxed">{st1Sim.equation}</div>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-[#1B263B] leading-relaxed">

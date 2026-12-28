@@ -127,14 +127,14 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
         <line x1="68" y1={layout.yReactant} x2="178" y2={layout.yReactant} stroke="#1B263B" strokeWidth="4" strokeLinecap="round" />
         <line x1="178" y1={layout.yReactant} x2="212" y2={layout.yReactant} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
         <text x="70" y={reactLabelY} fontSize="13" fontWeight="800" fill="#1B263B">
-          Đầu: {formatChemNumber(sumBefore, 1)} kJ
+          Đầu: {sumBefore > 0 ? '+' : ''}{formatChemNumber(sumBefore, 1)} kJ
         </text>
 
         {/* Vạch Sản phẩm */}
         <line x1="212" y1={layout.yProduct} x2="342" y2={layout.yProduct} stroke={isExo ? '#047857' : '#1D4ED8'} strokeWidth="4" strokeLinecap="round" />
         <line x1="178" y1={layout.yProduct} x2="212" y2={layout.yProduct} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
         <text x="342" y={prodLabelY} textAnchor="end" fontSize="13" fontWeight="800" fill={isExo ? '#047857' : '#1D4ED8'}>
-          Sau: {formatChemNumber(sumAfter, 1)} kJ
+          Sau: {sumAfter > 0 ? '+' : ''}{formatChemNumber(sumAfter, 1)} kJ
         </text>
 
         {/* Mũi tên ΔrH tỉ lệ thật — đỉnh chạm đúng mức sản phẩm */}
@@ -281,7 +281,7 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
         {reaction.reactantsFormula}
       </text>
       <text x="172" y={rValY} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#475569">
-        Chất đầu · {formatChemNumber(sumBefore, 1)} kJ
+        Chất đầu · {sumBefore > 0 ? '+' : ''}{formatChemNumber(sumBefore, 1)} kJ
       </text>
 
       {/* Vạch Sản phẩm (Phải) */}
@@ -312,7 +312,7 @@ function StaircaseEnthalpySvg({ reaction, dfhCalc }) {
         fontWeight="700"
         fill="#475569"
       >
-        Sản phẩm · {formatChemNumber(sumAfter, 1)} kJ
+        Sản phẩm · {sumAfter > 0 ? '+' : ''}{formatChemNumber(sumAfter, 1)} kJ
       </text>
 
       {/* Mũi tên thẳng đứng dài ĐÚNG TỈ LỆ |ΔrH°|, đỉnh chạm đúng mức sản phẩm */}

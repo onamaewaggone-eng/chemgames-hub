@@ -233,9 +233,13 @@ const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled =
             )}
 
             <text x="395" y="182" textAnchor="middle" fontSize="10" fontWeight="800" fill="#475569">
-              {current.bondEnergyKj
-                ? `E_b ≈ ${current.bondEnergyKj} kJ/mol${current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''} (tham khảo)`
-                : `r(${current.symbol}) ≈ ${current.radiusPm} pm · χ = ${fmtComma(current.en)}`}
+              {current.bondEnergyKj ? (
+                <>
+                  E<tspan dy="2" fontSize="8">b</tspan><tspan dy="-2"> ≈ {current.bondEnergyKj} kJ/mol{current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''} (tham khảo)</tspan>
+                </>
+              ) : (
+                `r(${current.symbol}) ≈ ${current.radiusPm} pm · χ = ${fmtComma(current.en)}`
+              )}
             </text>
           </svg>
 

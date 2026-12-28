@@ -502,18 +502,18 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                     <circle cx="295" cy="71" r="7" />
                     <circle cx="302" cy="74" r="6" />
                   </g>
-                  <text x="295" y="148" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#365314">Cl₂</text>
 
                   {/* Ống dẫn nối chính xác: (1) -> cắm sâu vào dd (2); trên mặt dd (2) -> cắm sâu vào dd (3); trên mặt dd (3) -> gần đáy (4) */}
-                  <path d="M 50 54 L 50 42 L 120 42 L 120 150" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
-                  <circle cx="120" cy="144" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
-                  <circle cx="124" cy="133" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
+                  <path d="M 50 54 L 50 42 L 120 42 L 120 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
+                  <circle cx="120" cy="150" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
+                  <circle cx="124" cy="138" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
 
-                  <path d="M 140 96 L 140 42 L 204 42 L 204 150" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
-                  <circle cx="204" cy="144" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
-                  <circle cx="208" cy="133" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
+                  <path d="M 140 96 L 140 42 L 204 42 L 204 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
+                  <circle cx="204" cy="150" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
+                  <circle cx="208" cy="138" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
 
-                  <path d="M 224 96 L 224 42 L 295 42 L 295 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
+                  <path d="M 224 96 L 224 42 L 287 42 L 287 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
+                  <text x="307" y="150" textAnchor="middle" fontSize="14" fontWeight="900" fill="#365314">Cl₂</text>
 
                   {/* Số thứ tự 1 - 2 - 3 - 4 thống nhất đặt dưới chân từng bình */}
                   <circle cx="45" cy="188" r="13" fill="#1B263B" />
@@ -583,33 +583,32 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                 <text x="82" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">1. Bình cầu (MnO₂)</text>
                 <text x="82" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#C93C1B">Đun nhẹ · sinh Cl₂</text>
 
-                <path d="M 88 60 L 88 46 L 234 46 L 234 156" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
-
-                {/* 2. Bình dd NaCl bão hòa (không màu) */}
+                {/* 2. Bình dd NaCl bão hòa (không màu) — ống vào cắm sâu gần đáy, bọt khí nổi lên từ miệng ống */}
                 <rect x="212" y="72" width="76" height="114" rx="14" fill="url(#lab-glass-g)" stroke="#475569" strokeWidth="2.2" />
                 <path d="M 214 120 Q 250 125 286 120 L 286 172 Q 286 184 274 184 L 226 184 Q 214 184 214 172 Z" fill="#EEF6FB" opacity="0.95" />
                 <rect x="224" y="62" width="52" height="12" rx="3" fill="#475569" />
-                <circle cx="234" cy="148" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="238" cy="136" r="3.5" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="231" cy="128" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <path d="M 88 60 L 88 46 L 234 46 L 234 174" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
+                <circle cx="234" cy="166" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <circle cx="239" cy="153" r="3.4" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <circle cx="231" cy="139" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <circle cx="237" cy="128" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
                 <text x="250" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1D4ED8">2. dd NaCl bão hòa</text>
                 <text x="250" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#475569">Giữ khí HCl bay sang</text>
 
-                <path d="M 264 96 L 264 46 L 410 46 L 410 156" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
-
-                {/* 3. Bình H2SO4 đặc (không màu) */}
+                {/* 3. Bình H2SO4 đặc (không màu) — ống vào cắm sâu gần đáy, ống ra trên mặt dung dịch */}
                 <rect x="388" y="72" width="76" height="114" rx="14" fill="url(#lab-glass-g)" stroke="#475569" strokeWidth="2.2" />
                 <path d="M 390 120 Q 426 125 462 120 L 462 172 Q 462 184 450 184 L 402 184 Q 390 184 390 172 Z" fill="#EEF6FB" opacity="0.95" />
                 <rect x="400" y="62" width="52" height="12" rx="3" fill="#475569" />
-                <circle cx="410" cy="148" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="414" cy="136" r="3.2" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <path d="M 264 96 L 264 46 L 410 46 L 410 174" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
+                <circle cx="410" cy="166" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <circle cx="415" cy="153" r="3.2" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
+                <circle cx="407" cy="139" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
                 <text x="426" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">3. H₂SO₄ đặc</text>
                 <text x="426" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#475569">Hút sạch hơi nước</text>
 
-                <path d="M 440 96 L 440 46 L 592 46 L 592 168" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
-
-                {/* 4. Bình tam giác thu khí đặt ngửa + bông tẩm NaOH */}
+                {/* 4. Bình tam giác thu khí đặt ngửa + bông tẩm NaOH — chữ Cl₂ khô dời sang ngoài/cạnh ống, không bị ống đè */}
                 <path d="M 576 74 L 576 100 L 548 174 Q 546 184 556 184 L 632 184 Q 642 184 640 174 L 612 100 L 612 74 Z" fill="url(#cl2-gas-grad)" stroke="#475569" strokeWidth="2.2" strokeLinejoin="round" />
+                <path d="M 440 96 L 440 46 L 584 46 L 584 170" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
                 <g fill="#F1F5F9" stroke="#64748B" strokeWidth="1.3">
                   <circle cx="584" cy="74" r="8" />
                   <circle cx="594" cy="71" r="9" />
@@ -618,7 +617,8 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                 <text x="646" y="68" fontSize="13" fontWeight="800" fill="#047857">Bông tẩm</text>
                 <text x="646" y="85" fontSize="13" fontWeight="800" fill="#047857">dd NaOH</text>
                 <line x1="612" y1="74" x2="640" y2="74" stroke="#047857" strokeWidth="1.4" />
-                <text x="594" y="150" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#365314">Cl₂ khô</text>
+                <line x1="628" y1="150" x2="646" y2="150" stroke="#365314" strokeWidth="1.4" />
+                <text x="652" y="155" textAnchor="start" fontSize="13.5" fontWeight="900" fill="#365314">Cl₂ khô</text>
                 <text x="594" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#047857">4. Bình thu ngửa miệng</text>
                 <text x="594" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#475569">Cl₂ nặng hơn không khí</text>
               </svg>
@@ -631,10 +631,10 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[15px]">
               <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 leading-relaxed text-[#1B263B]">
                 <b>Công nghiệp — Điện phân dd NaCl CÓ màng ngăn:</b>{' '}
-                <span className="font-mono font-bold">2NaCl + 2H₂O → 2NaOH + Cl₂↑ + H₂↑</span> (thu riêng Cl₂ và NaOH).
+                <span className="font-bold">2NaCl + 2H₂O → 2NaOH + Cl₂↑ + H₂↑</span> (thu riêng Cl₂ và NaOH).
               </div>
               <div className="rounded-xl bg-[#FFFBEB] border border-amber-200 px-3.5 py-2.5 leading-relaxed text-[#92400E]">
-                <b>Công nghiệp — Điện phân dd NaCl KHÔNG màng ngăn:</b> Cl₂ sinh ra tác dụng ngay với NaOH tạo <b>Nước Javel</b> (<span className="font-mono font-bold">NaCl + NaClO</span>) + H₂↑.
+                <b>Công nghiệp — Điện phân dd NaCl KHÔNG màng ngăn:</b> Cl₂ sinh ra tác dụng ngay với NaOH tạo <b>Nước Javel</b> (<span className="font-bold">NaCl + NaClO</span>) + H₂↑.
               </div>
             </div>
           </div>

@@ -1079,7 +1079,9 @@ export function QuickGuideCard({ steps }) {
             <span className="w-5 h-5 rounded-full bg-[#1B263B] text-white font-bold text-xs font-mono flex items-center justify-center shrink-0 mt-0.5">
               {i + 1}
             </span>
-            <span className="leading-relaxed">{s}</span>
+            <span className="leading-relaxed">
+              {typeof s === 'string' ? <ChemText text={s} /> : s}
+            </span>
           </div>
         ))}
       </div>

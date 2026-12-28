@@ -73,7 +73,7 @@ export default function ChemToolkitModal({ open, onClose }) {
         {[
           { id: 'molar', label: '1. Tính M & % Khối lượng' },
           { id: 'solubility', label: '2. Bảng tính tan & Dãy hoạt động' },
-          { id: 'convert', label: '3. Quy đổi n – m – V (24,79 L) – C_M – C%' },
+          { id: 'convert', label: <>3. Quy đổi n – m – V (24,79 L) – C<sub>M</sub> – C%</> },
         ].map((t) => (
           <button
             key={t.id}
@@ -352,10 +352,10 @@ export default function ChemToolkitModal({ open, onClose }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
-                <div className="font-black text-[#1B263B] text-sm">2. Nồng độ mol (C_M = n / V_dd)</div>
+                <div className="font-black text-[#1B263B] text-sm">2. Nồng độ mol (C<sub>M</sub> = n / V<sub>dd</sub>)</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="font-bold text-slate-500">Thể tích V_dd (Lít)</label>
+                    <label className="font-bold text-slate-500">Thể tích V<sub>dd</sub> (Lít)</label>
                     <input
                       type="number"
                       step="any"
@@ -365,7 +365,7 @@ export default function ChemToolkitModal({ open, onClose }) {
                     />
                   </div>
                   <div>
-                    <label className="font-bold text-slate-500">Nồng độ C_M (mol/L)</label>
+                    <label className="font-bold text-slate-500">Nồng độ C<sub>M</sub> (mol/L)</label>
                     <input
                       type="number"
                       step="any"
@@ -376,7 +376,7 @@ export default function ChemToolkitModal({ open, onClose }) {
                   </div>
                 </div>
                 <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 font-extrabold text-indigo-950">
-                  Số mol chất tan n = C_M × V = <span className="text-[#E84A27]">{cmMoles ?? '—'} mol</span>
+                  Số mol chất tan n = C<sub>M</sub> × V = <span className="text-[#E84A27]">{cmMoles ?? '—'} mol</span>
                 </div>
               </div>
 

@@ -750,7 +750,7 @@ export default function MoleGame({
                   { id: 'mol_to_mass', label: 'n → m' },
                   { id: 'gas_dkc', label: 'V (đkc) → m' },
                   { id: 'c_percent', label: 'Tính C%' },
-                  { id: 'c_molar', label: 'Tính C_M (mL)' },
+                  { id: 'c_molar', label: <>Tính C<sub>M</sub> (mL)</> },
                 ].map((t) => (
                   <button
                     key={t.id}
@@ -796,7 +796,7 @@ export default function MoleGame({
               <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4">
                 <div className="text-[13px] font-extrabold uppercase text-slate-500 mb-1">Đề bài tự động</div>
                 <div className="text-base sm:text-lg font-extrabold text-[#1B263B]" data-testid="mole-sandbox-question">
-                  {sbProblem.question}
+                  <ChemText text={sbProblem.question} />
                 </div>
               </div>
 
@@ -865,13 +865,13 @@ export default function MoleGame({
 
               {sbShowHint && !sbShowSteps && (
                 <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-xs sm:text-sm text-indigo-900 font-semibold">
-                  <b>Gợi ý hướng giải:</b> {sbProblem.hint}
+                  <b>Gợi ý hướng giải:</b> <ChemText text={sbProblem.hint} />
                 </div>
               )}
 
               {sbFeedback && (
                 <div className={`p-3.5 rounded-xl border text-xs sm:text-sm font-bold ${sbFeedback.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-800'}`}>
-                  {sbFeedback.msg}
+                  <ChemText text={sbFeedback.msg} />
                 </div>
               )}
 
@@ -881,7 +881,7 @@ export default function MoleGame({
                     Đáp số chuẩn: <span className="text-[#C93C1B]">{formatNumberVN(sbProblem.expected)} {sbProblem.unit}</span>
                   </div>
                   {sbProblem.steps.map((st, idxS) => (
-                    <div key={idxS} className="text-slate-700">• {st}</div>
+                    <div key={idxS} className="text-slate-700">• <ChemText text={st} /></div>
                   ))}
                 </div>
               )}

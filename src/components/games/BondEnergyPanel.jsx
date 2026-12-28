@@ -18,6 +18,7 @@ import {
   BOND_ORDER_EB_COMPARISON,
 } from '../../data/hk1BasicCh3Data';
 import { playSound } from '../../utils/helpers';
+import ChemText from '../shared/ChemText';
 import MiniStructureBuilder, {
   MINI_BUILDER_VIEWBOX,
   MINI_BUILDER_ATOM_R,
@@ -623,7 +624,7 @@ export default function BondEnergyPanel({
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <Chip tone="hint">Cơ bản HK1</Chip>
             <h3 className="text-sm sm:text-base font-bold text-[#1B263B]">
-              Click từng liên kết trên CTCT để cộng tổng năng lượng liên kết E_b (kJ/mol)
+              Click từng liên kết trên CTCT để cộng tổng năng lượng liên kết E<sub>b</sub> (kJ/mol)
             </h3>
           </div>
           <span className="text-xs font-semibold text-slate-600">5 chất sát đề thi HK1</span>
@@ -673,7 +674,7 @@ export default function BondEnergyPanel({
                 <div className="flex items-center gap-2">
                   <Chip tone="navy">Bước 1 · Giáo viên thiết lập đề</Chip>
                   <span className="text-xs sm:text-sm font-bold text-[#1B263B]">
-                    Tự tạo bài tính tổng năng lượng liên kết E_b
+                    Tự tạo bài tính tổng năng lượng liên kết E<sub>b</sub>
                   </span>
                 </div>
                 <span className="text-xs text-slate-600 font-semibold">
@@ -727,7 +728,7 @@ export default function BondEnergyPanel({
                     <tr className="bg-[#1B263B] text-white font-bold">
                       <th className="px-3 py-2">Loại liên kết</th>
                       <th className="px-3 py-2">Số lượng liên kết</th>
-                      <th className="px-3 py-2">Năng lượng E_b (kJ/mol)</th>
+                      <th className="px-3 py-2">Năng lượng E<sub>b</sub> (kJ/mol)</th>
                       <th className="px-3 py-2 text-right">Thành tiền</th>
                       <th className="px-2 py-2 w-10" />
                     </tr>
@@ -796,7 +797,7 @@ export default function BondEnergyPanel({
                   <tfoot>
                     <tr className="bg-[#F4F6F9] border-t border-slate-200">
                       <td colSpan={3} className="px-3 py-2.5 font-bold text-[#1B263B]">
-                        Tổng E_b chuẩn (giáo viên đối chiếu):
+                        Tổng E<sub>b</sub> chuẩn (giáo viên đối chiếu):
                       </td>
                       <td
                         colSpan={2}
@@ -845,7 +846,7 @@ export default function BondEnergyPanel({
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <Chip tone="hint">Học sinh làm bài</Chip>
                   <h4 className="text-base sm:text-lg font-bold text-[#1B263B]">
-                    Tính tổng năng lượng liên kết E_b của: <span className="font-mono">{customTitle.trim()}</span>
+                    Tính tổng năng lượng liên kết E<sub>b</sub> của: <span className="font-mono">{customTitle.trim()}</span>
                   </h4>
                 </div>
                 <Button
@@ -959,7 +960,7 @@ export default function BondEnergyPanel({
                       <thead>
                         <tr className="bg-[#1B263B] text-white font-bold">
                           <th className="px-3 py-2">Loại liên kết</th>
-                          <th className="px-3 py-2">E_b (kJ/mol)</th>
+                          <th className="px-3 py-2">E<sub>b</sub> (kJ/mol)</th>
                           <th className="px-3 py-2">Số lượng</th>
                           <th className="px-3 py-2 text-right">Tạm tính</th>
                         </tr>
@@ -1011,7 +1012,7 @@ export default function BondEnergyPanel({
                       <tfoot>
                         <tr className="bg-[#F4F6F9] border-t border-slate-200">
                           <td colSpan={3} className="px-3 py-2.5 font-bold text-[#1B263B]">
-                            Tổng E_b cộng từ các dòng đã nhập:
+                            Tổng E<sub>b</sub> cộng từ các dòng đã nhập:
                           </td>
                           <td
                             data-testid="eb-custom-stu-calc-total"
@@ -1026,7 +1027,7 @@ export default function BondEnergyPanel({
 
                   <div className="rounded-xl border border-slate-200 bg-[#F4F6F9] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
                     <label htmlFor="eb-custom-stu-total" className="text-xs font-bold text-[#1B263B]">
-                      Hoặc nhập thẳng Tổng E_b (kJ/mol):
+                      Hoặc nhập thẳng Tổng E<sub>b</sub> (kJ/mol):
                     </label>
                     <input
                       id="eb-custom-stu-total"
@@ -1230,7 +1231,7 @@ export default function BondEnergyPanel({
           <div className="lg:col-span-5 space-y-3 min-w-0 box-border">
             <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
               <div className="px-3.5 py-2 bg-[#1B263B] text-white text-xs font-bold flex flex-wrap items-center justify-between gap-2">
-                <span>Bảng tra E_b ({mol.shortName})</span>
+                <span>Bảng tra E<sub>b</sub> ({mol.shortName})</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -1245,7 +1246,7 @@ export default function BondEnergyPanel({
                         : 'bg-white/15 hover:bg-white/25 text-white'
                     }`}
                   >
-                    🔧 Chỉnh bảng số E_b
+                    🔧 Chỉnh bảng số E<sub>b</sub>
                   </button>
                   {(isEditingTable || hasCustomEnergy) && (
                     <button
@@ -1314,7 +1315,7 @@ export default function BondEnergyPanel({
                 })}
               </div>
               <div className="px-3.5 py-2.5 bg-[#F4F6F9] border-t border-slate-200 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#1B263B]">Tổng E_b đã cộng:</span>
+                <span className="text-xs font-bold text-[#1B263B]">Tổng E<sub>b</sub> đã cộng:</span>
                 <span
                   data-testid="eb-live-total"
                   className="text-lg font-bold font-mono text-[#E84A27] tabular-nums"
@@ -1326,7 +1327,7 @@ export default function BondEnergyPanel({
 
             <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="eb-manual-total-input" className="text-xs font-bold text-[#1B263B]">
-                📝 Nhập tổng E_b (kJ/mol):
+                📝 Nhập tổng E<sub>b</sub> (kJ/mol):
               </label>
               <input
                 id="eb-manual-total-input"
@@ -1352,7 +1353,7 @@ export default function BondEnergyPanel({
                 onClick={handleCheck}
                 leftIcon={<Check className="w-4 h-4" />}
               >
-                Kiểm tra tổng E_b
+                Kiểm tra tổng E<sub>b</sub>
               </Button>
               <Button
                 variant="secondary"
@@ -1400,7 +1401,7 @@ export default function BondEnergyPanel({
                   ) : (
                     <XCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   )}
-                  <span>{checkResult.msg}</span>
+                  <span><ChemText text={checkResult.msg} /></span>
                 </div>
                 {!checkResult.incomplete && (
                   <div className="text-xs font-semibold pt-1 border-t border-slate-200/70">
@@ -1420,7 +1421,7 @@ export default function BondEnergyPanel({
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles className="w-4 h-4 text-[#E84A27] shrink-0" />
             <h4 className="text-sm sm:text-base font-bold text-[#1B263B]">
-              Ngoại lệ E_b Halogen (X–X): Vì sao E_b(F–F) lại nhỏ hơn Cl–Cl?
+              Ngoại lệ E<sub>b</sub> Halogen (X–X): Vì sao E<sub>b</sub>(F–F) lại nhỏ hơn Cl–Cl?
             </h4>
           </div>
           <Chip tone="hint">Cl–Cl (243) &gt; Br–Br (193) &gt; F–F (159) &gt; I–I (151)</Chip>

@@ -1815,7 +1815,7 @@ function AppShell({
                 <MenuIcon className="w-5 h-5" />
               </button>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
                     {activeGame === 'home'
                       ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học'
@@ -1826,6 +1826,7 @@ function AppShell({
                       {currentGameMeta.badgeTag}
                     </Chip>
                   )}
+                  {isDesktopLg && headerTimerPill}
                 </div>
                 <div className="text-xs text-slate-600 font-semibold hidden sm:block">
                   {gradeFilter === 'all'
@@ -1839,7 +1840,6 @@ function AppShell({
 
           const teacherActionsRow = (
             <div className="flex items-center flex-wrap gap-1.5 min-w-0 max-w-full">
-              {isDesktopLg && headerTimerPill}
             {/* Cảnh báo luôn hiện ngoài menu khi có học sinh Giơ tay / Cần hỗ trợ */}
             {accessState.isTeacher && raisedHandAlert?.active && (
               <div
@@ -2870,7 +2870,7 @@ function AppShell({
                           </div>
                           <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Năng lượng hóa học</h4>
                           <p className="text-xs text-slate-600 leading-relaxed">
-                            Sơ đồ mức năng lượng Tỏa/Thu nhiệt &amp; đối chiếu công thức Δ_fH°₂₉₈ (Sau − Trước) vs E_b (Trước − Sau).
+                            Sơ đồ mức năng lượng Tỏa/Thu nhiệt &amp; đối chiếu công thức Δ<sub>f</sub>H°₂₉₈ (Sau − Trước) vs E<sub>b</sub> (Trước − Sau).
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
@@ -2894,7 +2894,7 @@ function AppShell({
                           </div>
                           <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Tốc độ phản ứng hóa học</h4>
                           <p className="text-xs text-slate-600 leading-relaxed">
-                            Buồng mô phỏng hạt va chạm hiệu quả (5 yếu tố + xúc tác hạ E_a) &amp; quy tắc Van&apos;t Hoff.
+                            Buồng mô phỏng hạt va chạm hiệu quả (5 yếu tố + xúc tác hạ E<sub>a</sub>) &amp; quy tắc Van&apos;t Hoff.
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
@@ -2942,7 +2942,7 @@ function AppShell({
                           </div>
                           <h4 className="font-bold text-sm sm:text-base text-[#1B263B]">Xen phủ AO, σ/π &amp; Lai hóa</h4>
                           <p className="text-xs text-slate-700 leading-relaxed">
-                            Ghép 4 kiểu xen phủ cơ bản, đếm σ/π, năng lượng E_b và chuyên đề lai hóa sp/sp²/sp³.
+                            Ghép 4 kiểu xen phủ cơ bản, đếm σ/π, năng lượng E<sub>b</sub> và chuyên đề lai hóa sp/sp²/sp³.
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-amber-200/80 text-xs font-bold text-[#1B263B]">
