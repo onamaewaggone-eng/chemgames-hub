@@ -1,45 +1,59 @@
 // ==================== THƯ VIỆN MÔ HÌNH 3D & MÔ PHỎNG THÍ NGHIỆM PHỦ TOÀN BỘ LỚP 8–12 (SGK KNTT) ====================
 // Chuẩn bảng nguyên tử dùng chung (ATOM_PALETTE từ chemVisualPalette.js) · 100% Unicode Hóa học · 0 LaTeX
-import { ATOM_PALETTE, getAtomRadius3D } from '../config/chemVisualPalette';
+import {
+  ATOM_PALETTE,
+  D3,
+  RAD,
+  T3_DIRS,
+  T4_DIRS,
+  buildScene3D,
+  chop3D,
+  getAtomRadius3D,
+  planarBranches3D,
+  rotateAroundAxis3D,
+  scaleVec3D,
+} from '../config/chemVisualPalette';
 
+// Bảng màu orbital nền sáng đồng bộ MAUTHUY trong hinh-mau.html (không dùng tên màu tiếng Anh hay mã hex hiển thị)
 export const SCIENTIFIC_ORBITAL_PALETTE = {
-  stageBgInner: '#111827',
-  stageBgOuter: '#0B1120',
-  gridStroke: 'rgba(148, 163, 184, 0.14)',
+  stageBgInner: '#FFFFFF',
+  stageBgMid: '#F3F7FC',
+  stageBgOuter: '#D5E0EE',
+  gridStroke: 'rgba(148, 163, 184, 0.16)',
   sigma: {
-    core: '#CFFAFE',
-    start: '#06B6D4',
-    end: '#0284C7',
-    stroke: '#38BDF8',
-    label: 'Khung liên kết σ & Orbital lai hóa (Cyan–Teal)',
+    core: '#CDF3E2',
+    start: '#0B8F63',
+    end: '#0B7A55',
+    stroke: '#0B7A55',
+    label: 'Khung liên kết σ & Orbital lai hóa (xanh lá)',
   },
   pi1: {
-    core: '#FFE4E6',
-    start: '#F43F5E',
-    end: '#E11D48',
-    stroke: '#FB7185',
-    alpha: 0.42,
-    label: 'Orbital p thuần & Mây liên kết π₁ (trên/dưới)',
+    core: '#D6E4FF',
+    start: '#3B78E7',
+    end: '#1D4ED8',
+    stroke: '#1D4ED8',
+    alpha: 0.5,
+    label: 'Orbital p thuần & Mây liên kết π₁ (xanh dương)',
   },
   pi2: {
-    core: '#FEF3C7',
-    start: '#F59E0B',
-    end: '#D97706',
-    stroke: '#FBBF24',
-    alpha: 0.42,
-    label: 'Orbital p⊥ & Mây liên kết π₂ (trước/sau)',
+    core: '#FFE2CE',
+    start: '#E8743B',
+    end: '#B4481A',
+    stroke: '#B4481A',
+    alpha: 0.5,
+    label: 'Orbital p thuần & Mây liên kết π₂ (cam)',
   },
   lonePair: {
-    core: '#FFFFFF',
-    start: '#FACC15',
+    core: '#FFF0AA',
+    start: '#F2C230',
     end: '#CA8A04',
-    stroke: '#FDE047',
-    dot: '#FFFFFF',
-    dotRing: '#854D0E',
-    label: 'Cặp electron tự do (Lone pair)',
+    stroke: '#B98A0C',
+    dot: '#6B4E05',
+    dotRing: '#6B4E05',
+    label: 'Cặp electron tự do (vàng)',
   },
-  angleArc: '#38BDF8',
-  planeFill: 'rgba(6, 182, 212, 0.10)',
+  angleArc: '#1D4ED8',
+  planeFill: 'rgba(11, 143, 99, 0.08)',
 };
 
 export const HYBRID_QUICK_PRESETS = [
@@ -97,7 +111,75 @@ export const CHEM_3D_CATEGORIES = [
   { id: 'sim_lab', label: 'Thí nghiệm & Động học' },
 ];
 
-// Helper dựng mạng tinh thể lập phương 3D gọn sắc nét
+// Helper chuyển đổi mô hình buildScene3D sang mảng atoms / bonds chuẩn của catalog
+function sceneToAtomsBonds(scene, notes = []) {
+  const orderMap = { 1: 'single', 2: 'double', 3: 'triple', 0: 'ionic', '-1': 'hbond', '-2': 'vdw' };
+  const atoms = scene.a.map(([el, x, y, z, r, label], idx) => ({
+    el,
+    pos: [Number(x.toFixed(4)), Number(y.toFixed(4)), Number(z.toFixed(4))],
+    ...(r !== undefined ? { r } : {}),
+    ...(label !== undefined ? { label } : {}),
+    note: notes[idx] || (label ? `${label} (${el})` : `Nguyên tử ${el}`),
+  }));
+  const bonds = scene.b.map(([a, b, bac]) => ({
+    a,
+    b,
+    order: typeof bac === 'string' ? bac : (orderMap[String(bac)] || 'single'),
+  }));
+  return { atoms, bonds };
+}
+
+function makeDiatomic(el1, el2, dist, order = 1, notes = []) {
+  return sceneToAtomsBonds(
+    buildScene3D((g) => {
+      g.them(el1, null);
+      g.them(el2, 0, [1, 0, 0], dist, order);
+    }),
+    notes,
+  );
+}
+
+function makeHybridLobes(dirs, length = 1.25) {
+  return dirs.map((v) => {
+    const L = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [[0, 0, 0], [v[0] * (length / L), v[1] * (length / L), v[2] * (length / L)], 0.3, 'l'];
+  });
+}
+
+// Mạng tinh thể NaCl 3×3×3 đầy đủ từ luoiNaCl() trong hinh-mau.html: Cl⁻ (181 pm) lớn hơn Na⁺ (102 pm), mỗi ion tâm có 6 ion trái dấu
+function buildNaClLattice3x3() {
+  const atoms = [];
+  const bonds = [];
+  const idxMap = new Map();
+  for (let x = -1; x < 2; x += 1) {
+    for (let y = -1; y < 2; y += 1) {
+      for (let z = -1; z < 2; z += 1) {
+        const idx = atoms.length;
+        idxMap.set(`${x},${y},${z}`, idx);
+        const isCl = Math.abs(x + y + z) % 2 === 1;
+        atoms.push({
+          el: isCl ? 'Cl' : 'Na',
+          pos: [Number((x * 1.1).toFixed(4)), Number((y * 1.1).toFixed(4)), Number((z * 1.1).toFixed(4))],
+          r: Number((((isCl ? 181 : 102) / 181) * 0.47).toFixed(4)),
+          label: isCl ? 'Cl⁻' : 'Na⁺',
+          note: isCl
+            ? 'Anion Cl⁻ (r = 181 pm) — lớn hơn Na⁺, bao quanh bởi 6 cation Na⁺'
+            : 'Cation Na⁺ (r = 102 pm) — nhỏ hơn Cl⁻, bao quanh bởi 6 anion Cl⁻',
+        });
+      }
+    }
+  }
+  for (const [key, idx] of idxMap.entries()) {
+    const [x, y, z] = key.split(',').map(Number);
+    for (const [dx, dy, dz] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
+      const nb = idxMap.get(`${x + dx},${y + dy},${z + dz}`);
+      if (nb !== undefined) bonds.push({ a: idx, b: nb, order: 'ionic' });
+    }
+  }
+  return { atoms, bonds };
+}
+
+// Helper dựng mạng tinh thể kim loại 3D gọn sắc nét (Lớp 8, 9, 12)
 function buildCubicLatticeAtoms(elA, elB, spacing = 1.15) {
   const atoms = [];
   const bonds = [];
@@ -133,7 +215,317 @@ function buildCubicLatticeAtoms(elA, elB, spacing = 1.15) {
   return { atoms, bonds };
 }
 
-// Helper vòng Benzene phẳng chuẩn lục giác đều trong mặt phẳng XY
+// Helper hai H của phân tử nước nhận liên kết H từ hướng u (góc H-O-H = 104,5°)
+function attachWaterReceivers(g, oIdx, u) {
+  [60.75, -60.75].forEach((q) => g.them('H', oIdx, rotateAroundAxis3D(u, 115, q), 1));
+}
+
+// Các hình học 3D chuẩn lớp 10 từ NHOM3D trong hinh-mau.html
+const NACL_LATTICE = buildNaClLattice3x3();
+const FE_LATTICE = buildCubicLatticeAtoms('Fe', null, 1.15);
+const CU_LATTICE = buildCubicLatticeAtoms('Cu', null, 1.15);
+const AL_LATTICE = buildCubicLatticeAtoms('Al', null, 1.15);
+
+const H2SO4_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('S', null);
+    [T4_DIRS[1], T4_DIRS[2]].forEach((v) => g.them('O', 0, v, 1.45, 2));
+    [T4_DIRS[3], T4_DIRS[0]].forEach((v, k) => {
+      const o = g.them('O', 0, v, 1.6);
+      g.them('H', o, rotateAroundAxis3D(g.huong(o, 0), 109, k ? 20 : 150), 1);
+    });
+  }),
+  [
+    'Sulfur S⁺⁶ trung tâm tứ diện',
+    'Oxygen liên kết đôi S=O thứ nhất',
+    'Oxygen liên kết đôi S=O thứ hai',
+    'Oxygen trong nhóm –OH thứ nhất',
+    'Proton H⁺ nhóm –OH thứ nhất',
+    'Oxygen trong nhóm –OH thứ hai',
+    'Proton H⁺ nhóm –OH thứ hai',
+  ],
+);
+
+const HNO3_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('N', null);
+    g.them('O', 0, D3(60), 1.25, 2);
+    g.them('O', 0, D3(-60), 1.25, 1);
+    const o = g.them('O', 0, D3(180), 1.42);
+    g.them('H', o, D3(105), 1);
+  }),
+  [
+    'Nitrogen trung tâm N⁺⁵ đồng phẳng với 3 O (~120°)',
+    'Oxygen liên kết đôi N=O',
+    'Oxygen liên kết cho–nhận N→O',
+    'Oxygen nhóm –OH',
+    'Nguyên tử H phân li tạo H⁺',
+  ],
+);
+
+// NaOH & CaCO3: hợp chất ion — vẽ ion kim loại tách rời, có dấu điện tích, KHÔNG vẽ thanh liên kết CHT nối với kim loại
+const NAOH_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('Na', null, null, 0, null, 'Na⁺', 0.36);
+    const o = g.them('O', 0, [1, 0, 0], 2.1, null, 'O⁻', 0.48);
+    g.them('H', o, [1, 0.35, 0], 1, 1);
+  }),
+  [
+    'Cation Na⁺ tách rời (liên kết ion với OH⁻)',
+    'Oxygen mang điện âm trong anion OH⁻',
+    'Hydrogen liên kết cộng hóa trị với O trong OH⁻',
+  ],
+);
+
+const CACO3_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('Ca', null, null, 0, null, 'Ca²⁺', 0.42);
+    const c = g.them('C', 0, [1, 0, 0], 2.9, null);
+    g.them('O', c, [1, 0, 0], 1.32, 2);
+    g.them('O', c, D3(-30), 1.32, 1, 'O⁻', 0.42);
+    g.them('O', c, D3(210), 1.32, 1, 'O⁻', 0.42);
+  }),
+  [
+    'Cation Ca²⁺ tách rời (liên kết ion với CO₃²⁻)',
+    'Carbon trung tâm của anion CO₃²⁻ phẳng (120°)',
+    'Oxygen liên kết đôi C=O trong CO₃²⁻',
+    'Oxygen mang điện âm O⁻ trong CO₃²⁻',
+    'Oxygen mang điện âm O⁻ trong CO₃²⁻',
+  ],
+);
+
+const HYB_C2H4_RAW = buildScene3D((g) => {
+  g.them('C', null);
+  g.them('C', 0, [1, 0, 0], 1.5, 1);
+  [0, 1].forEach((i) =>
+    [60, -60].forEach((t) =>
+      g.them('H', i, [(i ? 1 : -1) * Math.cos(t * RAD), 0, Math.sin(t * RAD)], 1.15),
+    ),
+  );
+});
+const HYB_C2H4_SCENE = sceneToAtomsBonds(HYB_C2H4_RAW, [
+  'C1 lai hóa sp² (khung σ đồng phẳng xz, 120°)',
+  'C2 lai hóa sp² (khung σ đồng phẳng xz, 120°)',
+  'H đồng phẳng (góc 120°)',
+  'H đồng phẳng (góc 120°)',
+  'H đồng phẳng (góc 120°)',
+  'H đồng phẳng (góc 120°)',
+]);
+
+const HYB_C2H2_RAW = buildScene3D((g) => {
+  g.them('H', null);
+  const c = g.them('C', 0, [1, 0, 0], 1.15);
+  const d = g.them('C', c, [1, 0, 0], 1.5);
+  g.them('H', d, [1, 0, 0], 1.15);
+});
+const HYB_C2H2_SCENE = sceneToAtomsBonds(HYB_C2H2_RAW, [
+  'H thẳng hàng dọc trục x (180°)',
+  'C1 lai hóa sp (1σ + π₁ + π₂)',
+  'C2 lai hóa sp (1σ + π₁ + π₂)',
+  'H thẳng hàng dọc trục x (180°)',
+]);
+
+const HYB_C6H6_RING = Array.from({ length: 6 }, (_, i) => [Math.cos(i * 60 * RAD), Math.sin(i * 60 * RAD)]);
+const HYB_C6H6_ATOMS = [
+  ...HYB_C6H6_RING.map((p, i) => ({
+    el: 'C',
+    pos: [Number((p[0] * 1.45).toFixed(4)), 0, Number((p[1] * 1.45).toFixed(4))],
+    note: `C${i + 1} lai hóa sp² (120°) nằm trong mặt phẳng xz`,
+  })),
+  ...HYB_C6H6_RING.map((p, i) => ({
+    el: 'H',
+    pos: [Number((p[0] * 2.6).toFixed(4)), 0, Number((p[1] * 2.6).toFixed(4))],
+    note: `H${i + 1} đồng phẳng 120°`,
+  })),
+];
+const HYB_C6H6_BONDS = HYB_C6H6_RING.flatMap((_, i) => [
+  { a: i, b: (i + 1) % 6, order: 'single' },
+  { a: i, b: i + 6, order: 'single' },
+]);
+
+const HBOND_H2O_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('O', null);
+    const h = [D3(180 - 52.25), D3(180 + 52.25)];
+    const n = [[0, 0.61, 0.79], [0, 0.61, -0.79]];
+    h.forEach((v) => {
+      const k = g.them('H', 0, v, 1);
+      const o = g.them('O', k, v, 1.8, -1);
+      attachWaterReceivers(g, o, scaleVec3D(v, -1));
+    });
+    n.forEach((v, i) => {
+      const k = g.them('H', 0, v, 1.8, -1);
+      const o = g.them('O', k, v, 1);
+      g.them('H', o, rotateAroundAxis3D(scaleVec3D(v, -1), 104.5, i ? 60 : 120), 1);
+    });
+  }),
+  ['Oxygen phân tử nước trung tâm (nối 4 liên kết hydrogen tứ diện)'],
+);
+
+const HBOND_HF_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    let f = g.them('F', null);
+    [32, -32, 32].forEach((t) => {
+      const v = [Math.cos(t * RAD), Math.sin(t * RAD), 0];
+      const h = g.them('H', f, v, 0.95);
+      f = g.them('F', h, v, 1.6, -1);
+    });
+    g.them('H', f, [Math.cos(-32 * RAD), Math.sin(-32 * RAD), 0], 0.95);
+  }),
+  ['Fluorine 1 trong chuỗi zig-zag (góc F–F–F = 116°)'],
+);
+
+const HBOND_ETHANOL_WATER_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    const c1 = g.them('C', null);
+    const c2 = g.them('C', c1, D3(60), 1.5);
+    const o = g.them('O', c2, rotateAroundAxis3D(g.huong(c2, c1), 109.47, 180), 1.43);
+    g.ch3(c1, c2, 0);
+    [60, -60].forEach((q) =>
+      g.them('H', c2, rotateAroundAxis3D(g.huong(c2, c1), 109.47, 180 + (q > 0 ? 120 : 240)), 1.1),
+    );
+    const v = rotateAroundAxis3D(g.huong(o, c2), 108.5, 180);
+    const h = g.them('H', o, v, 1);
+    const w = g.them('O', h, v, 1.8, -1);
+    attachWaterReceivers(g, w, scaleVec3D(v, -1));
+  }),
+  [
+    'C2 của nhóm –CH₃ trong ethanol',
+    'C1 của nhóm –CH₂– trong ethanol',
+    'Oxygen nhóm –OH của ethanol (góc C–O–H = 108,5°)',
+  ],
+);
+
+const VDW_HCL_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('H', null);
+    g.them('Cl', 0, [1, 0, 0], 1.3, 1);
+    g.them('H', 1, [1, 0, 0], 2.7, -2);
+    g.them('Cl', 2, [1, 0, 0], 1.3, 1);
+  }),
+  [
+    'Đầu H (δ+) của phân tử HCl thứ nhất',
+    'Đầu Cl (δ−) hút đầu H (δ+) của phân tử kế bên',
+    'Đầu H (δ+) của phân tử HCl thứ hai',
+    'Đầu Cl (δ−) của phân tử HCl thứ hai',
+  ],
+);
+
+const VDW_PENTANE_RAW = buildScene3D((g) => {
+  [0, 1].forEach((k) => {
+    const c = [g.them('C', null, [0, k * 4.1, 0])];
+    for (let i = 1; i < 5; i += 1) {
+      c.push(g.them('C', c[i - 1], D3(i % 2 ? 54.74 : 125.26), 1.53));
+    }
+    g.ch3(c[0], c[1]);
+    g.ch3(c[4], c[3]);
+    [1, 2, 3].forEach((i) =>
+      [1, -1].forEach((s) => g.them('H', c[i], [0, i % 2 ? 0.577 : -0.577, s * 0.816], 1.1)),
+    );
+  });
+});
+const VDW_PENTANE_SCENE = {
+  ...sceneToAtomsBonds(VDW_PENTANE_RAW),
+  sceneClouds: [0, 17].map((o, k) => [
+    [0, 4].map((i) => {
+      const p = VDW_PENTANE_RAW.a[o + i].slice(1, 4);
+      return [p[0] * 0.85, p[1], p[2]];
+    }),
+    1.95,
+    k ? 'm' : 'n',
+  ]),
+};
+
+const VDW_NEOPENTANE_RAW = buildScene3D((g) => {
+  [0, 1].forEach((k) => {
+    const o = g.them('C', null, [k * 5.7, 0, 0]);
+    T4_DIRS.forEach((v) => {
+      const c = g.them('C', o, k ? [-v[0], v[1], v[2]] : v, 1.53);
+      g.ch3(c, o);
+    });
+  });
+});
+const VDW_NEOPENTANE_SCENE = {
+  ...sceneToAtomsBonds(VDW_NEOPENTANE_RAW),
+  sceneLobes: [0, 17].map((o, k) => [VDW_NEOPENTANE_RAW.a[o].slice(1, 4), [0, 0, 0], 2.85, k ? 'm' : 'n']),
+};
+
+const ORG_PROPANE_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    const a = g.them('C', null);
+    const b = g.them('C', a, D3(55), 1.53);
+    const c = g.them('C', b, rotateAroundAxis3D(g.huong(b, a), 109.47, 180), 1.53);
+    g.ch3(a, b);
+    g.ch3(c, b);
+    [60, 300].forEach((q) => g.them('H', b, rotateAroundAxis3D(g.huong(b, a), 109.47, q), 1.1));
+  }),
+  ['C1 bậc I (–CH₃)', 'C2 bậc II (–CH₂– · góc C–C–C = 109,5°)', 'C3 bậc I (–CH₃)'],
+);
+
+const ORG_ETHENE_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('C', null);
+    g.them('C', 0, [1, 0, 0], 1.35, 2);
+    [[0, 1], [1, 0]].forEach(([i, j]) => planarBranches3D(g, i, j, 90).forEach((v) => g.them('H', i, v, 1.1)));
+  }),
+  ['C1 lai hóa sp² (120°)', 'C2 lai hóa sp² (120°)'],
+);
+
+const ORG_ETHYNE_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('H', null);
+    g.them('C', 0, [1, 0, 0], 1.1, 1);
+    g.them('C', 1, [1, 0, 0], 1.3, 3);
+    g.them('H', 2, [1, 0, 0], 1.1, 1);
+  }),
+  ['H linh động của alk-1-yne', 'C1 lai hóa sp (180°)', 'C2 lai hóa sp (180°)', 'H linh động thứ hai'],
+);
+
+const ORG_METHANOL_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    const c = g.them('C', null);
+    const o = g.them('O', c, [1, 0, 0], 1.43);
+    g.ch3(c, o);
+    g.them('H', o, rotateAroundAxis3D(g.huong(o, c), 108.5, 180), 1);
+  }),
+  ['Carbon nhóm methyl (–CH₃)', 'Oxygen nhóm –OH (góc C–O–H = 108,5°)'],
+);
+
+const ORG_ETHANOL_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    const c1 = g.them('C', null);
+    const c2 = g.them('C', c1, D3(60), 1.5);
+    const o = g.them('O', c2, rotateAroundAxis3D(g.huong(c2, c1), 109.47, 180), 1.43);
+    g.ch3(c1, c2);
+    [60, 300].forEach((q) => g.them('H', c2, rotateAroundAxis3D(g.huong(c2, c1), 109.47, q), 1.1));
+    g.them('H', o, rotateAroundAxis3D(g.huong(o, c2), 108.5, 180), 1);
+  }),
+  ['C2 nhóm –CH₃', 'C1 nhóm –CH₂– gắn –OH', 'Oxygen nhóm chức Hydroxyl (–OH)'],
+);
+
+const ORG_METHANAL_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    g.them('C', null);
+    g.them('O', 0, [0, 1, 0], 1.25, 2);
+    planarBranches3D(g, 0, 1, 90).forEach((v) => g.them('H', 0, v, 1.1));
+  }),
+  ['Carbon nhóm carbonyl (sp² · 120°)', 'Oxygen liên kết đôi C=O', 'H thứ nhất gắn trực tiếp C=O', 'H thứ hai gắn trực tiếp C=O'],
+);
+
+const ORG_ACETIC_SCENE = sceneToAtomsBonds(
+  buildScene3D((g) => {
+    const a = g.them('C', null);
+    const b = g.them('C', a, [1, 0, 0], 1.5);
+    const [u, v] = planarBranches3D(g, b, a, 90);
+    g.them('O', b, u, 1.25, 2);
+    const o = g.them('O', b, v, 1.36);
+    g.them('H', o, rotateAroundAxis3D(g.huong(o, b), 107, 90), 1);
+    g.ch3(a, b);
+  }),
+  ['C2 nhóm methyl (–CH₃)', 'C1 nhóm carboxyl (sp² · ~120°)', 'Oxygen carbonyl (>C=O)', 'Oxygen hydroxyl (–OH)', 'H linh động nhóm –COOH'],
+);
+
+// Helper vòng Benzene phẳng chuẩn lục giác đều trong mặt phẳng XY (dùng cho các dẫn xuất lớp 11–12)
 function buildBenzeneCore(scale = 1.22) {
   const atoms = [];
   const bonds = [];
@@ -151,11 +543,8 @@ function buildBenzeneCore(scale = 1.22) {
   return { atoms, bonds };
 }
 
-const NACL_LATTICE = buildCubicLatticeAtoms('Na', 'Cl', 1.12);
-const FE_LATTICE = buildCubicLatticeAtoms('Fe', null, 1.15);
-const CU_LATTICE = buildCubicLatticeAtoms('Cu', null, 1.15);
-const AL_LATTICE = buildCubicLatticeAtoms('Al', null, 1.15);
 const BENZ_CORE = buildBenzeneCore(1.18);
+const BOHR_MODERN_NOTE = 'Mô hình lớp electron để dễ đếm. Theo mô hình hiện đại, electron chuyển động trong các orbital.';
 
 export const CHEM_3D_CATALOG = [
   // ==================== LỚP 8 & 9: NGUYÊN TỬ, VÔ CƠ, MẠNG TINH THỂ & THÍ NGHIỆM CƠ BẢN ====================
@@ -169,8 +558,9 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'bohr_atom',
     atomicZ: 6,
     shells: [2, 4],
-    desc: 'Hạt nhân mang điện tích +6e (6 proton, 6 neutron) cùng 2 lớp vỏ electron chuyển động: lớp K (2e) và lớp L (4e hóa trị).',
-    bondAngle: '2 lớp electron',
+    modernNote: BOHR_MODERN_NOTE,
+    desc: `Hạt nhân +6, các lớp 2, 4 (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
+    bondAngle: '2 lớp electron (2, 4)',
   },
   {
     id: 'atom_bohr_na',
@@ -182,8 +572,9 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'bohr_atom',
     atomicZ: 11,
     shells: [2, 8, 1],
-    desc: 'Nguyên tử kim loại kiềm Sodium có 3 lớp e (2–8–1), dễ nhường 1e lớp ngoài cùng (3s¹) tạo cation Na⁺ bền vững cấu hình khí hiếm Ne.',
-    bondAngle: '3 lớp electron (2–8–1)',
+    modernNote: BOHR_MODERN_NOTE,
+    desc: `Hạt nhân +11, các lớp 2, 8, 1 (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
+    bondAngle: '3 lớp electron (2, 8, 1)',
   },
   {
     id: 'atom_bohr_cl',
@@ -195,8 +586,9 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'bohr_atom',
     atomicZ: 17,
     shells: [2, 8, 7],
-    desc: 'Nguyên tử phi kim Halogen Chlorine có 7e lớp ngoài cùng (3s²3p⁵), dễ nhận thêm 1e tạo anion Cl⁻ hoặc góp chung 1e tạo liên kết cộng hóa trị.',
-    bondAngle: '3 lớp electron (2–8–7)',
+    modernNote: BOHR_MODERN_NOTE,
+    desc: `Hạt nhân +17, các lớp 2, 8, 7 (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
+    bondAngle: '3 lớp electron (2, 8, 7)',
   },
   {
     id: 'mol_h2',
@@ -206,14 +598,13 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '180° (Liên kết đơn σ)',
+    bondAngle: '180° (Một liên kết đơn σ)',
     desc: 'Hai nguyên tử Hydrogen góp chung 1 cặp electron tạo liên kết cộng hóa trị không phân cực H–H (năng lượng liên kết 436 kJ/mol).',
-    atoms: [
-      { el: 'H', pos: [-0.65, 0, 0], note: 'Nguyên tử H (χ = 2,20) góp 1e hóa trị 1s¹' },
-      { el: 'H', pos: [0.65, 0, 0], note: 'Nguyên tử H (χ = 2,20) góp 1e hóa trị 1s¹' },
-    ],
-    bonds: [{ a: 0, b: 1, order: 'single' }],
-    groups: [{ id: 'hh', label: 'Liên kết đơn H–H (σ)', iupac: 'Dihydrogen', atomIndices: [0, 1], color: '#38BDF8' }],
+    ...makeDiatomic('H', 'H', 0.9, 1, [
+      'Nguyên tử H (χ = 2,20) góp 1e hóa trị 1s¹',
+      'Nguyên tử H (χ = 2,20) góp 1e hóa trị 1s¹',
+    ]),
+    groups: [{ id: 'hh', label: 'Liên kết đơn H–H (σ)', iupac: 'Dihydrogen', atomIndices: [0, 1], color: '#3B78E7' }],
   },
   {
     id: 'mol_o2',
@@ -223,14 +614,13 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '180° (Liên kết đôi O=O: 1σ + 1π)',
-    desc: 'Mỗi nguyên tử Oxygen (2s²2p⁴) góp chung 2 electron tạo liên kết đôi O=O bền vững (E = 498 kJ/mol) và còn 2 cặp e riêng trên mỗi O.',
-    atoms: [
-      { el: 'O', pos: [-0.72, 0, 0], note: 'Oxygen (χ = 3,44) đạt bát tử 8e' },
-      { el: 'O', pos: [0.72, 0, 0], note: 'Oxygen (χ = 3,44) đạt bát tử 8e' },
-    ],
-    bonds: [{ a: 0, b: 1, order: 'double' }],
-    groups: [{ id: 'oo', label: 'Liên kết đôi O=O (1σ + 1π)', iupac: 'Dioxygen', atomIndices: [0, 1], color: '#EF4444' }],
+    bondAngle: '180° (Một liên kết đôi O=O)',
+    desc: 'Mỗi nguyên tử Oxygen (2s²2p⁴) góp chung 2 electron tạo liên kết đôi O=O bền vững (E_b = 498 kJ/mol) và còn 2 cặp e riêng trên mỗi O.',
+    ...makeDiatomic('O', 'O', 1.25, 2, [
+      'Oxygen (χ = 3,44) đạt bát tử 8e',
+      'Oxygen (χ = 3,44) đạt bát tử 8e',
+    ]),
+    groups: [{ id: 'oo', label: 'Liên kết đôi O=O (1σ + 1π)', iupac: 'Dioxygen', atomIndices: [0, 1], color: '#D93A32' }],
   },
   {
     id: 'mol_n2',
@@ -240,20 +630,13 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '180° (Liên kết ba N≡N: 1σ + 2π)',
+    bondAngle: '180° (Một liên kết ba N≡N)',
     desc: 'Liên kết ba N≡N cực bền (E_b = 945 kJ/mol) khiến khí Nitrogen rất trơ ở nhiệt độ thường, chỉ phản ứng ở nhiệt độ cao hoặc có tia lửa điện.',
-    atoms: [
-      { el: 'N', pos: [-0.68, 0, 0], note: 'Nitrogen (χ = 3,04) mang 1 cặp e chưa liên kết' },
-      { el: 'N', pos: [0.68, 0, 0], note: 'Nitrogen (χ = 3,04) góp chung 3e tạo N≡N' },
-      { el: 'LP', pos: [-1.42, 0, 0], note: 'Cặp electron tự do trên N thứ nhất' },
-      { el: 'LP', pos: [1.42, 0, 0], note: 'Cặp electron tự do trên N thứ hai' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'triple' },
-      { a: 0, b: 2, order: 'lp' },
-      { a: 1, b: 3, order: 'lp' },
-    ],
-    groups: [{ id: 'nn', label: 'Liên kết ba N≡N (945 kJ/mol)', iupac: 'Dinitrogen', atomIndices: [0, 1], color: '#2563EB' }],
+    ...makeDiatomic('N', 'N', 1.25, 3, [
+      'Nitrogen (χ = 3,04) góp chung 3e tạo N≡N',
+      'Nitrogen (χ = 3,04) góp chung 3e tạo N≡N',
+    ]),
+    groups: [{ id: 'nn', label: 'Liên kết ba N≡N (945 kJ/mol)', iupac: 'Dinitrogen', atomIndices: [0, 1], color: '#3566DB' }],
   },
   {
     id: 'mol_cl2',
@@ -263,14 +646,13 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 9, 10],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '180° (Liên kết đơn Cl–Cl)',
-    desc: 'Khí màu vàng lục, độc; hai nguyên tử Cl góp chung 1 cặp electron p–p tạo liên kết đơn không phân cực Cl–Cl (E_b = 243 kJ/mol).',
-    atoms: [
-      { el: 'Cl', pos: [-0.92, 0, 0], note: 'Chlorine (χ = 3,16 · r = 99 pm)' },
-      { el: 'Cl', pos: [0.92, 0, 0], note: 'Chlorine (χ = 3,16 · 3 cặp e riêng)' },
-    ],
-    bonds: [{ a: 0, b: 1, order: 'single' }],
-    groups: [{ id: 'clcl', label: 'Đơn chất Halogen Cl–Cl', iupac: 'Chlorine', atomIndices: [0, 1], color: '#22C55E' }],
+    bondAngle: '180° (Một liên kết đơn Cl–Cl)',
+    desc: 'Khí màu vàng lục, độc; hai nguyên tử Cl góp chung 1 cặp electron pₓ–pₓ tạo liên kết đơn không phân cực Cl–Cl (E_b = 243 kJ/mol).',
+    ...makeDiatomic('Cl', 'Cl', 1.99, 1, [
+      'Chlorine (χ = 3,16 · r = 99 pm)',
+      'Chlorine (χ = 3,16 · 3 cặp e riêng)',
+    ]),
+    groups: [{ id: 'clcl', label: 'Đơn chất Halogen Cl–Cl', iupac: 'Chlorine', atomIndices: [0, 1], color: '#2B9348' }],
   },
   {
     id: 'mol_hcl',
@@ -280,14 +662,13 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '180° (CHT phân cực Hδ⁺–Clδ⁻)',
+    bondAngle: '180° (Cộng hóa trị phân cực Hδ⁺–Clδ⁻)',
     desc: 'Cặp electron dùng chung lệch hẳn về phía Cl (Δχ = 3,16 − 2,20 = 0,96); tan rất tốt trong nước tạo dung dịch Hydrochloric acid mạnh.',
-    atoms: [
-      { el: 'H', pos: [-0.78, 0, 0], note: 'H mang một phần điện tích dương δ⁺' },
-      { el: 'Cl', pos: [0.62, 0, 0], note: 'Cl độ âm điện lớn (3,16) mang δ⁻' },
-    ],
-    bonds: [{ a: 0, b: 1, order: 'single' }],
-    groups: [{ id: 'hcl_polar', label: 'Cực dương Hδ⁺ → Cực âm Clδ⁻', iupac: 'Hydrogen chloride', atomIndices: [0, 1], color: '#22C55E' }],
+    ...makeDiatomic('H', 'Cl', 1.4, 1, [
+      'H mang một phần điện tích dương δ⁺',
+      'Cl độ âm điện lớn (3,16) mang δ⁻',
+    ]),
+    groups: [{ id: 'hcl_polar', label: 'Cực dương Hδ⁺ → Cực âm Clδ⁻', iupac: 'Hydrogen chloride', atomIndices: [0, 1], color: '#2B9348' }],
   },
   {
     id: 'mol_h2o',
@@ -297,24 +678,23 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '104,5° (sp³ có 2 cặp e tự do)',
+    bondAngle: '104,5° (hai cặp electron tự do)',
     desc: 'Nguyên tử O lai hóa sp³ gồm 2 liên kết O–H phân cực mạnh và 2 cặp electron tự do màu vàng ép góc H–O–H từ 109,5° xuống 104,5°.',
     atoms: [
-      { el: 'O', pos: [0, 0.15, 0], note: 'Oxygen trung tâm (χ = 3,44, mang δ⁻)' },
-      { el: 'H', pos: [-0.92, -0.56, 0], note: 'Hydrogen linh động δ⁺' },
-      { el: 'H', pos: [0.92, -0.56, 0], note: 'Hydrogen linh động δ⁺' },
-      { el: 'LP', pos: [0, 0.78, 0.72], note: 'Cặp electron tự do 1 trên O (lực đẩy mạnh)' },
-      { el: 'LP', pos: [0, 0.78, -0.72], note: 'Cặp electron tự do 2 trên O (nhận liên kết H)' },
+      { el: 'O', pos: [0, 0, 0], note: 'Oxygen trung tâm (χ = 3,44, mang δ⁻)' },
+      { el: 'H', pos: scaleVec3D(D3(180 - 52.25), 1.15), note: 'Hydrogen linh động δ⁺ (góc H–O–H = 104,5°)' },
+      { el: 'H', pos: scaleVec3D(D3(180 + 52.25), 1.15), note: 'Hydrogen linh động δ⁺ (góc H–O–H = 104,5°)' },
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
       { a: 0, b: 2, order: 'single' },
-      { a: 0, b: 3, order: 'lp' },
-      { a: 0, b: 4, order: 'lp' },
+    ],
+    lp: [
+      [0, [0, 0.58, 0.82]],
+      [0, [0, 0.58, -0.82]],
     ],
     groups: [
-      { id: 'oh_bonds', label: '2 liên kết O–H phân cực (104,5°)', iupac: 'Hydroxyl water', atomIndices: [0, 1, 2], color: '#EF4444' },
-      { id: 'lp_pair', label: '2 cặp e tự do (#FACC15)', iupac: 'Lone pairs', atomIndices: [3, 4], color: '#FACC15' },
+      { id: 'oh_bonds', label: '2 liên kết O–H phân cực (104,5°)', iupac: 'Hydroxyl water', atomIndices: [0, 1, 2], color: '#D93A32' },
     ],
   },
   {
@@ -325,41 +705,40 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 9, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '180° (Lai hóa sp · Tổng phân cực = 0)',
+    bondAngle: '180° (Phân tử thẳng, hai liên kết đôi)',
     desc: 'Mỗi liên kết C=O đều phân cực nhưng 2 vectơ độ phân cực ngược chiều triệt tiêu nhau hoàn toàn (góc 180°), nên phân tử CO₂ không phân cực.',
     atoms: [
       { el: 'C', pos: [0, 0, 0], note: 'Carbon trung tâm lai hóa sp (góc 180°)' },
-      { el: 'O', pos: [-1.28, 0, 0], note: 'Oxygen thứ nhất (C=O gồm 1σ + 1π)' },
-      { el: 'O', pos: [1.28, 0, 0], note: 'Oxygen thứ hai đối xứng 180°' },
+      { el: 'O', pos: [-1.5, 0, 0], note: 'Oxygen thứ nhất (C=O gồm 1σ + 1π)' },
+      { el: 'O', pos: [1.5, 0, 0], note: 'Oxygen thứ hai đối xứng 180°' },
     ],
     bonds: [
       { a: 0, b: 1, order: 'double' },
       { a: 0, b: 2, order: 'double' },
     ],
-    groups: [{ id: 'co2_lin', label: 'O=C=O thẳng hàng 180° (2σ + 2π)', iupac: 'Carbon dioxide', atomIndices: [0, 1, 2], color: '#F97316' }],
+    groups: [{ id: 'co2_lin', label: 'O=C=O thẳng hàng 180° (2σ + 2π)', iupac: 'Carbon dioxide', atomIndices: [0, 1, 2], color: '#E8743B' }],
   },
   {
     id: 'mol_so2',
-    title: 'Phân tử Sulfur dioxide (SO₂ — Góc ~119,5°)',
+    title: 'Phân tử Sulfur dioxide (SO₂ — Góc 119,5°)',
     formula: 'SO₂',
     iupac: 'Sulfur dioxide',
     grades: [8, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '119,5° (sp² có 1 cặp e tự do)',
-    desc: 'Nguyên tử S lai hóa sp² còn 1 cặp e riêng nên phân tử có dạng góc (~119,5°), phân cực; vừa có tính khử (S⁺⁴ → S⁺⁶) vừa có tính oxi hóa (S⁺⁴ → S⁰).',
+    bondAngle: '119,5° (một cặp electron tự do trên S)',
+    desc: 'Nguyên tử S lai hóa sp² còn 1 cặp electron tự do màu vàng nên phân tử có dạng góc (119,5°), phân cực; vừa có tính khử (S⁺⁴ → S⁺⁶) vừa có tính oxi hóa (S⁺⁴ → S⁰).',
     atoms: [
-      { el: 'S', pos: [0, 0.2, 0], note: 'Sulfur S⁺⁴ lai hóa sp²' },
-      { el: 'O', pos: [-1.18, -0.48, 0], note: 'Oxygen liên kết với S' },
-      { el: 'O', pos: [1.18, -0.48, 0], note: 'Oxygen liên kết cho – nhận / cộng hưởng π' },
-      { el: 'LP', pos: [0, 1.08, 0], note: '1 cặp electron tự do làm bẻ cong phân tử' },
+      { el: 'S', pos: [0, 0, 0], note: 'Sulfur S⁺⁴ lai hóa sp²' },
+      { el: 'O', pos: scaleVec3D(D3(180 - 59.75), 1.5), note: 'Oxygen liên kết với S (góc O–S–O = 119,5°)' },
+      { el: 'O', pos: scaleVec3D(D3(180 + 59.75), 1.5), note: 'Oxygen liên kết với S (góc O–S–O = 119,5°)' },
     ],
     bonds: [
       { a: 0, b: 1, order: 'double' },
-      { a: 0, b: 2, order: 'dative' },
-      { a: 0, b: 3, order: 'lp' },
+      { a: 0, b: 2, order: 'double' },
     ],
-    groups: [{ id: 'so2_bent', label: 'Phân tử góc SO₂ (119,5°)', iupac: 'Sulfur dioxide', atomIndices: [0, 1, 2], color: '#EAB308' }],
+    lp: [[0, [0, 1, 0]]],
+    groups: [{ id: 'so2_bent', label: 'Phân tử góc SO₂ (119,5°)', iupac: 'Sulfur dioxide', atomIndices: [0, 1, 2], color: '#E3B21C' }],
   },
   {
     id: 'mol_nh3',
@@ -369,22 +748,19 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '107° (sp³ có 1 cặp e tự do)',
-    desc: 'Cặp electron tự do trên nguyên tử N (sp³) tạo tính base yếu theo Brønsted–Lowry (nhận H⁺ tạo NH₄⁺) và ép góc H–N–H xuống 107°.',
+    bondAngle: '107° (một cặp electron tự do)',
+    desc: 'Cặp electron tự do màu vàng trên nguyên tử N (sp³) tạo tính base yếu theo Brønsted–Lowry (nhận H⁺ tạo NH₄⁺) và ép góc H–N–H xuống 107°.',
     atoms: [
-      { el: 'N', pos: [0, 0.28, 0], note: 'Nitrogen (χ = 3,04) mang cặp e tự do gây tính base' },
-      { el: 'H', pos: [0, -0.42, 0.98], note: 'Hydrogen δ⁺' },
-      { el: 'H', pos: [-0.85, -0.42, -0.49], note: 'Hydrogen δ⁺' },
-      { el: 'H', pos: [0.85, -0.42, -0.49], note: 'Hydrogen δ⁺' },
-      { el: 'LP', pos: [0, 1.18, 0], note: 'Cặp electron tự do sẵn sàng nhận proton H⁺' },
+      { el: 'N', pos: [0, 0, 0], note: 'Nitrogen (χ = 3,04) mang cặp e tự do gây tính base' },
+      ...chop3D(107).map((v) => ({ el: 'H', pos: scaleVec3D(v, 1.2), note: 'Hydrogen δ⁺ (góc H–N–H = 107°)' })),
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
       { a: 0, b: 2, order: 'single' },
       { a: 0, b: 3, order: 'single' },
-      { a: 0, b: 4, order: 'lp' },
     ],
-    groups: [{ id: 'nh3_base', label: 'Tâm Base N + cặp e tự do (107°)', iupac: 'Ammonia', atomIndices: [0, 4], color: '#2563EB' }],
+    lp: [[0, [0, 1, 0]]],
+    groups: [{ id: 'nh3_base', label: 'Tâm Base N + 3 liên kết N–H (107°)', iupac: 'Ammonia', atomIndices: [0, 1, 2, 3], color: '#3566DB' }],
   },
   {
     id: 'mol_h2so4',
@@ -394,28 +770,13 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 9, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Tứ diện quanh S⁺⁶ (~109,5°)',
-    desc: 'Nguyên tử S trung tâm có số oxi hóa cực đại +6 liên kết với 2 nguyên tử O(=S) và 2 nhóm –OH phân cực mạnh; H₂SO₄ đặc có tính oxi hóa mạnh & háo nước.',
-    atoms: [
-      { el: 'S', pos: [0, 0, 0], note: 'Sulfur S⁺⁶ trung tâm tứ diện' },
-      { el: 'O', pos: [0, 1.1, 0.85], note: 'Nhóm S=O hút electron mạnh' },
-      { el: 'O', pos: [0, 1.1, -0.85], note: 'Nhóm S=O hút electron mạnh' },
-      { el: 'O', pos: [-1.1, -0.82, 0], note: 'Oxygen trong nhóm –OH' },
-      { el: 'O', pos: [1.1, -0.82, 0], note: 'Oxygen trong nhóm –OH' },
-      { el: 'H', pos: [-1.78, -0.45, 0.35], note: 'Proton H⁺ phân li mạnh trong nước' },
-      { el: 'H', pos: [1.78, -0.45, -0.35], note: 'Proton H⁺ thứ hai' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'double' },
-      { a: 0, b: 2, order: 'double' },
-      { a: 0, b: 3, order: 'single' },
-      { a: 0, b: 4, order: 'single' },
-      { a: 3, b: 5, order: 'single' },
-      { a: 4, b: 6, order: 'single' },
-    ],
+    bondAngle: 'Bốn O nằm quanh S theo hình tứ diện (~109,5°)',
+    desc: 'Nguyên tử S trung tâm có số oxi hóa cực đại +6 liên kết với 2 nguyên tử O(=S) và 2 nhóm –OH theo hình tứ diện; H₂SO₄ đặc có tính oxi hóa mạnh & háo nước.',
+    atoms: H2SO4_SCENE.atoms,
+    bonds: H2SO4_SCENE.bonds,
     groups: [
-      { id: 'so2_grp', label: 'Nhân Sulfonyl O=S=O (S⁺⁶)', iupac: 'Sulfonyl core', atomIndices: [0, 1, 2], color: '#EAB308' },
-      { id: 'acid_oh', label: '2 nhóm Acidic –OH', iupac: 'Acidic hydroxyls', atomIndices: [3, 4, 5, 6], color: '#EF4444' },
+      { id: 'so2_grp', label: 'Nhân Sulfonyl O=S=O (S⁺⁶)', iupac: 'Sulfonyl core', atomIndices: [0, 1, 2], color: '#E3B21C' },
+      { id: 'acid_oh', label: '2 nhóm Acidic –OH', iupac: 'Acidic hydroxyls', atomIndices: [3, 4, 5, 6], color: '#D93A32' },
     ],
   },
   {
@@ -426,50 +787,27 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Phẳng quanh N⁺⁵ (~120°)',
-    desc: 'Nguyên tử N (hóa trị IV, số oxi hóa +5) gồm 1 liên kết đôi N=O, 1 liên kết cho–nhận N→O và 1 liên kết N–OH; acid mạnh và oxi hóa mạnh.',
-    atoms: [
-      { el: 'N', pos: [0, 0, 0], note: 'Nitrogen trung tâm N⁺⁵ (sp²)' },
-      { el: 'O', pos: [-1.1, 0.68, 0], note: 'Liên kết đôi N=O' },
-      { el: 'O', pos: [1.1, 0.68, 0], note: 'Liên kết phối trí (cho–nhận) N→O' },
-      { el: 'O', pos: [0, -1.22, 0], note: 'Oxygen nhóm –OH' },
-      { el: 'H', pos: [0.82, -1.62, 0], note: 'Nguyên tử H phân li hoàn toàn tạo H⁺' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'double' },
-      { a: 0, b: 2, order: 'dative' },
-      { a: 0, b: 3, order: 'single' },
-      { a: 3, b: 4, order: 'single' },
-    ],
-    groups: [{ id: 'no2_core', label: 'Nhóm Nitro + Liên kết N→O', iupac: 'Nitric acid', atomIndices: [0, 1, 2], color: '#2563EB' }],
+    bondAngle: 'N và ba O cùng nằm trên một mặt phẳng (120°)',
+    desc: 'Nguyên tử N (hóa trị IV, số oxi hóa +5) đồng phẳng với ba nguyên tử O (~120°); acid mạnh và có tính oxi hóa mạnh.',
+    atoms: HNO3_SCENE.atoms,
+    bonds: HNO3_SCENE.bonds,
+    groups: [{ id: 'no2_core', label: 'Nhóm N cùng ba O đồng phẳng (~120°)', iupac: 'Nitric acid', atomIndices: [0, 1, 2, 3], color: '#3566DB' }],
   },
   {
     id: 'mol_caco3',
-    title: ' Muối Calcium carbonate (CaCO₃ — Đá vôi)',
+    title: 'Muối Calcium carbonate (CaCO₃ — Đá vôi)',
     formula: 'CaCO₃ (Ca²⁺ + CO₃²⁻)',
     iupac: 'Calcium carbonate',
     grades: [8, 9, 10, 11, 12],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'CO₃²⁻ tam giác phẳng 120° + Ca²⁺',
-    desc: 'Hợp chất chứa đồng thời liên kết ion (giữa Ca²⁺ và CO₃²⁻) và liên kết cộng hóa trị (trong ion đa nguyên tử CO₃²⁻ phẳng 120°).',
-    atoms: [
-      { el: 'C', pos: [0.45, 0, 0], note: 'Carbon trung tâm của anion CO₃²⁻ (sp² · 120°)' },
-      { el: 'O', pos: [1.62, 0, 0], note: 'Oxygen trong gốc carbonate' },
-      { el: 'O', pos: [-0.15, 1.02, 0], note: 'Oxygen mang điện âm tương tác tĩnh điện với Ca²⁺' },
-      { el: 'O', pos: [-0.15, -1.02, 0], note: 'Oxygen mang điện âm tương tác tĩnh điện với Ca²⁺' },
-      { el: 'Ca', pos: [-1.75, 0, 0], note: 'Cation kim loại kiềm thổ Ca²⁺' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'double' },
-      { a: 0, b: 2, order: 'single' },
-      { a: 0, b: 3, order: 'single' },
-      { a: 4, b: 2, order: 'ionic' },
-      { a: 4, b: 3, order: 'ionic' },
-    ],
+    bondAngle: 'Ca²⁺ tách rời và ion CO₃²⁻ phẳng, góc O–C–O 120°',
+    desc: 'Hợp chất chứa đồng thời liên kết ion (giữa cation Ca²⁺ tách rời và anion CO₃²⁻) và liên kết cộng hóa trị (trong ion đa nguyên tử CO₃²⁻ phẳng 120°).',
+    atoms: CACO3_SCENE.atoms,
+    bonds: CACO3_SCENE.bonds,
     groups: [
-      { id: 'co3_ion', label: 'Anion Carbonate CO₃²⁻ (120°)', iupac: 'Carbonate ion', atomIndices: [0, 1, 2, 3], color: '#F97316' },
-      { id: 'ca_cation', label: 'Cation Calcium Ca²⁺', iupac: 'Calcium(2+)', atomIndices: [4], color: '#EC4899' },
+      { id: 'co3_ion', label: 'Anion Carbonate CO₃²⁻ phẳng (120°)', iupac: 'Carbonate ion', atomIndices: [1, 2, 3, 4], color: '#E8743B' },
+      { id: 'ca_cation', label: 'Cation Calcium Ca²⁺', iupac: 'Calcium(2+)', atomIndices: [0], color: '#7A9440' },
     ],
   },
   {
@@ -480,18 +818,11 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 9, 10, 11, 12],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Liên kết ion Na⁺···OH⁻',
-    desc: 'Base mạnh (kiềm) tan hoàn toàn và phân li 100% thành Na⁺ và OH⁻ trong nước; giữa Na⁺ và OH⁻ là liên kết ion, trong OH⁻ là liên kết CHT phân cực.',
-    atoms: [
-      { el: 'Na', pos: [-1.25, 0, 0], note: 'Cation Na⁺ ([Ne])' },
-      { el: 'O', pos: [0.55, 0, 0], note: 'Oxygen mang điện âm trong anion OH⁻' },
-      { el: 'H', pos: [1.45, 0, 0], note: 'Hydrogen liên kết CHT với O trong OH⁻' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'ionic' },
-      { a: 1, b: 2, order: 'single' },
-    ],
-    groups: [{ id: 'oh_anion', label: 'Anion Hydroxide OH⁻', iupac: 'Hydroxide', atomIndices: [1, 2], color: '#EF4444' }],
+    bondAngle: 'Na⁺ tách rời hút OH⁻ bằng liên kết ion',
+    desc: 'Base mạnh (kiềm) tan hoàn toàn và phân li 100% thành Na⁺ và OH⁻ trong nước; Na⁺ hút OH⁻ bằng liên kết ion, còn trong OH⁻ là liên kết cộng hóa trị phân cực.',
+    atoms: NAOH_SCENE.atoms,
+    bonds: NAOH_SCENE.bonds,
+    groups: [{ id: 'oh_anion', label: 'Anion Hydroxide OH⁻', iupac: 'Hydroxide', atomIndices: [1, 2], color: '#D93A32' }],
   },
   {
     id: 'mol_nacl_lattice',
@@ -501,11 +832,11 @@ export const CHEM_3D_CATALOG = [
     grades: [8, 10, 12],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Số phối trí 6 (bát diện, 90° / 180°)',
-    desc: 'Mỗi ion Na⁺ được bao quanh bởi 6 ion Cl⁻ ngược dấu gần nhất và ngược lại. Lực hút tĩnh điện mạnh tạo nhiệt độ nóng chảy cao (801 °C), rắn, giòn.',
+    bondAngle: 'Cl⁻ lớn hơn Na⁺, mỗi ion tâm có 6 ion trái dấu bao quanh',
+    desc: 'Bán kính ion Cl⁻ (181 pm) lớn hơn Na⁺ (102 pm). Mỗi ion ở giữa mạng tinh thể được bao quanh bởi 6 ion trái dấu gần nhất tạo nhiệt độ nóng chảy cao (801 °C), rắn và giòn.',
     atoms: NACL_LATTICE.atoms,
     bonds: NACL_LATTICE.bonds,
-    groups: [{ id: 'nacl_unit', label: 'Ô mạng tinh thể Ion Na⁺Cl⁻ (t°nc = 801 °C)', iupac: 'Sodium chloride', atomIndices: [0, 1, 2, 3], color: '#8B5CF6' }],
+    groups: [{ id: 'nacl_unit', label: 'Ion trung tâm và 6 ion trái dấu (t°nc = 801 °C)', iupac: 'Sodium chloride', atomIndices: [13, 12, 14, 10, 16, 4, 22], color: '#7C5CE0' }],
   },
   {
     id: 'lattice_fe',
@@ -597,7 +928,7 @@ export const CHEM_3D_CATALOG = [
     desc: 'Quan sát lớp chất lỏng Ethyl acetate mùi thơm hoa quả chín tách lớp nổi lên trên mặt dung dịch bão hòa NaCl.',
   },
 
-  // ==================== LỚP 10: AO, LAI HÓA, XEN PHỦ σ/π, LK HYDROGEN, NHIỆT & ĐỘNG HỌC ====================
+  // ==================== LỚP 10: AO, LAI HÓA, XEN PHỦ σ/π, LK HYDROGEN, VAN DER WAALS, NHIỆT & ĐỘNG HỌC ====================
   {
     id: 'ao_s',
     title: 'Hình dạng Orbital nguyên tử s (AO s — Cầu đối xứng)',
@@ -607,61 +938,66 @@ export const CHEM_3D_CATALOG = [
     category: 'orbital_hyb',
     renderKind: 'atomic_orbital',
     aoType: 's',
-    aoColor: '#3B82F6',
+    aoColor: '#3B78E7',
+    truc: 2.05,
     bondAngle: 'Đối xứng cầu mọi hướng 360°',
-    desc: 'Đám mây electron AO s có dạng hình cầu màu xanh dương (#3B82F6), mật độ xác suất có mặt electron (~90%) như nhau theo mọi hướng quanh hạt nhân.',
+    desc: 'AO s có dạng hình cầu màu xanh dương, mật độ xác suất có mặt electron như nhau theo mọi hướng quanh hạt nhân.',
   },
   {
     id: 'ao_px',
-    title: 'Hình dạng Orbital pₓ (Hình số 8 nổi dọc trục X)',
+    title: 'Hình dạng Orbital pₓ (Hình số 8 nổi dọc trục x)',
     formula: 'AO 2pₓ',
     iupac: 'Dumbbell px Atomic Orbital',
     grades: [10],
     category: 'orbital_hyb',
     renderKind: 'atomic_orbital',
     aoType: 'px',
-    aoColor: '#F97316',
-    bondAngle: 'Định hướng dọc trục Ox',
-    desc: 'AO pₓ màu cam (#F97316) gồm 2 thùy hình số 8 nổi đối xứng qua hạt nhân dọc trục Ox; mật độ xác suất tại tâm hạt nhân bằng 0.',
+    aoColor: '#3B78E7',
+    truc: 2.05,
+    bondAngle: 'Định hướng dọc trục x',
+    desc: 'AO pₓ có dạng hình số 8 nổi dọc trục x với hai thùy ngược dấu (xanh dương và cam) đối xứng qua hạt nhân.',
   },
   {
     id: 'ao_py',
-    title: 'Hình dạng Orbital pᵧ (Hình số 8 nổi dọc trục Y)',
-    formula: 'AO 2pᵧ',
+    title: 'Hình dạng Orbital p_y (Hình số 8 nổi dọc trục y)',
+    formula: 'AO 2p_y',
     iupac: 'Dumbbell py Atomic Orbital',
     grades: [10],
     category: 'orbital_hyb',
     renderKind: 'atomic_orbital',
     aoType: 'py',
-    aoColor: '#10B981',
-    bondAngle: 'Định hướng dọc trục Oy (⊥ Ox, Oz)',
-    desc: 'AO pᵧ màu xanh lá (#10B981) định hướng dọc trục Oy, vuông góc 90° với AO pₓ và AO p₂ trong không gian 3 chiều.',
+    aoColor: '#3B78E7',
+    truc: 2.05,
+    bondAngle: 'Định hướng dọc trục y (⊥ x, z)',
+    desc: 'AO p_y có dạng hình số 8 nổi dọc trục y với hai thùy ngược dấu (xanh dương và cam), vuông góc 90° với AO pₓ và AO p_z.',
   },
   {
     id: 'ao_pz',
-    title: 'Hình dạng Orbital p₂ (Hình số 8 nổi dọc trục Z)',
-    formula: 'AO 2p₂',
+    title: 'Hình dạng Orbital p_z (Hình số 8 nổi dọc trục z)',
+    formula: 'AO 2p_z',
     iupac: 'Dumbbell pz Atomic Orbital',
     grades: [10],
     category: 'orbital_hyb',
     renderKind: 'atomic_orbital',
     aoType: 'pz',
-    aoColor: '#8B5CF6',
-    bondAngle: 'Định hướng dọc trục Oz (⊥ Ox, Oy)',
-    desc: 'AO p₂ màu tím (#8B5CF6) định hướng dọc trục Oz. Bộ ba pₓ, pᵧ, p₂ có cùng mức năng lượng (suy biến) và đôi một vuông góc 90°.',
+    aoColor: '#3B78E7',
+    truc: 2.05,
+    bondAngle: 'Định hướng dọc trục z (⊥ x, y)',
+    desc: 'AO p_z có dạng hình số 8 nổi dọc trục z với hai thùy ngược dấu (xanh dương và cam). Bộ ba pₓ, p_y, p_z có cùng mức năng lượng và đôi một vuông góc 90°.',
   },
   {
     id: 'ao_d',
-    title: 'Hình dạng Orbital d (AO 3d — Hình 4 thùy hoa thị)',
+    title: 'Hình dạng Orbital d (AO 3d — Bốn thùy nằm giữa hai trục)',
     formula: 'AO 3d',
     iupac: 'Cloverleaf 3d Atomic Orbital',
     grades: [10, 12],
     category: 'orbital_hyb',
     renderKind: 'atomic_orbital',
     aoType: 'd',
-    aoColor: '#EC4899',
-    bondAngle: '4 thùy đối xứng (Kim loại chuyển tiếp)',
-    desc: 'Phân lớp d gồm 5 AO 3d (tối đa 10e), đặc trưng bởi 4 thùy hoa thị — đóng vai trò quyết định màu sắc và khả năng tạo phức chất của kim loại chuyển tiếp dãy 1.',
+    aoColor: '#3B78E7',
+    truc: 2.05,
+    bondAngle: '4 thùy xen kẽ giữa hai trục',
+    desc: 'Một AO d có bốn thùy xen kẽ hai màu xanh dương và cam nằm giữa hai trục tọa độ — đóng vai trò quan trọng ở các kim loại chuyển tiếp.',
   },
   {
     id: 'hyb_sp_becl2',
@@ -673,14 +1009,16 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'hybridization',
     isHybridStage: true,
     hybType: 'sp',
+    truc: 2.9,
     bondAngle: '180° (Đường thẳng)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [-1.52, 0, 0], vecB: [1.52, 0, 0], label: '180°', planeType: 'linear' },
+    angleArcSpec: { center: [0, 0, 0], vecA: [-2, 0, 0], vecB: [2, 0, 0], label: '180°', planeType: 'linear' },
+    sceneLobes: makeHybridLobes([[1, 0, 0], [-1, 0, 0]], 1.5),
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Trộn 1 AO s với 1 AO p tạo 2 AO lai hóa sp màu Cyan–Teal hướng ngược nhau 180° tạo 2 liên kết σ với Cl; còn 2 AO p thuần vuông góc (π₁ hồng san hô, π₂ vàng hổ phách) trống.',
+    desc: 'Trộn 1 AO s với 1 AO p tạo 2 AO lai hóa sp màu xanh lá hướng ngược nhau 180° tạo 2 liên kết σ với Cl dọc trục x.',
     atoms: [
       { el: 'Be', pos: [0, 0, 0], note: 'Nguyên tử trung tâm Be lai hóa sp (SN = 2)' },
-      { el: 'Cl', pos: [-1.62, 0, 0], note: 'Cl thứ nhất xen phủ trục tạo liên kết σ (180°)' },
-      { el: 'Cl', pos: [1.62, 0, 0], note: 'Cl thứ hai xen phủ trục tạo liên kết σ (180°)' },
+      { el: 'Cl', pos: [-2, 0, 0], note: 'Cl thứ nhất xen phủ trục tạo liên kết σ (180°)' },
+      { el: 'Cl', pos: [2, 0, 0], note: 'Cl thứ hai xen phủ trục tạo liên kết σ (180°)' },
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
@@ -699,25 +1037,25 @@ export const CHEM_3D_CATALOG = [
     hybType: 'sp',
     hasPi1: true,
     hasPi2: true,
-    bondAngle: '180° (4 nguyên tử thẳng hàng)',
-    angleArcSpec: { center: [-0.62, 0, 0], vecA: [-1.72, 0, 0], vecB: [0.62, 0, 0], label: '180°', planeType: 'linear' },
-    piBridges: [
-      { kind: 'pi1', p1: [-0.62, 0, 0], p2: [0.62, 0, 0], axis: [0, 1.15, 0] },
-      { kind: 'pi2', p1: [-0.62, 0, 0], p2: [0.62, 0, 0], axis: [0, 0, 1.15] },
+    truc: 2.5,
+    bondAngle: '180° (4 nguyên tử thẳng hàng dọc trục x)',
+    angleArcSpec: {
+      center: HYB_C2H2_SCENE.atoms[1].pos,
+      vecA: HYB_C2H2_SCENE.atoms[0].pos,
+      vecB: HYB_C2H2_SCENE.atoms[2].pos,
+      label: '180°',
+      planeType: 'linear',
+    },
+    sceneClouds: [
+      [[[-0.75, 0.8, 0], [0.75, 0.8, 0]], 0.2, 'x'],
+      [[[-0.75, -0.8, 0], [0.75, -0.8, 0]], 0.2, 'x'],
+      [[[-0.75, 0, 0.8], [0.75, 0, 0.8]], 0.2, 'c'],
+      [[[-0.75, 0, -0.8], [0.75, 0, -0.8]], 0.2, 'c'],
     ],
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Mỗi C lai hóa sp tạo khung 3 liên kết σ thẳng hàng 180° (Cyan–Teal). Hai cặp AO p thuần vuông góc tạo mây π₁ trên–dưới (Hồng San Hô) và mây π₂ trước–sau (Vàng Hổ Phách).',
-    atoms: [
-      { el: 'C', pos: [-0.62, 0, 0], note: 'C1 lai hóa sp (2 AO sp dọc trục x + 2 AO p⊥)' },
-      { el: 'C', pos: [0.62, 0, 0], note: 'C2 lai hóa sp (liên kết ba C≡C gồm 1σ + π₁ + π₂)' },
-      { el: 'H', pos: [-1.72, 0, 0], note: 'H linh động xen phủ 1s – sp (180°)' },
-      { el: 'H', pos: [1.72, 0, 0], note: 'H linh động xen phủ 1s – sp (180°)' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 0, b: 2, order: 'single' },
-      { a: 1, b: 3, order: 'single' },
-    ],
+    desc: 'Liên kết σ dọc trục x (180°). Hai cặp AO p thuần vuông góc tạo hai liên kết π: mây π₁ theo trục y (xanh dương) và mây π₂ theo trục z (cam).',
+    atoms: HYB_C2H2_SCENE.atoms,
+    bonds: HYB_C2H2_SCENE.bonds,
   },
   {
     id: 'hyb_sp_co2',
@@ -731,22 +1069,25 @@ export const CHEM_3D_CATALOG = [
     hybType: 'sp',
     hasPi1: true,
     hasPi2: true,
+    truc: 2.4,
     bondAngle: '180° (Thẳng hàng đối xứng)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [-1.35, 0, 0], vecB: [1.35, 0, 0], label: '180°', planeType: 'linear' },
-    piBridges: [
-      { kind: 'pi1', p1: [-1.35, 0, 0], p2: [0, 0, 0], axis: [0, 1.05, 0] },
-      { kind: 'pi2', p1: [0, 0, 0], p2: [1.35, 0, 0], axis: [0, 0, 1.05] },
+    angleArcSpec: { center: [0, 0, 0], vecA: [-1.5, 0, 0], vecB: [1.5, 0, 0], label: '180°', planeType: 'linear' },
+    sceneClouds: [
+      [[[0, 0.75, 0], [1.5, 0.75, 0]], 0.2, 'x'],
+      [[[0, -0.75, 0], [1.5, -0.75, 0]], 0.2, 'x'],
+      [[[0, 0, 0.75], [-1.5, 0, 0.75]], 0.2, 'c'],
+      [[[0, 0, -0.75], [-1.5, 0, -0.75]], 0.2, 'c'],
     ],
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Nguyên tử C trung tâm lai hóa sp tạo 2 liên kết σ thẳng góc 180° với 2 O; hai AO p⊥ của C lần lượt tạo liên kết π₁ (trên–dưới) với O trái và π₂ (trước–sau) với O phải.',
+    desc: 'C lai hóa sp tạo 2 liên kết σ thẳng góc 180° dọc trục x. Một liên kết π theo trục y (xanh dương) và một liên kết π theo trục z (cam).',
     atoms: [
       { el: 'C', pos: [0, 0, 0], note: 'Carbon trung tâm lai hóa sp (180°)' },
-      { el: 'O', pos: [-1.35, 0, 0], note: 'Oxygen trái (liên kết C=O thứ nhất: σ + π₁)' },
-      { el: 'O', pos: [1.35, 0, 0], note: 'Oxygen phải (liên kết C=O thứ hai: σ + π₂)' },
+      { el: 'O', pos: [-1.5, 0, 0], note: 'Oxygen trái (liên kết đôi C=O với mây π cam dọc trục z)' },
+      { el: 'O', pos: [1.5, 0, 0], note: 'Oxygen phải (liên kết đôi C=O với mây π xanh dương dọc trục y)' },
     ],
     bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 0, b: 2, order: 'single' },
+      { a: 0, b: 1, order: 'double' },
+      { a: 0, b: 2, order: 'double' },
     ],
   },
   {
@@ -759,16 +1100,21 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'hybridization',
     isHybridStage: true,
     hybType: 'sp2',
-    hasPi1: true,
+    truc: 2.5,
     bondAngle: '120° (Tam giác đều phẳng)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [0, 1.45, 0], vecB: [1.26, -0.73, 0], label: '120°', planeType: 'xy' },
+    angleArcSpec: {
+      center: [0, 0, 0],
+      vecA: scaleVec3D(T3_DIRS[0], 1.7),
+      vecB: scaleVec3D(T3_DIRS[1], 1.7),
+      label: '120°',
+      planeType: 'xy',
+    },
+    sceneLobes: makeHybridLobes(T3_DIRS, 1.4),
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Trộn 1 AO s với 2 AO p tạo 3 AO lai hóa sp² (Cyan–Teal) đồng phẳng hướng về 3 đỉnh tam giác đều 120°; còn 1 AO p₂ thuần (Hồng San Hô) vuông góc mặt phẳng.',
+    desc: 'Trộn 1 AO s với 2 AO p tạo 3 AO lai hóa sp² màu xanh lá đồng phẳng hướng về 3 đỉnh tam giác đều 120°; còn 1 AO p_z thuần trống vuông góc mặt phẳng.',
     atoms: [
       { el: 'B', pos: [0, 0, 0], note: 'Nguyên tử B trung tâm lai hóa sp² (SN = 3)' },
-      { el: 'F', pos: [0, 1.48, 0], note: 'Fluorine đỉnh 1 (120°)' },
-      { el: 'F', pos: [-1.28, -0.74, 0], note: 'Fluorine đỉnh 2 (120°)' },
-      { el: 'F', pos: [1.28, -0.74, 0], note: 'Fluorine đỉnh 3 (120°)' },
+      ...T3_DIRS.map((v, idx) => ({ el: 'F', pos: scaleVec3D(v, 1.7), note: `Fluorine đỉnh ${idx + 1} (120°)` })),
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
@@ -787,26 +1133,23 @@ export const CHEM_3D_CATALOG = [
     isHybridStage: true,
     hybType: 'sp2',
     hasPi1: true,
-    bondAngle: '120° (6 nguyên tử đồng phẳng)',
-    angleArcSpec: { center: [-0.68, 0, 0], vecA: [-1.25, 0.99, 0], vecB: [0.68, 0, 0], label: '120°', planeType: 'xy' },
-    piBridges: [
-      { kind: 'pi1', p1: [-0.68, 0, 0], p2: [0.68, 0, 0], axis: [0, 0, 1.12] },
+    truc: 2.4,
+    bondAngle: '120° (6 nguyên tử đồng phẳng trong mặt phẳng xz)',
+    angleArcSpec: {
+      center: HYB_C2H4_SCENE.atoms[0].pos,
+      vecA: HYB_C2H4_SCENE.atoms[2].pos,
+      vecB: HYB_C2H4_SCENE.atoms[1].pos,
+      label: '120°',
+      planeType: 'xz',
+    },
+    sceneClouds: [
+      [[[-0.75, 0.85, 0], [0.75, 0.85, 0]], 0.27, 'x'],
+      [[[-0.75, -0.85, 0], [0.75, -0.85, 0]], 0.27, 'x'],
     ],
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Hai nguyên tử C lai hóa sp² tạo bộ khung xương 5 liên kết σ đồng phẳng 120° (Cyan–Teal). Hai AO p thuần song song vuông góc mặt phẳng phân tử xen phủ bên tạo mây π₁ (Hồng San Hô) khóa cứng nối đôi C=C.',
-    atoms: [
-      { el: 'C', pos: [-0.68, 0, 0], note: 'C1 lai hóa sp² (3 nhánh σ 120° + 1 AO p⊥)' },
-      { el: 'C', pos: [0.68, 0, 0], note: 'C2 lai hóa sp² (nối đôi C=C = 1σ + 1π₁)' },
-      { el: 'H', pos: [-1.25, 0.99, 0], note: 'H đồng phẳng (góc H–C–C ≈ 120°)' },
-      { el: 'H', pos: [-1.25, -0.99, 0], note: 'H đồng phẳng' },
-      { el: 'H', pos: [1.25, 0.99, 0], note: 'H đồng phẳng' },
-      { el: 'H', pos: [1.25, -0.99, 0], note: 'H đồng phẳng' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 0, b: 2, order: 'single' }, { a: 0, b: 3, order: 'single' },
-      { a: 1, b: 4, order: 'single' }, { a: 1, b: 5, order: 'single' },
-    ],
+    desc: 'Khung 5 liên kết σ nằm trong mặt phẳng xz (góc 120°). Mây liên kết π màu xanh dương nằm ở hai phía theo trục y khóa cứng nối đôi C=C.',
+    atoms: HYB_C2H4_SCENE.atoms,
+    bonds: HYB_C2H4_SCENE.bonds,
   },
   {
     id: 'hyb_sp2_c6h6',
@@ -820,31 +1163,29 @@ export const CHEM_3D_CATALOG = [
     hybType: 'sp2',
     hasPi1: true,
     hasAromaticPi: true,
-    bondAngle: '120° (Lục giác đều phẳng)',
+    truc: 3.3,
+    bondAngle: '120° (Lục giác đều phẳng trong mặt phẳng xz)',
     angleArcSpec: {
-      center: [1.18, 0, 0],
-      vecA: [Math.cos(Math.PI / 3) * 1.18, Math.sin(Math.PI / 3) * 1.18, 0],
-      vecB: [Math.cos(-Math.PI / 3) * 1.18, Math.sin(-Math.PI / 3) * 1.18, 0],
+      center: HYB_C6H6_ATOMS[0].pos,
+      vecA: HYB_C6H6_ATOMS[1].pos,
+      vecB: HYB_C6H6_ATOMS[5].pos,
       label: '120°',
-      planeType: 'xy',
+      planeType: 'xz',
     },
+    sceneClouds: [0.7, -0.7].map((y) => [
+      HYB_C6H6_RING.map((p) => [Number((p[0] * 1.35).toFixed(4)), y, Number((p[1] * 1.35).toFixed(4))]),
+      0.2,
+      'x',
+      true,
+    ]),
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Cả 6 nguyên tử C đều lai hóa sp² tạo khung 12 liên kết σ phẳng 120° (Cyan–Teal). 6 AO p thuần vuông góc xen phủ đồng đều tạo 2 vòng mây π₁ giải tỏa liên tục phía trước & sau mặt phẳng vòng (Hồng San Hô).',
-    atoms: [
-      ...BENZ_CORE.atoms,
-      ...Array.from({ length: 6 }, (_, i) => {
-        const ang = (i * Math.PI) / 3;
-        return { el: 'H', pos: [Math.cos(ang) * 2.1, Math.sin(ang) * 2.1, 0], note: `H${i + 1} đồng phẳng 120°` };
-      }),
-    ],
-    bonds: [
-      ...Array.from({ length: 6 }, (_, i) => ({ a: i, b: (i + 1) % 6, order: 'single' })),
-      ...Array.from({ length: 6 }, (_, i) => ({ a: i, b: i + 6, order: 'single' })),
-    ],
+    desc: 'Vòng 6 nguyên tử C lai hóa sp² nằm trong mặt phẳng xz (góc 120°), mây liên kết π chung màu xanh dương nằm ở hai phía theo trục y.',
+    atoms: HYB_C6H6_ATOMS,
+    bonds: HYB_C6H6_BONDS,
   },
   {
     id: 'hyb_sp2_so2',
-    title: 'Lai hóa sp² có 1 Cặp e Tự Do trong SO₂ (Góc ~119,5°)',
+    title: 'Lai hóa sp² có 1 Cặp e Tự Do trong SO₂ (Góc 119,5°)',
     formula: 'SO₂ (Lai hóa sp² · 2 nhánh + 1 cặp e tự do)',
     iupac: 'sp² Bent Geometry in Sulfur dioxide',
     grades: [10, 11],
@@ -854,20 +1195,31 @@ export const CHEM_3D_CATALOG = [
     hybType: 'sp2',
     hasPi1: true,
     hasLonePairs: true,
-    lonePairDirs: [[0, 1.38, 0]],
-    bondAngle: '119,5° (Chữ V do 1 cặp e tự do ép góc)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [-1.25, -0.73, 0], vecB: [1.25, -0.73, 0], label: '119,5°', planeType: 'xy' },
-    piBridges: [{ kind: 'pi1', p1: [0, 0, 0], p2: [-1.25, -0.73, 0], axis: [0, 0, 1.05] }],
+    truc: 2.3,
+    lonePairDirs: [[0, 1, 0]],
+    bondAngle: '119,5° (Dạng góc do 1 cặp e tự do ép góc)',
+    angleArcSpec: {
+      center: [0, 0, 0],
+      vecA: scaleVec3D(D3(180 - 59.75), 1.5),
+      vecB: scaleVec3D(D3(180 + 59.75), 1.5),
+      label: '119,5°',
+      planeType: 'xy',
+    },
+    sceneLobes: makeHybridLobes([D3(180 - 59.75), D3(180 + 59.75)], 1.25),
+    sceneClouds: [
+      [[[0, 0, 0.72], [scaleVec3D(D3(180 - 59.75), 1.5)[0], scaleVec3D(D3(180 - 59.75), 1.5)[1], 0.72]], 0.18, 'x'],
+      [[[0, 0, -0.72], [scaleVec3D(D3(180 - 59.75), 1.5)[0], scaleVec3D(D3(180 - 59.75), 1.5)[1], -0.72]], 0.18, 'x'],
+    ],
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Nguyên tử S lai hóa sp² (SN = 3): 2 AO sp² liên kết với 2 nguyên tử O, còn 1 AO sp² chứa cặp electron tự do màu Vàng Chanh (#FACC15) đẩy ép góc O–S–O xuống ~119,5°.',
+    desc: 'Nguyên tử S lai hóa sp² (SN = 3): 2 AO sp² màu xanh lá liên kết với 2 nguyên tử O, còn 1 AO sp² chứa cặp electron tự do màu vàng đẩy ép góc O–S–O xuống 119,5°.',
     atoms: [
       { el: 'S', pos: [0, 0, 0], note: 'Sulfur trung tâm lai hóa sp² (SN = 3)' },
-      { el: 'O', pos: [-1.25, -0.73, 0], note: 'Oxygen liên kết đôi S=O' },
-      { el: 'O', pos: [1.25, -0.73, 0], note: 'Oxygen liên kết phối trí S→O' },
+      { el: 'O', pos: scaleVec3D(D3(180 - 59.75), 1.5), note: 'Oxygen thứ nhất (góc O–S–O = 119,5°)' },
+      { el: 'O', pos: scaleVec3D(D3(180 + 59.75), 1.5), note: 'Oxygen thứ hai (góc O–S–O = 119,5°)' },
     ],
     bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 0, b: 2, order: 'dative' },
+      { a: 0, b: 1, order: 'double' },
+      { a: 0, b: 2, order: 'double' },
     ],
   },
   {
@@ -880,16 +1232,21 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'hybridization',
     isHybridStage: true,
     hybType: 'sp3',
+    defaultShowAxes: false,
     bondAngle: '109,5° (Tứ diện đều)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [0, 1.25, 0], vecB: [1.18, -0.41, 0], label: '109,5°', planeType: 'tetra' },
+    angleArcSpec: {
+      center: [0, 0, 0],
+      vecA: scaleVec3D(T4_DIRS[0], 1.45),
+      vecB: scaleVec3D(T4_DIRS[1], 1.45),
+      label: '109,5°',
+      planeType: 'tetra',
+    },
+    sceneLobes: makeHybridLobes(T4_DIRS, 1.3),
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Trộn 1 AO 2s với cả 3 AO 2p tạo 4 AO lai hóa sp³ (Cyan–Teal) cân đối hướng về 4 đỉnh tứ diện đều với góc chuẩn 109,5° (0 cặp e tự do, không còn AO p thuần).',
+    desc: 'Trộn 1 AO 2s với cả 3 AO 2p tạo 4 AO lai hóa sp³ màu xanh lá hướng về 4 đỉnh tứ diện đều với góc chuẩn 109,5° (không còn AO p thuần).',
     atoms: [
       { el: 'C', pos: [0, 0, 0], note: 'Carbon lai hóa sp³ tại tâm tứ diện (SN = 4)' },
-      { el: 'H', pos: [0, 1.28, 0], note: 'Đỉnh tứ diện 1 (109,5°)' },
-      { el: 'H', pos: [1.21, -0.42, 0], note: 'Đỉnh tứ diện 2 (109,5°)' },
-      { el: 'H', pos: [-0.6, -0.42, 1.04], note: 'Đỉnh tứ diện 3 (109,5°)' },
-      { el: 'H', pos: [-0.6, -0.42, -1.04], note: 'Đỉnh tứ diện 4 (109,5°)' },
+      ...T4_DIRS.map((v, idx) => ({ el: 'H', pos: scaleVec3D(v, 1.45), note: `Đỉnh tứ diện ${idx + 1} (109,5°)` })),
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
@@ -908,17 +1265,23 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'hybridization',
     isHybridStage: true,
     hybType: 'sp3',
+    defaultShowAxes: false,
     hasLonePairs: true,
-    lonePairDirs: [[0, 1.38, 0]],
+    lonePairDirs: [[0, 1, 0]],
     bondAngle: '107° (Chóp tam giác)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [0, -0.45, 1.12], vecB: [0.97, -0.45, -0.56], label: '107°', planeType: 'tetra' },
+    angleArcSpec: {
+      center: [0, 0, 0],
+      vecA: scaleVec3D(chop3D(107)[0], 1.3),
+      vecB: scaleVec3D(chop3D(107)[1], 1.3),
+      label: '107°',
+      planeType: 'tetra',
+    },
+    sceneLobes: makeHybridLobes(chop3D(107), 1.15),
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Nitrogen lai hóa sp³ (SN = 4): 3 AO sp³ tạo 3 liên kết σ với H, 1 AO sp³ đỉnh trên chứa cặp e tự do màu Vàng Chanh (#FACC15) phình rộng ép góc H–N–H từ 109,5° xuống 107°.',
+    desc: 'Nitrogen lai hóa sp³ (SN = 4): 3 AO sp³ màu xanh lá tạo 3 liên kết σ với H, 1 AO sp³ đỉnh trên chứa cặp electron tự do màu vàng ép góc H–N–H xuống 107°.',
     atoms: [
       { el: 'N', pos: [0, 0, 0], note: 'Nitrogen lai hóa sp³ (3 liên kết σ + 1 cặp e tự do)' },
-      { el: 'H', pos: [0, -0.45, 1.12], note: 'H đáy chóp tam giác (góc H–N–H = 107°)' },
-      { el: 'H', pos: [-0.97, -0.45, -0.56], note: 'H đáy chóp tam giác' },
-      { el: 'H', pos: [0.97, -0.45, -0.56], note: 'H đáy chóp tam giác' },
+      ...chop3D(107).map((v) => ({ el: 'H', pos: scaleVec3D(v, 1.3), note: 'H đáy chóp tam giác (góc H–N–H = 107°)' })),
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
@@ -936,19 +1299,27 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'hybridization',
     isHybridStage: true,
     hybType: 'sp3',
+    defaultShowAxes: false,
     hasLonePairs: true,
     lonePairDirs: [
-      [0, 0.88, 1.05],
-      [0, 0.88, -1.05],
+      [0, 0.58, 0.82],
+      [0, 0.58, -0.82],
     ],
     bondAngle: '104,5° (Dạng góc / Chữ V)',
-    angleArcSpec: { center: [0, 0, 0], vecA: [-1.0, -0.774, 0], vecB: [1.0, -0.774, 0], label: '104,5°', planeType: 'tetra' },
+    angleArcSpec: {
+      center: [0, 0, 0],
+      vecA: scaleVec3D(D3(180 - 52.25), 1.25),
+      vecB: scaleVec3D(D3(180 + 52.25), 1.25),
+      label: '104,5°',
+      planeType: 'tetra',
+    },
+    sceneLobes: makeHybridLobes([D3(180 - 52.25), D3(180 + 52.25)], 1.12),
     sliderLabel: 'Quá trình lai hóa: 0% AO thuần → 50% Đang tổ hợp → 100% Lai hóa hoàn chỉnh',
-    desc: 'Oxygen lai hóa sp³ (SN = 4): 2 AO sp³ tạo liên kết σ với 2 H, còn 2 AO sp³ chứa 2 cặp e tự do (#FACC15) đẩy nhau rất mạnh (LP–LP > LP–BP) ép góc H–O–H xuống 104,5°.',
+    desc: 'Oxygen lai hóa sp³ (SN = 4): 2 AO sp³ màu xanh lá tạo liên kết σ với 2 H, còn 2 AO sp³ chứa 2 cặp electron tự do màu vàng đẩy mạnh nhau ép góc H–O–H xuống 104,5°.',
     atoms: [
       { el: 'O', pos: [0, 0, 0], note: 'Oxygen lai hóa sp³ (2 liên kết σ + 2 cặp e tự do)' },
-      { el: 'H', pos: [-1.0, -0.774, 0], note: 'H thứ nhất (góc H–O–H = 104,5°)' },
-      { el: 'H', pos: [1.0, -0.774, 0], note: 'H thứ hai' },
+      { el: 'H', pos: scaleVec3D(D3(180 - 52.25), 1.25), note: 'H thứ nhất (góc H–O–H = 104,5°)' },
+      { el: 'H', pos: scaleVec3D(D3(180 + 52.25), 1.25), note: 'H thứ hai (góc H–O–H = 104,5°)' },
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
@@ -964,35 +1335,38 @@ export const CHEM_3D_CATALOG = [
     category: 'orbital_hyb',
     renderKind: 'orbital_overlap',
     overlapKind: 'ss',
-    bondAngle: 'Đối xứng trục nối 2 hạt nhân',
+    truc: 1.9,
+    bondAngle: 'Đối xứng trục nối 2 hạt nhân dọc trục x',
     sliderLabel: 'Đưa 2 nguyên tử H lại gần nhau tạo xen phủ σ (0% → 100%)',
-    desc: 'Hai AO 1s hình cầu tiến lại gần và xen phủ dọc theo trục nối hai hạt nhân, vùng xen phủ cực đại nằm giữa hai tâm tạo liên kết đơn σ bền vững.',
+    desc: 'Hai AO 1s hình cầu xen phủ dọc trục x nối hai hạt nhân, vùng xen phủ cực đại nằm giữa hai tâm tạo liên kết đơn σ bền vững.',
   },
   {
     id: 'ovl_sp_hcl',
     title: 'Xen phủ trục s – p tạo liên kết σ (HF / HCl / HBr)',
-    formula: 'H(1s) + Cl(3p₂) → H–Cl (σ)',
+    formula: 'H(1s) + Cl(3pₓ) → H–Cl (σ)',
     iupac: 'Axial s–p Orbital Overlap',
     grades: [10],
     category: 'orbital_hyb',
     renderKind: 'orbital_overlap',
     overlapKind: 'sp',
-    bondAngle: 'Xen phủ trục s – p',
-    sliderLabel: 'Đưa AO 1s (H) và AO p (Halogen) lại gần (0% → 100%)',
-    desc: 'AO 1s hình cầu của H xen phủ dọc trục với 1 thùy AO p hình số 8 nổi của nguyên tử Halogen (F, Cl, Br, I) tạo 1 liên kết cộng hóa trị σ phân cực.',
+    truc: 2.2,
+    bondAngle: 'Xen phủ trục s – pₓ dọc trục x',
+    sliderLabel: 'Đưa AO 1s (H) và AO 3pₓ (Cl) lại gần (0% → 100%)',
+    desc: 'AO 1s hình cầu của H xen phủ dọc trục x với AO 3pₓ hình số 8 nổi của Cl tạo 1 liên kết cộng hóa trị σ phân cực.',
   },
   {
     id: 'ovl_pp_cl2',
     title: 'Xen phủ trục p – p tạo liên kết σ (F₂ / Cl₂ / Br₂)',
-    formula: 'Cl(3p) + Cl(3p) → Cl–Cl (σ)',
+    formula: 'Cl(3pₓ) + Cl(3pₓ) → Cl–Cl (σ)',
     iupac: 'Axial p–p Orbital Overlap',
     grades: [10],
     category: 'orbital_hyb',
     renderKind: 'orbital_overlap',
     overlapKind: 'pp',
-    bondAngle: 'Xen phủ trục p – p',
-    sliderLabel: 'Đưa 2 AO p dọc trục liên nhân lại gần (0% → 100%)',
-    desc: 'Hai AO p hướng dọc theo trục nối hai hạt nhân tiến lại xen phủ đầu-đầu tạo 1 liên kết σ bền hơn xen phủ bên.',
+    truc: 2.5,
+    bondAngle: 'Xen phủ trục pₓ – pₓ dọc trục x',
+    sliderLabel: 'Đưa 2 AO 3pₓ dọc trục x lại gần (0% → 100%)',
+    desc: 'Hai AO 3pₓ hướng dọc theo trục x nối hai hạt nhân tiến lại xen phủ đầu-đầu tạo 1 liên kết σ bền hơn xen phủ bên.',
   },
   {
     id: 'ovl_double_c2h4',
@@ -1003,9 +1377,10 @@ export const CHEM_3D_CATALOG = [
     category: 'orbital_hyb',
     renderKind: 'orbital_overlap',
     overlapKind: 'double',
-    bondAngle: 'Phẳng 120° · Cản trở quay quanh C=C',
+    truc: 2.0,
+    bondAngle: 'Phẳng 120° · Hai AO p_y song song xen phủ bên',
     sliderLabel: 'Tiến lại tạo liên kết σ trục và mây π trên – dưới (0% → 100%)',
-    desc: 'Hai nguyên tử C (sp²) xen phủ trục tạo 1 liên kết σ; đồng thời 2 AO p song song vuông góc mặt phẳng phân tử xen phủ bên ở cả hai phía trên–dưới tạo 1 liên kết π.',
+    desc: 'Hai nguyên tử C xen phủ trục tạo 1 liên kết σ dọc trục x; đồng thời hai AO p_y song song xen phủ bên ở cả hai phía theo trục y tạo 1 liên kết π.',
   },
   {
     id: 'ovl_triple_n2_c2h2',
@@ -1016,9 +1391,10 @@ export const CHEM_3D_CATALOG = [
     category: 'orbital_hyb',
     renderKind: 'orbital_overlap',
     overlapKind: 'triple',
-    bondAngle: 'Thẳng hàng 180° (1σ + πᵧ + π₂)',
+    truc: 1.9,
+    bondAngle: 'Thẳng hàng 180° (1σ dọc x + π₁ theo y + π₂ theo z)',
     sliderLabel: 'Tiến lại tạo 1 liên kết σ trục và 2 mặt phẳng π vuông góc (0% → 100%)',
-    desc: 'Ngoài 1 liên kết σ xen phủ trục, hai cặp AO p vuông góc (pᵧ–pᵧ và p₂–p₂) xen phủ bên tạo 2 liên kết π bao quanh trục liên nhân.',
+    desc: 'Liên kết σ nằm dọc trục x, còn hai cặp AO p vuông góc (p_y–p_y màu xanh dương và p_z–p_z màu cam) xen phủ bên tạo 2 liên kết π.',
   },
   {
     id: 'bond_dative_nh4',
@@ -1028,22 +1404,24 @@ export const CHEM_3D_CATALOG = [
     grades: [10, 11],
     category: 'molecule',
     renderKind: 'molecule',
+    chargeLabel: '+',
     bondAngle: '109,5° (4 liên kết N–H tương đương)',
-    desc: 'Nguyên tử N (chất cho cặp e riêng) liên kết với ion H⁺ (có AO 1s trống) bằng liên kết cho – nhận; sau khi hình thành, cả 4 liên kết N–H hoàn toàn tương đương nhau (109,5°).',
+    desc: 'Nguyên tử N dùng cặp electron tự do liên kết với ion H⁺ (có AO 1s trống) bằng liên kết cho – nhận; sau khi hình thành, cả 4 liên kết N–H hoàn toàn tương đương nhau (109,5°).',
     atoms: [
-      { el: 'N', pos: [0, 0, 0], note: 'Nitrogen trung tâm nhường cặp e riêng cho H⁺' },
-      { el: 'H', pos: [0, 1.16, 0], note: 'H⁺ nhận cặp e tạo liên kết cho–nhận N→H' },
-      { el: 'H', pos: [1.09, -0.38, 0], note: 'Liên kết CHT N–H (109,5°)' },
-      { el: 'H', pos: [-0.54, -0.38, 0.94], note: 'Liên kết CHT N–H (109,5°)' },
-      { el: 'H', pos: [-0.54, -0.38, -0.94], note: 'Liên kết CHT N–H (109,5°)' },
+      { el: 'N', pos: [0, 0, 0], note: 'Nitrogen trung tâm tạo 4 liên kết N–H tương đương' },
+      ...T4_DIRS.map((v, idx) => ({
+        el: 'H',
+        pos: scaleVec3D(v, 1.2),
+        note: idx === 0 ? 'Liên kết N–H (tạo thành từ liên kết cho–nhận, góc 109,5°)' : 'Liên kết cộng hóa trị N–H (109,5°)',
+      })),
     ],
     bonds: [
-      { a: 0, b: 1, order: 'dative' },
+      { a: 0, b: 1, order: 'single' },
       { a: 0, b: 2, order: 'single' },
       { a: 0, b: 3, order: 'single' },
       { a: 0, b: 4, order: 'single' },
     ],
-    groups: [{ id: 'dative_nh', label: 'Liên kết cho – nhận N → H⁺', iupac: 'Ammonium ion', atomIndices: [0, 1], color: '#FACC15' }],
+    groups: [{ id: 'dative_nh', label: 'Bốn liên kết N–H tương đương (109,5°)', iupac: 'Ammonium ion', atomIndices: [0, 1, 2, 3, 4], color: '#3566DB' }],
   },
   {
     id: 'bond_dative_h3o',
@@ -1053,21 +1431,19 @@ export const CHEM_3D_CATALOG = [
     grades: [10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Chóp tam giác (~113° + 1 cặp e riêng)',
-    desc: 'Nguyên tử O trong H₂O dùng 1 cặp electron tự do tạo liên kết cho – nhận với proton H⁺ trong dung dịch acid, vẫn còn lại 1 cặp e tự do trên O.',
+    chargeLabel: '+',
+    bondAngle: 'Chóp tam giác (~113° + 1 cặp e tự do)',
+    desc: 'Nguyên tử O trong H₂O dùng 1 cặp electron tự do tạo liên kết cho – nhận với proton H⁺ trong dung dịch acid, vẫn còn lại 1 cặp electron tự do màu vàng trên O.',
     atoms: [
-      { el: 'O', pos: [0, 0.25, 0], note: 'Oxygen cho 1 cặp e riêng tạo H₃O⁺' },
-      { el: 'H', pos: [0, -0.4, 0.98], note: 'Proton H⁺ nhận cặp e (liên kết cho–nhận)' },
-      { el: 'H', pos: [-0.85, -0.4, -0.49], note: 'Nguyên tử H' },
-      { el: 'H', pos: [0.85, -0.4, -0.49], note: 'Nguyên tử H' },
-      { el: 'LP', pos: [0, 1.12, 0], note: '1 cặp e tự do còn lại trên O' },
+      { el: 'O', pos: [0, 0, 0], note: 'Oxygen còn 1 cặp electron tự do trên đỉnh chóp' },
+      ...chop3D(113).map((v) => ({ el: 'H', pos: scaleVec3D(v, 1.15), note: 'Nguyên tử H trong ion H₃O⁺ (góc H–O–H = 113°)' })),
     ],
     bonds: [
-      { a: 0, b: 1, order: 'dative' },
+      { a: 0, b: 1, order: 'single' },
       { a: 0, b: 2, order: 'single' },
       { a: 0, b: 3, order: 'single' },
-      { a: 0, b: 4, order: 'lp' },
     ],
+    lp: [[0, [0, 1, 0]]],
   },
   {
     id: 'hbond_h2o_network',
@@ -1077,31 +1453,12 @@ export const CHEM_3D_CATALOG = [
     grades: [10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Mỗi H₂O tạo tối đa 4 liên kết H tứ diện',
-    desc: 'Lực hút tĩnh điện giữa Hδ⁺ (gắn với F, O, N) và cặp e riêng trên Oδ⁻ phân tử lân cận làm tăng vọt t°s của H₂O lên 100 °C (so với H₂S là −60 °C) và tạo cấu trúc rỗng xốp của nước đá (D = 0,917 g/cm³).',
-    atoms: [
-      { el: 'O', pos: [-1.15, 0, 0], note: 'Oδ⁻ phân tử nước trung tâm' },
-      { el: 'H', pos: [-1.72, 0.76, 0.2], note: 'Hδ⁺ ngoại vi' },
-      { el: 'H', pos: [-0.22, 0.05, 0], note: 'Hδ⁺ cầu nối tham gia liên kết Hydrogen ···' },
-      { el: 'O', pos: [1.15, 0.1, 0], note: 'Oδ⁻ phân tử nước thứ hai (nhận liên kết H qua cặp e riêng)' },
-      { el: 'H', pos: [1.68, 0.85, -0.25], note: 'Hδ⁺ phân tử nước thứ hai' },
-      { el: 'H', pos: [1.62, -0.68, 0.3], note: 'Hδ⁺ tạo liên kết H tiếp theo' },
-      { el: 'O', pos: [-1.2, -1.9, 0.4], note: 'Oδ⁻ phân tử nước thứ ba trong mạng tứ diện' },
-      { el: 'H', pos: [-1.18, -1.02, 0.22], note: 'Hδ⁺ hướng về cặp e riêng của O trung tâm' },
-      { el: 'H', pos: [-1.95, -2.35, 0.6], note: 'Hδ⁺ ngoại vi' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 0, b: 2, order: 'single' },
-      { a: 2, b: 3, order: 'hbond' },
-      { a: 3, b: 4, order: 'single' },
-      { a: 3, b: 5, order: 'single' },
-      { a: 6, b: 7, order: 'single' },
-      { a: 6, b: 8, order: 'single' },
-      { a: 7, b: 0, order: 'hbond' },
-    ],
+    bondAngle: 'Mỗi H₂O nối 4 phân tử xung quanh · góc H–O–H 104,5°',
+    desc: 'Lực hút tĩnh điện giữa Hδ⁺ và cặp e tự do trên Oδ⁻ phân tử lân cận tạo mạng tứ diện làm tăng vọt t°s của H₂O lên 100 °C và tạo cấu trúc rỗng xốp của nước đá.',
+    atoms: HBOND_H2O_SCENE.atoms,
+    bonds: HBOND_H2O_SCENE.bonds,
     groups: [
-      { id: 'hb_bridge', label: 'Liên kết Hydrogen O–H···O (~21 kJ/mol)', iupac: 'Hydrogen bond', atomIndices: [0, 2, 3, 7], color: '#38BDF8' },
+      { id: 'hb_bridge', label: 'Phân tử nước trung tâm & 4 liên kết Hydrogen O–H···O', iupac: 'Hydrogen bond', atomIndices: [0, 1, 2, 3, 6], color: '#1D4ED8' },
     ],
   },
   {
@@ -1112,28 +1469,57 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 10, 11],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: '4 kiểu liên kết H đan xen',
-    desc: 'Nhóm –OH phân cực của Ethanol tạo liên kết hydrogen bền vững với các phân tử H₂O giúp rượu ethylic tan vô hạn trong nước và có t°s = 78,3 °C cao hơn hẳn Dimethyl ether (−24 °C).',
-    atoms: [
-      { el: 'C', pos: [-2.15, -0.35, 0], note: 'Nhóm CH₃– kị nước' },
-      { el: 'C', pos: [-0.95, 0.42, 0], note: 'Nhóm –CH₂–' },
-      { el: 'O', pos: [0.15, -0.32, 0], note: 'Oxygen nhóm –OH của Ethanol' },
-      { el: 'H', pos: [0.98, 0.15, 0], note: 'H linh động của Ethanol tạo LK Hydrogen' },
-      { el: 'O', pos: [2.25, 0.55, 0], note: 'Oxygen của phân tử H₂O nhận LK Hydrogen' },
-      { el: 'H', pos: [2.82, 0.05, 0.58], note: 'H của nước' },
-      { el: 'H', pos: [2.65, 1.35, -0.25], note: 'H của nước' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 1, b: 2, order: 'single' },
-      { a: 2, b: 3, order: 'single' },
-      { a: 3, b: 4, order: 'hbond' },
-      { a: 4, b: 5, order: 'single' },
-      { a: 4, b: 6, order: 'single' },
-    ],
+    bondAngle: 'O–H···O thẳng hàng · C–O–H ~108,5° · H–O–H 104,5°',
+    desc: 'H của nhóm –OH trong ethanol tạo liên kết hydrogen với O của phân tử nước giúp ethanol tan vô hạn trong nước và có t°s = 78,3 °C.',
+    atoms: HBOND_ETHANOL_WATER_SCENE.atoms,
+    bonds: HBOND_ETHANOL_WATER_SCENE.bonds,
     groups: [
-      { id: 'etoh_hb', label: 'Cầu nối Hydrogen –O–H···O', iupac: 'Hydrogen bridge', atomIndices: [2, 3, 4], color: '#38BDF8' },
+      { id: 'etoh_hb', label: 'Cầu nối Hydrogen –O–H···O', iupac: 'Hydrogen bridge', atomIndices: [2, 8, 9], color: '#1D4ED8' },
     ],
+  },
+  {
+    id: 'vdw_hcl',
+    title: 'Lực van der Waals giữa hai phân tử HCl',
+    formula: 'Hδ⁺–Clδ⁻ ··· Hδ⁺–Clδ⁻',
+    iupac: 'Dipole–Dipole van der Waals Interaction (HCl)',
+    grades: [10],
+    category: 'molecule',
+    renderKind: 'molecule',
+    bondAngle: 'Đầu Cl (δ−) hút đầu H (δ+) của phân tử kia',
+    desc: 'Giữa các phân tử HCl phân cực có lực hút tĩnh điện van der Waals giữa đầu mang điện âm (Cl, δ−) của phân tử này và đầu mang điện dương (H, δ+) của phân tử kế bên.',
+    atoms: VDW_HCL_SCENE.atoms,
+    bonds: VDW_HCL_SCENE.bonds,
+    groups: [
+      { id: 'vdw_dip', label: 'Tương tác lưỡng cực Cl(δ−)···H(δ+)', iupac: 'van der Waals interaction', atomIndices: [1, 2], color: '#047857' },
+    ],
+  },
+  {
+    id: 'vdw_pentane',
+    title: 'Tương tác van der Waals: Pentane mạch thẳng (C₅H₁₂)',
+    formula: 'CH₃–(CH₂)₃–CH₃ (sôi ở 36 °C)',
+    iupac: 'Pentane van der Waals Surface Contact',
+    grades: [10, 11],
+    category: 'molecule',
+    renderKind: 'molecule',
+    bondAngle: 'Mạch thẳng · diện tích tiếp xúc lớn',
+    desc: 'Hai phân tử pentane mạch thẳng xếp song song gần nhau tạo diện tích tiếp xúc lớn, lực van der Waals mạnh hơn nên nhiệt độ sôi cao hơn (36 °C).',
+    atoms: VDW_PENTANE_SCENE.atoms,
+    bonds: VDW_PENTANE_SCENE.bonds,
+    sceneClouds: VDW_PENTANE_SCENE.sceneClouds,
+  },
+  {
+    id: 'vdw_neopentane',
+    title: 'Tương tác van der Waals: Neopentane dạng cầu (C₅H₁₂)',
+    formula: 'C(CH₃)₄ (sôi ở 9,5 °C)',
+    iupac: 'Neopentane (2,2-Dimethylpropane) van der Waals Contact',
+    grades: [10, 11],
+    category: 'molecule',
+    renderKind: 'molecule',
+    bondAngle: 'Dạng gần như cầu · diện tích tiếp xúc nhỏ',
+    desc: 'Cùng công thức C₅H₁₂ nhưng neopentane phân nhánh gọn như hình cầu nên diện tích tiếp xúc giữa hai phân tử nhỏ, lực van der Waals yếu hơn và sôi ở 9,5 °C.',
+    atoms: VDW_NEOPENTANE_SCENE.atoms,
+    bonds: VDW_NEOPENTANE_SCENE.bonds,
+    sceneLobes: VDW_NEOPENTANE_SCENE.sceneLobes,
   },
   {
     id: 'sim_enthalpy_exo',
@@ -1198,14 +1584,11 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 11],
     category: 'organic_coord',
     renderKind: 'molecule',
-    bondAngle: '109,5° (C lai hóa sp³)',
+    bondAngle: '109,5° (Tứ diện đều, C lai hóa sp³)',
     desc: 'Thành phần chính của khí thiên nhiên và khí mỏ dầu; 4 liên kết đơn C–H (σ) bền vững tham gia phản ứng thế halogen (Cl₂/ánh sáng) và đốt cháy tỏa nhiều nhiệt.',
     atoms: [
       { el: 'C', pos: [0, 0, 0], note: 'C1 (sp³) — Mạch chính Methane' },
-      { el: 'H', pos: [0, 1.12, 0], note: 'H liên kết đơn σ' },
-      { el: 'H', pos: [1.06, -0.37, 0], note: 'H liên kết đơn σ' },
-      { el: 'H', pos: [-0.53, -0.37, 0.91], note: 'H liên kết đơn σ' },
-      { el: 'H', pos: [-0.53, -0.37, -0.91], note: 'H liên kết đơn σ' },
+      ...T4_DIRS.map((v) => ({ el: 'H', pos: scaleVec3D(v, 1.25), note: 'H liên kết đơn σ (109,5°)' })),
     ],
     bonds: [
       { a: 0, b: 1, order: 'single' },
@@ -1213,7 +1596,7 @@ export const CHEM_3D_CATALOG = [
       { a: 0, b: 3, order: 'single' },
       { a: 0, b: 4, order: 'single' },
     ],
-    groups: [{ id: 'alkane_ch4', label: 'Khung tứ diện sp³ Methane', iupac: 'Methane', atomIndices: [0, 1, 2, 3, 4], color: '#38BDF8' }],
+    groups: [{ id: 'alkane_ch4', label: 'Khung tứ diện sp³ Methane', iupac: 'Methane', atomIndices: [0, 1, 2, 3, 4], color: '#3B78E7' }],
   },
   {
     id: 'org_ethane',
@@ -1250,28 +1633,11 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 10, 11],
     category: 'organic_coord',
     renderKind: 'molecule',
-    bondAngle: 'Mạch C–C–C gấp khúc zig-zag 109,5°',
+    bondAngle: 'Mạch carbon gấp khúc, góc C–C–C khoảng 109,5°',
     desc: 'Mạch carbon không thẳng hàng như viết trên giấy mà gấp khúc zig-zag không gian với góc ~109,5°; hỗn hợp Propane – Butane được nén làm khí gas LPG.',
-    atoms: [
-      { el: 'C', pos: [-1.26, -0.35, 0], note: 'C1 bậc I (–CH₃)' },
-      { el: 'C', pos: [0, 0.48, 0], note: 'C2 bậc II (–CH₂–)' },
-      { el: 'C', pos: [1.26, -0.35, 0], note: 'C3 bậc I (–CH₃)' },
-      { el: 'H', pos: [-2.12, 0.28, 0], note: 'H bậc I' },
-      { el: 'H', pos: [-1.3, -0.98, 0.88], note: 'H bậc I' },
-      { el: 'H', pos: [-1.3, -0.98, -0.88], note: 'H bậc I' },
-      { el: 'H', pos: [0, 1.12, 0.88], note: 'H bậc II (dễ bị thế hơn H bậc I)' },
-      { el: 'H', pos: [0, 1.12, -0.88], note: 'H bậc II' },
-      { el: 'H', pos: [2.12, 0.28, 0], note: 'H bậc I' },
-      { el: 'H', pos: [1.3, -0.98, 0.88], note: 'H bậc I' },
-      { el: 'H', pos: [1.3, -0.98, -0.88], note: 'H bậc I' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' }, { a: 1, b: 2, order: 'single' },
-      { a: 0, b: 3, order: 'single' }, { a: 0, b: 4, order: 'single' }, { a: 0, b: 5, order: 'single' },
-      { a: 1, b: 6, order: 'single' }, { a: 1, b: 7, order: 'single' },
-      { a: 2, b: 8, order: 'single' }, { a: 2, b: 9, order: 'single' }, { a: 2, b: 10, order: 'single' },
-    ],
-    groups: [{ id: 'prop_chain', label: 'Mạch chính zig-zag 3C (Propane)', iupac: 'Propane', atomIndices: [0, 1, 2], color: '#10B981' }],
+    atoms: ORG_PROPANE_SCENE.atoms,
+    bonds: ORG_PROPANE_SCENE.bonds,
+    groups: [{ id: 'prop_chain', label: 'Mạch chính zig-zag 3C (Propane)', iupac: 'Propane', atomIndices: [0, 1, 2], color: '#0B8F63' }],
   },
   {
     id: 'org_isobutane',
@@ -1315,22 +1681,11 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 10, 11],
     category: 'organic_coord',
     renderKind: 'molecule',
-    bondAngle: '120° (6 nguyên tử đồng phẳng)',
+    bondAngle: '120° (Sáu nguyên tử cùng một mặt phẳng)',
     desc: 'Liên kết đôi C=C gồm 1σ bền + 1π kém bền dễ đứt trong phản ứng cộng Br₂ (mất màu nước bromine), H₂, HX và trùng hợp tạo nhựa PE.',
-    atoms: [
-      { el: 'C', pos: [-0.67, 0, 0], note: 'C1 lai hóa sp² (120°)' },
-      { el: 'C', pos: [0.67, 0, 0], note: 'C2 lai hóa sp² (120°)' },
-      { el: 'H', pos: [-1.24, 0.92, 0], note: 'H đồng phẳng' },
-      { el: 'H', pos: [-1.24, -0.92, 0], note: 'H đồng phẳng' },
-      { el: 'H', pos: [1.24, 0.92, 0], note: 'H đồng phẳng' },
-      { el: 'H', pos: [1.24, -0.92, 0], note: 'H đồng phẳng' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'double' },
-      { a: 0, b: 2, order: 'single' }, { a: 0, b: 3, order: 'single' },
-      { a: 1, b: 4, order: 'single' }, { a: 1, b: 5, order: 'single' },
-    ],
-    groups: [{ id: 'cc_double', label: 'Nhóm chức Alkene C=C (1σ + 1π)', iupac: 'Ethene double bond', atomIndices: [0, 1], color: '#F97316' }],
+    atoms: ORG_ETHENE_SCENE.atoms,
+    bonds: ORG_ETHENE_SCENE.bonds,
+    groups: [{ id: 'cc_double', label: 'Nhóm chức Alkene C=C (1σ + 1π)', iupac: 'Ethene double bond', atomIndices: [0, 1], color: '#E8743B' }],
   },
   {
     id: 'org_cis_but2ene',
@@ -1400,18 +1755,9 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'molecule',
     bondAngle: '180° (C lai hóa sp · 4 nguyên tử thẳng hàng)',
     desc: 'Alk-1-yne đơn giản nhất có liên kết ba C≡C (1σ + 2π) và nguyên tử H linh động đính trực tiếp vào C(sp), tạo kết tủa vàng nhạt Ag–C≡C–Ag với thuốc thử Tollens.',
-    atoms: [
-      { el: 'C', pos: [-0.6, 0, 0], note: 'C1 lai hóa sp (180°)' },
-      { el: 'C', pos: [0.6, 0, 0], note: 'C2 lai hóa sp (180°)' },
-      { el: 'H', pos: [-1.66, 0, 0], note: 'H linh động của Alk-1-yne (thế được bằng Ag⁺)' },
-      { el: 'H', pos: [1.66, 0, 0], note: 'H linh động thứ hai' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'triple' },
-      { a: 0, b: 2, order: 'single' },
-      { a: 1, b: 3, order: 'single' },
-    ],
-    groups: [{ id: 'cc_triple', label: 'Liên kết ba C≡C (1σ + 2π · 180°)', iupac: 'Ethyne triple bond', atomIndices: [0, 1], color: '#8B5CF6' }],
+    atoms: ORG_ETHYNE_SCENE.atoms,
+    bonds: ORG_ETHYNE_SCENE.bonds,
+    groups: [{ id: 'cc_triple', label: 'Liên kết ba C≡C (1σ + 2π · 180°)', iupac: 'Ethyne triple bond', atomIndices: [1, 2], color: '#3B78E7' }],
   },
   {
     id: 'org_benzene',
@@ -1480,27 +1826,13 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 10, 11],
     category: 'organic_coord',
     renderKind: 'molecule',
-    bondAngle: 'C(sp³) 109,5° · C–O–H ~104,5°',
+    bondAngle: 'Mạch C–C–O gấp khúc ~109,5° · C–O–H ~108,5°',
     desc: 'Nhóm chức Hydroxyl (–OH) quyết định tính chất đặc trưng của Alcohol: tác dụng Na giải phóng H₂, oxi hóa bởi CuO t° tạo Ethanal, tách nước ở 170 °C tạo Ethene.',
-    atoms: [
-      { el: 'C', pos: [-1.18, -0.25, 0], note: 'C2 (–CH₃)' },
-      { el: 'C', pos: [0.15, 0.45, 0], note: 'C1 bậc I gắn nhóm –OH' },
-      { el: 'O', pos: [1.22, -0.45, 0], note: 'Oxygen nhóm chức Hydroxyl (–OH)' },
-      { el: 'H', pos: [2.04, 0.05, 0], note: 'Hydrogen linh động (phản ứng với Na)' },
-      { el: 'H', pos: [-1.98, 0.48, 0], note: 'H' },
-      { el: 'H', pos: [-1.25, -0.88, 0.88], note: 'H' },
-      { el: 'H', pos: [-1.25, -0.88, -0.88], note: 'H' },
-      { el: 'H', pos: [0.22, 1.08, 0.88], note: 'H' },
-      { el: 'H', pos: [0.22, 1.08, -0.88], note: 'H' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' }, { a: 1, b: 2, order: 'single' }, { a: 2, b: 3, order: 'single' },
-      { a: 0, b: 4, order: 'single' }, { a: 0, b: 5, order: 'single' }, { a: 0, b: 6, order: 'single' },
-      { a: 1, b: 7, order: 'single' }, { a: 1, b: 8, order: 'single' },
-    ],
+    atoms: ORG_ETHANOL_SCENE.atoms,
+    bonds: ORG_ETHANOL_SCENE.bonds,
     groups: [
-      { id: 'etoh_chain', label: 'Mạch chính Ethyl (C₂H₅–)', iupac: 'Ethyl chain', atomIndices: [0, 1], color: '#10B981' },
-      { id: 'oh_func', label: 'Nhóm chức Hydroxyl (–OH)', iupac: 'Hydroxyl (-ol)', atomIndices: [2, 3], color: '#EF4444' },
+      { id: 'etoh_chain', label: 'Mạch chính Ethyl (C₂H₅–)', iupac: 'Ethyl chain', atomIndices: [0, 1], color: '#0B8F63' },
+      { id: 'oh_func', label: 'Nhóm chức Hydroxyl (–OH)', iupac: 'Hydroxyl (-ol)', atomIndices: [2, 8], color: '#D93A32' },
     ],
   },
   {
@@ -1703,21 +2035,11 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 10, 11],
     category: 'organic_coord',
     renderKind: 'molecule',
-    bondAngle: 'C(sp³) 109,5° · C–O–H ~104,5°',
+    bondAngle: 'C(sp³) 109,5° · C–O–H khoảng 108,5°',
     desc: 'Alcohol đơn chức đơn giản nhất, rất độc, tan vô hạn trong nước nhờ liên kết hydrogen và cháy không khói tỏa nhiều nhiệt.',
-    atoms: [
-      { el: 'C', pos: [-0.68, 0, 0], note: 'Nhóm Methyl (–CH₃)' },
-      { el: 'O', pos: [0.72, -0.15, 0], note: 'Oxygen nhóm –OH' },
-      { el: 'H', pos: [1.18, 0.68, 0], note: 'H linh động nhóm –OH' },
-      { el: 'H', pos: [-1.08, 0.96, 0], note: 'H' },
-      { el: 'H', pos: [-1.08, -0.48, 0.85], note: 'H' },
-      { el: 'H', pos: [-1.08, -0.48, -0.85], note: 'H' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' }, { a: 1, b: 2, order: 'single' },
-      { a: 0, b: 3, order: 'single' }, { a: 0, b: 4, order: 'single' }, { a: 0, b: 5, order: 'single' },
-    ],
-    groups: [{ id: 'meoh_oh', label: 'Nhóm chức Hydroxyl (–OH)', iupac: 'Methanol', atomIndices: [1, 2], color: '#EF4444' }],
+    atoms: ORG_METHANOL_SCENE.atoms,
+    bonds: ORG_METHANOL_SCENE.bonds,
+    groups: [{ id: 'meoh_oh', label: 'Nhóm chức Hydroxyl (–OH)', iupac: 'Methanol', atomIndices: [1, 5], color: '#D93A32' }],
   },
   {
     id: 'org_methanal',
@@ -1728,17 +2050,10 @@ export const CHEM_3D_CATALOG = [
     category: 'organic_coord',
     renderKind: 'molecule',
     bondAngle: '120° phẳng (C lai hóa sp²)',
-    desc: 'Aldehyde đầu dãy: 1 mol HCHO phản ứng tối đa với thuốc thử Tollens dư tạo tới 4 mol Ag kết tủa sáng bóng (do oxi hóa thành (NH₄)₂CO₃).',
-    atoms: [
-      { el: 'C', pos: [0, 0, 0], note: 'Carbon nhóm Carbonyl (sp² · 120°)' },
-      { el: 'O', pos: [0, 1.24, 0], note: 'Oxygen liên kết đôi C=O' },
-      { el: 'H', pos: [-0.96, -0.58, 0], note: 'H thứ nhất gắn trực tiếp C=O' },
-      { el: 'H', pos: [0.96, -0.58, 0], note: 'H thứ hai → tráng 4Ag' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'double' }, { a: 0, b: 2, order: 'single' }, { a: 0, b: 3, order: 'single' },
-    ],
-    groups: [{ id: 'hcho_grp', label: 'Phân tử phẳng H₂C=O (1 mol → 4 mol Ag)', iupac: 'Methanal', atomIndices: [0, 1, 2, 3], color: '#F97316' }],
+    desc: 'Aldehyde đầu dãy: phân tử phẳng có liên kết đôi C=O; 1 mol HCHO phản ứng tối đa với thuốc thử Tollens dư tạo tới 4 mol Ag kết tủa sáng bóng.',
+    atoms: ORG_METHANAL_SCENE.atoms,
+    bonds: ORG_METHANAL_SCENE.bonds,
+    groups: [{ id: 'hcho_grp', label: 'Phân tử phẳng H₂C=O (1 mol → 4 mol Ag)', iupac: 'Methanal', atomIndices: [0, 1, 2, 3], color: '#E8743B' }],
   },
   {
     id: 'org_formic_acid',
@@ -1826,22 +2141,11 @@ export const CHEM_3D_CATALOG = [
     grades: [10],
     category: 'molecule',
     renderKind: 'molecule',
-    bondAngle: 'Góc F···F···F ~116° (t°s cao bất thường +19,5 °C)',
-    desc: 'Do F có độ âm điện lớn nhất (χ = 3,98) và bán kính rất nhỏ (r = 72 pm), các phân tử HF liên kết thành chuỗi zig-zag bền khiến t°s của HF (+19,5 °C) cao vượt hẳn HCl (−85 °C), HBr, HI.',
-    atoms: [
-      { el: 'F', pos: [-2.1, -0.45, 0], note: 'Fluorine 1 (χ = 3,98)' },
-      { el: 'H', pos: [-1.22, 0.12, 0], note: 'Hδ⁺ tạo liên kết H rất mạnh' },
-      { el: 'F', pos: [0, 0.65, 0], note: 'Fluorine 2 nhận liên kết H' },
-      { el: 'H', pos: [0.88, 0.05, 0], note: 'Hδ⁺ mắt xích tiếp theo' },
-      { el: 'F', pos: [2.1, -0.45, 0], note: 'Fluorine 3 trong chuỗi zig-zag' },
-      { el: 'H', pos: [2.85, 0.15, 0], note: 'Hδ⁺' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' }, { a: 1, b: 2, order: 'hbond' },
-      { a: 2, b: 3, order: 'single' }, { a: 3, b: 4, order: 'hbond' },
-      { a: 4, b: 5, order: 'single' },
-    ],
-    groups: [{ id: 'hf_hb', label: 'Chuỗi liên kết Hydrogen F–H···F (~29 kJ/mol)', iupac: 'HF hydrogen chain', atomIndices: [0, 1, 2, 3, 4], color: '#14B8A6' }],
+    bondAngle: 'Chuỗi gấp khúc, góc F–F–F 116° (t°s +19,5 °C)',
+    desc: 'Do F có độ âm điện lớn nhất (χ = 3,98) và bán kính rất nhỏ, các phân tử HF liên kết thành chuỗi gấp khúc góc 116° khiến t°s của HF (+19,5 °C) cao vượt hẳn HCl, HBr, HI.',
+    atoms: HBOND_HF_SCENE.atoms,
+    bonds: HBOND_HF_SCENE.bonds,
+    groups: [{ id: 'hf_hb', label: 'Chuỗi liên kết Hydrogen F–H···F', iupac: 'HF hydrogen chain', atomIndices: [0, 1, 2, 3, 4], color: '#1F9E8F' }],
   },
   {
     id: 'org_acetic_acid',
@@ -1851,27 +2155,12 @@ export const CHEM_3D_CATALOG = [
     grades: [9, 10, 11, 12],
     category: 'organic_coord',
     renderKind: 'molecule',
-    bondAngle: 'Nhóm –COOH phẳng liên hợp (~120°)',
-    desc: 'Nhóm Carboxyl (–COOH = >C=O + –OH) tạo liên kết hydrogen dimer bền (t°s = 118 °C), thể hiện đầy đủ tính chất của một acid yếu và phản ứng ester hóa.',
-    atoms: [
-      { el: 'C', pos: [-1.18, -0.1, 0], note: 'C2 nhóm Methyl (–CH₃)' },
-      { el: 'C', pos: [0.22, 0.1, 0], note: 'C1 nhóm Carboxyl (sp²)' },
-      { el: 'O', pos: [0.85, 1.15, 0], note: 'Oxygen Carbonyl (>C=O) hút electron' },
-      { el: 'O', pos: [0.88, -1.05, 0], note: 'Oxygen Hydroxyl (–OH)' },
-      { el: 'H', pos: [1.82, -0.92, 0], note: 'Proton H⁺ linh động (làm quỳ tím hóa đỏ)' },
-      { el: 'H', pos: [-1.65, 0.88, 0], note: 'H' },
-      { el: 'H', pos: [-1.52, -0.65, 0.86], note: 'H' },
-      { el: 'H', pos: [-1.52, -0.65, -0.86], note: 'H' },
-    ],
-    bonds: [
-      { a: 0, b: 1, order: 'single' },
-      { a: 1, b: 2, order: 'double' },
-      { a: 1, b: 3, order: 'single' },
-      { a: 3, b: 4, order: 'single' },
-      { a: 0, b: 5, order: 'single' }, { a: 0, b: 6, order: 'single' }, { a: 0, b: 7, order: 'single' },
-    ],
+    bondAngle: 'Nhóm –COOH phẳng, góc quanh C khoảng 120°',
+    desc: 'Nhóm Carboxyl (–COOH = >C=O + –OH) phẳng với góc quanh C khoảng 120°, tạo liên kết hydrogen dimer bền (t°s = 118 °C) và thể hiện đầy đủ tính chất của acid yếu.',
+    atoms: ORG_ACETIC_SCENE.atoms,
+    bonds: ORG_ACETIC_SCENE.bonds,
     groups: [
-      { id: 'cooh_func', label: 'Nhóm chức Carboxyl (–COOH)', iupac: 'Carboxyl (-oic acid)', atomIndices: [1, 2, 3, 4], color: '#EF4444' },
+      { id: 'cooh_func', label: 'Nhóm chức Carboxyl (–COOH)', iupac: 'Carboxyl (-oic acid)', atomIndices: [1, 2, 3, 4], color: '#D93A32' },
     ],
   },
 

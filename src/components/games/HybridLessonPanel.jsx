@@ -15,7 +15,7 @@ const OVERLAP_DEMOS = [
     model3dId: 'ovl_ss_h2',
     bondType: 'Liên kết σ (xen phủ trục)',
     strength: 'Bền vững · Quay tự do quanh trục',
-    desc: 'Hai orbital 1s hình cầu tiến lại gần nhau dọc theo trục nối hai hạt nhân, tạo 1 miền mật độ electron chung màu Cyan–Teal nằm ngay trên trục liên kết.',
+    desc: 'Hai orbital 1s hình cầu tiến lại gần nhau dọc theo trục nối hai hạt nhân, tạo 1 miền mật độ electron chung nằm ngay trên trục liên kết.',
   },
   {
     id: 'sp',
@@ -42,7 +42,7 @@ const OVERLAP_DEMOS = [
     model3dId: 'hyb_sp2_c2h4',
     bondType: 'Liên kết π₁ (xen phủ bên trên/dưới)',
     strength: 'Kém bền hơn σ · Cản trở quay tự do',
-    desc: 'Hai orbital p song song (Hồng San Hô #F43F5E) vuông góc trục liên kết xen phủ ở 2 miền phía trên và phía dưới mặt phẳng phân tử.',
+    desc: 'Hai orbital p song song (màu xanh dương) vuông góc trục liên kết xen phủ ở 2 miền phía trên và phía dưới mặt phẳng phân tử.',
   },
   {
     id: 'triple',
@@ -51,7 +51,7 @@ const OVERLAP_DEMOS = [
     model3dId: 'hyb_sp_c2h2',
     bondType: '1 khung σ + 2 mặt phẳng π₁ ⊥ π₂',
     strength: 'Thẳng hàng 180° · 2 mây π vuông góc 90°',
-    desc: 'Khung liên kết σ dọc trục (Cyan–Teal) được bao quanh bởi mây π₁ trên–dưới (Hồng San Hô #F43F5E) và mây π₂ trước–sau (Vàng Hổ Phách #F59E0B).',
+    desc: 'Khung liên kết σ dọc trục (xanh lá) được bao quanh bởi mây π₁ trên–dưới (xanh dương) và mây π₂ trước–sau (cam).',
   },
 ];
 
@@ -63,7 +63,7 @@ const HYB_CARDS = [
     geom: 'Đường thẳng',
     angle: '180°',
     examples: 'BeCl₂, CO₂, C₂H₂, –C≡N',
-    leftover: 'Còn 2 AO p thuần vuông góc nhau tạo mây π₁ (Hồng San Hô) & π₂ (Vàng Hổ Phách).',
+    leftover: 'Còn 2 AO p thuần vuông góc nhau tạo mây π₁ (xanh dương) & π₂ (cam).',
     models3d: [
       { id: 'hyb_sp_becl2', label: 'BeCl₂' },
       { id: 'hyb_sp_c2h2', label: 'C₂H₂' },
@@ -77,7 +77,7 @@ const HYB_CARDS = [
     geom: 'Tam giác phẳng',
     angle: '120°',
     examples: 'BF₃, C₂H₄, HCHO, SO₂, vòng benzene (C₆H₆)',
-    leftover: 'Còn 1 AO p thuần vuông góc mặt phẳng để tạo mây liên kết π₁ (#F43F5E).',
+    leftover: 'Còn 1 AO p thuần vuông góc mặt phẳng để tạo mây liên kết π₁ (xanh dương).',
     models3d: [
       { id: 'hyb_sp2_bf3', label: 'BF₃' },
       { id: 'hyb_sp2_c2h4', label: 'C₂H₄' },
@@ -91,7 +91,7 @@ const HYB_CARDS = [
     geom: 'Tứ diện (CH₄) · Chóp tam giác (NH₃) · Chữ V (H₂O)',
     angle: '109,5° → 107° → 104,5°',
     examples: 'CH₄, NH₃, H₂O, C no trong alkane/alcohol',
-    leftover: 'Không còn AO p thuần → chỉ tạo khung liên kết σ (#06B6D4) và cặp e tự do (#FACC15).',
+    leftover: 'Không còn AO p thuần → chỉ tạo khung liên kết σ (xanh lá) và cặp e tự do (vàng).',
     models3d: [
       { id: 'hyb_sp3_ch4', label: 'CH₄' },
       { id: 'hyb_sp3_nh3', label: 'NH₃' },
@@ -160,27 +160,27 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
         )}
       </Card>
 
-      {/* Chú giải Bảng màu Studio Khoa Học thống nhất 2D & 3D */}
+      {/* Chú giải bảng màu orbital thống nhất 2D & 3D */}
       <div
         data-testid="scientific-palette-legend"
-        className="bg-[#1B263B] text-slate-100 rounded-2xl px-4 py-2.5 border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold"
+        className="bg-[#1B263B] text-slate-100 rounded-2xl px-4 py-2.5 border border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[13px] font-semibold"
       >
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#06B6D4' }} />
-            <span>AO lai hóa &amp; Khung σ (Cyan–Teal)</span>
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#0B8F63' }} />
+            <span>AO lai hóa &amp; Khung σ (xanh lá)</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#F43F5E' }} />
-            <span>AO p thuần &amp; Mây π₁ (Hồng San Hô)</span>
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#3B78E7' }} />
+            <span>AO p thuần &amp; Mây π₁ (xanh dương)</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#F59E0B' }} />
-            <span>AO p⊥ &amp; Mây π₂ (Vàng Hổ Phách)</span>
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#E8743B' }} />
+            <span>AO p thuần &amp; Mây π₂ (cam)</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#FACC15' }} />
-            <span>Cặp e tự do (Vàng Chanh ••)</span>
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#F2C230' }} />
+            <span>Cặp e tự do (vàng ••)</span>
           </span>
         </div>
       </div>
@@ -220,8 +220,8 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                     <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">H</text>
                     <circle cx="215" cy="88" r="11" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
                     <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">H</text>
-                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0284C7">
-                      Vùng xen phủ trục σ (1s – 1s · Cyan–Teal)
+                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B7A55">
+                      Vùng xen phủ trục σ (1s – 1s)
                     </text>
                   </g>
                 )}
@@ -236,8 +236,8 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                     <text x="132" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">H</text>
                     <circle cx="228" cy="88" r="12" fill="#14B8A6" stroke="#0F766E" strokeWidth="2" />
                     <text x="228" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">F</text>
-                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0284C7">
-                      Xen phủ trục σ (1s – 2p · Cyan–Teal)
+                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B7A55">
+                      Xen phủ trục σ (1s – 2pₓ)
                     </text>
                   </g>
                 )}
@@ -253,8 +253,8 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                     <text x="133" y="92" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">Cl</text>
                     <circle cx="227" cy="88" r="12" fill="#22C55E" stroke="#15803D" strokeWidth="2" />
                     <text x="227" y="92" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">Cl</text>
-                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0284C7">
-                      Xen phủ trục σ (p – p đối đầu · Cyan–Teal)
+                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B7A55">
+                      Xen phủ trục σ (pₓ – pₓ đối đầu)
                     </text>
                   </g>
                 )}
@@ -288,8 +288,8 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                     <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
                     <circle cx="215" cy="88" r="12" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
                     <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
-                    <text x="180" y="16" textAnchor="middle" fontSize="11" fontWeight="800" fill="#E11D48">
-                      Mây xen phủ bên π₁ (Hồng San Hô — trên &amp; dưới)
+                    <text x="180" y="16" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D4ED8">
+                      Mây xen phủ bên π₁ (xanh dương — trên &amp; dưới)
                     </text>
                   </g>
                 )}
@@ -326,8 +326,8 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                     <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
                     <circle cx="215" cy="88" r="12" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
                     <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
-                    <text x="180" y="16" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0284C7">
-                      C₂H₂: Khung σ (Cyan) + π₁ (Hồng) ⊥ π₂ (Hổ phách)
+                    <text x="180" y="16" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
+                      C₂H₂: Khung σ (xanh lá) + π₁ (xanh dương) ⊥ π₂ (cam)
                     </text>
                   </g>
                 )}
@@ -458,7 +458,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
               Cùng lai hóa sp³ (SN = 4), vì sao góc liên kết giảm dần: CH₄ (109,5°) → NH₃ (107°) → H₂O (104,5°)?
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              Cặp electron tự do (#FACC15) chỉ chịu lực hút của 1 hạt nhân nên phồng to hơn cặp e liên kết σ (#06B6D4), đẩy ép các liên kết lại gần nhau.
+              Cặp electron tự do (màu vàng) chỉ chịu lực hút của 1 hạt nhân nên phồng to hơn cặp e liên kết σ (xanh lá), đẩy ép các liên kết lại gần nhau.
             </p>
           </div>
 
@@ -471,7 +471,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '4 liên kết σ',
                 geom: 'Tứ diện đều',
                 angle: '109,5°',
-                note: '4 cặp e liên kết σ (Cyan–Teal) đẩy nhau hoàn toàn đối xứng → giữ nguyên góc tứ diện chuẩn 109,5°.',
+                note: '4 cặp e liên kết σ (xanh lá) đẩy nhau hoàn toàn đối xứng → giữ nguyên góc tứ diện chuẩn 109,5°.',
               },
               {
                 f: 'NH₃',
@@ -480,7 +480,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '3 liên kết σ',
                 geom: 'Chóp tam giác',
                 angle: '107°',
-                note: '1 thùy cặp e tự do màu Vàng Chanh (#FACC15) trên N đẩy mạnh 3 liên kết N–H làm góc giảm xuống 107°.',
+                note: '1 thùy cặp e tự do màu vàng trên N đẩy mạnh 3 liên kết N–H làm góc giảm xuống 107°.',
               },
               {
                 f: 'H₂O',
@@ -489,7 +489,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '2 liên kết σ',
                 geom: 'Chữ V (Góc)',
                 angle: '104,5°',
-                note: '2 thùy cặp e tự do (#FACC15) trên O đẩy nhau cực mạnh (LP–LP > LP–BP > BP–BP) ép góc còn 104,5°.',
+                note: '2 thùy cặp e tự do màu vàng trên O đẩy nhau cực mạnh (LP–LP > LP–BP > BP–BP) ép góc còn 104,5°.',
               },
             ].map((item) => (
               <div

@@ -134,8 +134,8 @@ export function interpolateHybridOrbitals(hybType = 'sp3', morphPct = 100) {
       dir: [ix / norm, iy / norm, iz / norm],
       frontScale: 0.95 + 0.52 * t,
       backScale: 0.95 * (1 - 0.72 * t),
-      color: t > 0.15 ? '#06B6D4' : '#F43F5E',
-      strokeColor: t > 0.15 ? '#0284C7' : '#E11D48',
+      color: t > 0.15 ? '#0B8F63' : '#3B78E7',
+      strokeColor: t > 0.15 ? '#0B7A55' : '#1D4ED8',
       label: `${hybType === 'sp2' ? 'sp²' : hybType === 'sp3' ? 'sp³' : 'sp'} #${i + 1}`,
       isUnhybridizedP: false,
       piKind: null,
@@ -145,12 +145,12 @@ export function interpolateHybridOrbitals(hybType = 'sp3', morphPct = 100) {
   const unhybridized = [];
   if (hybType === 'sp') {
     unhybridized.push(
-      { dir: [0, 1, 0], frontScale: 1.08, backScale: 1.08, color: '#F43F5E', strokeColor: '#E11D48', label: 'AO pᵧ thuần (tạo π₁)', isUnhybridizedP: true, piKind: 'pi1' },
-      { dir: [0, 0, 1], frontScale: 1.08, backScale: 1.08, color: '#F59E0B', strokeColor: '#D97706', label: 'AO p₂ thuần (tạo π₂)', isUnhybridizedP: true, piKind: 'pi2' },
+      { dir: [0, 1, 0], frontScale: 1.08, backScale: 1.08, color: '#3B78E7', strokeColor: '#1D4ED8', label: 'AO p_y thuần (tạo π₁)', isUnhybridizedP: true, piKind: 'pi1' },
+      { dir: [0, 0, 1], frontScale: 1.08, backScale: 1.08, color: '#E8743B', strokeColor: '#B4481A', label: 'AO p_z thuần (tạo π₂)', isUnhybridizedP: true, piKind: 'pi2' },
     );
   } else if (hybType === 'sp2') {
     unhybridized.push(
-      { dir: [0, 0, 1], frontScale: 1.12, backScale: 1.12, color: '#F43F5E', strokeColor: '#E11D48', label: 'AO p⊥ thuần (tạo π₁)', isUnhybridizedP: true, piKind: 'pi1' },
+      { dir: [0, 1, 0], frontScale: 1.12, backScale: 1.12, color: '#3B78E7', strokeColor: '#1D4ED8', label: 'AO p_y thuần (tạo π₁)', isUnhybridizedP: true, piKind: 'pi1' },
     );
   }
 

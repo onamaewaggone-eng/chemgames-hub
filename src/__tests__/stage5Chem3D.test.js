@@ -123,24 +123,27 @@ function createMockP2PBus() {
 }
 
 describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & Trình chiếu Từng Bước phủ 100% 1.079 học liệu', () => {
-  it('1. Bao phủ 100% toàn bộ 1.079 học liệu (16 trò chơi, Lớp 8–12): không câu nào trả về rỗng và 0 LaTeX', () => {
+  it('1. Bao phủ toàn bộ 1.079 học liệu (16 trò chơi, Lớp 8–12): ánh xạ 3D chính xác (ẩn khi không có mẫu phù hợp), Trình chiếu 3 bước đủ 100% và 0 LaTeX', () => {
     expect(ALL_DATA.length).toBeGreaterThanOrEqual(1079);
     expect(GAMES).toHaveLength(16);
 
     const seenGameIds = new Set();
     const seenGrades = new Set();
+    let matched3DCount = 0;
 
     for (const item of ALL_DATA) {
       seenGameIds.add(item.gameId);
       seenGrades.add(item.grade);
 
       const mod = resolveItem3DModel(item);
-      expect(mod, `Thiếu mô hình 3D cho ${item.id}`).toBeTruthy();
-      expect(typeof mod.id).toBe('string');
-      expect(mod.id.length).toBeGreaterThan(2);
-      expect(typeof mod.title).toBe('string');
-      expect(mod.title.length).toBeGreaterThan(3);
-      expect(LATEX_RE.test(`${mod.title} ${mod.formula} ${mod.desc || ''}`)).toBe(false);
+      if (mod) {
+        matched3DCount += 1;
+        expect(typeof mod.id).toBe('string');
+        expect(mod.id.length).toBeGreaterThan(2);
+        expect(typeof mod.title).toBe('string');
+        expect(mod.title.length).toBeGreaterThan(3);
+        expect(LATEX_RE.test(`${mod.title} ${mod.formula} ${mod.desc || ''}`)).toBe(false);
+      }
 
       const rev = extractStepByStepReveal(item);
       expect(rev.step1Prompt.length, `Thiếu đề Bước 1 ở ${item.id}`).toBeGreaterThan(0);
@@ -149,6 +152,7 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
       expect(LATEX_RE.test(`${rev.step1Prompt} ${rev.step2Hints.join(' ')} ${rev.step3Answer} ${rev.step3Core}`)).toBe(false);
     }
 
+    expect(matched3DCount).toBeGreaterThan(500);
     expect(seenGameIds.size).toBe(16);
     expect([...seenGrades].sort((a, b) => a - b)).toEqual([8, 9, 10, 11, 12]);
   });
@@ -160,10 +164,10 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
     expect(CPK_COLORS.O.hex).toBe('#D93A32');
     expect(CPK_COLORS.LP.hex).toBe('#F2C230');
 
-    expect(CHEM_3D_BY_ID.ao_s.aoColor).toBe('#3B82F6');
-    expect(CHEM_3D_BY_ID.ao_px.aoColor).toBe('#F97316');
-    expect(CHEM_3D_BY_ID.ao_py.aoColor).toBe('#10B981');
-    expect(CHEM_3D_BY_ID.ao_pz.aoColor).toBe('#8B5CF6');
+    expect(CHEM_3D_BY_ID.ao_s.aoType).toBe('s');
+    expect(CHEM_3D_BY_ID.ao_px.aoType).toBe('px');
+    expect(CHEM_3D_BY_ID.ao_py.aoType).toBe('py');
+    expect(CHEM_3D_BY_ID.ao_pz.aoType).toBe('pz');
     expect(CHEM_3D_BY_ID.ao_d.aoType).toBe('d');
 
     // Lai hóa sp (2 thùy + 2 AO p thuần), sp² (3 thùy + 1 AO p thuần), sp³ (4 thùy tứ diện)
@@ -357,35 +361,33 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
     expect(LATEX_RE.test(appHtml)).toBe(false);
   });
 
-  it('5. Bảng màu Studio Khoa Học (σ, π₁, π₂, Lone Pair), Sân khấu 3D Lai hóa mở rộng, Layer Toggles, Cung góc 3D & Đồng bộ SVG 2D', () => {
-    // 5.1 Kiểm tra bảng màu khoa học tương phản cao
-    expect(SCIENTIFIC_ORBITAL_PALETTE.stageBgOuter).toBe('#0B1120');
-    expect(SCIENTIFIC_ORBITAL_PALETTE.stageBgInner).toBe('#111827');
+  it('5. Bảng màu nền sáng đồng bộ (σ xanh lá, π₁ xanh dương, π₂ cam, cặp e tự do vàng), Sân khấu 3D Lai hóa, Layer Toggles, Cung góc 3D & Đồng bộ SVG 2D', () => {
+    // 5.1 Kiểm tra bảng màu nền sáng đồng bộ hinh-mau.html (MAUTHUY)
+    expect(SCIENTIFIC_ORBITAL_PALETTE.stageBgInner).toBe('#FFFFFF');
+    expect(SCIENTIFIC_ORBITAL_PALETTE.stageBgOuter).toBe('#D5E0EE');
     expect(SCIENTIFIC_ORBITAL_PALETTE.sigma).toMatchObject({
-      core: '#CFFAFE',
-      start: '#06B6D4',
-      end: '#0284C7',
+      core: '#CDF3E2',
+      start: '#0B8F63',
+      end: '#0B7A55',
     });
     expect(SCIENTIFIC_ORBITAL_PALETTE.pi1).toMatchObject({
-      start: '#F43F5E',
-      end: '#E11D48',
-      alpha: 0.42,
+      start: '#3B78E7',
+      end: '#1D4ED8',
     });
     expect(SCIENTIFIC_ORBITAL_PALETTE.pi2).toMatchObject({
-      start: '#F59E0B',
-      end: '#D97706',
-      alpha: 0.42,
+      start: '#E8743B',
+      end: '#B4481A',
     });
     expect(SCIENTIFIC_ORBITAL_PALETTE.lonePair).toMatchObject({
-      start: '#FACC15',
-      dot: '#FFFFFF',
+      start: '#F2C230',
+      dot: '#6B4E05',
     });
 
-    // Tách màu rạch ròi giữa các thùy lai hóa σ và 2 mặt phẳng AO p thuần vuông góc (π₁ vs π₂)
+    // Tách màu rạch ròi giữa các thùy lai hóa σ (xanh lá) và 2 mặt phẳng AO p thuần vuông góc (π₁ xanh dương vs π₂ cam)
     const spFull = interpolateHybridOrbitals('sp', 100);
-    expect(spFull.hybridLobes.every((l) => l.color === '#06B6D4')).toBe(true);
-    expect(spFull.unhybridized[0]).toMatchObject({ color: '#F43F5E', piKind: 'pi1' });
-    expect(spFull.unhybridized[1]).toMatchObject({ color: '#F59E0B', piKind: 'pi2' });
+    expect(spFull.hybridLobes.every((l) => l.color === '#0B8F63')).toBe(true);
+    expect(spFull.unhybridized[0]).toMatchObject({ color: '#3B78E7', piKind: 'pi1' });
+    expect(spFull.unhybridized[1]).toMatchObject({ color: '#E8743B', piKind: 'pi2' });
 
     // 5.2 Kiểm tra cung đo góc liên kết 3D trên toàn bộ 10 mẫu lai hóa trọng tâm
     const requiredHybIds = [
@@ -468,13 +470,13 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
         React.createElement(VseprMoleculeSvgContent, { vseprKey: 'H2O', angle: '104,5°', revealed: true }),
       ),
     );
-    expect(svgMarkup).toContain('#06B6D4');
-    expect(svgMarkup).toContain('#0284C7');
-    expect(svgMarkup).toContain('#F43F5E');
-    expect(svgMarkup).toContain('#F59E0B');
-    expect(svgMarkup).toContain('#FACC15');
+    expect(svgMarkup).toContain('#0B8F63');
+    expect(svgMarkup).toContain('#3B78E7');
+    expect(svgMarkup).toContain('#E8743B');
+    expect(svgMarkup).toContain('#F2C230');
     expect(svgMarkup).not.toContain('#A855F7');
     expect(svgMarkup).not.toContain('#8B5CF6');
+    expect(svgMarkup).not.toContain('Cyan');
     expect(svgMarkup).toContain('?°'); // Chống lộ đáp án khi revealed = false
     expect(svgMarkup).toContain('104,5°'); // Hiện góc & cặp e tự do khi revealed = true
 

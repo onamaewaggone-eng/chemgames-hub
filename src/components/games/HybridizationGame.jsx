@@ -1418,6 +1418,7 @@ export default function HybridizationGame({
                 currentIndex={idx % filteredItems.length}
                 onSelectIndex={jump}
                 currentItem={item}
+                studentAnswered={Boolean(feedback && !feedback.incomplete)}
               />
 
               {/* ==================== MODE 1: MÁY XAY LAI HÓA ==================== */}
@@ -1637,7 +1638,7 @@ export default function HybridizationGame({
                             </div>
                           )}
 
-                          {molTabUnlocked && (
+                          {molTabUnlocked && (!isStudentView || (feedback && !feedback.incomplete)) && (
                             <Button
                               variant="navy"
                               size="sm"
@@ -1654,16 +1655,18 @@ export default function HybridizationGame({
                       ) : (
                         <div className="flex-1 min-h-[180px] flex flex-col items-center justify-center gap-3 text-xs font-semibold text-slate-600 text-center px-4">
                           <span>Nạp AO vào cối rồi bấm &ldquo;Xay!&rdquo; để xem bộ giọt nước lai hóa và AO p dư</span>
-                          <Button
-                            variant="navy"
-                            size="sm"
-                            data-testid="hyb-direct-3d-btn"
-                            onClick={() => handleOpen3DModel(item.molKey, item)}
-                            leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
-                          >
-                            <span>Quan sát 3D</span>
-                            <span className="font-mono">{item.formula}</span>
-                          </Button>
+                          {(!isStudentView || (feedback && !feedback.incomplete)) && (
+                            <Button
+                              variant="navy"
+                              size="sm"
+                              data-testid="hyb-direct-3d-btn"
+                              onClick={() => handleOpen3DModel(item.molKey, item)}
+                              leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                            >
+                              <span>Quan sát 3D</span>
+                              <span className="font-mono">{item.formula}</span>
+                            </Button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1761,16 +1764,18 @@ export default function HybridizationGame({
                               testId: `triple-layer-btn-${lt.id}`,
                             }))}
                           />
-                          <Button
-                            variant="navy"
-                            size="sm"
-                            data-testid="hyb-direct-3d-btn"
-                            onClick={() => handleOpen3DModel(null, item)}
-                            leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
-                          >
-                            <span>Sân khấu 3D</span>
-                            <span className="font-mono">({item.formula})</span>
-                          </Button>
+                          {(!isStudentView || (feedback && !feedback.incomplete)) && (
+                            <Button
+                              variant="navy"
+                              size="sm"
+                              data-testid="hyb-direct-3d-btn"
+                              onClick={() => handleOpen3DModel(null, item)}
+                              leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                            >
+                              <span>Sân khấu 3D</span>
+                              <span className="font-mono">({item.formula})</span>
+                            </Button>
+                          )}
                         </div>
                         <p className="text-xs font-semibold text-center text-slate-600">
                           Liên kết ba = 1 lõi σ ở giữa + 2 lớp π bọc vuông góc nhau (trên–dưới và trước–sau).
@@ -1798,16 +1803,18 @@ export default function HybridizationGame({
                             Thử xoay 90°
                           </Button>
 
-                          <Button
-                            variant="navy"
-                            size="sm"
-                            data-testid="hyb-direct-3d-btn"
-                            onClick={() => handleOpen3DModel(null, item)}
-                            leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
-                          >
-                            <span>Sân khấu 3D</span>
-                            <span className="font-mono">({item.formula})</span>
-                          </Button>
+                          {(!isStudentView || (feedback && !feedback.incomplete)) && (
+                            <Button
+                              variant="navy"
+                              size="sm"
+                              data-testid="hyb-direct-3d-btn"
+                              onClick={() => handleOpen3DModel(null, item)}
+                              leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                            >
+                              <span>Sân khấu 3D</span>
+                              <span className="font-mono">({item.formula})</span>
+                            </Button>
+                          )}
                         </div>
 
                         {rotated90 && (
@@ -2036,31 +2043,33 @@ export default function HybridizationGame({
                       {highlightBonds ? (
                         <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
                           <span className="flex items-center gap-1.5">
-                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#06B6D4' }} />
-                            <span>Khung σ (Cyan)</span>
+                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#0B8F63' }} />
+                            <span>Khung σ (xanh lá)</span>
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#F43F5E' }} />
-                            <span>Liên kết π₁ (Hồng)</span>
+                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#3B78E7' }} />
+                            <span>Liên kết π₁ (xanh dương)</span>
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#F59E0B' }} />
-                            <span>Liên kết π₂ (Hổ phách)</span>
+                            <span className="w-3 h-1 rounded inline-block" style={{ backgroundColor: '#E8743B' }} />
+                            <span>Liên kết π₂ (cam)</span>
                           </span>
                         </div>
                       ) : (
                         <span />
                       )}
-                      <Button
-                        variant="navy"
-                        size="sm"
-                        data-testid="hyb-direct-3d-btn"
-                        onClick={() => handleOpen3DModel(null, item)}
-                        leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
-                      >
-                        <span>Sân khấu 3D</span>
-                        <span className="font-mono">({item.formula})</span>
-                      </Button>
+                      {(!isStudentView || (feedback && !feedback.incomplete)) && (
+                        <Button
+                          variant="navy"
+                          size="sm"
+                          data-testid="hyb-direct-3d-btn"
+                          onClick={() => handleOpen3DModel(null, item)}
+                          leftIcon={<Box className="w-3.5 h-3.5 shrink-0" />}
+                        >
+                          <span>Sân khấu 3D</span>
+                          <span className="font-mono">({item.formula})</span>
+                        </Button>
+                      )}
                     </div>
                   </div>
 
@@ -2191,19 +2200,21 @@ export default function HybridizationGame({
                       />
                     </ZoomableSvgFrame>
 
-                    <Button
-                      variant="navy"
-                      size="md"
-                      data-testid="hyb-direct-3d-btn"
-                      onClick={() => handleOpen3DModel(displayVseprKey, item)}
-                      leftIcon={<Box className="w-4 h-4 shrink-0" />}
-                      className="w-full"
-                    >
-                      <span>Mở sân khấu 3D</span>
-                      <span className="font-mono">
-                        ({activeSp3Compare ? activeSp3Compare.formula : item.formula})
-                      </span>
-                    </Button>
+                    {(!isStudentView || vseprRevealed) && (
+                      <Button
+                        variant="navy"
+                        size="md"
+                        data-testid="hyb-direct-3d-btn"
+                        onClick={() => handleOpen3DModel(displayVseprKey, item)}
+                        leftIcon={<Box className="w-4 h-4 shrink-0" />}
+                        className="w-full"
+                      >
+                        <span>Mở sân khấu 3D</span>
+                        <span className="font-mono">
+                          ({activeSp3Compare ? activeSp3Compare.formula : item.formula})
+                        </span>
+                      </Button>
+                    )}
 
                     {/* Thanh so sánh mini CH₄ → NH₃ → H₂O cho bộ 3 cùng lai hóa sp³ */}
                     {showSp3MiniBar && (

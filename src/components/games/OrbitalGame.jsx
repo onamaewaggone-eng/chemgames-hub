@@ -1103,6 +1103,7 @@ export default function OrbitalGame({
           currentIndex={Math.max(0, activeGlobalIndex)}
           onSelectIndex={handleTeacherJump}
           currentItem={activeItem}
+          studentAnswered={Boolean(tab === 'ao' ? aoFeedback : trendFeedback)}
         />
       )}
 

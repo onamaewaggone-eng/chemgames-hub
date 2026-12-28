@@ -376,8 +376,8 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
         <AtomSphere2D cx={105} cy={102} r={10.5} sym="C" prefix={prefix} />
         <AtomSphere2D cx={175} cy={102} r={10.5} sym={rightAtom} prefix={prefix} />
 
-        <text x="140" y="24" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0369A1">
-          {formula}: Khung σ (Cyan) • Mây π₁ (Hồng) ⊥ Mây π₂ (Hổ phách)
+        <text x="140" y="24" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
+          {formula}: Khung σ (xanh lá) • Mây π₁ (xanh dương) ⊥ Mây π₂ (cam)
         </text>
       </g>
     );
@@ -433,8 +433,8 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
         <AtomSphere2D cx={64} cy={106} r={14} sym={endSym} prefix={prefix} />
         <AtomSphere2D cx={216} cy={106} r={14} sym={endSym} prefix={prefix} />
         <AtomSphere2D cx={140} cy={106} r={11} sym={centerSym} prefix={prefix} />
-        <text x="140" y="24" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0369A1">
-          {formula}: 2 AO sp thẳng hàng 180°{key === 'CO2' ? ' + π₁ (Hồng) ⊥ π₂ (Hổ phách)' : ' (2 liên kết σ)'}
+        <text x="140" y="24" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
+          {formula}: 2 AO sp thẳng hàng 180°{key === 'CO2' ? ' + π₁ (xanh dương) ⊥ π₂ (cam)' : ' (2 liên kết σ)'}
         </text>
       </g>
     );
@@ -461,8 +461,8 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
             ))}
             <AtomSphere2D cx={0} cy={0} r={10.5} sym="B" prefix={prefix} />
           </g>
-          <text x="140" y="22" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0369A1">
-            BF₃: 3 AO sp² (Cyan–Teal) tạo 3 liên kết σ đồng phẳng 120°
+          <text x="140" y="22" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0B7A55">
+            BF₃: 3 AO sp² (xanh lá) tạo 3 liên kết σ đồng phẳng 120°
           </text>
         </g>
       );
@@ -521,8 +521,8 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
         <AtomSphere2D cx={102} cy={104} r={10.5} sym="C" prefix={prefix} />
         <AtomSphere2D cx={178} cy={104} r={10.5} sym={rightSym} prefix={prefix} />
 
-        <text x="140" y="22" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0369A1">
-          {formula}: Khung σ sp² 120° (Cyan) • Mây π₁ (Hồng San Hô)
+        <text x="140" y="22" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
+          {formula}: Khung σ sp² 120° (xanh lá) • Mây π₁ (xanh dương)
         </text>
       </g>
     );
@@ -728,17 +728,17 @@ export function CollisionOrbitalSvgContent({
         trục liên kết
       </text>
 
-      {/* Khung liên kết σ mờ (Cyan–Teal) khi đang xét liên kết π */}
+      {/* Khung liên kết σ mờ (xanh lá) khi đang xét liên kết π */}
       {isPiMode && (
         <g opacity="0.26" data-testid="faded-sigma-core">
-          <ellipse cx={xLeft + 26} cy="108" rx="34" ry="16" fill="#06B6D4" stroke="#0284C7" strokeWidth="2" />
-          <ellipse cx={xRight - 26} cy="108" rx="34" ry="16" fill="#06B6D4" stroke="#0284C7" strokeWidth="2" />
-          <ellipse cx="270" cy="108" rx="22" ry="14" fill="#CFFAFE" />
+          <ellipse cx={xLeft + 26} cy="108" rx="34" ry="16" fill="#0B8F63" stroke="#0B7A55" strokeWidth="2" />
+          <ellipse cx={xRight - 26} cy="108" rx="34" ry="16" fill="#0B8F63" stroke="#0B7A55" strokeWidth="2" />
+          <ellipse cx="270" cy="108" rx="22" ry="14" fill="#CDF3E2" />
         </g>
       )}
       {isPiMode && (
-        <text x="270" y="196" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0369A1">
-          khung nền: liên kết σ (Cyan–Teal đã chiếm trục liên nhân)
+        <text x="270" y="196" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0B7A55">
+          khung nền: liên kết σ (xanh lá đã chiếm trục liên nhân)
         </text>
       )}
 
@@ -761,8 +761,8 @@ export function CollisionOrbitalSvgContent({
                 stroke="#FB7185"
                 strokeWidth="2"
               />
-              <text x="270" y="25" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E11D48">
-                Mây electron xen phủ bên π₁ (Hồng San Hô)
+              <text x="270" y="25" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1D4ED8">
+                Mây electron xen phủ bên π₁ (xanh dương)
               </text>
             </>
           ) : (
@@ -835,9 +835,9 @@ export function CollisionOrbitalSvgContent({
 
       {collided && !isPiMode && colAO1 && colAO2 && (
         <g>
-          <ellipse cx="270" cy="108" rx="19" ry="15" fill="#CFFAFE" fillOpacity="0.88" stroke="#06B6D4" strokeWidth="1.8" />
-          <text x="270" y="42" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0284C7">
-            {rotated90 ? 'Xoay 90° quanh trục: vùng xen phủ trục σ giữ nguyên!' : 'Vùng xen phủ trục σ (Cyan–Teal)'}
+          <ellipse cx="270" cy="108" rx="19" ry="15" fill="#CDF3E2" fillOpacity="0.88" stroke="#0B8F63" strokeWidth="1.8" />
+          <text x="270" y="42" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0B7A55">
+            {rotated90 ? 'Xoay 90° quanh trục: vùng xen phủ trục σ giữ nguyên!' : 'Vùng xen phủ trục σ (xanh lá)'}
           </text>
         </g>
       )}
@@ -1093,7 +1093,7 @@ export function VseprMoleculeSvgContent({
           <path d="M 202 54 Q 232 76 238 112" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
           <polygon points="238,112 233,104 243,103" fill="#CA8A04" />
           <text x={cx} y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#A16207">
-            1 cặp e tự do (#FACC15) ép góc → 107°
+            1 cặp e tự do (vàng) ép góc → 107°
           </text>
         </g>
       )}
@@ -1115,7 +1115,7 @@ export function VseprMoleculeSvgContent({
           <path d="M 222 68 Q 244 96 236 134" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
           <polygon points="236,134 232,125 242,126" fill="#CA8A04" />
           <text x={cx} y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#A16207">
-            2 cặp e tự do (#FACC15) ép mạnh → 104,5°
+            2 cặp e tự do (vàng) ép mạnh → 104,5°
           </text>
         </g>
       )}

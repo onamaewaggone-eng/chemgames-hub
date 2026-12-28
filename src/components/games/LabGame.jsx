@@ -1129,7 +1129,14 @@ export default function LabGame({
             <EmptyFilterState onReset={resetCurriculumFilter} />
           ) : (
             <>
-              <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={lab} />
+              <TeacherPanel
+                enabled={teacherMode}
+                items={filteredItems}
+                currentIndex={safeIdx}
+                onSelectIndex={jump}
+                currentItem={lab}
+                studentAnswered={Boolean(result)}
+              />
 
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-2.5">

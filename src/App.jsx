@@ -1653,7 +1653,9 @@ function AppShell({
                         className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
                       >
                         <Box className="w-4 h-4 text-slate-600 shrink-0" />
-                        <span className="truncate">Minh họa 3D: {question3DModel.title}</span>
+                        <span className="truncate">
+                          Minh họa 3D: <ChemText text={question3DModel.title} />
+                        </span>
                       </button>
                     )}
                   </div>
@@ -3431,6 +3433,7 @@ function AppShell({
           model={active3DModel}
           libraryMode={chem3dLibraryMode}
           initialGrade={gradeFilter}
+          isStudentView={isStudentView}
           externalSyncState={externalChem3DState}
           onSyncStateChange={handleChem3DSyncChange}
           onClose={() => {

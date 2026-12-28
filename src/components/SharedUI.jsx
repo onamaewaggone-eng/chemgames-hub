@@ -413,6 +413,7 @@ export function TeacherPanel({
   preserveOpen = true,
   hide3D = false,
   hideStepPresentation = false,
+  studentAnswered = false,
 }) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
@@ -428,7 +429,10 @@ export function TeacherPanel({
   const isStudentView = useIsStudentView();
   useReportActiveQuestionId(currentItem?.id || null);
 
-  const matched3DModel = useMemo(() => resolveItem3DModel(currentItem), [currentItem]);
+  const matched3DModel = useMemo(
+    () => resolveItem3DModel(currentItem, { studentSafe: isStudentView, studentAnswered }),
+    [currentItem, isStudentView, studentAnswered],
+  );
   const revealContent = useMemo(() => extractStepByStepReveal(currentItem), [currentItem]);
 
   useEffect(() => {
@@ -488,7 +492,7 @@ export function TeacherPanel({
       (!remoteReveal.questionId || remoteReveal.questionId === currentItem.id),
   );
   const show3DBtn = !isStudentView && !hide3D && Boolean(matched3DModel);
-  const showStepBtn = !isStudentView && !hideStepPresentation && canControlReveal && Boolean(matched3DModel);
+  const showStepBtn = !isStudentView && !hideStepPresentation && canControlReveal;
   const showRevealPanel = !isStudentView && !hideStepPresentation && (canControlReveal ? localRevealOpen : isRemoteRevealActive);
   const activeRevealStep = canControlReveal ? localRevealStep : (remoteReveal?.step || 1);
 
@@ -563,10 +567,12 @@ export function TeacherPanel({
               title="Mở mô hình 3D xoay 360° hoặc mô phỏng thí nghiệm tương ứng với câu hỏi này"
             >
               <span className="truncate">
-              {matched3DModel.id === 'sim_kinetics_collision'
-                ? `Mô phỏng 3D: ${matched3DModel.title}`
-                : `Minh họa 3D: ${matched3DModel.title}`}
-            </span>
+                {matched3DModel.id === 'sim_kinetics_collision' ? (
+                  <>Mô phỏng 3D: <ChemText text={matched3DModel.title} /></>
+                ) : (
+                  <>Minh họa 3D: <ChemText text={matched3DModel.title} /></>
+                )}
+              </span>
             </Button>
           )}
 
