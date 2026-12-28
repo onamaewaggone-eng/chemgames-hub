@@ -2818,9 +2818,9 @@ export function HinhDayNhauF2Svg({ className = SVG_BASE_CLASS, testId = 'ff-lone
 export function HinhMuoiVoiAcidSvg({ className = SVG_BASE_CLASS, testId = 'ch7-halide-h2so4-svg' }) {
   const baseUid = useSvgUid('om');
   const rows = [
-    ['NaCl', '#F6F8FB', 'Khí HCl', 'không màu', 'S giữ nguyên +6'],
-    ['NaBr', '#C9793F', 'SO₂ và Br₂', 'hơi nâu đỏ', 'S: +6 xuống +4'],
-    ['NaI', '#A874CF', 'H₂S và I₂', 'hơi tím', 'S: +6 xuống −2'],
+    ['NaCl', '#F6F8FB', 'Khí HCl', 'không màu', 'S vẫn +6'],
+    ['NaBr', '#C9793F', 'SO₂ và Br₂', 'hơi nâu đỏ', 'S: +6 → +4'],
+    ['NaI', '#A874CF', 'H₂S và I₂', 'hơi tím', 'S: +6 → −2'],
   ];
 
   return (

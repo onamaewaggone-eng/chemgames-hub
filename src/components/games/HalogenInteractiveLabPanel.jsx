@@ -29,8 +29,14 @@ function useIsNarrowScreen(maxWidth = 639) {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onResize = () => setNarrow(window.innerWidth <= maxWidth);
+    onResize();
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const mq = typeof window.matchMedia === 'function' ? window.matchMedia(`(max-width: ${maxWidth}px)`) : null;
+    if (mq?.addEventListener) mq.addEventListener('change', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (mq?.removeEventListener) mq.removeEventListener('change', onResize);
+    };
   }, [maxWidth]);
   return narrow;
 }
@@ -381,6 +387,7 @@ function MicroHXComparisonSvg({ inWater }) {
   if (isNarrow) {
     return (
       <svg
+        key="micro-hx-narrow"
         viewBox="0 0 360 484"
         className="w-full h-auto bg-white rounded-2xl border border-slate-200"
         role="img"
@@ -413,7 +420,7 @@ function MicroHXComparisonSvg({ inWater }) {
           const lineX2 = xX - xR - 1;
 
           return (
-            <g key={mol.id}>
+            <g key={`narrow-${mol.id}`}>
               <rect
                 x="12"
                 y={boxY}
@@ -510,6 +517,7 @@ function MicroHXComparisonSvg({ inWater }) {
 
   return (
     <svg
+      key="micro-hx-wide"
       viewBox="0 0 760 220"
       className="w-full h-auto bg-white rounded-2xl border border-slate-200"
       role="img"
@@ -542,7 +550,7 @@ function MicroHXComparisonSvg({ inWater }) {
         const lineX2 = xX - xR - 1;
 
         return (
-          <g key={mol.id}>
+          <g key={`wide-${mol.id}`}>
             <rect
               x={boxX}
               y="40"

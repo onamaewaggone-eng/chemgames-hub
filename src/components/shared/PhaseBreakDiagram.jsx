@@ -303,61 +303,61 @@ function IonicBreakSvg({ meta, isNarrow }) {
 function WaterBreakSvg({ isNarrow }) {
   // Dùng góc H-O-H đúng 104,5° và nét chấm xanh dương (#1D4ED8) cho liên kết hydrogen
   if (isNarrow) {
-    const h1 = computeBentCoords2D(72, 108, 40, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
+    const h1 = computeBentCoords2D(72, 124, 40, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
     return (
       <svg
-        viewBox="0 0 340 220"
+        viewBox="0 0 340 236"
         data-testid="phase-break-svg-H2O"
         className="w-full h-auto bg-sky-50/50 rounded-2xl border border-sky-200"
         fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
-        <WaterMolecule2D x={72} y={108} rotateDeg={52.25} bondLen={40} oxygenR={18} hydrogenR={12} showLonePairs={false} />
-        <WaterMolecule2D x={256} y={108} rotateDeg={54} bondLen={40} oxygenR={18} hydrogenR={12} showLonePairs={false} />
-        <HBondLine x1={h1[0][0] + 15} y1={108} x2={234} y2={108} />
-        <ScissorCutBadge x={176} y={108} label="Đứt khi sôi" offsetY={-64} width={132} fontSize={14} />
+        <WaterMolecule2D x={72} y={124} rotateDeg={52.25} bondLen={40} oxygenR={18} hydrogenR={12} showLonePairs={false} />
+        <WaterMolecule2D x={256} y={124} rotateDeg={54} bondLen={40} oxygenR={18} hydrogenR={12} showLonePairs={false} />
+        <HBondLine x1={h1[0][0] + 15} y1={124} x2={234} y2={124} />
+        <ScissorCutBadge x={176} y={124} label="Đứt khi sôi" offsetY={-94} width={132} fontSize={14} />
 
-        <NhanDau x={118} y={142} sign="+" />
-        <NhanDau x={232} y={76} sign="-" />
+        <NhanDau x={118} y={158} sign="+" />
+        <NhanDau x={232} y={88} sign="-" />
 
-        <ChemSvgLabel x={170} y={182} size={14} weight={700} fill={CHEM_INK.hBond}>
-          Nét đứt đỏ (LK Hydrogen)
+        <ChemSvgLabel x={170} y={198} size={14} weight={700} fill={CHEM_INK.hBond}>
+          Liên kết hydrogen bị đứt
         </ChemSvgLabel>
-        <ChemSvgLabel x={170} y={204} size={14} weight={700} fill={CHEM_INK.la}>
+        <ChemSvgLabel x={170} y={220} size={14} weight={700} fill={CHEM_INK.la}>
           O–H không bị đứt
         </ChemSvgLabel>
       </svg>
     );
   }
 
-  const h1 = computeBentCoords2D(82, 106, 42, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
-  const h2 = computeBentCoords2D(272, 106, 42, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
+  const h1 = computeBentCoords2D(82, 124, 42, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
+  const h2 = computeBentCoords2D(272, 124, 42, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
 
   return (
     <svg
-      viewBox="0 0 550 212"
+      viewBox="0 0 550 230"
       data-testid="phase-break-svg-H2O"
       className="w-full max-w-[560px] mx-auto h-auto bg-sky-50/50 rounded-2xl border border-sky-200"
       fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
-      <WaterMolecule2D x={82} y={106} rotateDeg={52.25} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
-      <WaterMolecule2D x={272} y={106} rotateDeg={52.25} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
-      <WaterMolecule2D x={462} y={106} rotateDeg={0} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
+      <WaterMolecule2D x={82} y={124} rotateDeg={52.25} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
+      <WaterMolecule2D x={272} y={124} rotateDeg={52.25} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
+      <WaterMolecule2D x={462} y={124} rotateDeg={0} bondLen={42} oxygenR={18} hydrogenR={12} showLonePairs={false} />
 
-      <HBondLine x1={h1[0][0] + 16} y1={106} x2={250} y2={106} />
-      <HBondLine x1={h2[0][0] + 16} y1={106} x2={440} y2={106} />
+      <HBondLine x1={h1[0][0] + 16} y1={124} x2={250} y2={124} />
+      <HBondLine x1={h2[0][0] + 16} y1={124} x2={440} y2={124} />
 
-      <ScissorCutBadge x={190} y={106} label="Đứt khi nóng chảy/sôi" offsetY={-66} width={174} fontSize={13} />
-      <ScissorCutBadge x={380} y={106} label="Cắt nét đứt đỏ" offsetY={-66} width={144} fontSize={13} />
+      <ScissorCutBadge x={190} y={124} label="Đứt khi nóng chảy/sôi" offsetY={-96} width={178} fontSize={13} />
+      <line x1={380} y1={112} x2={380} y2={136} stroke={CHEM_INK.navy} strokeWidth="2.8" strokeLinecap="round" />
 
-      <NhanDau x={136} y={140} sign="+" />
-      <NhanDau x={246} y={76} sign="-" />
-      <NhanDau x={326} y={140} sign="+" />
-      <NhanDau x={436} y={76} sign="-" />
+      <NhanDau x={136} y={158} sign="+" />
+      <NhanDau x={246} y={88} sign="-" />
+      <NhanDau x={326} y={158} sign="+" />
+      <NhanDau x={436} y={88} sign="-" />
 
-      <ChemSvgLabel x={190} y={184} size={13.5} weight={700} fill={CHEM_INK.hBond}>
-        Nét đứt đỏ (LK Hydrogen)
+      <ChemSvgLabel x={190} y={202} size={13.5} weight={700} fill={CHEM_INK.hBond}>
+        Liên kết hydrogen bị đứt
       </ChemSvgLabel>
-      <ChemSvgLabel x={402} y={184} size={13.5} weight={700} fill={CHEM_INK.la}>
+      <ChemSvgLabel x={402} y={202} size={13.5} weight={700} fill={CHEM_INK.la}>
         O–H không bị đứt
       </ChemSvgLabel>
     </svg>

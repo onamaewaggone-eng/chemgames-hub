@@ -630,10 +630,10 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     const isExo = prof.isExo;
     const plotW = w - padL - padR;
 
-    const x0 = padL + plotW * 0.03;
-    const x1 = padL + plotW * 0.20;
-    const xPeak = padL + plotW * 0.46;
-    const x2 = padL + plotW * 0.71;
+    const x0 = padL + plotW * 0.02;
+    const x1 = padL + plotW * 0.16;
+    const xPeak = padL + plotW * 0.39;
+    const x2 = padL + plotW * 0.61;
     const x3 = padL + plotW * 0.96;
 
     // Chú giải 2 đường đặt gọn trên dải trống trên cùng (cách đỉnh đường cong >= 24px, không bao giờ đè đường)
@@ -684,8 +684,8 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.restore();
 
     // Đường gióng ngang từ mức chất đầu và từ 2 đỉnh sang phải (giống hinhXucTac)
-    const eaCatX = xPeak + (x2 - xPeak) * 0.56;
-    const eaNoCatX = x2 + (x3 - x2) * (isNarrow ? 0.2 : 0.28);
+    const eaCatX = x2 + (x3 - x2) * 0.14;
+    const eaNoCatX = x2 + (x3 - x2) * (isNarrow ? 0.44 : 0.42);
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = '#94A3B8';
     ctx.lineWidth = 1.4;
@@ -723,25 +723,40 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.stroke();
     ctx.setLineDash([]);
 
+    // Lót nền sáng dưới nhãn để chữ luôn tách bạch, không bị đường cong hay đường gióng cắt ngang
+    const drawPilledLabel = (text, lx, ly, { fontSize = 13, fill = CHEM_INK.navy, align = 'left' } = {}) => {
+      const approxW = Math.max(26, text.replace(/_/g, '').length * (fontSize * 0.62) + 12);
+      const pillH = fontSize + 8;
+      const rx = align === 'right' ? lx - approxW + 4 : align === 'center' ? lx - approxW / 2 : lx - 4;
+      const ry = ly - pillH / 2;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(rx, ry, approxW, pillH, 6);
+      else ctx.rect(rx, ry, approxW, pillH);
+      ctx.fill();
+      ctx.restore();
+      drawCanvasSubscriptText(ctx, text, lx, ly, { fontSize, fontWeight: 700, fill, align });
+    };
+
     // Mũi tên E_a' (có xúc tác), E_a (không xúc tác) đi từ mức chất đầu tới đúng đỉnh đường cong & Δ_rH
     drawArrow2D(ctx, eaCatX, prof.reactY - 2, eaCatX, prof.peakCatY + 2, CHEM_INK.la, 2.2);
     drawArrow2D(ctx, eaNoCatX, prof.reactY - 2, eaNoCatX, prof.peakNoCatY + 2, CHEM_INK.cam, 2.2);
     drawArrow2D(ctx, eaNoCatX, prof.reactY + (isExo ? 2 : -2), eaNoCatX, prof.prodY + (isExo ? -2 : 2), CHEM_INK.xanh, 2.2);
 
-    drawCanvasSubscriptText(ctx, "E_a′", eaCatX - 8, (prof.reactY + prof.peakCatY) / 2, {
-      fontSize: 14,
-      fontWeight: 700,
+    // Đặt E_a' ở khoảng trống phía trên-phải đỉnh xúc tác (nằm sau x2 nên không bị đường cong cắt qua)
+    drawPilledLabel("E_a′", eaCatX, prof.peakCatY - 13, {
+      fontSize: 13.5,
       fill: CHEM_INK.la,
-      align: 'right',
+      align: 'center',
     });
-    drawCanvasSubscriptText(ctx, 'E_a', eaNoCatX - 8, (prof.peakNoCatY + prof.peakCatY) / 2, {
-      fontSize: 14,
-      fontWeight: 700,
+    drawPilledLabel('E_a', eaNoCatX + 8, (prof.peakNoCatY + prof.peakCatY) / 2, {
+      fontSize: 13.5,
       fill: CHEM_INK.cam,
-      align: 'right',
+      align: 'left',
     });
 
-    // Nhãn ΔrH đặt ở khoảng trống BÊN PHẢI mũi tên (nằm sau x2 nên hoàn toàn tách khỏi cả 2 đường cong)
+    // Nhãn ΔrH đặt ở khoảng trống BÊN PHẢI mũi tên xanh (nằm sau x2, lót nền sáng, không đè đường cong ở cả 1366 và 390)
     const dhText = isNarrow
       ? isExo
         ? 'Δ_rH < 0'
@@ -749,21 +764,19 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
       : isExo
         ? 'Δ_rH < 0 (Tỏa)'
         : 'Δ_rH > 0 (Thu)';
-    const dhLabelX = isNarrow ? eaNoCatX - 8 : eaNoCatX + 9;
-    const dhLabelAlign = isNarrow ? 'right' : 'left';
-    drawCanvasSubscriptText(ctx, dhText, dhLabelX, (prof.reactY + prof.prodY) / 2, {
-      fontSize: isNarrow ? 12.5 : 13,
-      fontWeight: 700,
+    const dhMidY = (prof.reactY + prof.prodY) / 2;
+    drawPilledLabel(dhText, eaNoCatX + 8, dhMidY, {
+      fontSize: isNarrow ? 12 : 13,
       fill: CHEM_INK.xanh,
-      align: dhLabelAlign,
+      align: 'left',
     });
 
     ctx.fillStyle = CHEM_INK.navy;
     ctx.font = `700 ${isNarrow ? 12.5 : 13}px ${FONT_FAMILY}`;
     ctx.textAlign = 'left';
     ctx.fillText('Chất đầu', x0, prof.reactY + 18);
-    ctx.textAlign = 'center';
-    ctx.fillText('Sản phẩm', (x2 + x3) / 2, isExo ? prof.prodY + 18 : prof.prodY - 14);
+    ctx.textAlign = 'right';
+    ctx.fillText('Sản phẩm', x3 - 4, isExo ? prof.prodY + 18 : prof.prodY - 12);
     ctx.restore();
     return;
   }
@@ -1149,9 +1162,13 @@ export function renderChem3DScene(
     layers,
   });
 
-  const padEdge = showAxes ? (compact ? 12 : 22) : compact ? 6 : 12;
-  const S = ((Math.min(w / 2, h / 2 - (compact ? 6 : 14)) - padEdge) * 0.9 / bao) * safeZoom;
-  const centerY = h / 2 - (compact ? 2 : 8);
+  const padEdge = showAxes ? (compact ? 12 : 20) : compact ? 6 : 12;
+  // Chừa khoảng trống cho hàng nút "Xoay 360° / Trục x, y, z" phía trên khung 3D để nguyên tử đỉnh (như H của CH4) không chui dưới nút
+  const topToolbarInset = compact ? 38 : 48;
+  const bottomInset = compact ? 16 : 22;
+  const usableH = Math.max(80, h - topToolbarInset - bottomInset);
+  const S = ((Math.min(w / 2, usableH / 2) - padEdge) * 0.9 / bao) * safeZoom;
+  const centerY = topToolbarInset + usableH / 2;
 
   const P = (p) => {
     const [x, y, z] = rotateXYZ(p, rotX, rotY, rotZ);

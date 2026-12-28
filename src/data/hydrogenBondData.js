@@ -1519,8 +1519,13 @@ export const HBOND_PRESETS = [
     singleUnit: () => makeEthanolMolecule('mix_et', 220, 235, false),
     scaffold: () => {
       const et = makeEthanolMolecule('mix_et', 140, 230, false);
-      const wTop = makeWaterMolecule('mix_w1', 465, 196, -56, 32, 48, -32);
-      return mergeMolecules([et, wTop]);
+      // Xoay nhóm –OH của ethanol hướng xuống dưới-phải để tách hoàn toàn khỏi liên kết H nằm ngang sang H₂O
+      const etNodes = et.nodes.map((n) =>
+        n.id === 'mix_et_ho' ? { ...n, x: 334, y: 296 } : n,
+      );
+      // Đặt H₂O thẳng hàng ngang O(ethanol) ··· H–O(nước) với khoảng nét đứt ~148px ngang mẫu NH₃
+      const wTop = makeWaterMolecule('mix_w1', 530, 230, -74, 0, 22, -70);
+      return mergeMolecules([{ nodes: etNodes, edges: et.edges }, wTop]);
     },
     sample: () => {
       const base = HBOND_PRESETS[2].scaffold();

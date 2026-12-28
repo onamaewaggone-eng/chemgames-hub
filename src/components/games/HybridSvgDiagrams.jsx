@@ -682,12 +682,19 @@ export function CollisionOrbitalSvgContent({
   const isPiMode = colBond === 'pi';
   const xLeft = collided ? (isPiMode ? 228 : 226) : (isNarrow ? 184 : 150);
   const xRight = collided ? (isPiMode ? 312 : 314) : (isNarrow ? 356 : 390);
+  // Hiện sẵn đám mây AO mặc định (như đám mây 1s của H) ngay từ lúc chưa bấm chọn để HS nhìn rõ sự xen phủ
+  const defaultAO1 = /p/i.test(String(item?.atom1?.subshell || '')) ? 'p' : 's';
+  const defaultAO2 = /p/i.test(String(item?.atom2?.subshell || '')) ? 'p' : 's';
+  const shownAO1 = colAO1 || defaultAO1;
+  const shownAO2 = colAO2 || defaultAO2;
+  const ao1Selected = Boolean(colAO1);
+  const ao2Selected = Boolean(colAO2);
 
   return (
     <g data-testid="collision-svg-content" transform={`translate(${cxOffset}, 0)`} fontFamily='"Inter Variable", Inter, system-ui, sans-serif'>
       <ScientificSvgDefs prefix={prefix} />
       <line x1={isNarrow ? 112 : 35} y1="108" x2={isNarrow ? 428 : 505} y2="108" stroke="#CBD5E1" strokeWidth="1.8" />
-      <text x={isNarrow ? 424 : 500} y="134" textAnchor="end" fontSize={labelSize} fontWeight="700" fill="#475569">
+      <text x="270" y={isNarrow ? 168 : 162} textAnchor="middle" fontSize={labelSize} fontWeight="700" fill="#475569">
         trục liên kết
       </text>
 
@@ -706,7 +713,7 @@ export function CollisionOrbitalSvgContent({
       )}
 
       {/* Mây xen phủ bên π₁ (xanh dương) */}
-      {collided && isPiMode && colAO1 === 'p' && colAO2 === 'p' && (
+      {collided && isPiMode && shownAO1 === 'p' && shownAO2 === 'p' && (
         <g data-testid="pi-side-overlap-bands">
           {!rotated90 ? (
             <>
@@ -742,16 +749,25 @@ export function CollisionOrbitalSvgContent({
 
       {/* Nguyên tử 1 (trái) */}
       <g transform={`translate(${xLeft}, 108)`}>
-        {colAO1 === 's' && (
-          <circle cx="0" cy="0" r="38" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.48" stroke="#0B7A55" strokeWidth="2.2" />
+        {shownAO1 === 's' && (
+          <circle
+            cx="0"
+            cy="0"
+            r="38"
+            fill={`url(#${prefix}-sigma-lobe)`}
+            fillOpacity={ao1Selected ? '0.48' : '0.32'}
+            stroke="#0B7A55"
+            strokeWidth={ao1Selected ? '2.2' : '1.7'}
+            strokeDasharray={ao1Selected ? undefined : '5 3'}
+          />
         )}
-        {colAO1 === 'p' && !isPiMode && (
+        {shownAO1 === 'p' && !isPiMode && (
           <>
-            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.28" stroke="#0B7A55" strokeWidth="1.8" />
-            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.54" stroke="#0B7A55" strokeWidth="2.1" />
+            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity={ao1Selected ? '0.28' : '0.2'} stroke="#0B7A55" strokeWidth="1.8" strokeDasharray={ao1Selected ? undefined : '5 3'} />
+            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity={ao1Selected ? '0.54' : '0.34'} stroke="#0B7A55" strokeWidth="2.1" strokeDasharray={ao1Selected ? undefined : '5 3'} />
           </>
         )}
-        {colAO1 === 'p' && isPiMode && (
+        {shownAO1 === 'p' && isPiMode && (
           <g transform={collided && !rotated90 ? 'rotate(11)' : undefined}>
             <ellipse cx="0" cy="-36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.44" stroke="#1D4ED8" strokeWidth="2" />
             <ellipse cx="0" cy="36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#1D4ED8" strokeWidth="1.9" />
@@ -762,22 +778,31 @@ export function CollisionOrbitalSvgContent({
 
       {/* Nguyên tử 2 (phải — hỗ trợ Thử xoay 90°) */}
       <g transform={`translate(${xRight}, 108)`}>
-        {colAO2 === 's' && (
-          <circle cx="0" cy="0" r="38" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.48" stroke="#0B7A55" strokeWidth="2.2" />
+        {shownAO2 === 's' && (
+          <circle
+            cx="0"
+            cy="0"
+            r="38"
+            fill={`url(#${prefix}-sigma-lobe)`}
+            fillOpacity={ao2Selected ? '0.48' : '0.32'}
+            stroke="#0B7A55"
+            strokeWidth={ao2Selected ? '2.2' : '1.7'}
+            strokeDasharray={ao2Selected ? undefined : '5 3'}
+          />
         )}
-        {colAO2 === 'p' && !isPiMode && (
+        {shownAO2 === 'p' && !isPiMode && (
           <>
-            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.54" stroke="#0B7A55" strokeWidth="2.1" />
-            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.28" stroke="#0B7A55" strokeWidth="1.8" />
+            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity={ao2Selected ? '0.54' : '0.34'} stroke="#0B7A55" strokeWidth="2.1" strokeDasharray={ao2Selected ? undefined : '5 3'} />
+            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity={ao2Selected ? '0.28' : '0.2'} stroke="#0B7A55" strokeWidth="1.8" strokeDasharray={ao2Selected ? undefined : '5 3'} />
           </>
         )}
-        {colAO2 === 'p' && isPiMode && !rotated90 && (
+        {shownAO2 === 'p' && isPiMode && !rotated90 && (
           <g transform={collided ? 'rotate(-11)' : undefined}>
             <ellipse cx="0" cy="-36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.44" stroke="#1D4ED8" strokeWidth="2" />
             <ellipse cx="0" cy="36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#1D4ED8" strokeWidth="1.9" />
           </g>
         )}
-        {colAO2 === 'p' && isPiMode && rotated90 && (
+        {shownAO2 === 'p' && isPiMode && rotated90 && (
           <g transform="rotate(-55)">
             <ellipse cx="28" cy="0" rx="28" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.48" stroke="#B4481A" strokeWidth="2.1" />
             <ellipse cx="-28" cy="0" rx="28" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.28" stroke="#B4481A" strokeWidth="1.7" />

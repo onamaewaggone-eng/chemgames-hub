@@ -181,7 +181,7 @@ export function StructureExampleSvg({ kind }) {
     };
     return (
       <svg
-        viewBox="14 14 332 192"
+        viewBox="0 10 360 198"
         data-testid="svg-ch3cooh-dimer"
         role="img"
         aria-label="Hai phân tử acetic acid nối nhau bằng hai liên kết hydrogen"
@@ -236,7 +236,7 @@ export function StructureExampleSvg({ kind }) {
 
   return (
     <svg
-      viewBox="16 2 308 196"
+      viewBox="0 2 340 224"
       data-testid="svg-dna-pairs"
       role="img"
       aria-label="A và T có 2 liên kết hydrogen, G và C có 3"
@@ -270,8 +270,11 @@ export function StructureExampleSvg({ kind }) {
           ))}
         </g>
       ))}
-      <text x={170} y={190} textAnchor="middle" fontSize={13.5} fontWeight={500} fill={CHEM_INK.phu}>
-        A nối T bằng 2, G nối C bằng 3 liên kết hydrogen
+      <text x={170} y={188} textAnchor="middle" fontSize={14} fontWeight={600} fill={CHEM_INK.phu}>
+        A–T: 2 liên kết hydrogen
+      </text>
+      <text x={170} y={210} textAnchor="middle" fontSize={14} fontWeight={600} fill={CHEM_INK.phu}>
+        G–C: 3 liên kết hydrogen
       </text>
     </svg>
   );

@@ -97,7 +97,7 @@ describe('Nghiệm thu Hình 3.1 (hinh-mau-3.js + 4 yêu cầu tự động)', (
     const mockCtx = {
       save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, bezierCurveTo() {},
       stroke() {}, fill() {}, closePath() {}, setLineDash() {}, translate() {}, rotate() {},
-      clearRect() {}, fillRect() {}, strokeRect() {}, arc() {}, setTransform() {}, scale() {},
+      clearRect() {}, fillRect() {}, strokeRect() {}, rect() {}, roundRect() {}, arc() {}, setTransform() {}, scale() {},
       createLinearGradient: () => ({ addColorStop() {} }),
       createRadialGradient: () => ({ addColorStop() {} }),
       measureText: (txt) => ({ width: String(txt || '').length * 7 }),

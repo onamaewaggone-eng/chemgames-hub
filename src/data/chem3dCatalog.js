@@ -1572,7 +1572,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'sim_enthalpy_exo',
-    title: 'Giản đồ Năng lượng Tỏa nhiệt (ΔᵣH°₂₉₈ < 0) & Thu nhiệt (ΔᵣH°₂₉₈ > 0)',
+    title: 'Giản đồ năng lượng phản ứng',
     formula: 'ΔᵣH°₂₉₈ = ∑ΔfH°₂₉₈(sp) − ∑ΔfH°₂₉₈(cđ)',
     iupac: 'Standard Reaction Enthalpy Profile',
     grades: [10],

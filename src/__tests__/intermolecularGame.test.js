@@ -253,7 +253,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(h2oSvg).toContain('δ+');
     expect(h2oSvg).toContain('δ−');
     expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen.');
-    expect(htmlByKey['H₂O']).toContain('Nét đứt đỏ (LK Hydrogen)');
+    expect(htmlByKey['H₂O']).toContain('Liên kết hydrogen bị đứt');
 
     // CH₄: chỉ cắt lực van der Waals nét đứt xanh dương, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
     expect(htmlByKey['CH₄']).toContain('data-testid="phase-break-svg-CH4"');
