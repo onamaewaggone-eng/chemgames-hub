@@ -24,6 +24,7 @@ import {
   getGameDisplayShort,
 } from './data';
 import { DATA_HALOGEN_PRACTICE } from './data/halogenPracticeData';
+import { DATA_BALANCE_SYMBOLIC } from './data/balancingData';
 import { playSound, useGameTimer } from './utils/helpers';
 import {
   resolveAccessState,
@@ -818,6 +819,9 @@ function AppShell({
     const activeGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
     if (!wrongReviewMode && (activeGrade === 'all' || String(activeGrade) === '10') && (map.lab || 0) > 0) {
       map.lab += filterVisibleItems(DATA_HALOGEN_PRACTICE).length;
+    }
+    if (!wrongReviewMode && (activeGrade === 'all' || String(activeGrade) === '10') && (map.balance || 0) > 0) {
+      map.balance += filterVisibleItems(DATA_BALANCE_SYMBOLIC).length;
     }
     return map;
   }, [filteredByGame, lockedGradeNum, gradeFilter, wrongReviewMode]);
@@ -2418,6 +2422,234 @@ function AppShell({
             );
           }
 
+          // Trên điện thoại (< lg) khi là giáo viên: gom thanh công cụ vào ĐÚNG 1 hàng gọn: "Tạo mã lớp", "Công cụ giáo viên" và nút "⋯"
+          const teacherMobileCompactToolbar = accessState.isTeacher ? (
+            <div className="flex items-center justify-between gap-1.5 w-full min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <Button
+                  variant="navy"
+                  size="sm"
+                  data-testid="header-create-room-code-btn"
+                  onClick={() => {
+                    setRoomModalOpen(true);
+                    playSound('click', soundEnabled);
+                  }}
+                  leftIcon={<KeyRound className="w-3.5 h-3.5 shrink-0" />}
+                  className="shrink-0 whitespace-nowrap"
+                >
+                  <span>Tạo mã lớp</span>
+                </Button>
+
+                <Menu
+                  label="Công cụ GV"
+                  buttonTestId="header-teacher-menu-btn"
+                  menuTestId="header-teacher-menu"
+                  variant={teacherMode ? 'amber' : 'secondary'}
+                  icon={<GraduationCap className="w-4 h-4 shrink-0" />}
+                  className="shrink-0"
+                  badge={
+                    sessionMistakes.length > 0 ? (
+                      <span className="px-1.5 py-0.5 rounded-lg bg-[#1B263B] text-white text-xs font-bold tabular-nums">
+                        {sessionMistakes.length}
+                      </span>
+                    ) : null
+                  }
+                  panelClassName="w-72"
+                >
+                  {({ close }) => (
+                    <div className="space-y-1.5 text-xs">
+                      {!accessState.isScopedStudent && !accessState.isGuestPreview && !accessState.isRoomStudent && (
+                        <button
+                          type="button"
+                          data-testid="toggle-teacher-mode-btn"
+                          onClick={() => {
+                            setTeacherMode((t) => {
+                              const next = !t;
+                              writePersistedTeacherMode(next);
+                              return next;
+                            });
+                            playSound('click', soundEnabled);
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
+                            teacherMode
+                              ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold'
+                              : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <GraduationCap className="w-4 h-4 text-amber-700" />
+                            <span>Chế độ GV:</span>
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-lg font-bold ${teacherMode ? 'bg-amber-400 text-[#1B263B]' : 'bg-slate-100 text-slate-700'}`}>
+                            {teacherMode ? 'BẬT' : 'TẮT'}
+                          </span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        data-testid="teacher-recap-btn"
+                        onClick={() => {
+                          close();
+                          setRecapOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
+                      >
+                        <Pin className="w-4 h-4 text-slate-600" />
+                        <span>Chốt lỗi ({sessionMistakes.length})</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="teacher-timer-menu-btn"
+                        onClick={() => {
+                          setTimerPanelOpen((o) => !o);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center justify-between"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="w-4 h-4 text-slate-600" />
+                          <span>Hẹn giờ</span>
+                        </span>
+                        <span className="px-2 py-0.5 rounded-lg font-bold bg-slate-100 text-slate-700">
+                          {teacherTimerStatus === 'off' ? 'TẮT' : teacherTimerStatus === 'finished' ? 'Hết giờ' : teacherTimer.formatted}
+                        </span>
+                      </button>
+                      {activeGame !== 'home' && (
+                        <button
+                          type="button"
+                          data-testid="worksheet-print-btn"
+                          onClick={() => {
+                            close();
+                            setWorksheetOpen(true);
+                            playSound('click', soundEnabled);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
+                        >
+                          <Printer className="w-4 h-4 text-slate-600" />
+                          <span>Xuất phiếu</span>
+                        </button>
+                      )}
+                      {activeGame !== 'home' && (
+                        <button
+                          type="button"
+                          data-testid="copy-share-link-btn"
+                          onClick={() => {
+                            handleCopyStudentLink(null, 'Vĩnh viễn');
+                            close();
+                          }}
+                          className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
+                        >
+                          <Copy className="w-4 h-4 text-slate-600" />
+                          <span>Copy link giao bài</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </Menu>
+              </div>
+
+              <Menu
+                label="⋯"
+                buttonTestId="teacher-mobile-more-menu-btn"
+                menuTestId="teacher-mobile-more-menu"
+                variant="secondary"
+                panelClassName="w-64"
+              >
+                {({ close }) => (
+                  <div className="space-y-1 text-xs">
+                    <div className="px-1 text-[13px] font-bold text-slate-500">Tra cứu</div>
+                    <button
+                      type="button"
+                      data-testid="open-periodic-table-btn"
+                      onClick={() => {
+                        close();
+                        setPeriodicTableOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <Table2 className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Bảng tuần hoàn</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="open-chem-toolkit-btn"
+                      onClick={() => {
+                        close();
+                        setToolkitOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <FlaskConical className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Công cụ Hóa</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="open-chem3d-library-btn"
+                      onClick={() => {
+                        close();
+                        setChem3dLibraryMode(true);
+                        setChem3dOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      <Box className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Thư viện 3D (8–12)</span>
+                    </button>
+                    <div className="pt-1.5 border-t border-slate-100 space-y-1">
+                      {canUseAnnotateButton && (
+                        <button
+                          type="button"
+                          data-testid="toggle-annotate-btn"
+                          onClick={() => {
+                            close();
+                            setAnnotateEnabled((v) => !v);
+                            playSound('click', soundEnabled);
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer flex items-center gap-2 transition ${
+                            annotateEnabled
+                              ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                              : 'bg-white hover:bg-slate-50 border-slate-200 text-[#1B263B]'
+                          }`}
+                        >
+                          <PenTool className="w-4 h-4 shrink-0" />
+                          <span>{annotateEnabled ? 'Tắt bút giảng bài' : 'Bút giảng bài'}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSoundEnabled((s) => !s)}
+                        className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                      >
+                        {soundEnabled ? <Volume2 className="w-4 h-4 text-slate-600 shrink-0" /> : <VolumeX className="w-4 h-4 text-slate-600 shrink-0" />}
+                        <span>{soundEnabled ? 'Âm thanh: Đang bật' : 'Âm thanh: Đang tắt'}</span>
+                      </button>
+                      {effectiveTeacherMode && (
+                        <button
+                          type="button"
+                          data-testid="exit-teacher-mode-btn"
+                          onClick={() => {
+                            close();
+                            handleExitTeacherMode();
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                        >
+                          <LogOut className="w-4 h-4 shrink-0" />
+                          <span>Thoát chế độ giáo viên</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </Menu>
+            </div>
+          ) : (
+            teacherActionsRow
+          );
+
           return (
             <>
               <header
@@ -2428,9 +2660,9 @@ function AppShell({
               </header>
               <div
                 data-testid="teacher-mobile-scroll-toolbar"
-                className="bg-white border-b border-slate-200 px-3 py-2"
+                className="bg-white border-b border-slate-200 px-3 py-1.5"
               >
-                {teacherActionsRow}
+                {teacherMobileCompactToolbar}
               </div>
             </>
           );

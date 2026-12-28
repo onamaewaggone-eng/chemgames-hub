@@ -10,6 +10,7 @@ import {
   FlaskConical,
   ArrowLeftRight,
   X,
+  ChevronDown,
 } from '../../Icons';
 import { Button, Card, Chip, Tabs, OptionButton, FeedbackBanner } from '../../shared/UiKit';
 import ChemText from '../../shared/ChemText';
@@ -75,6 +76,7 @@ export default function MetalGame({
   const [topicFilter, setTopicFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [diffBucket, setDiffBucket] = useState('all');
+  const [filterOpen, setFilterOpen] = useState(false);
   const [idx, setIdx] = useState(0);
   const [pickedOpt, setPickedOpt] = useState(null);
   const [choiceSubmitted, setChoiceSubmitted] = useState(false);
@@ -312,22 +314,6 @@ export default function MetalGame({
         timer={timer}
         score={localScore}
         streak={globalStreak}
-        selector={
-          <Tabs
-            tone="light"
-            className="bg-white/95 border-white/20"
-            value={modeFilter}
-            onChange={(nextMode) => {
-              setModeFilter(nextMode);
-              playSound('click', soundEnabled);
-            }}
-            items={MODE_FILTERS.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0).map((m) => ({
-              id: m.id,
-              label: `${m.label} (${modeCounts[m.id] || 0})`,
-              className: 'px-2.5 py-1',
-            }))}
-          />
-        }
       />
 
       <TeacherPanel
@@ -347,81 +333,123 @@ export default function MetalGame({
         soundEnabled={soundEnabled}
       />
 
-      {/* Bộ lọc Chủ đề (topicId) & Độ khó — ẩn ở màn hình học sinh tối giản */}
+      {/* Bộ lọc thu gọn: Dạng bài, Chủ đề (topicId) & Độ khó — ẩn ở màn hình học sinh tối giản */}
       {!isStudentView && (
-      <Card padding="sm" className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#1B263B]">
-          <span className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-[#1B263B]" />
-            <span>
-              Lọc theo chủ đề (<span className="font-mono tabular-nums">{availableTopics.length}</span> chuyên đề)
+      <Card padding="none" className="px-3 py-2 space-y-2" data-testid="metal-filter-bar">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px] font-semibold text-[#1B263B]">
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
+            <Filter className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+            <span className="truncate">
+              Đang lọc:{' '}
+              <b>{topicFilter === 'all' ? 'Tất cả chủ đề' : availableTopics.find((t) => t.id === topicFilter)?.label || topicFilter}</b>
+              {' · '}
+              {MODE_FILTERS.find((m) => m.id === modeFilter)?.label || 'Tất cả dạng bài'}
+              {' · '}
+              {DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket)?.label || 'Tất cả độ khó'} ({filteredItems.length} câu)
             </span>
           </span>
-          {(topicFilter !== 'all' || modeFilter !== 'all' || diffBucket !== 'all') && (
-            <Button
-              variant="ghost"
-              size="sm"
+          <div className="flex items-center gap-2 shrink-0">
+            {(topicFilter !== 'all' || modeFilter !== 'all' || diffBucket !== 'all') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTopicFilter('all');
+                  setModeFilter('all');
+                  setDiffBucket('all');
+                }}
+                className="text-xs font-semibold text-slate-700 hover:underline cursor-pointer"
+              >
+                Đặt lại
+              </button>
+            )}
+            <button
+              type="button"
+              data-testid="metal-filter-toggle-btn"
+              aria-expanded={filterOpen}
               onClick={() => {
-                setTopicFilter('all');
-                setModeFilter('all');
-                setDiffBucket('all');
+                setFilterOpen((v) => !v);
+                playSound('click', soundEnabled);
               }}
-              className="text-[#1B263B]"
+              className={`px-3 py-1 rounded-xl text-xs sm:text-[13px] font-bold border flex items-center gap-1.5 cursor-pointer transition ${
+                filterOpen
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 hover:bg-slate-100 text-[#1B263B] border-slate-300'
+              }`}
             >
-              Hiển thị tất cả ({items.length} câu)
-            </Button>
-          )}
+              <Filter className="w-3.5 h-3.5" />
+              <span>{filterOpen ? 'Thu gọn lọc' : 'Đổi bộ lọc'}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${filterOpen ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setTopicFilter('all');
-              playSound('click', soundEnabled);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
-              topicFilter === 'all'
-                ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
-            }`}
-          >
-            Tất cả (<span className="font-mono tabular-nums">{sortedInputItems.length}</span>)
-          </button>
-          {availableTopics.map((tp) => (
+        <div hidden={!filterOpen} className={filterOpen ? 'space-y-2.5 pt-2 border-t border-slate-100' : 'hidden'}>
+          <div className="flex flex-wrap items-center gap-2" data-testid="metal-mode-filters">
+            <span className="text-xs font-bold text-slate-600 mr-1">Dạng bài:</span>
+            <Tabs
+              tone="light"
+              value={modeFilter}
+              onChange={(nextMode) => {
+                setModeFilter(nextMode);
+                playSound('click', soundEnabled);
+              }}
+              items={MODE_FILTERS.filter((m) => m.id === 'all' || (modeCounts[m.id] || 0) > 0).map((m) => ({
+                id: m.id,
+                label: `${m.label} (${modeCounts[m.id] || 0})`,
+                className: 'px-2.5 py-1',
+              }))}
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
             <button
-              key={tp.id}
               type="button"
               onClick={() => {
-                setTopicFilter(tp.id);
+                setTopicFilter('all');
                 playSound('click', soundEnabled);
               }}
               className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
-                topicFilter === tp.id
+                topicFilter === 'all'
                   ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
               }`}
             >
-              <span className="font-mono">[L{tp.grade}]</span> {tp.label} (
-              <span className="font-mono tabular-nums">{tp.count}</span>)
+              Tất cả (<span className="tabular-nums">{sortedInputItems.length}</span>)
             </button>
-          ))}
-        </div>
+            {availableTopics.map((tp) => (
+              <button
+                key={tp.id}
+                type="button"
+                onClick={() => {
+                  setTopicFilter(tp.id);
+                  playSound('click', soundEnabled);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
+                  topicFilter === tp.id
+                    ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold'
+                }`}
+              >
+                {tp.label} (<span className="tabular-nums">{tp.count}</span>)
+              </button>
+            ))}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          <span className="text-xs font-bold text-slate-600 mr-1">Độ khó:</span>
-          <Tabs
-            value={diffBucket}
-            onChange={(nextDiff) => {
-              setDiffBucket(nextDiff);
-              setIdx(0);
-              playSound('click', soundEnabled);
-            }}
-            items={DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0).map((b) => ({
-              id: b.id,
-              label: `${b.label} (${diffCounts[b.id] || 0})`,
-            }))}
-          />
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <span className="text-xs font-bold text-slate-600 mr-1">Độ khó:</span>
+            <Tabs
+              value={diffBucket}
+              onChange={(nextDiff) => {
+                setDiffBucket(nextDiff);
+                setIdx(0);
+                playSound('click', soundEnabled);
+              }}
+              items={DIFFICULTY_BUCKETS.filter((b) => b.id === 'all' || (diffCounts[b.id] || 0) > 0).map((b) => ({
+                id: b.id,
+                label: `${b.label} (${diffCounts[b.id] || 0})`,
+              }))}
+            />
+          </div>
         </div>
       </Card>
       )}

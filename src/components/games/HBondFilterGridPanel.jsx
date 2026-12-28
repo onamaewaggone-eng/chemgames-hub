@@ -658,9 +658,9 @@ export default function HBondFilterGridPanel({
             type="button"
             data-testid="filter-check-btn"
             onClick={handleCheck}
-            className="bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+            className="bg-[#C93C1B] hover:bg-[#AE3215] text-white text-sm font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 min-h-[44px]"
           >
-            <Check className="w-4 h-4" /> Kiểm tra kết quả ({validCountTotal} chất đúng)
+            <Check className="w-4 h-4" /> Kiểm tra
           </button>
           <button
             type="button"

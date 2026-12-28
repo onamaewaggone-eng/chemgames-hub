@@ -767,7 +767,7 @@ export default function BalanceGame({
         score={localScore}
         streak={globalStreak}
         selector={
-          sectionTab === 'redox_realworld' ? null : sectionTab === 'redox4step' ? (
+          sectionTab === 'redox4step' ? (
             <Button
               variant="primary"
               size="md"
@@ -777,20 +777,7 @@ export default function BalanceGame({
             >
               Bài tiếp →
             </Button>
-          ) : (
-          practiceMode === 'kntt' &&
-          filteredEquations.length > 0 && (
-            <Button
-              variant="primary"
-              size="md"
-              data-testid="balance-next-btn"
-              onClick={() => setIdx((safeIdx + 1) % filteredEquations.length)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              PT tiếp
-            </Button>
-          )
-          )
+          ) : null
         }
       />
       )}
@@ -1107,29 +1094,31 @@ export default function BalanceGame({
         </div>
       ) : (
         <>
-          {/* Bộ lọc nhanh Khối lớp + Dạng phản ứng — ẩn ở màn hình học sinh tối giản */}
-          {!isStudentView && (
-          <Card padding="sm" className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2" data-testid="balance-grade-pills">
-              <span className="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
-                <Filter className="w-3.5 h-3.5 text-[#1B263B]" />
-                <span>Khối lớp:</span>
-              </span>
-              <Tabs
-                value={effectiveGrade}
-                onChange={handleSelectGradePill}
-                items={visibleGradePills.map((gp) => ({
-                  id: gp.id,
-                  label: gp.label,
-                  badge: gradeCounts[gp.id] ?? 0,
-                  testId: `balance-grade-pill-${gp.id}`,
-                }))}
-              />
-            </div>
+          {/* Bộ lọc nhanh Khối lớp (chỉ hiện khi Sidebar đang chọn Tất cả) + Dạng phản ứng — ẩn ở màn hình học sinh tối giản */}
+          {!isStudentView && (gradeFilter === 'all' || showTypeFilter) && (
+          <Card padding="sm" className="space-y-2">
+            {gradeFilter === 'all' && (
+              <div className="flex flex-wrap items-center gap-2" data-testid="balance-grade-pills">
+                <span className="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
+                  <Filter className="w-3.5 h-3.5 text-[#1B263B]" />
+                  <span>Khối lớp:</span>
+                </span>
+                <Tabs
+                  value={effectiveGrade}
+                  onChange={handleSelectGradePill}
+                  items={visibleGradePills.map((gp) => ({
+                    id: gp.id,
+                    label: gp.label,
+                    badge: gradeCounts[gp.id] ?? 0,
+                    testId: `balance-grade-pill-${gp.id}`,
+                  }))}
+                />
+              </div>
+            )}
 
             {showTypeFilter && (
               <div
-                className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100"
+                className={`flex flex-wrap items-center gap-2 ${gradeFilter === 'all' ? 'pt-2 border-t border-slate-100' : ''}`}
                 data-testid="balance-type-pills"
               >
                 <span className="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
@@ -1246,6 +1235,45 @@ export default function BalanceGame({
               ) : (() => {
                 const isTwoColRedox = Boolean(eq.isRedox && redoxWorkMode === 'steps');
                 return (
+                  <div className="space-y-3">
+                    {eq.isRedox && !isStudentView && (
+                      <div
+                        data-testid="balance-redox-mode-bar"
+                        className="bg-white border border-slate-200 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="text-xs sm:text-sm font-bold text-[#1B263B]">{eq.title}</span>
+                          {eq.redoxCategory && REDOX_CATEGORY_META[eq.redoxCategory] && (
+                            <span
+                              data-testid="redox-category-badge"
+                              className={`px-2 py-0.5 rounded-lg text-[13px] font-bold border whitespace-nowrap ${REDOX_CATEGORY_META[eq.redoxCategory].badgeCls}`}
+                            >
+                              {REDOX_CATEGORY_META[eq.redoxCategory].shortLabel}
+                            </span>
+                          )}
+                          {eq.levelTag && DIFFICULTY_LEVEL_META[eq.levelTag] && (
+                            <span
+                              data-testid="balance-difficulty-badge"
+                              className={`px-2 py-0.5 rounded-lg text-[13px] font-bold border whitespace-nowrap ${DIFFICULTY_LEVEL_META[eq.levelTag].badgeCls}`}
+                            >
+                              {DIFFICULTY_LEVEL_META[eq.levelTag].label}
+                            </span>
+                          )}
+                        </div>
+                        <Tabs
+                          value={redoxWorkMode}
+                          onChange={(nextMode) => {
+                            setRedoxWorkMode(nextMode);
+                            playSound('click', soundEnabled);
+                          }}
+                          data-testid="redox-mode-toggle"
+                          items={[
+                            { id: 'steps', label: 'Luyện từng bước e' },
+                            { id: 'quick', label: 'Cân nhanh hệ số' },
+                          ]}
+                        />
+                      </div>
+                    )}
                   <div
                     data-testid={isTwoColRedox ? 'balance-redox-two-col' : 'balance-single-col'}
                     className={
@@ -1267,30 +1295,23 @@ export default function BalanceGame({
                       </div>
                     )}
 
-                    {/* Cột phải sticky bám ngay dưới header, tự căn giữa khi ngắn và cuộn trọn vẹn không cắt mép trên */}
+                    {/* Cột phải sticky bám ngay dưới header trong suốt lúc cuộn các bước bên trái */}
                     <div
                       data-testid={isTwoColRedox ? 'balance-sticky-right-col' : undefined}
                       className={
                         isTwoColRedox
-                          ? 'lg:col-span-6 lg:sticky lg:top-[116px] lg:max-h-[calc(100vh-128px)] lg:overflow-y-auto flex flex-col py-1 order-1 lg:order-2 min-w-0'
+                          ? 'lg:col-span-6 lg:sticky lg:top-16 lg:max-h-[calc(100vh-80px)] lg:overflow-y-auto flex flex-col py-1 order-1 lg:order-2 min-w-0'
                           : 'space-y-4'
                       }
                     >
-                      <div className={isTwoColRedox ? 'my-auto space-y-2.5' : 'space-y-4'}>
+                      <div className={isTwoColRedox ? 'space-y-2.5' : 'space-y-4'}>
                       {/* Thẻ phương trình chính */}
                       <div ref={equationCardRef}>
                       <Card padding="md" className={isTwoColRedox ? 'space-y-2.5 p-3' : 'space-y-3.5 p-3 sm:p-4'}>
-                        <div className={`flex items-center justify-between gap-2 pb-2 border-b border-slate-100 ${isTwoColRedox ? 'flex-wrap xl:flex-nowrap' : 'flex-wrap'}`}>
+                        {(!eq.isRedox || isStudentView) && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
                           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                            <div className={`${isTwoColRedox ? 'text-sm' : 'text-sm sm:text-base'} font-bold text-[#1B263B] leading-snug`}>{eq.title}</div>
-                            {eq.isRedox && eq.redoxCategory && REDOX_CATEGORY_META[eq.redoxCategory] && (
-                              <span
-                                data-testid="redox-category-badge"
-                                className={`px-2 py-0.5 rounded-lg text-[13px] font-bold border whitespace-nowrap ${REDOX_CATEGORY_META[eq.redoxCategory].badgeCls}`}
-                              >
-                                {REDOX_CATEGORY_META[eq.redoxCategory].shortLabel}
-                              </span>
-                            )}
+                            <div className="text-sm sm:text-base font-bold text-[#1B263B] leading-snug">{eq.title}</div>
                             {eq.levelTag && DIFFICULTY_LEVEL_META[eq.levelTag] && (
                               <span
                                 data-testid="balance-difficulty-badge"
@@ -1300,30 +1321,13 @@ export default function BalanceGame({
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                            {eq.isRedox ? (
-                              <>
-                                {!isTwoColRedox && <Chip tone="hint">Phản ứng Oxi hóa – Khử</Chip>}
-                                <Tabs
-                                  value={redoxWorkMode}
-                                  onChange={(nextMode) => {
-                                    setRedoxWorkMode(nextMode);
-                                    playSound('click', soundEnabled);
-                                  }}
-                                  data-testid="redox-mode-toggle"
-                                  items={[
-                                    { id: 'steps', label: 'Luyện từng bước e' },
-                                    { id: 'quick', label: 'Cân nhanh hệ số' },
-                                  ]}
-                                />
-                              </>
-                            ) : (
-                              <Chip tone="neutral" data-testid="balance-nonredox-badge">
-                                Không có sự thay đổi số oxi hóa → Cân bằng trực tiếp
-                              </Chip>
-                            )}
-                          </div>
+                          {!eq.isRedox && (
+                            <Chip tone="neutral" data-testid="balance-nonredox-badge">
+                              Không có sự thay đổi số oxi hóa → Cân bằng trực tiếp
+                            </Chip>
+                          )}
                         </div>
+                        )}
 
                         <div
                           className={`flex flex-wrap items-center justify-center max-w-full ${
@@ -1608,6 +1612,7 @@ export default function BalanceGame({
                       </Card>
                       </div>
                     </div>
+                  </div>
                   </div>
                 );
               })()}

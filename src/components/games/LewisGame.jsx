@@ -4153,7 +4153,7 @@ export default function LewisGame({
                     ? 'công thức cấu tạo'
                     : 'công thức Lewis'}{' '}
                   của <b>{mol.formula}</b>
-                  {mol.name ? ` (${mol.name})` : ''}
+                  {mol.name ? ` (${String(mol.name).split('·')[0].trim()})` : ''}
                 </div>
               )}
               <div

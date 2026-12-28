@@ -1529,14 +1529,6 @@ export default function IntermolecularGame({
                 {m.label} ({modeCounts[m.id] || 0})
               </button>
             ))}
-            <button
-              type="button"
-              data-testid="inter-mode-shortcut-hbond-filter"
-              onClick={() => { setSectionTab('hbond_filter'); playSound('click', soundEnabled); }}
-              className="px-3 py-1.5 rounded-xl text-xs font-extrabold border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer transition"
-            >
-              🧪 Sàng lọc 11 chất (LK Hydrogen)
-            </button>
           </div>
           )}
 
@@ -1566,23 +1558,6 @@ export default function IntermolecularGame({
                     <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>
                       {diffMeta.label}
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => jumpTo((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
-                    >
-                      Câu trước
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="inter-next-btn"
-                      onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
-                    >
-                      Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 </div>
 

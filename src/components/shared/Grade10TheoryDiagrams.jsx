@@ -1095,7 +1095,7 @@ export function HinhSoOxiSvg({
 
   return (
     <svg
-      viewBox={`0 0 368 ${totalH}`}
+      viewBox={`0 0 340 ${totalH}`}
       className={className}
       role="img"
       aria-label={ariaLabel}
@@ -1107,11 +1107,11 @@ export function HinhSoOxiSvg({
         const minV = row.minVal ?? -3;
         const maxV = row.maxVal ?? 7;
         const span = Math.max(1, maxV - minV);
-        const xOf = (v) => 52 + ((v - minV) / span) * 284;
+        const xOf = (v) => 46 + ((v - minV) / span) * 268;
         return (
           <g key={row.el} data-ox-axis-row={row.el}>
-            <path d={`M44 ${y}H352`} stroke="#94A3B8" strokeWidth="2" />
-            <ChemSvgLabel x={20} y={y + 6} size={18} weight={800} fill={row.color}>
+            <path d={`M38 ${y}H326`} stroke="#94A3B8" strokeWidth="2" />
+            <ChemSvgLabel x={18} y={y + 6} size={18} weight={800} fill={row.color}>
               {row.el}
             </ChemSvgLabel>
             {row.points.map(([val, formula, raised, customValLabel, opts]) => {
@@ -1140,7 +1140,7 @@ export function HinhSoOxiSvg({
                   <ChemSvgLabel
                     x={px + labelOffsetX}
                     y={y + (raised ? -35 : -14)}
-                    size={15.5}
+                    size={16.5}
                     weight={700}
                   >
                     {formula}
@@ -1155,7 +1155,7 @@ export function HinhSoOxiSvg({
                   <ChemSvgLabel
                     x={px + bottomOffsetX}
                     y={y + (dropBottom ? 44 : 24)}
-                    size={15}
+                    size={16}
                     weight={600}
                     fill={CHEM_INK.phu}
                   >

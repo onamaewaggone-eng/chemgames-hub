@@ -229,9 +229,9 @@ export default function QuickCustomQuestionBar({
   };
 
   return (
-    <div className="space-y-3" data-testid="quick-custom-container">
-      {/* Thanh nút điều khiển Tạo câu tự do */}
-      <div className="bg-amber-50/75 border border-amber-200 rounded-2xl p-2.5 sm:px-3.5 flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-2" data-testid="quick-custom-container">
+      {/* Thanh nút gọn Tạo câu tự do */}
+      <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {canCreate && (
             <button
@@ -242,7 +242,7 @@ export default function QuickCustomQuestionBar({
                 setFormError('');
                 playSound('click', soundEnabled);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer flex items-center gap-1.5 transition ${
                 composerOpen
                   ? 'bg-[#1B263B] text-white border-[#1B263B]'
                   : 'bg-white hover:bg-[#C93C1B] hover:text-white hover:border-[#C93C1B] text-[#1B263B] border-amber-300 shadow-2xs'
@@ -261,7 +261,7 @@ export default function QuickCustomQuestionBar({
                 setBoardOpen((b) => !b);
                 playSound('click', soundEnabled);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer flex items-center gap-1.5 transition ${
                 boardOpen
                   ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
                   : 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-200'
@@ -277,7 +277,7 @@ export default function QuickCustomQuestionBar({
           )}
         </div>
 
-        <span className="text-[13px] font-bold text-[#92400E]">
+        <span className="text-xs font-semibold text-[#92400E] hidden sm:inline">
           Tạo nhanh câu hỏi ngoài SGK
         </span>
       </div>

@@ -1363,7 +1363,7 @@ export default function HybridizationGame({
 
             <div className="flex flex-wrap items-center gap-2 self-end">
               <Button
-                variant={teacherMode || showVseprBuilder ? 'amber' : 'secondary'}
+                variant={showVseprBuilder ? 'amber' : 'secondary'}
                 size="md"
                 data-testid="toggle-vsepr-builder-btn"
                 onClick={() => {
@@ -1387,21 +1387,11 @@ export default function HybridizationGame({
               >
                 Trộn ngẫu nhiên
               </Button>
-              {filteredItems.length > 0 && (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => jump((idx + 1) % filteredItems.length)}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
-                  Câu tiếp
-                </Button>
-              )}
             </div>
           </Card>
           )}
 
-          {!isStudentView && (teacherMode || showVseprBuilder) && (
+          {!isStudentView && showVseprBuilder && (
             <TeacherVseprQuickBuilder soundEnabled={soundEnabled} onOpen3DModel={handleOpen3DModel} />
           )}
 

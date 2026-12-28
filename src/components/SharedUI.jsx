@@ -97,7 +97,7 @@ export function SearchableQuestionSelect({
         type="button"
         data-testid="searchable-question-select-trigger"
         onClick={() => setOpen((v) => !v)}
-        className="w-full sm:w-auto sm:min-w-[260px] lg:min-w-[380px] max-w-full bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
+        className="w-full min-w-0 max-w-full bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
         <span className="truncate min-w-0">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -550,8 +550,8 @@ export function TeacherPanel({
 
   return (
     <div className="space-y-2">
-      {/* Thanh 3D / Trình chiếu: 2 nút Secondary đồng nhất */}
-      {(show3DBtn || showStepBtn) && (
+      {/* Khi KHÔNG ở chế độ GV: giữ thanh gọn cho nút 3D / Trình chiếu (khi ở chế độ GV sẽ gộp chung vào 1 thanh duy nhất) */}
+      {!enabled && (show3DBtn || showStepBtn) && (
         <div
           data-testid="question-chem3d-bar"
           className="bg-white border border-slate-200 rounded-2xl px-3 py-1.5 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
@@ -703,47 +703,82 @@ export function TeacherPanel({
       )}
 
       {enabled && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 shadow-xs space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-amber-900">
-              <Presentation className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>Chế độ giáo viên</span>
-              <span className="hidden sm:inline-block bg-amber-200/70 text-amber-950 px-2 py-0.5 rounded-lg font-semibold">
-                Lớp {currentItem.grade} · {getChapterLabel(currentItem.grade, currentItem.chapterId)}
+        <div
+          data-testid="teacher-unified-bar"
+          className="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 shadow-xs space-y-2"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-amber-900 min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-300/70 text-[#1B263B] font-extrabold shrink-0">
+                <Presentation className="w-3.5 h-3.5 shrink-0" />
+                <span>GV</span>
               </span>
               <SearchableQuestionSelect
                 items={items}
                 currentIndex={currentIndex}
                 onSelectIndex={onSelectIndex}
+                className="flex-1 min-w-[180px] max-w-[360px]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                title="Gợi ý từng bước"
                 onClick={() => setOpenHint((v) => !v)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1 transition ${
                   openHint
                     ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
                     : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <HelpCircle className="w-3.5 h-3.5" />
+                <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>Gợi ý từng bước</span>
               </button>
 
               <button
                 type="button"
+                title="Giải thích bản chất"
                 onClick={() => setOpenCore((v) => !v)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1 transition ${
                   openCore
                     ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
                     : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <Lightbulb className="w-3.5 h-3.5" />
+                <Lightbulb className="w-3.5 h-3.5 shrink-0" />
                 <span>Giải thích bản chất</span>
               </button>
+
+              {show3DBtn && (
+                <button
+                  type="button"
+                  data-testid="open-chem3d-inline-btn"
+                  onClick={handleOpen3DForQuestion}
+                  title={`Mở mô hình 3D: ${matched3DModel.title}`}
+                  className="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] cursor-pointer flex items-center gap-1 transition"
+                >
+                  <Box className="w-3.5 h-3.5 shrink-0" />
+                  <span>Minh họa 3D</span>
+                </button>
+              )}
+
+              {showStepBtn && (
+                <button
+                  type="button"
+                  data-testid="toggle-step-reveal-btn"
+                  onClick={handleToggleStepReveal}
+                  title="Bật chế độ Trình chiếu từng bước (Bước 1 -> Bước 2 -> Bước 3)"
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1 transition ${
+                    localRevealOpen
+                      ? 'bg-amber-400 text-[#1B263B] border-amber-500 font-bold'
+                      : 'bg-white text-[#1B263B] border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  <span>Trình chiếu</span>
+                </button>
+              )}
 
               <Menu
                 label="Lớp học"

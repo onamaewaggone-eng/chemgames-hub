@@ -135,8 +135,8 @@ describe('Giai đoạn 1 — Trải nghiệm dạy & học ChemGames Hub v5.0', 
     expect(roomAppHtml).not.toContain('Đăng nhập Giáo viên');
     expect(roomAppHtml).toContain(`Phòng: ${ch3Code}`);
     expect(roomAppHtml).not.toContain('Chế độ GV:');
-    // Chỉ hiển thị các game thuộc Lớp 10 Chương 3 (ví dụ Công thức Lewis & e), ẩn Phổ IR & MS (Lớp 11-12)
-    expect(roomAppHtml).toContain('Công thức Lewis &amp; e');
+    // Chỉ hiển thị các game thuộc Lớp 10 Chương 3 (ví dụ Lewis & Electron), ẩn Phổ IR & MS (Lớp 11-12)
+    expect(roomAppHtml).toContain('Lewis &amp; Electron');
     expect(roomAppHtml).not.toContain('Phổ IR &amp; MS');
 
     // TeacherPanel có đủ nút Tạo mã phòng 6 ký tự và Xuất bảng điểm CSV (bật cờ tính điểm trong phạm vi test)

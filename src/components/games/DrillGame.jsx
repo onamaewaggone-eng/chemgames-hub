@@ -168,13 +168,6 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         title={filteredItems.length ? `Câu #${safeIdx + 1} / ${filteredItems.length}` : '0 câu'}
         subtitle={item ? getChapterLabel(item.grade, item.chapterId) : 'Chọn bài học'}
         timer={timer} score={localScore} streak={globalStreak}
-        selector={
-          filteredItems.length > 0 && (
-            <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#C93C1B] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
-              Câu tiếp <ArrowRight className="w-4 h-4" />
-            </button>
-          )
-        }
       />
 
       <CurriculumFilterBar {...filterProps} />
@@ -373,17 +366,19 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                   <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
                 </div>
               </FeedbackBanner>
-              <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className={isStudentView ? 'w-full sm:w-auto' : ''}
-                >
-                  Câu tiếp
-                </Button>
-              </StudentStickyActionBar>
+              {isStudentView && (
+                <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                    className="w-full sm:w-auto"
+                  >
+                    Câu tiếp
+                  </Button>
+                </StudentStickyActionBar>
+              )}
             </div>
           );
         })()}
@@ -409,20 +404,42 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                 <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
               </div>
             </FeedbackBanner>
-            <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className={isStudentView ? 'w-full sm:w-auto' : ''}
-              >
-                Câu tiếp
-              </Button>
-            </StudentStickyActionBar>
+            {isStudentView && (
+              <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                  className="w-full sm:w-auto"
+                >
+                  Câu tiếp
+                </Button>
+              </StudentStickyActionBar>
+            )}
           </div>
           );
         })()}
+
+        {!isStudentView && filteredItems.length > 1 && (
+          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
+            >
+              Câu trước
+            </Button>
+            <Button
+              variant={submitted ? 'primary' : 'secondary'}
+              size="md"
+              onClick={() => jump((safeIdx + 1) % filteredItems.length)}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Câu tiếp
+            </Button>
+          </div>
+        )}
           </div>
         </>
       )}

@@ -164,7 +164,7 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
 
     const ptMeta = GAMES.find((g) => g.id === 'periodic_trend');
     expect(ptMeta).toBeDefined();
-    expect(ptMeta.title).toBe('Quy luật Tuần hoàn');
+    expect(ptMeta.title).toBe('Bảng tuần hoàn');
     expect(ptMeta.short).toBe('9. Bảng tuần hoàn');
     expect(ptMeta.levelTag).toBe('Hóa học 10');
 

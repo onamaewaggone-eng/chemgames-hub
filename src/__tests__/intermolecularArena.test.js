@@ -83,7 +83,7 @@ describe('Mục 6 — Phần B: Đấu trường t°s/t°nc & Lưới sàng lọ
     expect(html).toContain('data-testid="inter-tab-theory"');
     expect(html).toContain('data-testid="inter-tab-arena"');
     expect(html).toContain('data-testid="inter-tab-hbond-filter"');
-    expect(html).toContain('data-testid="inter-mode-shortcut-hbond-filter"');
+    expect(html).not.toContain('data-testid="inter-mode-shortcut-hbond-filter"');
     expect(html).toContain('So sánh t°s');
     expect(html).toContain('Sàng lọc 11 chất');
   });

@@ -573,13 +573,13 @@ export default function ThermoKineticsGame({
       {!isStudentView && (
       <div
         data-testid="tk-subtab-bar"
-        className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
+        className="w-full bg-[#1B263B] rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap sm:flex-wrap shadow-xs"
       >
         <button
           type="button"
           data-testid="tk-tab-theory"
           onClick={() => { setSectionTab('theory'); playSound('click', soundEnabled); }}
-          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+          className={`shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
             sectionTab === 'theory' ? 'bg-amber-400 text-[#1B263B] shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
@@ -589,7 +589,7 @@ export default function ThermoKineticsGame({
           type="button"
           data-testid="tk-tab-enthalpy-lab"
           onClick={() => { setSectionTab('enthalpy_lab'); playSound('click', soundEnabled); }}
-          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+          className={`shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
             sectionTab === 'enthalpy_lab' ? 'bg-[#C93C1B] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
@@ -599,7 +599,7 @@ export default function ThermoKineticsGame({
           type="button"
           data-testid="tk-tab-kinetics-lab"
           onClick={() => { setSectionTab('kinetics_lab'); playSound('click', soundEnabled); }}
-          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+          className={`shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
             sectionTab === 'kinetics_lab' ? 'bg-[#C93C1B] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
@@ -609,7 +609,7 @@ export default function ThermoKineticsGame({
           type="button"
           data-testid="tk-tab-practice"
           onClick={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
-          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+          className={`shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
             sectionTab === 'practice' ? 'bg-[#C93C1B] text-white shadow-2xs' : 'bg-white/12 text-slate-100 hover:bg-white/22'
           }`}
         >
@@ -738,23 +738,6 @@ export default function ThermoKineticsGame({
                     <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>
                       {diffMeta.label}
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => jumpTo((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
-                    >
-                      Câu trước
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="tk-next-btn"
-                      onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1 transition"
-                    >
-                      Câu tiếp <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 </div>
 

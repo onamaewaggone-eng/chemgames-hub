@@ -1078,17 +1078,6 @@ export default function LabGame({
                   : 'Chọn bài học'
           }
           timer={timer} score={localScore} streak={globalStreak}
-          selector={
-            sectionTab === 'classic' && filteredItems.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                className="bg-[#C93C1B] text-white text-[13px] font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1"
-              >
-                Bài tiếp <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : null
-          }
         />
       )}
 
@@ -1157,7 +1146,7 @@ export default function LabGame({
                   <h3 className="chem-question-text flex-1 min-w-0">
                     <ChemText text={lab.prompt} />
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 max-w-full">
                     {supportsBlindMode && (
                       <div
                         className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200"

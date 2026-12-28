@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { Filter, BookOpen, Layers, RotateCcw } from './Icons';
+import { Filter, BookOpen, Layers, RotateCcw, ChevronDown } from './Icons';
 import { getLessonMeta, sortItemsByCurriculum } from '../data/curriculum';
 import { filterVisibleItems } from '../data';
 import { useReportWorksheetItems, useIsStudentView } from '../utils/worksheetContext';
@@ -240,10 +240,11 @@ export default function CurriculumFilterBar({
   onReset,
   title = 'Bài học (SGK KNTT)',
   showDifficulty = true,
+  defaultOpen = false,
   className = '',
 }) {
   const isStudentView = useIsStudentView();
-  const [mobileOpen, setMobileOpen] = useState(true);
+  const [expanded, setExpanded] = useState(Boolean(defaultOpen));
   const resolvedChapters = useMemo(
     () => (Array.isArray(chapterGroups) && chapterGroups.length > 0 ? chapterGroups : computeChapterGroups(groups)),
     [chapterGroups, groups],
@@ -267,50 +268,73 @@ export default function CurriculumFilterBar({
   if (!showChapterRow && !showLessonRow && !showDiffRow) return null;
 
   const isFiltered = selectedLessons.length > 0 || diffBucket !== 'all';
+  const diffSummary = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket)?.label || 'Tất cả độ khó';
+  const chapterSummary = (() => {
+    if (selectedLessons.length === 0) return 'Tất cả chương';
+    if (selectedLessons.length === 1) {
+      const found = groups.find((g) => g.key === selectedLessons[0]);
+      return found?.label || '1 bài học';
+    }
+    const matchedChs = resolvedChapters.filter(
+      (ch) => ch.lessonKeys?.length > 0 && ch.lessonKeys.every((k) => selectedLessons.includes(k)),
+    );
+    if (matchedChs.length === 1 && matchedChs[0].lessonKeys.length === selectedLessons.length) {
+      return matchedChs[0].label;
+    }
+    return `${selectedLessons.length} bài học`;
+  })();
 
   return (
     <div
       data-testid="curriculum-filter-bar"
-      className={`bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200 shadow-xs space-y-2.5 ${className}`}
+      className={`bg-white rounded-2xl px-3 py-2 border border-slate-200 shadow-xs space-y-2 ${className}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#1B263B]">
-          <span className="flex items-center gap-1.5 ">
-            <BookOpen className="w-4 h-4 text-slate-600" /> {title}
+      <div
+        data-testid="curriculum-filter-summary"
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#1B263B] min-w-0">
+          <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
+          <span className="truncate">
+            Đang lọc: <b>{chapterSummary}</b>
+            {showDiffRow ? ` · ${diffSummary}` : ''} ({filteredCount} câu)
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold tabular-nums">
-            {filteredCount}/{totalCount} câu
-          </span>
-          {selectedLessons.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[#1B263B] text-xs font-semibold">
-              Đang chọn {selectedLessons.length} bài
-            </span>
-          )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {isFiltered && onReset && (
             <button
               type="button"
               data-testid="curriculum-filter-reset"
               onClick={onReset}
-              className="text-sm font-semibold text-slate-700 hover:text-[#1B263B] hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs sm:text-[13px] font-semibold text-slate-700 hover:text-[#1B263B] hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Đặt lại lọc
+              <RotateCcw className="w-3.5 h-3.5" /> Đặt lại
             </button>
           )}
           <button
             type="button"
-            data-testid="curriculum-filter-mobile-toggle"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="sm:hidden px-2.5 py-1 rounded-lg bg-slate-100 text-[#1B263B] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+            data-testid="curriculum-filter-toggle-btn"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+            className={`px-3 py-1 rounded-xl text-xs sm:text-[13px] font-bold border flex items-center gap-1.5 cursor-pointer transition ${
+              expanded
+                ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                : 'bg-slate-50 hover:bg-slate-100 text-[#1B263B] border-slate-300'
+            }`}
           >
-            <Filter className="w-3.5 h-3.5" /> {mobileOpen ? 'Thu gọn' : 'Mở bộ lọc'}
+            <Filter className="w-3.5 h-3.5" />
+            <span>{expanded ? 'Thu gọn lọc' : 'Đổi bộ lọc'}</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>
 
-      <div className={`${mobileOpen ? 'block' : 'hidden sm:block'} space-y-2`}>
+      <div
+        data-testid="curriculum-filter-panel"
+        hidden={!expanded}
+        className={expanded ? 'space-y-2 pt-2 border-t border-slate-100' : 'hidden'}
+      >
         {showChapterRow && (
           <div className="flex flex-wrap items-center gap-1.5" data-testid="curriculum-chapter-chips">
             <span className="text-xs font-semibold text-slate-500 mr-0.5">

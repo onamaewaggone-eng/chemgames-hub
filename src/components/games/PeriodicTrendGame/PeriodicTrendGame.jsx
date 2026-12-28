@@ -1535,17 +1535,19 @@ export default function PeriodicTrendGame({
                 <b>Tư duy nhân quả gốc rễ:</b> <ChemText text={item.coreExplanation} />
               </div>
             </FeedbackBanner>
+            {isStudentView && (
             <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
               <Button
                 variant="primary"
                 size="md"
                 onClick={() => jump((safeIdx + 1) % filteredItems.length)}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
-                className={isStudentView ? 'w-full sm:w-auto' : ''}
+                className="w-full sm:w-auto"
               >
                 Câu tiếp
               </Button>
             </StudentStickyActionBar>
+            )}
           </div>
         )}
 
