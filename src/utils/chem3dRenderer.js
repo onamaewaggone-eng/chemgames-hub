@@ -673,9 +673,9 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.fillText('Sản phẩm', (x2 + x3) / 2, prof.prodY + (isExo ? 18 : -12));
 
     ctx.textAlign = 'left';
-    ctx.fillText('Không xúc tác', xPeak + 14, prof.peakNoCatY + 2);
+    ctx.fillText('Không xúc tác', xPeak + 20, prof.peakNoCatY - 2);
     ctx.fillStyle = CHEM_INK.la;
-    ctx.fillText('Có xúc tác', xPeak + 14, prof.peakCatY + 8);
+    ctx.fillText('Có xúc tác', xPeak + 46, prof.peakCatY + 12);
     ctx.restore();
     return;
   }

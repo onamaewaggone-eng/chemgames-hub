@@ -6,6 +6,7 @@ import {
   Hand, Box, Link2, Pin, CheckCircle2, KeyRound, Play, Pause,
 } from './components/Icons';
 import { Button, Chip, Card, Menu } from './components/shared/UiKit';
+import ChemText from './components/shared/ChemText';
 import ModalShell from './components/shared/ModalShell';
 import { RoomCodeGeneratorPanel } from './components/SharedUI';
 import { FEATURES } from './config/features';

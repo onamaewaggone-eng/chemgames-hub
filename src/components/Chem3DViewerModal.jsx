@@ -215,7 +215,12 @@ export default function Chem3DViewerModal({
     const nextMod = getChem3DModelById(nextId);
     if (!nextMod) return;
     const cam = getInitialCameraForModel(nextMod);
-    const nextSlider = nextMod.isHybridStage || nextMod.renderKind === 'orbital_overlap' ? 100 : 85;
+    const nextSlider =
+      nextMod.id === 'sim_enthalpy_exo'
+        ? 20
+        : nextMod.isHybridStage || nextMod.renderKind === 'orbital_overlap'
+          ? 100
+          : 85;
     setSelectedModelId(nextId);
     setActiveGroupId(null);
     setSelectedAtomIdx(null);
@@ -515,6 +520,7 @@ export default function Chem3DViewerModal({
             <button
               key={item.id}
               type="button"
+              data-testid={`chem3d-item-${item.id}`}
               onClick={() => selectModelById(item.id)}
               className={`w-full text-left p-2.5 rounded-xl border text-[13px] transition cursor-pointer ${
                 active

@@ -38,13 +38,13 @@ const LESSON15_OX_DIAGRAM_ROWS = {
     {
       el: 'Fe',
       color: CHEM_INK.cam,
-      minVal: -1,
-      maxVal: 7,
+      minVal: -0.4,
+      maxVal: 3.6,
       points: [
         [0, 'Fe', false],
-        [2, 'FeO', false],
-        [2.67, 'Fe₃O₄', true, '+8/3'],
-        [3.35, 'Fe₂O₃', false, '+3'],
+        [1.6, 'FeO', false, '+2'],
+        [2.45, 'Fe₃O₄', true, '+8/3'],
+        [3.3, 'Fe₂O₃', false, '+3'],
       ],
     },
     {

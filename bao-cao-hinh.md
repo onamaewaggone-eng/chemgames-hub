@@ -10,8 +10,8 @@
 | Phần 1 (`hinh 1`) | `5df7e93` | `hinh 1: bo ve dung chung` |
 | Phần 2 (`hinh 2`) | `1fd9327` | `hinh 2: nang cap thu vien 3d va chem3dMapper` |
 | Phần 3 (`hinh 3`) | `cc25dce` | `hinh 3: dong bo hinh svg lop 10` |
-| Phần 4 (`hinh 4`) | *(sắp commit)* | `hinh 4: bo sung hinh tab ly thuyet lop 10` |
-| Phần 5 (`hinh 5`) | *(đang làm)* | Kiểm thử, đối chiếu góc & nghiệm thu |
+| Phần 4 (`hinh 4`) | `d482a0f` | `hinh 4: bo sung hinh tab ly thuyet lop 10` |
+| Phần 5 (`hinh 5`) | *(commit cuối cùng)* | `hinh 5: test va nghiem thu hinh 10` |
 
 ## Bảng tiến độ Phần 6 (6.1 → 6.6)
 | Mục | Trạng thái | Ghi chú / Kết quả kiểm chứng |
@@ -662,5 +662,22 @@
    - Ghi **`185,5 °C`**: `src/data/bondComparisonData.js` (dòng 1691), `src/data/intermolecularData.js` (dòng 18, 216).
 
 - **Kiểm thử Phần 4**: thêm `src/__tests__/part4TheoryDiagrams.test.jsx` (8/8 qua). Toàn bộ **58/58** file test qua (**357/357** test), `npm run build` thành công.
+
+## Bảng tiến độ Phần 5 (5.1 → 5.6)
+| Mục | Trạng thái | Ghi chú / Kết quả kiểm chứng |
+|---|---|---|
+| 5.1 Test tự động (`part5VisualAcceptance.test.jsx`) | **Xong** | **6/6** test qua: (1) Đo góc `gocDo` trực tiếp từ tọa độ cho toàn bộ mẫu lớp 10 có ghi góc (`H₂O 104,5°`, `NH₃ 107°`, `CH₄` & `NH₄⁺ 109,5°`, `BF₃ 120°`, `CO₂`/`BeCl₂`/`C₂H₂ 180°`, `SO₂ 119,5°`, `HNO₃`/`CaCO₃`/`C₂H₄`/`C₆H₆`/`HCHO 120°`, `H₃O⁺ 113°`, `HF 116°`, 5/5 phân tử nước trong `hbond_h2o_network` 104,5°); (2) Đủ 54 id lớp 10 cũ + 3 id `vdw_*` mới mở được; (3) `mol_nacl_lattice` có `r(Cl⁻) > r(Na⁺)` (tỉ lệ `> 1,5`); (4) Giản đồ enthalpy 3D thỏa `peak(không XT) > peak(có XT) > max(CĐ, SP)`; (5) `chem3dMapper` không khớp nhầm `"khi"`/`"chỉ"`/`"khí"` sang `mol_hcl`, câu HCl vẫn ra `mol_hcl`; (6) 0 mã màu `#XXXXXX` hiển thị và 0 chữ `"Cyan"` trong mọi chuỗi hiển thị của `chem3dCatalog` & `src/data/*.js`. |
+| 5.2 Kiểm tra bằng mắt ở `1366×768` & `390×844` | **Xong** | Đã mở kiểm tra trực tiếp ảnh chụp trên Edge headless. Đo tự động `scrollWidth <= innerWidth` (**`overflowPx = 0`** ở tất cả màn hình 1366 và 390 px, 0 lỗi console). Phát hiện & sửa ngay 3 lỗi thực tế qua soi ảnh: (a) thêm `import ChemText` bị thiếu trong `src/App.jsx` (từng làm rơi vào ErrorBoundary trên màn hình học sinh khi câu có mẫu 3D); (b) giãn khoảng trục số oxi hóa Fe (`0`, `+2`, `+8/3`, `+3`) trong `RedoxLesson15Panel.jsx` để các số không chạm nhau; (c) dời nhãn `"Có xúc tác"` khỏi đường nét đứt trong `chem3dRenderer.js` và đặt thanh trượt mặc định của `sim_enthalpy_exo` ở `20%` (tỏa nhiệt `ΔrH < 0`). |
+| 5.3 Kiểm tra chéo Thư viện 3D lớp 8, 9, 11, 12 trên nền sáng | **Xong** | Mở kiểm tra trực tiếp **22 mẫu** (≥ 5 mẫu mỗi lớp: **Lớp 8**: `lattice_fe`, `lattice_cu`, `lattice_al`, `sim_electrolysis_cucl2`, `mol_nacl_lattice`; **Lớp 9**: `org_methane`, `org_ethane`, `org_isobutane`, `sim_fermentation_ester_9`, `org_glucose`; **Lớp 11**: `sim_lechatelier_no2`, `sim_lechatelier_nh3`, `org_benzene`, `org_toluene`, `org_phenol`, `org_acetone`; **Lớp 12**: `org_fructose`, `org_alanine`, `sim_galvanic_zn_cu`, `coord_cu_h2o6`, `coord_cisplatin`, `coord_fe_cn6`). Kết quả: **22/22** hiển thị rõ nét trên nền sáng, 0 lỗi console. Không phát hiện lỗi hiển thị vỡ/mờ chữ trên nền sáng; riêng các mẫu hữu cơ/phức chất lớp 11–12 chưa thuộc phạm vi chỉnh tọa độ lớp 10 nên giữ nguyên theo quy tắc. |
+| 5.4 Build, toàn bộ test & đồng bộ 3D P2P 2 trình duyệt | **Xong** | **59/59** file test qua (**363/363** test), `npm run build` thành công (0 lỗi). Thử đồng bộ 3D thật qua WebRTC P2P giữa 2 ngữ cảnh ẩn danh Edge (phòng `MNJCEG`): (1) Học sinh vào bằng mã lớp mở thẳng Lewis chế độ tối giản (`overflowPx = 0`, 0 lỗi); (2) Giáo viên mở `mol_nh3` → Học sinh tự mở đúng `Phân tử Ammonia (NH₃ — Chóp tam giác 107°)`; (3) Giáo viên đổi sang `hyb_sp2_c2h4` → Học sinh tự cập nhật sang `Lai hóa sp² trong Ethene / Ethylene (C₂H₄ — Khung 5σ + Mây π₁ · 120°)`; (4) Giáo viên đóng 3D → khung 3D trên máy học sinh tự đóng theo. |
+| 5.5 Lưu bộ ảnh nghiệm thu `01`–`24` (1366 & 390 px) | **Xong** | Đã lưu đầy đủ nhóm `01`–`24` (cùng `25`–`29` của Phần 6) tại `anh-nghiem-thu-hinh/` (không commit vào git), bao gồm ảnh ghép `22_all_57_grade10_3d_grid_1366.png` chứa trọn **57/57** mẫu 3D lớp 10, `07`/`18` chụp đủ Trước & Sau, `23` chụp đủ 3 bước `hinhVdw` + 3 thẻ `HinhLuongCuc`/`HinhHeXe`/`HinhPentane`, `24` chụp AO `pₓ, p_y, p_z` có trục. |
+| 5.6 Hoàn thiện & in báo cáo `bao-cao-hinh.md` | **Xong** | Đã cập nhật đầy đủ mã commit, bảng tiến độ `1.1–5.6` & `6.1–6.6`, bảng góc 3D, bảng ánh xạ `chem3dMapper`, chênh lệch số liệu & danh mục cần quyết định. |
+
+## Chỗ cần bạn quyết định
+1. **Chốt một con số thống nhất cho 2 số liệu đang lệch sẵn trong dữ liệu gốc (Mục 4.12 — chưa tự sửa theo quy tắc)**:
+   - **Nhiệt độ nóng chảy `MgO`**: đa số chỗ ghi **`2852 °C`**, riêng thang t°nc trong `BondComparisonPanel.jsx:1102` và câu `drl_10_*` (`grade10.js:1496`) ghi **`2850 °C`**. Đề xuất chốt về **`2852 °C`** (giữ `"khoảng 2850 °C"` nếu muốn giữ câu gốc).
+   - **Nhiệt độ sôi `I₂`**: rải ở 3 giá trị **`184,3 °C`** (`bondComparisonData.js`, `IntermolecularGame.jsx`), **`185 °C`** (`halogenPracticeData.js`, `HalogenTheoryFourStep.jsx`) và **`185,5 °C`** (`intermolecularData.js`, `bondComparisonData.js:1691`). Đề xuất chốt 1 giá trị thống nhất theo SGK KNTT (ví dụ `184,3 °C` hoặc `185,5 °C`).
+2. **Mở rộng nâng cấp tọa độ 3D chuẩn cho các khối 8, 9, 11, 12**: hiện toàn bộ 57 mẫu lớp 10 đã chuẩn góc ≤ 1° và 22 mẫu mẫu thử lớp 8–12 đều đọc rõ trên nền sáng; nếu muốn chuẩn hóa tiếp góc/tọa độ riêng cho các phân tử hữu cơ lớp 11–12 và phức chất lớp 12 thì có thể làm ở một đợt riêng.
+
 
 
