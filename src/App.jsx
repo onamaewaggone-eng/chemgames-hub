@@ -364,7 +364,8 @@ function AppShell({
       }),
     };
   });
-  const [liveAnnotateEvent, setLiveAnnotateEvent] = useState(null);
+  const annotateRemoteReceiverRef = useRef(null);
+  const annotatePendingRemoteRef = useRef([]);
   const [syncedQuestionTarget, setSyncedQuestionTarget] = useState(null);
   const liveSessionRef = useRef(null);
   const followTeacherNavRef = useRef(followTeacherNav);
@@ -1041,7 +1042,15 @@ function AppShell({
       },
       onAnnotateEvent: (evt) => {
         if (disposed || !evt) return;
-        setLiveAnnotateEvent({ ...evt, _rxAt: Date.now() });
+        const rxEvt = { ...evt, _rxAt: Date.now() };
+        if (annotateRemoteReceiverRef.current) {
+          annotateRemoteReceiverRef.current(rxEvt);
+        } else {
+          annotatePendingRemoteRef.current.push(rxEvt);
+          if (annotatePendingRemoteRef.current.length > 120) {
+            annotatePendingRemoteRef.current.shift();
+          }
+        }
       },
       onNavigationSync: (navPacket) => {
         if (disposed || accessState.isTeacher || !followTeacherNavRef.current) return;
@@ -1146,7 +1155,17 @@ function AppShell({
     propOnAnnotateEmit?.(evt);
   }, [propOnAnnotateEmit]);
 
-  const externalAnnotateStroke = propExternalAnnotateStroke || liveAnnotateEvent;
+  const registerAnnotateRemoteReceiver = useCallback((fn) => {
+    annotateRemoteReceiverRef.current = fn || null;
+    if (fn && annotatePendingRemoteRef.current.length > 0) {
+      const queued = annotatePendingRemoteRef.current.splice(0);
+      for (const ev of queued) {
+        fn(ev);
+      }
+    }
+  }, []);
+
+  const externalAnnotateStroke = propExternalAnnotateStroke;
 
   const handleToggleRaiseHand = () => {
     const nextActive = !studentHandRaised;
@@ -3690,6 +3709,7 @@ function AppShell({
         liveSyncStatus={liveSyncStatus}
         onEmitStroke={onAnnotateEmit}
         externalStroke={externalAnnotateStroke}
+        registerRemoteReceiver={registerAnnotateRemoteReceiver}
         onRaiseHandSync={(evt) => {
           if (evt?.meta?.active) {
             setRaisedHandAlert(evt);

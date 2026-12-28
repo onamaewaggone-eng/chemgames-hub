@@ -1,5 +1,5 @@
 // ==================== ĐỒNG BỘ 2 MÁY THỜI GIAN THỰC QUA WEBRTC P2P (ZERO-CONFIG) THEO MÃ PHÒNG 6 KÝ TỰ ====================
-import { clamp01 } from './annotateEngine';
+import { clamp01 } from './annotateStore';
 
 export const APP_SYNC_ID = 'chemgames-hub-v5';
 export const LIVE_ROOM_PREFIX = 'chemgames-live-';

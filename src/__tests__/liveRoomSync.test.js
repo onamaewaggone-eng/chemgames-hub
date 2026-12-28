@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import App from '../App';
 import ChemAnnotateOverlay from '../components/ChemAnnotateOverlay';
 import { encodeRoomCode, unlockWithRoomCode } from '../utils/accessControl';
-import { createAnnotateEvent } from '../utils/annotateEngine';
+import { createAnnotateEvent } from '../utils/annotateStore';
 import {
   APP_SYNC_ID,
   LASER_THROTTLE_MS,

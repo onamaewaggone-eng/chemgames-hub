@@ -1,97 +1,47 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Move, PenTool, RotateCcw, Trash2, X } from './Icons';
+import { createAnnotateEngine, annotateCursor } from '../utils/annotateEngine';
 import {
   ANNOTATE_CHANNEL_NAME,
   ANNOTATE_COLORS,
   ANNOTATE_SIZE_PRESETS,
   ANNOTATE_TOOLS,
-  HIGHLIGHT_ALPHA,
   LASER_MODE_OPTIONS,
-  LASER_TTL_MS,
-  SPOTLIGHT_DIM_COLOR,
   SPOTLIGHT_RADIUS_PX,
   applyAnnotateEvent,
-  computeHiDpiCanvasSize,
   createAnnotateEvent,
   createInitialAnnotateState,
   createStrokeId,
-  denormalizePoint,
   findHitStrokeId,
   getAnnotateSizePreset,
   isEditableEventTarget,
-  normalizePoint,
-  pruneExpiredLasers,
-  pruneHoverLaserSamples,
-  pushHoverLaserSample,
   shouldAcceptLaserMove,
-} from '../utils/annotateEngine';
+} from '../utils/annotateStore';
 
-function drawSmoothPoints(ctx, points, widthPx, heightPx) {
-  if (!Array.isArray(points) || points.length === 0) return;
-  const pxPoints = points.map(([nx, ny]) => denormalizePoint(nx, ny, widthPx, heightPx));
-  if (pxPoints.length === 1) {
-    ctx.beginPath();
-    ctx.arc(pxPoints[0][0], pxPoints[0][1], Math.max(1.5, ctx.lineWidth / 2), 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-  ctx.beginPath();
-  ctx.moveTo(pxPoints[0][0], pxPoints[0][1]);
-  for (let i = 1; i < pxPoints.length - 1; i += 1) {
-    const midX = (pxPoints[i][0] + pxPoints[i + 1][0]) / 2;
-    const midY = (pxPoints[i][1] + pxPoints[i + 1][1]) / 2;
-    ctx.quadraticCurveTo(pxPoints[i][0], pxPoints[i][1], midX, midY);
-  }
-  const last = pxPoints[pxPoints.length - 1];
-  ctx.lineTo(last[0], last[1]);
-  ctx.stroke();
-}
-
-function drawLaserHead(ctx, x, y, radiusPx, color, alpha = 1) {
-  const r = Math.max(4, Number(radiusPx) || 11);
-  ctx.save();
-  // Vòng hào quang mờ rộng giúp HS nhìn rõ trên điện thoại / Zoom
-  ctx.globalAlpha = alpha * 0.28;
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = Math.max(16, r * 2);
-  ctx.beginPath();
-  ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Đầu chấm Laser sắc nét theo đúng size (6px / 11px / 18px)
-  ctx.globalAlpha = alpha;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Tâm trắng rực tạo độ tương phản cao trên mọi nền tối/sáng
-  ctx.fillStyle = '#FFFFFF';
-  ctx.shadowBlur = 0;
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(2, r * 0.36), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-export default function ChemAnnotateOverlay({
-  contentRef,
-  questionId = 'home',
-  enabled = false,
-  onToggleEnabled,
-  author = 'teacher',
-  defaultTool = 'pen',
-  defaultLaserMode = 'hover',
-  defaultSizeId = 'md',
-  liveSyncStatus = null,
-  onEmitStroke,
-  externalStroke = null,
-  onRaiseHandSync,
-  onAllowStudentDrawSync,
-  externalRaiseHandTrigger = null,
-  externalAllowStudentDrawEvent = null,
-}) {
-  const canvasRef = useRef(null);
+const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
+  {
+    contentRef,
+    questionId = 'home',
+    enabled = false,
+    onToggleEnabled,
+    author = 'teacher',
+    defaultTool = 'pen',
+    defaultLaserMode = 'hover',
+    defaultSizeId = 'md',
+    liveSyncStatus = null,
+    onEmitStroke,
+    externalStroke = null,
+    registerRemoteReceiver = null,
+    onRaiseHandSync,
+    onAllowStudentDrawSync,
+    externalRaiseHandTrigger = null,
+    externalAllowStudentDrawEvent = null,
+  },
+  ref,
+) {
+  const baseCanvasRef = useRef(null);
+  const liveCanvasRef = useRef(null);
+  const engineRef = useRef(null);
   const channelRef = useRef(null);
   const instanceIdRef = useRef(createStrokeId('tab'));
 
@@ -107,36 +57,181 @@ export default function ChemAnnotateOverlay({
   const [collapsed, setCollapsed] = useState(false);
 
   const activeSize = useMemo(() => getAnnotateSizePreset(sizeId), [sizeId]);
+  const activeQuestionKey = String(questionId || 'home');
 
   // Vị trí kéo thả của thanh toolbar nổi
   const [toolbarOffset, setToolbarOffset] = useState({ x: 0, y: 0 });
   const dragRef = useRef(null);
 
-  // Nét vẽ & Laser đang hoạt động (live preview trước khi chốt)
-  const activeStrokeRef = useRef(null);
+  // Trạng thái thao tác con trỏ cục bộ (không đi qua state để không re-render khi di chuột)
   const activePointerIdRef = useRef(null);
-  const hoverLaserSamplesRef = useRef([]);
-  const hoverCursorRef = useRef(null);
+  const activeDrawMetaRef = useRef(null); // { type, color, width }
+  const localSpotActiveRef = useRef(false);
+  const erasePrevRef = useRef(null);
+  const erasedInDragRef = useRef(new Set());
   const hoverStrokeIdRef = useRef(createStrokeId('hoverlaser'));
-  const lastEmitMsRef = useRef(0);
-  const rafRef = useRef(null);
 
-  // Kích thước toàn màn hình ứng dụng (viewport CSS × devicePixelRatio)
-  const [canvasDims, setCanvasDims] = useState({ cssWidth: 1280, cssHeight: 720, pixelWidth: 1280, pixelHeight: 720, dpr: 1 });
+  // Lưu các giá trị mới nhất trong ref để engine chỉ tạo đúng 1 lần duy nhất
+  const latestRef = useRef({});
+  latestRef.current = {
+    enabled,
+    tool,
+    sizeId,
+    laserMode,
+    penColor,
+    laserColor,
+    activeSize,
+    activeQuestionKey,
+    author,
+    onEmitStroke,
+    onRaiseHandSync,
+    onAllowStudentDrawSync,
+  };
 
-  const emitAndApply = useCallback((rawEvent) => {
-    const evt = { ...rawEvent, senderId: instanceIdRef.current };
-    setState((prev) => applyAnnotateEvent(prev, evt));
-
+  const postRemote = useCallback((evt) => {
     try {
       channelRef.current?.postMessage(evt);
     } catch {
       /* ignore BroadcastChannel errors */
     }
-    if (onEmitStroke) {
-      onEmitStroke(evt);
+    latestRef.current.onEmitStroke?.(evt);
+  }, []);
+
+  const emitAndApply = useCallback((rawEvent) => {
+    const evt = { ...rawEvent, senderId: instanceIdRef.current };
+    setState((prev) => applyAnnotateEvent(prev, evt));
+    postRemote(evt);
+  }, [postRemote]);
+
+  // Xử lý sự kiện đến từ phòng P2P hoặc BroadcastChannel:
+  // Laser & Spotlight đẩy thẳng vào engine (KHÔNG gọi setState -> không re-render).
+  const handleIncomingRemoteEvent = useCallback((evt) => {
+    if (!evt || typeof evt !== 'object' || !evt.type) return;
+    if (evt.senderId && evt.senderId === instanceIdRef.current) return;
+    const cur = latestRef.current;
+
+    if (evt.type === 'laser') {
+      if (evt.questionId && evt.questionId !== cur.activeQuestionKey && !evt.meta?.globalLaser && !evt.meta?.remoteP2P) {
+        return;
+      }
+      const remotePreset = evt.meta?.size ? getAnnotateSizePreset(evt.meta.size) : null;
+      const tailWidth = Number(evt.width) || remotePreset?.laserTailWidth || cur.activeSize.laserTailWidth;
+      const headRadius = Number(evt.meta?.laserRadius) || remotePreset?.laserRadius || cur.activeSize.laserRadius;
+      engineRef.current?.remoteLaser(evt, { width: tailWidth, radius: headRadius });
+      return;
     }
-  }, [onEmitStroke]);
+
+    if (evt.type === 'spotlight') {
+      if (evt.questionId && evt.questionId !== cur.activeQuestionKey && !evt.meta?.remoteP2P) {
+        return;
+      }
+      const pt = Array.isArray(evt.points) && evt.points[0] ? evt.points[0] : null;
+      if (!pt || evt.meta?.active === false) {
+        engineRef.current?.remoteSpotlight(null);
+      } else {
+        engineRef.current?.remoteSpotlight(pt, Number(evt.meta?.radiusPx) || SPOTLIGHT_RADIUS_PX);
+      }
+      return;
+    }
+
+    // Các sự kiện còn lại (pen, highlight, erase, undo, clear, raise_hand) qua functional setState đúng thứ tự
+    setState((prev) => applyAnnotateEvent(prev, evt));
+    if (evt.type === 'raise_hand') {
+      cur.onRaiseHandSync?.(evt);
+      if (evt.meta?.allowStudentAnnotate !== undefined) {
+        cur.onAllowStudentDrawSync?.(Boolean(evt.meta.allowStudentAnnotate));
+      }
+    }
+  }, []);
+
+  // Đăng ký kênh nhận trực tiếp với App (không qua setState ở App)
+  useEffect(() => {
+    if (typeof registerRemoteReceiver !== 'function') return undefined;
+    registerRemoteReceiver(handleIncomingRemoteEvent);
+    return () => registerRemoteReceiver(null);
+  }, [registerRemoteReceiver, handleIncomingRemoteEvent]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      dispatchRemoteEvent: handleIncomingRemoteEvent,
+      getEngine: () => engineRef.current,
+    }),
+    [handleIncomingRemoteEvent],
+  );
+
+  // Tạo máy vẽ 2 lớp đúng 1 lần khi mount, hủy khi unmount
+  useEffect(() => {
+    const base = baseCanvasRef.current;
+    const live = liveCanvasRef.current;
+    if (!base || !live) return undefined;
+
+    const engine = createAnnotateEngine({
+      base,
+      live,
+      onLaser: (points) => {
+        const cur = latestRef.current;
+        if (!Array.isArray(points) || points.length === 0) return;
+        const tail = points[points.length - 1];
+        const hoverEvt = createAnnotateEvent({
+          type: 'laser',
+          questionId: cur.activeQuestionKey,
+          strokeId: hoverStrokeIdRef.current,
+          points,
+          color: cur.laserColor,
+          width: cur.activeSize.laserTailWidth,
+          author: cur.author,
+          meta: {
+            laserRadius: cur.activeSize.laserRadius,
+            size: cur.sizeId,
+            nx: tail[0],
+            ny: tail[1],
+            globalLaser: true,
+          },
+        });
+        postRemote({ ...hoverEvt, senderId: instanceIdRef.current });
+      },
+      onSpotlight: (pt) => {
+        const cur = latestRef.current;
+        const spotEvt = createAnnotateEvent({
+          type: 'spotlight',
+          questionId: cur.activeQuestionKey,
+          author: cur.author,
+          points: pt ? [pt] : [],
+          meta: pt ? { active: true, radiusPx: SPOTLIGHT_RADIUS_PX } : { active: false },
+        });
+        postRemote({ ...spotEvt, senderId: instanceIdRef.current });
+      },
+    });
+
+    engineRef.current = engine;
+    engine.resize();
+    engine.setStrokes(stateRef.current.strokesByQuestion[latestRef.current.activeQuestionKey] || []);
+
+    const onWinResize = () => engine.resize();
+    window.addEventListener('resize', onWinResize);
+
+    let observer = null;
+    if (typeof ResizeObserver === 'function') {
+      observer = new ResizeObserver(() => engine.resize());
+      if (document.documentElement) observer.observe(document.documentElement);
+      if (contentRef?.current) observer.observe(contentRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', onWinResize);
+      observer?.disconnect();
+      engine.destroy();
+      if (engineRef.current === engine) engineRef.current = null;
+    };
+  }, [contentRef, postRemote]);
+
+  // Gọi resize mỗi khi bật bút
+  useEffect(() => {
+    if (enabled) {
+      engineRef.current?.resize();
+    }
+  }, [enabled]);
 
   // Kết nối BroadcastChannel('chemgames-annotate-v1') cho đồng bộ 2 cửa sổ / trình chiếu
   useEffect(() => {
@@ -146,31 +241,19 @@ export default function ChemAnnotateOverlay({
     bc.onmessage = (msg) => {
       const data = msg?.data;
       if (!data || data.senderId === instanceIdRef.current) return;
-      setState((prev) => applyAnnotateEvent(prev, data));
-      if (data.type === 'raise_hand') {
-        onRaiseHandSync?.(data);
-        if (data.meta?.allowStudentAnnotate !== undefined) {
-          onAllowStudentDrawSync?.(Boolean(data.meta.allowStudentAnnotate));
-        }
-      }
+      handleIncomingRemoteEvent(data);
     };
     return () => {
       channelRef.current = null;
       bc.close();
     };
-  }, [onRaiseHandSync, onAllowStudentDrawSync]);
+  }, [handleIncomingRemoteEvent]);
 
-  // Nhận stroke từ callback bên ngoài (WebRTC DataChannel / Realtime server)
+  // Giữ prop externalStroke tương thích với test / caller cũ
   useEffect(() => {
     if (!externalStroke || typeof externalStroke !== 'object') return;
-    setState((prev) => applyAnnotateEvent(prev, externalStroke));
-    if (externalStroke.type === 'raise_hand') {
-      onRaiseHandSync?.(externalStroke);
-      if (externalStroke.meta?.allowStudentAnnotate !== undefined) {
-        onAllowStudentDrawSync?.(Boolean(externalStroke.meta.allowStudentAnnotate));
-      }
-    }
-  }, [externalStroke, onRaiseHandSync, onAllowStudentDrawSync]);
+    handleIncomingRemoteEvent(externalStroke);
+  }, [externalStroke, handleIncomingRemoteEvent]);
 
   // Phát sự kiện Giơ tay / cho phép HS vẽ khi bấm nút từ App.jsx
   const prevRaiseTriggerRef = useRef(externalRaiseHandTrigger);
@@ -179,12 +262,12 @@ export default function ChemAnnotateOverlay({
     prevRaiseTriggerRef.current = externalRaiseHandTrigger;
     const evt = createAnnotateEvent({
       type: 'raise_hand',
-      questionId,
+      questionId: activeQuestionKey,
       author: externalRaiseHandTrigger.author || author,
       meta: externalRaiseHandTrigger.meta,
     });
     emitAndApply(evt);
-  }, [externalRaiseHandTrigger, questionId, author, emitAndApply]);
+  }, [externalRaiseHandTrigger, activeQuestionKey, author, emitAndApply]);
 
   const prevAllowTriggerRef = useRef(externalAllowStudentDrawEvent);
   useEffect(() => {
@@ -192,7 +275,7 @@ export default function ChemAnnotateOverlay({
     prevAllowTriggerRef.current = externalAllowStudentDrawEvent;
     const evt = createAnnotateEvent({
       type: 'raise_hand',
-      questionId,
+      questionId: activeQuestionKey,
       author: 'teacher',
       meta: {
         active: Boolean(externalAllowStudentDrawEvent.active),
@@ -200,49 +283,52 @@ export default function ChemAnnotateOverlay({
       },
     });
     emitAndApply(evt);
-  }, [externalAllowStudentDrawEvent, questionId, emitAndApply]);
+  }, [externalAllowStudentDrawEvent, activeQuestionKey, emitAndApply]);
 
-  // Đo kích thước toàn bộ viewport ứng dụng (full-app fixed overlay + DPR Retina/2K)
-  const syncDimensions = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    const docEl = typeof document !== 'undefined' ? document.documentElement : null;
-    const container = contentRef?.current;
-    const w = Math.max(window.innerWidth || 0, docEl?.clientWidth || 0, container?.clientWidth || 0, 1);
-    const h = Math.max(window.innerHeight || 0, docEl?.clientHeight || 0, container?.clientHeight || 0, 1);
-    const next = computeHiDpiCanvasSize(w, h, window.devicePixelRatio || 1);
-    setCanvasDims((prev) => (
-      prev.cssWidth === next.cssWidth &&
-      prev.cssHeight === next.cssHeight &&
-      prev.dpr === next.dpr
-        ? prev
-        : next
-    ));
-  }, [contentRef]);
-
-  useEffect(() => {
-    syncDimensions();
-    if (typeof window === 'undefined') return undefined;
-    window.addEventListener('resize', syncDimensions);
-    const docEl = typeof document !== 'undefined' ? document.documentElement : null;
-    let observer = null;
-    if (docEl && typeof ResizeObserver === 'function') {
-      observer = new ResizeObserver(() => syncDimensions());
-      observer.observe(docEl);
-    }
-    const tick = window.setInterval(syncDimensions, 800);
-    return () => {
-      window.removeEventListener('resize', syncDimensions);
-      observer?.disconnect();
-      window.clearInterval(tick);
-    };
-  }, [syncDimensions, questionId]);
-
-  const activeQuestionKey = String(questionId || 'home');
   const currentStrokes = useMemo(
     () => state.strokesByQuestion[activeQuestionKey] || [],
     [state.strokesByQuestion, activeQuestionKey],
   );
-  const currentSpotlight = state.spotlightsByQuestion[activeQuestionKey] || null;
+
+  // Đồng bộ nét đã xong của câu hiện tại xuống lớp base (KHÔNG chạy khi đang di chuột)
+  useEffect(() => {
+    engineRef.current?.setStrokes(currentStrokes);
+  }, [currentStrokes]);
+
+  // Đổi công cụ, đổi câu hoặc tắt bút: hủy nét đang vẽ dở, tắt laser/spotlight cũ
+  useEffect(() => {
+    if (activeDrawMetaRef.current) {
+      activeDrawMetaRef.current = null;
+      activePointerIdRef.current = null;
+      engineRef.current?.cancel();
+    }
+    erasePrevRef.current = null;
+    erasedInDragRef.current.clear();
+
+    if (!enabled || tool !== 'laser') {
+      engineRef.current?.laserOff();
+    }
+    if (!enabled || tool !== 'spotlight') {
+      if (localSpotActiveRef.current) {
+        localSpotActiveRef.current = false;
+        engineRef.current?.spotlight(null);
+      }
+    }
+  }, [enabled, tool, activeQuestionKey]);
+
+  // Khi đổi câu hỏi thì tắt spotlight (cả cục bộ lẫn từ xa) của câu trước
+  const prevQuestionKeyRef = useRef(activeQuestionKey);
+  useEffect(() => {
+    if (prevQuestionKeyRef.current !== activeQuestionKey) {
+      prevQuestionKeyRef.current = activeQuestionKey;
+      if (localSpotActiveRef.current) {
+        localSpotActiveRef.current = false;
+        engineRef.current?.spotlight(null);
+      } else {
+        engineRef.current?.remoteSpotlight(null);
+      }
+    }
+  }, [activeQuestionKey]);
 
   const handleUndo = useCallback(() => {
     emitAndApply(createAnnotateEvent({
@@ -289,227 +375,9 @@ export default function ChemAnnotateOverlay({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [enabled, handleUndo, onToggleEnabled]);
 
-  // Tắt Spotlight cục bộ nếu tắt chế độ vẽ
-  useEffect(() => {
-    if (!enabled && stateRef.current.spotlightsByQuestion[activeQuestionKey]) {
-      emitAndApply(createAnnotateEvent({
-        type: 'spotlight',
-        questionId: activeQuestionKey,
-        author,
-        meta: { active: false },
-      }));
-    }
-  }, [enabled, activeQuestionKey, author, emitAndApply]);
-
-  // Vẽ toàn bộ nét vẽ, spotlight và laser mờ dần lên <canvas>
-  const renderCanvas = useCallback((nowMs = Date.now()) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext?.('2d');
-    if (!ctx) return;
-
-    const { cssWidth, cssHeight, pixelWidth, pixelHeight, dpr } = canvasDims;
-    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssWidth, cssHeight);
-
-    const drawList = [...currentStrokes];
-    if (activeStrokeRef.current && (activeStrokeRef.current.type === 'pen' || activeStrokeRef.current.type === 'highlight')) {
-      drawList.push(activeStrokeRef.current);
-    }
-
-    for (const s of drawList) {
-      if (!s || !Array.isArray(s.points) || s.points.length === 0) continue;
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      if (s.type === 'highlight') {
-        ctx.globalAlpha = HIGHLIGHT_ALPHA;
-        ctx.lineWidth = s.width || 18;
-      } else {
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = s.width || 2.5;
-      }
-      ctx.strokeStyle = s.color || '#DC2626';
-      ctx.fillStyle = s.color || '#DC2626';
-      drawSmoothPoints(ctx, s.points, cssWidth, cssHeight);
-      ctx.restore();
-    }
-
-    // Vẽ Spotlight (phủ tối mờ xung quanh và khoét vòng tròn sáng)
-    if (currentSpotlight?.point) {
-      const [sx, sy] = denormalizePoint(currentSpotlight.point[0], currentSpotlight.point[1], cssWidth, cssHeight);
-      const radius = currentSpotlight.radiusPx || SPOTLIGHT_RADIUS_PX;
-      ctx.save();
-      ctx.fillStyle = SPOTLIGHT_DIM_COLOR;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Vẽ Laser Pointer kèm đuôi mờ dần sau ~1,6 giây (từ đồng bộ P2P / nhấn giữ + hover di chuột)
-    const activeLasers = [
-      ...pruneExpiredLasers(
-        stateRef.current.lasers.filter(
-          (l) => l.questionId === activeQuestionKey || l.meta?.globalLaser || l.meta?.remoteP2P,
-        ),
-        nowMs,
-        LASER_TTL_MS,
-      ),
-      ...(activeStrokeRef.current?.type === 'laser' ? [activeStrokeRef.current] : []),
-    ];
-
-    for (const laser of activeLasers) {
-      const age = Math.max(0, nowMs - (laser.ts || nowMs));
-      const alpha = Math.max(0, 1 - age / LASER_TTL_MS);
-      if (alpha <= 0 || !laser.points?.length) continue;
-
-      const remotePreset = laser.meta?.size ? getAnnotateSizePreset(laser.meta.size) : null;
-      const tailWidth = Number(laser.width) || remotePreset?.laserTailWidth || activeSize.laserTailWidth;
-      const headRadius = Number(laser.meta?.laserRadius) || remotePreset?.laserRadius || activeSize.laserRadius;
-
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = laser.color || '#E84A27';
-      ctx.fillStyle = laser.color || '#E84A27';
-      ctx.shadowColor = laser.color || '#E84A27';
-      ctx.shadowBlur = Math.max(12, headRadius * 1.4);
-      ctx.globalAlpha = alpha * 0.85;
-      ctx.lineWidth = tailWidth;
-      drawSmoothPoints(ctx, laser.points, cssWidth, cssHeight);
-      ctx.restore();
-
-      const head = laser.points[laser.points.length - 1];
-      const [hx, hy] = denormalizePoint(head[0], head[1], cssWidth, cssHeight);
-      drawLaserHead(ctx, hx, hy, headRadius, laser.color || '#E84A27', alpha);
-    }
-
-    // Vẽ Laser ở chế độ "Theo chuột" (đuôi sáng mờ dần từng đoạn theo thời gian ~1,6s + chấm tròn thay con trỏ)
-    const freshHover = pruneHoverLaserSamples(hoverLaserSamplesRef.current, nowMs, LASER_TTL_MS);
-    hoverLaserSamplesRef.current = freshHover;
-
-    if (freshHover.length >= 2) {
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = laserColor;
-      ctx.shadowColor = laserColor;
-      ctx.shadowBlur = Math.max(12, activeSize.laserRadius * 1.4);
-
-      for (let i = 1; i < freshHover.length; i += 1) {
-        const s0 = freshHover[i - 1];
-        const s1 = freshHover[i];
-        const segAlpha = Math.max(0, 1 - Math.max(0, nowMs - s1.ts) / LASER_TTL_MS);
-        if (segAlpha <= 0.02) continue;
-
-        const [x0, y0] = denormalizePoint(s0.pt[0], s0.pt[1], cssWidth, cssHeight);
-        const [x1, y1] = denormalizePoint(s1.pt[0], s1.pt[1], cssWidth, cssHeight);
-        const progress = i / (freshHover.length - 1);
-        ctx.globalAlpha = segAlpha * 0.85;
-        ctx.lineWidth = Math.max(1.5, activeSize.laserTailWidth * (0.28 + 0.72 * progress));
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    if (enabled && tool === 'laser' && laserMode === 'hover' && hoverCursorRef.current?.pt) {
-      const [cx, cy] = denormalizePoint(
-        hoverCursorRef.current.pt[0],
-        hoverCursorRef.current.pt[1],
-        cssWidth,
-        cssHeight,
-      );
-      drawLaserHead(ctx, cx, cy, activeSize.laserRadius, laserColor, 1);
-    }
-
-    ctx.restore();
-  }, [canvasDims, currentStrokes, currentSpotlight, activeQuestionKey, activeSize, laserColor, enabled, tool, laserMode]);
-
-  const startLaserAnimationLoop = useCallback(() => {
-    if (typeof window === 'undefined' || rafRef.current) return;
-    const step = () => {
-      const now = Date.now();
-      const keptSynced = pruneExpiredLasers(stateRef.current.lasers, now, LASER_TTL_MS);
-      hoverLaserSamplesRef.current = pruneHoverLaserSamples(hoverLaserSamplesRef.current, now, LASER_TTL_MS);
-      renderCanvas(now);
-
-      if (keptSynced.length !== stateRef.current.lasers.length) {
-        setState((prev) => ({
-          ...prev,
-          lasers: pruneExpiredLasers(prev.lasers, now, LASER_TTL_MS),
-        }));
-      }
-
-      const needsNextFrame =
-        keptSynced.some((l) => l.questionId === activeQuestionKey || l.meta?.globalLaser || l.meta?.remoteP2P) ||
-        activeStrokeRef.current?.type === 'laser' ||
-        hoverLaserSamplesRef.current.length > 0 ||
-        (enabled && tool === 'laser' && laserMode === 'hover' && hoverCursorRef.current !== null);
-
-      if (needsNextFrame) {
-        rafRef.current = window.requestAnimationFrame(step);
-      } else {
-        rafRef.current = null;
-      }
-    };
-    rafRef.current = window.requestAnimationFrame(step);
-  }, [activeQuestionKey, enabled, tool, laserMode, renderCanvas]);
-
-  // Đồng bộ render và tự dừng Animation Loop khi hết tia Laser
-  useEffect(() => {
-    renderCanvas(Date.now());
-    const hasLasers =
-      state.lasers.some((l) => l.questionId === activeQuestionKey || l.meta?.globalLaser || l.meta?.remoteP2P) ||
-      hoverLaserSamplesRef.current.length > 0;
-    if (hasLasers) {
-      startLaserAnimationLoop();
-    }
-  }, [state.lasers, currentStrokes, currentSpotlight, activeQuestionKey, sizeId, laserColor, laserMode, enabled, tool, renderCanvas, startLaserAnimationLoop]);
-
-  useEffect(() => () => {
-    if (rafRef.current && typeof window !== 'undefined') {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-  }, []);
-
-  const getNormalizedPointer = useCallback((e) => {
-    const canvas = canvasRef.current;
-    const rect = canvas?.getBoundingClientRect?.();
-    const hasRect = rect && rect.width > 0 && rect.height > 0;
-    return normalizePoint(e.clientX, e.clientY, {
-      left: hasRect ? rect.left : 0,
-      top: hasRect ? rect.top : 0,
-      scrollLeft: 0,
-      scrollTop: 0,
-      scrollWidth: hasRect ? rect.width : canvasDims.cssWidth,
-      scrollHeight: hasRect ? rect.height : canvasDims.cssHeight,
-    });
-  }, [canvasDims.cssWidth, canvasDims.cssHeight]);
-
-  // Lắng nghe pointermove / pointerdown trên window khi bật Laser để chạy liên tục toàn màn hình (không ngắt khi qua toolbar)
+  // Lắng nghe pointermove / pointerdown trên window khi bật Laser để chạy liên tục toàn màn hình (bỏ qua trên thanh bút)
   useEffect(() => {
     if (!enabled || tool !== 'laser' || typeof window === 'undefined') {
-      hoverCursorRef.current = null;
-      hoverLaserSamplesRef.current = [];
       return undefined;
     }
 
@@ -519,125 +387,49 @@ export default function ChemAnnotateOverlay({
       if (inToolbar) return;
 
       activePointerIdRef.current = e.pointerId;
-      const pt = getNormalizedPointer(e);
-      const now = Date.now();
-
-      if (laserMode === 'hover') {
-        hoverCursorRef.current = { pt, ts: now };
-        hoverLaserSamplesRef.current = pushHoverLaserSample(hoverLaserSamplesRef.current, pt, now, { ttlMs: LASER_TTL_MS });
-        renderCanvas(now);
-        startLaserAnimationLoop();
-        return;
-      }
-
-      // Chế độ "Nhấn giữ"
-      activeStrokeRef.current = createAnnotateEvent({
-        type: 'laser',
-        questionId: activeQuestionKey,
-        points: [pt],
-        color: laserColor,
-        width: activeSize.laserTailWidth,
-        author,
-        ts: now,
-        meta: { laserRadius: activeSize.laserRadius },
+      const cur = latestRef.current;
+      engineRef.current?.laserMove(e, {
+        color: cur.laserColor,
+        width: cur.activeSize.laserTailWidth,
+        radius: cur.activeSize.laserRadius,
       });
-      renderCanvas(now);
-      startLaserAnimationLoop();
     };
 
     const onWindowPointerMove = (e) => {
+      const inToolbar = Boolean(e.target?.closest?.('[data-testid="chem-annotate-toolbar"]'));
+      if (inToolbar) return;
+
+      const cur = latestRef.current;
       const ok = shouldAcceptLaserMove({
-        enabled,
-        tool,
-        laserMode,
+        enabled: cur.enabled,
+        tool: cur.tool,
+        laserMode: cur.laserMode,
         pointerType: e.pointerType || 'mouse',
         activePointerId: activePointerIdRef.current,
         eventPointerId: e.pointerId,
       });
       if (!ok) return;
 
-      const pt = getNormalizedPointer(e);
-      const now = Date.now();
-
-      if (laserMode === 'hover') {
-        hoverCursorRef.current = { pt, ts: now };
-        hoverLaserSamplesRef.current = pushHoverLaserSample(hoverLaserSamplesRef.current, pt, now, { ttlMs: LASER_TTL_MS });
-        renderCanvas(now);
-        startLaserAnimationLoop();
-
-        if (now - lastEmitMsRef.current >= 35) {
-          lastEmitMsRef.current = now;
-          const hoverEvt = createAnnotateEvent({
-            type: 'laser',
-            questionId: activeQuestionKey,
-            strokeId: hoverStrokeIdRef.current,
-            points: hoverLaserSamplesRef.current.map((s) => s.pt),
-            color: laserColor,
-            width: activeSize.laserTailWidth,
-            author,
-            ts: now,
-            meta: {
-              laserRadius: activeSize.laserRadius,
-              size: sizeId,
-              nx: pt[0],
-              ny: pt[1],
-              globalLaser: true,
-            },
-          });
-          try {
-            channelRef.current?.postMessage({ ...hoverEvt, senderId: instanceIdRef.current });
-          } catch {
-            /* ignore */
-          }
-          onEmitStroke?.({ ...hoverEvt, senderId: instanceIdRef.current });
-        }
-        return;
-      }
-
-      if (!activeStrokeRef.current) return;
-      const pts = activeStrokeRef.current.points;
-      if (pts.length > 28) pts.shift();
-      pts.push(pt);
-      activeStrokeRef.current.ts = now;
-      activeStrokeRef.current.width = activeSize.laserTailWidth;
-      activeStrokeRef.current.meta = {
-        laserRadius: activeSize.laserRadius,
-        size: sizeId,
-        nx: pt[0],
-        ny: pt[1],
-        globalLaser: true,
-      };
-
-      if (now - lastEmitMsRef.current >= 35) {
-        lastEmitMsRef.current = now;
-        const holdEvt = { ...activeStrokeRef.current, senderId: instanceIdRef.current };
-        try {
-          channelRef.current?.postMessage(holdEvt);
-        } catch {
-          /* ignore */
-        }
-        onEmitStroke?.(holdEvt);
-      }
-      renderCanvas(now);
-      startLaserAnimationLoop();
+      engineRef.current?.laserMove(e, {
+        color: cur.laserColor,
+        width: cur.activeSize.laserTailWidth,
+        radius: cur.activeSize.laserRadius,
+      });
     };
 
     const onWindowPointerUp = (e) => {
       if (activePointerIdRef.current !== e.pointerId) return;
       activePointerIdRef.current = null;
-      if (laserMode === 'hold') {
-        const finished = activeStrokeRef.current;
-        activeStrokeRef.current = null;
-        if (finished && finished.points?.length > 0) {
-          emitAndApply(finished);
-        }
+      const cur = latestRef.current;
+      if (cur.laserMode === 'hold' || e.pointerType !== 'mouse') {
+        engineRef.current?.laserEnd();
       }
     };
 
     const onWindowMouseOut = (e) => {
-      if (!e.relatedTarget && laserMode === 'hover') {
-        hoverCursorRef.current = null;
-        renderCanvas(Date.now());
+      if (!e.relatedTarget) {
+        activePointerIdRef.current = null;
+        engineRef.current?.laserEnd();
       }
     };
 
@@ -654,7 +446,42 @@ export default function ChemAnnotateOverlay({
       window.removeEventListener('pointercancel', onWindowPointerUp);
       window.removeEventListener('mouseout', onWindowMouseOut);
     };
-  }, [enabled, tool, laserMode, laserColor, activeSize, sizeId, activeQuestionKey, author, getNormalizedPointer, renderCanvas, startLaserAnimationLoop, emitAndApply, onEmitStroke]);
+  }, [enabled, tool]);
+
+  const runEraseAtEvent = useCallback((nativeEv) => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const { points, last } = engine.erasePath(nativeEv, erasePrevRef.current);
+    erasePrevRef.current = last;
+    if (!points.length) return;
+
+    const rect = liveCanvasRef.current?.getBoundingClientRect?.();
+    const dims = {
+      width: rect?.width > 0 ? rect.width : (typeof window !== 'undefined' ? window.innerWidth || 1000 : 1000),
+      height: rect?.height > 0 ? rect.height : (typeof window !== 'undefined' ? window.innerHeight || 800 : 800),
+    };
+    const qKey = latestRef.current.activeQuestionKey;
+    const curAuthor = latestRef.current.author;
+    let remaining = (stateRef.current.strokesByQuestion[qKey] || []).filter(
+      (s) => !erasedInDragRef.current.has(s.strokeId),
+    );
+
+    for (const pt of points) {
+      if (!remaining.length) break;
+      const hitId = findHitStrokeId(remaining, pt, dims);
+      if (hitId && !erasedInDragRef.current.has(hitId)) {
+        erasedInDragRef.current.add(hitId);
+        remaining = remaining.filter((s) => s.strokeId !== hitId);
+        emitAndApply(createAnnotateEvent({
+          type: 'erase',
+          questionId: qKey,
+          author: curAuthor,
+          points: [pt],
+          meta: { targetStrokeId: hitId },
+        }));
+      }
+    }
+  }, [emitAndApply]);
 
   const handlePointerDown = (e) => {
     if (!enabled) return;
@@ -667,65 +494,36 @@ export default function ChemAnnotateOverlay({
     e.currentTarget?.setPointerCapture?.(e.pointerId);
     activePointerIdRef.current = e.pointerId;
 
-    const pt = getNormalizedPointer(e);
-
     if (tool === 'erase') {
-      const hitId = findHitStrokeId(currentStrokes, pt, {
-        width: canvasDims.cssWidth,
-        height: canvasDims.cssHeight,
-      });
-      if (hitId) {
-        emitAndApply(createAnnotateEvent({
-          type: 'erase',
-          questionId: activeQuestionKey,
-          author,
-          points: [pt],
-          meta: { targetStrokeId: hitId },
-        }));
-      }
+      erasePrevRef.current = null;
+      erasedInDragRef.current.clear();
+      runEraseAtEvent(e.nativeEvent);
       return;
     }
 
     if (tool === 'spotlight') {
-      emitAndApply(createAnnotateEvent({
-        type: 'spotlight',
-        questionId: activeQuestionKey,
-        author,
-        points: [pt],
-        meta: { active: true, radiusPx: SPOTLIGHT_RADIUS_PX },
-      }));
+      localSpotActiveRef.current = true;
+      engineRef.current?.spotlight(e.nativeEvent, SPOTLIGHT_RADIUS_PX);
       return;
     }
 
     const strokeWidth = tool === 'highlight' ? activeSize.highlightWidth : activeSize.penWidth;
-    activeStrokeRef.current = createAnnotateEvent({
+    activeDrawMetaRef.current = {
       type: tool,
-      questionId: activeQuestionKey,
-      points: [pt],
       color: penColor,
       width: strokeWidth,
-      author,
-    });
-    renderCanvas(Date.now());
+      questionId: activeQuestionKey,
+    };
+    engineRef.current?.start(tool, { color: penColor, width: strokeWidth }, e.nativeEvent);
   };
 
   const handlePointerMove = (e) => {
     if (!enabled || tool === 'laser') return;
-    const pt = getNormalizedPointer(e);
 
     if (tool === 'spotlight') {
       if (activePointerIdRef.current === e.pointerId || e.pointerType === 'mouse') {
-        const now = Date.now();
-        if (now - lastEmitMsRef.current >= 24) {
-          lastEmitMsRef.current = now;
-          emitAndApply(createAnnotateEvent({
-            type: 'spotlight',
-            questionId: activeQuestionKey,
-            author,
-            points: [pt],
-            meta: { active: true, radiusPx: SPOTLIGHT_RADIUS_PX },
-          }));
-        }
+        localSpotActiveRef.current = true;
+        engineRef.current?.spotlight(e.nativeEvent, SPOTLIGHT_RADIUS_PX);
       }
       return;
     }
@@ -733,26 +531,12 @@ export default function ChemAnnotateOverlay({
     if (activePointerIdRef.current !== e.pointerId) return;
 
     if (tool === 'erase') {
-      const hitId = findHitStrokeId(currentStrokes, pt, {
-        width: canvasDims.cssWidth,
-        height: canvasDims.cssHeight,
-      });
-      if (hitId) {
-        emitAndApply(createAnnotateEvent({
-          type: 'erase',
-          questionId: activeQuestionKey,
-          author,
-          points: [pt],
-          meta: { targetStrokeId: hitId },
-        }));
-      }
+      runEraseAtEvent(e.nativeEvent);
       return;
     }
 
-    if (!activeStrokeRef.current) return;
-    activeStrokeRef.current.points.push(pt);
-    activeStrokeRef.current.ts = Date.now();
-    renderCanvas(Date.now());
+    if (!activeDrawMetaRef.current) return;
+    engineRef.current?.move(e.nativeEvent);
   };
 
   const finalizeActiveStroke = (e) => {
@@ -761,34 +545,43 @@ export default function ChemAnnotateOverlay({
     e.currentTarget?.releasePointerCapture?.(e.pointerId);
     activePointerIdRef.current = null;
 
+    if (tool === 'erase') {
+      erasePrevRef.current = null;
+      erasedInDragRef.current.clear();
+      return;
+    }
+
     if (tool === 'spotlight') {
       if (e.pointerType !== 'mouse') {
-        emitAndApply(createAnnotateEvent({
-          type: 'spotlight',
-          questionId: activeQuestionKey,
-          author,
-          meta: { active: false },
-        }));
+        localSpotActiveRef.current = false;
+        engineRef.current?.spotlight(null);
       }
       return;
     }
 
-    const finished = activeStrokeRef.current;
-    activeStrokeRef.current = null;
-    if (finished && finished.points?.length > 0) {
-      emitAndApply(finished);
+    const drawMeta = activeDrawMetaRef.current;
+    activeDrawMetaRef.current = null;
+    const finished = engineRef.current?.end();
+    if (drawMeta && finished?.points?.length) {
+      emitAndApply(createAnnotateEvent({
+        type: drawMeta.type,
+        questionId: drawMeta.questionId,
+        points: finished.points,
+        color: drawMeta.color,
+        width: drawMeta.width,
+        author,
+        meta: finished.meta,
+      }));
     }
   };
 
   const handlePointerLeave = (e) => {
     if (!enabled) return;
     if (tool === 'spotlight' && e.pointerType === 'mouse') {
-      emitAndApply(createAnnotateEvent({
-        type: 'spotlight',
-        questionId: activeQuestionKey,
-        author,
-        meta: { active: false },
-      }));
+      if (localSpotActiveRef.current) {
+        localSpotActiveRef.current = false;
+        engineRef.current?.spotlight(null);
+      }
     }
   };
 
@@ -817,12 +610,25 @@ export default function ChemAnnotateOverlay({
     window.addEventListener('pointerup', onUp);
   };
 
-  const isHoverLaserActive = enabled && tool === 'laser' && laserMode === 'hover';
+  const liveCursor = useMemo(() => {
+    if (!enabled) return undefined;
+    return annotateCursor(tool, {
+      color: tool === 'laser' ? laserColor : penColor,
+      width: tool === 'highlight' ? activeSize.highlightWidth : activeSize.penWidth,
+      radius: activeSize.laserRadius,
+    });
+  }, [enabled, tool, laserColor, penColor, activeSize]);
 
   return (
     <>
       <canvas
-        ref={canvasRef}
+        ref={baseCanvasRef}
+        aria-hidden="true"
+        style={{ pointerEvents: 'none' }}
+        className="fixed inset-0 w-screen h-screen z-40"
+      />
+      <canvas
+        ref={liveCanvasRef}
         data-testid="chem-annotate-canvas"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -832,17 +638,9 @@ export default function ChemAnnotateOverlay({
         style={{
           pointerEvents: enabled ? 'auto' : 'none',
           touchAction: enabled ? 'none' : 'auto',
-          cursor: isHoverLaserActive ? 'none' : undefined,
+          cursor: liveCursor,
         }}
-        className={`fixed inset-0 w-screen h-screen z-40 ${
-          enabled
-            ? isHoverLaserActive
-              ? 'cursor-none'
-              : tool === 'erase'
-                ? 'cursor-cell'
-                : 'cursor-crosshair'
-            : ''
-        }`}
+        className="fixed inset-0 w-screen h-screen z-40"
       />
 
       {enabled && (
@@ -1040,4 +838,6 @@ export default function ChemAnnotateOverlay({
       )}
     </>
   );
-}
+});
+
+export default ChemAnnotateOverlay;

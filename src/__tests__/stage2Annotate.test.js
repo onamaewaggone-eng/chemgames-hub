@@ -26,7 +26,7 @@ import {
   pruneHoverLaserSamples,
   pushHoverLaserSample,
   shouldAcceptLaserMove,
-} from '../utils/annotateEngine';
+} from '../utils/annotateStore';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LATEX_RE = /\\frac|\\rightarrow|\\text|\$(?!\{)[^$\n]+\$/;
@@ -317,7 +317,7 @@ describe('Giai đoạn 2 — Công cụ Bút vẽ, Laser Pointer & Đồng bộ 
     expect(samples).toHaveLength(2); // Điểm t0 đã hết hạn 1600ms, giữ lại điểm +500ms & +1700ms
     expect(pruneHoverLaserSamples(samples, t0 + 500 + LASER_TTL_MS, LASER_TTL_MS)).toHaveLength(1);
 
-    // UI Laser Hover ẩn con trỏ dấu cộng mặc định (cursor:none) và hiển thị nút "Theo chuột" / "Nhấn giữ"
+    // UI Laser Hover dùng con trỏ chấm sáng SVG từ annotateCursor và hiển thị nút "Theo chuột" / "Nhấn giữ"
     const hoverHtml = renderToStaticMarkup(
       React.createElement(ChemAnnotateOverlay, {
         enabled: true,
@@ -326,14 +326,16 @@ describe('Giai đoạn 2 — Công cụ Bút vẽ, Laser Pointer & Đồng bộ 
         defaultSizeId: 'md',
       }),
     );
-    expect(hoverHtml).toContain('cursor:none');
+    expect(hoverHtml).toContain('data:image/svg+xml');
+    expect(hoverHtml).not.toContain('cursor-crosshair');
+    expect(hoverHtml).not.toContain('cursor-none');
     expect(hoverHtml).toContain('data-testid="annotate-laser-mode-hover"');
     expect(hoverHtml).toContain('data-testid="annotate-laser-mode-hold"');
     expect(hoverHtml).toContain('Theo chuột');
     expect(hoverHtml).toContain('Nhấn giữ');
     expect(hoverHtml).not.toMatch(LATEX_RE);
 
-    // UI Laser "Nhấn giữ" dùng lại con trỏ crosshair tiêu chuẩn
+    // UI Laser "Nhấn giữ" dùng con trỏ chấm sáng SVG (không còn cursor-crosshair)
     const holdHtml = renderToStaticMarkup(
       React.createElement(ChemAnnotateOverlay, {
         enabled: true,
@@ -341,7 +343,8 @@ describe('Giai đoạn 2 — Công cụ Bút vẽ, Laser Pointer & Đồng bộ 
         defaultLaserMode: 'hold',
       }),
     );
-    expect(holdHtml).toContain('cursor-crosshair');
+    expect(holdHtml).toContain('data:image/svg+xml');
+    expect(holdHtml).not.toContain('cursor-crosshair');
     expect(holdHtml).not.toContain('cursor:none');
 
     // Lắng nghe sự kiện trên window để tia Laser trượt mượt ngang qua cả toolbar
