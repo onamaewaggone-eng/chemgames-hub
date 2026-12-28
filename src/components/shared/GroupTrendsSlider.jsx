@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { GROUP_TRENDS_DATA } from '../../data/interactiveSlidersData';
 import { playSound } from '../../utils/helpers';
+import { AtomBall, BondStick, HBondLine } from './ChemSvgPrimitives';
+import { CHEM_INK, LUC } from '../../config/chemVisualPalette';
+import ChemText from './ChemText';
 
 function fmtComma(val) {
   return String(val).replace('.', ',');
@@ -156,86 +159,70 @@ const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled =
                 r={r}
                 fill={i === shellRadii.length - 1 ? '#EFF6FF' : 'none'}
                 fillOpacity={i === shellRadii.length - 1 ? '0.45' : '0'}
-                stroke={i === shellRadii.length - 1 ? '#1B263B' : '#94A3B8'}
+                stroke={i === shellRadii.length - 1 ? CHEM_INK.navy : '#94A3B8'}
                 strokeWidth={i === shellRadii.length - 1 ? '2.2' : '1.3'}
               />
             ))}
-            <circle cx={shellCx} cy={shellCy} r="15" fill="#1B263B" />
-            <text x={shellCx} y={shellCy + 4} textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FFFFFF">
-              {current.symbol}
-            </text>
-            <text x={shellCx} y="198" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1B263B">
+            <AtomBall x={shellCx} y={shellCy} r={16} element={current.symbol} label={current.symbol} fontSize={13.5} />
+            <text x={shellCx} y="200" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
               {current.shells} lớp e · r ≈ {current.radiusPm} pm
             </text>
 
             {/* Đường phân cách */}
             <line x1="250" y1="18" x2="250" y2="192" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 3" />
 
-            {/* Khung phải: Liên kết E–OH hoặc H–X giãn dài dần */}
-            <text x="395" y="24" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
+            {/* Khung phải: Liên kết E–OH hoặc H–X (liên kết cộng hóa trị luôn vẽ nét liền, kể cả H–Te) */}
+            <text x="395" y="24" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
               {isHydroxideGroup ? 'Độ dài liên kết M–OH (tách OH⁻)' : 'Độ dài liên kết H–X (tách H⁺)'}
             </text>
 
-            {/* Nét liên kết giãn dài & mảnh dần khi đi xuống đáy nhóm */}
-            <line
-              x1={leftAtomX + leftAtomR}
-              y1="104"
-              x2={rightAtomX - rightAtomR}
-              y2="104"
-              stroke={safeIdx >= 2 ? '#E84A27' : '#1B263B'}
-              strokeWidth={Math.max(1.8, 3.6 - safeIdx * 0.55)}
-              strokeDasharray={safeIdx === 3 ? '6 4' : 'none'}
+            <BondStick
+              x1={leftAtomX + leftAtomR - 2}
+              y1={104}
+              x2={rightAtomX - rightAtomR + 2}
+              y2={104}
+              width={Math.max(4, 7 - safeIdx * 0.7)}
             />
 
             {/* Nguyên tử trái */}
-            <circle
-              cx={leftAtomX}
-              cy="104"
+            <AtomBall
+              x={leftAtomX}
+              y={104}
               r={leftAtomR}
-              fill={isHydroxideGroup ? '#EFF6FF' : '#F8FAFC'}
-              stroke="#1B263B"
-              strokeWidth="2.2"
+              element={isHydroxideGroup ? current.symbol : 'H'}
+              label={isHydroxideGroup ? current.symbol : 'H'}
+              fontSize={14}
             />
-            <text x={leftAtomX} y="109" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">
-              {isHydroxideGroup ? current.symbol : 'H'}
-            </text>
 
             {/* Nguyên tử / nhóm phải */}
-            <circle
-              cx={rightAtomX}
-              cy="104"
+            <AtomBall
+              x={rightAtomX}
+              y={104}
               r={rightAtomR}
-              fill={isHydroxideGroup ? '#FEF2F2' : '#FFF7ED'}
-              stroke={isHydroxideGroup ? '#DC2626' : '#E84A27'}
-              strokeWidth="2.2"
+              element={isHydroxideGroup ? 'O' : current.symbol}
+              label={isHydroxideGroup ? 'OH' : current.symbol}
+              fontSize={14}
             />
-            <text x={rightAtomX} y="109" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#1B263B">
-              {isHydroxideGroup ? 'OH' : current.symbol}
-            </text>
 
-            {/* Nếu là HF hoặc H₂O: hiện thêm nét đứt đỏ #DC2626 LK Hydrogen */}
+            {/* Nếu là HF hoặc H₂O: hiện thêm nét đứt đỏ chuẩn LUC.hb */}
             {current.hasHBondNote && (
               <g>
-                <line
-                  x1={rightAtomX + rightAtomR + 4}
-                  y1="104"
+                <HBondLine
+                  x1={rightAtomX + rightAtomR + 6}
+                  y1={104}
                   x2={Math.min(526, rightAtomX + rightAtomR + 48)}
-                  y2="104"
-                  stroke="#DC2626"
-                  strokeWidth="4"
-                  strokeDasharray="5 4"
-                  strokeLinecap="round"
+                  y2={104}
                 />
-                <text x="395" y="156" textAnchor="middle" fontSize="10" fontWeight="800" fill="#DC2626">
-                  ··· Có LK Hydrogen bền giữa các phân tử
+                <text x="395" y="156" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={LUC.hb.mau}>
+                  Có liên kết hydrogen giữa các phân tử
                 </text>
               </g>
             )}
 
-            <text x="395" y="182" textAnchor="middle" fontSize="10" fontWeight="800" fill="#475569">
+            <text x="395" y="186" textAnchor="middle" fontSize="13.5" fontWeight="600" fill={CHEM_INK.phu}>
               {current.bondEnergyKj ? (
                 <>
-                  E<tspan dy="2" fontSize="8">b</tspan><tspan dy="-2"> ≈ {current.bondEnergyKj} kJ/mol{current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''} (tham khảo)</tspan>
+                  E<tspan dy="3" fontSize="70%">b</tspan><tspan dy="-3">{'\u200B'} ≈ {current.bondEnergyKj} kJ/mol{current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''}</tspan>
                 </>
               ) : (
                 `r(${current.symbol}) ≈ ${current.radiusPm} pm · χ = ${fmtComma(current.en)}`
@@ -267,7 +254,9 @@ const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled =
 
           <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-extrabold text-[#1B263B]">{group.metricDownLabel}</span>
+              <span className="font-extrabold text-[#1B263B]">
+                <ChemText text={group.metricDownLabel} />
+              </span>
               <span className="font-mono font-black text-[#1B263B]">
                 {current.bondEnergyKj ? `${current.bondEnergyKj} kJ/mol` : `χ = ${fmtComma(current.en)}`}
               </span>

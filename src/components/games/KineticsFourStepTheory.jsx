@@ -4,7 +4,12 @@ import { DrH } from './EnthalpySevenStepTheory';
 import { sampleGasVolumeCurve } from '../../data/hk2Ch5Ch6InteractiveData';
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
-import { HinhNangLuongSvg } from '../shared/Grade10TheoryDiagrams';
+import {
+  HinhNangLuongSvg,
+  HinhXucTacSvg,
+  HinhNongDoSvg,
+  HinhTheTichSvg,
+} from '../shared/Grade10TheoryDiagrams';
 
 const CH6_STEP_META = [
   { id: 1, short: 'v trung bình & TDKL', title: 'Bước 1 — Tốc độ trung bình & Định luật tác dụng khối lượng' },
@@ -232,87 +237,10 @@ function FiveFactorsMiniSvgs() {
  * Đồ thị Hàng rào năng lượng hoạt hóa Ea (không lặp tiêu đề trong SVG, chữ rõ >=13px trên mobile).
  */
 export function CatalystActivationSvg() {
-  const isNarrow = useIsNarrowViewport();
-  if (isNarrow) {
-    return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-2 flex justify-center">
-        <HinhNangLuongSvg testId="ch6-step3-ea-svg" className="w-full max-w-[480px] h-auto block select-none" />
-      </div>
-    );
-  }
   return (
-    <svg
-      viewBox="0 0 600 236"
-      className="w-full h-auto bg-white rounded-2xl border border-slate-200 p-2"
-      role="img"
-      aria-label="Giản đồ năng lượng hoạt hóa có xúc tác và không xúc tác"
-      data-testid="ch6-step3-ea-svg"
-    >
-      <rect x="8" y="8" width="584" height="220" rx="14" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
-
-      <line x1="66" y1="30" x2="66" y2="196" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="66,24 61,33 71,33" fill="#475569" />
-      <text x="58" y="40" textAnchor="end" fontSize="12.5" fontWeight="800" fill="#1B263B">
-        Thế năng
-      </text>
-      <line x1="66" y1="196" x2="568" y2="196" stroke="#475569" strokeWidth="1.8" />
-      <polygon points="574,196 565,191 565,201" fill="#475569" />
-      <text x="564" y="216" textAnchor="end" fontSize="12.5" fontWeight="700" fill="#475569">
-        Tiến trình phản ứng
-      </text>
-
-      <line x1="82" y1="122" x2="388" y2="122" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="4 4" />
-      <line x1="82" y1="122" x2="150" y2="122" stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
-      <text x="116" y="142" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
-        Chất đầu
-      </text>
-
-      <line x1="396" y1="172" x2="538" y2="172" stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
-      <text x="468" y="190" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
-        Sản phẩm
-      </text>
-
-      {/* Đường cong KHÔNG xúc tác */}
-      <path
-        d="M 150 122 C 204 122, 224 40, 272 40 C 320 40, 354 172, 396 172"
-        fill="none"
-        stroke="#C93C1B"
-        strokeWidth="3.4"
-      />
-
-      {/* Đường cong CÓ xúc tác */}
-      <path
-        d="M 150 122 C 204 122, 224 80, 272 80 C 320 80, 354 172, 396 172"
-        fill="none"
-        stroke="#047857"
-        strokeWidth="3.4"
-        strokeDasharray="7 4"
-      />
-
-      <line x1="252" y1="122" x2="252" y2="45" stroke="#C93C1B" strokeWidth="2.2" />
-      <polygon points="252,40 247,48 257,48" fill="#C93C1B" />
-      <rect x="96" y="42" width="136" height="26" rx="6" fill="#FFF7ED" stroke="#C93C1B" />
-      <text x="164" y="60" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#C93C1B">
-        E<tspan dy="2.5" fontSize="9.5">a</tspan><tspan dy="-2.5"> (không XT)</tspan>
-      </text>
-
-      <line x1="286" y1="122" x2="286" y2="85" stroke="#047857" strokeWidth="2.2" />
-      <polygon points="286,80 281,88 291,88" fill="#047857" />
-      <line x1="292" y1="80" x2="394" y2="56" stroke="#047857" strokeWidth="1.5" strokeDasharray="3 2" />
-      <circle cx="292" cy="80" r="3" fill="#047857" />
-      <rect x="394" y="42" width="182" height="28" rx="7" fill="#ECFDF5" stroke="#047857" />
-      <text x="485" y="60" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#047857">
-        E<tspan dy="2.5" fontSize="9.5">a</tspan><tspan dy="-2.5">&apos; (có XT · Thấp hơn)</tspan>
-      </text>
-
-      <line x1="424" y1="122" x2="424" y2="167" stroke="#1D4ED8" strokeWidth="2.2" />
-      <polygon points="424,172 419,163 429,163" fill="#1D4ED8" />
-      <line x1="388" y1="122" x2="444" y2="122" stroke="#60A5FA" strokeWidth="1" strokeDasharray="3 3" />
-      <rect x="434" y="131" width="148" height="28" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
-      <text x="508" y="149" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1D4ED8">
-        ΔᵣH°₂₉₈ KHÔNG ĐỔI
-      </text>
-    </svg>
+    <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+      <HinhXucTacSvg testId="ch6-step3-ea-svg" className="w-full max-w-[480px] h-auto block select-none" />
+    </div>
   );
 }
 
@@ -412,99 +340,25 @@ export function KineticsCurveSvg({ soundEnabled = true }) {
         </button>
       </div>
 
-      {/* 2 biểu đồ tách lưới 1 cột trên mobile (360px -> chữ SVG >= 13px) và 2 cột trên máy tính */}
+      {/* 2 biểu đồ đồng bộ theo hinhNongDo & hinhTheTich (hinh-mau-2.js) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* Biểu đồ trái: C(t) */}
-        <svg
-          viewBox="0 0 360 220"
-          className="w-full h-auto bg-white rounded-2xl border border-slate-200"
-          role="img"
-          aria-label="Đồ thị biến thiên nồng độ theo thời gian"
-        >
-          <rect x="4" y="4" width="352" height="212" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-          <text x="180" y="25" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
-            Nồng độ theo thời gian (t)
-          </text>
-          <line x1="46" y1="36" x2="46" y2="184" stroke="#475569" strokeWidth="1.8" />
-          <polygon points="46,30 41,39 51,39" fill="#475569" />
-          <text x="38" y="44" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">C</text>
-
-          <line x1="46" y1="184" x2="340" y2="184" stroke="#475569" strokeWidth="1.8" />
-          <polygon points="346,184 337,179 337,189" fill="#475569" />
-          <text x="342" y="204" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">t (thời gian)</text>
-
-          <path d={reactPath} fill="none" stroke="#C93C1B" strokeWidth="3.2" strokeLinecap="round" />
-          <rect x="184" y="130" width="150" height="24" rx="6" fill="#FFF7ED" stroke="#C93C1B" />
-          <text x="259" y="147" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
-            Chất đầu (giảm)
-          </text>
-
-          <path d={prodPath} fill="none" stroke="#047857" strokeWidth="3.2" strokeLinecap="round" />
-          <text x="190" y="50" textAnchor="middle" fontSize="13" fontWeight="800" fill="#047857">
-            Sản phẩm (tăng → ngang)
-          </text>
-        </svg>
-
-        {/* Biểu đồ phải: V(t) = Vmax(1 − e^(−kt)) */}
-        <svg
-          viewBox="0 0 360 220"
-          className="w-full h-auto bg-white rounded-2xl border border-slate-200"
-          role="img"
-          aria-label={`Đồ thị thể tích khí theo thời gian của ${chartTitle}`}
-          data-testid="ch6-gas-volume-svg"
-        >
-          <rect x="4" y="4" width="352" height="212" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-          <text x="180" y="25" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
-            {chartTitle}
-          </text>
-          <line x1="48" y1="36" x2="48" y2="184" stroke="#475569" strokeWidth="1.8" />
-          <polygon points="48,30 43,39 53,39" fill="#475569" />
-          <text x="42" y="44" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">V khí</text>
-
-          <line x1="48" y1="184" x2="340" y2="184" stroke="#475569" strokeWidth="1.8" />
-          <polygon points="346,184 337,179 337,189" fill="#475569" />
-          <text x="342" y="204" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">t (thời gian)</text>
-
-          {/* Đường cực đại chung Vmax (hạ xuống y=76 để chừa vùng thoáng phía trên cho nhãn đường nhanh) */}
-          <line x1="48" y1="76" x2="338" y2="76" stroke="#475569" strokeWidth="1.4" strokeDasharray="5 4" />
-          <text x="336" y="67" textAnchor="end" fontSize="13" fontWeight="800" fill="#1B263B">
-            V<tspan dy="2.5" fontSize="9.5">max</tspan><tspan dy="-2.5"> BẰNG NHAU</tspan>
-          </text>
-
-          {/* Đường nhanh: V = Vmax(1 − e^(−0.72t)) */}
-          <path
-            data-testid="ch6-gas-curve-fast"
-            d={fastGasPath}
-            fill="none"
-            stroke="#C93C1B"
-            strokeWidth="3.2"
-            strokeLinecap="round"
+        <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex flex-col items-center">
+          <div className="text-[13.5px] font-bold text-[#1B263B] mb-1">Nồng độ theo thời gian</div>
+          <HinhNongDoSvg
+            testId="ch6-conc-time-svg"
+            className="w-full max-w-[480px] h-auto block select-none"
           />
-          {/* Nhãn đường nhanh đặt ở khoảng trống phía trên, nối bằng đường dẫn không che đường cong */}
-          <line x1="120" y1="62" x2="120" y2="96" stroke="#C93C1B" strokeWidth="1.4" strokeDasharray="3 2" />
-          <circle cx="120" cy="96" r="3" fill="#C93C1B" />
-          <rect x="56" y="38" width="128" height="24" rx="6" fill="#FFF7ED" stroke="#C93C1B" />
-          <text x="120" y="55" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
-            {fastLabel}
-          </text>
+        </div>
 
-          {/* Đường chậm: V = Vmax(1 − e^(−0.28t)) */}
-          <path
-            data-testid="ch6-gas-curve-slow"
-            d={slowGasPath}
-            fill="none"
-            stroke="#1D4ED8"
-            strokeWidth="3"
-            strokeDasharray="6 3"
-            strokeLinecap="round"
+        <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex flex-col items-center">
+          <div className="text-[13.5px] font-bold text-[#1B263B] mb-1">{chartTitle}</div>
+          <HinhTheTichSvg
+            testId="ch6-gas-volume-svg"
+            fastLabel={isSurface ? 'Zn bột' : 'MnO₂'}
+            slowLabel={isSurface ? 'Zn hạt' : 'Fe₂O₃'}
+            className="w-full max-w-[480px] h-auto block select-none"
           />
-          <line x1="216" y1="148" x2="196" y2="112" stroke="#1D4ED8" strokeWidth="1.4" strokeDasharray="3 2" />
-          <circle cx="196" cy="112" r="3" fill="#1D4ED8" />
-          <rect x="196" y="148" width="134" height="24" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
-          <text x="263" y="165" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1D4ED8">
-            {slowLabel}
-          </text>
-        </svg>
+        </div>
       </div>
 
       <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2 text-[14px] font-semibold text-[#1D4ED8]">

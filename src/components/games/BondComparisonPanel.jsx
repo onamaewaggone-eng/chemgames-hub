@@ -19,7 +19,7 @@ import {
   VdwLine,
   WaterMolecule2D,
 } from '../shared/ChemSvgPrimitives';
-import { HinhGionSvg } from '../shared/Grade10TheoryDiagrams';
+import { HinhGionSvg, HinhPhanCucSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 import {
   BOILING_SERIES,
@@ -331,20 +331,9 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-900 text-xs font-black">1. LIÊN KẾT ION (Mạng tinh thể)</span>
                 <span className="text-[13px] font-bold text-slate-500">Δχ ≥ 1,7 · Kim loại + Phi kim</span>
               </div>
-              <svg viewBox="0 0 340 132" className="w-full h-auto bg-violet-50/40 rounded-xl border border-violet-100" fontFamily="Inter, system-ui, sans-serif">
-                <AtomBall x={52} y={70} r={22} element="Na" label="Na" fontSize={14} />
-                <AtomBall x={144} y={70} r={24} element="Cl" label="Cl" fontSize={14} />
-                <path d="M 70 44 Q 98 20 124 40" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.5" />
-                <path d="M 130 45 L 118 44 L 124 34 Z" fill={CHEM_INK.cam} />
-                <ChemSvgLabel x={98} y={20} size={13.5} weight={700} fill={CHEM_INK.cam}>Nhường 1e</ChemSvgLabel>
-                <ChemSvgLabel x={190} y={76} size={18} weight={800} fill={CHEM_INK.phu}>→</ChemSvgLabel>
-                <g transform="translate(218, 22)">
-                  <AtomBall x={22} y={22} r={14} element="Na" label="Na⁺" fontSize={13} />
-                  <AtomBall x={68} y={22} r={20} element="Cl" label="Cl⁻" fontSize={13} />
-                  <AtomBall x={22} y={68} r={20} element="Cl" label="Cl⁻" fontSize={13} />
-                  <AtomBall x={68} y={68} r={14} element="Na" label="Na⁺" fontSize={13} />
-                </g>
-              </svg>
+              <div className="bg-white rounded-xl border border-[#CBD5E1] p-2 flex justify-center">
+                <HinhPhanCucSvg mode={2} testId="bond-card-ionic-svg" className="w-full max-w-[480px] h-auto block select-none" />
+              </div>
               <div className="rounded-xl bg-violet-50/70 border border-violet-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Nguyên tử Na nhường hẳn 1 electron hóa trị cho Cl tạo ion Na<sup>+</sup> và Cl<sup>−</sup> hút nhau bằng lực hút tĩnh điện tạo mạng tinh thể bền vững.
               </div>
@@ -360,28 +349,16 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-black">2. LIÊN KẾT CHT (Nội phân tử)</span>
                 <span className="text-[13px] font-bold text-slate-500">Δχ &lt; 1,7 · Phi kim + Phi kim</span>
               </div>
-              <svg viewBox="0 0 340 148" className="w-full h-auto bg-amber-50/40 rounded-xl border border-amber-100" fontFamily="Inter, system-ui, sans-serif">
-                <ChemSvgLabel x={82} y={20} size={13.5} weight={700} fill={CHEM_INK.la}>Không cực (Cl₂)</ChemSvgLabel>
-                <BondStick x1={48} y1={82} x2={116} y2={82} width={5} />
-                <AtomBall x={44} y={82} r={19} element="Cl" label="Cl" fontSize={14} />
-                <AtomBall x={120} y={82} r={19} element="Cl" label="Cl" fontSize={14} />
-                <ElectronDot x={82} y={74} r={4} fill={CHEM_INK.la} />
-                <ElectronDot x={82} y={90} r={4} fill={CHEM_INK.la} />
-                <ChemSvgLabel x={82} y={132} size={13.5} weight={600} fill={CHEM_INK.phu}>Cặp e chính giữa</ChemSvgLabel>
-
-                <line x1="166" y1="12" x2="166" y2="138" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
-
-                <ChemSvgLabel x={256} y={20} size={13.5} weight={700} fill="#92400E">Có cực (HCl)</ChemSvgLabel>
-                <ChemSvgLabel x={202} y={48} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
-                <ChemSvgLabel x={300} y={48} size={14} weight={800} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
-                <BondStick x1={202} y1={82} x2={300} y2={82} width={5} />
-                <AtomBall x={202} y={82} r={15} element="H" label="H" fontSize={13.5} />
-                <AtomBall x={300} y={82} r={21} element="Cl" label="Cl" fontSize={14} />
-                {/* Cặp e nằm rõ ràng giữa H (mép phải 217) và Cl (mép trái 279), lệch về phía Cl mà không chạm viền Cl */}
-                <ElectronDot x={258} y={74} r={4.2} fill={CHEM_INK.cam} />
-                <ElectronDot x={258} y={90} r={4.2} fill={CHEM_INK.cam} />
-                <ChemSvgLabel x={256} y={132} size={13.5} weight={600} fill={CHEM_INK.phu}>Cặp e lệch về Cl</ChemSvgLabel>
-              </svg>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="bg-white rounded-xl border border-[#CBD5E1] p-1.5 flex flex-col items-center">
+                  <span className="text-[13px] font-bold text-[#047857]">Không cực (Cl₂)</span>
+                  <HinhPhanCucSvg mode={0} testId="bond-card-cov-nonpolar-svg" className="w-full max-w-[480px] h-auto block select-none" />
+                </div>
+                <div className="bg-white rounded-xl border border-[#CBD5E1] p-1.5 flex flex-col items-center">
+                  <span className="text-[13px] font-bold text-[#C93C1B]">Có cực (HCl)</span>
+                  <HinhPhanCucSvg mode={1} testId="bond-card-cov-polar-svg" className="w-full max-w-[480px] h-auto block select-none" />
+                </div>
+              </div>
               <div className="rounded-xl bg-amber-50/70 border border-amber-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Cặp electron dùng chung nằm giữa hai nguyên tử giống nhau (Cl<sub>2</sub>) hoặc bị kéo lệch về phía nguyên tử có độ âm điện lớn hơn (Cl trong HCl).
               </div>
@@ -932,21 +909,21 @@ export default function BondComparisonPanel({
                 <div className="font-black text-[#1B263B]">
                   1. Liên kết phân cực nhưng PHÂN TỬ KHÔNG PHÂN CỰC (đối xứng triệt tiêu)
                 </div>
-                <svg viewBox="0 0 340 162" className="w-full max-w-[440px] mx-auto h-auto bg-white rounded-xl border border-sky-100" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu" fontFamily="Inter, system-ui, sans-serif">
-                  <BondStick x1={76} y1={56} x2={170} y2={56} order={2} width={6} />
-                  <BondStick x1={170} y1={56} x2={264} y2={56} order={2} width={6} />
-                  <AtomBall x={70} y={56} r={18} element="O" label="O" fontSize={14} />
-                  <AtomBall x={170} y={56} r={19} element="C" label="C" fontSize={14} />
-                  <AtomBall x={270} y={56} r={18} element="O" label="O" fontSize={14} />
-                  <ChemArrow x1={146} y1={22} x2={82} y2={22} color={CHEM_INK.cam} />
-                  <ChemArrow x1={194} y1={22} x2={258} y2={22} color={CHEM_INK.cam} />
-                  <ChemSvgLabel x={170} y={98} size={13.5} weight={700} fill={CHEM_INK.xanh}>
+                <svg viewBox="0 0 380 166" className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu" fontFamily="Inter, system-ui, sans-serif">
+                  <BondStick x1={96} y1={56} x2={190} y2={56} order={2} width={6} />
+                  <BondStick x1={190} y1={56} x2={284} y2={56} order={2} width={6} />
+                  <AtomBall x={90} y={56} r={18} element="O" label="O" fontSize={14} />
+                  <AtomBall x={190} y={56} r={19} element="C" label="C" fontSize={14} />
+                  <AtomBall x={290} y={56} r={18} element="O" label="O" fontSize={14} />
+                  <ChemArrow x1={166} y1={22} x2={102} y2={22} color={CHEM_INK.cam} />
+                  <ChemArrow x1={214} y1={22} x2={278} y2={22} color={CHEM_INK.cam} />
+                  <text x={190} y={100} textAnchor="middle" fontSize={14.5} fontWeight={700} fill={CHEM_INK.xanh}>
                     2 lực kéo ngược chiều bằng nhau → triệt tiêu
-                  </ChemSvgLabel>
-                  <rect x="12" y="114" width="316" height="36" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
-                  <ChemSvgLabel x={170} y={137} size={13.5} weight={700}>
+                  </text>
+                  <rect x="14" y="116" width="352" height="36" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
+                  <text x={190} y={139} textAnchor="middle" fontSize={14} fontWeight={700} fill={CHEM_INK.navy}>
                     CO₂ (thẳng) · BF₃ (phẳng) · CCl₄ (tứ diện đều)
-                  </ChemSvgLabel>
+                  </text>
                 </svg>
                 <div className="rounded-xl bg-white border border-sky-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                   Hai mũi tên hút cặp electron dùng chung về phía hai nguyên tử O có độ lớn bằng nhau nhưng ngược chiều nên triệt tiêu nhau. Vì <b>CO<sub>2</sub></b> không phân cực nên tan rất kém trong nước so với <b>SO<sub>2</sub></b> (dạng góc, phân tử phân cực).

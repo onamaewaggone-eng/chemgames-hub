@@ -683,13 +683,19 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.fillText('Năng lượng', 0, 0);
     ctx.restore();
 
-    // Đường gióng ngang mức chất đầu
+    // Đường gióng ngang từ mức chất đầu và từ 2 đỉnh sang phải (giống hinhXucTac)
+    const eaCatX = xPeak + (x2 - xPeak) * 0.56;
+    const eaNoCatX = x2 + (x3 - x2) * (isNarrow ? 0.2 : 0.28);
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = '#94A3B8';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(x1, prof.reactY);
-    ctx.lineTo(x3 - 8, prof.reactY);
+    ctx.lineTo(x3 - 4, prof.reactY);
+    ctx.moveTo(xPeak, prof.peakNoCatY);
+    ctx.lineTo(eaNoCatX + 4, prof.peakNoCatY);
+    ctx.moveTo(xPeak, prof.peakCatY);
+    ctx.lineTo(eaCatX + 4, prof.peakCatY);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -717,17 +723,18 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Mũi tên Ea (không xúc tác) & ΔrH
-    drawArrow2D(ctx, xPeak, prof.reactY, xPeak, prof.peakNoCatY + 4, CHEM_INK.cam, 2.2);
-    const dhX = x2 + (x3 - x2) * (isNarrow ? 0.14 : 0.22);
-    drawArrow2D(ctx, dhX, prof.reactY, dhX, prof.prodY + (isExo ? -3 : 3), CHEM_INK.xanh, 2.2);
+    // Mũi tên E_a' (có xúc tác), E_a (không xúc tác) đi từ mức chất đầu tới đúng đỉnh đường cong & Δ_rH
+    drawArrow2D(ctx, eaCatX, prof.reactY - 2, eaCatX, prof.peakCatY + 2, CHEM_INK.la, 2.2);
+    drawArrow2D(ctx, eaNoCatX, prof.reactY - 2, eaNoCatX, prof.peakNoCatY + 2, CHEM_INK.cam, 2.2);
+    drawArrow2D(ctx, eaNoCatX, prof.reactY + (isExo ? 2 : -2), eaNoCatX, prof.prodY + (isExo ? -2 : 2), CHEM_INK.xanh, 2.2);
 
-    // Nhãn Ea đặt trong khoảng trống DƯỚI đường có xúc tác, cách cả hai đường >= 10px
-    const eaLabelY = Math.min(
-      prof.reactY - 14,
-      Math.max(prof.peakCatY + 20, (prof.reactY + prof.peakCatY) / 2),
-    );
-    drawCanvasSubscriptText(ctx, 'E_a', xPeak - 10, eaLabelY, {
+    drawCanvasSubscriptText(ctx, "E_a′", eaCatX - 8, (prof.reactY + prof.peakCatY) / 2, {
+      fontSize: 14,
+      fontWeight: 700,
+      fill: CHEM_INK.la,
+      align: 'right',
+    });
+    drawCanvasSubscriptText(ctx, 'E_a', eaNoCatX - 8, (prof.peakNoCatY + prof.peakCatY) / 2, {
       fontSize: 14,
       fontWeight: 700,
       fill: CHEM_INK.cam,

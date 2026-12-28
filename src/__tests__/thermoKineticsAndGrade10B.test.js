@@ -248,7 +248,8 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
       }),
     );
     expect(catHtml).toContain('<svg');
-    expect(catHtml).toContain('ΔᵣH°₂₉₈ KHÔNG ĐỔI');
+    expect(catHtml).toContain('Không xúc tác');
+    expect(catHtml).toContain('Có xúc tác');
     expect(catHtml).toContain('Tia lửa điện');
     expect(catHtml).not.toContain('E_a');
 
@@ -256,7 +257,7 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(renderToStaticMarkup(React.createElement(CatalystActivationSvg))).not.toMatch(LATEX_RE);
     const curveHtml = renderToStaticMarkup(React.createElement(KineticsCurveSvg));
     expect(curveHtml).toContain('<svg');
-    expect(curveHtml).toContain('BẰNG NHAU');
+    expect(curveHtml).toContain('bằng nhau');
     expect(curveHtml).not.toContain('V_max');
     expect(curveHtml).not.toMatch(LATEX_RE);
 

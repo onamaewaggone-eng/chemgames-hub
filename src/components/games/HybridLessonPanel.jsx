@@ -5,7 +5,7 @@ import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import { ScientificSvgDefs } from './HybridSvgDiagrams';
 import { AtomBall, useSvgUid } from '../shared/ChemSvgPrimitives';
 import { XenPhuSvg } from '../shared/Grade10TheoryDiagrams';
-import StaticChem3DCanvas from '../shared/StaticChem3DCanvas';
+import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
 import Chem3DViewerModal from '../Chem3DViewerModal';
@@ -465,10 +465,10 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                       {card.angle}
                     </Chip>
                   </div>
-                  <StaticChem3DCanvas
+                  <InlineChem3DCanvas
                     modelId={previewId}
                     caption={previewCaption}
-                    heightClass="h-[156px]"
+                    heightClass="h-[320px] sm:h-[360px]"
                     onOpen3D={(m) => triggerOpen3D(m.id)}
                     testId={`lesson-hyb-static-3d-${card.type}`}
                   />
@@ -572,13 +572,11 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                       {item.angle}
                     </Chip>
                   </div>
-                  <StaticChem3DCanvas
+                  <InlineChem3DCanvas
                     modelId={item.modelId}
                     caption={`${item.f} · ${item.angle}`}
-                    rotX={0.22}
-                    rotY={0.48}
                     showAxes={false}
-                    heightClass="h-[156px]"
+                    heightClass="h-[320px] sm:h-[360px]"
                     onOpen3D={(m) => triggerOpen3D(m.id)}
                     testId={`lesson-vsepr-static-3d-${item.modelId}`}
                   />

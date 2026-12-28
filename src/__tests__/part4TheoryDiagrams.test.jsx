@@ -32,8 +32,10 @@ describe('Phần 4 — Bổ sung hình minh họa trong các tab Lý thuyết l�
     expect(view.getByTestId('ch1-static-3d-ao-py')).toBeTruthy();
     expect(view.getByTestId('ch1-static-3d-ao-pz')).toBeTruthy();
 
-    // Bấm vào mẫu 3D tĩnh phải mở đúng mẫu đó
-    fireEvent.click(view.getByTestId('ch1-static-3d-ao-pz'));
+    // Bấm nút Phóng to trên khung 3D tương tác AO pz phải mở đúng mẫu đó
+    const pzBtn = view.getByTestId('ch1-static-3d-ao-pz').querySelector('button[aria-label*="toàn màn hình"]');
+    expect(pzBtn).toBeTruthy();
+    fireEvent.click(pzBtn);
     expect(opened).toContain('ao_pz');
   });
 

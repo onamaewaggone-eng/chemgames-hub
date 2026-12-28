@@ -113,13 +113,13 @@ describe('3 Thanh trượt tương tác (Ch. 2, Ch. 3, Mục 6) & Mini-fix Khung
     expect(bp.queryByTestId('bp-hf-warning')).toBeNull();
     const ionicSvgEl = bp.getByTestId('bp-cloud-svg');
     const ionicSvgHtml = ionicSvgEl.outerHTML;
-    expect(ionicSvgHtml).toContain('lực hút tĩnh điện ion');
+    expect(ionicSvgHtml).toContain('Electron chuyển hẳn sang Cl');
     expect(ionicSvgHtml).not.toContain('#DC2626');
-    // Anion [B]⁻ phải có đủ 8 chấm electron (4 cặp chuẩn octet)
+    // Anion Cl⁻ phải có đủ 8 chấm electron (4 cặp chuẩn octet)
     expect(ionicSvgEl.querySelectorAll('[data-octet-dot="true"]').length).toBe(8);
     cleanup();
 
-    // 3. AlcoholChainSlider (kiểm tra nhãn Mở rộng & màu #DC2626 / #2563EB)
+    // 3. AlcoholChainSlider (quy ước mới: Hydrogen đỏ đậm #D61F1F 4.5, van der Waals xanh dương mảnh #1D4ED8 2.4)
     const alc = render(React.createElement(AlcoholChainSlider, { soundEnabled: false }));
     expect(alc.queryByTestId('alcohol-chain-slider-body')).toBeNull();
     expect(alc.getByTestId('alcohol-chain-slider-toggle').textContent).toContain('Mở rộng (Hóa 10 → 11)');
@@ -129,10 +129,10 @@ describe('3 Thanh trượt tương tác (Ch. 2, Ch. 3, Mục 6) & Mini-fix Khung
     expect(alc.getByTestId('alc-note-box').textContent).toContain('C₄H₉OH');
 
     const alcSvgHtml = alc.getByTestId('alc-chain-svg').outerHTML;
-    expect(alcSvgHtml).toContain('stroke="#1D4ED8"');
+    expect(alcSvgHtml).toContain('stroke="#D61F1F"');
     expect(alcSvgHtml).toContain('stroke-width="4.5"');
-    expect(alcSvgHtml).toContain('stroke="#047857"');
-    expect(alcSvgHtml).toContain('stroke-width="2"');
+    expect(alcSvgHtml).toContain('stroke="#1D4ED8"');
+    expect(alcSvgHtml).toContain('stroke-width="2.4"');
 
     // Kiểm tra static HTML của cả 3 component ở trạng thái mở rộng: 0 LaTeX & 0 +I/-I/-C
     const combinedHtml =

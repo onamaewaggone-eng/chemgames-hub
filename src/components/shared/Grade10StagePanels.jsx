@@ -4,7 +4,7 @@ import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { useSvgUid } from './ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
-import StaticChem3DCanvas from './StaticChem3DCanvas';
+import InlineChem3DCanvas from './InlineChem3DCanvas';
 import {
   HinhDongViSvg,
   HinhHundSvg,
@@ -575,7 +575,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 flex flex-col">
           <div className="font-black text-[#1B263B]">2. Mức năng lượng vs Cấu hình e</div>
           <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
-            <HinhMucSvg testId="ch1-theory-muc-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
+            <HinhMucSvg testId="ch1-theory-muc-svg" showNPlusL={true} className="w-full max-w-[480px] h-auto block select-none" />
           </div>
           <p className="text-[13.5px] text-slate-700 leading-relaxed flex-1">
             Điền theo năng lượng tăng dần: <b>1s 2s 2p 3s 3p 4s 3d 4p</b>. Sau khi điền xong phải <b>sắp xếp lại theo lớp</b>: <b>3d trước 4s</b> (VD Fe: [Ar] 3d⁶ 4s²).
@@ -612,41 +612,33 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
             Bấm vào từng hình để mở mô hình 3D xoay tương tác
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-stretch">
-          <StaticChem3DCanvas
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+          <InlineChem3DCanvas
             modelId="ao_s"
             caption="AO s (hình cầu)"
-            rotX={0.34}
-            rotY={-0.62}
             showAxes
-            heightClass="h-[140px] sm:h-[150px]"
+            heightClass="h-[240px] sm:h-[260px]"
             testId="ch1-static-3d-ao-s"
           />
-          <StaticChem3DCanvas
+          <InlineChem3DCanvas
             modelId="ao_px"
             caption="AO p_x (trục x)"
-            rotX={0.34}
-            rotY={-0.62}
             showAxes
-            heightClass="h-[140px] sm:h-[150px]"
+            heightClass="h-[240px] sm:h-[260px]"
             testId="ch1-static-3d-ao-px"
           />
-          <StaticChem3DCanvas
+          <InlineChem3DCanvas
             modelId="ao_py"
             caption="AO p_y (trục y)"
-            rotX={0.34}
-            rotY={-0.62}
             showAxes
-            heightClass="h-[140px] sm:h-[150px]"
+            heightClass="h-[240px] sm:h-[260px]"
             testId="ch1-static-3d-ao-py"
           />
-          <StaticChem3DCanvas
+          <InlineChem3DCanvas
             modelId="ao_pz"
             caption="AO p_z (trục z)"
-            rotX={0.34}
-            rotY={-0.62}
             showAxes
-            heightClass="h-[140px] sm:h-[150px]"
+            heightClass="h-[240px] sm:h-[260px]"
             testId="ch1-static-3d-ao-pz"
           />
         </div>

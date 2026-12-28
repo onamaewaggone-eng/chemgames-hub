@@ -29,8 +29,8 @@ describe('Phần 3 — Đồng bộ hình SVG theo từng trò lớp 10', () => 
     const svg = view.getByTestId('p3-bohr-svg');
     const html = svg.outerHTML;
     expect(html).toContain('3 lớp e (2, 8, 7)');
-    // Vòng ngoài tối đa cy=102 + r3Max=80 = 182; chữ ở y=216 -> cách nhau >= 30px
-    expect(html).toContain('y="216"');
+    // Vòng ngoài tối đa cy=94 + r3Max=80 = 174; chữ ở y=224 -> cách nhau >= 50px
+    expect(html).toContain('y="224"');
     expect(html).toContain('Na · 190 pm');
     expect(html).toContain('Cl · 79 pm');
   });
@@ -62,8 +62,8 @@ describe('Phần 3 — Đồng bộ hình SVG theo từng trò lớp 10', () => 
 
     const co2Html = renderToStaticMarkup(<BondComparisonPanel subTab="types" />);
     expect(co2Html).toContain('2 lực kéo ngược chiều bằng nhau → triệt tiêu');
-    expect(co2Html).toContain('y="98"');
-    expect(co2Html).toContain('y="114"');
+    expect(co2Html).toContain('y="100"');
+    expect(co2Html).toContain('y="116"');
 
     const bpHtml = renderToStaticMarkup(<BondPolaritySlider defaultExpanded />);
     expect(bpHtml).toContain('data-testid="bp-cloud-svg"');
@@ -145,8 +145,9 @@ describe('Phần 3 — Đồng bộ hình SVG theo từng trò lớp 10', () => 
     const step1SvgHtml = ch5View.getByTestId('ch5-step1-svg').outerHTML;
     expect(step1SvgHtml).not.toContain('🔥');
     expect(step1SvgHtml).not.toContain('❄️');
-    expect(step1SvgHtml).toContain('data-svg-icon="flame"');
-    expect(step1SvgHtml).toContain('data-svg-icon="snowflake"');
+    expect(step1SvgHtml).toContain('Tỏa nhiệt');
+    expect(step1SvgHtml).toContain('Thu nhiệt');
+    expect(step1SvgHtml).toContain('Môi trường nóng lên');
 
     const labItems = DATA_GRADE_10.filter((x) => x.gameId === 'lab');
     const labView = render(

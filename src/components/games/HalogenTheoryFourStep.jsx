@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { playSound } from '../../utils/helpers';
 import { HX_BOND_ENERGIES } from '../../data/hk2Ch7HalogenData';
 import {
+  HinhDieuCheSvg,
   HinhHalogenSvg,
   HinhHexaneSvg,
   HinhKetTuaSvg,
@@ -371,171 +372,12 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
               </span>
             </div>
 
-            {isNarrow ? (
-              /* Màn hẹp 390px: lắp chuẩn đúng kỹ thuật (phễu nhỏ HCl, ống sục sâu vào dd, ống ra trên mặt dd, ống thu gần đáy) + đánh số 1–4 */
-              <div className="space-y-3">
-                <svg
-                  viewBox="0 0 340 206"
-                  className="w-full h-auto bg-slate-50/70 rounded-xl border border-slate-200"
-                  role="img"
-                  aria-label="Sơ đồ 4 bình điều chế khí Cl2 khô đánh số từ 1 đến 4: bình cầu có phễu nhỏ HCl đặc, bình dd NaCl bão hòa, bình H2SO4 đặc, bình thu Cl2 đặt ngửa"
-                  data-testid="ch7-cl2-prep-svg"
-                >
-                  <line x1="10" y1="168" x2="330" y2="168" stroke="#94A3B8" strokeWidth="2" />
-
-                  {/* (1) Bình cầu MnO2 + phễu nhỏ giọt HCl đặc + đèn cồn */}
-                  <path d="M 32 14 L 54 14 L 47 38 L 47 54 L 39 54 L 39 38 Z" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-                  <path d="M 35 22 L 51 22 L 47 36 L 39 36 Z" fill="#EEF6FB" />
-                  <line x1="36" y1="44" x2="50" y2="44" stroke="#C93C1B" strokeWidth="2.4" strokeLinecap="round" />
-                  <text x="60" y="26" fontSize="13" fontWeight="800" fill="#1D4ED8">HCl đặc</text>
-                  <rect x="34" y="54" width="22" height="10" rx="2" fill="#475569" />
-                  <path d="M 36 64 L 36 78 A 24 24 0 1 0 54 78 L 54 64 Z" fill="#ECFCCB" stroke="#475569" strokeWidth="2" />
-                  <path d="M 24 114 Q 45 106 66 114 A 24 24 0 0 1 24 114 Z" fill="#1E293B" />
-                  {/* Giá đỡ & đèn cồn */}
-                  <line x1="22" y1="130" x2="68" y2="130" stroke="#334155" strokeWidth="2" />
-                  <line x1="26" y1="130" x2="22" y2="168" stroke="#334155" strokeWidth="1.8" />
-                  <line x1="64" y1="130" x2="68" y2="168" stroke="#334155" strokeWidth="1.8" />
-                  <path d="M 35 168 L 38 153 L 52 153 L 55 168 Z" fill="#E2E8F0" stroke="#475569" strokeWidth="1.4" />
-                  <path d="M 45 133 Q 51 143 45 152 Q 39 143 45 133 Z" fill="#F59E0B" />
-
-                  {/* (2) Bình dd NaCl bão hòa (không màu) */}
-                  <rect x="104" y="76" width="52" height="90" rx="9" fill="#FFFFFF" stroke="#475569" strokeWidth="2" />
-                  <path d="M 106 114 Q 130 118 154 114 L 154 156 Q 154 164 146 164 L 114 164 Q 106 164 106 156 Z" fill="#EEF6FB" />
-                  <rect x="112" y="67" width="36" height="10" rx="2.5" fill="#475569" />
-
-                  {/* (3) Bình H2SO4 đặc (không màu) */}
-                  <rect x="188" y="76" width="52" height="90" rx="9" fill="#FFFFFF" stroke="#475569" strokeWidth="2" />
-                  <path d="M 190 114 Q 214 118 238 114 L 238 156 Q 238 164 230 164 L 198 164 Q 190 164 190 156 Z" fill="#EEF6FB" />
-                  <rect x="196" y="67" width="36" height="10" rx="2.5" fill="#475569" />
-
-                  {/* (4) Bình thu Cl2 đặt ngửa miệng + bông tẩm NaOH */}
-                  <path d="M 284 74 L 284 96 L 266 158 Q 265 166 274 166 L 316 166 Q 325 166 324 158 L 306 96 L 306 74 Z" fill="#D9F99D" stroke="#475569" strokeWidth="2" strokeLinejoin="round" />
-                  <g fill="#F1F5F9" stroke="#64748B" strokeWidth="1.2">
-                    <circle cx="288" cy="74" r="6" />
-                    <circle cx="295" cy="71" r="7" />
-                    <circle cx="302" cy="74" r="6" />
-                  </g>
-
-                  {/* Ống dẫn nối chính xác: (1) -> cắm sâu vào dd (2); trên mặt dd (2) -> cắm sâu vào dd (3); trên mặt dd (3) -> gần đáy (4) */}
-                  <path d="M 50 54 L 50 42 L 120 42 L 120 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
-                  <circle cx="120" cy="150" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
-                  <circle cx="124" cy="138" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
-
-                  <path d="M 140 96 L 140 42 L 204 42 L 204 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
-                  <circle cx="204" cy="150" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
-                  <circle cx="208" cy="138" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1" />
-
-                  <path d="M 224 96 L 224 42 L 287 42 L 287 156" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinejoin="round" />
-                  <text x="307" y="150" textAnchor="middle" fontSize="14" fontWeight="900" fill="#365314">Cl₂</text>
-
-                  {/* Số thứ tự 1 - 2 - 3 - 4 thống nhất đặt dưới chân từng bình */}
-                  <circle cx="45" cy="188" r="13" fill="#1B263B" />
-                  <text x="45" y="193" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">1</text>
-
-                  <circle cx="130" cy="188" r="13" fill="#1D4ED8" />
-                  <text x="130" y="193" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">2</text>
-
-                  <circle cx="214" cy="188" r="13" fill="#475569" />
-                  <text x="214" y="193" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">3</text>
-
-                  <circle cx="295" cy="188" r="13" fill="#047857" />
-                  <text x="295" y="193" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">4</text>
-                </svg>
-
-                <ol className="space-y-1.5 text-[14px] text-[#1B263B]" data-testid="ch7-cl2-prep-legend">
-                  {CL2_PREP_STEPS.map((st) => (
-                    <li key={st.num} className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
-                      <span className="w-6 h-6 rounded-full bg-[#1B263B] text-white text-[13px] font-black flex items-center justify-center shrink-0 mt-0.5">
-                        {st.num}
-                      </span>
-                      <div>
-                        <b>{st.title}:</b> {st.desc}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : (
-              <svg
-                viewBox="0 0 748 236"
-                className="w-full h-auto"
-                role="img"
-                aria-label="Bộ dụng cụ thí nghiệm điều chế khí Cl2 khô gồm bình 1 bình cầu MnO2 + phễu nhỏ giọt HCl đặc + đèn cồn, bình 2 dd NaCl bão hòa, bình 3 H2SO4 đặc và bình 4 bình tam giác thu khí có bông tẩm NaOH"
-                data-testid="ch7-cl2-prep-svg"
-              >
-                <defs>
-                  <linearGradient id="cl2-gas-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#D9F99D" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#A3E635" stopOpacity="0.6" />
-                  </linearGradient>
-                  <linearGradient id="lab-glass-g" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
-                    <stop offset="30%" stopColor="#FFFFFF" stopOpacity="0.08" />
-                    <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.2" />
-                  </linearGradient>
-                </defs>
-
-                <line x1="16" y1="186" x2="732" y2="186" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
-
-                {/* 1. Bình cầu + phễu HCl đặc + đèn cồn */}
-                <path d="M 62 12 L 94 12 L 84 44 L 84 62 L 72 62 L 72 44 Z" fill="#F8FAFC" stroke="#475569" strokeWidth="1.8" />
-                <path d="M 66 22 L 90 22 L 84 42 L 72 42 Z" fill="#EEF6FB" opacity="0.95" />
-                <line x1="68" y1="50" x2="88" y2="50" stroke="#C93C1B" strokeWidth="3" strokeLinecap="round" />
-                <text x="110" y="26" fontSize="13" fontWeight="800" fill="#1D4ED8">HCl đặc</text>
-                <line x1="94" y1="24" x2="105" y2="24" stroke="#1D4ED8" strokeWidth="1.3" />
-
-                <rect x="68" y="60" width="28" height="12" rx="2" fill="#475569" />
-                <path d="M 70 72 L 70 90 A 34 34 0 1 0 94 90 L 94 72 Z" fill="url(#cl2-gas-grad)" stroke="#475569" strokeWidth="2.2" />
-                <path d="M 52 134 Q 82 124 112 134 A 34 34 0 0 1 52 134 Z" fill="#1E293B" />
-                <line x1="50" y1="150" x2="114" y2="150" stroke="#334155" strokeWidth="2.5" />
-                <line x1="56" y1="150" x2="50" y2="186" stroke="#334155" strokeWidth="2" />
-                <line x1="108" y1="150" x2="114" y2="186" stroke="#334155" strokeWidth="2" />
-                <path d="M 68 186 L 72 168 L 92 168 L 96 186 Z" fill="#E2E8F0" stroke="#475569" strokeWidth="1.6" />
-                <path d="M 82 150 Q 90 160 82 168 Q 74 160 82 150 Z" fill="#F59E0B" />
-                <path d="M 82 156 Q 86 162 82 167 Q 78 162 82 156 Z" fill="#38BDF8" />
-                <text x="82" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">1. Bình cầu (MnO₂)</text>
-                <text x="82" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#C93C1B">Đun nhẹ · sinh Cl₂</text>
-
-                {/* 2. Bình dd NaCl bão hòa (không màu) — ống vào cắm sâu gần đáy, bọt khí nổi lên từ miệng ống */}
-                <rect x="212" y="72" width="76" height="114" rx="14" fill="url(#lab-glass-g)" stroke="#475569" strokeWidth="2.2" />
-                <path d="M 214 120 Q 250 125 286 120 L 286 172 Q 286 184 274 184 L 226 184 Q 214 184 214 172 Z" fill="#EEF6FB" opacity="0.95" />
-                <rect x="224" y="62" width="52" height="12" rx="3" fill="#475569" />
-                <path d="M 88 60 L 88 46 L 234 46 L 234 174" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
-                <circle cx="234" cy="166" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="239" cy="153" r="3.4" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="231" cy="139" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="237" cy="128" r="2.6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <text x="250" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1D4ED8">2. dd NaCl bão hòa</text>
-                <text x="250" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#475569">Giữ khí HCl bay sang</text>
-
-                {/* 3. Bình H2SO4 đặc (không màu) — ống vào cắm sâu gần đáy, ống ra trên mặt dung dịch */}
-                <rect x="388" y="72" width="76" height="114" rx="14" fill="url(#lab-glass-g)" stroke="#475569" strokeWidth="2.2" />
-                <path d="M 390 120 Q 426 125 462 120 L 462 172 Q 462 184 450 184 L 402 184 Q 390 184 390 172 Z" fill="#EEF6FB" opacity="0.95" />
-                <rect x="400" y="62" width="52" height="12" rx="3" fill="#475569" />
-                <path d="M 264 96 L 264 46 L 410 46 L 410 174" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
-                <circle cx="410" cy="166" r="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="415" cy="153" r="3.2" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <circle cx="407" cy="139" r="2.8" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2" />
-                <text x="426" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">3. H₂SO₄ đặc</text>
-                <text x="426" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#475569">Hút sạch hơi nước</text>
-
-                {/* 4. Bình tam giác thu khí đặt ngửa + bông tẩm NaOH — chữ Cl₂ khô dời sang ngoài/cạnh ống, không bị ống đè */}
-                <path d="M 576 74 L 576 100 L 548 174 Q 546 184 556 184 L 632 184 Q 642 184 640 174 L 612 100 L 612 74 Z" fill="url(#cl2-gas-grad)" stroke="#475569" strokeWidth="2.2" strokeLinejoin="round" />
-                <path d="M 440 96 L 440 46 L 584 46 L 584 170" fill="none" stroke="#334155" strokeWidth="2.8" strokeLinejoin="round" />
-                <g fill="#F1F5F9" stroke="#64748B" strokeWidth="1.3">
-                  <circle cx="584" cy="74" r="8" />
-                  <circle cx="594" cy="71" r="9" />
-                  <circle cx="604" cy="74" r="8" />
-                </g>
-                <text x="646" y="68" fontSize="13" fontWeight="800" fill="#047857">Bông tẩm</text>
-                <text x="646" y="85" fontSize="13" fontWeight="800" fill="#047857">dd NaOH</text>
-                <line x1="612" y1="74" x2="640" y2="74" stroke="#047857" strokeWidth="1.4" />
-                <line x1="628" y1="150" x2="646" y2="150" stroke="#365314" strokeWidth="1.4" />
-                <text x="652" y="155" textAnchor="start" fontSize="13.5" fontWeight="900" fill="#365314">Cl₂ khô</text>
-                <text x="594" y="206" textAnchor="middle" fontSize="13" fontWeight="900" fill="#047857">4. Bình thu ngửa miệng</text>
-                <text x="594" y="224" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#475569">Cl₂ nặng hơn không khí</text>
-              </svg>
-            )}
+            <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+              <HinhDieuCheSvg
+                testId="ch7-cl2-prep-svg"
+                className="w-full max-w-[480px] h-auto block select-none"
+              />
+            </div>
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-[15px] text-[#1B263B] leading-relaxed">
               <b>Thứ tự bắt buộc trong PTN:</b> Bình 1 chứa <b>MnO₂ + HCl đặc</b> (đun nhẹ sinh Cl₂) → Bình 2 chứa <b>dd NaCl bão hòa</b> (giữ khí HCl bay sang) → Bình 3 chứa <b>H₂SO₄ đặc</b> (hút sạch hơi nước) → Bình 4 là <b>bình thu đặt ngửa miệng</b> (M = 71 &gt; 29) kèm <b>bông tẩm dd NaOH</b> ngăn khí Cl₂ độc thoát ra.

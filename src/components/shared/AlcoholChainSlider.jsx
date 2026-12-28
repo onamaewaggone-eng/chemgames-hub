@@ -3,8 +3,8 @@ import { Sliders, ChevronDown } from '../Icons';
 import { ALCOHOL_CHAIN_DATA } from '../../data/interactiveSlidersData';
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
-import { CHEM_INK } from '../../config/chemVisualPalette';
-import { ChemSvgLabel } from './ChemSvgPrimitives';
+import { CHEM_INK, LUC } from '../../config/chemVisualPalette';
+import { ChemSvgLabel, HBondLine, VdwLine } from './ChemSvgPrimitives';
 
 function formatNum(val) {
   return String(val).replace('.', ',');
@@ -159,11 +159,11 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
           {/* Mô phỏng SVG động: Trái = H₂O ··· OH (LK Hydrogen xanh dương #1D4ED8), Phải = Đuôi kị nước + vdW xanh lá #047857 */}
           <div className="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div className="flex flex-wrap items-center justify-center gap-2 text-[13px] font-bold">
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-blue-200">
-                ··· Liên kết Hydrogen (đầu –OH ưa nước)
+              <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#D61F1F] border border-red-200">
+                --- Liên kết Hydrogen (đỏ, đầu –OH ưa nước)
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200">
-                ··· Tương tác van der Waals ({current.vdwCount} vùng dọc đuôi kị nước)
+              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                --- Tương tác van der Waals ({current.vdwCount} vùng dọc đuôi kị nước)
               </span>
             </div>
 
@@ -176,20 +176,20 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 data-testid="alc-chain-svg"
                 fontFamily="Inter, system-ui, sans-serif"
               >
-                <rect x="8" y="30" width="126" height="162" rx="14" fill="#EFF6FF" fillOpacity="0.65" stroke="#93C5FD" strokeWidth="1.2" />
-                <ChemSvgLabel x={71} y={20} size={14} weight={700} fill={CHEM_INK.xanh}>Đầu –OH &amp; H₂O</ChemSvgLabel>
+                <rect x="8" y="30" width="126" height="162" rx="14" fill="#FEF2F2" fillOpacity="0.65" stroke="#FCA5A5" strokeWidth="1.2" />
+                <ChemSvgLabel x={71} y={20} size={14} weight={700} fill={LUC.hb.mau}>Đầu –OH &amp; H₂O</ChemSvgLabel>
 
-                <rect x="142" y="30" width="190" height="162" rx="14" fill="#ECFDF5" fillOpacity="0.6" stroke="#6EE7B7" strokeWidth="1.4" strokeDasharray="5 4" />
-                <ChemSvgLabel x={237} y={20} size={14} weight={700} fill={CHEM_INK.la}>Đuôi {current.tailLabel}</ChemSvgLabel>
+                <rect x="142" y="30" width="190" height="162" rx="14" fill="#EFF6FF" fillOpacity="0.6" stroke="#93C5FD" strokeWidth="1.4" strokeDasharray="5 4" />
+                <ChemSvgLabel x={237} y={20} size={14} weight={700} fill={LUC.vdw.mau}>Đuôi {current.tailLabel}</ChemSvgLabel>
 
-                <circle cx="34" cy="76" r="18" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2" />
-                <text x="34" y="81" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={CHEM_INK.xanh}>H₂O</text>
-                <line x1="54" y1="76" x2="88" y2="76" stroke={CHEM_INK.xanh} strokeWidth="4.5" strokeDasharray="1 8" strokeLinecap="round" />
-                <line x1="108" y1="96" x2="108" y2="136" stroke={CHEM_INK.xanh} strokeWidth="4.5" strokeDasharray="1 8" strokeLinecap="round" />
+                <circle cx="34" cy="76" r="18" fill="#FFFFFF" stroke={LUC.hb.mau} strokeWidth="2" />
+                <text x="34" y="81" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={LUC.hb.mau}>H₂O</text>
+                <HBondLine x1={54} y1={76} x2={88} y2={76} />
+                <HBondLine x1={108} y1={96} x2={108} y2={136} />
 
-                <circle cx="108" cy="76" r="18" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+                <circle cx="108" cy="76" r="18" fill="#FFFFFF" stroke={LUC.hb.mau} strokeWidth="2.2" />
                 <text x="108" y="81" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={CHEM_INK.navy}>HO</text>
-                <circle cx="108" cy="156" r="18" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+                <circle cx="108" cy="156" r="18" fill="#FFFFFF" stroke={LUC.hb.mau} strokeWidth="2.2" />
                 <text x="108" y="161" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={CHEM_INK.navy}>HO</text>
 
                 {(() => {
@@ -215,16 +215,12 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                         <line key={`nb-${i}`} x1={p.x} y1={p.y} x2={ptsBot[i + 1].x} y2={ptsBot[i + 1].y} stroke="#475569" strokeWidth="2.4" />
                       ))}
                       {ptsTop.map((p, i) => (
-                        <line
+                        <VdwLine
                           key={`nv-${i}`}
                           x1={p.x}
                           y1={p.y + 12}
                           x2={ptsBot[i].x}
                           y2={ptsBot[i].y - 12}
-                          stroke={CHEM_INK.la}
-                          strokeWidth="2"
-                          strokeDasharray="1 6"
-                          strokeLinecap="round"
                         />
                       ))}
                       {ptsTop.map((p, i) => (
@@ -259,12 +255,12 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 width={tailBoxW}
                 height="162"
                 rx="16"
-                fill="#ECFDF5"
-                stroke="#6EE7B7"
+                fill="#EFF6FF"
+                stroke="#93C5FD"
                 strokeWidth="1.4"
                 strokeDasharray="5 4"
               />
-              <ChemSvgLabel x={tailBoxX + tailBoxW / 2} y={18} size={13} weight={700} fill={CHEM_INK.la}>
+              <ChemSvgLabel x={tailBoxX + tailBoxW / 2} y={18} size={13} weight={700} fill={LUC.vdw.mau}>
                 Đuôi kị nước ({current.tailLabel})
               </ChemSvgLabel>
 
@@ -274,50 +270,32 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 width="202"
                 height="162"
                 rx="16"
-                fill="#EFF6FF"
+                fill="#FEF2F2"
                 fillOpacity="0.65"
-                stroke="#93C5FD"
+                stroke="#FCA5A5"
                 strokeWidth="1.2"
               />
-              <ChemSvgLabel x={115} y={18} size={13} weight={700} fill={CHEM_INK.xanh}>
+              <ChemSvgLabel x={115} y={18} size={13} weight={700} fill={LUC.hb.mau}>
                 Đầu –OH ưa nước &amp; H₂O
               </ChemSvgLabel>
 
-              <circle cx="48" cy="74" r="16" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2" />
-              <text x="48" y="79" textAnchor="middle" fontSize="12" fontWeight="800" fill={CHEM_INK.xanh}>
+              <circle cx="48" cy="74" r="16" fill="#FFFFFF" stroke={LUC.hb.mau} strokeWidth="2" />
+              <text x="48" y="79" textAnchor="middle" fontSize="12" fontWeight="800" fill={LUC.hb.mau}>
                 H₂O
               </text>
               <text x="48" y="51" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={CHEM_INK.xanh}>
                 H(δ⁺)
               </text>
 
-              <line
-                x1="68"
-                y1="74"
-                x2="148"
-                y2="74"
-                stroke={CHEM_INK.xanh}
-                strokeWidth="4.5"
-                strokeDasharray="1 9"
-                strokeLinecap="round"
-              />
-              <text x="108" y="62" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={CHEM_INK.xanh}>
+              <HBondLine x1={68} y1={74} x2={148} y2={74} />
+              <text x="108" y="62" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={LUC.hb.mau}>
                 LK Hydrogen
               </text>
 
-              <line
-                x1="176"
-                y1="94"
-                x2="176"
-                y2="136"
-                stroke={CHEM_INK.xanh}
-                strokeWidth="4.5"
-                strokeDasharray="1 9"
-                strokeLinecap="round"
-              />
+              <HBondLine x1={176} y1={94} x2={176} y2={136} />
 
               <line x1="194" y1="74" x2={topNodes[0].x - 16} y2={topNodes[0].y} stroke="#1B263B" strokeWidth="2.4" />
-              <circle cx="176" cy="74" r="17" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+              <circle cx="176" cy="74" r="17" fill="#FFFFFF" stroke={LUC.hb.mau} strokeWidth="2.2" />
               <text x="176" y="78" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">
                 HO
               </text>
@@ -326,7 +304,7 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
               </text>
 
               <line x1="194" y1="156" x2={botNodes[0].x - 16} y2={botNodes[0].y} stroke="#1B263B" strokeWidth="2.4" />
-              <circle cx="176" cy="156" r="17" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+              <circle cx="176" cy="156" r="17" fill="#FFFFFF" stroke={LUC.hb.mau} strokeWidth="2.2" />
               <text x="176" y="160" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">
                 HO
               </text>
@@ -370,18 +348,7 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 const b = botNodes[i];
                 const y1 = pt.y + 17;
                 const y2 = b.y - 17;
-                const midY = (y1 + y2) / 2;
-                return (
-                  <path
-                    key={`vdw-${i}`}
-                    d={`M ${pt.x} ${y1} Q ${pt.x - 5} ${(y1 + midY) / 2} ${pt.x} ${midY} T ${pt.x} ${y2}`}
-                    fill="none"
-                    stroke={CHEM_INK.la}
-                    strokeWidth="2"
-                    strokeDasharray="3 4"
-                    strokeLinecap="round"
-                  />
-                );
+                return <VdwLine key={`vdw-${i}`} x1={pt.x} y1={y1} x2={pt.x} y2={y2} />;
               })}
 
               {topNodes.map((pt, i) => (
@@ -402,7 +369,7 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
               ))}
 
               <ChemSvgLabel x={290} y={216} size={13} weight={600} fill={CHEM_INK.phu}>
-                Mạch C càng dài → lực vdW xanh lá tăng (t°s ↑), đồng thời cản H₂O (độ tan ↓)
+                Mạch C càng dài → lực vdW (xanh dương) tăng (t°s ↑), đồng thời cản H₂O (độ tan ↓)
               </ChemSvgLabel>
             </svg>
             )}

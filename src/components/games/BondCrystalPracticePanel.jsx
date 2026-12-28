@@ -23,6 +23,8 @@ import {
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { AtomBall, BondStick, ChemSvgLabel, ElectronDot, useSvgUid } from '../shared/ChemSvgPrimitives';
+import { HinhPhanCucSvg, HinhDanDienSvg } from '../shared/Grade10TheoryDiagrams';
+import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
 import { CHEM_INK } from '../../config/chemVisualPalette';
 
 const MAX_DELTA_CHI = 3.2;
@@ -31,132 +33,15 @@ const MAX_DELTA_CHI = 3.2;
  * Sân khấu SVG mô phỏng sống liên kết A–B theo giá trị Δχ hiện tại
  */
 function DeltaChiLiveStageSvg({ deltaChi }) {
-  const isNarrow = useIsNarrowViewport();
-  const gradId = useSvgUid('dchi');
-  const isNonPolar = deltaChi < 0.4;
-  const isIonic = deltaChi >= 1.7;
-  // Tỉ lệ lệch trong vùng CHT phân cực [0.4 -> 1.7]
-  const polarRatio = isNonPolar ? 0 : isIonic ? 1 : Math.min(1, Math.max(0, (deltaChi - 0.4) / 1.3));
-  const w = isNarrow ? 340 : 460;
-  const h = isNarrow ? 150 : 128;
-  const midX = w / 2;
-  const ax = isNarrow ? 82 : 152;
-  const bx = isNarrow ? 258 : 308;
-  const pairX = midX + polarRatio * (isNarrow ? 38 : 34);
-
+  const mode = deltaChi < 0.4 ? 0 : deltaChi < 1.7 ? 1 : 2;
   return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      data-testid="delta-chi-live-stage"
-      className="w-full h-auto bg-white rounded-xl border border-slate-200 select-none"
-      role="img"
-      aria-label={`Mô phỏng liên kết theo Δχ = ${deltaChi}`}
-      fontFamily="Inter, system-ui, sans-serif"
-    >
-      <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#DBEAFE" />
-          <stop offset={`${Math.round(50 - polarRatio * 18)}%`} stopColor="#E0E7FF" />
-          <stop offset="100%" stopColor="#FECACA" />
-        </linearGradient>
-      </defs>
-
-      {isIonic ? (
-        <g>
-          <AtomBall x={ax} y={64} r={22} element="Na" label="[A]⁺" fontSize={14} />
-
-          <polyline
-            points={`${ax + 32},64 ${midX - 24},54 ${midX - 8},74 ${midX + 8},54 ${midX + 24},72 ${bx - 42},64`}
-            fill="none"
-            stroke="#7C5CE0"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <ChemSvgLabel x={midX} y={34} size={14} weight={700} fill="#472F9C">
-            Hút tĩnh điện ion
-          </ChemSvgLabel>
-
-          <circle cx={bx} cy="64" r="34" fill="#ECFDF5" stroke="#2B9348" strokeWidth="2" />
-          <AtomBall x={bx} y={64} r={20} element="Cl" label="[B]⁻" fontSize={14} />
-          {[
-            [bx, 37, 5, 0],
-            [bx, 91, 5, 0],
-            [bx - 27, 64, 0, 5],
-            [bx + 27, 64, 0, 5],
-          ].map(([px, py, dx, dy], i) => (
-            <g key={`lpB_${i}`}>
-              <circle cx={px - dx} cy={py - dy} r="2.8" fill="#155C2A" />
-              <circle cx={px + dx} cy={py + dy} r="2.8" fill="#155C2A" />
-            </g>
-          ))}
-
-          <ChemSvgLabel x={midX} y={h - 14} size={isNarrow ? 14 : 13} weight={700} fill={CHEM_INK.la}>
-            {isNarrow
-              ? 'Δχ ≥ 1,7: Chuyển hẳn e → [A]⁺ và [B]⁻'
-              : 'Δχ ≥ 1,7: Electron chuyển hẳn sang B → [A]⁺ và [B]⁻'}
-          </ChemSvgLabel>
-        </g>
-      ) : (
-        <g>
-          {isNonPolar ? (
-            <rect x={ax - 36} y="32" width={bx - ax + 72} height="60" rx="30" fill="#F1F5F9" stroke="#64748B" strokeWidth="2" />
-          ) : (
-            <ellipse
-              cx={midX + polarRatio * 18}
-              cy="62"
-              rx={(bx - ax) / 2 + 40}
-              ry="34"
-              fill={`url(#${gradId})`}
-              stroke={CHEM_INK.xanh}
-              strokeWidth="2"
-            />
-          )}
-
-          <BondStick x1={ax + 18} y1={62} x2={bx - 18} y2={62} width={5} />
-          <AtomBall x={ax} y={62} r={18} element="H" label="A" fontSize={14} />
-          {!isNonPolar && (
-            <ChemSvgLabel x={ax} y={108} size={14} weight={800} fill={CHEM_INK.xanh}>
-              δ⁺
-            </ChemSvgLabel>
-          )}
-
-          <AtomBall x={bx} y={62} r={18} element="Cl" label="B" fontSize={14} />
-          {!isNonPolar && (
-            <ChemSvgLabel x={bx} y={108} size={14} weight={800} fill={CHEM_INK.cam}>
-              δ⁻
-            </ChemSvgLabel>
-          )}
-
-          <ElectronDot x={pairX} y={55} r={4.2} fill={isNonPolar ? CHEM_INK.navy : CHEM_INK.cam} />
-          <ElectronDot x={pairX} y={69} r={4.2} fill={isNonPolar ? CHEM_INK.navy : CHEM_INK.cam} />
-
-          {!isNonPolar && (
-            <g>
-              <line
-                x1={ax + 26}
-                y1="20"
-                x2={Math.round(ax + 54 + polarRatio * (bx - ax - 90))}
-                y2="20"
-                stroke={CHEM_INK.cam}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              <polygon
-                points={`${Math.round(ax + 61 + polarRatio * (bx - ax - 90))},20 ${Math.round(ax + 51 + polarRatio * (bx - ax - 90))},15.5 ${Math.round(ax + 51 + polarRatio * (bx - ax - 90))},24.5`}
-                fill={CHEM_INK.cam}
-              />
-            </g>
-          )}
-
-          <ChemSvgLabel x={midX} y={h - 12} size={isNarrow ? 14 : 13} weight={700} fill={isNonPolar ? CHEM_INK.navy : CHEM_INK.cam}>
-            {isNonPolar
-              ? (isNarrow ? '0 ≤ Δχ < 0,4: Cặp e ở chính giữa' : '0 ≤ Δχ < 0,4: Mây e cân đối · CHT KHÔNG phân cực')
-              : (isNarrow ? '0,4 ≤ Δχ < 1,7: Cặp e lệch về B' : '0,4 ≤ Δχ < 1,7: Cặp e lệch về B (CHT phân cực)')}
-          </ChemSvgLabel>
-        </g>
-      )}
-    </svg>
+    <div className="bg-white rounded-xl border border-[#CBD5E1] p-2 flex justify-center">
+      <HinhPhanCucSvg
+        mode={mode}
+        testId="delta-chi-live-stage"
+        className="w-full max-w-[480px] h-auto block select-none"
+      />
+    </div>
   );
 }
 
@@ -931,147 +816,21 @@ export default function BondCrystalPracticePanel({
               </div>
             </div>
 
-            <svg
-              viewBox="0 0 400 246"
-              className="w-full max-h-[250px] rounded-xl bg-slate-50 border border-slate-200 select-none"
-              role="img"
-              aria-label="Mô hình tinh thể NaCl 2 trạng thái với Cl- lớn hơn Na+ và chiều sâu trước sau"
-              fontFamily="Inter, system-ui, sans-serif"
-            >
-              {naclState === 'solid' ? (
-                <g>
-                  {/* Khung lập phương gợi phối cảnh nhẹ */}
-                  <rect
-                    x="100"
-                    y="36"
-                    width="200"
-                    height="168"
-                    rx="6"
-                    fill="none"
-                    stroke="#CBD5E1"
-                    strokeWidth="1.2"
-                    strokeDasharray="4 4"
-                  />
-
-                  {/* Lớp SAU: Ion Cl⁻ #6 nằm phía sau Na⁺ (vẽ trước, nét đứt, hơi mờ) */}
-                  {NACL_NEIGHBORS.filter((cl) => cl.depth === 'back').map((cl) => {
-                    const seg = trimCoordLine(200, 120, cl.x, cl.y, 15, cl.r);
-                    return (
-                      <g key={`back_${cl.id}`}>
-                        <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} stroke="#94A3B8" strokeWidth="2.2" strokeDasharray="4 4" />
-                        <g opacity={cl.opacity}>
-                          <AtomBall x={cl.x} y={cl.y} r={cl.r} element="Cl" label="Cl⁻" fontSize={13} />
-                        </g>
-                        <ChemSvgLabel x={cl.x + 28} y={cl.y - 12} anchor="start" size={13} weight={700} fill={CHEM_INK.phu}>
-                          Sau (6)
-                        </ChemSvgLabel>
-                      </g>
-                    );
-                  })}
-
-                  {/* Lớp GIỮA: 4 đường phối trí + 4 ion Cl⁻ (Trái, Phải, Trên, Dưới) */}
-                  {NACL_NEIGHBORS.filter((cl) => cl.depth === 'mid').map((cl) => {
-                    const seg = trimCoordLine(200, 120, cl.x, cl.y, 15, cl.r);
-                    return (
-                      <line
-                        key={`midline_${cl.id}`}
-                        x1={seg.x1}
-                        y1={seg.y1}
-                        x2={seg.x2}
-                        y2={seg.y2}
-                        stroke={CHEM_INK.cam}
-                        strokeWidth="2.4"
-                      />
-                    );
-                  })}
-                  {NACL_NEIGHBORS.filter((cl) => cl.depth === 'mid').map((cl) => (
-                    <g key={`mid_${cl.id}`}>
-                      <AtomBall x={cl.x} y={cl.y} r={cl.r} element="Cl" label="Cl⁻" fontSize={13.5} />
-                      <circle cx={cl.x + cl.r - 2} cy={cl.y - cl.r + 2} r="8" fill={CHEM_INK.navy} />
-                      <text x={cl.x + cl.r - 2} y={cl.y - cl.r + 5.5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#FFFFFF">
-                        {cl.label}
-                      </text>
-                    </g>
-                  ))}
-
-                  {/* Ion Na⁺ nhỏ hơn ở tâm (102 pm vs Cl⁻ 181 pm) */}
-                  <AtomBall x={200} y={120} r={14} element="Na" label="Na⁺" fontSize={13} />
-
-                  {/* Lớp TRƯỚC: Ion Cl⁻ #5 ở phía trước Na⁺ (vẽ sau cùng, lớn hơn + viền nổi) */}
-                  {NACL_NEIGHBORS.filter((cl) => cl.depth === 'front').map((cl) => {
-                    const seg = trimCoordLine(200, 120, cl.x, cl.y, 15, cl.r);
-                    return (
-                      <g key={`front_${cl.id}`}>
-                        <line x1={seg.x1} y1={seg.y1} x2={seg.x2} y2={seg.y2} stroke={CHEM_INK.cam} strokeWidth="3.2" />
-                        <circle cx={cl.x} cy={cl.y} r={cl.r + 2.5} fill="#FFFFFF" fillOpacity="0.9" />
-                        <AtomBall x={cl.x} y={cl.y} r={cl.r} element="Cl" label="Cl⁻" fontSize={14} />
-                        <circle cx={cl.x + cl.r - 2} cy={cl.y - cl.r + 2} r="8.5" fill={CHEM_INK.cam} />
-                        <text x={cl.x + cl.r - 2} y={cl.y - cl.r + 6} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#FFFFFF">
-                          {cl.label}
-                        </text>
-                        <ChemSvgLabel x={cl.x - 30} y={cl.y + 34} anchor="end" size={13} weight={700} fill={CHEM_INK.navy}>
-                          Trước (5)
-                        </ChemSvgLabel>
-                      </g>
-                    );
-                  })}
-                </g>
-              ) : (
-                <g>
-                  {/* Hai điện cực Trái (-) và Phải (+) */}
-                  <rect x="20" y="34" width="24" height="162" rx="6" fill="#1B263B" />
-                  <text x="32" y="120" textAnchor="middle" fontSize="14" fontWeight="700" fill="#FFFFFF">
-                    −
-                  </text>
-                  <rect x="356" y="34" width="24" height="162" rx="6" fill="#E84A27" />
-                  <text x="368" y="120" textAnchor="middle" fontSize="14" fontWeight="700" fill="#FFFFFF">
-                    +
-                  </text>
-
-                  {/* Ion Na⁺ chạy về cực âm (-) */}
-                  {[
-                    { x: 132, y: 72 },
-                    { x: 196, y: 156 },
-                  ].map((pos, i) => (
-                    <g key={`mna_${i}`}>
-                      <circle cx={pos.x} cy={pos.y} r="15" fill="#EDE9FE" stroke="#6D28D9" strokeWidth="2" />
-                      <text x={pos.x} y={pos.y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#4C1D95">
-                        Na⁺
-                      </text>
-                      <line x1={pos.x - 19} y1={pos.y} x2={pos.x - 42} y2={pos.y} stroke="#6D28D9" strokeWidth="2" />
-                      <polygon
-                        points={`${pos.x - 47},${pos.y} ${pos.x - 39},${pos.y - 4} ${pos.x - 39},${pos.y + 4}`}
-                        fill="#6D28D9"
-                      />
-                    </g>
-                  ))}
-
-                  {/* Ion Cl⁻ chạy về cực dương (+) */}
-                  {[
-                    { x: 256, y: 74 },
-                    { x: 268, y: 162 },
-                  ].map((pos, i) => (
-                    <g key={`mcl_${i}`}>
-                      <circle cx={pos.x} cy={pos.y} r="17" fill="#DCFCE7" stroke="#15803D" strokeWidth="2" />
-                      <text x={pos.x} y={pos.y + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#14532D">
-                        Cl⁻
-                      </text>
-                      <line x1={pos.x + 21} y1={pos.y} x2={pos.x + 44} y2={pos.y} stroke="#15803D" strokeWidth="2" />
-                      <polygon
-                        points={`${pos.x + 49},${pos.y} ${pos.x + 41},${pos.y - 4} ${pos.x + 41},${pos.y + 4}`}
-                        fill="#15803D"
-                      />
-                    </g>
-                  ))}
-
-                  {/* Bóng đèn sáng */}
-                  <circle cx="200" cy="36" r="14" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2" />
-                  <text x="200" y="40" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#854D0E">
-                    SÁNG
-                  </text>
-                </g>
-              )}
-            </svg>
+            {naclState === 'solid' ? (
+              <InlineChem3DCanvas
+                modelId="mol_nacl_lattice"
+                testId="nacl-lattice-svg"
+                heightClass="h-[320px] sm:h-[360px]"
+                caption="Mạng tinh thể NaCl 3D: mỗi ion Na⁺ (102 pm) được bao quanh bởi 6 ion Cl⁻ (181 pm) — ion cố định, không dẫn điện."
+              />
+            ) : (
+              <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+                <HinhDanDienSvg
+                  testId="nacl-lattice-svg"
+                  className="w-full max-w-[480px] h-auto block select-none"
+                />
+              </div>
+            )}
           </div>
 
           {/* Thẻ kết luận HTML co giãn an toàn bên dưới SVG */}

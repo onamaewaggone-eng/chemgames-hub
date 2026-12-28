@@ -25,6 +25,7 @@ import SandboxModeBar from '../shared/SandboxModeBar';
 import { useReportWorksheetItems, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { analyzeVsepr } from '../../utils/chemEngine';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
+import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
 import HybridLessonPanel from './HybridLessonPanel';
 import OrbitalOverlapBasicPanel from './OrbitalOverlapBasicPanel';
 import SigmaPiCounterPanel from './SigmaPiCounterPanel';
@@ -217,18 +218,13 @@ function TeacherVseprQuickBuilder({ soundEnabled, onOpen3DModel }) {
         </div>
 
         <div className="lg:col-span-5 space-y-2">
-          <ZoomableSvgFrame
-            baseWidth={340}
-            baseHeight={230}
-            svgClassName="w-full max-w-[270px] h-auto"
-            containerClassName="bg-white border border-amber-200 rounded-2xl p-3 w-full"
-            title={`Mô hình VSEPR: ${entry.molGeom} (${entry.angle})`}
-            subtitle={`Lai hóa ${entry.hyb} • Ví dụ: ${entry.examples}`}
-            resetKey={`builder_${bp}_${effLp}`}
+          <InlineChem3DCanvas
+            modelId={HYBRID_KEY_TO_3D_ID[entry.vseprKey] || 'hyb_sp3_ch4'}
             testId="vsepr-builder-svg"
-          >
-            <VseprMoleculeSvgContent vseprKey={entry.vseprKey} angle={entry.angle} revealed={true} />
-          </ZoomableSvgFrame>
+            heightClass="h-[320px] sm:h-[360px]"
+            caption={`Mô hình 3D VSEPR: ${entry.molGeom} (${entry.angle}) · ${entry.examples}`}
+            onOpen3D={onOpen3DModel ? () => onOpen3DModel(entry.vseprKey) : undefined}
+          />
           {onOpen3DModel && (
             <Button
               variant="navy"

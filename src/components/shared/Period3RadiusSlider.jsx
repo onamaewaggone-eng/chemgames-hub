@@ -94,7 +94,7 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
   const r3 = Math.round((r3Min + radiusNorm * (r3Max - r3Min)) * 10) / 10;
 
   const cx = isNarrow ? 170 : 136;
-  const cy = isNarrow ? 98 : 102;
+  const cy = isNarrow ? 90 : 94;
 
   const kDots = getDotsOnCircle(cx, cy, r1, 2, -90);
   const lDots = getDotsOnCircle(cx, cy, r2, 8, -90);
@@ -258,7 +258,7 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
             <div className="lg:col-span-7 bg-white rounded-2xl p-3 border border-slate-200">
               <svg
-                viewBox={isNarrow ? '0 0 340 412' : '0 0 510 248'}
+                viewBox={isNarrow ? '0 0 340 424' : '0 0 510 258'}
                 className="w-full h-auto"
                 role="img"
                 aria-label={`Mô hình 3 lớp electron của ${current.symbol} (Z=${current.z}) với bán kính ${current.radiusPm} pm`}
@@ -343,8 +343,8 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
                   +{current.z}
                 </text>
 
-                {/* Chú thích tách thoáng khỏi vòng ngoài r3Max (cách ít nhất 22px) */}
-                <ChemSvgLabel x={cx} y={isNarrow ? 204 : 216} size={14} weight={700}>
+                {/* Chú thích tách thoáng khỏi vòng ngoài r3Max (cách ít nhất 32px) */}
+                <ChemSvgLabel x={cx} y={isNarrow ? 210 : 224} size={14} weight={700}>
                   3 lớp e ({current.config}) · {current.outerElectrons}e lớp M
                 </ChemSvgLabel>
 

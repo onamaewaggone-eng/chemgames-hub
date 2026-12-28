@@ -4,6 +4,7 @@ import { BOND_POLARITY_PRESETS, classifyDeltaChi } from '../../data/interactiveS
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { AtomBall, BondStick, ChemSvgLabel, ElectronDot, useSvgUid } from './ChemSvgPrimitives';
+import { HinhPhanCucSvg } from './Grade10TheoryDiagrams';
 import { ATOM_PALETTE, CHEM_INK } from '../../config/chemVisualPalette';
 
 function formatDelta(val) {
@@ -233,128 +234,13 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({
                 </span>
               </div>
 
-              <svg
-                viewBox={isNarrow ? '0 0 340 202' : '0 0 520 202'}
-                className="w-full h-auto"
-                role="img"
-                aria-label={`Mô phỏng đám mây electron với Δχ = ${formatDelta(result.value)}: ${result.label}`}
-                data-testid="bp-cloud-svg"
-                fontFamily="Inter, system-ui, sans-serif"
-              >
-                <defs>
-                  <linearGradient id={cloudGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#3B78E7" stopOpacity={Math.max(0.18, 0.38 - covRatio * 0.16)} />
-                    <stop offset="55%" stopColor="#94A3B8" stopOpacity="0.14" />
-                    <stop offset="100%" stopColor="#E8743B" stopOpacity={Math.min(0.62, 0.22 + covRatio * 0.38)} />
-                  </linearGradient>
-                </defs>
-
-                {!isIonic ? (
-                  <g>
-                    {/* Đám mây electron dùng chung dịch dần về B */}
-                    <ellipse
-                      cx={bulgeCx}
-                      cy="106"
-                      rx={bulgeRx}
-                      ry={Math.round(42 + covRatio * 5)}
-                      fill={`url(#${cloudGradId})`}
-                      stroke={result.isException ? '#B45309' : CHEM_INK.xanh}
-                      strokeWidth="1.6"
-                      strokeDasharray="5 4"
-                    />
-
-                    {/* Thanh liên kết giữa hai quả cầu */}
-                    <BondStick x1={ax + atomR - 2} y1={106} x2={bx - atomR + 2} y2={106} width={6} />
-
-                    {/* Cặp electron dùng chung (••) nằm giữa hai nguyên tử và lệch về phía B, không chạm viền B */}
-                    <ElectronDot x={pairX} y={96} r={4.8} fill={CHEM_INK.cam} />
-                    <ElectronDot x={pairX} y={116} r={4.8} fill={CHEM_INK.cam} />
-
-                    {/* Nguyên tử A (trái) và B (phải) dùng bảng màu nguyên tử chung */}
-                    <AtomBall x={ax} y={106} r={atomR} element={atomAEl} label={atomA} fontSize={15} />
-                    <AtomBall x={bx} y={106} r={atomR} element={atomBEl} label={atomB} fontSize={15} />
-
-                    {/* Nhãn điện tích từng phần δ⁺ / δ⁻ đặt thoáng hẳn phía trên đám mây, không chạm tiêu đề hay viền */}
-                    {result.value >= 0.4 ? (
-                      <>
-                        <ChemSvgLabel x={ax} y={32} size={15} weight={800} fill={CHEM_INK.xanh}>
-                          δ+
-                        </ChemSvgLabel>
-                        <ChemSvgLabel x={bx} y={32} size={15} weight={800} fill={CHEM_INK.cam}>
-                          δ−
-                        </ChemSvgLabel>
-                        <ChemSvgLabel x={midX} y={182} size={14} weight={700}>
-                          {isNarrow
-                            ? (result.isException ? `Lệch mạnh về ${atomB} (vẫn góp chung)` : `Cặp e lệch về phía ${atomB}`)
-                            : (result.isException
-                                ? 'Cặp e chung lệch mạnh về F (vẫn dùng chung giữa 2 phi kim)'
-                                : `Cặp e chung lệch về phía ${atomB} (độ âm điện lớn hơn)`)}
-                        </ChemSvgLabel>
-                      </>
-                    ) : (
-                      <ChemSvgLabel x={midX} y={182} size={14} weight={700} fill={CHEM_INK.la}>
-                        {isNarrow
-                          ? `Cặp e đối xứng giữa ${atomA} và ${atomB}`
-                          : `Cặp e dùng chung phân bố đối xứng giữa ${atomA} và ${atomB}`}
-                      </ChemSvgLabel>
-                    )}
-                  </g>
-                ) : (
-                  (() => {
-                    const catX = isNarrow ? 68 : 154;
-                    const anX = isNarrow ? 262 : 364;
-                    const bridgeL = catX + 34;
-                    const bridgeR = anX - 48;
-                    const bridgeMid = (bridgeL + bridgeR) / 2;
-                    return (
-                      <g>
-                        {/* Tia hút tĩnh điện tím-cam, không dùng đỏ LK Hydrogen */}
-                        <polyline
-                          points={`${bridgeL},96 ${bridgeL + (bridgeR - bridgeL) * 0.25},88 ${bridgeMid},100 ${bridgeL + (bridgeR - bridgeL) * 0.75},88 ${bridgeR},96`}
-                          fill="none"
-                          stroke="#7C5CE0"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <polyline
-                          points={`${bridgeL},110 ${bridgeL + (bridgeR - bridgeL) * 0.25},118 ${bridgeMid},106 ${bridgeL + (bridgeR - bridgeL) * 0.75},118 ${bridgeR},110`}
-                          fill="none"
-                          stroke={CHEM_INK.cam}
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-
-                        {/* Cation [A]⁺ bên trái (nhỏ hơn anion) */}
-                        <AtomBall x={catX} y={102} r={26} element={atomAEl} label={`[${atomA}]⁺`} fontSize={14} />
-
-                        {/* Anion [B]⁻ bên phải (r=40 đủ 8 chấm electron chuẩn Octet) */}
-                        <circle cx={anX} cy="102" r="42" fill="#ECFDF5" stroke="#2B9348" strokeWidth="2.4" />
-                        <AtomBall x={anX} y={102} r={23} element={atomBEl} label={`[${atomB}]⁻`} fontSize={14} />
-                        {/* 4 cặp electron chuẩn Octet quanh anion */}
-                        <circle data-octet-dot="true" cx={anX - 6} cy="67" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX + 6} cy="67" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX - 6} cy="137" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX + 6} cy="137" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX - 34} cy="96" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX - 34} cy="108" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX + 34} cy="96" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-                        <circle data-octet-dot="true" cx={anX + 34} cy="108" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
-
-                        <ChemSvgLabel x={midX} y={36} size={14} weight={700} fill="#472F9C">
-                          lực hút tĩnh điện ion
-                        </ChemSvgLabel>
-                        <ChemSvgLabel x={midX} y={182} size={14} weight={700} fill="#472F9C">
-                          {isNarrow
-                            ? `${atomA} nhường hẳn e cho ${atomB} → hai ion hút nhau`
-                            : `Electron chuyển hẳn từ ${atomA} sang ${atomB} → hai ion trái dấu hút nhau`}
-                        </ChemSvgLabel>
-                      </g>
-                    );
-                  })()
-                )}
-              </svg>
+              <div className="bg-white rounded-xl border border-[#CBD5E1] p-2 flex justify-center">
+                <HinhPhanCucSvg
+                  mode={isIonic ? 2 : result.value >= 0.4 ? 1 : 0}
+                  testId="bp-cloud-svg"
+                  className="w-full max-w-[480px] h-auto block select-none"
+                />
+              </div>
             </div>
 
             {/* 2 thanh chỉ số ngược chiều + giải thích */}

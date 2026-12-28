@@ -24,6 +24,7 @@ import {
 } from '../../data/hk2Ch5Ch6InteractiveData';
 import { DrH } from './EnthalpySevenStepTheory';
 import ChemText from '../shared/ChemText';
+import { HinhXucTacSvg } from '../shared/Grade10TheoryDiagrams';
 import { playSound } from '../../utils/helpers';
 
 const CANVAS_W = 460;
@@ -156,115 +157,29 @@ const FACTOR_EXPLANATIONS = {
  * - Hai đường có và không có xúc tác cùng mức Chất đầu, cùng mức Sản phẩm, cùng ΔrH; chỉ đỉnh khác nhau.
  */
 function ActivationBarrierSvg({ hasCatalyst, metrics }) {
-  const peakYNoCat = 46;
-  const peakYCat = 100;
-  const reactantY = 148;
-  const productY = 196;
-
   return (
-    <svg
-      viewBox="0 0 360 256"
-      className="w-full h-auto bg-white rounded-2xl border border-slate-200"
-      role="img"
-      aria-label="Giản đồ hàng rào năng lượng hoạt hóa đồng bộ với chất xúc tác"
-      data-testid="kinetics-ea-svg"
-    >
-      <rect x="4" y="4" width="352" height="248" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-      <text x="180" y="25" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
-        Hàng rào Năng lượng Hoạt hóa (E<tspan dy="2.5" fontSize="10">a</tspan><tspan dy="-2.5">)</tspan>
-      </text>
-
-      {/* Trục */}
-      <line x1="34" y1="228" x2="34" y2="34" stroke="#475569" strokeWidth="1.6" />
-      <polygon points="34,27 29,36 39,36" fill="#475569" />
-      <text x="27" y="42" textAnchor="end" fontSize="13" fontWeight="800" fill="#475569">
-        E
-      </text>
-      <line x1="34" y1="228" x2="346" y2="228" stroke="#475569" strokeWidth="1.6" />
-      <text x="344" y="245" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
-        Tiến trình PƯ
-      </text>
-
-      {/* Đường mức Chất đầu & Sản phẩm (cùng chung cho cả 2 đường cong) */}
-      <line x1="42" y1={reactantY} x2="254" y2={reactantY} stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="3 3" />
-      <line x1="42" y1={reactantY} x2="96" y2={reactantY} stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
-      <text x="69" y={reactantY + 18} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
-        Chất đầu
-      </text>
-
-      <line x1="246" y1={productY} x2="338" y2={productY} stroke="#1B263B" strokeWidth="3.8" strokeLinecap="round" />
-      <text x="292" y={productY + 18} textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
-        Sản phẩm
-      </text>
-
-      {/* Đường cong KHÔNG xúc tác (luôn vẽ; mờ đi khi bật Có XT để so sánh trực tiếp) */}
-      <path
-        data-testid="kinetics-ea-curve-nocat"
-        d={`M 96 ${reactantY} C 128 ${reactantY}, 140 ${peakYNoCat}, 170 ${peakYNoCat} C 200 ${peakYNoCat}, 216 ${productY}, 246 ${productY}`}
-        fill="none"
-        stroke="#C93C1B"
-        strokeWidth={hasCatalyst ? 2.2 : 3.4}
-        opacity={hasCatalyst ? 0.4 : 1}
+    <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span className="text-[13.5px] font-bold text-[#1B263B]">
+          Hàng rào Năng lượng Hoạt hóa (E<sub>a</sub>)
+        </span>
+        <span
+          data-testid={hasCatalyst ? 'kinetics-ea-cat-callout' : 'kinetics-ea-nocat-callout'}
+          className={`px-2.5 py-0.5 rounded-lg text-[13px] font-bold border ${
+            hasCatalyst
+              ? 'bg-[#ECFDF5] text-[#047857] border-emerald-200'
+              : 'bg-[#FFF7ED] text-[#C93C1B] border-orange-200'
+          }`}
+        >
+          {hasCatalyst ? `Có XT: Eₐ′ = ${metrics.eaBarrier} kJ/mol (Thấp hơn)` : `Eₐ = ${metrics.eaBarrier} kJ/mol`}
+        </span>
+      </div>
+      <HinhXucTacSvg
+        hasCatalyst={hasCatalyst}
+        testId="kinetics-ea-svg"
+        className="w-full max-w-[480px] mx-auto h-auto block select-none"
       />
-
-      {/* Đường cong CÓ xúc tác — cùng điểm đầu (96, reactantY) và điểm cuối (246, productY), chỉ đỉnh thấp hơn */}
-      {hasCatalyst && (
-        <path
-          data-testid="kinetics-ea-curve-cat"
-          d={`M 96 ${reactantY} C 128 ${reactantY}, 140 ${peakYCat}, 170 ${peakYCat} C 200 ${peakYCat}, 216 ${productY}, 246 ${productY}`}
-          fill="none"
-          stroke="#047857"
-          strokeWidth="3.4"
-          strokeDasharray="6 4"
-        />
-      )}
-
-      {/* Mũi tên Ea đang hoạt động */}
-      <line
-        x1="170"
-        y1={reactantY}
-        x2="170"
-        y2={(hasCatalyst ? peakYCat : peakYNoCat) + 7}
-        stroke={hasCatalyst ? '#047857' : '#C93C1B'}
-        strokeWidth="2.4"
-      />
-      <polygon
-        points={
-          hasCatalyst
-            ? `170,${peakYCat} 165,${peakYCat + 8} 175,${peakYCat + 8}`
-            : `170,${peakYNoCat} 165,${peakYNoCat + 8} 175,${peakYNoCat + 8}`
-        }
-        fill={hasCatalyst ? '#047857' : '#C93C1B'}
-      />
-
-      {/* Hộp chú thích giá trị Ea đặt thoáng bên phải, không bao giờ bị đè */}
-      {hasCatalyst ? (
-        <g data-testid="kinetics-ea-cat-callout">
-          <rect x="190" y="64" width="158" height="40" rx="8" fill="#ECFDF5" stroke="#047857" />
-          <text x="269" y="81" textAnchor="middle" fontSize="13" fontWeight="800" fill="#047857">
-            Có XT: E<tspan dy="2" fontSize="9.5">a</tspan><tspan dy="-2"> = {metrics.eaBarrier} kJ/mol</tspan>
-          </text>
-          <text x="269" y="98" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#047857">
-            (Thấp hơn · Không đổi ΔrH)
-          </text>
-        </g>
-      ) : (
-        <g data-testid="kinetics-ea-nocat-callout">
-          <rect x="190" y="42" width="158" height="30" rx="8" fill="#FFF7ED" stroke="#C93C1B" />
-          <text x="269" y="62" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
-            E<tspan dy="2" fontSize="9.5">a</tspan><tspan dy="-2"> = {metrics.eaBarrier} kJ/mol</tspan>
-          </text>
-        </g>
-      )}
-
-      {/* ΔrH° KHÔNG ĐỔI */}
-      <line x1="238" y1={reactantY} x2="238" y2={productY - 6} stroke="#1D4ED8" strokeWidth="2.2" />
-      <polygon points={`238,${productY} 233,${productY - 8} 243,${productY - 8}`} fill="#1D4ED8" />
-      <rect x="246" y="156" width="106" height="28" rx="6" fill="#EFF6FF" stroke="#1D4ED8" />
-      <text x="299" y="174" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#1D4ED8">
-        Δ<tspan dy="2" fontSize="9.5">r</tspan><tspan dy="-2">H không đổi</tspan>
-      </text>
-    </svg>
+    </div>
   );
 }
 

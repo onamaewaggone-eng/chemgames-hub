@@ -190,7 +190,7 @@ export default function HydrogenBondPanel({
         zoomPan.reset100();
         return;
       }
-      const pad = list.length <= 10 ? 116 : 86;
+      const pad = list.length <= 10 ? 136 : 112;
       zoomPan.fitView(list, pad);
     },
     [zoomPan],
@@ -1547,9 +1547,9 @@ export default function HydrogenBondPanel({
               tool === 'pan' || zoomPan.spacePressed ? 'cursor-grab' : tool === 'marquee' ? 'cursor-crosshair' : ''
             }`}
           >
-            {/* Hàng chú thích & thống kê trên cùng: dùng chung flex justify-between để không bao giờ bị pill phải đè chữ bên trái */}
-            <div className="absolute top-2 left-2 right-2 flex flex-wrap items-start justify-between gap-2 pointer-events-none z-10">
-              <div className="hidden md:inline-flex items-center gap-1.5 text-[10.5px] font-bold text-slate-600 bg-white/92 px-2.5 py-1 rounded-full border border-slate-200">
+            {/* Hàng chú thích & thống kê đặt NGOÀI khung SVG phía trên để không bao giờ che nhãn nguyên tử */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-white/95 rounded-t-2xl">
+              <div className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
                 <span className="text-blue-700 font-extrabold whitespace-nowrap">δ⁺ H linh động</span>
                 <span className="text-slate-300">|</span>
                 <span className="text-rose-700 font-extrabold whitespace-nowrap">•• δ⁻ Cặp e riêng F, O, N</span>
@@ -1560,55 +1560,20 @@ export default function HydrogenBondPanel({
               <div className="flex flex-wrap justify-end gap-1.5 ml-auto">
                 <span
                   data-testid="hbond-capacity-badge"
-                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-50 text-cyan-900 border border-cyan-200 whitespace-nowrap"
+                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-[#1B263B] border border-slate-200 whitespace-nowrap"
                 >
                   H(δ⁺): {hbondSummary.polarH} · Cặp e F/O/N trống: {hbondSummary.freeFonPairs}/{hbondSummary.totalFonPairs}
                 </span>
                 <span
                   data-testid="hbond-count-badge"
-                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap"
+                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-[#D61F1F] border border-rose-200 whitespace-nowrap"
                 >
-                  LK Hydrogen (···): {bondStats.hbond}
+                  LK Hydrogen (---): {bondStats.hbond}
                 </span>
               </div>
             </div>
 
-            {showElectronCloud && (
-              <div
-                data-testid="hbond-ecloud-legend"
-                className="absolute bottom-2.5 left-2.5 pointer-events-none z-10 flex flex-wrap items-center gap-2 bg-white/94 border border-slate-200 rounded-xl px-2.5 py-1 text-[10.5px] font-bold text-slate-700 shadow-xs max-w-[66%]"
-              >
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 border border-red-600 inline-block" />
-                  Đỏ: giàu e (δ⁻)
-                </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-400/75 border border-slate-500 inline-block" />
-                  Xám: trung hòa
-                </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600/85 border border-blue-700 inline-block" />
-                  Xanh: thiếu e (δ⁺)
-                </span>
-                <span className="inline-flex items-center gap-1 text-red-700/85 whitespace-nowrap">
-                  <span className="w-3 h-3 rounded-full bg-red-300/45 border border-dashed border-red-400 inline-block" />
-                  To nhạt: Cl, S, P
-                </span>
-              </div>
-            )}
-
-            <div className="absolute bottom-2.5 right-2.5 z-10">
-              <SvgZoomControls
-                testId="hbond-zoom-controls"
-                zoomPercent={zoomPan.zoomPercent}
-                onZoomOut={zoomPan.zoomOut}
-                onReset100={zoomPan.reset100}
-                onZoomIn={zoomPan.zoomIn}
-                onFitView={() => fitCanvasView(effectiveNodes)}
-              />
-            </div>
-
-            <svg ref={svgElRef} viewBox={zoomPan.viewBox} className="w-full h-full" data-testid="hbond-canvas">
+            <svg ref={svgElRef} viewBox={zoomPan.viewBox} className="w-full h-[360px] sm:h-[420px] block" data-testid="hbond-canvas">
               <defs>
                 <marker id="hb-arr-dative" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill="#2563EB" />
@@ -2136,6 +2101,47 @@ export default function HydrogenBondPanel({
                 );
               })}
             </svg>
+
+            {/* Thanh chú thích mây e & nút thu phóng đặt NGOÀI vùng SVG phía dưới, không che nhãn chất mẫu */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-slate-200 bg-white/95 rounded-b-2xl">
+              {showElectronCloud ? (
+                <div
+                  data-testid="hbond-ecloud-legend"
+                  className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-700"
+                >
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 border border-red-600 inline-block" />
+                    Đỏ: giàu e (δ⁻)
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400/75 border border-slate-500 inline-block" />
+                    Xám: trung hòa
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600/85 border border-blue-700 inline-block" />
+                    Xanh: thiếu e (δ⁺)
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-red-700/85 whitespace-nowrap">
+                    <span className="w-3 h-3 rounded-full bg-red-300/45 border border-dashed border-red-400 inline-block" />
+                    To nhạt: Cl, S, P
+                  </span>
+                </div>
+              ) : (
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Kéo vùng trống để dịch bảng · Bấm Vừa khung để căn lại toàn bộ phân tử
+                </span>
+              )}
+              <div className="ml-auto shrink-0">
+                <SvgZoomControls
+                  testId="hbond-zoom-controls"
+                  zoomPercent={zoomPan.zoomPercent}
+                  onZoomOut={zoomPan.zoomOut}
+                  onReset100={zoomPan.reset100}
+                  onZoomIn={zoomPan.zoomIn}
+                  onFitView={() => fitCanvasView(effectiveNodes)}
+                />
+              </div>
+            </div>
           </div>
 
           {/* Hàng nút Kiểm tra, Hoàn tác, Xóa, Gợi ý & Chuyển bài */}

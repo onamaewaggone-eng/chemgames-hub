@@ -3,6 +3,15 @@ import { ArrowRight, AlertTriangle } from '../Icons';
 import { playSound } from '../../utils/helpers';
 import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
+import {
+  HinhToaThuSvg,
+  HinhKyHieuSvg,
+  HinhDauHSvg,
+  HinhMoc0Svg,
+  HinhTaoThanhSvg,
+  HinhLienKetSvg,
+  VD_TAO_THANH,
+} from '../shared/Grade10TheoryDiagrams';
 
 /* ==================== KÝ HIỆU HÓA HỌC CHUẨN HTML <sub> / <sup> (0% _ hoặc ^) ==================== */
 
@@ -970,8 +979,8 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
         {/* BƯỚC 1 */}
         {step === 1 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-7">
-              <Step1HeatExchangeSvg />
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+              <HinhToaThuSvg testId="ch5-step1-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
             <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
               <div className="rounded-xl p-3.5 bg-orange-50/80 border border-orange-200 space-y-1.5">
@@ -1000,8 +1009,8 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
         {/* BƯỚC 2 */}
         {step === 2 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-6">
-              <Step2SymbolAnatomySvg />
+            <div className="lg:col-span-6 bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+              <HinhKyHieuSvg testId="ch5-step2-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
             <div className="lg:col-span-6 space-y-3 text-xs sm:text-sm text-slate-700">
               {/* 4 badge trạng thái */}
@@ -1074,8 +1083,17 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
         {/* BƯỚC 3 */}
         {step === 3 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-7 space-y-2">
-              <Step3WalletMetaphorSvg />
+            <div className="lg:col-span-7 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="ch5-step3-svg">
+                <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex flex-col items-center">
+                  <div className="text-[13.5px] font-bold text-[#C93C1B] mb-1">Phản ứng tỏa nhiệt</div>
+                  <HinhDauHSvg isEndo={false} testId="ch5-step3-exo-svg" className="w-full max-w-[480px] h-auto block select-none" />
+                </div>
+                <div className="bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex flex-col items-center">
+                  <div className="text-[13.5px] font-bold text-[#1D4ED8] mb-1">Phản ứng thu nhiệt</div>
+                  <HinhDauHSvg isEndo={true} testId="ch5-step3-endo-svg" className="w-full max-w-[480px] h-auto block select-none" />
+                </div>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13.5px] leading-relaxed">
                 <div className="rounded-xl bg-orange-50/70 border border-orange-200 px-3 py-2 text-orange-950">
                   Phản ứng tỏa nhiệt truyền nhiệt ra môi trường làm nhiệt kế tăng lên; năng lượng của hệ giảm nên <b><DrH with298={false} /> &lt; 0</b>.
@@ -1141,8 +1159,8 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
         {/* BƯỚC 4 */}
         {step === 4 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-7">
-              <Step4GroundZeroSvg />
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+              <HinhMoc0Svg testId="ch5-step4-svg" className="w-full max-w-[480px] h-auto block select-none" />
             </div>
             <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
               <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-1.5">
@@ -1276,8 +1294,18 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              <div className="lg:col-span-7">
-                <Step5InvoiceSvg exId={step5Ex} ch4WaterState={step5Ch4Water} />
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+                <HinhTaoThanhSvg
+                  testId="ch5-step5-svg"
+                  example={
+                    step5Ex === 'so2'
+                      ? VD_TAO_THANH.so2
+                      : step5Ch4Water === 'l'
+                        ? VD_TAO_THANH.ch4_l
+                        : VD_TAO_THANH.ch4_g
+                  }
+                  className="w-full max-w-[480px] h-auto block select-none"
+                />
               </div>
               <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700">
                 <div className="rounded-xl bg-orange-50 border border-orange-200 p-3.5 space-y-1.5">
@@ -1371,8 +1399,12 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              <div className="lg:col-span-7">
-                <Step6LegoBondsSvg exId={step6Ex} />
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-[#CBD5E1] p-2.5 flex justify-center">
+                {step6Ex === 'hcl' ? (
+                  <HinhLienKetSvg testId="ch5-step6-svg" className="w-full max-w-[480px] h-auto block select-none" />
+                ) : (
+                  <Step6LegoBondsSvg exId={step6Ex} />
+                )}
               </div>
               <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700">
                 <div className="rounded-xl bg-slate-100 border border-slate-300 p-3.5 space-y-1.5">

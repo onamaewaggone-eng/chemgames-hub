@@ -83,13 +83,13 @@ describe('Phần 6 (hinh 0: sua not) — Kiểm thử tự động 6.1 → 6.5',
     );
     const svg = getByTestId('ch7-cl2-prep-svg');
     const paths = Array.from(svg.querySelectorAll('path')).map((p) => p.getAttribute('d') || '');
-    // Bản máy tính mặc định: ống vào bình 2 (x=234) và bình 3 (x=410) cắm sâu xuống y=174 (gần đáy y=184)
-    expect(paths.some((d) => d.includes('234 174'))).toBe(true);
-    expect(paths.some((d) => d.includes('410 174'))).toBe(true);
-    // Chữ Cl₂ khô đặt ngoài ống dẫn (x=652, ống ở x=584)
-    const cl2Text = Array.from(svg.querySelectorAll('text')).find((el) => el.textContent === 'Cl₂ khô');
-    expect(cl2Text).toBeTruthy();
-    expect(Number(cl2Text.getAttribute('x'))).toBeGreaterThanOrEqual(645);
+    // HinhDieuCheSvg chuẩn hinh-mau-2.js: ống vào bình 2 (x=130) và bình 3 (x=222) cắm sâu xuống y=146 (dưới mặt dd y=110), bình 4 xuống y=150
+    expect(paths.some((d) => d.includes('H130V146'))).toBe(true);
+    expect(paths.some((d) => d.includes('H222V146'))).toBe(true);
+    expect(paths.some((d) => d.includes('H324V150'))).toBe(true);
+    // Có đầy đủ chú giải bình NaCl bão hòa và Cl₂ khô
+    expect(svg.textContent).toContain('Cl₂ khô');
+    expect(svg.textContent).toContain('NaCl bão hòa');
 
     // Hai khung điện phân dd NaCl không dùng font-mono
     const electroSpans = Array.from(container.querySelectorAll('span')).filter((s) =>
