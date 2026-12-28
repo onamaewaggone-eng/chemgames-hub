@@ -31,6 +31,20 @@ const ROOM_GRADE_SLOTS = ['all', '8', '9', '10', '11', '12'];
 const ROOM_GAME_SLOTS = ['home', ...GAMES.map((g) => g.id)];
 const ROOM_CODE_SALT = 0x1A5C3927;
 
+// Bảng vị trí bit chương CỐ ĐỊNH cho mã phòng 6 ký tự (bit 0..7).
+// KHÔNG ĐƯỢC ĐỔI THỨ TỰ BẢNG NÀY — tách riêng khỏi thứ tự hiển thị CURRICULUM_TREE
+// để bảo toàn 100% mã phòng 6 ký tự đã phát cho học sinh khi thêm/sắp xếp lại chương.
+// Lớp 10 dùng thêm giá trị khối lớp 6 cho chương Mở đầu (k10_c0); giá trị 7 luôn không hợp lệ.
+export const ROOM_CHAPTER_BIT_SLOTS = Object.freeze({
+  8: Object.freeze(['k8_c1', 'k8_c2']),
+  9: Object.freeze(['k9_c6', 'k9_c7', 'k9_c8', 'k9_c9']),
+  10: Object.freeze(['k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1']),
+  11: Object.freeze(['k11_c1', 'k11_c2', 'k11_c3', 'k11_c4', 'k11_c5', 'k11_c6']),
+  12: Object.freeze(['k12_c1', 'k12_c2', 'k12_c3', 'k12_c4', 'k12_c5', 'k12_c6', 'k12_c7', 'k12_c8']),
+});
+const ROOM_GRADE10_WITH_C0_SLOT = 6;
+const ROOM_GRADE10_C0_ID = 'k10_c0';
+
 function safeStorageGet(storage, key) {
   try {
     if (!storage) return null;
@@ -190,7 +204,7 @@ export function encodeRoomCode({
 } = {}) {
   const gradeStr = grade === null || grade === undefined || grade === '' ? 'all' : String(grade);
   const gradeIdx = ROOM_GRADE_SLOTS.indexOf(gradeStr);
-  const safeGradeIdx = gradeIdx >= 0 ? gradeIdx : 0;
+  let safeGradeIdx = gradeIdx >= 0 ? gradeIdx : 0;
 
   const gameStr = !gameId ? 'home' : String(gameId);
   const gameIdx = ROOM_GAME_SLOTS.indexOf(gameStr);
@@ -198,10 +212,14 @@ export function encodeRoomCode({
 
   let chapterMask = 0;
   if (safeGradeIdx > 0) {
-    const chapters = CURRICULUM_TREE[Number(ROOM_GRADE_SLOTS[safeGradeIdx])]?.chapters || [];
+    const gradeNum = Number(ROOM_GRADE_SLOTS[safeGradeIdx]);
+    const bitSlots = ROOM_CHAPTER_BIT_SLOTS[gradeNum] || [];
     const wanted = new Set(Array.isArray(chapterIds) ? chapterIds : [chapterIds].filter(Boolean));
-    chapters.slice(0, 8).forEach((ch, idx) => {
-      if (wanted.has(ch.id)) {
+    if (gradeNum === 10 && wanted.has(ROOM_GRADE10_C0_ID)) {
+      safeGradeIdx = ROOM_GRADE10_WITH_C0_SLOT;
+    }
+    bitSlots.forEach((chId, idx) => {
+      if (wanted.has(chId)) {
         chapterMask |= 1 << idx;
       }
     });
@@ -260,21 +278,25 @@ export function decodeRoomCode(rawCode = '') {
   const chapterMask = (payload17 >>> 8) & 0xFF;
   const guest = Boolean((payload17 >>> 16) & 0x1);
 
-  if (gradeIdx >= ROOM_GRADE_SLOTS.length || gameIdx >= ROOM_GAME_SLOTS.length) {
+  const isGrade10WithC0 = gradeIdx === ROOM_GRADE10_WITH_C0_SLOT;
+  if ((!isGrade10WithC0 && gradeIdx >= ROOM_GRADE_SLOTS.length) || gameIdx >= ROOM_GAME_SLOTS.length) {
     return { valid: false, error: 'Mã lớp không khớp dữ liệu chương trình.' };
   }
 
-  const grade = ROOM_GRADE_SLOTS[gradeIdx];
+  const grade = isGrade10WithC0 ? '10' : ROOM_GRADE_SLOTS[gradeIdx];
   const gameId = ROOM_GAME_SLOTS[gameIdx];
   const chapterIds = [];
+  if (isGrade10WithC0) {
+    chapterIds.push(ROOM_GRADE10_C0_ID);
+  }
   if (grade !== 'all' && chapterMask > 0) {
-    const chapters = CURRICULUM_TREE[Number(grade)]?.chapters || [];
+    const bitSlots = ROOM_CHAPTER_BIT_SLOTS[Number(grade)] || [];
     for (let i = 0; i < 8; i += 1) {
       if ((chapterMask & (1 << i)) !== 0) {
-        if (!chapters[i]) {
+        if (!bitSlots[i]) {
           return { valid: false, error: 'Mã chương không tồn tại ở khối lớp này.' };
         }
-        chapterIds.push(chapters[i].id);
+        chapterIds.push(bitSlots[i]);
       }
     }
   } else if (grade === 'all' && chapterMask > 0) {
