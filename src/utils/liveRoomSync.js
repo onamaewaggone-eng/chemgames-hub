@@ -282,6 +282,26 @@ export function buildRevealSyncPacket({
   };
 }
 
+/**
+ * Đóng gói trạng thái đồng hồ hẹn giờ giáo viên gửi sang máy học sinh trong phòng.
+ * Chỉ gửi trạng thái và số giây còn lại (remainingSec), KHÔNG gửi giờ máy giáo viên để tránh lệch đồng hồ giữa 2 máy.
+ */
+export function buildTimerSyncPacket({
+  status = 'off',
+  remainingSec = 0,
+  seq = 1,
+} = {}) {
+  const allowed = ['off', 'running', 'paused', 'finished'];
+  const safeStatus = allowed.includes(status) ? status : 'off';
+  const safeSec = Math.max(0, Math.min(5459, Math.round(Number(remainingSec) || 0)));
+  return {
+    kind: 'timer',
+    status: safeStatus,
+    remainingSec: safeStatus === 'off' ? 0 : safeSec,
+    seq: Number(seq) || 1,
+  };
+}
+
 function resolveMakeAction(room, namespace) {
   const act = room?.makeAction?.(namespace);
   if (!act) return null;
@@ -311,6 +331,7 @@ function createOfflineController(roomCode, role, onStatusChange) {
     sendNavigation: () => false,
     sendChem3D: () => false,
     sendReveal: () => false,
+    sendTimer: () => false,
     getStatus: () => statusObj,
     close: () => {},
   };
@@ -328,6 +349,7 @@ export async function createLiveRoomSession({
   onNavigationSync,
   onChem3DSync,
   onRevealSync,
+  onTimerSync,
   onHelloPeer,
   joinRoomImpl = null,
   throttleMs = LASER_THROTTLE_MS,
@@ -377,6 +399,7 @@ export async function createLiveRoomSession({
   let closed = false;
   const peers = new Set();
   let navSeq = 0;
+  let timerSeq = 0;
 
   const getStatus = () => {
     const peerCount = peers.size;
@@ -443,6 +466,10 @@ export async function createLiveRoomSession({
     }
     if (packet.kind === 'reveal') {
       onRevealSync?.(packet, ctx);
+      return;
+    }
+    if (packet.kind === 'timer') {
+      onTimerSync?.(packet, ctx);
     }
   });
 
@@ -505,6 +532,15 @@ export async function createLiveRoomSession({
       const packet = buildRevealSyncPacket({
         ...revealState,
         sentAt: nowProvider(),
+      });
+      return safeSend(packet);
+    },
+    sendTimer: (timerState) => {
+      if (closed) return false;
+      timerSeq += 1;
+      const packet = buildTimerSyncPacket({
+        ...timerState,
+        seq: timerSeq,
       });
       return safeSend(packet);
     },

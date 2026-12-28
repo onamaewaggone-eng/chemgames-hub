@@ -311,7 +311,9 @@ describe('Giai đoạn 3 — Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
 
   it('5. App.jsx render nút Công cụ Hóa, Daily Quests, Topic Analytics ở Home & thanh Speedrun khi vào game (0 LaTeX)', () => {
     const prevScoring = FEATURES.scoring;
+    const prevSpeedrun = FEATURES.speedrun;
     FEATURES.scoring = true;
+    FEATURES.speedrun = true;
     try {
       const homeHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1' }, () =>
         renderToStaticMarkup(React.createElement(App)),
@@ -332,6 +334,7 @@ describe('Giai đoạn 3 — Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
       expect(LATEX_RE.test(gameHtml)).toBe(false);
     } finally {
       FEATURES.scoring = prevScoring;
+      FEATURES.speedrun = prevSpeedrun;
     }
   });
 });

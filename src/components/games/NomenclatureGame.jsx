@@ -821,7 +821,7 @@ export default function NomenclatureGame({
             <div>
               <h2 className="text-2xl sm:text-3xl font-black text-[#1B263B]">Danh pháp hóa học</h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Học quy tắc kèm CTCT minh họa riêng cho từng lớp 8–12, nghe phát âm chuẩn rồi chuyển sang luyện tập / thi (10 phút · SGK KNTT).
+                Học quy tắc kèm CTCT minh họa riêng cho từng lớp 8–12, nghe phát âm chuẩn rồi chuyển sang luyện tập / thi (SGK KNTT).
               </p>
             </div>
             {onBackHome && (

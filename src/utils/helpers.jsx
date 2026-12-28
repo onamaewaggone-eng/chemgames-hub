@@ -92,9 +92,10 @@ export function findClosestAtomPair(x, y, nodes, maxDistToSeg = 58, maxAtomGap =
   return best;
 }
 
-export function useGameTimer(initialSeconds = 300) {
+export function useGameTimer(initialSeconds = 300, options = {}) {
+  const autoStart = Boolean(options?.autoStart);
   const [sec, setSec] = useState(initialSeconds);
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(autoStart);
   const remainingMsRef = useRef(initialSeconds * 1000);
   const endTimeRef = useRef(Date.now() + initialSeconds * 1000);
 
@@ -119,29 +120,51 @@ export function useGameTimer(initialSeconds = 300) {
     sync();
     const id = setInterval(sync, 250);
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         sync();
       }
     };
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
 
     return () => {
       clearInterval(id);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (typeof document !== 'undefined' && document.removeEventListener) {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       remainingMsRef.current = Math.max(0, endTimeRef.current - Date.now());
     };
   }, [running]);
+
+  const startWith = useCallback((seconds) => {
+    const safeSec = Math.max(0, Math.round(Number(seconds) || 0));
+    const ms = safeSec * 1000;
+    remainingMsRef.current = ms;
+    endTimeRef.current = Date.now() + ms;
+    setSec(safeSec);
+    setRunning(safeSec > 0);
+  }, []);
+
+  const syncTo = useCallback((seconds, shouldRun = false) => {
+    const safeSec = Math.max(0, Math.round(Number(seconds) || 0));
+    const ms = safeSec * 1000;
+    remainingMsRef.current = ms;
+    endTimeRef.current = Date.now() + ms;
+    setSec(safeSec);
+    setRunning(Boolean(shouldRun) && safeSec > 0);
+  }, []);
 
   const reset = useCallback(() => {
     const ms = initialSeconds * 1000;
     remainingMsRef.current = ms;
     endTimeRef.current = Date.now() + ms;
     setSec(initialSeconds);
-    setRunning(true);
-  }, [initialSeconds]);
+    setRunning(autoStart);
+  }, [initialSeconds, autoStart]);
 
   const formatted = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-  return { sec, running, setRunning, reset, formatted };
+  return { sec, running, setRunning, reset, startWith, syncTo, formatted };
 }
 
 export function getChapterLabel(grade, chapterId) {

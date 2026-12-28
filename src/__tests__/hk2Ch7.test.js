@@ -7,6 +7,7 @@ import { render, fireEvent, cleanup } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { ALL_DATA } from '../data';
+import { FEATURES } from '../config/features';
 import {
   simulateHalogenTubeExperiment,
   evaluateHalogenQuickPrediction,
@@ -212,6 +213,9 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
 
   it('Barem 4 Chặng trong LabGame: Chặng 1–3 ẩn GameHUD & gọi onTheoryViewChange(true); Chặng 4 mở HUD & lọc động 51 câu không có nút (0)', () => {
     const lab10Items = ALL_DATA.filter((it) => it.gameId === 'lab' && it.grade === 10);
+    const prevLegacyTimers = FEATURES.legacyGameTimers;
+    FEATURES.legacyGameTimers = true;
+    try {
     const notifyTheory = vi.fn();
 
     const { getByTestId, container } = render(
@@ -277,5 +281,8 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
     expect(getByTestId('ch7-mode-true_false').textContent).toContain('(10)');
     expect(getByTestId('ch7-mode-short_answer').textContent).toContain('(14)');
     expect(getByTestId('ch7-diff-filter-bar').textContent).not.toContain('(0)');
+    } finally {
+      FEATURES.legacyGameTimers = prevLegacyTimers;
+    }
   });
 });

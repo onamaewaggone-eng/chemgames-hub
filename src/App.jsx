@@ -3,7 +3,7 @@ import {
   Home, Volume2, VolumeX, Trophy, Flame, Menu as MenuIcon, X, Sparkles,
   ArrowRight, Atom, Filter, GraduationCap, Copy, Check, LogOut, Clock, Send,
   Printer, ClipboardList, BookOpen, Table2, RotateCcw, PenTool, Zap, FlaskConical, Layers,
-  Hand, Box, Link2, Pin, CheckCircle2, KeyRound,
+  Hand, Box, Link2, Pin, CheckCircle2, KeyRound, Play, Pause,
 } from './components/Icons';
 import { Button, Chip, Card, Menu } from './components/shared/UiKit';
 import ModalShell from './components/shared/ModalShell';
@@ -23,7 +23,7 @@ import {
   getGameDisplayShort,
 } from './data';
 import { DATA_HALOGEN_PRACTICE } from './data/halogenPracticeData';
-import { playSound } from './utils/helpers';
+import { playSound, useGameTimer } from './utils/helpers';
 import {
   resolveAccessState,
   unlockWithTeacherCode,
@@ -114,6 +114,37 @@ function GameLoadingFallback({ title }) {
       <div className="text-xs text-slate-600">Vui lòng chờ trong giây lát</div>
     </div>
   );
+}
+
+const TEACHER_TIMER_PREF_KEY = 'chemgames_teacher_timer_pref_v1';
+
+function readSavedTeacherTimerPref() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return { min: 5, sec: 0 };
+    const raw = window.localStorage.getItem(TEACHER_TIMER_PREF_KEY);
+    if (!raw) return { min: 5, sec: 0 };
+    const parsed = JSON.parse(raw);
+    const min = Math.max(0, Math.min(90, Math.floor(Number(parsed?.min) || 0)));
+    const sec = Math.max(0, Math.min(59, Math.floor(Number(parsed?.sec) || 0)));
+    return { min, sec };
+  } catch {
+    return { min: 5, sec: 0 };
+  }
+}
+
+function writeSavedTeacherTimerPref(min, sec) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(
+      TEACHER_TIMER_PREF_KEY,
+      JSON.stringify({
+        min: Math.max(0, Math.min(90, Math.floor(Number(min) || 0))),
+        sec: Math.max(0, Math.min(59, Math.floor(Number(sec) || 0))),
+      }),
+    );
+  } catch {
+    /* ignore */
+  }
 }
 
 /* ---------- APP SHELL & HUB DASHBOARD ---------- */
@@ -510,6 +541,77 @@ function AppShell({
   }, []);
 
   const currentGameMeta = GAMES.find(g => g.id === activeGame);
+
+  // ==================== ĐỒNG HỒ HẸN GIỜ GIÁO VIÊN (THAY THẾ TỐC ĐỘ 60s/90s & ĐỒNG HỒ CHẠY SẴN) ====================
+  const savedTimerPref = useMemo(() => readSavedTeacherTimerPref(), []);
+  const [timerPanelOpen, setTimerPanelOpen] = useState(false);
+  const [timerMinInput, setTimerMinInput] = useState(String(savedTimerPref.min));
+  const [timerSecInput, setTimerSecInput] = useState(String(savedTimerPref.sec));
+  const [teacherTimerStatus, setTeacherTimerStatus] = useState('off'); // 'off' | 'running' | 'paused' | 'finished'
+  const teacherTimer = useGameTimer(0, { autoStart: false });
+
+  // Đồng hồ đồng bộ phía học sinh (chỉ hiển thị khi giáo viên bật qua kênh phòng sẵn có)
+  const [studentSyncedTimerStatus, setStudentSyncedTimerStatus] = useState('off');
+  const studentSyncedTimer = useGameTimer(0, { autoStart: false });
+
+  const latestTeacherTimerRef = useRef({ status: 'off', remainingSec: 0 });
+  latestTeacherTimerRef.current = {
+    status: teacherTimerStatus,
+    remainingSec: teacherTimer.sec,
+  };
+
+  const parsedTimerMin = Math.max(0, Math.min(90, Math.floor(Number(timerMinInput) || 0)));
+  const parsedTimerSec = Math.max(0, Math.min(59, Math.floor(Number(timerSecInput) || 0)));
+  const configuredTimerTotalSec = parsedTimerMin * 60 + parsedTimerSec;
+
+  useEffect(() => {
+    if (teacherTimerStatus === 'running' && teacherTimer.sec === 0 && !teacherTimer.running) {
+      setTeacherTimerStatus('finished');
+      liveSessionRef.current?.sendTimer?.({ status: 'finished', remainingSec: 0 });
+      playSound('snap', soundEnabled);
+    }
+  }, [teacherTimerStatus, teacherTimer.sec, teacherTimer.running, soundEnabled]);
+
+  useEffect(() => {
+    if (studentSyncedTimerStatus === 'running' && studentSyncedTimer.sec === 0 && !studentSyncedTimer.running) {
+      setStudentSyncedTimerStatus('finished');
+    }
+  }, [studentSyncedTimerStatus, studentSyncedTimer.sec, studentSyncedTimer.running]);
+
+  const handleStartTeacherTimer = useCallback(() => {
+    const mins = Math.max(0, Math.min(90, Math.floor(Number(timerMinInput) || 0)));
+    const secs = Math.max(0, Math.min(59, Math.floor(Number(timerSecInput) || 0)));
+    const total = mins * 60 + secs;
+    if (total <= 0) return;
+    setTimerMinInput(String(mins));
+    setTimerSecInput(String(secs));
+    writeSavedTeacherTimerPref(mins, secs);
+    teacherTimer.startWith(total);
+    setTeacherTimerStatus('running');
+    liveSessionRef.current?.sendTimer?.({ status: 'running', remainingSec: total });
+    playSound('click', soundEnabled);
+  }, [timerMinInput, timerSecInput, teacherTimer, soundEnabled]);
+
+  const handleTogglePauseTeacherTimer = useCallback(() => {
+    if (teacherTimerStatus === 'running') {
+      teacherTimer.setRunning(false);
+      setTeacherTimerStatus('paused');
+      liveSessionRef.current?.sendTimer?.({ status: 'paused', remainingSec: teacherTimer.sec });
+      playSound('click', soundEnabled);
+    } else if (teacherTimerStatus === 'paused') {
+      teacherTimer.setRunning(true);
+      setTeacherTimerStatus('running');
+      liveSessionRef.current?.sendTimer?.({ status: 'running', remainingSec: teacherTimer.sec });
+      playSound('click', soundEnabled);
+    }
+  }, [teacherTimerStatus, teacherTimer, soundEnabled]);
+
+  const handleStopTeacherTimer = useCallback(() => {
+    teacherTimer.syncTo(0, false);
+    setTeacherTimerStatus('off');
+    liveSessionRef.current?.sendTimer?.({ status: 'off', remainingSec: 0 });
+    playSound('click', soundEnabled);
+  }, [teacherTimer, soundEnabled]);
 
   const buildFinishedSpeedrunState = useCallback((curr) => {
     const resolvedGrade = lockedGradeNum !== null ? lockedGradeNum : gradeFilter;
@@ -970,6 +1072,24 @@ function AppShell({
         if (disposed || accessState.isTeacher || !pkt) return;
         setSyncedStepReveal({ ...pkt, _rx: Date.now() });
       },
+      onTimerSync: (pkt) => {
+        if (disposed || accessState.isTeacher || !pkt) return;
+        const st = pkt.status || 'off';
+        const rem = Math.max(0, Math.round(Number(pkt.remainingSec) || 0));
+        if (st === 'off') {
+          studentSyncedTimer.syncTo(0, false);
+          setStudentSyncedTimerStatus('off');
+        } else if (st === 'finished' || rem <= 0) {
+          studentSyncedTimer.syncTo(0, false);
+          setStudentSyncedTimerStatus('finished');
+        } else if (st === 'paused') {
+          studentSyncedTimer.syncTo(rem, false);
+          setStudentSyncedTimerStatus('paused');
+        } else {
+          studentSyncedTimer.syncTo(rem, true);
+          setStudentSyncedTimerStatus('running');
+        }
+      },
       onHelloPeer: () => {
         if (disposed || !accessState.isTeacher) return;
         if (followTeacherNavRef.current) {
@@ -981,6 +1101,12 @@ function AppShell({
             questionId: latestNavStateRef.current.questionId || 'home',
             author: 'teacher',
             meta: { active: false, allowStudentAnnotate: true },
+          });
+        }
+        if (latestTeacherTimerRef.current.status !== 'off') {
+          liveSessionRef.current?.sendTimer?.({
+            status: latestTeacherTimerRef.current.status,
+            remainingSec: latestTeacherTimerRef.current.remainingSec,
           });
         }
       },
@@ -1399,6 +1525,31 @@ function AppShell({
               </h1>
             </div>
 
+            {studentSyncedTimerStatus !== 'off' && (
+              <div
+                data-testid="header-active-timer"
+                role="status"
+                aria-live="polite"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold tabular-nums border shrink-0 ${
+                  studentSyncedTimerStatus === 'finished'
+                    ? 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]'
+                    : studentSyncedTimerStatus === 'paused'
+                      ? 'bg-[#FFFBEB] border-amber-300 text-[#92400E]'
+                      : 'bg-[#1B263B] border-[#1B263B] text-white'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                {studentSyncedTimerStatus === 'finished' ? (
+                  <span data-testid="header-timer-expired">Hết giờ</span>
+                ) : (
+                  <span>
+                    {studentSyncedTimer.formatted}
+                    {studentSyncedTimerStatus === 'paused' ? ' · Tạm dừng' : ''}
+                  </span>
+                )}
+              </div>
+            )}
+
             <Menu
               label="⋯"
               buttonTestId="student-overflow-menu-btn"
@@ -1592,8 +1743,69 @@ function AppShell({
             </Menu>
           </header>
         ) : (() => {
+          const activeTimerStatus = accessState.isTeacher ? teacherTimerStatus : studentSyncedTimerStatus;
+          const activeTimerObj = accessState.isTeacher ? teacherTimer : studentSyncedTimer;
+          const headerTimerPill = activeTimerStatus !== 'off' ? (
+            <div
+              data-testid="header-active-timer"
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold tabular-nums border shrink-0 ${
+                activeTimerStatus === 'finished'
+                  ? 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]'
+                  : activeTimerStatus === 'paused'
+                    ? 'bg-[#FFFBEB] border-amber-300 text-[#92400E]'
+                    : 'bg-[#1B263B] border-[#1B263B] text-white'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              {activeTimerStatus === 'finished' ? (
+                <span data-testid="header-timer-expired">Hết giờ</span>
+              ) : (
+                <span>
+                  {activeTimerObj.formatted}
+                  {activeTimerStatus === 'paused' ? ' · Tạm dừng' : ''}
+                </span>
+              )}
+              {accessState.isTeacher && (activeTimerStatus === 'running' || activeTimerStatus === 'paused') && (
+                <button
+                  type="button"
+                  data-testid="header-timer-quick-pause-btn"
+                  onClick={handleTogglePauseTeacherTimer}
+                  aria-label={activeTimerStatus === 'running' ? 'Tạm dừng hẹn giờ' : 'Tiếp tục hẹn giờ'}
+                  title={activeTimerStatus === 'running' ? 'Tạm dừng' : 'Tiếp tục'}
+                  className={`p-0.5 rounded-md cursor-pointer transition ${
+                    activeTimerStatus === 'paused'
+                      ? 'hover:bg-amber-200/70 text-[#92400E]'
+                      : 'hover:bg-white/20 text-white'
+                  }`}
+                >
+                  {activeTimerStatus === 'running' ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                </button>
+              )}
+              {accessState.isTeacher && (
+                <button
+                  type="button"
+                  data-testid="header-timer-quick-stop-btn"
+                  onClick={handleStopTeacherTimer}
+                  aria-label="Tắt hẹn giờ"
+                  title="Tắt hẹn giờ"
+                  className={`p-0.5 rounded-md cursor-pointer transition ${
+                    activeTimerStatus === 'finished'
+                      ? 'hover:bg-red-100 text-[#B91C1C]'
+                      : activeTimerStatus === 'paused'
+                        ? 'hover:bg-amber-200/70 text-[#92400E]'
+                        : 'hover:bg-white/20 text-white'
+                  }`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          ) : null;
+
           const teacherTitleRow = (
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1 lg:flex-initial">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -1602,7 +1814,7 @@ function AppShell({
               >
                 <MenuIcon className="w-5 h-5" />
               </button>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
                     {activeGame === 'home'
@@ -1621,11 +1833,13 @@ function AppShell({
                     : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng${lockedGradeNum !== null ? ' · Khóa lớp' : ''})`}
                 </div>
               </div>
+              {!isDesktopLg && headerTimerPill}
             </div>
           );
 
           const teacherActionsRow = (
             <div className="flex items-center flex-wrap gap-1.5 min-w-0 max-w-full">
+              {isDesktopLg && headerTimerPill}
             {/* Cảnh báo luôn hiện ngoài menu khi có học sinh Giơ tay / Cần hỗ trợ */}
             {accessState.isTeacher && raisedHandAlert?.active && (
               <div
@@ -1781,6 +1995,138 @@ function AppShell({
                       <Pin className="w-4 h-4 text-slate-600" />
                       <span>Chốt lỗi ({sessionMistakes.length})</span>
                     </button>
+
+                    {/* Hẹn giờ giáo viên (mặc định tắt, đồng bộ qua kênh phòng nếu có phòng) */}
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        data-testid="teacher-timer-menu-btn"
+                        onClick={() => {
+                          setTimerPanelOpen((o) => !o);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
+                          teacherTimerStatus !== 'off'
+                            ? 'bg-slate-100 border-[#1B263B] text-[#1B263B] font-bold'
+                            : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="w-4 h-4 text-slate-600" />
+                          <span>Hẹn giờ</span>
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-lg font-bold tabular-nums ${
+                          teacherTimerStatus === 'finished'
+                            ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                            : teacherTimerStatus === 'running'
+                              ? 'bg-[#1B263B] text-white'
+                              : teacherTimerStatus === 'paused'
+                                ? 'bg-[#FFFBEB] text-[#92400E]'
+                                : 'bg-slate-100 text-slate-600'
+                        }`}>
+                          {teacherTimerStatus === 'off'
+                            ? 'TẮT'
+                            : teacherTimerStatus === 'finished'
+                              ? 'Hết giờ'
+                              : teacherTimer.formatted}
+                        </span>
+                      </button>
+
+                      {timerPanelOpen && (
+                        <div
+                          data-testid="teacher-timer-panel"
+                          className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5"
+                        >
+                          <div className="grid grid-cols-2 gap-2">
+                            <label className="space-y-1">
+                              <span className="block text-[13px] font-bold text-[#475569]">Phút (0–90)</span>
+                              <input
+                                type="number"
+                                min={0}
+                                max={90}
+                                data-testid="teacher-timer-min-input"
+                                value={timerMinInput}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  if (raw === '') {
+                                    setTimerMinInput('');
+                                    return;
+                                  }
+                                  const n = Math.max(0, Math.min(90, Math.floor(Number(raw) || 0)));
+                                  setTimerMinInput(String(n));
+                                }}
+                                className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-[#1B263B] text-sm font-bold tabular-nums outline-none focus:border-[#1B263B]"
+                              />
+                            </label>
+                            <label className="space-y-1">
+                              <span className="block text-[13px] font-bold text-[#475569]">Giây (0–59)</span>
+                              <input
+                                type="number"
+                                min={0}
+                                max={59}
+                                data-testid="teacher-timer-sec-input"
+                                value={timerSecInput}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  if (raw === '') {
+                                    setTimerSecInput('');
+                                    return;
+                                  }
+                                  const n = Math.max(0, Math.min(59, Math.floor(Number(raw) || 0)));
+                                  setTimerSecInput(String(n));
+                                }}
+                                className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-[#1B263B] text-sm font-bold tabular-nums outline-none focus:border-[#1B263B]"
+                              />
+                            </label>
+                          </div>
+
+                          {configuredTimerTotalSec <= 0 && (
+                            <div className="text-[12px] font-semibold text-[#B91C1C]">
+                              Nhập thời gian lớn hơn 0 giây để bắt đầu.
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              data-testid="teacher-timer-start-btn"
+                              disabled={configuredTimerTotalSec <= 0}
+                              onClick={handleStartTeacherTimer}
+                              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] disabled:opacity-45 disabled:cursor-not-allowed text-white text-[13px] font-bold cursor-pointer transition"
+                            >
+                              Bắt đầu
+                            </button>
+                            {(teacherTimerStatus === 'running' || teacherTimerStatus === 'paused') && (
+                              <button
+                                type="button"
+                                data-testid="teacher-timer-pause-btn"
+                                onClick={handleTogglePauseTeacherTimer}
+                                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#1B263B] text-[13px] font-bold cursor-pointer transition"
+                              >
+                                {teacherTimerStatus === 'running' ? 'Tạm dừng' : 'Tiếp tục'}
+                              </button>
+                            )}
+                            {teacherTimerStatus !== 'off' && (
+                              <button
+                                type="button"
+                                data-testid="teacher-timer-stop-btn"
+                                onClick={handleStopTeacherTimer}
+                                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-[#1B263B] hover:text-[#B91C1C] text-[13px] font-bold cursor-pointer transition"
+                              >
+                                Tắt
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="text-[12px] text-[#475569] leading-snug">
+                            Hết giờ chỉ hiện thông báo, không khóa hay tự nộp bài.
+                            {activeLiveRoomCode
+                              ? ` Đang đồng bộ sang phòng ${activeLiveRoomCode}.`
+                              : ' Khi mở phòng mã 6 ký tự, học sinh sẽ tự thấy đồng hồ.'}
+                          </div>
+                        </div>
+                      )}
+                    </div>
 
                     {activeGame !== 'home' && (
                       <button
@@ -2710,8 +3056,8 @@ function AppShell({
 
           {activeGame !== 'home' && (
             <div className="space-y-2">
-              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s (ẩn ở màn hình học sinh tối giản & tab Lý thuyết) */}
-              {!isStudentView && !isTheoryViewActive && (
+              {/* Thanh chuyển đổi Luyện tập thường <-> Thử thách Tốc độ 60s / 90s (tạm ẩn bằng FEATURES.speedrun = false) */}
+              {FEATURES.speedrun && !isStudentView && !isTheoryViewActive && (
               <div
                 data-testid="speedrun-mode-bar"
                 className="bg-white rounded-2xl px-3 py-1.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs"
@@ -2823,7 +3169,41 @@ function AppShell({
               </div>
               )}
 
-              {!isStudentView && !isTheoryViewActive && speedrun.phase === 'finished' && (
+              {!FEATURES.speedrun && !accessState.isTeacher && !isStudentView && !isTheoryViewActive && (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    data-testid="raise-hand-btn"
+                    onClick={handleToggleRaiseHand}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                      studentHandRaised
+                        ? 'bg-amber-400 border-amber-500 text-[#1B263B] font-bold animate-pulse'
+                        : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                    }`}
+                    title="Báo hiệu cho giáo viên biết bạn cần hỗ trợ ở câu này"
+                  >
+                    <Hand className="w-3.5 h-3.5" />
+                    <span>{studentHandRaised ? 'Đã giơ tay (Bấm để hạ)' : 'Giơ tay / Cần hỗ trợ'}</span>
+                  </button>
+                  {allowStudentAnnotate && (
+                    <button
+                      type="button"
+                      data-testid="student-point-issue-btn"
+                      onClick={() => setAnnotateEnabled((v) => !v)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer flex items-center gap-1.5 transition ${
+                        annotateEnabled
+                          ? 'bg-[#1B263B] border-[#1B263B] text-white font-bold'
+                          : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
+                      }`}
+                    >
+                      <PenTool className="w-3.5 h-3.5" />
+                      <span>{annotateEnabled ? 'Đang bật bút chỉ chỗ sai' : 'Bật bút chỉ chỗ chưa hiểu'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {FEATURES.speedrun && !isStudentView && !isTheoryViewActive && speedrun.phase === 'finished' && (
                 <div
                   data-testid="speedrun-result-card"
                   className="bg-[#1B263B] text-white rounded-2xl p-4 sm:p-5 border border-amber-400 shadow-md space-y-3"

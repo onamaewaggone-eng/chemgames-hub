@@ -1,10 +1,13 @@
 /**
  * Cờ cấu hình tính năng toàn hệ thống ChemGames Hub.
- * Đổi `FEATURES.scoring = true` để bật lại toàn bộ tính năng điểm số, chuỗi, XP, huy hiệu,
- * Nhiệm vụ hôm nay, BXH lớp và xuất CSV mà không mất dữ liệu đã lưu trong localStorage.
+ * - Đổi `FEATURES.scoring = true` để bật lại điểm số, chuỗi, XP, huy hiệu, Nhiệm vụ hôm nay, BXH lớp, xuất CSV.
+ * - Đổi `FEATURES.speedrun = true` để bật lại thanh "Luyện tập thường / Tốc độ 60s / Tốc độ 90s".
+ * - Đổi `FEATURES.legacyGameTimers = true` để bật lại đồng hồ đếm ngược chạy sẵn trong từng trò.
  */
 export const FEATURES = {
   scoring: false,
+  speedrun: false,
+  legacyGameTimers: false,
 };
 
 /**

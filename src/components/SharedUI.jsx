@@ -967,7 +967,7 @@ export function GameHUD({
   studentTheoryButton = null,
 }) {
   const isStudentView = useIsStudentView();
-  const showTimer = !hideTimer && Boolean(timer);
+  const showTimer = Boolean(FEATURES.legacyGameTimers) && !hideTimer && Boolean(timer);
 
   if (isStudentView) {
     const lineText = studentLine || buildDefaultStudentHudLine(title, subtitle, label);

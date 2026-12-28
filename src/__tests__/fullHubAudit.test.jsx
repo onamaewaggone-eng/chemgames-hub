@@ -6,6 +6,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 
 import { ALL_DATA } from '../data';
+import { FEATURES } from '../config/features';
 import BalanceGame from '../components/games/BalanceGame';
 import ThermoKineticsGame from '../components/games/ThermoKineticsGame';
 import IntermolecularGame from '../components/games/IntermolecularGame';
@@ -49,6 +50,9 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
   });
 
   it('2. Các module có tab Lý thuyết đều đặt thanh tab trên cùng, ẩn hoàn toàn GameHUD (Thời gian, Điểm, số câu) và báo onTheoryViewChange(true)', () => {
+    const prevLegacyTimers = FEATURES.legacyGameTimers;
+    FEATURES.legacyGameTimers = true;
+    try {
     // 2a. BalanceGame — Tab Lý thuyết Bài 15
     const balNotify = vi.fn();
     const balItems = ALL_DATA.filter((x) => x.gameId === 'balance');
@@ -207,6 +211,9 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
     expect(lewis.container.textContent).not.toContain('Thời gian');
     expect(lewisNotify).toHaveBeenLastCalledWith(true);
     cleanup();
+    } finally {
+      FEATURES.legacyGameTimers = prevLegacyTimers;
+    }
   });
 
   it('3. Đổi khối lớp (10 → 8, 11 → 8) không làm kẹt tab cũ hoặc trống màn hình ở BalanceGame & NomenclatureGame', () => {
@@ -273,6 +280,9 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
   });
 
   it('4. Barem 4 Chặng toàn bộ Hóa học 10 (Ch. 1, Ch. 2, Ch. 3, Ch. 4): Chặng 1–3 ẩn GameHUD & gọi onTheoryViewChange(true)', () => {
+    const prevLegacyTimers = FEATURES.legacyGameTimers;
+    FEATURES.legacyGameTimers = true;
+    try {
     // Ch. 1 — OrbitalGame
     const orbNotify = vi.fn();
     const orbItems = ALL_DATA.filter((x) => x.gameId === 'orbital');
@@ -378,6 +388,9 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
     expect(ch4.container.textContent).toContain('Thời gian');
     expect(ch4Notify).toHaveBeenLastCalledWith(false);
     cleanup();
+    } finally {
+      FEATURES.legacyGameTimers = prevLegacyTimers;
+    }
   });
 
   it('5. Chống trùng lặp ID & đề bài trên toàn bộ ngân hàng câu hỏi Hóa học 10 (kể cả Ch. 4 thực tế 10 câu & Ch. 7 Halogen 51 câu)', () => {
