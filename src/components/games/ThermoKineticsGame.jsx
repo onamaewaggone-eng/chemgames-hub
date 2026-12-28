@@ -540,6 +540,26 @@ export default function ThermoKineticsGame({
           <ThermoKineticsTheoryPanel soundEnabled={soundEnabled} onStartPractice={() => close()} />
         ),
       },
+      {
+        id: 'enthalpy_lab',
+        label: 'Sơ đồ Enthalpy',
+        render: () => (
+          <EnthalpyInteractivePanel
+            soundEnabled={soundEnabled}
+            teacherMode={false}
+          />
+        ),
+      },
+      {
+        id: 'kinetics_lab',
+        label: 'Buồng Va chạm',
+        render: () => (
+          <KineticsCollisionLabPanel
+            soundEnabled={soundEnabled}
+            teacherMode={false}
+          />
+        ),
+      },
     ],
   });
 

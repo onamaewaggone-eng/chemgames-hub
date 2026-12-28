@@ -830,10 +830,11 @@ export default function KineticsCollisionLabPanel({
           </div>
         </div>
 
-        {/* 2 cột: Trái là Buồng mô phỏng (sticky trên mobile <= 40% chiều cao), Phải là Giản đồ Ea */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-7 space-y-2.5 sticky top-12 z-10 bg-white lg:static pt-1 lg:pt-0">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2 space-y-1.5 overflow-hidden">
+        {/* Bố cục: trên mobile dùng block flow (space-y-3) để buồng va chạm sticky (~25% chiều cao) dính xuyên suốt khi kéo các thanh trượt bên dưới; trên desktop dùng grid 12 cột */}
+        <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
+          {/* Buồng va chạm — sticky trên màn hẹp, cao <= 40% màn hình */}
+          <div className="lg:col-span-7 lg:row-start-1 sticky top-[54px] z-20 lg:static bg-white pt-0.5 lg:pt-0">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2 space-y-1.5 overflow-hidden shadow-xs lg:shadow-none">
               <div
                 data-testid="kinetics-chamber-legend"
                 className="flex flex-wrap items-center justify-between gap-1.5 px-1.5 text-[13px] font-semibold text-[#475569]"
@@ -863,11 +864,13 @@ export default function KineticsCollisionLabPanel({
                 data-testid="kinetics-collision-canvas"
                 data-piston-x={computePistonX(simMode, pressure)}
                 data-chamber-ratio={simMode === 'gas_gas' ? Math.round((100 / pressure)) : 100}
-                className="w-full max-h-[28vh] lg:max-h-none object-contain rounded-xl block bg-white"
+                className="w-full max-h-[24vh] lg:max-h-none object-contain rounded-xl block bg-white"
               />
             </div>
+          </div>
 
-            {/* Thanh tốc độ thang log (×1, ×10, ×100, ×1000, ×10000) + Tỉ lệ hạt đủ năng lượng */}
+          {/* Thanh tốc độ thang log + Tỉ lệ hạt đủ năng lượng + giải thích yếu tố */}
+          <div className="lg:col-span-7 lg:row-start-2 space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div className="rounded-xl bg-[#1B263B] text-white p-3 space-y-1.5">
                 <div className="flex items-center justify-between text-[13px]">
@@ -923,16 +926,8 @@ export default function KineticsCollisionLabPanel({
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-2.5">
-            <ActivationBarrierSvg hasCatalyst={simMode === 'gas_gas' && hasCatalyst} metrics={metrics} />
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[14px] text-[#1B263B] leading-relaxed">
-              <b>Ghi nhớ:</b> Tăng <b>C</b>, <b>P</b> hoặc chia nhỏ <b>S</b> giúp tăng số va chạm. Tăng <b>T</b> hoặc thêm <b>Xúc tác</b> làm tăng tỉ lệ hạt đủ năng lượng vượt rào E<sub>a</sub>, còn <b><DrH /> không đổi</b>.
-            </div>
-          </div>
-        </div>
-
-        {/* Các thanh điều khiển theo chế độ (2.1) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1" data-testid="kinetics-5-controls">
+          {/* Các thanh điều khiển theo chế độ (2.1) — nằm ngay dưới trên mobile để luôn nằm cùng vùng sticky với buồng va chạm */}
+          <div className="lg:col-span-12 lg:row-start-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1" data-testid="kinetics-5-controls">
           {/* 1. Nồng độ */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
             <div className="flex items-center justify-between text-[13px] font-bold text-[#1B263B]">
@@ -1087,6 +1082,15 @@ export default function KineticsCollisionLabPanel({
               >
                 Có XT (×4)
               </button>
+            </div>
+          </div>
+          </div>
+
+          {/* Giản đồ Ea (trên desktop đứng cột phải 5 cột cạnh buồng va chạm; trên mobile đứng dưới các thanh trượt) */}
+          <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 space-y-2.5">
+            <ActivationBarrierSvg hasCatalyst={simMode === 'gas_gas' && hasCatalyst} metrics={metrics} />
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[14px] text-[#1B263B] leading-relaxed">
+              <b>Ghi nhớ:</b> Tăng <b>C</b>, <b>P</b> hoặc chia nhỏ <b>S</b> giúp tăng số va chạm. Tăng <b>T</b> hoặc thêm <b>Xúc tác</b> làm tăng tỉ lệ hạt đủ năng lượng vượt rào E<sub>a</sub>, còn <b><DrH /> không đổi</b>.
             </div>
           </div>
         </div>
