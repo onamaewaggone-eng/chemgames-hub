@@ -39,21 +39,21 @@ export const GRADE_FILTERS = [
 ];
 
 export const ELEMENT_META = {
-  H:  { z: 1,  valence: 1, config: '1s¹',                 hex: '#64748B', fill: '#F1F5F9', bg: 'bg-slate-100',  border: 'border-slate-300',  text: 'text-slate-700' },
-  C:  { z: 6,  valence: 4, config: '1s² 2s² 2p²',         hex: '#78350F', fill: '#FEF3C7', bg: 'bg-amber-50',   border: 'border-amber-300',  text: 'text-amber-900' },
-  N:  { z: 7,  valence: 5, config: '1s² 2s² 2p³',         hex: '#2563EB', fill: '#DBEAFE', bg: 'bg-blue-50',    border: 'border-blue-300',   text: 'text-blue-600' },
-  O:  { z: 8,  valence: 6, config: '1s² 2s² 2p⁴',         hex: '#DC2626', fill: '#FEE2E2', bg: 'bg-red-50',     border: 'border-red-300',    text: 'text-red-600' },
-  F:  { z: 9,  valence: 7, config: '1s² 2s² 2p⁵',         hex: '#0D9488', fill: '#CCFBF1', bg: 'bg-teal-50',    border: 'border-teal-300',   text: 'text-teal-700' },
-  Na: { z: 11, valence: 1, config: '[Ne] 3s¹',            hex: '#7C3AED', fill: '#EDE9FE', bg: 'bg-violet-50',  border: 'border-violet-300', text: 'text-violet-700' },
-  Mg: { z: 12, valence: 2, config: '[Ne] 3s²',            hex: '#BE185D', fill: '#FCE7F3', bg: 'bg-pink-50',    border: 'border-pink-300',   text: 'text-pink-700' },
-  Al: { z: 13, valence: 3, config: '[Ne] 3s² 3p¹',        hex: '#0891B2', fill: '#CFFAFE', bg: 'bg-cyan-50',    border: 'border-cyan-300',   text: 'text-cyan-700' },
-  P:  { z: 15, valence: 5, config: '[Ne] 3s² 3p³',        hex: '#EA580C', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-300', text: 'text-orange-600' },
-  S:  { z: 16, valence: 6, config: '[Ne] 3s² 3p⁴',        hex: '#D97706', fill: '#FEF9C3', bg: 'bg-yellow-50',  border: 'border-yellow-400', text: 'text-yellow-700' },
-  Cl: { z: 17, valence: 7, config: '[Ne] 3s² 3p⁵',        hex: '#16A34A', fill: '#DCFCE7', bg: 'bg-green-50',   border: 'border-green-300',  text: 'text-green-600' },
-  K:  { z: 19, valence: 1, config: '[Ar] 4s¹',            hex: '#6D28D9', fill: '#F3E8FF', bg: 'bg-purple-50',  border: 'border-purple-300', text: 'text-purple-700' },
-  Ca: { z: 20, valence: 2, config: '[Ar] 4s²',            hex: '#DB2777', fill: '#FCE7F3', bg: 'bg-rose-50',    border: 'border-rose-300',   text: 'text-rose-700' },
-  Br: { z: 35, valence: 7, config: '[Ar] 3d¹⁰ 4s² 4p⁵',  hex: '#9A3412', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-400', text: 'text-orange-800' },
-  I:  { z: 53, valence: 7, config: '[Kr] 4d¹⁰ 5s² 5p⁵',  hex: '#4F46E5', fill: '#E0E7FF', bg: 'bg-indigo-50',  border: 'border-indigo-300', text: 'text-indigo-700' },
+  H:  { z: 1,  valence: 1, config: '1s¹',                 hex: '#56637A', fill: '#F1F5F9', bg: 'bg-slate-100',  border: 'border-slate-300',  text: 'text-slate-700' },
+  C:  { z: 6,  valence: 4, config: '1s² 2s² 2p²',         hex: '#56637A', fill: '#E2E8F0', bg: 'bg-slate-100',  border: 'border-slate-300',  text: 'text-slate-800' },
+  N:  { z: 7,  valence: 5, config: '1s² 2s² 2p³',         hex: '#3566DB', fill: '#DBEAFE', bg: 'bg-blue-50',    border: 'border-blue-300',   text: 'text-blue-700' },
+  O:  { z: 8,  valence: 6, config: '1s² 2s² 2p⁴',         hex: '#D93A32', fill: '#FEE2E2', bg: 'bg-red-50',     border: 'border-red-300',    text: 'text-red-700' },
+  F:  { z: 9,  valence: 7, config: '1s² 2s² 2p⁵',         hex: '#1F9E8F', fill: '#CCFBF1', bg: 'bg-teal-50',    border: 'border-teal-300',   text: 'text-teal-700' },
+  Na: { z: 11, valence: 1, config: '[Ne] 3s¹',            hex: '#7C5CE0', fill: '#EDE9FE', bg: 'bg-violet-50',  border: 'border-violet-300', text: 'text-violet-700' },
+  Mg: { z: 12, valence: 2, config: '[Ne] 3s²',            hex: '#C94F8E', fill: '#FCE7F3', bg: 'bg-pink-50',    border: 'border-pink-300',   text: 'text-pink-700' },
+  Al: { z: 13, valence: 3, config: '[Ne] 3s² 3p¹',        hex: '#5F6B7E', fill: '#E6EAF0', bg: 'bg-slate-100',  border: 'border-slate-300',  text: 'text-slate-700' },
+  P:  { z: 15, valence: 5, config: '[Ne] 3s² 3p³',        hex: '#E5852B', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-300', text: 'text-orange-700' },
+  S:  { z: 16, valence: 6, config: '[Ne] 3s² 3p⁴',        hex: '#94700A', fill: '#FEF9C3', bg: 'bg-yellow-50',  border: 'border-yellow-400', text: 'text-yellow-800' },
+  Cl: { z: 17, valence: 7, config: '[Ne] 3s² 3p⁵',        hex: '#2B9348', fill: '#DCFCE7', bg: 'bg-green-50',   border: 'border-green-300',  text: 'text-green-700' },
+  K:  { z: 19, valence: 1, config: '[Ar] 4s¹',            hex: '#7C3AED', fill: '#F3E8FF', bg: 'bg-purple-50',  border: 'border-purple-300', text: 'text-purple-700' },
+  Ca: { z: 20, valence: 2, config: '[Ar] 4s²',            hex: '#7A9440', fill: '#ECFCCB', bg: 'bg-lime-50',    border: 'border-lime-300',   text: 'text-lime-800' },
+  Br: { z: 35, valence: 7, config: '[Ar] 3d¹⁰ 4s² 4p⁵',  hex: '#9C4221', fill: '#FFEDD5', bg: 'bg-orange-50',  border: 'border-orange-400', text: 'text-orange-800' },
+  I:  { z: 53, valence: 7, config: '[Kr] 4d¹⁰ 5s² 5p⁵',  hex: '#7B2C9E', fill: '#F3E8FF', bg: 'bg-purple-50',  border: 'border-purple-300', text: 'text-purple-800' },
 };
 
 export const CHARGE_CHIPS = [

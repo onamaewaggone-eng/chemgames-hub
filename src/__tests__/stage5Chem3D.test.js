@@ -154,11 +154,11 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
   });
 
   it('2. Dữ liệu hình học 3D chuẩn: AO (s, p, d), Lai hóa (sp, sp², sp³), Xen phủ σ/π, Hữu cơ CPK, Pin điện & Phức chất 12', () => {
-    expect(CPK_COLORS.C).toMatchObject({ hex: '#1E293B', border: '#94A3B8' });
-    expect(CPK_COLORS.H.hex).toBe('#F8FAFC');
-    expect(CPK_COLORS.N.hex).toBe('#2563EB');
-    expect(CPK_COLORS.O.hex).toBe('#EF4444');
-    expect(CPK_COLORS.LP.hex).toBe('#FACC15');
+    expect(CPK_COLORS.C).toMatchObject({ hex: '#56637A', border: '#2B3648' });
+    expect(CPK_COLORS.H.hex).toBe('#E3E9F1');
+    expect(CPK_COLORS.N.hex).toBe('#3566DB');
+    expect(CPK_COLORS.O.hex).toBe('#D93A32');
+    expect(CPK_COLORS.LP.hex).toBe('#F2C230');
 
     expect(CHEM_3D_BY_ID.ao_s.aoColor).toBe('#3B82F6');
     expect(CHEM_3D_BY_ID.ao_px.aoColor).toBe('#F97316');

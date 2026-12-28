@@ -1,5 +1,6 @@
 // ==================== THƯ VIỆN MÔ HÌNH 3D & MÔ PHỎNG THÍ NGHIỆM PHỦ TOÀN BỘ LỚP 8–12 (SGK KNTT) ====================
-// Chuẩn màu CPK quốc tế · 100% ký tự Unicode Hóa học · 0 LaTeX
+// Chuẩn bảng nguyên tử dùng chung (ATOM_PALETTE từ chemVisualPalette.js) · 100% Unicode Hóa học · 0 LaTeX
+import { ATOM_PALETTE, getAtomRadius3D } from '../config/chemVisualPalette';
 
 export const SCIENTIFIC_ORBITAL_PALETTE = {
   stageBgInner: '#111827',
@@ -72,32 +73,21 @@ export const HYBRID_QUICK_PRESETS = [
   },
 ];
 
-export const CPK_COLORS = {
-  H: { hex: '#F8FAFC', border: '#94A3B8', radius: 0.34, name: 'Hydrogen (H)' },
-  C: { hex: '#1E293B', border: '#94A3B8', radius: 0.56, name: 'Carbon (C)' },
-  N: { hex: '#2563EB', border: '#93C5FD', radius: 0.54, name: 'Nitrogen (N)' },
-  O: { hex: '#EF4444', border: '#FCA5A5', radius: 0.52, name: 'Oxygen (O)' },
-  F: { hex: '#14B8A6', border: '#0F766E', radius: 0.48, name: 'Fluorine (F)' },
-  Cl: { hex: '#22C55E', border: '#15803D', radius: 0.62, name: 'Chlorine (Cl)' },
-  Br: { hex: '#9A3412', border: '#7C2D12', radius: 0.68, name: 'Bromine (Br)' },
-  I: { hex: '#6366F1', border: '#3730A3', radius: 0.74, name: 'Iodine (I)' },
-  S: { hex: '#EAB308', border: '#A16207', radius: 0.62, name: 'Sulfur (S)' },
-  P: { hex: '#F97316', border: '#C2410C', radius: 0.60, name: 'Phosphorus (P)' },
-  B: { hex: '#FB7185', border: '#BE123C', radius: 0.54, name: 'Boron (B)' },
-  Be: { hex: '#A3E635', border: '#4D7C0F', radius: 0.52, name: 'Beryllium (Be)' },
-  Na: { hex: '#8B5CF6', border: '#5B21B6', radius: 0.66, name: 'Sodium (Na⁺)' },
-  K: { hex: '#7C3AED', border: '#4C1D95', radius: 0.72, name: 'Potassium (K⁺)' },
-  Ca: { hex: '#EC4899', border: '#9D174D', radius: 0.68, name: 'Calcium (Ca²⁺)' },
-  Mg: { hex: '#F472B6', border: '#BE185D', radius: 0.62, name: 'Magnesium (Mg²⁺)' },
-  Al: { hex: '#06B6D4', border: '#0E7490', radius: 0.60, name: 'Aluminium (Al)' },
-  Fe: { hex: '#D97706', border: '#92400E', radius: 0.64, name: 'Iron (Fe)' },
-  Cu: { hex: '#EA580C', border: '#9A3412', radius: 0.64, name: 'Copper (Cu)' },
-  Zn: { hex: '#64748B', border: '#334155', radius: 0.64, name: 'Zinc (Zn)' },
-  Co: { hex: '#1D4ED8', border: '#1E3A8A', radius: 0.64, name: 'Cobalt (Co)' },
-  Pt: { hex: '#475569', border: '#1E293B', radius: 0.68, name: 'Platinum (Pt)' },
-  Ag: { hex: '#94A3B8', border: '#475569', radius: 0.66, name: 'Silver (Ag)' },
-  LP: { hex: '#FACC15', border: '#CA8A04', radius: 0.44, name: 'Cặp electron tự do (Lone pair)' },
-};
+export const CPK_COLORS = Object.fromEntries(
+  Object.entries(ATOM_PALETTE).map(([el, meta]) => [
+    el,
+    {
+      hex: meta.c,
+      lt: meta.lt,
+      dk: meta.dk,
+      tx: meta.tx,
+      cov: meta.cov,
+      border: meta.dk,
+      radius: Number(getAtomRadius3D(el).toFixed(3)),
+      name: meta.name || el,
+    },
+  ]),
+);
 
 export const CHEM_3D_CATEGORIES = [
   { id: 'all', label: 'Tất cả' },
