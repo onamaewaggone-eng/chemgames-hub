@@ -1493,7 +1493,7 @@ const RAW_DATA_GRADE_10 = [
     mode: "choice",
     title: "Vì sao MgO nóng chảy cao hơn NaCl",
     topic: "Ch. 3: Liên kết hóa học",
-    q: "Nhiệt độ nóng chảy của MgO (khoảng 2850 °C) cao hơn nhiều so với NaCl (801 °C). Lí do chính là gì?",
+    q: "Nhiệt độ nóng chảy của MgO (2852 °C) cao hơn nhiều so với NaCl (801 °C). Lí do chính là gì?",
     options: [
       "MgO tạo được liên kết hydrogen giữa các ion, còn NaCl thì không",
       "MgO có liên kết cộng hóa trị, còn NaCl có liên kết ion",

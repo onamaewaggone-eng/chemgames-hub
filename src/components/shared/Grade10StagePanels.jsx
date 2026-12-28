@@ -612,47 +612,43 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
             Bấm vào từng hình để mở mô hình 3D xoay tương tác
           </span>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-          <div className="lg:col-span-3 flex flex-col">
-            <StaticChem3DCanvas
-              modelId="ao_s"
-              caption="AO s (hình cầu)"
-              rotX={0.34}
-              rotY={-0.62}
-              showAxes
-              heightClass="h-[150px]"
-              testId="ch1-static-3d-ao-s"
-            />
-          </div>
-          <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <StaticChem3DCanvas
-              modelId="ao_px"
-              caption="AO pₓ (trục x)"
-              rotX={0.34}
-              rotY={-0.62}
-              showAxes
-              heightClass="h-[150px]"
-              testId="ch1-static-3d-ao-px"
-            />
-            <StaticChem3DCanvas
-              modelId="ao_py"
-              caption="AO p_y (trục y)"
-              rotX={0.34}
-              rotY={-0.62}
-              showAxes
-              heightClass="h-[150px]"
-              testId="ch1-static-3d-ao-py"
-            />
-            <StaticChem3DCanvas
-              modelId="ao_pz"
-              caption="AO p_z (trục z)"
-              rotX={0.34}
-              rotY={-0.62}
-              showAxes
-              heightClass="h-[150px]"
-              testId="ch1-static-3d-ao-pz"
-            />
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-stretch">
+          <StaticChem3DCanvas
+            modelId="ao_s"
+            caption="AO s (hình cầu)"
+            rotX={0.34}
+            rotY={-0.62}
+            showAxes
+            heightClass="h-[140px] sm:h-[150px]"
+            testId="ch1-static-3d-ao-s"
+          />
+          <StaticChem3DCanvas
+            modelId="ao_px"
+            caption="AO p_x (trục x)"
+            rotX={0.34}
+            rotY={-0.62}
+            showAxes
+            heightClass="h-[140px] sm:h-[150px]"
+            testId="ch1-static-3d-ao-px"
+          />
+          <StaticChem3DCanvas
+            modelId="ao_py"
+            caption="AO p_y (trục y)"
+            rotX={0.34}
+            rotY={-0.62}
+            showAxes
+            heightClass="h-[140px] sm:h-[150px]"
+            testId="ch1-static-3d-ao-py"
+          />
+          <StaticChem3DCanvas
+            modelId="ao_pz"
+            caption="AO p_z (trục z)"
+            rotX={0.34}
+            rotY={-0.62}
+            showAxes
+            heightClass="h-[140px] sm:h-[150px]"
+            testId="ch1-static-3d-ao-pz"
+          />
         </div>
       </div>
 

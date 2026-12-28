@@ -1084,7 +1084,7 @@ export default function BondComparisonPanel({
                 </div>
                 <div className="space-y-1.5 text-xs">
                   {[
-                    { name: <>MgO</>, val: '2850 °C', pct: 100, cls: 'bg-[#5B21B6]' },
+                    { name: <>MgO</>, val: '2852 °C', pct: 100, cls: 'bg-[#5B21B6]' },
                     { name: <>Na<sub>2</sub>O</>, val: '1132 °C', pct: 48, cls: 'bg-[#5B21B6]' },
                     { name: <>NaF</>, val: '993 °C', pct: 42, cls: 'bg-[#7C5CE0]' },
                     { name: <>LiF</>, val: '848 °C', pct: 36, cls: 'bg-[#7C5CE0]' },

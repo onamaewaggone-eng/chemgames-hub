@@ -105,8 +105,8 @@ export function BondStick({ x1, y1, x2, y2, order = 1, width = 7 }) {
 /**
  * Hạt electron tròn có viền trắng nổi bật.
  */
-export function ElectronDot({ x, y, r = 4.5, fill = CHEM_INK.e }) {
-  return <circle cx={x} cy={y} r={r} fill={fill} stroke="#FFFFFF" strokeWidth="1.3" />;
+export function ElectronDot({ x, y, r = 4.5, fill = CHEM_INK.e, ...rest }) {
+  return <circle cx={x} cy={y} r={r} fill={fill} stroke="#FFFFFF" strokeWidth="1.3" {...rest} />;
 }
 
 /**
@@ -202,7 +202,7 @@ export function ChemSvgLabel({
   y,
   children,
   anchor = 'middle',
-  size = 14,
+  size = 15.5,
   weight = 600,
   fill = CHEM_INK.navy,
   ...rest
@@ -212,7 +212,7 @@ export function ChemSvgLabel({
       x={x}
       y={y}
       textAnchor={anchor}
-      fontSize={Math.max(13, size)}
+      fontSize={Math.max(15.5, size)}
       fontWeight={weight}
       fill={fill}
       fontFamily="Inter, system-ui, sans-serif"

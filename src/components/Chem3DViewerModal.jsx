@@ -575,7 +575,7 @@ export default function Chem3DViewerModal({
         {/* Thanh tiêu đề gọn, tương phản cao */}
         <div className="bg-[#1B263B] text-white px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0 flex-1">
-            <h3 className="font-bold text-sm sm:text-base truncate leading-snug">
+            <h3 className="font-bold text-sm sm:text-base line-clamp-2 sm:truncate leading-snug">
               <ChemText text={activeModel.title} />
             </h3>
             {!studentMinimal && (

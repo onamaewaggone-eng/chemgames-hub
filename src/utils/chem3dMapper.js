@@ -293,6 +293,20 @@ export function resolveItem3DModel(item, { studentSafe = false, studentAnswered 
     return CHEM_3D_BY_ID.sim_redox_8_9;
   }
 
+  // 11. Các câu lý thuyết Ch. 5 (Enthalpy tỏa/thu nhiệt) và Ch. 6 (Tốc độ phản ứng / xúc tác / Van't Hoff) ở game Drill đã có mô phỏng chuẩn trong thư viện
+  if (item.gameId === 'drill' && item.chapterId === 'k10_c5') {
+    const t5 = `${primaryCorpus} ${secondaryCorpus}`;
+    if (/tỏa\s*nhiệt|thu\s*nhiệt|enthalpy|ΔrH|ΔfH|nhiệt\s*tạo\s*thành/iu.test(t5) && CHEM_3D_BY_ID.sim_enthalpy_exo) {
+      return CHEM_3D_BY_ID.sim_enthalpy_exo;
+    }
+  }
+  if (item.gameId === 'drill' && item.chapterId === 'k10_c6') {
+    const t6 = `${primaryCorpus} ${secondaryCorpus}`;
+    if (/tốc\s*độ|xúc\s*tác|va\s*chạm|van.*hoff|diện\s*tích\s*bề\s*mặt|nồng\s*độ|áp\s*suất/iu.test(t6) && CHEM_3D_BY_ID.sim_kinetics_collision) {
+      return CHEM_3D_BY_ID.sim_kinetics_collision;
+    }
+  }
+
   return null;
 }
 

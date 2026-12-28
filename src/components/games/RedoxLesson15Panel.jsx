@@ -38,13 +38,13 @@ const LESSON15_OX_DIAGRAM_ROWS = {
     {
       el: 'Fe',
       color: CHEM_INK.cam,
-      minVal: -0.4,
-      maxVal: 3.6,
+      minVal: 0,
+      maxVal: 3,
       points: [
-        [0, 'Fe', false],
-        [1.6, 'FeO', false, '+2'],
-        [2.45, 'Fe₃O₄', true, '+8/3'],
-        [3.3, 'Fe₂O₃', false, '+3'],
+        [0, 'Fe', false, '0'],
+        [2, 'FeO', false, '+2'],
+        [8 / 3, 'Fe₃O₄', true, '+8/3 (trung bình)', { dropBottom: true, labelOffsetX: -8, bottomOffsetX: -24 }],
+        [3, 'Fe₂O₃', false, '+3', { labelOffsetX: 4 }],
       ],
     },
     {
@@ -88,7 +88,7 @@ const OX_AXES = {
   S: {
     label: 'Sulfur (S)',
     ticks: [
-      { ox: '-2', ex: 'H₂S, FeS', role: 'Chỉ có tính khử', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
+      { ox: '−2', ex: 'H₂S, FeS', role: 'Chỉ có tính khử', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
       { ox: '0', ex: 'S đơn chất', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+4', ex: 'SO₂, H₂SO₃, Na₂SO₃', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+6', ex: 'H₂SO₄ đặc, SO₃', role: 'Chỉ có tính oxi hóa', cls: 'bg-indigo-100 border-indigo-300 text-indigo-950' },
@@ -99,14 +99,14 @@ const OX_AXES = {
     ticks: [
       { ox: '0', ex: 'Fe kim loại', role: 'Chỉ có tính khử', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
       { ox: '+2', ex: 'FeO, FeSO₄, Fe(OH)₂', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
-      { ox: '+8/3', ex: 'Fe₃O₄ (FeO·Fe₂O₃)', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
+      { ox: '+8/3 (trung bình)', ex: 'Fe₃O₄ (FeO·Fe₂O₃)', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+3', ex: 'Fe₂O₃, FeCl₃, Fe(NO₃)₃', role: 'Chỉ có tính oxi hóa', cls: 'bg-indigo-100 border-indigo-300 text-indigo-950' },
     ],
   },
   N: {
     label: 'Nitrogen (N)',
     ticks: [
-      { ox: '-3', ex: 'NH₃, NH₄Cl', role: 'Chỉ có tính khử', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
+      { ox: '−3', ex: 'NH₃, NH₄Cl', role: 'Chỉ có tính khử', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
       { ox: '0', ex: 'N₂', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+2', ex: 'NO', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+4', ex: 'NO₂', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
@@ -116,7 +116,7 @@ const OX_AXES = {
   Cl: {
     label: 'Chlorine (Cl)',
     ticks: [
-      { ox: '-1', ex: 'HCl, NaCl', role: 'Chỉ có tính khử (Cl⁻)', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
+      { ox: '−1', ex: 'HCl, NaCl', role: 'Chỉ có tính khử (Cl⁻)', cls: 'bg-orange-100 border-orange-300 text-orange-950' },
       { ox: '0', ex: 'Cl₂', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+1', ex: 'HClO, NaClO', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
       { ox: '+5', ex: 'KClO₃', role: 'Vừa oxi hóa vừa khử', cls: 'bg-amber-50 border-amber-300 text-amber-950' },
@@ -208,16 +208,19 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
 
   return (
     <div data-testid="redox-lesson15-panel" className="space-y-4 text-sm text-slate-700 leading-relaxed">
-      {/* Thanh mục lục nhảy nhanh 5 mục */}
+      {/* Thanh mục lục nhảy nhanh 5 mục — 1 dòng vuốt ngang trên điện thoại */}
       <Card padding="sm" className="sticky top-2 z-20 bg-white/95 backdrop-blur border-slate-200 shadow-xs">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-black uppercase text-[#E84A27] px-2">Bài 15 · Mục lục:</span>
+        <div
+          data-testid="lesson15-toc-bar"
+          className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 sm:flex-wrap"
+        >
+          <span className="shrink-0 text-xs font-black uppercase text-[#E84A27] px-2">Bài 15 · Mục lục:</span>
           {TOC_ITEMS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => scrollToSection(t.id)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#1B263B] hover:text-white text-[#1B263B] text-xs font-bold cursor-pointer transition"
+              className="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#1B263B] hover:text-white text-[#1B263B] text-xs font-bold cursor-pointer transition"
             >
               {t.label}
             </button>
@@ -414,7 +417,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
 
           {/* 2 cặp thang số oxi hóa SVG thống nhất (N & S; Fe & Cl) theo đúng số liệu của web */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col items-center">
+            <div className="rounded-xl bg-white border border-slate-200 p-1.5 sm:p-2.5 flex flex-col items-center">
               <div className="text-xs font-extrabold text-[#1B263B] mb-1">Thang số oxi hóa của N và S</div>
               <HinhSoOxiSvg
                 rows={LESSON15_OX_DIAGRAM_ROWS.NS}
@@ -423,7 +426,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
                 className="w-full max-w-[480px] h-auto block select-none"
               />
             </div>
-            <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col items-center">
+            <div className="rounded-xl bg-white border border-slate-200 p-1.5 sm:p-2.5 flex flex-col items-center">
               <div className="text-xs font-extrabold text-[#1B263B] mb-1">Thang số oxi hóa của Fe và Cl</div>
               <HinhSoOxiSvg
                 rows={LESSON15_OX_DIAGRAM_ROWS.FeCl}
@@ -434,8 +437,12 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
             </div>
           </div>
 
-          <div className="relative pt-3 pb-1">
-            <div className="h-1.5 bg-gradient-to-r from-orange-400 via-amber-400 to-indigo-500 rounded-full mb-3" />
+          <div className="relative pt-2 pb-1">
+            <div className="flex items-center justify-between text-[13px] font-bold mb-1.5">
+              <span className="text-[#C93C1B]">← Tính khử (số oxi hóa thấp)</span>
+              <span className="text-[#1D4ED8]">Tính oxi hóa (số oxi hóa cao) →</span>
+            </div>
+            <div className="h-2 bg-gradient-to-r from-orange-400 via-amber-400 to-indigo-500 rounded-full mb-3" />
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
               {axisData.ticks.map((t, i) => {
                 const active = i === Math.min(activeTickIdx, axisData.ticks.length - 1);
@@ -451,10 +458,10 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
                       active ? `${t.cls} ring-2 ring-[#E84A27] shadow-xs` : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <div className="font-mono font-black text-base text-[#1B263B]">
+                    <div className="font-extrabold text-[15px] text-[#1B263B]">
                       {axisEl} ({t.ox})
                     </div>
-                    <div className="text-xs font-bold mt-0.5 text-slate-700">{t.role}</div>
+                    <div className="text-[13px] font-semibold mt-0.5 text-slate-700">{t.role}</div>
                   </button>
                 );
               })}
@@ -462,7 +469,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
           </div>
 
           <div className={`rounded-xl border p-3 text-sm ${safeTick.cls}`}>
-            <b>Mốc {axisEl} ({safeTick.ox}):</b> Chất tiêu biểu: <span className="font-mono font-bold">{safeTick.ex}</span> · Tính chất: <b>{safeTick.role}</b>.
+            <b>Mốc {axisEl} ({safeTick.ox}):</b> Chất tiêu biểu: <span className="font-bold">{safeTick.ex}</span> · Tính chất: <b>{safeTick.role}</b>.
           </div>
         </div>
       </Card>

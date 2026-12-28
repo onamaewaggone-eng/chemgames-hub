@@ -22,14 +22,35 @@ const FONT_FAMILY = 'Inter, system-ui, sans-serif';
  * Tính các mức năng lượng (tọa độ Y trên canvas, Y nhỏ = năng lượng cao hơn) cho giản đồ enthalpy.
  * Bảo đảm bất biến hóa học: peak(không xúc tác) > peak(có xúc tác) > max(chất đầu, sản phẩm).
  */
-export function computeEnthalpyCurveProfile({ isExo = true, topY = 42, baseY = 260 } = {}) {
+export function computeEnthalpyCurveProfile({ isExo = true, sliderVal, topY = 48, baseY = 260 } = {}) {
   const span = Math.max(120, baseY - topY);
-  const reactY = isExo ? topY + span * 0.44 : baseY - span * 0.18;
-  const prodY = isExo ? baseY - span * 0.18 : topY + span * 0.44;
+  let effectiveExo = isExo;
+  let reactY;
+  let prodY;
+
+  if (Number.isFinite(sliderVal)) {
+    const s = Math.max(0, Math.min(100, Number(sliderVal)));
+    if (s <= 50) {
+      const t = s / 50;
+      effectiveExo = true;
+      reactY = topY + span * (0.42 + 0.05 * t);
+      prodY = baseY - span * (0.14 + 0.10 * t);
+    } else {
+      const t = (s - 50) / 50;
+      effectiveExo = false;
+      reactY = baseY - span * (0.24 - 0.10 * t);
+      prodY = topY + span * (0.48 - 0.06 * t);
+    }
+  } else {
+    reactY = isExo ? topY + span * 0.44 : baseY - span * 0.18;
+    prodY = isExo ? baseY - span * 0.18 : topY + span * 0.44;
+  }
+
   const highestEndpointY = Math.min(reactY, prodY);
   const peakNoCatY = Math.min(highestEndpointY - span * 0.28, topY + span * 0.08);
   const peakCatY = peakNoCatY + (highestEndpointY - peakNoCatY) * 0.48;
   return {
+    isExo: effectiveExo,
     reactY,
     prodY,
     peakNoCatY,
@@ -582,23 +603,62 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
   const kind = model.renderKind;
 
   if (kind === 'sim_enthalpy') {
-    const padL = Math.max(46, Math.round(w * 0.1));
-    const padR = Math.max(24, Math.round(w * 0.06));
-    const topY = 38;
+    const isNarrow = w < 440;
+    const padL = isNarrow ? 38 : Math.max(46, Math.round(w * 0.09));
+    const padR = isNarrow ? 14 : Math.max(24, Math.round(w * 0.06));
+    const topY = 50;
     const baseY = h - 46;
-    const isExo = model.simSubtype === 'exo_combustion' ? true : sliderVal <= 50;
-    const prof = computeEnthalpyCurveProfile({ isExo, topY, baseY });
+    const isAdjustable = model.simSubtype !== 'exo_combustion';
+    const prof = computeEnthalpyCurveProfile({
+      isExo: isAdjustable ? sliderVal <= 50 : true,
+      sliderVal: isAdjustable ? sliderVal : undefined,
+      topY,
+      baseY,
+    });
+    const isExo = prof.isExo;
     const plotW = w - padL - padR;
 
-    const x0 = padL + plotW * 0.05;
-    const x1 = padL + plotW * 0.24;
-    const xPeak = padL + plotW * 0.5;
-    const x2 = padL + plotW * 0.76;
+    const x0 = padL + plotW * 0.03;
+    const x1 = padL + plotW * 0.20;
+    const xPeak = padL + plotW * 0.46;
+    const x2 = padL + plotW * 0.71;
     const x3 = padL + plotW * 0.96;
 
+    // Chú giải 2 đường đặt gọn trên dải trống trên cùng (cách đỉnh đường cong >= 24px, không bao giờ đè đường)
+    ctx.save();
+    const legY = 20;
+    const midX = padL + plotW * 0.5;
+    ctx.font = `700 ${isNarrow ? 12.5 : 13}px ${FONT_FAMILY}`;
+    ctx.textBaseline = 'middle';
+    // Mục 1: Không xúc tác (bên trái)
+    const leftLegX = Math.max(padL + 6, midX - (isNarrow ? 132 : 162));
+    ctx.strokeStyle = CHEM_INK.navy;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(leftLegX, legY);
+    ctx.lineTo(leftLegX + 20, legY);
+    ctx.stroke();
+    ctx.fillStyle = CHEM_INK.navy;
+    ctx.textAlign = 'left';
+    ctx.fillText('Không xúc tác', leftLegX + 26, legY);
+
+    // Mục 2: Có xúc tác (bên phải)
+    const rightLegX = midX + (isNarrow ? 8 : 16);
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = CHEM_INK.la;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(rightLegX, legY);
+    ctx.lineTo(rightLegX + 20, legY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = CHEM_INK.la;
+    ctx.fillText('Có xúc tác', rightLegX + 26, legY);
+    ctx.restore();
+
     // Trục tọa độ
-    drawArrow2D(ctx, padL, baseY, padL, topY - 14, CHEM_INK.phu, 2);
-    drawArrow2D(ctx, padL, baseY, w - padR + 8, baseY, CHEM_INK.phu, 2);
+    drawArrow2D(ctx, padL, baseY, padL, topY - 12, CHEM_INK.phu, 2);
+    drawArrow2D(ctx, padL, baseY, w - padR + 6, baseY, CHEM_INK.phu, 2);
 
     ctx.save();
     ctx.fillStyle = CHEM_INK.phu;
@@ -606,7 +666,7 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.textAlign = 'center';
     ctx.fillText('Tiến trình phản ứng', padL + plotW * 0.5, baseY + 26);
     ctx.save();
-    ctx.translate(18, (topY + baseY) / 2);
+    ctx.translate(16, (topY + baseY) / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.fillText('Năng lượng', 0, 0);
     ctx.restore();
@@ -617,7 +677,7 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(x1, prof.reactY);
-    ctx.lineTo(x3 - 12, prof.reactY);
+    ctx.lineTo(x3 - 8, prof.reactY);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -647,35 +707,42 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
 
     // Mũi tên Ea (không xúc tác) & ΔrH
     drawArrow2D(ctx, xPeak, prof.reactY, xPeak, prof.peakNoCatY + 4, CHEM_INK.cam, 2.2);
-    const dhX = x2 + (x3 - x2) * 0.52;
+    const dhX = x2 + (x3 - x2) * (isNarrow ? 0.14 : 0.22);
     drawArrow2D(ctx, dhX, prof.reactY, dhX, prof.prodY + (isExo ? -3 : 3), CHEM_INK.xanh, 2.2);
 
-    // Nhãn sạch, không đè đường cong
-    drawCanvasSubscriptText(ctx, 'E_a', xPeak - 14, (prof.reactY + prof.peakNoCatY) / 2, {
+    // Nhãn Ea đặt trong khoảng trống DƯỚI đường có xúc tác, cách cả hai đường >= 10px
+    const eaLabelY = Math.min(
+      prof.reactY - 14,
+      Math.max(prof.peakCatY + 20, (prof.reactY + prof.peakCatY) / 2),
+    );
+    drawCanvasSubscriptText(ctx, 'E_a', xPeak - 10, eaLabelY, {
       fontSize: 14,
       fontWeight: 700,
       fill: CHEM_INK.cam,
       align: 'right',
     });
-    drawCanvasSubscriptText(
-      ctx,
-      isExo ? 'Δ_rH < 0 (Tỏa)' : 'Δ_rH > 0 (Thu)',
-      dhX - 10,
-      (prof.reactY + prof.prodY) / 2,
-      { fontSize: 13, fontWeight: 700, fill: CHEM_INK.xanh, align: 'right' },
-    );
+
+    // Nhãn ΔrH đặt ở khoảng trống BÊN PHẢI mũi tên (nằm sau x2 nên hoàn toàn tách khỏi cả 2 đường cong)
+    const dhText = isNarrow
+      ? isExo
+        ? 'Δ_rH < 0'
+        : 'Δ_rH > 0'
+      : isExo
+        ? 'Δ_rH < 0 (Tỏa)'
+        : 'Δ_rH > 0 (Thu)';
+    drawCanvasSubscriptText(ctx, dhText, dhX + 9, (prof.reactY + prof.prodY) / 2, {
+      fontSize: isNarrow ? 12.5 : 13,
+      fontWeight: 700,
+      fill: CHEM_INK.xanh,
+      align: 'left',
+    });
 
     ctx.fillStyle = CHEM_INK.navy;
-    ctx.font = `700 13px ${FONT_FAMILY}`;
+    ctx.font = `700 ${isNarrow ? 12.5 : 13}px ${FONT_FAMILY}`;
     ctx.textAlign = 'left';
-    ctx.fillText('Chất đầu', x0, prof.reactY + (isExo ? 18 : 18));
+    ctx.fillText('Chất đầu', x0, prof.reactY + 18);
     ctx.textAlign = 'center';
-    ctx.fillText('Sản phẩm', (x2 + x3) / 2, prof.prodY + (isExo ? 18 : -12));
-
-    ctx.textAlign = 'left';
-    ctx.fillText('Không xúc tác', xPeak + 20, prof.peakNoCatY - 2);
-    ctx.fillStyle = CHEM_INK.la;
-    ctx.fillText('Có xúc tác', xPeak + 46, prof.peakCatY + 12);
+    ctx.fillText('Sản phẩm', (x2 + x3) / 2, isExo ? prof.prodY + 18 : prof.prodY - 14);
     ctx.restore();
     return;
   }
@@ -1142,7 +1209,7 @@ export function renderChem3DScene(
     if (label && r > (compact ? 8.5 : 11)) {
       const hasLp = scene.lp.some((l) => l[0] === i);
       tasks.push([
-        q.z + (hasLp ? 1.1 : 0.001),
+        hasLp ? 80 + q.z * 0.01 : q.z + 0.001,
         () => {
           ctx.save();
           ctx.globalAlpha = alpha;
@@ -1418,7 +1485,16 @@ export function renderChem3DScene(
     });
     const cProj = P(spec.center || [0, 0, 0]);
     const arcPts = arcData.arcPoints3D.map(P);
-    const lblProj = P(arcData.midPoint3D);
+    const arcMidProj = P(arcData.midPoint3D);
+    // Đẩy nhãn góc ra NGOÀI cung theo tia phân giác để không đè liên kết hay ký hiệu nguyên tử (vd: C₂H₄ 120°)
+    const outDx = arcMidProj.x - cProj.x;
+    const outDy = arcMidProj.y - cProj.y;
+    const outLen = Math.hypot(outDx, outDy) || 1;
+    const pushPx = 28;
+    const lblProj = {
+      x: Math.max(36, Math.min(w - 36, arcMidProj.x + (outDx / outLen) * pushPx)),
+      y: Math.max(24, Math.min(h - 24, arcMidProj.y + (outDy / outLen) * pushPx)),
+    };
     const labelText = spec.label || `${arcData.degrees}°`;
 
     tasks.push([

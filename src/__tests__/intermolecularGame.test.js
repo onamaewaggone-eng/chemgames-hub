@@ -374,7 +374,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     const vdwMassHtml = renderTheory({ vdwTabId: 'vdw_mass' });
     expect(vdwMassHtml).toContain('-188,1 °C');
     expect(vdwMassHtml).toContain('58,8 °C');
-    expect(vdwMassHtml).toContain('184,3 °C');
+    expect(vdwMassHtml).toContain('184 °C');
     expect(vdwMassHtml).toContain('-268,9 °C');
     expect(vdwMassHtml).toContain('-62 °C');
 

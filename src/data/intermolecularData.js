@@ -15,7 +15,7 @@ export const INTERMOLECULAR_THEORY_TABLES = {
     { formula: 'F₂', m: '38,0', eCount: 18, state: 'Khí (vàng lục nhạt)', mp: '-219,6 °C', bp: '-188,1 °C' },
     { formula: 'Cl₂', m: '70,9', eCount: 34, state: 'Khí (vàng lục)', mp: '-101,5 °C', bp: '-34,1 °C' },
     { formula: 'Br₂', m: '159,8', eCount: 70, state: 'Lỏng (nâu đỏ)', mp: '-7,2 °C', bp: '59,2 °C' },
-    { formula: 'I₂', m: '253,8', eCount: 106, state: 'Rắn (tím đen)', mp: '113,7 °C', bp: '185,5 °C' },
+    { formula: 'I₂', m: '253,8', eCount: 106, state: 'Rắn (tím đen)', mp: '113,7 °C', bp: '184 °C' },
   ],
   nobleGases: [
     { formula: 'He', m: 4, eCount: 2, bp: '-268,9 °C' },
@@ -213,7 +213,7 @@ export const DATA_INTERMOLECULAR = [
       { sym: 'F₂', value: '-188,1 °C', m: 38, bondNote: '18e · Khí vàng lục · van der Waals yếu nhất' },
       { sym: 'Cl₂', value: '-34,1 °C', m: 71, bondNote: '34e · Khí vàng lục' },
       { sym: 'Br₂', value: '+59,2 °C', m: 160, bondNote: '70e · Lỏng nâu đỏ ở đk thường' },
-      { sym: 'I₂', value: '+185,5 °C', m: 254, bondNote: '106e · Rắn tím đen · van der Waals mạnh nhất' },
+      { sym: 'I₂', value: '+184 °C', m: 254, bondNote: '106e · Rắn tím đen · van der Waals mạnh nhất' },
     ],
     stepByStepHint: [
       'Cả 4 đơn chất X₂ đều là phân tử không phân cực (không có LK hydrogen).',

@@ -296,7 +296,7 @@ const VDW_HALOGEN_CARDS = [
   { formula: 'F₂', m: '38,0', eCount: 18, state: 'Khí (vàng lục nhạt)', bp: '-188,1 °C' },
   { formula: 'Cl₂', m: '70,9', eCount: 34, state: 'Khí (vàng lục)', bp: '-34,0 °C' },
   { formula: 'Br₂', m: '159,8', eCount: 70, state: 'Lỏng (nâu đỏ)', bp: '58,8 °C' },
-  { formula: 'I₂', m: '253,8', eCount: 106, state: 'Rắn (tím đen)', bp: '184,3 °C' },
+  { formula: 'I₂', m: '253,8', eCount: 106, state: 'Rắn (tím đen)', bp: '184 °C' },
 ];
 
 /* ==================== TAB 1: LÝ THUYẾT TRỰC QUAN (BÀI 11–13 CHƯƠNG 3) ==================== */
@@ -521,7 +521,7 @@ export function IntermolecularTheoryPanel({
               Thẻ 3: Phân biệt Liên phân tử và Nội phân tử
             </div>
             <span className="text-[13px] font-semibold text-slate-500">
-              Bấm vào từng chất bên dưới để xem CTCT SVG &amp; giải thích:
+              Bấm vào từng chất bên dưới để xem CTCT &amp; giải thích:
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -689,7 +689,7 @@ export function IntermolecularTheoryPanel({
                 </div>
                 <div className="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-1.5 font-semibold text-[#1B263B]">
                   <div>
-                    • <b>Halogen:</b> F₂ (-188,1 °C) &lt; Cl₂ (-34,0 °C) &lt; Br₂ (58,8 °C) &lt; I₂ (184,3 °C)
+                    • <b>Halogen:</b> F₂ (-188,1 °C) &lt; Cl₂ (-34,0 °C) &lt; Br₂ (58,8 °C) &lt; I₂ (184 °C)
                   </div>
                   <div>
                     • <b>Khí hiếm:</b> He (-268,9 °C) &lt; Ne (-246 °C) &lt; Ar (-186 °C) &lt; Kr (-153 °C) &lt; Xe (-108,1 °C) &lt; Rn (-62 °C)

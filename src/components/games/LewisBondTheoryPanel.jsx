@@ -18,7 +18,7 @@ const MECHANISMS = [
         el: 'Na (Z = 11)',
         before: '11e (2, 8, 1) · 1e lớp ngoài',
         action: 'Nhường hẳn 1e cho Cl → thành [Na]⁺',
-        after: '10e (2, 8) · còn 8e lớp trong giống Ne',
+        after: '10e (2, 8) · lớp ngoài cùng có 8e, giống Ne',
         tone: 'text-orange-900 bg-orange-50/60',
       },
       {

@@ -213,9 +213,10 @@ export function HinhMucSvg({ className = SVG_BASE_CLASS, testId = 'hinh-muc-svg'
       >
         Năng lượng
       </text>
-      <ChemSvgLabel x={214} y={200} anchor="start" size={14} weight={600} fill={CHEM_INK.cam}>
+      <ChemSvgLabel x={112} y={54} anchor="start" size={15} weight={700} fill={CHEM_INK.cam}>
         4s thấp hơn 3d
       </ChemSvgLabel>
+      <path d="M98 54H108" stroke={CHEM_INK.cam} strokeWidth="1.6" strokeDasharray="2 2" />
     </svg>
   );
 }
@@ -281,24 +282,27 @@ export function HinhBanKinhIonSvg({ className = SVG_BASE_CLASS, testId = 'hinh-b
 
   return (
     <svg
-      viewBox="0 0 340 152"
+      viewBox="0 0 340 138"
       className={className}
       role="img"
-      aria-label="Bán kính ion cùng 10 electron giảm từ N3- đến Al3+"
+      aria-label="Bán kính ion cùng 10 electron giảm từ N3- đến Al3+, đơn vị pm"
       data-testid={testId}
       fontFamily="Inter, system-ui, sans-serif"
     >
       {items.map((it) => (
         <g key={it.label}>
-          <AtomBall x={it.cx} y={60} r={it.R} element={it.el} label="" />
-          <ChemSvgLabel x={it.cx} y={116} size={14} weight={700}>
+          <AtomBall x={it.cx} y={40} r={it.R} element={it.el} label="" />
+          <ChemSvgLabel x={it.cx} y={93} size={15} weight={700}>
             {it.label}
           </ChemSvgLabel>
-          <ChemSvgLabel x={it.cx} y={137} size={14} weight={500} fill={CHEM_INK.phu}>
+          <ChemSvgLabel x={it.cx} y={112} size={15} weight={500} fill={CHEM_INK.phu}>
             {it.rPm}
           </ChemSvgLabel>
         </g>
       ))}
+      <ChemSvgLabel x={170} y={132} size={15} weight={600} fill={CHEM_INK.phu}>
+        Đơn vị: pm
+      </ChemSvgLabel>
     </svg>
   );
 }
@@ -345,12 +349,19 @@ export function HinhAcidBaseSvg({ className = SVG_BASE_CLASS, testId = 'hinh-aci
 /* ==================== CHƯƠNG 3: LIÊN KẾT HÓA HỌC ==================== */
 
 export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId = 'hinh-ion-svg' }) {
+  // 8 vị trí đều quanh lớp vỏ ngoài của Cl (k = 4 là 180°, nằm bên trái hướng về phía Na)
+  const eightAngles = Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4);
+  const clBeforeCx = 252;
+  const clBeforeR = 52;
+  const clAfterCx = 238;
+  const clAfterR = 66;
+
   return (
     <svg
       viewBox="0 0 340 204"
       className={className}
       role="img"
-      aria-label={isAfter ? 'Ion Na+ nhỏ hơn ion Cl-' : 'Na nhường 1 electron cho Cl'}
+      aria-label={isAfter ? 'Ion Na+ nhỏ hơn ion Cl-' : 'Na nhường 1 electron vào vị trí trống ở lớp ngoài của Cl'}
       data-testid={testId}
       fontFamily="Inter, system-ui, sans-serif"
     >
@@ -358,12 +369,22 @@ export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId
         <g>
           <ElectronShells2D x={88} y={96} radii={[22, 37]} counts={[2, 8]} color="#7C5CE0" />
           <AtomBall x={88} y={96} r={14} element="Na" label="" />
-          <ElectronShells2D x={238} y={96} radii={[22, 41, 66]} counts={[2, 8, 8]} color="#2B9348" />
-          <AtomBall x={238} y={96} r={14} element="Cl" label="" />
-          <ChemSvgLabel x={88} y={188} size={14} weight={700}>
+          <ElectronShells2D x={clAfterCx} y={96} radii={[22, 41, clAfterR]} counts={[2, 8, 0]} color="#2B9348" />
+          {eightAngles.map((ang, k) => (
+            <ElectronDot
+              key={`cl-after-e-${k}`}
+              x={clAfterCx + clAfterR * Math.cos(ang)}
+              y={96 + clAfterR * Math.sin(ang)}
+              fill={k === 4 ? CHEM_INK.cam : CHEM_INK.e}
+              data-cl-outer-e={k}
+              data-cl-received-e={k === 4 ? 'true' : undefined}
+            />
+          ))}
+          <AtomBall x={clAfterCx} y={96} r={14} element="Cl" label="" />
+          <ChemSvgLabel x={88} y={188} size={15.5} weight={700}>
             Na⁺ (2, 8)
           </ChemSvgLabel>
-          <ChemSvgLabel x={238} y={188} size={14} weight={700}>
+          <ChemSvgLabel x={clAfterCx} y={188} size={15.5} weight={700}>
             Cl⁻ (2, 8, 8)
           </ChemSvgLabel>
         </g>
@@ -371,24 +392,37 @@ export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId
         <g>
           <ElectronShells2D x={88} y={96} radii={[22, 41, 72]} counts={[2, 8, 1]} color="#7C5CE0" />
           <AtomBall x={88} y={96} r={14} element="Na" label="" />
-          <ElectronShells2D
-            x={252}
-            y={96}
-            radii={[19, 35, 52]}
-            counts={[2, 8, 7]}
-            color="#2B9348"
-            outerOffsetRad={0.449}
-          />
-          <AtomBall x={252} y={96} r={14} element="Cl" label="" />
-          <path d="M166 92Q180 82 192 91" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.6" />
-          <path d="M200 96l-12 1 7-10z" fill={CHEM_INK.cam} />
-          <ChemSvgLabel x={180} y={70} size={14} weight={700} fill={CHEM_INK.cam}>
+          <ElectronShells2D x={clBeforeCx} y={96} radii={[19, 35, clBeforeR]} counts={[2, 8, 0]} color="#2B9348" />
+          {eightAngles.map((ang, k) => {
+            const ex = clBeforeCx + clBeforeR * Math.cos(ang);
+            const ey = 96 + clBeforeR * Math.sin(ang);
+            if (k === 4) {
+              return (
+                <circle
+                  key="cl-vacancy"
+                  cx={ex}
+                  cy={ey}
+                  r={6.2}
+                  fill="#FFF7ED"
+                  stroke={CHEM_INK.cam}
+                  strokeWidth="1.8"
+                  strokeDasharray="3 2"
+                  data-cl-vacancy="true"
+                />
+              );
+            }
+            return <ElectronDot key={`cl-before-e-${k}`} x={ex} y={ey} fill={CHEM_INK.e} data-cl-outer-e={k} />;
+          })}
+          <AtomBall x={clBeforeCx} y={96} r={14} element="Cl" label="" />
+          <path d="M166 92Q178 82 190 91" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.6" />
+          <path d="M194 95l-11 0 6-9z" fill={CHEM_INK.cam} />
+          <ChemSvgLabel x={180} y={70} size={15.5} weight={700} fill={CHEM_INK.cam}>
             1e
           </ChemSvgLabel>
-          <ChemSvgLabel x={88} y={192} size={14} weight={700}>
+          <ChemSvgLabel x={88} y={192} size={15.5} weight={700}>
             Na (2, 8, 1)
           </ChemSvgLabel>
-          <ChemSvgLabel x={252} y={192} size={14} weight={700}>
+          <ChemSvgLabel x={clBeforeCx} y={192} size={15.5} weight={700}>
             Cl (2, 8, 7)
           </ChemSvgLabel>
         </g>
@@ -1056,8 +1090,8 @@ export function HinhSoOxiSvg({
   testId = 'hinh-so-oxi-svg',
   ariaLabel = 'Thang số oxi hóa của các nguyên tố',
 }) {
-  const rowGap = 86;
-  const totalH = 20 + rows.length * rowGap;
+  const rowGap = 100;
+  const totalH = 26 + rows.length * rowGap;
 
   return (
     <svg
@@ -1069,18 +1103,18 @@ export function HinhSoOxiSvg({
       fontFamily="Inter, system-ui, sans-serif"
     >
       {rows.map((row, rIdx) => {
-        const y = 56 + rIdx * rowGap;
+        const y = 58 + rIdx * rowGap;
         const minV = row.minVal ?? -3;
         const maxV = row.maxVal ?? 7;
         const span = Math.max(1, maxV - minV);
-        const xOf = (v) => 48 + ((v - minV) / span) * 298;
+        const xOf = (v) => 52 + ((v - minV) / span) * 284;
         return (
-          <g key={row.el}>
-            <path d={`M44 ${y}H354`} stroke="#94A3B8" strokeWidth="2" />
+          <g key={row.el} data-ox-axis-row={row.el}>
+            <path d={`M44 ${y}H352`} stroke="#94A3B8" strokeWidth="2" />
             <ChemSvgLabel x={20} y={y + 6} size={18} weight={800} fill={row.color}>
               {row.el}
             </ChemSvgLabel>
-            {row.points.map(([val, formula, raised, customValLabel]) => {
+            {row.points.map(([val, formula, raised, customValLabel, opts]) => {
               const px = xOf(val);
               const valText =
                 customValLabel !== undefined
@@ -1090,14 +1124,41 @@ export function HinhSoOxiSvg({
                     : val < 0
                       ? `−${Math.abs(val)}`
                       : '0';
+              const dropBottom = Boolean(opts?.dropBottom);
+              const labelOffsetX = Number(opts?.labelOffsetX || 0);
+              const bottomOffsetX = Number(opts?.bottomOffsetX || 0);
               return (
-                <g key={`${row.el}_${val}_${formula}`}>
+                <g key={`${row.el}_${val}_${formula}`} data-ox-point={`${row.el}:${formula}`} data-ox-x={px.toFixed(2)}>
                   <circle cx={px} cy={y} r={6} fill={row.color} />
-                  {raised && <path d={`M${px} ${y - 28}V${y - 8}`} stroke="#94A3B8" strokeWidth="1.2" />}
-                  <ChemSvgLabel x={px} y={y + (raised ? -32 : -14)} size={14} weight={700}>
+                  {raised && (
+                    <path
+                      d={`M${px} ${y - 30}V${y - 8}`}
+                      stroke="#94A3B8"
+                      strokeWidth="1.4"
+                    />
+                  )}
+                  <ChemSvgLabel
+                    x={px + labelOffsetX}
+                    y={y + (raised ? -35 : -14)}
+                    size={15.5}
+                    weight={700}
+                  >
                     {formula}
                   </ChemSvgLabel>
-                  <ChemSvgLabel x={px} y={y + 24} size={14} weight={600} fill={CHEM_INK.phu}>
+                  {dropBottom && (
+                    <path
+                      d={`M${px} ${y + 8}V${y + 30}`}
+                      stroke="#94A3B8"
+                      strokeWidth="1.4"
+                    />
+                  )}
+                  <ChemSvgLabel
+                    x={px + bottomOffsetX}
+                    y={y + (dropBottom ? 44 : 24)}
+                    size={15}
+                    weight={600}
+                    fill={CHEM_INK.phu}
+                  >
                     {valText}
                   </ChemSvgLabel>
                 </g>

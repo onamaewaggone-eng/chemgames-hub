@@ -37,7 +37,7 @@ export const BOILING_SERIES = {
       { formula: 'F₂', M: 38, bp: -188.1, state: 'Khí (vàng lục nhạt)', force: '18e → vdW rất yếu' },
       { formula: 'Cl₂', M: 71, bp: -34.1, state: 'Khí (vàng lục)', force: '34e → vdW yếu' },
       { formula: 'Br₂', M: 160, bp: 59.2, state: 'Lỏng (nâu đỏ)', force: '70e → vdW trung bình' },
-      { formula: 'I₂', M: 254, bp: 184.3, state: 'Rắn (tím đen)', force: '106e → vdW mạnh nhất' },
+      { formula: 'I₂', M: 254, bp: 184, state: 'Rắn (tím đen)', force: '106e → vdW mạnh nhất' },
     ],
     takeaway: 'Từ F₂ đến I₂, số electron tăng mạnh (18 → 106) làm đám mây electron lớn và dễ xô lệch tạo lưỡng cực tạm thời mạnh → tương tác van der Waals tăng → trạng thái chuyển Khí → Lỏng → Rắn.',
   },
@@ -98,7 +98,7 @@ export const HBOND_EXCEPTIONS_SYNC = {
     {
       id: 'exc_heavy_vdw',
       badge: 'Đối chứng M lớn (Thuần vdW)',
-      title: 'Br₂ (M = 160, t°s = +59,2 °C, Lỏng) & I₂ (M = 254, t°s = +184,3 °C, Rắn)',
+      title: 'Br₂ (M = 160, t°s = +59,2 °C, Lỏng) & I₂ (M = 254, t°s = +184 °C, Rắn)',
       detail:
         'Dù Δχ = 0 (không phân cực, 0 LK Hydrogen), đám mây 70e của Br₂ và 106e của I₂ rất lớn, dễ phân cực tạm thời tạo lực van der Waals mạnh giữ Br₂ ở thể lỏng và I₂ ở thể rắn ở 25 °C.',
     },
@@ -424,7 +424,7 @@ export const PRACTICE_QUESTIONS = [
     pool: [
       { formula: 'Br₂', M: '160', sub: 'M = 160 · 70e', value: '+59,2 °C (Lỏng)', force: 'vdW trung bình' },
       { formula: 'F₂', M: '38', sub: 'M = 38 · 18e', value: '−188,1 °C (Khí)', force: 'vdW yếu nhất' },
-      { formula: 'I₂', M: '254', sub: 'M = 254 · 106e', value: '+184,3 °C (Rắn)', force: 'vdW mạnh nhất' },
+      { formula: 'I₂', M: '254', sub: 'M = 254 · 106e', value: '+184 °C (Rắn)', force: 'vdW mạnh nhất' },
       { formula: 'Cl₂', M: '71', sub: 'M = 71 · 34e', value: '−34,1 °C (Khí)', force: 'vdW yếu' },
     ],
     correctOrder: ['F₂', 'Cl₂', 'Br₂', 'I₂'],
@@ -1688,7 +1688,7 @@ export const VDW_AND_SOLUBILITY_VISUAL_DATA = {
     { formula: 'F₂', M: '38,0', eCount: 18, state: 'Khí (vàng lục nhạt)', bp: '−188,1 °C' },
     { formula: 'Cl₂', M: '70,9', eCount: 34, state: 'Khí (vàng lục)', bp: '−34,1 °C' },
     { formula: 'Br₂', M: '159,8', eCount: 70, state: 'Lỏng (nâu đỏ)', bp: '+59,2 °C' },
-    { formula: 'I₂', M: '253,8', eCount: 106, state: 'Rắn (tím đen)', bp: '+185,5 °C' },
+    { formula: 'I₂', M: '253,8', eCount: 106, state: 'Rắn (tím đen)', bp: '+184 °C' },
   ],
   contactAreaNote:
     'Cùng CTPT C₅H₁₂ (M = 72, 42e): Pentane mạch thẳng có diện tích tiếp xúc bề mặt lớn (t°s = 36,1 °C) > Neopentane mạch nhánh gọn dạng cầu có diện tích tiếp xúc nhỏ (t°s = 9,5 °C).',

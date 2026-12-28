@@ -5,7 +5,7 @@ import React from 'react';
  * Δ_fH / ΔfH, Δ_rH / ΔrH, E_a / Ea, E_b / Eb, C_M, V_m, N_A và orbital p_x, p_y, p_z (vd: 2p_z, 3p_x).
  * Không sửa dữ liệu gốc, chỉ xử lý khi hiển thị.
  */
-const RAW_CHEM_SYMBOL_RE = /(Δ_?fH|Δ_?rH|\bE_?a\b|\bE_?b\b|\bC_M\b|\bV_m\b|\bN_A\b|(?<![\p{L}\p{N}])[1-7]?p_[xyz](?![\p{L}\p{N}]))/gu;
+const RAW_CHEM_SYMBOL_RE = /(Δ_?fH|Δ_?rH|\bE_?a\b|\bE_?b\b|\bC_M\b|\bV_m\b|\bN_A\b|(?<![\p{L}\p{N}])C_[AB](?![A-Za-z0-9])|(?<![\p{L}\p{N}])[1-7]?p_[xyz](?![\p{L}\p{N}]))/gu;
 
 const SYMBOL_PARTS = {
   'Δ_fH': ['Δ', 'f', 'H'],
@@ -17,6 +17,8 @@ const SYMBOL_PARTS = {
   'E_b': ['E', 'b', ''],
   'Eb': ['E', 'b', ''],
   'C_M': ['C', 'M', ''],
+  'C_A': ['C', 'A', ''],
+  'C_B': ['C', 'B', ''],
   'V_m': ['V', 'm', ''],
   'N_A': ['N', 'A', ''],
 };

@@ -83,7 +83,7 @@ const HALOGEN_ELEMENTS = [
     z: 53,
     state20: 'Rắn · tím đen · thăng hoa',
     mp: '+114 °C',
-    bp: '+185 °C',
+    bp: '+184 °C',
     chi: '2,66',
     oxStates: '−1, 0, +1, +3, +5, +7',
     cls: 'bg-purple-50 border-purple-300 text-purple-950',

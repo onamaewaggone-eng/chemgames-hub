@@ -399,7 +399,7 @@ export const DATA_HALOGEN_PRACTICE = [
     difficulty: 2,
     tag: 'Đơn chất · Tương tác van der Waals & t°s',
     title: 'Nguyên nhân nhiệt độ nóng chảy, nhiệt độ sôi tăng từ F₂ → I₂',
-    question: 'Từ F₂ (−188 °C) → Cl₂ (−34 °C) → Br₂ (+59 °C) → I₂ (+185 °C), nhiệt độ nóng chảy và nhiệt độ sôi tăng dần chủ yếu do nguyên nhân nào?',
+    question: 'Từ F₂ (−188 °C) → Cl₂ (−34 °C) → Br₂ (+59 °C) → I₂ (+184 °C), nhiệt độ nóng chảy và nhiệt độ sôi tăng dần chủ yếu do nguyên nhân nào?',
     options: [
       'Khối lượng phân tử và kích thước vỏ electron tăng dần làm tương tác van der Waals giữa các phân tử X₂ tăng dần',
       'Độ bền liên kết cộng hóa trị X–X tăng dần từ F₂ đến I₂',

@@ -354,7 +354,7 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     expect(massTxt).toContain('F₂ (-188,1 °C)');
     expect(massTxt).toContain('Cl₂ (-34,0 °C)');
     expect(massTxt).toContain('Br₂ (58,8 °C)');
-    expect(massTxt).toContain('I₂ (184,3 °C)');
+    expect(massTxt).toContain('I₂ (184 °C)');
     expect(massTxt).toContain('Kr (-153 °C)');
 
     // 4. Đồng bộ Mục 2 (Diện tích tiếp xúc) -> tự chuyển sang n-pentane vs neopentane + nút Kéo lại gần

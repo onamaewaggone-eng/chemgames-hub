@@ -971,13 +971,13 @@ export default function LabGame({
       {showHalogenCh7Tab && !isStudentView && (
         <div
           data-testid="lab-subtab-bar"
-          className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-2 shadow-xs"
+          className="w-full bg-[#1B263B] rounded-2xl p-2 flex items-center gap-2 overflow-x-auto whitespace-nowrap sm:flex-wrap shadow-xs"
         >
           <button
             type="button"
             data-testid="ch7-theory-toggle-btn"
             onClick={() => { setSectionTab('halogen_theory'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'halogen_theory'
                 ? 'bg-amber-400 text-[#1B263B]'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
@@ -989,7 +989,7 @@ export default function LabGame({
             type="button"
             data-testid="lab-tab-halogen-steps"
             onClick={() => { setSectionTab('halogen_steps'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'halogen_steps'
                 ? 'bg-amber-400 text-[#1B263B]'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
@@ -1001,7 +1001,7 @@ export default function LabGame({
             type="button"
             data-testid="lab-tab-halogen-traps"
             onClick={() => { setSectionTab('halogen_traps'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'halogen_traps'
                 ? 'bg-amber-400 text-[#1B263B]'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
@@ -1013,7 +1013,7 @@ export default function LabGame({
             type="button"
             data-testid="lab-tab-halogen-practice"
             onClick={() => { setSectionTab('halogen_practice'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'halogen_practice'
                 ? 'bg-emerald-400 text-[#1B263B]'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
@@ -1025,7 +1025,7 @@ export default function LabGame({
             type="button"
             data-testid="lab-tab-halogen-ch7"
             onClick={() => { setSectionTab('halogen_ch7'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'halogen_ch7'
                 ? 'bg-sky-300 text-[#1B263B]'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
@@ -1037,7 +1037,7 @@ export default function LabGame({
             type="button"
             data-testid="lab-tab-classic"
             onClick={() => { setSectionTab('classic'); playSound('click', soundEnabled); }}
-            className={`px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold cursor-pointer flex items-center gap-1.5 transition ${
               sectionTab === 'classic'
                 ? 'bg-[#C93C1B] text-white'
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
