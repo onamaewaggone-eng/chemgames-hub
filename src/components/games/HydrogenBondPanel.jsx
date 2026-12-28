@@ -191,7 +191,7 @@ export default function HydrogenBondPanel({
         return;
       }
       const isNarrowCanvas = canvasBase.w < 540;
-      const pad = isNarrowCanvas ? 28 : list.length <= 10 ? 116 : 92;
+      const pad = isNarrowCanvas ? 24 : list.length <= 10 ? 96 : 76;
       zoomPan.fitView(list, pad);
     },
     [zoomPan, canvasBase.w],
@@ -250,10 +250,7 @@ export default function HydrogenBondPanel({
     (sceneBuilder, modeLabel = '') => {
       if (!sceneBuilder) return;
       const raw = sceneBuilder();
-      const rect = canvasRef.current?.getBoundingClientRect();
-      const w = rect?.width > 80 ? rect.width : canvasBase.w;
-      const h = rect?.height > 80 ? rect.height : canvasBase.h;
-      const fitted = fitSceneToCanvas(raw.nodes, w, h);
+      const fitted = fitSceneToCanvas(raw.nodes, 760, 450);
       setNodes(fitted);
       setEdges(raw.edges.map((e) => ({ ...e })));
       setHistory([]);

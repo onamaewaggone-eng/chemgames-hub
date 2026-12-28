@@ -417,7 +417,7 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                     ['HBr', -66.7],
                     ['HI', -35.8],
                   ]}
-                  caption="HF có liên kết hydrogen nên cao bất thường"
+                  caption="HF cao nhất vì có liên kết hydrogen"
                   className="w-full max-w-[480px] h-auto block select-none"
                 />
               </div>

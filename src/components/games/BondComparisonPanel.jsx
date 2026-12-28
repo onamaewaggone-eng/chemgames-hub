@@ -649,12 +649,12 @@ export default function BondComparisonPanel({
                       {activePair.rankTag}: {activePair.formula}
                     </ChemSvgLabel>
                     {activePair.id === 'cc' && (
-                      <ChemSvgLabel x={230} y={106} size={13} weight={700} fill="#92400E">
+                      <ChemSvgLabel x={256} y={144} size={13} weight={700} fill="#92400E">
                         cản trở không gian gốc -C₂H₅
                       </ChemSvgLabel>
                     )}
                     {activePair.id === 'aw' && (
-                      <ChemSvgLabel x={230} y={106} size={13} weight={700} fill="#B91C1C">
+                      <ChemSvgLabel x={256} y={144} size={13} weight={700} fill="#B91C1C">
                         lực hút tĩnh điện yếu nhất
                       </ChemSvgLabel>
                     )}

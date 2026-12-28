@@ -171,7 +171,7 @@ export function StructureExampleSvg({ kind }) {
           <BondStick x1={c[0] + 5 * n} y1={c[1] + 3} x2={o1[0] + 5 * n} y2={o1[1] + 3} width={5} />
           <BondStick x1={c[0]} y1={c[1]} x2={o2[0]} y2={o2[1]} />
           <BondStick x1={o2[0]} y1={o2[1]} x2={h[0]} y2={h[1]} />
-          <AtomBall x={m[0]} y={m[1]} r={23} element="C" label="CH₃" fontSize={13.5} />
+          <AtomBall x={m[0]} y={m[1]} r={23} element="C" label="CH₃" fontSize={15} />
           <AtomBall x={c[0]} y={c[1]} r={18} element="C" />
           <AtomBall x={o1[0]} y={o1[1]} r={18} element="O" />
           <AtomBall x={o2[0]} y={o2[1]} r={18} element="O" />
@@ -181,7 +181,7 @@ export function StructureExampleSvg({ kind }) {
     };
     return (
       <svg
-        viewBox="0 0 360 206"
+        viewBox="14 14 332 192"
         data-testid="svg-ch3cooh-dimer"
         role="img"
         aria-label="Hai phân tử acetic acid nối nhau bằng hai liên kết hydrogen"
@@ -192,10 +192,10 @@ export function StructureExampleSvg({ kind }) {
         <HBondLine x1={182} y1={40} x2={146} y2={40} />
         {renderHalf(false)}
         {renderHalf(true)}
-        <text x={180} y={93} textAnchor="middle" fontSize={15} fontWeight={700} fill={LUC.hb.mau}>
+        <text x={180} y={93} textAnchor="middle" fontSize={16} fontWeight={700} fill={LUC.hb.mau}>
           Vòng 8 cạnh
         </text>
-        <text x={180} y={198} textAnchor="middle" fontSize={14} fontWeight={500} fill={CHEM_INK.phu}>
+        <text x={180} y={198} textAnchor="middle" fontSize={15} fontWeight={500} fill={CHEM_INK.phu}>
           Hai phân tử CH₃COOH, hai liên kết hydrogen
         </text>
       </svg>
@@ -205,7 +205,7 @@ export function StructureExampleSvg({ kind }) {
   if (kind === 'glycol') {
     return (
       <svg
-        viewBox="0 0 340 200"
+        viewBox="12 8 316 190"
         data-testid="svg-glycol-intramol"
         role="img"
         aria-label="Ethylene glycol có liên kết hydrogen trong cùng một phân tử"
@@ -218,16 +218,16 @@ export function StructureExampleSvg({ kind }) {
         <BondStick x1={92} y1={106} x2={58} y2={128} />
         <BondStick x1={246} y1={106} x2={204} y2={118} />
         <HBondLine x1={116} y1={110} x2={186} y2={117} />
-        <AtomBall x={120} y={46} r={25} element="C" label="CH₂" fontSize={13.5} />
-        <AtomBall x={218} y={46} r={25} element="C" label="CH₂" fontSize={13.5} />
+        <AtomBall x={120} y={46} r={25} element="C" label="CH₂" fontSize={15} />
+        <AtomBall x={218} y={46} r={25} element="C" label="CH₂" fontSize={15} />
         <AtomBall x={92} y={106} r={20} element="O" />
         <AtomBall x={246} y={106} r={20} element="O" />
         <AtomBall x={58} y={128} r={13} element="H" />
         <AtomBall x={202} y={118} r={13} element="H" />
-        <text x={170} y={166} textAnchor="middle" fontSize={15} fontWeight={700} fill={LUC.hb.mau}>
+        <text x={170} y={166} textAnchor="middle" fontSize={15.5} fontWeight={700} fill={LUC.hb.mau}>
           Liên kết hydrogen nội phân tử
         </text>
-        <text x={170} y={190} textAnchor="middle" fontSize={14} fontWeight={500} fill={CHEM_INK.phu}>
+        <text x={170} y={190} textAnchor="middle" fontSize={14.5} fontWeight={500} fill={CHEM_INK.phu}>
           H của nhóm OH này hút O của nhóm OH kia
         </text>
       </svg>
@@ -236,7 +236,7 @@ export function StructureExampleSvg({ kind }) {
 
   return (
     <svg
-      viewBox="0 0 340 200"
+      viewBox="16 2 308 196"
       data-testid="svg-dna-pairs"
       role="img"
       aria-label="A và T có 2 liên kết hydrogen, G và C có 3"
@@ -414,51 +414,65 @@ export function PentaneVsNeopentaneSvg() {
  */
 export function VanDerWaalsTrapsSvg() {
   return (
-    <svg
-      viewBox="0 0 500 176"
+    <div
       data-testid="svg-vdw-traps"
-      className="w-full max-w-[480px] mx-auto h-auto bg-white rounded-xl border border-[#CBD5E1]"
-      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+      className="grid grid-cols-1 md:grid-cols-2 gap-2.5 w-full max-w-[540px] mx-auto"
     >
       {/* Bẫy 1 */}
-      <rect x="8" y="8" width="236" height="160" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
-      <text x="126" y="30" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
-        Bẫy 1: CCl₄ (74e) &gt; CHCl₃ (58e)
-      </text>
+      <svg
+        viewBox="0 0 250 162"
+        role="img"
+        aria-label="Bẫy 1: CCl4 (74e, không cực, 76,7 độ C) lớn hơn CHCl3 (58e, phân cực, 61,2 độ C)"
+        className="w-full h-auto bg-white rounded-xl border border-[#CBD5E1]"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+      >
+        <rect x="6" y="6" width="238" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+        <text x="125" y="27" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
+          Bẫy 1: CCl₄ (74e) &gt; CHCl₃ (58e)
+        </text>
 
-      <rect x="18" y="44" width="96" height="48" rx="22" fill="#EAF0F8" stroke={LUC.vdw.mau} strokeWidth="2" />
-      <text x="66" y="65" textAnchor="middle" fontSize="15" fontWeight="800" fill={CHEM_INK.navy}>CCl₄</text>
-      <text x="66" y="83" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>74e · M=154</text>
-      <text x="66" y="114" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>Không cực</text>
-      <text x="66" y="142" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.cam}>76,7 °C</text>
+        <rect x="14" y="40" width="98" height="48" rx="22" fill="#EAF0F8" stroke={LUC.vdw.mau} strokeWidth="2" />
+        <text x="63" y="61" textAnchor="middle" fontSize="15" fontWeight="800" fill={CHEM_INK.navy}>CCl₄</text>
+        <text x="63" y="79" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>74e · M=154</text>
+        <text x="63" y="109" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>Không cực</text>
+        <text x="63" y="137" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.cam}>76,7 °C</text>
 
-      <text x="128" y="74" textAnchor="middle" fontSize="18" fontWeight="800" fill={CHEM_INK.navy}>&gt;</text>
+        <text x="126" y="70" textAnchor="middle" fontSize="18" fontWeight="800" fill={CHEM_INK.navy}>&gt;</text>
 
-      <rect x="142" y="48" width="92" height="44" rx="20" fill="#EFF6FF" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
-      <text x="188" y="67" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.xanh}>CHCl₃</text>
-      <text x="188" y="84" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>58e</text>
-      <text x="188" y="114" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.xanh}>Phân cực</text>
-      <text x="188" y="142" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.phu}>61,2 °C</text>
+        <rect x="140" y="42" width="96" height="46" rx="20" fill="#EFF6FF" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
+        <text x="188" y="62" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.xanh}>CHCl₃</text>
+        <text x="188" y="80" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>58e</text>
+        <text x="188" y="109" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.xanh}>Phân cực</text>
+        <text x="188" y="137" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.phu}>61,2 °C</text>
+      </svg>
 
       {/* Bẫy 2 */}
-      <rect x="256" y="8" width="236" height="160" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
-      <text x="374" y="30" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
-        Bẫy 2 (18e): CH₃F &gt; C₂H₆
-      </text>
+      <svg
+        viewBox="0 0 250 162"
+        role="img"
+        aria-label="Bẫy 2 (18e): CH3F (phân cực, âm 78,3 độ C) lớn hơn C2H6 (không cực, âm 89,0 độ C)"
+        className="w-full h-auto bg-white rounded-xl border border-[#CBD5E1]"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+      >
+        <rect x="6" y="6" width="238" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+        <text x="125" y="27" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
+          Bẫy 2 (18e): CH₃F &gt; C₂H₆
+        </text>
 
-      <rect x="266" y="46" width="94" height="46" rx="20" fill="#FEF2F2" stroke="#C5281C" strokeWidth="1.8" />
-      <text x="313" y="67" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.navy}>CH₃–F</text>
-      <text x="313" y="84" textAnchor="middle" fontSize="13" fontWeight="700" fill={CHEM_INK.xanh}>δ+ / δ−</text>
-      <text x="313" y="114" textAnchor="middle" fontSize="13" fontWeight="700" fill="#C5281C">Phân cực</text>
-      <text x="313" y="142" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.cam}>−78,3 °C</text>
+        <rect x="14" y="42" width="96" height="46" rx="20" fill="#FEF2F2" stroke="#C5281C" strokeWidth="1.8" />
+        <text x="62" y="62" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.navy}>CH₃–F</text>
+        <text x="62" y="80" textAnchor="middle" fontSize="13" fontWeight="700" fill={CHEM_INK.xanh}>δ+ / δ−</text>
+        <text x="62" y="109" textAnchor="middle" fontSize="13" fontWeight="700" fill="#C5281C">Phân cực</text>
+        <text x="62" y="137" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.cam}>−78,3 °C</text>
 
-      <text x="374" y="74" textAnchor="middle" fontSize="18" fontWeight="800" fill={CHEM_INK.navy}>&gt;</text>
+        <text x="125" y="70" textAnchor="middle" fontSize="18" fontWeight="800" fill={CHEM_INK.navy}>&gt;</text>
 
-      <rect x="388" y="46" width="94" height="46" rx="20" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-      <text x="435" y="67" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.navy}>C₂H₆</text>
-      <text x="435" y="84" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>18e</text>
-      <text x="435" y="114" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>Không cực</text>
-      <text x="435" y="142" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.phu}>−89,0 °C</text>
-    </svg>
+        <rect x="140" y="42" width="96" height="46" rx="20" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
+        <text x="188" y="62" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={CHEM_INK.navy}>C₂H₆</text>
+        <text x="188" y="80" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>18e</text>
+        <text x="188" y="109" textAnchor="middle" fontSize="13" fontWeight="600" fill={CHEM_INK.phu}>Không cực</text>
+        <text x="188" y="137" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.phu}>−89,0 °C</text>
+      </svg>
+    </div>
   );
 }

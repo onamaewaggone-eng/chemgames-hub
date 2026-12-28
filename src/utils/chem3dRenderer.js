@@ -749,11 +749,13 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
       : isExo
         ? 'Δ_rH < 0 (Tỏa)'
         : 'Δ_rH > 0 (Thu)';
-    drawCanvasSubscriptText(ctx, dhText, dhX + 9, (prof.reactY + prof.prodY) / 2, {
+    const dhLabelX = isNarrow ? eaNoCatX - 8 : eaNoCatX + 9;
+    const dhLabelAlign = isNarrow ? 'right' : 'left';
+    drawCanvasSubscriptText(ctx, dhText, dhLabelX, (prof.reactY + prof.prodY) / 2, {
       fontSize: isNarrow ? 12.5 : 13,
       fontWeight: 700,
       fill: CHEM_INK.xanh,
-      align: 'left',
+      align: dhLabelAlign,
     });
 
     ctx.fillStyle = CHEM_INK.navy;

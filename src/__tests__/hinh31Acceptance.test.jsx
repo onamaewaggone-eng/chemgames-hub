@@ -10,6 +10,7 @@ import {
 } from '../components/shared/Grade10TheoryDiagrams';
 import Chem3DViewerModal, { getDynamic3DModelTitle } from '../components/Chem3DViewerModal';
 import { getChem3DModelById } from '../data/chem3dCatalog';
+import { renderChem3DScene } from '../utils/chem3dRenderer';
 import { HBOND_PRESETS } from '../data/hydrogenBondData';
 
 function splitCovalentComponents(nodes, edges) {
@@ -90,6 +91,28 @@ describe('Nghiệm thu Hình 3.1 (hinh-mau-3.js + 4 yêu cầu tự động)', (
     fireEvent.change(slider, { target: { value: '20' } });
     expect(titleEl.textContent).toContain('Tỏa nhiệt');
     expect(titleEl.textContent).toContain('ΔᵣH < 0');
+
+    // Xác nhận renderChem3DScene vẽ giản đồ enthalpy ở cả tỏa nhiệt (20) và thu nhiệt (80) không ném ReferenceError
+    const drawnTexts = [];
+    const mockCtx = {
+      save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, bezierCurveTo() {},
+      stroke() {}, fill() {}, closePath() {}, setLineDash() {}, translate() {}, rotate() {},
+      clearRect() {}, fillRect() {}, strokeRect() {}, arc() {}, setTransform() {}, scale() {},
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createRadialGradient: () => ({ addColorStop() {} }),
+      measureText: (txt) => ({ width: String(txt || '').length * 7 }),
+      fillText: (txt) => drawnTexts.push(String(txt || '')),
+    };
+    const makeCanvas = (w, h) => ({
+      width: w,
+      height: h,
+      getBoundingClientRect: () => ({ width: w, height: h }),
+      getContext: () => mockCtx,
+    });
+    expect(() => renderChem3DScene(makeCanvas(640, 380), model, { sliderVal: 20 })).not.toThrow();
+    expect(() => renderChem3DScene(makeCanvas(340, 300), model, { sliderVal: 80 })).not.toThrow();
+    expect(drawnTexts.join(' ')).toContain('Chất đầu');
+    expect(drawnTexts.join(' ')).toContain('Sản phẩm');
   });
 
   it('3. Cả 3 muối rắn NaCl, NaBr, NaI trong HinhMuoiVoiAcidSvg đều tô trắng và I₂ ghi "hơi tím"', () => {

@@ -377,37 +377,38 @@ function MicroHXComparisonSvg({ inWater }) {
   const isNarrow = useIsNarrowScreen(639);
   const hR = 11;
 
-  // Bố cục dọc dành riêng cho màn hình hẹp (390px) để mọi chữ SVG hiển thị >= 13px
+  // Bố cục dọc dành riêng cho màn hình hẹp (390px) để mọi chữ SVG hiển thị >= 13px và không tràn mép
   if (isNarrow) {
     return (
       <svg
-        viewBox="0 0 340 484"
+        viewBox="0 0 360 484"
         className="w-full h-auto bg-white rounded-2xl border border-slate-200"
         role="img"
         aria-label="So sánh vi mô bán kính nguyên tử X và độ dài liên kết H–X của HF, HCl, HBr, HI"
         data-testid="ch7-st3-micro-svg"
+        fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
-        <rect x="4" y="4" width="332" height="476" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
-        <text x="170" y="25" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#1B263B">
+        <rect x="4" y="4" width="352" height="476" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
+        <text x="180" y="25" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1B263B">
           {inWater ? (
             'Trong nước (H₂O): tách H⁺ + X⁻'
           ) : (
             <>
-              Bán kính X tăng → d tăng → E<tspan dy="2.5" fontSize="9.5">b</tspan><tspan dy="-2.5"> giảm</tspan>
+              Bán kính X tăng → d tăng → E<tspan dy="2.5" fontSize="10">b</tspan><tspan dy="-2.5"> giảm</tspan>
             </>
           )}
         </text>
 
         {HX_BOND_ACID_SERIES.map((mol, idx) => {
           const boxY = 36 + idx * 109;
-          const centerY = boxY + 46;
-          const xR = Math.min(24, mol.atomRadiusPx);
+          const centerY = boxY + 48;
+          const xR = Math.min(22, mol.atomRadiusPx);
           const style = HALOGEN_ATOM_STYLE[mol.xSymbol];
-          const baseBondPx = 36 + (mol.bondLengthPm - 92) * 0.55;
-          const extraSplit = inWater ? (mol.isWeakAcid ? 4 : 24) : 0;
+          const baseBondPx = 32 + (mol.bondLengthPm - 92) * 0.48;
+          const extraSplit = inWater ? (mol.isWeakAcid ? 4 : 20) : 0;
           const totalDist = baseBondPx + extraSplit;
-          const hX = 96 - totalDist / 2;
-          const xX = 96 + totalDist / 2;
+          const hX = 72 - totalDist / 2;
+          const xX = 72 + totalDist / 2;
           const lineX1 = hX + hR + 1;
           const lineX2 = xX - xR - 1;
 
@@ -416,7 +417,7 @@ function MicroHXComparisonSvg({ inWater }) {
               <rect
                 x="12"
                 y={boxY}
-                width="316"
+                width="336"
                 height="100"
                 rx="12"
                 fill={inWater ? (mol.isWeakAcid ? '#FFFBEB' : '#EFF6FF') : '#FFFFFF'}
@@ -451,10 +452,9 @@ function MicroHXComparisonSvg({ inWater }) {
                     y1={centerY}
                     x2={xX + xR + 24}
                     y2={centerY}
-                    stroke="#E11D48"
+                    stroke="#D61F1F"
                     strokeWidth="3"
-                    strokeDasharray="1 6"
-                    strokeLinecap="round"
+                    strokeDasharray="5 4"
                   />
                 </g>
               ) : (
@@ -470,28 +470,28 @@ function MicroHXComparisonSvg({ inWater }) {
               )}
 
               {/* H / H⁺ */}
-              <circle cx={hX} cy={centerY} r={hR + 1.5} fill="#F1F5F9" stroke="#475569" strokeWidth="2" />
-              <text x={hX} y={centerY + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#1B263B">
+              <circle cx={hX} cy={centerY} r={hR} fill="#F1F5F9" stroke="#475569" strokeWidth="2" />
+              <text x={hX} y={centerY + 4.5} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
                 {inWater && !mol.isWeakAcid ? 'H⁺' : 'H'}
               </text>
 
               {/* X / X⁻ */}
               <circle cx={xX} cy={centerY} r={xR} fill={style.fill} stroke={style.stroke} strokeWidth="2.4" />
-              <text x={xX} y={centerY + 5.5} textAnchor="middle" fontSize="15" fontWeight="800" fill={style.text}>
+              <text x={xX} y={centerY + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={style.text}>
                 {inWater && !mol.isWeakAcid ? `${mol.xSymbol}⁻` : mol.xSymbol}
               </text>
 
-              {/* Thông số đọc rõ >=13px ở bên phải */}
-              <text x="166" y={boxY + 26} fontSize="15" fontWeight="900" fill="#1B263B">
+              {/* Thông số đọc rõ >=13px ở bên phải, vừa gọn trong 336px */}
+              <text x="142" y={boxY + 26} fontSize="14" fontWeight="800" fill="#1B263B">
                 {mol.formula} · {mol.acidStrength}
               </text>
-              <text x="166" y={boxY + 50} fontSize="14.5" fontWeight="700" fill="#475569">
-                d = {mol.bondLengthPm} pm · E<tspan dy="2" fontSize="11">b</tspan><tspan dy="-2"> = {mol.bondEnergyKj}</tspan>
+              <text x="142" y={boxY + 50} fontSize="13.5" fontWeight="700" fill="#475569">
+                d = {mol.bondLengthPm} pm · E<tspan dy="2" fontSize="10.5">b</tspan><tspan dy="-2"> = {mol.bondEnergyKj}</tspan>
               </text>
               <text
-                x="166"
-                y={boxY + 75}
-                fontSize="14.5"
+                x="142"
+                y={boxY + 76}
+                fontSize="13.5"
                 fontWeight="800"
                 fill={inWater ? (mol.isWeakAcid ? '#92400E' : '#1D4ED8') : '#C93C1B'}
               >
@@ -510,14 +510,15 @@ function MicroHXComparisonSvg({ inWater }) {
 
   return (
     <svg
-      viewBox="0 0 720 202"
+      viewBox="0 0 760 220"
       className="w-full h-auto bg-white rounded-2xl border border-slate-200"
       role="img"
       aria-label="So sánh vi mô bán kính nguyên tử X và độ dài liên kết H–X của HF, HCl, HBr, HI"
       data-testid="ch7-st3-micro-svg"
+      fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
     >
-      <rect x="6" y="6" width="708" height="190" rx="14" fill="#F8FAFC" stroke="#E2E8F0" />
-      <text x="360" y="27" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">
+      <rect x="6" y="6" width="748" height="208" rx="14" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="380" y="28" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
         {inWater
           ? 'Trạng thái trong nước (H₂O): HF giữ chặt (acid yếu) · HCl → HI phân li hoàn toàn thành H⁺ + X⁻'
           : 'Tỉ lệ vi mô: Bán kính X tăng (F < Cl < Br < I) → Độ dài H–X tăng (92 → 161 pm) → E'}
@@ -526,7 +527,7 @@ function MicroHXComparisonSvg({ inWater }) {
       </text>
 
       {HX_BOND_ACID_SERIES.map((mol, idx) => {
-        const boxX = 18 + idx * 174;
+        const boxX = 16 + idx * 184;
         const centerY = 104;
         const xR = mol.atomRadiusPx;
         const style = HALOGEN_ATOM_STYLE[mol.xSymbol];
@@ -534,8 +535,8 @@ function MicroHXComparisonSvg({ inWater }) {
         const baseBondPx = 38 + (mol.bondLengthPm - 92) * 0.62;
         const extraSplit = inWater ? (mol.isWeakAcid ? 4 : 28) : 0;
         const totalDist = baseBondPx + extraSplit;
-        const hX = boxX + 82 - totalDist / 2;
-        const xX = boxX + 82 + totalDist / 2;
+        const hX = boxX + 86 - totalDist / 2;
+        const xX = boxX + 86 + totalDist / 2;
 
         const lineX1 = hX + hR + 1;
         const lineX2 = xX - xR - 1;
@@ -544,15 +545,15 @@ function MicroHXComparisonSvg({ inWater }) {
           <g key={mol.id}>
             <rect
               x={boxX}
-              y="38"
-              width="162"
-              height="148"
+              y="40"
+              width="172"
+              height="164"
               rx="12"
               fill={inWater ? (mol.isWeakAcid ? '#FFFBEB' : '#EFF6FF') : '#FFFFFF'}
               stroke={inWater ? (mol.isWeakAcid ? '#F59E0B' : '#93C5FD') : '#CBD5E1'}
               strokeWidth="1.3"
             />
-            <text x={boxX + 81} y="57" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#1B263B">
+            <text x={boxX + 86} y="59" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1B263B">
               {mol.formula}
             </text>
 
@@ -580,15 +581,14 @@ function MicroHXComparisonSvg({ inWater }) {
                 <line
                   x1={xX + xR + 4}
                   y1={centerY}
-                  x2={boxX + 150}
+                  x2={boxX + 158}
                   y2={centerY}
-                  stroke="#E11D48"
+                  stroke="#D61F1F"
                   strokeWidth="3"
-                  strokeDasharray="1 6"
-                  strokeLinecap="round"
+                  strokeDasharray="6 4"
                 />
-                <text x={boxX + 81} y="143" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#92400E">
-                  Giữ chặt (··· LK Hydrogen)
+                <text x={boxX + 86} y="152" textAnchor="middle" fontSize="12" fontWeight="800" fill="#92400E">
+                  Giữ chặt (LK Hydrogen)
                 </text>
               </g>
             ) : (
@@ -603,30 +603,30 @@ function MicroHXComparisonSvg({ inWater }) {
                   strokeDasharray="3 4"
                 />
                 <text x={(hX + xX) / 2} y={centerY - 12} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#C93C1B">
-                  ⚡ Đứt
+                  Đứt
                 </text>
-                <text x={boxX + 81} y="143" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1D4ED8">
+                <text x={boxX + 86} y="152" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1D4ED8">
                   Phân li 100%: H⁺ + {mol.xSymbol}⁻
                 </text>
               </g>
             )}
 
             <circle cx={hX} cy={centerY} r={hR} fill="#F1F5F9" stroke="#475569" strokeWidth="2" />
-            <text x={hX} y={centerY + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1B263B">
+            <text x={hX} y={centerY + 4} textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">
               {inWater && !mol.isWeakAcid ? 'H⁺' : 'H'}
             </text>
 
             <circle cx={xX} cy={centerY} r={xR} fill={style.fill} stroke={style.stroke} strokeWidth="2.4" />
-            <text x={xX} y={centerY + 4.5} textAnchor="middle" fontSize="13" fontWeight="800" fill={style.text}>
+            <text x={xX} y={centerY + 4.5} textAnchor="middle" fontSize="13.5" fontWeight="800" fill={style.text}>
               {inWater && !mol.isWeakAcid ? `${mol.xSymbol}⁻` : mol.xSymbol}
             </text>
 
-            <text x={boxX + 81} y="162" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#475569">
-              d = {mol.bondLengthPm} pm · E<tspan dy="2" fontSize="9">b</tspan><tspan dy="-2"> = {mol.bondEnergyKj}</tspan>
+            <text x={boxX + 86} y="173" textAnchor="middle" fontSize="12" fontWeight="700" fill="#475569">
+              d = {mol.bondLengthPm} pm · E<tspan dy="2" fontSize="9.5">b</tspan><tspan dy="-2"> = {mol.bondEnergyKj}</tspan>
             </text>
             <text
-              x={boxX + 81}
-              y="178"
+              x={boxX + 86}
+              y="194"
               textAnchor="middle"
               fontSize="11.5"
               fontWeight="800"

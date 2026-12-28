@@ -217,10 +217,10 @@ export default function LewisBondTheoryPanel({ soundEnabled = true, onOpenOnBoar
               <table className="w-full table-fixed text-[13px] border-collapse bg-white rounded-xl overflow-hidden">
                 <thead>
                   <tr className="bg-[#1B263B] text-white">
-                    <th className="w-[18%] p-1.5 sm:p-2.5 text-left break-words">Nguyên tố</th>
+                    <th className="w-[22%] p-1.5 sm:p-2.5 text-left break-words">Nguyên tố</th>
                     <th className="w-[24%] p-1.5 sm:p-2.5 text-left break-words">Trước liên kết</th>
-                    <th className="w-[28%] p-1.5 sm:p-2.5 text-left break-words">Biến đổi</th>
-                    <th className="w-[30%] p-1.5 sm:p-2.5 text-left break-words">Sau liên kết</th>
+                    <th className="w-[27%] p-1.5 sm:p-2.5 text-left break-words">Biến đổi</th>
+                    <th className="w-[27%] p-1.5 sm:p-2.5 text-left break-words">Sau liên kết</th>
                   </tr>
                 </thead>
                 <tbody>

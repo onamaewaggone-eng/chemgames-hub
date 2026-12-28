@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { GROUP_TRENDS_DATA } from '../../data/interactiveSlidersData';
 import { playSound } from '../../utils/helpers';
 import { AtomBall, BondStick, HBondLine } from './ChemSvgPrimitives';
@@ -7,6 +7,21 @@ import ChemText from './ChemText';
 
 function fmtComma(val) {
   return String(val).replace('.', ',');
+}
+
+function useIsNarrowScreen(maxWidth = 639) {
+  const [narrow, setNarrow] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth <= maxWidth;
+  });
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onResize = () => setNarrow(window.innerWidth <= maxWidth);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [maxWidth]);
+  return narrow;
 }
 
 const GROUP_IDS = ['IA', 'IIA', 'VIIA', 'VIA'];
@@ -18,6 +33,7 @@ const GROUP_IDS = ['IA', 'IIA', 'VIIA', 'VIA'];
 const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled = false }) {
   const [groupId, setGroupId] = useState('VIIA');
   const [stepIdx, setStepIdx] = useState(0);
+  const isNarrow = useIsNarrowScreen(639);
 
   const group = GROUP_TRENDS_DATA[groupId] || GROUP_TRENDS_DATA.VIIA;
   const safeIdx = Math.min(stepIdx, group.items.length - 1);
@@ -144,90 +160,171 @@ const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled =
           </div>
 
           <svg
-            viewBox="0 0 540 206"
-            className="w-full h-auto"
+            viewBox={isNarrow ? '0 0 320 356' : '0 0 540 206'}
+            className="w-full max-w-[540px] mx-auto h-auto"
             role="img"
             aria-label={`Mô phỏng nhóm ${group.id}: ${current.formula} có ${current.shells} lớp electron`}
             data-testid="gt-svg"
+            fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
           >
-            {/* Vòng lớp electron phình to dần từ trên xuống dưới */}
-            {shellRadii.map((r, i) => (
-              <circle
-                key={i}
-                cx={shellCx}
-                cy={shellCy}
-                r={r}
-                fill={i === shellRadii.length - 1 ? '#EFF6FF' : 'none'}
-                fillOpacity={i === shellRadii.length - 1 ? '0.45' : '0'}
-                stroke={i === shellRadii.length - 1 ? CHEM_INK.navy : '#94A3B8'}
-                strokeWidth={i === shellRadii.length - 1 ? '2.2' : '1.3'}
-              />
-            ))}
-            <AtomBall x={shellCx} y={shellCy} r={16} element={current.symbol} label={current.symbol} fontSize={13.5} />
-            <text x={shellCx} y="200" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
-              {current.shells} lớp e · r ≈ {current.radiusPm} pm
-            </text>
-
-            {/* Đường phân cách */}
-            <line x1="250" y1="18" x2="250" y2="192" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 3" />
-
-            {/* Khung phải: Liên kết E–OH hoặc H–X (liên kết cộng hóa trị luôn vẽ nét liền, kể cả H–Te) */}
-            <text x="395" y="24" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
-              {isHydroxideGroup ? 'Độ dài liên kết M–OH (tách OH⁻)' : 'Độ dài liên kết H–X (tách H⁺)'}
-            </text>
-
-            <BondStick
-              x1={leftAtomX + leftAtomR - 2}
-              y1={104}
-              x2={rightAtomX - rightAtomR + 2}
-              y2={104}
-              width={Math.max(4, 7 - safeIdx * 0.7)}
-            />
-
-            {/* Nguyên tử trái */}
-            <AtomBall
-              x={leftAtomX}
-              y={104}
-              r={leftAtomR}
-              element={isHydroxideGroup ? current.symbol : 'H'}
-              label={isHydroxideGroup ? current.symbol : 'H'}
-              fontSize={14}
-            />
-
-            {/* Nguyên tử / nhóm phải */}
-            <AtomBall
-              x={rightAtomX}
-              y={104}
-              r={rightAtomR}
-              element={isHydroxideGroup ? 'O' : current.symbol}
-              label={isHydroxideGroup ? 'OH' : current.symbol}
-              fontSize={14}
-            />
-
-            {/* Nếu là HF hoặc H₂O: hiện thêm nét đứt đỏ chuẩn LUC.hb */}
-            {current.hasHBondNote && (
-              <g>
-                <HBondLine
-                  x1={rightAtomX + rightAtomR + 6}
-                  y1={104}
-                  x2={Math.min(526, rightAtomX + rightAtomR + 48)}
-                  y2={104}
-                />
-                <text x="395" y="156" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={LUC.hb.mau}>
-                  Có liên kết hydrogen giữa các phân tử
+            {isNarrow ? (
+              <>
+                {/* Khối trên: Mô hình lớp vỏ electron */}
+                {shellRadii.map((r, i) => (
+                  <circle
+                    key={i}
+                    cx={160}
+                    cy={92}
+                    r={Math.round(r * 0.88 * 10) / 10}
+                    fill={i === shellRadii.length - 1 ? '#EFF6FF' : 'none'}
+                    fillOpacity={i === shellRadii.length - 1 ? '0.45' : '0'}
+                    stroke={i === shellRadii.length - 1 ? CHEM_INK.navy : '#94A3B8'}
+                    strokeWidth={i === shellRadii.length - 1 ? '2.2' : '1.3'}
+                  />
+                ))}
+                <AtomBall x={160} y={92} r={16} element={current.symbol} label={current.symbol} fontSize={14} />
+                <text x={160} y="190" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={CHEM_INK.navy}>
+                  {current.shells} lớp e · r ≈ {current.radiusPm} pm
                 </text>
-              </g>
-            )}
 
-            <text x="395" y="186" textAnchor="middle" fontSize="13.5" fontWeight="600" fill={CHEM_INK.phu}>
-              {current.bondEnergyKj ? (
-                <>
-                  E<tspan dy="3" fontSize="70%">b</tspan><tspan dy="-3">{'\u200B'} ≈ {current.bondEnergyKj} kJ/mol{current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''}</tspan>
-                </>
-              ) : (
-                `r(${current.symbol}) ≈ ${current.radiusPm} pm · χ = ${fmtComma(current.en)}`
-              )}
-            </text>
+                <line x1="20" y1="204" x2="300" y2="204" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 3" />
+
+                {/* Khối dưới: Độ dài liên kết */}
+                <text x="160" y="228" textAnchor="middle" fontSize="14" fontWeight="700" fill={CHEM_INK.navy}>
+                  {isHydroxideGroup ? 'Độ dài liên kết M–OH (tách OH⁻)' : 'Độ dài liên kết H–X (tách H⁺)'}
+                </text>
+                {(() => {
+                  const mBond = Math.min(136, bondLenPx);
+                  const mLeft = Math.round(160 - mBond / 2);
+                  const mRight = Math.round(160 + mBond / 2);
+                  return (
+                    <>
+                      <BondStick
+                        x1={mLeft + leftAtomR - 2}
+                        y1={276}
+                        x2={mRight - rightAtomR + 2}
+                        y2={276}
+                        width={Math.max(4, 7 - safeIdx * 0.7)}
+                      />
+                      <AtomBall
+                        x={mLeft}
+                        y={276}
+                        r={leftAtomR}
+                        element={isHydroxideGroup ? current.symbol : 'H'}
+                        label={isHydroxideGroup ? current.symbol : 'H'}
+                        fontSize={14}
+                      />
+                      <AtomBall
+                        x={mRight}
+                        y={276}
+                        r={rightAtomR}
+                        element={isHydroxideGroup ? 'O' : current.symbol}
+                        label={isHydroxideGroup ? 'OH' : current.symbol}
+                        fontSize={14}
+                      />
+                      {current.hasHBondNote && (
+                        <>
+                          <HBondLine x1={mRight + rightAtomR + 6} y1={276} x2={Math.min(308, mRight + rightAtomR + 40)} y2={276} />
+                          <text x="160" y="320" textAnchor="middle" fontSize="14" fontWeight="700" fill={LUC.hb.mau}>
+                            Có liên kết hydrogen giữa các phân tử
+                          </text>
+                        </>
+                      )}
+                    </>
+                  );
+                })()}
+                <text x="160" y={current.hasHBondNote ? '344' : '334'} textAnchor="middle" fontSize="14" fontWeight="600" fill={CHEM_INK.phu}>
+                  {current.bondEnergyKj ? (
+                    <>
+                      E<tspan dy="3" fontSize="72%">b</tspan><tspan dy="-3">{'\u200B'} ≈ {current.bondEnergyKj} kJ/mol{current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''}</tspan>
+                    </>
+                  ) : (
+                    `r(${current.symbol}) ≈ ${current.radiusPm} pm · χ = ${fmtComma(current.en)}`
+                  )}
+                </text>
+              </>
+            ) : (
+              <>
+                {/* Vòng lớp electron phình to dần từ trên xuống dưới */}
+                {shellRadii.map((r, i) => (
+                  <circle
+                    key={i}
+                    cx={shellCx}
+                    cy={shellCy}
+                    r={r}
+                    fill={i === shellRadii.length - 1 ? '#EFF6FF' : 'none'}
+                    fillOpacity={i === shellRadii.length - 1 ? '0.45' : '0'}
+                    stroke={i === shellRadii.length - 1 ? CHEM_INK.navy : '#94A3B8'}
+                    strokeWidth={i === shellRadii.length - 1 ? '2.2' : '1.3'}
+                  />
+                ))}
+                <AtomBall x={shellCx} y={shellCy} r={16} element={current.symbol} label={current.symbol} fontSize={13.5} />
+                <text x={shellCx} y="200" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
+                  {current.shells} lớp e · r ≈ {current.radiusPm} pm
+                </text>
+
+                {/* Đường phân cách */}
+                <line x1="250" y1="18" x2="250" y2="192" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 3" />
+
+                {/* Khung phải: Liên kết E–OH hoặc H–X (liên kết cộng hóa trị luôn vẽ nét liền, kể cả H–Te) */}
+                <text x="395" y="24" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={CHEM_INK.navy}>
+                  {isHydroxideGroup ? 'Độ dài liên kết M–OH (tách OH⁻)' : 'Độ dài liên kết H–X (tách H⁺)'}
+                </text>
+
+                <BondStick
+                  x1={leftAtomX + leftAtomR - 2}
+                  y1={104}
+                  x2={rightAtomX - rightAtomR + 2}
+                  y2={104}
+                  width={Math.max(4, 7 - safeIdx * 0.7)}
+                />
+
+                {/* Nguyên tử trái */}
+                <AtomBall
+                  x={leftAtomX}
+                  y={104}
+                  r={leftAtomR}
+                  element={isHydroxideGroup ? current.symbol : 'H'}
+                  label={isHydroxideGroup ? current.symbol : 'H'}
+                  fontSize={14}
+                />
+
+                {/* Nguyên tử / nhóm phải */}
+                <AtomBall
+                  x={rightAtomX}
+                  y={104}
+                  r={rightAtomR}
+                  element={isHydroxideGroup ? 'O' : current.symbol}
+                  label={isHydroxideGroup ? 'OH' : current.symbol}
+                  fontSize={14}
+                />
+
+                {/* Nếu là HF hoặc H₂O: hiện thêm nét đứt đỏ chuẩn LUC.hb */}
+                {current.hasHBondNote && (
+                  <g>
+                    <HBondLine
+                      x1={rightAtomX + rightAtomR + 6}
+                      y1={104}
+                      x2={Math.min(526, rightAtomX + rightAtomR + 48)}
+                      y2={104}
+                    />
+                    <text x="395" y="156" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={LUC.hb.mau}>
+                      Có liên kết hydrogen giữa các phân tử
+                    </text>
+                  </g>
+                )}
+
+                <text x="395" y="186" textAnchor="middle" fontSize="13.5" fontWeight="600" fill={CHEM_INK.phu}>
+                  {current.bondEnergyKj ? (
+                    <>
+                      E<tspan dy="3" fontSize="70%">b</tspan><tspan dy="-3">{'\u200B'} ≈ {current.bondEnergyKj} kJ/mol{current.bondLengthPm ? ` · d = ${current.bondLengthPm} pm` : ''}</tspan>
+                    </>
+                  ) : (
+                    `r(${current.symbol}) ≈ ${current.radiusPm} pm · χ = ${fmtComma(current.en)}`
+                  )}
+                </text>
+              </>
+            )}
           </svg>
 
           {current.hasHBondNote && (

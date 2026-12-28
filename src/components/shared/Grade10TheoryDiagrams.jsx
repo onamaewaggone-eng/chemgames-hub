@@ -2082,7 +2082,7 @@ export function HinhLienKetSvg({
       <g data-testid="enthalpy-eb-break-arrow" data-arrow-length={Math.round(y1 - y0)}>
         <ChemArrow x1={92} y1={y1 - 4} x2={92} y2={y0 + 5} color={CHEM_INK.cam} />
       </g>
-      <text x={82} y={134} textAnchor="end" fontSize={14} fontWeight={600} fill={CHEM_INK.cam}>
+      <text x={82} y={134} textAnchor="end" fontSize={14.5} fontWeight={600} fill={CHEM_INK.cam}>
         Đứt: thu
       </text>
       <text x={82} y={153} textAnchor="end" fontSize={14.5} fontWeight={700} fill={CHEM_INK.cam}>
@@ -2092,7 +2092,7 @@ export function HinhLienKetSvg({
       <g data-testid="enthalpy-eb-form-arrow" data-arrow-length={Math.round(y2 - y0)}>
         <ChemArrow x1={262} y1={y0 + 5} x2={262} y2={y2 - 5} color={CHEM_INK.la} />
       </g>
-      <text x={272} y={144} textAnchor="start" fontSize={14} fontWeight={600} fill={CHEM_INK.la}>
+      <text x={272} y={144} textAnchor="start" fontSize={14.5} fontWeight={600} fill={CHEM_INK.la}>
         Tạo: tỏa
       </text>
       <text x={272} y={163} textAnchor="start" fontSize={14.5} fontWeight={700} fill={CHEM_INK.la}>
@@ -2316,7 +2316,7 @@ export function HinhDuongCheoSvg({ className = SVG_BASE_CLASS, testId = 'hinh-du
         </g>
       ))}
       {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-        <text key={n} x={14} y={Y(n) + 5} textAnchor="start" fontSize={13} fontWeight={500} fill={CHEM_INK.phu}>
+        <text key={n} x={10} y={Y(n) + 5} textAnchor="start" fontSize={14} fontWeight={600} fill={CHEM_INK.phu}>
           n={n}
         </text>
       ))}
