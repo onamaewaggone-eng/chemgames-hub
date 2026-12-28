@@ -15,6 +15,8 @@ import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBa
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import { Button, FeedbackBanner } from '../shared/UiKit';
+import { useSvgUid } from '../shared/ChemSvgPrimitives';
+import { CHEM_INK } from '../../config/chemVisualPalette';
 
 const BLIND_LABELS = ['X', 'Y', 'Z', 'T'];
 
@@ -96,6 +98,7 @@ function TestTubeSVG({
   reducedMotion = false,
   uniformBackdrop = false,
 }) {
+  const uid = useSvgUid('labtube');
   const v = tube.visual || {};
   const shownLabel = displayLabel || tube.substance;
   const safeId = safeKey || tube.substance.replace(/\W/g, '_');
@@ -103,11 +106,19 @@ function TestTubeSVG({
     ? `${shownLabel}`
     : `Ống nghiệm ${tube.substance}`;
   const badgeText = hideRealIdentity ? getBlindObservableCaption(v) : v.badge;
+  const precipGrains = [
+    [35, 134],
+    [45, 140],
+    [57, 133],
+    [65, 140],
+    [51, 149],
+    [39, 145],
+  ];
 
   // 1) HAI LỚP CHẤT LỎNG (two-layer — lab_10_11: nước Cl₂ + hexane)
   if (v.kind === 'two-layer') {
-    const upperColor = reacted ? (v.hexaneColor || '#F8FAFC') : null;
-    const lowerColor = reacted ? (v.waterColor || '#EEF6FB') : '#EEF6FB';
+    const upperColor = reacted ? (v.hexaneColor || '#F6F8FB') : null;
+    const lowerColor = reacted ? (v.waterColor || '#EDF4FA') : '#EDF4FA';
     const rawUpper = hideRealIdentity
       ? (v.hexaneColor === '#EA580C' ? 'da cam / nâu đỏ' : v.hexaneColor === '#9333EA' ? 'tím' : 'không màu')
       : (v.hexaneLabel || 'không màu');
@@ -119,34 +130,37 @@ function TestTubeSVG({
 
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="two-layer">
-        <svg viewBox="0 0 184 176" className="w-[184px] max-w-full h-auto" role="img" aria-label={ariaLabel}>
+        <svg viewBox="0 0 184 176" className="w-[184px] max-w-full h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
           <defs>
-            <clipPath id={`clip_${safeId}`}>
+            <clipPath id={`${uid}_clip`}>
               <path d="M 32 36 L 32 132 A 23 23 0 0 0 78 132 L 78 36 Z" />
             </clipPath>
-            <linearGradient id={`glass_${safeId}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
-              <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
-            </linearGradient>
           </defs>
+
+          {/* Nền chung #DDE6F0 như hàm ong() */}
+          <rect x="12" y="20" width="86" height="148" rx="14" fill="#DDE6F0" />
 
           {reacted && (
             <g>
-              <path d="M 50 4 L 60 4 L 57 22 L 53 22 Z" fill="#E2E8F0" stroke="#64748B" strokeWidth="1.3" />
-              <circle cx="55" cy="29" r="3" fill="#38BDF8" />
+              <path d="M 50 4 L 60 4 L 57 20 L 53 20 Z" fill="#E2E8F0" stroke={CHEM_INK.kinh} strokeWidth="1.3" />
+              <circle cx="55" cy="27" r="3" fill="#38BDF8" />
             </g>
           )}
 
-          <g clipPath={`url(#clip_${safeId})`}>
+          <path d="M 32 36 L 32 132 A 23 23 0 0 0 78 132 L 78 36 Z" fill="#FFFFFF" fillOpacity="0.55" />
+          <g clipPath={`url(#${uid}_clip)`}>
             {reacted && upperColor ? (
               <>
-                <path
+                <rect
                   data-testid={`tube-layer-hexane-${safeId}`}
-                  d="M 30 68 Q 55 74 80 68 L 80 108 L 30 108 Z"
+                  x="30"
+                  y="68"
+                  width="50"
+                  height="41"
                   fill={upperColor}
                   opacity="0.94"
                 />
+                <ellipse cx="55" cy="68" rx="23" ry="4.5" fill={upperColor} stroke={CHEM_INK.kinh} strokeOpacity="0.45" />
                 <rect
                   data-testid={`tube-layer-water-${safeId}`}
                   x="30"
@@ -154,33 +168,30 @@ function TestTubeSVG({
                   width="50"
                   height="52"
                   fill={lowerColor}
-                  opacity="0.9"
+                  opacity="0.92"
                 />
-                <line x1="30" y1="108" x2="80" y2="108" stroke="#334155" strokeWidth="1.8" strokeDasharray="3 2" />
+                <ellipse cx="55" cy="108" rx="23" ry="4.2" fill={lowerColor} stroke={CHEM_INK.kinh} strokeOpacity="0.55" />
               </>
             ) : (
-              <path d="M 30 82 Q 55 88 80 82 L 80 160 L 30 160 Z" fill={lowerColor} opacity="0.65" />
+              <>
+                <rect x="30" y="82" width="50" height="78" fill={lowerColor} opacity="0.72" />
+                <ellipse cx="55" cy="82" rx="23" ry="4.5" fill={lowerColor} stroke={CHEM_INK.kinh} strokeOpacity="0.45" />
+              </>
             )}
           </g>
 
-          <path
-            d="M 26 34 Q 30 34 32 39 L 32 132 A 23 23 0 0 0 78 132 L 78 39 Q 80 34 84 34"
-            fill={`url(#glass_${safeId})`}
-            stroke="#475569"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <ellipse cx="55" cy="34" rx="29" ry="3.6" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-          <line x1="39" y1="45" x2="39" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
+          <path d="M 32 36 L 32 132 A 23 23 0 0 0 78 132 L 78 36 Z" fill="none" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+          <ellipse cx="55" cy="36" rx="27" ry="5.5" fill="#FFFFFF" fillOpacity="0.88" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+          <path d="M 39 48 V 126" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" />
 
           {reacted && (
             <g>
               <line x1="80" y1="88" x2="96" y2="88" stroke="#1B263B" strokeWidth="1.5" />
               <text x="100" y="85" fontSize="13" fontWeight="800" fill="#1B263B">Hexane</text>
-              <text x="100" y="100" fontSize="12" fontWeight="700" fill="#475569">(lớp trên)</text>
+              <text x="100" y="100" fontSize="13" fontWeight="600" fill="#475569">(lớp trên)</text>
               <line x1="80" y1="132" x2="96" y2="132" stroke="#475569" strokeWidth="1.4" />
               <text x="100" y="130" fontSize="13" fontWeight="800" fill="#475569">Nước</text>
-              <text x="100" y="145" fontSize="12" fontWeight="700" fill="#475569">(lớp dưới)</text>
+              <text x="100" y="145" fontSize="13" fontWeight="600" fill="#475569">(lớp dưới)</text>
             </g>
           )}
         </svg>
@@ -205,63 +216,61 @@ function TestTubeSVG({
       : [{ color: '#8B5CF6', label: 'Tím' }];
     const activeIdx = reacted ? Math.min(paperStep, stages.length - 1) : 0;
     const activeStage = stages[activeIdx] || stages[0];
-    const trueLiquid = v.liquid || '#EEF6FB';
+    const trueLiquid = v.liquid || '#EDF4FA';
     const hasPrecip = Boolean(reacted && v.precip);
 
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="paper-strip">
-        <svg viewBox="0 0 120 176" className="w-28 sm:w-32 h-auto" role="img" aria-label={ariaLabel}>
+        <svg viewBox="0 0 120 176" className="w-28 sm:w-32 h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
           <defs>
-            <clipPath id={`clip_${safeId}`}>
+            <clipPath id={`${uid}_clip`}>
               <path d="M 37 36 L 37 132 A 23 23 0 0 0 83 132 L 83 36 Z" />
             </clipPath>
-            <linearGradient id={`glass_${safeId}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
-              <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
-            </linearGradient>
           </defs>
 
-          {(uniformBackdrop || (v.darkBackdrop && hasPrecip)) && (
-            <rect
-              data-testid={`dark-backdrop-${safeId}`}
-              x="24"
-              y="96"
-              width="72"
-              height="66"
-              rx="14"
-              fill="#CBD5E1"
-              opacity="0.58"
-            />
-          )}
+          {/* Nền chung #DDE6F0 cho mọi ống để AgCl nổi rõ mà không lộ đáp án */}
+          <rect
+            data-testid={(uniformBackdrop || (v.darkBackdrop && hasPrecip)) ? `dark-backdrop-${safeId}` : undefined}
+            x="16"
+            y="14"
+            width="88"
+            height="154"
+            rx="14"
+            fill="#DDE6F0"
+          />
 
-          {/* Dung dịch giữ màu thật, không nhuộm theo màu quỳ */}
-          <g clipPath={`url(#clip_${safeId})`}>
-            <path
+          <path d="M 37 36 L 37 132 A 23 23 0 0 0 83 132 L 83 36 Z" fill="#FFFFFF" fillOpacity="0.55" />
+          {/* Dung dịch giữ màu thật, có mặt thoáng cong & kết tủa có hạt */}
+          <g clipPath={`url(#${uid}_clip)`}>
+            <rect
               data-testid={`tube-liquid-${safeId}`}
-              d="M 35 82 Q 60 88 85 82 L 85 160 L 35 160 Z"
+              x="35"
+              y="82"
+              width="50"
+              height="78"
               fill={trueLiquid}
-              opacity="0.92"
+              opacity="0.94"
             />
+            <ellipse cx="60" cy="82" rx="23" ry="4.5" fill={trueLiquid} stroke={CHEM_INK.kinh} strokeOpacity="0.45" />
             {hasPrecip && (
               <>
                 <path
-                  d="M 35 128 Q 60 121 85 128 L 85 160 L 35 160 Z"
+                  d="M 33 130 Q 45 120 60 126 T 87 124 V 162 H 33 Z"
                   fill={v.precip}
-                  stroke={v.precipBorder || '#475569'}
-                  strokeWidth="2"
+                  stroke={v.precipBorder || '#8A6F2A'}
+                  strokeOpacity="0.6"
+                  strokeWidth="1.5"
                 />
-                <circle cx="50" cy="138" r="2.6" fill="#64748B" opacity="0.45" />
-                <circle cx="67" cy="142" r="2.8" fill="#64748B" opacity="0.45" />
+                {precipGrains.map(([gx, gy], gi) => (
+                  <circle key={gi} cx={gx + 10} cy={gy} r="3.2" fill="#FFFFFF" fillOpacity="0.5" stroke="#8A6F2A" strokeOpacity="0.3" />
+                ))}
               </>
             )}
           </g>
 
           {/* Mẩu giấy quỳ tím nhúng vào dung dịch */}
           <g data-testid={`paper-strip-${safeId}`}>
-            {/* Nửa trên khô giữ màu tím */}
             <rect x="53" y="18" width="14" height="68" rx="2" fill="#8B5CF6" stroke="#5B21B6" strokeWidth="1.2" />
-            {/* Nửa dưới nhúng dung dịch đổi màu theo giai đoạn */}
             <rect
               x="53"
               y="84"
@@ -275,24 +284,17 @@ function TestTubeSVG({
             />
           </g>
 
-          {/* Nếu là bài 2 bước (lab_10_6): vẽ thêm giọt AgNO₃ bên cạnh */}
           {reacted && v.twoStep && (
             <g>
-              <path d="M 88 8 L 98 8 L 95 22 L 91 22 Z" fill="#E2E8F0" stroke="#475569" strokeWidth="1.2" />
+              <path d="M 88 8 L 98 8 L 95 22 L 91 22 Z" fill="#E2E8F0" stroke={CHEM_INK.kinh} strokeWidth="1.2" />
               <circle cx="93" cy="29" r="3" fill="#38BDF8" />
             </g>
           )}
 
-          {/* Thành ống nghiệm */}
-          <path
-            d="M 31 34 Q 35 34 37 39 L 37 132 A 23 23 0 0 0 83 132 L 83 39 Q 85 34 89 34"
-            fill={`url(#glass_${safeId})`}
-            stroke="#475569"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <ellipse cx="60" cy="34" rx="29" ry="3.6" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-          <line x1="44" y1="45" x2="44" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
+          {/* Thành ống nghiệm thủy tinh có độ dày + vành + vệt sáng trắng */}
+          <path d="M 37 36 L 37 132 A 23 23 0 0 0 83 132 L 83 36 Z" fill="none" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+          <ellipse cx="60" cy="36" rx="27" ry="5.5" fill="#FFFFFF" fillOpacity="0.88" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+          <path d="M 44 48 V 126" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" />
         </svg>
 
         <div className="mt-1 px-3 py-1 rounded-lg bg-[#1B263B] text-white text-[13px] sm:text-sm font-extrabold">
@@ -432,17 +434,14 @@ function TestTubeSVG({
   if (v.kind === 'vapor') {
     return (
       <div className="flex flex-col items-center w-full" data-visual-kind="vapor">
-        <svg viewBox="0 0 116 176" className="w-28 h-auto" role="img" aria-label={ariaLabel}>
+        <svg viewBox="0 0 116 176" className="w-28 h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
           <defs>
-            <clipPath id={`clip_${safeId}`}>
+            <clipPath id={`${uid}_clip`}>
               <path d="M 35 46 L 35 132 A 23 23 0 0 0 81 132 L 81 46 Z" />
             </clipPath>
-            <linearGradient id={`glass_${safeId}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
-              <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
-            </linearGradient>
           </defs>
+
+          <rect x="14" y="28" width="88" height="140" rx="14" fill="#DDE6F0" />
 
           {/* Làn hơi màu bốc lên miệng ống giống Trạm 2 */}
           {reacted && (
@@ -453,20 +452,26 @@ function TestTubeSVG({
             </g>
           )}
 
-          <g clipPath={`url(#clip_${safeId})`}>
+          <path d="M 35 46 L 35 132 A 23 23 0 0 0 81 132 L 81 46 Z" fill="#FFFFFF" fillOpacity="0.55" />
+
+          <g clipPath={`url(#${uid}_clip)`}>
             {reacted && v.vaporColor && v.vaporColor !== '#E2E8F0' && (
               <rect x="33" y="46" width="50" height="44" fill={v.vaporColor} opacity="0.45" />
             )}
-            <path
-              d="M 33 88 Q 58 93 83 88 L 83 160 L 33 160 Z"
-              fill={reacted ? (v.liquid || '#EEF6FB') : '#EEF6FB'}
-              opacity={reacted ? 0.92 : 0.45}
+            <rect
+              x="33"
+              y="88"
+              width="50"
+              height="72"
+              fill={reacted ? (v.liquid || '#EDF4FA') : '#EDF4FA'}
+              opacity={reacted ? 0.94 : 0.6}
             />
+            <ellipse cx="58" cy="88" rx="23" ry="4.5" fill={reacted ? (v.liquid || '#EDF4FA') : '#EDF4FA'} stroke={CHEM_INK.kinh} strokeOpacity="0.45" />
             {/* Muối rắn ở đáy */}
             <path
               d="M 35 128 Q 58 121 81 128 L 81 160 L 35 160 Z"
               fill={reacted ? (v.solidBottom || '#FFFFFF') : '#FFFFFF'}
-              stroke="#64748B"
+              stroke={CHEM_INK.kinh}
               strokeWidth="1.4"
             />
             {/* Chất rắn vàng S cho NaI */}
@@ -486,15 +491,9 @@ function TestTubeSVG({
             )}
           </g>
 
-          <path
-            d="M 29 44 Q 33 44 35 49 L 35 132 A 23 23 0 0 0 81 132 L 81 49 Q 83 44 87 44"
-            fill={`url(#glass_${safeId})`}
-            stroke="#475569"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <ellipse cx="58" cy="44" rx="29" ry="3.6" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-          <line x1="42" y1="54" x2="42" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
+          <path d="M 35 46 L 35 132 A 23 23 0 0 0 81 132 L 81 46 Z" fill="none" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+          <ellipse cx="58" cy="46" rx="27" ry="5.5" fill="#FFFFFF" fillOpacity="0.88" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+          <path d="M 42 56 V 126" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" />
         </svg>
 
         <div className="mt-1 px-3 py-1 rounded-lg bg-[#1B263B] text-white text-[13px] sm:text-sm font-extrabold">
@@ -509,52 +508,58 @@ function TestTubeSVG({
     );
   }
 
-  // 5) ỐNG NGHIỆM CHUẨN (giữ nguyên toàn bộ khối 9, 11, 12; dùng cùng nền tương phản cho mọi ống trong bài có AgCl)
-  const liquidColor = reacted ? (v.liquid || '#EEF6FB') : (v.initialLiquid || '#E2E8F0');
+  // 5) ỐNG NGHIỆM CHUẨN (giữ nguyên toàn bộ khối 9, 11, 12; đồng bộ hàm ong: nền chung #DDE6F0, vệt sáng, mặt cong, hạt kết tủa)
+  const liquidColor = reacted ? (v.liquid || '#EDF4FA') : (v.initialLiquid || '#EDF4FA');
   const needsDarkBackdrop = Boolean(uniformBackdrop || (v.darkBackdrop && reacted && v.precip));
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 100 172" className="w-24 sm:w-28 h-auto" role="img" aria-label={ariaLabel}>
+      <svg viewBox="0 0 100 172" className="w-24 sm:w-28 h-auto" role="img" aria-label={ariaLabel} fontFamily="Inter, system-ui, sans-serif">
         <defs>
-          <clipPath id={`clip_${safeId}`}>
+          <clipPath id={`${uid}_clip`}>
             <path d="M 27 36 L 27 132 A 23 23 0 0 0 73 132 L 73 36 Z" />
           </clipPath>
-          <linearGradient id={`glass_${safeId}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
-            <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.22" />
-          </linearGradient>
         </defs>
 
-        {/* Nền tương phản chung sau tất cả các ống trong thí nghiệm có kết tủa trắng AgCl để không lộ đáp án mà vẫn nhìn rõ ↓ trắng */}
-        {needsDarkBackdrop && (
-          <rect
-            data-testid={`dark-backdrop-${safeId}`}
-            x="14"
-            y="84"
-            width="72"
-            height="76"
-            rx="14"
-            fill="#CBD5E1"
-            opacity="0.58"
-          />
-        )}
+        {/* Nền chung #DDE6F0 cho mọi ống trong thí nghiệm để AgCl trắng luôn nổi bật mà không lộ đáp án */}
+        <rect
+          data-testid={needsDarkBackdrop ? `dark-backdrop-${safeId}` : undefined}
+          x="6"
+          y="14"
+          width="88"
+          height="152"
+          rx="14"
+          fill="#DDE6F0"
+        />
 
         {/* Pipet nhỏ giọt thuốc thử phía trên khi đã thực hiện phản ứng */}
         {reacted && (
           <g>
-            <path d="M 45 4 L 55 4 L 52 22 L 48 22 Z" fill="#E2E8F0" stroke="#64748B" strokeWidth="1.3" />
-            <circle cx="50" cy="29" r="3" fill="#38BDF8" />
+            <path d="M 45 2 L 55 2 L 52 18 L 48 18 Z" fill="#E2E8F0" stroke={CHEM_INK.kinh} strokeWidth="1.3" />
+            <circle cx="50" cy="25" r="3" fill="#38BDF8" />
           </g>
         )}
 
-        {/* Chất lỏng, tráng bạc, kết tủa hạt lắng đáy & bọt khí */}
-        <g clipPath={`url(#clip_${safeId})`}>
-          <path
-            d="M 25 82 Q 50 88 75 82 L 75 160 L 25 160 Z"
+        <path d="M 27 36 L 27 132 A 23 23 0 0 0 73 132 L 73 36 Z" fill="#FFFFFF" fillOpacity="0.55" />
+
+        {/* Chất lỏng mặt cong, tráng bạc, kết tủa hạt lắng đáy & bọt khí */}
+        <g clipPath={`url(#${uid}_clip)`}>
+          <rect
+            x="25"
+            y="82"
+            width="50"
+            height="78"
             fill={liquidColor}
-            opacity={reacted ? 0.9 : 0.45}
+            opacity={reacted ? 0.94 : 0.6}
+          />
+          <ellipse
+            cx="50"
+            cy="82"
+            rx="23"
+            ry="4.5"
+            fill={liquidColor}
+            stroke={CHEM_INK.kinh}
+            strokeOpacity="0.45"
           />
           {reacted && v.mirror && (
             <>
@@ -566,18 +571,28 @@ function TestTubeSVG({
           {reacted && v.precip && (
             <>
               <path
-                d="M 25 128 Q 50 121 75 128 L 75 160 L 25 160 Z"
+                d="M 23 130 Q 35 120 50 126 T 77 124 V 162 H 23 Z"
                 fill={v.precip}
-                stroke={v.precipBorder || '#94A3B8'}
-                strokeWidth={v.precipBorder ? '2' : '1.2'}
+                stroke={v.precipBorder || '#8A6F2A'}
+                strokeOpacity="0.6"
+                strokeWidth={v.precipBorder ? '1.8' : '1.4'}
               />
-              <circle cx="40" cy="137" r="2.6" fill={v.precipBorder || '#94A3B8'} opacity="0.4" />
-              <circle cx="56" cy="141" r="2.8" fill={v.precipBorder || '#94A3B8'} opacity="0.4" />
-              <circle cx="48" cy="133" r="2.1" fill={v.precipBorder || '#94A3B8'} opacity="0.35" />
+              {precipGrains.map(([gx, gy], gi) => (
+                <circle
+                  key={gi}
+                  cx={gx}
+                  cy={gy}
+                  r="3.2"
+                  fill="#FFFFFF"
+                  fillOpacity="0.52"
+                  stroke="#8A6F2A"
+                  strokeOpacity="0.32"
+                />
+              ))}
             </>
           )}
           {reacted && v.gas && (
-            <g fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.1">
+            <g fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.2">
               <circle cx="42" cy="118" r="3.6" />
               <circle cx="57" cy="106" r="4" />
               <circle cx="46" cy="93" r="3.2" />
@@ -587,16 +602,15 @@ function TestTubeSVG({
           )}
         </g>
 
-        {/* Thân ống nghiệm thủy tinh có vành miệng loe nhẹ + ánh phản chiếu */}
+        {/* Thân ống nghiệm thủy tinh dày, vành miệng tròn & vệt sáng trắng bên trái (chuẩn hàm ong) */}
         <path
-          d="M 21 34 Q 25 34 27 39 L 27 132 A 23 23 0 0 0 73 132 L 73 39 Q 75 34 79 34"
-          fill={`url(#glass_${safeId})`}
-          stroke="#475569"
+          d="M 27 36 L 27 132 A 23 23 0 0 0 73 132 L 73 36 Z"
+          fill="none"
+          stroke={CHEM_INK.kinh}
           strokeWidth="2.4"
-          strokeLinecap="round"
         />
-        <ellipse cx="50" cy="34" rx="29" ry="3.6" fill="#F8FAFC" stroke="#475569" strokeWidth="1.6" />
-        <line x1="34" y1="45" x2="34" y2="128" stroke="#FFFFFF" strokeWidth="3" opacity="0.65" strokeLinecap="round" />
+        <ellipse cx="50" cy="36" rx="27" ry="5.5" fill="#FFFFFF" fillOpacity="0.88" stroke={CHEM_INK.kinh} strokeWidth="2.4" />
+        <path d="M 34 48 V 126" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeOpacity="0.75" />
       </svg>
       <div className="mt-1 px-3 py-1 rounded-lg bg-[#1B263B] text-white text-[13px] sm:text-sm font-extrabold">
         {shownLabel}

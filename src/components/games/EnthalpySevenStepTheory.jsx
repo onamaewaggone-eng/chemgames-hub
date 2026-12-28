@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowRight, AlertTriangle } from '../Icons';
 import { playSound } from '../../utils/helpers';
+import { useSvgUid } from '../shared/ChemSvgPrimitives';
+import { CHEM_INK } from '../../config/chemVisualPalette';
 
 /* ==================== KÝ HIỆU HÓA HỌC CHUẨN HTML <sub> / <sup> (0% _ hoặc ^) ==================== */
 
@@ -60,6 +62,7 @@ const STEP_META = [
 
 /* ==================== SVG BƯỚC 1: TỎA NHIỆT vs THU NHIỆT ==================== */
 function Step1HeatExchangeSvg() {
+  const uid = useSvgUid('ch5s1');
   return (
     <svg
       viewBox="0 0 640 310"
@@ -67,21 +70,27 @@ function Step1HeatExchangeSvg() {
       role="img"
       aria-label="Minh họa phản ứng tỏa nhiệt làm nóng xung quanh và thu nhiệt làm mát xung quanh"
       data-testid="ch5-step1-svg"
+      fontFamily="Inter, system-ui, sans-serif"
     >
       <defs>
-        <marker id="s1-arr-red" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <polygon points="0,0 8,4 0,8" fill="#E84A27" />
+        <marker id={`${uid}-red`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <polygon points="0,0 8,4 0,8" fill={CHEM_INK.cam} />
         </marker>
-        <marker id="s1-arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <polygon points="0,0 8,4 0,8" fill="#2563EB" />
+        <marker id={`${uid}-blue`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <polygon points="0,0 8,4 0,8" fill={CHEM_INK.xanh} />
         </marker>
       </defs>
 
       {/* TRÁI: TỎA NHIỆT */}
       <g>
         <rect x="12" y="12" width="300" height="286" rx="16" fill="#FFF7ED" stroke="#FDBA74" strokeWidth="1.6" />
-        <text x="162" y="36" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#9A3412">
-          🔥 TỎA NHIỆT (Exothermic)
+        {/* Biểu tượng ngọn lửa SVG thay cho emoji 🔥 */}
+        <g transform="translate(46, 22)" data-svg-icon="flame">
+          <path d="M9 1C12.5 5.5 15 9.2 13.4 14.5C12 17 6 17 4.6 14.5C3 9.2 5.5 5.5 9 1Z" fill={CHEM_INK.cam} />
+          <path d="M9 6.5C11 9.4 12 11.4 11 14C10 15.2 8 15.2 7 14C6 11.4 7 9.4 9 6.5Z" fill="#FDE047" />
+        </g>
+        <text x="172" y="36" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#9A3412">
+          TỎA NHIỆT (Exothermic)
         </text>
 
         {/* Đống than cháy đỏ */}
@@ -101,11 +110,11 @@ function Step1HeatExchangeSvg() {
         />
 
         {/* 4 mũi tên đỏ đi RA ngoài */}
-        <line x1="100" y1="146" x2="54" y2="106" stroke="#E84A27" strokeWidth="3.2" markerEnd="url(#s1-arr-red)" />
-        <line x1="172" y1="146" x2="218" y2="106" stroke="#E84A27" strokeWidth="3.2" markerEnd="url(#s1-arr-red)" />
-        <line x1="88" y1="184" x2="42" y2="184" stroke="#E84A27" strokeWidth="3.2" markerEnd="url(#s1-arr-red)" />
-        <line x1="184" y1="184" x2="226" y2="184" stroke="#E84A27" strokeWidth="3.2" markerEnd="url(#s1-arr-red)" />
-        <text x="136" y="88" textAnchor="middle" fontSize="11" fontWeight="800" fill="#C2410C">
+        <line x1="100" y1="146" x2="54" y2="106" stroke={CHEM_INK.cam} strokeWidth="3.2" markerEnd={`url(#${uid}-red)`} />
+        <line x1="172" y1="146" x2="218" y2="106" stroke={CHEM_INK.cam} strokeWidth="3.2" markerEnd={`url(#${uid}-red)`} />
+        <line x1="88" y1="184" x2="42" y2="184" stroke={CHEM_INK.cam} strokeWidth="3.2" markerEnd={`url(#${uid}-red)`} />
+        <line x1="184" y1="184" x2="226" y2="184" stroke={CHEM_INK.cam} strokeWidth="3.2" markerEnd={`url(#${uid}-red)`} />
+        <text x="136" y="88" textAnchor="middle" fontSize="13" fontWeight="700" fill={CHEM_INK.cam}>
           Nhiệt thoát ra môi trường
         </text>
 
@@ -117,13 +126,13 @@ function Step1HeatExchangeSvg() {
           <line x1="11" y1="22" x2="18" y2="22" stroke="#DC2626" strokeWidth="2" />
           <line x1="11" y1="52" x2="17" y2="52" stroke="#94A3B8" strokeWidth="1.5" />
           <line x1="11" y1="82" x2="17" y2="82" stroke="#94A3B8" strokeWidth="1.5" />
-          <text x="0" y="-8" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">
+          <text x="0" y="-8" textAnchor="middle" fontSize="13" fontWeight="800" fill="#B91C1C">
             t° ↑
           </text>
         </g>
 
         <rect x="28" y="246" width="268" height="36" rx="10" fill="#FFEDD5" stroke="#FB923C" strokeWidth="1.2" />
-        <text x="162" y="269" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#9A3412">
+        <text x="162" y="269" textAnchor="middle" fontSize="13" fontWeight="700" fill="#9A3412">
           Nhiệt đi ra → Xung quanh nóng lên
         </text>
       </g>
@@ -131,55 +140,64 @@ function Step1HeatExchangeSvg() {
       {/* PHẢI: THU NHIỆT */}
       <g>
         <rect x="328" y="12" width="300" height="286" rx="16" fill="#EFF6FF" stroke="#93C5FD" strokeWidth="1.6" />
-        <text x="478" y="36" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1E40AF">
-          ❄️ THU NHIỆT (Endothermic)
+        {/* Biểu tượng bông tuyết 6 cánh SVG thay cho emoji ❄️ */}
+        <g transform="translate(364, 30)" stroke={CHEM_INK.xanh} strokeWidth="2" strokeLinecap="round" data-svg-icon="snowflake">
+          <line x1="0" y1="-8" x2="0" y2="8" />
+          <line x1="-7" y1="-4" x2="7" y2="4" />
+          <line x1="-7" y1="4" x2="7" y2="-4" />
+          <circle cx="0" cy="0" r="2.2" fill="#FFFFFF" />
+        </g>
+        <text x="488" y="36" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1E40AF">
+          THU NHIỆT (Endothermic)
         </text>
 
-        {/* Cốc nước + viên sủi sủi bọt */}
+        {/* Cốc thủy tinh có vệt sáng & mặt chất lỏng cong */}
         <path
           d="M 402 108 L 414 218 C 415 224, 487 224, 488 218 L 500 108 Z"
           fill="#FFFFFF"
-          stroke="#475569"
-          strokeWidth="2.2"
+          fillOpacity="0.88"
+          stroke="#64748B"
+          strokeWidth="2.4"
         />
         <path
           d="M 406 138 L 414 216 C 415 221, 487 221, 488 216 L 496 138 Z"
-          fill="#BFDBFE"
-          opacity="0.82"
+          fill="#EDF4FA"
         />
+        <ellipse cx="451" cy="138" rx="45" ry="5" fill="#DCEAF7" stroke="#64748B" strokeOpacity="0.45" />
+        <path d="M 412 118 L 420 208" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" strokeOpacity="0.75" />
         {/* Viên sủi ở đáy cốc */}
-        <rect x="434" y="198" width="34" height="14" rx="7" fill="#FDE68A" stroke="#D97706" strokeWidth="1.6" />
+        <rect x="434" y="198" width="34" height="14" rx="7" fill="#FDE68A" stroke="#B98A0C" strokeWidth="1.6" />
         {/* Bọt khí sủi lên */}
-        <circle cx="444" cy="184" r="3.5" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.2" />
-        <circle cx="456" cy="176" r="4.5" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.2" />
-        <circle cx="448" cy="162" r="3" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.2" />
-        <circle cx="460" cy="152" r="3.8" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.2" />
-        <circle cx="442" cy="146" r="2.8" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.2" />
+        <circle cx="444" cy="184" r="3.5" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="1.2" />
+        <circle cx="456" cy="176" r="4.5" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="1.2" />
+        <circle cx="448" cy="162" r="3" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="1.2" />
+        <circle cx="460" cy="152" r="3.8" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="1.2" />
+        <circle cx="442" cy="146" r="2.8" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="1.2" />
 
         {/* 4 mũi tên xanh từ nước/ngoài đi VÀO viên sủi */}
-        <line x1="366" y1="146" x2="424" y2="188" stroke="#2563EB" strokeWidth="3.2" markerEnd="url(#s1-arr-blue)" />
-        <line x1="536" y1="146" x2="478" y2="188" stroke="#2563EB" strokeWidth="3.2" markerEnd="url(#s1-arr-blue)" />
-        <line x1="362" y1="205" x2="422" y2="205" stroke="#2563EB" strokeWidth="3.2" markerEnd="url(#s1-arr-blue)" />
-        <line x1="538" y1="205" x2="480" y2="205" stroke="#2563EB" strokeWidth="3.2" markerEnd="url(#s1-arr-blue)" />
-        <text x="451" y="88" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D4ED8">
+        <line x1="366" y1="146" x2="424" y2="188" stroke={CHEM_INK.xanh} strokeWidth="3.2" markerEnd={`url(#${uid}-blue)`} />
+        <line x1="536" y1="146" x2="478" y2="188" stroke={CHEM_INK.xanh} strokeWidth="3.2" markerEnd={`url(#${uid}-blue)`} />
+        <line x1="362" y1="205" x2="422" y2="205" stroke={CHEM_INK.xanh} strokeWidth="3.2" markerEnd={`url(#${uid}-blue)`} />
+        <line x1="538" y1="205" x2="480" y2="205" stroke={CHEM_INK.xanh} strokeWidth="3.2" markerEnd={`url(#${uid}-blue)`} />
+        <text x="451" y="88" textAnchor="middle" fontSize="13" fontWeight="700" fill={CHEM_INK.xanh}>
           Hút nhiệt từ nước &amp; xung quanh
         </text>
 
         {/* Nhiệt kế mức xanh tụt xuống */}
         <g transform="translate(578, 68)">
           <rect x="-8" y="0" width="16" height="114" rx="8" fill="#FFFFFF" stroke="#64748B" strokeWidth="2" />
-          <circle cx="0" cy="120" r="14" fill="#2563EB" stroke="#64748B" strokeWidth="2" />
-          <rect x="-4" y="74" width="8" height="46" rx="4" fill="#2563EB" />
+          <circle cx="0" cy="120" r="14" fill={CHEM_INK.xanh} stroke="#64748B" strokeWidth="2" />
+          <rect x="-4" y="74" width="8" height="46" rx="4" fill={CHEM_INK.xanh} />
           <line x1="11" y1="22" x2="17" y2="22" stroke="#94A3B8" strokeWidth="1.5" />
           <line x1="11" y1="52" x2="17" y2="52" stroke="#94A3B8" strokeWidth="1.5" />
-          <line x1="11" y1="78" x2="18" y2="78" stroke="#2563EB" strokeWidth="2" />
-          <text x="0" y="-8" textAnchor="middle" fontSize="11" fontWeight="900" fill="#2563EB">
+          <line x1="11" y1="78" x2="18" y2="78" stroke={CHEM_INK.xanh} strokeWidth="2" />
+          <text x="0" y="-8" textAnchor="middle" fontSize="13" fontWeight="800" fill={CHEM_INK.xanh}>
             t° ↓
           </text>
         </g>
 
         <rect x="344" y="246" width="268" height="36" rx="10" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="1.2" />
-        <text x="478" y="269" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1E40AF">
+        <text x="478" y="269" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1E40AF">
           Hút nhiệt vào → Xung quanh mát đi
         </text>
       </g>

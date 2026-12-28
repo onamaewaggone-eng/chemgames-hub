@@ -129,9 +129,9 @@ describe('3 Thanh trượt tương tác (Ch. 2, Ch. 3, Mục 6) & Mini-fix Khung
     expect(alc.getByTestId('alc-note-box').textContent).toContain('C₄H₉OH');
 
     const alcSvgHtml = alc.getByTestId('alc-chain-svg').outerHTML;
-    expect(alcSvgHtml).toContain('stroke="#DC2626"');
+    expect(alcSvgHtml).toContain('stroke="#1D4ED8"');
     expect(alcSvgHtml).toContain('stroke-width="4.5"');
-    expect(alcSvgHtml).toContain('stroke="#2563EB"');
+    expect(alcSvgHtml).toContain('stroke="#047857"');
     expect(alcSvgHtml).toContain('stroke-width="2"');
 
     // Kiểm tra static HTML của cả 3 component ở trạng thái mở rộng: 0 LaTeX & 0 +I/-I/-C

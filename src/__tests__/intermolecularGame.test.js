@@ -229,19 +229,19 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       expect(htmlByKey[k]).toContain('nét nối lực hút');
     }
 
-    // Lưới ion MgO, MgF₂, NaCl có độ dày đường lực hút & bán kính khác nhau chuẩn Coulomb
+    // Lưới ion MgO, MgF₂, NaCl có độ dày đường lực hút & bán kính tỉ lệ thực từ ION_RADII_PM (0.185 px/pm)
     expect(htmlByKey['MgO']).toContain('data-testid="phase-break-svg-MgO"');
     expect(htmlByKey['MgO']).toContain('stroke-width="5.5"');
-    expect(htmlByKey['MgO']).toContain('r="16"');
-    expect(htmlByKey['MgO']).toContain('r="24"');
+    expect(htmlByKey['MgO']).toContain('r="13.3"');
+    expect(htmlByKey['MgO']).toContain('r="25.9"');
     expect(htmlByKey['MgF₂']).toContain('data-testid="phase-break-svg-MgF2"');
     expect(htmlByKey['MgF₂']).toContain('stroke-width="3.4"');
-    expect(htmlByKey['MgF₂']).toContain('r="22"');
+    expect(htmlByKey['MgF₂']).toContain('r="24.6"');
     expect(htmlByKey['MgF₂']).toContain('r = 72 pm');
     expect(htmlByKey['NaCl']).toContain('data-testid="phase-break-svg-NaCl"');
     expect(htmlByKey['NaCl']).toContain('stroke-width="1.9"');
-    expect(htmlByKey['NaCl']).toContain('r="20"');
-    expect(htmlByKey['NaCl']).toContain('r="29"');
+    expect(htmlByKey['NaCl']).toContain('r="18.9"');
+    expect(htmlByKey['NaCl']).toContain('r="33.5"');
 
     // H₂O: chỉ cắt nét chấm ··· LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và chú thích nóng chảy/sôi
     expect(htmlByKey['H₂O']).toContain('data-testid="phase-break-svg-H2O"');
@@ -383,7 +383,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(vdwAreaHtml).toContain('Pentane');
     expect(vdwAreaHtml).toContain('36,1 °C');
     expect(vdwAreaHtml).toContain('9,5 °C');
-    expect(vdwAreaHtml).toContain('Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃');
+    expect(vdwAreaHtml).toContain('Vạch xanh: chỗ tiếp xúc (minh họa)');
     expect(vdwAreaHtml).not.toContain('C(CH₃)₄');
     expect(vdwAreaHtml).toContain('Butane (−0,5 °C)');
     expect(vdwAreaHtml).toContain('Isobutane (−11,7 °C)');
@@ -508,9 +508,9 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(htmlWeakest).toContain('data-testid="pill-c2h5oh-pair-weakest"');
     expect(htmlWeakest).toContain('Kém bền nhất: O(nước, δ⁻ vừa) ··· H(ethanol, δ⁺ nhỏ nhất)');
 
-    // Đồng bộ màu: LK Hydrogen đỏ đậm (#DC2626), bẫy Cl···H giữ xám (#CBD5E1), vdW xanh dương mảnh (#2563EB)
-    expect(htmlBase).toContain('stroke="#DC2626"');
+    // Đồng bộ màu theo chuẩn bộ vẽ dùng chung: LK Hydrogen xanh dương (#1D4ED8), bẫy Cl···H giữ xám (#CBD5E1), vdW xanh lá (#047857)
+    expect(htmlBase).toContain('stroke="#1D4ED8"');
     expect(htmlBase).toContain('stroke="#CBD5E1"');
-    expect(htmlBase).toContain('stroke="#2563EB"');
+    expect(htmlBase).toContain('stroke="#047857"');
   });
 });

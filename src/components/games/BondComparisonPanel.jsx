@@ -8,6 +8,18 @@ import { formatPointsSuffix } from '../../config/features';
 import { SearchableQuestionSelect } from '../SharedUI';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import { PentaneVsNeopentaneSvg } from './IntermolecularTheorySvgs';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import {
+  AtomBall,
+  BondStick,
+  ChemArrow,
+  ChemSvgLabel,
+  ElectronDot,
+  HBondLine,
+  VdwLine,
+  WaterMolecule2D,
+} from '../shared/ChemSvgPrimitives';
+import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
 import {
   BOILING_SERIES,
   MELTING_COMPARE,
@@ -50,6 +62,7 @@ export default function BondComparisonPanel({
   const [showDetail, setShowDetail] = useState(Boolean(initialDetailOpen));
   const [showOctetDeepDive, setShowOctetDeepDive] = useState(Boolean(initialDetailOpen));
   const [active4TypeId, setActive4TypeId] = useState('best');
+  const isNarrow = useIsNarrowViewport();
 
   // State cho Tab 4: Bài tập phân mức
   const [levelFilter, setLevelFilter] = useState('all'); // 'all' | 'ion' | 'vdw' | 'hbond' | 'mixed'
@@ -317,27 +330,19 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-900 text-xs font-black">1. LIÊN KẾT ION (Mạng tinh thể)</span>
                 <span className="text-[13px] font-bold text-slate-500">Δχ ≥ 1,7 · Kim loại + Phi kim</span>
               </div>
-              <svg viewBox="0 0 320 115" className="w-full h-auto bg-violet-50/40 rounded-xl border border-violet-100">
-                <circle cx="60" cy="58" r="22" fill="#EDE9FE" stroke="#7C3AED" strokeWidth="2.2" />
-                <text x="60" y="63" textAnchor="middle" fontSize="14" fontWeight="900" fill="#5B21B6">Na</text>
-                <circle cx="150" cy="58" r="24" fill="#DCFCE7" stroke="#16A34A" strokeWidth="2.2" />
-                <text x="150" y="63" textAnchor="middle" fontSize="14" fontWeight="900" fill="#166534">Cl</text>
-                <path d="M 78 36 Q 105 12 132 34" fill="none" stroke="#E84A27" strokeWidth="2.5" markerEnd="url(#arr-demo)" />
-                <text x="105" y="18" textAnchor="middle" fontSize="10" fontWeight="800" fill="#E84A27">Nhường hẳn 1e</text>
-                <text x="195" y="63" textAnchor="middle" fontSize="16" fontWeight="900" fill="#64748B">→</text>
-                <g transform="translate(220, 26)">
-                  {[[18, 16, 'Na⁺', '#7C3AED'], [56, 16, 'Cl⁻', '#16A34A'], [18, 52, 'Cl⁻', '#16A34A'], [56, 52, 'Na⁺', '#7C3AED']].map(([x, y, lbl, col], idx) => (
-                    <g key={idx}>
-                      <circle cx={x} cy={y} r="15" fill={col} />
-                      <text x={x} y={y + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff">{lbl}</text>
-                    </g>
-                  ))}
+              <svg viewBox="0 0 340 132" className="w-full h-auto bg-violet-50/40 rounded-xl border border-violet-100" fontFamily="Inter, system-ui, sans-serif">
+                <AtomBall x={52} y={70} r={22} element="Na" label="Na" fontSize={14} />
+                <AtomBall x={144} y={70} r={24} element="Cl" label="Cl" fontSize={14} />
+                <path d="M 70 44 Q 98 20 124 40" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.5" />
+                <path d="M 130 45 L 118 44 L 124 34 Z" fill={CHEM_INK.cam} />
+                <ChemSvgLabel x={98} y={20} size={13.5} weight={700} fill={CHEM_INK.cam}>Nhường 1e</ChemSvgLabel>
+                <ChemSvgLabel x={190} y={76} size={18} weight={800} fill={CHEM_INK.phu}>→</ChemSvgLabel>
+                <g transform="translate(218, 22)">
+                  <AtomBall x={22} y={22} r={14} element="Na" label="Na⁺" fontSize={13} />
+                  <AtomBall x={68} y={22} r={20} element="Cl" label="Cl⁻" fontSize={13} />
+                  <AtomBall x={22} y={68} r={20} element="Cl" label="Cl⁻" fontSize={13} />
+                  <AtomBall x={68} y={68} r={14} element="Na" label="Na⁺" fontSize={13} />
                 </g>
-                <defs>
-                  <marker id="arr-demo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#E84A27" />
-                  </marker>
-                </defs>
               </svg>
               <div className="rounded-xl bg-violet-50/70 border border-violet-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Nguyên tử Na nhường hẳn 1 electron hóa trị cho Cl tạo ion Na<sup>+</sup> và Cl<sup>−</sup> hút nhau bằng lực hút tĩnh điện tạo mạng tinh thể bền vững.
@@ -354,26 +359,27 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-black">2. LIÊN KẾT CHT (Nội phân tử)</span>
                 <span className="text-[13px] font-bold text-slate-500">Δχ &lt; 1,7 · Phi kim + Phi kim</span>
               </div>
-              <svg viewBox="0 0 320 115" className="w-full h-auto bg-amber-50/40 rounded-xl border border-amber-100">
-                <text x="80" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill="#166534">Không cực (0 ≤ Δχ &lt; 0,4)</text>
-                <circle cx="52" cy="58" r="22" fill="#DCFCE7" fillOpacity="0.65" stroke="#16A34A" strokeWidth="2" />
-                <circle cx="108" cy="58" r="22" fill="#DCFCE7" fillOpacity="0.65" stroke="#16A34A" strokeWidth="2" />
-                <text x="44" y="62" textAnchor="middle" fontSize="12" fontWeight="800" fill="#166534">Cl</text>
-                <text x="116" y="62" textAnchor="middle" fontSize="12" fontWeight="800" fill="#166534">Cl</text>
-                <circle cx="80" cy="53" r="3.2" fill="#16A34A" /><circle cx="80" cy="63" r="3.2" fill="#16A34A" />
-                <text x="80" y="98" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">Cặp e nằm chính giữa</text>
+              <svg viewBox="0 0 340 148" className="w-full h-auto bg-amber-50/40 rounded-xl border border-amber-100" fontFamily="Inter, system-ui, sans-serif">
+                <ChemSvgLabel x={82} y={20} size={13.5} weight={700} fill={CHEM_INK.la}>Không cực (Cl₂)</ChemSvgLabel>
+                <BondStick x1={48} y1={82} x2={116} y2={82} width={5} />
+                <AtomBall x={44} y={82} r={19} element="Cl" label="Cl" fontSize={14} />
+                <AtomBall x={120} y={82} r={19} element="Cl" label="Cl" fontSize={14} />
+                <ElectronDot x={82} y={74} r={4} fill={CHEM_INK.la} />
+                <ElectronDot x={82} y={90} r={4} fill={CHEM_INK.la} />
+                <ChemSvgLabel x={82} y={132} size={13.5} weight={600} fill={CHEM_INK.phu}>Cặp e chính giữa</ChemSvgLabel>
 
-                <line x1="160" y1="14" x2="160" y2="104" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
+                <line x1="166" y1="12" x2="166" y2="138" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 3" />
 
-                <text x="240" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill="#B45309">Có cực (0,4 ≤ Δχ &lt; 1,7)</text>
-                <circle cx="212" cy="58" r="18" fill="#F1F5F9" stroke="#64748B" strokeWidth="2" />
-                <circle cx="268" cy="58" r="24" fill="#DCFCE7" fillOpacity="0.7" stroke="#16A34A" strokeWidth="2" />
-                <text x="206" y="62" textAnchor="middle" fontSize="12" fontWeight="800" fill="#334155">H</text>
-                <text x="275" y="62" textAnchor="middle" fontSize="12" fontWeight="800" fill="#166534">Cl</text>
-                <text x="204" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill="#2563EB">δ+</text>
-                <text x="284" y="29" textAnchor="middle" fontSize="11" fontWeight="800" fill="#DC2626">δ−</text>
-                <circle cx="246" cy="53" r="3.2" fill="#E84A27" /><circle cx="246" cy="63" r="3.2" fill="#E84A27" />
-                <text x="240" y="98" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">Cặp e lệch về phía Cl</text>
+                <ChemSvgLabel x={256} y={20} size={13.5} weight={700} fill="#92400E">Có cực (HCl)</ChemSvgLabel>
+                <ChemSvgLabel x={202} y={48} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
+                <ChemSvgLabel x={300} y={48} size={14} weight={800} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
+                <BondStick x1={202} y1={82} x2={300} y2={82} width={5} />
+                <AtomBall x={202} y={82} r={15} element="H" label="H" fontSize={13.5} />
+                <AtomBall x={300} y={82} r={21} element="Cl" label="Cl" fontSize={14} />
+                {/* Cặp e nằm rõ ràng giữa H (mép phải 217) và Cl (mép trái 279), lệch về phía Cl mà không chạm viền Cl */}
+                <ElectronDot x={258} y={74} r={4.2} fill={CHEM_INK.cam} />
+                <ElectronDot x={258} y={90} r={4.2} fill={CHEM_INK.cam} />
+                <ChemSvgLabel x={256} y={132} size={13.5} weight={600} fill={CHEM_INK.phu}>Cặp e lệch về Cl</ChemSvgLabel>
               </svg>
               <div className="rounded-xl bg-amber-50/70 border border-amber-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Cặp electron dùng chung nằm giữa hai nguyên tử giống nhau (Cl<sub>2</sub>) hoặc bị kéo lệch về phía nguyên tử có độ âm điện lớn hơn (Cl trong HCl).
@@ -390,32 +396,21 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-black">3. LIÊN KẾT HYDROGEN (Liên phân tử)</span>
                 <span className="text-[13px] font-bold text-slate-500">H(δ⁺) gắn F, O, N ··· F, O, N</span>
               </div>
-              <svg viewBox="0 0 320 115" className="w-full h-auto bg-sky-50/40 rounded-xl border border-sky-100">
-                <line x1="65" y1="62" x2="35" y2="85" stroke="#1B263B" strokeWidth="3" />
-                <line x1="65" y1="62" x2="108" y2="62" stroke="#1B263B" strokeWidth="3" />
-                <circle cx="65" cy="62" r="15" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-                <text x="65" y="66" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">O</text>
-                <text x="65" y="42" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#DC2626">δ−</text>
-                <circle cx="35" cy="85" r="11" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-                <text x="35" y="89" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
-                <circle cx="108" cy="62" r="11" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-                <text x="108" y="66" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
-                <text x="108" y="46" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#2563EB">δ+</text>
-
-                <line x1="122" y1="62" x2="188" y2="62" stroke="#DC2626" strokeWidth="4.5" strokeDasharray="5 5" />
-                <text x="155" y="48" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">LK Hydrogen</text>
-                <text x="155" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="#B91C1C">Hút tĩnh điện yếu</text>
-
-                <line x1="210" y1="62" x2="245" y2="38" stroke="#1B263B" strokeWidth="3" />
-                <line x1="210" y1="62" x2="250" y2="82" stroke="#1B263B" strokeWidth="3" />
-                <circle cx="210" cy="62" r="15" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-                <text x="210" y="66" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">O</text>
-                <circle cx="192" cy="57" r="2.6" fill="#DC2626" /><circle cx="192" cy="67" r="2.6" fill="#DC2626" />
-                <text x="210" y="42" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#DC2626">δ−</text>
-                <circle cx="245" cy="38" r="11" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-                <text x="245" y="42" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
-                <circle cx="250" cy="82" r="11" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.8" />
-                <text x="250" y="86" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
+              <svg viewBox="0 0 340 148" className="w-full h-auto bg-sky-50/40 rounded-xl border border-sky-100" fontFamily="Inter, system-ui, sans-serif">
+                {(() => {
+                  const h1 = computeBentCoords2D(72, 74, 38, STANDARD_BOND_ANGLES_DEG.H2O, 52.25);
+                  return (
+                    <>
+                      <WaterMolecule2D x={72} y={74} rotateDeg={52.25} bondLen={38} oxygenR={17} hydrogenR={11} showLonePairs={false} />
+                      <WaterMolecule2D x={258} y={74} rotateDeg={54} bondLen={38} oxygenR={17} hydrogenR={11} showLonePairs={false} />
+                      <HBondLine x1={h1[0][0] + 14} y1={74} x2={236} y2={74} />
+                      <ChemSvgLabel x={174} y={32} size={14} weight={700} fill={CHEM_INK.xanh}>LK Hydrogen</ChemSvgLabel>
+                      <ChemSvgLabel x={114} y={102} size={13.5} weight={700} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
+                      <ChemSvgLabel x={242} y={48} size={13.5} weight={700} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
+                      <ChemSvgLabel x={170} y={136} size={13.5} weight={600} fill={CHEM_INK.phu}>Nét chấm xanh dương ··· (H–O–H = 104,5°)</ChemSvgLabel>
+                    </>
+                  );
+                })()}
               </svg>
               <div className="rounded-xl bg-sky-50/70 border border-sky-100 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Nét đứt đỏ biểu diễn lực hút tĩnh điện giữa nguyên tử H(δ<sup>+</sup>) của phân tử nước này với cặp electron riêng trên nguyên tử O(δ<sup>−</sup>) của phân tử nước bên cạnh.
@@ -432,19 +427,19 @@ export default function BondComparisonPanel({
                 <span className="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">4. TƯƠNG TÁC VAN DER WAALS (vdW)</span>
                 <span className="text-[13px] font-bold text-slate-500">Mọi phân tử · M, số e &amp; tiếp xúc</span>
               </div>
-              <svg viewBox="0 0 320 115" className="w-full h-auto bg-slate-50 rounded-xl border border-slate-200">
-                <ellipse cx="82" cy="58" rx="46" ry="26" fill="#E0E7FF" stroke="#6366F1" strokeWidth="2" />
-                <text x="58" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#2563EB">δ+</text>
-                <text x="106" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">δ−</text>
-                <text x="82" y="100" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">Lưỡng cực tạm thời</text>
+              <svg viewBox="0 0 340 148" className="w-full h-auto bg-slate-50 rounded-xl border border-slate-200" fontFamily="Inter, system-ui, sans-serif">
+                <ellipse cx="80" cy="68" rx="54" ry="30" fill="#DBEAFE" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
+                <ChemSvgLabel x={52} y={73} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
+                <ChemSvgLabel x={108} y={73} size={14} weight={800} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
+                <ChemSvgLabel x={80} y={122} size={13.5} weight={600} fill={CHEM_INK.phu}>Lưỡng cực tạm thời</ChemSvgLabel>
 
-                <line x1="132" y1="58" x2="188" y2="58" stroke="#2563EB" strokeWidth="2" strokeDasharray="3 4" />
-                <text x="160" y="46" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#2563EB">Lực vdW</text>
+                <VdwLine x1={140} y1={68} x2={200} y2={68} />
+                <ChemSvgLabel x={170} y={48} size={14} weight={700} fill={CHEM_INK.la}>Lực vdW</ChemSvgLabel>
 
-                <ellipse cx="238" cy="58" rx="46" ry="26" fill="#E0E7FF" stroke="#6366F1" strokeWidth="2" />
-                <text x="214" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#2563EB">δ+</text>
-                <text x="262" y="63" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">δ−</text>
-                <text x="238" y="100" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">Lưỡng cực cảm ứng</text>
+                <ellipse cx="260" cy="68" rx="54" ry="30" fill="#DBEAFE" stroke={CHEM_INK.xanh} strokeWidth="1.8" />
+                <ChemSvgLabel x={232} y={73} size={14} weight={800} fill={CHEM_INK.xanh}>δ+</ChemSvgLabel>
+                <ChemSvgLabel x={288} y={73} size={14} weight={800} fill={CHEM_INK.cam}>δ−</ChemSvgLabel>
+                <ChemSvgLabel x={260} y={122} size={13.5} weight={600} fill={CHEM_INK.phu}>Lưỡng cực cảm ứng</ChemSvgLabel>
               </svg>
               <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                 Sự chuyển động không ngừng của electron tạo lưỡng cực tạm thời trên phân tử này, cảm ứng sang phân tử lân cận gây lực hút yếu giữa mọi phân tử.
@@ -526,7 +521,6 @@ export default function BondComparisonPanel({
               SOLUTION_4TYPES_HBOND_DATA.pairs[0];
             const accIsEthanol = activePair.id === 'best' || activePair.id === 'cc';
             const donIsEthanol = activePair.id === 'aw' || activePair.id === 'cc';
-            const strokeDot = '#DC2626'; // LK Hydrogen luôn đỏ đậm
             const tierColor =
               activePair.id === 'best'
                 ? '#059669'
@@ -603,75 +597,116 @@ export default function BondComparisonPanel({
 
                 {/* Sơ đồ SVG phân tích hiệu ứng đẩy electron, δ⁻/δ⁺ và cản trở không gian */}
                 <div className="bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
+                  {isNarrow ? (
+                    <svg
+                      viewBox="0 0 340 198"
+                      data-testid={`tab2-4types-svg-${activePair.id}`}
+                      className="w-full mx-auto h-auto"
+                      fontFamily="Inter, system-ui, sans-serif"
+                    >
+                      <ChemSvgLabel x={170} y={22} size={14} weight={800} fill={tierColor}>
+                        {activePair.rankTag}
+                      </ChemSvgLabel>
+
+                      {accIsEthanol ? (
+                        <g>
+                          <rect x="8" y="84" width="54" height="28" rx="7" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.5" />
+                          <ChemSvgLabel x={35} y={103} size={13.5} weight={700} fill="#92400E">C₂H₅</ChemSvgLabel>
+                          <BondStick x1={62} y1={98} x2={86} y2={98} width={4} />
+                        </g>
+                      ) : (
+                        <g>
+                          <BondStick x1={52} y1={74} x2={86} y2={96} width={4} />
+                          <BondStick x1={52} y1={122} x2={86} y2={100} width={4} />
+                          <AtomBall x={44} y={70} r={11} element="H" label="H" fontSize={13} />
+                          <AtomBall x={44} y={126} r={11} element="H" label="H" fontSize={13} />
+                        </g>
+                      )}
+                      <AtomBall x={96} y={98} r={17} element="O" label="O" fontSize={14} />
+                      <ChemSvgLabel x={96} y={62} size={14} weight={700} fill={CHEM_INK.cam}>
+                        {accIsEthanol ? 'δ⁻ lớn (cồn)' : 'δ⁻ vừa (nước)'}
+                      </ChemSvgLabel>
+
+                      <HBondLine x1={120} y1={98} x2={204} y2={98} />
+
+                      <AtomBall x={222} y={98} r={13} element="H" label="H" fontSize={13.5} />
+                      <ChemSvgLabel x={222} y={62} size={14} weight={700} fill={CHEM_INK.xanh}>
+                        {donIsEthanol ? 'δ⁺ nhỏ' : 'δ⁺ lớn'}
+                      </ChemSvgLabel>
+                      <BondStick x1={236} y1={98} x2={266} y2={98} width={4} />
+                      <AtomBall x={280} y={98} r={17} element="O" label="O" fontSize={14} />
+                      <ChemSvgLabel x={316} y={103} size={13.5} weight={700} fill={CHEM_INK.phu}>
+                        {donIsEthanol ? '–R' : '–H'}
+                      </ChemSvgLabel>
+
+                      <ChemSvgLabel x={170} y={162} size={14} weight={700} fill={CHEM_INK.navy}>
+                        {activePair.formula}
+                      </ChemSvgLabel>
+                      {activePair.id === 'cc' && (
+                        <ChemSvgLabel x={170} y={184} size={13.5} weight={600} fill="#92400E">
+                          cản trở không gian gốc -C₂H₅
+                        </ChemSvgLabel>
+                      )}
+                      {activePair.id === 'aw' && (
+                        <ChemSvgLabel x={170} y={184} size={13.5} weight={600} fill="#B91C1C">
+                          lực hút tĩnh điện yếu nhất
+                        </ChemSvgLabel>
+                      )}
+                    </svg>
+                  ) : (
                   <svg
-                    viewBox="0 0 500 132"
+                    viewBox="0 0 500 144"
                     data-testid={`tab2-4types-svg-${activePair.id}`}
                     className="w-full max-w-2xl mx-auto h-auto"
+                    fontFamily="Inter, system-ui, sans-serif"
                   >
-                    {/* Bên trái: Nguyên tử O nhận liên kết Hydrogen */}
                     {accIsEthanol ? (
                       <g>
-                        <rect x="16" y="54" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-                        <text x="46" y="72" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">C₂H₅–</text>
-                        <line x1="78" y1="68" x2="116" y2="68" stroke="#D97706" strokeWidth="2.8" />
-                        <polygon points="114,63 124,68 114,73" fill="#D97706" />
-                        <text x="99" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
-                        <line x1="142" y1="82" x2="142" y2="108" stroke="#1B263B" strokeWidth="2.4" />
-                        <text x="142" y="121" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#334155">H</text>
+                        <rect x="14" y="60" width="62" height="28" rx="8" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.6" />
+                        <ChemSvgLabel x={45} y={79} size={13} weight={800} fill="#92400E">C₂H₅–</ChemSvgLabel>
+                        <ChemArrow x1={78} y1={74} x2={122} y2={74} color="#B45309" />
+                        <ChemSvgLabel x={98} y={62} size={13} weight={700} fill="#92400E">đẩy e</ChemSvgLabel>
+                        <BondStick x1={142} y1={88} x2={142} y2={114} width={4} />
+                        <AtomBall x={142} y={124} r={11} element="H" label="H" fontSize={13} />
                       </g>
                     ) : (
                       <g>
-                        <line x1="94" y1="46" x2="128" y2="62" stroke="#1B263B" strokeWidth="2.6" />
-                        <line x1="94" y1="92" x2="128" y2="74" stroke="#1B263B" strokeWidth="2.6" />
-                        <circle cx="84" cy="42" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
-                        <text x="84" y="46" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-                        <circle cx="84" cy="96" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
-                        <text x="84" y="100" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+                        <BondStick x1={94} y1={52} x2={128} y2={68} width={4} />
+                        <BondStick x1={94} y1={98} x2={128} y2={80} width={4} />
+                        <AtomBall x={84} y={48} r={12} element="H" label="H" fontSize={13} />
+                        <AtomBall x={84} y={102} r={12} element="H" label="H" fontSize={13} />
                       </g>
                     )}
 
-                    <circle cx="142" cy="68" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-                    <text x="142" y="73" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
-                    <circle cx="163" cy="63" r="2.8" fill="#DC2626" />
-                    <circle cx="163" cy="73" r="2.8" fill="#DC2626" />
-                    <text x="142" y="43" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
+                    <AtomBall x={142} y={74} r={17} element="O" label="O" fontSize={14} />
+                    <ElectronDot x={165} y={68} r={3} fill={CHEM_INK.cam} />
+                    <ElectronDot x={165} y={80} r={3} fill={CHEM_INK.cam} />
+                    <ChemSvgLabel x={142} y={46} size={13} weight={700} fill={CHEM_INK.cam}>
                       {activePair.id === 'best'
                         ? 'δ⁻ lớn nhất (O ethanol)'
                         : activePair.id === 'cc'
                         ? 'δ⁻ lớn (O ethanol)'
                         : 'δ⁻ vừa (O nước)'}
-                    </text>
+                    </ChemSvgLabel>
 
-                    {/* Cầu Liên kết Hydrogen ··· */}
-                    <line
-                      x1="172"
-                      y1="68"
-                      x2="286"
-                      y2="68"
-                      stroke={strokeDot}
-                      strokeWidth="4.5"
-                      strokeDasharray="2 7"
-                      strokeLinecap="round"
-                    />
-                    <rect x="115" y="10" width="270" height="20" rx="10" fill="#F8FAFC" stroke={tierColor} strokeWidth="1.4" />
-                    <text x="250" y="23.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={tierColor}>
+                    <HBondLine x1={174} y1={74} x2={286} y2={74} />
+                    <rect x="92" y="6" width="316" height="24" rx="12" fill="#F8FAFC" stroke={tierColor} strokeWidth="1.4" />
+                    <ChemSvgLabel x={250} y={22} size={13} weight={800} fill={tierColor}>
                       {activePair.rankTag}: {activePair.formula}
-                    </text>
+                    </ChemSvgLabel>
                     {activePair.id === 'cc' && (
-                      <text x="229" y="95" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#B45309">
+                      <ChemSvgLabel x={230} y={106} size={13} weight={700} fill="#92400E">
                         cản trở không gian gốc -C₂H₅
-                      </text>
+                      </ChemSvgLabel>
                     )}
                     {activePair.id === 'aw' && (
-                      <text x="229" y="95" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#BE123C">
+                      <ChemSvgLabel x={230} y={106} size={13} weight={700} fill="#B91C1C">
                         lực hút tĩnh điện yếu nhất
-                      </text>
+                      </ChemSvgLabel>
                     )}
 
-                    {/* Bên phải: Nguyên tử H(δ⁺) linh động cho liên kết Hydrogen */}
-                    <circle cx="304" cy="68" r="12.5" fill="#F8FAFC" stroke="#1B263B" strokeWidth="1.8" />
-                    <text x="304" y="72.5" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#1B263B">H</text>
-                    <text x="304" y="46" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
+                    <AtomBall x={304} y={74} r={13} element="H" label="H" fontSize={13} />
+                    <ChemSvgLabel x={304} y={46} size={13} weight={700} fill={CHEM_INK.xanh}>
                       {activePair.id === 'best'
                         ? 'δ⁺ lớn nhất (H nước)'
                         : activePair.id === 'ww'
@@ -679,28 +714,26 @@ export default function BondComparisonPanel({
                         : activePair.id === 'cc'
                         ? 'δ⁺ nhỏ (H ethanol)'
                         : 'δ⁺ nhỏ nhất (H ethanol)'}
-                    </text>
+                    </ChemSvgLabel>
 
-                    <line x1="317" y1="68" x2="352" y2="68" stroke="#1B263B" strokeWidth="2.8" />
-                    <circle cx="368" cy="68" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-                    <text x="368" y="73" textAnchor="middle" fontSize="13" fontWeight="900" fill="#991B1B">O</text>
+                    <BondStick x1={317} y1={74} x2={352} y2={74} width={4.5} />
+                    <AtomBall x={368} y={74} r={17} element="O" label="O" fontSize={14} />
 
                     {donIsEthanol ? (
                       <g>
-                        <line x1="424" y1="68" x2="388" y2="68" stroke="#D97706" strokeWidth="2.8" />
-                        <polygon points="390,63 381,68 390,73" fill="#D97706" />
-                        <text x="406" y="56" textAnchor="middle" fontSize="9" fontWeight="900" fill="#B45309">đẩy e</text>
-                        <rect x="426" y="54" width="60" height="28" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
-                        <text x="456" y="72" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#78350F">–C₂H₅</text>
+                        <ChemArrow x1={424} y1={74} x2={387} y2={74} color="#B45309" />
+                        <ChemSvgLabel x={406} y={62} size={13} weight={700} fill="#92400E">đẩy e</ChemSvgLabel>
+                        <rect x="426" y="60" width="62" height="28" rx="8" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.6" />
+                        <ChemSvgLabel x={457} y={79} size={13} weight={800} fill="#92400E">–C₂H₅</ChemSvgLabel>
                       </g>
                     ) : (
                       <g>
-                        <line x1="382" y1="74" x2="418" y2="96" stroke="#1B263B" strokeWidth="2.6" />
-                        <circle cx="428" cy="100" r="11" fill="#F8FAFC" stroke="#64748B" strokeWidth="1.6" />
-                        <text x="428" y="104" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
+                        <BondStick x1={382} y1={80} x2={418} y2={102} width={4} />
+                        <AtomBall x={428} y={106} r={12} element="H" label="H" fontSize={13} />
                       </g>
                     )}
                   </svg>
+                  )}
 
                   <p className="text-xs text-slate-700 font-semibold leading-relaxed">
                     • <b>{activePair.formula}:</b> {activePair.explanation}
@@ -898,28 +931,21 @@ export default function BondComparisonPanel({
                 <div className="font-black text-[#1B263B]">
                   1. Liên kết phân cực nhưng PHÂN TỬ KHÔNG PHÂN CỰC (đối xứng triệt tiêu)
                 </div>
-                <svg viewBox="0 0 360 92" className="w-full h-auto bg-white rounded-xl border border-sky-100" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu">
-                  <circle cx="48" cy="44" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-                  <text x="48" y="49" textAnchor="middle" fontSize="13" fontWeight="800" fill="#991B1B">O</text>
-                  <line x1="65" y1="40" x2="103" y2="40" stroke="#1B263B" strokeWidth="2" />
-                  <line x1="65" y1="48" x2="103" y2="48" stroke="#1B263B" strokeWidth="2" />
-                  <circle cx="120" cy="44" r="16" fill="#F1F5F9" stroke="#1B263B" strokeWidth="2" />
-                  <text x="120" y="49" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1B263B">C</text>
-                  <line x1="137" y1="40" x2="175" y2="40" stroke="#1B263B" strokeWidth="2" />
-                  <line x1="137" y1="48" x2="175" y2="48" stroke="#1B263B" strokeWidth="2" />
-                  <circle cx="192" cy="44" r="16" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-                  <text x="192" y="49" textAnchor="middle" fontSize="13" fontWeight="800" fill="#991B1B">O</text>
-                  <line x1="108" y1="20" x2="56" y2="20" stroke="#E84A27" strokeWidth="2.2" />
-                  <polygon points="50,20 60,15 60,25" fill="#E84A27" />
-                  <line x1="132" y1="20" x2="184" y2="20" stroke="#E84A27" strokeWidth="2.2" />
-                  <polygon points="190,20 180,15 180,25" fill="#E84A27" />
-                  <text x="120" y="80" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0369A1">
+                <svg viewBox="0 0 340 162" className="w-full max-w-[440px] mx-auto h-auto bg-white rounded-xl border border-sky-100" role="img" aria-label="Sơ đồ phân tử CO2 thẳng đối xứng triệt tiêu" fontFamily="Inter, system-ui, sans-serif">
+                  <BondStick x1={76} y1={56} x2={170} y2={56} order={2} width={6} />
+                  <BondStick x1={170} y1={56} x2={264} y2={56} order={2} width={6} />
+                  <AtomBall x={70} y={56} r={18} element="O" label="O" fontSize={14} />
+                  <AtomBall x={170} y={56} r={19} element="C" label="C" fontSize={14} />
+                  <AtomBall x={270} y={56} r={18} element="O" label="O" fontSize={14} />
+                  <ChemArrow x1={146} y1={22} x2={82} y2={22} color={CHEM_INK.cam} />
+                  <ChemArrow x1={194} y1={22} x2={258} y2={22} color={CHEM_INK.cam} />
+                  <ChemSvgLabel x={170} y={98} size={13.5} weight={700} fill={CHEM_INK.xanh}>
                     2 lực kéo ngược chiều bằng nhau → triệt tiêu
-                  </text>
-                  <rect x="224" y="16" width="124" height="60" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
-                  <text x="286" y="34" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">CO₂ (thẳng)</text>
-                  <text x="286" y="50" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">BF₃ (tam giác phẳng)</text>
-                  <text x="286" y="66" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">CCl₄ (tứ diện đều)</text>
+                  </ChemSvgLabel>
+                  <rect x="12" y="114" width="316" height="36" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
+                  <ChemSvgLabel x={170} y={137} size={13.5} weight={700}>
+                    CO₂ (thẳng) · BF₃ (phẳng) · CCl₄ (tứ diện đều)
+                  </ChemSvgLabel>
                 </svg>
                 <div className="rounded-xl bg-white border border-sky-200 px-3 py-2 text-[13.5px] text-slate-700 leading-relaxed">
                   Hai mũi tên hút cặp electron dùng chung về phía hai nguyên tử O có độ lớn bằng nhau nhưng ngược chiều nên triệt tiêu nhau. Vì <b>CO<sub>2</sub></b> không phân cực nên tan rất kém trong nước so với <b>SO<sub>2</sub></b> (dạng góc, phân tử phân cực).

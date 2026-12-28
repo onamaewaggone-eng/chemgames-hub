@@ -9,6 +9,8 @@ import {
   Sparkles,
 } from '../Icons';
 import { Card, Button, Chip } from '../shared/UiKit';
+import { XenPhuSvg } from '../shared/Grade10TheoryDiagrams';
+import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import {
   OVERLAP_BASIC_BUCKETS,
   OVERLAP_BASIC_MOLECULES,
@@ -19,156 +21,32 @@ import {
 import { playSound } from '../../utils/helpers';
 
 /**
- * SVG minh họa 4 kiểu xen phủ orbital cơ bản HK1 (thuần trục & bên, không đề cập lai hóa)
+ * SVG minh họa 4 kiểu xen phủ orbital cơ bản HK1 dùng clipPath giao hình thật (từ file mẫu hinh-mau.html)
  */
 function OverlapDiagramSvg({ bucketId }) {
+  const kindMap = {
+    ss_sigma: 'ss',
+    sp_sigma: 'sp',
+    pp_sigma: 'pp',
+    pp_pi: 'pi',
+  };
   return (
-    <svg
-      viewBox="0 0 240 104"
-      className="w-full h-24 rounded-xl bg-slate-50 border border-slate-200 select-none"
-      role="img"
-      aria-label={`Minh họa ${bucketId}`}
-    >
-      {/* Trục liên kết nối tâm */}
-      <line
-        x1="14"
-        y1="52"
-        x2="226"
-        y2="52"
-        stroke="#94A3B8"
-        strokeWidth="1.4"
-        strokeDasharray="4 4"
+    <div className="w-full rounded-xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center">
+      <XenPhuSvg
+        kind={kindMap[bucketId] || 'ss'}
+        className="w-full max-w-[200px] h-auto block select-none"
+        testId={`ov-basic-${bucketId}`}
       />
-
-      {bucketId === 'ss_sigma' && (
-        <g>
-          <circle cx="94" cy="52" r="28" fill="#3B82F6" fillOpacity="0.22" stroke="#1D4ED8" strokeWidth="2" />
-          <circle cx="146" cy="52" r="28" fill="#F97316" fillOpacity="0.22" stroke="#C2410C" strokeWidth="2" />
-          <ellipse cx="120" cy="52" rx="10" ry="20" fill="#10B981" fillOpacity="0.45" stroke="#047857" strokeWidth="1.5" />
-          <circle cx="94" cy="52" r="3" fill="#1B263B" />
-          <circle cx="146" cy="52" r="3" fill="#1B263B" />
-          <text x="64" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1D4ED8">1s</text>
-          <text x="176" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#C2410C">1s</text>
-          <text x="120" y="95" textAnchor="middle" fontSize="11" fontWeight="700" fill="#047857">Xen phủ trục s–s (σ)</text>
-        </g>
-      )}
-
-      {bucketId === 'sp_sigma' && (
-        <g>
-          <circle cx="78" cy="52" r="26" fill="#3B82F6" fillOpacity="0.22" stroke="#1D4ED8" strokeWidth="2" />
-          {/* Orbital p nằm ngang dọc trục */}
-          <path
-            d="M 142 52 C 142 32, 96 32, 96 52 C 96 72, 142 72, 142 52 Z"
-            fill="#F97316"
-            fillOpacity="0.24"
-            stroke="#C2410C"
-            strokeWidth="2"
-          />
-          <path
-            d="M 142 52 C 142 32, 188 32, 188 52 C 188 72, 142 72, 142 52 Z"
-            fill="#F97316"
-            fillOpacity="0.12"
-            stroke="#C2410C"
-            strokeWidth="1.8"
-          />
-          <ellipse cx="101" cy="52" rx="7" ry="16" fill="#10B981" fillOpacity="0.48" stroke="#047857" strokeWidth="1.5" />
-          <circle cx="78" cy="52" r="3" fill="#1B263B" />
-          <circle cx="142" cy="52" r="3" fill="#1B263B" />
-          <text x="52" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1D4ED8">s (H)</text>
-          <text x="174" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#C2410C">p (Cl, O, N, S)</text>
-          <text x="120" y="95" textAnchor="middle" fontSize="11" fontWeight="700" fill="#047857">Xen phủ trục s–p (σ)</text>
-        </g>
-      )}
-
-      {bucketId === 'pp_sigma' && (
-        <g>
-          {/* p trái */}
-          <path
-            d="M 78 52 C 78 33, 36 33, 36 52 C 36 71, 78 71, 78 52 Z"
-            fill="#3B82F6"
-            fillOpacity="0.12"
-            stroke="#1D4ED8"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M 78 52 C 78 33, 126 33, 126 52 C 126 71, 78 71, 78 52 Z"
-            fill="#3B82F6"
-            fillOpacity="0.24"
-            stroke="#1D4ED8"
-            strokeWidth="2"
-          />
-          {/* p phải */}
-          <path
-            d="M 162 52 C 162 33, 114 33, 114 52 C 114 71, 162 71, 162 52 Z"
-            fill="#F97316"
-            fillOpacity="0.24"
-            stroke="#C2410C"
-            strokeWidth="2"
-          />
-          <path
-            d="M 162 52 C 162 33, 204 33, 204 52 C 204 71, 162 71, 162 52 Z"
-            fill="#F97316"
-            fillOpacity="0.12"
-            stroke="#C2410C"
-            strokeWidth="1.8"
-          />
-          <ellipse cx="120" cy="52" rx="8" ry="15" fill="#10B981" fillOpacity="0.5" stroke="#047857" strokeWidth="1.5" />
-          <circle cx="78" cy="52" r="3" fill="#1B263B" />
-          <circle cx="162" cy="52" r="3" fill="#1B263B" />
-          <text x="56" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1D4ED8">p</text>
-          <text x="184" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#C2410C">p</text>
-          <text x="120" y="95" textAnchor="middle" fontSize="11" fontWeight="700" fill="#047857">Xen phủ trục p–p (σ)</text>
-        </g>
-      )}
-
-      {bucketId === 'pp_pi' && (
-        <g>
-          {/* 2 AO p dựng thẳng đứng song song */}
-          <path
-            d="M 92 52 C 74 52, 74 14, 92 14 C 110 14, 110 52, 92 52 Z"
-            fill="#7C3AED"
-            fillOpacity="0.22"
-            stroke="#6D28D9"
-            strokeWidth="2"
-          />
-          <path
-            d="M 92 52 C 74 52, 74 90, 92 90 C 110 90, 110 52, 92 52 Z"
-            fill="#7C3AED"
-            fillOpacity="0.14"
-            stroke="#6D28D9"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M 148 52 C 130 52, 130 14, 148 14 C 166 14, 166 52, 148 52 Z"
-            fill="#E84A27"
-            fillOpacity="0.22"
-            stroke="#C2410C"
-            strokeWidth="2"
-          />
-          <path
-            d="M 148 52 C 130 52, 130 90, 148 90 C 166 90, 166 52, 148 52 Z"
-            fill="#E84A27"
-            fillOpacity="0.14"
-            stroke="#C2410C"
-            strokeWidth="1.8"
-          />
-          {/* 2 vùng giao thoa bên trên & dưới */}
-          <ellipse cx="120" cy="28" rx="22" ry="9" fill="#9333EA" fillOpacity="0.32" stroke="#7E22CE" strokeWidth="1.4" />
-          <ellipse cx="120" cy="76" rx="22" ry="9" fill="#9333EA" fillOpacity="0.32" stroke="#7E22CE" strokeWidth="1.4" />
-          <circle cx="92" cy="52" r="3" fill="#1B263B" />
-          <circle cx="148" cy="52" r="3" fill="#1B263B" />
-          <text x="196" y="30" fontSize="11" fontWeight="700" fill="#7E22CE">vùng π</text>
-          <text x="120" y="99" textAnchor="middle" fontSize="11" fontWeight="700" fill="#7E22CE">Xen phủ bên p–p (π)</text>
-        </g>
-      )}
-    </svg>
+    </div>
   );
 }
 
 /**
  * SVG xem trước động theo 3 thông số học sinh tự chọn (Orbital 1, Orbital 2, Kiểu xen phủ)
+ * Dùng clipPath giao hình thật giống bộ vẽ dùng chung.
  */
 function LiveOverlapBuilderSvg({ ao1, ao2, overlapMode }) {
+  const uid = useSvgUid('liveov');
   const hasS = ao1 === 's' || ao2 === 's';
   const invalidPiWithS = (overlapMode === 'pi' || overlapMode === 'both') && hasS;
   const modeLabel =
@@ -182,165 +60,128 @@ function LiveOverlapBuilderSvg({ ao1, ao2, overlapMode }) {
       ? 'Cảnh báo: Có orbital s nên không tạo được xen phủ bên (π)!'
       : 'Xen phủ trục (σ) + Xen phủ bên p–p (π)';
 
+  const leftSigmaShapes =
+    ao1 === 's'
+      ? [{ cx: 132, cy: 62, rx: 34, ry: 34 }]
+      : [
+          { cx: 88, cy: 62, rx: 22, ry: 15 },
+          { cx: 142, cy: 62, rx: 32, ry: 20 },
+        ];
+  const rightSigmaShapes =
+    ao2 === 's'
+      ? [{ cx: 188, cy: 62, rx: 34, ry: 34 }]
+      : [
+          { cx: 178, cy: 62, rx: 32, ry: 20 },
+          { cx: 232, cy: 62, rx: 22, ry: 15 },
+        ];
+
   return (
     <svg
-      viewBox="0 0 320 132"
+      viewBox="0 0 320 140"
       data-testid="ov-mod-preview-svg"
-      className="w-full h-32 rounded-xl bg-white border border-slate-200 select-none"
+      className="w-full h-36 rounded-xl bg-white border border-slate-200 select-none"
       role="img"
       aria-label={`Xem trước lắp ghép ${ao1} và ${ao2} kiểu ${overlapMode}`}
+      fontFamily="Inter, system-ui, sans-serif"
     >
-      <line
-        x1="18"
-        y1="62"
-        x2="302"
-        y2="62"
-        stroke="#94A3B8"
-        strokeWidth="1.5"
-        strokeDasharray="4 4"
-      />
+      <defs>
+        <radialGradient id={`${uid}a`} cx="0.5" cy="0.5" r="0.55">
+          <stop offset="0" stopColor="#BBD3FF" />
+          <stop offset="1" stopColor="#3B78E7" />
+        </radialGradient>
+        <radialGradient id={`${uid}b`} cx="0.5" cy="0.5" r="0.55">
+          <stop offset="0" stopColor="#FFD9BF" />
+          <stop offset="1" stopColor="#E8743B" />
+        </radialGradient>
+        <clipPath id={`${uid}sig`}>
+          {leftSigmaShapes.map((e, i) => (
+            <ellipse key={i} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} />
+          ))}
+        </clipPath>
+        <clipPath id={`${uid}pi`}>
+          <ellipse cx="140" cy="34" rx="23" ry="25" />
+          <ellipse cx="140" cy="90" rx="23" ry="25" />
+        </clipPath>
+      </defs>
 
-      {/* Trường hợp có xen phủ trục (σ) hoặc rơi về hiển thị cảnh báo với s */}
+      <line x1="18" y1="62" x2="302" y2="62" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 4" />
+
       {(overlapMode === 'sigma' || overlapMode === 'both') && (
-        <g opacity={overlapMode === 'both' && !invalidPiWithS ? 0.55 : 1}>
-          {ao1 === 's' ? (
-            <circle cx="122" cy="62" r="32" fill="#3B82F6" fillOpacity="0.22" stroke="#1D4ED8" strokeWidth="2" />
-          ) : (
-            <g>
-              <path
-                d="M 104 62 C 104 42, 54 42, 54 62 C 54 82, 104 82, 104 62 Z"
-                fill="#3B82F6"
-                fillOpacity="0.14"
-                stroke="#1D4ED8"
-                strokeWidth="1.8"
-              />
-              <path
-                d="M 104 62 C 104 42, 166 42, 166 62 C 166 82, 104 82, 104 62 Z"
-                fill="#3B82F6"
-                fillOpacity="0.24"
-                stroke="#1D4ED8"
-                strokeWidth="2"
-              />
-            </g>
-          )}
-          {ao2 === 's' ? (
-            <circle cx="198" cy="62" r="32" fill="#F97316" fillOpacity="0.22" stroke="#C2410C" strokeWidth="2" />
-          ) : (
-            <g>
-              <path
-                d="M 216 62 C 216 42, 154 42, 154 62 C 154 82, 216 82, 216 62 Z"
-                fill="#F97316"
-                fillOpacity="0.24"
-                stroke="#C2410C"
-                strokeWidth="2"
-              />
-              <path
-                d="M 216 62 C 216 42, 266 42, 266 62 C 266 82, 216 82, 216 62 Z"
-                fill="#F97316"
-                fillOpacity="0.14"
-                stroke="#C2410C"
-                strokeWidth="1.8"
-              />
-            </g>
-          )}
-          {/* Vùng xen phủ trục σ */}
-          <ellipse
-            cx={ao1 === 's' && ao2 === 'p' ? 150 : ao1 === 'p' && ao2 === 's' ? 170 : 160}
-            cy="62"
-            rx="11"
-            ry="20"
-            fill="#10B981"
-            fillOpacity="0.48"
-            stroke="#047857"
-            strokeWidth="1.6"
-          />
+        <g opacity={overlapMode === 'both' && !invalidPiWithS ? 0.58 : 1}>
+          <g fill={`url(#${uid}a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.6">
+            {leftSigmaShapes.map((e, i) => (
+              <ellipse key={i} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} />
+            ))}
+          </g>
+          <g fill={`url(#${uid}b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.6">
+            {rightSigmaShapes.map((e, i) => (
+              <ellipse key={i} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} />
+            ))}
+          </g>
+          <g clipPath={`url(#${uid}sig)`} fill="#0B8F63" fillOpacity="0.9">
+            {rightSigmaShapes.map((e, i) => (
+              <ellipse key={i} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} />
+            ))}
+          </g>
         </g>
       )}
 
-      {/* Trường hợp chọn xen phủ bên (π) hoặc Cả Trục + Bên */}
       {(overlapMode === 'pi' || overlapMode === 'both') && !invalidPiWithS && (
         <g>
-          <path
-            d="M 126 62 C 106 62, 106 16, 126 16 C 146 16, 146 62, 126 62 Z"
-            fill="#7C3AED"
-            fillOpacity="0.22"
-            stroke="#6D28D9"
-            strokeWidth="2"
-          />
-          <path
-            d="M 126 62 C 106 62, 106 108, 126 108 C 146 108, 146 62, 126 62 Z"
-            fill="#7C3AED"
-            fillOpacity="0.14"
-            stroke="#6D28D9"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M 194 62 C 174 62, 174 16, 194 16 C 214 16, 214 62, 194 62 Z"
-            fill="#E84A27"
-            fillOpacity="0.22"
-            stroke="#C2410C"
-            strokeWidth="2"
-          />
-          <path
-            d="M 194 62 C 174 62, 174 108, 194 108 C 214 108, 214 62, 194 62 Z"
-            fill="#E84A27"
-            fillOpacity="0.14"
-            stroke="#C2410C"
-            strokeWidth="1.8"
-          />
-          <ellipse cx="160" cy="30" rx="28" ry="10" fill="#9333EA" fillOpacity="0.34" stroke="#7E22CE" strokeWidth="1.4" />
-          <ellipse cx="160" cy="94" rx="28" ry="10" fill="#9333EA" fillOpacity="0.34" stroke="#7E22CE" strokeWidth="1.4" />
-          <text x="252" y="34" fontSize="11" fontWeight="700" fill="#7E22CE">vùng π</text>
+          <g fill={`url(#${uid}a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.6">
+            <ellipse cx="140" cy="34" rx="23" ry="25" />
+            <ellipse cx="140" cy="90" rx="23" ry="25" />
+          </g>
+          <g fill={`url(#${uid}b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.6">
+            <ellipse cx="180" cy="34" rx="23" ry="25" />
+            <ellipse cx="180" cy="90" rx="23" ry="25" />
+          </g>
+          <g clipPath={`url(#${uid}pi)`} fill="#0B8F63" fillOpacity="0.92">
+            <ellipse cx="180" cy="34" rx="23" ry="25" />
+            <ellipse cx="180" cy="90" rx="23" ry="25" />
+          </g>
+          <text x="252" y="38" fontSize="13" fontWeight="700" fill="#0B7A55">vùng π</text>
         </g>
       )}
 
-      {/* Trường hợp chọn Bên (π) nhưng có AO s */}
       {overlapMode === 'pi' && invalidPiWithS && (
         <g>
           {ao1 === 's' ? (
-            <circle cx="116" cy="62" r="28" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" strokeDasharray="4 3" />
+            <circle cx="116" cy="62" r="28" fill="#FEF2F2" stroke="#B91C1C" strokeWidth="2" strokeDasharray="4 3" />
           ) : (
-            <path
-              d="M 116 62 C 98 62, 98 20, 116 20 C 134 20, 134 62, 116 62 C 98 62, 98 104, 116 104 C 134 104, 134 62, 116 62 Z"
-              fill="#FEE2E2"
-              stroke="#DC2626"
-              strokeWidth="2"
-              strokeDasharray="4 3"
-            />
+            <g fill="#FEF2F2" stroke="#B91C1C" strokeWidth="2" strokeDasharray="4 3">
+              <ellipse cx="116" cy="36" rx="18" ry="22" />
+              <ellipse cx="116" cy="88" rx="18" ry="22" />
+            </g>
           )}
           {ao2 === 's' ? (
-            <circle cx="204" cy="62" r="28" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" strokeDasharray="4 3" />
+            <circle cx="204" cy="62" r="28" fill="#FEF2F2" stroke="#B91C1C" strokeWidth="2" strokeDasharray="4 3" />
           ) : (
-            <path
-              d="M 204 62 C 186 62, 186 20, 204 20 C 222 20, 222 62, 204 62 C 186 62, 186 104, 204 104 C 222 104, 222 62, 204 62 Z"
-              fill="#FEE2E2"
-              stroke="#DC2626"
-              strokeWidth="2"
-              strokeDasharray="4 3"
-            />
+            <g fill="#FEF2F2" stroke="#B91C1C" strokeWidth="2" strokeDasharray="4 3">
+              <ellipse cx="204" cy="36" rx="18" ry="22" />
+              <ellipse cx="204" cy="88" rx="18" ry="22" />
+            </g>
           )}
-          <text x="160" y="66" textAnchor="middle" fontSize="15" fontWeight="700" fill="#DC2626">✕</text>
+          <text x="160" y="67" textAnchor="middle" fontSize="16" fontWeight="800" fill="#B91C1C">✕</text>
         </g>
       )}
 
-      {/* Tâm hạt nhân */}
-      <circle cx={overlapMode === 'pi' ? 126 : ao1 === 's' ? 122 : 104} cy="62" r="3" fill="#1B263B" />
-      <circle cx={overlapMode === 'pi' ? 194 : ao2 === 's' ? 198 : 216} cy="62" r="3" fill="#1B263B" />
+      <circle cx={overlapMode === 'pi' ? 140 : ao1 === 's' ? 132 : 112} cy="62" r="4" fill="#1B263B" />
+      <circle cx={overlapMode === 'pi' ? 180 : ao2 === 's' ? 188 : 208} cy="62" r="4" fill="#1B263B" />
 
-      {/* Nhãn AO 1 & AO 2 */}
-      <text x="58" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1D4ED8">
+      <text x="58" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1D4ED8">
         AO 1: {ao1}
       </text>
-      <text x="262" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="#C2410C">
+      <text x="262" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="#B4481A">
         AO 2: {ao2}
       </text>
       <text
         x="160"
-        y="124"
+        y="130"
         textAnchor="middle"
-        fontSize="11"
+        fontSize="13"
         fontWeight="700"
-        fill={invalidPiWithS ? '#DC2626' : overlapMode === 'sigma' ? '#047857' : '#6D28D9'}
+        fill={invalidPiWithS ? '#B91C1C' : '#0B7A55'}
       >
         {modeLabel}
       </text>

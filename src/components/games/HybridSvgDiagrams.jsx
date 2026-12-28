@@ -1,5 +1,12 @@
 import React from 'react';
 import { SCIENTIFIC_ORBITAL_PALETTE } from '../../data/chem3dCatalog';
+import {
+  ATOM_PALETTE,
+  CHEM_INK,
+  STANDARD_BOND_ANGLES_DEG,
+  computeBentCoords2D,
+} from '../../config/chemVisualPalette';
+import { AtomBall } from '../shared/ChemSvgPrimitives';
 
 /**
  * Định nghĩa bộ gradient 3D Studio Khoa Học Tương Phản Cao dùng chung cho các sơ đồ SVG 2D:
@@ -56,59 +63,12 @@ export function ScientificSvgDefs({ prefix = 'hyb' }) {
   );
 }
 
-function AtomSphere2D({ cx, cy, r = 12, sym = 'C', prefix = 'hyb', opacity = 1, fontSize = null }) {
-  const fSize = fontSize || Math.max(9.5, Math.round(r * 0.78));
-  let fill = `url(#${prefix}-atom-c)`;
-  let stroke = '#94A3B8';
-  let textCol = '#FFFFFF';
-
-  if (sym === 'H') {
-    fill = `url(#${prefix}-atom-h)`;
-    stroke = '#94A3B8';
-    textCol = '#0F172A';
-  } else if (sym === 'N') {
-    fill = `url(#${prefix}-atom-n)`;
-    stroke = '#93C5FD';
-    textCol = '#FFFFFF';
-  } else if (sym === 'O') {
-    fill = `url(#${prefix}-atom-o)`;
-    stroke = '#FCA5A5';
-    textCol = '#FFFFFF';
-  } else if (sym === 'F') {
-    fill = '#14B8A6';
-    stroke = '#0F766E';
-    textCol = '#FFFFFF';
-  } else if (sym === 'Cl') {
-    fill = '#22C55E';
-    stroke = '#15803D';
-    textCol = '#FFFFFF';
-  } else if (sym === 'B') {
-    fill = '#FB7185';
-    stroke = '#BE123C';
-    textCol = '#FFFFFF';
-  } else if (sym === 'Be') {
-    fill = '#A3E635';
-    stroke = '#4D7C0F';
-    textCol = '#0F172A';
-  } else if (sym === 'S') {
-    fill = '#EAB308';
-    stroke = '#A16207';
-    textCol = '#0F172A';
-  }
-
+function AtomSphere2D({ cx, cy, r = 12, sym = 'C', opacity = 1, fontSize = null }) {
+  const fSize = fontSize || Math.max(12, Math.round(r * 0.78));
+  const el = ATOM_PALETTE[sym] ? sym : 'C';
   return (
     <g opacity={opacity}>
-      <circle cx={cx} cy={cy} r={r} fill={fill} stroke={stroke} strokeWidth={Math.max(1.5, r * 0.12)} />
-      <text
-        x={cx}
-        y={cy + fSize * 0.36}
-        textAnchor="middle"
-        fontSize={fSize}
-        fontWeight="900"
-        fill={textCol}
-      >
-        {sym}
-      </text>
+      <AtomBall x={cx} y={cy} r={r} element={el} label={sym} fontSize={fSize} />
     </g>
   );
 }
@@ -577,7 +537,7 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
         <AtomSphere2D cx={0} cy={0} r={11.5} sym={centerSym} prefix={prefix} />
       </g>
       <text x="140" y="22" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0369A1">
-        {formula}: 4 AO sp³ ({hDirs.length} lk σ{lpDirs.length > 0 ? ` + ${lpDirs.length} cặp e tự do #FACC15` : ', 109,5°'})
+        {formula}: 4 AO sp³ ({hDirs.length} lk σ{lpDirs.length > 0 ? ` + ${lpDirs.length} cặp e tự do (vàng)` : ', 109,5°'})
       </text>
     </g>
   );
@@ -596,10 +556,13 @@ export function CollisionOrbitalSvgContent({
   collided,
   rotated90 = false,
   tripleLayer = 'all',
+  isNarrow = false,
 }) {
   const prefix = 'hyb-col';
   const isTriple = item.bondOrderType === 'triple';
   const showTriple25D = isTriple && (collided || colBond === 'pi' || tripleLayer !== 'all');
+  const cxOffset = isNarrow ? -100 : 0;
+  const labelSize = isNarrow ? '14' : '12.5';
 
   if (showTriple25D) {
     const showSigma = tripleLayer === 'all' || tripleLayer === 'sigma';
@@ -608,104 +571,104 @@ export function CollisionOrbitalSvgContent({
     const isAcetylene = item.formula === 'C₂H₂';
 
     return (
-      <g data-testid="triple-bond-25d-svg">
+      <g data-testid="triple-bond-25d-svg" transform={`translate(${cxOffset}, 0)`} fontFamily="Inter, system-ui, sans-serif">
         <ScientificSvgDefs prefix={prefix} />
-        <line x1="30" y1="112" x2="510" y2="112" stroke="#CBD5E1" strokeWidth="1.5" />
-        <text x="506" y="103" textAnchor="end" fontSize="10" fontWeight="800" fill="#475569">
-          trục x (khung σ)
+        <line x1={isNarrow ? 112 : 30} y1="112" x2={isNarrow ? 428 : 510} y2="112" stroke="#CBD5E1" strokeWidth="1.5" />
+        <text x={isNarrow ? 426 : 506} y="102" textAnchor="end" fontSize={labelSize} fontWeight="700" fill="#475569">
+          trục x (σ)
         </text>
         <line x1="205" y1="22" x2="205" y2="200" stroke="#E2E8F0" strokeWidth="1.1" />
         <line x1="160" y1="152" x2="250" y2="72" stroke="#E2E8F0" strokeWidth="1.1" />
 
         {isAcetylene && showSigma && (
           <g opacity="0.95">
-            <line x1="112" y1="112" x2="205" y2="112" stroke="#06B6D4" strokeWidth="4" strokeLinecap="round" />
-            <line x1="335" y1="112" x2="428" y2="112" stroke="#06B6D4" strokeWidth="4" strokeLinecap="round" />
-            <AtomSphere2D cx={98} cy={112} r={13.5} sym="H" prefix={prefix} />
-            <AtomSphere2D cx={442} cy={112} r={13.5} sym="H" prefix={prefix} />
+            <line x1="142" y1="112" x2="205" y2="112" stroke="#0B8F63" strokeWidth="4" strokeLinecap="round" />
+            <line x1="335" y1="112" x2="398" y2="112" stroke="#0B8F63" strokeWidth="4" strokeLinecap="round" />
+            <AtomSphere2D cx={136} cy={112} r={13.5} sym="H" prefix={prefix} />
+            <AtomSphere2D cx={404} cy={112} r={13.5} sym="H" prefix={prefix} />
           </g>
         )}
 
-        {/* LỚP 3 (phía sau): Mây liên kết π₂ Vàng Hổ Phách (#F59E0B → #D97706) */}
+        {/* LỚP 3 (phía sau): Mây liên kết π₂ (cam) */}
         {showPi2 && (
           <g data-testid="triple-layer-pi2">
             <path
               d="M 218 86 C 242 62, 336 62, 366 84 C 350 96, 304 88, 270 90 C 246 89, 226 95, 218 86 Z"
               fill={`url(#${prefix}-pi2-lobe)`}
-              fillOpacity="0.28"
-              stroke="#FBBF24"
+              fillOpacity="0.32"
+              stroke="#B4481A"
               strokeWidth="1.5"
             />
             <g transform="translate(205, 112) rotate(-34)">
-              <ellipse cx="34" cy="0" rx="32" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.28" stroke="#D97706" strokeOpacity="0.55" strokeWidth="1.5" />
+              <ellipse cx="34" cy="0" rx="32" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.32" stroke="#B4481A" strokeOpacity="0.55" strokeWidth="1.5" />
             </g>
             <g transform="translate(335, 112) rotate(-38)">
-              <ellipse cx="34" cy="0" rx="32" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.28" stroke="#D97706" strokeOpacity="0.55" strokeWidth="1.5" />
+              <ellipse cx="34" cy="0" rx="32" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.32" stroke="#B4481A" strokeOpacity="0.55" strokeWidth="1.5" />
             </g>
           </g>
         )}
 
-        {/* LỚP 1: Khung liên kết σ Cyan–Teal (#06B6D4 → #0284C7, lõi sáng #CFFAFE) */}
+        {/* LỚP 1: Khung liên kết σ (xanh lá) */}
         {showSigma && (
           <g data-testid="triple-layer-sigma">
-            <ellipse cx="242" cy="112" rx="36" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.58" stroke="#0284C7" strokeWidth="2" />
-            <ellipse cx="298" cy="112" rx="36" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.58" stroke="#0284C7" strokeWidth="2" />
-            <ellipse cx="270" cy="112" rx="22" ry="13" fill="#CFFAFE" fillOpacity="0.9" stroke="#06B6D4" strokeWidth="1.5" />
-            <text x="270" y="116" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">
+            <ellipse cx="242" cy="112" rx="36" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.58" stroke="#0B7A55" strokeWidth="2" />
+            <ellipse cx="298" cy="112" rx="36" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.58" stroke="#0B7A55" strokeWidth="2" />
+            <ellipse cx="270" cy="112" rx="22" ry="13" fill="#CDF3E2" fillOpacity="0.9" stroke="#0B8F63" strokeWidth="1.5" />
+            <text x="270" y="116" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#1B263B">
               lõi σ
             </text>
           </g>
         )}
 
-        {/* LỚP 2: Mây liên kết π₁ Hồng San Hô (#F43F5E → #E11D48, alpha 0.42) */}
+        {/* LỚP 2: Mây liên kết π₁ (xanh dương) */}
         {showPi1 && (
           <g data-testid="triple-layer-pi1">
             <path
               d="M 196 66 C 210 30, 330 30, 344 66 C 330 78, 294 68, 270 70 C 246 68, 210 78, 196 66 Z"
               fill={`url(#${prefix}-pi1-lobe)`}
-              fillOpacity="0.42"
-              stroke="#FB7185"
+              fillOpacity="0.46"
+              stroke="#1D4ED8"
               strokeWidth="1.8"
             />
             <path
               d="M 196 158 C 210 194, 330 194, 344 158 C 330 146, 294 156, 270 154 C 246 156, 210 146, 196 158 Z"
               fill={`url(#${prefix}-pi1-lobe)`}
-              fillOpacity="0.42"
-              stroke="#FB7185"
+              fillOpacity="0.46"
+              stroke="#1D4ED8"
               strokeWidth="1.8"
             />
             <g transform="translate(205, 112) rotate(10)">
-              <ellipse cx="0" cy="-38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.42" stroke="#E11D48" strokeWidth="1.8" />
-              <ellipse cx="0" cy="38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#E11D48" strokeWidth="1.7" />
+              <ellipse cx="0" cy="-38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.44" stroke="#1D4ED8" strokeWidth="1.8" />
+              <ellipse cx="0" cy="38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#1D4ED8" strokeWidth="1.7" />
             </g>
             <g transform="translate(335, 112) rotate(-10)">
-              <ellipse cx="0" cy="-38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.42" stroke="#E11D48" strokeWidth="1.8" />
-              <ellipse cx="0" cy="38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#E11D48" strokeWidth="1.7" />
+              <ellipse cx="0" cy="-38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.44" stroke="#1D4ED8" strokeWidth="1.8" />
+              <ellipse cx="0" cy="38" rx="17" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#1D4ED8" strokeWidth="1.7" />
             </g>
-            <text x="270" y="28" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E11D48">
-              Mây π₁ (trục y: trên – dưới)
+            <text x="270" y="26" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#1D4ED8">
+              Mây π₁ (trên – dưới)
             </text>
           </g>
         )}
 
-        {/* LỚP 3 (phía trước): Mây liên kết π₂ Vàng Hổ Phách (#F59E0B → #D97706) */}
+        {/* LỚP 3 (phía trước): Mây liên kết π₂ (cam) */}
         {showPi2 && (
           <g>
             <path
               d="M 176 142 C 204 168, 286 168, 322 140 C 306 128, 266 138, 240 136 C 212 138, 188 130, 176 142 Z"
               fill={`url(#${prefix}-pi2-lobe)`}
-              fillOpacity="0.42"
-              stroke="#D97706"
+              fillOpacity="0.46"
+              stroke="#B4481A"
               strokeWidth="1.9"
             />
             <g transform="translate(205, 112) rotate(148)">
-              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.46" stroke="#D97706" strokeWidth="2.1" />
+              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.46" stroke="#B4481A" strokeWidth="2.1" />
             </g>
             <g transform="translate(335, 112) rotate(140)">
-              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.46" stroke="#D97706" strokeWidth="2.1" />
+              <ellipse cx="34" cy="0" rx="32" ry="13.5" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.46" stroke="#B4481A" strokeWidth="2.1" />
             </g>
-            <text x="155" y="176" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#D97706">
-              Mây π₂ (trục z: trước – sau)
+            <text x="270" y="206" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#B4481A">
+              Mây π₂ (trước – sau)
             </text>
           </g>
         )}
@@ -717,14 +680,14 @@ export function CollisionOrbitalSvgContent({
   }
 
   const isPiMode = colBond === 'pi';
-  const xLeft = collided ? (isPiMode ? 228 : 226) : 150;
-  const xRight = collided ? (isPiMode ? 312 : 314) : 390;
+  const xLeft = collided ? (isPiMode ? 228 : 226) : (isNarrow ? 184 : 150);
+  const xRight = collided ? (isPiMode ? 312 : 314) : (isNarrow ? 356 : 390);
 
   return (
-    <g data-testid="collision-svg-content">
+    <g data-testid="collision-svg-content" transform={`translate(${cxOffset}, 0)`} fontFamily="Inter, system-ui, sans-serif">
       <ScientificSvgDefs prefix={prefix} />
-      <line x1="35" y1="108" x2="505" y2="108" stroke="#CBD5E1" strokeWidth="1.8" />
-      <text x="500" y="96" textAnchor="end" fontSize="10.5" fontWeight="700" fill="#64748B">
+      <line x1={isNarrow ? 112 : 35} y1="108" x2={isNarrow ? 428 : 505} y2="108" stroke="#CBD5E1" strokeWidth="1.8" />
+      <text x={isNarrow ? 424 : 500} y="94" textAnchor="end" fontSize={labelSize} fontWeight="700" fill="#475569">
         trục liên kết
       </text>
 
@@ -737,12 +700,12 @@ export function CollisionOrbitalSvgContent({
         </g>
       )}
       {isPiMode && (
-        <text x="270" y="196" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0B7A55">
-          khung nền: liên kết σ (xanh lá đã chiếm trục liên nhân)
+        <text x="270" y="212" textAnchor="middle" fontSize={labelSize} fontWeight="700" fill="#0B7A55">
+          {isNarrow ? 'khung nền: liên kết σ' : 'khung nền: liên kết σ (xanh lá đã chiếm trục liên nhân)'}
         </text>
       )}
 
-      {/* Mây xen phủ bên π₁ (Hồng San Hô #F43F5E → #E11D48, alpha 0.42) */}
+      {/* Mây xen phủ bên π₁ (xanh dương) */}
       {collided && isPiMode && colAO1 === 'p' && colAO2 === 'p' && (
         <g data-testid="pi-side-overlap-bands">
           {!rotated90 ? (
@@ -750,27 +713,27 @@ export function CollisionOrbitalSvgContent({
               <path
                 d={`M ${xLeft - 14} 68 C ${xLeft + 2} 32, ${xRight - 2} 32, ${xRight + 14} 68 C ${xRight + 2} 79, ${xLeft + 48} 67, 270 69 C ${xRight - 48} 67, ${xLeft - 2} 79, ${xLeft - 14} 68 Z`}
                 fill={`url(#${prefix}-pi1-lobe)`}
-                fillOpacity="0.42"
-                stroke="#FB7185"
+                fillOpacity="0.46"
+                stroke="#1D4ED8"
                 strokeWidth="2"
               />
               <path
                 d={`M ${xLeft - 14} 148 C ${xLeft + 2} 184, ${xRight - 2} 184, ${xRight + 14} 148 C ${xRight + 2} 137, ${xLeft + 48} 149, 270 147 C ${xRight - 48} 149, ${xLeft - 2} 137, ${xLeft - 14} 148 Z`}
                 fill={`url(#${prefix}-pi1-lobe)`}
-                fillOpacity="0.42"
-                stroke="#FB7185"
+                fillOpacity="0.46"
+                stroke="#1D4ED8"
                 strokeWidth="2"
               />
-              <text x="270" y="25" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1D4ED8">
-                Mây electron xen phủ bên π₁ (xanh dương)
+              <text x="270" y="24" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#1D4ED8">
+                {isNarrow ? 'Xen phủ bên π₁ (xanh dương)' : 'Mây electron xen phủ bên π₁ (xanh dương)'}
               </text>
             </>
           ) : (
             <>
-              <line x1={xLeft + 14} y1="54" x2={xRight - 14} y2="74" stroke="#E11D48" strokeWidth="2" opacity="0.6" />
-              <line x1={xLeft + 14} y1="162" x2={xRight - 14} y2="142" stroke="#E11D48" strokeWidth="2" opacity="0.6" />
-              <text x="270" y="25" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E11D48">
-                × Đứt xen phủ bên π do 2 AO 2p⊥ lệch góc 90°!
+              <line x1={xLeft + 14} y1="54" x2={xRight - 14} y2="74" stroke="#B91C1C" strokeWidth="2" opacity="0.65" />
+              <line x1={xLeft + 14} y1="162" x2={xRight - 14} y2="142" stroke="#B91C1C" strokeWidth="2" opacity="0.65" />
+              <text x="270" y="24" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#B91C1C">
+                {isNarrow ? '× Đứt liên kết π khi xoay 90°' : '× Đứt xen phủ bên π do 2 AO 2p⊥ lệch góc 90°!'}
               </text>
             </>
           )}
@@ -780,18 +743,18 @@ export function CollisionOrbitalSvgContent({
       {/* Nguyên tử 1 (trái) */}
       <g transform={`translate(${xLeft}, 108)`}>
         {colAO1 === 's' && (
-          <circle cx="0" cy="0" r="38" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.46" stroke="#0284C7" strokeWidth="2.2" />
+          <circle cx="0" cy="0" r="38" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.48" stroke="#0B7A55" strokeWidth="2.2" />
         )}
         {colAO1 === 'p' && !isPiMode && (
           <>
-            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.8" />
-            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.54" stroke="#0284C7" strokeWidth="2.1" />
+            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.28" stroke="#0B7A55" strokeWidth="1.8" />
+            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.54" stroke="#0B7A55" strokeWidth="2.1" />
           </>
         )}
         {colAO1 === 'p' && isPiMode && (
           <g transform={collided && !rotated90 ? 'rotate(11)' : undefined}>
-            <ellipse cx="0" cy="-36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.42" stroke="#E11D48" strokeWidth="2" />
-            <ellipse cx="0" cy="36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#E11D48" strokeWidth="1.9" />
+            <ellipse cx="0" cy="-36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.44" stroke="#1D4ED8" strokeWidth="2" />
+            <ellipse cx="0" cy="36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#1D4ED8" strokeWidth="1.9" />
           </g>
         )}
         <AtomSphere2D cx={0} cy={0} r={14} sym={item.atom1.sym} prefix={prefix} />
@@ -800,24 +763,24 @@ export function CollisionOrbitalSvgContent({
       {/* Nguyên tử 2 (phải — hỗ trợ Thử xoay 90°) */}
       <g transform={`translate(${xRight}, 108)`}>
         {colAO2 === 's' && (
-          <circle cx="0" cy="0" r="38" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.46" stroke="#0284C7" strokeWidth="2.2" />
+          <circle cx="0" cy="0" r="38" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.48" stroke="#0B7A55" strokeWidth="2.2" />
         )}
         {colAO2 === 'p' && !isPiMode && (
           <>
-            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.54" stroke="#0284C7" strokeWidth="2.1" />
-            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.8" />
+            <ellipse cx="-30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.54" stroke="#0B7A55" strokeWidth="2.1" />
+            <ellipse cx="30" cy="0" rx="30" ry="17" fill={`url(#${prefix}-sigma-lobe)`} fillOpacity="0.28" stroke="#0B7A55" strokeWidth="1.8" />
           </>
         )}
         {colAO2 === 'p' && isPiMode && !rotated90 && (
           <g transform={collided ? 'rotate(-11)' : undefined}>
-            <ellipse cx="0" cy="-36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.42" stroke="#E11D48" strokeWidth="2" />
-            <ellipse cx="0" cy="36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#E11D48" strokeWidth="1.9" />
+            <ellipse cx="0" cy="-36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.44" stroke="#1D4ED8" strokeWidth="2" />
+            <ellipse cx="0" cy="36" rx="18" ry="34" fill={`url(#${prefix}-pi1-lobe)`} fillOpacity="0.34" stroke="#1D4ED8" strokeWidth="1.9" />
           </g>
         )}
         {colAO2 === 'p' && isPiMode && rotated90 && (
           <g transform="rotate(-55)">
-            <ellipse cx="28" cy="0" rx="28" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.48" stroke="#D97706" strokeWidth="2.1" />
-            <ellipse cx="-28" cy="0" rx="28" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.28" stroke="#D97706" strokeWidth="1.7" />
+            <ellipse cx="28" cy="0" rx="28" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.48" stroke="#B4481A" strokeWidth="2.1" />
+            <ellipse cx="-28" cy="0" rx="28" ry="13" fill={`url(#${prefix}-pi2-lobe)`} fillOpacity="0.28" stroke="#B4481A" strokeWidth="1.7" />
           </g>
         )}
 
@@ -825,7 +788,7 @@ export function CollisionOrbitalSvgContent({
           <path
             d="M 38 -22 A 24 24 0 1 1 38 22"
             fill="none"
-            stroke={isPiMode ? '#E11D48' : '#0284C7'}
+            stroke={isPiMode ? '#B91C1C' : '#0B7A55'}
             strokeWidth="2.2"
           />
         )}
@@ -836,18 +799,24 @@ export function CollisionOrbitalSvgContent({
       {collided && !isPiMode && colAO1 && colAO2 && (
         <g>
           <ellipse cx="270" cy="108" rx="19" ry="15" fill="#CDF3E2" fillOpacity="0.88" stroke="#0B8F63" strokeWidth="1.8" />
-          <text x="270" y="42" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0B7A55">
-            {rotated90 ? 'Xoay 90° quanh trục: vùng xen phủ trục σ giữ nguyên!' : 'Vùng xen phủ trục σ (xanh lá)'}
+          <text x="270" y="34" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#0B7A55">
+            {rotated90
+              ? (isNarrow ? 'Xoay 90°: xen phủ σ giữ nguyên!' : 'Xoay 90° quanh trục: vùng xen phủ trục σ giữ nguyên!')
+              : 'Vùng xen phủ trục σ (xanh lá)'}
           </text>
         </g>
       )}
 
-      <text x="130" y="196" textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">
-        {item.atom1.config}
-      </text>
-      <text x="410" y="196" textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">
-        {item.atom2.config}
-      </text>
+      {!isPiMode && (
+        <>
+          <text x={isNarrow ? 186 : 130} y="196" textAnchor="middle" fontSize={labelSize} fontWeight="700" fill="#475569">
+            {item.atom1.config}
+          </text>
+          <text x={isNarrow ? 354 : 410} y="196" textAnchor="middle" fontSize={labelSize} fontWeight="700" fill="#475569">
+            {item.atom2.config}
+          </text>
+        </>
+      )}
     </g>
   );
 }
@@ -1079,20 +1048,30 @@ export function VseprMoleculeSvgContent({
   const centerSym = isWater ? 'O' : isAmmonia || isAmmonium ? 'N' : 'C';
   const cx = 170;
   const cy = 108;
+  // Tính góc H–O–H của H₂O CHÍNH XÁC 104,5° bằng hàm computeBentCoords2D (thay cho tọa độ tay 96° cũ)
+  const waterHPts = isWater
+    ? computeBentCoords2D(cx, cy, 86, STANDARD_BOND_ANGLES_DEG.H2O, 90)
+    : [
+        [98, 166],
+        [242, 166],
+      ];
+  const hLeft = waterHPts[0];
+  const hRight = waterHPts[1];
+  const sigmaColor = revealed ? '#0B8F63' : '#1E293B';
 
   return (
     <g data-testid={`vsepr-svg-${vseprKey.toLowerCase().replace('+', 'plus')}`}>
       <ScientificSvgDefs prefix={prefix} />
       {revealed && isAmmonia && (
         <g data-testid="lone-pair-repulsion">
-          <ellipse cx={cx} cy="46" rx="28" ry="35" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#CA8A04" strokeWidth="2.1" />
-          <circle cx={cx - 8} cy="38" r="4.2" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.5" />
-          <circle cx={cx + 8} cy="38" r="4.2" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.5" />
-          <path d="M 138 54 Q 108 76 102 112" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
-          <polygon points="102,112 97,103 107,104" fill="#CA8A04" />
-          <path d="M 202 54 Q 232 76 238 112" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
-          <polygon points="238,112 233,104 243,103" fill="#CA8A04" />
-          <text x={cx} y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#A16207">
+          <ellipse cx={cx} cy="46" rx="28" ry="35" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#B98A0C" strokeWidth="2.1" />
+          <circle cx={cx - 8} cy="38" r="4.2" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.5" />
+          <circle cx={cx + 8} cy="38" r="4.2" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.5" />
+          <path d="M 138 54 Q 108 76 102 112" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
+          <polygon points="102,112 97,103 107,104" fill="#B98A0C" />
+          <path d="M 202 54 Q 232 76 238 112" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
+          <polygon points="238,112 233,104 243,103" fill="#B98A0C" />
+          <text x={cx} y="16" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#854D0E">
             1 cặp e tự do (vàng) ép góc → 107°
           </text>
         </g>
@@ -1101,20 +1080,20 @@ export function VseprMoleculeSvgContent({
       {revealed && isWater && (
         <g data-testid="lone-pair-repulsion">
           <g transform="translate(170, 108) rotate(-36)">
-            <ellipse cx="0" cy="-54" rx="23" ry="33" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#CA8A04" strokeWidth="2" />
-            <circle cx="-6" cy="-60" r="4" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.4" />
-            <circle cx="6" cy="-60" r="4" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.4" />
+            <ellipse cx="0" cy="-54" rx="23" ry="33" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#B98A0C" strokeWidth="2" />
+            <circle cx="-6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
+            <circle cx="6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
           </g>
           <g transform="translate(170, 108) rotate(36)">
-            <ellipse cx="0" cy="-54" rx="23" ry="33" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#CA8A04" strokeWidth="2" />
-            <circle cx="-6" cy="-60" r="4" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.4" />
-            <circle cx="6" cy="-60" r="4" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.4" />
+            <ellipse cx="0" cy="-54" rx="23" ry="33" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#B98A0C" strokeWidth="2" />
+            <circle cx="-6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
+            <circle cx="6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
           </g>
-          <path d="M 118 68 Q 96 96 104 134" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
-          <polygon points="104,134 98,126 108,125" fill="#CA8A04" />
-          <path d="M 222 68 Q 244 96 236 134" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
-          <polygon points="236,134 232,125 242,126" fill="#CA8A04" />
-          <text x={cx} y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#A16207">
+          <path d="M 118 68 Q 96 96 104 134" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
+          <polygon points="104,134 98,126 108,125" fill="#B98A0C" />
+          <path d="M 222 68 Q 244 96 236 134" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
+          <polygon points="236,134 232,125 242,126" fill="#B98A0C" />
+          <text x={cx} y="16" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#854D0E">
             2 cặp e tự do (vàng) ép mạnh → 104,5°
           </text>
         </g>
@@ -1122,46 +1101,62 @@ export function VseprMoleculeSvgContent({
 
       {!isAmmonia && !isWater && (
         <g>
-          <line x1={cx} y1={cy} x2={cx} y2="38" stroke={sigmaBondStroke} strokeWidth="3.8" />
-          <AtomSphere2D cx={cx} cy={34} r={14.5} sym="H" prefix={prefix} fontSize={12} />
+          <line x1={cx} y1={cy} x2={cx} y2="38" stroke={sigmaColor} strokeWidth="3.8" />
+          <AtomSphere2D cx={cx} cy={34} r={14.5} sym="H" prefix={prefix} fontSize={12.5} />
         </g>
       )}
 
-      <line x1={cx} y1={cy} x2={isWater ? 106 : 98} y2="166" stroke={sigmaBondStroke} strokeWidth="3.8" />
-      <line x1={cx} y1={cy} x2={isWater ? 234 : 242} y2="166" stroke={sigmaBondStroke} strokeWidth="3.8" />
+      <line
+        x1={cx}
+        y1={cy}
+        x2={hLeft[0]}
+        y2={hLeft[1]}
+        stroke={sigmaColor}
+        strokeWidth="3.8"
+        data-vsepr-bond="left"
+      />
+      <line
+        x1={cx}
+        y1={cy}
+        x2={hRight[0]}
+        y2={hRight[1]}
+        stroke={sigmaColor}
+        strokeWidth="3.8"
+        data-vsepr-bond="right"
+      />
       {!isWater && (
         <line
           x1={cx}
           y1={cy}
           x2="178"
           y2="180"
-          stroke={sigmaBondStroke}
+          stroke={sigmaColor}
           strokeOpacity="0.62"
           strokeWidth="3.2"
         />
       )}
 
-      <path d="M 142 132 A 34 34 0 0 0 198 132" fill="none" stroke={angleColor} strokeWidth="2" />
-      <text x={cx} y={isWater ? 158 : 148} textAnchor="middle" fontSize="11.5" fontWeight="900" fill={angleColor}>
+      <path d="M 142 130 A 34 34 0 0 0 198 130" fill="none" stroke={angleColor} strokeWidth="2" />
+      <text x={cx} y={isWater ? 156 : 148} textAnchor="middle" fontSize="12.5" fontWeight="900" fill={angleColor}>
         {angleText}
       </text>
 
-      <AtomSphere2D cx={isWater ? 102 : 94} cy={170} r={14.5} sym="H" prefix={prefix} fontSize={12} />
-      <AtomSphere2D cx={isWater ? 238 : 246} cy={170} r={14.5} sym="H" prefix={prefix} fontSize={12} />
+      <AtomSphere2D cx={hLeft[0]} cy={hLeft[1]} r={14.5} sym="H" prefix={prefix} fontSize={12.5} />
+      <AtomSphere2D cx={hRight[0]} cy={hRight[1]} r={14.5} sym="H" prefix={prefix} fontSize={12.5} />
 
       {!isWater && (
-        <AtomSphere2D cx={180} cy={184} r={13.5} sym="H" prefix={prefix} fontSize={11.5} opacity={0.78} />
+        <AtomSphere2D cx={180} cy={184} r={13.5} sym="H" prefix={prefix} fontSize={12} opacity={0.78} />
       )}
 
       <AtomSphere2D cx={cx} cy={cy} r={21} sym={centerSym} prefix={prefix} fontSize={14} />
       {isAmmonium && (
         <g transform={`translate(${cx + 18}, ${cy - 16})`}>
-          <circle r="9.5" fill="#E84A27" />
-          <text y="3.5" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FFFFFF">⁺</text>
+          <circle r="9.5" fill={CHEM_INK.cam} />
+          <text y="3.5" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">⁺</text>
         </g>
       )}
 
-      <text x={cx} y="216" textAnchor="middle" fontSize="12.5" fontWeight="900" fill={angleColor}>
+      <text x={cx} y="216" textAnchor="middle" fontSize="13" fontWeight="900" fill={angleColor}>
         Góc liên kết: {angleText}
       </text>
     </g>

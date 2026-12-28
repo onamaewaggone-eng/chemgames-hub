@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Sliders, ChevronDown, AlertTriangle } from '../Icons';
 import { BOND_POLARITY_PRESETS, classifyDeltaChi } from '../../data/interactiveSlidersData';
 import { playSound } from '../../utils/helpers';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import { AtomBall, BondStick, ChemSvgLabel, ElectronDot, useSvgUid } from './ChemSvgPrimitives';
+import { ATOM_PALETTE, CHEM_INK } from '../../config/chemVisualPalette';
 
 function formatDelta(val) {
   return Number(val).toFixed(2).replace('.', ',');
@@ -20,6 +23,8 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({
   const [deltaChi, setDeltaChi] = useState(0.96); // Mặc định HCl (CHT phân cực)
   const [activePresetId, setActivePresetId] = useState('hcl');
   const [isHfException, setIsHfException] = useState(false);
+  const isNarrow = useIsNarrowViewport();
+  const cloudGradId = useSvgUid('bpcloud');
 
   const toggleExpanded = (nextVal) => {
     setExpanded(nextVal);
@@ -64,11 +69,18 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({
   const isIonic = result.zone === 'ionic';
   const markerLeftPct = Math.max(0, Math.min(100, (result.value / 3.2) * 100));
 
-  // Tọa độ dịch chuyển đám mây electron & cặp e chung cho trạng thái cộng hóa trị (kể cả HF)
-  const covRatio = Math.min(1, result.value / 1.78); // 0 (giữa) → 1 (lệch hẳn về B)
-  const pairX = Math.round((260 + covRatio * 48) * 10) / 10;
-  const bulgeCx = Math.round((260 + covRatio * 34) * 10) / 10;
-  const bulgeRx = Math.round((118 + covRatio * 12) * 10) / 10;
+  // Tọa độ dịch chuyển đám mây electron & cặp e chung (luôn nằm giữa 2 nguyên tử, không đè viền nguyên tử B)
+  const covRatio = Math.min(1, result.value / 1.78); // 0 (giữa) → 1 (lệch về phía B)
+  const ax = isNarrow ? 76 : 162;
+  const bx = isNarrow ? 264 : 358;
+  const midX = (ax + bx) / 2;
+  const atomR = isNarrow ? 21 : 23;
+  const maxPairShift = (bx - ax) / 2 - atomR - 14;
+  const pairX = Math.round((midX + covRatio * maxPairShift) * 10) / 10;
+  const bulgeCx = Math.round((midX + covRatio * (isNarrow ? 18 : 26)) * 10) / 10;
+  const bulgeRx = Math.round(((bx - ax) / 2 + atomR + 18 + covRatio * 8) * 10) / 10;
+  const atomAEl = ATOM_PALETTE[atomA] ? atomA : 'H';
+  const atomBEl = ATOM_PALETTE[atomB] ? atomB : 'Cl';
 
   const handleSelectPreset = (preset) => {
     setDeltaChi(preset.deltaChi);
@@ -222,17 +234,18 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({
               </div>
 
               <svg
-                viewBox="0 0 520 186"
+                viewBox={isNarrow ? '0 0 340 202' : '0 0 520 202'}
                 className="w-full h-auto"
                 role="img"
                 aria-label={`Mô phỏng đám mây electron với Δχ = ${formatDelta(result.value)}: ${result.label}`}
                 data-testid="bp-cloud-svg"
+                fontFamily="Inter, system-ui, sans-serif"
               >
                 <defs>
-                  <linearGradient id="bp-cloud-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#38BDF8" stopOpacity={Math.max(0.18, 0.42 - covRatio * 0.2)} />
-                    <stop offset="55%" stopColor="#94A3B8" stopOpacity="0.16" />
-                    <stop offset="100%" stopColor="#F97316" stopOpacity={Math.min(0.68, 0.22 + covRatio * 0.45)} />
+                  <linearGradient id={cloudGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#3B78E7" stopOpacity={Math.max(0.18, 0.38 - covRatio * 0.16)} />
+                    <stop offset="55%" stopColor="#94A3B8" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#E8743B" stopOpacity={Math.min(0.62, 0.22 + covRatio * 0.38)} />
                   </linearGradient>
                 </defs>
 
@@ -241,107 +254,105 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({
                     {/* Đám mây electron dùng chung dịch dần về B */}
                     <ellipse
                       cx={bulgeCx}
-                      cy="102"
+                      cy="106"
                       rx={bulgeRx}
-                      ry={Math.round(44 + covRatio * 7)}
-                      fill="url(#bp-cloud-grad)"
-                      stroke={result.isException ? '#D97706' : '#0284C7'}
+                      ry={Math.round(42 + covRatio * 5)}
+                      fill={`url(#${cloudGradId})`}
+                      stroke={result.isException ? '#B45309' : CHEM_INK.xanh}
                       strokeWidth="1.6"
                       strokeDasharray="5 4"
                     />
 
-                    {/* Trục liên kết CHT rút gọn tới mép vòng tròn nguyên tử */}
-                    <line x1="196" y1="102" x2="324" y2="102" stroke="#1B263B" strokeWidth="3" />
+                    {/* Thanh liên kết giữa hai quả cầu */}
+                    <BondStick x1={ax + atomR - 2} y1={106} x2={bx - atomR + 2} y2={106} width={6} />
 
-                    {/* Cặp electron dùng chung (••) dịch từ giữa sang phải theo Δχ */}
-                    <circle cx={pairX} cy="94" r="4.5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.2" />
-                    <circle cx={pairX} cy="110" r="4.5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.2" />
+                    {/* Cặp electron dùng chung (••) nằm giữa hai nguyên tử và lệch về phía B, không chạm viền B */}
+                    <ElectronDot x={pairX} y={96} r={4.8} fill={CHEM_INK.cam} />
+                    <ElectronDot x={pairX} y={116} r={4.8} fill={CHEM_INK.cam} />
 
-                    {/* Nguyên tử A (trái) */}
-                    <circle cx="174" cy="102" r="22" fill="#FFFFFF" stroke="#1B263B" strokeWidth="2.4" />
-                    <text x="174" y="107" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1B263B">
-                      {atomA}
-                    </text>
+                    {/* Nguyên tử A (trái) và B (phải) dùng bảng màu nguyên tử chung */}
+                    <AtomBall x={ax} y={106} r={atomR} element={atomAEl} label={atomA} fontSize={15} />
+                    <AtomBall x={bx} y={106} r={atomR} element={atomBEl} label={atomB} fontSize={15} />
 
-                    {/* Nguyên tử B (phải) */}
-                    <circle cx="346" cy="102" r="22" fill="#FFFFFF" stroke="#1B263B" strokeWidth="2.4" />
-                    <text x="346" y="107" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1B263B">
-                      {atomB}
-                    </text>
-
-                    {/* Nhãn điện tích từng phần δ⁺ / δ⁻ nhích cao rõ ràng, không chạm viền đám mây */}
+                    {/* Nhãn điện tích từng phần δ⁺ / δ⁻ đặt thoáng hẳn phía trên đám mây, không chạm tiêu đề hay viền */}
                     {result.value >= 0.4 ? (
                       <>
-                        <text x="174" y="38" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#0369A1">
-                          δ⁺
-                        </text>
-                        <text x="346" y="38" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#EA580C">
-                          δ⁻
-                        </text>
-                        <text x="260" y="168" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">
-                          {result.isException
-                            ? 'Cặp e chung lệch mạnh về F (vẫn dùng chung giữa 2 phi kim)'
-                            : `Cặp e chung lệch về phía ${atomB} (độ âm điện lớn hơn)`}
-                        </text>
+                        <ChemSvgLabel x={ax} y={32} size={15} weight={800} fill={CHEM_INK.xanh}>
+                          δ+
+                        </ChemSvgLabel>
+                        <ChemSvgLabel x={bx} y={32} size={15} weight={800} fill={CHEM_INK.cam}>
+                          δ−
+                        </ChemSvgLabel>
+                        <ChemSvgLabel x={midX} y={182} size={14} weight={700}>
+                          {isNarrow
+                            ? (result.isException ? `Lệch mạnh về ${atomB} (vẫn góp chung)` : `Cặp e lệch về phía ${atomB}`)
+                            : (result.isException
+                                ? 'Cặp e chung lệch mạnh về F (vẫn dùng chung giữa 2 phi kim)'
+                                : `Cặp e chung lệch về phía ${atomB} (độ âm điện lớn hơn)`)}
+                        </ChemSvgLabel>
                       </>
                     ) : (
-                      <text x="260" y="168" textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">
-                        Cặp e dùng chung phân bố đối xứng giữa {atomA} và {atomB}
-                      </text>
+                      <ChemSvgLabel x={midX} y={182} size={14} weight={700} fill={CHEM_INK.la}>
+                        {isNarrow
+                          ? `Cặp e đối xứng giữa ${atomA} và ${atomB}`
+                          : `Cặp e dùng chung phân bố đối xứng giữa ${atomA} và ${atomB}`}
+                      </ChemSvgLabel>
                     )}
                   </g>
                 ) : (
-                  <g>
-                    {/* Trạng thái Liên kết ion: tách hẳn thành cation [A]⁺ và anion [B]⁻ */}
-                    {/* Quầng tĩnh điện tím-cam, TUYỆT ĐỐI không dùng nét đỏ LK Hydrogen */}
-                    <polyline
-                      points="212,92 232,84 252,96 274,84 294,96 312,90"
-                      fill="none"
-                      stroke="#7C3AED"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <polyline
-                      points="212,106 234,114 254,102 276,114 296,102 312,108"
-                      fill="none"
-                      stroke="#E84A27"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+                  (() => {
+                    const catX = isNarrow ? 68 : 154;
+                    const anX = isNarrow ? 262 : 364;
+                    const bridgeL = catX + 34;
+                    const bridgeR = anX - 48;
+                    const bridgeMid = (bridgeL + bridgeR) / 2;
+                    return (
+                      <g>
+                        {/* Tia hút tĩnh điện tím-cam, không dùng đỏ LK Hydrogen */}
+                        <polyline
+                          points={`${bridgeL},96 ${bridgeL + (bridgeR - bridgeL) * 0.25},88 ${bridgeMid},100 ${bridgeL + (bridgeR - bridgeL) * 0.75},88 ${bridgeR},96`}
+                          fill="none"
+                          stroke="#7C5CE0"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <polyline
+                          points={`${bridgeL},110 ${bridgeL + (bridgeR - bridgeL) * 0.25},118 ${bridgeMid},106 ${bridgeL + (bridgeR - bridgeL) * 0.75},118 ${bridgeR},110`}
+                          fill="none"
+                          stroke={CHEM_INK.cam}
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
 
-                    {/* Cation [A]⁺ bên trái */}
-                    <circle cx="164" cy="98" r="28" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2.4" />
-                    <text x="164" y="103" textAnchor="middle" fontSize="14" fontWeight="900" fill="#1B263B">
-                      [{atomA}]⁺
-                    </text>
+                        {/* Cation [A]⁺ bên trái (nhỏ hơn anion) */}
+                        <AtomBall x={catX} y={102} r={26} element={atomAEl} label={`[${atomA}]⁺`} fontSize={14} />
 
-                    {/* Anion [B]⁻ bên phải: nới r=42 và tách đủ 8 chấm electron (4 cặp: trên, dưới, trái, phải) chuẩn Octet */}
-                    <circle cx="362" cy="98" r="42" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2.4" />
-                    <text x="362" y="103" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#5B21B6">
-                      [{atomB}]⁻
-                    </text>
-                    {/* Cặp trên */}
-                    <circle data-octet-dot="true" cx="356" cy="64" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    <circle data-octet-dot="true" cx="368" cy="64" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    {/* Cặp dưới */}
-                    <circle data-octet-dot="true" cx="356" cy="132" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    <circle data-octet-dot="true" cx="368" cy="132" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    {/* Cặp trái */}
-                    <circle data-octet-dot="true" cx="328" cy="92" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    <circle data-octet-dot="true" cx="328" cy="104" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    {/* Cặp phải */}
-                    <circle data-octet-dot="true" cx="396" cy="92" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
-                    <circle data-octet-dot="true" cx="396" cy="104" r="3.4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="0.8" />
+                        {/* Anion [B]⁻ bên phải (r=40 đủ 8 chấm electron chuẩn Octet) */}
+                        <circle cx={anX} cy="102" r="42" fill="#ECFDF5" stroke="#2B9348" strokeWidth="2.4" />
+                        <AtomBall x={anX} y={102} r={23} element={atomBEl} label={`[${atomB}]⁻`} fontSize={14} />
+                        {/* 4 cặp electron chuẩn Octet quanh anion */}
+                        <circle data-octet-dot="true" cx={anX - 6} cy="67" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX + 6} cy="67" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX - 6} cy="137" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX + 6} cy="137" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX - 34} cy="96" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX - 34} cy="108" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX + 34} cy="96" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
+                        <circle data-octet-dot="true" cx={anX + 34} cy="108" r="3.5" fill="#155C2A" stroke="#FFFFFF" strokeWidth="0.9" />
 
-                    <text x="260" y="68" textAnchor="middle" fontSize="11" fontWeight="900" fill="#5B21B6">
-                      ⚡ lực hút tĩnh điện ion
-                    </text>
-                    <text x="260" y="168" textAnchor="middle" fontSize="11" fontWeight="800" fill="#5B21B6">
-                      Electron chuyển hẳn từ {atomA} sang {atomB} → hai ion trái dấu hút nhau
-                    </text>
-                  </g>
+                        <ChemSvgLabel x={midX} y={36} size={14} weight={700} fill="#472F9C">
+                          lực hút tĩnh điện ion
+                        </ChemSvgLabel>
+                        <ChemSvgLabel x={midX} y={182} size={14} weight={700} fill="#472F9C">
+                          {isNarrow
+                            ? `${atomA} nhường hẳn e cho ${atomB} → hai ion hút nhau`
+                            : `Electron chuyển hẳn từ ${atomA} sang ${atomB} → hai ion trái dấu hút nhau`}
+                        </ChemSvgLabel>
+                      </g>
+                    );
+                  })()
                 )}
               </svg>
             </div>

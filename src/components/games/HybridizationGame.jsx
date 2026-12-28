@@ -46,6 +46,7 @@ import {
   VSEPR_QUICK_TABLE,
 } from '../../data/hybridizationData';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
@@ -268,6 +269,7 @@ export default function HybridizationGame({
   } = useCurriculumFilter(items, { gradeFilter, reportWorksheet: false });
 
   const isStudentView = useIsStudentView();
+  const isNarrow = useIsNarrowViewport();
   const studentTheoryState = useStudentTheoryState();
   const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialTab)); // 'basic_overlap' | 'basic_sigmapi' | 'basic_eb' | 'lesson' | 'practice' | 'sandbox'
   const [sbInputMode, setSbInputMode] = useState('mn'); // 'mn' | 'formula'
@@ -1720,12 +1722,12 @@ export default function HybridizationGame({
 
                   <div className="space-y-2.5">
                     <ZoomableSvgFrame
-                      baseWidth={540}
-                      baseHeight={215}
+                      baseWidth={isNarrow ? 340 : 540}
+                      baseHeight={224}
                       svgClassName="w-full max-w-2xl h-auto"
                       title={`Xen phủ Orbital: ${item.formula} (${item.bondName})`}
                       subtitle={`${item.atom1.config}  •  ${item.atom2.config}`}
-                      resetKey={`${item.id}_${tripleLayer}`}
+                      resetKey={`${item.id}_${tripleLayer}_${isNarrow ? 'n' : 'w'}`}
                       testId="hyb-collision-svg"
                     >
                       <CollisionOrbitalSvgContent
@@ -1736,6 +1738,7 @@ export default function HybridizationGame({
                         collided={collided}
                         rotated90={rotated90}
                         tripleLayer={tripleLayer}
+                        isNarrow={isNarrow}
                       />
                     </ZoomableSvgFrame>
 

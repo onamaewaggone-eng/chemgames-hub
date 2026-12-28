@@ -351,7 +351,7 @@ describe('Hydrogen Bond Tab 3 — Data, Smart Validation & Cluster Transform', (
     });
     expect(tab2Html.indexOf('tab2-4types-btn-cc')).toBeLessThan(tab2Html.indexOf('tab2-4types-btn-aw'));
     expect(tab2Html).toContain('CO<sub>2</sub>, SO<sub>3</sub>, BF<sub>3</sub>, CCl<sub>4</sub>');
-    expect(tab2Html).toContain('Chỉ có 2 điểm tiếp xúc ~~~ giữa các nhóm CH₃');
+    expect(tab2Html).toContain('Vạch xanh: chỗ tiếp xúc (minh họa)');
     expect(tab2Html).not.toContain('C(CH₃)₄');
 
     // Kiểm tra chống trùng ID, đủ các câu bổ sung mới và 0 LaTeX/HEX trong dữ liệu Hóa học thuần

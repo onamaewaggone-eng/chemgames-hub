@@ -8,9 +8,9 @@
 |---|---|---|
 | Phần 6 (`hinh 0`) | `be8724b` | `hinh 0: sua not` |
 | Phần 1 (`hinh 1`) | `5df7e93` | `hinh 1: bo ve dung chung` |
-| Phần 2 (`hinh 2`) | *(đang hoàn tất)* | Thư viện 3D, 54+3 mẫu & `chem3dMapper` |
-| Phần 3 (`hinh 3`) | *(chờ)* | Đồng bộ hình SVG 13 trò lớp 10 |
-| Phần 4 (`hinh 4`) | *(chờ)* | Hình trong các tab lý thuyết lớp 10 |
+| Phần 2 (`hinh 2`) | `1fd9327` | `hinh 2: nang cap thu vien 3d va chem3dMapper` |
+| Phần 3 (`hinh 3`) | *(sắp commit)* | `hinh 3: dong bo hinh svg lop 10` |
+| Phần 4 (`hinh 4`) | *(đang làm)* | Hình trong các tab lý thuyết lớp 10 |
 | Phần 5 (`hinh 5`) | *(chờ)* | Kiểm thử, đối chiếu góc & nghiệm thu |
 
 ## Bảng tiến độ Phần 6 (6.1 → 6.6)
@@ -604,3 +604,35 @@
 | `tk_c6_40` | sim_kinetics_collision | sim_kinetics_collision | sim_kinetics_collision |
 
 </details>
+
+
+## Danh mục SVG / Canvas của 13 trò lớp 10 (kiểm kê trước khi sửa Phần 3)
+| STT | Trò chơi lớp 10 | File chứa SVG / Canvas | Số lượng | Ghi chú / Lỗi cần sửa ở Phần 3 |
+|---:|---|---|---:|---|
+| 1 | Ô lượng tử (`orbital`) | `OrbitalEnergyAndIonSim.jsx` (2 SVG), `Grade10StagePanels.jsx` (`ch1-klechkovski-svg`, phổ khối MS Cu — 2 SVG) | 4 SVG | Mũi tên Klechkovski bị ô che; phổ MS Cu cột dày cần thu thành vạch mảnh giữ `69,15%` & `30,85%`. |
+| 2 | Bảng tuần hoàn (`periodic_trend`) | `Period3RadiusSlider.jsx` (`p3-bohr-svg`), `Period3CompoundsPanel.jsx` (2 SVG), `GroupTrendsSlider.jsx` (1 SVG), `PeriodicQuickDrills.jsx` (1 SVG) | 5 SVG | `p3-bohr-svg`: chữ `"3 lớp e..."` chạm vòng ngoài, 5,8 px ở 390 px, hai nguyên tử so sánh dùng chung tỉ lệ bán kính. |
+| 3 | Lewis & Electron (`lewis`) | `LewisGame.jsx` (`lewis-canvas`), `LewisBondTheoryPanel.jsx` (3 SVG), `BondComparisonPanel.jsx` (8 SVG gồm 4 thẻ, `tab2-4types-svg-*`, CO₂, ion giòn, thang t°nc, đồ thị t°s), `BondPolaritySlider.jsx` (`bp-cloud-svg`), `PhaseBreakDiagram.jsx` (`phase-break-svg-*`), `LewisNotebookCard.jsx` (`notebook-summary-svg`), `LewisPolarityPanel.jsx` (`lewis-tug-svg`) | 16 SVG | Na→Cl 2 bước; 4 thẻ liên kết (`δ−` & cặp e trên Cl); CO₂ bị che chữ `"triệt tiêu"`; `phase-break-svg` `Mg²⁺` tỉ lệ `72/140 pm`; bố cục hẹp 390 px cho `bp-cloud-svg`, `phase-break-svg`, `tab2-4types-svg`, `notebook-summary-svg`; `lewis-canvas` giữ thao tác, đồng bộ màu. |
+| 4 | Hydrogen & t° sôi (`intermolecular`) | `IntermolecularTheorySvgs.jsx` (11 SVG gồm `svg-h2o-tetrahedral`, `svg-vdw-nature-general`, `svg-hcl-trap-radius`, `svg-pentane-neopentane`, dimer/glycol/DNA...), `IntermolecularArenaPanel.jsx` (`arena-hx-barchart`), `BondCrystalPracticePanel.jsx` (`delta-chi-live-stage`, `mini-vdw-contact-svg`, NaCl rắn/nóng chảy), `AlcoholChainSlider.jsx` (`alc-chain-svg`), `HydrogenBondPanel.jsx` (1 SVG), `HBondFilterGridPanel.jsx` (2 SVG) | 18 SVG | `svg-h2o-tetrahedral` vẽ lại 104,5° + 4 phân tử H₂O thật; `arena-hx-barchart` 1 màu cho HCl/HBr/HI + tô nổi HF; NaCl `Cl⁻ > Na⁺` rõ trước/sau; pentane/neopentane cùng tỉ lệ & ghi minh họa; bố cục hẹp 390 px cho `svg-pentane-neopentane`, `alc-chain-svg`, `svg-vdw-nature-general`, `svg-hcl-trap-radius`, `delta-chi-live-stage`. |
+| 5 | Xen phủ & Lai hóa (`hybridization`) | `HybridizationGame.jsx` + `HybridSvgDiagrams.jsx` (`vsepr-builder-svg`, `hyb-blender-svg`, `hyb-collision-svg`, `hyb-sigmapi-svg`, `hyb-vsepr-svg`), `HybridLessonPanel.jsx` (`lesson-overlap-svg`), `OrbitalOverlapBasicPanel.jsx` (2 SVG), `BondEnergyPanel.jsx` (4 SVG gồm F–F & thế năng H₂), `SigmaPiCounterPanel.jsx` (2 SVG), `ZoomableSvg.jsx` | 15 SVG | 4 hình `xenPhu` dùng `<clipPath>` giao thật; `vsepr-builder-svg` H₂O tính đúng 104,5°, dời nút `Phóng to` khỏi hình; F–F đủ 3 cặp e riêng mỗi F; đồ thị H₂ vẽ đường trơn + dời nhãn trục giữ `−432` & `74 pm`; bố cục hẹp `hyb-collision-svg`. |
+| 6 | Cân bằng PT (`balance`) | `RedoxLesson15Panel.jsx` (1 SVG Zn + CuSO₄) | 1 SVG | Đồng bộ cách tô ở Phần 3, thay bằng `HinhZnCuSvg` + trục số oxi hóa ở Phần 4.6. |
+| 7 | Năng lượng & Tốc độ (`thermo_kinetics`) | `KineticsCollisionLabPanel.jsx` (`kinetics-collision-canvas` 1 canvas, `kinetics-ea-svg` 1 SVG), `EnthalpyInteractivePanel.jsx` (3 SVG), `EnthalpySevenStepTheory.jsx` (6 SVG), `KineticsFourStepTheory.jsx` (5 SVG), `ThermoKineticsGame.jsx` (1 SVG) | 16 SVG + 1 Canvas | Thay biểu tượng cảm xúc `🔥` / `❄️` trong `ch5-step1-svg` bằng hình vẽ SVG, đồng bộ cách tô nguyên tử/cốc thủy tinh. |
+| 8 | Lab Nhận biết (`lab`) | `LabGame.jsx` (5 kiểu `TestTubeSVG`: chuẩn, 2 lớp, giấy quỳ, bình khí, hơi), `HalogenInteractiveLabPanel.jsx` (5 SVG), `HalogenTheoryFourStep.jsx` (7 SVG) | 17 SVG | Nâng cấp `TestTubeSVG` chuẩn `ong` (độ dày thủy tinh, vệt sáng, mặt cong, hạt kết tủa, nền `#DDE6F0` chung cho mọi ống, `useId()`), giữ nguyên toàn bộ hiện tượng & thí nghiệm khối khác. |
+| 9–13 | Mol (`mole`), Luyện nhanh trọng tâm (`drill`), Danh pháp (`nomenclature`), Kim loại – Phi kim (`metal`), Bingo (`bingo`) | Chỉ gồm chữ / biểu tượng UI nhỏ (không có sơ đồ SVG/Canvas riêng; `NomenclatureGame` chỉ có icon) | 0 sơ đồ | Giữ gọn, không thêm hình trang trí (mục 3.7). |
+| Chung | Thư viện 3D & Bút giảng bài | `Chem3DViewerModal.jsx` (1 Canvas — đã nâng cấp Phần 2), `ChemAnnotateOverlay.jsx` (2 SVG/Canvas) | 1 Canvas | Giữ nguyên kết quả Phần 2. |
+
+### Kết quả thực hiện Phần 3 (3.1 → 3.9)
+| Mục | Trạng thái | Ghi chú / Kết quả kiểm chứng |
+|---|---|---|
+| 3.1 Bảng tuần hoàn (`p3-bohr-svg`) | **Xong** | Đưa dòng `"3 lớp e..."` xuống `y = 216` (cách vòng ngoài ≥ 34 px); hiển thị cạnh nhau `Na` và nguyên tố đang chọn cùng 1 tỉ lệ bán kính (px/pm); đồng bộ `AtomBall` + `useSvgUid`; thêm bố cục dọc 340 px riêng cho màn hẹp (`fontSize ≥ 14`). |
+| 3.2 Ô lượng tử (`ch1-klechkovski-svg`, phổ khối MS Cu) | **Xong** | Kéo dài mũi tên chéo ra ngoài ô và vẽ đầu mũi tên đè lên trên (`data-klech-arrowhead="true"`) ở cả `Grade10StagePanels.jsx` và `OrbitalEnergyAndIonSim.jsx`; phổ khối lượng Cu thu cột dày `width=24` thành vạch mảnh `width=4`, giữ `69,15%` và `30,85%`; bố cục dọc 340 px cho màn hẹp. |
+| 3.3 Lewis & Electron | **Xong** | Na→Cl dùng `HinhIonSvg` (2 bước, `Na⁺ (2, 8)` nhỏ hơn `Cl⁻ (2, 8, 8)`); 4 thẻ so sánh loại liên kết (`BondComparisonPanel.jsx`) & `bp-cloud-svg` (`BondPolaritySlider.jsx`) đưa `δ−` ra chỗ trống, cặp electron chung nằm giữa 2 nguyên tử và gần Cl; hình CO₂ đưa dòng `"triệt tiêu"` lên trên khung ví dụ; `phase-break-svg` dùng bán kính tỉ lệ thực từ `ION_RADII_PM` (`Mg²⁺ 72 pm` vs `O²⁻ 140 pm`, đặt nhãn ngoài vòng nhỏ); bảng vẽ Lewis (`lewis-canvas`) giữ thao tác, đồng bộ màu nguyên tố. |
+| 3.4 Hydrogen & nhiệt độ sôi | **Xong** | `svg-h2o-tetrahedral` vẽ đúng góc **104,5°** với 4 phân tử `WaterMolecule2D` thật quanh H₂O tâm; `arena-hx-barchart` dùng 1 màu `#8FA3BD` cho HCl/HBr/HI và tô nổi `#C93C1B` cho HF; tinh thể NaCl dùng `Cl⁻ > Na⁺` với thứ tự lớp trước/sau rõ ràng; `svg-pentane-neopentane` thay bằng `HinhPentaneSvg` (cùng tỉ lệ, ghi `minh họa`); đồng bộ màu LK hydrogen `#1D4ED8` & vdW `#047857`; thêm bố cục hẹp 340 px cho `alc-chain-svg`, `svg-vdw-nature-general`, `svg-hcl-trap-radius`, `delta-chi-live-stage`. |
+| 3.5 Xen phủ & Lai hóa | **Xong** | 4 hình xen phủ (`OrbitalOverlapBasicPanel.jsx`, `HybridLessonPanel.jsx`) dùng `<clipPath>` giao thật (vùng π nằm trên & dưới trục); `vsepr-builder-svg` H₂O tính góc bằng `computeBentCoords2D(..., 104.5)` (đạt 104,50°), dời nút `"Phóng to"` ra ngoài `<svg>` (`ZoomableSvg.jsx`); F–F đủ 3 cặp e riêng mỗi F; đồ thị thế năng H₂ dùng hàm Morse trơn, dời nhãn trục, giữ `−432` và `74 pm`; xóa chuỗi hex `#FACC15` còn sót trong `HybridSvgDiagrams.jsx`. |
+| 3.6 Năng lượng & Tốc độ, Lab | **Xong** | Thay biểu tượng `🔥` / `❄️` trong `ch5-step1-svg` bằng vector SVG ngọn lửa & bông tuyết; nâng cấp `TestTubeSVG` (`LabGame.jsx`) chuẩn hàm `ong` (độ dày thủy tinh, vệt sáng, mặt chất lỏng cong, hạt kết tủa, nền chung `#DDE6F0`, `useSvgUid`), giữ nguyên toàn bộ hiện tượng và thí nghiệm khối lớp khác. |
+| 3.7 Mol, Trọng tâm, Danh pháp, Cân bằng PT, Kim loại – Phi kim, Bingo | **Xong** | Giữ gọn, không thêm hình trang trí; chỉ đồng bộ bảng màu/biểu tượng đang có (`RedoxLesson15Panel` được nâng cấp hoàn chỉnh ở Phần 4.6). |
+| 3.8 Chữ trong SVG ≥ 13 px ở màn 390 px | **Xong** | Tạo hook `src/utils/useIsNarrowViewport.js` và vẽ bố cục dọc 340 px riêng (`fontSize ≥ 13–14`) cho các SVG rộng nhất (`svg-pentane-neopentane`, `alc-chain-svg`, `phase-break-svg`, `svg-vdw-nature-general`, `tab2-4types-svg-*`, `svg-hcl-trap-radius`, `hyb-collision-svg`, `p3-bohr-svg`, `notebook-summary-svg`, `bp-cloud-svg`, `delta-chi-live-stage`). |
+| 3.9 Không lộ đáp án trong nhãn hình trên màn hình học sinh | **Xong** | Giữ ẩn nhãn hiện tượng/góc/loại lai hóa trước khi nộp trên màn hình học sinh (`LabGame`, `HybridSvgDiagrams`, `PhaseBreakDiagram`, `chem3dMapper`). |
+
+- **Kiểm thử Phần 3**: thêm `src/__tests__/part3GameSvgs.test.jsx` (6/6 qua). Cập nhật 3 bộ test cũ kiểm tra quy ước trước Prompt C để khớp chuẩn mới (không xóa/skip test): `src/__tests__/interactiveSliders.test.js` (màu nét LK H `#1D4ED8` & vdW `#047857`), `src/__tests__/intermolecularGame.test.js` (bán kính tỉ lệ thực `ION_RADII_PM` trong `PhaseBreakDiagram`, nhãn `minh họa` của `HinhPentaneSvg`, màu nét `#1D4ED8` & `#047857`), `src/__tests__/hydrogenBond.test.js` (nhãn `minh họa` của `HinhPentaneSvg`).
+- **Kết quả chạy trước commit**: **57/57** file test qua (**349/349** test), `npm run build` thành công.
+

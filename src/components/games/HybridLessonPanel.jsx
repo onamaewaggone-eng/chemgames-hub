@@ -3,6 +3,7 @@ import { Sparkles, Layers, BookOpen, Info, Box, ArrowRight } from '../Icons';
 import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import { ScientificSvgDefs } from './HybridSvgDiagrams';
+import { AtomBall, useSvgUid } from '../shared/ChemSvgPrimitives';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
 import Chem3DViewerModal from '../Chem3DViewerModal';
@@ -105,6 +106,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
   const [ovId, setOvId] = useState('ss');
   const [local3DModel, setLocal3DModel] = useState(null);
   const teacherSession = useTeacherSessionInfo();
+  const lovUid = useSvgUid('lov');
 
   const activeOv = OVERLAP_DEMOS.find((d) => d.id === ovId) || OVERLAP_DEMOS[0];
 
@@ -206,128 +208,142 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 testId="lesson-overlap-svg"
               >
                 <ScientificSvgDefs prefix="lesson-ov" />
-                <line x1="20" y1="88" x2="340" y2="88" stroke="#CBD5E1" strokeWidth="1.5" />
-                <text x="335" y="78" textAnchor="end" fontSize="10" fontWeight="700" fill="#64748B">
+                <defs>
+                  <radialGradient id={`${lovUid}-a`} cx="0.5" cy="0.5" r="0.55">
+                    <stop offset="0" stopColor="#BBD3FF" />
+                    <stop offset="1" stopColor="#3B78E7" />
+                  </radialGradient>
+                  <radialGradient id={`${lovUid}-b`} cx="0.5" cy="0.5" r="0.55">
+                    <stop offset="0" stopColor="#FFD9BF" />
+                    <stop offset="1" stopColor="#E8743B" />
+                  </radialGradient>
+                  <clipPath id={`${lovUid}-ss`}>
+                    <circle cx="145" cy="88" r="44" />
+                  </clipPath>
+                  <clipPath id={`${lovUid}-sp`}>
+                    <circle cx="122" cy="88" r="42" />
+                  </clipPath>
+                  <clipPath id={`${lovUid}-pp`}>
+                    <ellipse cx="90" cy="88" rx="22" ry="16" />
+                    <ellipse cx="152" cy="88" rx="38" ry="24" />
+                  </clipPath>
+                  <clipPath id={`${lovUid}-pi`}>
+                    <ellipse cx="152" cy="52" rx="28" ry="33" />
+                    <ellipse cx="152" cy="124" rx="28" ry="33" />
+                  </clipPath>
+                </defs>
+                <line x1="16" y1="88" x2="344" y2="88" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 4" />
+                <text x="340" y="76" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
                   trục liên kết
                 </text>
 
                 {ovId === 'ss' && (
                   <g>
-                    <circle cx="145" cy="88" r="44" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.46" stroke="#0284C7" strokeWidth="2.2" />
-                    <circle cx="215" cy="88" r="44" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.46" stroke="#0284C7" strokeWidth="2.2" />
-                    <ellipse cx="180" cy="88" rx="14" ry="29" fill="#CFFAFE" fillOpacity="0.85" stroke="#06B6D4" strokeWidth="1.4" />
-                    <circle cx="145" cy="88" r="11" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">H</text>
-                    <circle cx="215" cy="88" r="11" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">H</text>
-                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B7A55">
-                      Vùng xen phủ trục σ (1s – 1s)
+                    <circle cx="145" cy="88" r="44" fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8" />
+                    <circle cx="215" cy="88" r="44" fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8" />
+                    <g clipPath={`url(#${lovUid}-ss)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="ss">
+                      <circle cx="215" cy="88" r="44" />
+                    </g>
+                    <AtomBall x={145} y={88} r={12} element="H" label="H" fontSize={13} />
+                    <AtomBall x={215} y={88} r={12} element="H" label="H" fontSize={13} />
+                    <text x="180" y="160" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0B7A55">
+                      Xen phủ trục s–s (liên kết σ)
                     </text>
                   </g>
                 )}
 
                 {ovId === 'sp' && (
                   <g>
-                    <circle cx="132" cy="88" r="42" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.46" stroke="#0284C7" strokeWidth="2.2" />
-                    <ellipse cx="192" cy="88" rx="34" ry="20" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.54" stroke="#0284C7" strokeWidth="2" />
-                    <ellipse cx="264" cy="88" rx="34" ry="20" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.8" />
-                    <ellipse cx="166" cy="88" rx="12" ry="15" fill="#CFFAFE" fillOpacity="0.88" />
-                    <circle cx="132" cy="88" r="11" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="132" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">H</text>
-                    <circle cx="228" cy="88" r="12" fill="#14B8A6" stroke="#0F766E" strokeWidth="2" />
-                    <text x="228" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">F</text>
-                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B7A55">
-                      Xen phủ trục σ (1s – 2pₓ)
+                    <circle cx="122" cy="88" r="42" fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8" />
+                    <g fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8">
+                      <ellipse cx="186" cy="88" rx="38" ry="24" />
+                      <ellipse cx="250" cy="88" rx="24" ry="17" />
+                    </g>
+                    <g clipPath={`url(#${lovUid}-sp)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="sp">
+                      <ellipse cx="186" cy="88" rx="38" ry="24" />
+                    </g>
+                    <AtomBall x={122} y={88} r={12} element="H" label="H" fontSize={13} />
+                    <AtomBall x={224} y={88} r={13} element="F" label="F" fontSize={13} />
+                    <text x="180" y="160" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0B7A55">
+                      Xen phủ trục s–pₓ (liên kết σ)
                     </text>
                   </g>
                 )}
 
                 {ovId === 'pp_sigma' && (
                   <g>
-                    <ellipse cx="100" cy="88" rx="32" ry="20" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.8" />
-                    <ellipse cx="166" cy="88" rx="32" ry="20" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.54" stroke="#0284C7" strokeWidth="2.1" />
-                    <ellipse cx="194" cy="88" rx="32" ry="20" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.54" stroke="#0284C7" strokeWidth="2.1" />
-                    <ellipse cx="260" cy="88" rx="32" ry="20" fill="url(#lesson-ov-sigma-lobe)" fillOpacity="0.28" stroke="#0284C7" strokeWidth="1.8" />
-                    <ellipse cx="180" cy="88" rx="14" ry="14" fill="#CFFAFE" fillOpacity="0.9" />
-                    <circle cx="133" cy="88" r="12" fill="#22C55E" stroke="#15803D" strokeWidth="2" />
-                    <text x="133" y="92" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">Cl</text>
-                    <circle cx="227" cy="88" r="12" fill="#22C55E" stroke="#15803D" strokeWidth="2" />
-                    <text x="227" y="92" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">Cl</text>
-                    <text x="180" y="156" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0B7A55">
-                      Xen phủ trục σ (pₓ – pₓ đối đầu)
+                    <g fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8">
+                      <ellipse cx="90" cy="88" rx="22" ry="16" />
+                      <ellipse cx="152" cy="88" rx="38" ry="24" />
+                    </g>
+                    <g fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8">
+                      <ellipse cx="208" cy="88" rx="38" ry="24" />
+                      <ellipse cx="270" cy="88" rx="22" ry="16" />
+                    </g>
+                    <g clipPath={`url(#${lovUid}-pp)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="pp">
+                      <ellipse cx="208" cy="88" rx="38" ry="24" />
+                    </g>
+                    <AtomBall x={114} y={88} r={13} element="Cl" label="Cl" fontSize={13} />
+                    <AtomBall x={246} y={88} r={13} element="Cl" label="Cl" fontSize={13} />
+                    <text x="180" y="160" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0B7A55">
+                      Xen phủ trục pₓ–pₓ (liên kết σ)
                     </text>
                   </g>
                 )}
 
                 {ovId === 'pp_pi' && (
                   <g>
-                    <line x1="145" y1="88" x2="215" y2="88" stroke="#06B6D4" strokeWidth="4.5" strokeOpacity="0.65" />
-                    <path
-                      d="M 134 52 C 146 18, 214 18, 226 52 C 214 64, 194 54, 180 56 C 166 54, 146 64, 134 52 Z"
-                      fill="url(#lesson-ov-pi1-lobe)"
-                      fillOpacity="0.42"
-                      stroke="#FB7185"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M 134 124 C 146 158, 214 158, 226 124 C 214 112, 194 122, 180 120 C 166 122, 146 112, 134 124 Z"
-                      fill="url(#lesson-ov-pi1-lobe)"
-                      fillOpacity="0.42"
-                      stroke="#FB7185"
-                      strokeWidth="1.8"
-                    />
-                    <g transform="translate(145, 88) rotate(8)">
-                      <ellipse cx="0" cy="-36" rx="19" ry="34" fill="url(#lesson-ov-pi1-lobe)" fillOpacity="0.42" stroke="#E11D48" strokeWidth="1.9" />
-                      <ellipse cx="0" cy="36" rx="19" ry="34" fill="url(#lesson-ov-pi1-lobe)" fillOpacity="0.34" stroke="#E11D48" strokeWidth="1.8" />
+                    <g fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8">
+                      <ellipse cx="152" cy="52" rx="28" ry="33" />
+                      <ellipse cx="152" cy="124" rx="28" ry="33" />
                     </g>
-                    <g transform="translate(215, 88) rotate(-8)">
-                      <ellipse cx="0" cy="-36" rx="19" ry="34" fill="url(#lesson-ov-pi1-lobe)" fillOpacity="0.42" stroke="#E11D48" strokeWidth="1.9" />
-                      <ellipse cx="0" cy="36" rx="19" ry="34" fill="url(#lesson-ov-pi1-lobe)" fillOpacity="0.34" stroke="#E11D48" strokeWidth="1.8" />
+                    <g fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8">
+                      <ellipse cx="208" cy="52" rx="28" ry="33" />
+                      <ellipse cx="208" cy="124" rx="28" ry="33" />
                     </g>
-                    <circle cx="145" cy="88" r="12" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
-                    <circle cx="215" cy="88" r="12" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
-                    <text x="180" y="16" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1D4ED8">
-                      Mây xen phủ bên π₁ (xanh dương — trên &amp; dưới)
+                    {/* Phần giao thật nằm hoàn toàn phía trên & phía dưới trục (không nằm trên trục) */}
+                    <g clipPath={`url(#${lovUid}-pi)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="pi">
+                      <ellipse cx="208" cy="52" rx="28" ry="33" />
+                      <ellipse cx="208" cy="124" rx="28" ry="33" />
+                    </g>
+                    <AtomBall x={152} y={88} r={12} element="C" label="C" fontSize={13} />
+                    <AtomBall x={208} y={88} r={12} element="C" label="C" fontSize={13} />
+                    <text x="180" y="16" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B7A55">
+                      Xen phủ bên p–p (π): giao ở trên &amp; dưới trục
                     </text>
                   </g>
                 )}
 
                 {ovId === 'triple' && (
                   <g>
-                    <line x1="88" y1="88" x2="272" y2="88" stroke="#06B6D4" strokeWidth="4.2" />
+                    <line x1="88" y1="88" x2="272" y2="88" stroke="#0B8F63" strokeWidth="4.2" />
                     <path
                       d="M 134 52 C 146 20, 214 20, 226 52 C 214 64, 194 54, 180 56 C 166 54, 146 64, 134 52 Z"
                       fill="url(#lesson-ov-pi1-lobe)"
-                      fillOpacity="0.42"
-                      stroke="#FB7185"
+                      fillOpacity="0.48"
+                      stroke="#1D4ED8"
                       strokeWidth="1.6"
                     />
                     <path
                       d="M 134 124 C 146 156, 214 156, 226 124 C 214 112, 194 122, 180 120 C 166 122, 146 112, 134 124 Z"
                       fill="url(#lesson-ov-pi1-lobe)"
-                      fillOpacity="0.42"
-                      stroke="#FB7185"
+                      fillOpacity="0.48"
+                      stroke="#1D4ED8"
                       strokeWidth="1.6"
                     />
                     <path
                       d="M 126 110 C 146 132, 206 132, 228 110 C 208 100, 152 100, 126 110 Z"
                       fill="url(#lesson-ov-pi2-lobe)"
-                      fillOpacity="0.44"
-                      stroke="#D97706"
+                      fillOpacity="0.48"
+                      stroke="#B4481A"
                       strokeWidth="1.7"
                     />
-                    <circle cx="84" cy="88" r="10.5" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.8" />
-                    <text x="84" y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0F172A">H</text>
-                    <circle cx="276" cy="88" r="10.5" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.8" />
-                    <text x="276" y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0F172A">H</text>
-                    <circle cx="145" cy="88" r="12" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="145" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
-                    <circle cx="215" cy="88" r="12" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
-                    <text x="215" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">C</text>
-                    <text x="180" y="16" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
-                      C₂H₂: Khung σ (xanh lá) + π₁ (xanh dương) ⊥ π₂ (cam)
+                    <AtomBall x={84} y={88} r={11.5} element="H" label="H" fontSize={13} />
+                    <AtomBall x={276} y={88} r={11.5} element="H" label="H" fontSize={13} />
+                    <AtomBall x={145} y={88} r={12.5} element="C" label="C" fontSize={13} />
+                    <AtomBall x={215} y={88} r={12.5} element="C" label="C" fontSize={13} />
+                    <text x="180" y="16" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1B263B">
+                      C₂H₂: σ (xanh lá) + π₁ (xanh dương) ⊥ π₂ (cam)
                     </text>
                   </g>
                 )}

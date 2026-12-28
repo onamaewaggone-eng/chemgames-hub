@@ -17,6 +17,8 @@ import {
   ARENA_QUICK_DUELS,
 } from '../../data/intermolecularArenaData';
 import { playSound } from '../../utils/helpers';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import { CHEM_INK } from '../../config/chemVisualPalette';
 
 /**
  * Component con: Đấu trường So sánh t°s / t°nc (Mục 6)
@@ -37,6 +39,7 @@ export default function IntermolecularArenaPanel({
 
   // 4 thẻ đối đầu 1 chạm: { [duelId]: optionId }
   const [duelPicks, setDuelPicks] = useState({});
+  const isNarrow = useIsNarrowViewport();
 
   const activeSeries =
     ARENA_BP_SERIES_GROUPS.find((g) => g.id === seriesId) || ARENA_BP_SERIES_GROUPS[0];
@@ -157,11 +160,13 @@ export default function IntermolecularArenaPanel({
   const negScale = (negZoneH - 8) / maxNeg;
 
   const colCount = activeItems.length;
-  const plotLeft = 74;
-  const plotW = 500;
+  const svgW = isNarrow ? 340 : 600;
+  const svgH = isNarrow ? 276 : 284;
+  const plotLeft = isNarrow ? 54 : 74;
+  const plotW = isNarrow ? 276 : 500;
   const stepX = plotW / Math.max(1, colCount);
-  const colW = Math.min(68, Math.floor(stepX * 0.56));
-  const pillW = Math.min(72, Math.floor(stepX - 6));
+  const colW = Math.min(isNarrow ? 42 : 68, Math.floor(stepX * 0.56));
+  const pillW = Math.min(isNarrow ? 64 : 78, Math.floor(stepX - 4));
 
   return (
     <div className="space-y-4" data-testid="inter-arena-panel">
@@ -202,31 +207,36 @@ export default function IntermolecularArenaPanel({
           ))}
         </div>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 overflow-x-auto">
-          <svg viewBox="0 0 600 284" className="w-full min-w-[440px] max-h-[285px] h-auto" data-testid="arena-hx-barchart">
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <svg
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            className="w-full max-h-[285px] h-auto"
+            data-testid="arena-hx-barchart"
+            fontFamily="Inter, system-ui, sans-serif"
+          >
             {/* Lưới ngang tham chiếu */}
-            <line x1="66" y1={topMargin} x2="574" y2={topMargin} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="60" y={topMargin + 4} textAnchor="end" fontSize="10" fontWeight="700" fill="#64748B">
-              +{Math.round(maxPos)} °C
+            <line x1={plotLeft - 8} y1={topMargin} x2={svgW - 14} y2={topMargin} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
+            <text x={plotLeft - 12} y={topMargin + 4} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="600" fill={CHEM_INK.phu}>
+              +{Math.round(maxPos)}°
             </text>
 
-            <line x1="66" y1={yZero + negZoneH * 0.5} x2="574" y2={yZero + negZoneH * 0.5} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="60" y={yZero + negZoneH * 0.5 + 4} textAnchor="end" fontSize="10" fontWeight="700" fill="#64748B">
-              −{Math.round(maxNeg * 0.5)} °C
+            <line x1={plotLeft - 8} y1={yZero + negZoneH * 0.5} x2={svgW - 14} y2={yZero + negZoneH * 0.5} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
+            <text x={plotLeft - 12} y={yZero + negZoneH * 0.5 + 4} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="600" fill={CHEM_INK.phu}>
+              −{Math.round(maxNeg * 0.5)}°
             </text>
 
-            <line x1="66" y1={yZero + negZoneH} x2="574" y2={yZero + negZoneH} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="60" y={yZero + negZoneH + 4} textAnchor="end" fontSize="10" fontWeight="700" fill="#64748B">
-              −{Math.round(maxNeg)} °C
+            <line x1={plotLeft - 8} y1={yZero + negZoneH} x2={svgW - 14} y2={yZero + negZoneH} stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 3" />
+            <text x={plotLeft - 12} y={yZero + negZoneH + 4} textAnchor="end" fontSize={isNarrow ? '13' : '11.5'} fontWeight="600" fill={CHEM_INK.phu}>
+              −{Math.round(maxNeg)}°
             </text>
 
             {/* Trục đứng */}
-            <line x1="66" y1="20" x2="66" y2="262" stroke="#94A3B8" strokeWidth="1.6" />
+            <line x1={plotLeft - 8} y1="20" x2={plotLeft - 8} y2="262" stroke="#94A3B8" strokeWidth="1.6" />
 
             {/* Đường trục mốc 0 °C đậm rõ */}
-            <line x1="62" y1={yZero} x2="576" y2={yZero} stroke="#1B263B" strokeWidth="2.2" strokeDasharray="6 4" />
-            <rect x="10" y={yZero - 10} width="50" height="20" rx="6" fill="#1B263B" />
-            <text x="35" y={yZero + 3.5} textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">
+            <line x1={plotLeft - 10} y1={yZero} x2={svgW - 12} y2={yZero} stroke={CHEM_INK.navy} strokeWidth="1.8" />
+            <rect x="4" y={yZero - 11} width={plotLeft - 16} height="22" rx="6" fill={CHEM_INK.navy} />
+            <text x={(plotLeft - 16) / 2 + 4} y={yZero + 4} textAnchor="middle" fontSize={isNarrow ? '13' : '11.5'} fontWeight="800" fill="#FFFFFF">
               0 °C
             </text>
 
@@ -236,12 +246,15 @@ export default function IntermolecularArenaPanel({
               const barH = Math.max(8, isPos ? item.bp * posScale : Math.abs(item.bp) * negScale);
               const barY = isPos ? yZero - barH : yZero;
               const isSel = selectedHx === item.formula;
-              const barFill = isPos ? '#E84A27' : idx % 3 === 1 ? '#1B263B' : idx % 3 === 2 ? '#2B4263' : '#3B5984';
+              // Một màu xanh xám thống nhất (#8FA3BD) cho các cột thường (HCl, HBr, HI...) và tô nổi cam (#C93C1B) cho chất có LK Hydrogen vượt trội (HF, H₂O...)
+              const isHighlightBar = seriesId === 'viia' ? idx === 0 : isPos;
+              const barFill = isHighlightBar ? CHEM_INK.cam : '#8FA3BD';
 
               return (
                 <g
                   key={item.formula}
                   data-testid={`arena-hx-bar-${item.formula}`}
+                  data-bar-fill={barFill}
                   onClick={() => {
                     setSelectedHx(item.formula);
                     playSound('click', soundEnabled);
@@ -253,29 +266,19 @@ export default function IntermolecularArenaPanel({
                     y={barY}
                     width={colW}
                     height={barH}
-                    rx={8}
+                    rx={5}
                     fill={barFill}
-                    stroke={isSel ? '#F59E0B' : 'none'}
-                    strokeWidth={isSel ? 3 : 0}
+                    stroke={isSel ? CHEM_INK.navy : 'none'}
+                    strokeWidth={isSel ? 2.5 : 0}
                   />
                   {/* Nhãn giá trị nhiệt độ */}
-                  <rect
-                    x={cx - pillW / 2}
-                    y={isPos ? barY - 24 : barY + barH + 6}
-                    width={pillW}
-                    height="19"
-                    rx="6"
-                    fill={isPos ? '#FFF7ED' : '#F1F5F9'}
-                    stroke={isPos ? '#E84A27' : '#CBD5E1'}
-                    strokeWidth="1.2"
-                  />
                   <text
                     x={cx}
-                    y={isPos ? barY - 11 : barY + barH + 19}
+                    y={isPos ? barY - 10 : barY + barH + 18}
                     textAnchor="middle"
-                    fontSize={colCount >= 6 ? '9.8' : '11'}
-                    fontWeight="900"
-                    fill={isPos ? '#C2410C' : '#1B263B'}
+                    fontSize={isNarrow ? (colCount >= 6 ? '13' : '13.5') : (colCount >= 6 ? '11.5' : '13')}
+                    fontWeight="700"
+                    fill={isHighlightBar ? CHEM_INK.cam : CHEM_INK.navy}
                   >
                     {item.bpLabel}
                   </text>
@@ -285,9 +288,9 @@ export default function IntermolecularArenaPanel({
                     x={cx}
                     y={isPos ? yZero + 20 : yZero - 10}
                     textAnchor="middle"
-                    fontSize={colCount >= 6 ? '12.5' : '13.5'}
-                    fontWeight="900"
-                    fill={isPos ? '#E84A27' : '#1B263B'}
+                    fontSize={isNarrow ? (colCount >= 6 ? '13' : '14') : (colCount >= 6 ? '12.5' : '14')}
+                    fontWeight="800"
+                    fill={isHighlightBar ? CHEM_INK.cam : CHEM_INK.navy}
                   >
                     {item.formula}
                   </text>

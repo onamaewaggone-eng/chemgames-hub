@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Sliders, ChevronDown } from '../Icons';
 import { ALCOHOL_CHAIN_DATA } from '../../data/interactiveSlidersData';
 import { playSound } from '../../utils/helpers';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import { CHEM_INK } from '../../config/chemVisualPalette';
+import { ChemSvgLabel } from './ChemSvgPrimitives';
 
 function formatNum(val) {
   return String(val).replace('.', ',');
@@ -15,6 +18,7 @@ function formatNum(val) {
 const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled = false, defaultExpanded = false }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [carbonN, setCarbonN] = useState(2); // Mặc định C₂H₅OH
+  const isNarrow = useIsNarrowViewport();
 
   if (!expanded) {
     return (
@@ -152,116 +156,181 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
             </div>
           </div>
 
-          {/* Mô phỏng SVG động: Trái = H₂O ··· OH (LK Hydrogen đỏ đậm), Phải = Đuôi kị nước + vdW xanh dương mảnh */}
+          {/* Mô phỏng SVG động: Trái = H₂O ··· OH (LK Hydrogen xanh dương #1D4ED8), Phải = Đuôi kị nước + vdW xanh lá #047857 */}
           <div className="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
-            <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold">
-              <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC2626] border border-red-200">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-[13px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-blue-200">
                 ··· Liên kết Hydrogen (đầu –OH ưa nước)
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200">
-                ~~~ Tương tác van der Waals ({current.vdwCount} vùng dọc đuôi kị nước)
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200">
+                ··· Tương tác van der Waals ({current.vdwCount} vùng dọc đuôi kị nước)
               </span>
             </div>
 
+            {isNarrow ? (
+              <svg
+                viewBox="0 0 340 246"
+                className="w-full h-auto"
+                role="img"
+                aria-label={`Mô phỏng phân tử ${current.formula} với đầu OH ưa nước tạo liên kết hydrogen và đuôi kị nước ${current.n} carbon tạo tương tác van der Waals`}
+                data-testid="alc-chain-svg"
+                fontFamily="Inter, system-ui, sans-serif"
+              >
+                <rect x="8" y="30" width="126" height="162" rx="14" fill="#EFF6FF" fillOpacity="0.65" stroke="#93C5FD" strokeWidth="1.2" />
+                <ChemSvgLabel x={71} y={20} size={14} weight={700} fill={CHEM_INK.xanh}>Đầu –OH &amp; H₂O</ChemSvgLabel>
+
+                <rect x="142" y="30" width="190" height="162" rx="14" fill="#ECFDF5" fillOpacity="0.6" stroke="#6EE7B7" strokeWidth="1.4" strokeDasharray="5 4" />
+                <ChemSvgLabel x={237} y={20} size={14} weight={700} fill={CHEM_INK.la}>Đuôi {current.tailLabel}</ChemSvgLabel>
+
+                <circle cx="34" cy="76" r="18" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2" />
+                <text x="34" y="81" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={CHEM_INK.xanh}>H₂O</text>
+                <line x1="54" y1="76" x2="88" y2="76" stroke={CHEM_INK.xanh} strokeWidth="4.5" strokeDasharray="1 8" strokeLinecap="round" />
+                <line x1="108" y1="96" x2="108" y2="136" stroke={CHEM_INK.xanh} strokeWidth="4.5" strokeDasharray="1 8" strokeLinecap="round" />
+
+                <circle cx="108" cy="76" r="18" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+                <text x="108" y="81" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={CHEM_INK.navy}>HO</text>
+                <circle cx="108" cy="156" r="18" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+                <text x="108" y="161" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={CHEM_INK.navy}>HO</text>
+
+                {(() => {
+                  const nCount = current.n;
+                  const step = nCount <= 1 ? 0 : Math.min(34, 146 / (nCount - 1));
+                  const startX = nCount <= 2 ? 186 : 162;
+                  const ptsTop = Array.from({ length: nCount }, (_, i) => ({
+                    x: startX + i * step,
+                    y: 76 + (i % 2 === 0 ? -6 : 6),
+                  }));
+                  const ptsBot = Array.from({ length: nCount }, (_, i) => ({
+                    x: startX + i * step,
+                    y: 156 + (i % 2 === 0 ? 6 : -6),
+                  }));
+                  return (
+                    <g>
+                      <line x1="126" y1="76" x2={ptsTop[0].x} y2={ptsTop[0].y} stroke={CHEM_INK.navy} strokeWidth="2.4" />
+                      <line x1="126" y1="156" x2={ptsBot[0].x} y2={ptsBot[0].y} stroke="#475569" strokeWidth="2.2" />
+                      {ptsTop.slice(0, -1).map((p, i) => (
+                        <line key={`nt-${i}`} x1={p.x} y1={p.y} x2={ptsTop[i + 1].x} y2={ptsTop[i + 1].y} stroke={CHEM_INK.navy} strokeWidth="2.6" />
+                      ))}
+                      {ptsBot.slice(0, -1).map((p, i) => (
+                        <line key={`nb-${i}`} x1={p.x} y1={p.y} x2={ptsBot[i + 1].x} y2={ptsBot[i + 1].y} stroke="#475569" strokeWidth="2.4" />
+                      ))}
+                      {ptsTop.map((p, i) => (
+                        <line
+                          key={`nv-${i}`}
+                          x1={p.x}
+                          y1={p.y + 12}
+                          x2={ptsBot[i].x}
+                          y2={ptsBot[i].y - 12}
+                          stroke={CHEM_INK.la}
+                          strokeWidth="2"
+                          strokeDasharray="1 6"
+                          strokeLinecap="round"
+                        />
+                      ))}
+                      {ptsTop.map((p, i) => (
+                        <circle key={`ct-${i}`} cx={p.x} cy={p.y} r="9" fill="#56637A" stroke="#FFFFFF" strokeWidth="1.4" />
+                      ))}
+                      {ptsBot.map((p, i) => (
+                        <circle key={`cb-${i}`} cx={p.x} cy={p.y} r="9" fill="#64748B" stroke="#FFFFFF" strokeWidth="1.4" />
+                      ))}
+                    </g>
+                  );
+                })()}
+
+                <ChemSvgLabel x={170} y={214} size={14} weight={700} fill={CHEM_INK.navy}>
+                  Mạch C dài hơn → vdW tăng (t°s ↑)
+                </ChemSvgLabel>
+                <ChemSvgLabel x={170} y={236} size={14} weight={600} fill={CHEM_INK.phu}>
+                  Đuôi kị nước lớn → độ tan ↓
+                </ChemSvgLabel>
+              </svg>
+            ) : (
             <svg
-              viewBox="0 0 580 226"
+              viewBox="0 0 580 232"
               className="w-full h-auto"
               role="img"
               aria-label={`Mô phỏng phân tử ${current.formula} với đầu OH ưa nước tạo liên kết hydrogen và đuôi kị nước ${current.n} carbon tạo tương tác van der Waals`}
               data-testid="alc-chain-svg"
+              fontFamily="Inter, system-ui, sans-serif"
             >
-              {/* Vùng bóng mờ Đuôi kị nước (bên phải) */}
               <rect
                 x={tailBoxX}
                 y="26"
                 width={tailBoxW}
                 height="162"
                 rx="16"
-                fill="#EFF6FF"
-                stroke="#93C5FD"
+                fill="#ECFDF5"
+                stroke="#6EE7B7"
                 strokeWidth="1.4"
                 strokeDasharray="5 4"
               />
-              <text
-                x={tailBoxX + tailBoxW / 2}
-                y="18"
-                textAnchor="middle"
-                fontSize="10.5"
-                fontWeight="800"
-                fill="#1D4ED8"
-              >
+              <ChemSvgLabel x={tailBoxX + tailBoxW / 2} y={18} size={13} weight={700} fill={CHEM_INK.la}>
                 Đuôi kị nước ({current.tailLabel})
-              </text>
+              </ChemSvgLabel>
 
-              {/* Vùng đầu ưa nước bên trái */}
               <rect
                 x="14"
                 y="26"
                 width="202"
                 height="162"
                 rx="16"
-                fill="#FEF2F2"
-                fillOpacity="0.45"
-                stroke="#FECACA"
+                fill="#EFF6FF"
+                fillOpacity="0.65"
+                stroke="#93C5FD"
                 strokeWidth="1.2"
               />
-              <text x="115" y="18" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#B91C1C">
+              <ChemSvgLabel x={115} y={18} size={13} weight={700} fill={CHEM_INK.xanh}>
                 Đầu –OH ưa nước &amp; H₂O
-              </text>
+              </ChemSvgLabel>
 
-              {/* Phân tử H₂O bên trái (trên) nối với đầu –OH của alcohol trên bằng LK Hydrogen đỏ đậm #DC2626 */}
-              <circle cx="48" cy="74" r="15" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2" />
-              <text x="48" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">
+              <circle cx="48" cy="74" r="16" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2" />
+              <text x="48" y="79" textAnchor="middle" fontSize="12" fontWeight="800" fill={CHEM_INK.xanh}>
                 H₂O
               </text>
-              <text x="48" y="54" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0369A1">
+              <text x="48" y="51" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={CHEM_INK.xanh}>
                 H(δ⁺)
               </text>
 
-              {/* Nét đứt đậm đỏ #DC2626 (strokeWidth="4.5") — LK Hydrogen H₂O ··· O–H */}
               <line
-                x1="66"
+                x1="68"
                 y1="74"
                 x2="148"
                 y2="74"
-                stroke="#DC2626"
+                stroke={CHEM_INK.xanh}
                 strokeWidth="4.5"
-                strokeDasharray="5 4"
+                strokeDasharray="1 9"
                 strokeLinecap="round"
               />
-              <text x="107" y="64" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">
+              <text x="108" y="62" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={CHEM_INK.xanh}>
                 LK Hydrogen
               </text>
 
-              {/* Nét đứt đậm đỏ #DC2626 giữa 2 đầu –OH của 2 phân tử alcohol */}
               <line
                 x1="176"
-                y1="92"
+                y1="94"
                 x2="176"
-                y2="138"
-                stroke="#DC2626"
+                y2="136"
+                stroke={CHEM_INK.xanh}
                 strokeWidth="4.5"
-                strokeDasharray="5 4"
+                strokeDasharray="1 9"
                 strokeLinecap="round"
               />
 
-              {/* Nhóm –OH của phân tử alcohol 1 (trên) và 2 (dưới) */}
               <line x1="194" y1="74" x2={topNodes[0].x - 16} y2={topNodes[0].y} stroke="#1B263B" strokeWidth="2.4" />
-              <circle cx="176" cy="74" r="17" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
-              <text x="176" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">
+              <circle cx="176" cy="74" r="17" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+              <text x="176" y="78" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">
                 HO
               </text>
-              <text x="176" y="52" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#DC2626">
+              <text x="176" y="51" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={CHEM_INK.cam}>
                 δ⁻
               </text>
 
               <line x1="194" y1="156" x2={botNodes[0].x - 16} y2={botNodes[0].y} stroke="#1B263B" strokeWidth="2.4" />
-              <circle cx="176" cy="156" r="17" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
-              <text x="176" y="160" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">
+              <circle cx="176" cy="156" r="17" fill="#FFFFFF" stroke={CHEM_INK.xanh} strokeWidth="2.2" />
+              <text x="176" y="160" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1B263B">
                 HO
               </text>
 
-              {/* Mạch zig-zag đuôi hydrocarbon (phân tử 1 trên + phân tử 2 dưới) */}
               {topNodes.map((pt, i) => {
                 const next = topNodes[i + 1];
                 return (
@@ -297,7 +366,6 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                 );
               })}
 
-              {/* Các đường tương tác van der Waals màu xanh dương mảnh #2563EB (strokeWidth="2") dày dần từ 1 → 6 */}
               {topNodes.map((pt, i) => {
                 const b = botNodes[i];
                 const y1 = pt.y + 17;
@@ -308,18 +376,18 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
                     key={`vdw-${i}`}
                     d={`M ${pt.x} ${y1} Q ${pt.x - 5} ${(y1 + midY) / 2} ${pt.x} ${midY} T ${pt.x} ${y2}`}
                     fill="none"
-                    stroke="#2563EB"
+                    stroke={CHEM_INK.la}
                     strokeWidth="2"
-                    strokeDasharray="4 3"
+                    strokeDasharray="3 4"
+                    strokeLinecap="round"
                   />
                 );
               })}
 
-              {/* Vẽ các đốt CH₂ / CH₃ đè lên sau để nét gạch không xuyên qua chữ */}
               {topNodes.map((pt, i) => (
                 <g key={`tnode-${i}`}>
                   <circle cx={pt.x} cy={pt.y} r="16" fill="#FFFFFF" stroke="#1B263B" strokeWidth="2" />
-                  <text x={pt.x} y={pt.y + 4} textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1B263B">
+                  <text x={pt.x} y={pt.y + 4} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">
                     {pt.label}
                   </text>
                 </g>
@@ -327,16 +395,17 @@ const AlcoholChainSlider = React.memo(function AlcoholChainSlider({ soundEnabled
               {botNodes.map((pt, i) => (
                 <g key={`bnode-${i}`}>
                   <circle cx={pt.x} cy={pt.y} r="15" fill="#F8FAFC" stroke="#475569" strokeWidth="1.8" />
-                  <text x={pt.x} y={pt.y + 4} textAnchor="middle" fontSize="9" fontWeight="800" fill="#334155">
+                  <text x={pt.x} y={pt.y + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="#334155">
                     {pt.label}
                   </text>
                 </g>
               ))}
 
-              <text x="290" y="213" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">
-                Mạch C càng dài → lực vdW xanh dương giữa các đuôi tăng (t°s ↑), đồng thời cản H₂O tiếp cận (độ tan ↓)
-              </text>
+              <ChemSvgLabel x={290} y={216} size={13} weight={600} fill={CHEM_INK.phu}>
+                Mạch C càng dài → lực vdW xanh lá tăng (t°s ↑), đồng thời cản H₂O (độ tan ↓)
+              </ChemSvgLabel>
             </svg>
+            )}
           </div>
 
           {/* 2 thanh chỉ số HTML chạy ngược chiều */}

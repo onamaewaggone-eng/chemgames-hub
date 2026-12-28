@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { RotateCcw, Sparkles } from '../Icons';
+import { useSvgUid } from '../shared/ChemSvgPrimitives';
+import { CHEM_INK } from '../../config/chemVisualPalette';
 
 const SUPERSCRIPT_DIGITS = {
   '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
@@ -196,6 +198,7 @@ export function OrbitalEnergyDiagramPanel({ boxes, highlightEvent = null, highli
     (highlightRemoved ? { kind: 'remove', subKey: highlightRemoved.subKey, boxIdx: highlightRemoved.boxIdx } : null);
   const [subView, setSubView] = useState('ladder'); // 'ladder' | 'klechkowski'
   const [energyPhase, setEnergyPhase] = useState('filling'); // 'filling' | 'occupied'
+  const orbUid = useSvgUid('orbdiag');
 
   // Tọa độ y theo năng lượng (y nhỏ = năng lượng cao hơn)
   const isOccupied = energyPhase === 'occupied';
@@ -276,11 +279,11 @@ export function OrbitalEnergyDiagramPanel({ boxes, highlightEvent = null, highli
           >
             {/* Trục năng lượng E */}
             <defs>
-              <marker id="e-axis-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <marker id={`${orbUid}-eaxis`} markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 z" fill="#1B263B" />
               </marker>
             </defs>
-            <line x1="34" y1="262" x2="34" y2="22" stroke="#1B263B" strokeWidth="2.2" markerEnd="url(#e-axis-arrow)" />
+            <line x1="34" y1="262" x2="34" y2="22" stroke="#1B263B" strokeWidth="2.2" markerEnd={`url(#${orbUid}-eaxis)`} />
             <text x="16" y="34" fontSize="13" fontWeight="900" fill="#1B263B">E</text>
 
             {/* Ghi chú vùng giao thoa 4s ↔ 3d */}
@@ -431,76 +434,101 @@ export function OrbitalEnergyDiagramPanel({ boxes, highlightEvent = null, highli
         <div className="space-y-2">
           <svg
             data-testid="orbital-klechkowski-svg"
-            viewBox="0 0 460 198"
+            viewBox="0 0 460 214"
             className="w-full max-w-[480px] mx-auto h-auto bg-slate-50/70 rounded-xl border border-slate-200"
             role="img"
             aria-label="Sơ đồ đường chéo quy tắc Klechkowski (n + l)"
+            fontFamily="Inter, system-ui, sans-serif"
           >
             <defs>
-              <marker id="klech-arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-                <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#E84A27" />
+              <marker id={`${orbUid}-klech`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 z" fill={CHEM_INK.cam} />
               </marker>
             </defs>
-            {/* Các mũi tên chéo Klechkowski */}
-            {[
-              [98, 22, 62, 54],
-              [98, 60, 62, 92],
-              [174, 48, 66, 134],
-              [174, 86, 66, 172],
-              [250, 100, 146, 178],
-              [326, 126, 232, 184],
-            ].map(([x1, y1, x2, y2], idx) => (
-              <line
-                key={idx}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                stroke="#E84A27"
-                strokeWidth="1.8"
-                strokeDasharray="4 3"
-                markerEnd="url(#klech-arr)"
-                opacity="0.7"
-              />
-            ))}
-            {/* Bảng phân lớp n = 1..4 */}
-            {[
-              { n: 1, items: ['1s'] },
-              { n: 2, items: ['2s', '2p'] },
-              { n: 3, items: ['3s', '3p', '3d'] },
-              { n: 4, items: ['4s', '4p', '4d', '4f'] },
-            ].map((row, rIdx) => (
-              <g key={row.n} transform={`translate(20, ${24 + rIdx * 42})`}>
-                <text x="0" y="18" fontSize="11" fontWeight="800" fill="#64748B">n={row.n}</text>
-                {row.items.map((lbl, cIdx) => {
-                  const isKey = lbl === '4s' || lbl === '3d' || lbl === '4p';
-                  return (
-                    <g key={lbl} transform={`translate(${44 + cIdx * 78}, 0)`}>
-                      <rect
-                        x="0"
-                        y="0"
-                        width="46"
-                        height="26"
-                        rx="8"
-                        fill={isKey ? '#FFF7ED' : '#FFFFFF'}
-                        stroke={isKey ? '#E84A27' : '#CBD5E1'}
-                        strokeWidth={isKey ? '1.8' : '1.3'}
-                      />
-                      <text
-                        x="23"
-                        y="17"
-                        textAnchor="middle"
-                        fontSize="12"
-                        fontWeight="900"
-                        fill={isKey ? '#E84A27' : '#1B263B'}
-                      >
-                        {lbl}
-                      </text>
+            {(() => {
+              const diags = [
+                [112, 18, 52, 56],
+                [112, 60, 52, 98],
+                [190, 52, 52, 142],
+                [190, 94, 52, 186],
+                [270, 96, 128, 194],
+                [348, 134, 212, 200],
+              ];
+              return (
+                <>
+                  {/* Thân đường chéo vẽ dưới các ô */}
+                  {diags.map(([x1, y1, x2, y2], idx) => (
+                    <line
+                      key={`kl-${idx}`}
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke={CHEM_INK.cam}
+                      strokeWidth="2"
+                      strokeDasharray="4 3"
+                      opacity="0.72"
+                    />
+                  ))}
+                  {/* Bảng phân lớp n = 1..4 */}
+                  {[
+                    { n: 1, items: ['1s'] },
+                    { n: 2, items: ['2s', '2p'] },
+                    { n: 3, items: ['3s', '3p', '3d'] },
+                    { n: 4, items: ['4s', '4p', '4d', '4f'] },
+                  ].map((row, rIdx) => (
+                    <g key={row.n} transform={`translate(18, ${24 + rIdx * 42})`}>
+                      <text x="0" y="18" fontSize="13" fontWeight="800" fill={CHEM_INK.phu}>n={row.n}</text>
+                      {row.items.map((lbl, cIdx) => {
+                        const isKey = lbl === '4s' || lbl === '3d' || lbl === '4p';
+                        return (
+                          <g key={lbl} transform={`translate(${48 + cIdx * 78}, 0)`}>
+                            <rect
+                              x="0"
+                              y="0"
+                              width="46"
+                              height="26"
+                              rx="8"
+                              fill={isKey ? '#FFF7ED' : '#FFFFFF'}
+                              stroke={isKey ? CHEM_INK.cam : '#CBD5E1'}
+                              strokeWidth={isKey ? '2' : '1.4'}
+                            />
+                            <text
+                              x="23"
+                              y="18"
+                              textAnchor="middle"
+                              fontSize="13.5"
+                              fontWeight="800"
+                              fill={isKey ? CHEM_INK.cam : CHEM_INK.navy}
+                            >
+                              {lbl}
+                            </text>
+                          </g>
+                        );
+                      })}
                     </g>
-                  );
-                })}
-              </g>
-            ))}
+                  ))}
+                  {/* Đầu mũi tên vẽ đè lên trên ở khoảng trống ngoài ô */}
+                  {diags.map(([x1, y1, x2, y2], idx) => {
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const L = Math.hypot(dx, dy) || 1;
+                    return (
+                      <line
+                        key={`kt-${idx}`}
+                        x1={x2 - (dx / L) * 14}
+                        y1={y2 - (dy / L) * 14}
+                        x2={x2}
+                        y2={y2}
+                        stroke={CHEM_INK.cam}
+                        strokeWidth="2.2"
+                        markerEnd={`url(#${orbUid}-klech)`}
+                      />
+                    );
+                  })}
+                </>
+              );
+            })()}
           </svg>
           <div className="text-xs font-bold text-center text-[#1B263B] bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
             Thứ tự điền theo đường chéo: 1s → 2s → 2p → 3s → 3p → <span className="text-[#E84A27]">4s → 3d → 4p</span> → 5s …

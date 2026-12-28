@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { BookOpen, Zap } from '../Icons';
 import { Card, Button } from '../shared/UiKit';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import { useSvgUid } from '../shared/ChemSvgPrimitives';
+import { ATOM_PALETTE, CHEM_INK } from '../../config/chemVisualPalette';
+
+function getFlatElementStyle(sym) {
+  const clean = String(sym || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻+-]+$/g, '');
+  const a = ATOM_PALETTE[clean] || ATOM_PALETTE.C;
+  return { fill: a.lt, stroke: a.c, text: a.dk };
+}
 
 function SparkBridge({ x1, x2, y }) {
   const steps = 6;
@@ -43,10 +52,11 @@ function BondTag({ x, y, text, tone = 'slate' }) {
   );
 }
 
-function renderAnionInterior(meta, cx) {
+function renderAnionInterior(meta, cx, markerId = 'nb-arr-dative') {
   const cy = 118;
 
   if (meta.radicalType === 'monoatomic') {
+    const st = getFlatElementStyle(meta.anionEl);
     const dotPairs = [
       [cx, cy - 26, 5, 0],
       [cx, cy + 26, 5, 0],
@@ -55,14 +65,14 @@ function renderAnionInterior(meta, cx) {
     ];
     return (
       <g>
-        <circle cx={cx} cy={cy} r={22} fill="#F0FDFA" stroke="#0D9488" strokeWidth="2" />
-        <text x={cx} y={cy + 6.5} textAnchor="middle" fontSize="19" fontWeight="700" fill="#0F766E">
+        <circle cx={cx} cy={cy} r={22} fill={st.fill} stroke={st.stroke} strokeWidth="2" />
+        <text x={cx} y={cy + 6.5} textAnchor="middle" fontSize="19" fontWeight="700" fill={st.text}>
           {meta.anionEl}
         </text>
         {dotPairs.map(([px, py, ox, oy], idx) => (
           <g key={idx}>
-            <circle cx={px - ox} cy={py - oy} r={3.2} fill="#0F766E" />
-            <circle cx={px + ox} cy={py + oy} r={3.2} fill="#0F766E" />
+            <circle cx={px - ox} cy={py - oy} r={3.2} fill={st.text} />
+            <circle cx={px + ox} cy={py + oy} r={3.2} fill={st.text} />
           </g>
         ))}
       </g>
@@ -153,7 +163,7 @@ function renderAnionInterior(meta, cx) {
               stroke="#2563EB"
               strokeWidth="2.8"
               strokeLinecap="round"
-              markerEnd="url(#nb-arr-dative)"
+              markerEnd={`url(#${markerId})`}
             />
             <BondTag x={(cx + rightO.x) / 2 + 16} y={(cy + rightO.y) / 2 - 6} text="→" tone="blue" />
           </>
@@ -189,13 +199,13 @@ function renderAnionInterior(meta, cx) {
   return (
     <g>
       {/* Trên: luôn là mũi tên cho–nhận (→) chuẩn Octet */}
-      <line x1={cx} y1={cy - 18} x2={topO.x} y2={topO.y + 20} stroke="#2563EB" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#nb-arr-dative)" />
+      <line x1={cx} y1={cy - 18} x2={topO.x} y2={topO.y + 20} stroke="#1D4ED8" strokeWidth="2.8" strokeLinecap="round" markerEnd={`url(#${markerId})`} />
       <BondTag x={cx + 22} y={(cy + topO.y) / 2 + 2} text="→" tone="blue" />
 
       {/* Dưới: S→O với SO₄²⁻ hoặc P–O (σ) với PO₄³⁻ */}
       {isSO4 ? (
         <>
-          <line x1={cx} y1={cy + 18} x2={botO.x} y2={botO.y - 20} stroke="#2563EB" strokeWidth="2.8" strokeLinecap="round" markerEnd="url(#nb-arr-dative)" />
+          <line x1={cx} y1={cy + 18} x2={botO.x} y2={botO.y - 20} stroke="#1D4ED8" strokeWidth="2.8" strokeLinecap="round" markerEnd={`url(#${markerId})`} />
           <BondTag x={cx + 22} y={(cy + botO.y) / 2 - 2} text="→" tone="blue" />
         </>
       ) : (
@@ -249,7 +259,7 @@ function getCationLayout(meta) {
   };
 }
 
-function renderCationInterior(meta, cx) {
+function renderCationInterior(meta, cx, markerId = 'nb-arr-dative') {
   const cy = 118;
   if (meta.cationRadicalType === 'NH4') {
     const leftH = { x: cx - 54, y: cy };
@@ -269,27 +279,28 @@ function renderCationInterior(meta, cx) {
           y1={cy}
           x2={rightH.x - 16}
           y2={rightH.y}
-          stroke="#2563EB"
+          stroke="#1D4ED8"
           strokeWidth="2.6"
           strokeLinecap="round"
-          markerEnd="url(#nb-arr-dative)"
+          markerEnd={`url(#${markerId})`}
         />
         <BondTag x={(cx + rightH.x) / 2 + 2} y={cy - 15} text="→" tone="blue" />
-        <circle cx={cx} cy={cy} r={17} fill="#EFF6FF" stroke="#2563EB" strokeWidth="2" />
-        <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="15.5" fontWeight="700" fill="#1D4ED8">N</text>
+        <circle cx={cx} cy={cy} r={17} fill="#EFF6FF" stroke="#3566DB" strokeWidth="2" />
+        <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="15.5" fontWeight="700" fill="#1B3A94">N</text>
         {[leftH, topH, botH, rightH].map((pt, i) => (
           <g key={i}>
             <circle cx={pt.x} cy={pt.y} r={14} fill="#F1F5F9" stroke="#64748B" strokeWidth="1.7" />
-            <text x={pt.x} y={pt.y + 5} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#334155">H</text>
+            <text x={pt.x} y={pt.y + 5} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#1B263B">H</text>
           </g>
         ))}
       </g>
     );
   }
+  const catStyle = getFlatElementStyle(meta.cationEl);
   return (
     <g>
-      <circle cx={cx} cy={cy} r={23} fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2.2" />
-      <text x={cx} y={cy + 7} textAnchor="middle" fontSize="19" fontWeight="700" fill="#6D28D9">
+      <circle cx={cx} cy={cy} r={23} fill={catStyle.fill} stroke={catStyle.stroke} strokeWidth="2.2" />
+      <text x={cx} y={cy + 7} textAnchor="middle" fontSize="19" fontWeight="700" fill={catStyle.text}>
         {meta.cationEl}
       </text>
     </g>
@@ -337,6 +348,8 @@ function getAnionLayout(meta, cationBoxRight = 150) {
 
 export default function LewisNotebookCard({ mol }) {
   const [open, setOpen] = useState(true);
+  const isNarrow = useIsNarrowViewport();
+  const dativeMarkerId = useSvgUid('nbdat');
   const meta = mol?.notebookMeta;
   if (!meta) return null;
 
@@ -348,6 +361,101 @@ export default function LewisNotebookCard({ mol }) {
   const coefX = A.left - 22;
   const bridgeStart = cationBox.right + 32;
   const bridgeEnd = meta.anionCoef > 1 ? coefX - 18 : A.left - 24;
+
+  // Bố cục dọc 340px cho điện thoại (đảm bảo chữ >= 13px ở 390px)
+  const renderNarrowNotebookSvg = () => {
+    const catW = Math.min(220, cationBox.right - cationBox.left + 16);
+    const catL = 170 - catW / 2;
+    const catR = 170 + catW / 2;
+    const catTop = 18;
+    const catH = cationBox.bottom - cationBox.top;
+    const catBot = catTop + catH;
+    const catOffsetY = catTop + catH / 2 - 118;
+
+    const bridgeY1 = catBot + 28;
+    const bridgeY2 = bridgeY1 + 52;
+
+    const anW = Math.min(256, A.right - A.left);
+    const anL = 170 - anW / 2;
+    const anR = 170 + anW / 2;
+    const anTop = bridgeY2 + 18;
+    const anH = A.bottom - A.top;
+    const anBot = anTop + anH;
+    const anOffsetY = anTop + anH / 2 - 118;
+    const totalH = anBot + 40;
+
+    return (
+      <svg
+        data-testid="notebook-summary-svg"
+        viewBox={`0 0 340 ${totalH}`}
+        className="w-full mx-auto h-auto"
+        fontFamily="Inter, system-ui, sans-serif"
+      >
+        <defs>
+          <marker id={dativeMarkerId} viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill={CHEM_INK.xanh} />
+          </marker>
+        </defs>
+
+        {/* Cation phía trên */}
+        {meta.cationCoef > 1 && (
+          <text x={catL - 20} y={catTop + catH / 2 + 8} textAnchor="middle" fontSize="22" fontWeight="700" fill={CHEM_INK.navy}>
+            {meta.cationCoef}
+          </text>
+        )}
+        <path
+          d={`M ${catL + 12} ${catTop} L ${catL} ${catTop} L ${catL} ${catBot} L ${catL + 12} ${catBot}`}
+          fill="none" stroke={CHEM_INK.navy} strokeWidth="2.8" strokeLinecap="round"
+        />
+        <g transform={`translate(0, ${catOffsetY})`}>
+          {renderCationInterior(meta, 170, dativeMarkerId)}
+        </g>
+        <path
+          d={`M ${catR - 12} ${catTop} L ${catR} ${catTop} L ${catR} ${catBot} L ${catR - 12} ${catBot}`}
+          fill="none" stroke={CHEM_INK.navy} strokeWidth="2.8" strokeLinecap="round"
+        />
+        <text x={catR + 6} y={catTop + 14} fontSize="20" fontWeight="700" fill="#7C5CE0">
+          {meta.cationCharge}
+        </text>
+        <text x={170} y={catBot + 20} textAnchor="middle" fontSize="14" fontWeight="700" fill="#472F9C">
+          {cationBox.label}
+        </text>
+
+        {/* Cầu lực hút tĩnh điện dọc */}
+        <line x1="170" y1={bridgeY1 + 2} x2="170" y2={bridgeY2 - 4} stroke="#7C5CE0" strokeWidth="2.6" strokeDasharray="5 4" />
+        <rect x="78" y={(bridgeY1 + bridgeY2) / 2 - 12} width="184" height="24" rx="12" fill="#F5F3FF" stroke="#C4B5FD" strokeWidth="1.2" />
+        <text x="170" y={(bridgeY1 + bridgeY2) / 2 + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="#472F9C">
+          ion (hút tĩnh điện)
+        </text>
+
+        {/* Anion phía dưới */}
+        {meta.anionCoef > 1 && (
+          <text x={anL - 18} y={anTop + anH / 2 + 8} textAnchor="middle" fontSize="22" fontWeight="700" fill={CHEM_INK.navy}>
+            {meta.anionCoef}
+          </text>
+        )}
+        <path
+          d={`M ${anL + 12} ${anTop} L ${anL} ${anTop} L ${anL} ${anBot} L ${anL + 12} ${anBot}`}
+          fill="none" stroke={CHEM_INK.navy} strokeWidth="2.8" strokeLinecap="round"
+        />
+        <g transform={`translate(0, ${anOffsetY})`}>
+          {renderAnionInterior(meta, 170, dativeMarkerId)}
+        </g>
+        <path
+          d={`M ${anR - 12} ${anTop} L ${anR} ${anTop} L ${anR} ${anBot} L ${anR - 12} ${anBot}`}
+          fill="none" stroke={CHEM_INK.navy} strokeWidth="2.8" strokeLinecap="round"
+        />
+        <text x={anR + 6} y={anTop + 14} fontSize="20" fontWeight="700" fill="#155C2A">
+          {meta.anionCharge}
+        </text>
+        {A.label && (
+          <text x={170} y={anBot + 24} textAnchor="middle" fontSize="14" fontWeight="600" fill={CHEM_INK.phu}>
+            {A.label}
+          </text>
+        )}
+      </svg>
+    );
+  };
 
   return (
     <Card
@@ -377,6 +485,7 @@ export default function LewisNotebookCard({ mol }) {
       {open && (
         <>
           <div className="bg-slate-50 rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-x-auto">
+            {isNarrow ? renderNarrowNotebookSvg() : (
             <svg
               data-testid="notebook-summary-svg"
               viewBox={`0 0 ${A.width} ${SVG_H}`}
@@ -384,8 +493,8 @@ export default function LewisNotebookCard({ mol }) {
               style={{ minWidth: '0', maxWidth: `${Math.round(A.width * 1.15)}px` }}
             >
               <defs>
-                <marker id="nb-arr-dative" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill="#2563EB" />
+                <marker id={dativeMarkerId} viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 z" fill={CHEM_INK.xanh} />
                 </marker>
               </defs>
 
@@ -399,15 +508,15 @@ export default function LewisNotebookCard({ mol }) {
                 d={`M ${cationBox.left + bracketTick} ${cationBox.top} L ${cationBox.left} ${cationBox.top} L ${cationBox.left} ${cationBox.bottom} L ${cationBox.left + bracketTick} ${cationBox.bottom}`}
                 fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
               />
-              {renderCationInterior(meta, cationBox.cx)}
+              {renderCationInterior(meta, cationBox.cx, dativeMarkerId)}
               <path
                 d={`M ${cationBox.right - bracketTick} ${cationBox.top} L ${cationBox.right} ${cationBox.top} L ${cationBox.right} ${cationBox.bottom} L ${cationBox.right - bracketTick} ${cationBox.bottom}`}
                 fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
               />
-              <text x={cationBox.right + 6} y={cationBox.top + 8} fontSize="22" fontWeight="700" fill="#7C3AED">
+              <text x={cationBox.right + 6} y={cationBox.top + 8} fontSize="22" fontWeight="700" fill="#7C5CE0">
                 {meta.cationCharge}
               </text>
-              <text x={cationBox.cx} y={cationLabelY} textAnchor="middle" fontSize="12" fontWeight="600" fill="#6D28D9">
+              <text x={cationBox.cx} y={cationLabelY} textAnchor="middle" fontSize="13.5" fontWeight="600" fill="#472F9C">
                 {cationBox.label}
               </text>
 
@@ -424,20 +533,21 @@ export default function LewisNotebookCard({ mol }) {
                 d={`M ${A.left + bracketTick} ${A.top} L ${A.left} ${A.top} L ${A.left} ${A.bottom} L ${A.left + bracketTick} ${A.bottom}`}
                 fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
               />
-              {renderAnionInterior(meta, A.cx)}
+              {renderAnionInterior(meta, A.cx, dativeMarkerId)}
               <path
                 d={`M ${A.right - bracketTick} ${A.top} L ${A.right} ${A.top} L ${A.right} ${A.bottom} L ${A.right - bracketTick} ${A.bottom}`}
                 fill="none" stroke="#1B263B" strokeWidth="2.8" strokeLinecap="round"
               />
-              <text x={A.right + 6} y={A.top + 8} fontSize="22" fontWeight="700" fill="#0891B2">
+              <text x={A.right + 6} y={A.top + 8} fontSize="22" fontWeight="700" fill="#155C2A">
                 {meta.anionCharge}
               </text>
               {A.label && (
-                <text x={A.cx} y={anionLabelY} textAnchor="middle" fontSize="12" fontWeight="600" fill="#475569">
+                <text x={A.cx} y={anionLabelY} textAnchor="middle" fontSize="13.5" fontWeight="600" fill="#475569">
                   {A.label}
                 </text>
               )}
             </svg>
+            )}
           </div>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-700 leading-relaxed flex items-start gap-2.5">

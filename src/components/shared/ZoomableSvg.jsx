@@ -413,7 +413,11 @@ function InnerPanZoomSvg({
 
   return (
     <div className="relative w-full flex flex-col items-center justify-center select-none touch-none">
-      {topRightAction && <div className="absolute top-2 right-2 z-10">{topRightAction}</div>}
+      {topRightAction && (
+        <div className="w-full flex justify-end mb-1.5">
+          {topRightAction}
+        </div>
+      )}
       <svg
         ref={zp.svgRef}
         data-testid={testId}

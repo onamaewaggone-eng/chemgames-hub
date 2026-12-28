@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowLeftRight, Sparkles } from '../Icons';
 import { playSound } from '../../utils/helpers';
+import { HinhIonSvg, HinhGopChungSvg, HinhChoNhanSvg } from '../shared/Grade10TheoryDiagrams';
 
 const MECHANISMS = [
   {
@@ -88,257 +89,25 @@ const MECHANISMS = [
 
 function IonicMechanismSvg({ isAfter }) {
   return (
-    <svg viewBox="0 0 460 205" className="w-full h-auto bg-white rounded-xl border border-slate-200" role="img" aria-label="Mô phỏng cơ chế nhường nhận electron tạo liên kết ion NaCl">
-      <defs>
-        <marker id="lewis-th-arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <polygon points="0 0, 8 4, 0 8" fill="#E84A27" />
-        </marker>
-      </defs>
-
-      {!isAfter ? (
-        <g>
-          {/* Na trước liên kết: 2 vòng (lớp 2: 8e, lớp 3: 1e cam) */}
-          <circle cx="115" cy="105" r="58" fill="#FFF7ED" stroke="#F59E0B" strokeWidth="1.8" strokeDasharray="5 3" />
-          <circle cx="115" cy="105" r="38" fill="#FFEDD5" stroke="#EA580C" strokeWidth="1.5" />
-          <circle cx="115" cy="105" r="18" fill="#1B263B" />
-          <text x="115" y="110" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">Na</text>
-          <text x="115" y="182" textAnchor="middle" fontSize="12" fontWeight="800" fill="#C2410C">Na (2, 8, 1 · 11e)</text>
-          {/* 1e lớp ngoài cùng của Na */}
-          <circle cx="173" cy="105" r="6" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.6" />
-          <text x="173" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E84A27">1e</text>
-
-          {/* Mũi tên chuyển hẳn 1e từ Na -> Cl */}
-          <path d="M 183 98 Q 225 58 273 98" fill="none" stroke="#E84A27" strokeWidth="2.4" markerEnd="url(#lewis-th-arr)" />
-          <rect x="190" y="45" width="76" height="22" rx="7" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.2" />
-          <text x="228" y="60" textAnchor="middle" fontSize="11" fontWeight="800" fill="#DC2626">Chuyển 1e</text>
-
-          {/* Cl trước liên kết: lớp ngoài 7e xanh + 1 ô khuyết */}
-          <circle cx="340" cy="105" r="58" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2" />
-          <circle cx="340" cy="105" r="19" fill="#1D4ED8" />
-          <text x="340" y="110" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">Cl</text>
-          <text x="340" y="182" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1D4ED8">Cl (2, 8, 7 · 17e)</text>
-
-          {/* 7e lớp ngoài của Cl + 1 lỗ khuyết bên trái */}
-          {[
-            [334, 47], [346, 47],
-            [398, 99], [398, 111],
-            [334, 163], [346, 163],
-            [282, 113],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="4.8" fill="#2563EB" stroke="#FFFFFF" strokeWidth="1.2" />
-          ))}
-          <circle cx="282" cy="98" r="5.5" fill="#FFFFFF" stroke="#E84A27" strokeWidth="1.8" strokeDasharray="2 2" />
-        </g>
-      ) : (
-        <g>
-          {/* [Na]+ tách biệt: mất hẳn lớp 3, còn lớp 2 (8e) */}
-          <path d="M 60 44 L 50 44 L 50 164 L 60 164" fill="none" stroke="#1B263B" strokeWidth="2.8" />
-          <path d="M 164 44 L 174 44 L 174 164 L 164 164" fill="none" stroke="#1B263B" strokeWidth="2.8" />
-          <text x="180" y="54" fontSize="18" fontWeight="900" fill="#E84A27">+</text>
-          <circle cx="112" cy="104" r="40" fill="#ECFDF5" stroke="#10B981" strokeWidth="2.2" />
-          <circle cx="112" cy="104" r="18" fill="#1B263B" />
-          <text x="112" y="109" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">Na</text>
-          {/* 8e lớp trong của Na+ */}
-          {[
-            [106, 64], [118, 64], [152, 98], [152, 110],
-            [106, 144], [118, 144], [72, 98], [72, 110],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="4" fill="#10B981" stroke="#FFFFFF" strokeWidth="1" />
-          ))}
-          <text x="112" y="186" textAnchor="middle" fontSize="12" fontWeight="800" fill="#047857">[Na]⁺ · 10e (giống Ne)</text>
-
-          {/* Tia hút tĩnh điện ở giữa */}
-          <line x1="188" y1="104" x2="246" y2="104" stroke="#E84A27" strokeWidth="2.4" strokeDasharray="5 4" />
-          <text x="217" y="95" textAnchor="middle" fontSize="11" fontWeight="900" fill="#E84A27">Hút tĩnh điện</text>
-          <text x="217" y="122" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#64748B">(2 vòng tách rời)</text>
-
-          {/* [Cl]- tách biệt: đủ 8e (7 xanh + 1 cam nhận từ Na) */}
-          <path d="M 272 34 L 260 34 L 260 168 L 272 168" fill="none" stroke="#1D4ED8" strokeWidth="2.8" />
-          <path d="M 402 34 L 414 34 L 414 168 L 402 168" fill="none" stroke="#1D4ED8" strokeWidth="2.8" />
-          <text x="421" y="48" fontSize="20" fontWeight="900" fill="#2563EB">−</text>
-          <circle cx="337" cy="102" r="54" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2.2" />
-          <circle cx="337" cy="102" r="19" fill="#1D4ED8" />
-          <text x="337" y="107" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">Cl</text>
-          {[
-            [331, 48], [343, 48],
-            [391, 96], [391, 108],
-            [331, 156], [343, 156],
-            [283, 109],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="4.8" fill="#2563EB" stroke="#FFFFFF" strokeWidth="1.2" />
-          ))}
-          {/* 1e đỏ cam vừa nhận từ Na */}
-          <circle cx="283" cy="95" r="5.6" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.5" />
-          <text x="337" y="186" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1D4ED8">[Cl]⁻ · 18e (giống Ar)</text>
-        </g>
-      )}
-    </svg>
+    <div className="bg-white rounded-xl border border-slate-200 p-2">
+      <HinhIonSvg isAfter={isAfter} testId="lewis-mech-ionic-svg" />
+    </div>
   );
 }
 
 function CovalentMechanismSvg({ isAfter }) {
   return (
-    <svg viewBox="0 0 460 205" className="w-full h-auto bg-white rounded-xl border border-slate-200" role="img" aria-label="Mô phỏng cơ chế góp chung đều tạo liên kết cộng hóa trị HCl">
-      {!isAfter ? (
-        <g>
-          {/* H bên trái */}
-          <circle cx="135" cy="104" r="42" fill="#FFF7ED" stroke="#E84A27" strokeWidth="2" />
-          <circle cx="135" cy="104" r="16" fill="#E84A27" />
-          <text x="135" y="109" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">H</text>
-          <circle cx="177" cy="104" r="5.5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.4" />
-          <text x="135" y="176" textAnchor="middle" fontSize="12" fontWeight="800" fill="#C2410C">H (1e · góp 1e)</text>
-
-          {/* Mũi tên tiến lại gần */}
-          <text x="218" y="108" textAnchor="middle" fontSize="18" fontWeight="900" fill="#1B263B">+</text>
-          <text x="218" y="80" textAnchor="middle" fontSize="11" fontWeight="800" fill="#475569">Góp chung đều</text>
-
-          {/* Cl bên phải */}
-          <circle cx="318" cy="104" r="56" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2" />
-          <circle cx="318" cy="104" r="18" fill="#1D4ED8" />
-          <text x="318" y="109" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">Cl</text>
-          {[
-            [312, 48], [324, 48],
-            [374, 98], [374, 110],
-            [312, 160], [324, 160],
-            [262, 104],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="5" fill="#2563EB" stroke="#FFFFFF" strokeWidth="1.2" />
-          ))}
-          <text x="318" y="182" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1D4ED8">Cl (7e · góp 1e)</text>
-        </g>
-      ) : (
-        <g>
-          {/* Biểu đồ Venn giao nhau của H và Cl */}
-          <circle cx="176" cy="104" r="52" fill="#FED7AA" fillOpacity="0.4" stroke="#E84A27" strokeWidth="2.3" />
-          <circle cx="272" cy="104" r="66" fill="#BFDBFE" fillOpacity="0.38" stroke="#2563EB" strokeWidth="2.3" />
-
-          {/* Vùng giao nhau nổi bật */}
-          <ellipse cx="217" cy="104" rx="14" ry="26" fill="#FEF08A" fillOpacity="0.82" stroke="#D97706" strokeWidth="1.5" strokeDasharray="3 2" />
-          {/* 1 cặp 2e dùng chung (1 cam của H + 1 xanh của Cl) */}
-          <circle cx="217" cy="95" r="5.5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.4" />
-          <circle cx="217" cy="113" r="5.5" fill="#2563EB" stroke="#FFFFFF" strokeWidth="1.4" />
-
-          {/* Hạt nhân H và Cl */}
-          <circle cx="158" cy="104" r="16" fill="#E84A27" />
-          <text x="158" y="109" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">H</text>
-          <circle cx="288" cy="104" r="18" fill="#1D4ED8" />
-          <text x="288" y="109" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">Cl</text>
-
-          {/* 3 cặp e riêng quanh Cl */}
-          {[
-            [274, 39], [288, 39],
-            [338, 97], [338, 111],
-            [274, 169], [288, 169],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="4.8" fill="#2563EB" stroke="#FFFFFF" strokeWidth="1.2" />
-          ))}
-
-          {/* Chú thích trên & dưới */}
-          <rect x="130" y="10" width="184" height="22" rx="8" fill="#FEFCE8" stroke="#F59E0B" strokeWidth="1.2" />
-          <text x="222" y="25" textAnchor="middle" fontSize="11" fontWeight="800" fill="#92400E">
-            Cặp 2e chung đếm cho CẢ H &amp; Cl
-          </text>
-          <text x="158" y="188" textAnchor="middle" fontSize="12" fontWeight="800" fill="#C2410C">H: đủ 2e ✓</text>
-          <text x="288" y="188" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1D4ED8">Cl: đủ 8e ✓ (H–Cl)</text>
-        </g>
-      )}
-    </svg>
+    <div className="bg-white rounded-xl border border-slate-200 p-2">
+      <HinhGopChungSvg isAfter={isAfter} testId="lewis-mech-covalent-svg" />
+    </div>
   );
 }
 
 function DativeMechanismSvg({ isAfter }) {
   return (
-    <svg viewBox="0 0 460 205" className="w-full h-auto bg-white rounded-xl border border-slate-200" role="img" aria-label="Mô phỏng cơ chế cho nhận NH3 và H+ tạo ion NH4+">
-      <defs>
-        <marker id="lewis-dat-arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-          <polygon points="0 0, 8 4, 0 8" fill="#E84A27" />
-        </marker>
-      </defs>
-
-      {!isAfter ? (
-        <g>
-          {/* NH3 bên trái */}
-          <circle cx="150" cy="105" r="50" fill="#ECFDF5" stroke="#10B981" strokeWidth="2" />
-          <line x1="150" y1="105" x2="150" y2="48" stroke="#1B263B" strokeWidth="2.4" />
-          <line x1="150" y1="105" x2="94" y2="105" stroke="#1B263B" strokeWidth="2.4" />
-          <line x1="150" y1="105" x2="150" y2="162" stroke="#1B263B" strokeWidth="2.4" />
-
-          <circle cx="150" cy="105" r="18" fill="#047857" />
-          <text x="150" y="110" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">N</text>
-          {[
-            [150, 42],
-            [86, 105],
-            [150, 168],
-          ].map(([cx, cy], i) => (
-            <g key={i}>
-              <circle cx={cx} cy={cy} r="13" fill="#F1F5F9" stroke="#475569" strokeWidth="1.6" />
-              <text x={cx} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-            </g>
-          ))}
-
-          {/* Cặp 2e tự do màu cam của N */}
-          <ellipse cx="198" cy="105" rx="11" ry="19" fill="#FFEDD5" stroke="#E84A27" strokeWidth="1.5" />
-          <circle cx="198" cy="97" r="4.8" fill="#E84A27" />
-          <circle cx="198" cy="113" r="4.8" fill="#E84A27" />
-
-          {/* Mũi tên đưa cả cặp 2e tới H+ */}
-          <line x1="214" y1="105" x2="292" y2="105" stroke="#E84A27" strokeWidth="2.4" markerEnd="url(#lewis-dat-arr)" />
-          <text x="254" y="92" textAnchor="middle" fontSize="11" fontWeight="800" fill="#E84A27">Đưa cặp 2e</text>
-
-          {/* H+ bên phải (orbital trống 0e) */}
-          <circle cx="348" cy="105" r="36" fill="#FEF2F2" stroke="#DC2626" strokeWidth="2" strokeDasharray="5 3" />
-          <circle cx="348" cy="105" r="16" fill="#DC2626" />
-          <text x="348" y="110" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFFFFF">H⁺</text>
-          <text x="348" y="160" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#B91C1C">H⁺ (0e · orbital trống)</text>
-          <text x="150" y="194" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#047857">NH₃ (N đủ 8e, dư 1 cặp riêng)</text>
-        </g>
-      ) : (
-        <g>
-          {/* Ngoặc vuông [ NH4 ]+ */}
-          <path d="M 68 24 L 54 24 L 54 176 L 68 176" fill="none" stroke="#1B263B" strokeWidth="2.8" />
-          <path d="M 380 24 L 394 24 L 394 176 L 380 176" fill="none" stroke="#1B263B" strokeWidth="2.8" />
-          <text x="403" y="42" fontSize="22" fontWeight="900" fill="#E84A27">+</text>
-
-          {/* Vòng N giao nhau với vòng H cho–nhận */}
-          <circle cx="176" cy="102" r="56" fill="#D1FAE5" fillOpacity="0.45" stroke="#059669" strokeWidth="2.2" />
-          <circle cx="294" cy="102" r="46" fill="#FEF3C7" fillOpacity="0.48" stroke="#D97706" strokeWidth="2.2" />
-
-          {/* Vùng giao nhau chứa cả 2 chấm cam của N + mũi tên N -> H */}
-          <ellipse cx="242" cy="102" rx="16" ry="26" fill="#FFEDD5" stroke="#E84A27" strokeWidth="1.6" strokeDasharray="3 2" />
-          <circle cx="242" cy="92" r="5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.2" />
-          <circle cx="242" cy="112" r="5" fill="#E84A27" stroke="#FFFFFF" strokeWidth="1.2" />
-          <line x1="196" y1="102" x2="286" y2="102" stroke="#E84A27" strokeWidth="2.5" markerEnd="url(#lewis-dat-arr)" />
-
-          {/* 3 LK đơn bình thường */}
-          <line x1="176" y1="102" x2="176" y2="48" stroke="#1B263B" strokeWidth="2.4" />
-          <line x1="176" y1="102" x2="112" y2="102" stroke="#1B263B" strokeWidth="2.4" />
-          <line x1="176" y1="102" x2="176" y2="156" stroke="#1B263B" strokeWidth="2.4" />
-
-          <circle cx="176" cy="102" r="18" fill="#047857" />
-          <text x="176" y="107" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">N</text>
-          {[
-            [176, 42],
-            [104, 102],
-            [176, 162],
-          ].map(([cx, cy], i) => (
-            <g key={i}>
-              <circle cx={cx} cy={cy} r="13" fill="#F1F5F9" stroke="#475569" strokeWidth="1.6" />
-              <text x={cx} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="900" fill="#1B263B">H</text>
-            </g>
-          ))}
-          <circle cx="308" cy="102" r="15" fill="#D97706" />
-          <text x="308" y="107" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFFFFF">H</text>
-
-          <rect x="218" y="14" width="144" height="22" rx="8" fill="#ECFDF5" stroke="#10B981" strokeWidth="1.2" />
-          <text x="290" y="29" textAnchor="middle" fontSize="11" fontWeight="800" fill="#047857">
-            N vẫn đủ 8e · H⁺: 0e → 2e
-          </text>
-          <text x="224" y="195" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#1B263B">
-            [NH₄]⁺: 3 liên kết CHT thường + 1 liên kết cho–nhận (N → H)
-          </text>
-        </g>
-      )}
-    </svg>
+    <div className="bg-white rounded-xl border border-slate-200 p-2">
+      <HinhChoNhanSvg isAfter={isAfter} testId="lewis-mech-dative-svg" />
+    </div>
   );
 }
 
