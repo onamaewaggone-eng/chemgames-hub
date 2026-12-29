@@ -1,9 +1,13 @@
 import { DATA_BALANCE_GRADE_8 } from './balancingData';
+import { DATA_DRILL_GRADE_8_NEW } from './grade8DrillExtra';
 
 // ==================== MODULE 3: DATA_GRADE_8 (KHTN 8 KNTT) ====================
 const RAW_DATA_GRADE_8 = [
   // Balance (6 PT — Chương II: Acid – Base – pH – Oxide – Muối)
   ...DATA_BALANCE_GRADE_8,
+
+  // 140 câu trắc nghiệm KHTN 8 mới (Bài 1 – Bài 12)
+  ...DATA_DRILL_GRADE_8_NEW,
 
   // Drill (6 câu KHTN 8: Độ tan S, Thang pH đất & Phân bón hóa học)
   {
