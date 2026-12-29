@@ -38,6 +38,21 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
+function shuffleBySeed(arr = [], seedStr = '') {
+  const out = [...arr];
+  let hash = 2166136261;
+  for (let i = 0; i < seedStr.length; i += 1) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function shuffleIndices(n) {
   const arr = Array.from({ length: n }, (_, i) => i);
   for (let i = arr.length - 1; i > 0; i -= 1) {
@@ -971,6 +986,13 @@ export default function LabGame({
   const hasUniformContrastBackdrop = Boolean(
     lab?.tubes?.some((t) => t.visual?.darkBackdrop),
   );
+  const isGrade789Lab = Boolean(lab && [7, 8, 9].includes(Number(lab.grade)));
+  const displayedReagents = lab
+    ? (isGrade789Lab ? shuffleBySeed(lab.reagents || [], `${lab.id}_r`) : (lab.reagents || []))
+    : [];
+  const displayedPhenomPool = lab
+    ? (isGrade789Lab ? shuffleBySeed(lab.phenomPool || [], `${lab.id}_p`) : (lab.phenomPool || []))
+    : [];
 
   return (
     <div className="space-y-4">
@@ -1201,7 +1223,7 @@ export default function LabGame({
                     Bước 1: Chọn thuốc thử tối ưu
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {lab.reagents.map((r) => (
+                    {displayedReagents.map((r) => (
                       <button
                         key={r}
                         type="button"
@@ -1455,7 +1477,7 @@ export default function LabGame({
                                 role="radiogroup"
                                 aria-label={`Chọn hiện tượng cho ${t.substance}`}
                               >
-                                {lab.phenomPool.map((ph, phIdx) => {
+                                {displayedPhenomPool.map((ph, phIdx) => {
                                   const isPicked = chosen === ph;
                                   const isRightPicked = reacted && isPicked && ph === t.correctPhenom;
                                   const isWrongPicked = reacted && isPicked && ph !== t.correctPhenom;

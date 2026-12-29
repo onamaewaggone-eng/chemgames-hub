@@ -1190,7 +1190,7 @@ function NomenclatureGameInner({
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleCheck(); }}
-                placeholder="Nhập tên IUPAC hoặc tên thường (ví dụ: iron(III) oxide, o-xylene, cis-but-2-ene)..."
+                placeholder="Nhập tên hóa học bằng tiếng Anh..."
                 className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#C93C1B] outline-none font-bold text-[#1B263B]"
               />
             )}
@@ -1210,9 +1210,11 @@ function NomenclatureGameInner({
                 Đáp án &amp; Đánh số
               </Button>
               )}
+              {(res || showSol) && (
               <Button variant="secondary" size="md" onClick={() => speakEnglish(q.answer)} leftIcon={<Volume2 className="w-4 h-4" />} title="Nghe phát âm tiếng Anh">
                 Đọc tên
               </Button>
+              )}
               <Button
                 variant={res ? 'primary' : 'secondary'}
                 size="md"

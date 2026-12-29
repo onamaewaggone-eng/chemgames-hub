@@ -187,7 +187,7 @@ export default function ReactionChainGame({
     <div className="space-y-4" data-testid="reaction-chain-game">
       <GameHUD
         label={`Lớp 9 • Chuỗi chuyển hóa (#${safeIdx + 1} / ${pool.length})`}
-        title={chain.title}
+        title={completed ? chain.title : `Chuỗi #${safeIdx + 1} / ${pool.length}`}
         subtitle={`Mức ${mode === 'easy' ? 'Dễ (hiện điều kiện)' : 'Khó (ẩn điều kiện)'}`}
         timer={timer}
         score={0}
@@ -220,12 +220,16 @@ export default function ReactionChainGame({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={chain}
+        studentAnswered={completed}
+        hideTitleUntilAnswered
       />
 
       <Card padding="md" className="space-y-4 pb-6">
         <div className="space-y-1">
           <h3 className="chem-question-text text-[#1B263B]" data-testid="chain-title">
-            Hoàn thành chuỗi chuyển hóa: {chain.title}
+            {completed
+              ? `Hoàn thành chuỗi chuyển hóa: ${chain.title}`
+              : `Hoàn thành chuỗi chuyển hóa #${safeIdx + 1}`}
           </h3>
           <p className="text-[14px] text-[#475569]">
             Chất đầu tiên đã cho sẵn. Kéo hoặc chọn thẻ ở khay rồi bấm vào ô trống theo đúng thứ tự mũi tên.
@@ -347,11 +351,11 @@ export default function ReactionChainGame({
           })}
         </div>
 
-        {/* Khay thẻ chất (dính ở cuối trên 390px, không che ô vì có khoảng cách bên trên) */}
+        {/* Khay thẻ chất: luôn nằm gọn trong luồng trang để không đè lên thanh nút Kiểm tra trên 390px */}
         {!completed && (
           <div
             data-testid="chain-tray"
-            className="sticky bottom-2 z-20 sm:static rounded-2xl border-2 border-slate-300 bg-white/95 backdrop-blur-xs p-3 shadow-md sm:shadow-none space-y-2"
+            className="rounded-2xl border-2 border-slate-300 bg-white p-3 space-y-2"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] font-bold text-[#475569]">

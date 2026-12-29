@@ -329,6 +329,8 @@ export default function ReactCheckGame({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={current}
+        studentAnswered={submitted}
+        hideTitleUntilAnswered
       />
 
       <Card padding="md" className="space-y-4">

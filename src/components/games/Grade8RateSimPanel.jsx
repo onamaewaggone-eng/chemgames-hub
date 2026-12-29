@@ -422,7 +422,7 @@ export default function Grade8RateSimPanel({
               {[
                 { id: 'A', label: 'Cốc A' },
                 { id: 'B', label: 'Cốc B' },
-                { id: 'equal', label: 'Bằng nhau (247,9 mL)' },
+                { id: 'equal', label: 'Bằng nhau' },
               ].map((o) => (
                 <button
                   key={o.id}
@@ -469,27 +469,31 @@ export default function Grade8RateSimPanel({
               aria-label="Đồ thị thể tích khí theo thời gian của Cốc A và Cốc B"
               data-testid="g8-rate-graph"
             >
-              {/* Đường tiệm cận 247,9 mL */}
-              <line
-                x1={graphPaths.padL}
-                y1={graphPaths.y247}
-                x2={graphPaths.W - graphPaths.padR}
-                y2={graphPaths.y247}
-                stroke="#047857"
-                strokeWidth="1.5"
-                strokeDasharray="5 4"
-              />
-              <text
-                x={graphPaths.W - graphPaths.padR - 2}
-                y={graphPaths.y247 - 5}
-                textAnchor="end"
-                fill="#047857"
-                fontSize="11.5"
-                fontWeight="700"
-                fontFamily="Inter, sans-serif"
-              >
-                247,9 mL (tối đa)
-              </text>
+              {/* Đường tiệm cận 247,9 mL chỉ hiện sau khi bắt đầu chạy hoặc kiểm tra dự đoán */}
+              {(simTime > 0 || predChecked) && (
+                <>
+                  <line
+                    x1={graphPaths.padL}
+                    y1={graphPaths.y247}
+                    x2={graphPaths.W - graphPaths.padR}
+                    y2={graphPaths.y247}
+                    stroke="#047857"
+                    strokeWidth="1.5"
+                    strokeDasharray="5 4"
+                  />
+                  <text
+                    x={graphPaths.W - graphPaths.padR - 2}
+                    y={graphPaths.y247 - 5}
+                    textAnchor="end"
+                    fill="#047857"
+                    fontSize="11.5"
+                    fontWeight="700"
+                    fontFamily="Inter, sans-serif"
+                  >
+                    247,9 mL (tối đa)
+                  </text>
+                </>
+              )}
 
               {/* Trục tọa độ */}
               <line
@@ -620,7 +624,7 @@ export default function Grade8RateSimPanel({
           </Button>
         </div>
 
-        {expType === 'h2o2' && (
+        {expType === 'h2o2' && (simTime > 0 || predChecked) && (
           <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 text-[14px] text-[#1B263B]">
             <ChemText text="Phương trình: 2H₂O₂ → 2H₂O + O₂↑ (xúc tác MnO₂). Chất xúc tác làm tăng tốc độ phản ứng nhưng KHÔNG bị tiêu hao sau phản ứng (khối lượng MnO₂ trước và sau đều là 1,0 g)." />
           </div>

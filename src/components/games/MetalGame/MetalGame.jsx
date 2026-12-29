@@ -322,6 +322,8 @@ export default function MetalGame({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={item}
+        studentAnswered={showExplanation}
+        hideTitleUntilAnswered={[7, 8, 9].includes(Number(item?.grade))}
       />
 
       <QuickCustomQuestionBar
@@ -479,7 +481,9 @@ export default function MetalGame({
         )}
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          {!isStudentView && <div className="text-[13px] font-semibold text-[#475569]"><ChemText text={item.title} /></div>}
+          {!isStudentView && (![7, 8, 9].includes(Number(item?.grade)) || showExplanation) && (
+            <div className="text-[13px] font-semibold text-[#475569]"><ChemText text={item.title} /></div>
+          )}
           <h3 className="chem-question-text"><ChemText text={item.question} /></h3>
           {item.mode === 'chain' && item.chainDisplay && (
             <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-[#1B263B]">

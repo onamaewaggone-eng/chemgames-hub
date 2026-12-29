@@ -1335,7 +1335,7 @@ export default function BalanceGame({
                               </span>
                             )}
                           </div>
-                          {!eq.isRedox && (
+                          {!eq.isRedox && Number(eq.grade) >= 10 && (
                             <Chip tone="neutral" data-testid="balance-nonredox-badge">
                               Không có sự thay đổi số oxi hóa → Cân bằng trực tiếp
                             </Chip>

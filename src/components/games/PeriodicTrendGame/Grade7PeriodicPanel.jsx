@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Check, ArrowRight, RotateCcw } from '../../Icons';
+import { Check, ArrowRight, RotateCcw, Lightbulb } from '../../Icons';
 import { GameHUD, TeacherPanel } from '../../SharedUI';
 import {
   GRADE7_FIRST_20,
@@ -8,7 +8,7 @@ import {
 import { playSound, useGameTimer } from '../../../utils/helpers';
 import { useIsStudentView } from '../../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
-import { Button, Card, Tabs, FeedbackBanner } from '../../shared/UiKit';
+import { Button, Card, Tabs, FeedbackBanner, HintBox } from '../../shared/UiKit';
 
 const PERIODS = [1, 2, 3, 4];
 const GROUPS_A = ['IA', 'IIA', 'IIIA', 'IVA', 'VA', 'VIA', 'VIIA', 'VIIIA'];
@@ -45,6 +45,7 @@ export default function Grade7PeriodicPanel({
 
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const timer = useGameTimer(240);
 
   const pool = useMemo(() => {
@@ -71,6 +72,7 @@ export default function Grade7PeriodicPanel({
     setPickedKind(null);
     setSubmitted(false);
     setIsCorrect(false);
+    setShowHint(false);
   };
 
   const jump = (nextIdx) => {
@@ -148,6 +150,8 @@ export default function Grade7PeriodicPanel({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={current}
+        studentAnswered={submitted}
+        hideTitleUntilAnswered
       />
 
       <Card padding="md" className="space-y-4">
@@ -155,13 +159,13 @@ export default function Grade7PeriodicPanel({
           <>
             <div className="space-y-1">
               <h3 className="chem-question-text text-[#1B263B]" data-testid="g7-pt-prompt">
-                Nguyên tố <span className="text-[#1D4ED8] font-extrabold">{el.name} ({el.symbol})</span> có số hiệu nguyên tử Z = {el.z} (vỏ electron: {el.shells.join(', ')}). Hãy chọn đúng chu kì và nhóm A:
+                Nguyên tố <span className="text-[#1D4ED8] font-extrabold">{el.name} ({el.symbol})</span> có số hiệu nguyên tử Z = {el.z}. Hãy chọn đúng chu kì và nhóm A:
               </h3>
             </div>
 
             <div className="space-y-3">
               <div>
-                <div className="text-[14px] font-bold text-[#475569] mb-1.5">Chọn chu kì (số lớp electron):</div>
+                <div className="text-[14px] font-bold text-[#475569] mb-1.5">Chọn chu kì:</div>
                 <div className="grid grid-cols-4 gap-2">
                   {PERIODS.map((p) => {
                     const active = pickedPeriod === p;
@@ -293,9 +297,11 @@ export default function Grade7PeriodicPanel({
                 <h3 className="chem-question-text text-[#1B263B]" data-testid="g7-pt-prompt">
                   Nguyên tố <span className="text-[#1D4ED8] font-extrabold">{el.name} ({el.symbol})</span> thuộc loại nào?
                 </h3>
-                <p className="text-[14px] text-[#475569]">
-                  Chu kì {el.period}, nhóm {el.group}.
-                </p>
+                {submitted && (
+                  <p className="text-[14px] text-[#475569]">
+                    Chu kì {el.period}, nhóm {el.group}.
+                  </p>
+                )}
               </div>
             </div>
 
@@ -350,6 +356,20 @@ export default function Grade7PeriodicPanel({
               Làm lại
             </Button>
           )}
+          {(current.taskType === 'find_pos' || current.taskType === 'classify') && !submitted && (
+            <Button
+              variant="amber"
+              size="md"
+              data-testid="g7-pt-hint-btn"
+              onClick={() => {
+                setShowHint((h) => !h);
+                playSound('click', soundEnabled);
+              }}
+              leftIcon={<Lightbulb className="w-4 h-4" />}
+            >
+              {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+            </Button>
+          )}
           <Button
             variant={submitted ? 'primary' : 'secondary'}
             size="md"
@@ -361,6 +381,14 @@ export default function Grade7PeriodicPanel({
             Câu tiếp
           </Button>
         </StudentStickyActionBar>
+
+        {showHint && !submitted && (
+          <HintBox title="Gợi ý" testId="g7-pt-hint-box">
+            {current.taskType === 'find_pos'
+              ? `Vỏ electron của ${el.symbol} là (${el.shells.join(', ')}). Số thứ tự chu kì bằng số lớp electron; số thứ tự nhóm A bằng số electron lớp ngoài cùng (trừ He ở nhóm VIIIA).`
+              : `${el.name} (${el.symbol}) nằm ở chu kì ${el.period}, nhóm ${el.group} trong bảng tuần hoàn.`}
+          </HintBox>
+        )}
 
         {submitted && (
           <FeedbackBanner

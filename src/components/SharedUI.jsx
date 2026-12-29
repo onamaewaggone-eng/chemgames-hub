@@ -50,6 +50,7 @@ export function SearchableQuestionSelect({
   currentIndex = 0,
   onSelectIndex,
   getLabel,
+  closedLabel = null,
   placeholder = 'Tìm nhanh theo số, công thức (VD: CH3CHO, Fe3O4, CN-)...',
   className = '',
 }) {
@@ -99,7 +100,9 @@ export function SearchableQuestionSelect({
         onClick={() => setOpen((v) => !v)}
         className="w-full min-w-0 max-w-full overflow-hidden bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
-        <span className="block flex-1 truncate min-w-0">{currentEntry ? currentEntry.title : 'Chọn câu hỏi...'}</span>
+        <span className="block flex-1 truncate min-w-0">
+          {closedLabel || (currentEntry ? currentEntry.title : 'Chọn câu hỏi...')}
+        </span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -414,6 +417,7 @@ export function TeacherPanel({
   hide3D = false,
   hideStepPresentation = false,
   studentAnswered = false,
+  hideTitleUntilAnswered = false,
 }) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
@@ -717,6 +721,11 @@ export function TeacherPanel({
                 items={items}
                 currentIndex={currentIndex}
                 onSelectIndex={onSelectIndex}
+                closedLabel={
+                  hideTitleUntilAnswered && !studentAnswered
+                    ? `#${currentIndex + 1} · ${currentItem?.topic || currentItem?.topicName || 'Câu hỏi'}`
+                    : null
+                }
                 className="flex-1 min-w-0 max-w-[300px]"
               />
             </div>

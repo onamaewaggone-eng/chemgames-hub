@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ArrowRight, Check, RotateCcw, Plus, Minus } from '../Icons';
+import { ArrowRight, Check, RotateCcw, Plus, Minus, Lightbulb } from '../Icons';
 import { GameHUD, TeacherPanel } from '../SharedUI';
 import ChemText from '../shared/ChemText';
 import {
@@ -12,7 +12,7 @@ import {
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
-import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
+import { Button, Card, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
 
 const LEVEL_TABS = [
   { id: 'all', label: 'Tất cả (31)' },
@@ -253,6 +253,7 @@ export default function ValenceGame({
   // Chế độ Tìm hóa trị
   const [pickedVal, setPickedVal] = useState(null);
   const [findSubmitted, setFindSubmitted] = useState(false);
+  const [showFindHint, setShowFindHint] = useState(false);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(240);
 
@@ -278,6 +279,7 @@ export default function ValenceGame({
     setFeedback(null);
     setPickedVal(null);
     setFindSubmitted(false);
+    setShowFindHint(false);
   };
 
   const jump = (nextIdx) => {
@@ -335,14 +337,14 @@ export default function ValenceGame({
       ? 'Mức Dễ'
       : currentItem.level === 'medium'
         ? 'Mức Vừa'
-        : 'Mức Khó (có ngoặc)';
+        : 'Mức Khó';
 
   return (
     <div className="space-y-4" data-testid="valence-game">
       <GameHUD
         label={`Bài 7. Hóa trị và công thức hóa học • ${levelBadge}`}
         title={`Hợp chất #${safeIdx + 1} / ${pool.length}`}
-        subtitle="Quy tắc hóa trị: a × x = b × y"
+        subtitle="Bài 7. Hóa trị và công thức hóa học"
         timer={timer}
         score={0}
         streak={globalStreak}
@@ -395,6 +397,8 @@ export default function ValenceGame({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={currentItem}
+        studentAnswered={Boolean(feedback?.ok) || findSubmitted}
+        hideTitleUntilAnswered
       />
 
       {mode === 'build' ? (
@@ -638,9 +642,6 @@ export default function ValenceGame({
               </span>{' '}
               là bao nhiêu?
             </h3>
-            <p className="text-[14px] text-[#475569]">
-              Áp dụng quy tắc hóa trị: a × x = b × y.
-            </p>
           </div>
 
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
@@ -676,15 +677,26 @@ export default function ValenceGame({
 
           <StudentStickyActionBar isStudentView={isStudentView && !findSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
             {!findSubmitted ? (
-              <Button
-                variant="primary"
-                size="md"
-                data-testid="valence-find-check"
-                onClick={handleCheckFind}
-                leftIcon={<Check className="w-4 h-4" />}
-              >
-                Kiểm tra
-              </Button>
+              <>
+                <Button
+                  variant="primary"
+                  size="md"
+                  data-testid="valence-find-check"
+                  onClick={handleCheckFind}
+                  leftIcon={<Check className="w-4 h-4" />}
+                >
+                  Kiểm tra
+                </Button>
+                <Button
+                  variant="amber"
+                  size="md"
+                  data-testid="valence-find-hint-btn"
+                  onClick={() => { setShowFindHint((h) => !h); playSound('click', soundEnabled); }}
+                  leftIcon={<Lightbulb className="w-4 h-4" />}
+                >
+                  {showFindHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+                </Button>
+              </>
             ) : (
               <Button
                 variant="primary"
@@ -698,6 +710,12 @@ export default function ValenceGame({
               </Button>
             )}
           </StudentStickyActionBar>
+
+          {showFindHint && !findSubmitted && (
+            <HintBox title="Gợi ý" testId="valence-find-hint-box">
+              Áp dụng quy tắc hóa trị: tích của chỉ số và hóa trị của nguyên tố này bằng tích của chỉ số và hóa trị của nguyên tố (nhóm nguyên tử) kia (a × x = b × y).
+            </HintBox>
+          )}
 
           {findSubmitted && (
             <FeedbackBanner

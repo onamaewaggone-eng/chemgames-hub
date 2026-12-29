@@ -163,6 +163,22 @@ export function detectMoleMisconception(item, userVal, targetExpected = item?.an
 }
 
 /**
+ * Lọc bớt phần lộ đáp án trong tiêu đề bước (vd: ", M là Mg" hay "= 0,05 ... O₂ hết") trước khi bước đó được giải đúng.
+ */
+function formatStepLabelForDisplay(label, isSolved) {
+  const raw = String(label || '');
+  if (isSolved) return raw;
+  // Loại bỏ mệnh đề lộ kết luận sau dấu phẩy (vd: "Khối lượng mol, M là Mg" -> "Khối lượng mol")
+  let clean = raw.replace(/,\s*M\s+là\s+[^,;.]+$/i, '');
+  // Nếu tiêu đề bước có sẵn phép tính dấu "=" và kết luận "hết" (vd: "So sánh 0,2 : 4 = 0,05 với 0,2 : 5, O₂ hết")
+  if (/=/.test(clean) && /hết/i.test(clean)) {
+    const prefix = clean.match(/^Bước\s*\d+\s*:\s*/i)?.[0] || '';
+    clean = `${prefix}So sánh tỉ lệ số mol để tìm chất hết`;
+  }
+  return clean.trim();
+}
+
+/**
  * Xáo trộn xác định 4 đáp án dựa trên id câu hỏi để đáp án đúng phân bố đều A/B/C/D.
  */
 function getShuffledOptions(item) {
@@ -436,7 +452,15 @@ export default function MoleGame({
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
   if (!item) {
-    return (
+    const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+  const isItemAnswered = Boolean(
+    showSolutionBox ||
+    (effectiveMode === 'choice' && choiceSubmitted) ||
+    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+  );
+
+  return (
       <EmptyFilterState
         onReset={() => {
           setTopicFilter('all');
@@ -653,6 +677,14 @@ export default function MoleGame({
     setStepInputs((prev) => ({ ...prev, [sIdx]: formatNumberVN(step.expected) }));
     playSound('snap', soundEnabled);
   };
+
+  const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+  const isItemAnswered = Boolean(
+    showSolutionBox ||
+    (effectiveMode === 'choice' && choiceSubmitted) ||
+    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+  );
 
   return (
     <div className="space-y-4">
@@ -907,6 +939,8 @@ export default function MoleGame({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={item}
+        studentAnswered={isItemAnswered}
+        hideTitleUntilAnswered={isGrade789Item}
       />
 
       {/* Bộ lọc Chủ đề (topicId) — ẩn hoàn toàn ở màn hình học sinh tối giản */}
@@ -995,7 +1029,7 @@ export default function MoleGame({
         )}
 
         <div className={`bg-[#F4F6F9] border border-slate-200 rounded-2xl ${isStudentView ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'}`}>
-          {!isStudentView && (
+          {(!isStudentView && (!isGrade789Item || isItemAnswered)) && (
           <div className="text-[13px] font-bold uppercase tracking-wider text-[#475569] mb-1.5">
             <ChemText text={item.title} />
           </div>
@@ -1020,7 +1054,15 @@ export default function MoleGame({
                     ? 'wrong'
                     : 'muted'
                   : 'default';
-                return (
+                const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+  const isItemAnswered = Boolean(
+    showSolutionBox ||
+    (effectiveMode === 'choice' && choiceSubmitted) ||
+    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+  );
+
+  return (
                   <OptionButton
                     key={i}
                     testId={`mole-choice-${i}`}
@@ -1126,7 +1168,15 @@ export default function MoleGame({
               const st = stepStates[sIdx];
               const isHintOpen = Boolean(revealedHints[sIdx]);
               const isValRevealed = Boolean(revealedValues[sIdx]);
-              return (
+              const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+  const isItemAnswered = Boolean(
+    showSolutionBox ||
+    (effectiveMode === 'choice' && choiceSubmitted) ||
+    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+  );
+
+  return (
                 <div
                   key={sIdx}
                   className={`rounded-2xl border-2 p-4 space-y-2.5 transition ${
@@ -1140,7 +1190,7 @@ export default function MoleGame({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-extrabold text-[#1B263B] flex items-center gap-2">
                       {st?.ok && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
-                      <span>{step.label}</span>
+                      <span><ChemText text={formatStepLabelForDisplay(step.label, Boolean(st?.ok))} /></span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button

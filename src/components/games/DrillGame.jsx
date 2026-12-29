@@ -117,6 +117,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
   const isTrueFalse = item?.mode === 'true_false';
   const shuffledOptions = useMemo(
     () => (item && !isTrueFalse ? getShuffledOptionsBySeed(item.options, item.id, item.ans ?? 0) : []),
@@ -233,6 +234,11 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         label={item ? `Lớp ${item.grade} • ${item.topic}` : 'Luyện nhanh trọng tâm'}
         title={filteredItems.length ? `Câu #${safeIdx + 1} / ${filteredItems.length}` : '0 câu'}
         subtitle={item ? getChapterLabel(item.grade, item.chapterId) : 'Chọn bài học'}
+        studentLine={
+          item && isGrade789Item
+            ? `Câu ${safeIdx + 1}/${filteredItems.length} · ${item.topic}`
+            : null
+        }
         timer={timer} score={localScore} streak={globalStreak}
       />
 
@@ -288,13 +294,36 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             <EmptyFilterState onReset={resetCurriculumFilter} />
           ) : (
             <>
-              <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={item} />
+              <TeacherPanel
+                enabled={teacherMode}
+                items={filteredItems}
+                currentIndex={safeIdx}
+                onSelectIndex={jump}
+                currentItem={item}
+                studentAnswered={submitted}
+                hideTitleUntilAnswered={isGrade789Item}
+              />
 
               <div className={`bg-white rounded-2xl ${isStudentView ? 'p-4 sm:p-5 space-y-4' : 'p-5 sm:p-6 space-y-5'} border border-slate-200 shadow-xs`}>
-        {!isStudentView && (
-        <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Lớp {item.grade}</span>
-          <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">{item.topic}</span>
+        {(!isStudentView || isGrade789Item) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {!isStudentView && (
+            <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Lớp {item.grade}</span>
+          )}
+          <span
+            data-testid="drill-lesson-label"
+            className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold"
+          >
+            {item.topic}
+          </span>
+          {isGrade789Item && submitted && item.title && (
+            <span
+              data-testid="drill-revealed-title"
+              className="px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-blue-200 text-[#1D4ED8] text-xs font-bold"
+            >
+              <ChemText text={item.title} />
+            </span>
+          )}
         </div>
         )}
 
@@ -306,6 +335,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
               p={item.visual.p}
               n={item.visual.n}
               shells={item.visual.s}
+              hideCountsInAria={!submitted}
               size={200}
               testId="drill-atom-model"
             />

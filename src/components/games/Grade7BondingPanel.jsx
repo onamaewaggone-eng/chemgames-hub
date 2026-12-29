@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useContext } from 'react';
-import { ArrowRight, Check, Box, RotateCcw } from '../Icons';
+import { ArrowRight, Check, Box, RotateCcw, Lightbulb } from '../Icons';
 import { GameHUD, TeacherPanel } from '../SharedUI';
 import AtomModel from '../shared/AtomModel';
 import ChemText from '../shared/ChemText';
@@ -8,7 +8,7 @@ import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
-import { Button, Card, FeedbackBanner, OptionButton } from '../shared/UiKit';
+import { Button, Card, FeedbackBanner, OptionButton, HintBox } from '../shared/UiKit';
 
 export default function Grade7BondingPanel({
   items,
@@ -29,12 +29,15 @@ export default function Grade7BondingPanel({
   const [pickedKind, setPickedKind] = useState(null); // 'ionic' | 'covalent'
   const [pickedDetail, setPickedDetail] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const timer = useGameTimer(240);
 
   const safeIdx = Math.min(idx, Math.max(0, pool.length - 1));
   const current = pool[safeIdx] || DATA_LEWIS_GRADE_7[0];
-  const step = current.steps[stepIdx] || current.steps[0];
-  const isLastStep = stepIdx === current.steps.length - 1;
+  const hideStepSpoilers = isStudentView && !submitted;
+  const visibleStepIdx = hideStepSpoilers ? 0 : stepIdx;
+  const step = current.steps[visibleStepIdx] || current.steps[0];
+  const isLastStep = !hideStepSpoilers && visibleStepIdx === current.steps.length - 1;
   const model3d = useMemo(
     () => (current.model3dId ? getChem3DModelById(current.model3dId) : null),
     [current.model3dId],
@@ -45,6 +48,7 @@ export default function Grade7BondingPanel({
     setPickedKind(null);
     setPickedDetail(null);
     setSubmitted(false);
+    setShowHint(false);
   };
 
   const jump = (nextIdx) => {
@@ -111,6 +115,8 @@ export default function Grade7BondingPanel({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={current}
+        studentAnswered={submitted}
+        hideTitleUntilAnswered
       />
 
       {/* Khung mô phỏng lớp vỏ nguyên tử chạy từng bước Trước / Sau */}
@@ -118,37 +124,47 @@ export default function Grade7BondingPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="chem-question-text text-[#1B263B]" data-testid="g7-bond-title">
-              <ChemText text={`${current.title} (${current.name})`} />
+              <ChemText
+                text={
+                  submitted
+                    ? `${current.title} (${current.name})`
+                    : `Liên kết hóa học trong ${current.formula} (${current.name})`
+                }
+              />
             </h3>
-            <p className="text-[14px] font-semibold text-[#1D4ED8]" data-testid="g7-bond-step-title">
-              {step.title} ({stepIdx + 1}/{current.steps.length})
-            </p>
+            {!hideStepSpoilers && (
+              <p className="text-[14px] font-semibold text-[#1D4ED8]" data-testid="g7-bond-step-title">
+                {step.title} ({visibleStepIdx + 1}/{current.steps.length})
+              </p>
+            )}
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              data-testid="g7-bond-prev-step"
-              disabled={stepIdx <= 0}
-              onClick={() => { setStepIdx((s) => Math.max(0, s - 1)); playSound('click', soundEnabled); }}
-            >
-              Trước
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              data-testid="g7-bond-next-step"
-              disabled={isLastStep}
-              onClick={() => { setStepIdx((s) => Math.min(current.steps.length - 1, s + 1)); playSound('click', soundEnabled); }}
-            >
-              Sau
-            </Button>
-          </div>
+          {!hideStepSpoilers && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                data-testid="g7-bond-prev-step"
+                disabled={visibleStepIdx <= 0}
+                onClick={() => { setStepIdx((s) => Math.max(0, s - 1)); playSound('click', soundEnabled); }}
+              >
+                Trước
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                data-testid="g7-bond-next-step"
+                disabled={isLastStep}
+                onClick={() => { setStepIdx((s) => Math.min(current.steps.length - 1, s + 1)); playSound('click', soundEnabled); }}
+              >
+                Sau
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Hình AtomModel các nguyên tử / ion ở bước hiện tại */}
         <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 space-y-3">
-          {step.transferLabel && (
+          {!hideStepSpoilers && step.transferLabel && (
             <div className="text-center">
               <span className="inline-block px-3 py-1 rounded-full bg-[#FFFBEB] border border-amber-300 text-[#92400E] text-[14px] font-extrabold">
                 {step.transferLabel}
@@ -173,14 +189,20 @@ export default function Grade7BondingPanel({
                   )}
                 </div>
                 <div className="text-[14px] font-bold text-[#1B263B] text-center">
-                  <ChemText text={a.label} />
+                  <ChemText text={hideStepSpoilers ? a.symbol : a.label} />
                 </div>
               </div>
             ))}
           </div>
 
           <p className="text-[15px] text-[#1B263B] text-center leading-relaxed" data-testid="g7-bond-step-desc">
-            <ChemText text={step.desc} />
+            <ChemText
+              text={
+                hideStepSpoilers
+                  ? 'Quan sát số electron lớp ngoài cùng của các nguyên tử trước khi tạo liên kết để trả lời hai câu hỏi bên dưới.'
+                  : step.desc
+              }
+            />
           </p>
 
           {isLastStep && (
@@ -282,6 +304,17 @@ export default function Grade7BondingPanel({
               Làm lại
             </Button>
           )}
+          {!submitted && (
+            <Button
+              variant="amber"
+              size="md"
+              data-testid="g7-bond-hint-btn"
+              onClick={() => { setShowHint((h) => !h); playSound('click', soundEnabled); }}
+              leftIcon={<Lightbulb className="w-4 h-4" />}
+            >
+              {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+            </Button>
+          )}
           <Button
             variant={submitted ? 'primary' : 'secondary'}
             size="md"
@@ -293,6 +326,12 @@ export default function Grade7BondingPanel({
             Câu tiếp
           </Button>
         </StudentStickyActionBar>
+
+        {showHint && !submitted && (
+          <HintBox title="Gợi ý" testId="g7-bond-hint-box">
+            <ChemText text={current.steps[0]?.desc || 'Xét xem hai nguyên tố là kim loại – phi kim hay phi kim – phi kim.'} />
+          </HintBox>
+        )}
 
         {submitted && (
           <FeedbackBanner

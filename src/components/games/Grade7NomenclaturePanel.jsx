@@ -201,6 +201,8 @@ export default function Grade7NomenclaturePanel({
         currentIndex={safeIdx}
         onSelectIndex={jump}
         currentItem={current}
+        studentAnswered={submitted}
+        hideTitleUntilAnswered
       />
 
       {mode === 'match' ? (
@@ -315,14 +317,14 @@ export default function Grade7NomenclaturePanel({
                 data-testid="g7-nom-input"
                 placeholder={
                   mode === 'sym_to_name'
-                    ? 'Nhập tên (ví dụ: Sodium, aluminium oxide...)'
-                    : 'Nhập kí hiệu/công thức (ví dụ: Na, Al2O3, Ca(OH)2...)'
+                    ? 'Nhập tên tiếng Anh của nguyên tố hoặc hợp chất...'
+                    : 'Nhập kí hiệu hóa học hoặc công thức...'
                 }
                 className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#1B263B] outline-none text-[16px] font-semibold text-[#1B263B]"
               />
               {mode === 'name_to_sym' && (
                 <div className="text-[13px] text-[#475569]">
-                  Có thể nhập số thường cho chỉ số dưới (ví dụ <span className="font-bold">Al2O3</span> hoặc <span className="font-bold">Ca(OH)2</span>). Chú ý viết đúng chữ hoa, chữ thường của kí hiệu.
+                  Có thể nhập số thường cho chỉ số dưới. Chú ý viết đúng chữ hoa, chữ thường của kí hiệu.
                 </div>
               )}
             </div>
