@@ -8,6 +8,7 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum'
 import { useReportWorksheetItems, useIsStudentView, TeacherSessionContext } from '../../../utils/worksheetContext';
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
+import ChatDuPanel from './ChatDuPanel';
 import ChemText from '../../shared/ChemText';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../../shared/UiKit';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../../config/features';
@@ -380,7 +381,14 @@ export default function MoleGame({
   const isGrade7Only =
     String(gradeFilter) === '7' ||
     (Array.isArray(items) && items.length > 0 && items.every((it) => it.grade === 7));
-  const visiblePlayModes = isGrade7Only ? PLAY_MODES.filter((m) => m.id !== 'step') : PLAY_MODES;
+  const hasGrade8Items =
+    String(gradeFilter) === '8' ||
+    (Array.isArray(items) && items.some((it) => Number(it.grade) === 8));
+  const visiblePlayModes = isGrade7Only
+    ? PLAY_MODES.filter((m) => m.id !== 'step')
+    : hasGrade8Items
+      ? [...PLAY_MODES, { id: 'chat_du', label: 'Chất hết, chất dư' }]
+      : PLAY_MODES;
   const [topicFilter, setTopicFilter] = useState('all');
   const [lessonTopicIds, setLessonTopicIds] = useState(null);
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
@@ -444,7 +452,7 @@ export default function MoleGame({
     }
   }, [availableTopics, topicFilter, lessonTopicIds]);
 
-  // Nếu mở từ Kho kiến thức theo bài học cụ thể, tự chọn các chủ đề thuộc bài đó
+  // Nếu mở từ Kho kiến thức theo bài học cụ thể, tự chọn các chủ đề thuộc bài đó (hoặc chế độ Chất hết, chất dư)
   useEffect(() => {
     const target = teacherSession?.pendingKhoTarget;
     if (!target || !target.ts || target.ts <= appliedKhoTsRef.current) return;
@@ -453,6 +461,11 @@ export default function MoleGame({
     if (target.grade && gradeFilter && gradeFilter !== 'all' && String(gradeFilter) !== String(target.grade)) return;
 
     appliedKhoTsRef.current = target.ts;
+    if (target.mode === 'chat_du' && hasGrade8Items) {
+      setPracticeMode('kntt');
+      setSelectedMode('chat_du');
+      return;
+    }
     const availableSet = new Set(availableTopics.map((t) => t.id));
     let matched = [];
     if (target.lessonId && KHO_LESSON_TO_MOLE_TOPICS[target.lessonId]) {
@@ -476,7 +489,14 @@ export default function MoleGame({
       setTopicFilter('all');
       setLessonTopicIds(null);
     }
-  }, [teacherSession?.pendingKhoTarget, availableTopics, sortedInputItems, gradeFilter]);
+  }, [teacherSession?.pendingKhoTarget, availableTopics, sortedInputItems, gradeFilter, hasGrade8Items]);
+
+  // Nếu đổi sang khối lớp không có lớp 8 mà đang ở chế độ chat_du thì trả về auto
+  useEffect(() => {
+    if (!hasGrade8Items && selectedMode === 'chat_du') {
+      setSelectedMode('auto');
+    }
+  }, [hasGrade8Items, selectedMode]);
 
   const diffCounts = useMemo(() => {
     const base =
@@ -785,9 +805,27 @@ export default function MoleGame({
   return (
     <div className="space-y-4">
       <GameHUD
-        label={practiceMode === 'sandbox' ? 'Bài tập Tự do • Tính Mol, Khối lượng & Nồng độ (đkc 24,79 L/mol)' : `Lớp ${item.grade} • ${item.topicName}`}
-        title={practiceMode === 'sandbox' ? (sbParsed.valid ? `M(${sbParsed.unicode}) = ${formatNumberVN(sbParsed.molarMass)} g/mol` : 'Công thức chưa hợp lệ') : `Bài #${safeIdx + 1} / ${filteredItems.length}`}
-        subtitle={practiceMode === 'sandbox' ? 'Tự động tính phân tử khối cả ngoặc () & tinh thể ngậm nước' : getChapterLabel(item.grade, item.chapterId)}
+        label={
+          practiceMode === 'sandbox'
+            ? 'Bài tập Tự do • Tính Mol, Khối lượng & Nồng độ (đkc 24,79 L/mol)'
+            : selectedMode === 'chat_du'
+              ? 'Lớp 8 • Bài 6: Tính theo phương trình hóa học'
+              : `Lớp ${item.grade} • ${item.topicName}`
+        }
+        title={
+          practiceMode === 'sandbox'
+            ? (sbParsed.valid ? `M(${sbParsed.unicode}) = ${formatNumberVN(sbParsed.molarMass)} g/mol` : 'Công thức chưa hợp lệ')
+            : selectedMode === 'chat_du'
+              ? 'Chất hết, chất dư'
+              : `Bài #${safeIdx + 1} / ${filteredItems.length}`
+        }
+        subtitle={
+          practiceMode === 'sandbox'
+            ? 'Tự động tính phân tử khối cả ngoặc () & tinh thể ngậm nước'
+            : selectedMode === 'chat_du'
+              ? 'Trực quan hóa theo từng lượt phản ứng (0,1 mol/hạt)'
+              : getChapterLabel(item.grade, item.chapterId)
+        }
         timer={timer}
         score={localScore}
         streak={globalStreak}
@@ -798,6 +836,7 @@ export default function MoleGame({
                 <button
                   key={m.id}
                   type="button"
+                  data-testid={`mole-mode-${m.id}`}
                   onClick={() => {
                     setSelectedMode(m.id);
                     resetQuestionState();
@@ -1027,6 +1066,12 @@ export default function MoleGame({
             </div>
           )}
         </div>
+      ) : selectedMode === 'chat_du' && hasGrade8Items ? (
+        <ChatDuPanel
+          soundEnabled={soundEnabled}
+          teacherMode={teacherMode}
+          isStudentView={isStudentView}
+        />
       ) : (
         <>
       <TeacherPanel

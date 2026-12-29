@@ -224,7 +224,7 @@ describe('PHẦN 2: Thứ tự bài học chuẩn SGK KNTT 8–12 (curriculum.js
     expect(g8Nom).toEqual(['g8_acid', 'g8_base', 'g8_oxide', 'g8_salt']);
 
     const moleG8 = MOLE_TOPICS.filter((t) => t.grade === 8).map((t) => t.id);
-    expect(moleG8).toEqual(['g8_convert', 'g8_density', 'g8_solubility', 'g8_conc', 'g8_pha', 'g8_btkl', 'g8_pt']);
+    expect(moleG8).toEqual(['g8_convert', 'g8_density', 'g8_solubility', 'g8_conc', 'g8_pha', 'g8_btkl', 'g8_pt', 'g8_chat_du']);
 
     const moleG11 = MOLE_TOPICS.filter((t) => t.grade === 11).map((t) => t.id);
     expect(moleG11).toEqual(['g11_kc', 'g11_dilute_ph', 'g11_yield']);

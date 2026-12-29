@@ -3,6 +3,7 @@
 // Hằng số Avogadro N_A ≈ 6,022 × 10²³ hạt/mol; Hằng số Faraday F = 96 500 C/mol.
 
 import lop8TinhToan from './lop8/tinhtoan.json';
+import cauChatDu from './kho/cauChatDu.json';
 import lop9TinhToan from './lop9/tinhtoan.json';
 import { convertCompactMoleStepRows } from '../utils/grade789Converters';
 
@@ -15,6 +16,7 @@ export const MOLE_TOPICS = [
   { id: 'g8_pha', grade: 8, label: 'Pha dung dịch' },
   { id: 'g8_btkl', grade: 8, label: 'Bảo toàn khối lượng' },
   { id: 'g8_pt', grade: 8, label: 'Tính theo phương trình hóa học' },
+  { id: 'g8_chat_du', grade: 8, label: 'Chất hết, chất dư' },
   { id: 'g9_stoich', grade: 9, label: 'Tính theo PTHH & Lượng dư – hết' },
   { id: 'g9_yield', grade: 9, label: 'Hiệu suất phản ứng H%' },
   { id: 'g10_atom', grade: 10, label: 'Ch. 1: Hạt cơ bản, Ion & Đồng vị (MS)' },
@@ -43,6 +45,12 @@ export const DATA_MOLE_GRADE_8_EXTRA = convertCompactMoleStepRows(lop8TinhToan, 
   },
 });
 
+export const DATA_MOLE_GRADE_8_CHAT_DU = convertCompactMoleStepRows(cauChatDu, {
+  grade: 8,
+  chapterByLesson: () => 'k8_c1',
+  topicForRow: () => ({ id: 'g8_chat_du', name: 'Chất hết, chất dư' }),
+});
+
 export const DATA_MOLE_GRADE_9_EXTRA = convertCompactMoleStepRows(lop9TinhToan, {
   grade: 9,
   chapterByLesson: (les) => {
@@ -61,8 +69,9 @@ export const DATA_MOLE_GRADE_9_EXTRA = convertCompactMoleStepRows(lop9TinhToan, 
 });
 
 export const DATA_MOLE = [
-  // ======================== KHTN 8 (18 CÂU CŨ + 14 CÂU MỚI) ========================
+  // ======================== KHTN 8 (18 CÂU CŨ + 14 CÂU MỚI + 8 CÂU CHẤT DƯ = 40 CÂU) ========================
   ...DATA_MOLE_GRADE_8_EXTRA,
+  ...DATA_MOLE_GRADE_8_CHAT_DU,
   {
     id: 'mole_8_01',
     gameId: 'mole',
