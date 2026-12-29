@@ -4,7 +4,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DATA_DRILL_GRADE_7 } from '../data/grade7';
 import { ALL_DATA } from '../data';
-import { DRILL_THEORY_BY_GRADE } from '../data/drillTheory789';
+import KHO_DATA from '../data/kho/kho.json';
 import AtomModel from '../components/shared/AtomModel';
 import DrillGame from '../components/games/DrillGame';
 import { TeacherSessionContext } from '../utils/worksheetContext';
@@ -94,9 +94,10 @@ describe('Lớp 7, Phần 2 — 120 câu trắc nghiệm, AtomModel, ô nguyên 
     expect(cell.textContent).toContain('23');
   });
 
-  it('tab lý thuyết lớp 7 có đủ 6 bài (Bài 2 đến Bài 7) với đúng văn bản chuẩn', () => {
-    expect(DRILL_THEORY_BY_GRADE[7]).toHaveLength(6);
-    expect(DRILL_THEORY_BY_GRADE[7].map((c) => c.lesson)).toEqual([
+  it('tab lý thuyết lớp 7 có đủ 6 bài (Bài 2 đến Bài 7) với đúng văn bản chuẩn từ kho.json', () => {
+    const g7 = KHO_DATA.filter((b) => b.lop === 7);
+    expect(g7).toHaveLength(6);
+    expect(g7.map((c) => c.id)).toEqual([
       'k7_b2', 'k7_b3', 'k7_b4', 'k7_b5', 'k7_b6', 'k7_b7',
     ]);
   });

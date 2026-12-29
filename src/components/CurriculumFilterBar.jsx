@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useContext, useRef } from 'react';
 import { Filter, BookOpen, Layers, RotateCcw, ChevronDown } from './Icons';
 import { getLessonMeta, sortItemsByCurriculum } from '../data/curriculum';
 import { filterVisibleItems } from '../data';
-import { useReportWorksheetItems, useIsStudentView } from '../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView, TeacherSessionContext } from '../utils/worksheetContext';
 
 export const DIFFICULTY_BUCKETS = [
   { id: 'all', label: 'Tất cả độ khó', match: () => true },
@@ -100,8 +100,10 @@ export function filterItemsBySelection(items, { selectedLessons = [], diffBucket
  * Hook quản lý lọc bài học chuẩn SGK KNTT 8–12 (multi-select + độ khó) cho mọi trò chơi.
  */
 export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorksheet = true } = {}) {
+  const teacherSession = useContext(TeacherSessionContext);
   const [selectedLessons, setSelectedLessons] = useState([]);
   const [diffBucket, setDiffBucket] = useState('all');
+  const appliedKhoTsRef = useRef(0);
 
   const sortedItems = useMemo(() => sortItemsByCurriculum(filterVisibleItems(items)), [items]);
   const groups = useMemo(() => computeCurriculumGroups(sortedItems), [sortedItems]);
@@ -113,6 +115,55 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
   useEffect(() => {
     setSelectedLessons((prev) => reconcileSelectedLessons(prev, validGroupKeys));
   }, [gradeFilter, validGroupKeys]);
+
+  // Nếu người dùng bấm "Luyện bài này" từ Kho kiến thức, tự động lọc đúng bài hoặc chương tương ứng
+  useEffect(() => {
+    const target = teacherSession?.pendingKhoTarget;
+    if (!target || !target.ts || target.ts <= appliedKhoTsRef.current) return;
+    if (groups.length === 0) return;
+    if (target.grade && gradeFilter !== 'all' && String(gradeFilter) !== String(target.grade)) return;
+
+    // 1. Khớp trực tiếp theo lessonId (k7_b2, k8_b4, k9_b18...)
+    const direct = groups.filter((g) => g.key === target.lessonId);
+    if (direct.length > 0) {
+      appliedKhoTsRef.current = target.ts;
+      setSelectedLessons(direct.map((g) => g.key));
+      setDiffBucket('all');
+      return;
+    }
+
+    // 2. Khớp theo tên bài (ví dụ Lớp 10 Chương 3: Bài 10 -> k10_b8)
+    if (target.bai) {
+      const baiRegex = new RegExp(`(^|\\s|·)${target.bai.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\b|:|\\.)`, 'i');
+      const byBai = groups.filter((g) => Number(g.grade) === Number(target.grade) && baiRegex.test(g.label || ''));
+      if (byBai.length > 0) {
+        appliedKhoTsRef.current = target.ts;
+        setSelectedLessons(byBai.map((g) => g.key));
+        setDiffBucket('all');
+        return;
+      }
+    }
+
+    // 3. Khớp theo chương (ví dụ Lớp 10 Chương 1 -> k10_c1, Mở đầu -> k10_c0)
+    let targetChapterId = null;
+    if (Number(target.grade) === 10 && target.chuong) {
+      if (/mở đầu/i.test(target.chuong)) targetChapterId = 'k10_c0';
+      else {
+        const m = String(target.chuong).match(/(\d+)/);
+        if (m) targetChapterId = `k10_c${m[1]}`;
+      }
+    }
+    if (targetChapterId) {
+      const chGrp = chapterGroups.find((c) => c.chapterId === targetChapterId);
+      if (chGrp && chGrp.lessonKeys.length > 0) {
+        appliedKhoTsRef.current = target.ts;
+        setSelectedLessons(chGrp.lessonKeys);
+        setDiffBucket('all');
+        return;
+      }
+    }
+    appliedKhoTsRef.current = target.ts;
+  }, [teacherSession?.pendingKhoTarget, groups, chapterGroups, gradeFilter]);
 
   // Đếm độ khó trên tập đang lọc bài học để học sinh thấy chính xác số câu từng mức
   const lessonOnlyItems = useMemo(

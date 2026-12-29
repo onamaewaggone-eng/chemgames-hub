@@ -4,7 +4,8 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import AtomModel, { PeriodicCellVisual } from '../shared/AtomModel';
-import { DRILL_THEORY_BY_GRADE } from '../../data/drillTheory789';
+import KhoKienThuc from '../KhoKienThuc';
+import KHO_DATA from '../../data/kho/kho.json';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, renderHintSteps } from '../../utils/helpers';
 import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
@@ -89,16 +90,21 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     return grades.size === 1 ? Array.from(grades)[0] : null;
   }, [gradeFilter, items]);
 
-  const theoryCards = useMemo(
-    () => (activeGradeNum && DRILL_THEORY_BY_GRADE[activeGradeNum] ? DRILL_THEORY_BY_GRADE[activeGradeNum] : []),
-    [activeGradeNum],
+  const isRoomCodeStudent = Boolean(teacherSession?.isRoomCodeStudent);
+  const theoryLessons = useMemo(
+    () => (
+      !isRoomCodeStudent && activeGradeNum && [7, 8, 9, 10].includes(activeGradeNum)
+        ? KHO_DATA.filter((b) => b.lop === activeGradeNum)
+        : []
+    ),
+    [activeGradeNum, isRoomCodeStudent],
   );
 
   useEffect(() => {
-    if (theoryCards.length === 0 && activeTab === 'theory') {
+    if (theoryLessons.length === 0 && activeTab === 'theory') {
       setActiveTab('practice');
     }
-  }, [theoryCards.length, activeTab]);
+  }, [theoryLessons.length, activeTab]);
 
   useEffect(() => {
     onTheoryViewChange?.(!isStudentView && activeTab === 'theory');
@@ -203,7 +209,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     return modelId ? getChem3DModelById(modelId) : null;
   }, [item]);
 
-  const studentTheory = theoryCards.length > 0
+  const studentTheory = !isRoomCodeStudent && theoryLessons.length > 0
     ? renderStudentTheoryDrawer({
         state: studentTheoryState,
         soundEnabled,
@@ -212,15 +218,13 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             id: 'theory',
             label: `Lý thuyết lớp ${activeGradeNum}`,
             render: () => (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid={`drill-theory-grade-${activeGradeNum}`}>
-                {theoryCards.map((card) => (
-                  <div key={card.lesson} className="bg-[#EFF6FF] border border-blue-200 rounded-2xl p-4 space-y-1.5">
-                    <div className="font-bold text-[#1D4ED8] text-[15px]">{card.title}</div>
-                    <p className="text-[15px] text-[#1B263B] leading-relaxed">
-                      <ChemText text={card.text} />
-                    </p>
-                  </div>
-                ))}
+              <div data-testid={`drill-theory-grade-${activeGradeNum}`}>
+                <KhoKienThuc
+                  inline
+                  initialGrade={activeGradeNum}
+                  lockGrade
+                  onPractice={teacherSession?.onNavigateFromKho}
+                />
               </div>
             ),
           },
@@ -242,7 +246,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         timer={timer} score={localScore} streak={globalStreak}
       />
 
-      {!isStudentView && theoryCards.length > 0 && (
+      {!isStudentView && !isRoomCodeStudent && theoryLessons.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-2 border border-slate-200 shadow-xs">
           <Tabs
             value={activeTab}
@@ -252,7 +256,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             }}
             items={[
               { id: 'practice', label: `Luyện tập (${filteredItems.length})`, testId: 'drill-tab-practice' },
-              { id: 'theory', label: `Lý thuyết lớp ${activeGradeNum} (${theoryCards.length} bài)`, testId: 'drill-tab-theory' },
+              { id: 'theory', label: `Lý thuyết lớp ${activeGradeNum} (${theoryLessons.length} bài)`, testId: 'drill-tab-theory' },
             ]}
           />
         </div>
@@ -263,19 +267,14 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
       )}
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && activeTab === 'theory' && theoryCards.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5" data-testid={`drill-theory-grade-${activeGradeNum}`}>
-          {theoryCards.map((card) => (
-            <div key={card.lesson} data-testid={`drill-theory-card-${card.lesson}`} className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
-              <div className="flex items-center gap-2 text-[#1D4ED8] font-bold text-[15px] sm:text-base">
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>{card.title}</span>
-              </div>
-              <p className="chem-explain-text text-[#1B263B]">
-                <ChemText text={card.text} />
-              </p>
-            </div>
-          ))}
+      {!isStudentView && !isRoomCodeStudent && activeTab === 'theory' && theoryLessons.length > 0 ? (
+        <div data-testid={`drill-theory-grade-${activeGradeNum}`}>
+          <KhoKienThuc
+            inline
+            initialGrade={activeGradeNum}
+            lockGrade
+            onPractice={teacherSession?.onNavigateFromKho}
+          />
         </div>
       ) : (
         <>

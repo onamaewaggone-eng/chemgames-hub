@@ -79,6 +79,7 @@ const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'))
 const ChemToolkitModal = lazy(() => import('./components/ChemToolkitModal'));
 const Chem3DViewerModal = lazy(() => import('./components/Chem3DViewerModal'));
 const ChemAnnotateOverlay = lazy(() => import('./components/ChemAnnotateOverlay'));
+const KhoKienThuc = lazy(() => import('./components/KhoKienThuc'));
 
 // Lazy load 16 trò chơi để giảm kích thước bundle khởi đầu
 const LewisGame = lazy(() => import('./components/games/LewisGame'));
@@ -311,6 +312,8 @@ function AppShell({
   const [recapOpen, setRecapOpen] = useState(false);
   const [worksheetOpen, setWorksheetOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [khoOpen, setKhoOpen] = useState(false);
+  const [pendingKhoTarget, setPendingKhoTarget] = useState(null);
   const [periodicTableOpen, setPeriodicTableOpen] = useState(false);
   const [toolkitOpen, setToolkitOpen] = useState(false);
   const [chem3dOpen, setChem3dOpen] = useState(false);
@@ -391,6 +394,22 @@ function AppShell({
 
   const isStudentView = Boolean(
     (accessState.isRoomStudent || accessState.isScopedStudent) && !effectiveTeacherMode,
+  );
+  const isRoomCodeStudent = Boolean(accessState.roomCode || accessState.isRoomStudent);
+
+  const handlePracticeFromKho = useCallback(
+    ({ grade, gameId, lessonId, bai, chuong } = {}) => {
+      if (!gameId) return;
+      setKhoOpen(false);
+      setWrongReviewMode(false);
+      if (grade && lockedGradeNum === null) {
+        setGradeFilter(String(grade));
+      }
+      setPendingKhoTarget({ grade, gameId, lessonId, bai, chuong, ts: Date.now() });
+      setActiveGame(gameId);
+      playSound('click', soundEnabled);
+    },
+    [lockedGradeNum, soundEnabled],
   );
 
   // Khóa cứng học sinh ở đúng game & lớp được giao (chặn sửa state & chặn nút Back)
@@ -1309,6 +1328,9 @@ function AppShell({
       activeGame,
       isTeacher: Boolean(accessState.isTeacher),
       isStudentView,
+      isRoomCodeStudent,
+      pendingKhoTarget,
+      onNavigateFromKho: handlePracticeFromKho,
       syncedQuestionTarget,
       syncedStepReveal,
       onActivateRoomCode: handleActivateRoomCode,
@@ -1324,6 +1346,9 @@ function AppShell({
       activeGame,
       accessState.isTeacher,
       isStudentView,
+      isRoomCodeStudent,
+      pendingKhoTarget,
+      handlePracticeFromKho,
       syncedQuestionTarget,
       syncedStepReveal,
       handleActivateRoomCode,
@@ -1635,6 +1660,21 @@ function AppShell({
                   {/* Tra cứu */}
                   <div className="space-y-1 pt-1">
                     <div className="px-1 text-[13px] font-bold text-slate-500">Tra cứu</div>
+                    {!isRoomCodeStudent && (
+                      <button
+                        type="button"
+                        data-testid="open-kho-kien-thuc-btn"
+                        onClick={() => {
+                          close();
+                          setKhoOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                      >
+                        <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
+                        <span>Kho kiến thức</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       data-testid="open-periodic-table-btn"
@@ -2292,7 +2332,7 @@ function AppShell({
               </Menu>
             )}
 
-            {/* Menu 2: Tra cứu (Bảng tuần hoàn, Công cụ Hóa, Thư viện 3D) */}
+            {/* Menu 2: Tra cứu (Kho kiến thức, Bảng tuần hoàn, Công cụ Hóa, Thư viện 3D) */}
             <Menu
               label="Tra cứu"
               buttonTestId="header-lookup-menu-btn"
@@ -2303,6 +2343,23 @@ function AppShell({
             >
               {({ close }) => (
                 <div className="space-y-1 text-xs">
+                  {!isRoomCodeStudent && (
+                    <button
+                      type="button"
+                      data-testid="open-kho-kien-thuc-btn"
+                      onClick={() => {
+                        close();
+                        setKhoOpen(true);
+                        playSound('click', soundEnabled);
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                      title="Mở Kho kiến thức (53 bài, 141 công thức, 82 bẫy hay gặp — không mất câu đang làm)"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
+                      <span>Kho kiến thức</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     data-testid="open-periodic-table-btn"
@@ -2587,6 +2644,21 @@ function AppShell({
                 {({ close }) => (
                   <div className="space-y-1 text-xs">
                     <div className="px-1 text-[13px] font-bold text-slate-500">Tra cứu</div>
+                    {!isRoomCodeStudent && (
+                      <button
+                        type="button"
+                        data-testid="open-kho-kien-thuc-btn"
+                        onClick={() => {
+                          close();
+                          setKhoOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                      >
+                        <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
+                        <span>Kho kiến thức</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       data-testid="open-periodic-table-btn"
@@ -2784,6 +2856,25 @@ function AppShell({
                       </>
                     )}
                   </p>
+                  {!isRoomCodeStudent && (
+                    <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        data-testid="home-kho-kien-thuc-btn"
+                        onClick={() => {
+                          setKhoOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#B23315] text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2 shadow-xs transition"
+                      >
+                        <BookOpen className="w-4 h-4 shrink-0" />
+                        <span>Kho kiến thức</span>
+                      </button>
+                      <span className="text-xs text-slate-300">
+                        53 bài học · 141 công thức · 82 bẫy hay gặp (Lớp 7–10)
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
               )}
@@ -3793,6 +3884,18 @@ function AppShell({
       onClose={() => setGuideOpen(false)}
       isTeacher={Boolean(accessState.isTeacher)}
     />
+
+    {khoOpen && !isRoomCodeStudent && (
+      <Suspense fallback={null}>
+        <KhoKienThuc
+          open={khoOpen}
+          onClose={() => setKhoOpen(false)}
+          initialGrade={gradeFilter && gradeFilter !== 'all' ? Number(gradeFilter) : 0}
+          onPractice={handlePracticeFromKho}
+          presentationMode={presentationMode}
+        />
+      </Suspense>
+    )}
 
     {periodicTableOpen && (
       <Suspense fallback={null}>

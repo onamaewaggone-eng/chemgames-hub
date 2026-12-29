@@ -3,7 +3,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { DATA_DRILL_GRADE_8_NEW } from '../data/grade8DrillExtra';
-import { DRILL_THEORY_BY_GRADE } from '../data/drillTheory789';
+import KHO_DATA from '../data/kho/kho.json';
 import { ALL_DATA } from '../data';
 import DrillGame from '../components/games/DrillGame';
 
@@ -33,13 +33,14 @@ describe('Lớp 8 — Phần 2: 140 câu trắc nghiệm & Thẻ lý thuyết 12
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('Tab lý thuyết lớp 8 có đủ 12 bài và hiển thị trên DrillGame', () => {
-    expect(DRILL_THEORY_BY_GRADE[8]).toHaveLength(12);
+  it('Tab lý thuyết lớp 8 có đủ 12 bài và hiển thị trên DrillGame từ kho.json', () => {
+    expect(KHO_DATA.filter((b) => b.lop === 8)).toHaveLength(12);
     const { getByTestId, container } = render(
       <DrillGame items={DATA_DRILL_GRADE_8_NEW} gradeFilter="8" soundEnabled={false} onScore={() => {}} />,
     );
     fireEvent.click(getByTestId('drill-tab-theory'));
     expect(container.textContent).toContain('Bài 6. Tính theo phương trình hóa học');
-    expect(container.textContent).toContain('Bẫy: tính theo chất dư.');
+    fireEvent.click(getByTestId('kho-lesson-toggle-k8_b6'));
+    expect(container.textContent).toContain('Luôn tính theo chất hết.');
   });
 });

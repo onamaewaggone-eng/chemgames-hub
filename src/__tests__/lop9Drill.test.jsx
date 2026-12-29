@@ -3,7 +3,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { DATA_DRILL_GRADE_9_NEW } from '../data/grade9DrillExtra';
-import { DRILL_THEORY_BY_GRADE } from '../data/drillTheory789';
+import KHO_DATA from '../data/kho/kho.json';
 import { ALL_DATA } from '../data';
 import DrillGame from '../components/games/DrillGame';
 
@@ -34,13 +34,14 @@ describe('Lớp 9 — Phần 2: 166 câu trắc nghiệm mới & 18 thẻ lý th
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('Tab lý thuyết lớp 9 đủ 18 bài và hiện đúng thẻ Bài 27', () => {
-    expect(DRILL_THEORY_BY_GRADE[9]).toHaveLength(18);
+  it('Tab lý thuyết lớp 9 đủ 18 bài và hiện đúng thẻ Bài 27 từ kho.json', () => {
+    expect(KHO_DATA.filter((b) => b.lop === 9)).toHaveLength(18);
     const { getByTestId, container } = render(
       <DrillGame items={DATA_DRILL_GRADE_9_NEW} gradeFilter="9" soundEnabled={false} onScore={() => {}} />,
     );
     fireEvent.click(getByTestId('drill-tab-theory'));
     expect(container.textContent).toContain('Bài 27. Acetic acid');
-    expect(container.textContent).toContain('hiệu suất ester tính theo chất có số mol nhỏ hơn.');
+    fireEvent.click(getByTestId('kho-lesson-toggle-k9_b27'));
+    expect(container.textContent).toContain('hiệu suất dưới 100%');
   });
 });
