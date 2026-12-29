@@ -55,7 +55,7 @@ afterEach(() => {
 describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR & MS, dạng thi còn thiếu & Cân bằng', () => {
   it('10.1 Số lượng kho11, pho11, tro11 sau khi ghép khớp 100% và không trùng id', () => {
     expect(KHO_11).toHaveLength(19);
-    expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(149);
+    expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(159);
     expect(KHO_11.reduce((s, b) => s + b.congThuc.length, 0)).toBe(108);
     expect(KHO_11.reduce((s, b) => s + b.baiTap.length, 0)).toBe(49);
     expect(KHO_11.reduce((s, b) => s + b.bay.length, 0)).toBe(54);
@@ -69,7 +69,7 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR
     const troEntries = Object.entries(TRO_11);
     expect(troEntries).toHaveLength(9);
     expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(316);
-    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(30);
+    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(51);
     expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(47);
 
     // Không gộp pho11.json vào Kho kiến thức (chỉ 53 + 19 = 72 bài)
@@ -349,7 +349,7 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR
     checkSvg(veOngNghiem(['Có lớp bạc sáng', '#eef2f6', null, false], true), 'veOngNghiem tráng bạc');
     checkSvg(veBurette(12.5, '#fbcfe8', 'Chuẩn độ 12,5 mL', '#7E22CE'), 'veBurette');
 
-    // Kiểm tra chế độ Pin Galvani (lớp 12): trước khi chọn có "? V" và không có mũi tên e⁻; chọn dòng e⁻ mới hiện mũi tên
+    // Kiểm tra chế độ Pin Galvani (lớp 12): trước khi nộp có "? V" và không có mũi tên e⁻; nộp bài mới hiện mũi tên và E°pin
     const galItem = DATA_GRADE_12.find((x) => x.gameId === 'electro_eq' && x.mode === 'galvanic');
     const vGal = render(
       <ElectroEqGame items={[galItem]} gradeFilter="12" soundEnabled={false} teacherMode={false} onScore={vi.fn()} />,
@@ -357,8 +357,15 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR
     const galBox = vGal.getByTestId('electro-galvani-svg');
     expect(galBox.innerHTML).toContain('? V');
     expect(galBox.innerHTML).not.toContain('marker-end');
+    fireEvent.click(vGal.getAllByRole('button', { name: galItem.correctAnode })[0]);
+    fireEvent.click(vGal.getAllByRole('button', { name: galItem.correctCathode })[1]);
     fireEvent.click(vGal.getByRole('button', { name: galItem.correctFlow }));
+    fireEvent.click(vGal.getByRole('button', { name: galItem.correctEPin }));
+    // Trước khi bấm Nộp bài vẫn chưa hiện mũi tên e⁻
+    expect(galBox.innerHTML).not.toContain('marker-end');
+    fireEvent.click(vGal.getByTestId('electro-check-btn'));
     expect(galBox.innerHTML).toContain('marker-end');
+    expect(galBox.innerHTML).toContain(galItem.correctEPin);
     vGal.unmount();
 
     // Hai file phổ IR (mục 7) không còn các cụm cấm

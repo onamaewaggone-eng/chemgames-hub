@@ -218,8 +218,8 @@ describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => 
       }
     }
     expect(byGrade).toEqual({ 7: 6, 8: 12, 9: 18, 10: 17 });
-    expect(totalFormulas).toBe(153);
-    expect(totalExercises).toBe(127);
+    expect(totalFormulas).toBe(165);
+    expect(totalExercises).toBe(156);
     expect(totalTraps).toBe(84);
   });
 

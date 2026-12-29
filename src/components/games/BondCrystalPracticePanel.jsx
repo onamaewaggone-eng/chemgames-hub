@@ -861,7 +861,7 @@ export default function BondCrystalPracticePanel({
               <InlineChem3DCanvas
                 modelId="mol_nacl_lattice"
                 testId="nacl-lattice-svg"
-                heightClass="h-[320px] sm:h-[440px] lg:h-[680px]"
+                heightClass="h-[320px] sm:h-[440px] lg:h-[780px]"
                 caption="Mạng tinh thể NaCl 3D: mỗi ion Na⁺ (102 pm) được bao quanh bởi 6 ion Cl⁻ (181 pm) – ion cố định, không dẫn điện."
               />
             ) : (

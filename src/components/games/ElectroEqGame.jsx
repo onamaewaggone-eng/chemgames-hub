@@ -327,6 +327,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             onSelectIndex={jump}
             currentItem={item}
             studentAnswered={isSubmitted}
+            hide3D={Number(item.grade) === 12 && !isSubmitted}
             closedLabel={shouldHideTitle ? `Câu ${safeIdx + 1}` : null}
           />
 

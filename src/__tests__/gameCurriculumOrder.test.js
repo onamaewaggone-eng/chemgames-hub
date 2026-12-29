@@ -235,7 +235,7 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
     const eqGame = GAMES.find((g) => g.id === 'electro_eq');
     expect(getGameDisplayShort(orbGame, 1, '10')).toBe('1. Ô lượng tử & BTH');
     expect(getGameDisplayShort(eqGame, 1, '11')).toBe('1. Luyện nhanh cân bằng');
-    expect(getGameDisplayShort(eqGame, 5, '12')).toBe('5. Pin, Điện phân & Phức');
+    expect(getGameDisplayShort(eqGame, 5, '12')).toBe('5. Luyện nhanh pin, điện phân, phức chất');
     expect(getGameDisplayShort(eqGame, 15, 'all')).toBe('15. Cân bằng & Pin');
 
     // Với mọi bộ lọc khối lớp ('8', '9', '10', '11', '12', 'all'), danh sách hiển thị đánh số liên tục 1 → N

@@ -115,7 +115,7 @@ function isEquationBalanced(pt) {
 describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) – Kiểm thử dữ liệu, mô phỏng, hữu cơ & mã phòng', () => {
   it('15.1 Số lượng kho11, danhPhap11, tro11, id không trùng câu cũ và veThe/veDong sạch ký tự thô', () => {
     expect(KHO_11).toHaveLength(19);
-    expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(149);
+    expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(159);
     expect(KHO_11.reduce((s, b) => s + b.congThuc.length, 0)).toBe(108);
     expect(KHO_11.reduce((s, b) => s + b.baiTap.length, 0)).toBe(49);
     expect(KHO_11.reduce((s, b) => s + b.bay.length, 0)).toBe(54);
@@ -129,7 +129,7 @@ describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) – Kiểm thử dữ liệu, mô p
     const troEntries = Object.entries(TRO_11);
     expect(troEntries).toHaveLength(9);
     expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(316);
-    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(30);
+    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(51);
     expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(47);
     expect(DATA_GRADE_11_TAB).toHaveLength(287);
     expect(DATA_IR_11_NEW).toHaveLength(29);
