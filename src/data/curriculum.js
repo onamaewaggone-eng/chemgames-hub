@@ -17,7 +17,7 @@ import { CURRICULUM_TREE } from './curriculumKNTT';
  * @property {string} coreExplanation - Giải thích bản chất ngắn gọn 2-3 dòng
  */
 export const TYPES = {
-  GRADES: [8, 9, 10, 11, 12],
+  GRADES: [7, 8, 9, 10, 11, 12],
   REQUIRED_FIELDS: ['id', 'gameId', 'grade', 'chapterId', 'title', 'stepByStepHint', 'coreExplanation'],
 };
 
@@ -297,11 +297,29 @@ export function getGameCurriculumProgress(gameId, items = [], gradeFilter = 'all
  * - Khi lọc theo 1 khối lớp cụ thể (8..12): ưu tiên chương xuất hiện sớm nhất -> chương trọng tâm -> bài sớm nhất -> tổng ôn (Bingo) -> num mặc định.
  * - Khi xem toàn khóa ('all'): giữ trình tự mạch kiến thức chuẩn 1 → 16.
  */
+export const GRADE_EXPLICIT_GAME_ORDER = Object.freeze({
+  7: Object.freeze(['drill', 'atom_build', 'periodic_trend', 'lewis', 'valence', 'mole', 'nomenclature', 'bingo']),
+});
+
 export function sortGamesByCurriculum(games = [], items = [], gradeFilter = 'all') {
   if (!Array.isArray(games)) return [];
   const hasGrade = gradeFilter !== 'all' && gradeFilter !== null && gradeFilter !== undefined && gradeFilter !== '';
   if (!hasGrade) {
     return [...games].sort((a, b) => (a.num ?? 999) - (b.num ?? 999));
+  }
+
+  const explicitOrder = GRADE_EXPLICIT_GAME_ORDER[Number(gradeFilter)];
+  if (explicitOrder) {
+    const orderIdx = (id) => {
+      const i = explicitOrder.indexOf(id);
+      return i >= 0 ? i : 999;
+    };
+    return [...games].sort((a, b) => {
+      const ia = orderIdx(a.id);
+      const ib = orderIdx(b.id);
+      if (ia !== ib) return ia - ib;
+      return (a.num ?? 999) - (b.num ?? 999);
+    });
   }
 
   const cache = new Map();
@@ -341,6 +359,13 @@ export function stripGameNumberPrefix(label = '') {
 export function getGameDisplayShort(game, displayNum, gradeFilter = 'all') {
   if (!game) return '';
   let baseShort = stripGameNumberPrefix(game.short || game.title || '');
+  if (String(gradeFilter) === '7') {
+    if (game.id === 'drill') baseShort = 'Trọng tâm';
+    else if (game.id === 'lewis') baseShort = 'Liên kết';
+    else if (game.id === 'mole') baseShort = 'Khối lượng';
+    else if (game.id === 'nomenclature') baseShort = 'Danh pháp';
+    else if (game.id === 'bingo') baseShort = 'Bingo';
+  }
   if (game.id === 'electro_eq') {
     if (String(gradeFilter) === '11') baseShort = 'Cân bằng & pH';
     else if (String(gradeFilter) === '12') baseShort = 'Pin, Điện phân & Phức';

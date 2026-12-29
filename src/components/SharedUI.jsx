@@ -180,7 +180,7 @@ export function RoomCodeGeneratorPanel({
   testId = 'teacher-room-code-panel',
 }) {
   const normalizedInitGrade =
-    initialGrade && ['all', '8', '9', '10', '11', '12'].includes(String(initialGrade))
+    initialGrade && ['all', '7', '8', '9', '10', '11', '12'].includes(String(initialGrade))
       ? String(initialGrade)
       : '10';
   const normalizedInitChapters = Array.isArray(initialChapterIds) ? initialChapterIds.filter(Boolean) : [];
@@ -282,7 +282,7 @@ export function RoomCodeGeneratorPanel({
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-bold text-slate-600">Khối lớp:</span>
-        {['all', '8', '9', '10', '11', '12'].map((gId) => (
+        {['all', '7', '8', '9', '10', '11', '12'].map((gId) => (
           <button
             key={gId}
             type="button"

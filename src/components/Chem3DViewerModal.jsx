@@ -19,7 +19,8 @@ import { useIsStudentView } from '../utils/worksheetContext';
 import ChemText from './shared/ChemText';
 
 const GRADE_PILLS = [
-  { id: 'all', label: 'Tất cả 8–12' },
+  { id: 'all', label: 'Tất cả 7–12' },
+  { id: '7', label: 'THCS 7' },
   { id: '8', label: 'THCS 8' },
   { id: '9', label: 'THCS 9' },
   { id: '10', label: 'Lớp 10' },

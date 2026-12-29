@@ -20,17 +20,17 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const indexById = (sortedList, id) => sortedList.findIndex((g) => g.id === id);
 
 describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ chương học SGK KNTT (Lớp 8–12)', () => {
-  it('danh sách GAMES mặc định đánh số liên tục 1..16, đồng bộ tiền tố short, giữ nguyên toàn bộ ID và xếp từ cơ bản đến nâng cao', () => {
-    expect(GAMES).toHaveLength(16);
+  it('danh sách GAMES mặc định đánh số liên tục 1..N, đồng bộ tiền tố short, giữ nguyên thứ tự 16 trò cũ và thêm trò mới vào cuối', () => {
+    expect(GAMES.length).toBeGreaterThanOrEqual(18);
 
     const nums = GAMES.map((g) => g.num);
-    expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+    expect(nums).toEqual(GAMES.map((_, i) => i + 1));
 
     for (const g of GAMES) {
       expect(g.short.startsWith(`${g.num}. `), `${g.id} short "${g.short}" phải bắt đầu bằng "${g.num}. "`).toBe(true);
     }
 
-    const expectedIds = [
+    const legacyPrefixIds = [
       'mole',
       'drill',
       'nomenclature',
@@ -48,8 +48,23 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
       'electro_eq',
       'ir',
     ];
-    expect(GAMES.map((g) => g.id)).toEqual(expectedIds);
-    expect(sortGamesByCurriculum(GAMES, ALL_DATA, 'all').map((g) => g.id)).toEqual(expectedIds);
+    expect(GAMES.slice(0, 16).map((g) => g.id)).toEqual(legacyPrefixIds);
+    expect(GAMES[16].id).toBe('atom_build');
+    expect(GAMES[17].id).toBe('valence');
+    expect(sortGamesByCurriculum(GAMES, ALL_DATA, 'all').map((g) => g.id)).toEqual(GAMES.map((g) => g.id));
+
+    // Lớp 7: đúng 8 trò theo đúng thứ tự yêu cầu
+    const g7Games = GAMES.filter((g) => (g.grades || []).includes(7));
+    expect(sortGamesByCurriculum(g7Games, ALL_DATA, 7).map((g) => g.id)).toEqual([
+      'drill',
+      'atom_build',
+      'periodic_trend',
+      'lewis',
+      'valence',
+      'mole',
+      'nomenclature',
+      'bingo',
+    ]);
   });
 
   it('với từng khối lớp (8, 9, 10, 11, 12), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {

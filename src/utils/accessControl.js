@@ -34,8 +34,9 @@ const ROOM_CODE_SALT = 0x1A5C3927;
 // Bảng vị trí bit chương CỐ ĐỊNH cho mã phòng 6 ký tự (bit 0..7).
 // KHÔNG ĐƯỢC ĐỔI THỨ TỰ BẢNG NÀY — tách riêng khỏi thứ tự hiển thị CURRICULUM_TREE
 // để bảo toàn 100% mã phòng 6 ký tự đã phát cho học sinh khi thêm/sắp xếp lại chương.
-// Lớp 10 dùng thêm giá trị khối lớp 6 cho chương Mở đầu (k10_c0); giá trị 7 luôn không hợp lệ.
+// Giá trị khối lớp 0..5: all, 8, 9, 10, 11, 12; giá trị 6: lớp 10 có chương Mở đầu (k10_c0); giá trị 7: lớp 7.
 export const ROOM_CHAPTER_BIT_SLOTS = Object.freeze({
+  7: Object.freeze(['k7_c1', 'k7_c2']),
   8: Object.freeze(['k8_c1', 'k8_c2']),
   9: Object.freeze(['k9_c6', 'k9_c7', 'k9_c8', 'k9_c9']),
   10: Object.freeze(['k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1']),
@@ -43,6 +44,7 @@ export const ROOM_CHAPTER_BIT_SLOTS = Object.freeze({
   12: Object.freeze(['k12_c1', 'k12_c2', 'k12_c3', 'k12_c4', 'k12_c5', 'k12_c6', 'k12_c7', 'k12_c8']),
 });
 const ROOM_GRADE10_WITH_C0_SLOT = 6;
+const ROOM_GRADE7_SLOT = 7;
 const ROOM_GRADE10_C0_ID = 'k10_c0';
 
 function safeStorageGet(storage, key) {
@@ -203,7 +205,8 @@ export function encodeRoomCode({
   guest = true,
 } = {}) {
   const gradeStr = grade === null || grade === undefined || grade === '' ? 'all' : String(grade);
-  const gradeIdx = ROOM_GRADE_SLOTS.indexOf(gradeStr);
+  const isGrade7 = gradeStr === '7';
+  const gradeIdx = isGrade7 ? ROOM_GRADE7_SLOT : ROOM_GRADE_SLOTS.indexOf(gradeStr);
   let safeGradeIdx = gradeIdx >= 0 ? gradeIdx : 0;
 
   const gameStr = !gameId ? 'home' : String(gameId);
@@ -212,7 +215,7 @@ export function encodeRoomCode({
 
   let chapterMask = 0;
   if (safeGradeIdx > 0) {
-    const gradeNum = Number(ROOM_GRADE_SLOTS[safeGradeIdx]);
+    const gradeNum = isGrade7 ? 7 : Number(ROOM_GRADE_SLOTS[safeGradeIdx]);
     const bitSlots = ROOM_CHAPTER_BIT_SLOTS[gradeNum] || [];
     const wanted = new Set(Array.isArray(chapterIds) ? chapterIds : [chapterIds].filter(Boolean));
     if (gradeNum === 10 && wanted.has(ROOM_GRADE10_C0_ID)) {
@@ -279,11 +282,12 @@ export function decodeRoomCode(rawCode = '') {
   const guest = Boolean((payload17 >>> 16) & 0x1);
 
   const isGrade10WithC0 = gradeIdx === ROOM_GRADE10_WITH_C0_SLOT;
-  if ((!isGrade10WithC0 && gradeIdx >= ROOM_GRADE_SLOTS.length) || gameIdx >= ROOM_GAME_SLOTS.length) {
+  const isGrade7 = gradeIdx === ROOM_GRADE7_SLOT;
+  if ((!isGrade10WithC0 && !isGrade7 && gradeIdx >= ROOM_GRADE_SLOTS.length) || gameIdx >= ROOM_GAME_SLOTS.length) {
     return { valid: false, error: 'Mã lớp không khớp dữ liệu chương trình.' };
   }
 
-  const grade = isGrade10WithC0 ? '10' : ROOM_GRADE_SLOTS[gradeIdx];
+  const grade = isGrade10WithC0 ? '10' : isGrade7 ? '7' : ROOM_GRADE_SLOTS[gradeIdx];
   const gameId = ROOM_GAME_SLOTS[gameIdx];
   const chapterIds = [];
   if (isGrade10WithC0) {

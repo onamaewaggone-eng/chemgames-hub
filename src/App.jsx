@@ -191,13 +191,13 @@ function AppShell({
     return base;
   });
 
-  // Cấu hình phân quyền khối lớp chuẩn bị sẵn cho Auth (mặc định mở tất cả các lớp 8–12)
+  // Cấu hình phân quyền khối lớp chuẩn bị sẵn cho Auth (mặc định mở tất cả các lớp 7–12)
   const [userAccess] = useState(() => ({
     role: initialAccess?.role ?? 'teacher',
     lockedGrade: initialAccess?.lockedGrade ?? null,
     allowedGrades: Array.isArray(initialAccess?.allowedGrades) && initialAccess.allowedGrades.length > 0
       ? initialAccess.allowedGrades.map(Number)
-      : [8, 9, 10, 11, 12],
+      : [7, 8, 9, 10, 11, 12],
   }));
 
   const scopedGradeNum = accessState.isScopedStudent && accessState.allowedGrade
@@ -860,6 +860,10 @@ function AppShell({
 
   const getGameTitle = (g) => {
     if (!g) return '';
+    if (String(gradeFilter) === '7') {
+      if (g.id === 'lewis') return 'Liên kết';
+      if (g.id === 'mole') return 'Khối lượng';
+    }
     if (g.id === 'electro_eq') {
       if (gradeFilter === '11') return 'Cân bằng & pH';
       if (gradeFilter === '12') return 'Pin, Điện phân & Phức';

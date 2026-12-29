@@ -2,6 +2,35 @@
 // Nguồn chân lý duy nhất cho hệ thống cây Khối lớp -> Chương -> Bài học (chapters & lessons)
 
 export const CURRICULUM_TREE = {
+  7: {
+    grade: 7,
+    label: 'KHTN 7',
+    chapters: [
+      {
+        id: 'k7_c1',
+        code: 'Chương I',
+        label: 'Ch. I: Nguyên tử. Sơ lược về bảng tuần hoàn các nguyên tố hóa học',
+        title: 'Nguyên tử. Sơ lược về bảng tuần hoàn các nguyên tố hóa học',
+        lessons: [
+          { id: 'k7_b2', code: 'Bài 2', title: 'Nguyên tử' },
+          { id: 'k7_b3', code: 'Bài 3', title: 'Nguyên tố hóa học' },
+          { id: 'k7_b4', code: 'Bài 4', title: 'Sơ lược về bảng tuần hoàn các nguyên tố hóa học' },
+        ],
+      },
+      {
+        id: 'k7_c2',
+        code: 'Chương II',
+        label: 'Ch. II: Phân tử. Liên kết hóa học',
+        title: 'Phân tử. Liên kết hóa học',
+        lessons: [
+          { id: 'k7_b5', code: 'Bài 5', title: 'Phân tử. Đơn chất. Hợp chất' },
+          { id: 'k7_b6', code: 'Bài 6', title: 'Giới thiệu về liên kết hóa học' },
+          { id: 'k7_b7', code: 'Bài 7', title: 'Hóa trị và công thức hóa học' },
+        ],
+      },
+    ],
+  },
+
   8: {
     grade: 8,
     label: 'KHTN 8',

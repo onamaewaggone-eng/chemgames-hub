@@ -341,10 +341,35 @@ describe('Việc 1 — Tương thích ngược mã phòng 6 ký tự & hỗ tr�
     expect(onlyC0Dec.chapterIds).toEqual(['k10_c0']);
   });
 
-  it('1.4 Giá trị khối lớp 7 luôn bị từ chối là mã không hợp lệ (kể cả khi checksum khớp)', () => {
-    const invalidPayload7 = 7 | (0 << 3) | (0 << 8) | (1 << 16);
-    const fakeCode7 = encodeRawPayload17(invalidPayload7);
-    const dec = decodeRoomCode(fakeCode7);
-    expect(dec.valid).toBe(false);
+  it('1.4 Giá trị khối lớp 7 mã hóa và giải mã chính xác cho KHTN 7 với đủ 8 trò, từng chương và cả hai chương', () => {
+    expect(ROOM_CHAPTER_BIT_SLOTS[7]).toEqual(['k7_c1', 'k7_c2']);
+    const grade7Games = ['home', 'drill', 'atom_build', 'periodic_trend', 'lewis', 'valence', 'mole', 'nomenclature', 'bingo'];
+    const chapterCombos = [[], ['k7_c1'], ['k7_c2'], ['k7_c1', 'k7_c2']];
+    const seen = new Set();
+
+    for (const gameId of grade7Games) {
+      for (const chapterIds of chapterCombos) {
+        for (const guest of [true, false]) {
+          const code = encodeRoomCode({ grade: '7', chapterIds, gameId, guest });
+          expect(code).toHaveLength(6);
+          expect(code).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
+          expect(seen.has(code), `Trùng mã lớp 7: ${code}`).toBe(false);
+          seen.add(code);
+
+          const dec = decodeRoomCode(code);
+          expect(dec.valid, `${gameId}/${chapterIds.join(',')}`).toBe(true);
+          expect(dec.grade).toBe('7');
+          expect(dec.gameId).toBe(gameId);
+          expect(dec.chapterIds).toEqual(chapterIds);
+          expect(dec.guest).toBe(guest);
+        }
+      }
+    }
+    expect(seen.size).toBe(grade7Games.length * chapterCombos.length * 2);
+
+    // Bit chương không tồn tại ở lớp 7 (bit >= 2) vẫn bị từ chối
+    const invalidChPayload = 7 | (0 << 3) | (0b100 << 8) | (1 << 16);
+    const invalidDec = decodeRoomCode(encodeRawPayload17(invalidChPayload));
+    expect(invalidDec.valid).toBe(false);
   });
 });
