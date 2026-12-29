@@ -157,7 +157,7 @@ export function formatWorksheetQuestion(item) {
   } else if (item.gameId === 'lab') {
     choices = Array.isArray(item.reagents) ? item.reagents : [];
     const tubeDesc = (item.tubes || []).map((t) => `${t.substance}: ${t.correctPhenom}`).join(' | ');
-    promptText = `${item.prompt} Chọn thuốc thử tối ưu và nêu hiện tượng ở mỗi ống nghiệm:`;
+    promptText = `${item.prompt} Chọn thuốc thử phù hợp và nêu hiện tượng ở mỗi ống nghiệm:`;
     answerText = `Thuốc thử: ${item.correctReagent}. Hiện tượng: ${tubeDesc}`;
     workLinesCount = 3;
   } else if (item.gameId === 'electro_eq') {

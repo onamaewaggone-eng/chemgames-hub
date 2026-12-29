@@ -703,7 +703,7 @@ export function Ch1AtomicTrapsPanel({ soundEnabled = true, onGoStage }) {
   return (
     <InteractiveTrapsGrid
       testId="ch1-traps-panel"
-      eyebrow="Chặng 3 · 4 Bẫy kinh điển Chương 1 (Cấu tạo nguyên tử)"
+      eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 1 (Cấu tạo nguyên tử)"
       heading="Thử thách né 4 lỗi sai học sinh hay mất điểm nhất ở Chương 1"
       traps={CH1_TRAPS}
       soundEnabled={soundEnabled}
@@ -989,7 +989,7 @@ export function Ch2PeriodicTrapsPanel({ soundEnabled = true, onGoStage }) {
   return (
     <InteractiveTrapsGrid
       testId="ch2-traps-panel"
-      eyebrow="Chặng 3 · 4 Bẫy kinh điển Chương 2 (Bảng tuần hoàn)"
+      eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 2 (Bảng tuần hoàn)"
       heading="Thử thách né 4 chiếc bẫy phổ biến nhất ở Chương 2"
       traps={CH2_TRAPS}
       soundEnabled={soundEnabled}
@@ -1131,7 +1131,7 @@ export function Ch3BondingStepsPanel({ soundEnabled = true, onGoStage }) {
             Ví dụ 2 · Phễu 3 tầng so sánh nhiệt độ sôi (t°s)
           </span>
           <div className="rounded-xl bg-white border border-slate-200 p-3 text-[13px] space-y-1 text-slate-700">
-            <div><b>Tầng 1:</b> Có <b>liên kết hydrogen</b> (H–F, O–H, N–H) → t° sôi cao vượt trội.</div>
+            <div><b>Tầng 1:</b> Có <b>liên kết hydrogen</b> (H–F, O–H, N–H) → t° sôi cao hơn hẳn.</div>
             <div><b>Tầng 2:</b> Không có LK hydrogen → so <b>tương tác van der Waals</b> (M &amp; số e tăng → t°s tăng).</div>
             <div><b>Tầng 3:</b> Đồng phân cùng M → mạch thẳng có diện tích tiếp xúc lớn hơn mạch nhánh (<b>pentane 36,1 °C &gt; neopentane 9,5 °C</b>).</div>
           </div>
@@ -1276,7 +1276,7 @@ export function Ch3BondingTrapsPanel({ soundEnabled = true, onGoStage }) {
   return (
     <InteractiveTrapsGrid
       testId="ch3-traps-panel"
-      eyebrow="Chặng 3 · 4 Bẫy kinh điển Chương 3 (Liên kết hóa học)"
+      eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 3 (Liên kết hóa học)"
       heading="Thử thách né 4 chiếc bẫy dễ nhầm nhất ở Chương 3"
       traps={CH3_TRAPS}
       soundEnabled={soundEnabled}
@@ -1358,7 +1358,7 @@ export function Ch4RedoxTrapsPanel({ soundEnabled = true, onGoStage }) {
   return (
     <InteractiveTrapsGrid
       testId="ch4-traps-panel"
-      eyebrow="Chặng 3 · 4 Bẫy kinh điển Chương 4 (Phản ứng Oxi hóa – Khử)"
+      eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 4 (Phản ứng Oxi hóa – Khử)"
       heading="Thử thách né 4 lỗi sai hay gặp nhất khi xác định số oxi hóa & cân bằng e"
       traps={CH4_TRAPS}
       soundEnabled={soundEnabled}

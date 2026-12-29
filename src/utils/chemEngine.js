@@ -1122,9 +1122,9 @@ export function validateOrbitalFill(Z, charge = 0, userBoxes = {}, options = {})
     return { ok: false, trap: 'neutral_atom_trap', misconception: msg, feedback: msg, expectedConfig: target };
   }
 
-  // 2. Bẫy kinh điển với cation d-block (mất 3d trước 4s)
+  // 2. Bẫy hay gặp với cation d-block (mất 3d trước 4s)
   if (isIon && target.z > 20 && totalPlacedE === target.totalElectrons && target.subshells['4s'] === 0 && placedSubSum['4s'] > 0) {
-    const msg = 'Bẫy kinh điển! Khi tạo cation kim loại chuyển tiếp, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
+    const msg = 'Bẫy hay gặp! Khi tạo cation kim loại chuyển tiếp, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
     return { ok: false, trap: '4s_before_3d', misconception: msg, feedback: msg, expectedConfig: target };
   }
 
@@ -2899,6 +2899,6 @@ export function validatePeriodicOrder(symbols = [], property = 'electronegativit
     expectedOrder,
     excluded,
     ties,
-    feedback: `Chính xác tuyệt đối theo số liệu thực nghiệm: ${cleanUser.join(sign)}${excluded.length ? ` (đã loại ${excluded.join(', ')})` : ''}.`,
+    feedback: `Chính xác theo số liệu thực nghiệm: ${cleanUser.join(sign)}${excluded.length ? ` (đã loại ${excluded.join(', ')})` : ''}.`,
   };
 }

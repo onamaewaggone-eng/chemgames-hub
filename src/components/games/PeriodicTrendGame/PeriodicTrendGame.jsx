@@ -1533,7 +1533,7 @@ function PeriodicTrendGameInner({
               testId="pt-feedback"
               title={
                 submitOk
-                  ? `✓ Đúng — Chính xác tuyệt đối!${formatPointsSuffix(25)} — Đáp án: ${item.answer.join(` ${compareSign} `)}`
+                  ? `✓ Đúng — Chính xác!${formatPointsSuffix(25)} — Đáp án: ${item.answer.join(` ${compareSign} `)}`
                   : `✗ Sai — Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`
               }
             >

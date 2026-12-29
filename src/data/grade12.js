@@ -834,7 +834,7 @@ const RAW_DATA_GRADE_12 = [
     q: 'Nhận định: "Cả ba dung dịch Glucose, Fructose và Saccharose đều hòa tan Cu(OH)₂ ở nhiệt độ thường tạo dung dịch xanh lam, nhưng chỉ Glucose và Fructose làm mất màu nước Br₂." Nhận định này:',
     options: ['Sai — Fructose KHÔNG làm mất màu nước Br₂ (chỉ Glucose có nhóm –CHO mới làm mất màu nước Br₂)', 'Đúng hoàn toàn', 'Sai — Saccharose không hòa tan được Cu(OH)₂', 'Sai — Cả ba đều làm mất màu nước Br₂'], ans: 0,
     stepByStepHint: [
-      'Bẫy kinh điển đề TN THPT! Trong môi trường kiềm (Tollens) fructose chuyển hóa thành glucose nên tráng bạc được.',
+      'Bẫy hay gặp đề TN THPT! Trong môi trường kiềm (Tollens) fructose chuyển hóa thành glucose nên tráng bạc được.',
       'Trong nước Br₂ (môi trường acid nhẹ), fructose KHÔNG chuyển hóa thành glucose nên không phản ứng!'
     ],
     coreExplanation: 'Nước Br₂ là thuốc thử phân biệt trực tiếp Glucose (làm mất màu Br₂ tạo gluconic acid) với Fructose (không làm mất màu Br₂).'
@@ -1196,7 +1196,7 @@ const RAW_DATA_GRADE_12 = [
       'Kiểm tra đủ 3 điều kiện đồng thời của ăn mòn điện hóa:',
       '(1) Hai điện cực khác bản chất (ví dụ Zn–Cu hoặc Fe–C); (2) Tiếp xúc trực tiếp hoặc qua dây dẫn; (3) Cùng tiếp xúc dung dịch chất điện li.',
     ],
-    coreExplanation: 'Khi nhỏ CuSO₄ vào HCl chứa Zn, Cu đẩy ra bám lên Zn tạo vô số pin điện hóa siêu nhỏ (Zn cực âm bị ăn mòn nhanh chóng), minh họa trực quan phương pháp bảo vệ điện hóa dùng Zn làm anode hy sinh cho vỏ tàu thép.',
+    coreExplanation: 'Khi nhỏ CuSO₄ vào HCl chứa Zn, Cu đẩy ra bám lên Zn tạo vô số pin điện hóa rất nhỏ (Zn cực âm bị ăn mòn nhanh chóng), minh họa trực quan phương pháp bảo vệ điện hóa dùng Zn làm anode hy sinh cho vỏ tàu thép.',
   },
   {
     id: 'drl_12_40', gameId: 'drill', grade: 12, chapterId: 'k12_c5', difficulty: 5,

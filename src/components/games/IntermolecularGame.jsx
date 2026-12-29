@@ -117,7 +117,7 @@ export function evaluateIntermolecularAnswer(item, payload) {
     if (exact) {
       return {
         ok: true,
-        msg: `Chính xác tuyệt đối! Thứ tự tăng dần: ${target.join(' < ')}.`,
+        msg: `Chính xác! Thứ tự tăng dần: ${target.join(' < ')}.`,
       };
     }
     return {

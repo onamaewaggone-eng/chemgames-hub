@@ -1056,7 +1056,7 @@ export const PERIODIC_DRILL_BANK = [
     ],
     answerId: 'c',
     explanation:
-      'Bẫy kinh điển! Quy tắc tổng hóa trị với O và H bằng 8 chỉ áp dụng cho các phi kim nhóm IVA → VIIA. Kim loại nhóm IA, IIA, IIIA (Na, Mg, Al) không tạo hợp chất khí với H.',
+      'Bẫy hay gặp! Quy tắc tổng hóa trị với O và H bằng 8 chỉ áp dụng cho các phi kim nhóm IVA → VIIA. Kim loại nhóm IA, IIA, IIIA (Na, Mg, Al) không tạo hợp chất khí với H.',
   },
 
   // -------- Dạng C: Tính % khối lượng tìm nguyên tố R (4 câu) --------

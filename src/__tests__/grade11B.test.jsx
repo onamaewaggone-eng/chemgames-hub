@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
 import React from 'react';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 
 import KHO_11 from '../data/kho/kho11.json';
 import PHO_11 from '../data/kho/pho11.json';
 import TRO_11 from '../data/kho/tro11.json';
+import {
+  veTheIR,
+  veTach,
+  veGalvani,
+  veCocKimLoai,
+  veOngNghiem,
+  veBurette,
+} from '../data/kho/hinhMinhHoa';
 import {
   CHAT,
   MO_PHONG_11,
@@ -35,7 +45,7 @@ import { evaluateGrade11ExerciseAnswer } from '../components/games/Grade11Exerci
 import HocTabGame from '../components/games/HocTabGame';
 import IRGame from '../components/games/IRGame';
 import KhoKienThuc, { KHO_ALL_DATA } from '../components/KhoKienThuc';
-import { detectElectroEqMisconception } from '../components/games/ElectroEqGame';
+import ElectroEqGame, { detectElectroEqMisconception } from '../components/games/ElectroEqGame';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 
 afterEach(() => {
@@ -312,5 +322,52 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) — Dữ liệu đợt 2, Phổ IR
 
     const msgT = detectElectroEqMisconception(eqTemp, { shiftPick: 'forward' });
     expect(msgT).toContain('nhiệt độ');
+  });
+
+  it('10.9 PROMPT CHEMGAMES-HINH-11 (Mục 10): mọi hàm hinhMinhHoa vẽ ra SVG sạch và 2 file phổ IR sạch cụm từ cấm', () => {
+    const checkSvg = (html, ctx) => {
+      expect(html, `${ctx} phải chứa <svg`).toContain('<svg');
+      expect(html, `${ctx} không chứa NaN`).not.toContain('NaN');
+      expect(html, `${ctx} không chứa undefined`).not.toContain('undefined');
+    };
+
+    for (const loai of ['tongue', 'sword1', 'teeth', 'sword2']) {
+      const h = veTheIR(loai);
+      checkSvg(h, `veTheIR(${loai})`);
+      expect(h).toContain(`data-testid="ir-mini-svg-${loai}"`);
+    }
+
+    for (const k of ['cc', 'hn', 'ch', 'kt', 'sk']) {
+      checkSvg(veTach(k, ['Nhãn trái', 'Nhãn phải']), `veTach(${k})`);
+    }
+
+    checkSvg(veGalvani({ metal: 'Zn', ion: 'Zn²⁺' }, { metal: 'Cu', ion: 'Cu²⁺' }, '? V', ''), 'veGalvani chưa chọn');
+    checkSvg(veGalvani({ metal: 'Zn', ion: 'Zn²⁺' }, { metal: 'Cu', ion: 'Cu²⁺' }, '1,10 V', 'Zn → Cu'), 'veGalvani đã chọn');
+    checkSvg(veCocKimLoai('Fe', { tan: true, mau: '#dcfce7', khi: 'H₂' }), 'veCocKimLoai Fe');
+    checkSvg(veCocKimLoai('Cu', { tan: true, mau: '#bfdbfe', khi: 'NO₂' }), 'veCocKimLoai Cu NO2');
+    checkSvg(veOngNghiem(['Có kết tủa vàng', '#fef9c3', '#facc15', false], false), 'veOngNghiem kết tủa');
+    checkSvg(veOngNghiem(['Có lớp bạc sáng', '#eef2f6', null, false], true), 'veOngNghiem tráng bạc');
+    checkSvg(veBurette(12.5, '#fbcfe8', 'Chuẩn độ 12,5 mL', '#7E22CE'), 'veBurette');
+
+    // Kiểm tra chế độ Pin Galvani (lớp 12): trước khi chọn có "? V" và không có mũi tên e⁻; chọn dòng e⁻ mới hiện mũi tên
+    const galItem = DATA_GRADE_12.find((x) => x.gameId === 'electro_eq' && x.mode === 'galvanic');
+    const vGal = render(
+      <ElectroEqGame items={[galItem]} gradeFilter="12" soundEnabled={false} teacherMode={false} onScore={vi.fn()} />,
+    );
+    const galBox = vGal.getByTestId('electro-galvani-svg');
+    expect(galBox.innerHTML).toContain('? V');
+    expect(galBox.innerHTML).not.toContain('marker-end');
+    fireEvent.click(vGal.getByRole('button', { name: galItem.correctFlow }));
+    expect(galBox.innerHTML).toContain('marker-end');
+    vGal.unmount();
+
+    // Hai file phổ IR (mục 7) không còn các cụm cấm
+    const forbidden = ['siêu ', 'hợp bích', 'phẳng lỳ', 'Chốt ngay', 'kinh điển', 'THẦN CHÚ'];
+    for (const rel of ['src/components/games/IRSpectrumLabPanel.jsx', 'src/data/irSpectrumLabData.js']) {
+      const text = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+      for (const word of forbidden) {
+        expect(text, `${rel} vẫn còn cụm "${word}"`).not.toContain(word);
+      }
+    }
   });
 });

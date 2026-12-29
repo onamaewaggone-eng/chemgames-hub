@@ -317,7 +317,7 @@ export function evaluateHalogenQuickPrediction(simResult, prediction) {
     msg: ok
       ? 'Dự đoán chính xác!'
       : simResult.trapType === 'f2_water_trap'
-        ? 'Dính bẫy kinh điển! F₂ KHÔNG đẩy halogen trong dung dịch mà phản ứng mãnh liệt với H₂O giải phóng O₂↑.'
+        ? 'Đây là bẫy hay gặp. F₂ KHÔNG đẩy halogen trong dung dịch mà phản ứng mãnh liệt với H₂O giải phóng O₂↑.'
         : actualDisplaced
           ? `Dự đoán chưa đúng — ${simResult.reagent} oxi hóa mạnh hơn nên đẩy được ${simResult.displacedHalogen}.`
           : `Dự đoán chưa đúng — ${simResult.reagent} không đẩy được ${simResult.salt}.`,

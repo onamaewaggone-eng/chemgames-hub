@@ -121,7 +121,7 @@ const RAW_DATA_GRADE_10 = [
   {
     id: 'drl_10_9', gameId: 'drill', grade: 10, chapterId: 'k10_c3', lesson: 'k10_b11', title: 'Ảnh hưởng của liên kết Hydrogen',
     topic: 'Ch. 3: Liên kết Hydrogen',
-    q: 'Vì sao H₂O (M = 18) có nhiệt độ sôi (100 °C) cao vượt trội so với H₂S (M = 34, sôi ở -60 °C)?',
+    q: 'Vì sao H₂O (M = 18) có nhiệt độ sôi (100 °C) cao hơn hẳn so với H₂S (M = 34, sôi ở -60 °C)?',
     options: ['Do giữa các phân tử H₂O tạo được liên kết hydrogen bền vững', 'Do H₂O có khối lượng phân tử lớn hơn H₂S', 'Do H₂O có liên kết ion', 'Do tương tác van der Waals của H₂O mạnh hơn H₂S'], ans: 0,
     stepByStepHint: [
       'Nguyên tử O có độ âm điện rất lớn và kích thước nhỏ nên H trong O–H tích điện dương lớn.',
@@ -653,7 +653,7 @@ const RAW_DATA_GRADE_10 = [
       'J.J. Thomson tìm ra hạt neutron nhờ bắn hạt alpha vào tấm beryllium',
     ],
     ans: 0,
-    misconception: 'Bẫy kinh điển: khẳng định mọi nguyên tử đều có đủ p, n, e là SAI vì đồng vị protium ¹₁H chỉ gồm 1 proton và 1 electron (N = 0)!',
+    misconception: 'Bẫy hay gặp: khẳng định mọi nguyên tử đều có đủ p, n, e là SAI vì đồng vị protium ¹₁H chỉ gồm 1 proton và 1 electron (N = 0)!',
     stepByStepHint: [
       'Thomson (1897, tia âm cực) → electron; Rutherford (1911, lá vàng) → hạt nhân & cấu tạo rỗng; Chadwick (1932) → neutron.',
       'Với đồng vị ¹₁H: số khối A = 1, Z = 1 ⇒ số neutron N = A − Z = 0.',

@@ -177,7 +177,7 @@ export function buildSolutionOrbitals(itemOrZ) {
 /**
  * Phát hiện lỗi sai đặc trưng (Misconceptions) khi điền ô lượng tử nguyên tử & ion:
  * 1) Quên nhường/nhận e (điền đúng bằng Z của nguyên tử trung hòa).
- * 2) Bẫy kinh điển mất e ở 3d trước 4s với cation kim loại chuyển tiếp (Fe²⁺, Fe³⁺, Cu⁺, Cu²⁺, Cr³⁺, Zn²⁺).
+ * 2) Bẫy hay gặp mất e ở 3d trước 4s với cation kim loại chuyển tiếp (Fe²⁺, Fe³⁺, Cu⁺, Cu²⁺, Cr³⁺, Zn²⁺).
  * 3) Vi phạm nguyên lý Pauli, quy tắc Hund, nguyên lý vững bền (Aufbau), hoặc ngoại lệ Cr/Cu.
  */
 export function detectOrbitalMisconception(item, boxes) {
@@ -195,10 +195,10 @@ export function detectOrbitalMisconception(item, boxes) {
     return `Bạn đang điền theo nguyên tử trung hòa (${item.z} electron). Đây là ion ${item.symbol}, cần ${actionWord} ${absC} electron!`;
   }
 
-  // 2. Bẫy kinh điển: tổng e đúng nhưng vẫn để electron trong ô 4s thay vì bứt 4s trước 3d
+  // 2. Bẫy hay gặp: tổng e đúng nhưng vẫn để electron trong ô 4s thay vì bứt 4s trước 3d
   const s4Sum = (boxes['4s'] || []).reduce((a, b) => a + b, 0);
   if (isIon && isCompactAr && placedE === targetE && s4Sum > 0) {
-    return 'Bẫy kinh điển! Khi tạo cation, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
+    return 'Bẫy hay gặp! Khi tạo cation, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
   }
 
   // 3. Kiểm tra Nguyên lý loại trừ Pauli
@@ -668,7 +668,7 @@ export default function OrbitalGame({
       ok: true,
       msgs: [
         `Xuất sắc! Đạt chuẩn Nguyên lý vững bền, Pauli & Quy tắc Hund cho ${curAo.symbol} (${curAo.configText}).`,
-        `Chốt nhanh chuẩn: ${summaryText}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
+        `Kết luận: ${summaryText}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       ],
     });
   };

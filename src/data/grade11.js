@@ -10,7 +10,7 @@ const RAW_DATA_GRADE_11 = [
     name: 'Ethanol (CH₃CH₂OH)', ms: 46,
     options: ['Ethanol (CH₃CH₂OH)', 'Propanone (CH₃COCH₃)', 'Acetic acid (CH₃COOH)', 'Ethylamine (CH₃CH₂NH₂)'],
     peaks: [
-      { wn: 3340, depth: 62, width: 170, label: '–OH (tù, rộng)', note: 'Dao động O–H alcohol (3200–3600 cm⁻¹).' },
+      { wn: 3340, depth: 62, width: 170, label: '–OH (tù, rộng)', note: 'Dao động O–H alcohol (3200–3650 cm⁻¹).' },
       { wn: 2960, depth: 46, width: 55, label: 'C–H (no)', note: 'Dao động C–H gốc alkyl.' },
       { wn: 1050, depth: 56, width: 45, label: 'C–O', note: 'Dao động C–O alcohol (1050–1300 cm⁻¹).' },
     ],
@@ -18,7 +18,7 @@ const RAW_DATA_GRADE_11 = [
       'Thấy mũi tù rộng rất rõ vùng 3340 cm⁻¹ và KHÔNG có mũi C=O (~1715 cm⁻¹).',
       'Đối chiếu đỉnh ion phân tử M⁺ = 46 → Ethanol (C₂H₅OH).'
     ],
-    coreExplanation: 'Liên kết hydrogen liên phân tử giữa các nhóm –OH của alcohol làm dải hấp thụ O–H mở rộng và tù ở vùng 3200–3600 cm⁻¹.'
+    coreExplanation: 'Liên kết hydrogen liên phân tử giữa các nhóm –OH của alcohol làm dải hấp thụ O–H mở rộng và tù ở vùng 3200–3650 cm⁻¹.'
   },
   {
     id: 'ir_11_propanone', gameId: 'ir', grade: 11, chapterId: 'k11_c6', title: 'Propanone (M⁺ = 58)',
@@ -68,7 +68,7 @@ const RAW_DATA_GRADE_11 = [
     name: 'Phenol (C₆H₅OH)', ms: 94,
     options: ['Phenol (C₆H₅OH)', 'Benzaldehyde (C₆H₅CHO)', 'Benzoic acid (C₆H₅COOH)', 'Butan-1-ol (C₄H₉OH)'],
     peaks: [
-      { wn: 3350, depth: 66, width: 165, label: '–OH phenol (rộng)', note: 'Dao động O–H vùng 3200–3600 cm⁻¹, KHÔNG có mũi C=O.' },
+      { wn: 3350, depth: 66, width: 165, label: '–OH phenol (rộng)', note: 'Dao động O–H vùng 3200–3650 cm⁻¹, KHÔNG có mũi C=O.' },
       { wn: 1600, depth: 52, width: 32, label: 'C=C vòng thơm', note: 'Mũi dao động khung vòng benzene (1600 & 1500 cm⁻¹).' },
       { wn: 1230, depth: 64, width: 42, label: 'C–O phenol', note: 'Mũi C–O gắn vòng thơm mạnh quanh 1230 cm⁻¹.' },
     ],
@@ -122,7 +122,7 @@ const RAW_DATA_GRADE_11 = [
       'M⁺ = 74 có thể là C₄H₁₀O (alcohol) hoặc C₃H₆O₂ (acid/ester).',
       'Sự có mặt đồng thời của dải –OH siêu rộng 2500–3300 cm⁻¹ và mũi C=O 1712 cm⁻¹ khẳng định Propanoic acid.'
     ],
-    coreExplanation: 'Phổ IR phân biệt cực sắc giữa alcohol (–OH ở 3200–3600, không C=O) và carboxylic acid (–OH cực rộng 2500–3300 + C=O ~1712 cm⁻¹) dù có cùng phân tử khối M = 74.'
+    coreExplanation: 'Phổ IR phân biệt cực sắc giữa alcohol (–OH ở 3200–3650, không C=O) và carboxylic acid (–OH cực rộng 2500–3300 + C=O ~1712 cm⁻¹) dù có cùng phân tử khối M = 74.'
   },
   {
     id: 'ir_11_benzyl_alcohol', gameId: 'ir', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b20', difficulty: 4,
@@ -130,7 +130,7 @@ const RAW_DATA_GRADE_11 = [
     name: 'Benzyl alcohol (C₆H₅CH₂OH)', ms: 108,
     options: ['Benzyl alcohol (C₆H₅CH₂OH)', 'Anisole (C₆H₅OCH₃)', 'Phenol (C₆H₅OH)', 'Benzaldehyde (C₆H₅CHO)'],
     peaks: [
-      { wn: 3340, depth: 66, width: 170, label: '–OH alcohol (tù, rộng)', note: 'Dải O–H 3200–3600 cm⁻¹ giúp loại ngay ether (Anisole, M = 108)!' },
+      { wn: 3340, depth: 66, width: 170, label: '–OH alcohol (tù, rộng)', note: 'Dải O–H 3200–3650 cm⁻¹ giúp loại ngay ether (Anisole, M = 108)!' },
       { wn: 1600, depth: 46, width: 32, label: 'C=C vòng thơm', note: 'Dao động khung vòng benzene C₆H₅–.' },
       { wn: 1030, depth: 62, width: 42, label: 'C–O alcohol bậc I', note: 'Liên kết C–O gắn trên nhóm –CH₂– (gần 1050 cm⁻¹, thấp hơn C–O phenol 1230 cm⁻¹).' },
     ],
@@ -138,7 +138,7 @@ const RAW_DATA_GRADE_11 = [
       'Đỉnh M⁺ = 108 khớp với công thức C₇H₈O (có thể là Benzyl alcohol, Cresol hoặc Anisole).',
       'Thấy dải tù rộng –OH (3340 cm⁻¹) ⇒ loại Anisole (ether C₆H₅OCH₃); mũi C–O nằm quanh 1030 cm⁻¹ đặc trưng nhóm –CH₂OH.',
     ],
-    coreExplanation: 'Cặp đồng phân cùng C₇H₈O (M⁺ = 108) thường ra đề TN THPT: Benzyl alcohol có dải –OH rộng ở 3200–3600 cm⁻¹, trong khi ether (Anisole) hoàn toàn vắng mũi này.',
+    coreExplanation: 'Cặp đồng phân cùng C₇H₈O (M⁺ = 108) thường ra đề TN THPT: Benzyl alcohol có dải –OH rộng ở 3200–3650 cm⁻¹, trong khi ether (Anisole) hoàn toàn vắng mũi này.',
   },
   // Isomer / CTCT Lớp 11 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
   // --- Bài 15: Alkane (6 ví dụ) ---

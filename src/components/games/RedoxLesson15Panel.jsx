@@ -305,7 +305,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
         <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5" data-testid="lesson15-quick-ox-widget">
           <div className="font-black text-[#1B263B] flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-[#E84A27]" />
-            <span>Thực hành nhanh: Điền số oxi hóa 10 chất kinh điển &amp; ngoại lệ</span>
+            <span>Thực hành nhanh: Điền số oxi hóa 10 chất hay gặp &amp; ngoại lệ</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
             {QUICK_OX_CARDS.map((card) => {

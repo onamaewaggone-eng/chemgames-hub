@@ -1380,7 +1380,7 @@ export default function HalogenInteractiveLabPanel({
               })}
             </div>
 
-            {/* 2 thẻ Bẫy kinh điển đặt gọn bên dưới */}
+            {/* 2 thẻ Bẫy hay gặp đặt gọn bên dưới */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="ch7-st3-traps">
               {HX_CLASSIC_TRAPS.map((trap) => (
                 <div

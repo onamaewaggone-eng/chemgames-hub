@@ -144,7 +144,7 @@ export const NOMENCLATURE_LESSONS = [
     grade: 10,
     subLabel: null,
     title: 'Hóa 10: Halogen, Hydrogen halide & Muối vô cơ trọng tâm',
-    summary: 'Phân biệt tên khí HX với dung dịch acid, gọi tên các muối chứa oxygen của halogen và chất oxi hóa kinh điển.',
+    summary: 'Phân biệt tên khí HX với dung dịch acid, gọi tên các muối chứa oxygen của halogen và chất oxi hóa hay gặp.',
     topicIds: ['g10_halogen', 'g10_inorg'],
     rules: [
       {

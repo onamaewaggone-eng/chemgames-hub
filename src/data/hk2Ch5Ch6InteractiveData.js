@@ -277,7 +277,7 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
     return {
       ok: true,
       expected,
-      msg: `Chính xác tuyệt đối! Áp dụng đúng ${formulaLabel} = ${formatChemNumber(expected.deltaH, 1, true)} kJ (${expected.thermalType === 'exo' ? 'Phản ứng tỏa nhiệt' : 'Phản ứng thu nhiệt'}).`,
+      msg: `Chính xác! Áp dụng đúng ${formulaLabel} = ${formatChemNumber(expected.deltaH, 1, true)} kJ (${expected.thermalType === 'exo' ? 'Phản ứng tỏa nhiệt' : 'Phản ứng thu nhiệt'}).`,
     };
   }
 

@@ -120,7 +120,7 @@ function IRSpectrumChart({
               ● {hoverWn} cm⁻¹ · {hoverT.toFixed(0)}%T
             </span>
           ) : (
-            'Di chuột hoặc kéo trên phổ để soi số sóng (cm⁻¹)'
+            'Di chuột hoặc kéo trên phổ để xem số sóng (cm⁻¹)'
           )}
         </div>
       </div>
@@ -262,7 +262,7 @@ function IRSpectrumChart({
             />
             <rect x={wnToX(3650) - 2} y={3} width={196} height={20} rx={6} fill="#C2410C" />
             <text x={wnToX(3650) + 96} y={17} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
-              O–H (3200–3650): PHẲNG!
+              O–H (3200–3650): không có.
             </text>
 
             <rect
@@ -277,7 +277,7 @@ function IRSpectrumChart({
             />
             <rect x={wnToX(3040) - 34} y={25} width={196} height={20} rx={6} fill="#A16207" />
             <text x={wnToX(3040) + 64} y={39} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
-              C–H (~2950): NHỌN &amp; HẸP!
+              C–H (~2950): nhọn và hẹp.
             </text>
           </g>
         )}
@@ -309,7 +309,7 @@ function IRSpectrumChart({
               BỎ QUA VÙNG VÂN TAY
             </text>
             <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 + 13} textAnchor="middle" fill="#475569" fontWeight="600" className="ir-lab-pill-text">
-              (Trừ soi Kiếm 2 C–O ~1200)
+              (Trừ xem Kiếm 2 C–O ~1200)
             </text>
           </g>
         )}
@@ -350,7 +350,7 @@ function IRSpectrumChart({
 
         {/* Tên 2 trục tọa độ */}
         <text x={PAD_L + PLOT_W / 2} y={SVG_H - 9} textAnchor="middle" fill="#0F172A" fontWeight="700" className="ir-lab-axis-title">
-          Số sóng (cm⁻¹) — giảm dần từ 4000 → 500 cm⁻¹
+          Số sóng (cm⁻¹), giảm dần từ 4000 đến 500 cm⁻¹
         </text>
         <text
           x={16}
@@ -535,7 +535,7 @@ export default function IRSpectrumLabPanel({
   };
 
   const SUBTABS = [
-    { id: 'step1', num: '1', label: 'Lý thuyết & Mẹo nhận biết' },
+    { id: 'step1', num: '1', label: 'Lý thuyết và Mẹo nhận biết' },
     { id: 'step2', num: '2', label: 'Từng bước giải bài toán' },
     { id: 'step3', num: '3', label: 'Các bẫy hay gặp' },
     { id: 'step4', num: '4', label: 'Bài tập luyện tập' },
@@ -555,11 +555,11 @@ export default function IRSpectrumLabPanel({
                 HÓA 11–12 · PHỔ HỒNG NGOẠI (IR)
               </span>
               <span className="text-sm text-[#475569] font-medium">
-                Nhìn hình dáng phổ — không học vẹt bảng số
+                Nhìn hình dáng phổ để nhận ra nhóm chức
               </span>
             </div>
             <h2 className="text-lg font-extrabold text-[#0F172A] mt-1">
-              Đọc Phổ IR — Lưỡi · Kiếm · Răng
+              Đọc phổ IR: Lưỡi, Kiếm, Răng
             </h2>
           </div>
 
@@ -596,16 +596,16 @@ export default function IRSpectrumLabPanel({
       {/* ==================== BƯỚC 1: LÝ THUYẾT & MẸO NHẬN BIẾT ==================== */}
       {activeTab === 'step1' && (
         <div data-testid="ir-panel-step1" className="space-y-3.5">
-          {/* Thanh Thần chú */}
+          {/* Thanh Cách nhớ 3 bước */}
           <div
             data-testid="ir-lab-mantra"
             className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] text-sm shadow-2xs"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-lg bg-[#C2410C]/10 text-[#C2410C] font-extrabold">
-                THẦN CHÚ 3 BƯỚC
+                CÁCH NHỚ 3 BƯỚC
               </span>
-              <span className="font-extrabold text-[#0F172A] text-base">Tìm Lưỡi → Tìm Kiếm → Đếm Răng</span>
+              <span className="font-extrabold text-[#0F172A] text-base">Tìm Lưỡi, Tìm Kiếm, Đếm Răng</span>
             </div>
             <div className="text-[#1D4ED8] font-bold">
               “Ketone keo kiệt, chỉ cho một thanh kiếm”
@@ -617,27 +617,27 @@ export default function IRSpectrumLabPanel({
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] border border-[#C2410C]/35 text-sm font-extrabold">
-                  1. LƯỠI O–H
+                  1. Lưỡi O–H
                 </span>
                 <span className="text-sm font-bold text-[#C2410C]">3200–3650 / 2500–3300 cm⁻¹</span>
               </div>
               <SignalMiniSvg type="tongue" />
               <p className="text-sm text-[#475569] leading-relaxed">
-                <strong className="text-[#0F172A]">Alcohol:</strong> dải tù bầu rộng như đáy bát (3200–3650 cm⁻¹).{' '}
-                <strong className="text-[#0F172A]">Carboxylic acid:</strong> lưỡi siêu rộng 2500–3300 cm⁻¹ trùm cả mũi C–H.
+                <strong className="text-[#0F172A]">Alcohol:</strong> dải rộng như đáy bát (3200–3650 cm⁻¹).{' '}
+                <strong className="text-[#0F172A]">Carboxylic acid:</strong> lưỡi rất rộng 2500–3300 cm⁻¹ trùm cả mũi C–H.
               </p>
             </div>
 
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-[#1D4ED8]/35 text-sm font-extrabold">
-                  2. KIẾM 1 (C=O)
+                  2. Kiếm 1 (C=O)
                 </span>
                 <span className="text-sm font-bold text-[#1D4ED8]">1650–1780 cm⁻¹</span>
               </div>
               <SignalMiniSvg type="sword1" />
               <p className="text-sm text-[#475569] leading-relaxed">
-                Mũi nhọn sắc cắm cực sâu xuống đáy như thanh kiếm — xuất hiện ở{' '}
+                Mũi nhọn, rất sâu như thanh kiếm. Có ở{' '}
                 <strong className="text-[#0F172A]">Aldehyde, Ketone, Ester, Carboxylic acid</strong>.
               </p>
             </div>
@@ -645,7 +645,7 @@ export default function IRSpectrumLabPanel({
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0F766E] border border-[#0F766E]/35 text-sm font-extrabold">
-                  3. RĂNG (N–H / –CHO)
+                  3. Răng (N–H / –CHO)
                 </span>
                 <span className="text-sm font-bold text-[#0F766E]">3250–3500 · 2695–2830 cm⁻¹</span>
               </div>
@@ -659,14 +659,14 @@ export default function IRSpectrumLabPanel({
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#15703A] border border-[#15703A]/35 text-sm font-extrabold">
-                  4. KIẾM 2 (C–O)
+                  4. Kiếm 2 (C–O)
                 </span>
                 <span className="text-sm font-bold text-[#15703A]">1000–1300 cm⁻¹ (~1200)</span>
               </div>
               <SignalMiniSvg type="sword2" />
               <p className="text-sm text-[#475569] leading-relaxed">
-                Thanh kiếm thứ 2 cắm rất sâu quanh ~1200 cm⁻¹ đi cặp với Kiếm 1 C=O (~1740 cm⁻¹) ⇒{' '}
-                <strong className="text-[#15703A]">“Song kiếm” đặc trưng của Ester</strong>.
+                Thanh kiếm thứ 2 cắm rất sâu quanh ~1200 cm⁻¹ đi cặp với Kiếm 1 C=O (~1740 cm⁻¹), gọi là{' '}
+                <strong className="text-[#15703A]">“hai kiếm” đặc trưng của Ester</strong>.
               </p>
             </div>
           </div>
@@ -676,7 +676,7 @@ export default function IRSpectrumLabPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-extrabold text-[#0F172A]">
-                  Bảng tóm tắt 6 loại chất hữu cơ (1 trang nhìn là thuộc)
+                  Bảng tóm tắt 6 loại chất hữu cơ
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#F1F4F8] border border-[#E2E8F0] text-sm font-semibold text-[#475569]">
                   Bấm vào từng dòng để xem phổ IR minh họa ▾
@@ -698,7 +698,7 @@ export default function IRSpectrumLabPanel({
               <div className="text-[#0F766E]">Răng N–H / –CHO</div>
               <div className="text-[#1D4ED8]">Kiếm 1 (C=O)</div>
               <div className="text-[#15703A]">Kiếm 2 (C–O)</div>
-              <div className="text-[#0F172A]">Mẹo chốt nhanh</div>
+              <div className="text-[#0F172A]">Dấu hiệu nhớ</div>
               <div className="text-[#475569] text-right">Phổ mẫu</div>
             </div>
 
@@ -767,7 +767,7 @@ export default function IRSpectrumLabPanel({
                       </div>
 
                       <div className="text-[#0F172A] font-medium">
-                        <span className="lg:hidden font-bold text-[#475569]">Mẹo chốt: </span>
+                        <span className="lg:hidden font-bold text-[#475569]">Cách nhận ra: </span>
                         {row.cue}
                       </div>
 
@@ -825,7 +825,7 @@ export default function IRSpectrumLabPanel({
                         />
 
                         <div className="rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 text-sm text-[#0F172A] leading-relaxed">
-                          <strong className="text-[#C2410C]">Chốt nhanh nhận diện: </strong>
+                          <strong className="text-[#C2410C]">Cách nhận ra: </strong>
                           {row.quickRule}
                         </div>
                       </div>
@@ -915,7 +915,7 @@ export default function IRSpectrumLabPanel({
 
               <div data-testid="ir-wizard-combo" className="pt-2.5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-sm font-bold text-[#475569]">Combo ghi nhận:</span>
+                  <span className="text-sm font-bold text-[#475569]">Đã tìm được:</span>
                   {[
                     { key: 'tongue', label: 'Lưỡi O–H', color: '#C2410C' },
                     { key: 'teeth', label: 'Răng N–H / –CHO', color: '#0F766E' },
@@ -973,7 +973,7 @@ export default function IRSpectrumLabPanel({
             {[
               { id: 'trap1', num: 'Bẫy 1', title: 'Vùng vân tay (< 1500 cm⁻¹)' },
               { id: 'trap2', num: 'Bẫy 2', title: 'Nhầm C–H (~2950) với O–H (~3300)' },
-              { id: 'trap3', num: 'Bẫy 3', title: 'Bộ 3 Kiếm C=O & Amine vs Alcohol' },
+              { id: 'trap3', num: 'Bẫy 3', title: 'Bộ 3 Kiếm C=O, amine và alcohol' },
             ].map((r) => {
               const active = trapRoom === r.id;
               return (
@@ -1009,7 +1009,7 @@ export default function IRSpectrumLabPanel({
                       : 'bg-[#F1F4F8] text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
                   }`}
                 >
-                  {trap1Mask ? '🚫 Đang gạch chéo vùng vân tay' : '👁 Bật gạch chéo vùng vân tay'}
+                  {trap1Mask ? 'Đang gạch chéo vùng vân tay' : 'Bật gạch chéo vùng vân tay'}
                 </button>
                 {[
                   { id: 'ir_lab_ethanol', label: 'Ethanol (Bỏ qua < 1500)' },
@@ -1038,7 +1038,7 @@ export default function IRSpectrumLabPanel({
               />
 
               <div className="rounded-2xl bg-white border border-[#C2410C]/35 p-3.5 text-sm text-[#0F172A] leading-relaxed">
-                <strong className="text-[#C2410C]">Nguyên tắc né Bẫy 1:</strong> Vùng &lt; 1500 cm⁻¹ là <strong>vùng vân tay</strong> chi chít răng cưa dao động khung C–C, C–H rất rối mắt. Đi thi hãy <strong>bỏ qua hoàn toàn vùng &lt; 1500 cm⁻¹</strong> — ngoại lệ duy nhất là khi đã thấy <strong>Kiếm 1 C=O (~1740 cm⁻¹)</strong> thì liếc xuống <strong>~1200 cm⁻¹</strong> xem có thêm <strong>Kiếm 2 C–O cực sâu của Ester</strong> hay không!
+                <strong className="text-[#C2410C]">Cách tránh bẫy 1:</strong> Vùng &lt; 1500 cm⁻¹ là <strong>vùng vân tay</strong> có rất nhiều tín hiệu của khung C–C, C–H. Khi làm bài hãy <strong>bỏ qua hoàn toàn vùng &lt; 1500 cm⁻¹</strong>, ngoại lệ duy nhất là khi đã thấy <strong>Kiếm 1 C=O (~1740 cm⁻¹)</strong> thì nhìn xuống <strong>~1200 cm⁻¹</strong> xem có thêm <strong>Kiếm 2 C–O rất sâu của Ester</strong>  hay không.
               </div>
             </div>
           )}
@@ -1049,7 +1049,7 @@ export default function IRSpectrumLabPanel({
               <div className="flex flex-wrap items-center gap-2 bg-white border border-[#E2E8F0] rounded-2xl p-3">
                 <span className="text-sm font-bold text-[#475569] mr-1">Phổ bẫy C–H sâu:</span>
                 {[
-                  { id: 'ir_lab_butanone', label: 'Butanone (CH₃COC₂H₅ · C–H cực sâu)' },
+                  { id: 'ir_lab_butanone', label: 'Butanone (CH₃COC₂H₅ · C–H rất sâu)' },
                   { id: 'ir_lab_acetone', label: 'Acetone (CH₃COCH₃)' },
                 ].map((item) => (
                   <button
@@ -1076,15 +1076,15 @@ export default function IRSpectrumLabPanel({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl bg-amber-50 border border-[#A16207]/40 p-3.5">
-                  <div className="font-extrabold text-[#A16207] mb-1">❌ Mũi C–H (~2950–2970 cm⁻¹) — BẪY!</div>
+                  <div className="font-extrabold text-[#A16207] mb-1">Mũi C–H (~2950–2970 cm⁻¹): bẫy.</div>
                   <p className="text-[#0F172A] leading-relaxed">
-                    Nằm ngay dưới 3000 cm⁻¹, dáng <strong>NHỌN &amp; HẸP</strong>. Chất hữu cơ nào có liên kết C–H đều có mũi này, dù cắm sâu cũng <strong>KHÔNG phải O–H</strong>!
+                    Nằm ngay dưới 3000 cm⁻¹, dáng <strong>Nhọn và hẹp</strong>. Chất hữu cơ nào có liên kết C–H đều có mũi này, dù cắm sâu cũng <strong>Không phải O–H</strong>!
                   </p>
                 </div>
                 <div className="rounded-xl bg-orange-50 border border-[#C2410C]/40 p-3.5">
                   <div className="font-extrabold text-[#C2410C] mb-1">✓ Lưỡi O–H thật (3200–3650 cm⁻¹)</div>
                   <p className="text-[#0F172A] leading-relaxed">
-                    Nằm bên trái hẳn 3000 cm⁻¹, dáng <strong>TÙ &amp; BẦU RỘNG như đáy bát</strong>. Trên phổ Ketone này, vùng 3200–3650 cm⁻¹ phẳng lỳ!
+                    Nằm bên trái hẳn 3000 cm⁻¹, dáng <strong>Tù, bầu rộng như đáy bát</strong>. Trên phổ Ketone này, vùng 3200–3650 cm⁻¹ không có tín hiệu.
                   </p>
                 </div>
               </div>
@@ -1132,8 +1132,8 @@ export default function IRSpectrumLabPanel({
                   {(trap3Arena === 'co_trio'
                     ? [
                         { id: 'ir_lab_acetone', label: 'Ketone (1 kiếm)' },
-                        { id: 'ir_lab_propanal', label: 'Aldehyde (1 kiếm + 2 răng thỏ)' },
-                        { id: 'ir_lab_ethyl_acetate', label: 'Ester (Song kiếm C=O + C–O)' },
+                        { id: 'ir_lab_propanal', label: 'Aldehyde (1 kiếm và 2 răng thỏ)' },
+                        { id: 'ir_lab_ethyl_acetate', label: 'Ester (hai kiếm C=O và C–O)' },
                       ]
                     : [
                         { id: 'ir_lab_ethanol', label: 'Alcohol (Lưỡi bầu rộng)' },
@@ -1175,7 +1175,7 @@ export default function IRSpectrumLabPanel({
                   </div>
                   <div className={`rounded-xl p-3 border ${trap3SubId === 'ir_lab_ethyl_acetate' ? 'bg-emerald-50 border-[#15703A]' : 'bg-white border-[#E2E8F0]'}`}>
                     <div className="font-extrabold text-[#15703A]">Ester (CH₃COOC₂H₅)</div>
-                    <p className="text-[#0F172A] mt-1"><strong>Song kiếm</strong>: Kiếm 1 C=O (~1742 cm⁻¹) + Kiếm 2 C–O cực sâu (~1240 cm⁻¹).</p>
+                    <p className="text-[#0F172A] mt-1"><strong>Hai kiếm</strong>: Kiếm 1 C=O (~1742 cm⁻¹) và Kiếm 2 C–O rất sâu (~1240 cm⁻¹).</p>
                   </div>
                 </div>
               ) : (
@@ -1258,7 +1258,7 @@ export default function IRSpectrumLabPanel({
           {level === 3 && isL3TimerEnabled && l3Finished ? (
             <div data-testid="ir-l3-summary" className="rounded-2xl bg-white border border-[#E2E8F0] p-6 text-center space-y-3">
               <div className="text-lg font-extrabold text-[#0F172A]">
-                {l3Hearts === 0 ? 'Đã hết 3 lượt thử!' : 'Hết 60 giây thử thách!'}
+                {l3Hearts === 0 ? 'Đã hết 3 lượt thử.' : 'Hết 60 giây thử thách.'}
               </div>
               {FEATURES.scoring && (
                 <div className="text-sm text-[#475569]">
@@ -1391,7 +1391,7 @@ export default function IRSpectrumLabPanel({
                     data-testid="ir-l2-ch-trap-banner"
                     className="rounded-xl bg-red-50 border border-red-300 p-3.5 text-sm text-red-900 leading-relaxed"
                   >
-                    <strong>Dính Bẫy C–H (~2950 cm⁻¹)!</strong> Đã khoanh vùng trên đồ thị: mũi ở ~2950 cm⁻¹ là <strong>C–H nhọn &amp; hẹp</strong> (nằm dưới 3000 cm⁻¹), còn vùng Lưỡi O–H (3200–3650 cm⁻¹) đang phẳng lỳ!
+                    <strong>Nhầm C–H (~2950 cm⁻¹) với O–H.</strong> Đã khoanh vùng trên đồ thị: mũi ở ~2950 cm⁻¹ là <strong>C–H nhọn và hẹp</strong>  (nằm dưới 3000 cm⁻¹), còn vùng Lưỡi O–H (3200–3650 cm⁻¹) đang không có tín hiệu.
                   </div>
                 )}
 
@@ -1406,7 +1406,7 @@ export default function IRSpectrumLabPanel({
                     }`}
                   >
                     <div className="text-sm leading-relaxed">
-                      <strong>{pickedId === currentQ.correctId ? '✓ Chính xác! ' : '✗ Chưa đúng! '}</strong>
+                      <strong>{pickedId === currentQ.correctId ? 'Chính xác. ' : 'Chưa đúng. '}</strong>
                       {currentQ.explain}
                     </div>
                     <button

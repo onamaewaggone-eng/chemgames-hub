@@ -769,7 +769,7 @@ export const DATA_HYBRIDIZATION = [
       [3, 4, 2],
       [3, 5, 1],
     ],
-    misconception: 'Bẫy kinh điển: Nhầm liên kết cho–nhận N→O là nối đôi N=O nên đếm thành 2 π! Theo quy tắc Octet SGK Hóa 10, N→O là 1 liên kết đơn σ (chỉ có đúng 1 nối đôi N=O tạo 1 π).',
+    misconception: 'Bẫy hay gặp: Nhầm liên kết cho–nhận N→O là nối đôi N=O nên đếm thành 2 π! Theo quy tắc Octet SGK Hóa 10, N→O là 1 liên kết đơn σ (chỉ có đúng 1 nối đôi N=O tạo 1 π).',
     stepByStepHint: [
       'Nhớ: Liên kết cho–nhận (N→O) là 1 liên kết σ (không phải nối đôi)!',
       'Tổng 5 nguyên tử mạch hở ⇒ 4 liên kết σ; có 1 nối đôi N=O ⇒ 1 liên kết π.',
@@ -1403,7 +1403,7 @@ export const DATA_HYBRIDIZATION = [
     targetHyb: 'sp³',
     targetAngle: '104,5°',
     targetGeom: 'Chữ V (Góc)',
-    misconception: 'Bẫy kinh điển: Thấy H₂O có 2 liên kết O–H liền chọn nhầm lai hóa sp (thẳng hàng 180°)! O còn 2 cặp e tự do nên tổng số AO cần lai hóa = 2 σ + 2 cặp e = 4 → lai hóa sp³ (1s + 3p).',
+    misconception: 'Bẫy hay gặp: Thấy H₂O có 2 liên kết O–H liền chọn nhầm lai hóa sp (thẳng hàng 180°)! O còn 2 cặp e tự do nên tổng số AO cần lai hóa = 2 σ + 2 cặp e = 4 → lai hóa sp³ (1s + 3p).',
     stepByStepHint: [
       'O tạo 2 liên kết đơn O–H (2 σ) và còn 2 cặp e chưa liên kết → tổng 2 + 2 = 4 vùng e.',
       'Tổ hợp 1 AO s + 3 AO p tạo 4 AO lai hóa sp³.',
@@ -1484,7 +1484,7 @@ export const DATA_HYBRIDIZATION = [
     geom: 'Thẳng (180°)',
     bonds: '2 σ, 2 π',
     angle: '180°',
-    misconception: 'Bẫy kinh điển: Nhầm CO₂ gấp khúc chữ V giống H₂O hoặc SO₂! Nguyên tử C trong O=C=O đã dùng hết 4e hóa trị cho 2 nối đôi, KHÔNG còn cặp e tự do nào trên C nên thẳng hàng 180°.',
+    misconception: 'Bẫy hay gặp: Nhầm CO₂ gấp khúc chữ V giống H₂O hoặc SO₂! Nguyên tử C trong O=C=O đã dùng hết 4e hóa trị cho 2 nối đôi, KHÔNG còn cặp e tự do nào trên C nên thẳng hàng 180°.',
     stepByStepHint: [
       'C nối đôi với 2 nguyên tử O (O=C=O) và không còn e tự do trên C → 2 vùng e → lai hóa sp (thẳng 180°).',
       'Hai nối đôi C=O tương ứng 2 σ và 2 π (hai mặt phẳng π vuông góc nhau).',

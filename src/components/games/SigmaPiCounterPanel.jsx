@@ -357,7 +357,7 @@ export default function SigmaPiCounterPanel({
       playSound('correct', soundEnabled);
       setCustomFeedback({
         ok: true,
-        msg: `Chính xác tuyệt đối! ${customTitle.trim()} có ${parsed.sigma}σ, ${parsed.pi}π, ${parsed.sharedPairs} cặp e dùng chung và ${parsed.lonePairs} cặp e riêng.`,
+        msg: `Chính xác! ${customTitle.trim()} có ${parsed.sigma}σ, ${parsed.pi}π, ${parsed.sharedPairs} cặp e dùng chung và ${parsed.lonePairs} cặp e riêng.`,
       });
       onAwardPoints?.(`hk1_sp_custom_${customTitle.trim().toLowerCase()}`, 15, {
         id: `hk1_sp_custom_${customTitle.trim().toLowerCase()}`,
@@ -376,7 +376,7 @@ export default function SigmaPiCounterPanel({
   const diagnoseTypedTrap = (item, vals) => {
     const traps = [];
     if (item.id === 'sp_ch3cooh' && vals.sigma === 6 && vals.pi === 2) {
-      traps.push('Bẫy kinh điển: nối đôi C=O gồm 1σ + 1π chứ không phải 2π → CH₃COOH có 7σ, 1π.');
+      traps.push('Bẫy hay gặp: nối đôi C=O gồm 1σ + 1π chứ không phải 2π → CH₃COOH có 7σ, 1π.');
     }
     if (item.id === 'sp_but2ene' && vals.sigma === 10) {
       traps.push('Bạn quên đếm 1 liên kết σ nằm trong nối đôi C=C (chuẩn: 11σ, 1π).');

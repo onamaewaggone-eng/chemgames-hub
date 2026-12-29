@@ -212,8 +212,8 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       setFeedback({
         ok: true,
         msg: alreadyScored
-          ? `✓ Đúng — Chính xác tuyệt đối!${formatAlreadyScoredNote()}`
-          : `✓ Đúng — Chính xác tuyệt đối!${formatPointsSuffix(20)}`,
+          ? `✓ Đúng — Chính xác!${formatAlreadyScoredNote()}`
+          : `✓ Đúng — Chính xác!${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);

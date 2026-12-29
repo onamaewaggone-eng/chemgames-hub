@@ -27,7 +27,7 @@ export const INTERMOLECULAR_THEORY_TABLES = {
   ],
     hydrides: [
     { group: 'Nhóm VIIA', list: 'HF (+19,5 °C) >> HI (-35,4 °C) > HBr (-66,8 °C) > HCl (-85,1 °C)', note: 'Nhiệt độ nóng chảy bẫy: HI (-50,8 °C) > HF (-83,1 °C) > HBr (-88,5 °C) > HCl (-114,8 °C)' },
-    { group: 'Nhóm VIA', list: 'H₂O (+100 °C) >> H₂Te (-2 °C) > H₂Se (-42 °C) > H₂S (-61 °C)', note: '1 phân tử H₂O tạo tới 4 LK hydrogen ⇒ sôi cao vượt trội' },
+    { group: 'Nhóm VIA', list: 'H₂O (+100 °C) >> H₂Te (-2 °C) > H₂Se (-42 °C) > H₂S (-61 °C)', note: '1 phân tử H₂O tạo tới 4 LK hydrogen ⇒ sôi cao hơn hẳn' },
     { group: 'Nhóm VA', list: 'SbH₃ (-17 °C) > NH₃ (-33,3 °C) > AsH₃ (-62,5 °C) > PH₃ (-87,7 °C)', note: 'NH₃ bật cao nhờ LK hydrogen nhưng vẫn thấp hơn SbH₃ (M lớn)' },
     { group: 'Bẫy cùng số e / CCl₄', list: 'CCl₄ (76,8 °C; 74e) > CHCl₃ (61,2 °C; 58e)  |  CH₃F (−78,3 °C; phân cực) > C₂H₆ (−89,0 °C; không phân cực)', note: 'Cùng 18e: phân tử phân cực sôi cao hơn; với CCl₄ vs CHCl₃: lực van der Waals (74e) thắng lực định hướng (58e)' },
   ],
@@ -480,7 +480,7 @@ export const DATA_INTERMOLECULAR = [
     xrayData: [
       { sym: 'PH₃', value: '-87,7 °C', m: 34, bondNote: 'Không tạo LK hydrogen · M nhỏ hơn AsH₃' },
       { sym: 'AsH₃', value: '-62,5 °C', m: 78, bondNote: 'Không tạo LK hydrogen · van der Waals lớn hơn PH₃' },
-      { sym: 'NH₃', value: '-33,3 °C', m: 17, bondNote: 'Tạo liên kết hydrogen N–H···N nên sôi cao vượt trội' },
+      { sym: 'NH₃', value: '-33,3 °C', m: 17, bondNote: 'Tạo liên kết hydrogen N–H···N nên sôi cao hơn hẳn' },
     ],
     stepByStepHint: [
       'Trong bộ 3 hydride nhóm VA (PH₃, AsH₃, NH₃), chỉ NH₃ có N ở chu kỳ 2 tạo được liên kết hydrogen liên phân tử nên nhiệt độ sôi cao nhất (-33,3 °C).',
@@ -509,7 +509,7 @@ export const DATA_INTERMOLECULAR = [
       { sym: 'C₂H₅OH', value: '+78,3 °C', m: 46, bondNote: 'Có nhóm –OH tạo liên kết hydrogen liên phân tử bền' },
     ],
     stepByStepHint: [
-      'C₂H₅OH và CH₃OCH₃ là đồng phân (cùng M = 46), nhưng chỉ C₂H₅OH có H gắn trực tiếp vào O (–OH) tạo liên kết hydrogen nên sôi cao vượt trội (+78,3 °C).',
+      'C₂H₅OH và CH₃OCH₃ là đồng phân (cùng M = 46), nhưng chỉ C₂H₅OH có H gắn trực tiếp vào O (–OH) tạo liên kết hydrogen nên sôi cao hơn hẳn (+78,3 °C).',
       'Giữa C₃H₈ (M = 44, không phân cực) và CH₃OCH₃ (M = 46, phân cực C–O–C): CH₃OCH₃ có lực van der Waals lớn hơn nên sôi cao hơn C₃H₈.',
     ],
     coreExplanation: 'Ở cùng vùng phân tử khối M ≈ 44–46: C₃H₈ (-42,1 °C) < CH₃OCH₃ (-24,8 °C) << C₂H₅OH (+78,3 °C) do vai trò quyết định của liên kết hydrogen ở nhóm –OH.',
@@ -573,7 +573,7 @@ export const DATA_INTERMOLECULAR = [
     chapterId: 'k10_c3',
     lesson: 'k10_b11',
     difficulty: 3,
-    title: 'Bẫy kinh điển HCl vs NH₃ (χ(Cl) > χ(N))',
+    title: 'Bẫy hay gặp HCl vs NH₃ (χ(Cl) > χ(N))',
     question: 'Cl có độ âm điện χ = 3,16 còn LỚN HƠN N (χ = 3,04), nhưng vì sao phân tử HCl KHÔNG tạo liên kết hydrogen như NH₃?',
     options: [
       'Vì nguyên tử Cl có bán kính nguyên tử lớn hơn N rất nhiều nên mật độ điện tích âm trên Cl không đủ lớn để hút H⁺ của phân tử khác',
@@ -752,7 +752,7 @@ export const DATA_INTERMOLECULAR = [
     ans: 0,
     stepByStepHint: [
       'Electron chuyển động hỗn loạn tạo vùng giàu/nghèo điện tích trong khoảnh khắc (lưỡng cực tạm thời), cảm ứng lên phân tử bên cạnh.',
-      'Hàng triệu sợi lông tơ siêu nhỏ ở bàn chân tắc kè tận dụng tổng lực van der Waals để bám trên mặt kính nhẵn.',
+      'Hàng triệu sợi lông tơ rất nhỏ ở bàn chân tắc kè tận dụng tổng lực van der Waals để bám trên mặt kính nhẵn.',
     ],
     coreExplanation: 'Tương tác van der Waals là tương tác yếu phổ quát (tồn tại giữa mọi nguyên tử/phân tử, đặc biệt là cơ chế chính giữ chất khí hiếm và phân tử không phân cực lại với nhau).',
     misconception: 'Cho rằng chất không phân cực hay khí hiếm hoàn toàn không có lực hút giữa các hạt.',
@@ -840,7 +840,7 @@ export const DATA_INTERMOLECULAR = [
     title: 'So sánh cặp CCl₄ (76,8 °C) và CHCl₃ (61,2 °C)',
     question: 'Phân tử CHCl₃ phân cực còn CCl₄ không phân cực, nhưng nhiệt độ sôi của CCl₄ (76,8 °C) lại CAO HƠN CHCl₃ (61,2 °C). Giải thích hợp lý nhất là gì?',
     options: [
-      'CCl₄ có tổng số electron lớn hơn hẳn (74e, M = 154) so với CHCl₃ (58e, M = 119,5) khiến tương tác van der Waals (phân tán lưỡng cực tạm thời) của CCl₄ mạnh vượt trội',
+      'CCl₄ có tổng số electron lớn hơn hẳn (74e, M = 154) so với CHCl₃ (58e, M = 119,5) khiến tương tác van der Waals (phân tán lưỡng cực tạm thời) của CCl₄ mạnh hơn hẳn',
       'CCl₄ tạo liên kết hydrogen bền hơn CHCl₃',
       'CCl₄ là hợp chất ion rắn dễ chảy lỏng ở 76,8 °C',
       'CHCl₃ có khối lượng phân tử lớn hơn CCl₄ nên dễ bay hơi hơn',
@@ -1087,7 +1087,7 @@ export const DATA_INTERMOLECULAR = [
       'Tách biệt rõ xu hướng nhiệt độ sôi vs nhiệt độ nóng chảy cho HF và HI.',
       'Trong nhóm VIIA, chỉ HF tạo được LK hydrogen; HCl → HI chỉ dùng lực van der Waals tăng theo M.',
     ],
-    coreExplanation: 'Nhiệt độ sôi của HF cao vượt trội (+19,5 °C) do có LK hydrogen, nhưng ở tinh thể rắn khi nóng chảy thì lực van der Waals rất lớn của HI (-50,8 °C) lại đứng đầu dãy.',
+    coreExplanation: 'Nhiệt độ sôi của HF cao hơn hẳn (+19,5 °C) do có LK hydrogen, nhưng ở tinh thể rắn khi nóng chảy thì lực van der Waals rất lớn của HI (-50,8 °C) lại đứng đầu dãy.',
     misconception: 'Tưởng rằng HBr cao hơn HCl do LK H hoặc nhiệt độ nóng chảy luôn trùng thứ tự nhiệt độ sôi.',
   },
   {
@@ -1169,7 +1169,7 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Nhiệt độ sôi & Độ tan 3 nấc của C₂H₆, CH₃OCH₃ và C₂H₅OH',
     question: 'Xét 3 chất hữu cơ: ethane (C₂H₆, M = 30), dimethyl ether (CH₃OCH₃, M = 46) và ethanol (C₂H₅OH, M = 46) ở điều kiện chuẩn. Chọn Đúng / Sai cho mỗi phát biểu:',
     statements: [
-      { id: 'a', text: 'Nhiệt độ sôi tăng dần theo thứ tự: C₂H₆ (-88,6 °C) < CH₃OCH₃ (-24,8 °C) << C₂H₅OH (+78,3 °C).', isTrue: true, explain: 'Đúng — C₂H₆ chỉ có lực phân tán vdW yếu; CH₃OCH₃ phân cực nhẹ; C₂H₅OH tự tạo liên kết hydrogen liên phân tử nên sôi cao vượt trội.' },
+      { id: 'a', text: 'Nhiệt độ sôi tăng dần theo thứ tự: C₂H₆ (-88,6 °C) < CH₃OCH₃ (-24,8 °C) << C₂H₅OH (+78,3 °C).', isTrue: true, explain: 'Đúng — C₂H₆ chỉ có lực phân tán vdW yếu; CH₃OCH₃ phân cực nhẹ; C₂H₅OH tự tạo liên kết hydrogen liên phân tử nên sôi cao hơn hẳn.' },
       { id: 'b', text: 'Ethanol (C₂H₅OH) tan vô hạn trong nước vì nhóm –OH vừa cho H(δ⁺) vừa nhận liên kết hydrogen với các phân tử H₂O.', isTrue: true, explain: 'Đúng — Hỗn hợp C₂H₅OH + H₂O tạo mạng 4 kiểu liên kết hydrogen đan xen bền vững.' },
       { id: 'c', text: 'Dimethyl ether (CH₃OCH₃) tuy KHÔNG tự tạo liên kết hydrogen với nhau nhưng nguyên tử O còn 2 cặp electron riêng nên nhận được liên kết hydrogen từ H₂O, giúp CH₃OCH₃ tan một phần trong nước (tan tốt hơn hẳn C₂H₆).', isTrue: true, explain: 'Đúng — Cầu O(ether)···H–O–H giúp CH₃OCH₃ tan một phần (~7,4 g/100 mL nước ở 20 °C), trong khi C₂H₆ hầu như không tan.' },
       { id: 'd', text: 'Cả 6 nguyên tử H trong phân tử CH₃OCH₃ đều có thể tạo liên kết hydrogen trực tiếp với nguyên tử O của nước.', isTrue: false, explain: 'Sai — Cả 6 nguyên tử H của CH₃OCH₃ đều gắn với C (liên kết C–H hầu như không phân cực) nên hoàn toàn không tham gia làm đầu cho liên kết hydrogen.' },

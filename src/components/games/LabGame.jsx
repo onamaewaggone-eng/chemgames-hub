@@ -1222,7 +1222,7 @@ export default function LabGame({
                 {/* Bước 1: Chọn lọ thuốc thử */}
                 <div className="space-y-2">
                   <div className="text-[13px] font-bold uppercase text-[#475569]">
-                    Bước 1: Chọn thuốc thử tối ưu
+                    Bước 1: Chọn thuốc thử phù hợp
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {displayedReagents.map((r) => (

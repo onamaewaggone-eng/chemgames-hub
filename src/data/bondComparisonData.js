@@ -13,7 +13,7 @@ export const BOILING_SERIES = {
       { formula: 'HBr', M: 81, bp: -67, state: 'Khí', force: 'vdW tăng theo M' },
       { formula: 'HI', M: 128, bp: -35, state: 'Khí', force: 'vdW lớn nhất dãy HCl–HI' },
     ],
-    takeaway: 'Dù M(HF) = 20 nhỏ nhất nhưng F có độ âm điện lớn nhất (3,98) và bán kính nhỏ → tạo liên kết Hydrogen rất bền nên t°s cao vượt trội. Đoạn HCl → HI không có LK H nên tăng đều theo M.',
+    takeaway: 'Dù M(HF) = 20 nhỏ nhất nhưng F có độ âm điện lớn nhất (3,98) và bán kính nhỏ → tạo liên kết Hydrogen rất bền nên t°s cao hơn hẳn. Đoạn HCl → HI không có LK H nên tăng đều theo M.',
   },
   h2x: {
     title: 'Dãy Hydride nhóm VIA (H₂O – H₂S – H₂Se – H₂Te)',
@@ -172,7 +172,7 @@ export const BOILING_STEPS = [
   {
     step: 'Bước 1',
     sign: 'Có Liên kết Hydrogen không? (H gắn trực tiếp F, O, N)',
-    rule: 'Chất có LK Hydrogen luôn có t°s cao vượt trội chất không có (dù M nhỏ hơn nhiều).',
+    rule: 'Chất có LK Hydrogen luôn có t°s cao hơn hẳn chất không có (dù M nhỏ hơn nhiều).',
     example: 'H₂O (100 °C) > H₂S (−60,7 °C); C₂H₅OH (78,3 °C) > C₂H₆ (−89 °C)',
   },
   {
@@ -914,7 +914,7 @@ export const PRACTICE_QUESTIONS = [
     ],
     correctOrder: ['H₂S', 'H₂Se', 'H₂Te', 'H₂O'],
     stepByStepHint: [
-      'Bước 1: Chỉ H₂O có liên kết Hydrogen nên cao vượt trội (100 °C).',
+      'Bước 1: Chỉ H₂O có liên kết Hydrogen nên cao hơn hẳn (100 °C).',
       'Bước 3: Đoạn H₂S → H₂Se → H₂Te chỉ có vdW nên tăng dần theo phân tử khối M (34 → 81 → 130).',
     ],
     coreExplanation: 'H₂S (−60,7 °C) < H₂Se (−41,3 °C) < H₂Te (−2 °C) tăng theo tương tác van der Waals; H₂O (+100 °C) vọt hẳn lên nhờ mạng lưới liên kết Hydrogen.',
@@ -1042,7 +1042,7 @@ export const PRACTICE_QUESTIONS = [
     evidence: [
       { formula: 'LK nội phân tử (O–H)', M: 'Bên trong', value: '464 kJ/mol', force: 'Liên kết cộng hóa trị nội phân tử — KHÔNG đứt khi sôi ở 100 °C' },
       { formula: 'LK Hydrogen (H···O)', M: 'Liên phân tử', value: '~20 kJ/mol', force: 'Bị cắt khi sôi; tạo cấu trúc tứ diện rỗng của nước đá & sức căng bề mặt' },
-      { formula: 'Tương tác vdW', M: 'Liên phân tử', value: '1–10 kJ/mol', force: 'Giúp bàn chân tắc kè (hàng triệu lông siêu nhỏ) bám chặt mặt kính' },
+      { formula: 'Tương tác vdW', M: 'Liên phân tử', value: '1–10 kJ/mol', force: 'Giúp bàn chân tắc kè (hàng triệu lông rất nhỏ) bám chặt mặt kính' },
     ],
     stepByStepHint: [
       'Sôi ở 100 °C là biến đổi vật lí — phân tử H₂O vẫn nguyên vẹn, chỉ tách rời nhau ra thành hơi nước.',
@@ -1248,7 +1248,7 @@ export const PRACTICE_QUESTIONS = [
       'So sánh nhiệt độ sôi với mốc phòng 25 °C: chất có t°s < 25 °C thì ở 25 °C đã hóa hơi thành chất khí!',
       'Cả NH₃ (−33,3 °C < 25 °C) và HF (19,5 °C < 25 °C) đều ở thể khí ở 25 °C; riêng CH₃COOH ghép đôi thành vòng dimer 2 LK H bền chặt.',
     ],
-    coreExplanation: 'Liên kết Hydrogen làm t°s của NH₃ và HF cao vượt trội chất cùng nhóm (PH₃, HCl), nhưng không đủ giữ chúng ở thể lỏng ở 25 °C như H₂O hay hệ dimer CH₃COOH.',
+    coreExplanation: 'Liên kết Hydrogen làm t°s của NH₃ và HF cao hơn hẳn chất cùng nhóm (PH₃, HCl), nhưng không đủ giữ chúng ở thể lỏng ở 25 °C như H₂O hay hệ dimer CH₃COOH.',
     misconception: 'Học rập khuôn rằng cứ có liên kết Hydrogen thì ở điều kiện thường (25 °C) chất đó chắc chắn là chất lỏng.',
   },
   {
@@ -1309,7 +1309,7 @@ export const PRACTICE_QUESTIONS = [
     tag: 'Mức 4 · Hydride nhóm VA đơn điệu (PH₃ – AsH₃ – NH₃)',
     prompt: 'Sắp xếp 3 hợp chất hydride nhóm VA sau theo chiều NHIỆT ĐỘ SÔI (t°s) TĂNG DẦN:',
     pool: [
-      { formula: 'NH₃', M: '17', sub: 'M = 17', value: '−33,3 °C', force: 'Có liên kết Hydrogen liên phân tử → cao vượt trội' },
+      { formula: 'NH₃', M: '17', sub: 'M = 17', value: '−33,3 °C', force: 'Có liên kết Hydrogen liên phân tử → cao hơn hẳn' },
       { formula: 'PH₃', M: '34', sub: 'M = 34', value: '−87,7 °C', force: 'Không có LK H · M nhỏ hơn AsH₃ → vdW yếu nhất' },
       { formula: 'AsH₃', M: '78', sub: 'M = 78', value: '−62,5 °C', force: 'Không có LK H · M lớn hơn PH₃ → vdW mạnh hơn PH₃' },
     ],

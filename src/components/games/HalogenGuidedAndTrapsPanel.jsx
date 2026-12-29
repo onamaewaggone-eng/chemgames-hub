@@ -580,7 +580,7 @@ export function HalogenTrapsPanel({ soundEnabled = true, onGoStage }) {
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <div className="text-xs font-extrabold uppercase tracking-wider text-[#E84A27]">
-            Chặng 3 · 4 Bẫy kinh điển Chương 7 (Nhóm Halogen &amp; Muối Halide)
+            Chặng 3 · 4 Bẫy hay gặp Chương 7 (Nhóm Halogen &amp; Muối Halide)
           </div>
           <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
             Chọn nhanh đáp án A / B / C để tự kiểm tra xem bạn có sập bẫy đề thi không

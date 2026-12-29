@@ -1408,7 +1408,7 @@ export const HBOND_PRESETS = [
       'Nối tiếp 2 nguyên tử H(δ⁺) của 2 phân tử H₂O phía trên vào 2 cặp e riêng (••) trên O của phân tử H₂O trung tâm → đủ 4 liên kết hydrogen!',
     ],
     coreExplanation:
-      'Nhờ tỉ lệ hoàn hảo 2 nguyên tử H linh động : 2 cặp electron tự do trên O, mỗi phân tử H₂O tạo được mạng lưới không gian 4 liên kết hydrogen bền vững, làm t°s của H₂O đạt 100,0 °C (cao vượt trội so với H₂S −60,7 °C) và làm nước đá có cấu trúc tinh thể tứ diện rỗng nhẹ hơn nước lỏng.',
+      'Nhờ tỉ lệ hoàn hảo 2 nguyên tử H linh động : 2 cặp electron tự do trên O, mỗi phân tử H₂O tạo được mạng lưới không gian 4 liên kết hydrogen bền vững, làm t°s của H₂O đạt 100,0 °C (cao hơn hẳn so với H₂S −60,7 °C) và làm nước đá có cấu trúc tinh thể tứ diện rỗng nhẹ hơn nước lỏng.',
     singleUnit: () => makeWaterMolecule('w0', 400, 225, -44, 34, 44, 34),
     scaffold: () => {
       const center = makeWaterMolecule('w0', 400, 220, -44, 34, 44, 34);
@@ -1814,7 +1814,7 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 2,
     keyTakeaway:
-      'Bẫy kinh điển: Tuy NH₃ có tới 3 nguyên tử H(δ⁺), nhưng nguyên tử N chỉ có ĐÚNG 1 cặp electron tự do (••)! Do đó trung bình mỗi phân tử NH₃ chỉ tạo tối đa 2 liên kết hydrogen (1 nhận + 1 cho) → mạng lưới kém bền hơn H₂O → vẫn ở thể khí ở điều kiện thường (t°s = −33,3 °C).',
+      'Bẫy hay gặp: Tuy NH₃ có tới 3 nguyên tử H(δ⁺), nhưng nguyên tử N chỉ có ĐÚNG 1 cặp electron tự do (••)! Do đó trung bình mỗi phân tử NH₃ chỉ tạo tối đa 2 liên kết hydrogen (1 nhận + 1 cho) → mạng lưới kém bền hơn H₂O → vẫn ở thể khí ở điều kiện thường (t°s = −33,3 °C).',
     stepByStepHint: [
       'Quan sát 3 phân tử NH₃ xếp thành chuỗi: mỗi nguyên tử N chỉ có duy nhất 1 cặp e tự do (••) hướng sang trái.',
       'Nối H(δ⁺) của phân tử NH₃ trái vào cặp e riêng (••) của N ở giữa, và nối H(δ⁺) của NH₃ giữa vào cặp e riêng (••) của N bên phải.',
@@ -2134,7 +2134,7 @@ export const HBOND_PRESETS = [
     canFormHBond: false,
     maxHBondsPerMolecule: 0,
     keyTakeaway:
-      'Bẫy kinh điển: Trong CH₃F có nguyên tử F rất giàu e (vùng đỏ δ⁻), nhưng cả 3 nguyên tử H đều gắn trực tiếp với C (vùng xám trung hòa, không mang đủ δ⁺) → các phân tử CH₃F KHÔNG tự tạo liên kết hydrogen với nhau (t°s = −78,4 °C).',
+      'Bẫy hay gặp: Trong CH₃F có nguyên tử F rất giàu e (vùng đỏ δ⁻), nhưng cả 3 nguyên tử H đều gắn trực tiếp với C (vùng xám trung hòa, không mang đủ δ⁺) → các phân tử CH₃F KHÔNG tự tạo liên kết hydrogen với nhau (t°s = −78,4 °C).',
     stepByStepHint: [
       'Bật "☁️ Đám mây Electron" để thấy F có mây đỏ đậm (δ⁻) nhưng 3 nguyên tử H gắn với C chỉ có mây xám trung hòa.',
       'Thử kéo nét ··· từ H sang F của phân tử CH₃F kia để kiểm tra điều kiện cần: H phải gắn trực tiếp với F, O hoặc N!',

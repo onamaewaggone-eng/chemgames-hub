@@ -912,7 +912,7 @@ export default function MiniStructureBuilder({
                   : 'Click lần lượt 2 nguyên tử để nối (hoặc click nét đã có để đổi/xóa)'
                 : tool === 'lp'
                 ? 'Click vào nguyên tử để thêm cặp (••), hoặc click cặp (••) để xoay góc'
-                : 'Kéo thả nguyên tử để sắp xếp mượt · Click nét liên kết 2 lần để đổi bậc'}
+                : 'Kéo thả nguyên tử để sắp xếp · Click nét liên kết 2 lần để đổi bậc'}
             </span>
             <div className="flex items-center gap-1.5 ml-auto">
               <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 font-mono font-bold text-[#1B263B] tabular-nums">

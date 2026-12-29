@@ -88,7 +88,7 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
 
     // Mặc định mở Bước 1
     expect(getByTestId('ir-panel-step1')).toBeTruthy();
-    expect(getByTestId('ir-lab-mantra').textContent).toContain('Tìm Lưỡi → Tìm Kiếm → Đếm Răng');
+    expect(getByTestId('ir-lab-mantra').textContent).toContain('Tìm Lưỡi, Tìm Kiếm, Đếm Răng');
     expect(getByTestId('ir-mini-svg-tongue')).toBeTruthy();
     expect(getByTestId('ir-mini-svg-sword1')).toBeTruthy();
     expect(getByTestId('ir-mini-svg-teeth')).toBeTruthy();
@@ -100,7 +100,7 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     fireEvent.click(getByTestId('ir-cheat-row-ester'));
     const esterExpand = getByTestId('ir-cheat-expand-ester');
     expect(esterExpand.textContent).toContain('CH₃COOC₂H₅');
-    expect(esterExpand.textContent).toContain('Chốt nhanh nhận diện');
+    expect(esterExpand.textContent).toContain('Cách nhận ra');
     expect(getByTestId('ir-svg-band-sword1')).toBeTruthy();
     expect(getByTestId('ir-svg-band-sword2')).toBeTruthy();
     // Click lại hàng đang mở -> thu gọn

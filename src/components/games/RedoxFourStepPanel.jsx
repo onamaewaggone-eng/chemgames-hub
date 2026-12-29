@@ -245,8 +245,8 @@ export default function RedoxFourStepPanel({
       setStep4Msg({
         ok: true,
         text: alreadyScored
-          ? `Hoàn hảo! ${item.step4Coefficients.balancedEquationUnicode}. (Đã ghi nhận điểm bài này)`
-          : `Hoàn hảo! ${item.step4Coefficients.balancedEquationUnicode}.${formatPointsSuffix(25)} — ${item.step4Coefficients.explanation}`,
+          ? `Đúng rồi. ${item.step4Coefficients.balancedEquationUnicode}. (Đã ghi nhận điểm bài này)`
+          : `Đúng rồi. ${item.step4Coefficients.balancedEquationUnicode}.${formatPointsSuffix(25)} — ${item.step4Coefficients.explanation}`,
       });
     } else if (atomCheck.allBalanced) {
       playSound('wrong', soundEnabled);

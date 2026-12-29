@@ -120,7 +120,7 @@ export const TUG_MOLECULES = {
     netDir: 'zero',
     isPolar: false,
     conclusion: 'KHÔNG phân cực',
-    specialNote: 'Bẫy kinh điển: từng nối đôi C=O phân cực mạnh (Δχ = 0,89), nhưng 2 đầu O kéo ngược chiều bằng nhau → triệt tiêu hoàn toàn!',
+    specialNote: 'Bẫy hay gặp: từng nối đôi C=O phân cực mạnh (Δχ = 0,89), nhưng 2 đầu O kéo ngược chiều bằng nhau → triệt tiêu hoàn toàn!',
   },
   'BeCl₂': {
     formula: 'BeCl₂',
