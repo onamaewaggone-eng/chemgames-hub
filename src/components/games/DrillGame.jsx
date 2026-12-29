@@ -1,14 +1,24 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, Check, RotateCcw, Lightbulb } from '../Icons';
+import React, { useState, useEffect, useMemo, useContext } from 'react';
+import { ArrowRight, Check, RotateCcw, Lightbulb, BookOpen, Box } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import AtomModel, { PeriodicCellVisual } from '../shared/AtomModel';
+import { DRILL_THEORY_BY_GRADE } from '../../data/drillTheory789';
+import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, renderHintSteps } from '../../utils/helpers';
-import { useIsStudentView } from '../../utils/worksheetContext';
-import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
+import { StudentStickyActionBar, useStudentTheoryState, renderStudentTheoryDrawer } from '../shared/StudentMinimalUI';
 import ChemText from '../shared/ChemText';
-import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
+import { Button, OptionButton, FeedbackBanner, HintBox, Tabs } from '../shared/UiKit';
 import { FEATURES, formatPointsSuffix } from '../../config/features';
+
+const BOHR_3D_ID_BY_Z = {
+  1: 'atom_bohr_h', 2: 'atom_bohr_he', 3: 'atom_bohr_li', 4: 'atom_bohr_be', 5: 'atom_bohr_b',
+  6: 'atom_bohr_c', 7: 'atom_bohr_n', 8: 'atom_bohr_o', 9: 'atom_bohr_f', 10: 'atom_bohr_ne',
+  11: 'atom_bohr_na', 12: 'atom_bohr_mg', 13: 'atom_bohr_al', 14: 'atom_bohr_si', 15: 'atom_bohr_p',
+  16: 'atom_bohr_s', 17: 'atom_bohr_cl', 18: 'atom_bohr_ar', 19: 'atom_bohr_k', 20: 'atom_bohr_ca',
+};
 
 /**
  * Phân tích lựa chọn sai ở câu hỏi trắc nghiệm nhanh DrillGame để chỉ rõ bẫy kiến thức KNTT 2018.
@@ -52,14 +62,17 @@ export function detectDrillMisconception(item, pickedOptIdx) {
 }
 
 /* ---------- GAME 8: LUYỆN NHANH TRỌNG TÂM 9–12 ---------- */
-export default function DrillGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
+export default function DrillGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all', onTheoryViewChange }) {
   const isStudentView = useIsStudentView();
+  const teacherSession = useContext(TeacherSessionContext);
   const {
     filteredItems,
     resetCurriculumFilter,
     filterProps,
   } = useCurriculumFilter(items, { gradeFilter });
 
+  const [activeTab, setActiveTab] = useState('practice');
+  const studentTheoryState = useStudentTheoryState('theory');
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [tfAnswers, setTfAnswers] = useState({});
@@ -69,6 +82,28 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(240);
+
+  const activeGradeNum = useMemo(() => {
+    if (gradeFilter && gradeFilter !== 'all') return Number(gradeFilter);
+    const grades = new Set((items || []).map((it) => Number(it.grade)).filter(Boolean));
+    return grades.size === 1 ? Array.from(grades)[0] : null;
+  }, [gradeFilter, items]);
+
+  const theoryCards = useMemo(
+    () => (activeGradeNum && DRILL_THEORY_BY_GRADE[activeGradeNum] ? DRILL_THEORY_BY_GRADE[activeGradeNum] : []),
+    [activeGradeNum],
+  );
+
+  useEffect(() => {
+    if (theoryCards.length === 0 && activeTab === 'theory') {
+      setActiveTab('practice');
+    }
+  }, [theoryCards.length, activeTab]);
+
+  useEffect(() => {
+    onTheoryViewChange?.(!isStudentView && activeTab === 'theory');
+    return () => onTheoryViewChange?.(false);
+  }, [activeTab, isStudentView, onTheoryViewChange]);
 
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
   useEffect(() => {
@@ -161,6 +196,37 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     }
   };
 
+  const atomVisual3DModel = useMemo(() => {
+    if (!item?.visual || item.visual.t !== 'atom') return null;
+    const modelId = BOHR_3D_ID_BY_Z[Number(item.visual.p)];
+    return modelId ? getChem3DModelById(modelId) : null;
+  }, [item]);
+
+  const studentTheory = theoryCards.length > 0
+    ? renderStudentTheoryDrawer({
+        state: studentTheoryState,
+        soundEnabled,
+        tabs: [
+          {
+            id: 'theory',
+            label: `Lý thuyết lớp ${activeGradeNum}`,
+            render: () => (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid={`drill-theory-grade-${activeGradeNum}`}>
+                {theoryCards.map((card) => (
+                  <div key={card.lesson} className="bg-[#EFF6FF] border border-blue-200 rounded-2xl p-4 space-y-1.5">
+                    <div className="font-bold text-[#1D4ED8] text-[15px]">{card.title}</div>
+                    <p className="text-[15px] text-[#1B263B] leading-relaxed">
+                      <ChemText text={card.text} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ),
+          },
+        ],
+      })
+    : null;
+
   return (
     <div className="space-y-4">
       <GameHUD
@@ -170,24 +236,61 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         timer={timer} score={localScore} streak={globalStreak}
       />
 
-      <CurriculumFilterBar {...filterProps} />
+      {!isStudentView && theoryCards.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-2 border border-slate-200 shadow-xs">
+          <Tabs
+            value={activeTab}
+            onChange={(next) => {
+              setActiveTab(next);
+              playSound('click', soundEnabled);
+            }}
+            items={[
+              { id: 'practice', label: `Luyện tập (${filteredItems.length})`, testId: 'drill-tab-practice' },
+              { id: 'theory', label: `Lý thuyết lớp ${activeGradeNum} (${theoryCards.length} bài)`, testId: 'drill-tab-theory' },
+            ]}
+          />
+        </div>
+      )}
 
-      <QuickCustomQuestionBar
-        gameId="drill"
-        gameTitle="Luyện nhanh trọng tâm"
-        teacherMode={teacherMode}
-        isTeacher={isTeacher}
-        onScore={onScore}
-        soundEnabled={soundEnabled}
-      />
+      {isStudentView && studentTheory && (
+        <div className="flex justify-end">{studentTheory.button}</div>
+      )}
+      {isStudentView && studentTheory?.panel}
 
-      {!item ? (
-        <EmptyFilterState onReset={resetCurriculumFilter} />
+      {!isStudentView && activeTab === 'theory' && theoryCards.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5" data-testid={`drill-theory-grade-${activeGradeNum}`}>
+          {theoryCards.map((card) => (
+            <div key={card.lesson} data-testid={`drill-theory-card-${card.lesson}`} className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
+              <div className="flex items-center gap-2 text-[#1D4ED8] font-bold text-[15px] sm:text-base">
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>{card.title}</span>
+              </div>
+              <p className="chem-explain-text text-[#1B263B]">
+                <ChemText text={card.text} />
+              </p>
+            </div>
+          ))}
+        </div>
       ) : (
         <>
-          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={item} />
+          <CurriculumFilterBar {...filterProps} />
 
-          <div className={`bg-white rounded-2xl ${isStudentView ? 'p-4 sm:p-5 space-y-4' : 'p-5 sm:p-6 space-y-5'} border border-slate-200 shadow-xs`}>
+          <QuickCustomQuestionBar
+            gameId="drill"
+            gameTitle="Luyện nhanh trọng tâm"
+            teacherMode={teacherMode}
+            isTeacher={isTeacher}
+            onScore={onScore}
+            soundEnabled={soundEnabled}
+          />
+
+          {!item ? (
+            <EmptyFilterState onReset={resetCurriculumFilter} />
+          ) : (
+            <>
+              <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={item} />
+
+              <div className={`bg-white rounded-2xl ${isStudentView ? 'p-4 sm:p-5 space-y-4' : 'p-5 sm:p-6 space-y-5'} border border-slate-200 shadow-xs`}>
         {!isStudentView && (
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">Lớp {item.grade}</span>
@@ -196,6 +299,41 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         )}
 
         <h3 className="chem-question-text break-words"><ChemText text={item.q || item.question} /></h3>
+
+        {item.visual?.t === 'atom' && (
+          <div className="flex flex-col items-center gap-2 py-2" data-testid="drill-visual-atom">
+            <AtomModel
+              p={item.visual.p}
+              n={item.visual.n}
+              shells={item.visual.s}
+              size={200}
+              testId="drill-atom-model"
+            />
+            {submitted && atomVisual3DModel && teacherSession?.onOpenChem3D && (
+              <Button
+                variant="secondary"
+                size="sm"
+                data-testid="drill-atom-3d-btn"
+                onClick={() => teacherSession.onOpenChem3D(atomVisual3DModel)}
+                leftIcon={<Box className="w-4 h-4" />}
+              >
+                Xem mô hình 3D
+              </Button>
+            )}
+          </div>
+        )}
+
+        {item.visual?.t === 'cell' && (
+          <div className="flex justify-center py-2" data-testid="drill-visual-cell">
+            <PeriodicCellVisual
+              z={item.visual.z}
+              k={item.visual.k}
+              n={item.visual.n}
+              m={item.visual.m}
+              testId="drill-cell-card"
+            />
+          </div>
+        )}
 
         {isTrueFalse ? (
           <div className="space-y-2.5" data-testid="drill-tf-area">
@@ -441,6 +579,8 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
           </div>
         )}
           </div>
+        </>
+      )}
         </>
       )}
 

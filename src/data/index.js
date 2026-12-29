@@ -1,3 +1,4 @@
+import { DATA_GRADE_7 } from './grade7';
 import { DATA_GRADE_8 } from './grade8';
 import { DATA_GRADE_9 } from './grade9';
 import { DATA_GRADE_10 } from './grade10';
@@ -24,6 +25,7 @@ export {
   getGameDisplayShort,
 } from './curriculum';
 export { CURRICULUM_TREE, getChaptersByGrade, getLessonsByGrade, findLessonById } from './curriculumKNTT';
+export { DATA_GRADE_7 } from './grade7';
 export { DATA_GRADE_8 } from './grade8';
 export { DATA_GRADE_9 } from './grade9';
 export { DATA_GRADE_10 } from './grade10';
@@ -70,6 +72,7 @@ export function filterVisibleItems(items = []) {
 }
 
 export const ALL_DATA = filterVisibleItems([
+  ...DATA_GRADE_7,
   ...DATA_GRADE_8.filter(item => item.gameId !== 'nomenclature'),
   ...DATA_GRADE_9.filter(item => item.gameId !== 'nomenclature'),
   ...DATA_GRADE_10.filter(item => item.gameId !== 'nomenclature'),
