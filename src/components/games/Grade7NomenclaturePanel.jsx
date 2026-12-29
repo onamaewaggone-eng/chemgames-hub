@@ -8,6 +8,7 @@ import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
+import { DANH_PHAP_BY_ID, DanhPhapChatCard } from './DanhPhapLearnSection';
 
 const SUB_MAP = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
 
@@ -25,12 +26,10 @@ function normalizeName(s) {
     .replace(/\s+/g, ' ');
 }
 
-function shuffleDeterministic(arr, seed) {
+function shuffleRandom(arr) {
   const out = [...arr];
-  let x = (seed * 9301 + 49297) % 233280;
   for (let i = out.length - 1; i > 0; i--) {
-    x = (x * 9301 + 49297) % 233280;
-    const j = x % (i + 1);
+    const j = Math.floor(Math.random() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
@@ -94,15 +93,13 @@ export default function Grade7NomenclaturePanel({
   const current = pool[safeIdx] || DATA_NOMENCLATURE_GRADE_7[0];
 
   const matchSet = useMemo(() => {
-    const start = (matchRound * 6) % pool.length;
-    const slice = [];
-    for (let i = 0; i < Math.min(6, pool.length); i++) {
-      slice.push(pool[(start + i) % pool.length]);
+    const count = Math.min(6, pool.length);
+    const left = shuffleRandom(pool).slice(0, count);
+    let right = shuffleRandom(left);
+    if (count > 1 && right.every((it, i) => it.id === left[i].id)) {
+      right = [...right.slice(1), right[0]];
     }
-    return {
-      left: slice,
-      right: shuffleDeterministic(slice, matchRound + 17),
-    };
+    return { left, right };
   }, [pool, matchRound]);
 
   const resetInput = () => {
@@ -468,18 +465,28 @@ export default function Grade7NomenclaturePanel({
           </form>
 
           {submitted && (
-            <FeedbackBanner
-              type={isRight ? 'correct' : 'wrong'}
-              title={isRight ? 'Đúng!' : 'Chưa đúng'}
-              data-testid="g7-nom-feedback"
-            >
-              <p>
-                <ChemText text={`Đáp án đúng: ${current.formula} — ${current.answer}. ${current.coreExplanation}`} />
-              </p>
-            </FeedbackBanner>
+            <div className="space-y-3">
+              <FeedbackBanner
+                type={isRight ? 'correct' : 'wrong'}
+                title={isRight ? 'Đúng!' : 'Chưa đúng'}
+                data-testid="g7-nom-feedback"
+              >
+                <p>
+                  <ChemText text={`Đáp án đúng: ${current.formula} — ${current.answer}. ${current.coreExplanation}`} />
+                </p>
+              </FeedbackBanner>
+              {DANH_PHAP_BY_ID[current.id] && (
+                <DanhPhapChatCard
+                  chat={DANH_PHAP_BY_ID[current.id]}
+                  onZoomSvg={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
+                  soundEnabled={soundEnabled}
+                />
+              )}
+            </div>
           )}
         </Card>
       )}
+      <StructureZoomModal data={zoomData} onClose={() => setZoomData(null)} soundEnabled={soundEnabled} />
     </div>
   );
 }

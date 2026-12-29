@@ -39,7 +39,7 @@ describe('Lớp 9 — Phần 1: Danh mục Chương X, sửa dữ liệu cũ & k
 
   it('1.4 bỏ hoàn toàn 10 mục danh pháp cũ bị trùng ID ở grade9.js và kiểm tra ID không trùng toàn bộ ALL_DATA', () => {
     expect(DATA_GRADE_9.filter((x) => x.gameId === 'nomenclature')).toHaveLength(0);
-    expect(DATA_NOMENCLATURE.filter((x) => x.grade === 9)).toHaveLength(17);
+    expect(DATA_NOMENCLATURE.filter((x) => x.grade === 9)).toHaveLength(22);
 
     // Kiểm tra toàn bộ ALL_DATA không có bất kỳ ID trùng nào
     const allIds = ALL_DATA.map((x) => x.id);

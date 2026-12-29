@@ -3,7 +3,7 @@ import {
   Check, ArrowRight, Eye, Filter, Volume2, Trash2, X, Plus, Minus, RotateCcw,
   BookOpen, Lightbulb, AlertTriangle, GraduationCap, Sparkles, LayoutGrid,
 } from '../Icons';
-import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import { TeacherPanel, EmptyFilterState, GameHUD } from '../SharedUI';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { StructureView, StructureZoomModal, speakEnglish } from '../shared/StructureView';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
@@ -19,11 +19,16 @@ import {
   LESSON_GRADES,
   CARBON_PREFIXES,
 } from '../../data/nomenclatureLessons';
-import DanhPhapLearnContent from './DanhPhapLearnSection';
+import DanhPhapLearnContent, {
+  DANH_PHAP_BY_ID,
+  DANH_PHAP_MO_RONG_SET,
+  DanhPhapChatCard,
+} from './DanhPhapLearnSection';
+import { hinhCauTao, theGhep } from '../../data/danhPhap/danhPhap';
 import Grade7NomenclaturePanel from './Grade7NomenclaturePanel';
 
 const PLAY_MODES = [
-  { id: 'chips', label: 'Kéo thả ghép tên' },
+  { id: 'chips', label: 'Ghép thẻ' },
   { id: 'type', label: 'Gõ tên' },
   { id: 'draw', label: 'Vẽ công thức cấu tạo' },
   { id: 'match', label: 'Ghép cặp' },
@@ -47,6 +52,76 @@ function shuffleArr(arr) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+function hashSeed(str) {
+  let h = 17;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i += 1) {
+    h = (h * 31 + s.charCodeAt(i)) % 233280;
+  }
+  return h;
+}
+
+/**
+ * Tìm dãy thẻ con tạo nên đáp án chuẩn (để đảm bảo trộn không bao giờ ra đúng thứ tự đáp án).
+ */
+function findAnswerChipSeq(chips, answer) {
+  const target = normalizeName(answer);
+  if (!target || !Array.isArray(chips) || chips.length < 2) return [];
+  const used = new Array(chips.length).fill(false);
+  const path = [];
+  const dfs = (built) => {
+    const normBuilt = normalizeName(built);
+    if (normBuilt === target) return true;
+    if (normBuilt.length >= target.length) return false;
+    for (let i = 0; i < chips.length; i += 1) {
+      if (used[i]) continue;
+      const next = built + chips[i];
+      const normNext = normalizeName(next);
+      if (target.startsWith(normNext)) {
+        used[i] = true;
+        path.push(chips[i]);
+        if (dfs(next)) return true;
+        path.pop();
+        used[i] = false;
+      }
+    }
+    return false;
+  };
+  return dfs('') ? path : [];
+}
+
+/**
+ * Mục 12: Trộn thẻ cho kiểu "Ghép thẻ".
+ * - Chất có trong danhPhap.json dùng theGhep(ten, nhieu, index + 1).
+ * - Chất khác (mở rộng, lớp 11, lớp 12) trộn chips hiện có và bảo đảm không ra đúng thứ tự đáp án.
+ */
+export function getShuffledChipsForItem(item, index = 0) {
+  if (!item) return [];
+  const dp = DANH_PHAP_BY_ID[item.id];
+  if (dp) {
+    return theGhep(dp.ten, dp.nhieu || [], index + 1);
+  }
+  const raw = Array.isArray(item.chips) ? [...item.chips] : [];
+  if (raw.length < 2) return raw;
+  const answerSeq = findAnswerChipSeq(raw, item.answer);
+  const ds = [...raw];
+  let v = ((index + 1) * 9301 + hashSeed(item.id) + 49297) % 233280;
+  for (let lan = 0; lan < 25; lan += 1) {
+    for (let i = ds.length - 1; i > 0; i -= 1) {
+      v = (v * 9301 + 49297) % 233280;
+      const j = v % (i + 1);
+      [ds[i], ds[j]] = [ds[j], ds[i]];
+    }
+    if (answerSeq.length >= 2) {
+      const vt = answerSeq.map((tok) => ds.indexOf(tok));
+      if (vt.some((pos, i) => i > 0 && pos < vt[i - 1])) break;
+    } else if (ds.some((tok, i) => tok !== raw[i])) {
+      break;
+    }
+  }
+  return ds;
 }
 
 /* ---------- CHẾ ĐỘ HỌC: LỚP 7–10 DÙNG DANH PHÁP MỚI, LỚP 11–12 GIỮ BẢN CŨ ---------- */
@@ -692,7 +767,7 @@ function NomenclatureGameInner({
 
   const [idx, setIdx] = useState(0);
   const [activeMode, setActiveMode] = useState('chips');
-  const [chips, setChips] = useState([]);
+  const [selectedChipIndices, setSelectedChipIndices] = useState([]);
   const [typed, setTyped] = useState('');
   const [showSol, setShowSol] = useState(false);
   const [res, setRes] = useState(null);
@@ -740,7 +815,7 @@ function NomenclatureGameInner({
       return valid.length === 0 ? allTopicIds : valid;
     });
     setIdx(0);
-    setChips([]);
+    setSelectedChipIndices([]);
     setTyped('');
     setShowSol(false);
     setRes(null);
@@ -751,10 +826,26 @@ function NomenclatureGameInner({
     return valid.length > 0 ? valid : allTopicIds;
   }, [selectedTopics, allTopicIds]);
 
+  const hasDrawableInSelection = useMemo(
+    () => items.some(it => effectiveSelectedTopics.includes(it.topicId) && Boolean(it.drawSpec)),
+    [items, effectiveSelectedTopics],
+  );
+
+  const visiblePlayModes = useMemo(
+    () => PLAY_MODES.filter(m => m.id !== 'draw' || hasDrawableInSelection),
+    [hasDrawableInSelection],
+  );
+
+  useEffect(() => {
+    if (!hasDrawableInSelection && activeMode === 'draw') {
+      setActiveMode('chips');
+    }
+  }, [hasDrawableInSelection, activeMode]);
+
   useEffect(() => {
     setActiveLessonId(defaultLessonForGrade);
     setIdx(0);
-    setChips([]);
+    setSelectedChipIndices([]);
     setTyped('');
     setShowSol(false);
     setRes(null);
@@ -763,8 +854,7 @@ function NomenclatureGameInner({
   const filteredPool = useMemo(() => {
     const base = sortItemsByCurriculum(items.filter(it => effectiveSelectedTopics.includes(it.topicId)));
     if (activeMode === 'draw') {
-      const drawable = base.filter(it => Boolean(it.drawSpec));
-      return drawable.length > 0 ? drawable : base;
+      return base.filter(it => Boolean(it.drawSpec));
     }
     return base;
   }, [items, effectiveSelectedTopics, activeMode]);
@@ -795,10 +885,15 @@ function NomenclatureGameInner({
     const chosenTopics = overrideTopics && overrideTopics.length > 0
       ? overrideTopics
       : (selectedTopics.length > 0 ? selectedTopics : allTopicIds);
+    const chosenHasDrawable = items.some(it => chosenTopics.includes(it.topicId) && Boolean(it.drawSpec));
+    const allowedModeIds = PLAY_MODES
+      .filter(m => m.id !== 'draw' || chosenHasDrawable)
+      .map(m => m.id);
+    const validChosenModes = selectedModes.filter(id => allowedModeIds.includes(id));
     setSelectedTopics(chosenTopics);
-    setActiveMode(selectedModes[0] || 'chips');
+    setActiveMode(validChosenModes[0] || 'chips');
     setIdx(0);
-    setChips([]);
+    setSelectedChipIndices([]);
     setTyped('');
     setShowSol(false);
     setRes(null);
@@ -809,31 +904,56 @@ function NomenclatureGameInner({
   };
 
   const openLearnForCurrentItem = (item) => {
-    const match = NOMENCLATURE_LESSONS.find(l => l.topicIds.includes(item?.topicId));
-    if (match) setActiveLessonId(match.id);
+    if (item && item.grade >= 7 && item.grade <= 10) {
+      setActiveLessonId(`les_${item.grade}`);
+    } else {
+      const match = NOMENCLATURE_LESSONS.find(l => l.topicIds.includes(item?.topicId));
+      if (match) setActiveLessonId(match.id);
+    }
     setSetupTab('learn');
     setShowSetup(true);
     playSound('click', soundEnabled);
   };
 
-  const modeSummary = selectedModes.length === PLAY_MODES.length
+  const effectiveSelectedModes = selectedModes.filter(id => visiblePlayModes.some(m => m.id === id));
+  const modeSummary = effectiveSelectedModes.length === visiblePlayModes.length || effectiveSelectedModes.length === 0
     ? 'Tất cả'
-    : PLAY_MODES.filter(m => selectedModes.includes(m.id)).map(m => m.label).join(', ');
+    : visiblePlayModes.filter(m => effectiveSelectedModes.includes(m.id)).map(m => m.label).join(', ');
   const topicSummary = selectedTopics.length === allTopicIds.length
     ? 'Tất cả'
     : `Đã chọn ${selectedTopics.length}/${allTopicIds.length} phần`;
 
   const safeIdx = filteredPool.length > 0 ? Math.min(idx, filteredPool.length - 1) : 0;
   const q = filteredPool[safeIdx];
+  const dpChat = q ? DANH_PHAP_BY_ID[q.id] : null;
+  const isInorganicQuestion = Boolean(q && q.renderType === 'formula' && !dpChat?.hinh);
+  const hasNewOrganicSvg = Boolean(dpChat?.hinh);
+  const isExtensionItem = Boolean(q && (q.isExtension || DANH_PHAP_MO_RONG_SET.has(q.id)));
 
-  const guess = activeMode === 'chips' ? chips.join('') : typed;
+  const availableChips = useMemo(
+    () => (q ? getShuffledChipsForItem(q, safeIdx) : []),
+    [q, safeIdx],
+  );
+
+  const guess = activeMode === 'chips'
+    ? selectedChipIndices.map(i => availableChips[i] ?? '').join('')
+    : typed;
+
   const jump = (i) => {
     const clamped = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredPool.length - 1)));
     setIdx(clamped);
-    setChips([]);
+    setSelectedChipIndices([]);
     setTyped('');
     setShowSol(false);
     setRes(null);
+  };
+
+  const handleRetry = () => {
+    setSelectedChipIndices([]);
+    setTyped('');
+    setRes(null);
+    setShowSol(false);
+    playSound('click', soundEnabled);
   };
 
   const handleCheck = () => {
@@ -985,7 +1105,7 @@ function NomenclatureGameInner({
 
                 {openDropdown === 'modes' && (
                   <div className="absolute z-30 mt-1 w-full bg-white border border-slate-200 rounded-2xl shadow-xl p-2 space-y-1">
-                    {PLAY_MODES.map(m => (
+                    {visiblePlayModes.map(m => (
                       <label key={m.id} className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 cursor-pointer text-sm font-semibold text-slate-800">
                         <input type="checkbox" checked={selectedModes.includes(m.id)} onChange={() => toggleMode(m.id)} className="w-4 h-4 accent-blue-600 rounded" />
                         <span>{m.label}</span>
@@ -1033,10 +1153,12 @@ function NomenclatureGameInner({
               </div>
 
               <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                <li><b>Kéo thả ghép tên:</b> bấm chọn các mảnh theo đúng thứ tự (có mảnh thừa gây nhiễu).</li>
+                <li><b>Ghép thẻ:</b> bấm chọn các mảnh theo đúng thứ tự (có mảnh thừa gây nhiễu).</li>
                 <li><b>Gõ tên:</b> gõ tiếng Anh, chấp nhận cả tên thay thế IUPAC lẫn tên thường SGK.</li>
                 <li><b>Ghép cặp:</b> nối công thức với tên đúng{FEATURES.scoring ? ' (+10 điểm/cặp)' : ''}.</li>
-                <li><b>Vẽ CTCT:</b> đọc tên, vẽ công thức khung tự động điền H.</li>
+                {hasDrawableInSelection && (
+                  <li><b>Vẽ công thức cấu tạo:</b> đọc tên, vẽ công thức khung tự động điền H.</li>
+                )}
               </ul>
 
               <div className="flex items-center gap-3 pt-1">
@@ -1070,10 +1192,14 @@ function NomenclatureGameInner({
         timer={timer} score={localScore} streak={globalStreak}
         selector={
           <div className="flex flex-wrap gap-1.5">
-            {PLAY_MODES.filter(m => selectedModes.includes(m.id)).map(m => (
+            {(visiblePlayModes.filter(m => selectedModes.includes(m.id)).length > 0
+              ? visiblePlayModes.filter(m => selectedModes.includes(m.id))
+              : visiblePlayModes
+            ).map(m => (
               <button
                 key={m.id}
-                onClick={() => { setActiveMode(m.id); setRes(null); setShowSol(false); playSound('click', soundEnabled); }}
+                data-testid={`nom-mode-btn-${m.id}`}
+                onClick={() => { setActiveMode(m.id); setSelectedChipIndices([]); setTyped(''); setRes(null); setShowSol(false); playSound('click', soundEnabled); }}
                 className={`px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${activeMode === m.id ? 'bg-[#C93C1B] text-white' : 'bg-white/15 text-slate-200 hover:bg-white/25'}`}
               >
                 {m.label}
@@ -1098,6 +1224,33 @@ function NomenclatureGameInner({
       />
 
       <TeacherPanel enabled={teacherMode} items={filteredPool} currentIndex={safeIdx} onSelectIndex={jump} currentItem={q} />
+
+      {isStudentView && (
+        <div className="flex flex-wrap gap-1.5" data-testid="nom-student-mode-bar">
+          {visiblePlayModes.map(m => (
+            <button
+              key={m.id}
+              type="button"
+              data-testid={`nom-mode-btn-${m.id}`}
+              onClick={() => {
+                setActiveMode(m.id);
+                setSelectedChipIndices([]);
+                setTyped('');
+                setRes(null);
+                setShowSol(false);
+                playSound('click', soundEnabled);
+              }}
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[13px] font-bold border transition cursor-pointer ${
+                activeMode === m.id
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {isStudentView && studentTheory?.panel}
 
@@ -1130,9 +1283,9 @@ function NomenclatureGameInner({
               item={q}
               soundEnabled={soundEnabled}
               onResult={(ok, msg) => {
+                const drawKey = `draw:${q.id}`;
                 playSound(ok ? 'correct' : 'wrong', soundEnabled);
                 if (ok) {
-                  const drawKey = `draw:${q.id}`;
                   const alreadyScored = scoredIds.has(drawKey);
                   if (!alreadyScored) {
                     setScoredIds(prev => new Set(prev).add(drawKey));
@@ -1177,106 +1330,196 @@ function NomenclatureGameInner({
       ) : (
         <>
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-2">
-            {/* Thanh thu phóng nhanh ngay trên khung CTCT lúc làm bài */}
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => { setQuizZoom(z => Math.max(75, z - 25)); playSound('click', soundEnabled); }}
-                disabled={quizZoom <= 75}
-                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
-                title="Thu nhỏ CTCT"
-                aria-label="Thu nhỏ công thức cấu tạo"
-              >
-                <Minus className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => { setQuizZoom(100); playSound('click', soundEnabled); }}
-                className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[13px] font-extrabold text-slate-700 tabular-nums cursor-pointer"
-                title="Đặt lại 100%"
-                aria-label="Đặt lại thu phóng công thức 100%"
-              >
-                {quizZoom}%
-              </button>
-              <button
-                type="button"
-                onClick={() => { setQuizZoom(z => Math.min(175, z + 25)); playSound('click', soundEnabled); }}
-                disabled={quizZoom >= 175}
-                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
-                title="Phóng to CTCT"
-                aria-label="Phóng to công thức cấu tạo"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomData({
-                    item: q,
-                    name: q.answer,
-                    altName: q.altAnswers?.[0],
-                    breakdown: q.coreExplanation,
-                    showSol,
-                    revealAnswer: showSol,
-                  });
-                  playSound('click', soundEnabled);
-                }}
-                className="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[13px] font-extrabold cursor-pointer flex items-center gap-1"
-              >
-                <Plus className="w-3 h-3" /> Toàn màn hình
-              </button>
-            </div>
-
-            <div className="overflow-auto">
-              <div
-                style={{ width: `${quizZoom}%` }}
-                className="mx-auto transition-all duration-150 cursor-zoom-in"
-                onClick={() => {
-                  setZoomData({
-                    item: q,
-                    name: q.answer,
-                    altName: q.altAnswers?.[0],
-                    breakdown: q.coreExplanation,
-                    showSol,
-                    revealAnswer: showSol,
-                  });
-                  playSound('click', soundEnabled);
-                }}
-                title="Bấm để phóng to toàn màn hình"
-              >
-                <StructureView item={q} showSol={showSol} fullWidth={quizZoom > 100} />
+            {isExtensionItem && (
+              <div className="flex items-center">
+                <span
+                  data-testid="nom-extension-badge"
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-[#FFFBEB] text-[#92400E] border border-amber-200"
+                >
+                  Mở rộng
+                </span>
               </div>
-            </div>
+            )}
+
+            {isInorganicQuestion ? (
+              <div
+                data-testid="nom-inorganic-formula"
+                className="py-5 text-center text-[44px] leading-tight font-extrabold text-[#1B263B] break-words"
+              >
+                <ChemText text={q.formula} />
+              </div>
+            ) : (
+              <>
+                {/* Thanh thu phóng nhanh ngay trên khung CTCT lúc làm bài */}
+                <div className="flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { setQuizZoom(z => Math.max(75, z - 25)); playSound('click', soundEnabled); }}
+                    disabled={quizZoom <= 75}
+                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
+                    title="Thu nhỏ CTCT"
+                    aria-label="Thu nhỏ công thức cấu tạo"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setQuizZoom(100); playSound('click', soundEnabled); }}
+                    className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[13px] font-extrabold text-slate-700 tabular-nums cursor-pointer"
+                    title="Đặt lại 100%"
+                    aria-label="Đặt lại thu phóng công thức 100%"
+                  >
+                    {quizZoom}%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setQuizZoom(z => Math.min(175, z + 25)); playSound('click', soundEnabled); }}
+                    disabled={quizZoom >= 175}
+                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
+                    title="Phóng to CTCT"
+                    aria-label="Phóng to công thức cấu tạo"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setZoomData(
+                        hasNewOrganicSvg
+                          ? {
+                              svgHtml: hinhCauTao(dpChat.hinh),
+                              formula: q.formula,
+                              name: q.answer,
+                              altName: q.altAnswers?.[0],
+                              breakdown: dpChat.giai,
+                              revealAnswer: Boolean(res || showSol),
+                            }
+                          : {
+                              item: q,
+                              name: q.answer,
+                              altName: q.altAnswers?.[0],
+                              breakdown: q.coreExplanation,
+                              showSol,
+                              revealAnswer: showSol,
+                            },
+                      );
+                      playSound('click', soundEnabled);
+                    }}
+                    className="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[13px] font-extrabold cursor-pointer flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" /> Toàn màn hình
+                  </button>
+                </div>
+
+                <div className="overflow-auto">
+                  <div
+                    style={{ width: `${quizZoom}%` }}
+                    className="mx-auto transition-all duration-150 cursor-zoom-in"
+                    onClick={() => {
+                      setZoomData(
+                        hasNewOrganicSvg
+                          ? {
+                              svgHtml: hinhCauTao(dpChat.hinh),
+                              formula: q.formula,
+                              name: q.answer,
+                              altName: q.altAnswers?.[0],
+                              breakdown: dpChat.giai,
+                              revealAnswer: Boolean(res || showSol),
+                            }
+                          : {
+                              item: q,
+                              name: q.answer,
+                              altName: q.altAnswers?.[0],
+                              breakdown: q.coreExplanation,
+                              showSol,
+                              revealAnswer: showSol,
+                            },
+                      );
+                      playSound('click', soundEnabled);
+                    }}
+                    title="Bấm để phóng to toàn màn hình"
+                  >
+                    {hasNewOrganicSvg ? (
+                      <div
+                        data-testid="nom-organic-svg"
+                        className="dp-khung px-2 [&_svg_line]:!stroke-[#1B263B] [&_svg_text]:!fill-[#1B263B]"
+                        dangerouslySetInnerHTML={{ __html: hinhCauTao(dpChat.hinh) }}
+                      />
+                    ) : (
+                      <StructureView item={q} showSol={showSol} fullWidth={quizZoom > 100} />
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
             {activeMode === 'chips' ? (
               <>
-                <div className="min-h-[48px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-2 flex flex-wrap gap-1.5 items-center">
-                  {chips.length === 0 ? (
+                <div
+                  data-testid="nom-chip-tray"
+                  className="min-h-[48px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-2 flex flex-wrap gap-1.5 items-center"
+                >
+                  {selectedChipIndices.length === 0 ? (
                     <span className="text-xs text-slate-400 px-2">Bấm thẻ bên dưới để ghép tên chuẩn...</span>
-                  ) : chips.map((c, i) => (
-                    <button key={i} onClick={() => setChips(p => p.filter((_, j) => j !== i))} className="bg-[#1B263B] hover:bg-red-600 text-white font-bold text-sm px-3 py-1.5 rounded-lg cursor-pointer">
-                      {c}
+                  ) : selectedChipIndices.map((chipIdx, pos) => (
+                    <button
+                      key={`${chipIdx}_${pos}`}
+                      type="button"
+                      data-testid={`nom-picked-chip-${pos}`}
+                      onClick={() => {
+                        setSelectedChipIndices(p => p.filter((_, j) => j !== pos));
+                        playSound('click', soundEnabled);
+                      }}
+                      className="bg-[#1B263B] hover:bg-red-600 text-white font-bold text-sm px-3 py-1.5 rounded-lg cursor-pointer"
+                      title="Bấm để gỡ thẻ này ra"
+                    >
+                      {availableChips[chipIdx]}
                     </button>
                   ))}
-                  {chips.length > 0 && (
-                    <button onClick={() => setChips([])} className="ml-auto text-xs text-slate-400 hover:text-red-500 p-1 cursor-pointer" title="Xóa hết" aria-label="Xóa toàn bộ thẻ đã ghép">
+                  {selectedChipIndices.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedChipIndices([])}
+                      className="ml-auto text-xs text-slate-400 hover:text-red-500 p-1 cursor-pointer"
+                      title="Xóa hết"
+                      aria-label="Xóa toàn bộ thẻ đã ghép"
+                    >
                       <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {(q.chips || []).map((c, i) => (
-                    <button key={i} onClick={() => { setChips(p => [...p, c]); playSound('click', soundEnabled); }} className="bg-slate-100 hover:bg-slate-200 text-[#1B263B] font-bold text-sm px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer">
-                      {c}
-                    </button>
-                  ))}
+                <div data-testid="nom-chip-bank" className="flex flex-wrap gap-2">
+                  {availableChips.map((c, i) => {
+                    const isUsed = selectedChipIndices.includes(i);
+                    return (
+                      <button
+                        key={`${q.id}_chip_${i}`}
+                        type="button"
+                        disabled={isUsed}
+                        data-testid={`nom-bank-chip-${i}`}
+                        onClick={() => {
+                          if (isUsed) return;
+                          setSelectedChipIndices(p => [...p, i]);
+                          playSound('click', soundEnabled);
+                        }}
+                        className={`font-bold text-sm px-3.5 py-2 rounded-xl border transition ${
+                          isUsed
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 opacity-40 cursor-not-allowed'
+                            : 'bg-slate-100 hover:bg-slate-200 text-[#1B263B] border-slate-200 cursor-pointer'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             ) : (
               <input
                 type="text"
+                data-testid="nom-type-input"
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleCheck(); }}
@@ -1295,15 +1538,26 @@ function NomenclatureGameInner({
               >
                 Kiểm tra
               </Button>
+              {res && !res.ok && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  data-testid="nomenclature-retry-btn"
+                  onClick={handleRetry}
+                  leftIcon={<RotateCcw className="w-4 h-4" />}
+                >
+                  Làm lại
+                </Button>
+              )}
               {!isStudentView && (
-              <Button variant="theory" size="md" onClick={() => setShowSol(s => !s)} leftIcon={<Eye className="w-4 h-4" />}>
-                Đáp án &amp; Đánh số
-              </Button>
+                <Button variant="theory" size="md" onClick={() => setShowSol(s => !s)} leftIcon={<Eye className="w-4 h-4" />}>
+                  {isInorganicQuestion ? 'Đáp án' : 'Đáp án & Đánh số'}
+                </Button>
               )}
               {(res || showSol) && (
-              <Button variant="secondary" size="md" onClick={() => speakEnglish(q.answer)} leftIcon={<Volume2 className="w-4 h-4" />} title="Nghe phát âm tiếng Anh">
-                Đọc tên
-              </Button>
+                <Button variant="secondary" size="md" onClick={() => speakEnglish(q.answer)} leftIcon={<Volume2 className="w-4 h-4" />} title="Nghe phát âm tiếng Anh">
+                  Đọc tên
+                </Button>
               )}
               <Button
                 variant={res ? 'primary' : 'secondary'}
@@ -1328,20 +1582,24 @@ function NomenclatureGameInner({
                 <ChemText text={q.misconception} />
               </HintBox>
             )}
-            {showSol && (
-              <HintBox title={`Đáp án: ${q.answer}`}>
-                {q.altAnswers?.length > 0 && <span className="text-[#92400E]"> (hoặc: {q.altAnswers.join(', ')})</span>}
-                {' — '}<ChemText text={q.coreExplanation} />
-              </HintBox>
+            {(res || showSol) && (
+              dpChat ? (
+                <DanhPhapChatCard
+                  chat={dpChat}
+                  onZoomSvg={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
+                  soundEnabled={soundEnabled}
+                  isMoRong={isExtensionItem}
+                />
+              ) : showSol ? (
+                <HintBox title={`Đáp án: ${q.answer}`}>
+                  {q.altAnswers?.length > 0 && <span className="text-[#92400E]"> (hoặc: {q.altAnswers.join(', ')})</span>}
+                  {' — '}<ChemText text={q.coreExplanation} />
+                </HintBox>
+              ) : null
             )}
           </div>
         </>
       )}
-
-          <QuickGuideCard steps={[
-            'Bấm vào hình CTCT hoặc nút +/- để phóng to / thu nhỏ sắc nét ở cả phần Học quy tắc lẫn phần Vào thi.',
-            'Bấm nút "Quy tắc" màu tím bất cứ lúc nào để mở lại bài giảng kèm loa phát âm của đúng lớp đang làm.'
-          ]} />
         </>
       )}
 

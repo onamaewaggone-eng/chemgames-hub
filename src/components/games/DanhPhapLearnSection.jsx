@@ -131,7 +131,7 @@ export function DanhPhapChatCard({
         </div>
       )}
 
-      <div className="dp-dau">
+      <div className="dp-dau flex-wrap">
         <div className="min-w-0 flex flex-wrap items-center gap-2">
           <div dangerouslySetInnerHTML={{ __html: veCT(chat.ct) }} />
           {isMoRong && (

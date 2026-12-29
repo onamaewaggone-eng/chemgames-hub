@@ -586,7 +586,9 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
           >
             {svgHtml ? (
               <div
-                className="w-full flex items-center justify-center [&_.dp-hinh]:max-h-[420px] [&_.dp-hinh]:max-w-none [&_.dp-hinh]:w-full"
+                className={`w-full flex items-center justify-center [&_.dp-hinh]:max-h-[420px] [&_.dp-hinh]:max-w-none [&_.dp-hinh]:w-full ${
+                  revealAnswer ? '' : '[&_svg_line]:!stroke-[#1B263B] [&_svg_text]:!fill-[#1B263B]'
+                }`}
                 dangerouslySetInnerHTML={{ __html: svgHtml }}
               />
             ) : (

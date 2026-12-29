@@ -15,7 +15,7 @@ export const NOMENCLATURE_GROUPS = [
     label: 'KHTN 9',
     topics: [
       { id: 'g9_hydrocarbon', label: 'Hydrocarbon (Alkane, Alkene)' },
-      { id: 'g9_alc_acid', label: 'Alcohol, Acid & Ester cơ bản' },
+      { id: 'g9_alc_acid', label: 'Alcohol, Acid, Ester, Carbohydrate & Polymer' },
     ],
   },
   {
@@ -150,11 +150,76 @@ export const DATA_NOMENCLATURE = [
   },
   {
     id: 'nom_8_ox10', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 5,
+    isExtension: true, sortAtEnd: true,
     title: 'N₂O₅ (Dinitrogen pentoxide)', formula: 'N₂O₅', renderType: 'formula',
     answer: 'dinitrogen pentoxide', altAnswers: [],
     chips: ['di', 'nitrogen ', 'pent', 'oxide', 'tetra'],
     stepByStepHint: ['Oxide phi kim có 2 N (di-) và 5 O (pent-) → dinitrogen pentoxide.'],
     coreExplanation: 'N₂O₅ là oxide acid ứng với nitric acid (HNO₃), khi tan trong nước tạo dung dịch HNO₃.'
+  },
+  {
+    id: 'nom_8_ox11', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
+    title: 'MgO (Magnesium oxide)', formula: 'MgO', renderType: 'formula',
+    answer: 'magnesium oxide', altAnswers: [],
+    chips: ['magnesium ', 'oxide', '(II)', 'hydroxide'],
+    stepByStepHint: ['Mg chỉ có hóa trị II nên không ghi số La Mã.'],
+    coreExplanation: 'Mg chỉ có hóa trị II nên MgO gọi là magnesium oxide.'
+  },
+  {
+    id: 'nom_8_ox12', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
+    title: 'FeO (Iron(II) oxide)', formula: 'FeO', renderType: 'formula',
+    answer: 'iron(II) oxide', altAnswers: ['iron (II) oxide'],
+    chips: ['iron', '(II) ', 'oxide', '(III)', 'hydroxide'],
+    stepByStepHint: ['1 × II = 1 × II nên Fe có hóa trị II.'],
+    coreExplanation: '1 × II = 1 × II nên Fe có hóa trị II; FeO gọi là iron(II) oxide.'
+  },
+  {
+    id: 'nom_8_ox13', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
+    title: 'ZnO (Zinc oxide)', formula: 'ZnO', renderType: 'formula',
+    answer: 'zinc oxide', altAnswers: [],
+    chips: ['zinc ', 'oxide', '(II)', 'hydroxide'],
+    stepByStepHint: ['Zn chỉ có hóa trị II nên không ghi số La Mã.'],
+    coreExplanation: 'Zn chỉ có hóa trị II nên ZnO gọi là zinc oxide.'
+  },
+  {
+    id: 'nom_8_ox14', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
+    title: 'BaO (Barium oxide)', formula: 'BaO', renderType: 'formula',
+    answer: 'barium oxide', altAnswers: [],
+    chips: ['barium ', 'oxide', '(II)', 'hydroxide'],
+    stepByStepHint: ['Ba chỉ có hóa trị II nên không ghi số La Mã.'],
+    coreExplanation: 'Ba chỉ có hóa trị II nên BaO gọi là barium oxide.'
+  },
+  {
+    id: 'nom_8_ox15', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
+    title: 'K₂O (Potassium oxide)', formula: 'K₂O', renderType: 'formula',
+    answer: 'potassium oxide', altAnswers: [],
+    chips: ['potassium ', 'oxide', '(II)', 'hydroxide'],
+    stepByStepHint: ['K chỉ có hóa trị I nên không ghi số La Mã.'],
+    coreExplanation: 'K chỉ có hóa trị I nên K₂O gọi là potassium oxide.'
+  },
+  {
+    id: 'nom_8_ox16', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
+    title: 'CO (Carbon monoxide)', formula: 'CO', renderType: 'formula',
+    answer: 'carbon monoxide', altAnswers: [],
+    chips: ['carbon ', 'mon', 'oxide', 'di', 'hydroxide'],
+    stepByStepHint: ['1 C, 1 O. Tiền tố mono của oxygen vẫn đọc, bỏ bớt một chữ o.'],
+    coreExplanation: '1 C, 1 O. Tiền tố mono của oxygen vẫn đọc, bỏ bớt một chữ o → carbon monoxide.'
+  },
+  {
+    id: 'nom_8_ox17', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
+    title: 'SiO₂ (Silicon dioxide)', formula: 'SiO₂', renderType: 'formula',
+    answer: 'silicon dioxide', altAnswers: [],
+    chips: ['silicon ', 'di', 'oxide', 'tri', 'hydroxide'],
+    stepByStepHint: ['1 Si, 2 O → silicon dioxide.'],
+    coreExplanation: '1 Si, 2 O. Thành phần chính của cát.'
+  },
+  {
+    id: 'nom_8_ox18', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
+    title: 'NO₂ (Nitrogen dioxide)', formula: 'NO₂', renderType: 'formula',
+    answer: 'nitrogen dioxide', altAnswers: [],
+    chips: ['nitrogen ', 'di', 'oxide', 'tri', 'hydroxide'],
+    stepByStepHint: ['1 N, 2 O → nitrogen dioxide.'],
+    coreExplanation: '1 N, 2 O. Khí màu nâu đỏ.'
   },
 
   // ======================== KHTN 8: ACID ========================
@@ -225,6 +290,7 @@ export const DATA_NOMENCLATURE = [
   },
   {
     id: 'nom_8_ac8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 4,
+    isExtension: true, sortAtEnd: true,
     title: 'HNO₂ (Nitrous acid)', formula: 'HNO₂', renderType: 'formula',
     answer: 'nitrous acid', altAnswers: [],
     chips: ['nitr', 'ous ', 'ic ', 'hydro', 'acid'],
@@ -232,12 +298,12 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Nitrous acid (HNO₂) là acid yếu, kém bền, tạo muối nitrite (NO₂⁻).'
   },
   {
-    id: 'nom_8_ac9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 5,
-    title: 'HClO (Hypochlorous acid)', formula: 'HClO', renderType: 'formula',
-    answer: 'hypochlorous acid', altAnswers: [],
-    chips: ['hypo', 'chlor', 'ous ', 'ic ', 'acid'],
-    stepByStepHint: ['Cl có số oxi hóa +1 trong acid chứa oxygen → tiền tố hypo- và đuôi -ous → hypochlorous acid.'],
-    coreExplanation: 'HClO là acid rất yếu nhưng có tính oxi hóa mạnh giúp tẩy màu và diệt khuẩn trong nước chlorine.'
+    id: 'nom_8_ac10', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 2,
+    title: 'HBr (Hydrobromic acid)', formula: 'HBr', renderType: 'formula',
+    answer: 'hydrobromic acid', altAnswers: [],
+    chips: ['hydro', 'brom', 'ic ', 'acid', 'ous', 'oxide'],
+    stepByStepHint: ['Không có oxygen, giống HCl → hydrobromic acid.'],
+    coreExplanation: 'Không có oxygen, giống HCl: dung dịch HBr gọi là hydrobromic acid.'
   },
 
   // ======================== KHTN 8: BASE ========================
@@ -317,6 +383,14 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Fe gắn 2 nhóm OH → hóa trị II → iron(II) hydroxide.'],
     coreExplanation: 'Fe(OH)₂ là kết tủa màu trắng xanh, dễ bị oxi hóa bởi O₂ không khí thành Fe(OH)₃ màu nâu đỏ.'
   },
+  {
+    id: 'nom_8_bs10', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 2,
+    title: 'Zn(OH)₂ (Zinc hydroxide)', formula: 'Zn(OH)₂', renderType: 'formula',
+    answer: 'zinc hydroxide', altAnswers: [],
+    chips: ['zinc ', 'hydroxide', '(II)', 'oxide'],
+    stepByStepHint: ['Zn chỉ có hóa trị II nên không ghi số La Mã.'],
+    coreExplanation: 'Zn chỉ có hóa trị II nên Zn(OH)₂ gọi là zinc hydroxide.'
+  },
 
   // ======================== KHTN 8: MUỐI ========================
   {
@@ -394,11 +468,84 @@ export const DATA_NOMENCLATURE = [
   },
   {
     id: 'nom_8_sl9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 5,
+    isExtension: true, sortAtEnd: true,
     title: 'Ca(H₂PO₄)₂ (Calcium dihydrogenphosphate)', formula: 'Ca(H₂PO₄)₂', renderType: 'formula',
     answer: 'calcium dihydrogenphosphate', altAnswers: ['calcium dihydrogen phosphate'],
     chips: ['calcium ', 'di', 'hydrogen', 'phosphate', 'phosphite'],
     stepByStepHint: ['Gốc H₂PO₄⁻ có 2 nguyên tử H → "dihydrogen" + phosphate → calcium dihydrogenphosphate.'],
     coreExplanation: 'Ca(H₂PO₄)₂ tan trong nước, là thành phần chính cung cấp phosphorus trong phân supephosphate.'
+  },
+  {
+    id: 'nom_8_sl10', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
+    title: 'FeSO₄ (Iron(II) sulfate)', formula: 'FeSO₄', renderType: 'formula',
+    answer: 'iron(II) sulfate', altAnswers: ['iron (II) sulfate'],
+    chips: ['iron', '(II) ', 'sulf', 'ate', '(III)', 'ite'],
+    stepByStepHint: ['SO₄ hóa trị II nên Fe có hóa trị II → iron(II) sulfate.'],
+    coreExplanation: 'SO₄ hóa trị II nên Fe có hóa trị II; FeSO₄ gọi là iron(II) sulfate.'
+  },
+  {
+    id: 'nom_8_sl11', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 3,
+    title: 'Fe₂(SO₄)₃ (Iron(III) sulfate)', formula: 'Fe₂(SO₄)₃', renderType: 'formula',
+    answer: 'iron(III) sulfate', altAnswers: ['iron (III) sulfate'],
+    chips: ['iron', '(III) ', 'sulf', 'ate', '(II)', 'ite'],
+    stepByStepHint: ['2 × III = 3 × II nên Fe có hóa trị III → iron(III) sulfate.'],
+    coreExplanation: '2 × III = 3 × II nên Fe có hóa trị III; Fe₂(SO₄)₃ gọi là iron(III) sulfate.'
+  },
+  {
+    id: 'nom_8_sl12', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
+    title: 'K₃PO₄ (Potassium phosphate)', formula: 'K₃PO₄', renderType: 'formula',
+    answer: 'potassium phosphate', altAnswers: [],
+    chips: ['potassium ', 'phosph', 'ate', '(II)', 'ite'],
+    stepByStepHint: ['Từ phosphoric acid nên gốc là phosphate → potassium phosphate.'],
+    coreExplanation: 'Từ phosphoric acid nên gốc PO₄ là phosphate; K₃PO₄ gọi là potassium phosphate.'
+  },
+  {
+    id: 'nom_8_sl13', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
+    title: 'Mg(NO₃)₂ (Magnesium nitrate)', formula: 'Mg(NO₃)₂', renderType: 'formula',
+    answer: 'magnesium nitrate', altAnswers: [],
+    chips: ['magnesium ', 'nitr', 'ate', '(II)', 'ite'],
+    stepByStepHint: ['Không đọc số 2 → magnesium nitrate.'],
+    coreExplanation: 'Mg chỉ có hóa trị II và không đọc số 2: Mg(NO₃)₂ gọi là magnesium nitrate.'
+  },
+  {
+    id: 'nom_8_sl14', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 1,
+    title: 'ZnCl₂ (Zinc chloride)', formula: 'ZnCl₂', renderType: 'formula',
+    answer: 'zinc chloride', altAnswers: [],
+    chips: ['zinc ', 'chlor', 'ide', '(II)', 'ate'],
+    stepByStepHint: ['Zn chỉ có hóa trị II → zinc chloride.'],
+    coreExplanation: 'Zn chỉ có hóa trị II nên ZnCl₂ gọi là zinc chloride.'
+  },
+  {
+    id: 'nom_8_sl15', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
+    title: 'BaSO₄ (Barium sulfate)', formula: 'BaSO₄', renderType: 'formula',
+    answer: 'barium sulfate', altAnswers: [],
+    chips: ['barium ', 'sulf', 'ate', '(II)', 'ite'],
+    stepByStepHint: ['Ba hóa trị II cố định, gốc SO₄ là sulfate → barium sulfate.'],
+    coreExplanation: 'Barium sulfate (BaSO₄) là kết tủa trắng không tan trong nước và acid.'
+  },
+  {
+    id: 'nom_8_sl16', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
+    title: 'NH₄Cl (Ammonium chloride)', formula: 'NH₄Cl', renderType: 'formula',
+    answer: 'ammonium chloride', altAnswers: [],
+    chips: ['ammonium ', 'chlor', 'ide', 'ammonia ', 'ate'],
+    stepByStepHint: ['Nhóm NH₄ hóa trị I, đọc là ammonium → ammonium chloride.'],
+    coreExplanation: 'Nhóm NH₄ hóa trị I, đọc là ammonium; gốc Cl⁻ đọc là chloride.'
+  },
+  {
+    id: 'nom_8_sl17', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
+    title: 'NH₄NO₃ (Ammonium nitrate)', formula: 'NH₄NO₃', renderType: 'formula',
+    answer: 'ammonium nitrate', altAnswers: [],
+    chips: ['ammonium ', 'nitr', 'ate', 'ammonia ', 'ite'],
+    stepByStepHint: ['Nhóm NH₄ là ammonium, gốc NO₃ là nitrate → ammonium nitrate.'],
+    coreExplanation: 'Ammonium nitrate (NH₄NO₃) là phân đạm hai lá.'
+  },
+  {
+    id: 'nom_8_sl18', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 3,
+    title: 'NaHSO₄ (Sodium hydrogensulfate)', formula: 'NaHSO₄', renderType: 'formula',
+    answer: 'sodium hydrogensulfate', altAnswers: ['sodium hydrogen sulfate'],
+    chips: ['sodium ', 'hydrogen', 'sulf', 'ate', '(II)', 'ite', 'hydro'],
+    stepByStepHint: ['Gốc HSO₄ còn 1 H → thêm hydrogen liền trước sulfate.'],
+    coreExplanation: 'Gốc HSO₄ còn 1 H nên NaHSO₄ gọi là sodium hydrogensulfate.'
   },
 
   // ======================== KHTN 9: HYDROCARBON & CƠ BẢN ========================
@@ -447,25 +594,25 @@ export const DATA_NOMENCLATURE = [
   },
   {
     id: 'nom_9_5', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', topicId: 'g9_hydrocarbon', difficulty: 2,
-    title: 'CH₂=CH₂ (Ethene / Ethylene)', formula: 'C₂H₄', renderType: 'graph',
-    answer: 'ethene', altAnswers: ['ethylene'],
-    chips: ['meth', 'eth', 'prop', 'ane', 'ene'],
+    title: 'CH₂=CH₂ (Ethylene / Ethene)', formula: 'CH₂=CH₂', renderType: 'graph',
+    answer: 'ethylene', altAnswers: ['ethene'],
+    chips: ['meth', 'eth', 'prop', 'ane', 'ylene'],
     nodes: [{ id: 1, l: 'CH₂', x: 185, y: 95, m: true, c: '1' }, { id: 2, l: 'CH₂', x: 325, y: 95, m: true, c: '2' }],
     bonds: [[1, 2, 2]],
     drawSpec: { C: 2, H: 4, O: 0, N: 0, doubleBonds: 1, tripleBonds: 0 },
-    stepByStepHint: ['2 C có 1 liên kết đôi C=C → ethene (tên thường: ethylene).'],
-    coreExplanation: 'Ethene làm mất màu nước bromine và dùng làm nguyên liệu sản xuất nhựa PE.'
+    stepByStepHint: ['2 nguyên tử C, có 1 liên kết đôi C=C → ethylene (tên thay thế: ethene).'],
+    coreExplanation: 'Ethylene (ethene) làm mất màu nước bromine và dùng làm nguyên liệu sản xuất nhựa PE.'
   },
   {
     id: 'nom_9_6', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', topicId: 'g9_hydrocarbon', difficulty: 3,
-    title: 'CH₂=CH–CH₃ (Propene / Propylene)', formula: 'C₃H₆', renderType: 'graph',
-    answer: 'propene', altAnswers: ['propylene'],
-    chips: ['eth', 'prop', 'but', 'ane', 'ene'],
+    title: 'CH₂=CH–CH₃ (Propylene / Propene)', formula: 'CH₂=CH–CH₃', renderType: 'graph',
+    answer: 'propylene', altAnswers: ['propene'],
+    chips: ['eth', 'prop', 'but', 'ane', 'ylene'],
     nodes: [{ id: 1, l: 'CH₂', x: 140, y: 95, m: true, c: '1' }, { id: 2, l: 'CH', x: 255, y: 95, m: true, c: '2' }, { id: 3, l: 'CH₃', x: 370, y: 95, m: true, c: '3' }],
     bonds: [[1, 2, 2], [2, 3, 1]],
     drawSpec: { C: 3, H: 6, O: 0, N: 0, doubleBonds: 1, tripleBonds: 0 },
-    stepByStepHint: ['3 C có 1 nối đôi C=C → propene (không cần chỉ số 1).'],
-    coreExplanation: 'Trùng hợp propene thu được nhựa polypropylene (PP).'
+    stepByStepHint: ['3 nguyên tử C, có 1 liên kết đôi C=C → propylene (tên thay thế: propene).'],
+    coreExplanation: 'Trùng hợp propylene (propene) thu được nhựa polypropylene (PP).'
   },
   {
     id: 'nom_9_10', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', topicId: 'g9_hydrocarbon', difficulty: 3,
@@ -484,6 +631,7 @@ export const DATA_NOMENCLATURE = [
   },
   {
     id: 'nom_9_11', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', topicId: 'g9_hydrocarbon', difficulty: 4,
+    isExtension: true, sortAtEnd: true,
     title: 'CH₂=CH–CH₂–CH₃ (But-1-ene)', formula: 'CH₂=CH–CH₂–CH₃', renderType: 'graph',
     answer: 'but-1-ene', altAnswers: ['1-butene'],
     chips: ['but', 'prop', '-1-ene', '-2-ene', 'ane'],
@@ -498,6 +646,7 @@ export const DATA_NOMENCLATURE = [
   },
   {
     id: 'nom_9_12', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', topicId: 'g9_hydrocarbon', difficulty: 5,
+    isExtension: true, sortAtEnd: true,
     title: 'CH₃–CH=CH–CH₃ (But-2-ene)', formula: 'CH₃–CH=CH–CH₃', renderType: 'graph',
     answer: 'but-2-ene', altAnswers: ['2-butene'],
     chips: ['but', 'pent', '-1-ene', '-2-ene', 'ane'],
@@ -511,77 +660,80 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'But-2-ene có liên kết đôi ở vị trí C2 và tồn tại hai đồng phân hình học cis-/trans-.'
   },
   {
-    id: 'nom_9_7', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 1,
-    title: 'C₂H₅OH (Ethanol / Ethylic alcohol)', formula: 'CH₃CH₂OH', renderType: 'graph',
-    answer: 'ethanol', altAnswers: ['ethylic alcohol', 'ethyl alcohol'],
-    chips: ['methan', 'ethan', 'propan', 'ol', 'al'],
+    id: 'nom_9_7', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26', topicId: 'g9_alc_acid', difficulty: 1,
+    title: 'C₂H₅OH (Ethylic alcohol / Ethanol)', formula: 'CH₃–CH₂–OH', renderType: 'graph',
+    answer: 'ethylic alcohol', altAnswers: ['ethanol', 'ethyl alcohol'],
+    chips: ['eth', 'ylic ', 'alcohol', 'ic', 'prop'],
     nodes: [{ id: 1, l: 'CH₃', x: 140, y: 95, m: true, c: '2' }, { id: 2, l: 'CH₂', x: 255, y: 95, m: true, c: '1' }, { id: 3, l: 'OH', x: 365, y: 95, m: false }],
     bonds: [[1, 2, 1], [2, 3, 1]],
     drawSpec: { C: 2, H: 6, O: 1, N: 0 },
-    stepByStepHint: ['2 C gắn nhóm –OH → ethane bỏ -e thêm -ol → ethanol.'],
-    coreExplanation: 'Ethanol (ethylic alcohol) tan vô hạn trong nước nhờ liên kết hydrogen, dùng pha chế xăng E5.',
+    stepByStepHint: ['Gốc C₂H₅ gắn với nhóm –OH → ethylic alcohol (tên thay thế: ethanol).'],
+    coreExplanation: 'Ethylic alcohol (ethanol) tan vô hạn trong nước nhờ liên kết hydrogen, là cồn trong rượu, bia và dùng pha xăng E5.',
     misconceptions: [
-      { pattern: 'methanol', feedback: 'Nhầm mạch carbon! Công thức có 2 nguyên tử C (tiền tố "eth-"), không phải 1 C ("meth-") → "ethanol".' },
-      { pattern: 'methyl alcohol', feedback: 'Gốc C₂H₅– có 2 C là "ethyl" (không phải methyl) → "ethanol" (ethylic alcohol).' },
-      { pattern: 'ethanal', feedback: 'Nhầm nhóm chức! Alcohol (–OH) dùng đuôi "-ol", còn aldehyde (–CHO) mới dùng "-al" → "ethanol".' },
+      { pattern: 'methanol', feedback: 'Nhầm mạch carbon! Công thức có 2 nguyên tử C (gốc ethyl), không phải 1 C (methyl) → "ethylic alcohol" (ethanol).' },
+      { pattern: 'methylic alcohol', feedback: 'Nhầm mạch carbon! Gốc C₂H₅– có 2 C là ethyl → "ethylic alcohol" (ethanol).' },
+      { pattern: 'methyl alcohol', feedback: 'Gốc C₂H₅– có 2 C là ethyl (không phải methyl) → "ethylic alcohol" (ethanol).' },
+      { pattern: 'ethanal', feedback: 'Nhầm nhóm chức! Hợp chất có nhóm –OH là alcohol → "ethylic alcohol" (ethanol).' },
     ],
   },
   {
-    id: 'nom_9_8', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 2,
-    title: 'CH₃COOH (Ethanoic acid / Acetic acid)', formula: 'CH₃COOH', renderType: 'graph',
-    answer: 'ethanoic acid', altAnswers: ['acetic acid'],
-    chips: ['methan', 'ethan', 'propan', 'oic ', 'acid'],
+    id: 'nom_9_8', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', topicId: 'g9_alc_acid', difficulty: 2,
+    title: 'CH₃COOH (Acetic acid / Ethanoic acid)', formula: 'CH₃–COOH', renderType: 'graph',
+    answer: 'acetic acid', altAnswers: ['ethanoic acid'],
+    chips: ['acet', 'ic ', 'acid', 'ylic', 'form'],
     nodes: [{ id: 1, l: 'CH₃', x: 150, y: 105, m: true, c: '2' }, { id: 2, l: 'C', x: 255, y: 105, m: true, c: '1' }, { id: 3, l: 'O', x: 255, y: 38, m: false }, { id: 4, l: 'OH', x: 360, y: 105, m: false }],
     bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1]],
     drawSpec: { C: 2, H: 4, O: 2, N: 0, doubleBonds: 1 },
-    stepByStepHint: ['Nhóm –COOH có 2 C tổng cộng → ethanoic acid (tên thường: acetic acid).'],
-    coreExplanation: 'Acetic acid là thành phần tạo vị chua của giấm ăn (nồng độ 2–5%).',
+    stepByStepHint: ['Tính cả C trong nhóm –COOH: có 2 C → acetic acid (tên thay thế: ethanoic acid).'],
+    coreExplanation: 'Acetic acid (ethanoic acid) là thành phần tạo vị chua của giấm ăn (nồng độ 2–5%).',
     misconceptions: [
-      { pattern: 'methanoic acid', feedback: 'Quên đếm nguyên tử C của nhóm –COOH! Tổng mạch có 2 C (CH₃ + COOH) → "ethanoic acid".' },
-      { pattern: 'formic acid', feedback: 'Quên đếm C của nhóm –COOH! HCOOH mới là formic acid (1 C); CH₃COOH là "ethanoic acid" (acetic acid).' },
+      { pattern: 'methanoic acid', feedback: 'Quên đếm nguyên tử C của nhóm –COOH! Tổng mạch có 2 C (CH₃ + COOH) → "acetic acid" (ethanoic acid).' },
+      { pattern: 'formic acid', feedback: 'Quên đếm C của nhóm –COOH! HCOOH mới là formic acid (1 C); CH₃COOH là "acetic acid" (ethanoic acid).' },
     ],
   },
   {
-    id: 'nom_9_9', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 4,
-    title: 'CH₃COOC₂H₅ (Ethyl ethanoate / Ethyl acetate)', formula: 'CH₃COOC₂H₅', renderType: 'graph',
-    answer: 'ethyl ethanoate', altAnswers: ['ethyl acetate'],
-    chips: ['ethyl ', 'methyl ', 'ethanoate', 'propanoate'],
+    id: 'nom_9_9', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', topicId: 'g9_alc_acid', difficulty: 4,
+    title: 'CH₃COOC₂H₅ (Ethyl acetate / Ethyl ethanoate)', formula: 'CH₃COOC₂H₅', renderType: 'graph',
+    answer: 'ethyl acetate', altAnswers: ['ethyl ethanoate'],
+    chips: ['ethyl ', 'acet', 'ate', 'ic', 'form'],
     nodes: [{ id: 1, l: 'CH₃', x: 80, y: 110, m: true, c: '2' }, { id: 2, l: 'C', x: 175, y: 110, m: true, c: '1' }, { id: 3, l: 'O', x: 175, y: 42, m: false }, { id: 4, l: 'O', x: 265, y: 110, m: false }, { id: 5, l: 'CH₂', x: 355, y: 110, m: false }, { id: 6, l: 'CH₃', x: 440, y: 110, m: false }],
     bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1], [4, 5, 1], [5, 6, 1]],
     drawSpec: { C: 4, H: 8, O: 2, N: 0, doubleBonds: 1 },
-    stepByStepHint: ['Gốc –C₂H₅ gắn O đọc trước (ethyl), phần acid 2C đọc là ethanoate.'],
-    coreExplanation: 'Ester có mùi thơm dễ chịu, tạo thành từ phản ứng ester hóa giữa acetic acid và ethanol.',
+    stepByStepHint: ['Gốc của alcohol (–C₂H₅: ethyl) đọc trước, gốc của acetic acid (CH₃COO–: acetate) đọc sau → ethyl acetate.'],
+    coreExplanation: 'Ethyl acetate (ethyl ethanoate) có mùi thơm dễ chịu, tạo thành từ acetic acid và ethylic alcohol.',
     misconceptions: [
-      { pattern: 'ethanoate ethyl', feedback: 'Đảo ngược thứ tự đọc ester! Phải đọc gốc gắn O (ethyl) LÊN TRƯỚC gốc acid (ethanoate) → "ethyl ethanoate".' },
-      { pattern: 'acetate ethyl', feedback: 'Đảo ngược thứ tự! Gốc gắn O (ethyl) đứng trước gốc acid (acetate) → "ethyl acetate" (ethyl ethanoate).' },
-      { pattern: 'methyl propanoate', feedback: 'Cắt nhầm nhóm –COO–! Gốc gắn O là –C₂H₅ (ethyl) đọc trước, gốc CH₃COO– (2 C) là ethanoate → "ethyl ethanoate".' },
-      { pattern: 'methyl ethanoate', feedback: 'Nhầm gốc alkyl gắn O! Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl ethanoate".' },
+      { pattern: 'ethanoate ethyl', feedback: 'Đảo ngược thứ tự đọc ester! Phải đọc gốc gắn O (ethyl) LÊN TRƯỚC gốc acid → "ethyl acetate" (ethyl ethanoate).' },
+      { pattern: 'acetate ethyl', feedback: 'Đảo ngược thứ tự! Gốc gắn O (ethyl) đứng trước gốc acid (acetate) → "ethyl acetate".' },
+      { pattern: 'methyl propanoate', feedback: 'Cắt nhầm nhóm –COO–! Gốc gắn O là –C₂H₅ (ethyl) đọc trước, gốc CH₃COO– (2 C) là acetate → "ethyl acetate".' },
+      { pattern: 'methyl ethanoate', feedback: 'Nhầm gốc alkyl gắn O! Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl acetate".' },
+      { pattern: 'methyl acetate', feedback: 'Nhầm gốc alkyl gắn O! Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl acetate".' },
     ],
   },
   {
-    id: 'nom_9_13', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 1,
-    title: 'CH₃OH (Methanol / Methylic alcohol)', formula: 'CH₃OH', renderType: 'graph',
-    answer: 'methanol', altAnswers: ['methyl alcohol', 'methylic alcohol'],
-    chips: ['methan', 'ethan', 'ol', 'al', 'oic acid'],
+    id: 'nom_9_13', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26', topicId: 'g9_alc_acid', difficulty: 1,
+    title: 'CH₃OH (Methylic alcohol / Methanol)', formula: 'CH₃–OH', renderType: 'graph',
+    answer: 'methylic alcohol', altAnswers: ['methanol', 'methyl alcohol'],
+    chips: ['meth', 'ylic ', 'alcohol', 'ic', 'eth'],
     nodes: [{ id: 1, l: 'CH₃', x: 185, y: 95, m: true, c: '1' }, { id: 2, l: 'OH', x: 325, y: 95, m: false }],
     bonds: [[1, 2, 1]],
     drawSpec: { C: 1, H: 4, O: 1, N: 0 },
-    stepByStepHint: ['1 C gắn nhóm –OH → methane bỏ -e thêm -ol → methanol.'],
-    coreExplanation: 'Methanol là alcohol đơn giản nhất, rất độc (gây mù mắt nếu lẫn trong rượu uống).'
+    stepByStepHint: ['Gốc 1 C (CH₃–) gắn với nhóm –OH → methylic alcohol (tên thay thế: methanol).'],
+    coreExplanation: 'Methylic alcohol (methanol) là alcohol đơn giản nhất, rất độc (có thể gây mù mắt nếu lẫn trong rượu uống).'
   },
   {
-    id: 'nom_9_14', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 2,
-    title: 'HCOOH (Methanoic acid / Formic acid)', formula: 'HCOOH', renderType: 'graph',
-    answer: 'methanoic acid', altAnswers: ['formic acid'],
-    chips: ['methan', 'ethan', 'oic ', 'acid', 'al'],
+    id: 'nom_9_14', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', topicId: 'g9_alc_acid', difficulty: 2,
+    title: 'HCOOH (Formic acid / Methanoic acid)', formula: 'H–COOH', renderType: 'graph',
+    answer: 'formic acid', altAnswers: ['methanoic acid'],
+    chips: ['form', 'ic ', 'acid', 'ylic', 'acet'],
     nodes: [{ id: 1, l: 'H', x: 150, y: 105, m: false }, { id: 2, l: 'C', x: 255, y: 105, m: true, c: '1' }, { id: 3, l: 'O', x: 255, y: 38, m: false }, { id: 4, l: 'OH', x: 360, y: 105, m: false }],
     bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1]],
     drawSpec: { C: 1, H: 2, O: 2, N: 0, doubleBonds: 1 },
-    stepByStepHint: ['Chỉ có 1 C nằm ngay trong nhóm –COOH → methanoic acid (formic acid).'],
-    coreExplanation: 'Formic acid có trong nọc kiến và nọc ong, làm quỳ tím hóa đỏ.'
+    stepByStepHint: ['Chỉ có 1 C nằm ngay trong nhóm –COOH → formic acid (tên thay thế: methanoic acid).'],
+    coreExplanation: 'Formic acid (methanoic acid) có trong nọc kiến và nọc ong, làm quỳ tím hóa đỏ.'
   },
   {
-    id: 'nom_9_15', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 3,
+    id: 'nom_9_15', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26', topicId: 'g9_alc_acid', difficulty: 3,
+    isExtension: true, sortAtEnd: true,
     title: 'CH₃CH₂CH₂OH (Propan-1-ol)', formula: 'CH₃CH₂CH₂OH', renderType: 'graph',
     answer: 'propan-1-ol', altAnswers: ['propyl alcohol'],
     chips: ['propan', 'ethan', '-1-ol', '-2-ol', 'al'],
@@ -592,18 +744,19 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Từ alcohol 3 C trở lên phải ghi chỉ số vị trí nhóm –OH (-1-ol hoặc -2-ol).'
   },
   {
-    id: 'nom_9_16', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 4,
-    title: 'CH₃COOCH₃ (Methyl ethanoate / Methyl acetate)', formula: 'CH₃COOCH₃', renderType: 'graph',
-    answer: 'methyl ethanoate', altAnswers: ['methyl acetate'],
-    chips: ['methyl ', 'ethyl ', 'ethanoate', 'methanoate'],
+    id: 'nom_9_16', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', topicId: 'g9_alc_acid', difficulty: 4,
+    title: 'CH₃COOCH₃ (Methyl acetate / Methyl ethanoate)', formula: 'CH₃COOCH₃', renderType: 'graph',
+    answer: 'methyl acetate', altAnswers: ['methyl ethanoate'],
+    chips: ['methyl ', 'acet', 'ate', 'ic', 'form'],
     nodes: [{ id: 1, l: 'CH₃', x: 95, y: 110, m: true, c: '2' }, { id: 2, l: 'C', x: 195, y: 110, m: true, c: '1' }, { id: 3, l: 'O', x: 195, y: 42, m: false }, { id: 4, l: 'O', x: 295, y: 110, m: false }, { id: 5, l: 'CH₃', x: 395, y: 110, m: false }],
     bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1], [4, 5, 1]],
     drawSpec: { C: 3, H: 6, O: 2, N: 0, doubleBonds: 1 },
-    stepByStepHint: ['Gốc gắn O là –CH₃ (methyl), phần acid 2 C (CH₃COO–) là ethanoate → methyl ethanoate.'],
-    coreExplanation: 'Methyl ethanoate là ester tạo bởi acetic acid và methanol.'
+    stepByStepHint: ['Gốc gắn O là –CH₃ (methyl) đọc trước, gốc CH₃COO– là acetate đọc sau → methyl acetate.'],
+    coreExplanation: 'Methyl acetate (methyl ethanoate) là ester tạo bởi acetic acid và methylic alcohol.'
   },
   {
-    id: 'nom_9_17', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', topicId: 'g9_alc_acid', difficulty: 5,
+    id: 'nom_9_17', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', topicId: 'g9_alc_acid', difficulty: 5,
+    isExtension: true, sortAtEnd: true,
     title: 'HCOOC₂H₅ (Ethyl methanoate / Ethyl formate)', formula: 'HCOOC₂H₅', renderType: 'graph',
     answer: 'ethyl methanoate', altAnswers: ['ethyl formate'],
     chips: ['ethyl ', 'methyl ', 'methanoate', 'ethanoate'],
@@ -611,7 +764,47 @@ export const DATA_NOMENCLATURE = [
     bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1], [4, 5, 1], [5, 6, 1]],
     drawSpec: { C: 3, H: 6, O: 2, N: 0, doubleBonds: 1 },
     stepByStepHint: ['Gốc gắn O là –C₂H₅ (ethyl) đọc trước; phần acid HCOO– có 1 C (methanoate) → ethyl methanoate.'],
-    coreExplanation: 'Ethyl methanoate có mùi rượu rum nhẹ và là đồng phân khác nhóm chức của methyl ethanoate (C₃H₆O₂).'
+    coreExplanation: 'Ethyl methanoate có mùi rượu rum nhẹ và là đồng phân khác nhóm chức của methyl acetate (C₃H₆O₂).'
+  },
+  {
+    id: 'nom_9_18', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', topicId: 'g9_alc_acid', difficulty: 3,
+    title: 'CH₃COONa (Sodium acetate)', formula: 'CH₃COONa', renderType: 'formula',
+    answer: 'sodium acetate', altAnswers: ['sodium ethanoate'],
+    chips: ['sodium ', 'acet', 'ate', 'ic', 'form'],
+    stepByStepHint: ['Đọc tên kim loại trước, dù công thức viết gốc acid trước → sodium acetate.'],
+    coreExplanation: 'Đọc tên kim loại trước (sodium), rồi tên gốc của acetic acid (acetate) → sodium acetate.'
+  },
+  {
+    id: 'nom_9_19', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b29', topicId: 'g9_alc_acid', difficulty: 1,
+    title: 'C₆H₁₂O₆ (Glucose)', formula: 'C₆H₁₂O₆', renderType: 'formula',
+    answer: 'glucose', altAnswers: [],
+    chips: ['glucose', 'saccharose', 'cellulose'],
+    stepByStepHint: ['Đường có nhiều trong quả nho chín, công thức C₆H₁₂O₆ → glucose.'],
+    coreExplanation: 'Glucose (C₆H₁₂O₆) là đường đơn có nhiều trong quả nho chín.'
+  },
+  {
+    id: 'nom_9_20', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b29', topicId: 'g9_alc_acid', difficulty: 2,
+    title: 'C₁₂H₂₂O₁₁ (Saccharose / Sucrose)', formula: 'C₁₂H₂₂O₁₁', renderType: 'formula',
+    answer: 'saccharose', altAnswers: ['sucrose'],
+    chips: ['saccharose', 'glucose', 'cellulose'],
+    stepByStepHint: ['Đường mía, đường củ cải, công thức C₁₂H₂₂O₁₁ → saccharose (sucrose).'],
+    coreExplanation: 'Saccharose (sucrose, C₁₂H₂₂O₁₁) là đường mía, đường củ cải.'
+  },
+  {
+    id: 'nom_9_21', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b32', topicId: 'g9_alc_acid', difficulty: 2,
+    title: '(–CH₂–CH₂–)ₙ (Polyethylene)', formula: '(–CH₂–CH₂–)ₙ', renderType: 'formula',
+    answer: 'polyethylene', altAnswers: ['pe', 'polyethene'],
+    chips: ['poly', 'ethylene', 'propylene', 'oxide'],
+    stepByStepHint: ['Gồm tiền tố poly + tên chất ban đầu (ethylene) → polyethylene.'],
+    coreExplanation: 'Polyethylene kí hiệu PE, dùng làm túi, chai nhựa.'
+  },
+  {
+    id: 'nom_9_22', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b32', topicId: 'g9_alc_acid', difficulty: 2,
+    title: '(–CH₂–CH(CH₃)–)ₙ (Polypropylene)', formula: '(–CH₂–CH(CH₃)–)ₙ', renderType: 'formula',
+    answer: 'polypropylene', altAnswers: ['pp', 'polypropene'],
+    chips: ['poly', 'propylene', 'ethylene', 'oxide'],
+    stepByStepHint: ['Gồm tiền tố poly + tên chất ban đầu (propylene) → polypropylene.'],
+    coreExplanation: 'Polypropylene kí hiệu PP, dùng làm hộp đựng thực phẩm.'
   },
 
   // ======================== HÓA 10: HALOGEN & VÔ CƠ ========================
@@ -680,6 +873,110 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Phân biệt bộ muối chlorine theo số oxi hóa tăng dần: ClO⁻ (hypochlorite) < ClO₂⁻ (chlorite) < ClO₃⁻ (chlorate) < ClO₄⁻ (perchlorate).'
   },
   {
+    id: 'nom_8_ac9', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 4,
+    title: 'HClO (Hypochlorous acid)', formula: 'HClO', renderType: 'formula',
+    answer: 'hypochlorous acid', altAnswers: [],
+    chips: ['hypo', 'chlor', 'ous ', 'ic ', 'acid'],
+    stepByStepHint: ['Cl có số oxi hóa +1 trong acid chứa oxygen → tiền tố hypo- và đuôi -ous → hypochlorous acid.'],
+    coreExplanation: 'Cl có số oxi hóa +1. Có trong nước chlorine, giúp tẩy màu và diệt khuẩn.'
+  },
+  {
+    id: 'nom_10_h9', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 1,
+    title: 'F₂ (Fluorine)', formula: 'F₂', renderType: 'formula',
+    answer: 'fluorine', altAnswers: [],
+    chips: ['fluor', 'ine', 'ide', 'ate'],
+    stepByStepHint: ['Đơn chất halogen dùng đuôi -ine → fluorine.'],
+    coreExplanation: 'Fluorine (F₂) là khí màu lục nhạt, phi kim có tính oxi hóa mạnh nhất.'
+  },
+  {
+    id: 'nom_10_h10', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 1,
+    title: 'Cl₂ (Chlorine)', formula: 'Cl₂', renderType: 'formula',
+    answer: 'chlorine', altAnswers: [],
+    chips: ['chlor', 'ine', 'ide', 'ate'],
+    stepByStepHint: ['Đơn chất halogen dùng đuôi -ine → chlorine.'],
+    coreExplanation: 'Chlorine (Cl₂) là khí màu vàng lục, mùi xốc, rất độc.'
+  },
+  {
+    id: 'nom_10_h11', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 1,
+    title: 'Br₂ (Bromine)', formula: 'Br₂', renderType: 'formula',
+    answer: 'bromine', altAnswers: [],
+    chips: ['brom', 'ine', 'ide', 'ate'],
+    stepByStepHint: ['Đơn chất halogen dùng đuôi -ine → bromine.'],
+    coreExplanation: 'Bromine (Br₂) là chất lỏng màu nâu đỏ, dễ bay hơi.'
+  },
+  {
+    id: 'nom_10_h12', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 1,
+    title: 'I₂ (Iodine)', formula: 'I₂', renderType: 'formula',
+    answer: 'iodine', altAnswers: [],
+    chips: ['iod', 'ine', 'ide', 'ate'],
+    stepByStepHint: ['Đơn chất halogen dùng đuôi -ine → iodine.'],
+    coreExplanation: 'Iodine (I₂) là chất rắn màu đen tím, dễ thăng hoa.'
+  },
+  {
+    id: 'nom_10_h13', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'HF (Hydrofluoric acid)', formula: 'HF (dung dịch)', renderType: 'formula',
+    answer: 'hydrofluoric acid', altAnswers: [],
+    chips: ['hydro', 'fluor', 'ic ', 'acid', 'ous', 'oxide'],
+    stepByStepHint: ['Dung dịch HX trong nước đọc là hydro + gốc halogen + ic acid → hydrofluoric acid.'],
+    coreExplanation: 'Dung dịch HF trong nước gọi là hydrofluoric acid; hòa tan được thủy tinh.'
+  },
+  {
+    id: 'nom_10_h14', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'HBr (Hydrobromic acid)', formula: 'HBr (dung dịch)', renderType: 'formula',
+    answer: 'hydrobromic acid', altAnswers: [],
+    chips: ['hydro', 'brom', 'ic ', 'acid', 'ous', 'oxide'],
+    stepByStepHint: ['Dung dịch HBr trong nước đọc là hydrobromic acid.'],
+    coreExplanation: 'Dung dịch HBr trong nước gọi là hydrobromic acid.'
+  },
+  {
+    id: 'nom_10_h15', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'HI (Hydroiodic acid)', formula: 'HI (dung dịch)', renderType: 'formula',
+    answer: 'hydroiodic acid', altAnswers: [],
+    chips: ['hydro', 'iod', 'ic ', 'acid', 'ous', 'oxide'],
+    stepByStepHint: ['Dung dịch HI trong nước đọc là hydroiodic acid.'],
+    coreExplanation: 'Dung dịch HI trong nước là acid mạnh nhất trong bốn hydrohalic acid.'
+  },
+  {
+    id: 'nom_10_h16', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'CaF₂ (Calcium fluoride)', formula: 'CaF₂', renderType: 'formula',
+    answer: 'calcium fluoride', altAnswers: [],
+    chips: ['calcium ', 'fluor', 'ide', '(II)', 'ate'],
+    stepByStepHint: ['Ca chỉ có số oxi hóa +2, gốc F⁻ là fluoride → calcium fluoride.'],
+    coreExplanation: 'Calcium fluoride (CaF₂) có trong quặng fluorite.'
+  },
+  {
+    id: 'nom_10_h17', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'AgCl (Silver chloride)', formula: 'AgCl', renderType: 'formula',
+    answer: 'silver chloride', altAnswers: [],
+    chips: ['silver ', 'chlor', 'ide', '(II)', 'ate'],
+    stepByStepHint: ['Ag + gốc Cl⁻ (chloride) → silver chloride.'],
+    coreExplanation: 'Silver chloride (AgCl) là kết tủa trắng.'
+  },
+  {
+    id: 'nom_10_h18', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'AgBr (Silver bromide)', formula: 'AgBr', renderType: 'formula',
+    answer: 'silver bromide', altAnswers: [],
+    chips: ['silver ', 'brom', 'ide', '(II)', 'ate'],
+    stepByStepHint: ['Ag + gốc Br⁻ (bromide) → silver bromide.'],
+    coreExplanation: 'Silver bromide (AgBr) là kết tủa vàng nhạt.'
+  },
+  {
+    id: 'nom_10_h19', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 2,
+    title: 'AgI (Silver iodide)', formula: 'AgI', renderType: 'formula',
+    answer: 'silver iodide', altAnswers: [],
+    chips: ['silver ', 'iod', 'ide', '(II)', 'ate'],
+    stepByStepHint: ['Ag + gốc I⁻ (iodide) → silver iodide.'],
+    coreExplanation: 'Silver iodide (AgI) là kết tủa vàng.'
+  },
+  {
+    id: 'nom_10_h20', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c7', topicId: 'g10_halogen', difficulty: 4,
+    title: 'HClO₄ (Perchloric acid)', formula: 'HClO₄', renderType: 'formula',
+    answer: 'perchloric acid', altAnswers: [],
+    chips: ['per', 'chlor', 'ic ', 'acid', 'ous', 'hypo', 'hydro'],
+    stepByStepHint: ['Cl có số oxi hóa cao nhất +7 → tiền tố per- và đuôi -ic → perchloric acid.'],
+    coreExplanation: 'Trong HClO₄, Cl có số oxi hóa +7 nên gọi là perchloric acid.'
+  },
+  {
     id: 'nom_10_i1', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c4', topicId: 'g10_inorg', difficulty: 3,
     title: 'KMnO₄ (Potassium permanganate)', formula: 'KMnO₄', renderType: 'formula',
     answer: 'potassium permanganate', altAnswers: ['thuốc tím'],
@@ -742,6 +1039,30 @@ export const DATA_NOMENCLATURE = [
     chips: ['potassium ', 'per', 'mangan', 'ate', 'ite'],
     stepByStepHint: ['Trong K₂MnO₄, Mn có số oxi hóa +6 (thấp hơn +7 của KMnO₄) nên bỏ "per-" → potassium manganate.'],
     coreExplanation: 'Phân biệt MnO₄⁻ (permanganate, màu tím) và MnO₄²⁻ (manganate, màu lục).'
+  },
+  {
+    id: 'nom_10_i9', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c4', topicId: 'g10_inorg', difficulty: 3,
+    title: 'MnO₂ (Manganese(IV) oxide)', formula: 'MnO₂', renderType: 'formula',
+    answer: 'manganese(IV) oxide', altAnswers: ['manganese (IV) oxide'],
+    chips: ['manganese', '(IV) ', 'oxide', '(II)', 'hydroxide'],
+    stepByStepHint: ['2 O có tổng số oxi hóa −4 nên Mn là +4 → manganese(IV) oxide.'],
+    coreExplanation: '2 O có tổng −4 nên Mn có số oxi hóa +4; MnO₂ gọi là manganese(IV) oxide.'
+  },
+  {
+    id: 'nom_10_i10', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c4', topicId: 'g10_inorg', difficulty: 3,
+    title: 'Cr₂O₃ (Chromium(III) oxide)', formula: 'Cr₂O₃', renderType: 'formula',
+    answer: 'chromium(III) oxide', altAnswers: ['chromium (III) oxide'],
+    chips: ['chromium', '(III) ', 'oxide', '(II)', 'hydroxide'],
+    stepByStepHint: ['3 O có tổng −6 nên mỗi Cr là +3 → chromium(III) oxide.'],
+    coreExplanation: '3 O có tổng −6 nên mỗi Cr có số oxi hóa +3; Cr₂O₃ gọi là chromium(III) oxide.'
+  },
+  {
+    id: 'nom_10_i11', gameId: 'nomenclature', grade: 10, chapterId: 'k10_c4', topicId: 'g10_inorg', difficulty: 3,
+    title: 'H₂O₂ (Hydrogen peroxide)', formula: 'H₂O₂', renderType: 'formula',
+    answer: 'hydrogen peroxide', altAnswers: [],
+    chips: ['hydrogen ', 'per', 'oxide', 'hypo', 'hydroxide', 'hydro'],
+    stepByStepHint: ['O có số oxi hóa −1 trong nhóm peroxide → hydrogen peroxide.'],
+    coreExplanation: 'Trong H₂O₂, O có số oxi hóa −1 nên gọi là hydrogen peroxide.'
   },
 
   // ======================== HÓA 11: ALKANE (GỒM ISO-, NEO-) ========================
