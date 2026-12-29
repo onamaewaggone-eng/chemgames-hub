@@ -1,6 +1,7 @@
 // Pho IR, pho MS, hinh ve trong de, chuan do KMnO4, nhan dung cu. Khong can thu vien.
 // Moi ham gan*(el) dung vao mot the div va tra ve ham huy. Pho la mo phong, vi tri peak lay theo so lieu thuc nghiem lam tron.
 import { veDong } from './congThuc.js';
+import { veBurette } from './hinhMinhHoa.js';
 import { MO_PHONG, so, docSo } from './moPhong11.js';
 
 const nut = (k, v, chu, chon, them = '') => `<button type="button" class="mp-nut${chon ? ' mp-chon' : ''}" data-k="${k}" data-v="${v}" aria-pressed="${!!chon}" ${them}>${chu}</button>`;
@@ -89,7 +90,7 @@ export const chuyenPhoCu = c => ({ id: c.id, bai: c.lesson || (c.grade === 12 ? 
 
 /* ---------- 5. Mo phong Doc pho IR ---------- */
 const HOI = [
-  ['Vùng trên 2500 cm⁻¹ có gì?', [['oh', 'Dải rộng 3650 – 3200 (lưỡi O–H)'], ['cooh', 'Dải rất rộng 3300 – 2500 (lưỡi béo O–H acid)'], ['nh', 'Một hoặc hai răng nhọn 3500 – 3250 (N–H)'], ['khong', 'Chỉ có C–H gần 2950']]],
+  ['Vùng trên 2500 cm⁻¹ có gì?', [['oh', 'Dải rộng 3650 – 3200 (lưỡi O–H)'], ['cooh', 'Dải rất rộng 3300 – 2500 (O–H của acid)'], ['nh', 'Một hoặc hai răng nhọn 3500 – 3250 (N–H)'], ['khong', 'Chỉ có C–H gần 2950']]],
   ['Vùng 1780 – 1650 cm⁻¹ có thanh kiếm C=O không?', [['co', 'Có C=O'], ['khong', 'Không có C=O']]],
   ['Có C=O mà không có O–H. Dấu hiệu nào giúp chọn tiếp?', [['cho', 'Hai răng thỏ 2830 – 2695 (–CHO)'], ['coc', 'Thêm kiếm C–O rất mạnh 1300 – 1000'], ['khong', 'Không có cả hai']]],
 ];
@@ -166,7 +167,7 @@ export function ganChuanDoMn(el) {
   const tuong = () => V0 * C / (CHAT_KHU[c].he * Cm);
   const ve = () => {
     const K = CHAT_KHU[c], v0 = tuong(), hong = V > v0 - 1e-9, dam = V > v0 + 0.35, muc = 40 + V * 7.2;
-    const binh = `<svg viewBox="0 0 220 330" class="mp-svg mp-cao" role="img" aria-label="Chuẩn độ, đã nhỏ ${so(V)} mL"><path d="M103 ${Math.min(214, muc)}H117V214H103Z" fill="#7E22CE"/><path d="M103 12V216L107 224V236M117 12V216L113 224V236M96 228H124" fill="none" stroke="#475569" stroke-width="2"/>${[0, 5, 10, 15, 20].map(m => `<path d="M103 ${40 + m * 7.2}H110" stroke="#475569"/><text x="97" y="${44 + m * 7.2}" text-anchor="end" class="mp-be">${m}</text>`).join('')}<path d="M75 288L60 312Q58 320 66 320H154Q162 320 160 312L145 288Z" fill="${dam ? '#d8b4fe' : hong ? '#fbcfe8' : '#f1f5f9'}"/><path d="M98 246V262L58 312Q54 322 66 322H154Q166 322 162 312L122 262V246M94 246H126" fill="none" stroke="#475569" stroke-width="2"/></svg>`;
+    const binh = veBurette(V, dam ? '#d8b4fe' : hong ? '#fbcfe8' : '#eef4fa', `Chuẩn độ, đã nhỏ ${so(V)} mL`, '#7E22CE');
     el.innerHTML = `<div class="mp"><div class="mp-hang">${Object.keys(CHAT_KHU).map(k => nut('c', k, 'Chuẩn độ ' + CHAT_KHU[k].ten, k === c)).join('')}</div><div class="mp-cot2"><div class="mp-o"><div class="mp-tt">Bình tam giác: 10 mL ${K.ten} <span>Đã nhỏ ${so(V)} mL</span></div>${binh}</div><div class="mp-o">
 ${b === 0 ? `<p><b>Bước 1.</b> Cho dung dịch nào vào burette?</p><div class="mp-hang">${nut('bu', 'k', 'KMnO₄ 0,02 M')}${nut('bu', 'x', K.ten + ' cần tìm nồng độ')}</div>` : b === 1 ? `<p><b>Bước 2.</b> Thêm acid nào vào bình tam giác?</p><div class="mp-hang">${nut('ac', 's', 'H₂SO₄ loãng')}${nut('ac', 'h', 'HCl')}${nut('ac', 'o', 'Không cần acid')}</div>` : `<p><b>Bước 3.</b> Nhỏ KMnO₄, lắc đều, tới khi có màu hồng nhạt bền khoảng 20 giây.</p><div class="mp-hang">${[1, 0.1].map(x => nut('v', x, '+' + so(x) + ' mL', false, dam ? 'disabled' : '')).join('')}</div>${hong && !dam ? `<p><b>Bước 4.</b> Tính nồng độ ${K.ten}.</p><div class="mp-hang"><input class="mp-in" data-in inputmode="decimal" autocomplete="off" aria-label="Nồng độ" value="${nhap}"> mol/L ${nut('kt', '', 'Kiểm tra')}${nut('giai', '', 'Xem cách tính')}</div>` : ''}${dam ? kq(false, 'Màu tím đậm: đã nhỏ quá điểm dừng. Làm lại lần chuẩn độ này.') : ''}`}
 ${sai ? kq(false, sai) : ''}${xong !== null ? kq(xong, `${veDong(K.pt)}<br>Số mol ${K.ten} bằng ${so(K.he, 1)} lần số mol KMnO₄.<br>C = ${so(K.he, 1)} × 0,02 × ${so(V)} : 10 = ${so(K.he * Cm * V / V0, 4)} M.`) : ''}<div class="mp-hang">${nut('lai', '', 'Làm lại')}</div></div></div></div>`;

@@ -1032,14 +1032,12 @@ export const IR_LIGHTNING_REFLEX_PROMPTS = IR_LEVEL1_QUESTIONS;
 export function evaluateIRTransmittance(spectrum, wn) {
   if (!spectrum) return 96;
   const seed = spectrum.seed || 17;
-  let tr = 96.2 - Math.sin(wn * 0.017 + seed) * 0.55 - Math.cos(wn * 0.008 + seed * 0.4) * 0.45;
+  let tr = 96.2 - Math.sin(wn * 0.017 + seed) * 0.35 - Math.cos(wn * 0.008 + seed * 0.4) * 0.35;
 
   for (const p of spectrum.peaks || []) {
     const dx = (wn - p.wn) / p.width;
     if (p.shape === 'broad') {
-      const core = Math.exp(-Math.pow(Math.abs(dx), 2.3) * 0.9);
-      const skirt = 0.16 / (1 + dx * dx * 1.4);
-      tr -= p.depth * Math.min(1, core * 0.9 + skirt);
+      tr -= p.depth * (0.9 * Math.exp(-(Math.abs(dx) ** 2.2) * 0.9) + 0.1 / (1 + dx * dx * 1.4));
     } else if (p.shape === 'lorentz') {
       const lor = 1 / (1 + dx * dx * 1.6);
       const gau = Math.exp(-dx * dx * 1.8);
@@ -1051,10 +1049,9 @@ export function evaluateIRTransmittance(spectrum, wn) {
 
   if (wn < 1500) {
     const fade = Math.min(1, (1500 - wn) / 260);
-    const wave1 = Math.pow(Math.abs(Math.sin(wn * 0.043 + seed * 1.3)), 3) * 15;
-    const wave2 = Math.pow(Math.abs(Math.cos(wn * 0.071 + seed * 0.7)), 4) * 11;
-    const wave3 = Math.pow(Math.abs(Math.sin(wn * 0.115 + seed * 2.1)), 5) * 8;
-    tr -= fade * (wave1 + wave2 + wave3);
+    const wave1 = Math.abs(Math.sin(wn * 0.043 + seed * 1.3)) ** 3 * 7;
+    const wave2 = Math.abs(Math.cos(wn * 0.071 + seed * 0.7)) ** 4 * 5;
+    tr -= fade * (wave1 + wave2);
   }
 
   return Math.max(4, Math.min(97.5, tr));

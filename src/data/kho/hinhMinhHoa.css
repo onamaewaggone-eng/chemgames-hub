@@ -1,0 +1,15 @@
+.hm-svg{display:block;width:100%;height:auto;margin:auto}
+.hm-chu{font-family:inherit;font-size:14px;font-weight:500;fill:#0f172a}.hm-dam{font-weight:700}.hm-nho{font-size:12.5px;fill:#475569}.hm-von{font-size:19px;font-variant-numeric:tabular-nums}
+.hm-day{display:grid;gap:10px;width:100%}.hm-day-2{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-day-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hm-pho{background:#fff;border:1px solid #e2e8f0;border-radius:10px}
+.hm-cao{max-width:330px}.hm-pin{max-width:620px}.hm-ong{width:84px;max-width:100%;margin:6px auto}
+@media(max-width:480px){.hm-day-2,.hm-day-3{grid-template-columns:minmax(0,1fr)}.hm-day-3 .hm-pho{max-width:250px}.hm-pin .hm-chu{font-size:19px}.hm-pin .hm-von{font-size:22px}}
+@keyframes hm-bot{0%{transform:translateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(var(--cao));opacity:0}}.hm-bot{animation:hm-bot 2.2s linear infinite;opacity:0}
+@keyframes hm-giot{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(22px);opacity:0}}.hm-giot{animation:hm-giot 1.4s ease-in infinite}
+@keyframes hm-hoi{0%{transform:translateY(8px);opacity:0}40%{opacity:.9}100%{transform:translateY(-12px);opacity:0}}.hm-hoi{animation:hm-hoi 2s linear infinite;opacity:0}
+@keyframes hm-troi{0%{transform:translateX(-14px);opacity:0}40%{opacity:1}100%{transform:translateX(18px);opacity:0}}.hm-troi{animation:hm-troi 1.8s linear infinite;opacity:0}
+@keyframes hm-lua{from{transform:scaleY(.94)}to{transform:scaleY(1.05)}}.hm-lua{animation:hm-lua .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes hm-vach{from{transform:translateY(0)}to{transform:translateY(var(--d))}}.hm-vach{animation:hm-vach 3s ease-out}
+@keyframes hm-khoi{from{transform:translateY(5px)}to{transform:translateY(-5px)}}.hm-khoi{animation:hm-khoi 2.4s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.hm-svg *{animation:none!important}.hm-bot,.hm-hoi,.hm-troi{opacity:.85}.hm-bot{transform:translateY(calc(var(--cao)*.45))}}
+.mp-giua>.hm-svg{max-width:500px}.mp-giua>.hm-svg .hm-nho{font-size:12.5px}

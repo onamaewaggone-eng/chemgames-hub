@@ -1,6 +1,7 @@
 import { MO_PHONG_HC } from './danhPhap11.js';
 // Mo phong lop 11. Khong can thu vien. Moi ham gan*(el) dung vao mot the div va tra ve ham huy.
 import { veCongThuc, veDong } from './congThuc.js';
+import { veTach, veCocKimLoai, veOngNghiem, veBurette } from './hinhMinhHoa.js';
 
 export const so = (x, n = 2) => { const v = Number(Math.abs(x) < 1e-12 ? 0 : x); return v.toFixed(n).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace('.', ',').replace('-', '−'); };
 export const docSo = s => { const t = String(s).trim().replace(/\s/g, '').replace('−', '-').replace(',', '.'); return t === '' || !isFinite(t) ? NaN : Number(t); };
@@ -123,17 +124,11 @@ export function ganChuanDo(el) {
   const mau = p => p < 8.2 ? 'rgba(224,242,254,.75)' : `rgba(236,72,153,${Math.min(0.75, 0.16 + (p - 8.2) * 0.22)})`;
   const them = d => { if (vb >= 25) return; vb = Math.min(25, Math.round((vb + d) * 100) / 100); ket = null; ve(); };
   function ve() {
-    const p = pH(vb), yl = 274 - vb * 1.1, X = v => 40 + v / 25 * 270, Y = q => 208 - q / 14 * 190; let d = '';
+    const p = pH(vb), X = v => 40 + v / 25 * 270, Y = q => 208 - q / 14 * 190; let d = '';
     for (let v = 0; v <= vb + 1e-9; v += 0.05) d += (d ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(pH(v)).toFixed(1);
     el.innerHTML = `<div class="mp"><div class="mp-hang">${ACID_CD.map(x => nut('a', x.id, veDong(x.ten), x === a)).join('')}</div>
 <p class="mp-nho">Bình tam giác: ${VA} mL dung dịch ${veDong(a.ten)} chưa biết nồng độ và vài giọt phenolphthalein. Burette: NaOH 0,1 M.</p>
-<div class="mp-cot2"><div class="mp-o"><svg viewBox="0 0 300 330" class="mp-svg mp-cao" role="img" aria-label="Burette đã dùng ${so(vb)} mL, dung dịch ${p < 8.2 ? 'không màu' : 'màu hồng'}">
-<path d="M232 14V318M160 318H262" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/><path d="M232 60H150" stroke="#94a3b8" stroke-width="5"/>
-<rect x="139" y="12" width="22" height="168" rx="3" fill="#fff" stroke="#475569" stroke-width="1.6"/><rect x="140.5" y="${14 + vb / 25 * 160}" width="19" height="${165 - vb / 25 * 160}" fill="#bfdbfe"/>
-${[0, 5, 10, 15, 20, 25].map(v => `<path d="M139 ${14 + v / 25 * 160}h8" stroke="#475569"/><text x="133" y="${18 + v / 25 * 160}" text-anchor="end">${v}</text>`).join('')}
-<path d="M146 180h8v22h-8z" fill="#cbd5e1" stroke="#475569"/><rect x="138" y="186" width="24" height="7" rx="3" fill="#475569"/>${vb > 0 ? '<circle cx="150" cy="212" r="3.4" fill="#60a5fa"/>' : ''}
-<path d="M138 222V240L96 302Q92 312 104 312H196Q208 312 204 302L162 240V222Z" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M${139.5 - (yl - 240) * 42 / 62} ${yl}L97.5 301.500Q93.500 310.500 104 310.500H196Q206.500 310.500 202.500 301.500L${160.5 + (yl - 240) * 42 / 62} ${yl}Z" fill="${mau(p)}"/>
-</svg></div>
+<div class="mp-cot2"><div class="mp-o">${veBurette(vb, mau(p), `Burette đã dùng ${so(vb)} mL, dung dịch ${p < 8.2 ? 'không màu' : 'màu hồng'}`)}</div>
 <div class="mp-o"><div class="mp-tt">Đường chuẩn độ <span>đã nhỏ ${so(vb)} mL NaOH</span></div><svg viewBox="0 0 320 244" class="mp-svg" role="img" aria-label="Đồ thị pH theo thể tích NaOH">
 <rect x="40" y="${Y(10)}" width="270" height="${Y(8.2) - Y(10)}" fill="#fce7f3"/><text x="306" y="${Y(8.35)}" text-anchor="end" fill="#9d174d">vùng đổi màu</text>
 ${[0, 7, 14].map(q => `<path d="M40 ${Y(q)}H310" stroke="#cbd5e1" ${q === 7 ? 'stroke-dasharray="4 4"' : ''}/><text x="34" y="${Y(q) + 4}" text-anchor="end">${q}</text>`).join('')}${[5, 10, 15, 20, 25].map(v => `<text x="${X(v)}" y="222" text-anchor="middle">${v}</text>`).join('')}<text x="40" y="12">pH</text><text x="310" y="240" text-anchor="end">mL NaOH</text>
@@ -208,14 +203,10 @@ export function ganKimLoaiAcid(el) {
   const KHI = ['H₂', 'SO₂', 'NO', 'NO₂', 'Không tan'];
   function ve() {
     const r = kimLoaiAcid(m, a), A = ACID_KL.find(x => x.id === a), hien = ket !== null, tan = hien && r.khi;
-    const dd = !tan ? '#e0f2fe' : m === 'Cu' ? '#60a5fa' : m === 'Fe' ? (r.n === 3 ? '#fcd34d' : '#d9f99d') : '#e0f2fe', kh = { 'NO₂': '#b45309', NO: '#f1f5f9' }[r && r.khi] || '#ffffff';
-    let bot = ''; if (tan) for (let i = 0; i < 16; i++) bot += `<circle cx="${88 + (i * 37) % 84}" cy="205" r="${3 + i % 3}" fill="${kh}" stroke="#64748b" stroke-width=".8" class="mp-bot" style="animation-delay:${(i * 0.19).toFixed(2)}s"/>`;
+    const dd = !tan ? '#e0f2fe' : m === 'Cu' ? '#60a5fa' : m === 'Fe' ? (r.n === 3 ? '#fcd34d' : '#d9f99d') : '#e0f2fe';
     let e = ''; if (tan) { const u = r.a * r.n; for (let i = 0; i < u; i++) e += `<circle cx="${40 + (i % 6) * 16}" cy="${28 + Math.floor(i / 6) * 16}" r="5.500" fill="${MAU_KL[m]}" stroke="#0f172a" class="mp-e" style="animation-delay:${i * 0.12}s"/>`; }
     el.innerHTML = `<div class="mp"><div class="mp-nhan">Kim loại</div><div class="mp-hang">${Object.keys(KIM_LOAI).map(x => nut('m', x, x, x === m, kimLoaiAcid(x, a) ? '' : 'disabled')).join('')}</div><div class="mp-nhan">Acid (lấy dư)</div><div class="mp-hang">${ACID_KL.map(x => nut('a', x.id, veDong(x.ten), x.id === a, kimLoaiAcid(m, x.id) ? '' : 'disabled')).join('')}</div>
-<div class="mp-cot2"><div class="mp-o"><svg viewBox="0 0 260 240" class="mp-svg mp-cao" role="img" aria-label="Cốc acid có mẩu ${m}">
-${tan && r.khi === 'NO₂' ? '<ellipse cx="130" cy="52" rx="70" ry="30" fill="#b45309" opacity=".45"/>' : ''}${tan && r.khi === 'NO' ? '<ellipse cx="130" cy="34" rx="56" ry="20" fill="#b45309" opacity=".28"/>' : ''}
-<path d="M70 96H190V212Q190 222 180 222H80Q70 222 70 212Z" fill="${dd}"/><path d="M66 60H194M70 60V212Q70 222 80 222H180Q190 222 190 212V60" fill="none" stroke="#475569" stroke-width="2.500"/>
-<rect x="${tan ? 112 : 104}" y="${tan ? 204 : 196}" width="${tan ? 36 : 52}" height="${tan ? 12 : 20}" rx="3" fill="${MAU_KL[m]}" stroke="#334155"/><text x="130" y="236" text-anchor="middle">${m}</text>${bot}</svg></div>
+<div class="mp-cot2"><div class="mp-o">${veCocKimLoai(m, { tan, mau: dd, khi: tan ? r.khi : null })}</div>
 <div class="mp-o"><div class="mp-hoi mp-sat">Khí nào thoát ra?<div class="mp-hang">${KHI.map(k => nut('k', k, veDong(k), tl === k, hien ? 'disabled' : '')).join('')}</div></div>
 ${hien ? kq(ket, veDong(r.vi)) : ''}${tan ? `<div class="mp-pt">${veCongThuc(r.pt, true)}</div><div class="mp-e-hang"><div><b>${r.a} nguyên tử ${m}</b> nhường<br>${r.a} × ${r.n} = ${r.a * r.n} e</div><svg viewBox="0 0 150 ${r.a * r.n > 6 ? 60 : 44}" class="mp-svg" aria-hidden="true">${e}</svg><div><b>${r.b} phân tử ${veDong(r.khi)}</b> ứng với<br>${r.b} × ${A.e} = ${r.b * A.e} e nhận</div></div>` : ''}
 ${hien ? nut('lai', '', 'Thử cặp khác') : ''}</div></div></div>`;
@@ -273,19 +264,12 @@ export const HON_HOP = [
   ['Benzene (80 °C) và toluene (111 °C)', 'cc', 'Tan lẫn hoàn toàn, nhiệt độ sôi không cách xa nhau nên dùng chưng cất phân đoạn. Benzene ra trước.', ['benzene và toluene', 'benzene']],
   ['Benzoic acid rắn lẫn ít cát', 'kt', 'Benzoic acid tan trong nước nóng, cát không tan nên lọc nóng bỏ đi. Làm nguội, benzoic acid kết tinh.', ['dung dịch nóng', 'benzoic acid']],
 ];
-function hinhTach(p, [x, y]) {
-  const t = (a, b, s, n = 'middle') => `<text x="${a}" y="${b}" text-anchor="${n}">${s}</text>`;
-  if (p === 'cc' || p === 'hn') return `<path d="M62 150a40 40 0 1 0 56 0V84h-56z" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M53 168h74a40 40 0 0 1 -5 38q-32 22 -64 0a40 40 0 0 1 -5 -38z" fill="#bfdbfe"/>${p === 'hn' ? '<path d="M66 172l14 -8m6 14l16 -10m-24 24l18 -6" stroke="#15803d" stroke-width="5"/>' : ''}<path d="M108 96L270 160" stroke="#475569" stroke-width="17"/><path d="M106 95L272 161" stroke="#e0f2fe" stroke-width="12"/><path d="M150 104l78 31" stroke="#38bdf8" stroke-width="22" opacity=".35"/><rect x="252" y="176" width="42" height="44" fill="#fff" stroke="#475569" stroke-width="2"/><rect x="254" y="196" width="38" height="23" fill="${p === 'hn' ? '#bfdbfe' : '#93c5fd'}"/>${p === 'hn' ? '<rect x="254" y="192" width="38" height="8" fill="#facc15"/>' : ''}<path d="M80 238q10 -22 20 0" fill="#f97316"/>${[0, 1, 2].map(i => `<circle cx="${78 + i * 12}" cy="150" r="3.500" fill="#38bdf8" class="mp-hoi-bay" style="animation-delay:${i * 0.5}s"/>`).join('')}<circle cx="273" cy="168" r="3" fill="#38bdf8" class="mp-giot"/>${t(90, 256, x)}${t(250, 238, y)}${t(200, 98, 'nước lạnh')}`;
-  if (p === 'ch') return `<path d="M120 40H200L212 100Q210 140 166 186V214H154V186Q110 140 108 100Z" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M109 92H211Q210 118 196 140H124Q110 118 109 92Z" fill="${x.includes('iodine') ? '#a855f7' : '#fde047'}" opacity=".8"/><path d="M124 140H196Q184 162 166 180V212H154V180Q136 162 124 140Z" fill="#bfdbfe"/><rect x="146" y="190" width="28" height="8" rx="3" fill="#475569"/><circle cx="160" cy="222" r="3.500" fill="#60a5fa" class="mp-giot"/>${t(222, 116, x, 'start')}${t(200, 172, y, 'start')}`;
-  if (p === 'kt') return `<path d="M34 90V200H134V90" fill="none" stroke="#475569" stroke-width="2.500"/><rect x="36" y="112" width="96" height="86" fill="#fde68a"/><path d="M74 236q10 -24 20 0" fill="#f97316"/><path d="M150 150h34m-9 -8l10 8l-10 8" stroke="#475569" stroke-width="2" fill="none"/><path d="M200 90V200H300V90" fill="none" stroke="#475569" stroke-width="2.500"/><rect x="202" y="112" width="96" height="86" fill="#e0f2fe"/>${[212, 230, 246, 262, 278].map((a, i) => `<path d="M${a} 198l8 -${16 + i % 2 * 9}l8 ${16 + i % 2 * 9}z" fill="#fff" stroke="#475569"/>`).join('')}${t(84, 80, x)}${t(250, 80, 'làm lạnh')}${t(250, 222, y)}`;
-  return `<path d="M134 24V206H152V226H168V206H186V24" fill="#fff" stroke="#475569" stroke-width="2.500"/><rect x="136" y="44" width="48" height="160" fill="#f1f5f9"/>${[['#7c3aed', 40], ['#ea580c', 84], ['#eab308', 134]].map(([c, d]) => `<rect x="136" y="48" width="48" height="13" fill="${c}" class="mp-vach" style="--d:${d}px;transform:translateY(${d}px)"/>`).join('')}${t(196, 98, x, 'start')}${t(196, 192, y, 'start')}${t(126, 40, 'dung môi', 'end')}`;
-}
 export function ganTachChat(el) {
   let i = 0, tl = null;
   function ve() {
     const [ten, p, vi, nh] = HON_HOP[i];
     el.innerHTML = `<div class="mp"><div class="mp-tt">Hỗn hợp ${i + 1}/${HON_HOP.length}: ${veDong(ten)}</div><div class="mp-nhan">Chọn cách tách</div><div class="mp-hang">${Object.keys(PP).map(k => nut('p', k, PP[k], tl === k, tl === p ? 'disabled' : '')).join('')}</div>${tl ? kq(tl === p, tl === p ? veDong(vi) : 'Xem lại: chất lỏng hay chất rắn, có tan vào nhau không, khác nhau ở điểm nào?') : ''}
-${tl === p ? `<div class="mp-o mp-giua"><svg viewBox="0 0 330 262" class="mp-svg" role="img" aria-label="${PP[p]}">${hinhTach(p, nh)}</svg></div>` : ''}<div class="mp-hang">${nut('s', '-1', 'Trước')}${nut('s', '1', 'Hỗn hợp tiếp')}</div></div>`;
+${tl === p ? `<div class="mp-o mp-giua">${veTach(p, nh)}</div>` : ''}<div class="mp-hang">${nut('s', '-1', 'Trước')}${nut('s', '1', 'Hỗn hợp tiếp')}</div></div>`;
   }
   const bo = nghe(el, (k, v) => { if (k === 'p') tl = v; else { i = (i + +v + HON_HOP.length) % HON_HOP.length; tl = null; } ve(); });
   ve(); return () => { bo(); el.innerHTML = ''; };
@@ -433,7 +417,7 @@ export const hienTuong = (c, t) => { const H = THUOC_THU[t][1], k = CH[c][1].fin
 export function ganThuocThu(el) {
   let b = 0, lo, da, doan, ket;
   const moi = k => { b = k; lo = tron(BO_LO[b].chat); da = []; doan = {}; ket = null; ve(); };
-  const ong = h => `<svg viewBox="0 0 60 96" class="mp-ong" aria-hidden="true"><path d="M18 6V72a12 12 0 0 0 24 0V6" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M19.200 38H40.800V72a10.800 10.800 0 0 1 -21.600 0Z" fill="${h[1]}"/>${h[2] ? `<path d="M19.200 68H40.800V72a10.800 10.800 0 0 1 -21.600 0Z" fill="${h[2]}" stroke="#64748b" stroke-width=".8"/>` : ''}${h[3] ? [24, 30, 36, 28].map((x, i) => `<circle cx="${x}" cy="70" r="2.200" fill="#fff" stroke="#64748b" stroke-width=".7" class="mp-bot2" style="animation-delay:${i * 0.25}s"/>`).join('') : ''}</svg>`;
+  const ong = h => veOngNghiem(h, h[0] === 'Có lớp bạc sáng');
   function ve() {
     const B = BO_LO[b];
     el.innerHTML = `<div class="mp"><div class="mp-hang">${BO_LO.map((x, k) => nut('b', k, x.ten, k === b)).join('')}</div><p class="mp-nho">Các lọ mất nhãn chứa: ${B.chat.map(c => CH[c][0]).sort().join(', ')}. Bấm một thuốc thử để thử với tất cả các lọ. Dùng càng ít thuốc thử càng tốt.</p>

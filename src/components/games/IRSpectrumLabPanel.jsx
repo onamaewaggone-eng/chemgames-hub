@@ -13,6 +13,7 @@ import {
 import { playSound } from '../../utils/helpers';
 import { FEATURES } from '../../config/features';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { veTheIR } from '../../data/kho/hinhMinhHoa';
 
 // ==================== HẰNG SỐ ĐỒ THỊ IR NỀN SÁNG (KHÔNG ĐÈ CHỮ) ====================
 // PAD_T = 48 tạo 2 làn nhãn riêng (y = 3..22 và y = 25..44) hoàn toàn phía trên đường 100%T
@@ -367,50 +368,10 @@ function IRSpectrumChart({
   );
 }
 
-// ==================== MINI-SVG NỀN SÁNG CHO 4 THẺ HÌNH DÁNG Ở BƯỚC 1 ====================
+// ==================== MINI-SVG CHO 4 THẺ HÌNH DÁNG Ở BƯỚC 1 (veTheIR) ====================
 function SignalMiniSvg({ type }) {
-  if (type === 'tongue') {
-    return (
-      <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-tongue" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
-        <rect x="26" y="10" width="94" height="58" fill="rgba(194,65,12,0.13)" stroke="#C2410C" strokeDasharray="3 2" strokeWidth="1.2" />
-        <path d="M 8 18 L 28 18 Q 73 72 118 18 L 136 18" fill="none" stroke="#1B263B" strokeWidth="2.4" />
-        <text x="73" y="84" textAnchor="middle" fill="#C2410C" fontSize="11.5" fontWeight="700">Alcohol: bầu đáy bát</text>
-        <rect x="148" y="10" width="120" height="58" fill="rgba(194,65,12,0.13)" stroke="#C2410C" strokeDasharray="3 2" strokeWidth="1.2" />
-        <path d="M 136 18 L 152 18 Q 208 74 264 22 L 272 18" fill="none" stroke="#C2410C" strokeWidth="2.4" />
-        <text x="208" y="84" textAnchor="middle" fill="#C2410C" fontSize="11.5" fontWeight="700">Acid: siêu béo trùm C–H</text>
-      </svg>
-    );
-  }
-  if (type === 'sword1') {
-    return (
-      <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-sword1" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
-        <rect x="112" y="10" width="56" height="58" fill="rgba(29,78,216,0.13)" stroke="#1D4ED8" strokeDasharray="3 2" strokeWidth="1.2" />
-        <path d="M 10 18 L 122 18 L 135 20 L 140 66 L 145 20 L 158 18 L 270 18" fill="none" stroke="#1B263B" strokeWidth="2.4" />
-        <text x="140" y="84" textAnchor="middle" fill="#1D4ED8" fontSize="11.5" fontWeight="700">1650–1780 cm⁻¹ · mũi nhọn cắm cực sâu</text>
-      </svg>
-    );
-  }
-  if (type === 'teeth') {
-    return (
-      <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-teeth" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
-        <rect x="14" y="10" width="114" height="58" fill="rgba(15,118,110,0.13)" stroke="#0F766E" strokeDasharray="3 2" strokeWidth="1.2" />
-        <path d="M 8 18 L 32 18 L 40 50 L 48 20 L 58 48 L 66 18 L 94 18 L 101 48 L 108 18 L 134 18" fill="none" stroke="#1B263B" strokeWidth="2.2" />
-        <text x="71" y="84" textAnchor="middle" fill="#0F766E" fontSize="11.5" fontWeight="700">–NH₂ (2 răng) · –NH– (1)</text>
-        <rect x="146" y="10" width="122" height="58" fill="rgba(161,98,7,0.13)" stroke="#A16207" strokeDasharray="3 2" strokeWidth="1.2" />
-        <path d="M 136 18 L 168 18 L 177 54 L 186 20 L 198 20 L 207 52 L 216 18 L 272 18" fill="none" stroke="#A16207" strokeWidth="2.2" />
-        <text x="207" y="84" textAnchor="middle" fill="#A16207" fontSize="11.5" fontWeight="700">–CHO: 2 răng thỏ (2695–2830)</text>
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-sword2" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
-      <rect x="52" y="10" width="46" height="58" fill="rgba(29,78,216,0.13)" stroke="#1D4ED8" strokeDasharray="3 2" strokeWidth="1.2" />
-      <rect x="150" y="10" width="76" height="58" fill="rgba(21,112,58,0.13)" stroke="#15703A" strokeDasharray="3 2" strokeWidth="1.2" />
-      <path d="M 10 18 L 64 18 L 75 64 L 86 18 L 166 18 L 178 62 L 190 20 L 204 46 L 216 18 L 270 18" fill="none" stroke="#1B263B" strokeWidth="2.3" />
-      <text x="75" y="84" textAnchor="middle" fill="#1D4ED8" fontSize="11.5" fontWeight="700">Kiếm 1 C=O</text>
-      <text x="190" y="84" textAnchor="middle" fill="#15703A" fontSize="11.5" fontWeight="700">Kiếm 2 C–O (~1200)</text>
-    </svg>
-  );
+  const html = useMemo(() => veTheIR(type), [type]);
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 // ==================== COMPONENT CHÍNH: 4 BƯỚC SƯ PHẠM NỀN SÁNG (1 → 2 → 3 → 4) ====================
@@ -651,8 +612,8 @@ export default function IRSpectrumLabPanel({
             </div>
           </div>
 
-          {/* 4 Thẻ hình dáng tín hiệu cốt lõi kèm Mini-SVG nền sáng */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* 4 Thẻ hình dáng tín hiệu cốt lõi kèm hình veTheIR (2 cột ở >= 1024px, 1 cột ở màn hẹp hơn) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] border border-[#C2410C]/35 text-sm font-extrabold">

@@ -6,6 +6,7 @@ import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer, getShuffledOptionsBySeed } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
+import { veGalvani } from '../../data/kho/hinhMinhHoa';
 
 /**
  * Phát hiện lỗi sai nhận thức (misconceptions) theo từng chế độ trong ElectroEqGame:
@@ -430,33 +431,15 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <span className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">{item.pairB.label}</span>
           </div>
 
-          {/* Sơ đồ Pin Galvani SVG */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex justify-center">
-            <svg viewBox="0 0 420 175" className="w-full max-w-lg h-auto">
-              {/* Dây dẫn & Vôn kế */}
-              <path d="M 95 62 L 95 24 L 175 24 M 245 24 L 325 24 L 325 62" fill="none" stroke="#1B263B" strokeWidth="3" />
-              <rect x="175" y="10" width="70" height="28" rx="8" fill="#1B263B" />
-              <text x="210" y="28" textAnchor="middle" fill="#FDE047" fontSize="12" fontWeight="800">{galEPin || '? V'}</text>
-              {/* Chiều dòng e */}
-              {galFlow && (
-                <text x="210" y="54" textAnchor="middle" fill="#E84A27" fontSize="11" fontWeight="800">
-                  Dòng e⁻: {galFlow}
-                </text>
-              )}
-              {/* Cầu muối */}
-              <path d="M 135 110 L 135 72 Q 210 56 285 72 L 285 110" fill="none" stroke="#CBD5E1" strokeWidth="14" strokeLinecap="round" />
-              <text x="210" y="75" textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="700">Cầu muối</text>
-              {/* Cốc trái (Pair A) */}
-              <rect x="52" y="88" width="98" height="72" rx="8" fill="#DBEAFE" stroke="#64748B" strokeWidth="2" />
-              <rect x="85" y="62" width="20" height="76" rx="3" fill="#64748B" stroke="#1B263B" strokeWidth="1.5" />
-              <text x="95" y="105" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800">{item.pairA.metal}</text>
-              <text x="101" y="153" textAnchor="middle" fill="#1E3A8A" fontSize="11" fontWeight="800">dd {item.pairA.ion}</text>
-              {/* Cốc phải (Pair B) */}
-              <rect x="270" y="88" width="98" height="72" rx="8" fill="#FEF3C7" stroke="#64748B" strokeWidth="2" />
-              <rect x="315" y="62" width="20" height="76" rx="3" fill="#D97706" stroke="#1B263B" strokeWidth="1.5" />
-              <text x="325" y="105" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800">{item.pairB.metal}</text>
-              <text x="319" y="153" textAnchor="middle" fill="#78350F" fontSize="11" fontWeight="800">dd {item.pairB.ion}</text>
-            </svg>
+          {/* Sơ đồ Pin Galvani SVG (veGalvani) */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 flex justify-center">
+            <div
+              className="w-full max-w-[640px]"
+              data-testid="electro-galvani-svg"
+              dangerouslySetInnerHTML={{
+                __html: veGalvani(item.pairA, item.pairB, galEPin || '? V', galFlow || ''),
+              }}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
