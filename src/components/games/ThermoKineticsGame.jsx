@@ -319,8 +319,20 @@ export function ThermoKineticsTheoryPanel({
   );
 }
 
+import Grade8RateSimPanel from './Grade8RateSimPanel';
+
 /* ==================== COMPONENT CHÍNH: THERMOKINETICS GAME (GAME 16) ==================== */
-export default function ThermoKineticsGame({
+export default function ThermoKineticsGame(props) {
+  const isGrade8Only =
+    String(props.gradeFilter) === '8' ||
+    (Array.isArray(props.items) && props.items.length > 0 && props.items.every((it) => it.grade === 8));
+  if (isGrade8Only) {
+    return <Grade8RateSimPanel {...props} />;
+  }
+  return <ThermoKineticsGameInner {...props} />;
+}
+
+function ThermoKineticsGameInner({
   items,
   onScore,
   soundEnabled,

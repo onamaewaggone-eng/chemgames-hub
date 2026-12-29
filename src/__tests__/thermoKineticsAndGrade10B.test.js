@@ -144,7 +144,7 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(g16).toBeDefined();
     expect(g16.num).toBe(13);
     expect(g16.short).toBe('13. Năng lượng & Tốc độ');
-    expect(g16.grades).toEqual([10]);
+    expect(g16.grades).toContain(10);
 
     expect(DATA_THERMO_KINETICS).toHaveLength(80);
     expect(DATA_THERMO_KINETICS.filter((x) => x.chapterId === 'k10_c5')).toHaveLength(40);
@@ -174,7 +174,7 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     expect(newCh6).toHaveLength(21);
     expect(JSON.stringify(newCh6)).not.toMatch(/chuyển dịch cân bằng|Le Chatelier|hằng số cân bằng/i);
 
-    const allInStore = ALL_DATA.filter((x) => x.gameId === 'thermo_kinetics');
+    const allInStore = ALL_DATA.filter((x) => x.gameId === 'thermo_kinetics' && x.grade === 10);
     expect(allInStore).toHaveLength(DATA_THERMO_KINETICS.filter((x) => !x.hidden).length);
 
     for (const q of DATA_THERMO_KINETICS) {

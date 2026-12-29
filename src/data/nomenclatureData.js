@@ -4,10 +4,10 @@ export const NOMENCLATURE_GROUPS = [
     grade: 8,
     label: 'KHTN 8 (Vô cơ)',
     topics: [
-      { id: 'g8_acid', label: 'Acid' },
-      { id: 'g8_base', label: 'Base' },
-      { id: 'g8_oxide', label: 'Oxide' },
-      { id: 'g8_salt', label: 'Muối' },
+      { id: 'g8_acid', label: 'Bài 8 · Acid' },
+      { id: 'g8_base', label: 'Bài 9 · Base' },
+      { id: 'g8_oxide', label: 'Bài 10 · Oxide' },
+      { id: 'g8_salt', label: 'Bài 11 · Muối' },
     ],
   },
   {

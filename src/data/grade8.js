@@ -2,6 +2,11 @@ import { DATA_BALANCE_GRADE_8 } from './balancingData';
 import { DATA_DRILL_GRADE_8_NEW } from './grade8DrillExtra';
 import { DATA_REACT_CHECK_GRADE_8 } from './reactCheckData';
 import { DATA_CLASSIFY_GRADE_8 } from './classifyData';
+import {
+  DATA_THERMO_GRADE_8,
+  DATA_VALENCE_GRADE_8,
+  DATA_BINGO_GRADE_8,
+} from './grade8ReusedData';
 import lop8NhanBiet from './lop8/nhanbiet.json';
 import { convertCompactLabRows } from '../utils/grade789Converters';
 
@@ -23,6 +28,11 @@ const RAW_DATA_GRADE_8 = [
 
   // Phân loại chất (3 mức) & Thang pH (KHTN 8)
   ...DATA_CLASSIFY_GRADE_8,
+
+  // Tốc độ phản ứng, Ghép hóa trị (31 chất), Bingo 24 chất (KHTN 8)
+  ...DATA_THERMO_GRADE_8,
+  ...DATA_VALENCE_GRADE_8,
+  ...DATA_BINGO_GRADE_8,
 
   // Drill (6 câu KHTN 8: Độ tan S, Thang pH đất & Phân bón hóa học)
   {

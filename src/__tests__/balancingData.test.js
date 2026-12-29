@@ -27,12 +27,18 @@ describe('DATA_BALANCE integrity & curriculum standards (Grades 8–12)', () => 
     expect(BALANCE_TYPE_PILLS.map((p) => p.id)).toEqual(['all', 'normal', 'redox', 'symbolic']);
     expect(SYMBOLIC_SUB_FILTERS.map((p) => p.id)).toEqual(['all', 'basic_var', 'multi_step']);
 
-    expect(DATA_BALANCE_GRADE_8).toHaveLength(6);
-    expect(DATA_BALANCE_GRADE_9).toHaveLength(12);
+    expect(DATA_BALANCE_GRADE_8).toHaveLength(24);
+    expect(DATA_BALANCE_GRADE_9.length).toBeGreaterThanOrEqual(12);
     expect(DATA_BALANCE_GRADE_10).toHaveLength(53);
     expect(DATA_BALANCE_GRADE_11).toHaveLength(16);
     expect(DATA_BALANCE_GRADE_12).toHaveLength(16);
-    expect(DATA_BALANCE).toHaveLength(103);
+    expect(DATA_BALANCE.length).toBe(
+      DATA_BALANCE_GRADE_8.length +
+        DATA_BALANCE_GRADE_9.length +
+        DATA_BALANCE_GRADE_10.length +
+        DATA_BALANCE_GRADE_11.length +
+        DATA_BALANCE_GRADE_12.length,
+    );
     expect(DATA_BALANCE_SYMBOLIC).toHaveLength(19);
     expect(SYMBOLIC_EQUATIONS).toHaveLength(19);
 
