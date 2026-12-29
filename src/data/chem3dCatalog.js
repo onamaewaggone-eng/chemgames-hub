@@ -592,19 +592,54 @@ function buildBenzeneCore(scale = 1.22) {
 }
 
 const BENZ_CORE = buildBenzeneCore(1.18);
-const BOHR_MODERN_NOTE = 'Mô hình lớp electron để dễ đếm. Theo mô hình hiện đại, electron chuyển động trong các orbital.';
+const BOHR_MODERN_NOTE = 'Mô hình minh họa, không đúng tỉ lệ kích thước. Theo mô hình hiện đại, electron chuyển động trong các orbital.';
+
+const GRADE7_BOHR_EXTRA = [
+  [1, 'H', 'Hydrogen', 0, [1]],
+  [2, 'He', 'Helium', 2, [2]],
+  [3, 'Li', 'Lithium', 4, [2, 1]],
+  [4, 'Be', 'Beryllium', 5, [2, 2]],
+  [5, 'B', 'Boron', 6, [2, 3]],
+  [7, 'N', 'Nitrogen', 7, [2, 5]],
+  [8, 'O', 'Oxygen', 8, [2, 6]],
+  [9, 'F', 'Fluorine', 10, [2, 7]],
+  [10, 'Ne', 'Neon', 10, [2, 8]],
+  [12, 'Mg', 'Magnesium', 12, [2, 8, 2]],
+  [13, 'Al', 'Aluminium', 14, [2, 8, 3]],
+  [14, 'Si', 'Silicon', 14, [2, 8, 4]],
+  [15, 'P', 'Phosphorus', 16, [2, 8, 5]],
+  [16, 'S', 'Sulfur', 16, [2, 8, 6]],
+  [18, 'Ar', 'Argon', 22, [2, 8, 8]],
+  [19, 'K', 'Potassium', 20, [2, 8, 8, 1]],
+  [20, 'Ca', 'Calcium', 20, [2, 8, 8, 2]],
+].map(([z, sym, name, nCount, shells]) => ({
+  id: `atom_bohr_${sym.toLowerCase()}`,
+  title: `Cấu tạo nguyên tử ${name} (Z = ${z})`,
+  formula: `${sym} (${shells.join(', ')})`,
+  iupac: `${name} atom`,
+  grades: [7, 8, 10],
+  category: 'orbital_hyb',
+  renderKind: 'bohr_atom',
+  atomicZ: z,
+  neutrons: nCount,
+  shells,
+  modernNote: BOHR_MODERN_NOTE,
+  desc: `Hạt nhân +${z} (${z} proton, ${nCount} neutron), các lớp vỏ ${shells.join(', ')} (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
+  bondAngle: `${shells.length} lớp electron (${shells.join(', ')})`,
+}));
 
 export const CHEM_3D_CATALOG = [
-  // ==================== LỚP 8 & 9: NGUYÊN TỬ, VÔ CƠ, MẠNG TINH THỂ & THÍ NGHIỆM CƠ BẢN ====================
+  // ==================== LỚP 7, 8 & 9: NGUYÊN TỬ, VÔ CƠ, MẠNG TINH THỂ & THÍ NGHIỆM CƠ BẢN ====================
   {
     id: 'atom_bohr_c',
     title: 'Cấu tạo nguyên tử Carbon (Z = 6)',
     formula: 'C (1s² 2s² 2p²)',
     iupac: 'Carbon atom',
-    grades: [8, 10],
+    grades: [7, 8, 10],
     category: 'orbital_hyb',
     renderKind: 'bohr_atom',
     atomicZ: 6,
+    neutrons: 6,
     shells: [2, 4],
     modernNote: BOHR_MODERN_NOTE,
     desc: `Hạt nhân +6, các lớp 2, 4 (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
@@ -615,10 +650,11 @@ export const CHEM_3D_CATALOG = [
     title: 'Cấu tạo nguyên tử Sodium (Z = 11)',
     formula: 'Na ([Ne] 3s¹)',
     iupac: 'Sodium atom',
-    grades: [8, 9, 10, 12],
+    grades: [7, 8, 9, 10, 12],
     category: 'orbital_hyb',
     renderKind: 'bohr_atom',
     atomicZ: 11,
+    neutrons: 12,
     shells: [2, 8, 1],
     modernNote: BOHR_MODERN_NOTE,
     desc: `Hạt nhân +11, các lớp 2, 8, 1 (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
@@ -629,15 +665,17 @@ export const CHEM_3D_CATALOG = [
     title: 'Cấu tạo nguyên tử Chlorine (Z = 17)',
     formula: 'Cl ([Ne] 3s² 3p⁵)',
     iupac: 'Chlorine atom',
-    grades: [8, 10],
+    grades: [7, 8, 10],
     category: 'orbital_hyb',
     renderKind: 'bohr_atom',
     atomicZ: 17,
+    neutrons: 18,
     shells: [2, 8, 7],
     modernNote: BOHR_MODERN_NOTE,
     desc: `Hạt nhân +17, các lớp 2, 8, 7 (electron lớp ngoài cùng tô cam). ${BOHR_MODERN_NOTE}`,
     bondAngle: '3 lớp electron (2, 8, 7)',
   },
+  ...GRADE7_BOHR_EXTRA,
   {
     id: 'mol_h2',
     title: 'Phân tử Hydrogen (H₂)',

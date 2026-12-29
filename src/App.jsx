@@ -97,6 +97,7 @@ const MetalGame = lazy(() => import('./components/games/MetalGame/MetalGame'));
 const PeriodicTrendGame = lazy(() => import('./components/games/PeriodicTrendGame/PeriodicTrendGame'));
 const IntermolecularGame = lazy(() => import('./components/games/IntermolecularGame'));
 const ThermoKineticsGame = lazy(() => import('./components/games/ThermoKineticsGame'));
+const AtomBuildGame = lazy(() => import('./components/games/AtomBuildGame'));
 
 function getInitialParam(key, fallback, allowed) {
   if (typeof window === 'undefined') return fallback;
@@ -3602,6 +3603,12 @@ function AppShell({
                   <ThermoKineticsGame
                     items={filteredByGame.thermo_kinetics}
                     initialSectionTab={activeSubTab || 'practice'}
+                    {...commonGameProps}
+                  />
+                )}
+                {activeGame === 'atom_build' && (
+                  <AtomBuildGame
+                    items={filteredByGame.atom_build}
                     {...commonGameProps}
                   />
                 )}
