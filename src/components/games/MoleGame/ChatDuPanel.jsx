@@ -13,15 +13,6 @@ import { playSound } from '../../../utils/helpers';
 import { Button, FeedbackBanner } from '../../shared/UiKit';
 import { Check, RotateCcw, Eye, Play } from '../../Icons';
 
-function prefersReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  try {
-    return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  } catch {
-    return false;
-  }
-}
-
 function parseNumVN(raw) {
   const s = String(raw ?? '').trim().replace(/\s+/g, '').replace(/,/g, '.');
   if (!s || !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return Number.NaN;
@@ -30,37 +21,222 @@ function parseNumVN(raw) {
 }
 
 /**
- * Vẽ một phân tử / nguyên tử theo mảng tọa độ trong HAT và bán kính BK,
- * dùng màu nguyên tố từ bảng màu chung getAtomStyle của web.
+ * Tính khung bao thực của một phân tử/nguyên tử từ HAT và BK ở tỉ lệ scale.
+ */
+export function getMoleculeBounds(formula, scale = 1) {
+  const atoms = HAT[formula] || [[formula, 0, 0]];
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const [el, dx, dy] of atoms) {
+    const r = BK[el] || 10;
+    if (dx - r < minX) minX = dx - r;
+    if (dx + r > maxX) maxX = dx + r;
+    if (dy - r < minY) minY = dy - r;
+    if (dy + r > maxY) maxY = dy + r;
+  }
+  return {
+    minX: minX * scale,
+    maxX: maxX * scale,
+    minY: minY * scale,
+    maxY: maxY * scale,
+    width: (maxX - minX) * scale,
+    height: (maxY - minY) * scale,
+  };
+}
+
+/**
+ * Tính bố cục cột cho phản ứng p ở tỉ lệ scale:
+ * - Khoảng cách giữa mọi phân tử >= 12 đơn vị (>= 10), cách mép khung >= 12 đơn vị (>= 10).
+ * - Các hàng A và B có vị trí cố định theo đúng hàng của chất đó để hạt dư không bị dồn lên đầu cột.
+ */
+export function computeChatDuColumnLayout(p, pScale, isNarrow = false) {
+  const GAP = 12;
+  const PAD_Y = 12;
+  const PAD_X = 10;
+  const topBoxY = 30;
+
+  const reactantSlots = [];
+  let cursorY = topBoxY + PAD_Y;
+  let maxMolW = 0;
+
+  const pushReactant = (kind, formula) => {
+    const b = getMoleculeBounds(formula, pScale);
+    if (b.width > maxMolW) maxMolW = b.width;
+    const cy = cursorY - b.minY;
+    reactantSlots.push({
+      kind,
+      formula,
+      cy,
+      top: cursorY,
+      bottom: cursorY + b.height,
+      minX: b.minX,
+      maxX: b.maxX,
+      width: b.width,
+      height: b.height,
+    });
+    cursorY += b.height + GAP;
+  };
+
+  for (let k = 0; k < p.A.he; k += 1) pushReactant('A', p.A.ct);
+  for (let k = 0; k < p.B.he; k += 1) pushReactant('B', p.B.ct);
+
+  const topBoxH = Math.max(86, cursorY - GAP + PAD_Y - topBoxY);
+  const arrowY1 = topBoxY + topBoxH + 8;
+  const arrowY2 = arrowY1 + 26;
+  const botBoxY = arrowY2 + 8;
+
+  const productSlots = [];
+  let prodY = botBoxY + PAD_Y;
+  for (const sp of p.sp) {
+    for (let k = 0; k < sp.he; k += 1) {
+      const b = getMoleculeBounds(sp.ct, pScale);
+      if (b.width > maxMolW) maxMolW = b.width;
+      const cy = prodY - b.minY;
+      productSlots.push({
+        formula: sp.ct,
+        cy,
+        top: prodY,
+        bottom: prodY + b.height,
+        minX: b.minX,
+        maxX: b.maxX,
+        width: b.width,
+        height: b.height,
+      });
+      prodY += b.height + GAP;
+    }
+  }
+  const botBoxH = Math.max(70, prodY - GAP + PAD_Y - botBoxY);
+
+  const baseColW = isNarrow ? 64 : 112;
+  const minColW = Math.ceil(maxMolW + PAD_X * 2 + 8);
+  const colW = Math.max(baseColW, minColW);
+
+  return {
+    colW,
+    topBoxY,
+    topBoxH,
+    arrowY1,
+    arrowY2,
+    botBoxY,
+    botBoxH,
+    reactantSlots,
+    productSlots,
+    GAP,
+    PAD_Y,
+  };
+}
+
+/**
+ * Tìm tâm phần còn nhìn thấy của nguyên tử i (không bị các nguyên tử j > i vẽ sau che khuất).
+ * Nếu phần nhìn thấy không đủ chỗ cho chữ 12 px (theo tỉ lệ scale) thì trả về show: false.
+ */
+export function computeVisibleAtomLabelPos(atoms, idx, scale = 1) {
+  const [el, x0, y0] = atoms[idx];
+  const r0 = BK[el] || 10;
+  const coverers = [];
+  for (let j = idx + 1; j < atoms.length; j += 1) {
+    const [ej, xj, yj] = atoms[j];
+    const rj = BK[ej] || 10;
+    if (Math.hypot(xj - x0, yj - y0) < r0 + rj) {
+      coverers.push([xj, yj, rj]);
+    }
+  }
+
+  let bestX = x0;
+  let bestY = y0;
+  let bestClear = 0;
+
+  if (coverers.length === 0) {
+    bestClear = r0;
+  } else {
+    const step = 1.25;
+    for (let dx = -r0 + 1; dx <= r0 - 1; dx += step) {
+      for (let dy = -r0 + 1; dy <= r0 - 1; dy += step) {
+        const dCenter = Math.hypot(dx, dy);
+        if (dCenter >= r0) continue;
+        const px = x0 + dx;
+        const py = y0 + dy;
+        let clear = r0 - dCenter;
+        let covered = false;
+        for (const [cx, cy, cr] of coverers) {
+          const margin = Math.hypot(px - cx, py - cy) - cr;
+          if (margin <= 0) {
+            covered = true;
+            break;
+          }
+          if (margin < clear) clear = margin;
+        }
+        if (covered) continue;
+        if (
+          clear > bestClear + 0.05 ||
+          (Math.abs(clear - bestClear) <= 0.05 && dCenter < Math.hypot(bestX - x0, bestY - y0))
+        ) {
+          bestClear = clear;
+          bestX = px;
+          bestY = py;
+        }
+      }
+    }
+  }
+
+  // Đường kính vùng nhìn thấy theo đơn vị màn hình: đủ chỗ cho chữ 12 px mới hiển thị
+  const visibleDiamPx = 2 * bestClear * scale;
+  const minRequiredPx = el.length >= 2 ? 14 : 12;
+  const show = visibleDiamPx >= minRequiredPx;
+  // Cỡ chữ trong tọa độ chưa scale để sau scale đạt ~10.5–12 px gọn trong vòng tròn
+  const fontSize = Math.min(r0 <= 8 ? 9.5 : 11, Math.max(9.5, bestClear * 1.15));
+
+  return { x: bestX, y: bestY, clear: bestClear, show, fontSize };
+}
+
+/**
+ * Vẽ một phân tử / nguyên tử theo HAT và BK:
+ * Mục 2: Vẽ MỌI hình tròn trước, vẽ chữ SAU ở đúng giữa phần còn nhìn thấy;
+ * bỏ chữ nếu phần nhìn thấy không đủ chỗ cho chữ 12 px.
  */
 function ParticleGroup({ formula, cx, cy, scale = 1 }) {
   const atoms = HAT[formula] || [[formula, 0, 0]];
+  const labels = atoms.map(([el], idx) => ({
+    el,
+    ...computeVisibleAtomLabelPos(atoms, idx, scale),
+  }));
+
   return (
     <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
+      {/* Lượt 1: vẽ toàn bộ hình tròn nguyên tử trước */}
       {atoms.map(([el, dx, dy], idx) => {
         const r = BK[el] || 10;
         const st = getAtomStyle(el);
         return (
-          <g key={`${el}-${idx}`}>
-            <circle
-              cx={dx}
-              cy={dy}
-              r={r}
-              fill={st.c}
-              stroke={st.dk}
-              strokeWidth="1.4"
-            />
-            <text
-              x={dx}
-              y={dy + (r <= 8 ? 3.2 : 4)}
-              textAnchor="middle"
-              fontSize={r <= 8 ? 9.5 : 10.5}
-              fontWeight="800"
-              fill={st.t}
-            >
-              {el}
-            </text>
-          </g>
+          <circle
+            key={`c-${el}-${idx}`}
+            cx={dx}
+            cy={dy}
+            r={r}
+            fill={st.c}
+            stroke={st.dk}
+            strokeWidth="1.4"
+          />
+        );
+      })}
+      {/* Lượt 2: vẽ nhãn chữ sau, căn giữa phần còn nhìn thấy */}
+      {labels.map((lb, idx) => {
+        if (!lb.show) return null;
+        const st = getAtomStyle(lb.el);
+        return (
+          <text
+            key={`t-${lb.el}-${idx}`}
+            x={lb.x}
+            y={lb.y + lb.fontSize * 0.36}
+            textAnchor="middle"
+            fontSize={lb.fontSize}
+            fontWeight="800"
+            fill={st.t}
+          >
+            {lb.el}
+          </text>
         );
       })}
     </g>
@@ -75,14 +251,22 @@ export default function ChatDuPanel({
   soundEnabled = true,
   teacherMode = false,
   isStudentView = false,
+  initialReactionId = null,
+  hideTeacherReveal = false,
 }) {
   const isNarrow = useIsNarrowViewport();
-  const [rxIdx, setRxIdx] = useState(0);
+  const initialIdx = useMemo(() => {
+    if (!initialReactionId) return 0;
+    const found = PHAN_UNG_DU.findIndex((rx) => rx.id === initialReactionId);
+    return found >= 0 ? found : 0;
+  }, [initialReactionId]);
+
+  const [rxIdx, setRxIdx] = useState(initialIdx);
   const p = PHAN_UNG_DU[rxIdx] || PHAN_UNG_DU[0];
 
   // Mặc định: A = 2 lần hệ số, B = 3 lần hệ số (tạo tình huống dư rõ ràng để học sinh dự đoán)
-  const [countA, setCountA] = useState(() => 2 * p.A.he);
-  const [countB, setCountB] = useState(() => 3 * p.B.he);
+  const [countA, setCountA] = useState(() => 2 * (PHAN_UNG_DU[initialIdx] || PHAN_UNG_DU[0]).A.he);
+  const [countB, setCountB] = useState(() => 3 * (PHAN_UNG_DU[initialIdx] || PHAN_UNG_DU[0]).B.he);
   const [prediction, setPrediction] = useState(null); // null | 'A' | 'B' | 'vua'
   const [phase, setPhase] = useState('idle'); // 'idle' | 'running' | 'done'
   const [revealedTurns, setRevealedTurns] = useState(0);
@@ -132,7 +316,7 @@ export default function ChatDuPanel({
     setTableChecks({});
     setTableCompleted(false);
 
-    if (prefersReducedMotion() || res.luot <= 0) {
+    if (res.luot <= 0) {
       setRevealedTurns(res.luot);
       setPhase('done');
       return;
@@ -203,23 +387,17 @@ export default function ChatDuPanel({
     handleRevealTable();
   };
 
-  // Bố cục hình SVG xếp theo cột (1 cột = 1 lượt phản ứng)
-  const colW = isNarrow ? 64 : 112;
+  // Bố cục hình SVG xếp theo cột (1 cột = 1 lượt phản ứng) dựa trên chiều cao thật của từng phân tử
+  const pScale = isNarrow ? 0.68 : 0.92;
+  const layout = useMemo(
+    () => computeChatDuColumnLayout(p, pScale, isNarrow),
+    [p, pScale, isNarrow],
+  );
+  const { colW, topBoxY, topBoxH, arrowY1, arrowY2, botBoxY, botBoxH, reactantSlots, productSlots } = layout;
   const padX = isNarrow ? 8 : 16;
   const soCot = res.soCot;
   const svgW = Math.max(isNarrow ? 320 : 480, soCot * colW + padX * 2);
   const startX = (svgW - soCot * colW) / 2;
-  const pScale = isNarrow ? 0.62 : 0.88;
-
-  const maxReactParticlesInCol = p.A.he + p.B.he;
-  const rowStep = isNarrow ? 30 : 40;
-  const topBoxY = 30;
-  const topBoxH = Math.max(86, maxReactParticlesInCol * rowStep + 22);
-  const arrowY1 = topBoxY + topBoxH + 8;
-  const arrowY2 = arrowY1 + 26;
-  const prodTotalPerCol = p.sp.reduce((s, sp) => s + sp.he, 0);
-  const botBoxY = arrowY2 + 8;
-  const botBoxH = Math.max(70, prodTotalPerCol * rowStep + 22);
   const svgH = phase === 'idle' ? topBoxY + topBoxH + 22 : botBoxY + botBoxH + 18;
   const labelFontSize = isNarrow ? 12.5 : 13.5;
 
@@ -244,7 +422,7 @@ export default function ChatDuPanel({
           <div className="text-sm font-extrabold text-[#1B263B]">
             1. Chọn phản ứng (mỗi hạt ứng với 0,1 mol):
           </div>
-          {teacherMode && !isStudentView && (
+          {teacherMode && !isStudentView && !hideTeacherReveal && (
             <Button
               variant="amber"
               size="sm"
@@ -359,22 +537,10 @@ export default function ChatDuPanel({
             const isReactedTurn = cIdx < revealedTurns && cIdx < res.luot;
             const isExcessCol = phase === 'done' && cIdx >= res.luot;
 
-            // Tọa độ các hạt tham gia trong cột cIdx
-            const reactantSlots = [];
-            if (hasA) {
-              for (let k = 0; k < p.A.he; k += 1) reactantSlots.push(p.A.ct);
-            }
-            if (hasB) {
-              for (let k = 0; k < p.B.he; k += 1) reactantSlots.push(p.B.ct);
-            }
-
-            // Tọa độ sản phẩm trong cột cIdx (khi đã phản ứng)
-            const prodSlots = [];
-            if (isReactedTurn) {
-              for (const sp of p.sp) {
-                for (let k = 0; k < sp.he; k += 1) prodSlots.push(sp.ct);
-              }
-            }
+            // Hạt tham gia nằm đúng hàng cố định của chất A / B (hạt dư giữ nguyên hàng chất đó, không dồn lên đầu cột)
+            const visibleReactants = reactantSlots.filter(
+              (slot) => (slot.kind === 'A' && hasA) || (slot.kind === 'B' && hasB),
+            );
 
             return (
               <g key={`col-${cIdx}`} data-testid={`chatdu-col-${cIdx}`}>
@@ -420,10 +586,15 @@ export default function ChatDuPanel({
                 )}
 
                 {/* Các hạt tham gia */}
-                {reactantSlots.map((f, rIdx) => {
-                  const py = topBoxY + 20 + rIdx * rowStep;
-                  return <ParticleGroup key={`r-${rIdx}`} formula={f} cx={cx} cy={py} scale={pScale} />;
-                })}
+                {visibleReactants.map((slot, rIdx) => (
+                  <ParticleGroup
+                    key={`r-${slot.kind}-${rIdx}`}
+                    formula={slot.formula}
+                    cx={cx}
+                    cy={slot.cy}
+                    scale={pScale}
+                  />
+                ))}
 
                 {/* Mũi tên + Sản phẩm phía dưới nếu lượt này đã phản ứng */}
                 {isReactedTurn && (
@@ -450,10 +621,15 @@ export default function ChatDuPanel({
                       stroke="#1D4ED8"
                       strokeWidth="1.6"
                     />
-                    {prodSlots.map((f, pIdx) => {
-                      const py = botBoxY + 22 + pIdx * rowStep;
-                      return <ParticleGroup key={`sp-${pIdx}`} formula={f} cx={cx} cy={py} scale={pScale} />;
-                    })}
+                    {productSlots.map((slot, pIdx) => (
+                      <ParticleGroup
+                        key={`sp-${pIdx}`}
+                        formula={slot.formula}
+                        cx={cx}
+                        cy={slot.cy}
+                        scale={pScale}
+                      />
+                    ))}
                   </g>
                 )}
               </g>

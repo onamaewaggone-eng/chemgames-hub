@@ -104,35 +104,10 @@ export default function BondAnimationPlayer({
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Vòng chạy hoạt họa (rAF 5s / Chậm 10s; prefers-reduced-motion nhảy 4 mốc mỗi 1,2s)
+  // Vòng chạy hoạt họa (rAF 5s / Chậm 10s). Khi người dùng đã bấm nút chạy thì luôn chạy, không bị prefers-reduced-motion chặn.
   useEffect(() => {
     stopAnim();
     if (!playing || hideControls) return undefined;
-
-    if (prefersReducedMotion()) {
-      const startIdx = REDUCED_MOTION_STOPS.findIndex((s) => s > tRef.current + 0.001);
-      let idx = startIdx === -1 ? 0 : startIdx;
-      setT(REDUCED_MOTION_STOPS[idx]);
-      if (REDUCED_MOTION_STOPS[idx] >= 1) {
-        setPlaying(false);
-        return undefined;
-      }
-      intervalRef.current = setInterval(() => {
-        idx += 1;
-        if (idx >= REDUCED_MOTION_STOPS.length) {
-          stopAnim();
-          setPlaying(false);
-          return;
-        }
-        const nextVal = REDUCED_MOTION_STOPS[idx];
-        setT(nextVal);
-        if (nextVal >= 1) {
-          stopAnim();
-          setPlaying(false);
-        }
-      }, 1200);
-      return stopAnim;
-    }
 
     const durationMs = slow ? 10000 : 5000;
     lastTsRef.current = null;

@@ -45,11 +45,27 @@ export const DATA_MOLE_GRADE_8_EXTRA = convertCompactMoleStepRows(lop8TinhToan, 
   },
 });
 
+const CHAT_DU_EXPLANATIONS = {
+  mole_8_du1: 'So sánh tỉ lệ mol với hệ số: 0,4 : 2 = 0,2 < 0,3 : 1 = 0,3 nên H₂ hết, O₂ còn dư. Tính lượng O₂ phản ứng theo H₂: 0,4 : 2 = 0,2 mol, suy ra O₂ dư 0,3 − 0,2 = 0,1 mol.',
+  mole_8_du2: 'So sánh tỉ lệ mol với hệ số (1 : 1): n(Fe) = 0,2 mol < n(S) = 0,3 mol nên Fe hết, S dư. Tính lượng FeS theo chất hết là Fe: n(FeS) = 0,2 mol ⇒ m(FeS) = 17,6 g.',
+  mole_8_du3: 'So sánh tỉ lệ mol với hệ số: 0,2 : 2 = 0,1 < 0,2 : 1 = 0,2 nên Mg hết, O₂ còn dư. Số mol O₂ phản ứng theo Mg là 0,1 mol, suy ra O₂ dư 0,1 mol (3,2 g).',
+  mole_8_du4: 'So sánh tỉ lệ mol với hệ số: n(Zn) : 1 = 0,1 > n(HCl) : 2 = 0,05 nên HCl hết, Zn dư. Tính H₂ theo chất hết là HCl: n(H₂) = 0,05 mol ⇒ V = 1,2395 L.',
+  mole_8_du5: 'So sánh tỉ lệ mol với hệ số: n(Al) : 2 = 0,1 > n(Cl₂) : 3 ≈ 0,0667 nên Cl₂ hết, Al dư. Lượng Al phản ứng theo Cl₂ là 3,6 g, suy ra Al dư 5,4 − 3,6 = 1,8 g.',
+  mole_8_du6: 'So sánh tỉ lệ mol với hệ số (1 : 1): n(Na₂SO₄) = 0,08 mol < n(BaCl₂) = 0,1 mol nên Na₂SO₄ hết, BaCl₂ dư. Tính BaSO₄ theo Na₂SO₄: 0,08 × 233 = 18,64 g.',
+  mole_8_du7: 'So sánh tỉ lệ mol với hệ số (1 : 1): n(S) = 0,1 mol < n(Fe) = 0,15 mol nên S hết, Fe dư. Số mol Fe dư là 0,15 − 0,1 = 0,05 mol (tức 2,8 g).',
+  mole_8_du8: 'So sánh tỉ lệ mol với hệ số: n(O₂) : 2 = 0,15 < n(CH₄) : 1 = 0,2 nên O₂ hết, CH₄ dư. Tính CO₂ theo chất hết là O₂: n(CO₂) = 0,3 : 2 = 0,15 mol.',
+};
+
 export const DATA_MOLE_GRADE_8_CHAT_DU = convertCompactMoleStepRows(cauChatDu, {
   grade: 8,
   chapterByLesson: () => 'k8_c1',
   topicForRow: () => ({ id: 'g8_chat_du', name: 'Chất hết, chất dư' }),
-});
+}).map((item) => ({
+  ...item,
+  coreExplanation: CHAT_DU_EXPLANATIONS[item.id]
+    ? `${CHAT_DU_EXPLANATIONS[item.id]} Lưu ý tránh bẫy: ${item.misconception || ''}`.trim()
+    : item.coreExplanation,
+}));
 
 export const DATA_MOLE_GRADE_9_EXTRA = convertCompactMoleStepRows(lop9TinhToan, {
   grade: 9,

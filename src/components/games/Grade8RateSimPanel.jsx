@@ -163,14 +163,6 @@ export default function Grade8RateSimPanel({
 
   useEffect(() => {
     if (!running) return undefined;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setSimTime(tMax);
-      setRunning(false);
-      return undefined;
-    }
 
     let last = performance.now();
     const tick = (now) => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Maximize2, Minus, Plus, RotateCcw } from '../Icons';
+import { Maximize2, Minus, Plus, RotateCcw, Sparkles } from '../Icons';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import {
   getInitialCameraForModel,
@@ -9,9 +9,44 @@ import {
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
 import ChemText from './ChemText';
 
+const STORAGE_3D_AUTOROTATE_KEY = 'chemgames_3d_autorotate';
+
 function prefersReducedMotion() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
+function readSaved3DAutoRotate() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(STORAGE_3D_AUTOROTATE_KEY);
+    if (raw === '1') return true;
+    if (raw === '0') return false;
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeSaved3DAutoRotate(enabled) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_3D_AUTOROTATE_KEY, enabled ? '1' : '0');
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getDefaultInlineAutoRotate(mod) {
+  if (mod?.renderKind?.startsWith('sim_')) return false;
+  const saved = readSaved3DAutoRotate();
+  if (saved !== null) return saved;
+  return !prefersReducedMotion();
 }
 
 /**
@@ -50,8 +85,8 @@ export default function InlineChem3DCanvas({
   const canvasRef = useRef(null);
   const teacherSession = useTeacherSessionInfo();
   const dragRef = useRef(null);
+  const resumeSpinAtRef = useRef(0);
   const rafRef = useRef(null);
-  const autoSpinRef = useRef(false);
 
   const initCam = getInitialCameraForModel(model);
   const [rot, setRot] = useState(() => ({
@@ -63,6 +98,7 @@ export default function InlineChem3DCanvas({
   const [axesOn, setAxesOn] = useState(() =>
     typeof showAxesProp === 'boolean' ? showAxesProp : shouldDefaultShowAxes(model),
   );
+  const [autoRotate, setAutoRotate] = useState(() => getDefaultInlineAutoRotate(model));
 
   const rotRef = useRef(rot);
   rotRef.current = rot;
@@ -71,16 +107,18 @@ export default function InlineChem3DCanvas({
   const axesRef = useRef(axesOn);
   axesRef.current = axesOn;
 
-  // Khi đổi mẫu, đặt lại đúng góc nhìn & zoom ban đầu của mẫu đó
+  // Khi đổi mẫu, đặt lại đúng góc nhìn & zoom ban đầu của mẫu đó, giữ lựa chọn Xoay 360° đã lưu
   useEffect(() => {
     const cam = getInitialCameraForModel(model);
     setRot({ rotX: cam.rotX, rotY: cam.rotY, rotZ: cam.rotZ || 0 });
     setZoom(cam.zoom || 1);
     setAxesOn(typeof showAxesProp === 'boolean' ? showAxesProp : shouldDefaultShowAxes(model));
-    autoSpinRef.current = !prefersReducedMotion() && !model?.renderKind?.startsWith('sim_');
+    setAutoRotate(getDefaultInlineAutoRotate(model));
+    resumeSpinAtRef.current = 0;
   }, [resolvedId, model, showAxesProp]);
 
-  // Vẽ canvas + tự xoay nhẹ (dừng ngay khi người dùng chạm/kéo hoặc prefers-reduced-motion)
+  // Mục 7: Khi autoRotate bật thì luôn xoay ở 0,6 rad/s (không bị prefers-reduced-motion chặn);
+  // kéo tạm dừng, thả ra 1 giây sau xoay tiếp từ góc vừa kéo.
   useEffect(() => {
     const cv = canvasRef.current;
     if (!cv || !model) return undefined;
@@ -107,25 +145,26 @@ export default function InlineChem3DCanvas({
 
     let cancelled = false;
     let lastTs = 0;
+    const isSim = Boolean(model?.renderKind?.startsWith('sim_'));
+    const shouldSpin = autoRotate && !isSim;
+
     const tick = (ts) => {
       if (cancelled) return;
-      if (autoSpinRef.current && !dragRef.current) {
-        const dt = lastTs ? Math.min(48, ts - lastTs) : 16;
-        lastTs = ts;
+      const dtSec = lastTs ? Math.min(0.08, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      if (shouldSpin && !dragRef.current && performance.now() >= resumeSpinAtRef.current) {
         rotRef.current = {
           ...rotRef.current,
-          rotY: rotRef.current.rotY + dt * 0.00022,
+          rotY: rotRef.current.rotY + dtSec * 0.6,
         };
         draw();
-      } else {
-        lastTs = ts;
       }
-      if (autoSpinRef.current) {
+      if (shouldSpin) {
         rafRef.current = requestAnimationFrame(tick);
       }
     };
 
-    if (autoSpinRef.current && typeof requestAnimationFrame === 'function') {
+    if (shouldSpin && typeof requestAnimationFrame === 'function') {
       rafRef.current = requestAnimationFrame(tick);
     }
 
@@ -134,17 +173,14 @@ export default function InlineChem3DCanvas({
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       ro?.disconnect();
     };
-  }, [model, rot, zoom, axesOn]);
+  }, [model, rot, zoom, axesOn, autoRotate]);
 
   if (!model) return null;
 
+  const isSim = Boolean(model?.renderKind?.startsWith('sim_'));
+
   const handlePointerDown = (e) => {
-    autoSpinRef.current = false;
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    dragRef.current = { x: e.clientX, y: e.clientY };
+    dragRef.current = { x: e.clientX, y: e.clientY, moved: false };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -156,22 +192,30 @@ export default function InlineChem3DCanvas({
     if (!dragRef.current) return;
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
-    dragRef.current = { x: e.clientX, y: e.clientY };
-    setRot((prev) => ({
-      ...prev,
-      rotY: prev.rotY + dx * 0.012,
-      rotX: Math.max(-1.45, Math.min(1.45, prev.rotX + dy * 0.012)),
-    }));
+    if (Math.hypot(dx, dy) > 2) dragRef.current.moved = true;
+    dragRef.current = { x: e.clientX, y: e.clientY, moved: dragRef.current.moved };
+    const nextRot = {
+      ...rotRef.current,
+      rotY: rotRef.current.rotY + dx * 0.012,
+      rotX: Math.max(-1.45, Math.min(1.45, rotRef.current.rotX + dy * 0.012)),
+    };
+    rotRef.current = nextRot;
+    setRot(nextRot);
   };
 
   const handlePointerUp = () => {
+    const moved = Boolean(dragRef.current?.moved);
     dragRef.current = null;
+    if (moved) {
+      resumeSpinAtRef.current = performance.now() + 1000;
+    }
   };
 
   const handleReset = () => {
-    autoSpinRef.current = false;
     const cam = getInitialCameraForModel(model);
-    setRot({ rotX: cam.rotX, rotY: cam.rotY, rotZ: cam.rotZ || 0 });
+    const nextRot = { rotX: cam.rotX, rotY: cam.rotY, rotZ: cam.rotZ || 0 };
+    rotRef.current = nextRot;
+    setRot(nextRot);
     setZoom(cam.zoom || 1);
   };
 
@@ -224,11 +268,33 @@ export default function InlineChem3DCanvas({
         )}
 
         <div className="flex items-center gap-1 shrink-0 ml-auto">
+          {!isSim && (
+            <button
+              type="button"
+              data-testid="inline-3d-autorotate-btn"
+              onClick={() => {
+                setAutoRotate((v) => {
+                  const next = !v;
+                  writeSaved3DAutoRotate(next);
+                  if (next) resumeSpinAtRef.current = 0;
+                  return next;
+                });
+              }}
+              className={`h-8 px-2.5 rounded-lg border text-[12.5px] font-bold flex items-center gap-1 cursor-pointer transition ${
+                autoRotate
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
+              }`}
+              title="Bật/tắt tự xoay 360°"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{autoRotate ? 'Đang xoay 360°' : 'Xoay 360°'}</span>
+            </button>
+          )}
           <button
             type="button"
             aria-label="Phóng to mô hình 3D"
             onClick={() => {
-              autoSpinRef.current = false;
               setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))));
             }}
             className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:border-[#1B263B] text-[#1B263B] flex items-center justify-center cursor-pointer transition"
@@ -240,7 +306,6 @@ export default function InlineChem3DCanvas({
             type="button"
             aria-label="Thu nhỏ mô hình 3D"
             onClick={() => {
-              autoSpinRef.current = false;
               setZoom((z) => Math.max(0.65, Number((z - 0.15).toFixed(2))));
             }}
             className="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:border-[#1B263B] text-[#1B263B] flex items-center justify-center cursor-pointer transition"

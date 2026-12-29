@@ -90,7 +90,18 @@ export function DanhPhapChatCard({
 
   const model3d = get3DModelForDanhPhapId(chat.id);
   const spokenName = chuTen(chat.ten);
+  const plainCt = chuCT(chat.ct);
+  const longestNameWord = Math.max(0, ...spokenName.split(/\s+/).map((w) => w.length));
   const svgHtml = chat.hinh ? hinhCauTao(chat.hinh) : '';
+
+  // Mục 6: Công thức dài (như polypropylene (–CH₂–CH(CH₃)–)ₙ) co vừa thẻ ở 360/390 px, >= 18 px, vẫn trên 1 dòng
+  const ctSizeCls =
+    plainCt.length >= 13
+      ? '[&_.dp-ct]:!text-[18px] sm:[&_.dp-ct]:!text-[21px] [&_.dp-ct]:!whitespace-nowrap'
+      : plainCt.length >= 9
+        ? '[&_.dp-ct]:!text-[20px] sm:[&_.dp-ct]:!text-[24px] [&_.dp-ct]:!whitespace-nowrap'
+        : '[&_.dp-ct]:!whitespace-nowrap';
+  const tenSizeCls = longestNameWord >= 15 ? '[&_.dp-ten]:!text-[16px] sm:[&_.dp-ten]:!text-[20px]' : '';
 
   const openZoom = () => {
     if (!svgHtml || !onZoomSvg) return;
@@ -132,8 +143,8 @@ export function DanhPhapChatCard({
       )}
 
       <div className="dp-dau flex-wrap">
-        <div className="min-w-0 flex flex-wrap items-center gap-2">
-          <div dangerouslySetInnerHTML={{ __html: veCT(chat.ct) }} />
+        <div className={`min-w-0 max-w-full flex flex-wrap items-center gap-2 ${ctSizeCls}`}>
+          <div className="max-w-full" dangerouslySetInnerHTML={{ __html: veCT(chat.ct) }} />
           {isMoRong && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-bold bg-[#FFFBEB] text-[#92400E] border border-amber-200">
               Mở rộng
@@ -168,7 +179,7 @@ export function DanhPhapChatCard({
         </div>
       </div>
 
-      <div dangerouslySetInnerHTML={{ __html: veTen(chat.ten) }} />
+      <div className={tenSizeCls} dangerouslySetInnerHTML={{ __html: veTen(chat.ten) }} />
 
       {chat.giai && (
         <p className="dp-chu" dangerouslySetInnerHTML={{ __html: veChu(chat.giai) }} />

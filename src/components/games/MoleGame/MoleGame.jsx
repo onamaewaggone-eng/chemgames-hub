@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useContext, useRef } from 'react';
 import {
-  Check, ArrowRight, Eye, HelpCircle, Lightbulb, Filter, CheckCircle2, RotateCcw,
+  Check, ArrowRight, Eye, HelpCircle, Lightbulb, Filter, CheckCircle2, RotateCcw, Play,
 } from '../../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
@@ -8,6 +8,7 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum'
 import { useReportWorksheetItems, useIsStudentView, TeacherSessionContext } from '../../../utils/worksheetContext';
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
+import ModalShell from '../../shared/ModalShell';
 import ChatDuPanel from './ChatDuPanel';
 import ChemText from '../../shared/ChemText';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../../shared/UiKit';
@@ -16,29 +17,43 @@ import { parseFormula } from '../../../utils/chemEngine';
 import { veCongThuc } from '../../../data/kho/congThuc';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../../utils/helpers';
 
+const CHAT_DU_QUESTION_TO_RX = {
+  mole_8_du1: 'h2o2',
+  mole_8_du2: 'fes',
+  mole_8_du3: 'mgo',
+  mole_8_du4: 'zn',
+  mole_8_du5: 'al',
+  mole_8_du7: 'fes',
+  mole_8_du8: 'ch4',
+};
+
 /**
  * Chuyển các dòng công thức tính toán cố định trong "Giải từng bước" của MoleGame
- * (ví dụ "n = m / M = 11,2 / 56" hoặc "0,4 : 2") sang cú pháp veCongThuc có phân số ngang.
+ * (ví dụ "n = m / M = 11,2 / 56", "M_Fe = 56 g/mol" hoặc "0,4 : 2") sang cú pháp veCongThuc có phân số ngang
+ * và chỉ số dưới đầy đủ cả cụm chữ/số sau dấu gạch dưới (M_Fe, M_NaCl, C_M, n_H₂).
  * Không chuyển các đơn vị dạng g/mol, L/mol, mol/L, g/mL, kJ/mol.
  */
-function renderMoleStepFormulaHtml(rawFormula) {
+export function renderMoleStepFormulaHtml(rawFormula) {
   const s = String(rawFormula || '').trim();
   if (!s) return '';
-  // Bảo vệ đơn vị có dấu / để không biến thành phân số
+  // Bảo vệ đơn vị có dấu / để không biến thành phân số (dùng placeholder không chứa dấu _)
   const unitPlaceholders = [];
   let work = s.replace(/\b(g\/mol|L\/mol|mol\/L|g\/mL|kJ\/mol|kJ\/kg|g\/cm³|J\/\(g·K\)|mol\/\(L·s\)|g\/100 g nước)\b/gi, (m) => {
     const idx = unitPlaceholders.length;
     unitPlaceholders.push(m);
-    return `"__U${idx}__"`;
+    return `@@U${idx}@@`;
   });
+  // Chuyển từ có gạch dưới thuần như hệ_số sang chữ thường; bọc trọn cụm chỉ số sau _ thành _{...}
+  work = work.replace(/hệ_số/g, '"hệ số"');
+  work = work.replace(/_([^{}\s=+\-×÷*/().,;:<>]+)/gu, (_, sub) => `_{${sub.replace(/_/g, ' ')}}`);
   // Chuyển các phép chia đơn giản dạng "A / B" hoặc "A : B" (có khoảng trắng quanh / hoặc :) thành {A//B}
-  work = work.replace(/(\([^()]+\)|[\p{L}\d_,%.°]+)\s*[/÷:]\s*(\([^()]+\)|[\p{L}\d_,%.°]+)/gu, (_, num, den) => {
+  work = work.replace(/(\([^()]+\)|[\p{L}\d_{},%.°]+)\s*[/÷:]\s*(\([^()]+\)|[\p{L}\d_{},%.°]+)/gu, (_, num, den) => {
     const cleanNum = num.startsWith('(') && num.endsWith(')') ? num.slice(1, -1) : num;
     const cleanDen = den.startsWith('(') && den.endsWith(')') ? den.slice(1, -1) : den;
     return `{${cleanNum}//${cleanDen}}`;
   });
   // Trả lại chuỗi đơn vị dạng chữ thẳng trong ngoặc kép
-  work = work.replace(/"__U(\d+)__"/g, (_, i) => `"${unitPlaceholders[Number(i)]}"`);
+  work = work.replace(/@@U(\d+)@@/g, (_, i) => `"${unitPlaceholders[Number(i)]}"`);
   return veCongThuc(work);
 }
 
@@ -424,6 +439,7 @@ export default function MoleGame({
   const [revealedValues, setRevealedValues] = useState({});
   const [showSolutionBox, setShowSolutionBox] = useState(false);
   const [showHintBox, setShowHintBox] = useState(false);
+  const [chatDuModalOpen, setChatDuModalOpen] = useState(false);
 
   const timer = useGameTimer(480);
 
@@ -549,6 +565,7 @@ export default function MoleGame({
     setRevealedValues({});
     setShowSolutionBox(false);
     setShowHintBox(false);
+    setChatDuModalOpen(false);
   };
 
   const filterKey = useMemo(
@@ -810,7 +827,7 @@ export default function MoleGame({
             ? 'Bài tập Tự do • Tính Mol, Khối lượng & Nồng độ (đkc 24,79 L/mol)'
             : selectedMode === 'chat_du'
               ? 'Lớp 8 • Bài 6: Tính theo phương trình hóa học'
-              : `Lớp ${item.grade} • ${item.topicName}`
+              : <ChemText text={`Lớp ${item.grade} • ${item.topicName}`} />
         }
         title={
           practiceMode === 'sandbox'
@@ -952,7 +969,7 @@ export default function MoleGame({
                 </label>
                 {(sbTaskType === 'c_percent' || sbTaskType === 'c_molar') && (
                   <label className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
-                    <span>{sbTaskType === 'c_percent' ? 'm_dd (g):' : 'V_dd (mL):'}</span>
+                    <span><ChemText text={sbTaskType === 'c_percent' ? 'm_dd (g):' : 'V_dd (mL):'} /></span>
                     <input
                       type="text"
                       value={sbParam2}
@@ -1128,7 +1145,7 @@ export default function MoleGame({
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                [L{tp.grade}] {tp.label} ({tp.count})
+                [L{tp.grade}] <ChemText text={tp.label} /> ({tp.count})
               </button>
             );
           })}
@@ -1162,7 +1179,7 @@ export default function MoleGame({
               Lớp {item.grade}
             </span>
             <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
-              {item.topicName}
+              <ChemText text={item.topicName} />
             </span>
             <span className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${diffMeta.cls}`}>
               {diffMeta.label}
@@ -1366,7 +1383,7 @@ export default function MoleGame({
                         role="math"
                         dangerouslySetInnerHTML={{ __html: renderMoleStepFormulaHtml(step.formula) }}
                       />
-                      <div className="text-slate-600">{step.hint}</div>
+                      <div className="text-slate-600"><ChemText text={step.hint} /></div>
                     </div>
                   )}
 
@@ -1383,7 +1400,7 @@ export default function MoleGame({
                       />
                       {Boolean(step.unit) && (
                         <span className="px-3 py-2 bg-slate-100 border-l border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
-                          {step.unit}
+                          <ChemText text={step.unit} />
                         </span>
                       )}
                     </div>
@@ -1398,7 +1415,7 @@ export default function MoleGame({
 
                   {st && (
                     <div className={`text-xs font-bold ${st.ok ? 'text-emerald-700' : 'text-red-700'}`}>
-                      {st.msg}
+                      <ChemText text={st.msg} />
                     </div>
                   )}
                 </div>
@@ -1423,6 +1440,17 @@ export default function MoleGame({
             >
               {showSolutionBox ? 'Ẩn lời giải' : 'Xem lời giải & Bản chất'}
             </Button>
+            )}
+            {item.topicId === 'g8_chat_du' && isItemAnswered && (
+              <Button
+                variant="theory"
+                size="md"
+                data-testid="mole-open-chatdu-modal-btn"
+                onClick={() => { setChatDuModalOpen(true); playSound('click', soundEnabled); }}
+                leftIcon={<Play className="w-4 h-4" />}
+              >
+                Xem mô phỏng
+              </Button>
             )}
             <Button
               variant="secondary"
@@ -1522,6 +1550,25 @@ export default function MoleGame({
               ]
         }
       />
+      <ModalShell
+        open={chatDuModalOpen && item.topicId === 'g8_chat_du'}
+        onClose={() => setChatDuModalOpen(false)}
+        title="Mô phỏng: Chất hết, chất dư"
+        subtitle="Tự đổi lượng chất và quan sát từng lượt phản ứng"
+        size="xl"
+        testId="mole-chatdu-modal"
+      >
+        <div className="p-3 sm:p-4 bg-[#F4F6F9]">
+          <ChatDuPanel
+            key={item.id}
+            initialReactionId={CHAT_DU_QUESTION_TO_RX[item.id] || 'h2o2'}
+            soundEnabled={soundEnabled}
+            teacherMode={false}
+            isStudentView={true}
+            hideTeacherReveal={true}
+          />
+        </div>
+      </ModalShell>
         </>
       )}
     </div>

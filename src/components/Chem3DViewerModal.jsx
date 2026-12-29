@@ -46,6 +46,8 @@ function isHybridStageOrOverlapModel(m) {
   );
 }
 
+const STORAGE_3D_AUTOROTATE_KEY = 'chemgames_3d_autorotate';
+
 function prefersReducedMotion() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   try {
@@ -53,6 +55,35 @@ function prefersReducedMotion() {
   } catch {
     return false;
   }
+}
+
+function readSaved3DAutoRotate() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(STORAGE_3D_AUTOROTATE_KEY);
+    if (raw === '1') return true;
+    if (raw === '0') return false;
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeSaved3DAutoRotate(enabled) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_3D_AUTOROTATE_KEY, enabled ? '1' : '0');
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getDefault3DAutoRotate(mod) {
+  if (mod?.renderKind?.startsWith('sim_')) return false;
+  const saved = readSaved3DAutoRotate();
+  if (saved !== null) return saved;
+  return !prefersReducedMotion();
 }
 
 function extractFirstSentence(text) {
@@ -91,14 +122,15 @@ export default function Chem3DViewerModal({
   const isStudentView = typeof isStudentViewProp === 'boolean' ? isStudentViewProp : ctxStudentView;
 
   const canvasRef = useRef(null);
+  const panelRef = useRef(null);
   const projectedAtomsRef = useRef([]);
   const dragStateRef = useRef(null);
+  const resumeSpinAtRef = useRef(0);
   const animPhaseRef = useRef(0);
 
   const resolvedInitialModel = model ? getChem3DModelById(model.id) || model : CHEM_3D_CATALOG[0];
   const initialIsHyb = isHybridStageOrOverlapModel(resolvedInitialModel);
   const initialCam = getInitialCameraForModel(resolvedInitialModel);
-  const reducedMotion = prefersReducedMotion();
 
   const [showLibrary, setShowLibrary] = useState(Boolean(libraryMode));
   const [mobilePickerOpen, setMobilePickerOpen] = useState(false);
@@ -112,7 +144,8 @@ export default function Chem3DViewerModal({
   const [rotY, setRotY] = useState(initialCam.rotY);
   const [rotZ, setRotZ] = useState(initialCam.rotZ);
   const [zoom, setZoom] = useState(initialCam.zoom || 1);
-  const [autoRotate, setAutoRotate] = useState(!reducedMotion && Boolean(!resolvedInitialModel?.renderKind?.startsWith('sim_')));
+  const [autoRotate, setAutoRotate] = useState(() => getDefault3DAutoRotate(resolvedInitialModel));
+  const [simPlaying, setSimPlaying] = useState(() => !prefersReducedMotion());
   const [showAxes, setShowAxes] = useState(shouldDefaultShowAxes(resolvedInitialModel));
 
   const [sliderVal, setSliderVal] = useState(resolvedInitialModel?.isHybridStage ? 100 : 85);
@@ -123,6 +156,9 @@ export default function Chem3DViewerModal({
 
   const rotRef = useRef({ rotX: initialCam.rotX, rotY: initialCam.rotY, rotZ: initialCam.rotZ });
   rotRef.current = { rotX, rotY, rotZ };
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const emitSyncRef = useRef(null);
 
   useEffect(() => {
     setShowLibrary(Boolean(libraryMode));
@@ -144,7 +180,9 @@ export default function Chem3DViewerModal({
       setRotZ(cam.rotZ);
       setZoom(cam.zoom || 1);
       setShowAxes(shouldDefaultShowAxes(nextMod));
-      setAutoRotate(!prefersReducedMotion() && !nextMod?.renderKind?.startsWith('sim_'));
+      setAutoRotate(getDefault3DAutoRotate(nextMod));
+      setSimPlaying(!prefersReducedMotion());
+      resumeSpinAtRef.current = 0;
       if (nextIsHyb) {
         setFullscreen(true);
         setSliderVal(nextMod.isHybridStage ? 100 : 100);
@@ -248,7 +286,9 @@ export default function Chem3DViewerModal({
     setSliderVal(nextSlider);
     setLayers(DEFAULT_LAYERS);
     setMobilePickerOpen(false);
-    setAutoRotate(!prefersReducedMotion() && !nextMod.renderKind?.startsWith('sim_'));
+    setAutoRotate(getDefault3DAutoRotate(nextMod));
+    setSimPlaying(!prefersReducedMotion());
+    resumeSpinAtRef.current = 0;
     emitSync(
       {
         modelId: nextId,
@@ -271,18 +311,78 @@ export default function Chem3DViewerModal({
     emitSync({ layers: nextLayers }, true);
   };
 
+  const isAnimatedSim2D = Boolean(
+    activeModel?.renderKind === 'sim_kinetics' ||
+      activeModel?.renderKind === 'sim_redox_transfer' ||
+      activeModel?.renderKind === 'sim_lab_tubes' ||
+      activeModel?.renderKind === 'sim_lechatelier' ||
+      activeModel?.renderKind === 'sim_electrochem',
+  );
+
+  // Mục 7: Khi nút Xoay 360° hoặc nút Chạy mô phỏng đang bật thì PHẢI chạy, không bị prefers-reduced-motion chặn
   const needsContinuousAnim = Boolean(
     open &&
-      !prefersReducedMotion() &&
-      (autoRotate ||
-        activeModel?.renderKind === 'bohr_atom' ||
-        activeModel?.renderKind === 'metallic_lattice' ||
-        activeModel?.renderKind === 'sim_kinetics' ||
-        activeModel?.renderKind === 'sim_redox_transfer' ||
-        activeModel?.renderKind === 'sim_lab_tubes' ||
-        activeModel?.renderKind === 'sim_lechatelier' ||
-        activeModel?.renderKind === 'sim_electrochem'),
+      ((autoRotate && !isSim2D) ||
+        (isAnimatedSim2D && simPlaying) ||
+        (!prefersReducedMotion() &&
+          (activeModel?.renderKind === 'bohr_atom' ||
+            activeModel?.renderKind === 'metallic_lattice'))),
   );
+
+  emitSyncRef.current = emitSync;
+
+  // Mục 8: Gắn wheel listener với { passive: false } lên canvas (phóng to/thu nhỏ không trượt trang, không lỗi passive)
+  // và trên panel (chặn trượt trang phía sau khi cuộn chạm biên hoặc ở phần không cuộn được)
+  useEffect(() => {
+    if (!open) return undefined;
+    const canvas = canvasRef.current;
+    const panel = panelRef.current;
+
+    const onCanvasWheel = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const nextZoom = clamp3DZoom(zoomRef.current + (e.deltaY < 0 ? 0.12 : -0.12));
+      zoomRef.current = nextZoom;
+      setZoom(nextZoom);
+      emitSyncRef.current?.({ zoom: nextZoom });
+    };
+
+    const onPanelWheel = (e) => {
+      if (canvas && (e.target === canvas || canvas.contains(e.target))) return;
+      if (!panel) return;
+      let node = e.target;
+      let scrollable = null;
+      while (node && node !== panel) {
+        if (node instanceof Element) {
+          const style = window.getComputedStyle(node);
+          const canScrollY =
+            (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+            node.scrollHeight > node.clientHeight + 1;
+          if (canScrollY) {
+            scrollable = node;
+            break;
+          }
+        }
+        node = node.parentNode;
+      }
+      if (!scrollable) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = scrollable.scrollTop <= 0;
+      const atBottom = scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1;
+      if ((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atBottom)) {
+        e.preventDefault();
+      }
+    };
+
+    if (canvas) canvas.addEventListener('wheel', onCanvasWheel, { passive: false });
+    if (panel) panel.addEventListener('wheel', onPanelWheel, { passive: false });
+    return () => {
+      if (canvas) canvas.removeEventListener('wheel', onCanvasWheel);
+      if (panel) panel.removeEventListener('wheel', onPanelWheel);
+    };
+  }, [open, activeModel?.id, fullscreen, showLibrary, mobilePickerOpen]);
 
   // Vẽ bằng requestAnimationFrame: dừng khi khung đóng, khi tab ẩn hoặc khi không có chuyển động
   useEffect(() => {
@@ -318,8 +418,13 @@ export default function Chem3DViewerModal({
       lastTs = ts;
 
       animPhaseRef.current += dt * 1.45;
-      if (autoRotate && !isSim2D && !dragStateRef.current) {
-        liveRotY = Math.round((liveRotY + dt * 0.36) * 10000) / 10000;
+      if (
+        autoRotate &&
+        !isSim2D &&
+        !dragStateRef.current &&
+        performance.now() >= resumeSpinAtRef.current
+      ) {
+        liveRotY = Math.round((liveRotY + dt * 0.6) * 10000) / 10000;
         rotRef.current.rotY = liveRotY;
       }
 
@@ -381,7 +486,7 @@ export default function Chem3DViewerModal({
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibility);
       }
-      if (autoRotate && !isSim2D) {
+      if (autoRotate && !isSim2D && Math.abs(liveRotY - rotY) > 0.0001) {
         setRotY(liveRotY);
       }
     };
@@ -399,6 +504,7 @@ export default function Chem3DViewerModal({
     activeGroupId,
     selectedAtomIdx,
     autoRotate,
+    simPlaying,
     needsContinuousAnim,
     isSim2D,
     fullscreen,
@@ -408,11 +514,7 @@ export default function Chem3DViewerModal({
   if (!open) return null;
 
   const handleStagePointerDown = (e) => {
-    // Dừng xoay tự động ngay khi người dùng chạm hoặc kéo trên khung hình
-    if (autoRotate) {
-      setRotY(rotRef.current.rotY);
-      setAutoRotate(false);
-    }
+    // Mục 7: Đang giữ chuột/ngón tay để kéo thì tạm dừng xoay; KHÔNG tắt hẳn autoRotate
     const rect = canvasRef.current?.getBoundingClientRect?.() || { left: 0, top: 0 };
     dragStateRef.current = {
       startX: e.clientX,
@@ -436,11 +538,14 @@ export default function Chem3DViewerModal({
 
     if (e.shiftKey) {
       const nextZ = Math.round((st.baseRotZ + dx * 0.01) * 1000) / 1000;
+      rotRef.current.rotZ = nextZ;
       setRotZ(nextZ);
       emitSync({ rotZ: nextZ });
     } else {
       const nextY = Math.round((st.baseRotY + dx * 0.011) * 1000) / 1000;
       const nextX = Math.max(-1.45, Math.min(1.45, Math.round((st.baseRotX + dy * 0.011) * 1000) / 1000));
+      rotRef.current.rotX = nextX;
+      rotRef.current.rotY = nextY;
       setRotY(nextY);
       setRotX(nextX);
       emitSync({ rotX: nextX, rotY: nextY });
@@ -451,7 +556,11 @@ export default function Chem3DViewerModal({
     const st = dragStateRef.current;
     dragStateRef.current = null;
     e.currentTarget?.releasePointerCapture?.(e.pointerId);
-    if (st && !st.moved) {
+    if (st && st.moved) {
+      // Thả chuột sau khi kéo: tạm dừng 1 giây rồi tự xoay tiếp từ góc vừa kéo
+      resumeSpinAtRef.current = performance.now() + 1000;
+    } else if (st && !st.moved) {
+      // Bấm chọn nguyên tử xem chú thích không tắt xoay
       const localX = e.clientX - st.rect.left;
       const localY = e.clientY - st.rect.top;
       const hit = hitTestProjectedAtoms(projectedAtomsRef.current, localX, localY);
@@ -459,13 +568,6 @@ export default function Chem3DViewerModal({
       setSelectedAtomIdx(nextIdx);
       emitSync({ selectedAtomIdx: nextIdx }, true);
     }
-  };
-
-  const handleStageWheel = (e) => {
-    e.preventDefault();
-    const nextZoom = clamp3DZoom(zoom + (e.deltaY < 0 ? 0.12 : -0.12));
-    setZoom(nextZoom);
-    emitSync({ zoom: nextZoom });
   };
 
   const handleResetView = () => {
@@ -577,8 +679,9 @@ export default function Chem3DViewerModal({
       }
     >
       <div
+        ref={panelRef}
         data-testid="chem3d-viewer-panel"
-        className={`bg-white overflow-hidden flex flex-col ${
+        className={`bg-white overflow-hidden flex flex-col overscroll-contain ${
           fullscreen
             ? showDesktopSidebar
               ? 'rounded-2xl sm:rounded-3xl border border-slate-300 shadow-2xl w-full max-w-6xl max-h-[94vh]'
@@ -699,18 +802,18 @@ export default function Chem3DViewerModal({
         )}
 
         {/* Nội dung chính: trên điện thoại mô hình 3D luôn nằm trên cùng; danh sách mẫu mở khi bấm "Chọn mẫu" */}
-        <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden overscroll-contain">
           {showDesktopSidebar && (
             <div
               data-testid="chem3d-library-sidebar"
-              className="hidden lg:flex w-80 border-r border-slate-200 bg-[#F4F6F9] p-3 flex-col gap-2 overflow-hidden shrink-0"
+              className="hidden lg:flex w-80 border-r border-slate-200 bg-[#F4F6F9] p-3 flex-col gap-2 overflow-hidden shrink-0 overscroll-contain"
             >
               {libraryPickerBody}
             </div>
           )}
 
           {/* Sân khấu 3D & phần mô tả */}
-          <div className="flex-1 min-w-0 flex flex-col lg:overflow-y-auto">
+          <div className="flex-1 min-w-0 flex flex-col lg:overflow-y-auto overscroll-contain">
             {/* Khung chọn mẫu gọn cho điện thoại khi bấm "Chọn mẫu" */}
             {mobilePickerOpen && !studentMinimal && (
               <div
@@ -737,7 +840,6 @@ export default function Chem3DViewerModal({
                 onPointerMove={handleStagePointerMove}
                 onPointerUp={handleStagePointerUp}
                 onPointerCancel={handleStagePointerUp}
-                onWheel={handleStageWheel}
                 className={`w-full block cursor-grab active:cursor-grabbing touch-none ${
                   fullscreen
                     ? 'h-[44vh] min-h-[260px] max-h-[380px] lg:h-[400px] lg:max-h-[420px]'
@@ -747,13 +849,38 @@ export default function Chem3DViewerModal({
                 }`}
               />
 
+              {/* Nút Chạy / Tạm dừng cho các mô phỏng động 2D (sim_...) để luôn chạy được khi bật prefers-reduced-motion */}
+              {isAnimatedSim2D && (
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="chem3d-sim-play-btn"
+                    onClick={() => setSimPlaying((v) => !v)}
+                    className={`px-3 min-h-[36px] rounded-xl text-[13px] font-bold border cursor-pointer transition ${
+                      simPlaying
+                        ? 'bg-[#1B263B] border-[#1B263B] text-white'
+                        : 'bg-white/95 border-slate-300 text-[#1B263B] hover:bg-slate-50'
+                    }`}
+                  >
+                    {simPlaying ? 'Tạm dừng' : 'Chạy mô phỏng'}
+                  </button>
+                </div>
+              )}
+
               {/* Nút điều khiển trên góc phải khung hình (chỉ nút nền sáng tương phản rõ) */}
               {!isSim2D && (
                 <div className="absolute top-2.5 right-2.5 flex flex-wrap items-center justify-end gap-1.5 max-w-[calc(100%-1.25rem)]">
                   <button
                     type="button"
                     data-testid="chem3d-autorotate-btn"
-                    onClick={() => setAutoRotate((v) => !v)}
+                    onClick={() => {
+                      setAutoRotate((v) => {
+                        const next = !v;
+                        writeSaved3DAutoRotate(next);
+                        if (next) resumeSpinAtRef.current = 0;
+                        return next;
+                      });
+                    }}
                     className={`px-2.5 min-h-[36px] rounded-xl text-[13px] font-bold border cursor-pointer transition ${
                       autoRotate
                         ? 'bg-[#1B263B] border-[#1B263B] text-white'
@@ -852,7 +979,7 @@ export default function Chem3DViewerModal({
                 data-testid="chem3d-interaction-hint"
                 className="px-3.5 py-1.5 bg-[#F4F6F9] border-b border-slate-200 text-[13px] text-[#475569] font-medium"
               >
-                Kéo để xoay 360° (chạm để dừng xoay) · Lăn chuột hoặc bấm + / − để phóng to · Bấm nguyên tử xem chú thích
+                Kéo để xoay · Lăn chuột hoặc bấm + / − để phóng to · Bấm nguyên tử xem chú thích
               </div>
             )}
 
