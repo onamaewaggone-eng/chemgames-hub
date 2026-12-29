@@ -553,7 +553,7 @@ export default function BondComparisonPanel({
                 <div className="bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
                   {isNarrow ? (
                     <svg
-                      viewBox="0 0 340 198"
+                      viewBox="0 0 340 214"
                       data-testid={`tab2-4types-svg-${activePair.id}`}
                       className="w-full mx-auto h-auto"
                       fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
@@ -564,45 +564,51 @@ export default function BondComparisonPanel({
 
                       {accIsEthanol ? (
                         <g>
-                          <rect x="8" y="84" width="54" height="28" rx="7" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.5" />
-                          <ChemSvgLabel x={35} y={103} size={13.5} weight={700} fill="#92400E">C₂H₅</ChemSvgLabel>
-                          <BondStick x1={62} y1={98} x2={86} y2={98} width={4} />
+                          <rect x="8" y="80" width="54" height="28" rx="7" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.5" />
+                          <ChemSvgLabel x={35} y={99} size={13.5} weight={700} fill="#92400E">C₂H₅</ChemSvgLabel>
+                          <BondStick x1={62} y1={94} x2={86} y2={94} width={4} />
                         </g>
                       ) : (
                         <g>
-                          <BondStick x1={52} y1={74} x2={86} y2={96} width={4} />
-                          <BondStick x1={52} y1={122} x2={86} y2={100} width={4} />
-                          <AtomBall x={44} y={70} r={11} element="H" label="H" fontSize={13} />
-                          <AtomBall x={44} y={126} r={11} element="H" label="H" fontSize={13} />
+                          <BondStick x1={52} y1={72} x2={86} y2={92} width={4} />
+                          <BondStick x1={52} y1={116} x2={86} y2={96} width={4} />
+                          <AtomBall x={44} y={68} r={11} element="H" label="H" fontSize={13} />
+                          <AtomBall x={44} y={120} r={11} element="H" label="H" fontSize={13} />
                         </g>
                       )}
-                      <AtomBall x={96} y={98} r={17} element="O" label="O" fontSize={14} />
-                      <ChemSvgLabel x={96} y={62} size={14} weight={700} fill={CHEM_INK.cam}>
-                        {accIsEthanol ? 'δ⁻ lớn (cồn)' : 'δ⁻ vừa (nước)'}
+                      <AtomBall x={96} y={94} r={17} element="O" label="O" fontSize={14} />
+                      <ChemSvgLabel
+                        x={accIsEthanol ? 96 : 112}
+                        y={accIsEthanol ? 58 : 152}
+                        size={13.5}
+                        weight={700}
+                        fill={CHEM_INK.cam}
+                      >
+                        {accIsEthanol ? 'δ⁻ lớn (cồn)' : 'δ⁻ vừa (O nước)'}
                       </ChemSvgLabel>
 
-                      <HBondLine x1={120} y1={98} x2={204} y2={98} />
+                      <HBondLine x1={120} y1={94} x2={204} y2={94} />
 
-                      <AtomBall x={222} y={98} r={13} element="H" label="H" fontSize={13.5} />
-                      <ChemSvgLabel x={222} y={62} size={14} weight={700} fill={CHEM_INK.xanh}>
+                      <AtomBall x={222} y={94} r={13} element="H" label="H" fontSize={13.5} />
+                      <ChemSvgLabel x={222} y={58} size={14} weight={700} fill={CHEM_INK.xanh}>
                         {donIsEthanol ? 'δ⁺ nhỏ' : 'δ⁺ lớn'}
                       </ChemSvgLabel>
-                      <BondStick x1={236} y1={98} x2={266} y2={98} width={4} />
-                      <AtomBall x={280} y={98} r={17} element="O" label="O" fontSize={14} />
-                      <ChemSvgLabel x={316} y={103} size={13.5} weight={700} fill={CHEM_INK.phu}>
+                      <BondStick x1={236} y1={94} x2={266} y2={94} width={4} />
+                      <AtomBall x={280} y={94} r={17} element="O" label="O" fontSize={14} />
+                      <ChemSvgLabel x={316} y={99} size={13.5} weight={700} fill={CHEM_INK.phu}>
                         {donIsEthanol ? '–R' : '–H'}
                       </ChemSvgLabel>
 
-                      <ChemSvgLabel x={170} y={162} size={14} weight={700} fill={CHEM_INK.navy}>
+                      <ChemSvgLabel x={170} y={180} size={14} weight={700} fill={CHEM_INK.navy}>
                         {activePair.formula}
                       </ChemSvgLabel>
                       {activePair.id === 'cc' && (
-                        <ChemSvgLabel x={170} y={184} size={13.5} weight={600} fill="#92400E">
+                        <ChemSvgLabel x={170} y={202} size={13.5} weight={600} fill="#92400E">
                           cản trở không gian gốc -C₂H₅
                         </ChemSvgLabel>
                       )}
                       {activePair.id === 'aw' && (
-                        <ChemSvgLabel x={170} y={184} size={13.5} weight={600} fill="#B91C1C">
+                        <ChemSvgLabel x={170} y={202} size={13.5} weight={600} fill="#B91C1C">
                           lực hút tĩnh điện yếu nhất
                         </ChemSvgLabel>
                       )}
@@ -640,7 +646,13 @@ export default function BondComparisonPanel({
                     <AtomBall x={154} y={86} r={17} element="O" label="O" fontSize={14} />
                     <ElectronDot x={177} y={80} r={3} fill={CHEM_INK.cam} />
                     <ElectronDot x={177} y={92} r={3} fill={CHEM_INK.cam} />
-                    <ChemSvgLabel x={accIsEthanol ? 144 : 166} y={accIsEthanol ? 56 : 50} size={13} weight={700} fill={CHEM_INK.cam}>
+                    <ChemSvgLabel
+                      x={accIsEthanol ? 144 : 172}
+                      y={accIsEthanol ? 56 : 144}
+                      size={13}
+                      weight={700}
+                      fill={CHEM_INK.cam}
+                    >
                       {activePair.id === 'best'
                         ? 'δ⁻ lớn nhất (O ethanol)'
                         : activePair.id === 'cc'

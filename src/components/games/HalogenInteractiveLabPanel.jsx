@@ -74,6 +74,14 @@ const HALOGEN_ATOM_STYLE = {
   I: { fill: '#E0E7FF', stroke: '#4F46E5', text: '#3730A3' },
 };
 
+const REAGENT_DROP_STYLE = {
+  'F₂': { fill: '#FEF9C3', stroke: '#CA8A04' },
+  'Cl₂': { fill: '#D9F99D', stroke: '#65A30D' },
+  'Br₂': { fill: '#EA580C', stroke: '#9A3412' },
+  'I₂': { fill: '#B45309', stroke: '#78350F' },
+  'AgNO₃': { fill: '#F8FAFC', stroke: '#64748B' },
+};
+
 /* ==================== SVG ỐNG NGHIỆM TRẠM 1 ==================== */
 function Station1TubeSvg({ sim, executed, reagent, salt, withHexane, hexaneShaken, withSunlight }) {
   const liquidColor = executed && sim ? LIQUID_FILL_MAP[sim.liquidToneKey] || '#EEF6FB' : '#E2E8F0';
@@ -118,9 +126,20 @@ function Station1TubeSvg({ sim, executed, reagent, salt, withHexane, hexaneShake
       {/* Ống nhỏ giọt phía trên */}
       <path d="M 109 8 L 123 8 L 120 28 L 112 28 Z" fill="#CBD5E1" stroke="#475569" strokeWidth="1.5" />
       <rect x="102" y="4" width="28" height="7" rx="3.5" fill="#1B263B" />
-      {executed && (
-        <circle cx="116" cy="37" r="4" fill="#C93C1B" opacity="0.9" />
-      )}
+      {executed && (() => {
+        const dropStyle = REAGENT_DROP_STYLE[reagent] || REAGENT_DROP_STYLE['AgNO₃'];
+        return (
+          <circle
+            data-testid="ch7-st1-reagent-drop"
+            cx="116"
+            cy="37"
+            r="4.2"
+            fill={dropStyle.fill}
+            stroke={dropStyle.stroke}
+            strokeWidth="1.3"
+          />
+        );
+      })()}
       <text x="44" y="24" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C93C1B">
         + {reagent}
       </text>
@@ -388,14 +407,14 @@ function MicroHXComparisonSvg({ inWater }) {
     return (
       <svg
         key="micro-hx-narrow"
-        viewBox="0 0 360 484"
+        viewBox="0 0 360 532"
         className="w-full h-auto bg-white rounded-2xl border border-slate-200"
         role="img"
         aria-label="So sánh vi mô bán kính nguyên tử X và độ dài liên kết H–X của HF, HCl, HBr, HI"
         data-testid="ch7-st3-micro-svg"
         fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
       >
-        <rect x="4" y="4" width="352" height="476" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
+        <rect x="4" y="4" width="352" height="524" rx="12" fill="#F8FAFC" stroke="#E2E8F0" />
         <text x="180" y="25" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1B263B">
           {inWater ? (
             'Trong nước (H₂O): tách H⁺ + X⁻'
@@ -407,8 +426,8 @@ function MicroHXComparisonSvg({ inWater }) {
         </text>
 
         {HX_BOND_ACID_SERIES.map((mol, idx) => {
-          const boxY = 36 + idx * 109;
-          const centerY = boxY + 48;
+          const boxY = 36 + idx * 122;
+          const centerY = boxY + 57;
           const xR = Math.min(22, mol.atomRadiusPx);
           const style = HALOGEN_ATOM_STYLE[mol.xSymbol];
           const baseBondPx = 32 + (mol.bondLengthPm - 92) * 0.48;
@@ -425,7 +444,7 @@ function MicroHXComparisonSvg({ inWater }) {
                 x="12"
                 y={boxY}
                 width="336"
-                height="100"
+                height="114"
                 rx="12"
                 fill={inWater ? (mol.isWeakAcid ? '#FFFBEB' : '#EFF6FF') : '#FFFFFF'}
                 stroke={inWater ? (mol.isWeakAcid ? '#F59E0B' : '#93C5FD') : '#CBD5E1'}
@@ -488,25 +507,36 @@ function MicroHXComparisonSvg({ inWater }) {
                 {inWater && !mol.isWeakAcid ? `${mol.xSymbol}⁻` : mol.xSymbol}
               </text>
 
-              {/* Thông số đọc rõ >=13px ở bên phải, vừa gọn trong 336px */}
-              <text x="142" y={boxY + 26} fontSize="14" fontWeight="800" fill="#1B263B">
-                {mol.formula} · {mol.acidStrength}
+              {/* 4 dòng rõ ràng >= 13.5px, không lặp năng lượng */}
+              <text x="142" y={boxY + 24} fontSize="14.5" fontWeight="800" fill="#1B263B">
+                {inWater ? `${mol.formula} · Acid: ${mol.acidStrength}` : mol.formula}
               </text>
-              <text x="142" y={boxY + 50} fontSize="13.5" fontWeight="700" fill="#475569">
-                d = {mol.bondLengthPm} pm · E<tspan dy="2" fontSize="10.5">b</tspan><tspan dy="-2"> = {mol.bondEnergyKj}</tspan>
+              <text x="142" y={boxY + 48} fontSize="13.5" fontWeight="700" fill="#475569">
+                d = {mol.bondLengthPm} pm
+              </text>
+              <text x="142" y={boxY + 72} fontSize="13.5" fontWeight="700" fill="#475569">
+                E<tspan dy="2" fontSize="10.5">b</tspan><tspan dy="-2"> = {mol.bondEnergyKj} kJ/mol</tspan>
               </text>
               <text
                 x="142"
-                y={boxY + 76}
+                y={boxY + 98}
                 fontSize="13.5"
                 fontWeight="800"
-                fill={inWater ? (mol.isWeakAcid ? '#92400E' : '#1D4ED8') : '#C93C1B'}
+                fill={
+                  inWater
+                    ? mol.isWeakAcid
+                      ? '#92400E'
+                      : '#1D4ED8'
+                    : mol.isWeakAcid
+                    ? '#92400E'
+                    : '#C93C1B'
+                }
               >
                 {inWater
                   ? mol.isWeakAcid
                     ? 'Giữ chặt (LK Hydrogen)'
                     : `Phân li 100%: H⁺ + ${mol.xSymbol}⁻`
-                  : `${mol.bondEnergyKj} kJ/mol`}
+                  : `Acid: ${mol.acidStrength}`}
               </text>
             </g>
           );

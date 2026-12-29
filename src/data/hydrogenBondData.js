@@ -348,23 +348,45 @@ export function computeCovalentLoneAngles(node, allNodes, edges, slotCount) {
  */
 export function computePolarityBadgeAngle(node, allNodes = [], edges = []) {
   if (!node) return -Math.PI / 4;
-  const covAngles = (edges || [])
-    .filter((e) => isCovalentEdge(e) && (e.from === node.id || e.to === node.id))
-    .map((e) => {
-      const other = (allNodes || []).find((n) => n.id === (e.from === node.id ? e.to : e.from));
-      if (!other) return null;
-      return Math.atan2(other.y - node.y, other.x - node.x);
-    })
-    .filter((a) => a !== null);
+  const nodeById = new Map((allNodes || []).map((n) => [n.id, n]));
+  const incidentEdges = (edges || []).filter((e) => e.from === node.id || e.to === node.id);
 
-  if (covAngles.length === 0) return -Math.PI / 4;
+  const covAngles = [];
+  const hbondAngles = [];
+  for (const e of incidentEdges) {
+    const other = nodeById.get(e.from === node.id ? e.to : e.from);
+    if (!other) continue;
+    const ang = Math.atan2(other.y - node.y, other.x - node.x);
+    if (e.type === 'hbond') hbondAngles.push(ang);
+    else if (isCovalentEdge(e)) covAngles.push(ang);
+  }
+
+  const allEdgeAngles = [...covAngles, ...hbondAngles];
+  if (allEdgeAngles.length === 0) return -Math.PI / 4;
 
   const pairCount = Math.floor((node.loneE || 0) / 2);
   const loneSlots = pairCount > 0 ? computeLonePairWorldSlots(node, allNodes, edges, 29.5) : [];
-  const covNeighbors = (edges || [])
-    .filter((e) => isCovalentEdge(e) && (e.from === node.id || e.to === node.id))
-    .map((e) => (allNodes || []).find((n) => n.id === (e.from === node.id ? e.to : e.from)))
-    .filter(Boolean);
+  const otherNodes = (allNodes || []).filter((n) => n.id !== node.id);
+
+  // Tập đoạn thẳng tất cả liên kết (đặc biệt là nét đứt đỏ LK hydrogen) để nhãn δ⁺/δ⁻ tuyệt đối không đè lên nét vẽ
+  const hbondSegs = [];
+  const covSegs = [];
+  for (const e of edges || []) {
+    const a = nodeById.get(e.from);
+    const b = nodeById.get(e.to);
+    if (!a || !b) continue;
+    if (e.type === 'hbond') hbondSegs.push([a, b]);
+    else if (isCovalentEdge(e)) covSegs.push([a, b]);
+  }
+
+  const pointSegDist = (px, py, a, b) => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-6) return Math.hypot(px - a.x, py - a.y);
+    const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / lenSq));
+    return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
+  };
 
   const angleDiff = (a, b) => {
     let d = Math.abs(a - b) % (Math.PI * 2);
@@ -374,31 +396,50 @@ export function computePolarityBadgeAngle(node, allNodes = [], edges = []) {
 
   let bestAngle = -Math.PI / 2;
   let bestScore = -Infinity;
-  const testRadius = 37;
-  // Quét 72 hướng xung quanh nguyên tử, đo trực tiếp khoảng cách 2D tới chấm e riêng (••) và các liên kết lân cận
+  const testRadius = (node.el === 'H' ? 21 : 22) + 16;
+  const hasIncidentHBond = hbondAngles.length > 0;
+
+  // Quét 72 hướng xung quanh nguyên tử, ưu tiên vị trí thoáng hẳn khỏi nét đứt đỏ LK hydrogen, cặp e riêng (••) và các liên kết CHT
   for (let k = 0; k < 72; k++) {
     const theta = -Math.PI + (k * Math.PI * 2) / 72;
     const bx = node.x + Math.cos(theta) * testRadius;
     const by = node.y + Math.sin(theta) * testRadius;
 
-    const minBondGap = Math.min(...covAngles.map((a) => angleDiff(theta, a)));
-    const minNbDist = covNeighbors.length > 0
-      ? Math.min(...covNeighbors.map((nb) => Math.hypot(bx - nb.x, by - nb.y)))
+    const minBondGap = Math.min(...allEdgeAngles.map((a) => angleDiff(theta, a)));
+    const minHBondGap = hasIncidentHBond ? Math.min(...hbondAngles.map((a) => angleDiff(theta, a))) : Math.PI;
+    const minOtherDist = otherNodes.length > 0
+      ? Math.min(...otherNodes.map((nb) => Math.hypot(bx - nb.x, by - nb.y)))
       : 99;
     const minLoneDist = loneSlots.length > 0
       ? Math.min(...loneSlots.map((slot) => Math.hypot(bx - slot.x, by - slot.y)))
       : 99;
+    const minHBondSegDist = hbondSegs.length > 0
+      ? Math.min(...hbondSegs.map(([a, b]) => pointSegDist(bx, by, a, b)))
+      : 99;
+    const minCovSegDist = covSegs.length > 0
+      ? Math.min(...covSegs.map(([a, b]) => pointSegDist(bx, by, a, b)))
+      : 99;
 
-    // Đảm bảo nằm hẳn ngoài vùng cặp e riêng (>22px) và xa các nhánh liên kết (>30px từ nguyên tử kề)
-    const lonePenalty = minLoneDist < 22 ? (22 - minLoneDist) * 0.14 : 0;
-    const bondPenalty = minBondGap < 0.72 ? (0.72 - minBondGap) * 2.2 : 0;
-    const nbPenalty = minNbDist < 34 ? (34 - minNbDist) * 0.15 : 0;
+    const lonePenalty = minLoneDist < 23 ? (23 - minLoneDist) * 0.16 : 0;
+    const bondPenalty = minBondGap < 0.78 ? (0.78 - minBondGap) * 2.5 : 0;
+    const hbondAnglePenalty = minHBondGap < 1.05 ? (1.05 - minHBondGap) * 5.0 : 0;
+    const hbondSegPenalty = minHBondSegDist < 28 ? (28 - minHBondSegDist) * 0.45 : 0;
+    const covSegPenalty = minCovSegDist < 22 ? (22 - minCovSegDist) * 0.22 : 0;
+    const nbPenalty = minOtherDist < 36 ? (36 - minOtherDist) * 0.18 : 0;
+    // Khi H đang nối liên kết hydrogen ngang, ưu tiên đặt nhãn thẳng trên (-90°) hoặc dưới (+90°) quả cầu H
+    const verticalBias = hasIncidentHBond && node.el === 'H' ? Math.abs(Math.sin(theta)) * 0.25 + (Math.sin(theta) < 0 ? 0.04 : 0) : 0;
+
     const score =
       Math.min(minBondGap, 1.55) * 1.15 +
+      Math.min(minHBondSegDist, 42) * 0.05 +
       Math.min(minLoneDist, 32) * 0.065 +
-      Math.min(minNbDist, 55) * 0.015 -
+      Math.min(minOtherDist, 55) * 0.018 +
+      verticalBias -
       lonePenalty -
       bondPenalty -
+      hbondAnglePenalty -
+      hbondSegPenalty -
+      covSegPenalty -
       nbPenalty;
 
     if (score > bestScore) {

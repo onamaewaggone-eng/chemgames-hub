@@ -632,9 +632,9 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
 
     const x0 = padL + plotW * 0.02;
     const x1 = padL + plotW * 0.16;
-    const xPeak = padL + plotW * 0.39;
-    const x2 = padL + plotW * 0.61;
-    const x3 = padL + plotW * 0.96;
+    const xPeak = padL + plotW * (isNarrow ? 0.37 : 0.39);
+    const x2 = padL + plotW * (isNarrow ? 0.57 : 0.61);
+    const x3 = padL + plotW * (isNarrow ? 0.97 : 0.96);
 
     // Chú giải 2 đường đặt gọn trên dải trống trên cùng (cách đỉnh đường cong >= 24px, không bao giờ đè đường)
     ctx.save();
@@ -684,8 +684,8 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.restore();
 
     // Đường gióng ngang từ mức chất đầu và từ 2 đỉnh sang phải (giống hinhXucTac)
-    const eaCatX = x2 + (x3 - x2) * 0.14;
-    const eaNoCatX = x2 + (x3 - x2) * (isNarrow ? 0.44 : 0.42);
+    const eaCatX = x2 + (x3 - x2) * (isNarrow ? 0.12 : 0.14);
+    const eaNoCatX = x2 + (x3 - x2) * (isNarrow ? 0.34 : 0.42);
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = '#94A3B8';
     ctx.lineWidth = 1.4;
@@ -756,7 +756,7 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
       align: 'left',
     });
 
-    // Nhãn ΔrH đặt ở khoảng trống BÊN PHẢI mũi tên xanh (nằm sau x2, lót nền sáng, không đè đường cong ở cả 1366 và 390)
+    // Nhãn ΔrH đặt ở khoảng trống BÊN PHẢI mũi tên xanh (lót nền sáng); ở thu nhiệt đặt thấp hơn dòng "Sản phẩm" để không bao giờ chạm nhau
     const dhText = isNarrow
       ? isExo
         ? 'Δ_rH < 0'
@@ -765,7 +765,13 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
         ? 'Δ_rH < 0 (Tỏa)'
         : 'Δ_rH > 0 (Thu)';
     const dhMidY = (prof.reactY + prof.prodY) / 2;
-    drawPilledLabel(dhText, eaNoCatX + 8, dhMidY, {
+    const dhY = isExo
+      ? dhMidY
+      : Math.min(
+          prof.reactY - (isNarrow ? 14 : 16),
+          Math.max(dhMidY + 10, prof.prodY + (isNarrow ? 38 : 40)),
+        );
+    drawPilledLabel(dhText, eaNoCatX + 8, dhY, {
       fontSize: isNarrow ? 12 : 13,
       fill: CHEM_INK.xanh,
       align: 'left',
@@ -776,7 +782,7 @@ function renderSimulation2D(ctx, w, h, model, { sliderVal = 50, secondSliderVal 
     ctx.textAlign = 'left';
     ctx.fillText('Chất đầu', x0, prof.reactY + 18);
     ctx.textAlign = 'right';
-    ctx.fillText('Sản phẩm', x3 - 4, isExo ? prof.prodY + 18 : prof.prodY - 12);
+    ctx.fillText('Sản phẩm', x3 - 2, isExo ? prof.prodY + 18 : prof.prodY + (isNarrow ? 15 : 17));
     ctx.restore();
     return;
   }
