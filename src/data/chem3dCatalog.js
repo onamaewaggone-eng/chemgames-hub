@@ -220,11 +220,96 @@ function attachWaterReceivers(g, oIdx, u) {
   [60.75, -60.75].forEach((q) => g.them('H', oIdx, rotateAroundAxis3D(u, 115, q), 1));
 }
 
+// Helper dựng ô cơ sở lập phương tâm khối (BCC: 8 đỉnh + 1 tâm khối = 9 nguyên tử; 12 cạnh nét đứt tím 'khung')
+function buildBccUnitCell(el, half = 1.25) {
+  const atoms = [];
+  const corners = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const idx = atoms.length;
+        corners.push({ idx, sx, sy, sz });
+        atoms.push({
+          el,
+          pos: [sx * half, sy * half, sz * half],
+          note: `Nguyên tử ${el} tại đỉnh ô cơ sở lập phương tâm khối (BCC)`,
+        });
+      }
+    }
+  }
+  // 1 nguyên tử ở tâm khối (0, 0, 0)
+  atoms.push({
+    el,
+    pos: [0, 0, 0],
+    note: `Nguyên tử ${el} tại tâm khối ô cơ sở lập phương tâm khối (BCC)`,
+  });
+
+  // 12 cạnh ô cơ sở nét đứt tím (đường dựng hình, không phải liên kết)
+  const bonds = [];
+  for (let i = 0; i < corners.length; i += 1) {
+    for (let j = i + 1; j < corners.length; j += 1) {
+      const a = corners[i];
+      const b = corners[j];
+      const diff = (a.sx !== b.sx ? 1 : 0) + (a.sy !== b.sy ? 1 : 0) + (a.sz !== b.sz ? 1 : 0);
+      if (diff === 1) {
+        bonds.push({ a: a.idx, b: b.idx, order: 'khung' });
+      }
+    }
+  }
+  return { atoms, bonds };
+}
+
+// Helper dựng ô cơ sở lập phương tâm mặt (FCC: 8 đỉnh + 6 tâm mặt = 14 nguyên tử; 12 cạnh nét đứt tím 'khung')
+function buildFccUnitCell(el, half = 1.35) {
+  const atoms = [];
+  const corners = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const idx = atoms.length;
+        corners.push({ idx, sx, sy, sz });
+        atoms.push({
+          el,
+          pos: [sx * half, sy * half, sz * half],
+          note: `Nguyên tử ${el} tại đỉnh ô cơ sở lập phương tâm mặt (FCC)`,
+        });
+      }
+    }
+  }
+  // 6 nguyên tử ở tâm 6 mặt
+  const faces = [
+    [half, 0, 0], [-half, 0, 0],
+    [0, half, 0], [0, -half, 0],
+    [0, 0, half], [0, 0, -half],
+  ];
+  for (const pos of faces) {
+    atoms.push({
+      el,
+      pos,
+      note: `Nguyên tử ${el} tại tâm mặt ô cơ sở lập phương tâm mặt (FCC)`,
+    });
+  }
+
+  // 12 cạnh ô cơ sở nét đứt tím (đường dựng hình, không phải liên kết)
+  const bonds = [];
+  for (let i = 0; i < corners.length; i += 1) {
+    for (let j = i + 1; j < corners.length; j += 1) {
+      const a = corners[i];
+      const b = corners[j];
+      const diff = (a.sx !== b.sx ? 1 : 0) + (a.sy !== b.sy ? 1 : 0) + (a.sz !== b.sz ? 1 : 0);
+      if (diff === 1) {
+        bonds.push({ a: a.idx, b: b.idx, order: 'khung' });
+      }
+    }
+  }
+  return { atoms, bonds };
+}
+
 // Các hình học 3D chuẩn lớp 10 từ NHOM3D trong hinh-mau.html
 const NACL_LATTICE = buildNaClLattice3x3();
-const FE_LATTICE = buildCubicLatticeAtoms('Fe', null, 1.15);
-const CU_LATTICE = buildCubicLatticeAtoms('Cu', null, 1.15);
-const AL_LATTICE = buildCubicLatticeAtoms('Al', null, 1.15);
+const FE_LATTICE = buildBccUnitCell('Fe', 1.25);
+const CU_LATTICE = buildFccUnitCell('Cu', 1.35);
+const AL_LATTICE = buildFccUnitCell('Al', 1.35);
 
 const H2SO4_SCENE = sceneToAtomsBonds(
   buildScene3D((g) => {
@@ -926,43 +1011,43 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'lattice_fe',
-    title: 'Mạng tinh thể Kim loại Sắt (Fe) & Biển Electron',
-    formula: 'Fe (mạng tinh thể kim loại)',
-    iupac: 'Iron metallic crystal',
+    title: 'Mạng tinh thể Kim loại Sắt (Fe) — Lập phương tâm khối',
+    formula: 'Fe (Lập phương tâm khối)',
+    iupac: 'Iron metallic crystal (BCC)',
     grades: [8, 9, 12],
     category: 'molecule',
     renderKind: 'metallic_lattice',
     metalSymbol: 'Fe',
-    bondAngle: 'Nút mạng ion dương + e tự do',
-    desc: 'Các cation kim loại Fe nằm ở nút mạng tinh thể, liên kết với các electron hóa trị tự do chuyển động hỗn loạn quyết định tính dẻo, dẫn điện, dẫn nhiệt và ánh kim.',
+    bondAngle: 'Lập phương tâm khối',
+    desc: 'Ô cơ sở lập phương tâm khối (8 nguyên tử Fe ở 8 đỉnh và 1 nguyên tử ở tâm khối) trong biển electron tự do. Đường nét đứt mảnh màu tím là cạnh ô cơ sở (đường dựng hình, không phải liên kết).',
     atoms: FE_LATTICE.atoms,
     bonds: FE_LATTICE.bonds,
   },
   {
     id: 'lattice_cu',
-    title: 'Mạng tinh thể Kim loại Đồng (Cu) & Dẫn điện',
-    formula: 'Cu (mạng lập phương tâm mặt)',
-    iupac: 'Copper metallic crystal',
+    title: 'Mạng tinh thể Kim loại Đồng (Cu) — Lập phương tâm mặt',
+    formula: 'Cu (Lập phương tâm mặt)',
+    iupac: 'Copper metallic crystal (FCC)',
     grades: [8, 9, 12],
     category: 'molecule',
     renderKind: 'metallic_lattice',
     metalSymbol: 'Cu',
-    bondAngle: 'Mật độ khít 74% (FCC)',
-    desc: 'Tinh thể kim loại Copper (Cu · Z = 29, [Ar] 3d¹⁰4s¹) có mật độ electron tự do cao, dẫn điện tốt thứ hai chỉ sau bạc (Ag).',
+    bondAngle: 'Lập phương tâm mặt',
+    desc: 'Ô cơ sở lập phương tâm mặt (8 nguyên tử Cu ở 8 đỉnh và 6 nguyên tử ở tâm 6 mặt, mật độ khít 74%) trong biển electron tự do. Đường nét đứt mảnh màu tím là cạnh ô cơ sở (đường dựng hình, không phải liên kết).',
     atoms: CU_LATTICE.atoms,
     bonds: CU_LATTICE.bonds,
   },
   {
     id: 'lattice_al',
-    title: 'Mạng tinh thể Kim loại Nhôm (Al)',
-    formula: 'Al (kim loại nhẹ · dẫn điện, nhiệt)',
-    iupac: 'Aluminium metallic crystal',
+    title: 'Mạng tinh thể Kim loại Nhôm (Al) — Lập phương tâm mặt',
+    formula: 'Al (Lập phương tâm mặt)',
+    iupac: 'Aluminium metallic crystal (FCC)',
     grades: [8, 9, 12],
     category: 'molecule',
     renderKind: 'metallic_lattice',
     metalSymbol: 'Al',
-    bondAngle: 'Mạng lập phương tâm mặt',
-    desc: 'Nhôm (Al · Z = 13) nhẹ (D = 2,70 g/cm³), bền trong không khí nhờ lớp màng oxide Al₂O₃ mỏng, đặc khít bảo vệ bề mặt.',
+    bondAngle: 'Lập phương tâm mặt',
+    desc: 'Ô cơ sở lập phương tâm mặt (8 nguyên tử Al ở 8 đỉnh và 6 nguyên tử ở tâm 6 mặt) trong biển electron tự do. Đường nét đứt mảnh màu tím là cạnh ô cơ sở (đường dựng hình, không phải liên kết).',
     atoms: AL_LATTICE.atoms,
     bonds: AL_LATTICE.bonds,
   },
