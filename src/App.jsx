@@ -897,8 +897,7 @@ function AppShell({
   };
 
   const getGradeLabel = (g) => {
-    if (g === '8') return 'THCS 8';
-    if (g === '9') return 'THCS 9';
+    if (g === 'all') return 'Tất cả lớp 7–12';
     return `Lớp ${g}`;
   };
 
@@ -3892,7 +3891,7 @@ function AppShell({
           onClose={() => setKhoOpen(false)}
           initialGrade={gradeFilter && gradeFilter !== 'all' ? Number(gradeFilter) : 0}
           onPractice={handlePracticeFromKho}
-          presentationMode={presentationMode}
+          presentationMode={Boolean(syncedStepReveal?.open)}
         />
       </Suspense>
     )}

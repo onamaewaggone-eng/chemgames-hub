@@ -7,6 +7,7 @@ import {
   computeBentCoords2D,
 } from '../../config/chemVisualPalette';
 import { AtomBall, useSvgUid } from '../shared/ChemSvgPrimitives';
+import { MAU_E } from '../../data/kho/hoatHoaLienKet';
 
 /**
  * Định nghĩa bộ gradient 3D Studio Khoa Học Tương Phản Cao dùng chung cho các sơ đồ SVG 2D:
@@ -147,7 +148,7 @@ function PurePOrbital({
 /**
  * Thùy Cặp electron tự do (Lone pair) Vàng Chanh phát sáng (#FACC15) kèm 2 chấm electron sáng rõ bên trong.
  */
-function LonePairLobe2D({ deg = -90, scale = 1, prefix = 'hyb' }) {
+function LonePairLobe2D({ deg = -90, scale = 1, prefix = 'hyb', dotColor = MAU_E.N }) {
   return (
     <g transform={`rotate(${deg}) scale(${scale})`}>
       <path
@@ -157,8 +158,8 @@ function LonePairLobe2D({ deg = -90, scale = 1, prefix = 'hyb' }) {
         stroke="#CA8A04"
         strokeWidth="1.9"
       />
-      <circle cx="44" cy="-5.2" r="3.6" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.4" />
-      <circle cx="44" cy="5.2" r="3.6" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.4" />
+      <circle cx="44" cy="-5.2" r="3.6" fill={dotColor} stroke="#FFFFFF" strokeWidth="1.2" />
+      <circle cx="44" cy="5.2" r="3.6" fill={dotColor} stroke="#FFFFFF" strokeWidth="1.2" />
     </g>
   );
 }
@@ -327,7 +328,7 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
           {key === 'C2H2' ? (
             <TeardropHybridLobe deg={0} scale={0.62} opacity={0.66} prefix={prefix} />
           ) : (
-            <LonePairLobe2D deg={0} scale={0.62} prefix={prefix} />
+            <LonePairLobe2D deg={0} scale={0.62} prefix={prefix} dotColor={MAU_E[rightAtom] || MAU_E.N} />
           )}
         </g>
 
@@ -504,7 +505,13 @@ export function MoleculeHybridOverlapSvgContent({ molKey = 'CH4', formula = 'CH�
       <g transform="translate(140, 108)">
         {/* Các AO sp³ chứa cặp electron tự do (#FACC15 với 2 chấm sáng) */}
         {lpDirs.map((deg) => (
-          <LonePairLobe2D key={`lp_${deg}`} deg={deg} scale={1} prefix={prefix} />
+          <LonePairLobe2D
+            key={`lp_${deg}`}
+            deg={deg}
+            scale={1}
+            prefix={prefix}
+            dotColor={key === 'H2O' ? MAU_E.O : MAU_E.N}
+          />
         ))}
 
         {/* Các AO sp³ xen phủ với AO 1s của H tạo khung liên kết σ */}
@@ -1162,8 +1169,8 @@ export function VseprMoleculeSvgContent({
         {revealed && (
           <g data-testid="lone-pair-repulsion">
             <ellipse cx="170" cy="48" rx="26" ry="34" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#CA8A04" strokeWidth="2" />
-            <circle cx="162" cy="40" r="4.2" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.5" />
-            <circle cx="178" cy="40" r="4.2" fill="#FFFFFF" stroke="#854D0E" strokeWidth="1.5" />
+            <circle cx="162" cy="40" r="4.2" fill={MAU_E.S} stroke="#FFFFFF" strokeWidth="1.3" />
+            <circle cx="178" cy="40" r="4.2" fill={MAU_E.S} stroke="#FFFFFF" strokeWidth="1.3" />
             <path d="M 140 58 Q 112 78 106 108" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
             <polygon points="106,108 101,99 111,100" fill="#CA8A04" />
             <path d="M 200 58 Q 228 78 234 108" fill="none" stroke="#CA8A04" strokeWidth="2.2" />
@@ -1214,8 +1221,8 @@ export function VseprMoleculeSvgContent({
       {revealed && isAmmonia && (
         <g data-testid="lone-pair-repulsion">
           <ellipse cx={cx} cy="46" rx="28" ry="35" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#B98A0C" strokeWidth="2.1" />
-          <circle cx={cx - 8} cy="38" r="4.2" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.5" />
-          <circle cx={cx + 8} cy="38" r="4.2" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.5" />
+          <circle cx={cx - 8} cy="38" r="4.2" fill={MAU_E.N} stroke="#FFFFFF" strokeWidth="1.3" />
+          <circle cx={cx + 8} cy="38" r="4.2" fill={MAU_E.N} stroke="#FFFFFF" strokeWidth="1.3" />
           <path d="M 138 54 Q 108 76 102 112" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
           <polygon points="102,112 97,103 107,104" fill="#B98A0C" />
           <path d="M 202 54 Q 232 76 238 112" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
@@ -1230,13 +1237,13 @@ export function VseprMoleculeSvgContent({
         <g data-testid="lone-pair-repulsion">
           <g transform="translate(170, 108) rotate(-36)">
             <ellipse cx="0" cy="-54" rx="23" ry="33" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#B98A0C" strokeWidth="2" />
-            <circle cx="-6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
-            <circle cx="6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
+            <circle cx="-6" cy="-60" r="4" fill={MAU_E.O} stroke="#FFFFFF" strokeWidth="1.2" />
+            <circle cx="6" cy="-60" r="4" fill={MAU_E.O} stroke="#FFFFFF" strokeWidth="1.2" />
           </g>
           <g transform="translate(170, 108) rotate(36)">
             <ellipse cx="0" cy="-54" rx="23" ry="33" fill={`url(#${prefix}-lp-lobe)`} fillOpacity="0.82" stroke="#B98A0C" strokeWidth="2" />
-            <circle cx="-6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
-            <circle cx="6" cy="-60" r="4" fill="#FFFFFF" stroke="#6B4E05" strokeWidth="1.4" />
+            <circle cx="-6" cy="-60" r="4" fill={MAU_E.O} stroke="#FFFFFF" strokeWidth="1.2" />
+            <circle cx="6" cy="-60" r="4" fill={MAU_E.O} stroke="#FFFFFF" strokeWidth="1.2" />
           </g>
           <path d="M 118 68 Q 96 96 104 134" fill="none" stroke="#B98A0C" strokeWidth="2.2" />
           <polygon points="104,134 98,126 108,125" fill="#B98A0C" />

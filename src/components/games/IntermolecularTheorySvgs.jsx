@@ -12,6 +12,7 @@ import {
 } from '../shared/ChemSvgPrimitives';
 import { HinhNvaClSvg, HinhPentaneSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, LUC, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
+import { MAU_E } from '../../data/kho/hoatHoaLienKet';
 
 /**
  * Sơ đồ tương tác 3 bước cho Mục 2 — Tương tác van der Waals (chuẩn Phần 2.1):
@@ -363,8 +364,8 @@ export function EthanolWaterPairSvg({ pairId }) {
         )}
 
         <AtomBall x={140} y={62} r={17} element="O" label="O" fontSize={14} />
-        <ElectronDot x={163} y={56} r={3} fill={CHEM_INK.e} />
-        <ElectronDot x={163} y={68} r={3} fill={CHEM_INK.e} />
+        <ElectronDot x={163} y={56} r={3.4} fill={MAU_E.O} />
+        <ElectronDot x={163} y={68} r={3.4} fill={MAU_E.O} />
         <text x="140" y="28" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#C5281C">
           {spec.accDelta}
         </text>

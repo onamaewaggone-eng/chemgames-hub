@@ -372,7 +372,7 @@ describe('PHẦN 3 & 4: Chương 7 Halogen (Lab, Mole, Drill) & Đồng bộ App
     const guideHtml = renderToStaticMarkup(
       React.createElement(UserGuideModal, { open: true, onClose: () => {}, isTeacher: true }),
     );
-    expect(guideHtml).toContain('16 trò chơi');
+    expect(guideHtml).toContain('21 trò chơi');
     expect(guideHtml).toContain('Năng lượng &amp; Tốc độ PƯ');
     expect(guideHtml).toContain('Ch. 1 → Ch. 7');
 

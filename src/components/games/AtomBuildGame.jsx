@@ -519,15 +519,17 @@ export default function AtomBuildGame({
               Làm lại
             </Button>
             {teacherMode && !isStudentView && (
-              <Button
-                variant="amber"
-                size="md"
-                data-testid="atom-sample-btn"
-                onClick={handleTeacherSample}
-                className="hidden sm:inline-flex whitespace-nowrap"
-              >
-                Đáp án mẫu
-              </Button>
+              <span className="hidden sm:inline-flex shrink-0">
+                <Button
+                  variant="amber"
+                  size="md"
+                  data-testid="atom-sample-btn"
+                  onClick={handleTeacherSample}
+                  className="whitespace-nowrap"
+                >
+                  Đáp án mẫu
+                </Button>
+              </span>
             )}
             {feedback?.ok && model3d && teacherSession?.onOpenChem3D && (
               <Button

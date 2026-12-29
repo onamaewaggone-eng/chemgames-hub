@@ -222,6 +222,13 @@ describe('PROMPT CHEMGAMES-KHO — Kiểm thử tổng hợp (Mục 20)', () => 
     expect(screen.getByTestId('drill-tab-theory').textContent).toContain('Lý thuyết lớp 10 (17 bài)');
   });
 
+  it('Bấm nút Kho kiến thức trên Trang chủ mở hộp thoại Kho kiến thức không lỗi', async () => {
+    window.history.replaceState({}, '', '/?teacher=1');
+    render(<App />);
+    fireEvent.click(screen.getByTestId('home-kho-kien-thuc-btn'));
+    expect(await screen.findByTestId('kho-kien-thuc-modal', {}, { timeout: 5000 })).toBeTruthy();
+  });
+
   it('Học sinh vào bằng mã lớp KHÔNG thấy nút Kho kiến thức và KHÔNG thấy tab Lý thuyết trong Trọng tâm', () => {
     window.history.replaceState({}, '', '/?code=WYN669');
     const appRender = render(<App />);

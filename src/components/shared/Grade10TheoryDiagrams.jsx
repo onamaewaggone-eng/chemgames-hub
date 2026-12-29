@@ -30,6 +30,7 @@ import {
   WaterMolecule2D,
   useSvgUid,
 } from './ChemSvgPrimitives';
+import { MAU_E, MAU_HAT } from '../../data/kho/hoatHoaLienKet';
 
 const SVG_BASE_CLASS = 'w-full max-w-[480px] mx-auto h-auto block select-none';
 
@@ -71,7 +72,7 @@ export function HinhDongViSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dong-
           <circle cx={iso.x} cy={62} r={46} fill="none" stroke="#7C8AA0" strokeWidth="1.6" />
           {iso.nucleons.map(([dx, dy, isP], idx) => (
             <g key={idx}>
-              <circle cx={iso.x + dx} cy={62 + dy} r={11} fill={isP ? '#D93A32' : '#7C8AA0'} />
+              <circle cx={iso.x + dx} cy={62 + dy} r={11} fill={isP ? MAU_HAT.p : MAU_HAT.n} />
               {isP && (
                 <path
                   d={`M${iso.x + dx - 5} ${62 + dy}h10M${iso.x + dx} ${62 + dy - 5}v10`}
@@ -81,7 +82,7 @@ export function HinhDongViSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dong-
               )}
             </g>
           ))}
-          <ElectronDot x={iso.x + 46 * Math.cos(-0.9)} y={62 + 46 * Math.sin(-0.9)} />
+          <ElectronDot x={iso.x + 46 * Math.cos(-0.9)} y={62 + 46 * Math.sin(-0.9)} fill={MAU_HAT.e} stroke="#1B263B" strokeWidth="1.2" />
           <ChemSvgLabel x={iso.x} y={130} size={16} weight={700}>
             {iso.label}
           </ChemSvgLabel>
@@ -405,15 +406,17 @@ export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId
     >
       {isAfter ? (
         <g>
-          <ElectronShells2D x={88} y={96} radii={[22, 37]} counts={[2, 8]} color="#7C5CE0" />
+          <ElectronShells2D x={88} y={96} radii={[22, 37]} counts={[2, 8]} color={MAU_E.Na} />
           <AtomBall x={88} y={96} r={14} element="Na" label="" />
-          <ElectronShells2D x={clAfterCx} y={96} radii={[22, 41, clAfterR]} counts={[2, 8, 0]} color="#2B9348" />
+          <ElectronShells2D x={clAfterCx} y={96} radii={[22, 41, clAfterR]} counts={[2, 8, 0]} color={MAU_E.Cl} />
           {eightAngles.map((ang, k) => (
             <ElectronDot
               key={`cl-after-e-${k}`}
               x={clAfterCx + clAfterR * Math.cos(ang)}
               y={96 + clAfterR * Math.sin(ang)}
-              fill={k === 4 ? CHEM_INK.cam : CHEM_INK.e}
+              fill={k === 4 ? MAU_E.Na : MAU_E.Cl}
+              stroke={k === 4 ? '#1B263B' : '#FFFFFF'}
+              strokeWidth={k === 4 ? '1.5' : '1.3'}
               data-cl-outer-e={k}
               data-cl-received-e={k === 4 ? 'true' : undefined}
             />
@@ -428,9 +431,9 @@ export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId
         </g>
       ) : (
         <g>
-          <ElectronShells2D x={88} y={96} radii={[22, 41, 72]} counts={[2, 8, 1]} color="#7C5CE0" />
+          <ElectronShells2D x={88} y={96} radii={[22, 41, 72]} counts={[2, 8, 1]} color={MAU_E.Na} />
           <AtomBall x={88} y={96} r={14} element="Na" label="" />
-          <ElectronShells2D x={clBeforeCx} y={96} radii={[19, 35, clBeforeR]} counts={[2, 8, 0]} color="#2B9348" />
+          <ElectronShells2D x={clBeforeCx} y={96} radii={[19, 35, clBeforeR]} counts={[2, 8, 0]} color={MAU_E.Cl} />
           {eightAngles.map((ang, k) => {
             const ex = clBeforeCx + clBeforeR * Math.cos(ang);
             const ey = 96 + clBeforeR * Math.sin(ang);
@@ -441,20 +444,20 @@ export function HinhIonSvg({ isAfter = false, className = SVG_BASE_CLASS, testId
                   cx={ex}
                   cy={ey}
                   r={6.2}
-                  fill="#FFF7ED"
-                  stroke={CHEM_INK.cam}
+                  fill="#F5F3FF"
+                  stroke={MAU_E.Na}
                   strokeWidth="1.8"
                   strokeDasharray="3 2"
                   data-cl-vacancy="true"
                 />
               );
             }
-            return <ElectronDot key={`cl-before-e-${k}`} x={ex} y={ey} fill={CHEM_INK.e} data-cl-outer-e={k} />;
+            return <ElectronDot key={`cl-before-e-${k}`} x={ex} y={ey} fill={MAU_E.Cl} data-cl-outer-e={k} />;
           })}
           <AtomBall x={clBeforeCx} y={96} r={14} element="Cl" label="" />
-          <path d="M166 92Q178 82 190 91" fill="none" stroke={CHEM_INK.cam} strokeWidth="2.6" />
-          <path d="M194 95l-11 0 6-9z" fill={CHEM_INK.cam} />
-          <ChemSvgLabel x={180} y={70} size={15.5} weight={700} fill={CHEM_INK.cam}>
+          <path d="M166 92Q178 82 190 91" fill="none" stroke={MAU_E.Na} strokeWidth="2.6" />
+          <path d="M194 95l-11 0 6-9z" fill={MAU_E.Na} />
+          <ChemSvgLabel x={180} y={70} size={15.5} weight={700} fill={MAU_E.Na}>
             1e
           </ChemSvgLabel>
           <ChemSvgLabel x={88} y={192} size={15.5} weight={700}>
@@ -482,12 +485,12 @@ export function HinhGopChungSvg({ isAfter = true, className = SVG_BASE_CLASS, te
     >
       {isAfter ? (
         <g>
-          <ElectronShells2D x={116} y={78} radii={[46]} counts={[0]} color="#64748B" />
-          <ElectronShells2D x={210} y={78} radii={[28, 44, 64]} counts={[2, 8, 0]} color="#2B9348" />
+          <ElectronShells2D x={116} y={78} radii={[46]} counts={[0]} color={MAU_E.H} />
+          <ElectronShells2D x={210} y={78} radii={[28, 44, 64]} counts={[2, 8, 0]} color={MAU_E.Cl} />
           <AtomBall x={114} y={78} r={15} element="H" />
           <AtomBall x={210} y={78} r={16} element="Cl" />
-          <ElectronDot x={154} y={69} />
-          <ElectronDot x={154} y={87} />
+          <ElectronDot x={154} y={69} fill={MAU_E.H} />
+          <ElectronDot x={154} y={87} fill={MAU_E.Cl} />
           {clOuterAngles.map((deg, idx) => {
             const t = deg * RAD;
             return (
@@ -495,7 +498,7 @@ export function HinhGopChungSvg({ isAfter = true, className = SVG_BASE_CLASS, te
                 key={idx}
                 x={210 + 64 * Math.cos(t)}
                 y={78 + 64 * Math.sin(t)}
-                fill="#7C8AA0"
+                fill={MAU_E.Cl}
               />
             );
           })}
@@ -505,7 +508,7 @@ export function HinhGopChungSvg({ isAfter = true, className = SVG_BASE_CLASS, te
         </g>
       ) : (
         <g>
-          <ElectronShells2D x={82} y={78} radii={[40]} counts={[1]} color="#64748B" />
+          <ElectronShells2D x={82} y={78} radii={[40]} counts={[1]} color={MAU_E.H} />
           <AtomBall x={82} y={78} r={15} element="H" />
           <ChemSvgLabel x={154} y={83} size={18} weight={800} fill={CHEM_INK.phu}>
             +
@@ -515,7 +518,7 @@ export function HinhGopChungSvg({ isAfter = true, className = SVG_BASE_CLASS, te
             y={78}
             radii={[24, 40, 58]}
             counts={[2, 8, 7]}
-            color="#2B9348"
+            color={MAU_E.Cl}
             outerOffsetRad={0.449}
           />
           <AtomBall x={240} y={78} r={16} element="Cl" />
@@ -560,11 +563,11 @@ export function HinhChoNhanSvg({ isAfter = false, className = SVG_BASE_CLASS, te
             strokeWidth="1.3"
           />
           <AtomBall x={90} y={86} r={22} element="N" />
-          <ElectronDot x={140} y={79} />
-          <ElectronDot x={140} y={93} />
-          <ChemArrow x1={162} y1={86} x2={214} y2={86} color={CHEM_INK.cam} />
+          <ElectronDot x={140} y={79} fill={MAU_E.N} />
+          <ElectronDot x={140} y={93} fill={MAU_E.N} />
+          <ChemArrow x1={162} y1={86} x2={214} y2={86} color={MAU_E.N} />
           <AtomBall x={238} y={86} r={16} element="H" label="H⁺" />
-          <ChemSvgLabel x={190} y={72} size={14} weight={600} fill={CHEM_INK.cam}>
+          <ChemSvgLabel x={190} y={72} size={14} weight={600} fill={MAU_E.N}>
             cho
           </ChemSvgLabel>
           <ChemSvgLabel x={96} y={172} size={14} weight={500} fill={CHEM_INK.phu}>
@@ -587,7 +590,7 @@ export function HinhChoNhanSvg({ isAfter = false, className = SVG_BASE_CLASS, te
           {nh4Rays.map((p, i) => (
             <AtomBall key={`h4-${i}`} x={p[0]} y={p[1]} r={14} element="H" />
           ))}
-          <ChemArrow x1={178} y1={86} x2={216} y2={86} color={CHEM_INK.cam} strokeWidth={3} />
+          <ChemArrow x1={178} y1={86} x2={216} y2={86} color={MAU_E.N} strokeWidth={3} />
           <AtomBall x={156} y={86} r={22} element="N" />
           <AtomBall x={234} y={86} r={14} element="H" />
           <ChemSvgLabel x={170} y={174} size={14} weight={600} fill={CHEM_INK.navy}>
@@ -1261,8 +1264,8 @@ export function HinhZnCuSvg({ className = SVG_BASE_CLASS, testId = 'hinh-zn-cu-s
         Kẽm
       </ChemSvgLabel>
       <AtomBall x={101} y={108} r={20} element="Zn" label="Zn" />
-      <ChemArrow x1={136} y1={108} x2={206} y2={108} color={CHEM_INK.cam} />
-      <ChemSvgLabel x={171} y={98} size={16} weight={700} fill={CHEM_INK.cam}>
+      <ChemArrow x1={136} y1={108} x2={206} y2={108} color={MAU_E.Zn} />
+      <ChemSvgLabel x={171} y={98} size={16} weight={700} fill={MAU_E.Zn}>
         2e
       </ChemSvgLabel>
       <AtomBall x={232} y={108} r={23} element="Cu" label="Cu²⁺" />
@@ -1619,16 +1622,16 @@ export function HinhPhanCucSvg({
         <g>
           <AtomBall x={112} y={70} r={34} element="Cl" />
           <AtomBall x={228} y={70} r={34} element="Cl" />
-          <ElectronDot x={170} y={61} />
-          <ElectronDot x={170} y={79} />
+          <ElectronDot x={170} y={61} fill={MAU_E.Cl} data-electron-color={MAU_E.Cl} />
+          <ElectronDot x={170} y={79} fill={MAU_E.Cl} data-electron-color={MAU_E.Cl} />
         </g>
       )}
       {k === 1 && (
         <g>
           <AtomBall x={104} y={70} r={24} element="H" />
           <AtomBall x={228} y={70} r={38} element="Cl" />
-          <ElectronDot x={176} y={61} />
-          <ElectronDot x={176} y={79} />
+          <ElectronDot x={176} y={61} fill={MAU_E.H} data-electron-color={MAU_E.H} />
+          <ElectronDot x={176} y={79} fill={MAU_E.Cl} data-electron-color={MAU_E.Cl} />
           <NhanDau x={104} y={20} sign="+" />
           <NhanDau x={228} y={16} sign="-" />
         </g>
@@ -1640,11 +1643,23 @@ export function HinhPhanCucSvg({
           {[
             [-9, -48], [9, -48], [-9, 48], [9, 48],
             [-48, -9], [-48, 9], [48, -9], [48, 9],
-          ].map(([a, b], idx) => (
-            <g key={idx} data-octet-dot="true">
-              <ElectronDot x={238 + a} y={70 + b} />
-            </g>
-          ))}
+          ].map(([a, b], idx) => {
+            const fromNa = idx === 4;
+            const dotColor = fromNa ? MAU_E.Na : MAU_E.Cl;
+            return (
+              <g key={idx} data-octet-dot="true">
+                <ElectronDot
+                  x={238 + a}
+                  y={70 + b}
+                  r={fromNa ? 5.2 : 4.5}
+                  fill={dotColor}
+                  stroke={fromNa ? '#1B263B' : '#FFFFFF'}
+                  strokeWidth={fromNa ? '1.5' : '1.3'}
+                  data-electron-color={dotColor}
+                />
+              </g>
+            );
+          })}
         </g>
       )}
       <text x={170} y={150} textAnchor="middle" fontSize={14.5} fontWeight={600} fill={CHEM_INK.phu}>
@@ -2630,8 +2645,9 @@ export function HinhChuKi3Svg({
                 cx={(cx + r * Math.cos(g)).toFixed(1)}
                 cy={(cy + r * Math.sin(g)).toFixed(1)}
                 r={4}
-                fill={k === shells.length - 1 ? CHEM_INK.e : '#64748B'}
-                stroke="#FFFFFF"
+                fill={MAU_HAT.e}
+                fillOpacity={k === shells.length - 1 ? 1 : 0.45}
+                stroke="#1B263B"
                 strokeWidth="1"
               />
             );
@@ -2779,20 +2795,20 @@ export function HinhDayNhauF2Svg({ className = SVG_BASE_CLASS, testId = 'ff-lone
       <AtomBall x={228} y={82} r={27} element="F" />
 
       <g data-lone-pairs-atom="F-left">
-        <ElectronDot x={106} y={44} />
-        <ElectronDot x={118} y={44} />
-        <ElectronDot x={106} y={120} />
-        <ElectronDot x={118} y={120} />
-        <ElectronDot x={74} y={76} />
-        <ElectronDot x={74} y={88} />
+        <ElectronDot x={106} y={44} fill={MAU_E.F} />
+        <ElectronDot x={118} y={44} fill={MAU_E.F} />
+        <ElectronDot x={106} y={120} fill={MAU_E.F} />
+        <ElectronDot x={118} y={120} fill={MAU_E.F} />
+        <ElectronDot x={74} y={76} fill={MAU_E.F} />
+        <ElectronDot x={74} y={88} fill={MAU_E.F} />
       </g>
       <g data-lone-pairs-atom="F-right">
-        <ElectronDot x={222} y={44} />
-        <ElectronDot x={234} y={44} />
-        <ElectronDot x={222} y={120} />
-        <ElectronDot x={234} y={120} />
-        <ElectronDot x={266} y={76} />
-        <ElectronDot x={266} y={88} />
+        <ElectronDot x={222} y={44} fill={MAU_E.F} />
+        <ElectronDot x={234} y={44} fill={MAU_E.F} />
+        <ElectronDot x={222} y={120} fill={MAU_E.F} />
+        <ElectronDot x={234} y={120} fill={MAU_E.F} />
+        <ElectronDot x={266} y={76} fill={MAU_E.F} />
+        <ElectronDot x={266} y={88} fill={MAU_E.F} />
       </g>
 
       {[44, 120].map((y) => (

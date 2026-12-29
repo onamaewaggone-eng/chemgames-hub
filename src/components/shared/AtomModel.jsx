@@ -1,5 +1,5 @@
 import React from 'react';
-import { CHEM_INK } from '../../config/chemVisualPalette';
+import { MAU_HAT } from '../../data/kho/hoatHoaLienKet';
 import { useSvgUid } from './ChemSvgPrimitives';
 
 /**
@@ -31,7 +31,7 @@ export default function AtomModel({
   onShellClick = null,
   caption = '',
   chargeBadge = '',
-  accentElectronColor = CHEM_INK.e,
+  accentElectronColor = MAU_HAT.e,
   testId = 'atom-model-svg',
   className = '',
 }) {
@@ -144,8 +144,8 @@ export default function AtomModel({
               cy={ey}
               r={dotR}
               fill={accentElectronColor}
-              stroke="#FFFFFF"
-              strokeWidth={count > 16 ? '1.0' : '1.6'}
+              stroke="#1B263B"
+              strokeWidth={count > 16 ? '0.9' : '1.2'}
               data-testid={`${testId}-electron`}
               data-shell={sIdx}
             />

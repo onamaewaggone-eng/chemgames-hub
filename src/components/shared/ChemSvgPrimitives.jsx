@@ -7,6 +7,7 @@ import {
   computeBentCoords2D,
   getAtomStyle,
 } from '../../config/chemVisualPalette';
+import { MAU_E } from '../../data/kho/hoatHoaLienKet';
 
 /**
  * Chuẩn hóa ID sinh từ React useId() thành định dạng an toàn cho url(#id) trong SVG.
@@ -113,7 +114,7 @@ export function ElectronDot({ x, y, r = 4.5, fill = CHEM_INK.e, ...rest }) {
 /**
  * Thùy cặp electron tự do màu vàng kèm hai chấm electron bên trong.
  */
-export function LonePairLobe({ cx, cy, angleDeg = 0, rx = 15, ry = 11, dotOffset = 6 }) {
+export function LonePairLobe({ cx, cy, angleDeg = 0, rx = 15, ry = 11, dotOffset = 6, dotColor = MAU_E.O }) {
   const t = angleDeg * RAD;
   const nx = -Math.sin(t) * dotOffset;
   const ny = Math.cos(t) * dotOffset;
@@ -130,8 +131,8 @@ export function LonePairLobe({ cx, cy, angleDeg = 0, rx = 15, ry = 11, dotOffset
         stroke="#B98A0C"
         strokeWidth="1.2"
       />
-      <circle cx={cx + nx} cy={cy + ny} r="2.8" fill="#6B4E05" />
-      <circle cx={cx - nx} cy={cy - ny} r="2.8" fill="#6B4E05" />
+      <circle cx={cx + nx} cy={cy + ny} r="3.1" fill={dotColor} stroke="#FFFFFF" strokeWidth="0.9" />
+      <circle cx={cx - nx} cy={cy - ny} r="3.1" fill={dotColor} stroke="#FFFFFF" strokeWidth="0.9" />
     </g>
   );
 }
@@ -396,7 +397,8 @@ export function ChemSvgLabel({
 /**
  * Các lớp vỏ electron và hạt electron (chuyển từ hàm vo trong file mẫu).
  */
-export function ElectronShells2D({ x, y, radii = [], counts = [], color = '#7C5CE0', outerOffsetRad = 0 }) {
+export function ElectronShells2D({ x, y, radii = [], counts = [], color = '#7C5CE0', electronColor = null, outerOffsetRad = 0 }) {
+  const eColor = electronColor || color;
   return (
     <g>
       {radii.map((r, i) => (
@@ -421,7 +423,8 @@ export function ElectronShells2D({ x, y, radii = [], counts = [], color = '#7C5C
               key={`e-${i}-${k}`}
               x={x + r * Math.cos(g)}
               y={y + r * Math.sin(g)}
-              fill={isOuter ? CHEM_INK.e : '#7C8AA0'}
+              fill={eColor}
+              fillOpacity={isOuter ? 1 : 0.45}
             />
           );
         });

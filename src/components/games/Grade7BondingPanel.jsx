@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useContext } from 'react';
 import { ArrowRight, Check, Box, RotateCcw, Lightbulb } from '../Icons';
 import { GameHUD, TeacherPanel } from '../SharedUI';
-import AtomModel from '../shared/AtomModel';
+import BondAnimationPlayer from '../shared/BondAnimationPlayer';
 import ChemText from '../shared/ChemText';
 import { DATA_LEWIS_GRADE_7 } from '../../data/grade7ReusedData';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
@@ -9,6 +9,19 @@ import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import { Button, Card, FeedbackBanner, OptionButton, HintBox } from '../shared/UiKit';
+
+const FORMULA_TO_ANIM_KEY = {
+  NaCl: { kind: 'ion', ma: 'NaCl' },
+  MgO: { kind: 'ion', ma: 'MgO' },
+  'MgCl₂': { kind: 'ion', ma: 'MgCl2' },
+  'H₂': { kind: 'chung', ma: 'H2' },
+  'Cl₂': { kind: 'chung', ma: 'Cl2' },
+  'O₂': { kind: 'chung', ma: 'O2' },
+  'N₂': { kind: 'chung', ma: 'N2' },
+  'H₂O': { kind: 'chung', ma: 'H2O' },
+  'NH₃': { kind: 'chung', ma: 'NH3' },
+  'CO₂': { kind: 'chung', ma: 'CO2' },
+};
 
 export default function Grade7BondingPanel({
   items,
@@ -25,7 +38,7 @@ export default function Grade7BondingPanel({
   );
 
   const [idx, setIdx] = useState(0);
-  const [stepIdx, setStepIdx] = useState(0);
+  const [animT, setAnimT] = useState(0);
   const [pickedKind, setPickedKind] = useState(null); // 'ionic' | 'covalent'
   const [step1Checked, setStep1Checked] = useState(false);
   const [pickedDetail, setPickedDetail] = useState(null);
@@ -35,17 +48,19 @@ export default function Grade7BondingPanel({
 
   const safeIdx = Math.min(idx, Math.max(0, pool.length - 1));
   const current = pool[safeIdx] || DATA_LEWIS_GRADE_7[0];
+  const animSpec = FORMULA_TO_ANIM_KEY[current.formula] || {
+    kind: current.bondKind === 'ionic' ? 'ion' : 'chung',
+    ma: current.bondKind === 'ionic' ? 'NaCl' : 'H2',
+  };
   const hideStepSpoilers = isStudentView && !submitted;
-  const visibleStepIdx = hideStepSpoilers ? 0 : stepIdx;
-  const step = current.steps[visibleStepIdx] || current.steps[0];
-  const isLastStep = !hideStepSpoilers && visibleStepIdx === current.steps.length - 1;
+  const isAtEnd = !hideStepSpoilers && animT >= 0.8;
   const model3d = useMemo(
     () => (current.model3dId ? getChem3DModelById(current.model3dId) : null),
     [current.model3dId],
   );
 
   const resetRound = () => {
-    setStepIdx(0);
+    setAnimT(0);
     setPickedKind(null);
     setStep1Checked(false);
     setPickedDetail(null);
@@ -75,7 +90,6 @@ export default function Grade7BondingPanel({
       return;
     }
     setSubmitted(true);
-    setStepIdx(current.steps.length - 1);
     const ok = pickedKind === current.bondKind && pickedDetail === current.transferAnswerIdx;
     if (ok) {
       playSound('correct', soundEnabled);
@@ -130,7 +144,7 @@ export default function Grade7BondingPanel({
         hideTitleUntilAnswered
       />
 
-      {/* Khung mô phỏng lớp vỏ nguyên tử chạy từng bước Trước / Sau */}
+      {/* Khung hoạt họa electron tạo liên kết (cả 10 chất lớp 7, không hiện 3 dòng pt ion) */}
       <Card padding="md" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -143,80 +157,29 @@ export default function Grade7BondingPanel({
                 }
               />
             </h3>
-            {!hideStepSpoilers && (
-              <p className="text-[14px] font-semibold text-[#1D4ED8]" data-testid="g7-bond-step-title">
-                {step.title} ({visibleStepIdx + 1}/{current.steps.length})
-              </p>
-            )}
           </div>
-          {!hideStepSpoilers && (
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                data-testid="g7-bond-prev-step"
-                disabled={visibleStepIdx <= 0}
-                onClick={() => { setStepIdx((s) => Math.max(0, s - 1)); playSound('click', soundEnabled); }}
-              >
-                Trước
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                data-testid="g7-bond-next-step"
-                disabled={isLastStep}
-                onClick={() => { setStepIdx((s) => Math.min(current.steps.length - 1, s + 1)); playSound('click', soundEnabled); }}
-              >
-                Sau
-              </Button>
-            </div>
-          )}
         </div>
 
-        {/* Hình AtomModel các nguyên tử / ion ở bước hiện tại */}
-        <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 space-y-3">
-          {!hideStepSpoilers && step.transferLabel && (
-            <div className="text-center">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#FFFBEB] border border-amber-300 text-[#92400E] text-[14px] font-extrabold">
-                {step.transferLabel}
-              </span>
-            </div>
+        <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 sm:p-4 space-y-3">
+          <BondAnimationPlayer
+            kind={animSpec.kind}
+            ma={animSpec.ma}
+            showEquations={false}
+            hideControls={hideStepSpoilers}
+            beforeBtnTestId="g7-bond-prev-step"
+            afterBtnTestId="g7-bond-next-step"
+            testId="g7-bond-anim"
+            onProgressChange={(val) => setAnimT(val)}
+            soundEnabled={soundEnabled}
+          />
+
+          {hideStepSpoilers && (
+            <p className="text-[15px] text-[#1B263B] text-center leading-relaxed" data-testid="g7-bond-step-desc">
+              Quan sát số electron lớp ngoài cùng của các nguyên tử trước khi tạo liên kết để trả lời hai câu hỏi bên dưới. Sau khi kiểm tra xong, em có thể bấm xem hoạt họa chuyển / góp chung electron.
+            </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-            {step.atoms.map((a, aIdx) => (
-              <div key={`${a.symbol}_${aIdx}`} className="flex flex-col items-center gap-1.5">
-                <div className="relative">
-                  <AtomModel
-                    p={a.p}
-                    shells={a.shells}
-                    size={step.atoms.length === 3 ? 136 : 164}
-                    testId={`g7-bond-atom-${aIdx}`}
-                  />
-                  {a.charge && (
-                    <span className="absolute top-1 right-1 px-2 py-0.5 rounded-full bg-[#1B263B] text-white text-[13px] font-extrabold">
-                      {a.charge}
-                    </span>
-                  )}
-                </div>
-                <div className="text-[14px] font-bold text-[#1B263B] text-center">
-                  <ChemText text={hideStepSpoilers ? a.symbol : a.label} />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <p className="text-[15px] text-[#1B263B] text-center leading-relaxed" data-testid="g7-bond-step-desc">
-            <ChemText
-              text={
-                hideStepSpoilers
-                  ? 'Quan sát số electron lớp ngoài cùng của các nguyên tử trước khi tạo liên kết để trả lời hai câu hỏi bên dưới.'
-                  : step.desc
-              }
-            />
-          </p>
-
-          {isLastStep && (
+          {isAtEnd && (
             <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="text-[14px] font-bold text-[#1D4ED8]" data-testid="g7-bond-noble-note">
                 <ChemText text={current.nobleGasSummary} />

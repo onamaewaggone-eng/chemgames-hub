@@ -21,6 +21,7 @@ import {
 } from '../shared/ChemSvgPrimitives';
 import { HinhGionSvg, HinhNuocSvg, HinhPhanCucSvg, HinhVdwSvg } from '../shared/Grade10TheoryDiagrams';
 import { CHEM_INK, STANDARD_BOND_ANGLES_DEG, computeBentCoords2D } from '../../config/chemVisualPalette';
+import { MAU_E } from '../../data/kho/hoatHoaLienKet';
 import {
   BOILING_SERIES,
   MELTING_COMPARE,
@@ -644,8 +645,8 @@ export default function BondComparisonPanel({
                     )}
 
                     <AtomBall x={154} y={86} r={17} element="O" label="O" fontSize={14} />
-                    <ElectronDot x={177} y={80} r={3} fill={CHEM_INK.cam} />
-                    <ElectronDot x={177} y={92} r={3} fill={CHEM_INK.cam} />
+                    <ElectronDot x={177} y={80} r={3.4} fill={MAU_E.O} />
+                    <ElectronDot x={177} y={92} r={3.4} fill={MAU_E.O} />
                     <ChemSvgLabel
                       x={accIsEthanol ? 144 : 172}
                       y={accIsEthanol ? 56 : 144}
