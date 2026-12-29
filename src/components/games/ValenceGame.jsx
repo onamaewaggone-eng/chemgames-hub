@@ -219,6 +219,19 @@ function ValenceHookBoard({ item, countA, countB, checkedOk = false }) {
             </text>
           </g>
         ))}
+        {countA === 0 && countB === 0 && (
+          <text
+            x={W / 2}
+            y={H / 2 + 5}
+            textAnchor="middle"
+            fill="#64748B"
+            fontSize="14"
+            fontWeight="600"
+            fontFamily="Inter, sans-serif"
+          >
+            Nhập hoặc bấm dấu + để thêm mảnh ghép
+          </text>
+        )}
       </svg>
 
       <div className="text-[13px] text-[#475569] font-medium text-center">
@@ -246,8 +259,8 @@ export default function ValenceGame({
   const [mode, setMode] = useState('build'); // 'build' | 'find_valence'
   const [levelFilter, setLevelFilter] = useState(isGrade8Default ? 'medium' : 'all');
   const [idx, setIdx] = useState(0);
-  const [countA, setCountA] = useState(1);
-  const [countB, setCountB] = useState(1);
+  const [countA, setCountA] = useState(0);
+  const [countB, setCountB] = useState(0);
   const [feedback, setFeedback] = useState(null);
 
   // Chế độ Tìm hóa trị
@@ -274,8 +287,8 @@ export default function ValenceGame({
   const currentItem = pool[safeIdx] || VALENCE_COMPOUNDS[0];
 
   const resetInputs = () => {
-    setCountA(1);
-    setCountB(1);
+    setCountA(0);
+    setCountB(0);
     setFeedback(null);
     setPickedVal(null);
     setFindSubmitted(false);
@@ -293,6 +306,11 @@ export default function ValenceGame({
   const hooksB = countB * currentItem.valB;
 
   const handleCheckBuild = () => {
+    if (countA <= 0 || countB <= 0) {
+      playSound('click', soundEnabled);
+      setFeedback({ ok: false, incomplete: true, msg: 'Hãy thêm mảnh ghép' });
+      return;
+    }
     const res = validateValenceBuild({ item: currentItem, countA, countB });
     setFeedback(res);
     if (res.ok) {
@@ -601,26 +619,28 @@ export default function ValenceGame({
 
           {feedback && (
             <FeedbackBanner
-              type={feedback.ok ? 'correct' : 'wrong'}
-              title={feedback.ok ? 'Đúng!' : 'Chưa đúng'}
+              tone={feedback.incomplete ? 'hint' : feedback.ok ? 'ok' : 'bad'}
+              title={feedback.incomplete ? feedback.msg : feedback.ok ? 'Đúng!' : 'Chưa đúng'}
               data-testid="valence-feedback"
             >
-              <div className="space-y-1">
-                <p>
-                  <ChemText text={feedback.msg} />
-                </p>
-                {feedback.ok && (
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 font-extrabold text-[#1B263B]">
-                      {feedback.eqText}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 font-extrabold text-[#047857]">
-                      <ChemText text={currentItem.formula} />
-                    </span>
-                    <span className="text-[14px] font-semibold text-[#1B263B]">{currentItem.name}</span>
-                  </div>
-                )}
-              </div>
+              {!feedback.incomplete && (
+                <div className="space-y-1">
+                  <p>
+                    <ChemText text={feedback.msg} />
+                  </p>
+                  {feedback.ok && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 font-extrabold text-[#1B263B]">
+                        {feedback.eqText}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 font-extrabold text-[#047857]">
+                        <ChemText text={currentItem.formula} />
+                      </span>
+                      <span className="text-[14px] font-semibold text-[#1B263B]">{currentItem.name}</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </FeedbackBanner>
           )}
         </Card>

@@ -117,25 +117,22 @@ function MiniTestTubeSvg({ label, visual, isResult = false }) {
 
 /**
  * Xây danh sách 4 lựa chọn dấu hiệu cho Bước 2 theo đúng quy tắc Lớp 8 và Lớp 9.
+ * TUYỆT ĐỐI không bao giờ đưa 'khong' ("Không phản ứng") vào Bước 2.
  */
 export function buildSignOptionsForItem(item) {
-  if (item.grade !== 9) {
+  if (!item || item.grade !== 9) {
     return GRADE8_SIGN_IDS.map((id) => REACT_TYPE_META[id]);
   }
   const all9 = ['ket_tua', 'khi', 'muoi_nuoc', 'kim_loai', 'doi_mau', 'mui_thom'];
-  const correct = item.kind;
+  const correct = all9.includes(item.kind) ? item.kind : 'ket_tua';
 
   const distractors = all9.filter((k) => {
     if (k === correct) return false;
-    // Quy tắc mục 5.2 Lớp 9:
-    // - Cặp loại kim_loai hoặc muoi_nuoc KHÔNG đưa "Đổi màu" (doi_mau) vào lựa chọn
     if ((correct === 'kim_loai' || correct === 'muoi_nuoc') && k === 'doi_mau') return false;
-    // - Cặp loại mui_thom KHÔNG đưa "Tạo muối và nước" (muoi_nuoc) vào lựa chọn
     if (correct === 'mui_thom' && k === 'muoi_nuoc') return false;
     return true;
   });
 
-  // Chọn 3 phương án nhiễu ổn định theo id
   let hash = 0;
   for (let i = 0; i < (item.id || '').length; i += 1) hash = (hash * 31 + item.id.charCodeAt(i)) % 997;
   const picked = [];
@@ -168,6 +165,7 @@ export default function ReactCheckGame({
 
   const [idx, setIdx] = useState(0);
   const [step1Pick, setStep1Pick] = useState(null); // 'yes' | 'no'
+  const [step1Checked, setStep1Checked] = useState(false);
   const [step2Pick, setStep2Pick] = useState(null); // kind id
   const [submitted, setSubmitted] = useState(false);
   const [openRef, setOpenRef] = useState(null); // 'activity' | 'solubility' | null
@@ -184,6 +182,7 @@ export default function ReactCheckGame({
 
   const resetRound = () => {
     setStep1Pick(null);
+    setStep1Checked(false);
     setStep2Pick(null);
     setSubmitted(false);
   };
@@ -202,16 +201,41 @@ export default function ReactCheckGame({
   })();
 
   const handleCheck = () => {
-    if (!step1Pick) {
-      playSound('wrong', soundEnabled);
+    if (!step1Checked) {
+      if (!step1Pick) {
+        playSound('wrong', soundEnabled);
+        return;
+      }
+      // Cặp không phản ứng: kết thúc ngay sau bước 1 (không bao giờ mở bước 2)
+      if (!current.reacts) {
+        setStep1Checked(true);
+        setSubmitted(true);
+        const ok = step1Pick === 'no';
+        playSound(ok ? 'correct' : 'wrong', soundEnabled);
+        onScore?.(ok ? 15 : 0, ok, { id: current.id, topic: 'Có phản ứng không?', title: current.title });
+        return;
+      }
+      // Cặp có phản ứng nhưng chọn "Không phản ứng" -> báo sai ngay, không mở bước 2
+      if (step1Pick === 'no') {
+        setStep1Checked(true);
+        setSubmitted(true);
+        playSound('wrong', soundEnabled);
+        onScore?.(0, false, { id: current.id, topic: 'Có phản ứng không?', title: current.title });
+        return;
+      }
+      // Cặp có phản ứng và chọn đúng "Có phản ứng" -> mở bước 2
+      setStep1Checked(true);
+      playSound('correct', soundEnabled);
       return;
     }
-    if (step1Pick === 'yes' && !step2Pick) {
+
+    // Giai đoạn 2: kiểm tra dấu hiệu
+    if (!step2Pick) {
       playSound('wrong', soundEnabled);
       return;
     }
     setSubmitted(true);
-    const ok = !current.reacts ? step1Pick === 'no' : step1Pick === 'yes' && step2Pick === current.kind;
+    const ok = step2Pick === current.kind;
     if (ok) {
       playSound('correct', soundEnabled);
       onScore?.(15, true, { id: current.id, topic: 'Có phản ứng không?', title: current.title });
@@ -362,10 +386,10 @@ export default function ReactCheckGame({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <OptionButton
               letter="A"
-              disabled={submitted}
-              selected={step1Pick === 'yes' && !submitted}
+              disabled={step1Checked || submitted}
+              selected={step1Pick === 'yes' && !step1Checked && !submitted}
               state={
-                submitted
+                step1Checked || submitted
                   ? current.reacts
                     ? 'correct'
                     : step1Pick === 'yes'
@@ -383,10 +407,10 @@ export default function ReactCheckGame({
             </OptionButton>
             <OptionButton
               letter="B"
-              disabled={submitted}
-              selected={step1Pick === 'no' && !submitted}
+              disabled={step1Checked || submitted}
+              selected={step1Pick === 'no' && !step1Checked && !submitted}
               state={
-                submitted
+                step1Checked || submitted
                   ? !current.reacts
                     ? 'correct'
                     : step1Pick === 'no'
@@ -406,10 +430,12 @@ export default function ReactCheckGame({
           </div>
         </div>
 
-        {/* Bước 2: Chỉ hiện khi chọn Có phản ứng */}
-        {(step1Pick === 'yes' || (submitted && current.reacts)) && (
+        {/* Bước 2: CHỈ mở sau khi đã kiểm tra đúng Bước 1 ở cặp có phản ứng */}
+        {step1Checked && current.reacts && step1Pick === 'yes' && (
           <div className="space-y-2 pt-1 border-t border-slate-200" data-testid="rc-step2-box">
-            <div className="text-[14px] font-bold text-[#475569]">Bước 2: Chọn dấu hiệu chính của phản ứng:</div>
+            <div className="text-[14px] font-bold text-[#047857]">
+              ✓ Đúng! Có phản ứng xảy ra. Bước 2: Chọn dấu hiệu chính của phản ứng:
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {signOptions.map((opt, i) => {
                 const isSelected = step2Pick === opt.id;

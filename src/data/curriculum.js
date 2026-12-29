@@ -230,6 +230,9 @@ export function getLessonLabel(itemOrKey) {
 export function sortItemsByCurriculum(items) {
   if (!Array.isArray(items)) return [];
   return [...items].sort((a, b) => {
+    const ea = a?.sortAtEnd ? 1 : 0;
+    const eb = b?.sortAtEnd ? 1 : 0;
+    if (ea !== eb) return ea - eb;
     const oa = getLessonOrder(a);
     const ob = getLessonOrder(b);
     if (oa !== ob) return oa - ob;

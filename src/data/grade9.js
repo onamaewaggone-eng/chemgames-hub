@@ -754,16 +754,16 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Cu đứng sau H trong dãy hoạt động hóa học nên không thể khử ion H⁺ trong dung dịch acid loãng (HCl, H₂SO₄ loãng) thành khí H₂.'
   },
   {
-    id: 'drl_9_3', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Nhận biết gốc SO₄²⁻',
+    id: 'drl_9_3', gameId: 'drill', grade: 9, chapterId: 'k9_c6', sortAtEnd: true, title: 'Nhận biết gốc SO₄²⁻',
     topic: 'Tính tan & Nhận biết',
     q: 'Thuốc thử đặc trưng để nhận biết dung dịch chứa gốc sulfate (SO₄²⁻) là gì?',
-    options: ['Dung dịch BaCl₂ (tạo kết tủa trắng BaSO₄)', 'Dung dịch NaCl', 'Quỳ tím', 'Dung dịch NaOH'],
+    options: ['Dung dịch BaCl₂', 'Dung dịch NaCl', 'Quỳ tím', 'Dung dịch NaOH'],
     ans: 0,
     stepByStepHint: [
       'Tìm cation tạo muối không tan bền với gốc SO₄²⁻.',
       'Ba²⁺ + SO₄²⁻ → BaSO₄↓ trắng không tan trong acid.'
     ],
-    coreExplanation: 'BaSO₄ có năng lượng mạng tinh thể lớn nên hầu như không tan trong nước và các dung dịch acid mạnh, giúp nhận biết chọn lọc ion SO₄²⁻.'
+    coreExplanation: 'Dung dịch BaCl₂ tạo kết tủa trắng BaSO₄ với ion SO₄²⁻. BaSO₄ có năng lượng mạng tinh thể lớn nên hầu như không tan trong nước và các dung dịch acid mạnh, giúp nhận biết chọn lọc ion SO₄²⁻.'
   },
   {
     id: 'drl_9_4', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b30', title: 'Phân biệt tinh bột bằng I₂',

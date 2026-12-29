@@ -323,7 +323,7 @@ export default function MetalGame({
         onSelectIndex={jump}
         currentItem={item}
         studentAnswered={showExplanation}
-        hideTitleUntilAnswered={[7, 8, 9].includes(Number(item?.grade))}
+        hideTitleUntilAnswered={[7, 8, 9, 10].includes(Number(item?.grade))}
       />
 
       <QuickCustomQuestionBar
@@ -481,7 +481,7 @@ export default function MetalGame({
         )}
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          {!isStudentView && (![7, 8, 9].includes(Number(item?.grade)) || showExplanation) && (
+          {([7, 8, 9, 10].includes(Number(item?.grade)) ? showExplanation : !isStudentView) && (
             <div className="text-[13px] font-semibold text-[#475569]"><ChemText text={item.title} /></div>
           )}
           <h3 className="chem-question-text"><ChemText text={item.question} /></h3>

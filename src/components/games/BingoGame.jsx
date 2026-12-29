@@ -29,6 +29,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
   const [clues, setClues] = useState([]);
   const [step, setStep] = useState(0);
   const [marked, setMarked] = useState([]);
+  const [lastMatched, setLastMatched] = useState(null);
   const [wrong, setWrong] = useState(null);
   const [winLine, setWinLine] = useState(null);
   const [localScore, setLocalScore] = useState(0);
@@ -46,7 +47,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
     const arr = [...d.cards].sort(() => Math.random() - 0.5).slice(0, 16);
     setBoard([...arr].sort(() => Math.random() - 0.5));
     setClues([...arr].sort(() => Math.random() - 0.5));
-    setStep(0); setMarked([]); setWinLine(null); setWrong(null);
+    setStep(0); setMarked([]); setLastMatched(null); setWinLine(null); setWrong(null);
   }, []);
 
   useEffect(() => { newGame(deck); }, [deck?.id, newGame]);
@@ -58,6 +59,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
     if (winLine || marked.includes(i) || !cur) return;
     if (item.c === cur.c) {
       const nxt = [...marked, i]; setMarked(nxt);
+      setLastMatched(item);
       const w = checkBingoWin(nxt);
       const cellKey = `${deck.id}::${item.c}`;
       const bingoKey = `${deck.id}::bingo`;
@@ -155,7 +157,9 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
           <div className="bg-[#1B263B] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="text-[13px] uppercase tracking-wider text-amber-300 font-bold">Manh mối hiện tại ({step + 1}/16)</div>
-              <div className="text-[18px] sm:text-[20px] font-semibold leading-[1.5] mt-0.5"><ChemText text={cur.q} /></div>
+              <div data-testid="bingo-clue-text" className="text-[18px] sm:text-[20px] font-semibold leading-[1.5] mt-0.5">
+                <ChemText text={String(cur.q || '').replace(/\s*—\s*[^—]+$/, '.')} />
+              </div>
             </div>
             <button
               type="button"
@@ -179,6 +183,19 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
             </Button>
           </div>
         ) : null}
+
+        {lastMatched && !winLine && (
+          <div
+            data-testid="bingo-last-matched"
+            className="rounded-xl bg-[#ECFDF5] border border-emerald-200 px-3.5 py-2 text-[14px] font-bold text-[#047857] flex items-center gap-2"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>
+              Đúng: <ChemText text={lastMatched.c} />
+              {lastMatched.name ? ` — ${lastMatched.name}` : ''}
+            </span>
+          </div>
+        )}
 
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {board.map((item, i) => {

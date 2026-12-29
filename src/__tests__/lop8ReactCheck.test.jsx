@@ -32,9 +32,11 @@ describe('Lớp 8 — Phần 4: Trò Có phản ứng không? (react_check)', ()
     fireEvent.click(getByTestId('rc-ref-solubility-btn'));
     expect(getByTestId('rc-ref-solubility-panel').textContent).toContain('AgCl');
 
-    // Bước 1 -> hiện Bước 2
+    // Bước 1 -> bấm Kiểm tra mới hiện Bước 2
     expect(queryByTestId('rc-step2-box')).toBeNull();
     fireEvent.click(getByTestId('rc-step1-yes'));
+    expect(queryByTestId('rc-step2-box')).toBeNull();
+    fireEvent.click(getByTestId('rc-check-btn'));
     expect(getByTestId('rc-step2-box')).toBeTruthy();
     fireEvent.click(getByTestId('rc-sign-ket_tua'));
     fireEvent.click(getByTestId('rc-check-btn'));

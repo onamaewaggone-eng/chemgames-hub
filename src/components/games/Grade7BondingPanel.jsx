@@ -27,6 +27,7 @@ export default function Grade7BondingPanel({
   const [idx, setIdx] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
   const [pickedKind, setPickedKind] = useState(null); // 'ionic' | 'covalent'
+  const [step1Checked, setStep1Checked] = useState(false);
   const [pickedDetail, setPickedDetail] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -46,6 +47,7 @@ export default function Grade7BondingPanel({
   const resetRound = () => {
     setStepIdx(0);
     setPickedKind(null);
+    setStep1Checked(false);
     setPickedDetail(null);
     setSubmitted(false);
     setShowHint(false);
@@ -59,7 +61,16 @@ export default function Grade7BondingPanel({
   };
 
   const handleCheck = () => {
-    if (!pickedKind || pickedDetail === null) {
+    if (!step1Checked) {
+      if (!pickedKind) {
+        playSound('wrong', soundEnabled);
+        return;
+      }
+      setStep1Checked(true);
+      playSound(pickedKind === current.bondKind ? 'correct' : 'wrong', soundEnabled);
+      return;
+    }
+    if (pickedDetail === null) {
       playSound('wrong', soundEnabled);
       return;
     }
@@ -225,7 +236,7 @@ export default function Grade7BondingPanel({
           )}
         </div>
 
-        {/* Câu hỏi đi kèm */}
+        {/* Câu hỏi đi kèm: chỉ hiện câu 2 sau khi đã kiểm tra câu 1 */}
         <div className="space-y-3 pt-1 border-t border-slate-200">
           <div>
             <div className="text-[15px] font-bold text-[#1B263B] mb-2">
@@ -237,15 +248,15 @@ export default function Grade7BondingPanel({
                 { id: 'covalent', label: 'Liên kết cộng hóa trị (dùng chung electron)' },
               ].map((opt) => {
                 const active = pickedKind === opt.id;
-                const right = submitted && opt.id === current.bondKind;
-                const wrong = submitted && active && opt.id !== current.bondKind;
+                const right = step1Checked && opt.id === current.bondKind;
+                const wrong = step1Checked && active && opt.id !== current.bondKind;
                 return (
                   <OptionButton
                     key={opt.id}
                     letter={opt.id === 'ionic' ? 'A' : 'B'}
-                    selected={active && !submitted}
+                    selected={active && !step1Checked}
                     state={right ? 'correct' : wrong ? 'wrong' : 'default'}
-                    disabled={submitted}
+                    disabled={step1Checked}
                     data-testid={`g7-bond-kind-${opt.id}`}
                     onClick={() => { setPickedKind(opt.id); playSound('click', soundEnabled); }}
                   >
@@ -254,33 +265,45 @@ export default function Grade7BondingPanel({
                 );
               })}
             </div>
+            {step1Checked && !submitted && (
+              <div
+                data-testid="g7-bond-step1-feedback"
+                className={`mt-2 text-[14px] font-bold ${pickedKind === current.bondKind ? 'text-[#047857]' : 'text-[#B91C1C]'}`}
+              >
+                {pickedKind === current.bondKind
+                  ? '✓ Đúng loại liên kết! Trả lời tiếp câu 2 bên dưới:'
+                  : `✗ Chưa đúng — Đây là ${current.bondKind === 'ionic' ? 'liên kết ion' : 'liên kết cộng hóa trị'}. Trả lời tiếp câu 2 bên dưới:`}
+              </div>
+            )}
           </div>
 
-          <div>
-            <div className="text-[15px] font-bold text-[#1B263B] mb-2">
-              2. <ChemText text={current.transferQuestion} />
+          {step1Checked && (
+            <div data-testid="g7-bond-q2">
+              <div className="text-[15px] font-bold text-[#1B263B] mb-2">
+                2. <ChemText text={current.transferQuestion} />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {current.transferOptions.map((txt, oIdx) => {
+                  const active = pickedDetail === oIdx;
+                  const right = submitted && oIdx === current.transferAnswerIdx;
+                  const wrong = submitted && active && oIdx !== current.transferAnswerIdx;
+                  return (
+                    <OptionButton
+                      key={oIdx}
+                      letter={String.fromCharCode(65 + oIdx)}
+                      selected={active && !submitted}
+                      state={right ? 'correct' : wrong ? 'wrong' : 'default'}
+                      disabled={submitted}
+                      data-testid={`g7-bond-detail-${oIdx}`}
+                      onClick={() => { setPickedDetail(oIdx); playSound('click', soundEnabled); }}
+                    >
+                      <ChemText text={txt} />
+                    </OptionButton>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {current.transferOptions.map((txt, oIdx) => {
-                const active = pickedDetail === oIdx;
-                const right = submitted && oIdx === current.transferAnswerIdx;
-                const wrong = submitted && active && oIdx !== current.transferAnswerIdx;
-                return (
-                  <OptionButton
-                    key={oIdx}
-                    letter={String.fromCharCode(65 + oIdx)}
-                    selected={active && !submitted}
-                    state={right ? 'correct' : wrong ? 'wrong' : 'default'}
-                    disabled={submitted}
-                    data-testid={`g7-bond-detail-${oIdx}`}
-                    onClick={() => { setPickedDetail(oIdx); playSound('click', soundEnabled); }}
-                  >
-                    <ChemText text={txt} />
-                  </OptionButton>
-                );
-              })}
-            </div>
-          </div>
+          )}
         </div>
 
         <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2 pt-1">

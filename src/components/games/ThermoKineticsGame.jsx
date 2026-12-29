@@ -738,6 +738,7 @@ function ThermoKineticsGameInner({
                 currentIndex={safeIdx}
                 onSelectIndex={jumpTo}
                 currentItem={item}
+                studentAnswered={isFinalSubmitted}
               />
 
               <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
@@ -754,7 +755,11 @@ function ThermoKineticsGameInner({
                 </div>
 
                 <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  {!isStudentView && <div className="text-[13px] font-bold text-[#475569]"><ChemText text={item.title} /></div>}
+                  {isFinalSubmitted && (
+                    <div data-testid="tk-revealed-title" className="text-[13px] font-bold text-[#475569]">
+                      <ChemText text={item.title} />
+                    </div>
+                  )}
                   <h3 className="chem-question-text">
                     <ChemText text={item.question} />
                   </h3>

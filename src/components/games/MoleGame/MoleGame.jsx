@@ -452,7 +452,7 @@ export default function MoleGame({
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
   if (!item) {
-    const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+    const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
     showSolutionBox ||
     (effectiveMode === 'choice' && choiceSubmitted) ||
@@ -678,7 +678,7 @@ export default function MoleGame({
     playSound('snap', soundEnabled);
   };
 
-  const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+  const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
     showSolutionBox ||
     (effectiveMode === 'choice' && choiceSubmitted) ||
@@ -940,7 +940,7 @@ export default function MoleGame({
         onSelectIndex={jump}
         currentItem={item}
         studentAnswered={isItemAnswered}
-        hideTitleUntilAnswered={isGrade789Item}
+        hideTitleUntilAnswered={isGrade7to10Item}
       />
 
       {/* Bộ lọc Chủ đề (topicId) — ẩn hoàn toàn ở màn hình học sinh tối giản */}
@@ -1029,8 +1029,8 @@ export default function MoleGame({
         )}
 
         <div className={`bg-[#F4F6F9] border border-slate-200 rounded-2xl ${isStudentView ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'}`}>
-          {(!isStudentView && (!isGrade789Item || isItemAnswered)) && (
-          <div className="text-[13px] font-bold uppercase tracking-wider text-[#475569] mb-1.5">
+          {(!isGrade7to10Item ? !isStudentView : isItemAnswered) && (
+          <div data-testid="mole-revealed-title" className="text-[13px] font-bold uppercase tracking-wider text-[#475569] mb-1.5">
             <ChemText text={item.title} />
           </div>
           )}
@@ -1054,7 +1054,7 @@ export default function MoleGame({
                     ? 'wrong'
                     : 'muted'
                   : 'default';
-                const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+                const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
     showSolutionBox ||
     (effectiveMode === 'choice' && choiceSubmitted) ||
@@ -1168,7 +1168,7 @@ export default function MoleGame({
               const st = stepStates[sIdx];
               const isHintOpen = Boolean(revealedHints[sIdx]);
               const isValRevealed = Boolean(revealedValues[sIdx]);
-              const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
+              const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
     showSolutionBox ||
     (effectiveMode === 'choice' && choiceSubmitted) ||

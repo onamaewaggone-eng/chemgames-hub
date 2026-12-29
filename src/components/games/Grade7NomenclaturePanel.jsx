@@ -202,7 +202,8 @@ export default function Grade7NomenclaturePanel({
         onSelectIndex={jump}
         currentItem={current}
         studentAnswered={submitted}
-        hideTitleUntilAnswered
+        getItemLabel={(it, i) => `#${i + 1} ${mode === 'sym_to_name' ? it.formula : it.answer}`}
+        closedLabel={`#${safeIdx + 1} ${mode === 'sym_to_name' ? current.formula : current.answer}`}
       />
 
       {mode === 'match' ? (

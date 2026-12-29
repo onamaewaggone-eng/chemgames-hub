@@ -36,6 +36,7 @@ describe('Lớp 9 — Phần 5: Có phản ứng không? (30 cặp) & Phân lo�
       <ReactCheckGame items={[rc25]} gradeFilter="9" soundEnabled={false} />,
     );
     fireEvent.click(getByTestId('rc-step1-yes'));
+    fireEvent.click(getByTestId('rc-check-btn'));
     fireEvent.click(getByTestId('rc-sign-kim_loai'));
     fireEvent.click(getByTestId('rc-check-btn'));
     const fb = getByTestId('rc-feedback');

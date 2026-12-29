@@ -417,7 +417,9 @@ export function TeacherPanel({
   hide3D = false,
   hideStepPresentation = false,
   studentAnswered = false,
-  hideTitleUntilAnswered = false,
+  hideTitleUntilAnswered = true,
+  getItemLabel = null,
+  closedLabel = null,
 }) {
   const [openHint, setOpenHint] = useState(false);
   const [openCore, setOpenCore] = useState(false);
@@ -721,10 +723,13 @@ export function TeacherPanel({
                 items={items}
                 currentIndex={currentIndex}
                 onSelectIndex={onSelectIndex}
+                getLabel={getItemLabel || undefined}
                 closedLabel={
-                  hideTitleUntilAnswered && !studentAnswered
-                    ? `#${currentIndex + 1} · ${currentItem?.topic || currentItem?.topicName || 'Câu hỏi'}`
-                    : null
+                  closedLabel
+                    ? closedLabel
+                    : hideTitleUntilAnswered && !studentAnswered
+                      ? `#${currentIndex + 1} · ${currentItem?.topicName || currentItem?.topic || currentItem?.tag || getChapterLabel(currentItem?.grade, currentItem?.chapterId) || 'Câu hỏi'}`
+                      : null
                 }
                 className="flex-1 min-w-0 max-w-[300px]"
               />

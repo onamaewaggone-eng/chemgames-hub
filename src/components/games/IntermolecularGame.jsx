@@ -1573,6 +1573,7 @@ export default function IntermolecularGame({
                 currentIndex={safeIdx}
                 onSelectIndex={jumpTo}
                 currentItem={item}
+                studentAnswered={isFinalSubmitted}
               />
 
               <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
@@ -1588,8 +1589,8 @@ export default function IntermolecularGame({
                 </div>
 
                 <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  {!isStudentView && (item.mode !== 'order' || isFinalSubmitted) && (
-                    <div className="text-[13px] font-bold text-[#475569]"><ChemText text={item.title} /></div>
+                  {isFinalSubmitted && (
+                    <div data-testid="inter-revealed-title" className="text-[13px] font-bold text-[#475569]"><ChemText text={item.title} /></div>
                   )}
                   <h3 className="chem-question-text">
                     <ChemText text={item.question} />
