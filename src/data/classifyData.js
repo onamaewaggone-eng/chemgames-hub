@@ -1,5 +1,6 @@
 // ==================== DỮ LIỆU TRÒ "PHÂN LOẠI CHẤT & THANG pH" (KHTN 8 & 9) ====================
 import lop8PhanLoai from './lop8/phanloai.json';
+import lop9PhanLoai from './lop9/phanloai.json';
 
 export const GRADE8_NHOM = lop8PhanLoai.nhom;
 export const GRADE8_PH_SAMPLES = lop8PhanLoai.ph.map(([name, min, max], i) => ({
@@ -201,3 +202,85 @@ export const DATA_CLASSIFY_GRADE_8 = [
     coreExplanation: '12 mẫu thực tế trên thang pH 0–14 kèm màu quỳ tím và phenolphthalein.',
   },
 ];
+
+// ==================== LỚP 9: 4 BỘ PHÂN LOẠI CHẤT (MỤC 5.4 & 5.5) ====================
+const INORGANIC_CARBON_EXCEPTIONS = new Set(['CO', 'CO₂', 'H₂CO₃', 'CaCO₃', 'Na₂CO₃', 'NaHCO₃']);
+
+export function getGrade9ClassifyReason(setKey, basketTitle, formula) {
+  if (setKey === 'huu_co_vo_co') {
+    if (basketTitle === 'Vô cơ') {
+      if (INORGANIC_CARBON_EXCEPTIONS.has(formula) || /C(?![a-z])/.test(formula)) {
+        return 'Có carbon nhưng thuộc nhóm ngoại lệ: CO, CO₂, H₂CO₃, muối carbonate';
+      }
+      return 'Không chứa carbon, thuộc nhóm chất vô cơ';
+    }
+    return 'Hợp chất của carbon thuộc nhóm Hữu cơ';
+  }
+  if (setKey === 'loai_chat_huu_co') {
+    if (basketTitle === 'Alkane') return 'Chỉ có liên kết đơn';
+    if (basketTitle === 'Alkene') return 'Có một liên kết đôi C=C';
+    return 'Ngoài C và H còn có nguyên tố khác';
+  }
+  if (setKey === 'tach_kim_loai') {
+    if (/điện phân nóng chảy/i.test(basketTitle)) {
+      return 'Kim loại hoạt động mạnh, C và CO không khử được oxide';
+    }
+    return 'Kim loại hoạt động trung bình hoặc yếu';
+  }
+  // thuc_pham_vat_lieu: chỉ cần ghi tên giỏ đúng
+  return `Thuộc nhóm: ${basketTitle}`;
+}
+
+const G9_CLASSIFY_META = [
+  { key: 'huu_co_vo_co', title: 'Hữu cơ hay vô cơ', shortTitle: 'Hữu cơ / Vô cơ', chapterId: 'k9_c7', lesson: 'k9_b22', difficulty: 1 },
+  { key: 'loai_chat_huu_co', title: 'Alkane, alkene, dẫn xuất', shortTitle: 'Alkane · Alkene · Dẫn xuất', chapterId: 'k9_c7', lesson: 'k9_b24', difficulty: 2 },
+  { key: 'thuc_pham_vat_lieu', title: 'Thực phẩm và vật liệu', shortTitle: 'Thực phẩm & Vật liệu', chapterId: 'k9_c9', lesson: 'k9_b32', difficulty: 2 },
+  { key: 'tach_kim_loai', title: 'Cách tách kim loại', shortTitle: 'Cách tách kim loại', chapterId: 'k9_c6', lesson: 'k9_b20', difficulty: 2 },
+];
+
+export const DATA_CLASSIFY_GRADE_9 = G9_CLASSIFY_META.map((meta, idx) => {
+  const rawGroups = lop9PhanLoai.nhom[meta.key] || {};
+  const entries = Object.entries(rawGroups);
+  const baskets = entries.map(([title], bIdx) => ({
+    id: `${meta.key}_b${bIdx}`,
+    title,
+  }));
+
+  // Rút tối đa 8 thẻ, đảm bảo giỏ nào cũng có ít nhất 1 thẻ (ưu tiên phân bố đều)
+  const perBasket = entries.map(([title, formulas], bIdx) => {
+    const bId = `${meta.key}_b${bIdx}`;
+    const list = formulas.map((f) => ({
+      id: `${meta.key}_${f}`,
+      label: f,
+      basketId: bId,
+      reason: getGrade9ClassifyReason(meta.key, title, f),
+    }));
+    return seededShuffle(list, idx * 23 + bIdx * 11 + 5);
+  });
+
+  const picked = [];
+  for (let pass = 0; pass < 4 && picked.length < 8; pass += 1) {
+    for (const bucket of perBasket) {
+      if (bucket[pass] && picked.length < 8) {
+        picked.push(bucket[pass]);
+      }
+    }
+  }
+
+  return {
+    id: `cls_9_${meta.key}`,
+    gameId: 'classify',
+    grade: 9,
+    chapterId: meta.chapterId,
+    lesson: meta.lesson,
+    difficulty: meta.difficulty,
+    kind: 'sort_g9',
+    setKey: meta.key,
+    title: meta.title,
+    shortTitle: meta.shortTitle,
+    baskets,
+    cards: seededShuffle(picked, idx * 37 + 19),
+    stepByStepHint: [`Phân loại đúng các chất trong bộ "${meta.title}" vào ${baskets.length} giỏ.`],
+    coreExplanation: `Phân loại chuẩn theo SGK KHTN 9 (${meta.title}).`,
+  };
+});

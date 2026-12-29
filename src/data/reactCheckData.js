@@ -1,13 +1,15 @@
 // ==================== DỮ LIỆU TRÒ "CÓ PHẢN ỨNG KHÔNG?" (KHTN 8 & 9) ====================
 import lop8PhanUng from './lop8/phanung.json';
+import lop9PhanUng from './lop9/phanung.json';
+import { getGrade9ChapterByLessonNum } from './grade9DrillExtra';
 
 export const REACT_TYPE_META = {
   ket_tua: { id: 'ket_tua', label: 'Có kết tủa', short: 'Kết tủa' },
   khi: { id: 'khi', label: 'Có khí', short: 'Có khí' },
   muoi_nuoc: { id: 'muoi_nuoc', label: 'Tạo muối và nước', short: 'Muối & nước' },
   kim_loai: { id: 'kim_loai', label: 'Kim loại mới bám ra', short: 'Kim loại bám' },
-  doi_mau: { id: 'doi_mau', label: 'Đổi màu / mất màu', short: 'Đổi màu' },
-  mui_thom: { id: 'mui_thom', label: 'Có mùi thơm / tách lớp', short: 'Mùi thơm' },
+  doi_mau: { id: 'doi_mau', label: 'Đổi màu', short: 'Đổi màu' },
+  mui_thom: { id: 'mui_thom', label: 'Tạo chất có mùi thơm', short: 'Mùi thơm' },
   khong: { id: 'khong', label: 'Không phản ứng', short: 'Không PƯ' },
 };
 
@@ -150,4 +152,9 @@ export function convertCompactReactCheckRows(rows = [], { grade, chapterByLesson
 export const DATA_REACT_CHECK_GRADE_8 = convertCompactReactCheckRows(lop8PhanUng, {
   grade: 8,
   chapterByLesson: () => 'k8_c2',
+});
+
+export const DATA_REACT_CHECK_GRADE_9 = convertCompactReactCheckRows(lop9PhanUng, {
+  grade: 9,
+  chapterByLesson: (les) => getGrade9ChapterByLessonNum(String(les).replace('k9_b', '')),
 });

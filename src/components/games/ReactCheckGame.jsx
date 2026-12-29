@@ -124,19 +124,14 @@ export function buildSignOptionsForItem(item) {
   }
   const all9 = ['ket_tua', 'khi', 'muoi_nuoc', 'kim_loai', 'doi_mau', 'mui_thom'];
   const correct = item.kind;
-  const text = `${item.substanceA} ${item.substanceB} ${item.explanation}`.toLowerCase();
-  const isMetalSalt = /^(fe|cu|zn|mg|al|ag)\b/i.test(item.substanceA) || /dung dịch (cuso|agno|feso|znso)/i.test(text);
-  const isAcidOrBase = /acid|hcl|h₂so₄|naoh|koh|ch₃cooh/i.test(text);
 
   const distractors = all9.filter((k) => {
     if (k === correct) return false;
-    // Luật loại phương án nhiễu lớp 9 (mục 5.1):
-    // - Phản ứng tráng bạc không ghép cùng ket_tua
-    if (correct === 'kim_loai' && /tráng bạc|ag₂o|agno₃/i.test(text) && k === 'ket_tua') return false;
-    // - kim_loai không dùng làm nhiễu khi đề không có kim loại và dung dịch muối
-    if (k === 'kim_loai' && !isMetalSalt) return false;
-    // - muoi_nuoc không dùng làm nhiễu khi đề không có acid hoặc base
-    if (k === 'muoi_nuoc' && !isAcidOrBase) return false;
+    // Quy tắc mục 5.2 Lớp 9:
+    // - Cặp loại kim_loai hoặc muoi_nuoc KHÔNG đưa "Đổi màu" (doi_mau) vào lựa chọn
+    if ((correct === 'kim_loai' || correct === 'muoi_nuoc') && k === 'doi_mau') return false;
+    // - Cặp loại mui_thom KHÔNG đưa "Tạo muối và nước" (muoi_nuoc) vào lựa chọn
+    if (correct === 'mui_thom' && k === 'muoi_nuoc') return false;
     return true;
   });
 
@@ -150,13 +145,7 @@ export function buildSignOptionsForItem(item) {
     picked.push(pool.splice(pickIdx, 1)[0]);
     hash = (hash * 17 + 7) % 997;
   }
-  // Đủ 4 lựa chọn (nếu vẫn thiếu < 3 thì lấy thêm từ all9 trừ correct)
-  for (const fallback of all9) {
-    if (picked.length >= 3) break;
-    if (fallback !== correct && !picked.includes(fallback)) picked.push(fallback);
-  }
   const finalIds = [correct, ...picked];
-  // Xáo trộn ổn định theo id để đáp án đúng không luôn ở A
   for (let i = finalIds.length - 1; i > 0; i -= 1) {
     hash = (hash * 29 + 13) % 997;
     const j = hash % (i + 1);
