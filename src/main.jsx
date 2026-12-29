@@ -5,6 +5,8 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 import './data/kho/congThuc.css';
+import './data/kho/lop11.css';
+import './components/games/hocTab11.css';
 import './data/danhPhap/danhPhap.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

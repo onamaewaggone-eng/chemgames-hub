@@ -1,0 +1,208 @@
+import KHO_11 from './kho/kho11.json';
+import DANH_PHAP_11 from './kho/danhPhap11.json';
+import TRO_11 from './kho/tro11.json';
+import { chuThuong } from './kho/congThuc';
+import { so } from './kho/moPhong11';
+import { CURRICULUM_TREE } from './curriculumKNTT';
+
+export const GRADE_11_TAB_GAME_IDS = Object.freeze([
+  'can_bang',
+  'ph_chuan_do',
+  'nito_luu_huynh',
+  'ctpt_tach',
+  'danh_phap_hc',
+  'hydrocarbon',
+  'alcohol_phenol',
+  'carbonyl_acid',
+]);
+
+export const GRADE_11_TAB_CONFIG = Object.freeze({
+  can_bang: {
+    id: 'can_bang',
+    num: 22,
+    title: 'Cân bằng hoá học',
+    short: '22. Cân bằng hoá học',
+    lessonIds: ['k11_b1'],
+    useDanhPhapJson: false,
+    desc: 'Lý thuyết, quy trình bảng 3 dòng, bẫy Le Chatelier, bài tập và mô phỏng buồng phản ứng cân bằng hoá học (Bài 1).',
+  },
+  ph_chuan_do: {
+    id: 'ph_chuan_do',
+    num: 23,
+    title: 'pH & Chuẩn độ',
+    short: '23. pH & Chuẩn độ',
+    lessonIds: ['k11_b2'],
+    useDanhPhapJson: false,
+    desc: 'Sự điện li, thuyết Brønsted – Lowry, tính pH, bài tập và mô phỏng chuẩn độ acid – base, pha loãng dung dịch (Bài 2).',
+  },
+  nito_luu_huynh: {
+    id: 'nito_luu_huynh',
+    num: 24,
+    title: 'Nitrogen – Sulfur',
+    short: '24. Nitrogen – Sulfur',
+    lessonIds: ['k11_b4', 'k11_b5', 'k11_b6', 'k11_b7', 'k11_b8'],
+    useDanhPhapJson: false,
+    desc: 'Tổng hợp kiến thức, bảo toàn electron, hiệu suất và mô phỏng kim loại tác dụng với acid (Bài 4–8).',
+  },
+  ctpt_tach: {
+    id: 'ctpt_tach',
+    num: 25,
+    title: 'Công thức & Tách chất',
+    short: '25. Công thức & Tách chất',
+    lessonIds: ['k11_b10', 'k11_b11', 'k11_b12', 'k11_b13'],
+    useDanhPhapJson: false,
+    desc: 'Nhóm chức, phổ IR/MS, lập CTPT, phương pháp tách chất và mô phỏng tìm công thức, tách hỗn hợp (Bài 10–13).',
+  },
+  danh_phap_hc: {
+    id: 'danh_phap_hc',
+    num: 26,
+    title: 'Danh pháp & Đồng phân',
+    short: '26. Danh pháp & Đồng phân',
+    lessonIds: [],
+    useDanhPhapJson: true,
+    desc: '9 phần quy tắc danh pháp và đồng phân hữu cơ lớp 11 cùng 4 mô phỏng: Gọi tên từng bước, Vẽ theo tên, Tìm đủ đồng phân và Bảng tên cần nhớ.',
+  },
+  hydrocarbon: {
+    id: 'hydrocarbon',
+    num: 27,
+    title: 'Hydrocarbon',
+    short: '27. Hydrocarbon',
+    lessonIds: ['k11_b15', 'k11_b16', 'k11_b17'],
+    useDanhPhapJson: false,
+    desc: 'Alkane, alkene, alkyne, arene: quy tắc Markovnikov, thế vòng thơm, bài tập và mô phỏng đoán sản phẩm chính (Bài 15–17).',
+  },
+  alcohol_phenol: {
+    id: 'alcohol_phenol',
+    num: 28,
+    title: 'Halogen – Alcohol – Phenol',
+    short: '28. Halogen – Alcohol – Phenol',
+    lessonIds: ['k11_b19', 'k11_b20', 'k11_b21'],
+    useDanhPhapJson: false,
+    desc: 'Dẫn xuất halogen, alcohol, phenol: quy tắc Zaitsev, sơ đồ chuyển hoá, nhiệt độ sôi và đoán sản phẩm (Bài 19–21).',
+  },
+  carbonyl_acid: {
+    id: 'carbonyl_acid',
+    num: 29,
+    title: 'Carbonyl – Carboxylic acid',
+    short: '29. Carbonyl – Carboxylic acid',
+    lessonIds: ['k11_b23', 'k11_b24'],
+    useDanhPhapJson: false,
+    desc: 'Aldehyde, ketone, carboxylic acid: tráng bạc, iodoform, ester hoá, đoán sản phẩm, nhiệt độ sôi và lọ mất nhãn (Bài 23–24).',
+  },
+});
+
+const LESSON_TO_CHAPTER_11 = {};
+const LESSON_TITLE_11 = {};
+for (const ch of CURRICULUM_TREE[11]?.chapters || []) {
+  for (const les of ch.lessons || []) {
+    LESSON_TO_CHAPTER_11[les.id] = ch.id;
+    LESSON_TITLE_11[les.id] = `${les.code}: ${les.title}`;
+  }
+}
+
+export function getGrade11TabLessons(gameId) {
+  const cfg = GRADE_11_TAB_CONFIG[gameId];
+  if (!cfg) return [];
+  if (cfg.useDanhPhapJson) return DANH_PHAP_11;
+  const set = new Set(cfg.lessonIds);
+  return KHO_11.filter((b) => set.has(b.id));
+}
+
+export function getGrade11TabMeta(gameId) {
+  return GRADE_11_TAB_CONFIG[gameId] || null;
+}
+
+export function getGrade11TabTroData(gameId) {
+  return TRO_11[gameId] || { baiTap: [], quyTrinh: [], bay: [] };
+}
+
+function summarizeStepsPlain(buoc = []) {
+  if (!Array.isArray(buoc) || buoc.length === 0) return '';
+  return buoc
+    .map((b, i) => {
+      const hoi = chuThuong(b.hoi || '');
+      const val = `${so(b.dap, 4)}${b.dv ? ` ${chuThuong(b.dv)}` : ''}`;
+      return `Bước ${i + 1} (${hoi}): ${val}`;
+    })
+    .join(' · ');
+}
+
+/**
+ * Chuyển một câu trong tro11.json sang cấu trúc câu hỏi dùng chung của ChemGames Hub.
+ * Không sửa dữ liệu gốc trong tro11.json; lưu giữ chuỗi gốc (raw*) để hiển thị qua veDong.
+ */
+export function convertTro11Question(raw, gameId) {
+  const chapterId = LESSON_TO_CHAPTER_11[raw.bai] || 'k11_c1';
+  const plainDe = chuThuong(raw.de || '');
+  const base = {
+    id: raw.id,
+    gameId,
+    grade: 11,
+    chapterId,
+    lesson: raw.bai,
+    topicName: LESSON_TITLE_11[raw.bai] || '',
+    difficulty: Number(raw.muc) || 1,
+    title: plainDe,
+    question: plainDe,
+    rawQuestion: raw.de || '',
+    misconception: raw.bay ? chuThuong(raw.bay) : '',
+    rawMisconception: raw.bay || '',
+  };
+
+  if (raw.kieu === 'tn') {
+    const rawOpts = Array.isArray(raw.ds) ? raw.ds : [];
+    return {
+      ...base,
+      mode: 'choice',
+      options: rawOpts.map((s) => chuThuong(s)),
+      rawOptions: rawOpts,
+      ans: Number(raw.dap) || 0,
+      stepByStepHint: [],
+      rawHintSteps: [],
+      coreExplanation: chuThuong(raw.giai || ''),
+      rawExplanation: raw.giai || '',
+    };
+  }
+
+  if (raw.kieu === 'ds') {
+    const ids = ['a', 'b', 'c', 'd'];
+    const rawY = Array.isArray(raw.y) ? raw.y : [];
+    const rawDap = Array.isArray(raw.dap) ? raw.dap : [];
+    return {
+      ...base,
+      mode: 'true_false',
+      statements: rawY.map((txt, idx) => ({
+        id: ids[idx] || String.fromCharCode(97 + idx),
+        text: chuThuong(txt),
+        rawText: txt,
+        isTrue: Boolean(rawDap[idx]),
+        explain: '',
+      })),
+      stepByStepHint: [],
+      rawHintSteps: [],
+      coreExplanation: chuThuong(raw.giai || ''),
+      rawExplanation: raw.giai || '',
+    };
+  }
+
+  // kieu === 'tl'
+  const steps = Array.isArray(raw.buoc) ? raw.buoc : [];
+  return {
+    ...base,
+    mode: 'short_answer',
+    answer: Number(raw.dap),
+    unit: raw.dv ? chuThuong(raw.dv) : '',
+    rawUnit: raw.dv || '',
+    tolerance: typeof raw.sai === 'number' && Number.isFinite(raw.sai) ? raw.sai : 0.01,
+    steps,
+    stepByStepHint: steps.map((b, i) => `Bước ${i + 1}: ${chuThuong(b.hoi || '')}`),
+    rawHintSteps: steps.map((b, i) => `Bước ${i + 1}: ${b.hoi || ''}`),
+    coreExplanation: raw.giai ? chuThuong(raw.giai) : summarizeStepsPlain(steps),
+    rawExplanation: raw.giai || '',
+  };
+}
+
+export const DATA_GRADE_11_TAB = GRADE_11_TAB_GAME_IDS.flatMap((gameId) => {
+  const list = TRO_11[gameId]?.baiTap || [];
+  return list.map((raw) => convertTro11Question(raw, gameId));
+});

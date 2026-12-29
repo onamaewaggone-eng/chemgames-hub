@@ -34,6 +34,16 @@ export const GAMES = [
   { id: 'react_check', num: 19, title: 'Có phản ứng không?', short: '19. Có phản ứng không?', icon: FlaskConical, grades: [8, 9], levelTag: 'KHTN 8 – 9', desc: 'Dự đoán phản ứng hóa học giữa hai chất, chọn dấu hiệu (kết tủa, khí, muối-nước, kim loại mới, đổi màu, mùi thơm) kèm hoạt cảnh ống nghiệm và bảng tra.' },
   { id: 'classify', num: 20, title: 'Phân loại chất', short: '20. Phân loại chất', icon: LayoutGrid, grades: [8, 9], levelTag: 'KHTN 8 – 9', desc: 'Kéo thả phân loại Oxide, Acid, Base, Muối (3 mức), hợp chất hữu cơ lớp 9 và thực hành Thang pH 0–14 với quỳ tím, phenolphthalein.' },
   { id: 'reaction_chain', num: 21, title: 'Chuỗi chuyển hóa', short: '21. Chuỗi chuyển hóa', icon: Link2, grades: [9], levelTag: 'KHTN 9', desc: 'Kéo thả chất vào đúng vị trí trong 12 chuỗi chuyển hóa vô cơ và hữu cơ lớp 9, kèm phương trình phản ứng và điều kiện (Dễ / Khó).' },
+
+  // 8 trò chơi kiểu tab mới cho Hóa học 11 (giữ nguyên chỉ số mã phòng 1..21, dùng slot 22..29 trong 5 bit)
+  { id: 'can_bang', num: 22, title: 'Cân bằng hoá học', short: '22. Cân bằng hoá học', icon: Scale, grades: [11], levelTag: 'Hóa học 11', desc: 'Lý thuyết, quy trình bảng 3 dòng, bẫy Le Chatelier, bài tập và mô phỏng buồng phản ứng cân bằng hoá học (Bài 1).' },
+  { id: 'ph_chuan_do', num: 23, title: 'pH & Chuẩn độ', short: '23. pH & Chuẩn độ', icon: FlaskConical, grades: [11], levelTag: 'Hóa học 11', desc: 'Sự điện li, thuyết Brønsted – Lowry, tính pH, bài tập và mô phỏng chuẩn độ acid – base, pha loãng dung dịch (Bài 2).' },
+  { id: 'nito_luu_huynh', num: 24, title: 'Nitrogen – Sulfur', short: '24. Nitrogen – Sulfur', icon: Flame, grades: [11], levelTag: 'Hóa học 11', desc: 'Tổng hợp kiến thức, bảo toàn electron, hiệu suất và mô phỏng kim loại tác dụng với acid (Bài 4–8).' },
+  { id: 'ctpt_tach', num: 25, title: 'Công thức & Tách chất', short: '25. Công thức & Tách chất', icon: Activity, grades: [11], levelTag: 'Hóa học 11', desc: 'Nhóm chức, phổ IR/MS, lập CTPT, phương pháp tách chất và mô phỏng tìm công thức, tách hỗn hợp (Bài 10–13).' },
+  { id: 'danh_phap_hc', num: 26, title: 'Danh pháp & Đồng phân', short: '26. Danh pháp & Đồng phân', icon: Type, grades: [11], levelTag: 'Hóa học 11', desc: '9 phần quy tắc danh pháp và đồng phân hữu cơ lớp 11 cùng 4 mô phỏng: Gọi tên từng bước, Vẽ theo tên, Tìm đủ đồng phân và Bảng tên cần nhớ.' },
+  { id: 'hydrocarbon', num: 27, title: 'Hydrocarbon', short: '27. Hydrocarbon', icon: Hexagon, grades: [11], levelTag: 'Hóa học 11', desc: 'Alkane, alkene, alkyne, arene: quy tắc Markovnikov, thế vòng thơm, bài tập và mô phỏng đoán sản phẩm chính (Bài 15–17).' },
+  { id: 'alcohol_phenol', num: 28, title: 'Halogen – Alcohol – Phenol', short: '28. Halogen – Alcohol – Phenol', icon: FlaskConical, grades: [11], levelTag: 'Hóa học 11', desc: 'Dẫn xuất halogen, alcohol, phenol: quy tắc Zaitsev, sơ đồ chuyển hoá, nhiệt độ sôi và đoán sản phẩm (Bài 19–21).' },
+  { id: 'carbonyl_acid', num: 29, title: 'Carbonyl – Carboxylic acid', short: '29. Carbonyl – Carboxylic acid', icon: Atom, grades: [11], levelTag: 'Hóa học 11', desc: 'Aldehyde, ketone, carboxylic acid: tráng bạc, iodoform, ester hoá, đoán sản phẩm, nhiệt độ sôi và lọ mất nhãn (Bài 23–24).' },
 ];
 
 export const GRADE_FILTERS = [

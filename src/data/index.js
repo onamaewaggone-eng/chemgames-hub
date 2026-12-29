@@ -10,6 +10,7 @@ import { DATA_METAL } from './metalData';
 import { DATA_PERIODIC_TREND } from './periodicTrendData';
 import { DATA_INTERMOLECULAR } from './intermolecularData';
 import { DATA_THERMO_KINETICS } from './thermoKineticsData';
+import { DATA_GRADE_11_TAB } from './grade11TabData';
 
 export {
   TYPES,
@@ -49,6 +50,12 @@ export {
   DATA_THERMO_KINETICS,
   THERMO_KINETICS_MODES,
 } from './thermoKineticsData';
+export {
+  DATA_GRADE_11_TAB,
+  GRADE_11_TAB_GAME_IDS,
+  GRADE_11_TAB_CONFIG,
+  convertTro11Question,
+} from './grade11TabData';
 export { DATA_LEWIS, LEWIS_FILTER_TABS } from './lewisData';
 export {
   DATA_BALANCE,
@@ -84,4 +91,5 @@ export const ALL_DATA = filterVisibleItems([
   ...DATA_PERIODIC_TREND,
   ...DATA_INTERMOLECULAR,
   ...DATA_THERMO_KINETICS,
+  ...DATA_GRADE_11_TAB,
 ]);

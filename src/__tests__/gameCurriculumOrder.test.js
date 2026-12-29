@@ -96,10 +96,33 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
       'lab',
       'bingo',
     ]);
+
+    // Lớp 11: đúng 18 trò theo đúng thứ tự yêu cầu (gồm 8 trò kiểu tab mới)
+    const g11Games = GAMES.filter((g) => (g.grades || []).includes(11));
+    expect(sortGamesByCurriculum(g11Games, ALL_DATA, 11).map((g) => g.id)).toEqual([
+      'drill',
+      'can_bang',
+      'ph_chuan_do',
+      'nito_luu_huynh',
+      'ctpt_tach',
+      'danh_phap_hc',
+      'nomenclature',
+      'isomer',
+      'hydrocarbon',
+      'alcohol_phenol',
+      'carbonyl_acid',
+      'mole',
+      'electro_eq',
+      'ir',
+      'metal',
+      'balance',
+      'lab',
+      'bingo',
+    ]);
   });
 
-  it('với từng khối lớp (10, 11, 12), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {
-    for (const grade of [10, 11, 12]) {
+  it('với từng khối lớp (10, 12), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {
+    for (const grade of [10, 12]) {
       const available = GAMES.filter((g) => ALL_DATA.some((it) => it.gameId === g.id && it.grade === grade));
       const sorted = sortGamesByCurriculum(available, ALL_DATA, grade);
 
@@ -155,10 +178,12 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
     expect(indexById(g9, 'metal')).toBeLessThan(indexById(g9, 'isomer'));
     expect(indexById(g9, 'metal')).toBeLessThan(indexById(g9, 'nomenclature'));
 
-    // Lớp 11: Ch. 1 (electro_eq, mole) -> Ch. 2 (balance, lab) -> Ch. 4 (isomer, nomenclature) -> Ch. 5 (ir)
+    // Lớp 11: đúng trình tự 18 trò đã định nghĩa cho lớp 11 (8 trò kiểu tab + các trò dùng lại)
     const g11 = sortFor(11);
+    expect(indexById(g11, 'can_bang')).toBeLessThan(indexById(g11, 'nito_luu_huynh'));
+    expect(indexById(g11, 'danh_phap_hc')).toBeLessThan(indexById(g11, 'nomenclature'));
+    expect(indexById(g11, 'nomenclature')).toBeLessThan(indexById(g11, 'isomer'));
     expect(indexById(g11, 'electro_eq')).toBeLessThan(indexById(g11, 'balance'));
-    expect(indexById(g11, 'balance')).toBeLessThan(indexById(g11, 'isomer'));
     expect(indexById(g11, 'nomenclature')).toBeLessThan(indexById(g11, 'ir'));
 
     // Lớp 12: Ch. 1 Ester/Hữu cơ (ir, isomer, nomenclature) -> Ch. 2 (lab) -> Ch. 5 Pin-ĐP (electro_eq, metal) -> Ch. 8 Ion 3d (orbital)

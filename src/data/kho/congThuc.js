@@ -51,7 +51,7 @@ const ve = (a, hoa) => a.map(x => {
 // Cong thuc toan (hoa = false) hoac phuong trinh hoa hoc (hoa = true)
 export const veCongThuc = (s, hoa = false) => ve(phanTich(s), hoa);
 // Dong chu thuong co xen cong thuc giua hai dau $; chi so ₂, ³ trong chu tu thanh sub, sup
-export const veDong = s => s.split('$').map((x, i) => i % 2 ? '<span class="ct-trong">' + veCongThuc(x.trim()) + '</span>' : thoat(x).replace(/[₀-₉₊₋ₙₓᵧ]+/g, m => '<sub>' + [...m].map(c => DUOI[c]).join('') + '</sub>').replace(/[⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+/g, m => '<sup>' + [...m].map(c => TREN[c]).join('') + '</sup>')).join('');
+export const veDong = s => s.split('$').map((x, i) => i % 2 ? '<span class="ct-trong">' + veCongThuc(x.trim()) + '</span>' : thoat(x).replace(/(?<![A-Za-z0-9_])([A-Za-zΔ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>').replace(/[₀-₉₊₋ₙₓᵧ]+/g, m => '<sub>' + [...m].map(c => DUOI[c]).join('') + '</sub>').replace(/[⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+/g, m => '<sup>' + [...m].map(c => TREN[c]).join('') + '</sup>')).join('');
 // Ban chu thuong, dung cho o tim kiem va aria-label
 const chu = a => a.map(x => x.k === 'ps' ? boc(x.tu) + ' : ' + boc(x.mau) : x.k === 'mt' ? (x.hai ? '⇌' : '→') : x.con ? chu(x.con) : x.t).join('');
 const boc = a => { const t = chu(a).trim(); return / /.test(t) ? '(' + t + ')' : t; };

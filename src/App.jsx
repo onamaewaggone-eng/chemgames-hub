@@ -15,6 +15,7 @@ import {
   filterVisibleItems,
   CURRICULUM_TREE,
   GAMES,
+  GRADE_11_TAB_GAME_IDS,
   GRADE_FILTERS,
   findLessonById,
   getChaptersByGrade,
@@ -111,6 +112,7 @@ const ValenceGame = lazy(() => import('./components/games/ValenceGame'));
 const ReactCheckGame = lazy(() => import('./components/games/ReactCheckGame'));
 const ClassifyGame = lazy(() => import('./components/games/ClassifyGame'));
 const ReactionChainGame = lazy(() => import('./components/games/ReactionChainGame'));
+const HocTabGame = lazy(() => import('./components/games/HocTabGame'));
 
 function getInitialParam(key, fallback, allowed) {
   if (typeof window === 'undefined') return fallback;
@@ -3736,6 +3738,14 @@ function AppShell({
                 {activeGame === 'reaction_chain' && (
                   <ReactionChainGame
                     items={filteredByGame.reaction_chain}
+                    {...commonGameProps}
+                  />
+                )}
+                {GRADE_11_TAB_GAME_IDS.includes(activeGame) && (
+                  <HocTabGame
+                    gameId={activeGame}
+                    items={filteredByGame[activeGame]}
+                    initialSectionTab={activeSubTab}
                     {...commonGameProps}
                   />
                 )}
