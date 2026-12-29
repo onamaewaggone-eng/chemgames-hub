@@ -1223,7 +1223,15 @@ function NomenclatureGameInner({
         }
       />
 
-      <TeacherPanel enabled={teacherMode} items={filteredPool} currentIndex={safeIdx} onSelectIndex={jump} currentItem={q} />
+      <TeacherPanel
+        enabled={teacherMode}
+        items={filteredPool}
+        currentIndex={safeIdx}
+        onSelectIndex={jump}
+        currentItem={q}
+        studentAnswered={Boolean(res || showSol)}
+        closedLabel={Number(q?.grade) === 11 && !res && !showSol ? `Câu ${safeIdx + 1}` : null}
+      />
 
       {isStudentView && (
         <div className="flex flex-wrap gap-1.5" data-testid="nom-student-mode-bar">

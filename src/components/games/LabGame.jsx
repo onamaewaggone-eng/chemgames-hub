@@ -1103,7 +1103,9 @@ export default function LabGame({
               : sectionTab === 'halogen_practice'
                 ? 'Trắc nghiệm · Đúng / Sai · Trả lời ngắn thực tế'
                 : lab
-                  ? lab.title
+                  ? Number(lab.grade) === 11 && !result && !teacherMode
+                    ? `Câu ${safeIdx + 1}`
+                    : lab.title
                   : 'Chọn bài học'
           }
           timer={timer} score={localScore} streak={globalStreak}

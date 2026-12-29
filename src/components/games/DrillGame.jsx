@@ -299,7 +299,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                 onSelectIndex={jump}
                 currentItem={item}
                 studentAnswered={submitted}
-                hideTitleUntilAnswered={isGrade789Item}
+                hideTitleUntilAnswered={isGrade789Item || Number(item?.grade) === 11}
               />
 
               <div className={`bg-white rounded-2xl ${isStudentView ? 'p-4 sm:p-5 space-y-4' : 'p-5 sm:p-6 space-y-5'} border border-slate-200 shadow-xs`}>

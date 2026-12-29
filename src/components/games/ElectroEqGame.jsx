@@ -239,20 +239,36 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
     complex: 'Lớp 12 • Phức chất',
   };
 
-  const beamAngle = shiftPick === 'forward' ? 11 : shiftPick === 'reverse' ? -11 : 0;
+  const isSubmitted = Boolean(feedback && !feedback.incomplete);
+  const displayedShift = isSubmitted ? item?.correctShift : null;
+  const beamAngle = displayedShift === 'forward' ? 11 : displayedShift === 'reverse' ? -11 : 0;
+  const isGrade11View =
+    String(gradeFilter) === '11' ||
+    (filteredItems.length > 0 && filteredItems.every((x) => Number(x.grade) === 11));
+  const gameDisplayName = isGrade11View ? 'Luyện nhanh cân bằng' : 'Cân bằng & Pin – Điện phân';
 
   return (
     <div className="space-y-4">
       <GameHUD
-        label={item ? modeLabelMap[item.mode] : 'Cân bằng & Pin – Điện phân'}
+        label={item ? modeLabelMap[item.mode] : gameDisplayName}
         title={filteredItems.length ? `Bài #${safeIdx + 1} / ${filteredItems.length}` : '0 bài'}
-        subtitle={item ? item.title : 'Chọn bài học'}
+        subtitle={
+          item
+            ? Number(item.grade) === 11 && !isSubmitted
+              ? `Câu ${safeIdx + 1}`
+              : item.title
+            : 'Chọn bài học'
+        }
         timer={timer} score={localScore} streak={globalStreak}
         selector={
           filteredItems.length > 0 && (
             <div className="flex gap-1.5">
               <select value={safeIdx} onChange={(e) => jump(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer max-w-[200px]">
-                {filteredItems.map((it, i) => <option key={it.id} value={i} className="text-slate-900">#{i + 1} [L{it.grade}] {it.title}</option>)}
+                {filteredItems.map((it, i) => (
+                  <option key={it.id} value={i} className="text-slate-900">
+                    {Number(it.grade) === 11 && !teacherMode ? `Câu ${i + 1}` : `#${i + 1} [L${it.grade}] ${it.title}`}
+                  </option>
+                ))}
               </select>
               <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white p-2 rounded-xl cursor-pointer"><ArrowRight className="w-4 h-4" /></button>
             </div>
@@ -264,7 +280,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
 
       <QuickCustomQuestionBar
         gameId="electro_eq"
-        gameTitle="Cân bằng & Pin – Điện phân"
+        gameTitle={gameDisplayName}
         teacherMode={teacherMode}
         isTeacher={isTeacher}
         onScore={onScore}
@@ -275,7 +291,15 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         <EmptyFilterState onReset={resetCurriculumFilter} />
       ) : (
         <>
-          <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={item} />
+          <TeacherPanel
+            enabled={teacherMode}
+            items={filteredItems}
+            currentIndex={safeIdx}
+            onSelectIndex={jump}
+            currentItem={item}
+            studentAnswered={isSubmitted}
+            closedLabel={Number(item.grade) === 11 && !isSubmitted ? `Câu ${safeIdx + 1}` : null}
+          />
 
       {/* MODE 1: LE CHATELIER (LỚP 11) */}
       {item.mode === 'lechatelier' && (
@@ -294,22 +318,33 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               {/* Đế cân */}
               <polygon points="180,55 152,122 208,122" fill="#1B263B" />
               <rect x="132" y="120" width="96" height="8" rx="4" fill="#334155" />
-              {/* Thanh cân xoay theo beamAngle */}
-              <g transform={`rotate(${beamAngle} 180 58)`} style={{ transition: 'transform 0.35s ease' }}>
+              {/* Thanh cân xoay theo đáp án đúng SAU khi nộp bài (trước khi nộp luôn thăng bằng = 0°) */}
+              <g
+                data-testid="electro-balance-beam"
+                data-angle={beamAngle}
+                transform={`rotate(${beamAngle} 180 58)`}
+                style={{ transition: 'transform 0.35s ease' }}
+              >
                 <line x1="48" y1="58" x2="312" y2="58" stroke="#E84A27" strokeWidth="6" strokeLinecap="round" />
                 <circle cx="180" cy="58" r="8" fill="#FDE047" stroke="#1B263B" strokeWidth="2.5" />
                 {/* Đĩa trái (Chất đầu / Nghịch) */}
                 <line x1="65" y1="58" x2="65" y2="82" stroke="#64748B" strokeWidth="2" />
-                <rect x="26" y="82" width="78" height="24" rx="8" fill={shiftPick === 'reverse' ? '#DBEAFE' : '#FFFFFF'} stroke={shiftPick === 'reverse' ? '#2563EB' : '#94A3B8'} strokeWidth="2" />
+                <rect x="26" y="82" width="78" height="24" rx="8" fill={displayedShift === 'reverse' ? '#DBEAFE' : '#FFFFFF'} stroke={displayedShift === 'reverse' ? '#2563EB' : '#94A3B8'} strokeWidth="2" />
                 <text x="65" y="98" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">← NGHỊCH</text>
                 {/* Đĩa phải (Sản phẩm / Thuận) */}
                 <line x1="295" y1="58" x2="295" y2="82" stroke="#64748B" strokeWidth="2" />
-                <rect x="256" y="82" width="78" height="24" rx="8" fill={shiftPick === 'forward' ? '#DCFCE7' : '#FFFFFF'} stroke={shiftPick === 'forward' ? '#16A34A' : '#94A3B8'} strokeWidth="2" />
+                <rect x="256" y="82" width="78" height="24" rx="8" fill={displayedShift === 'forward' ? '#DCFCE7' : '#FFFFFF'} stroke={displayedShift === 'forward' ? '#16A34A' : '#94A3B8'} strokeWidth="2" />
                 <text x="295" y="98" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1B263B">THUẬN →</text>
               </g>
             </svg>
             <div className="text-xs font-bold text-slate-500">
-              {shiftPick === 'forward' ? 'Thanh cân nghiêng phải: Cân bằng ưu tiên chiều THUẬN (→)' : shiftPick === 'reverse' ? 'Thanh cân nghiêng trái: Cân bằng ưu tiên chiều NGHỊCH (←)' : shiftPick === 'none' ? 'Thanh cân thăng bằng: KHÔNG chuyển dịch (⇌)' : 'Chọn chiều chuyển dịch bên dưới để quan sát thanh cân!'}
+              {!isSubmitted
+                ? 'Chọn chiều chuyển dịch bên dưới rồi bấm Nộp bài để xem cân nghiêng theo đáp án đúng.'
+                : displayedShift === 'forward'
+                  ? 'Đáp án đúng: Cân bằng chuyển dịch theo chiều THUẬN (→)'
+                  : displayedShift === 'reverse'
+                    ? 'Đáp án đúng: Cân bằng chuyển dịch theo chiều NGHỊCH (←)'
+                    : 'Đáp án đúng: Thanh cân thăng bằng — KHÔNG chuyển dịch (⇌)'}
             </div>
           </div>
 
@@ -331,11 +366,24 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       {item.mode === 'acidbase' && (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
           <div className="bg-[#1B263B] text-white rounded-2xl p-4 text-center text-lg sm:text-xl font-black">{item.equation}</div>
-          {/* Thang pH trực quan */}
+          {/* Thang pH trực quan — chỉ hiện mũi tên và số pH sau khi nộp bài */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-[11px] font-bold text-slate-500">
               <span>pH = 0 (Acid mạnh)</span><span>pH = 7 (Trung tính)</span><span>pH = 14 (Base mạnh)</span>
             </div>
+            {isSubmitted && typeof item.phValue === 'number' && Number.isFinite(item.phValue) && (
+              <div className="relative h-8 w-full" data-testid="electro-ph-pointer">
+                <div
+                  className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center leading-none"
+                  style={{ left: `${((Math.max(0, Math.min(14, item.phValue)) + 0.5) / 15) * 100}%` }}
+                >
+                  <span className="px-2 py-0.5 rounded-md bg-[#1B263B] text-white text-[11px] font-extrabold whitespace-nowrap shadow-xs">
+                    pH = {String(item.phValue).replace('.', ',')}
+                  </span>
+                  <span className="text-[#C93C1B] text-xs font-black -mt-0.5" aria-hidden="true">▼</span>
+                </div>
+              </div>
+            )}
             <div className="h-5 rounded-full overflow-hidden flex border border-slate-200 relative">
               {['#DC2626','#EA580C','#F97316','#F59E0B','#EAB308','#84CC16','#22C55E','#10B981','#14B8A6','#06B6D4','#0EA5E9','#3B82F6','#6366F1','#7C3AED','#6B21A8'].map((hex, k) => (
                 <div key={k} style={{ backgroundColor: hex }} className="flex-1 flex items-center justify-center text-[9px] font-black text-white/90">{k}</div>
@@ -603,10 +651,19 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         </>
       )}
 
-      <QuickGuideCard steps={[
-        'Ở Lớp 11: Quan sát thanh cân nghiêng khi dự đoán chiều chuyển dịch Le Chatelier (T, P, xúc tác) và thang màu pH 0–14.',
-        'Ở Lớp 12: Xác định cực Anode (-)/Cathode (+), chiều dòng electron và tính E°pin; luyện điện phân NaCl/CuSO₄/Al₂O₃ và hình học phức chất.'
-      ]} />
+      <QuickGuideCard
+        steps={
+          isGrade11View
+            ? [
+                'Câu Le Chatelier: chọn chiều chuyển dịch theo tác động (nhiệt độ, áp suất, nồng độ, xúc tác, chất rắn) rồi bấm Nộp bài để xem đòn cân nghiêng theo đáp án đúng.',
+                'Câu Acid – Base & pH: áp dụng thuyết Brønsted – Lowry và công thức pH = −lg[H⁺]; sau khi nộp bài, mũi tên chỉ đúng giá trị pH trên thang 0–14.',
+              ]
+            : [
+                'Ở Lớp 11: Dự đoán chiều chuyển dịch Le Chatelier (T, P, xúc tác) và thang màu pH 0–14.',
+                'Ở Lớp 12: Xác định cực Anode (-)/Cathode (+), chiều dòng electron và tính E°pin; luyện điện phân NaCl/CuSO₄/Al₂O₃ và hình học phức chất.',
+              ]
+        }
+      />
     </div>
   );
 }

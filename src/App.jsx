@@ -902,7 +902,7 @@ function AppShell({
       if (g.id === 'mole') return 'Khối lượng';
     }
     if (g.id === 'electro_eq') {
-      if (gradeFilter === '11') return 'Cân bằng & pH';
+      if (gradeFilter === '11') return 'Luyện nhanh cân bằng';
       if (gradeFilter === '12') return 'Pin, Điện phân & Phức';
       return 'Cân bằng & Pin – Điện phân';
     }

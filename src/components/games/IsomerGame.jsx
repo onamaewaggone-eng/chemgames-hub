@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -32,6 +32,7 @@ import {
 import { sortItemsByCurriculum } from '../../data/curriculum';
 import { getLessonsByGrade, findLessonById } from '../../data/curriculumKNTT';
 import { speakEnglish } from '../shared/StructureView';
+import { TeacherSessionContext } from '../../utils/worksheetContext';
 import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
 import IsomerFreeDraw from './IsomerFreeDraw';
 import {
@@ -78,6 +79,7 @@ export default function IsomerGame({
   lessonFilter = 'all',
   onLessonChange,
 }) {
+  const teacherSession = useContext(TeacherSessionContext);
   const [activeTab, setActiveTab] = useState('find'); // 'find' | 'draw-name' | 'sandbox'
   const [localGrade, setLocalGrade] = useState(lockedGrade !== null ? String(lockedGrade) : gradeFilter || 'all');
   const [localLesson, setLocalLesson] = useState(lessonFilter || 'all');
@@ -825,6 +827,27 @@ export default function IsomerGame({
       )}
       {activeTab !== 'sandbox' && (
         <CurriculumFilterBar {...filterProps} title="Lọc nhanh bài học & độ khó (SGK KNTT)" className="pt-2 border-t border-slate-100 rounded-xl shadow-none border-0 p-0 sm:p-0" />
+      )}
+      {(effectiveGrade === '11' || Number(ch?.grade) === 11) && teacherSession?.onNavigateFromKho && !teacherSession?.isRoomCodeStudent && (
+        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <span className="text-[#475569] font-medium">
+            Muốn tìm đủ mọi đồng phân, mở{' '}
+            <button
+              type="button"
+              data-testid="isomer-open-danhphap-btn"
+              onClick={() => {
+                teacherSession.onNavigateFromKho({
+                  grade: 11,
+                  gameId: 'danh_phap_hc',
+                  subTab: 'sim_2',
+                });
+              }}
+              className="font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+            >
+              Danh pháp &amp; Đồng phân
+            </button>
+          </span>
+        </div>
       )}
     </div>
   );

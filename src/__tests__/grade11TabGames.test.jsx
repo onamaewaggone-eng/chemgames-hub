@@ -31,11 +31,17 @@ import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../data/kho/hocTab';
 import {
   ALL_DATA,
   GAMES,
+  DATA_GRADE_11,
+  DATA_MOLE,
+  DATA_NOMENCLATURE,
   DATA_GRADE_11_TAB,
   GRADE_11_TAB_GAME_IDS,
+  getGameDisplayShort,
 } from '../data';
 import { encodeRoomCode, decodeRoomCode } from '../utils/accessControl';
 import HocTabGame from '../components/games/HocTabGame';
+import ElectroEqGame from '../components/games/ElectroEqGame';
+import IsomerGame from '../components/games/IsomerGame';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 
 afterEach(() => {
@@ -414,5 +420,72 @@ describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) — Kiểm thử dữ liệu, mô p
     expect(view.getByTestId('hoctab-feedback')).toBeTruthy();
     expect(view.getByTestId('hoctab-explanation')).toBeTruthy();
     view.unmount();
+  });
+
+  it('15.8 Sửa trò lớp 11 cũ (Mục 10–14c): cân Le Chatelier, kim pH, tên trò, ẩn câu trùng & link Isomer -> Danh pháp', () => {
+    // Mục 10: Le Chatelier — chọn sai trước khi nộp cân vẫn = 0; nộp bài cân nghiêng theo đáp án đúng (+11)
+    const lcItem = DATA_GRADE_11.find((x) => x.id === 'eq_11_1');
+    expect(lcItem.correctShift).toBe('forward');
+    const v1 = render(
+      <ElectroEqGame items={[lcItem]} gradeFilter="11" soundEnabled={false} teacherMode={false} onScore={vi.fn()} />,
+    );
+    expect(v1.getByTestId('electro-balance-beam').getAttribute('data-angle')).toBe('0');
+    fireEvent.click(v1.getByRole('button', { name: /Chiều nghịch/i }));
+    // Chọn sai nhưng chưa nộp: cân vẫn thăng bằng (0)
+    expect(v1.getByTestId('electro-balance-beam').getAttribute('data-angle')).toBe('0');
+    fireEvent.click(v1.getByTestId('electro-check-btn'));
+    // Sau khi nộp: cân nghiêng theo ĐÁP ÁN ĐÚNG (forward => +11)
+    expect(v1.getByTestId('electro-balance-beam').getAttribute('data-angle')).toBe('11');
+    // Mục 12: HDSD lớp 11 không nhắc Galvani / Điện phân / Phức chất
+    expect(v1.container.textContent).not.toContain('Galvani');
+    expect(v1.container.textContent).not.toContain('Phức chất');
+    v1.unmount();
+
+    // Mục 11: acidbase — trước khi nộp không có kim pH, sau khi nộp hiện đúng pH
+    const phItem = DATA_GRADE_11.find((x) => x.id === 'eq_11_11');
+    const v2 = render(
+      <ElectroEqGame items={[phItem]} gradeFilter="11" soundEnabled={false} teacherMode={false} onScore={vi.fn()} />,
+    );
+    expect(v2.queryByTestId('electro-ph-pointer')).toBeNull();
+    fireEvent.click(v2.getByRole('button', { name: /0,01 M/i }));
+    fireEvent.click(v2.getByRole('button', { name: /^pH = 2$/i }));
+    fireEvent.click(v2.getByTestId('electro-check-btn'));
+    const ptr = v2.getByTestId('electro-ph-pointer');
+    expect(ptr.textContent).toContain('pH = 2');
+    v2.unmount();
+
+    // Mục 12: đổi tên electro_eq ở lớp 11 thành "Luyện nhanh cân bằng", lớp 12 giữ nguyên
+    const electroMeta = GAMES.find((g) => g.id === 'electro_eq');
+    expect(getGameDisplayShort(electroMeta, 13, '11')).toBe('13. Luyện nhanh cân bằng');
+    expect(getGameDisplayShort(electroMeta, 9, '12')).toBe('9. Pin, Điện phân & Phức');
+
+    // Mục 13: 4 câu trùng được ẩn khỏi ALL_DATA nhưng giữ nguyên id trong dữ liệu gốc
+    const hiddenIds = ['drl_11_1', 'drl_11_3', 'drl_11_4', 'mole_11_05'];
+    const rawIds = new Set([...DATA_GRADE_11, ...DATA_MOLE].map((x) => x.id));
+    const visibleIds = new Set(ALL_DATA.map((x) => x.id));
+    for (const id of hiddenIds) {
+      expect(rawIds.has(id), `Phải giữ nguyên id ${id} trong dữ liệu gốc`).toBe(true);
+      expect(visibleIds.has(id), `Phải ẩn câu trùng ${id} khỏi ALL_DATA`).toBe(false);
+    }
+
+    // Mục 14b: 90 thẻ nomenclature lớp 11 không có thẻ trùng đáp án
+    const nom11 = DATA_NOMENCLATURE.filter((x) => Number(x.grade) === 11);
+    expect(nom11).toHaveLength(90);
+    const normAnswers = new Set(nom11.map((x) => String(x.answer).toLowerCase().replace(/[^a-z0-9]/g, '')));
+    expect(normAnswers.size).toBe(90);
+
+    // Mục 14c: IsomerGame lớp 11 có link mở Danh pháp & Đồng phân tab Tìm đủ đồng phân (sim_2)
+    const onNav = vi.fn();
+    const iso11 = ALL_DATA.filter((x) => x.gameId === 'isomer' && Number(x.grade) === 11).slice(0, 2);
+    const v3 = render(
+      <TeacherSessionContext.Provider value={{ onNavigateFromKho: onNav, isRoomCodeStudent: false }}>
+        <IsomerGame items={iso11} gradeFilter="11" soundEnabled={false} teacherMode={false} onScore={vi.fn()} />
+      </TeacherSessionContext.Provider>,
+    );
+    const linkBtn = v3.getByTestId('isomer-open-danhphap-btn');
+    expect(v3.container.textContent).toContain('Muốn tìm đủ mọi đồng phân, mở Danh pháp & Đồng phân');
+    fireEvent.click(linkBtn);
+    expect(onNav).toHaveBeenCalledWith({ grade: 11, gameId: 'danh_phap_hc', subTab: 'sim_2' });
+    v3.unmount();
   });
 });

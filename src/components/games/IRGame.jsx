@@ -176,7 +176,15 @@ export default function IRGame({
             <EmptyFilterState onReset={resetCurriculumFilter} />
           ) : (
             <>
-              <TeacherPanel enabled={teacherMode} items={filteredItems} currentIndex={safeIdx} onSelectIndex={jump} currentItem={spec} />
+              <TeacherPanel
+                enabled={teacherMode}
+                items={filteredItems}
+                currentIndex={safeIdx}
+                onSelectIndex={jump}
+                currentItem={spec}
+                studentAnswered={Boolean(picked)}
+                closedLabel={Number(spec?.grade) === 11 && !picked ? `Câu ${safeIdx + 1}` : null}
+              />
 
       {showCheat && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-amber-950">

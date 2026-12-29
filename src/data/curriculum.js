@@ -407,7 +407,7 @@ export function getGameDisplayShort(game, displayNum, gradeFilter = 'all') {
     else if (game.id === 'bingo') baseShort = 'Bingo';
   }
   if (game.id === 'electro_eq') {
-    if (String(gradeFilter) === '11') baseShort = 'Cân bằng & pH';
+    if (String(gradeFilter) === '11') baseShort = 'Luyện nhanh cân bằng';
     else if (String(gradeFilter) === '12') baseShort = 'Pin, Điện phân & Phức';
     else baseShort = 'Cân bằng & Pin';
   }

@@ -1236,7 +1236,7 @@ const RAW_DATA_GRADE_11 = [
   },
   // Drill (25 câu tốc độ & Đúng/Sai chuẩn KNTT 11 — Markovnikov, Zaitsev, mưa acid, phú dưỡng, H₂SO₄ đặc háo nước...)
   {
-    id: 'drl_11_1', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: Tăng áp suất',
+    id: 'drl_11_1', hidden: true, gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Le Chatelier: Tăng áp suất',
     topic: 'Cân bằng Le Chatelier',
     q: 'Xét cân bằng N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (ΔᵣH°₂₉₈ < 0). Khi TĂNG áp suất, cân bằng chuyển dịch theo chiều nào?',
     options: ['Chiều thuận (tạo thêm NH₃)', 'Chiều nghịch', 'Không chuyển dịch', 'Phản ứng dừng lại'], ans: 0,
@@ -1258,7 +1258,7 @@ const RAW_DATA_GRADE_11 = [
     coreExplanation: 'Tăng nhiệt độ làm cân bằng dịch chuyển theo chiều hấp thụ nhiệt lượng (ΔᵣH > 0) để làm giảm sự tăng nhiệt, tức chiều nghịch.'
   },
   {
-    id: 'drl_11_3', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Tính pH dung dịch HCl 0,01M',
+    id: 'drl_11_3', hidden: true, gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Tính pH dung dịch HCl 0,01M',
     topic: 'Tính pH',
     q: 'Giá trị pH của dung dịch HCl nồng độ 0,01 M là bao nhiêu?',
     options: ['pH = 1', 'pH = 2', 'pH = 12', 'pH = 0,01'], ans: 1,
@@ -1269,7 +1269,7 @@ const RAW_DATA_GRADE_11 = [
     coreExplanation: 'Acid mạnh phân li 100% trong nước tạo ion H⁺ (H₃O⁺); thang pH là hàm logarit âm cơ số 10 của nồng độ H⁺.'
   },
   {
-    id: 'drl_11_4', gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Tính pH dung dịch NaOH 0,001M',
+    id: 'drl_11_4', hidden: true, gameId: 'drill', grade: 11, chapterId: 'k11_c1', title: 'Tính pH dung dịch NaOH 0,001M',
     topic: 'Tính pH',
     q: 'Giá trị pH của dung dịch NaOH nồng độ 0,001 M ở 25 °C là bao nhiêu?',
     options: ['pH = 3', 'pH = 10', 'pH = 11', 'pH = 13'], ans: 2,

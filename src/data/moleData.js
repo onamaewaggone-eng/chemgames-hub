@@ -2114,6 +2114,7 @@ export const DATA_MOLE = [
   },
   {
     id: 'mole_11_05',
+    hidden: true,
     gameId: 'mole',
     grade: 11,
     chapterId: 'k11_c1',
