@@ -32,10 +32,13 @@ export const CURRICULUM_KNTT = Object.fromEntries(
 // ==================== MODULE 3: THỨ TỰ BÀI HỌC CHUẨN SGK KNTT 8–12 ====================
 const TOPIC_CURRICULUM_META = {
   // KHTN 8
-  g8_convert:    { grade: 8, chapterId: 'k8_c1', order: 80101, label: 'Ch. I: Chuyển đổi Mol ↔ m ↔ V (đkc) ↔ hạt' },
-  g8_density:    { grade: 8, chapterId: 'k8_c1', order: 80102, label: 'Ch. I: Tỉ khối chất khí d(A/B)' },
-  g8_solubility: { grade: 8, chapterId: 'k8_c1', order: 80103, label: 'Ch. I: Độ tan S & Dung dịch bão hòa' },
-  g8_conc:       { grade: 8, chapterId: 'k8_c1', order: 80104, label: 'Ch. I–II: Nồng độ C%, C_M & Phân bón' },
+  g8_convert:    { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b3', order: 80101, label: 'Ch. I: Chuyển đổi Mol ↔ m ↔ V (đkc) ↔ hạt' },
+  g8_density:    { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b3', order: 80102, label: 'Ch. I: Tỉ khối chất khí d(A/B)' },
+  g8_solubility: { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b4', order: 80103, label: 'Ch. I: Độ tan S & Dung dịch bão hòa' },
+  g8_conc:       { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b4', order: 80104, label: 'Ch. I–II: Nồng độ C%, C_M & Phân bón' },
+  g8_pha:        { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b4', order: 80104.5, label: 'Bài 4: Pha dung dịch' },
+  g8_btkl:       { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b5', order: 80105, label: 'Bài 5: Bảo toàn khối lượng' },
+  g8_pt:         { grade: 8, chapterId: 'k8_c1', lesson: 'k8_b6', order: 80106, label: 'Bài 6: Tính theo phương trình hóa học' },
   g8_acid:       { grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8',  order: 80201, label: 'Bài 8: Acid' },
   g8_base:       { grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9',  order: 80202, label: 'Bài 9: Base. Thang pH' },
   g8_oxide:      { grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', order: 80203, label: 'Bài 10: Oxide' },

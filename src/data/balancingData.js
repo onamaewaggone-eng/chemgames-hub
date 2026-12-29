@@ -8,6 +8,8 @@ import {
   DATA_BALANCE_SYMBOLIC,
   SYMBOLIC_SUB_FILTERS,
 } from './symbolicBalanceData';
+import lop8CanBang from './lop8/canbang.json';
+import { convertCompactBalanceRows } from '../utils/grade789Converters';
 export { SYMBOLIC_EQUATIONS, DATA_BALANCE_SYMBOLIC, SYMBOLIC_SUB_FILTERS };
 
 export const DIFFICULTY_LEVEL_META = {
@@ -266,10 +268,20 @@ const normalizeBalanceList = (arr) =>
       return 0;
     });
 
+export const DATA_BALANCE_GRADE_8_EXTRA = convertCompactBalanceRows(lop8CanBang, {
+  grade: 8,
+  chapterByLesson: (les) => (Number(String(les).replace('k8_b', '')) <= 7 ? 'k8_c1' : 'k8_c2'),
+  chapterLabelById: {
+    k8_c1: 'Ch. I: Phản ứng hóa học',
+    k8_c2: 'Ch. II: Acid – Base – pH – Oxide – Muối',
+  },
+});
+
 // ============================================================================
-// LỚP 8 (6 PT — Chương II: Oxide, Acid, Base, Muối — Phản ứng thường)
+// LỚP 8 (6 PT cũ + 18 PT mới = 24 PT — Phản ứng thường, isRedox: false)
 // ============================================================================
 export const DATA_BALANCE_GRADE_8 = normalizeBalanceList([
+  ...DATA_BALANCE_GRADE_8_EXTRA,
   {
     id: 'bal_8_1',
     gameId: 'balance',

@@ -97,14 +97,14 @@ export function verifyEquationConservation(reactants = [], products = [], coeffs
   const right = {};
   reactants.forEach((r, idx) => {
     const c = Number(coeffs[idx]) || 0;
-    const atoms = r.atoms || countFormulaAtoms(r.formula);
+    const atoms = r.a || r.atoms || countFormulaAtoms(r.f || r.formula);
     for (const [el, cnt] of Object.entries(atoms)) {
       left[el] = (left[el] || 0) + cnt * c;
     }
   });
   products.forEach((p, idx) => {
     const c = Number(coeffs[rLen + idx]) || 0;
-    const atoms = p.atoms || countFormulaAtoms(p.formula);
+    const atoms = p.a || p.atoms || countFormulaAtoms(p.f || p.formula);
     for (const [el, cnt] of Object.entries(atoms)) {
       right[el] = (right[el] || 0) + cnt * c;
     }
@@ -119,9 +119,10 @@ export function verifyEquationConservation(reactants = [], products = [], coeffs
 }
 
 /**
- * Tách một phương trình chuỗi "A + B → C + D" thành reactants, products, atoms và tạo item chuẩn cho BalanceGame.
+ * Tách một phương trình chuỗi "A + B → C + D" thành reactants/products dạng { f, a }
+ * khớp hoàn toàn cấu trúc của bal_8_1 trong BalanceGame.
  */
-export function convertCompactBalanceRows(rows = [], { grade, chapterByLesson }) {
+export function convertCompactBalanceRows(rows = [], { grade, chapterByLesson, chapterLabelById = {} }) {
   return (rows || []).map((row) => {
     const [id, lesson, eqStr, coeffs, hint, explanation] = row;
     const [lhsRaw = '', rhsRaw = ''] = String(eqStr || '').split(/\s*(?:→|⇌|->|=)\s*/);
@@ -130,9 +131,9 @@ export function convertCompactBalanceRows(rows = [], { grade, chapterByLesson })
         .split(/\s*\+\s*/)
         .map((s) => s.trim())
         .filter(Boolean)
-        .map((formula) => ({
-          formula,
-          atoms: countFormulaAtoms(formula),
+        .map((f) => ({
+          f,
+          a: countFormulaAtoms(f),
         }));
 
     const reactants = parseSide(lhsRaw);
@@ -144,14 +145,147 @@ export function convertCompactBalanceRows(rows = [], { grade, chapterByLesson })
       gameId: 'balance',
       grade,
       chapterId,
+      chapter: chapterLabelById[chapterId] || '',
       lesson,
-      type: 'non_redox',
       isRedox: false,
       title: `${eqStr}`,
       reactants,
       products,
-      coeffs,
+      answerCoeffs: coeffs,
       stepByStepHint: Array.isArray(hint) ? hint : [String(hint || '')].filter(Boolean),
+      coreExplanation: String(explanation || ''),
+    };
+  });
+}
+
+/**
+ * Chuyển đổi mảng bài toán bước rút gọn (lop8/tinhtoan.json, lop9/tinhtoan.json) sang chuẩn DATA_MOLE (mode: 'step').
+ */
+export function convertCompactMoleStepRows(rows = [], { grade, chapterByLesson, topicForRow }) {
+  return (rows || []).map((row) => {
+    const [
+      id, lesson, difficulty, title, question, answer, unit, tolerance, options, rawSteps, misconception,
+    ] = row;
+    const chapterId = typeof chapterByLesson === 'function' ? chapterByLesson(lesson) : chapterByLesson[lesson] || '';
+    const topicMeta = typeof topicForRow === 'function' ? topicForRow(row) : { id: `g${grade}_stoich`, name: 'Tính toán Hóa học' };
+    const steps = (rawSteps || []).map((st, idx) => {
+      const [label, formula, expected, stepUnit] = st;
+      const isLast = idx === rawSteps.length - 1;
+      const expNum = Number(expected);
+      const stepTol = isLast
+        ? Number(tolerance)
+        : Math.max(0.01, Math.min(0.1, Math.abs(expNum) * 0.02 || 0.05));
+      return {
+        label: `Bước ${idx + 1}: ${label}`,
+        formula: String(formula || ''),
+        hint: `Thực hiện phép tính: ${formula}.`,
+        expected: expNum,
+        unit: String(stepUnit ?? ''),
+        tolerance: stepTol,
+      };
+    });
+
+    return {
+      id,
+      gameId: 'mole',
+      grade,
+      chapterId,
+      lesson,
+      topicId: topicMeta.id,
+      topicName: topicMeta.name,
+      difficulty: Number(difficulty) || 2,
+      mode: 'step',
+      title,
+      question,
+      answer: Number(answer),
+      unit: String(unit ?? ''),
+      tolerance: Number(tolerance),
+      options,
+      correctIndex: 0,
+      steps,
+      stepByStepHint: steps.map((s) => `${s.label}: ${s.formula}`),
+      coreExplanation: `${steps.map((s) => `${s.label} (${s.formula} = ${String(s.expected).replace('.', ',')} ${s.unit})`).join('; ')}.`,
+      misconception: String(misconception || ''),
+    };
+  });
+}
+
+const DEFAULT_LAB_DISTRACTORS = [
+  'Tạo kết tủa xanh lam',
+  'Có kết tủa vàng đậm',
+  'Dung dịch hóa tím đậm',
+  'Có lớp bạc sáng bám thành ống',
+  'Sủi bọt khí mùi trứng thối',
+  'Tạo kết tủa nâu đỏ',
+];
+
+/**
+ * Chuyển đổi mảng bài nhận biết rút gọn (lop8/nhanbiet.json, lop9/nhanbiet.json) sang chuẩn LabGame.
+ */
+export function convertCompactLabRows(rows = [], { grade, chapterByLesson }) {
+  return (rows || []).map((row) => {
+    const [id, lesson, title, prompt, reagents, correctReagent, rawTubes, explanation] = row;
+    const chapterId = typeof chapterByLesson === 'function' ? chapterByLesson(lesson) : chapterByLesson[lesson] || '';
+    const tubes = (rawTubes || []).map((t) => {
+      const [substance, phenom, liquid, precip, gas, extraFlag] = t;
+      const hasMirror = Boolean(extraFlag === 'mirror' || extraFlag === true || /tráng bạc|lớp bạc/i.test(phenom));
+      const floatingOil = Boolean(extraFlag === 'oil' || /nổi lên trên mặt nước|tách lớp/i.test(phenom));
+      const badge = hasMirror
+        ? 'Lớp bạc sáng'
+        : floatingOil
+          ? 'Tách lớp nổi'
+          : precip && gas
+            ? 'Kết tủa + Khí'
+            : precip
+              ? 'Có kết tủa'
+              : gas
+                ? 'Có bọt khí'
+                : /đỏ/i.test(phenom)
+                  ? 'Đổi đỏ'
+                  : /xanh/i.test(phenom)
+                    ? 'Đổi xanh'
+                    : /mất màu/i.test(phenom)
+                      ? 'Mất màu'
+                      : 'Không hiện tượng';
+      return {
+        substance,
+        correctPhenom: phenom,
+        visual: {
+          liquid: liquid || '#F8FAFC',
+          precip: precip || null,
+          gas: Boolean(gas),
+          mirror: grade === 8 ? false : hasMirror,
+          floatingOil,
+          badge,
+        },
+      };
+    });
+
+    const corePhenoms = tubes.map((t) => t.correctPhenom);
+    const normCore = corePhenoms.map((p) => p.toLowerCase());
+    const distractor =
+      DEFAULT_LAB_DISTRACTORS.find(
+        (d) =>
+          !normCore.some((p) => p.includes(d.toLowerCase().slice(0, 10)) || d.toLowerCase().includes(p.slice(0, 10))),
+      ) || 'Xuất hiện kết tủa tím đậm';
+
+    return {
+      id,
+      gameId: 'lab',
+      grade,
+      chapterId,
+      lesson,
+      difficulty: 2,
+      title,
+      prompt,
+      reagents,
+      correctReagent,
+      tubes,
+      phenomPool: [...corePhenoms, distractor],
+      stepByStepHint: [
+        `Chọn thuốc thử "${correctReagent}" để tạo hiện tượng khác nhau ở cả ${tubes.length} ống nghiệm.`,
+        explanation,
+      ],
       coreExplanation: String(explanation || ''),
     };
   });

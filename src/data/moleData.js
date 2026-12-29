@@ -2,12 +2,18 @@
 // Quy ước chuẩn GDPT 2018: Thể tích mol chất khí ở điều kiện chuẩn (đkc: 25 °C, 1 bar) là 24,79 L/mol.
 // Hằng số Avogadro N_A ≈ 6,022 × 10²³ hạt/mol; Hằng số Faraday F = 96 500 C/mol.
 
+import lop8TinhToan from './lop8/tinhtoan.json';
+import { convertCompactMoleStepRows } from '../utils/grade789Converters';
+
 export const MOLE_TOPICS = [
   { id: 'all', grade: 'all', label: 'Tất cả chủ đề' },
   { id: 'g8_convert', grade: 8, label: 'Chuyển đổi m ↔ n ↔ V (đkc) ↔ hạt' },
   { id: 'g8_density', grade: 8, label: 'Tỉ khối chất khí d(A/B)' },
   { id: 'g8_solubility', grade: 8, label: 'Độ tan S & Dung dịch bão hòa' },
   { id: 'g8_conc', grade: 8, label: 'Nồng độ C%, C_M & Phân bón' },
+  { id: 'g8_pha', grade: 8, label: 'Pha dung dịch' },
+  { id: 'g8_btkl', grade: 8, label: 'Bảo toàn khối lượng' },
+  { id: 'g8_pt', grade: 8, label: 'Tính theo phương trình hóa học' },
   { id: 'g9_stoich', grade: 9, label: 'Tính theo PTHH & Lượng dư – hết' },
   { id: 'g9_yield', grade: 9, label: 'Hiệu suất phản ứng H%' },
   { id: 'g10_atom', grade: 10, label: 'Ch. 1: Hạt cơ bản, Ion & Đồng vị (MS)' },
@@ -24,8 +30,21 @@ export const MOLE_TOPICS = [
   { id: 'g12_elec_metal', grade: 12, label: 'Điện phân & Luyện kim có H%' },
 ];
 
+export const DATA_MOLE_GRADE_8_EXTRA = convertCompactMoleStepRows(lop8TinhToan, {
+  grade: 8,
+  chapterByLesson: (les) => (Number(String(les).replace('k8_b', '')) <= 7 ? 'k8_c1' : 'k8_c2'),
+  topicForRow: (row) => {
+    const les = row[1];
+    if (les === 'k8_b5') return { id: 'g8_btkl', name: 'Bảo toàn khối lượng' };
+    if (les === 'k8_b4') return { id: 'g8_pha', name: 'Pha dung dịch' };
+    if (les === 'k8_b12') return { id: 'g8_conc', name: 'Nồng độ C%, C_M & Phân bón' };
+    return { id: 'g8_pt', name: 'Tính theo phương trình hóa học' };
+  },
+});
+
 export const DATA_MOLE = [
-  // ======================== KHTN 8 (13 CÂU) ========================
+  // ======================== KHTN 8 (18 CÂU CŨ + 14 CÂU MỚI) ========================
+  ...DATA_MOLE_GRADE_8_EXTRA,
   {
     id: 'mole_8_01',
     gameId: 'mole',

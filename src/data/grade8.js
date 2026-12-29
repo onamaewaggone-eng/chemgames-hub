@@ -1,5 +1,12 @@
 import { DATA_BALANCE_GRADE_8 } from './balancingData';
 import { DATA_DRILL_GRADE_8_NEW } from './grade8DrillExtra';
+import lop8NhanBiet from './lop8/nhanbiet.json';
+import { convertCompactLabRows } from '../utils/grade789Converters';
+
+export const DATA_LAB_GRADE_8_EXTRA = convertCompactLabRows(lop8NhanBiet, {
+  grade: 8,
+  chapterByLesson: () => 'k8_c2',
+});
 
 // ==================== MODULE 3: DATA_GRADE_8 (KHTN 8 KNTT) ====================
 const RAW_DATA_GRADE_8 = [
@@ -184,7 +191,8 @@ const RAW_DATA_GRADE_8 = [
     coreExplanation: 'Khi hệ phản ứng để hở, chất khí thoát ra khỏi cân làm khối lượng cân giảm đi đúng bằng khối lượng khí sinh ra, định luật BTKL vẫn đúng tuyệt đối.',
   },
 
-  // Lab (2 bài KHTN 8 KNTT: Nhận biết Phân bón & Nhận biết Acid/Base/Muối)
+  // Lab (2 bài cũ + 5 bài mới KHTN 8 KNTT)
+  ...DATA_LAB_GRADE_8_EXTRA,
   {
     id: 'lab_8_1', gameId: 'lab', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b12', title: 'Phân biệt 3 loại phân bón: (NH₄)₂SO₄, NH₄Cl và KCl',
     prompt: 'Phân biệt 3 mẫu phân bón hóa học mất nhãn: Đạm sulfate (NH₄)₂SO₄, Đạm chloride NH₄Cl và Phân kali KCl.',
