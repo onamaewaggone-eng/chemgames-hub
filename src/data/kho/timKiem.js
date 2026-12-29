@@ -1,4 +1,5 @@
 // Tim kiem khong dau cho Kho kien thuc
+import { chuThuong, chuCongThuc } from './congThuc.js';
 const SO = '₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹';
 export function chuanHoa(s) {
   return String(s)
@@ -8,13 +9,14 @@ export function chuanHoa(s) {
     .replace(/[đĐ]/g, 'd').toLowerCase()
     .replace(/[^a-z0-9%+\-\u0370-\u03ff]+/g, ' ').trim();
 }
-// Moi muc: { loai: 'bai' | 'congThuc' | 'bay', lop, bai (doi tuong bai), i (vi tri trong mang), chu: [chinh, phu, than] }
+// Moi muc: { loai: 'bai' | 'congThuc' | 'baiTap' | 'bay', lop, bai (doi tuong bai), i (vi tri trong mang), chu: [chinh, phu, than] }
 export function taoMuc(kho) {
   const m = [];
   for (const b of kho) {
     const goc = chuanHoa(b.bai + ' ' + b.ten + ' ' + b.tuKhoa);
-    m.push({ loai: 'bai', lop: b.lop, bai: b, i: 0, chu: [chuanHoa(b.ten), goc, chuanHoa(b.ghiNho.join(' ') + ' ' + b.viDu.flat().join(' '))] });
-    b.congThuc.forEach((c, i) => m.push({ loai: 'congThuc', lop: b.lop, bai: b, i, chu: [chuanHoa(c[0]), chuanHoa(c[1]), goc + ' ' + chuanHoa(c[2])] }));
+    m.push({ loai: 'bai', lop: b.lop, bai: b, i: 0, chu: [chuanHoa(b.ten), goc, chuanHoa(b.ghiNho.join(' ') + ' ' + b.baiTap.map(q => chuThuong(q.dang + ' ' + q.de)).join(' '))] });
+    b.congThuc.forEach((c, i) => m.push({ loai: 'congThuc', lop: b.lop, bai: b, i, chu: [chuanHoa(c.ten), chuanHoa(chuCongThuc(c)), goc + ' ' + chuanHoa((c.dv || []).map(d => chuThuong(d[1])).join(' ') + ' ' + chuThuong(c.gc || ''))] }));
+    b.baiTap.forEach((q, i) => m.push({ loai: 'baiTap', lop: b.lop, bai: b, i, chu: [chuanHoa(q.dang), chuanHoa(chuThuong(q.de)), goc] }));
     b.bay.forEach((c, i) => m.push({ loai: 'bay', lop: b.lop, bai: b, i, chu: [chuanHoa(c[0]), chuanHoa(c[1]), goc] }));
   }
   return m;

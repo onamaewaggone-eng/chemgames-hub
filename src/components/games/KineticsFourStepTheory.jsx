@@ -4,6 +4,7 @@ import { DrH } from './EnthalpySevenStepTheory';
 import { sampleGasVolumeCurve } from '../../data/hk2Ch5Ch6InteractiveData';
 import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
+import { veCongThuc } from '../../data/kho/congThuc';
 import {
   HinhNangLuongSvg,
   HinhXucTacSvg,
@@ -415,47 +416,27 @@ export default function KineticsFourStepTheory({
                   <div className="font-bold text-[#1B263B]">
                     1. Công thức Tốc độ trung bình (aA + bB → mM + pP)
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-xl p-3 font-bold text-[#C93C1B] flex flex-wrap items-center justify-center gap-2 text-[15px]">
-                    <span>
-                      v<sub>tb</sub> =
-                    </span>
-                    <span>−</span>
-                    <span className="inline-flex flex-col items-center leading-none">
-                      <span className="border-b border-[#C93C1B] w-full text-center px-1 pb-0.5">1</span>
-                      <span className="pt-0.5 px-1">a</span>
-                    </span>
-                    <span>·</span>
-                    <span className="inline-flex flex-col items-center leading-none">
-                      <span className="border-b border-[#C93C1B] w-full text-center px-1 pb-0.5">
-                        ΔC<sub>A</sub>
-                      </span>
-                      <span className="pt-0.5 px-1">Δt</span>
-                    </span>
-                    <span>= +</span>
-                    <span className="inline-flex flex-col items-center leading-none">
-                      <span className="border-b border-[#C93C1B] w-full text-center px-1 pb-0.5">1</span>
-                      <span className="pt-0.5 px-1">p</span>
-                    </span>
-                    <span>·</span>
-                    <span className="inline-flex flex-col items-center leading-none">
-                      <span className="border-b border-[#C93C1B] w-full text-center px-1 pb-0.5">
-                        ΔC<sub>P</sub>
-                      </span>
-                      <span className="pt-0.5 px-1">Δt</span>
-                    </span>
-                  </div>
+                  <div
+                    className="ct-chinh ct-t text-[#C93C1B] bg-white border border-slate-200"
+                    role="math"
+                    dangerouslySetInnerHTML={{
+                      __html: veCongThuc('v_{tb} = −{1//a} × {ΔC_A//Δt} = +{1//p} × {ΔC_P//Δt}'),
+                    }}
+                  />
                   <p className="text-[14px] text-[#475569]">
-                    Chất tham gia giảm nồng độ nên đặt dấu <b>(−)</b>, sản phẩm tăng nồng độ nên đặt dấu <b>(+)</b> để tốc độ v<sub>tb</sub> luôn dương.
+                    Đơn vị: <b>v<sub>tb</sub></b> (mol/(L·s)), <b>ΔC</b> (mol/L), <b>Δt</b> (s). Chất tham gia đặt dấu <b>(−)</b>, sản phẩm đặt dấu <b>(+)</b> để tốc độ luôn dương.
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
                   <div className="font-bold text-[#1B263B]">2. Định luật tác dụng khối lượng (phản ứng đơn giản)</div>
-                  <div className="bg-white border border-slate-200 rounded-xl p-3 font-bold text-[#1B263B] text-center text-base">
-                    v = k · C<sub>A</sub><sup>a</sup> · C<sub>B</sub><sup>b</sup>
-                  </div>
+                  <div
+                    className="ct-chinh ct-t bg-white border border-slate-200"
+                    role="math"
+                    dangerouslySetInnerHTML={{ __html: veCongThuc('v = k × C_A^a × C_B^b') }}
+                  />
                   <div className="text-[14px] text-[#475569] space-y-1">
-                    <div>• Hằng số tốc độ <b>k</b> chỉ phụ thuộc <b>nhiệt độ</b> và <b>bản chất chất</b>.</div>
+                    <div>• Đơn vị: <b>v</b> (mol/(L·s)), <b>C<sub>A</sub>, C<sub>B</sub></b> (mol/L), hằng số tốc độ <b>k</b> phụ thuộc nhiệt độ và bản chất phản ứng.</div>
                     <div>• <b>Không viết chất rắn (s)</b> vào biểu thức tốc độ v.</div>
                     <div>• Với <b>phản ứng phức tạp</b>, số mũ <b>m, n</b> xác định từ thực nghiệm, có thể khác hệ số phương trình.</div>
                   </div>
@@ -551,29 +532,15 @@ export default function KineticsFourStepTheory({
               <div className="lg:col-span-5 space-y-3">
                 <div className="rounded-xl bg-[#FFFBEB] border border-amber-200 p-4 space-y-2.5">
                   <div className="font-bold text-[#C93C1B] text-[15px]">Hệ số nhiệt độ Van&apos;t Hoff (γ)</div>
-                  <div className="bg-white border border-amber-200 rounded-xl p-3 font-bold text-[#1B263B] flex flex-wrap items-center justify-center gap-2 text-[15px]">
-                    <span className="inline-flex flex-col items-center leading-none">
-                      <span className="border-b border-[#1B263B] w-full text-center px-1 pb-0.5">v<sub>2</sub></span>
-                      <span className="pt-0.5 px-1">v<sub>1</sub></span>
-                    </span>
-                    <span>=</span>
-                    <span className="inline-flex flex-col items-center leading-none">
-                      <span className="border-b border-[#1B263B] w-full text-center px-1 pb-0.5">t<sub>1</sub></span>
-                      <span className="pt-0.5 px-1">t<sub>2</sub></span>
-                    </span>
-                    <span>=</span>
-                    <span className="inline-flex items-start text-[#C93C1B]">
-                      <span className="text-lg leading-none">γ</span>
-                      <span className="inline-flex flex-col items-center leading-none text-[13px] -mt-1.5 ml-0.5">
-                        <span className="border-b border-[#C93C1B] w-full text-center px-1 pb-0.5 whitespace-nowrap">
-                          T<sub>2</sub> − T<sub>1</sub>
-                        </span>
-                        <span className="pt-0.5 px-1">10</span>
-                      </span>
-                    </span>
-                  </div>
+                  <div
+                    className="ct-chinh ct-t bg-white border border-amber-200"
+                    role="math"
+                    dangerouslySetInnerHTML={{
+                      __html: veCongThuc('{v_2//v_1} = {t_1//t_2} = γ^{{T_2 − T_1//10}}'),
+                    }}
+                  />
                   <div className="text-[#475569]">
-                    Mỗi khi tăng thêm 10 °C, tốc độ phản ứng tăng lên <b>γ lần</b> (thường γ = 2 – 4).
+                    Đơn vị: <b>v<sub>1</sub>, v<sub>2</sub></b> (cùng đơn vị), <b>t<sub>1</sub>, t<sub>2</sub></b> (s, phút), <b>T<sub>1</sub>, T<sub>2</sub></b> (°C hoặc K). Tăng thêm 10 °C, tốc độ tăng <b>γ lần</b> (thường γ = 2 – 4).
                   </div>
                 </div>
 

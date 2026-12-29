@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import KHO_DATA from '../data/kho/kho.json';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
+import { veThe, veDong } from '../data/kho/congThuc';
 import { ALL_DATA, GAMES, DATA_THERMO_KINETICS } from '../data';
 import { DATA_BINGO_GRADE_7, DATA_LEWIS_GRADE_7 } from '../data/grade7ReusedData';
 import { VALENCE_COMPOUNDS, computeValenceFormula } from '../data/valenceData';
@@ -163,41 +164,80 @@ describe('PROMPT CHEMGAMES-KHO — Kiểm thử tổng hợp (Mục 20)', () => 
     expect(container.textContent).not.toContain(thermoSpoiler.title);
   });
 
-  it('Kho kiến thức: đủ 53 bài (6, 12, 18, 17), 141 công thức, 82 bẫy; mọi id trong tro là trò có thật', () => {
+  it('Kho kiến thức: đủ 53 bài (6, 12, 18, 17), 153 công thức, 127 bài tập, 84 bẫy; mọi veThe/veDong sạch và mọi trò/trucQuan hợp lệ', () => {
     expect(KHO_DATA).toHaveLength(53);
     const byGrade = { 7: 0, 8: 0, 9: 0, 10: 0 };
     let totalFormulas = 0;
+    let totalExercises = 0;
     let totalTraps = 0;
-    const validGameIds = new Set(GAMES.map((g) => g.id));
+    const gameById = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+
+    const assertCleanHtml = (html, ctx) => {
+      expect(html, ctx).not.toContain('undefined');
+      expect(html, ctx).not.toContain('$');
+      expect(html, ctx).not.toContain('{');
+      expect(html, ctx).not.toContain('//');
+    };
 
     for (const b of KHO_DATA) {
       byGrade[b.lop] = (byGrade[b.lop] || 0) + 1;
       totalFormulas += b.congThuc.length;
+      totalExercises += b.baiTap.length;
       totalTraps += b.bay.length;
+
+      for (const line of b.ghiNho) assertCleanHtml(veDong(line), `${b.id}.ghiNho`);
+      for (const c of b.congThuc) {
+        assertCleanHtml(veThe(c), `${b.id}.congThuc.${c.ten}`);
+        if (c.kieu === 't') {
+          expect(Array.isArray(c.dv) && c.dv.length >= 1, `Thiếu bảng đơn vị cho ${b.id}:${c.ten}`).toBe(true);
+        }
+      }
+      for (const ex of b.baiTap) {
+        assertCleanHtml(veDong(ex.dang), `${b.id}.baiTap.dang`);
+        assertCleanHtml(veDong(ex.de), `${b.id}.baiTap.de`);
+        for (const s of ex.giai) assertCleanHtml(veDong(s), `${b.id}.baiTap.giai`);
+        assertCleanHtml(veDong(ex.dapSo), `${b.id}.baiTap.dapSo`);
+      }
+      for (const tr of b.bay) {
+        assertCleanHtml(veDong(tr[0]), `${b.id}.bay[0]`);
+        assertCleanHtml(veDong(tr[1]), `${b.id}.bay[1]`);
+      }
       for (const gid of b.tro) {
-        expect(validGameIds.has(gid), `ID trò không tồn tại: ${gid} trong ${b.id}`).toBe(true);
+        const g = gameById[gid];
+        expect(g, `ID trò không tồn tại: ${gid} trong ${b.id}`).toBeTruthy();
+        expect(g.grades, `Trò ${gid} không hỗ trợ lớp ${b.lop}`).toContain(b.lop);
+      }
+      for (const [gid] of b.trucQuan || []) {
+        if (gid === 'chat_du') {
+          expect(b.lop).toBe(8);
+          continue;
+        }
+        const g = gameById[gid];
+        expect(g, `ID trucQuan không tồn tại: ${gid} trong ${b.id}`).toBeTruthy();
+        expect(g.grades, `trucQuan ${gid} không hỗ trợ lớp ${b.lop}`).toContain(b.lop);
       }
     }
     expect(byGrade).toEqual({ 7: 6, 8: 12, 9: 18, 10: 17 });
-    expect(totalFormulas).toBe(141);
-    expect(totalTraps).toBe(82);
+    expect(totalFormulas).toBe(153);
+    expect(totalExercises).toBe(127);
+    expect(totalTraps).toBe(84);
   });
 
-  it('timKiem: khớp chính xác các truy vấn chuẩn (nong do phan tram, fe2o3, van hoff, do con, kjhg)', () => {
+  it('timKiem: khớp chính xác các truy vấn chuẩn (nong do phan tram, chat du, van hoff, do con, kjhg)', () => {
     const muc = taoMuc(KHO_DATA);
 
     const r1 = timKiem(muc, 'nong do phan tram', 0).filter((r) => r.loai === 'congThuc');
     expect(r1.length).toBeGreaterThan(0);
-    expect(r1[0].bai.congThuc[r1[0].i][0]).toBe('Nồng độ phần trăm');
+    expect(r1[0].bai.congThuc[r1[0].i].ten).toBe('Nồng độ phần trăm');
 
-    const r2 = timKiem(muc, 'fe2o3', 0).filter((r) => r.loai === 'congThuc');
-    expect(r2.some((r) => r.bai.congThuc[r2[0].i] && r.bai.congThuc[r.i][0] === 'Tách sắt')).toBe(true);
+    const r2 = timKiem(muc, 'chat du', 0).filter((r) => r.loai === 'congThuc');
+    expect(r2.some((r) => r.bai.congThuc[r.i].ten === 'Xét chất hết, chất dư')).toBe(true);
 
     const r3 = timKiem(muc, 'van hoff', 0).filter((r) => r.loai === 'congThuc');
-    expect(r3.some((r) => r.bai.congThuc[r.i][0] === "Quy tắc Van't Hoff")).toBe(true);
+    expect(r3.some((r) => r.bai.congThuc[r.i].ten === "Quy tắc Van't Hoff")).toBe(true);
 
     const r4 = timKiem(muc, 'do con', 0).filter((r) => r.loai === 'congThuc');
-    expect(r4.some((r) => r.bai.congThuc[r.i][0] === 'Độ cồn')).toBe(true);
+    expect(r4.some((r) => r.bai.congThuc[r.i].ten === 'Độ cồn')).toBe(true);
 
     const r5 = timKiem(muc, 'kjhg', 0);
     expect(r5).toEqual([]);

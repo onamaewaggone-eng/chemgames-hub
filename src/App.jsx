@@ -73,7 +73,15 @@ import SessionRecapModal, { recordSessionMistake } from './components/SessionRec
 import WorksheetPrintModal from './components/WorksheetPrintModal';
 import UserGuideModal from './components/UserGuideModal';
 import ProgressBackupModal from './components/ProgressBackupModal';
+import KHO_DATA from './data/kho/kho.json';
 import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems, useActiveQuestionId } from './utils/worksheetContext';
+
+const KHO_HERO_STATS = {
+  bai: KHO_DATA.length,
+  congThuc: KHO_DATA.reduce((s, b) => s + (b.congThuc?.length || 0), 0),
+  baiTap: KHO_DATA.reduce((s, b) => s + (b.baiTap?.length || 0), 0),
+  bay: KHO_DATA.reduce((s, b) => s + (b.bay?.length || 0), 0),
+};
 
 const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'));
 const ChemToolkitModal = lazy(() => import('./components/ChemToolkitModal'));
@@ -398,14 +406,14 @@ function AppShell({
   const isRoomCodeStudent = Boolean(accessState.roomCode || accessState.isRoomStudent);
 
   const handlePracticeFromKho = useCallback(
-    ({ grade, gameId, lessonId, bai, chuong } = {}) => {
+    ({ grade, gameId, mode, lessonId, bai, chuong } = {}) => {
       if (!gameId) return;
       setKhoOpen(false);
       setWrongReviewMode(false);
       if (grade && lockedGradeNum === null) {
         setGradeFilter(String(grade));
       }
-      setPendingKhoTarget({ grade, gameId, lessonId, bai, chuong, ts: Date.now() });
+      setPendingKhoTarget({ grade, gameId, mode: mode || null, lessonId, bai, chuong, ts: Date.now() });
       setActiveGame(gameId);
       playSound('click', soundEnabled);
     },
@@ -2870,7 +2878,7 @@ function AppShell({
                         <span>Kho kiến thức</span>
                       </button>
                       <span className="text-xs text-slate-300">
-                        53 bài học · 141 công thức · 82 bẫy hay gặp (Lớp 7–10)
+                        {KHO_HERO_STATS.bai} bài học · {KHO_HERO_STATS.congThuc} công thức · {KHO_HERO_STATS.baiTap} bài tập · {KHO_HERO_STATS.bay} bẫy hay gặp (Lớp 7–10)
                       </span>
                     </div>
                   )}

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import ModalShell from './shared/ModalShell';
-import ChemText from './shared/ChemText';
 import { Button } from './shared/UiKit';
 import {
   BookOpen,
@@ -16,11 +15,19 @@ import {
 } from './Icons';
 import KHO_DATA from '../data/kho/kho.json';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
+import { veThe, veDong } from '../data/kho/congThuc';
 import { GAMES } from '../data/constants';
 import { getGameDisplayShort } from '../data/curriculum';
 
-// Tạo mục tìm kiếm đúng 1 lần duy nhất ở mức module
+// Tạo mục tìm kiếm và thống kê đúng 1 lần duy nhất ở mức module
 export const KHO_MUC = taoMuc(KHO_DATA);
+
+export const KHO_COUNTS = {
+  bai: KHO_DATA.length,
+  congThuc: KHO_DATA.reduce((s, b) => s + (b.congThuc?.length || 0), 0),
+  baiTap: KHO_DATA.reduce((s, b) => s + (b.baiTap?.length || 0), 0),
+  bay: KHO_DATA.reduce((s, b) => s + (b.bay?.length || 0), 0),
+};
 
 const GRADE_OPTIONS = [
   { id: 0, label: 'Tất cả' },
@@ -40,10 +47,308 @@ function formatLessonHeading(b) {
 }
 
 function getFriendlyGameLabel(gameId, grade) {
+  if (gameId === 'chat_du') return 'Chất hết, chất dư';
   const g = GAME_BY_ID[gameId];
   if (!g) return gameId;
   const short = getGameDisplayShort(g, 0, String(grade));
   return short || g.title;
+}
+
+/**
+ * Hiển thị một dòng văn bản của Kho kiến thức qua veDong (chuyển $...$ và chỉ số dưới/trên).
+ * CHỈ dùng cho dữ liệu tĩnh có sẵn trong mã nguồn (không dùng cho dữ liệu người dùng nhập).
+ */
+export function KhoLine({ text, className = '' }) {
+  return (
+    <span
+      className={`ct-chu ${className}`}
+      dangerouslySetInnerHTML={{ __html: veDong(String(text ?? '')) }}
+    />
+  );
+}
+
+/**
+ * Một thẻ công thức dùng chuẩn veThe(c) và .ct-the từ congThuc.js / congThuc.css.
+ */
+export function KhoFormulaCard({ formula, lesson = null, onJumpLesson = null }) {
+  return (
+    <div className="ct-the flex flex-col justify-between" data-testid="kho-formula-card">
+      <div dangerouslySetInnerHTML={{ __html: veThe(formula) }} />
+      {lesson && onJumpLesson && (
+        <div className="pt-2.5 mt-3 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() => onJumpLesson(lesson)}
+            className="min-h-[36px] text-[13px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+          >
+            Lớp {lesson.lop} · {lesson.bai} →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Một thẻ bài tập điển hình với nút "Xem lời giải" / "Ẩn lời giải".
+ */
+function KhoExerciseCard({
+  exercise,
+  solKey,
+  shown,
+  onToggle,
+  lesson = null,
+  onJumpLesson = null,
+  btnTestId = null,
+  bodyTestId = null,
+}) {
+  return (
+    <div
+      data-testid="kho-exercise-card"
+      className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 space-y-2.5 shadow-2xs"
+    >
+      <div className="text-[13px] font-extrabold uppercase tracking-wide text-[#1D4ED8]">
+        <KhoLine text={exercise.dang} />
+      </div>
+      <div className="font-semibold text-[#1B263B] leading-relaxed break-words max-w-[75ch]">
+        <KhoLine text={exercise.de} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          data-testid={btnTestId || undefined}
+          onClick={() => onToggle(solKey)}
+          className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[14px] font-bold text-[#1B263B] inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <Eye className="w-4 h-4 shrink-0" />
+          <span>{shown ? 'Ẩn lời giải' : 'Xem lời giải'}</span>
+        </button>
+        {lesson && onJumpLesson && (
+          <button
+            type="button"
+            onClick={() => onJumpLesson(lesson)}
+            className="min-h-[36px] text-[13px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+          >
+            Lớp {lesson.lop} · {lesson.bai} →
+          </button>
+        )}
+      </div>
+
+      {shown && (
+        <div
+          data-testid={bodyTestId || undefined}
+          className="space-y-2.5 pt-2 border-t border-slate-100"
+        >
+          {Array.isArray(exercise.giai) && exercise.giai.length > 0 && (
+            <ol className="list-decimal pl-5 space-y-1.5 text-[#1B263B] leading-relaxed max-w-[75ch]">
+              {exercise.giai.map((stepLine, sIdx) => (
+                <li key={sIdx} className="break-words">
+                  <KhoLine text={stepLine} />
+                </li>
+              ))}
+            </ol>
+          )}
+          {exercise.dapSo && (
+            <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 text-[#1B263B] font-semibold leading-relaxed break-words">
+              <strong className="text-[#1D4ED8]">Đáp số:</strong>{' '}
+              <KhoLine text={exercise.dapSo} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Nội dung mở ra của 1 bài học — dùng CHUNG cho Kho kiến thức và tab Lý thuyết trong Trọng tâm (Lớp 7–10).
+ * Thứ tự cố định có đánh số lại tự động khi vắng mục Công thức hoặc Luyện tập trực quan:
+ *   1. Kiến thức
+ *   2. Công thức (ẩn nếu không có)
+ *   3. Bài tập điển hình
+ *   4. Bẫy hay gặp
+ *   5. Luyện tập trực quan (ẩn nếu không có) + nút phụ "Làm câu hỏi của bài"
+ */
+export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPractice }) {
+  let sectionNo = 0;
+  const nextNo = () => {
+    sectionNo += 1;
+    return sectionNo;
+  };
+
+  const hasKnowledge = Array.isArray(lesson.ghiNho) && lesson.ghiNho.length > 0;
+  const hasFormulas = Array.isArray(lesson.congThuc) && lesson.congThuc.length > 0;
+  const hasExercises = Array.isArray(lesson.baiTap) && lesson.baiTap.length > 0;
+  const hasTraps = Array.isArray(lesson.bay) && lesson.bay.length > 0;
+  const hasVisuals = Array.isArray(lesson.trucQuan) && lesson.trucQuan.length > 0;
+
+  const numKnowledge = hasKnowledge ? nextNo() : 0;
+  const numFormulas = hasFormulas ? nextNo() : 0;
+  const numExercises = hasExercises ? nextNo() : 0;
+  const numTraps = hasTraps ? nextNo() : 0;
+  const numVisuals = hasVisuals ? nextNo() : 0;
+
+  const triggerGame = (gId) => {
+    if (!onPractice) return;
+    if (gId === 'chat_du') {
+      onPractice({
+        grade: lesson.lop,
+        gameId: 'mole',
+        mode: 'chat_du',
+        lessonId: lesson.id,
+        bai: lesson.bai,
+        chuong: lesson.chuong,
+      });
+      return;
+    }
+    onPractice({
+      grade: lesson.lop,
+      gameId: gId,
+      lessonId: lesson.id,
+      bai: lesson.bai,
+      chuong: lesson.chuong,
+    });
+  };
+
+  return (
+    <div
+      data-testid={`kho-lesson-content-${lesson.id}`}
+      className="px-3.5 sm:px-4 pb-4 pt-3 border-t border-slate-100 space-y-5 bg-[#F8FAFC]/70"
+    >
+      {/* 1. Kiến thức */}
+      {hasKnowledge && (
+        <section className="space-y-2" data-testid={`kho-sec-knowledge-${lesson.id}`}>
+          <h4 className="text-[15px] font-extrabold text-[#1D4ED8] flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>{numKnowledge}. Kiến thức</span>
+          </h4>
+          <ul className="list-disc pl-5 space-y-1.5 text-[#1B263B] leading-relaxed max-w-[75ch]">
+            {lesson.ghiNho.map((line, i) => (
+              <li key={i} className="break-words">
+                <KhoLine text={line} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* 2. Công thức */}
+      {hasFormulas && (
+        <section className="space-y-2.5" data-testid={`kho-sec-formulas-${lesson.id}`}>
+          <h4 className="text-[15px] font-extrabold text-[#1B263B] flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-[#C93C1B] shrink-0" />
+            <span>{numFormulas}. Công thức</span>
+          </h4>
+          <div className="ct-luoi">
+            {lesson.congThuc.map((c, i) => (
+              <KhoFormulaCard key={i} formula={c} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Bài tập điển hình */}
+      {hasExercises && (
+        <section className="space-y-2.5" data-testid={`kho-sec-exercises-${lesson.id}`}>
+          <h4 className="text-[15px] font-extrabold text-[#1B263B]">
+            {numExercises}. Bài tập điển hình
+          </h4>
+          <div className="space-y-2.5">
+            {lesson.baiTap.map((ex, i) => {
+              const solKey = `${lesson.id}_bt_${i}`;
+              return (
+                <KhoExerciseCard
+                  key={i}
+                  exercise={ex}
+                  solKey={solKey}
+                  shown={openSolutions.has(solKey)}
+                  onToggle={onToggleSolution}
+                  btnTestId={`kho-sol-btn-${lesson.id}-${i}`}
+                  bodyTestId={`kho-sol-body-${lesson.id}-${i}`}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Bẫy hay gặp */}
+      {hasTraps && (
+        <section className="space-y-2" data-testid={`kho-sec-traps-${lesson.id}`}>
+          <h4 className="text-[15px] font-extrabold text-[#92400E] flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{numTraps}. Bẫy hay gặp</span>
+          </h4>
+          <div className="space-y-2">
+            {lesson.bay.map((trap, i) => (
+              <div key={i} className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                <div className="px-3.5 py-2 bg-[#FEF2F2] text-[#B91C1C] flex items-start gap-2">
+                  <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span className="break-words">
+                    <strong>Sai:</strong> <KhoLine text={trap[0]} />
+                  </span>
+                </div>
+                <div className="px-3.5 py-2 bg-[#ECFDF5] text-[#047857] flex items-start gap-2 border-t border-slate-100">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span className="break-words">
+                    <strong>Đúng:</strong> <KhoLine text={trap[1]} />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Luyện tập trực quan */}
+      {hasVisuals && (
+        <section className="space-y-2" data-testid={`kho-sec-visuals-${lesson.id}`}>
+          <h4 className="text-[15px] font-extrabold text-[#1B263B]">
+            {numVisuals}. Luyện tập trực quan
+          </h4>
+          <div className="space-y-2">
+            {lesson.trucQuan.map(([gId, desc], i) => (
+              <div
+                key={`${gId}_${i}`}
+                className="bg-white rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div className="text-[14.5px] text-[#1B263B] font-medium leading-snug break-words">
+                  <KhoLine text={desc} />
+                </div>
+                {onPractice && (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    data-testid={`kho-visual-btn-${lesson.id}-${gId}`}
+                    onClick={() => triggerGame(gId)}
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                    className="shrink-0 whitespace-nowrap"
+                  >
+                    {getFriendlyGameLabel(gId, lesson.lop)}
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Nút phụ cuối bài: Làm câu hỏi của bài (mở Trọng tâm lọc đúng bài) */}
+      {onPractice && (
+        <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="md"
+            data-testid={`kho-practice-drill-btn-${lesson.id}`}
+            onClick={() => triggerGame('drill')}
+            rightIcon={<ArrowRight className="w-4 h-4" />}
+          >
+            Làm câu hỏi của bài
+          </Button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function KhoBody({
@@ -57,10 +362,9 @@ function KhoBody({
   const [grade, setGrade] = useState(normalizedInitial);
   const [rawQuery, setRawQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('bai'); // 'bai' | 'congThuc' | 'bay'
+  const [activeTab, setActiveTab] = useState('bai'); // 'bai' | 'congThuc' | 'baiTap' | 'bay'
   const [expandedLessonIds, setExpandedLessonIds] = useState(() => new Set());
   const [openSolutions, setOpenSolutions] = useState(() => new Set());
-  const [openPracticeMenuId, setOpenPracticeMenuId] = useState(null);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
 
   const searchInputRef = useRef(null);
@@ -98,13 +402,15 @@ function KhoBody({
     const raw = timKiem(KHO_MUC, debouncedQuery, effectiveGrade);
     const bai = [];
     const congThuc = [];
+    const baiTap = [];
     const bay = [];
     for (const r of raw) {
       if (r.loai === 'bai') bai.push(r);
       else if (r.loai === 'congThuc') congThuc.push(r);
+      else if (r.loai === 'baiTap') baiTap.push(r);
       else if (r.loai === 'bay') bay.push(r);
     }
-    return { bai, congThuc, bay, total: raw.length };
+    return { bai, congThuc, baiTap, bay, total: raw.length };
   }, [debouncedQuery, effectiveGrade]);
 
   // Khi đang tìm kiếm, nếu tab hiện tại 0 kết quả thì tự chuyển sang tab đầu tiên có kết quả
@@ -113,11 +419,13 @@ function KhoBody({
     const counts = {
       bai: searchResults.bai.length,
       congThuc: searchResults.congThuc.length,
+      baiTap: searchResults.baiTap.length,
       bay: searchResults.bay.length,
     };
     if (counts[activeTab] === 0 && searchResults.total > 0) {
       if (counts.bai > 0) setActiveTab('bai');
       else if (counts.congThuc > 0) setActiveTab('congThuc');
+      else if (counts.baiTap > 0) setActiveTab('baiTap');
       else if (counts.bay > 0) setActiveTab('bay');
     }
   }, [isSearching, searchResults, activeTab]);
@@ -158,7 +466,6 @@ function KhoBody({
     }, 60);
   };
 
-  // Nhóm bài học theo lớp -> chương (cho tab Bài học khi không tìm hoặc đang tìm)
   const visibleBaiEntries = searchResults.bai.slice(0, visibleLimit);
   const groupedLessons = useMemo(() => {
     const groups = [];
@@ -176,7 +483,6 @@ function KhoBody({
     return groups;
   }, [visibleBaiEntries]);
 
-  // Nhóm công thức theo bài khi không tìm kiếm
   const visibleFormulas = searchResults.congThuc.slice(0, visibleLimit);
   const groupedFormulas = useMemo(() => {
     if (isSearching) return null;
@@ -194,6 +500,7 @@ function KhoBody({
     return groups;
   }, [visibleFormulas, isSearching]);
 
+  const visibleExercises = searchResults.baiTap.slice(0, visibleLimit);
   const visibleTraps = searchResults.bay.slice(0, visibleLimit);
 
   const activeListLength =
@@ -201,7 +508,9 @@ function KhoBody({
       ? searchResults.bai.length
       : activeTab === 'congThuc'
         ? searchResults.congThuc.length
-        : searchResults.bay.length;
+        : activeTab === 'baiTap'
+          ? searchResults.baiTap.length
+          : searchResults.bay.length;
 
   const textScaleCls = presentationMode ? 'text-[17px] sm:text-[18px]' : 'text-[15px] sm:text-[16px]';
 
@@ -216,7 +525,7 @@ function KhoBody({
           value={rawQuery}
           onChange={(e) => setRawQuery(e.target.value)}
           data-testid="kho-search-input"
-          placeholder="Tìm bài, công thức, bẫy..."
+          placeholder="Tìm bài, công thức, bài tập, bẫy..."
           aria-label="Tìm kiếm trong Kho kiến thức"
           className="w-full min-h-[48px] pl-11 pr-11 py-2.5 rounded-2xl bg-white border-2 border-slate-300 focus:border-[#C93C1B] outline-none font-semibold text-[16px] text-[#1B263B] shadow-2xs"
         />
@@ -264,11 +573,12 @@ function KhoBody({
         </div>
       )}
 
-      {/* 3. Ba tab kèm số lượng */}
+      {/* 3. Bốn tab kèm số lượng: Bài học, Công thức, Bài tập, Bẫy hay gặp */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2" role="tablist">
         {[
           { id: 'bai', label: 'Bài học', count: searchResults.bai.length },
           { id: 'congThuc', label: 'Công thức', count: searchResults.congThuc.length },
+          { id: 'baiTap', label: 'Bài tập', count: searchResults.baiTap.length },
           { id: 'bay', label: 'Bẫy hay gặp', count: searchResults.bay.length },
         ].map((tab) => {
           const active = activeTab === tab.id;
@@ -283,7 +593,7 @@ function KhoBody({
                 setActiveTab(tab.id);
                 setVisibleLimit(PAGE_SIZE);
               }}
-              className={`min-h-[44px] px-4 py-2 rounded-xl text-[14px] sm:text-[15px] font-bold border transition cursor-pointer inline-flex items-center gap-2 ${
+              className={`min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-[14px] sm:text-[15px] font-bold border transition cursor-pointer inline-flex items-center gap-2 ${
                 active
                   ? 'bg-[#1B263B] text-white border-[#1B263B]'
                   : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
@@ -323,7 +633,6 @@ function KhoBody({
                   <div className="space-y-2">
                     {grp.items.map(({ bai: b }) => {
                       const isOpen = expandedLessonIds.has(b.id);
-                      const showMultiPractice = openPracticeMenuId === b.id;
                       return (
                         <div
                           key={b.id}
@@ -343,8 +652,9 @@ function KhoBody({
                                 {formatLessonHeading(b)}
                               </div>
                               <div className="text-[13px] text-[#475569] mt-0.5 flex flex-wrap gap-2">
-                                <span>{b.ghiNho.length} ý chính</span>
+                                <span>{b.ghiNho.length} ý kiến thức</span>
                                 {b.congThuc.length > 0 && <span>· {b.congThuc.length} công thức</span>}
+                                {b.baiTap.length > 0 && <span>· {b.baiTap.length} bài tập</span>}
                                 {b.bay.length > 0 && <span>· {b.bay.length} bẫy</span>}
                               </div>
                             </div>
@@ -356,178 +666,12 @@ function KhoBody({
                           </button>
 
                           {isOpen && (
-                            <div
-                              data-testid={`kho-lesson-content-${b.id}`}
-                              className="px-4 pb-4 pt-2 border-t border-slate-100 space-y-4 bg-[#F8FAFC]/60"
-                            >
-                              {/* Ghi nhớ */}
-                              {b.ghiNho.length > 0 && (
-                                <div className="space-y-1.5">
-                                  <div className="text-[14px] font-extrabold text-[#1D4ED8] flex items-center gap-1.5">
-                                    <BookOpen className="w-4 h-4 shrink-0" />
-                                    <span>Ghi nhớ</span>
-                                  </div>
-                                  <ul className="list-disc pl-5 space-y-1 text-[#1B263B] leading-relaxed max-w-[75ch]">
-                                    {b.ghiNho.map((line, i) => (
-                                      <li key={i} className="break-words">
-                                        <ChemText text={line} />
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
-
-                              {/* Công thức */}
-                              {b.congThuc.length > 0 && (
-                                <div className="space-y-2">
-                                  <div className="text-[14px] font-extrabold text-[#1B263B] flex items-center gap-1.5">
-                                    <Sparkles className="w-4 h-4 text-[#C93C1B] shrink-0" />
-                                    <span>Công thức</span>
-                                  </div>
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    {b.congThuc.map((ct, i) => (
-                                      <div
-                                        key={i}
-                                        className="bg-white rounded-xl border border-slate-200 p-3 space-y-1"
-                                      >
-                                        <div className="text-[13px] font-bold text-[#475569]">{ct[0]}</div>
-                                        <div className="text-[16px] sm:text-[17px] font-extrabold text-[#1B263B] break-words">
-                                          <ChemText text={ct[1]} />
-                                        </div>
-                                        {ct[2] && (
-                                          <div className="text-[13px] text-[#475569] break-words">
-                                            <ChemText text={ct[2]} />
-                                          </div>
-                                        )}
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Ví dụ (lời giải ẩn sau nút "Xem lời giải") */}
-                              {b.viDu.length > 0 && (
-                                <div className="space-y-2">
-                                  <div className="text-[14px] font-extrabold text-[#1B263B]">Ví dụ</div>
-                                  <div className="space-y-2">
-                                    {b.viDu.map((vd, i) => {
-                                      const solKey = `${b.id}_vd_${i}`;
-                                      const shown = openSolutions.has(solKey);
-                                      return (
-                                        <div
-                                          key={i}
-                                          className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2"
-                                        >
-                                          <div className="font-semibold text-[#1B263B] break-words">
-                                            <ChemText text={vd[0]} />
-                                          </div>
-                                          <div>
-                                            <button
-                                              type="button"
-                                              data-testid={`kho-sol-btn-${b.id}-${i}`}
-                                              onClick={() => toggleSolution(solKey)}
-                                              className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[14px] font-bold text-[#1B263B] inline-flex items-center gap-1.5 cursor-pointer"
-                                            >
-                                              <Eye className="w-4 h-4" />
-                                              <span>{shown ? 'Ẩn lời giải' : 'Xem lời giải'}</span>
-                                            </button>
-                                          </div>
-                                          {shown && (
-                                            <div
-                                              data-testid={`kho-sol-body-${b.id}-${i}`}
-                                              className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 text-[#1B263B] leading-relaxed break-words"
-                                            >
-                                              <ChemText text={vd[1]} />
-                                            </div>
-                                          )}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Bẫy hay gặp */}
-                              {b.bay.length > 0 && (
-                                <div className="space-y-2">
-                                  <div className="text-[14px] font-extrabold text-[#92400E] flex items-center gap-1.5">
-                                    <AlertTriangle className="w-4 h-4 shrink-0" />
-                                    <span>Bẫy hay gặp</span>
-                                  </div>
-                                  <div className="space-y-2">
-                                    {b.bay.map((trap, i) => (
-                                      <div
-                                        key={i}
-                                        className="rounded-xl border border-slate-200 bg-white overflow-hidden"
-                                      >
-                                        <div className="px-3.5 py-2 bg-[#FEF2F2] text-[#B91C1C] flex items-start gap-2">
-                                          <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                                          <span className="break-words">
-                                            <strong>Sai:</strong> <ChemText text={trap[0]} />
-                                          </span>
-                                        </div>
-                                        <div className="px-3.5 py-2 bg-[#ECFDF5] text-[#047857] flex items-start gap-2 border-t border-slate-100">
-                                          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                                          <span className="break-words">
-                                            <strong>Đúng:</strong> <ChemText text={trap[1]} />
-                                          </span>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Nút Luyện bài này */}
-                              {onPractice && Array.isArray(b.tro) && b.tro.length > 0 && (
-                                <div className="pt-2 border-t border-slate-200 space-y-2">
-                                  {b.tro.length === 1 ? (
-                                    <Button
-                                      variant="primary"
-                                      size="md"
-                                      data-testid={`kho-practice-btn-${b.id}`}
-                                      onClick={() =>
-                                        onPractice({ grade: b.lop, gameId: b.tro[0], lessonId: b.id, bai: b.bai, chuong: b.chuong })
-                                      }
-                                      rightIcon={<ArrowRight className="w-4 h-4" />}
-                                    >
-                                      Luyện bài này ({getFriendlyGameLabel(b.tro[0], b.lop)})
-                                    </Button>
-                                  ) : (
-                                    <div className="space-y-2">
-                                      <Button
-                                        variant="primary"
-                                        size="md"
-                                        data-testid={`kho-practice-btn-${b.id}`}
-                                        onClick={() =>
-                                          setOpenPracticeMenuId((prev) => (prev === b.id ? null : b.id))
-                                        }
-                                        rightIcon={<ArrowRight className="w-4 h-4" />}
-                                      >
-                                        Luyện bài này ({b.tro.length} trò)
-                                      </Button>
-                                      {showMultiPractice && (
-                                        <div className="flex flex-wrap gap-2">
-                                          {b.tro.map((gId) => (
-                                            <button
-                                              key={gId}
-                                              type="button"
-                                              data-testid={`kho-practice-game-${b.id}-${gId}`}
-                                              onClick={() =>
-                                                onPractice({ grade: b.lop, gameId: gId, lessonId: b.id, bai: b.bai, chuong: b.chuong })
-                                              }
-                                              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#1B263B] hover:text-white text-[#1B263B] border-2 border-[#1B263B] text-[14px] font-bold transition cursor-pointer"
-                                            >
-                                              {getFriendlyGameLabel(gId, b.lop)}
-                                            </button>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
+                            <KhoLessonDetail
+                              lesson={b}
+                              openSolutions={openSolutions}
+                              onToggleSolution={toggleSolution}
+                              onPractice={onPractice}
+                            />
                           )}
                         </div>
                       );
@@ -540,87 +684,66 @@ function KhoBody({
 
           {/* TAB 2: CÔNG THỨC */}
           {activeTab === 'congThuc' && (
-            <div className="space-y-4" data-testid="kho-panel-congThuc">
+            <div className="space-y-5" data-testid="kho-panel-congThuc">
               {groupedFormulas ? (
                 groupedFormulas.map((grp) => (
-                  <div key={grp.bai.id} className="space-y-2">
+                  <div key={grp.bai.id} className="space-y-2.5">
                     <button
                       type="button"
                       onClick={() => jumpToLesson(grp.bai)}
-                      className="text-[13px] font-extrabold text-[#1D4ED8] hover:underline cursor-pointer px-1 text-left"
+                      className="text-[14px] font-extrabold text-[#1D4ED8] hover:underline cursor-pointer px-1 text-left"
                     >
                       Lớp {grp.bai.lop} · {formatLessonHeading(grp.bai)}
                     </button>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {grp.items.map((entry) => {
-                        const ct = entry.bai.congThuc[entry.i];
-                        return (
-                          <div
-                            key={`${entry.bai.id}_ct_${entry.i}`}
-                            data-testid="kho-formula-card"
-                            className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5 shadow-2xs"
-                          >
-                            <div className="text-[14px] font-bold text-[#475569]">{ct[0]}</div>
-                            <div className="text-[18px] font-extrabold text-[#1B263B] break-words leading-snug">
-                              <ChemText text={ct[1]} />
-                            </div>
-                            {ct[2] && (
-                              <div className="text-[13.5px] text-[#475569] break-words">
-                                <ChemText text={ct[2]} />
-                              </div>
-                            )}
-                            <div className="pt-1">
-                              <button
-                                type="button"
-                                onClick={() => jumpToLesson(entry.bai)}
-                                className="min-h-[36px] text-[13px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
-                              >
-                                Lớp {entry.bai.lop} · {entry.bai.bai} →
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="ct-luoi">
+                      {grp.items.map((entry) => (
+                        <KhoFormulaCard
+                          key={`${entry.bai.id}_ct_${entry.i}`}
+                          formula={entry.bai.congThuc[entry.i]}
+                          lesson={entry.bai}
+                          onJumpLesson={jumpToLesson}
+                        />
+                      ))}
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {visibleFormulas.map((entry) => {
-                    const ct = entry.bai.congThuc[entry.i];
-                    return (
-                      <div
-                        key={`${entry.bai.id}_ct_${entry.i}`}
-                        data-testid="kho-formula-card"
-                        className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5 shadow-2xs"
-                      >
-                        <div className="text-[14px] font-bold text-[#475569]">{ct[0]}</div>
-                        <div className="text-[18px] font-extrabold text-[#1B263B] break-words leading-snug">
-                          <ChemText text={ct[1]} />
-                        </div>
-                        {ct[2] && (
-                          <div className="text-[13.5px] text-[#475569] break-words">
-                            <ChemText text={ct[2]} />
-                          </div>
-                        )}
-                        <div className="pt-1">
-                          <button
-                            type="button"
-                            onClick={() => jumpToLesson(entry.bai)}
-                            className="min-h-[36px] text-[13px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
-                          >
-                            Lớp {entry.bai.lop} · {entry.bai.bai} ({entry.bai.ten}) →
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="ct-luoi">
+                  {visibleFormulas.map((entry) => (
+                    <KhoFormulaCard
+                      key={`${entry.bai.id}_ct_${entry.i}`}
+                      formula={entry.bai.congThuc[entry.i]}
+                      lesson={entry.bai}
+                      onJumpLesson={jumpToLesson}
+                    />
+                  ))}
                 </div>
               )}
             </div>
           )}
 
-          {/* TAB 3: BẪY HAY GẶP */}
+          {/* TAB 3: BÀI TẬP ĐIỂN HÌNH */}
+          {activeTab === 'baiTap' && (
+            <div className="space-y-3" data-testid="kho-panel-baiTap">
+              {visibleExercises.map((entry) => {
+                const ex = entry.bai.baiTap[entry.i];
+                const solKey = `tab_bt_${entry.bai.id}_${entry.i}`;
+                return (
+                  <KhoExerciseCard
+                    key={solKey}
+                    exercise={ex}
+                    solKey={solKey}
+                    shown={openSolutions.has(solKey)}
+                    onToggle={toggleSolution}
+                    lesson={entry.bai}
+                    onJumpLesson={jumpToLesson}
+                  />
+                );
+              })}
+            </div>
+          )}
+
+          {/* TAB 4: BẪY HAY GẶP */}
           {activeTab === 'bay' && (
             <div className="space-y-2.5" data-testid="kho-panel-bay">
               {visibleTraps.map((entry) => {
@@ -634,13 +757,13 @@ function KhoBody({
                     <div className="px-4 py-2.5 bg-[#FEF2F2] text-[#B91C1C] flex items-start gap-2">
                       <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span className="break-words">
-                        <strong>Sai:</strong> <ChemText text={trap[0]} />
+                        <strong>Sai:</strong> <KhoLine text={trap[0]} />
                       </span>
                     </div>
                     <div className="px-4 py-2.5 bg-[#ECFDF5] text-[#047857] flex items-start gap-2 border-t border-slate-100">
                       <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                       <span className="break-words">
-                        <strong>Đúng:</strong> <ChemText text={trap[1]} />
+                        <strong>Đúng:</strong> <KhoLine text={trap[1]} />
                       </span>
                     </div>
                     <div className="px-4 py-2 bg-white border-t border-slate-100 flex items-center justify-between">
@@ -705,7 +828,7 @@ export default function KhoKienThuc({
       open={open}
       onClose={onClose}
       title="Kho kiến thức Hóa học (Lớp 7–10)"
-      subtitle="53 bài học · 141 công thức · 82 bẫy hay gặp — Tra cứu nhanh không mất câu đang làm"
+      subtitle={`${KHO_COUNTS.bai} bài học · ${KHO_COUNTS.congThuc} công thức · ${KHO_COUNTS.baiTap} bài tập · ${KHO_COUNTS.bay} bẫy hay gặp — Tra cứu nhanh không mất câu đang làm`}
       maxWidthClass="max-w-5xl"
       testId="kho-kien-thuc-modal"
     >

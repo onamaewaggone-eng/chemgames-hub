@@ -3,6 +3,7 @@ import { ArrowRight, AlertTriangle } from '../Icons';
 import { playSound } from '../../utils/helpers';
 import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
+import { veCongThuc } from '../../data/kho/congThuc';
 import {
   HinhToaThuSvg,
   HinhKyHieuSvg,
@@ -1129,22 +1130,25 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                 </div>
                 <div
                   data-testid="ch5-step3-heat-formula"
-                  className="mt-2 rounded-lg bg-white border border-orange-300 px-3.5 py-2.5 text-sm space-y-1"
+                  className="mt-2 rounded-lg bg-white border border-orange-300 px-3.5 py-2.5 text-sm space-y-1.5"
                 >
-                  <div className="font-mono font-black text-[#E84A27] flex flex-wrap items-center gap-1.5 text-sm">
-                    <span>Q =</span>
-                    <span className="inline-flex flex-col items-center leading-none text-xs">
-                      <span className="border-b border-[#E84A27] w-full text-center px-1 pb-0.5">n</span>
-                      <span className="pt-0.5 px-1 whitespace-nowrap">hệ số PT</span>
-                    </span>
-                    <span>× |<DrH />|</span>
+                  <div
+                    className="ct-trong text-[19px] font-semibold text-[#C93C1B]"
+                    role="math"
+                    dangerouslySetInnerHTML={{ __html: veCongThuc('Q = {n//"hệ số PT"} × |Δ_rH^°_{298}|') }}
+                  />
+                  <div className="text-[13px] font-semibold text-slate-600">
+                    Đơn vị: <b>Q</b> (kJ), <b>n</b> (mol), <b>Δ<sub>r</sub>H°<sub>298</sub></b> (kJ). Nhân thêm <b>H%</b> nếu có hiệu suất.
                   </div>
-                  <div className="text-[13.5px] font-semibold text-slate-600">
-                    Tính nhiệt lượng thực tế cho lượng chất bất kỳ (nhân thêm <b>H%</b> nếu có hiệu suất).
-                  </div>
-                  <div className="pt-2 mt-2 border-t border-orange-100 text-sm text-slate-700 leading-relaxed">
-                    <span className="font-mono font-black text-[#1B263B]">Q = m · c · ΔT</span>{' '}
-                    (trao đổi nhiệt làm nóng dung dịch; với nước <b>c ≈ 4,2 J/(g·K)</b>; nếu thất thoát nhiệt <b>a%</b> thì hiệu suất <b>H = 100% − a%</b>).
+                  <div className="pt-2 mt-2 border-t border-orange-100 text-sm text-slate-700 leading-relaxed space-y-1">
+                    <div
+                      className="ct-trong text-[18px] font-semibold text-[#1B263B]"
+                      role="math"
+                      dangerouslySetInnerHTML={{ __html: veCongThuc('Q = m × c × ΔT') }}
+                    />
+                    <div className="text-[13px]">
+                      (<b>Q</b>: J; <b>m</b>: g; với nước <b>c ≈ 4,184 J/(g·K)</b>; <b>ΔT</b>: K hoặc °C; nếu thất thoát <b>a%</b> thì <b>H = 100% − a%</b>).
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1309,12 +1313,16 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
               </div>
               <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700">
                 <div className="rounded-xl bg-orange-50 border border-orange-200 p-3.5 space-y-1.5">
-                  <div className="font-black text-[#E84A27]">Công thức theo nhiệt tạo thành (Sau − Trước):</div>
-                  <div className="font-mono font-extrabold text-[#1B263B] bg-white rounded-lg px-2.5 py-2 border border-orange-200 text-xs">
-                    <DrH /> = Σ<DfH />(SAU) − Σ<DfH />(TRƯỚC)
-                  </div>
+                  <div className="font-black text-[#C93C1B]">Công thức theo nhiệt tạo thành (Sau − Trước):</div>
+                  <div
+                    className="ct-trong bg-white rounded-lg px-3 py-2 border border-orange-200 text-[17px] text-[#1B263B] text-center"
+                    role="math"
+                    dangerouslySetInnerHTML={{
+                      __html: veCongThuc('Δ_rH^°_{298} = Σ Δ_fH^°_{298}("sản phẩm") − Σ Δ_fH^°_{298}("chất đầu")'),
+                    }}
+                  />
                   <p className="text-xs text-slate-600">
-                    Mẹo nhớ: Giống tính tiền lời/lỗ = <b>Số dư SAU − Số dư TRƯỚC</b>. Nhớ nhân đúng hệ số cân bằng!
+                    Đơn vị: <b>Δ<sub>r</sub>H°<sub>298</sub></b> (kJ), <b>Δ<sub>f</sub>H°<sub>298</sub></b> (kJ/mol). Nhân đúng hệ số cân bằng!
                   </p>
                 </div>
 
@@ -1409,11 +1417,15 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
               <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700">
                 <div className="rounded-xl bg-slate-100 border border-slate-300 p-3.5 space-y-1.5">
                   <div className="font-black text-[#1B263B]">Công thức theo năng lượng liên kết (Cắt &amp; Ghép):</div>
-                  <div className="font-mono font-extrabold text-[#1B263B] bg-white rounded-lg px-2.5 py-2 border border-slate-200 text-xs">
-                    <DrH /> = Σ<EbSym />(TRƯỚC — cắt đứt) − Σ<EbSym />(SAU — lắp mới)
-                  </div>
+                  <div
+                    className="ct-trong bg-white rounded-lg px-3 py-2 border border-slate-200 text-[17px] text-[#1B263B] text-center"
+                    role="math"
+                    dangerouslySetInnerHTML={{
+                      __html: veCongThuc('Δ_rH^°_{298} = Σ E_b("chất đầu") − Σ E_b("sản phẩm")'),
+                    }}
+                  />
                   <p className="text-xs text-slate-600">
-                    Ngược chiều với <DfH with298={false} />: Phá vỡ liên kết cần <b>thu (+)</b> năng lượng, tạo liên kết mới <b>tỏa (−)</b> năng lượng.
+                    Đơn vị: <b>E<sub>b</sub></b> (kJ/mol), <b>Δ<sub>r</sub>H°<sub>298</sub></b> (kJ). Phá vỡ liên kết thu (+), tạo liên kết mới tỏa (−).
                   </p>
                 </div>
 

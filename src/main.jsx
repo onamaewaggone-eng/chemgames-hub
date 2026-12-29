@@ -4,6 +4,7 @@ import '@fontsource-variable/inter';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
+import './data/kho/congThuc.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

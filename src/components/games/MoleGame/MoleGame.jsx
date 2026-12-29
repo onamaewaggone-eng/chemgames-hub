@@ -12,7 +12,34 @@ import ChemText from '../../shared/ChemText';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../../shared/UiKit';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../../config/features';
 import { parseFormula } from '../../../utils/chemEngine';
+import { veCongThuc } from '../../../data/kho/congThuc';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../../utils/helpers';
+
+/**
+ * Chuyển các dòng công thức tính toán cố định trong "Giải từng bước" của MoleGame
+ * (ví dụ "n = m / M = 11,2 / 56" hoặc "0,4 : 2") sang cú pháp veCongThuc có phân số ngang.
+ * Không chuyển các đơn vị dạng g/mol, L/mol, mol/L, g/mL, kJ/mol.
+ */
+function renderMoleStepFormulaHtml(rawFormula) {
+  const s = String(rawFormula || '').trim();
+  if (!s) return '';
+  // Bảo vệ đơn vị có dấu / để không biến thành phân số
+  const unitPlaceholders = [];
+  let work = s.replace(/\b(g\/mol|L\/mol|mol\/L|g\/mL|kJ\/mol|kJ\/kg|g\/cm³|J\/\(g·K\)|mol\/\(L·s\)|g\/100 g nước)\b/gi, (m) => {
+    const idx = unitPlaceholders.length;
+    unitPlaceholders.push(m);
+    return `"__U${idx}__"`;
+  });
+  // Chuyển các phép chia đơn giản dạng "A / B" hoặc "A : B" (có khoảng trắng quanh / hoặc :) thành {A//B}
+  work = work.replace(/(\([^()]+\)|[\p{L}\d_,%.°]+)\s*[/÷:]\s*(\([^()]+\)|[\p{L}\d_,%.°]+)/gu, (_, num, den) => {
+    const cleanNum = num.startsWith('(') && num.endsWith(')') ? num.slice(1, -1) : num;
+    const cleanDen = den.startsWith('(') && den.endsWith(')') ? den.slice(1, -1) : den;
+    return `{${cleanNum}//${cleanDen}}`;
+  });
+  // Trả lại chuỗi đơn vị dạng chữ thẳng trong ngoặc kép
+  work = work.replace(/"__U(\d+)__"/g, (_, i) => `"${unitPlaceholders[Number(i)]}"`);
+  return veCongThuc(work);
+}
 
 const PLAY_MODES = [
   { id: 'auto', label: 'Hỗn hợp (theo câu)' },
@@ -1289,7 +1316,11 @@ export default function MoleGame({
 
                   {isHintOpen && (
                     <div className="bg-white border border-indigo-200 rounded-xl p-3 text-xs sm:text-sm space-y-1 text-indigo-950">
-                      <div className="font-extrabold text-[#C93C1B]">{step.formula}</div>
+                      <div
+                        className="ct-trong font-semibold text-[#C93C1B] text-[17px]"
+                        role="math"
+                        dangerouslySetInnerHTML={{ __html: renderMoleStepFormulaHtml(step.formula) }}
+                      />
                       <div className="text-slate-600">{step.hint}</div>
                     </div>
                   )}
@@ -1407,10 +1438,15 @@ export default function MoleGame({
               Đáp án chuẩn: <span className="text-[#C93C1B]"><ChemText text={canonicalAnswerDisplay} /></span>
             </div>
             {item.steps && item.steps.length > 0 ? (
-              <ul className="list-disc list-inside space-y-1 text-[#1B263B]">
+              <ul className="list-disc list-inside space-y-1.5 text-[#1B263B]">
                 {item.steps.map((s, i) => (
                   <li key={i}>
-                    <b><ChemText text={s.label} />:</b> <ChemText text={s.formula} /> = <b>{formatNumberVN(s.expected)} <ChemText text={s.unit} /></b>
+                    <b><ChemText text={s.label} />:</b>{' '}
+                    <span
+                      className="ct-trong"
+                      dangerouslySetInnerHTML={{ __html: renderMoleStepFormulaHtml(s.formula) }}
+                    />{' '}
+                    = <b>{formatNumberVN(s.expected)} <ChemText text={s.unit} /></b>
                   </li>
                 ))}
               </ul>
