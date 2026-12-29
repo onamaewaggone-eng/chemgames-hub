@@ -367,21 +367,21 @@ export function stripGameNumberPrefix(label = '') {
 export function getGameDisplayShort(game, displayNum, gradeFilter = 'all') {
   if (!game) return '';
   let baseShort = stripGameNumberPrefix(game.short || game.title || '');
-  if (String(gradeFilter) === '7') {
+  if (gradeFilter && String(gradeFilter) !== 'all') {
     if (game.id === 'drill') baseShort = 'Trọng tâm';
-    else if (game.id === 'lewis') baseShort = 'Liên kết';
-    else if (game.id === 'mole') baseShort = 'Khối lượng';
     else if (game.id === 'nomenclature') baseShort = 'Danh pháp';
+  }
+  if (String(gradeFilter) === '7') {
+    if (game.id === 'lewis') baseShort = 'Liên kết';
+    else if (game.id === 'mole') baseShort = 'Khối lượng';
     else if (game.id === 'bingo') baseShort = 'Bingo';
   } else if (String(gradeFilter) === '8') {
-    if (game.id === 'drill') baseShort = 'Trọng tâm';
-    else if (game.id === 'balance') baseShort = 'Cân bằng';
+    if (game.id === 'balance') baseShort = 'Cân bằng';
     else if (game.id === 'mole') baseShort = 'Tính toán';
     else if (game.id === 'thermo_kinetics') baseShort = 'Tốc độ phản ứng';
     else if (game.id === 'react_check') baseShort = 'Có phản ứng không?';
     else if (game.id === 'classify') baseShort = 'Phân loại chất';
     else if (game.id === 'lab') baseShort = 'Nhận biết';
-    else if (game.id === 'nomenclature') baseShort = 'Danh pháp';
     else if (game.id === 'valence') baseShort = 'Ghép hóa trị';
     else if (game.id === 'bingo') baseShort = 'Bingo';
   }

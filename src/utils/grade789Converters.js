@@ -234,23 +234,29 @@ export function convertCompactLabRows(rows = [], { grade, chapterByLesson }) {
         /nổi thành lớp|nổi lên trên mặt nước|tách lớp/i.test(phenom) ||
         /dầu ăn/i.test(substance),
       );
+      const isCoagulation = /đông tụ/i.test(phenom) || /lòng trắng trứng/i.test(substance);
+      const isInsolubleSolid = /không tan/i.test(phenom) && !/kết tủa/i.test(phenom) && !floatingOil;
       const badge = hasMirror
         ? 'Lớp bạc sáng'
         : floatingOil
           ? 'Tách lớp nổi'
-          : precip && gas
-            ? 'Kết tủa + Khí'
-            : precip
-              ? 'Có kết tủa'
-              : gas
-                ? 'Có bọt khí'
-                : /đỏ/i.test(phenom)
-                  ? 'Đổi đỏ'
-                  : /xanh/i.test(phenom)
-                    ? 'Đổi xanh'
-                    : /mất màu/i.test(phenom)
-                      ? 'Mất màu'
-                      : 'Không hiện tượng';
+          : isCoagulation
+            ? 'Đông tụ'
+            : isInsolubleSolid
+              ? 'Chất rắn không tan'
+              : precip && gas
+                ? 'Kết tủa + Khí'
+                : precip
+                  ? 'Có kết tủa'
+                  : gas
+                    ? 'Có bọt khí'
+                    : /đỏ/i.test(phenom)
+                      ? 'Đổi đỏ'
+                      : /xanh/i.test(phenom)
+                        ? 'Đổi xanh'
+                        : /mất màu/i.test(phenom)
+                          ? 'Mất màu'
+                          : 'Không hiện tượng';
       return {
         substance,
         correctPhenom: phenom,

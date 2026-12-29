@@ -614,10 +614,22 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
         </>
       )}
 
-      <QuickGuideCard steps={[
-        'Tổng hợp các dạng câu hỏi dễ mất điểm nhất của KHTN 9 & Hóa 10–11–12: Dãy hoạt động, Số oxi hóa (bẫy NH₄NO₃), Le Chatelier, pH, Pin Galvani & Quy tắc α.',
-        'Chọn khối lớp ở Sidebar để ôn tập đúng trọng tâm chương trình từng khối.'
-      ]} />
+      <QuickGuideCard steps={
+        activeGradeNum && [7, 8, 9].includes(activeGradeNum)
+          ? [
+              `Ôn tập câu hỏi trọng tâm KHTN Lớp ${activeGradeNum} theo từng bài học SGK Kết nối tri thức.`,
+              'Chọn phương án trả lời rồi bấm Nộp bài; bấm Gợi ý khi cần hướng dẫn và đọc Giải thích bản chất sau khi nộp.',
+            ]
+          : activeGradeNum === 10
+            ? [
+                'Ôn tập trọng tâm Hóa học 10 KNTT: Cấu tạo nguyên tử, Bảng tuần hoàn, Liên kết hóa học, Oxi hóa – khử, Năng lượng, Tốc độ và Nhóm Halogen.',
+                'Bấm Gợi ý khi cần phân tích từng bước và xem giải thích chi tiết sau khi nộp bài.',
+              ]
+            : [
+                'Tổng hợp các câu hỏi trọng tâm theo từng khối lớp SGK Kết nối tri thức.',
+                'Chọn khối lớp ở thanh bên để lọc đúng chương trình đang học.',
+              ]
+      } />
     </div>
   );
 }

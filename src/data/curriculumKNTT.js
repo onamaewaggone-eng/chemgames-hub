@@ -162,11 +162,11 @@ export const CURRICULUM_TREE = {
         label: 'Ch. 3: Liên kết hóa học',
         title: 'Liên kết hóa học',
         lessons: [
-          { id: 'k10_b8', code: 'Bài 8', title: 'Quy tắc octet' },
-          { id: 'k10_b9', code: 'Bài 9', title: 'Liên kết ion' },
-          { id: 'k10_b10', code: 'Bài 10', title: 'Liên kết cộng hóa trị' },
-          { id: 'k10_b11', code: 'Bài 11', title: 'Liên kết hydrogen và tương tác van der Waals' },
-          { id: 'k10_b12', code: 'Bài 12', title: 'Ôn tập chương 3' },
+          { id: 'k10_b8', code: 'Bài 10', title: 'Quy tắc octet' },
+          { id: 'k10_b9', code: 'Bài 11', title: 'Liên kết ion' },
+          { id: 'k10_b10', code: 'Bài 12', title: 'Liên kết cộng hóa trị' },
+          { id: 'k10_b11', code: 'Bài 13', title: 'Liên kết hydrogen và tương tác van der Waals' },
+          { id: 'k10_b12', code: 'Bài 14', title: 'Ôn tập chương 3' },
         ],
       },
       {

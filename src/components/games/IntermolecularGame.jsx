@@ -336,7 +336,7 @@ export function IntermolecularTheoryPanel({
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[13px] font-extrabold uppercase tracking-wider text-[#C93C1B]">
-            Hóa học 10 KNTT · Chương 3 (Bài 11 / 13)
+            Hóa học 10 KNTT · Chương 3 (Bài 13)
           </div>
           <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
             Liên kết Hydrogen, Tương tác van der Waals &amp; Nhiệt độ sôi – nóng chảy

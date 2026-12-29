@@ -58,7 +58,7 @@ const MODE_TABS = [
 
 const ISOMER_GRADES = [
   { id: 'all', label: 'Tất cả' },
-  { id: '9', label: 'THCS 9' },
+  { id: '9', label: 'Lớp 9' },
   { id: '11', label: 'Lớp 11' },
   { id: '12', label: 'Lớp 12' },
 ];
@@ -181,7 +181,7 @@ export default function IsomerGame({
         const organicLessons = getLessonsByGrade(g, { organicOnly: true });
         return {
           grade: g,
-          label: g === 9 ? 'THCS 9 · SGK KNTT' : `Lớp ${g} · SGK KNTT`,
+          label: `Lớp ${g} · SGK KNTT`,
           lessons: organicLessons.map((l) => ({
             ...l,
             count: itemCountByLesson[l.id] || 0,

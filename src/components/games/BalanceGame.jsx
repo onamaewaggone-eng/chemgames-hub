@@ -706,7 +706,7 @@ export default function BalanceGame({
                   : 'bg-white/15 text-slate-200 hover:bg-white/25'
               }`}
             >
-              4. Cân bằng nhanh (8–12)
+              4. {gradeFilter && gradeFilter !== 'all' ? 'Cân bằng nhanh' : 'Cân bằng nhanh (7–12)'}
             </button>
             <button
               type="button"
@@ -734,7 +734,7 @@ export default function BalanceGame({
             }}
             className="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap bg-[#C93C1B] text-white"
           >
-            Cân bằng nhanh (8–12)
+            {gradeFilter && gradeFilter !== 'all' ? 'Cân bằng nhanh' : 'Cân bằng nhanh (7–12)'}
           </button>
         )}
       </div>
@@ -1181,8 +1181,8 @@ export default function BalanceGame({
 
           <CurriculumFilterBar {...filterProps} />
 
-          {/* Ẩn thanh Lý thuyết thu gọn khi đã có tab "1. Lý thuyết Bài 15" hoặc ở màn hình học sinh */}
-          {!showGrade10RedoxTabs && !isStudentView && (
+          {/* Ẩn thanh Lý thuyết Chương 4 khi đang ở Lớp 8–9, khi đã có tab Bài 15 hoặc ở màn hình học sinh */}
+          {!showGrade10RedoxTabs && !isStudentView && effectiveGrade !== '8' && effectiveGrade !== '9' && (
           <Card padding="none" className="overflow-hidden">
             <button
               type="button"
@@ -1658,11 +1658,18 @@ export default function BalanceGame({
               })()}
 
               <QuickGuideCard
-                steps={[
-                  'Chọn khối lớp (8–12) và dạng phản ứng muốn luyện (phản ứng thường hoặc oxi hóa – khử).',
-                  'Với PT Oxi hóa – khử: chọn "Luyện từng bước e" để điền số oxi hóa dấu trước số sau (+2, +5, −2, 0) ở Bước 1, cân quá trình nhường–nhận e ở Bước 2 rồi bấm "Đưa hệ số lên phương trình"; hoặc chọn "Cân nhanh hệ số" để cân trực tiếp.',
-                  'Theo dõi bảng Đếm nguyên tử hai vế chuyển xanh lá toàn bộ và bấm Kiểm tra.',
-                ]}
+                steps={
+                  effectiveGrade === '8' || effectiveGrade === '9'
+                    ? [
+                        'Gõ hệ số nguyên dương tối giản (hoặc bấm nút +/−) trước mỗi công thức hóa học; không thay đổi chỉ số nguyên tử trong công thức.',
+                        'Theo dõi bảng Đếm nguyên tử hai vế chuyển xanh lá toàn bộ và bấm Kiểm tra.',
+                      ]
+                    : [
+                        'Chọn khối lớp và dạng phản ứng muốn luyện (phản ứng thường hoặc oxi hóa – khử).',
+                        'Với PT Oxi hóa – khử: chọn "Luyện từng bước e" để điền số oxi hóa dấu trước số sau (+2, +5, −2, 0) ở Bước 1, cân quá trình nhường–nhận e ở Bước 2 rồi bấm "Đưa hệ số lên phương trình"; hoặc chọn "Cân nhanh hệ số" để cân trực tiếp.',
+                        'Theo dõi bảng Đếm nguyên tử hai vế chuyển xanh lá toàn bộ và bấm Kiểm tra.',
+                      ]
+                }
               />
             </>
           )}

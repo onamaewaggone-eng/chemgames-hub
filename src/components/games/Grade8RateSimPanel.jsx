@@ -39,7 +39,7 @@ export function countDiffFactorsZn(a, b) {
   return diff;
 }
 
-function BeakerSvg({ title, color, expType, cfg, volMl, isRunning, k }) {
+function BeakerSvg({ title, color, expType, cfg, volMl, isRunning, k, isIncompleteAt300 = false }) {
   const pct = Math.min(1, volMl / MAX_GAS_VOLUME_ML);
   const bubbleCount = isRunning && pct < 0.98 ? Math.min(9, Math.max(1, Math.round(k * 90))) : 0;
 
@@ -113,6 +113,14 @@ function BeakerSvg({ title, color, expType, cfg, volMl, isRunning, k }) {
       <div className="text-[14px] font-extrabold text-[#1B263B] tabular-nums">
         {expType === 'zn' ? 'H₂' : 'O₂'}: {volMl.toFixed(1).replace('.', ',')} mL
       </div>
+      {isIncompleteAt300 && (
+        <div
+          data-testid={`beaker-incomplete-${title}`}
+          className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[12px] font-bold text-[#92400E]"
+        >
+          Chưa kết thúc
+        </div>
+      )}
       {expType === 'h2o2' && cfg.catalyst && (
         <div className="text-[12.5px] font-bold text-[#047857] text-center" data-testid={`mno2-mass-${title}`}>
           MnO₂: trước 1,0 g · sau 1,0 g
@@ -131,6 +139,7 @@ export default function Grade8RateSimPanel({
   const [cfgB, setCfgB] = useState({ conc: 1, temp: 25, surface: 'bot', catalyst: true });
 
   const [simTime, setSimTime] = useState(0); // giây mô phỏng (0 .. tMax)
+  const [forceCompleted, setForceCompleted] = useState(false);
   const [running, setRunning] = useState(false);
 
   // Hai câu hỏi dự đoán trước khi chạy
@@ -145,8 +154,10 @@ export default function Grade8RateSimPanel({
   const kA = computeGrade8RateK(expType, cfgA);
   const kB = computeGrade8RateK(expType, cfgB);
 
-  const volA = computeGrade8GasVolume(kA, simTime);
-  const volB = computeGrade8GasVolume(kB, simTime);
+  const volA = forceCompleted ? MAX_GAS_VOLUME_ML : computeGrade8GasVolume(kA, simTime);
+  const volB = forceCompleted ? MAX_GAS_VOLUME_ML : computeGrade8GasVolume(kB, simTime);
+  const isAIncompleteAt300 = !forceCompleted && simTime >= tMax && volA < MAX_GAS_VOLUME_ML - 1;
+  const isBIncompleteAt300 = !forceCompleted && simTime >= tMax && volB < MAX_GAS_VOLUME_ML - 1;
 
   const multiVarWarn = expType === 'zn' && countDiffFactorsZn(cfgA, cfgB) >= 2;
 
@@ -184,6 +195,7 @@ export default function Grade8RateSimPanel({
   const resetSim = () => {
     setRunning(false);
     setSimTime(0);
+    setForceCompleted(false);
     setPredChecked(false);
   };
 
@@ -191,6 +203,7 @@ export default function Grade8RateSimPanel({
     setExpType(nextExp);
     setRunning(false);
     setSimTime(0);
+    setForceCompleted(false);
     setPredFaster(null);
     setPredMoreGas(null);
     setPredChecked(false);
@@ -225,12 +238,15 @@ export default function Grade8RateSimPanel({
 
     const buildPath = (k, curT) => {
       const steps = 60;
-      const limit = Math.max(0, Math.min(tMax, curT));
+      const limit = forceCompleted ? tMax : Math.max(0, Math.min(tMax, curT));
       if (limit <= 0) return '';
       const pts = [];
       for (let i = 0; i <= steps; i += 1) {
         const t = (limit * i) / steps;
-        pts.push(`${i === 0 ? 'M' : 'L'} ${toX(t).toFixed(1)} ${toY(computeGrade8GasVolume(k, t)).toFixed(1)}`);
+        const v = forceCompleted && i === steps
+          ? MAX_GAS_VOLUME_ML
+          : computeGrade8GasVolume(k, forceCompleted ? t * 4 : t);
+        pts.push(`${i === 0 ? 'M' : 'L'} ${toX(t).toFixed(1)} ${toY(v).toFixed(1)}`);
       }
       return pts.join(' ');
     };
@@ -242,11 +258,12 @@ export default function Grade8RateSimPanel({
       pathA: buildPath(kA, simTime),
       pathB: buildPath(kB, simTime),
     };
-  }, [kA, kB, simTime, tMax]);
+  }, [kA, kB, simTime, tMax, forceCompleted]);
 
   const handleRunClick = () => {
-    if (simTime >= tMax) {
+    if (simTime >= tMax || forceCompleted) {
       setSimTime(0);
+      setForceCompleted(false);
     }
     setRunning((r) => !r);
     playSound('click', soundEnabled);
@@ -254,8 +271,16 @@ export default function Grade8RateSimPanel({
 
   const handleFastFinish = () => {
     setRunning(false);
+    setForceCompleted(false);
     setSimTime(tMax);
     playSound('snap', soundEnabled);
+  };
+
+  const handleCompleteReaction = () => {
+    setRunning(false);
+    setSimTime(tMax);
+    setForceCompleted(true);
+    playSound('correct', soundEnabled);
   };
 
   const handleCheckPredictions = () => {
@@ -457,11 +482,21 @@ export default function Grade8RateSimPanel({
       <Card padding="md" className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-            <BeakerSvg title="Cốc A" color="#1D4ED8" expType={expType} cfg={cfgA} volMl={volA} isRunning={running} k={kA} />
-            <BeakerSvg title="Cốc B" color="#C93C1B" expType={expType} cfg={cfgB} volMl={volB} isRunning={running} k={kB} />
+            <BeakerSvg title="Cốc A" color="#1D4ED8" expType={expType} cfg={cfgA} volMl={volA} isRunning={running} k={kA} isIncompleteAt300={isAIncompleteAt300} />
+            <BeakerSvg title="Cốc B" color="#C93C1B" expType={expType} cfg={cfgB} volMl={volB} isRunning={running} k={kB} isIncompleteAt300={isBIncompleteAt300} />
           </div>
 
           <div className="lg:col-span-7 flex flex-col items-center">
+            <div className="flex flex-wrap items-center justify-center gap-4 mb-2 text-[13px] font-bold text-[#1B263B]" data-testid="g8-rate-legend">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block w-5 h-1 rounded-full bg-[#1D4ED8]" />
+                <span>Cốc A</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block w-5 h-1 rounded-full bg-[#C93C1B]" />
+                <span>Cốc B</span>
+              </span>
+            </div>
             <svg
               viewBox={`0 0 ${graphPaths.W} ${graphPaths.H}`}
               className="w-full max-w-[460px] h-auto select-none bg-white border border-slate-200 rounded-2xl"
@@ -470,7 +505,7 @@ export default function Grade8RateSimPanel({
               data-testid="g8-rate-graph"
             >
               {/* Đường tiệm cận 247,9 mL chỉ hiện sau khi bắt đầu chạy hoặc kiểm tra dự đoán */}
-              {(simTime > 0 || predChecked) && (
+              {(simTime > 0 || forceCompleted || predChecked) && (
                 <>
                   <line
                     x1={graphPaths.padL}
@@ -574,22 +609,14 @@ export default function Grade8RateSimPanel({
               {graphPaths.pathB && (
                 <path d={graphPaths.pathB} fill="none" stroke="#C93C1B" strokeWidth="3" strokeLinecap="round" />
               )}
-
-              {/* Chú thích góc dưới phải trong vùng trống */}
-              <g transform={`translate(${graphPaths.W - 148}, ${graphPaths.H - graphPaths.padB - 40})`}>
-                <rect x="0" y="0" width="124" height="34" rx="8" fill="#FFFFFF" fillOpacity="0.92" stroke="#CBD5E1" />
-                <line x1="8" y1="11" x2="24" y2="11" stroke="#1D4ED8" strokeWidth="3" />
-                <text x="30" y="15" fill="#1B263B" fontSize="11.5" fontWeight="700" fontFamily="Inter, sans-serif">
-                  Cốc A
-                </text>
-                <line x1="8" y1="24" x2="24" y2="24" stroke="#C93C1B" strokeWidth="3" />
-                <text x="30" y="28" fill="#1B263B" fontSize="11.5" fontWeight="700" fontFamily="Inter, sans-serif">
-                  Cốc B
-                </text>
-              </g>
             </svg>
             <div className="text-[13px] text-[#475569] mt-1.5 font-medium">
-              Mô hình minh họa · Thời gian hiện tại: <strong className="tabular-nums">{Math.round(simTime)} s</strong> / {tMax} s
+              Mô hình minh họa ·{' '}
+              {forceCompleted ? (
+                <strong className="text-[#047857]">Khi phản ứng kết thúc hoàn toàn (cả 2 cốc: 247,9 mL)</strong>
+              ) : (
+                <>Thời gian hiện tại: <strong className="tabular-nums">{Math.round(simTime)} s</strong> / {tMax} s</>
+              )}
             </div>
           </div>
         </div>
@@ -603,7 +630,7 @@ export default function Grade8RateSimPanel({
             onClick={handleRunClick}
             leftIcon={running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           >
-            {running ? 'Tạm dừng' : simTime >= tMax ? 'Chạy lại' : 'Chạy thí nghiệm'}
+            {running ? 'Tạm dừng' : (simTime >= tMax || forceCompleted) ? 'Chạy lại' : 'Chạy thí nghiệm'}
           </Button>
           <Button
             variant="secondary"
@@ -611,7 +638,15 @@ export default function Grade8RateSimPanel({
             data-testid="g8-rate-finish"
             onClick={handleFastFinish}
           >
-            Xem kết quả cuối (300 s)
+            Xem đến 300 s
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            data-testid="g8-rate-complete"
+            onClick={handleCompleteReaction}
+          >
+            Khi phản ứng kết thúc
           </Button>
           <Button
             variant="secondary"
@@ -624,7 +659,7 @@ export default function Grade8RateSimPanel({
           </Button>
         </div>
 
-        {expType === 'h2o2' && (simTime > 0 || predChecked) && (
+        {expType === 'h2o2' && (simTime > 0 || forceCompleted || predChecked) && (
           <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 text-[14px] text-[#1B263B]">
             <ChemText text="Phương trình: 2H₂O₂ → 2H₂O + O₂↑ (xúc tác MnO₂). Chất xúc tác làm tăng tốc độ phản ứng nhưng KHÔNG bị tiêu hao sau phản ứng (khối lượng MnO₂ trước và sau đều là 1,0 g)." />
           </div>

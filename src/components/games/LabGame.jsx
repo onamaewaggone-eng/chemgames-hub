@@ -1575,11 +1575,18 @@ export default function LabGame({
             </>
           )}
 
-          <QuickGuideCard steps={[
-            'Bước 1 chọn thuốc thử duy nhất phân biệt được cả 2–3 ống nghiệm, Bước 2 bấm chọn thẻ hiện tượng tương ứng bên dưới từng ống nghiệm.',
-            'Chuyển sang chế độ "Lọ mất nhãn" để tự thử nghiệm với các lọ X, Y, Z (không lộ tên chất trước khi kiểm tra).',
-            'Mẹo Chương 7 Halogen: nhớ AgF tan — AgCl trắng — AgBr vàng nhạt — AgI vàng đậm; dùng nước Cl₂ + Hexane (tầng nâu đỏ Br₂ vs tầng tím I₂) khi không có AgNO₃, và Cl₂ khô không tẩy giấy khô.'
-          ]} />
+          <QuickGuideCard steps={
+            (lab && [8, 9].includes(Number(lab.grade))) || ['8', '9'].includes(String(gradeFilter))
+              ? [
+                  'Bước 1 chọn thuốc thử duy nhất phân biệt được cả 2–3 ống nghiệm, Bước 2 bấm chọn thẻ hiện tượng tương ứng bên dưới từng ống nghiệm.',
+                  'Chuyển sang chế độ "Lọ mất nhãn" để tự thử nghiệm với các lọ X, Y, Z (không lộ tên chất trước khi kiểm tra).',
+                ]
+              : [
+                  'Bước 1 chọn thuốc thử duy nhất phân biệt được cả 2–3 ống nghiệm, Bước 2 bấm chọn thẻ hiện tượng tương ứng bên dưới từng ống nghiệm.',
+                  'Chuyển sang chế độ "Lọ mất nhãn" để tự thử nghiệm với các lọ X, Y, Z (không lộ tên chất trước khi kiểm tra).',
+                  'Mẹo Chương 7 Halogen: nhớ AgF tan — AgCl trắng — AgBr vàng nhạt — AgI vàng đậm; dùng nước Cl₂ + Hexane (tầng nâu đỏ Br₂ vs tầng tím I₂) khi không có AgNO₃, và Cl₂ khô không tẩy giấy khô.'
+                ]
+          } />
         </>
       )}
     </div>

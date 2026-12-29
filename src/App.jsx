@@ -1673,7 +1673,7 @@ function AppShell({
                       className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
                     >
                       <Box className="w-4 h-4 text-slate-600 shrink-0" />
-                      <span>Thư viện 3D (8–12)</span>
+                      <span>Thư viện 3D</span>
                     </button>
                     {question3DModel && (
                       <button
@@ -2343,10 +2343,10 @@ function AppShell({
                       playSound('click', soundEnabled);
                     }}
                     className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
-                    title="Mở Thư viện 3D & Thí nghiệm tương tác phủ toàn bộ lớp 8–12"
+                    title="Mở Thư viện 3D & Thí nghiệm tương tác phủ toàn bộ lớp 7–12"
                   >
                     <Box className="w-4 h-4 text-slate-600 shrink-0" />
-                    <span>Thư viện 3D (8–12)</span>
+                    <span>Thư viện 3D</span>
                   </button>
                 </div>
               )}
@@ -2625,7 +2625,7 @@ function AppShell({
                       className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
                     >
                       <Box className="w-4 h-4 text-slate-600 shrink-0" />
-                      <span>Thư viện 3D (8–12)</span>
+                      <span>Thư viện 3D</span>
                     </button>
                     <div className="pt-1.5 border-t border-slate-100 space-y-1">
                       {canUseAnnotateButton && (
@@ -3227,7 +3227,7 @@ function AppShell({
                       <div className="space-y-2.5" data-testid="grade10-foundation-section">
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="text-sm sm:text-base font-extrabold text-[#1B263B]">
-                            Ôn tập nền tảng (Dùng chung 8–12)
+                            Ôn tập nền tảng (Dùng chung 7–12)
                           </h3>
                           <span className="text-xs text-slate-500 font-semibold">
                             Củng cố danh pháp, tính toán mol &amp; phản xạ nhanh

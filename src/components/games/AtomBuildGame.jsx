@@ -489,14 +489,18 @@ export default function AtomBuildGame({
             </div>
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView && !feedback?.ok} className="flex flex-wrap items-center gap-2 pt-0.5">
+          <StudentStickyActionBar
+            isStudentView={isStudentView && !feedback?.ok}
+            className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5"
+          >
             {!feedback?.ok && (
               <Button
                 variant="primary"
                 size="md"
                 data-testid="atom-check-btn"
                 onClick={handleCheckBuild}
-                leftIcon={<Check className="w-4 h-4" />}
+                leftIcon={<Check className="w-4 h-4 shrink-0" />}
+                className="flex-1 sm:flex-none px-2.5 sm:px-4 text-[14px] sm:text-[15px] whitespace-nowrap"
               >
                 Kiểm tra
               </Button>
@@ -509,12 +513,19 @@ export default function AtomBuildGame({
                 resetInputs();
                 playSound('click', soundEnabled);
               }}
-              leftIcon={<RotateCcw className="w-4 h-4" />}
+              leftIcon={<RotateCcw className="w-4 h-4 shrink-0" />}
+              className="px-2.5 sm:px-4 text-[14px] sm:text-[15px] whitespace-nowrap shrink-0"
             >
               Làm lại
             </Button>
             {teacherMode && !isStudentView && (
-              <Button variant="amber" size="md" data-testid="atom-sample-btn" onClick={handleTeacherSample}>
+              <Button
+                variant="amber"
+                size="md"
+                data-testid="atom-sample-btn"
+                onClick={handleTeacherSample}
+                className="hidden sm:inline-flex whitespace-nowrap"
+              >
                 Đáp án mẫu
               </Button>
             )}
@@ -524,7 +535,8 @@ export default function AtomBuildGame({
                 size="md"
                 data-testid="atom-open-3d-btn"
                 onClick={() => teacherSession.onOpenChem3D(model3d)}
-                leftIcon={<Box className="w-4 h-4" />}
+                leftIcon={<Box className="w-4 h-4 shrink-0" />}
+                className="whitespace-nowrap"
               >
                 Xem 3D ({target.symbol})
               </Button>
@@ -534,12 +546,19 @@ export default function AtomBuildGame({
               size="md"
               data-testid="atom-next-btn"
               onClick={() => jump(safeIdx + 1)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="ml-auto"
+              rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
+              className="sm:ml-auto px-2.5 sm:px-4 text-[14px] sm:text-[15px] whitespace-nowrap shrink-0"
             >
               Câu tiếp
             </Button>
           </StudentStickyActionBar>
+          {teacherMode && !isStudentView && (
+            <div className="sm:hidden pt-1">
+              <Button variant="amber" size="sm" onClick={handleTeacherSample} className="w-full">
+                Đáp án mẫu
+              </Button>
+            </div>
+          )}
 
           {feedback && (
             <FeedbackBanner

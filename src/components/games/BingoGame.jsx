@@ -105,11 +105,15 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
         timer={timer} score={localScore} streak={globalStreak}
         selector={
           filteredItems.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              <select value={safeDeckIdx} onChange={(e) => setDeckIdx(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full w-full sm:w-auto">
+              <select
+                value={safeDeckIdx}
+                onChange={(e) => setDeckIdx(Number(e.target.value))}
+                className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer min-w-0 max-w-full flex-1 sm:flex-none sm:max-w-[260px] truncate"
+              >
                 {filteredItems.map((d, i) => <option key={d.id} value={i} className="text-slate-900">{d.title}</option>)}
               </select>
-              <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#C93C1B] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1">
+              <button onClick={() => setMode(m => m === 'solo' ? 'room' : 'solo')} className="bg-[#C93C1B] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1 shrink-0">
                 <Users className="w-3.5 h-3.5" /> {mode === 'solo' ? 'Phòng lớp' : 'Solo'}
               </button>
             </div>

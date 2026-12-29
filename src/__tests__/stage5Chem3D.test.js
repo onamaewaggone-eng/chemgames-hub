@@ -353,10 +353,10 @@ describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & 
     expect(studentQuestionBarHtml).toContain('data-testid="reveal-step-2-content"');
     expect(studentQuestionBarHtml).not.toContain('data-testid="reveal-step-3-content"');
 
-    // Header App.jsx có nút Thư viện 3D (8–12)
+    // Header App.jsx có nút Thư viện 3D
     const appHtml = withSimulatedWindow({ search: '?guest=1' }, () => renderToStaticMarkup(React.createElement(App)));
     expect(appHtml).toContain('data-testid="open-chem3d-library-btn"');
-    expect(appHtml).toContain('Thư viện 3D (8–12)');
+    expect(appHtml).toContain('Thư viện 3D');
     expect(appHtml).not.toContain('role="dialog"');
     expect(LATEX_RE.test(appHtml)).toBe(false);
   });

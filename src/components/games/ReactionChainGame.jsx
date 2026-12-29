@@ -102,6 +102,17 @@ export default function ReactionChainGame({
     playSound('click', soundEnabled);
   };
 
+  const placeCardIntoFirstEmptySlot = (cardId) => {
+    if (completed || !cardId) return;
+    for (let slotIdx = 1; slotIdx < chain.substances.length; slotIdx += 1) {
+      if (!lockedSlots[slotIdx] && !placedBySlot[slotIdx]) {
+        placeCardIntoSlot(cardId, slotIdx);
+        return;
+      }
+    }
+    setSelectedCardId((prev) => (prev === cardId ? null : cardId));
+    playSound('click', soundEnabled);
+  };
   const removeCardFromSlot = (slotIdx) => {
     if (completed || lockedSlots[slotIdx]) return;
     setPlacedBySlot((prev) => {
@@ -232,14 +243,16 @@ export default function ReactionChainGame({
               : `Hoàn thành chuỗi chuyển hóa #${safeIdx + 1}`}
           </h3>
           <p className="text-[14px] text-[#475569]">
-            Chất đầu tiên đã cho sẵn. Kéo hoặc chọn thẻ ở khay rồi bấm vào ô trống theo đúng thứ tự mũi tên.
+            Chất đầu tiên đã cho sẵn. Bấm thẻ ở khay để điền vào ô trống đầu tiên (hoặc kéo thả vào ô), bấm vào ô đã điền để trả thẻ về khay.
           </p>
         </div>
 
-        {/* Sơ đồ chuỗi: xếp dọc trên 390px (mũi tên xuống), xếp ngang có xuống dòng trên màn rộng */}
+        {/* Sơ đồ chuỗi: xếp dọc trên 390px; ở 1366px chuỗi <= 5 chất vừa 1 hàng, > 5 chia 2 hàng cân */}
         <div
           data-testid="chain-slots-container"
-          className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:flex-wrap items-center justify-center gap-2.5"
+          className={`bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row items-center justify-center gap-1.5 sm:gap-2 ${
+            chain.substances.length <= 5 ? 'md:flex-nowrap' : 'md:flex-wrap'
+          }`}
         >
           {chain.substances.map((sub, slotIdx) => {
             const isFirst = slotIdx === 0;
@@ -258,11 +271,11 @@ export default function ReactionChainGame({
               <React.Fragment key={`slot-${slotIdx}`}>
                 {arrow && (
                   <div
-                    className="flex flex-col items-center justify-center px-1.5 py-1 text-center shrink-0"
+                    className="flex flex-col items-center justify-center px-1 py-0.5 text-center shrink-0"
                     data-testid={`chain-arrow-${slotIdx}`}
                   >
                     <span
-                      className={`text-[12px] font-bold px-2 py-0.5 rounded-lg border mb-1 max-w-[160px] leading-snug ${
+                      className={`text-[11.5px] font-bold px-1.5 py-0.5 rounded-lg border mb-0.5 max-w-[112px] leading-tight ${
                         showCondition
                           ? 'bg-[#FFFBEB] border-amber-300 text-[#92400E]'
                           : 'bg-slate-100 border-slate-300 text-[#475569]'
@@ -270,20 +283,20 @@ export default function ReactionChainGame({
                     >
                       {showCondition ? <ChemText text={arrow.condition} /> : '?'}
                     </span>
-                    <span className="md:hidden text-xl font-extrabold text-[#1B263B] leading-none">↓</span>
-                    <span className="hidden md:inline text-xl font-extrabold text-[#1B263B] leading-none">→</span>
+                    <span className="md:hidden text-lg font-extrabold text-[#1B263B] leading-none">↓</span>
+                    <span className="hidden md:inline text-lg font-extrabold text-[#1B263B] leading-none">→</span>
                   </div>
                 )}
 
                 {isFirst ? (
                   <div
                     data-testid="chain-slot-0"
-                    className="min-h-[52px] min-w-[104px] px-4 py-2.5 rounded-2xl bg-[#1B263B] text-white font-extrabold text-[16px] flex items-center justify-center whitespace-nowrap shadow-xs"
+                    className="min-h-[48px] min-w-[76px] px-3 py-2 rounded-2xl bg-[#1B263B] text-white font-extrabold text-[15px] flex items-center justify-center whitespace-nowrap shadow-xs shrink-0"
                   >
                     <ChemText text={sub} />
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-1">
+                  <div className="flex flex-col items-center gap-1 shrink-0">
                     <div
                       data-testid={`chain-slot-${slotIdx}`}
                       onDragOver={(e) => {
@@ -295,17 +308,20 @@ export default function ReactionChainGame({
                         if (cid) placeCardIntoSlot(cid, slotIdx);
                       }}
                       onClick={() => {
-                        if (selectedCardId && !isLocked && !completed) {
+                        if (completed || isLocked) return;
+                        if (selectedCardId) {
                           placeCardIntoSlot(selectedCardId, slotIdx);
+                        } else if (placedCard) {
+                          removeCardFromSlot(slotIdx);
                         }
                       }}
-                      className={`min-h-[54px] min-w-[116px] px-3.5 py-2 rounded-2xl border-2 flex items-center justify-center gap-1.5 transition ${
+                      className={`min-h-[48px] min-w-[84px] px-2.5 py-1.5 rounded-2xl border-2 flex items-center justify-center gap-1 transition ${
                         isLocked
                           ? 'bg-[#ECFDF5] border-[#047857] text-[#047857]'
                           : isWrong
                             ? 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]'
                             : placedCard
-                              ? 'bg-[#EFF6FF] border-[#1D4ED8] text-[#1B263B]'
+                              ? 'bg-[#EFF6FF] border-[#1D4ED8] text-[#1B263B] cursor-pointer hover:bg-blue-100/70'
                               : selectedCardId
                                 ? 'bg-white border-[#C93C1B] border-dashed cursor-pointer hover:bg-orange-50/40'
                                 : 'bg-white border-slate-300 border-dashed text-slate-400'
@@ -383,8 +399,7 @@ export default function ReactionChainGame({
                     }}
                     onDragEnd={() => setDragCardId(null)}
                     onClick={() => {
-                      setSelectedCardId((prev) => (prev === card.id ? null : card.id));
-                      playSound('click', soundEnabled);
+                      placeCardIntoFirstEmptySlot(card.id);
                     }}
                     className={`min-h-[44px] px-3.5 py-2 rounded-xl border-2 text-[15px] font-extrabold whitespace-nowrap cursor-pointer transition select-none ${
                       isSel

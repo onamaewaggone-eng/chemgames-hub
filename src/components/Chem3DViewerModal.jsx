@@ -20,9 +20,9 @@ import ChemText from './shared/ChemText';
 
 const GRADE_PILLS = [
   { id: 'all', label: 'Tất cả 7–12' },
-  { id: '7', label: 'THCS 7' },
-  { id: '8', label: 'THCS 8' },
-  { id: '9', label: 'THCS 9' },
+  { id: '7', label: 'Lớp 7' },
+  { id: '8', label: 'Lớp 8' },
+  { id: '9', label: 'Lớp 9' },
   { id: '10', label: 'Lớp 10' },
   { id: '11', label: 'Lớp 11' },
   { id: '12', label: 'Lớp 12' },
@@ -628,7 +628,7 @@ export default function Chem3DViewerModal({
                     showLibrary ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 hover:bg-white/25 text-white'
                   }`}
                 >
-                  Thư viện 8–12 ({CHEM_3D_CATALOG.length})
+                  Thư viện 3D ({CHEM_3D_CATALOG.length})
                 </button>
 
                 {!isStudentView && (

@@ -71,10 +71,15 @@ describe('Lớp 9 — Phần 4: Trò Chuỗi chuyển hóa (reaction_chain)', ()
     expect(c2h4Card).toBeTruthy();
     expect(peCard).toBeTruthy();
 
+    // Bấm thẻ tự điền vào ô trống đầu tiên; bấm ô đã điền trả về khay
     fireEvent.click(c2h4Card);
+    expect(getByTestId('chain-slot-1').textContent).toContain('C₂H₄');
     fireEvent.click(getByTestId('chain-slot-1'));
-    fireEvent.click(peCard);
-    fireEvent.click(getByTestId('chain-slot-2'));
+    expect(getByTestId('chain-slot-1').textContent).not.toContain('C₂H₄');
+
+    // Điền lại cả 2 ô bằng 1 click mỗi thẻ rồi bấm Kiểm tra
+    fireEvent.click(container.querySelector('[data-formula="C₂H₄"]'));
+    fireEvent.click(container.querySelector('[data-formula="(–CH₂–CH₂–)ₙ"]'));
     fireEvent.click(getByTestId('chain-check-btn'));
 
     const panel = getByTestId('chain-completed-panel');

@@ -1355,10 +1355,17 @@ export default function MoleGame({
       </div>
 
       <QuickGuideCard
-        steps={[
-          'Thể tích mol chất khí ở điều kiện chuẩn (25 °C, 1 bar) theo GDPT 2018 là V_m = 24,79 L/mol.',
-          'Chọn chế độ "Giải từng bước" để luyện tư duy m → n → PTHH → kết quả, hoặc "Điền đáp số" để nhập nhanh giá trị kèm dấu phẩy/chấm.',
-        ]}
+        steps={
+          isGrade7Only
+            ? [
+                'Khối lượng phân tử (amu) bằng tổng khối lượng nguyên tử của các nguyên tố có trong phân tử.',
+                'Tính phần trăm khối lượng nguyên tố: %A = (số nguyên tử A × khối lượng nguyên tử A) : khối lượng phân tử × 100%; ô đáp số nhận cả dấu phẩy và dấu chấm.',
+              ]
+            : [
+                'Thể tích mol chất khí ở điều kiện chuẩn (25 °C, 1 bar) theo GDPT 2018 là V_m = 24,79 L/mol.',
+                'Chọn chế độ "Giải từng bước" để luyện tư duy m → n → PTHH → kết quả, hoặc "Điền đáp số" để nhập nhanh giá trị kèm dấu phẩy/chấm.',
+              ]
+        }
       />
         </>
       )}

@@ -216,7 +216,7 @@ function WorksheetSheetDocument({
       {/* Tiêu đề trang A4 */}
       <div className="border-b-2 border-[#1B263B] pb-3 mb-4 space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-2 text-[11px] font-bold text-slate-600 uppercase">
-          <span>ChemGames Hub v5.0 · Chuẩn GDPT 2018 (KNTT 8–12)</span>
+          <span>ChemGames Hub v5.0 · Chuẩn GDPT 2018 (KNTT 7–12)</span>
           <span>Số lượng: {questions.length} câu hỏi</span>
         </div>
         <h1 className="text-lg sm:text-xl font-black text-[#1B263B] uppercase tracking-tight text-center">

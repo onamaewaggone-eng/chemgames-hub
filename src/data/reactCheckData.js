@@ -28,11 +28,11 @@ export const SOLUBILITY_TABLE_LINES = [
 /**
  * Suy ra màu hiển thị ống nghiệm trước & sau khi trộn từ tên chất, loại phản ứng và hiện tượng.
  */
-export function inferReactCheckVisuals({ substanceA, substanceB, kind, equation, phenom }) {
+export function inferReactCheckVisuals({ substanceA, substanceB, kind, equation, phenom, explanation }) {
   const sA = String(substanceA || '');
   const sB = String(substanceB || '');
   const eq = String(equation || '');
-  const ph = String(phenom || '');
+  const ph = `${phenom || ''} ${explanation || ''}`;
 
   const tubeColorFor = (txt) => {
     if (/CuSO₄|CuCl₂|Cu\(NO₃\)₂/i.test(txt)) return { liquid: '#BFDBFE', solid: null, label: 'dd xanh' };
@@ -109,10 +109,10 @@ export function inferReactCheckVisuals({ substanceA, substanceB, kind, equation,
     }
   } else if (kind === 'doi_mau') {
     if (/xanh tím/i.test(ph)) after.liquid = '#312E81';
-    else if (/mất màu/i.test(ph)) after.liquid = '#F8FAFC';
+    else if (/mất màu|Br₂|bromine|ethylene|propylene/i.test(`${sA} ${sB} ${eq} ${ph}`)) after.liquid = '#F8FAFC';
     else if (/hóa đỏ/i.test(ph)) after.liquid = '#FECACA';
     else if (/hóa xanh/i.test(ph)) after.liquid = '#BFDBFE';
-    else after.liquid = '#E0F2FE';
+    else after.liquid = '#F8FAFC';
   } else if (kind === 'mui_thom') {
     after.liquid = '#F8FAFC';
     after.esterLayer = true;

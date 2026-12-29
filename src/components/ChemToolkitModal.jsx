@@ -160,7 +160,7 @@ export default function ChemToolkitModal({ open, onClose }) {
                             <td className="px-3 py-2 font-bold tabular-nums">{row.count}</td>
                             <td className="px-3 py-2 tabular-nums">{row.atomicMass}</td>
                             <td className="px-3 py-2 font-bold tabular-nums">{row.totalMass}</td>
-                            <td className="px-3 py-2 font-black text-[#E84A27] tabular-nums">{row.percent}%</td>
+                            <td className="px-3 py-2 font-black text-[#E84A27] tabular-nums">{String(row.percent).replace('.', ',')}%</td>
                           </tr>
                         ))}
                       </tbody>
@@ -405,7 +405,7 @@ export default function ChemToolkitModal({ open, onClose }) {
                   </div>
                 </div>
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 font-extrabold text-amber-950">
-                  Nồng độ dung dịch C% = <span className="text-[#E84A27]">{cPercent !== null ? `${cPercent}%` : '—'}</span>
+                  Nồng độ dung dịch C% = <span className="text-[#E84A27]">{cPercent !== null ? `${String(cPercent).replace('.', ',')}%` : '—'}</span>
                 </div>
               </div>
             </div>

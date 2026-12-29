@@ -6,9 +6,9 @@ import {
 export const GAMES = [
   // Nền tảng KHTN 7–8 xuyên suốt THCS 7–9 & THPT 10–12
   { id: 'mole', num: 1, title: 'Tính toán Hóa học', short: '1. Mol – Nồng độ', icon: Calculator, grades: [7, 8, 9, 10, 11, 12], levelTag: 'KHTN 7 – Hóa 12', desc: 'Bài toán tính khối lượng phân tử, % nguyên tố (7), mol (đkc 24,79 L/mol), độ tan S, C% & C_M, tốc độ phản ứng, hằng số Kc, hiệu suất H%, ΔᵣH°₂₉₈, pH, xà phòng hóa & điện phân.' },
-  { id: 'drill', num: 2, title: 'Luyện nhanh trọng tâm', short: '2. Trọng tâm 8–12', icon: Zap, grades: [7, 8, 9, 10, 11, 12], levelTag: 'Lớp 7–12', desc: 'Trọng tâm 7–12: Nguyên tử, BTH, Liên kết & Hóa trị (7), Độ tan & Phân bón (8), Dãy hoạt động & Hữu cơ (9), Enthalpy & Tốc độ (10), Kc & Hữu cơ (11), Pin & Phức chất (12).' },
-  { id: 'nomenclature', num: 3, title: 'Danh pháp hóa học', short: '3. Danh pháp 8–12', icon: Type, grades: [7, 8, 9, 10, 11, 12], levelTag: 'THCS 7–9 & THPT 10–12', desc: 'Full danh pháp Nguyên tố & Hợp chất (7), Vô cơ (8, 10) & Hữu cơ (9, 11, 12) chuẩn SGK KNTT. Lọc nhiều chuyên đề & 4 kiểu chơi: Ghép thẻ, Gõ tên, Ghép cặp, Vẽ CTCT.' },
-  { id: 'balance', num: 4, title: 'Cân bằng PT', short: '4. Cân bằng PT', icon: Scale, grades: [8, 9, 10, 11, 12], levelTag: 'THCS 8–9 & THPT 10–12', desc: '103 phương trình lớp 8–12 (KNTT), lọc theo Khối lớp & Dạng phản ứng, luyện Thăng bằng Electron từng bước và cân nguyên tử realtime.' },
+  { id: 'drill', num: 2, title: 'Luyện nhanh trọng tâm', short: '2. Trọng tâm 7–12', icon: Zap, grades: [7, 8, 9, 10, 11, 12], levelTag: 'Lớp 7–12', desc: 'Trọng tâm 7–12: Nguyên tử, BTH, Liên kết & Hóa trị (7), Độ tan & Phân bón (8), Dãy hoạt động & Hữu cơ (9), Enthalpy & Tốc độ (10), Kc & Hữu cơ (11), Pin & Phức chất (12).' },
+  { id: 'nomenclature', num: 3, title: 'Danh pháp hóa học', short: '3. Danh pháp 7–12', icon: Type, grades: [7, 8, 9, 10, 11, 12], levelTag: 'Lớp 7–12', desc: 'Full danh pháp Nguyên tố & Hợp chất (7), Vô cơ (8, 10) & Hữu cơ (9, 11, 12) chuẩn SGK KNTT. Lọc nhiều chuyên đề & 4 kiểu chơi: Ghép thẻ, Gõ tên, Ghép cặp, Vẽ CTCT.' },
+  { id: 'balance', num: 4, title: 'Cân bằng PT', short: '4. Cân bằng PT', icon: Scale, grades: [8, 9, 10, 11, 12], levelTag: 'Lớp 8–12', desc: 'Ngân hàng phương trình lớp 8–12 (KNTT), lọc theo Khối lớp & Dạng phản ứng, luyện Thăng bằng Electron từng bước và cân nguyên tử realtime.' },
   { id: 'lab', num: 5, title: 'Lab Nhận biết & Thuốc thử', short: '5. Lab Nhận biết', icon: FlaskConical, grades: [8, 9, 10, 11, 12], levelTag: 'Lớp 8–12 · Ống nghiệm', desc: 'Phòng thí nghiệm ảo 2–3 ống nghiệm: nhận biết phân bón, acid–base, ion halide, carbohydrate, Biuret và phức chất thế phối tử Cu²⁺.' },
 
   // KHTN 9 (Ch. VI Kim loại – Ch. VII–VIII Hữu cơ mở đầu) & THPT
@@ -38,9 +38,9 @@ export const GAMES = [
 
 export const GRADE_FILTERS = [
   { id: 'all', label: 'Tất cả' },
-  { id: '7', label: 'THCS 7' },
-  { id: '8', label: 'THCS 8' },
-  { id: '9', label: 'THCS 9' },
+  { id: '7', label: 'Lớp 7' },
+  { id: '8', label: 'Lớp 8' },
+  { id: '9', label: 'Lớp 9' },
   { id: '10', label: 'Lớp 10' },
   { id: '11', label: 'Lớp 11' },
   { id: '12', label: 'Lớp 12' },
