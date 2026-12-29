@@ -483,7 +483,7 @@ export default function IRGame({
 
       <QuickGuideCard
         steps={[
-          'Tab 1 (Lý thuyết & mẹo): học thần chú "Tìm Lưỡi, Tìm Kiếm, Đếm Răng" với 6 nhóm chức và bảng số sóng, phổ MS chuẩn đề thi 2025.',
+          'Tab 1 (Lý thuyết & mẹo): học cách nhớ "Tìm Lưỡi, Tìm Kiếm, Đếm Răng" với 6 nhóm chức và bảng số sóng, phổ MS chuẩn đề thi 2025.',
           'Tab 2 (Từng bước): thực hành giải 4 bước trên đủ 8 phổ mẫu hoặc xem quy trình giải bài thi IR và MS.',
           'Tab 3 (Bẫy & dạng bài): xem ba bẫy hay gặp (vùng vân tay, mũi C–H ~2950, phân biệt bộ 3 C=O) và các dạng bài hay gặp.',
           'Tab 4 (Bài tập): làm câu hỏi theo cấu trúc đề thi tốt nghiệp (trắc nghiệm, đúng/sai, trả lời ngắn, phổ IR/MS) hoặc luyện nhanh 3 mức (22 câu).',

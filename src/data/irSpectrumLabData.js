@@ -219,7 +219,7 @@ export const IR_CHEAT_SHEET_ROWS = [
     group: 'Ketone (R–CO–R′)',
     tongue: '—',
     teeth: '—',
-    sword1: '✓ Duy nhất 1 Kiếm (~1715 cm⁻¹)',
+    sword1: '✓ Chỉ 1 Kiếm (~1715 cm⁻¹)',
     sword2: '—',
     cue: 'Ketone keo kiệt, chỉ cho một thanh kiếm.',
     spectrumId: 'ir_lab_acetone',

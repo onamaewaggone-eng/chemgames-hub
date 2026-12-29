@@ -264,4 +264,80 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     const circleRight = getByTestId('ir-lab-scrubber').querySelector('circle');
     expect(Number(circleRight.getAttribute('cx'))).toBeCloseTo(798, 1);
   });
+
+  it('ở màn hẹp (< 640px): dùng viewBox 440x330, 6 mốc trục ngang, nhãn dải HTML trên hình, ghi chú vân tay dưới hình và kéo đọc số sóng đúng', () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = (query) => ({
+      matches: /max-width:\s*639px/.test(query),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    });
+    try {
+      const { getByTestId } = render(
+        React.createElement(IRSpectrumLabPanel, { soundEnabled: false }),
+      );
+      // Mở Bước 2 (Ethanol, có dải tongue_alc)
+      fireEvent.click(getByTestId('ir-subtab-2'));
+      const svgEl = getByTestId('ir-spectrum-svg');
+      expect(svgEl.getAttribute('viewBox')).toBe('0 0 440 330');
+
+      const xTickTexts = Array.from(svgEl.querySelectorAll('.ir-lab-axis-tick'))
+        .map((el) => el.textContent)
+        .filter((t) => Number(t) >= 500);
+      expect(xTickTexts).toEqual(['4000', '3000', '2000', '1500', '1000', '500']);
+
+      // Nhãn dải chuyển lên hàng HTML phía trên SVG
+      const legend = getByTestId('ir-mobile-band-legend');
+      expect(legend.textContent).toContain('Lưỡi O–H');
+      expect(svgEl.querySelector('[data-testid="ir-band-badge-tongue_alc"]')).toBeNull();
+
+      // Ghi chú vùng vân tay nằm ở HTML dưới SVG
+      const notes = getByTestId('ir-mobile-fingerprint-notes');
+      expect(notes.textContent).toContain('Vùng vân tay (< 1500 cm⁻¹)');
+
+      // Kéo trên viewBox 440x330 tại giữa plot (padL=56, plotW=368 -> mid = 240 => 2250 cm⁻¹)
+      svgEl.getScreenCTM = () => ({ inverse: () => ({ a: 1, e: 0 }) });
+      svgEl.createSVGPoint = () => ({
+        x: 0,
+        y: 0,
+        matrixTransform(m) {
+          return { x: this.x * m.a + m.e, y: this.y };
+        },
+      });
+      fireEvent.pointerMove(svgEl, { clientX: 240, clientY: 150 });
+      expect(getByTestId('ir-lab-scrubber').textContent).toContain('2250 cm⁻¹');
+
+      // Mở Bước 3 (Bẫy 1 có maskFingerprint): ghi chú bỏ qua vùng vân tay nằm dưới hình
+      fireEvent.click(getByTestId('ir-subtab-3'));
+      expect(getByTestId('ir-mobile-fingerprint-notes').textContent).toContain(
+        'Bỏ qua vùng vân tay (trừ khi xem Kiếm 2 C–O ~1200)',
+      );
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
+  it('HDSD và bảng 6 loại chất không còn "học thần chú" và "Duy nhất 1 Kiếm"', () => {
+    const ketoneRow = IR_CHEAT_SHEET_ROWS.find((r) => r.groupId === 'ketone');
+    expect(ketoneRow.sword1).toContain('Chỉ 1 Kiếm');
+    expect(ketoneRow.sword1).not.toContain('Duy nhất 1 Kiếm');
+
+    const irItems = ALL_DATA.filter((x) => x.gameId === 'ir');
+    const { container } = render(
+      React.createElement(IRGame, {
+        items: irItems,
+        onScore: () => {},
+        soundEnabled: false,
+        teacherMode: true,
+        isTeacher: true,
+        globalStreak: 0,
+        onResetFilter: () => {},
+      }),
+    );
+    expect(container.textContent).toContain('học cách nhớ');
+    expect(container.textContent).not.toContain('học thần chú');
+  });
 });

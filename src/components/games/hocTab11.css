@@ -201,22 +201,39 @@
   font-family: inherit;
 }
 
-@media (max-width: 760px) {
+@media (min-width: 640px) and (max-width: 760px) {
   .ir-lab-axis-tick {
-    font-size: 19px;
+    font-size: 16px;
   }
 
   .ir-lab-axis-title {
-    font-size: 20px;
+    font-size: 17px;
   }
 
   .ir-lab-band-text {
-    font-size: 18px;
+    font-size: 15px;
   }
 
   .ir-lab-pill-text {
-    font-size: 17px;
+    font-size: 14.5px;
   }
+}
+
+/* Màn điện thoại (< 640px) dùng viewBox 440 x 330: cỡ chữ SVG quy đổi tối thiểu >= 11px ở màn 390px */
+.ir-lab-svg-narrow .ir-lab-axis-tick {
+  font-size: 16px;
+}
+
+.ir-lab-svg-narrow .ir-lab-axis-title {
+  font-size: 16px;
+}
+
+.ir-lab-svg-narrow .ir-lab-band-text {
+  font-size: 16px;
+}
+
+.ir-lab-svg-narrow .ir-lab-pill-text {
+  font-size: 15.5px;
 }
 
 /* Tab Nhận dụng cụ (màn Nhìn hình, gọi tên): phóng to hình dụng cụ lên 220px, giữ nguyên nét vẽ và dữ liệu */

@@ -13,29 +13,34 @@ import {
 import { playSound } from '../../utils/helpers';
 import { FEATURES } from '../../config/features';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { veTheIR } from '../../data/kho/hinhMinhHoa';
 
 // ==================== HẰNG SỐ ĐỒ THỊ IR NỀN SÁNG (KHÔNG ĐÈ CHỮ) ====================
-// PAD_T = 48 tạo 2 làn nhãn riêng (y = 3..22 và y = 25..44) hoàn toàn phía trên đường 100%T
-const SVG_W = 820;
-const SVG_H = 312;
-const PAD_L = 56;
-const PAD_R = 22;
-const PAD_T = 48;
-const PAD_B = 52;
-const PLOT_W = SVG_W - PAD_L - PAD_R;
-const PLOT_H = SVG_H - PAD_T - PAD_B;
+// Bản >= 640px: 820 x 312, PAD_T = 48 tạo 2 làn nhãn riêng phía trên đường 100%T
+const WIDE_CHART = {
+  svgW: 820,
+  svgH: 312,
+  padL: 56,
+  padR: 22,
+  padT: 48,
+  padB: 52,
+  xTicks: [4000, 3500, 3000, 2500, 2000, 1500, 1000, 500],
+};
+
+// Bản < 640px (điện thoại): viewBox 440 x 330 để hình cao >= 220px ở 390px, chữ >= 11px
+const NARROW_CHART = {
+  svgW: 440,
+  svgH: 330,
+  padL: 56,
+  padR: 16,
+  padT: 16,
+  padB: 56,
+  xTicks: [4000, 3000, 2000, 1500, 1000, 500],
+};
 
 const WN_MIN = 500;
 const WN_MAX = 4000;
-const wnToX = (wn) => PAD_L + ((WN_MAX - wn) / (WN_MAX - WN_MIN)) * PLOT_W;
-const xToWn = (x) => {
-  const ratio = Math.max(0, Math.min(1, (x - PAD_L) / PLOT_W));
-  return Math.round(WN_MAX - ratio * (WN_MAX - WN_MIN));
-};
-const tToY = (t) => PAD_T + ((100 - t) / 100) * PLOT_H;
-
-const X_TICKS = [4000, 3500, 3000, 2500, 2000, 1500, 1000, 500];
 const Y_TICKS = [100, 75, 50, 25, 0];
 
 const getSpectrumById = (id) => IR_LAB_SPECTRA.find((s) => s.id === id) || IR_LAB_SPECTRA[0];
@@ -58,11 +63,33 @@ function IRSpectrumChart({
   badgeTitle = '',
   showFormula = false,
 }) {
+  const isNarrow = useIsNarrowViewport(639);
+  const cfg = isNarrow ? NARROW_CHART : WIDE_CHART;
+  const { svgW, svgH, padL, padR, padT, padB, xTicks } = cfg;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+
+  const wnToX = (wn) => padL + ((WN_MAX - wn) / (WN_MAX - WN_MIN)) * plotW;
+  const xToWn = (x) => {
+    const ratio = Math.max(0, Math.min(1, (x - padL) / plotW));
+    return Math.round(WN_MAX - ratio * (WN_MAX - WN_MIN));
+  };
+  const tToY = (t) => padT + ((100 - t) / 100) * plotH;
+
   const [hoverWn, setHoverWn] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const svgRef = useRef(null);
 
-  const curvePath = useMemo(() => buildIRCurvePath(spectrum, wnToX, tToY, 5), [spectrum]);
+  const curvePath = useMemo(
+    () =>
+      buildIRCurvePath(
+        spectrum,
+        (wn) => padL + ((WN_MAX - wn) / (WN_MAX - WN_MIN)) * plotW,
+        (t) => padT + ((100 - t) / 100) * plotH,
+        5,
+      ),
+    [spectrum, padL, plotW, padT, plotH],
+  );
 
   const activeBands = useMemo(
     () => activeBandIds.map((id) => IR_BAND_DEFS[id]).filter(Boolean),
@@ -86,9 +113,9 @@ function IRSpectrumChart({
     if (rawSvgX === null) {
       const rect = svgEl.getBoundingClientRect();
       if (!rect.width) return;
-      rawSvgX = ((e.clientX - rect.left) / rect.width) * SVG_W;
+      rawSvgX = ((e.clientX - rect.left) / rect.width) * svgW;
     }
-    const clampedX = Math.max(PAD_L, Math.min(SVG_W - PAD_R, rawSvgX));
+    const clampedX = Math.max(padL, Math.min(svgW - padR, rawSvgX));
     setHoverWn(xToWn(clampedX));
   };
 
@@ -99,6 +126,19 @@ function IRSpectrumChart({
   const fpXStart = wnToX(1500);
   const fpXEnd = wnToX(500);
   const fpWidth = fpXEnd - fpXStart;
+
+  const tooltipW = isNarrow ? 168 : 154;
+  const tooltipH = isNarrow ? 48 : 42;
+  const tooltipX =
+    hoverX !== null
+      ? hoverX > svgW - padR - tooltipW - 14
+        ? Math.max(padL + 4, hoverX - tooltipW - 10)
+        : Math.min(svgW - padR - tooltipW - 4, hoverX + 10)
+      : 0;
+  const tooltipY =
+    hoverY !== null
+      ? Math.max(padT + 8, Math.min(padT + plotH - tooltipH - 6, hoverY - tooltipH / 2))
+      : 0;
 
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-3.5 shadow-2xs">
@@ -125,11 +165,42 @@ function IRSpectrumChart({
         </div>
       </div>
 
+      {/* Màn hẹp (< 640px): nhãn các dải nằm thành hàng chữ HTML ngay trên hình, tự xuống dòng */}
+      {isNarrow && (activeBands.length > 0 || chTrapHighlight) && (
+        <div
+          data-testid="ir-mobile-band-legend"
+          className="flex flex-wrap items-center gap-1.5 mb-2"
+        >
+          {activeBands.map((b) => (
+            <span
+              key={b.id}
+              data-testid={`ir-band-badge-${b.id}`}
+              style={{ backgroundColor: b.badgeBg }}
+              className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-white leading-snug"
+            >
+              {b.tag}
+            </span>
+          ))}
+          {chTrapHighlight && (
+            <>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-[#C2410C] leading-snug">
+                O–H (3200–3650): không có.
+              </span>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-[#A16207] leading-snug">
+                C–H (~2950): nhọn và hẹp.
+              </span>
+            </>
+          )}
+        </div>
+      )}
+
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+        viewBox={`0 0 ${svgW} ${svgH}`}
         data-testid="ir-spectrum-svg"
-        className="w-full h-auto lg:max-h-[300px] select-none touch-none cursor-crosshair rounded-xl bg-white border border-[#E2E8F0]"
+        className={`w-full h-auto lg:max-h-[300px] select-none touch-none cursor-crosshair rounded-xl bg-white border border-[#E2E8F0] ${
+          isNarrow ? 'ir-lab-svg-narrow' : ''
+        }`}
         onPointerDown={(e) => {
           setIsDragging(true);
           updatePointerWn(e);
@@ -148,17 +219,17 @@ function IRSpectrumChart({
         </defs>
 
         {/* Khoảng trống header nhãn phía trên 100%T */}
-        <rect x={PAD_L} y={0} width={PLOT_W} height={PAD_T} fill="#FFFFFF" />
+        <rect x={padL} y={0} width={plotW} height={padT} fill="#FFFFFF" />
         {/* Khung vẽ chính nền trắng */}
-        <rect x={PAD_L} y={PAD_T} width={PLOT_W} height={PLOT_H} fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.2" />
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.2" />
 
         {/* Lưới trục tung %T */}
         {Y_TICKS.map((t) => {
           const y = tToY(t);
           return (
             <g key={`y-${t}`}>
-              <line x1={PAD_L} y1={y} x2={PAD_L + PLOT_W} y2={y} stroke="#E2E8F0" strokeDasharray={t === 0 || t === 100 ? undefined : '3 4'} strokeWidth="1" />
-              <text x={PAD_L - 8} y={y + 4.5} textAnchor="end" fill="#475569" fontWeight="600" className="ir-lab-axis-tick">
+              <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="#E2E8F0" strokeDasharray={t === 0 || t === 100 ? undefined : '3 4'} strokeWidth="1" />
+              <text x={padL - 8} y={y + 5} textAnchor="end" fill="#475569" fontWeight="600" className="ir-lab-axis-tick">
                 {t}
               </text>
             </g>
@@ -166,21 +237,21 @@ function IRSpectrumChart({
         })}
 
         {/* Lưới trục hoành Số sóng (4000 → 500 cm⁻¹) */}
-        {X_TICKS.map((wn) => {
+        {xTicks.map((wn) => {
           const x = wnToX(wn);
           const isKey = wn === 1500 || wn === 3000;
           return (
             <g key={`x-${wn}`}>
               <line
                 x1={x}
-                y1={PAD_T}
+                y1={padT}
                 x2={x}
-                y2={PAD_T + PLOT_H}
+                y2={padT + plotH}
                 stroke={wn === 1500 ? '#94A3B8' : '#E2E8F0'}
                 strokeDasharray={wn === 1500 ? '5 4' : '3 4'}
                 strokeWidth={isKey ? '1.3' : '1'}
               />
-              <text x={x} y={PAD_T + PLOT_H + 20} textAnchor="middle" fill={wn === 1500 ? '#0F172A' : '#475569'} fontWeight={isKey ? '700' : '600'} className="ir-lab-axis-tick">
+              <text x={x} y={padT + plotH + (isNarrow ? 22 : 20)} textAnchor="middle" fill={wn === 1500 ? '#0F172A' : '#475569'} fontWeight={isKey ? '700' : '600'} className="ir-lab-axis-tick">
                 {wn}
               </text>
             </g>
@@ -190,17 +261,17 @@ function IRSpectrumChart({
         {/* Vùng vân tay (< 1500 cm⁻¹) */}
         <rect
           x={fpXStart}
-          y={PAD_T}
+          y={padT}
           width={fpWidth}
-          height={PLOT_H}
+          height={plotH}
           fill={maskFingerprint ? 'url(#irFingerprintHatchLight)' : 'rgba(148, 163, 184, 0.08)'}
         />
         {maskFingerprint && (
           <rect
             x={fpXStart}
-            y={PAD_T}
+            y={padT}
             width={fpWidth}
-            height={PLOT_H}
+            height={plotH}
             fill="rgba(255, 255, 255, 0.70)"
             stroke="#C2410C"
             strokeDasharray="6 4"
@@ -208,40 +279,44 @@ function IRSpectrumChart({
           />
         )}
 
-        {/* Các dải Overlay độ đậm 13% + Nhãn 2 làn tầng phía trên 100%T (y = 3..22 và y = 25..44) */}
+        {/* Các dải Overlay độ đậm 13% (+ nhãn 2 làn tầng trên 100%T khi >= 640px) */}
         {activeBands.map((b) => {
           const x1 = wnToX(b.max);
           const x2 = wnToX(b.min);
           const w = Math.max(10, x2 - x1);
           const cx = (x1 + x2) / 2;
           const badgeW = Math.min(250, Math.max(152, b.tag.length * 7.6 + 20));
-          const badgeX = Math.max(PAD_L + 2, Math.min(PAD_L + PLOT_W - badgeW - 2, cx - badgeW / 2));
+          const badgeX = Math.max(padL + 2, Math.min(padL + plotW - badgeW - 2, cx - badgeW / 2));
           const badgeY = b.lane === 0 ? 3 : 25;
           return (
             <g key={b.id} data-testid={`ir-svg-band-${b.id}`}>
               <rect
                 x={x1}
-                y={PAD_T}
+                y={padT}
                 width={w}
-                height={PLOT_H}
+                height={plotH}
                 fill={b.fill}
                 stroke={b.stroke}
                 strokeWidth="1.3"
                 strokeDasharray="4 3"
               />
-              <line x1={cx} y1={badgeY + 20} x2={cx} y2={PAD_T} stroke={b.stroke} strokeWidth="1.2" strokeDasharray="2 2" opacity="0.85" />
-              <rect
-                data-testid={`ir-band-badge-${b.id}`}
-                x={badgeX}
-                y={badgeY}
-                width={badgeW}
-                height={20}
-                rx={6}
-                fill={b.badgeBg}
-              />
-              <text x={badgeX + badgeW / 2} y={badgeY + 14} textAnchor="middle" fill="#FFFFFF" fontWeight="700" className="ir-lab-band-text">
-                {b.tag}
-              </text>
+              {!isNarrow && (
+                <>
+                  <line x1={cx} y1={badgeY + 20} x2={cx} y2={padT} stroke={b.stroke} strokeWidth="1.2" strokeDasharray="2 2" opacity="0.85" />
+                  <rect
+                    data-testid={`ir-band-badge-${b.id}`}
+                    x={badgeX}
+                    y={badgeY}
+                    width={badgeW}
+                    height={20}
+                    rx={6}
+                    fill={b.badgeBg}
+                  />
+                  <text x={badgeX + badgeW / 2} y={badgeY + 14} textAnchor="middle" fill="#FFFFFF" fontWeight="700" className="ir-lab-band-text">
+                    {b.tag}
+                  </text>
+                </>
+              )}
             </g>
           );
         })}
@@ -251,34 +326,42 @@ function IRSpectrumChart({
           <g data-testid="ir-lab-ch-trap-highlight">
             <rect
               x={wnToX(3650)}
-              y={PAD_T + 3}
+              y={padT + 3}
               width={wnToX(3200) - wnToX(3650)}
-              height={PLOT_H - 6}
+              height={plotH - 6}
               fill="rgba(194, 65, 12, 0.13)"
               stroke="#C2410C"
               strokeWidth="2"
               strokeDasharray="5 3"
               rx="6"
             />
-            <rect x={wnToX(3650) - 2} y={3} width={196} height={20} rx={6} fill="#C2410C" />
-            <text x={wnToX(3650) + 96} y={17} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
-              O–H (3200–3650): không có.
-            </text>
+            {!isNarrow && (
+              <>
+                <rect x={wnToX(3650) - 2} y={3} width={196} height={20} rx={6} fill="#C2410C" />
+                <text x={wnToX(3650) + 96} y={17} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
+                  O–H (3200–3650): không có.
+                </text>
+              </>
+            )}
 
             <rect
               x={wnToX(3040)}
-              y={PAD_T + 3}
+              y={padT + 3}
               width={wnToX(2840) - wnToX(3040)}
-              height={PLOT_H - 6}
+              height={plotH - 6}
               fill="rgba(161, 98, 7, 0.13)"
               stroke="#A16207"
               strokeWidth="2.2"
               rx="6"
             />
-            <rect x={wnToX(3040) - 34} y={25} width={196} height={20} rx={6} fill="#A16207" />
-            <text x={wnToX(3040) + 64} y={39} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
-              C–H (~2950): nhọn và hẹp.
-            </text>
+            {!isNarrow && (
+              <>
+                <rect x={wnToX(3040) - 34} y={25} width={196} height={20} rx={6} fill="#A16207" />
+                <text x={wnToX(3040) + 64} y={39} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
+                  C–H (~2950): nhọn và hẹp.
+                </text>
+              </>
+            )}
           </g>
         )}
 
@@ -292,12 +375,12 @@ function IRSpectrumChart({
           strokeLinecap="round"
         />
 
-        {/* Hộp chữ BỎ QUA VÙNG VÂN TAY đặt trên đường phổ để không bị đường cong cắt ngang */}
-        {maskFingerprint && (
+        {/* Hộp chữ BỎ QUA VÙNG VÂN TAY đặt trên đường phổ khi >= 640px */}
+        {!isNarrow && maskFingerprint && (
           <g data-testid="ir-svg-fingerprint-mask">
             <rect
               x={fpXStart + fpWidth / 2 - 102}
-              y={PAD_T + PLOT_H / 2 - 26}
+              y={padT + plotH / 2 - 26}
               width={204}
               height={48}
               rx={8}
@@ -305,43 +388,45 @@ function IRSpectrumChart({
               stroke="#C2410C"
               strokeWidth="1.5"
             />
-            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 - 5} textAnchor="middle" fill="#9A3412" fontWeight="800" className="ir-lab-band-text">
+            <text x={fpXStart + fpWidth / 2} y={padT + plotH / 2 - 5} textAnchor="middle" fill="#9A3412" fontWeight="800" className="ir-lab-band-text">
               BỎ QUA VÙNG VÂN TAY
             </text>
-            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 + 13} textAnchor="middle" fill="#475569" fontWeight="600" className="ir-lab-pill-text">
+            <text x={fpXStart + fpWidth / 2} y={padT + plotH / 2 + 13} textAnchor="middle" fill="#475569" fontWeight="600" className="ir-lab-pill-text">
               (Trừ xem Kiếm 2 C–O ~1200)
             </text>
           </g>
         )}
 
-        {/* Pill "Vùng vân tay (< 1500 cm⁻¹)" ở góc dưới phải */}
-        <g data-testid="ir-fingerprint-pill">
-          <rect
-            x={fpXEnd - 186}
-            y={PAD_T + PLOT_H - 25}
-            width={180}
-            height={21}
-            rx={10}
-            fill="rgba(255, 255, 255, 0.94)"
-            stroke="#94A3B8"
-            strokeWidth="1"
-          />
-          <text x={fpXEnd - 96} y={PAD_T + PLOT_H - 10} textAnchor="middle" fill="#475569" fontWeight="700" className="ir-lab-pill-text">
-            Vùng vân tay (&lt; 1500 cm⁻¹)
-          </text>
-        </g>
+        {/* Pill "Vùng vân tay (< 1500 cm⁻¹)" ở góc dưới phải khi >= 640px */}
+        {!isNarrow && (
+          <g data-testid="ir-fingerprint-pill">
+            <rect
+              x={fpXEnd - 186}
+              y={padT + plotH - 25}
+              width={180}
+              height={21}
+              rx={10}
+              fill="rgba(255, 255, 255, 0.94)"
+              stroke="#94A3B8"
+              strokeWidth="1"
+            />
+            <text x={fpXEnd - 96} y={padT + plotH - 10} textAnchor="middle" fill="#475569" fontWeight="700" className="ir-lab-pill-text">
+              Vùng vân tay (&lt; 1500 cm⁻¹)
+            </text>
+          </g>
+        )}
 
         {/* Chấm soi chạy dọc đường phổ + tooltip tọa độ */}
         {hoverWn !== null && hoverX !== null && hoverY !== null && (
           <g data-testid="ir-lab-scrubber">
-            <line x1={hoverX} y1={PAD_T} x2={hoverX} y2={PAD_T + PLOT_H} stroke="#C2410C" strokeDasharray="3 3" strokeWidth="1.4" />
+            <line x1={hoverX} y1={padT} x2={hoverX} y2={padT + plotH} stroke="#C2410C" strokeDasharray="3 3" strokeWidth="1.4" />
             <circle cx={hoverX} cy={hoverY} r="5.5" fill="#C2410C" stroke="#FFFFFF" strokeWidth="2" />
-            <g transform={`translate(${hoverX > SVG_W - 195 ? hoverX - 166 : hoverX + 12}, ${Math.max(PAD_T + 8, Math.min(PAD_T + PLOT_H - 48, hoverY - 20))})`}>
-              <rect width="154" height="42" rx="8" fill="#FFFFFF" stroke="#C2410C" strokeWidth="1.5" />
-              <text x="10" y="17" fill="#0F172A" fontWeight="800" className="ir-lab-band-text">
+            <g transform={`translate(${tooltipX}, ${tooltipY})`}>
+              <rect width={tooltipW} height={tooltipH} rx="8" fill="#FFFFFF" stroke="#C2410C" strokeWidth="1.5" />
+              <text x="10" y={isNarrow ? 20 : 17} fill="#0F172A" fontWeight="800" className="ir-lab-band-text">
                 {hoverWn} cm⁻¹
               </text>
-              <text x="10" y="34" fill="#C2410C" fontWeight="700" className="ir-lab-pill-text">
+              <text x="10" y={isNarrow ? 39 : 34} fill="#C2410C" fontWeight="700" className="ir-lab-pill-text">
                 Truyền qua: {hoverT.toFixed(0)}%T
               </text>
             </g>
@@ -349,21 +434,51 @@ function IRSpectrumChart({
         )}
 
         {/* Tên 2 trục tọa độ */}
-        <text x={PAD_L + PLOT_W / 2} y={SVG_H - 9} textAnchor="middle" fill="#0F172A" fontWeight="700" className="ir-lab-axis-title">
-          Số sóng (cm⁻¹), giảm dần từ 4000 đến 500 cm⁻¹
-        </text>
         <text
-          x={16}
-          y={PAD_T + PLOT_H / 2}
+          x={isNarrow ? svgW / 2 : padL + plotW / 2}
+          y={svgH - 9}
           textAnchor="middle"
           fill="#0F172A"
           fontWeight="700"
           className="ir-lab-axis-title"
-          transform={`rotate(-90 16 ${PAD_T + PLOT_H / 2})`}
+        >
+          {isNarrow ? 'Số sóng (cm⁻¹), 4000 → 500' : 'Số sóng (cm⁻¹), giảm dần từ 4000 đến 500 cm⁻¹'}
+        </text>
+        <text
+          x={16}
+          y={padT + plotH / 2}
+          textAnchor="middle"
+          fill="#0F172A"
+          fontWeight="700"
+          className="ir-lab-axis-title"
+          transform={`rotate(-90 16 ${padT + plotH / 2})`}
         >
           Độ truyền qua (%T)
         </text>
       </svg>
+
+      {/* Màn hẹp (< 640px): chuyển ghi chú vùng vân tay xuống dưới hình */}
+      {isNarrow && (
+        <div
+          data-testid="ir-mobile-fingerprint-notes"
+          className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-snug"
+        >
+          <span
+            data-testid="ir-fingerprint-pill"
+            className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-[#475569] font-bold"
+          >
+            Vùng vân tay (&lt; 1500 cm⁻¹)
+          </span>
+          {maskFingerprint && (
+            <span
+              data-testid="ir-svg-fingerprint-mask"
+              className="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-50 border border-[#C2410C]/40 text-[#9A3412] font-bold"
+            >
+              Bỏ qua vùng vân tay (trừ khi xem Kiếm 2 C–O ~1200)
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
