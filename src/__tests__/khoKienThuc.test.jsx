@@ -22,7 +22,7 @@ import MoleGame from '../components/games/MoleGame/MoleGame';
 import BalanceGame from '../components/games/BalanceGame';
 import LabGame from '../components/games/LabGame';
 import ThermoKineticsGame from '../components/games/ThermoKineticsGame';
-import KhoKienThuc from '../components/KhoKienThuc';
+import KhoKienThuc, { KHO_ALL_DATA } from '../components/KhoKienThuc';
 import App from '../App';
 
 describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => {
@@ -287,6 +287,62 @@ describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => 
     const g12Drills = ALL_DATA.filter((x) => x.gameId === 'drill' && Number(x.grade) === 12).slice(0, 3);
     render(<DrillGame items={g12Drills} gradeFilter="12" soundEnabled={false} onScore={() => {}} />);
     expect(screen.getByTestId('drill-tab-theory').textContent).toContain('Lý thuyết lớp 12 (22 bài)');
+  });
+
+  it('Trọng tâm lớp 7 đến 12: tab Lý thuyết chỉ hiện đúng bài và số lượng của lớp đó (6, 12, 18, 17, 19, 22)', () => {
+    const expectedByGrade = [
+      [7, 6],
+      [8, 12],
+      [9, 18],
+      [10, 17],
+      [11, 19],
+      [12, 22],
+    ];
+
+    for (const [g, expectedCount] of expectedByGrade) {
+      const drills = ALL_DATA.filter((x) => x.gameId === 'drill' && Number(x.grade) === g).slice(0, 3);
+      const gradeLessons = KHO_ALL_DATA.filter((b) => b.lop === g);
+      expect(gradeLessons).toHaveLength(expectedCount);
+
+      const expectedCt = gradeLessons.reduce((s, b) => s + (b.congThuc?.length || 0), 0);
+      const expectedBt = gradeLessons.reduce((s, b) => s + (b.baiTap?.length || 0), 0);
+      const expectedBay = gradeLessons.reduce((s, b) => s + (b.bay?.length || 0), 0);
+
+      const { unmount } = render(
+        <DrillGame items={drills} gradeFilter={String(g)} soundEnabled={false} onScore={() => {}} />,
+      );
+
+      const tabBtn = screen.getByTestId('drill-tab-theory');
+      expect(tabBtn.textContent).toContain(`Lý thuyết lớp ${g} (${expectedCount} bài)`);
+      fireEvent.click(tabBtn);
+
+      expect(screen.queryByTestId('kho-grade-filter')).toBeNull();
+      expect(screen.getByTestId('kho-tab-bai').textContent).toContain(String(expectedCount));
+      expect(screen.getByTestId('kho-tab-congThuc').textContent).toContain(String(expectedCt));
+      expect(screen.getByTestId('kho-tab-baiTap').textContent).toContain(String(expectedBt));
+      expect(screen.getByTestId('kho-tab-bay').textContent).toContain(String(expectedBay));
+
+      const panel = screen.getByTestId('kho-panel-bai');
+      const lessonCards = Array.from(panel.querySelectorAll('[data-testid^="kho-lesson-k"]')).filter(
+        (el) => /^kho-lesson-k\d+_/.test(el.getAttribute('data-testid') || ''),
+      );
+      expect(lessonCards).toHaveLength(expectedCount);
+      expect(lessonCards[0].getAttribute('data-testid')).toBe(`kho-lesson-${gradeLessons[0].id}`);
+      for (const card of lessonCards) {
+        expect(card.getAttribute('data-testid')).toMatch(new RegExp(`^kho-lesson-k${g}_`));
+      }
+
+      unmount();
+    }
+
+    // Cửa sổ Kho kiến thức mở từ Tra cứu vẫn giữ đủ 94 bài và bộ nút lọc
+    const modalRender = render(<KhoKienThuc open onClose={() => {}} initialGrade={0} />);
+    expect(screen.getByTestId('kho-grade-filter')).toBeTruthy();
+    expect(screen.getByTestId('kho-tab-bai').textContent).toContain('94');
+    for (const g of [0, 7, 8, 9, 10, 11, 12]) {
+      expect(screen.getByTestId(`kho-grade-${g}`)).toBeTruthy();
+    }
+    modalRender.unmount();
   });
 
   it('Bấm nút Kho kiến thức trên Trang chủ mở hộp thoại Kho kiến thức không lỗi', async () => {

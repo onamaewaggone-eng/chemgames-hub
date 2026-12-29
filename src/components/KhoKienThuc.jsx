@@ -463,7 +463,7 @@ function KhoBody({
   onNavMetaChange = null,
   scrollContainerRef = null,
 }) {
-  const normalizedInitial = [7, 8, 9, 10, 11].includes(Number(initialGrade)) ? Number(initialGrade) : 0;
+  const normalizedInitial = [7, 8, 9, 10, 11, 12].includes(Number(initialGrade)) ? Number(initialGrade) : 0;
   const [grade, setGrade] = useState(normalizedInitial);
   const [rawQuery, setRawQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -722,7 +722,7 @@ function KhoBody({
         )}
       </div>
 
-      {/* 2. Hàng chọn lớp (chỉ Lớp 7..10, không có Lớp 11, 12) */}
+      {/* 2. Hàng chọn lớp (Tất cả và Lớp 7 đến 12) */}
       {!lockGrade && (
         <div className="flex flex-wrap items-center gap-1.5" data-testid="kho-grade-filter">
           {GRADE_OPTIONS.map((opt) => {
