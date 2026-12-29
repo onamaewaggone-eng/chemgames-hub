@@ -44,7 +44,7 @@ describe('PHẦN 1 & 4: Toàn vẹn dữ liệu 14 Game, Độ khó 1–5 & Bẫ
       expect(subset.length, `Game ${game.id} should not be empty`).toBeGreaterThan(0);
 
       for (const item of subset) {
-        expect([8, 9, 10, 11, 12]).toContain(item.grade);
+        expect([7, 8, 9, 10, 11, 12]).toContain(item.grade);
         const validChapters = (CURRICULUM_TREE[item.grade]?.chapters || []).map((c) => c.id);
         expect(validChapters, `Invalid chapterId ${item.chapterId} on ${item.id}`).toContain(item.chapterId);
 

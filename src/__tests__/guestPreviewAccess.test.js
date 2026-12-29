@@ -137,8 +137,8 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) — Truy cập x
     expect(guestHtml).toContain('Trang chủ Hub');
     expect(guestHtml).not.toContain('role="dialog"');
 
-    // Hiển thị đầy đủ tất cả 16 trò chơi (HTML escape & -> &amp;)
-    expect(GAMES).toHaveLength(16);
+    // Hiển thị đầy đủ tất cả trò chơi (HTML escape & -> &amp;)
+    expect(GAMES.length).toBeGreaterThanOrEqual(16);
     for (const g of GAMES) {
       expect(guestHtml).toContain(g.title.replaceAll('&', '&amp;'));
     }

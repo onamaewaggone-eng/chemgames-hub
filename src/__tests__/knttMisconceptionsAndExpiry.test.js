@@ -23,7 +23,7 @@ describe('PHẦN 1: Chuẩn hóa & Mở rộng Kiến thức KNTT 2018 (Lớp 8�
     expect(new Set(ids).size).toBe(ALL_DATA.length);
 
     for (const item of ALL_DATA) {
-      expect([8, 9, 10, 11, 12]).toContain(item.grade);
+      expect([7, 8, 9, 10, 11, 12]).toContain(item.grade);
       const validChapters = (CURRICULUM_TREE[item.grade]?.chapters || []).map((c) => c.id);
       expect(validChapters, `Invalid chapterId ${item.chapterId} on ${item.id}`).toContain(item.chapterId);
 

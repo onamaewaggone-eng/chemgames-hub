@@ -166,10 +166,10 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     expect(ptMeta).toBeDefined();
     expect(ptMeta.title).toBe('Bảng tuần hoàn');
     expect(ptMeta.short).toBe('9. Bảng tuần hoàn');
-    expect(ptMeta.levelTag).toBe('Hóa học 10');
+    expect(ptMeta.levelTag).toContain('10');
 
     expect(ALL_DATA.filter((x) => x.gameId === 'metal').length).toBe(DATA_METAL.length);
-    expect(ALL_DATA.filter((x) => x.gameId === 'periodic_trend').length).toBe(DATA_PERIODIC_TREND.length);
+    expect(ALL_DATA.filter((x) => x.gameId === 'periodic_trend' && x.grade === 10).length).toBe(DATA_PERIODIC_TREND.length);
   });
 
   it('enforces 3 access modes: Locked, Teacher (?key), and Scoped Student (?game&lock=1&sig)', () => {

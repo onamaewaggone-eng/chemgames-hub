@@ -18,6 +18,7 @@ import LewisBondTheoryPanel, { LewisBeforeAfterBox } from './LewisBondTheoryPane
 import LewisNotebookCard from './LewisNotebookCard';
 import LewisPolarityPanel from './LewisPolarityPanel';
 import HydrogenBondPanel from './HydrogenBondPanel';
+import Grade7BondingPanel from './Grade7BondingPanel';
 import Chem3DViewerModal from '../Chem3DViewerModal';
 import {
   useCanvasClusterTools,
@@ -1293,8 +1294,18 @@ function findCovalentConnectedIds(startId, edges) {
   return Array.from(visited);
 }
 
-/* ---------- GAME 1: CÔNG THỨC ELECTRON · LEWIS · CTCT & LIÊN KẾT ION ---------- */
-export default function LewisGame({
+/* ---------- GAME 1: CÔNG THỨC ELECTRON · LEWIS · CTCT & LIÊN KẾT ION (LỚP 7 RIÊNG) ---------- */
+export default function LewisGame(props) {
+  const isGrade7Only =
+    String(props.gradeFilter) === '7' ||
+    (Array.isArray(props.items) && props.items.length > 0 && props.items.every((it) => it.grade === 7));
+  if (isGrade7Only) {
+    return <Grade7BondingPanel {...props} />;
+  }
+  return <LewisGameInner {...props} />;
+}
+
+function LewisGameInner({
   items,
   onScore,
   soundEnabled,

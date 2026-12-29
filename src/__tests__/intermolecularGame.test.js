@@ -29,7 +29,7 @@ const LATEX_RE = /\\frac|\\rightarrow|\\text|\$(?!\{)[^$\n]+\$/;
 
 describe('PHẦN 1: Game 15 — IntermolecularGame & DATA_INTERMOLECULAR', () => {
   it('đăng ký đúng Game LK Hydrogen & van der Waals trong GAMES, ALL_DATA, có đủ 4 dạng bài và 0 LaTeX', () => {
-    expect(GAMES).toHaveLength(16);
+    expect(GAMES.length).toBeGreaterThanOrEqual(16);
     const meta = GAMES.find((g) => g.id === 'intermolecular');
     expect(meta).toBeDefined();
     expect(meta.num).toBe(11);

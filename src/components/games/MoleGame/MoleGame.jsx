@@ -311,8 +311,13 @@ export default function MoleGame({
   teacherMode,
   globalStreak,
   onResetFilter,
+  gradeFilter,
 }) {
   const isStudentView = useIsStudentView();
+  const isGrade7Only =
+    String(gradeFilter) === '7' ||
+    (Array.isArray(items) && items.length > 0 && items.every((it) => it.grade === 7));
+  const visiblePlayModes = isGrade7Only ? PLAY_MODES.filter((m) => m.id !== 'step') : PLAY_MODES;
   const [topicFilter, setTopicFilter] = useState('all');
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
   const [sbFormula, setSbFormula] = useState('Fe2(SO4)3');
@@ -661,7 +666,7 @@ export default function MoleGame({
         selector={
           practiceMode === 'kntt' && (
             <div className="flex flex-wrap gap-1.5">
-              {PLAY_MODES.map((m) => (
+              {visiblePlayModes.map((m) => (
                 <button
                   key={m.id}
                   type="button"
@@ -684,6 +689,7 @@ export default function MoleGame({
         }
       />
 
+      {!isGrade7Only && (
       <SandboxModeBar
         mode={practiceMode}
         onChange={(m) => {
@@ -698,6 +704,7 @@ export default function MoleGame({
         sandboxLabel="🧪 Tự tạo bài toán nhanh (Sandbox)"
         testPrefix="mole"
       />
+      )}
 
       {practiceMode === 'sandbox' ? (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4" data-testid="mole-sandbox-panel">

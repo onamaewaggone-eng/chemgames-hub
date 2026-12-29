@@ -8,6 +8,13 @@ import bai7 from './lop7/bai7.json';
 import { convertCompactDrillRows } from '../utils/grade789Converters';
 import { DATA_ATOM_BUILD } from './atomBuildData';
 import { DATA_VALENCE_GRADE_7 } from './valenceData';
+import {
+  DATA_PERIODIC_GRADE_7,
+  DATA_LEWIS_GRADE_7,
+  DATA_MOLE_GRADE_7,
+  DATA_NOMENCLATURE_GRADE_7,
+  DATA_BINGO_GRADE_7,
+} from './grade7ReusedData';
 
 const LOP7_LESSON_TITLES = {
   2: 'Bài 2. Nguyên tử',
@@ -40,4 +47,9 @@ export const DATA_GRADE_7 = [
   ...DATA_DRILL_GRADE_7,
   ...DATA_ATOM_BUILD,
   ...DATA_VALENCE_GRADE_7,
+  ...DATA_PERIODIC_GRADE_7,
+  ...DATA_LEWIS_GRADE_7,
+  ...DATA_MOLE_GRADE_7,
+  ...DATA_NOMENCLATURE_GRADE_7,
+  ...DATA_BINGO_GRADE_7,
 ];

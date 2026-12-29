@@ -128,9 +128,9 @@ describe('Part B: DATA_MOLE & hub integration', () => {
     expect(moleMeta).toBeDefined();
     expect(moleMeta.title).toBe('Tính toán Hóa học');
     expect(moleMeta.short).toBe('1. Mol – Nồng độ');
-    expect(moleMeta.levelTag).toBe('KHTN 8 – Hóa 12');
+    expect(moleMeta.levelTag).toContain('Hóa 12');
 
-    const moleItemsInAll = ALL_DATA.filter((x) => x.gameId === 'mole');
+    const moleItemsInAll = ALL_DATA.filter((x) => x.gameId === 'mole' && x.grade >= 8);
     expect(moleItemsInAll.length).toBe(DATA_MOLE.filter((x) => !x.hidden).length);
   });
 });

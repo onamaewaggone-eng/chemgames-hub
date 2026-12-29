@@ -43,7 +43,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
 
   const newGame = useCallback((d) => {
     if (!d) return;
-    const arr = [...d.cards];
+    const arr = [...d.cards].sort(() => Math.random() - 0.5).slice(0, 16);
     setBoard([...arr].sort(() => Math.random() - 0.5));
     setClues([...arr].sort(() => Math.random() - 0.5));
     setStep(0); setMarked([]); setWinLine(null); setWrong(null);

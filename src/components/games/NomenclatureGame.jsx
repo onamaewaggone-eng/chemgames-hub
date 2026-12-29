@@ -19,6 +19,7 @@ import {
   LESSON_GRADES,
   CARBON_PREFIXES,
 } from '../../data/nomenclatureLessons';
+import Grade7NomenclaturePanel from './Grade7NomenclaturePanel';
 
 const PLAY_MODES = [
   { id: 'chips', label: 'Kéo thả ghép tên' },
@@ -552,8 +553,18 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
   );
 }
 
-/* ---------- COMPONENT CHÍNH: GAME 5 DANH PHÁP HÓA HỌC ---------- */
-export default function NomenclatureGame({
+/* ---------- COMPONENT CHÍNH: GAME 5 DANH PHÁP HÓA HỌC (LỚP 7 RIÊNG) ---------- */
+export default function NomenclatureGame(props) {
+  const isGrade7Only =
+    String(props.gradeFilter) === '7' ||
+    (Array.isArray(props.items) && props.items.length > 0 && props.items.every((it) => it.grade === 7));
+  if (isGrade7Only) {
+    return <Grade7NomenclaturePanel {...props} />;
+  }
+  return <NomenclatureGameInner {...props} />;
+}
+
+function NomenclatureGameInner({
   items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, onBackHome, gradeFilter = 'all', lockedGrade = null, allowedGrades = [8, 9, 10, 11, 12], onTheoryViewChange,
 }) {
   const availableGroups = useMemo(() => {

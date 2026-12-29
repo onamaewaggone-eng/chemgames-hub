@@ -25,6 +25,7 @@ import {
   PERIODIC_ELEMENTS,
   PERIODIC_TREND_TOPICS,
 } from '../../../data/periodicTrendData';
+import Grade7PeriodicPanel from './Grade7PeriodicPanel';
 
 const GRID_PERIODS = [1, 2, 3, 4];
 const GRID_GROUPS = ['IA', 'IIA', 'IIIA', 'IVA', 'VA', 'VIA', 'VIIA'];
@@ -107,8 +108,18 @@ export function detectPeriodicTrendMisconception(item, orderPicked, elementsMap 
   };
 }
 
-/* ---------- GAME 14: QUY LUẬT TUẦN HOÀN LỚP 10 (TƯƠNG TÁC 2 PHA + X-RAY ĐA CHIỀU) ---------- */
-export default function PeriodicTrendGame({
+/* ---------- GAME 14: QUY LUẬT TUẦN HOÀN (LỚP 7 RIÊNG & LỚP 10) ---------- */
+export default function PeriodicTrendGame(props) {
+  const isGrade7Only =
+    String(props.gradeFilter) === '7' ||
+    (Array.isArray(props.items) && props.items.length > 0 && props.items.every((it) => it.grade === 7));
+  if (isGrade7Only) {
+    return <Grade7PeriodicPanel {...props} />;
+  }
+  return <PeriodicTrendGameInner {...props} />;
+}
+
+function PeriodicTrendGameInner({
   items,
   onScore,
   soundEnabled,
