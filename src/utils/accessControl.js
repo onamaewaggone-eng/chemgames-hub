@@ -28,7 +28,21 @@ const DISABLED_PREVIEW_VALUES = new Set(['false', 'off', 'disabled']);
 // Bảng chữ cái 32 ký tự dễ đọc cho mã phòng 6 ký tự (loại bỏ hoàn toàn 0/O, 1/I để tránh nhầm lẫn)
 export const ROOM_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const ROOM_GRADE_SLOTS = ['all', '8', '9', '10', '11', '12'];
-const ROOM_GAME_SLOTS = ['home', ...GAMES.map((g) => g.id)];
+const ROOM_GAME_SLOTS = ['home', ...GAMES.slice(0, 29).map((g) => g.id)];
+export const CHO_LOP_12 = Object.freeze({
+  ester_lipid: 22,
+  carbohydrate: 23,
+  amine_protein: 24,
+  polymer: 25,
+  pin_dien: 26,
+  dien_phan: 27,
+  kim_loai: 28,
+  nhom_ia_iia: 29,
+  phuc_chat: 17,
+});
+const CHO_LOP_12_BY_SLOT = Object.freeze(
+  Object.fromEntries(Object.entries(CHO_LOP_12).map(([gameId, slot]) => [slot, gameId])),
+);
 const ROOM_CODE_SALT = 0x1A5C3927;
 
 // Bảng vị trí bit chương CỐ ĐỊNH cho mã phòng 6 ký tự (bit 0..7).
@@ -204,13 +218,18 @@ export function encodeRoomCode({
   gameId = 'home',
   guest = true,
 } = {}) {
-  const gradeStr = grade === null || grade === undefined || grade === '' ? 'all' : String(grade);
+  const gameStr = !gameId ? 'home' : String(gameId);
+  const isGrade12TabGame = Object.prototype.hasOwnProperty.call(CHO_LOP_12, gameStr);
+  const gradeStr = isGrade12TabGame
+    ? '12'
+    : grade === null || grade === undefined || grade === ''
+      ? 'all'
+      : String(grade);
   const isGrade7 = gradeStr === '7';
   const gradeIdx = isGrade7 ? ROOM_GRADE7_SLOT : ROOM_GRADE_SLOTS.indexOf(gradeStr);
   let safeGradeIdx = gradeIdx >= 0 ? gradeIdx : 0;
 
-  const gameStr = !gameId ? 'home' : String(gameId);
-  const gameIdx = ROOM_GAME_SLOTS.indexOf(gameStr);
+  const gameIdx = isGrade12TabGame ? CHO_LOP_12[gameStr] : ROOM_GAME_SLOTS.indexOf(gameStr);
   const safeGameIdx = gameIdx >= 0 ? gameIdx : 0;
 
   let chapterMask = 0;
@@ -288,7 +307,10 @@ export function decodeRoomCode(rawCode = '') {
   }
 
   const grade = isGrade10WithC0 ? '10' : isGrade7 ? '7' : ROOM_GRADE_SLOTS[gradeIdx];
-  const gameId = ROOM_GAME_SLOTS[gameIdx];
+  const gameId =
+    grade === '12' && Object.prototype.hasOwnProperty.call(CHO_LOP_12_BY_SLOT, gameIdx)
+      ? CHO_LOP_12_BY_SLOT[gameIdx]
+      : ROOM_GAME_SLOTS[gameIdx];
   const chapterIds = [];
   if (isGrade10WithC0) {
     chapterIds.push(ROOM_GRADE10_C0_ID);

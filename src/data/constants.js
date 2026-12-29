@@ -44,6 +44,17 @@ export const GAMES = [
   { id: 'hydrocarbon', num: 27, title: 'Hydrocarbon', short: '27. Hydrocarbon', icon: Hexagon, grades: [11], levelTag: 'Hóa học 11', desc: 'Alkane, alkene, alkyne, arene: quy tắc Markovnikov, thế vòng thơm, bài tập và mô phỏng đoán sản phẩm chính (Bài 15–17).' },
   { id: 'alcohol_phenol', num: 28, title: 'Halogen – Alcohol – Phenol', short: '28. Halogen – Alcohol – Phenol', icon: FlaskConical, grades: [11], levelTag: 'Hóa học 11', desc: 'Dẫn xuất halogen, alcohol, phenol: quy tắc Zaitsev, sơ đồ chuyển hoá, nhiệt độ sôi và đoán sản phẩm (Bài 19–21).' },
   { id: 'carbonyl_acid', num: 29, title: 'Carbonyl – Carboxylic acid', short: '29. Carbonyl – Carboxylic acid', icon: Atom, grades: [11], levelTag: 'Hóa học 11', desc: 'Aldehyde, ketone, carboxylic acid: tráng bạc, iodoform, ester hoá, đoán sản phẩm, nhiệt độ sôi và lọ mất nhãn (Bài 23–24).' },
+
+  // 9 trò chơi kiểu tab mới cho Hóa học 12 (thêm vào cuối danh sách; mã phòng dùng bảng CHO_LOP_12)
+  { id: 'ester_lipid', num: 30, title: 'Ester – Lipid', short: '30. Ester – Lipid', icon: FlaskConical, grades: [12], levelTag: 'Hóa học 12', desc: 'Lý thuyết, quy trình giải, bài tập và mô phỏng ghép ester, thuỷ phân ester, lắp chất béo, xà phòng và vết dầu (Bài 1–2).' },
+  { id: 'carbohydrate', num: 31, title: 'Carbohydrate', short: '31. Carbohydrate', icon: Hexagon, grades: [12], levelTag: 'Hóa học 12', desc: 'Glucose, fructose, saccharose, maltose, tinh bột, cellulose: mở vòng, lọ mất nhãn và nối mạch polysaccharide (Bài 4–6).' },
+  { id: 'amine_protein', num: 32, title: 'Amine – Amino acid – Protein', short: '32. Amine – Amino acid – Protein', icon: Atom, grades: [12], levelTag: 'Hóa học 12', desc: 'Amine, amino acid, peptide, protein và enzyme: điện di theo pH, ghép cắt peptide, cấu trúc và biến tính, lọ mất nhãn (Bài 8–10).' },
+  { id: 'polymer', num: 33, title: 'Polymer', short: '33. Polymer', icon: Link2, grades: [12], levelTag: 'Hóa học 12', desc: 'Đại cương và vật liệu polymer: nối monomer trùng hợp – trùng ngưng, lưu hoá cao su và xếp loại vật liệu (Bài 12–13).' },
+  { id: 'pin_dien', num: 34, title: 'Pin điện hoá', short: '34. Pin điện hoá', icon: BatteryCharging, grades: [12], levelTag: 'Hóa học 12', desc: 'Thế điện cực chuẩn, dãy điện hoá và nguồn điện hoá học: lắp pin điện hoá và kiểm tra phản ứng tự xảy ra (Bài 15).' },
+  { id: 'dien_phan', num: 35, title: 'Điện phân', short: '35. Điện phân', icon: Zap, grades: [12], levelTag: 'Hóa học 12', desc: 'Điện phân nóng chảy và dung dịch, định luật Faraday: mô phỏng bình điện phân, thứ tự điện phân và ứng dụng công nghiệp (Bài 16).' },
+  { id: 'kim_loai', num: 36, title: 'Đại cương kim loại', short: '36. Đại cương kim loại', icon: Shield, grades: [12], levelTag: 'Hóa học 12', desc: 'Tinh thể kim loại, tính chất, tách kim loại, hợp kim và ăn mòn: ô mạng 3D, nhúng kim loại vào muối, tách kim loại và ăn mòn (Bài 18–22).' },
+  { id: 'nhom_ia_iia', num: 37, title: 'Nhóm IA, IIA', short: '37. Nhóm IA, IIA', icon: Flame, grades: [12], levelTag: 'Hóa học 12', desc: 'Kim loại kiềm, kiềm thổ và hợp chất: màu ngọn lửa, kim loại với nước, nước cứng, CO₂ với nước vôi, Solvay và lọ mất nhãn (Bài 24–25).' },
+  { id: 'phuc_chat', num: 38, title: 'Kim loại chuyển tiếp & Phức chất', short: '38. Kim loại chuyển tiếp & Phức chất', icon: Sparkles, grades: [12], levelTag: 'Hóa học 12', desc: 'Kim loại chuyển tiếp dãy thứ nhất và phức chất: hình phức chất 3D, đổi phối tử, xếp electron 3d 4s, chuẩn độ Fe²⁺ và lọ mất nhãn (Bài 27–29).' },
 ];
 
 export const GRADE_FILTERS = [

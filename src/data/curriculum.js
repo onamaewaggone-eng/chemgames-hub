@@ -328,6 +328,28 @@ export const GRADE_EXPLICIT_GAME_ORDER = Object.freeze({
     'lab',
     'bingo',
   ]),
+  12: Object.freeze([
+    'drill',
+    'ester_lipid',
+    'carbohydrate',
+    'amine_protein',
+    'polymer',
+    'nomenclature',
+    'isomer',
+    'pin_dien',
+    'dien_phan',
+    'electro_eq',
+    'kim_loai',
+    'nhom_ia_iia',
+    'metal',
+    'phuc_chat',
+    'orbital',
+    'mole',
+    'balance',
+    'lab',
+    'ir',
+    'bingo',
+  ]),
 });
 
 export function sortGamesByCurriculum(games = [], items = [], gradeFilter = 'all') {

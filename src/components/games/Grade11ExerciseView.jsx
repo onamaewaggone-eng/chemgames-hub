@@ -168,6 +168,7 @@ export default function Grade11ExerciseView({
   onLessonChange,
   onHudMetaChange = null,
   hideCustomQuestionBar = false,
+  preserveOrder = false,
 }) {
   const isStudentView = useIsStudentView();
   const [modeFilter, setModeFilter] = useState('all');
@@ -191,6 +192,7 @@ export default function Grade11ExerciseView({
     onLessonChange,
     showDifficulty: true,
     soundEnabled,
+    preserveOrder,
   });
 
   const modeCounts = useMemo(() => {

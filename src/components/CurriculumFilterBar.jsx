@@ -77,8 +77,9 @@ export function reconcileSelectedLessons(prevKeys, validKeys) {
 /**
  * Lọc danh sách đã sắp xếp theo bài học (multi-select) và độ khó.
  */
-export function filterItemsBySelection(items, { selectedLessons = [], diffBucket = 'all' } = {}) {
-  const sorted = sortItemsByCurriculum(filterVisibleItems(items));
+export function filterItemsBySelection(items, { selectedLessons = [], diffBucket = 'all', preserveOrder = false } = {}) {
+  const visible = filterVisibleItems(items);
+  const sorted = preserveOrder ? visible : sortItemsByCurriculum(visible);
   const activeLessons = Array.isArray(selectedLessons) ? selectedLessons : [];
   const lessonSet = activeLessons.length > 0 ? new Set(activeLessons) : null;
   const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
@@ -99,13 +100,16 @@ export function filterItemsBySelection(items, { selectedLessons = [], diffBucket
 /**
  * Hook quản lý lọc bài học chuẩn SGK KNTT 8–12 (multi-select + độ khó) cho mọi trò chơi.
  */
-export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorksheet = true } = {}) {
+export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorksheet = true, preserveOrder = false } = {}) {
   const teacherSession = useContext(TeacherSessionContext);
   const [selectedLessons, setSelectedLessons] = useState([]);
   const [diffBucket, setDiffBucket] = useState('all');
   const appliedKhoTsRef = useRef(0);
 
-  const sortedItems = useMemo(() => sortItemsByCurriculum(filterVisibleItems(items)), [items]);
+  const sortedItems = useMemo(
+    () => (preserveOrder ? filterVisibleItems(items) : sortItemsByCurriculum(filterVisibleItems(items))),
+    [items, preserveOrder],
+  );
   const groups = useMemo(() => computeCurriculumGroups(sortedItems), [sortedItems]);
   const chapterGroups = useMemo(() => computeChapterGroups(groups), [groups]);
 
@@ -167,8 +171,8 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
 
   // Đếm độ khó trên tập đang lọc bài học để học sinh thấy chính xác số câu từng mức
   const lessonOnlyItems = useMemo(
-    () => filterItemsBySelection(sortedItems, { selectedLessons, diffBucket: 'all' }),
-    [sortedItems, selectedLessons],
+    () => filterItemsBySelection(sortedItems, { selectedLessons, diffBucket: 'all', preserveOrder }),
+    [sortedItems, selectedLessons, preserveOrder],
   );
 
   const diffCounts = useMemo(() => {
@@ -196,8 +200,8 @@ export function useCurriculumFilter(items, { gradeFilter = 'all', reportWorkshee
   }, [diffBucket, diffCounts, hasMultipleDifficulties]);
 
   const filteredItems = useMemo(
-    () => filterItemsBySelection(sortedItems, { selectedLessons, diffBucket }),
-    [sortedItems, selectedLessons, diffBucket],
+    () => filterItemsBySelection(sortedItems, { selectedLessons, diffBucket, preserveOrder }),
+    [sortedItems, selectedLessons, diffBucket, preserveOrder],
   );
 
   useReportWorksheetItems(reportWorksheet ? filteredItems : undefined);

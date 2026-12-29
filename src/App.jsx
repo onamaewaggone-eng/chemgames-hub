@@ -15,7 +15,7 @@ import {
   filterVisibleItems,
   CURRICULUM_TREE,
   GAMES,
-  GRADE_11_TAB_GAME_IDS,
+  ALL_TAB_GAME_IDS,
   GRADE_FILTERS,
   findLessonById,
   getChaptersByGrade,
@@ -3803,7 +3803,7 @@ function AppShell({
                     {...commonGameProps}
                   />
                 )}
-                {GRADE_11_TAB_GAME_IDS.includes(activeGame) && (
+                {ALL_TAB_GAME_IDS.includes(activeGame) && (
                   <HocTabGame
                     gameId={activeGame}
                     items={filteredByGame[activeGame]}

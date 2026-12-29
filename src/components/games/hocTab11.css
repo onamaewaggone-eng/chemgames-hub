@@ -241,3 +241,71 @@
   width: auto;
   height: 220px;
 }
+
+/* Bảo vệ các class mới của lop12.css (mh-, hm-, mp-, ht-) khỏi Tailwind Preflight */
+.hoc-tab-11-host .mh-cot ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+.hoc-tab-11-host .mh-lk {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 4px solid #c2410c;
+  background-color: transparent;
+  color: #9a3412;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hoc-tab-11-host .mh-lk.mh-cat {
+  border-bottom-style: dotted;
+  border-color: #94a3b8;
+  color: #475569;
+}
+
+.hoc-tab-11-host .mh-o {
+  width: 52px;
+  height: 56px;
+  border: 2px solid #334155;
+  margin-left: -2px;
+  background-color: #ffffff;
+  font: inherit;
+  font-size: 26px;
+  color: #1d4ed8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hoc-tab-11-host .mh-o:hover:not(:disabled) {
+  background-color: #eff6ff;
+}
+
+.hoc-tab-11-host .mh-o:disabled {
+  cursor: default;
+  background-color: #f8fafc;
+}
+
+.hoc-tab-11-host .mh-3d {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+
+.hoc-tab-11-host .hm-svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .hoc-tab-11-host .mh-o {
+    width: 44px;
+    height: 50px;
+  }
+}

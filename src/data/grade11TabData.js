@@ -1,6 +1,8 @@
 import KHO_11 from './kho/kho11.json';
 import DANH_PHAP_11 from './kho/danhPhap11.json';
 import TRO_11 from './kho/tro11.json';
+import KHO_12 from './kho/kho12.json';
+import TRO_12 from './kho/tro12.json';
 import { chuThuong } from './kho/congThuc';
 import { so } from './kho/moPhong11';
 import { chuyenPhoCu } from './kho/phoIRMS';
@@ -15,6 +17,23 @@ export const GRADE_11_TAB_GAME_IDS = Object.freeze([
   'hydrocarbon',
   'alcohol_phenol',
   'carbonyl_acid',
+]);
+
+export const GRADE_12_TAB_GAME_IDS = Object.freeze([
+  'ester_lipid',
+  'carbohydrate',
+  'amine_protein',
+  'polymer',
+  'pin_dien',
+  'dien_phan',
+  'kim_loai',
+  'nhom_ia_iia',
+  'phuc_chat',
+]);
+
+export const ALL_TAB_GAME_IDS = Object.freeze([
+  ...GRADE_11_TAB_GAME_IDS,
+  ...GRADE_12_TAB_GAME_IDS,
 ]);
 
 export const GRADE_11_TAB_CONFIG = Object.freeze({
@@ -92,6 +111,90 @@ export const GRADE_11_TAB_CONFIG = Object.freeze({
   },
 });
 
+export const GRADE_12_TAB_CONFIG = Object.freeze({
+  ester_lipid: {
+    id: 'ester_lipid',
+    grade: 12,
+    num: 30,
+    title: 'Ester – Lipid',
+    short: '30. Ester – Lipid',
+    lessonIds: ['k12_b1', 'k12_b2'],
+    useDanhPhapJson: false,
+  },
+  carbohydrate: {
+    id: 'carbohydrate',
+    grade: 12,
+    num: 31,
+    title: 'Carbohydrate',
+    short: '31. Carbohydrate',
+    lessonIds: ['k12_b4', 'k12_b5', 'k12_b6'],
+    useDanhPhapJson: false,
+  },
+  amine_protein: {
+    id: 'amine_protein',
+    grade: 12,
+    num: 32,
+    title: 'Amine – Amino acid – Protein',
+    short: '32. Amine – Amino acid – Protein',
+    lessonIds: ['k12_b8', 'k12_b9', 'k12_b10'],
+    useDanhPhapJson: false,
+  },
+  polymer: {
+    id: 'polymer',
+    grade: 12,
+    num: 33,
+    title: 'Polymer',
+    short: '33. Polymer',
+    lessonIds: ['k12_b12', 'k12_b13'],
+    useDanhPhapJson: false,
+  },
+  pin_dien: {
+    id: 'pin_dien',
+    grade: 12,
+    num: 34,
+    title: 'Pin điện hoá',
+    short: '34. Pin điện hoá',
+    lessonIds: ['k12_b15'],
+    useDanhPhapJson: false,
+  },
+  dien_phan: {
+    id: 'dien_phan',
+    grade: 12,
+    num: 35,
+    title: 'Điện phân',
+    short: '35. Điện phân',
+    lessonIds: ['k12_b16'],
+    useDanhPhapJson: false,
+  },
+  kim_loai: {
+    id: 'kim_loai',
+    grade: 12,
+    num: 36,
+    title: 'Đại cương kim loại',
+    short: '36. Đại cương kim loại',
+    lessonIds: ['k12_b18', 'k12_b19', 'k12_b20', 'k12_b21', 'k12_b22'],
+    useDanhPhapJson: false,
+  },
+  nhom_ia_iia: {
+    id: 'nhom_ia_iia',
+    grade: 12,
+    num: 37,
+    title: 'Nhóm IA, IIA',
+    short: '37. Nhóm IA, IIA',
+    lessonIds: ['k12_b24', 'k12_b25'],
+    useDanhPhapJson: false,
+  },
+  phuc_chat: {
+    id: 'phuc_chat',
+    grade: 12,
+    num: 38,
+    title: 'Kim loại chuyển tiếp & Phức chất',
+    short: '38. Kim loại chuyển tiếp & Phức chất',
+    lessonIds: ['k12_b27', 'k12_b28', 'k12_b29'],
+    useDanhPhapJson: false,
+  },
+});
+
 const LESSON_TO_CHAPTER_11 = {};
 const LESSON_TITLE_11 = {};
 for (const ch of CURRICULUM_TREE[11]?.chapters || []) {
@@ -101,21 +204,41 @@ for (const ch of CURRICULUM_TREE[11]?.chapters || []) {
   }
 }
 
+const LESSON_TO_CHAPTER_12 = {};
+const LESSON_TITLE_12 = {};
+for (const ch of CURRICULUM_TREE[12]?.chapters || []) {
+  for (const les of ch.lessons || []) {
+    LESSON_TO_CHAPTER_12[les.id] = ch.id;
+    LESSON_TITLE_12[les.id] = `${les.code}: ${les.title}`;
+  }
+}
+
 export function getGrade11TabLessons(gameId) {
-  const cfg = GRADE_11_TAB_CONFIG[gameId];
-  if (!cfg) return [];
-  if (cfg.useDanhPhapJson) return DANH_PHAP_11;
-  const set = new Set(cfg.lessonIds);
-  return KHO_11.filter((b) => set.has(b.id));
+  const cfg11 = GRADE_11_TAB_CONFIG[gameId];
+  if (cfg11) {
+    if (cfg11.useDanhPhapJson) return DANH_PHAP_11;
+    const set = new Set(cfg11.lessonIds);
+    return KHO_11.filter((b) => set.has(b.id));
+  }
+  const cfg12 = GRADE_12_TAB_CONFIG[gameId];
+  if (cfg12) {
+    const set = new Set(cfg12.lessonIds);
+    return KHO_12.filter((b) => set.has(b.id));
+  }
+  return [];
 }
 
 export function getGrade11TabMeta(gameId) {
-  return GRADE_11_TAB_CONFIG[gameId] || null;
+  return GRADE_11_TAB_CONFIG[gameId] || GRADE_12_TAB_CONFIG[gameId] || null;
 }
 
 export function getGrade11TabTroData(gameId) {
-  return TRO_11[gameId] || { baiTap: [], quyTrinh: [], bay: [] };
+  return TRO_11[gameId] || TRO_12[gameId] || { baiTap: [], quyTrinh: [], bay: [] };
 }
+
+export const getHocTabLessons = getGrade11TabLessons;
+export const getHocTabMeta = getGrade11TabMeta;
+export const getHocTabTroData = getGrade11TabTroData;
 
 function summarizeStepsPlain(buoc = []) {
   if (!Array.isArray(buoc) || buoc.length === 0) return '';
@@ -132,17 +255,23 @@ function summarizeStepsPlain(buoc = []) {
  * Chuyển một câu trong tro11.json sang cấu trúc câu hỏi dùng chung của ChemGames Hub.
  * Không sửa dữ liệu gốc trong tro11.json; lưu giữ chuỗi gốc (raw*) để hiển thị qua veDong.
  */
-export function convertTro11Question(raw, gameId) {
-  const chapterId = LESSON_TO_CHAPTER_11[raw.bai] || 'k11_c1';
+export function convertTro11Question(raw, gameId, { grade = 11 } = {}) {
+  const is12 = Number(grade) === 12;
+  const chapterId = is12
+    ? LESSON_TO_CHAPTER_12[raw.bai] || 'k12_c1'
+    : LESSON_TO_CHAPTER_11[raw.bai] || 'k11_c1';
+  const topicName = is12 ? LESSON_TITLE_12[raw.bai] || '' : LESSON_TITLE_11[raw.bai] || '';
   const plainDe = chuThuong(raw.de || '');
+  const isAdvanced = /^\s*Nâng cao/i.test(plainDe);
   const base = {
     id: raw.id,
     gameId,
-    grade: 11,
+    grade: is12 ? 12 : 11,
     chapterId,
     lesson: raw.bai,
-    topicName: LESSON_TITLE_11[raw.bai] || '',
+    topicName,
     difficulty: Number(raw.muc) || 1,
+    sortAtEnd: isAdvanced,
     title: plainDe,
     question: plainDe,
     rawQuestion: raw.de || '',
@@ -205,9 +334,18 @@ export function convertTro11Question(raw, gameId) {
   };
 }
 
+export function convertTro12Question(raw, gameId) {
+  return convertTro11Question(raw, gameId, { grade: 12 });
+}
+
 export const DATA_GRADE_11_TAB = GRADE_11_TAB_GAME_IDS.flatMap((gameId) => {
   const list = TRO_11[gameId]?.baiTap || [];
   return list.map((raw) => convertTro11Question(raw, gameId));
+});
+
+export const DATA_GRADE_12_TAB = GRADE_12_TAB_GAME_IDS.flatMap((gameId) => {
+  const list = TRO_12[gameId]?.baiTap || [];
+  return list.map((raw) => convertTro12Question(raw, gameId));
 });
 
 export const DATA_IR_11_NEW = (TRO_11.ir?.baiTap || []).map((raw) => convertTro11Question(raw, 'ir'));

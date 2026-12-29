@@ -3,6 +3,7 @@ import { Sparkles, BookOpen } from '../Icons';
 import { GameHUD } from '../SharedUI';
 import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
 import { MO_PHONG_11 } from '../../data/kho/phoIRMS';
+import { MO_PHONG_12 } from '../../data/kho/moPhong12b';
 import {
   getGrade11TabLessons,
   getGrade11TabMeta,
@@ -95,9 +96,10 @@ export default function HocTabGame({
   const isStudentView = useIsStudentView();
   const studentTheoryState = useStudentTheoryState();
   const meta = getGrade11TabMeta(gameId);
+  const gradeLabelFallback = meta?.grade === 12 ? 'Hóa học 12' : 'Hóa học 11';
   const lessons = useMemo(() => getGrade11TabLessons(gameId), [gameId]);
   const troData = useMemo(() => getGrade11TabTroData(gameId), [gameId]);
-  const simList = useMemo(() => MO_PHONG_11[gameId] || [], [gameId]);
+  const simList = useMemo(() => MO_PHONG_11[gameId] || MO_PHONG_12[gameId] || [], [gameId]);
 
   const [sectionTab, setSectionTab] = useState(() =>
     resolveInitialTab(initialSectionTab, isStudentView, simList),
@@ -107,8 +109,8 @@ export default function HocTabGame({
   const theoryHostRef = useRef(null);
   const [localScore, setLocalScore] = useState(0);
   const [hudMeta, setHudMeta] = useState({
-    studentLine: meta?.title || 'Hóa học 11',
-    label: meta?.title || 'Hóa học 11',
+    studentLine: meta?.title || gradeLabelFallback,
+    label: meta?.title || gradeLabelFallback,
     title: items.length ? `Câu #1 / ${items.length}` : '0 câu hỏi',
     subtitle: undefined,
   });
@@ -156,10 +158,10 @@ export default function HocTabGame({
   const currentLessonObj = lessons[activeLessonIdx] || lessons[0];
   const fullscreenTitle =
     sectionTab === 'theory' && currentLessonObj
-      ? `${meta?.title || 'Hóa học 11'} · ${currentLessonObj.bai}. ${currentLessonObj.ten}`
+      ? `${meta?.title || gradeLabelFallback} · ${currentLessonObj.bai}. ${currentLessonObj.ten}`
       : sectionTab === 'steps'
-        ? `${meta?.title || 'Hóa học 11'} · Quy trình giải`
-        : `${meta?.title || 'Hóa học 11'} · Dạng bài và bẫy`;
+        ? `${meta?.title || gradeLabelFallback} · Quy trình giải`
+        : `${meta?.title || gradeLabelFallback} · Dạng bài và bẫy`;
 
   useEffect(() => {
     onTheoryViewChange?.(!isStudentView && isNonPracticeTab);
@@ -382,6 +384,7 @@ export default function HocTabGame({
           lessonFilter={lessonFilter}
           onLessonChange={onLessonChange}
           onHudMetaChange={setHudMeta}
+          preserveOrder={meta?.grade === 12}
         />
       )}
     </div>

@@ -119,10 +119,35 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
       'lab',
       'bingo',
     ]);
+
+    // Lớp 12: đúng 20 trò theo đúng thứ tự yêu cầu (gồm 9 trò kiểu tab mới)
+    const g12Games = GAMES.filter((g) => (g.grades || []).includes(12));
+    expect(sortGamesByCurriculum(g12Games, ALL_DATA, 12).map((g) => g.id)).toEqual([
+      'drill',
+      'ester_lipid',
+      'carbohydrate',
+      'amine_protein',
+      'polymer',
+      'nomenclature',
+      'isomer',
+      'pin_dien',
+      'dien_phan',
+      'electro_eq',
+      'kim_loai',
+      'nhom_ia_iia',
+      'metal',
+      'phuc_chat',
+      'orbital',
+      'mole',
+      'balance',
+      'lab',
+      'ir',
+      'bingo',
+    ]);
   });
 
-  it('với từng khối lớp (10, 12), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {
-    for (const grade of [10, 12]) {
+  it('với khối lớp 10 (sắp xếp động), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {
+    for (const grade of [10]) {
       const available = GAMES.filter((g) => ALL_DATA.some((it) => it.gameId === g.id && it.grade === grade));
       const sorted = sortGamesByCurriculum(available, ALL_DATA, grade);
 
@@ -186,11 +211,12 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
     expect(indexById(g11, 'electro_eq')).toBeLessThan(indexById(g11, 'balance'));
     expect(indexById(g11, 'nomenclature')).toBeLessThan(indexById(g11, 'ir'));
 
-    // Lớp 12: Ch. 1 Ester/Hữu cơ (ir, isomer, nomenclature) -> Ch. 2 (lab) -> Ch. 5 Pin-ĐP (electro_eq, metal) -> Ch. 8 Ion 3d (orbital)
+    // Lớp 12: đúng trình tự 20 trò đã định nghĩa cho lớp 12 (9 trò kiểu tab + các trò dùng lại)
     const g12 = sortFor(12);
-    expect(indexById(g12, 'ir')).toBeLessThan(indexById(g12, 'lab'));
-    expect(indexById(g12, 'lab')).toBeLessThan(indexById(g12, 'electro_eq'));
-    expect(indexById(g12, 'electro_eq')).toBeLessThan(indexById(g12, 'orbital'));
+    expect(indexById(g12, 'ester_lipid')).toBeLessThan(indexById(g12, 'carbohydrate'));
+    expect(indexById(g12, 'polymer')).toBeLessThan(indexById(g12, 'nomenclature'));
+    expect(indexById(g12, 'pin_dien')).toBeLessThan(indexById(g12, 'dien_phan'));
+    expect(indexById(g12, 'electro_eq')).toBeLessThan(indexById(g12, 'kim_loai'));
     expect(indexById(g12, 'metal')).toBeLessThan(indexById(g12, 'orbital'));
   });
 

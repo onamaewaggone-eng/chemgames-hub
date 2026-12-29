@@ -201,7 +201,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     const guideHtml = renderToStaticMarkup(
       React.createElement(UserGuideModal, { open: true, onClose: () => {}, isTeacher: true }),
     );
-    expect(guideHtml).toContain('29 trò chơi');
+    expect(guideHtml).toContain('38 trò chơi');
     expect(guideHtml).toContain('LK Hydrogen &amp; van der Waals');
     expect(guideHtml).toContain('Năng lượng &amp; Tốc độ PƯ');
   });
