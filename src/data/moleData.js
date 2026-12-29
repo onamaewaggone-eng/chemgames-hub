@@ -3,6 +3,7 @@
 // Hằng số Avogadro N_A ≈ 6,022 × 10²³ hạt/mol; Hằng số Faraday F = 96 500 C/mol.
 
 import lop8TinhToan from './lop8/tinhtoan.json';
+import lop9TinhToan from './lop9/tinhtoan.json';
 import { convertCompactMoleStepRows } from '../utils/grade789Converters';
 
 export const MOLE_TOPICS = [
@@ -39,6 +40,23 @@ export const DATA_MOLE_GRADE_8_EXTRA = convertCompactMoleStepRows(lop8TinhToan, 
     if (les === 'k8_b4') return { id: 'g8_pha', name: 'Pha dung dịch' };
     if (les === 'k8_b12') return { id: 'g8_conc', name: 'Nồng độ C%, C_M & Phân bón' };
     return { id: 'g8_pt', name: 'Tính theo phương trình hóa học' };
+  },
+});
+
+export const DATA_MOLE_GRADE_9_EXTRA = convertCompactMoleStepRows(lop9TinhToan, {
+  grade: 9,
+  chapterByLesson: (les) => {
+    const n = Number(String(les).replace('k9_b', ''));
+    if (n <= 21) return 'k9_c6';
+    if (n <= 25) return 'k9_c7';
+    if (n <= 27) return 'k9_c8';
+    if (n <= 32) return 'k9_c9';
+    return 'k9_c10';
+  },
+  topicForRow: (row) => {
+    const title = String(row[3] || '') + ' ' + String(row[4] || '');
+    if (/hiệu suất/i.test(title)) return { id: 'g9_yield', name: 'Hiệu suất phản ứng H%' };
+    return { id: 'g9_stoich', name: 'Tính theo PTHH & Lượng dư – hết' };
   },
 });
 
@@ -475,7 +493,8 @@ export const DATA_MOLE = [
     coreExplanation: 'Luôn lấy số mol chia cho hệ số PTHH để tìm chất hết; tuyệt đối không lấy mol O₂ dư để tính sản phẩm (tránh chọn nhầm 7,2 g).',
   },
 
-  // ======================== KHTN 9 (13 CÂU) ========================
+  // ======================== KHTN 9 (13 CÂU CŨ + 17 CÂU MỚI) ========================
+  ...DATA_MOLE_GRADE_9_EXTRA,
   {
     id: 'mole_9_01',
     gameId: 'mole',

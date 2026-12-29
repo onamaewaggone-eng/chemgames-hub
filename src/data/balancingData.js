@@ -9,6 +9,7 @@ import {
   SYMBOLIC_SUB_FILTERS,
 } from './symbolicBalanceData';
 import lop8CanBang from './lop8/canbang.json';
+import lop9CanBang from './lop9/canbang.json';
 import { convertCompactBalanceRows } from '../utils/grade789Converters';
 export { SYMBOLIC_EQUATIONS, DATA_BALANCE_SYMBOLIC, SYMBOLIC_SUB_FILTERS };
 
@@ -395,7 +396,29 @@ export const DATA_BALANCE_GRADE_8 = normalizeBalanceList([
 // ============================================================================
 // LỚP 9 (12 PT — Vô cơ & Hữu cơ KHTN 9 KNTT)
 // ============================================================================
+const g9ChapterByLesson = (les) => {
+  const n = Number(String(les).replace('k9_b', ''));
+  if (n <= 21) return 'k9_c6';
+  if (n <= 25) return 'k9_c7';
+  if (n <= 27) return 'k9_c8';
+  if (n <= 32) return 'k9_c9';
+  return 'k9_c10';
+};
+
+export const DATA_BALANCE_GRADE_9_EXTRA = convertCompactBalanceRows(lop9CanBang, {
+  grade: 9,
+  chapterByLesson: g9ChapterByLesson,
+  chapterLabelById: {
+    k9_c6: 'Ch. VI: Kim loại & Phi kim',
+    k9_c7: 'Ch. VII: Hợp chất hữu cơ. Hydrocarbon & Nguồn nhiên liệu',
+    k9_c8: 'Ch. VIII: Ethylic alcohol & Acetic acid',
+    k9_c9: 'Ch. IX: Lipid – Carbohydrate – Protein – Polymer',
+    k9_c10: 'Ch. X: Khai thác tài nguyên từ vỏ Trái Đất',
+  },
+});
+
 export const DATA_BALANCE_GRADE_9 = normalizeBalanceList([
+  ...DATA_BALANCE_GRADE_9_EXTRA,
   {
     id: 'bal_9_1',
     gameId: 'balance',

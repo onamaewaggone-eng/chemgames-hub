@@ -1,5 +1,12 @@
 import { DATA_BALANCE_GRADE_9 } from './balancingData';
-import { DATA_DRILL_GRADE_9_NEW } from './grade9DrillExtra';
+import { DATA_DRILL_GRADE_9_NEW, getGrade9ChapterByLessonNum } from './grade9DrillExtra';
+import lop9NhanBiet from './lop9/nhanbiet.json';
+import { convertCompactLabRows } from '../utils/grade789Converters';
+
+export const DATA_LAB_GRADE_9_EXTRA = convertCompactLabRows(lop9NhanBiet, {
+  grade: 9,
+  chapterByLesson: (les) => getGrade9ChapterByLessonNum(String(les).replace('k9_b', '')),
+});
 
 // ==================== MODULE 3: DATA_GRADE_9 ====================
 const RAW_DATA_GRADE_9 = [
@@ -7,6 +14,8 @@ const RAW_DATA_GRADE_9 = [
   ...DATA_BALANCE_GRADE_9,
   // 166 câu trắc nghiệm KHTN 9 mới (Bài 18 – Bài 35)
   ...DATA_DRILL_GRADE_9_NEW,
+  // 6 bài nhận biết KHTN 9 mới
+  ...DATA_LAB_GRADE_9_EXTRA,
   // Isomer / CTCT khai triển đầy đủ KHTN 9 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
   // --- Bài 22: Giới thiệu về hợp chất hữu cơ (5 ví dụ) ---
   {

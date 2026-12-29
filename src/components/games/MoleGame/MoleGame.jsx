@@ -1181,9 +1181,11 @@ export default function MoleGame({
                         placeholder="Nhập giá trị bước này..."
                         className="flex-1 px-3.5 py-2 outline-none font-bold text-sm text-[#1B263B]"
                       />
-                      <span className="px-3 py-2 bg-slate-100 border-l border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
-                        {step.unit}
-                      </span>
+                      {Boolean(step.unit) && (
+                        <span className="px-3 py-2 bg-slate-100 border-l border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
+                          {step.unit}
+                        </span>
+                      )}
                     </div>
                     <button
                       type="button"

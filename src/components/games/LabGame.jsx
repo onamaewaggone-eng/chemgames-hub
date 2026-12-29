@@ -561,6 +561,13 @@ function TestTubeSVG({
             stroke={CHEM_INK.kinh}
             strokeOpacity="0.45"
           />
+          {reacted && v.floatingOil && (
+            <g data-testid={`tube-oil-layer-${safeId}`}>
+              <rect x="25" y="72" width="50" height="16" fill="#FEF08A" opacity="0.95" />
+              <line x1="25" y1="88" x2="75" y2="88" stroke="#CA8A04" strokeWidth="1.2" />
+              <ellipse cx="50" cy="72" rx="23" ry="4.5" fill="#FEF9C3" stroke="#CA8A04" strokeOpacity="0.7" />
+            </g>
+          )}
           {reacted && v.mirror && (
             <>
               <rect x="27" y="82" width="6" height="72" fill="#94A3B8" opacity="0.88" />

@@ -229,7 +229,11 @@ export function convertCompactLabRows(rows = [], { grade, chapterByLesson }) {
     const tubes = (rawTubes || []).map((t) => {
       const [substance, phenom, liquid, precip, gas, extraFlag] = t;
       const hasMirror = Boolean(extraFlag === 'mirror' || extraFlag === true || /tráng bạc|lớp bạc/i.test(phenom));
-      const floatingOil = Boolean(extraFlag === 'oil' || /nổi lên trên mặt nước|tách lớp/i.test(phenom));
+      const floatingOil = Boolean(
+        extraFlag === 'oil' ||
+        /nổi thành lớp|nổi lên trên mặt nước|tách lớp/i.test(phenom) ||
+        /dầu ăn/i.test(substance),
+      );
       const badge = hasMirror
         ? 'Lớp bạc sáng'
         : floatingOil
@@ -251,7 +255,7 @@ export function convertCompactLabRows(rows = [], { grade, chapterByLesson }) {
         substance,
         correctPhenom: phenom,
         visual: {
-          liquid: liquid || '#F8FAFC',
+          liquid: floatingOil ? '#EDF4FA' : (liquid || '#F8FAFC'),
           precip: precip || null,
           gas: Boolean(gas),
           mirror: grade === 8 ? false : hasMirror,
