@@ -15,6 +15,7 @@ import ChemText from '../components/shared/ChemText';
 import Chem3DViewerModal from '../components/Chem3DViewerModal';
 import { CHEM_3D_BY_ID } from '../data/chem3dCatalog';
 import { TeacherSessionContext } from '../utils/worksheetContext';
+import { SearchableQuestionSelect } from '../components/SharedUI';
 
 describe('PROMPT CHEMGAMES-KHO-9 — Kiểm tra 8 mục sửa sau nghiệm thu', () => {
   it('1 & 2. ChatDuPanel: 6 phản ứng có khung bao không chồng nhau, cách nhau >= 10, cách mép >= 10, vẽ hình tròn trước chữ sau & hạt dư đúng hàng', () => {
@@ -229,5 +230,42 @@ describe('PROMPT CHEMGAMES-KHO-9 — Kiểm tra 8 mục sửa sau nghiệm thu',
       window.matchMedia = origMatchMedia;
       window.localStorage.removeItem('chemgames_3d_autorotate');
     }
+  });
+
+  it('8. SearchableQuestionSelect: hiển thị chỉ số dưới bằng ChemText ở cả trigger và danh sách, ô tìm kiếm vẫn lọc như cũ', () => {
+    const items = [
+      { id: 'q1', title: 'Nồng độ C% & C_M cơ bản', question: 'Tính C_M của dung dịch NaCl' },
+      { id: 'q2', title: 'Tính số mol sắt (biết M_Fe = 56)', question: '11,2 g Fe' },
+    ];
+    const onSelect = vi.fn();
+    const view = render(
+      <SearchableQuestionSelect
+        items={items}
+        currentIndex={0}
+        onSelectIndex={onSelect}
+        closedLabel="#13 · Nồng độ C% & C_M cơ bản"
+      />,
+    );
+    const trigger = view.getByTestId('searchable-question-select-trigger');
+    expect(trigger.textContent).not.toContain('_');
+    const triggerSubs = Array.from(trigger.querySelectorAll('sub')).map((el) => el.textContent);
+    expect(triggerSubs).toContain('M');
+
+    fireEvent.click(trigger);
+    const menu = view.getByTestId('searchable-question-select-menu');
+    expect(menu.textContent).not.toContain('C_M');
+    expect(menu.textContent).not.toContain('M_Fe');
+    const menuSubs = Array.from(menu.querySelectorAll('sub')).map((el) => el.textContent);
+    expect(menuSubs).toContain('M');
+    expect(menuSubs).toContain('Fe');
+
+    // Ô tìm kiếm vẫn lọc được như cũ
+    const input = view.getByTestId('searchable-question-select-input');
+    fireEvent.change(input, { target: { value: 'M_Fe' } });
+    const menuButtons = Array.from(menu.querySelectorAll('button')).filter((b) => b.textContent.includes('#2'));
+    expect(menuButtons.length).toBe(1);
+    fireEvent.click(menuButtons[0]);
+    expect(onSelect).toHaveBeenCalledWith(1);
+    view.unmount();
   });
 });

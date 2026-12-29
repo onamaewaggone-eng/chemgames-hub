@@ -101,7 +101,7 @@ export function SearchableQuestionSelect({
         className="w-full min-w-0 max-w-full overflow-hidden bg-white border border-amber-300 hover:border-[#C93C1B] text-[#1B263B] text-sm font-semibold rounded-xl px-3 py-2 outline-none cursor-pointer flex items-center justify-between gap-2 text-left shadow-2xs transition"
       >
         <span className="block flex-1 truncate min-w-0">
-          {closedLabel || (currentEntry ? currentEntry.title : 'Chọn câu hỏi...')}
+          <ChemText>{closedLabel || (currentEntry ? currentEntry.title : 'Chọn câu hỏi...')}</ChemText>
         </span>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -155,7 +155,7 @@ export function SearchableQuestionSelect({
                         : 'text-[#1B263B] hover:bg-slate-50 font-medium'
                     }`}
                   >
-                    <span className="leading-snug">{entry.title}</span>
+                    <span className="leading-snug"><ChemText>{entry.title}</ChemText></span>
                   </button>
                 );
               })
