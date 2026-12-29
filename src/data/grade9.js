@@ -1,9 +1,12 @@
 import { DATA_BALANCE_GRADE_9 } from './balancingData';
+import { DATA_DRILL_GRADE_9_NEW } from './grade9DrillExtra';
 
 // ==================== MODULE 3: DATA_GRADE_9 ====================
 const RAW_DATA_GRADE_9 = [
   // Balance (12 PT — Vô cơ & Hữu cơ KHTN 9 KNTT)
   ...DATA_BALANCE_GRADE_9,
+  // 166 câu trắc nghiệm KHTN 9 mới (Bài 18 – Bài 35)
+  ...DATA_DRILL_GRADE_9_NEW,
   // Isomer / CTCT khai triển đầy đủ KHTN 9 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
   // --- Bài 22: Giới thiệu về hợp chất hữu cơ (5 ví dụ) ---
   {
