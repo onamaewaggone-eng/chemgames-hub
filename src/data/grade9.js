@@ -1,5 +1,6 @@
 import { DATA_BALANCE_GRADE_9 } from './balancingData';
 import { DATA_DRILL_GRADE_9_NEW, getGrade9ChapterByLessonNum } from './grade9DrillExtra';
+import { DATA_REACTION_CHAIN_GRADE_9 } from './reactionChainData';
 import lop9NhanBiet from './lop9/nhanbiet.json';
 import { convertCompactLabRows } from '../utils/grade789Converters';
 
@@ -16,6 +17,8 @@ const RAW_DATA_GRADE_9 = [
   ...DATA_DRILL_GRADE_9_NEW,
   // 6 bài nhận biết KHTN 9 mới
   ...DATA_LAB_GRADE_9_EXTRA,
+  // 12 chuỗi chuyển hóa KHTN 9
+  ...DATA_REACTION_CHAIN_GRADE_9,
   // Isomer / CTCT khai triển đầy đủ KHTN 9 (chuẩn hóa theo từng bài curriculumKNTT.js, ≥ 5 ví dụ/bài)
   // --- Bài 22: Giới thiệu về hợp chất hữu cơ (5 ví dụ) ---
   {

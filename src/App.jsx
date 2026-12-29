@@ -101,6 +101,7 @@ const AtomBuildGame = lazy(() => import('./components/games/AtomBuildGame'));
 const ValenceGame = lazy(() => import('./components/games/ValenceGame'));
 const ReactCheckGame = lazy(() => import('./components/games/ReactCheckGame'));
 const ClassifyGame = lazy(() => import('./components/games/ClassifyGame'));
+const ReactionChainGame = lazy(() => import('./components/games/ReactionChainGame'));
 
 function getInitialParam(key, fallback, allowed) {
   if (typeof window === 'undefined') return fallback;
@@ -3631,6 +3632,12 @@ function AppShell({
                 {activeGame === 'classify' && (
                   <ClassifyGame
                     items={filteredByGame.classify}
+                    {...commonGameProps}
+                  />
+                )}
+                {activeGame === 'reaction_chain' && (
+                  <ReactionChainGame
+                    items={filteredByGame.reaction_chain}
                     {...commonGameProps}
                   />
                 )}
