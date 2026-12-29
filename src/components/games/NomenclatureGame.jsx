@@ -26,6 +26,9 @@ import DanhPhapLearnContent, {
   DanhPhapChatCard,
 } from './DanhPhapLearnSection';
 import { hinhCauTao, theGhep } from '../../data/danhPhap/danhPhap';
+import DANH_PHAP_12 from '../../data/kho/danhPhap12.json';
+import { ganLyThuyet } from '../../data/kho/hocTab';
+import { DomMountHost } from './HocTabGame';
 import Grade7NomenclaturePanel from './Grade7NomenclaturePanel';
 
 const PLAY_MODES = [
@@ -755,7 +758,17 @@ function NomenclatureGameInner({
   const isStudentView = useIsStudentView();
   const studentTheoryState = useStudentTheoryState();
   const [showSetup, setShowSetup] = useState(() => !isStudentView);
-  const [setupTab, setSetupTab] = useState('learn');
+  const isGrade12Selected = String(gradeFilter) === '12' || String(lockedGrade) === '12';
+  const [setupTab, setSetupTab] = useState(() => (isGrade12Selected ? 'rules12' : 'learn'));
+  const mountDanhPhap12Fn = useMemo(() => (el) => ganLyThuyet(el, DANH_PHAP_12), []);
+
+  useEffect(() => {
+    if (isGrade12Selected) {
+      setSetupTab((prev) => (prev === 'quiz' ? prev : 'rules12'));
+    } else {
+      setSetupTab((prev) => (prev === 'rules12' ? 'learn' : prev));
+    }
+  }, [isGrade12Selected]);
   const [theoryFullscreen, setTheoryFullscreen] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState(defaultLessonForGrade);
   const [selectedModes, setSelectedModes] = useState(['chips', 'type', 'draw', 'match']);
@@ -785,7 +798,7 @@ function NomenclatureGameInner({
   }, [showSetup, zoomData, setTimerRunning]);
 
   useEffect(() => {
-    const isLearnView = Boolean(showSetup && setupTab === 'learn');
+    const isLearnView = Boolean(showSetup && (setupTab === 'learn' || setupTab === 'rules12'));
     onTheoryViewChange?.(isLearnView);
     return () => onTheoryViewChange?.(false);
   }, [showSetup, setupTab, onTheoryViewChange]);
@@ -1054,7 +1067,19 @@ function NomenclatureGameInner({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
-            <div className="grid grid-cols-2 gap-2 flex-1 min-w-[260px]">
+            <div className={`grid ${isGrade12Selected ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'} gap-2 flex-1 min-w-[260px]`}>
+              {isGrade12Selected && (
+                <button
+                  type="button"
+                  data-testid="nom-tab-rules-12"
+                  onClick={() => { setSetupTab('rules12'); setOpenDropdown(null); playSound('click', soundEnabled); }}
+                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
+                    setupTab === 'rules12' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4 text-[#C93C1B]" /> Quy tắc gọi tên
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => { setSetupTab('learn'); setOpenDropdown(null); playSound('click', soundEnabled); }}
@@ -1062,7 +1087,7 @@ function NomenclatureGameInner({
                   setupTab === 'learn' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
                 }`}
               >
-                <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
+                <BookOpen className="w-4 h-4 text-[#C93C1B]" /> {isGrade12Selected ? 'Thẻ chất lớp 12' : '1. Học quy tắc đặt tên'}
               </button>
               <button
                 type="button"
@@ -1071,10 +1096,10 @@ function NomenclatureGameInner({
                   setupTab === 'quiz' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
                 }`}
               >
-                <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Lọc &amp; Vào thi ({items.length} chất)
+                <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> {isGrade12Selected ? `Lọc & Vào thi (${items.length} chất)` : `2. Lọc & Vào thi (${items.length} chất)`}
               </button>
             </div>
-            {setupTab === 'learn' && (
+            {(setupTab === 'learn' || setupTab === 'rules12') && (
               <NutToanManHinh
                 onClick={() => setTheoryFullscreen(true)}
                 tone="light"
@@ -1085,7 +1110,20 @@ function NomenclatureGameInner({
             )}
           </div>
 
-          {setupTab === 'learn' ? (
+          {setupTab === 'rules12' && isGrade12Selected ? (
+            <KhungToanManHinh
+              isOpen={theoryFullscreen}
+              onOpenChange={setTheoryFullscreen}
+              title="Danh pháp lớp 12 · Quy tắc gọi tên"
+              testId="nom-fullscreen-frame"
+            >
+              <DomMountHost
+                mountKey="nom-rules-12"
+                mountFn={mountDanhPhap12Fn}
+                testId="nom-grade12-rules-host"
+              />
+            </KhungToanManHinh>
+          ) : setupTab === 'learn' ? (
             <KhungToanManHinh
               isOpen={theoryFullscreen}
               onOpenChange={setTheoryFullscreen}

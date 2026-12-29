@@ -16,13 +16,15 @@ import {
 } from './Icons';
 import KHO_DATA from '../data/kho/kho.json';
 import KHO_11_DATA from '../data/kho/kho11.json';
+import KHO_12_DATA from '../data/kho/kho12.json';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
 import { veThe, veDong } from '../data/kho/congThuc';
-import { GAMES, GRADE_11_TAB_GAME_IDS } from '../data';
+import { GAMES, ALL_TAB_GAME_IDS } from '../data';
 import { getGameDisplayShort } from '../data/curriculum';
 
-// Gộp 19 bài lớp 11 (kho11.json) vào Kho kiến thức dùng chung (không gộp danhPhap11.json vì thẻ "Danh pháp:" đã có trong kho11.json)
-export const KHO_ALL_DATA = [...KHO_DATA, ...KHO_11_DATA];
+// Gộp 19 bài lớp 11 (kho11.json) và 22 bài lớp 12 (kho12.json) vào Kho kiến thức dùng chung
+// (không gộp danhPhap11.json, danhPhap12.json vì các thẻ "Danh pháp:" đã có sẵn trong kho11/kho12)
+export const KHO_ALL_DATA = [...KHO_DATA, ...KHO_11_DATA, ...KHO_12_DATA];
 
 // Tạo mục tìm kiếm và thống kê đúng 1 lần duy nhất ở mức module
 export const KHO_MUC = taoMuc(KHO_ALL_DATA);
@@ -41,6 +43,7 @@ const GRADE_OPTIONS = [
   { id: 9, label: 'Lớp 9' },
   { id: 10, label: 'Lớp 10' },
   { id: 11, label: 'Lớp 11' },
+  { id: 12, label: 'Lớp 12' },
 ];
 
 const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
@@ -201,7 +204,7 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
       if (d.includes('peak') || d.includes('ms') || d.includes('ion phân tử')) return 'sim_1';
       return 'sim_0';
     }
-    if (!GRADE_11_TAB_GAME_IDS.includes(gId)) return '';
+    if (!ALL_TAB_GAME_IDS.includes(gId)) return '';
     if (gId === 'danh_phap_hc') {
       if (d.includes('đồng phân')) return 'sim_2';
       if (d.includes('bảng tên')) return 'sim_3';
@@ -225,6 +228,59 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
     if (gId === 'carbonyl_acid') {
       if (d.includes('thuốc thử') || d.includes('mất nhãn')) return 'sim_2';
       if (d.includes('nhiệt độ sôi')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (gId === 'ester_lipid') {
+      if (d.includes('chất béo')) return 'sim_2';
+      if (d.includes('xà phòng')) return 'sim_3';
+      if (d.includes('thuỷ phân') && !d.includes('ghép')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (gId === 'carbohydrate') {
+      if (d.includes('thuốc thử') || d.includes('mất nhãn')) return 'sim_1';
+      if (d.includes('nối') || d.includes('polysaccharide')) return 'sim_2';
+      return 'sim_0';
+    }
+    if (gId === 'amine_protein') {
+      if (d.includes('peptide')) return 'sim_1';
+      if (d.includes('cấu trúc')) return 'sim_2';
+      if (d.includes('biến tính')) return 'sim_3';
+      if (d.includes('thuốc thử') || d.includes('mất nhãn')) return 'sim_4';
+      return 'sim_0';
+    }
+    if (gId === 'polymer') {
+      if (d.includes('lưu hoá')) return 'sim_1';
+      if (d.includes('xếp')) return 'sim_2';
+      return 'sim_0';
+    }
+    if (gId === 'pin_dien') {
+      if (d.includes('dãy điện hoá') || d.includes('phản ứng')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (gId === 'dien_phan') {
+      if (d.includes('thứ tự')) return 'sim_1';
+      if (d.includes('nhôm') || d.includes('mạ')) return 'sim_2';
+      return 'sim_0';
+    }
+    if (gId === 'kim_loai') {
+      if (d.includes('nhúng') || d.includes('muối')) return 'sim_1';
+      if (d.includes('tách')) return 'sim_2';
+      if (d.includes('ăn mòn') || d.includes('mòn')) return 'sim_3';
+      return 'sim_0';
+    }
+    if (gId === 'nhom_ia_iia') {
+      if (d.includes('nước cứng')) return 'sim_2';
+      if (d.includes('nước vôi') || d.includes('co₂')) return 'sim_3';
+      if (d.includes('solvay')) return 'sim_4';
+      if (d.includes('mất nhãn')) return 'sim_5';
+      if (d.includes('nước')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (gId === 'phuc_chat') {
+      if (d.includes('đổi phối tử')) return 'sim_1';
+      if (d.includes('3d') || d.includes('electron')) return 'sim_2';
+      if (d.includes('chuẩn độ')) return 'sim_3';
+      if (d.includes('mất nhãn')) return 'sim_4';
       return 'sim_0';
     }
     return 'sim_0';
@@ -977,7 +1033,7 @@ export default function KhoKienThuc({
     <ModalShell
       open={open}
       onClose={handleCloseModal}
-      title="Kho kiến thức Hóa học (Lớp 7 đến 11)"
+      title="Kho kiến thức Hóa học (Lớp 7 đến 12)"
       subtitle={`${KHO_COUNTS.bai} bài học · ${KHO_COUNTS.congThuc} công thức · ${KHO_COUNTS.baiTap} bài tập · ${KHO_COUNTS.bay} bẫy hay gặp – Tra cứu nhanh không mất câu đang làm`}
       maxWidthClass="max-w-5xl"
       testId="kho-kien-thuc-modal"

@@ -101,7 +101,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   const isRoomCodeStudent = Boolean(teacherSession?.isRoomCodeStudent);
   const theoryLessons = useMemo(
     () => (
-      !isRoomCodeStudent && activeGradeNum && [7, 8, 9, 10, 11].includes(activeGradeNum)
+      !isRoomCodeStudent && activeGradeNum && [7, 8, 9, 10, 11, 12].includes(activeGradeNum)
         ? KHO_ALL_DATA.filter((b) => b.lop === activeGradeNum)
         : []
     ),

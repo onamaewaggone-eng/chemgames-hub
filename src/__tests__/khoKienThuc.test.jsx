@@ -243,16 +243,24 @@ describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => 
     expect(r5).toEqual([]);
   });
 
-  it('KhoKienThuc UI: có nút lớp 7 đến 11 (không có lớp 12); mở bài có nút Xem lời giải; lớp 10 và lớp 11 có tab Lý thuyết trong Trọng tâm', () => {
+  it('KhoKienThuc UI: có nút lớp 7 đến 12; mở bài có nút Xem lời giải; lớp 10, 11 và 12 có tab Lý thuyết trong Trọng tâm', () => {
     const onPractice = vi.fn();
     const { unmount } = render(<KhoKienThuc inline initialGrade={11} onPractice={onPractice} />);
     expect(screen.getByTestId('kho-grade-11')).toBeTruthy();
-    expect(screen.queryByTestId('kho-grade-12')).toBeNull();
+    expect(screen.getByTestId('kho-grade-12')).toBeTruthy();
     expect(screen.getByTestId('kho-grade-0')).toBeTruthy();
     expect(screen.getByTestId('kho-grade-7')).toBeTruthy();
     expect(screen.getByTestId('kho-grade-10')).toBeTruthy();
 
+    // Lớp 12 có 22 bài, bấm mở bài 1 thấy nút trucQuan mở ester_lipid
+    fireEvent.click(screen.getByTestId('kho-grade-12'));
+    fireEvent.click(screen.getByTestId('kho-lesson-toggle-k12_b1'));
+    const esBtn = screen.getAllByTestId('kho-visual-btn-k12_b1-ester_lipid')[0];
+    fireEvent.click(esBtn);
+    expect(onPractice).toHaveBeenCalledWith(expect.objectContaining({ grade: 12, gameId: 'ester_lipid' }));
+
     // Lớp 11 có 19 bài, bấm mở bài 13 thấy nút trucQuan mở danh_phap_hc
+    fireEvent.click(screen.getByTestId('kho-grade-11'));
     fireEvent.click(screen.getByTestId('kho-lesson-toggle-k11_b13'));
     const dpBtn = screen.getAllByTestId('kho-visual-btn-k11_b13-danh_phap_hc')[0];
     fireEvent.click(dpBtn);
@@ -272,8 +280,13 @@ describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => 
     r10.unmount();
 
     const g11Drills = ALL_DATA.filter((x) => x.gameId === 'drill' && Number(x.grade) === 11).slice(0, 3);
-    render(<DrillGame items={g11Drills} gradeFilter="11" soundEnabled={false} onScore={() => {}} />);
+    const r11 = render(<DrillGame items={g11Drills} gradeFilter="11" soundEnabled={false} onScore={() => {}} />);
     expect(screen.getByTestId('drill-tab-theory').textContent).toContain('Lý thuyết lớp 11 (19 bài)');
+    r11.unmount();
+
+    const g12Drills = ALL_DATA.filter((x) => x.gameId === 'drill' && Number(x.grade) === 12).slice(0, 3);
+    render(<DrillGame items={g12Drills} gradeFilter="12" soundEnabled={false} onScore={() => {}} />);
+    expect(screen.getByTestId('drill-tab-theory').textContent).toContain('Lý thuyết lớp 12 (22 bài)');
   });
 
   it('Bấm nút Kho kiến thức trên Trang chủ mở hộp thoại Kho kiến thức không lỗi', async () => {

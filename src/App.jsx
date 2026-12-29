@@ -2938,7 +2938,7 @@ function AppShell({
                         <span>Kho kiến thức</span>
                       </button>
                       <span className="text-xs text-slate-300">
-                        {KHO_HERO_STATS.bai} bài học · {KHO_HERO_STATS.congThuc} công thức · {KHO_HERO_STATS.baiTap} bài tập · {KHO_HERO_STATS.bay} bẫy hay gặp (Lớp 7 đến 11)
+                        {KHO_HERO_STATS.bai} bài học · {KHO_HERO_STATS.congThuc} công thức · {KHO_HERO_STATS.baiTap} bài tập · {KHO_HERO_STATS.bay} bẫy hay gặp (Lớp 7 đến 12)
                       </span>
                     </div>
                   )}
