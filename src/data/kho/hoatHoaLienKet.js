@@ -86,7 +86,8 @@ export function loiThoaiIon(ma, pha) {
 
 // ===== Gop chung va cho nhan electron =====
 // g: goc noi toi nguyen tu ben canh (0 ben phai, 90 phia duoi); so: so cap electron chung; cho: ca cap do nguyen tu giua dua ra; san: da co tu truoc
-const V = { H: [1, [36]], C: [4, [22, 46]], N: [5, [21, 44]], O: [6, [20, 42]], Cl: [7, [19, 35, 52]] };
+// Ban kinh chon sao cho vung chung chi cham lop ngoai cung, khong cham vong va electron cua lop trong.
+const V = { H: [1, [40]], C: [4, [20, 52]], N: [5, [20, 51]], O: [6, [20, 50]], Cl: [7, [18, 32, 64]] };
 const TRONG = { H: [], C: [2], N: [2], O: [2], Cl: [2, 8] };
 export const CHAT_CHUNG = {
   H2: { ten: 'H₂', giua: 'H', canh: [['H', 0, 1]] },
@@ -94,7 +95,7 @@ export const CHAT_CHUNG = {
   HCl: { ten: 'HCl', giua: 'Cl', canh: [['H', 180, 1]], lech: 3 },
   O2: { ten: 'O₂', giua: 'O', canh: [['O', 0, 2]] },
   N2: { ten: 'N₂', giua: 'N', canh: [['N', 0, 3]] },
-  H2O: { ten: 'H₂O', giua: 'O', canh: [['H', 142.25, 1], ['H', 37.75, 1]], doi: [235, 305] },
+  H2O: { ten: 'H₂O', giua: 'O', canh: [['H', 142.25, 1], ['H', 37.75, 1]], doi: [235, 305], trong: 90 },
   NH3: { ten: 'NH₃', giua: 'N', canh: [['H', 180, 1], ['H', 90, 1], ['H', 0, 1]], doi: [270] },
   CO2: { ten: 'CO₂', giua: 'C', canh: [['O', 180, 2], ['O', 0, 2]], doi: [] },
   NH4: { ten: 'NH₄⁺', giua: 'N', canh: [['H', 180, 1, 'san'], ['H', 90, 1, 'san'], ['H', 0, 1, 'san'], ['H', 270, 1, 'cho']], doi: [] },
@@ -135,17 +136,20 @@ export function trangThaiChung(ma, t) {
   const gocGiua = c.doi || (con === 3 ? [90, 180, 270] : con === 2 ? [120, 240] : con === 1 ? [180] : []).map(q => g0 + q);
   gocGiua.forEach(q => [-6, 6].forEach(w => them(nt[0], tren(nt[0], q, w), 'rieng')));
   // electron lop trong
-  nt.forEach(a => TRONG[a.kh].forEach((so, k) => { for (let j = 0; j < so; j++) them(a, diem(a.x, a.y, V[a.kh][1][k], 360 / so * j + (k ? 22.5 : 90)), 'trong'); }));
+  nt.forEach(a => TRONG[a.kh].forEach((so, k) => { for (let j = 0; j < so; j++) them(a, diem(a.x, a.y, V[a.kh][1][k], 360 / so * j + (k ? 22.5 : c.trong ?? 45)), 'trong'); }));
   // khung hinh co dinh theo luc xa nhat
   let x0 = -Rg, x1 = Rg, y0 = -Rg, y1 = Rg;
   c.canh.forEach(([kh, g, , kieu]) => { const R = V[kh][1][V[kh][1].length - 1], h = huong(g), d = Rg + R - PHU + (kieu === 'san' ? 0 : XA); x0 = Math.min(x0, h[0] * d - R); x1 = Math.max(x1, h[0] * d + R); y0 = Math.min(y0, h[1] * d - R); y1 = Math.max(y1, h[1] * d + R); });
+  // giu nguyen co khung, doi tam khung theo cum nguyen tu de hinh luon nam giua
+  const giua = (z, d) => (Math.min(...nt.map(a => a[z] - a.R)) + Math.max(...nt.map(a => a[z] + a.R))) / 2 - d / 2;
+  const rong = x1 - x0, cao = y1 - y0; x0 = giua('x', rong); y0 = giua('y', cao);
   const nguyenTu = nt.map((a, i) => {
     const chung = i ? 2 * c.canh[i - 1][2] : 2 * c.canh.reduce((z, q) => z + q[2], 0);
     const rieng = i ? (V[a.kh][0] - c.canh[i - 1][2]) * (a.kh === 'H' ? 0 : 1) : gocGiua.length * 2;
     return { kh: a.kh + a.ion, mau: MAU_E[a.kh], cx: a.x, cy: a.y, vong: V[a.kh][1], ngoaiCung: chung + rieng };
   });
   const pha = t < MOC[0] ? 0 : t < MOC[1] ? 1 : t < MOC[2] ? 2 : 3;
-  return { khung: [x0 - 26, y0 - 14, x1 - x0 + 52, y1 - y0 + 28], nguyenTu, e, vung, pha, het, ngoac: ma === 'NH4' ? sang : 0 };
+  return { khung: [x0 - 26, y0 - 14, rong + 52, cao + 28], nguyenTu, e, vung, pha, het, ngoac: ma === 'NH4' ? sang : 0 };
 }
 export function loiThoaiChung(ma, pha) {
   const c = CHAT_CHUNG[ma], s = trangThaiChung(ma, 1).nguyenTu, a = s[0], b = s[s.length - 1];

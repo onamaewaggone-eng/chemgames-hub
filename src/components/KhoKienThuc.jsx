@@ -15,6 +15,7 @@ import {
   Eye,
 } from './Icons';
 import { KHO_ALL_DAY_DU } from '../data/kho/nguonLyThuyet';
+import YLyThuyet from '../data/kho/YLyThuyet';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
 import { veThe, veDong } from '../data/kho/congThuc';
 import { GAMES, ALL_TAB_GAME_IDS } from '../data';
@@ -318,13 +319,18 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
             <BookOpen className="w-4 h-4 shrink-0" />
             <span>{numKnowledge}. Kiến thức</span>
           </h4>
-          <ul className="kho-knowledge-list list-disc pl-5 space-y-1.5 text-[#1B263B] leading-relaxed max-w-[75ch]">
-            {lesson.ghiNho.map((line, i) => (
-              <li key={i} className="break-words">
-                <KhoLine text={line} />
-              </li>
-            ))}
-          </ul>
+          <YLyThuyet
+            key={lesson.id}
+            bai={lesson}
+            onChoi={
+              onPractice
+                ? (gId) => {
+                    const found = (lesson.trucQuan || []).find(([id]) => id === gId);
+                    triggerGame(gId, found ? found[1] : '');
+                  }
+                : null
+            }
+          />
         </section>
       )}
 

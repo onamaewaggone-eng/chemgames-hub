@@ -380,7 +380,7 @@ export default function BondAnimationPlayer({
     let by1 = -Infinity;
     if (validKey === 'NH4') {
       for (const a of nguyenTu) {
-        const rMax = a.vong[a.vong.length - 1] || 36;
+        const rMax = a.vong[a.vong.length - 1] || 0;
         bx0 = Math.min(bx0, a.cx - rMax - 6);
         bx1 = Math.max(bx1, a.cx + rMax + 6);
         by0 = Math.min(by0, a.cy - rMax - 4);
