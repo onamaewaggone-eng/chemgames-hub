@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ModalShell from './shared/ModalShell';
 import { Printer } from './Icons';
+import { veDe } from '../data/kho/phoIRMS';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const COUNT_OPTIONS = [
@@ -97,12 +98,27 @@ export function formatWorksheetQuestion(item) {
     promptText = `${item.desc || item.title} (${item.formula || ''}${item.target > 1 ? ` · Tìm đủ ${item.target} đồng phân` : ''})`;
     answerText = `${item.substanceName || item.title} (${item.formula || ''})`;
     workLinesCount = item.target >= 3 ? 4 : 3;
-  } else if (item.gameId === 'ir') {
+  } else if (item.gameId === 'ir' && Array.isArray(item.peaks)) {
     const peakList = (item.peaks || []).map((p) => `${p.wn} cm⁻¹ (${p.label})`).join('; ');
     promptText = `Dựa vào phổ MS có đỉnh ion phân tử M⁺ = ${item.ms} và các mũi hấp thụ IR chính [${peakList}], xác định hợp chất tương ứng:`;
     choices = Array.isArray(item.options) ? item.options : [];
     answerText = item.name || '';
     workLinesCount = 1;
+  } else if (item.gameId === 'ir' || item.hinh || item.pb || item.rawQuestion) {
+    promptText = item.question || item.title;
+    if (item.mode === 'choice') {
+      choices = Array.isArray(item.options) ? item.options : [];
+      const ansIdx = Number.isInteger(item.ans) ? item.ans : 0;
+      answerText = choices[ansIdx] ? `${LETTERS[ansIdx]}. ${choices[ansIdx]}` : '';
+      workLinesCount = 1;
+    } else if (item.mode === 'true_false') {
+      choices = (item.statements || []).map((st) => `${st.id}) ${st.text}`);
+      answerText = (item.statements || []).map((st) => `${st.id}) ${st.isTrue ? 'Đúng' : 'Sai'}`).join(' | ');
+      workLinesCount = 1;
+    } else if (item.mode === 'short_answer') {
+      answerText = `${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}`;
+      workLinesCount = 2;
+    }
   } else if (item.gameId === 'hybridization') {
     promptText = item.prompt || item.title;
     if (item.mode === 'blender') {
@@ -191,11 +207,21 @@ export function formatWorksheetQuestion(item) {
     }
   }
 
+  const promptHtml =
+    item.hinh || item.pb
+      ? veDe({
+          de: item.rawQuestion || promptText,
+          pb: item.pb,
+          hinh: item.hinh,
+        })
+      : '';
+
   return {
     id: item.id,
     title: item.title || '',
     gradeLabel,
     promptText,
+    promptHtml,
     choices,
     workLinesCount,
     answerText: answerText || item.coreExplanation || '',
@@ -237,7 +263,14 @@ function WorksheetSheetDocument({
               {q.gradeLabel && (
                 <span className="text-[11px] font-bold text-slate-500 ml-1">({q.gradeLabel})</span>
               )}
-              : <span className="font-semibold">{q.promptText}</span>
+              : {q.promptHtml ? (
+                <div
+                  className="font-semibold ir-de-host mt-1"
+                  dangerouslySetInnerHTML={{ __html: q.promptHtml }}
+                />
+              ) : (
+                <span className="font-semibold">{q.promptText}</span>
+              )}
             </div>
 
             {q.choices.length > 0 && (

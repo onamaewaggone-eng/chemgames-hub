@@ -167,6 +167,7 @@ export default function Grade11ExerciseView({
   lessonFilter = 'all',
   onLessonChange,
   onHudMetaChange = null,
+  hideCustomQuestionBar = false,
 }) {
   const isStudentView = useIsStudentView();
   const [modeFilter, setModeFilter] = useState('all');
@@ -376,14 +377,16 @@ export default function Grade11ExerciseView({
     <div className="space-y-4">
       <CurriculumFilterBar {...filterProps} />
 
-      <QuickCustomQuestionBar
-        gameId={gameId}
-        gameTitle={gameTitle || gameId}
-        teacherMode={teacherMode}
-        isTeacher={isTeacher}
-        onScore={onScore}
-        soundEnabled={soundEnabled}
-      />
+      {!hideCustomQuestionBar && (
+        <QuickCustomQuestionBar
+          gameId={gameId}
+          gameTitle={gameTitle || gameId}
+          teacherMode={teacherMode}
+          isTeacher={isTeacher}
+          onScore={onScore}
+          soundEnabled={soundEnabled}
+        />
+      )}
 
       {!isStudentView && hasMultipleModes && (
         <div

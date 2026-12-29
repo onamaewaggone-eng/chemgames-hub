@@ -35,9 +35,11 @@ import {
   DATA_MOLE,
   DATA_NOMENCLATURE,
   DATA_GRADE_11_TAB,
+  DATA_IR_11_NEW,
   GRADE_11_TAB_GAME_IDS,
   getGameDisplayShort,
 } from '../data';
+import { MO_PHONG_11 } from '../data/kho/phoIRMS';
 import { encodeRoomCode, decodeRoomCode } from '../utils/accessControl';
 import HocTabGame from '../components/games/HocTabGame';
 import ElectroEqGame from '../components/games/ElectroEqGame';
@@ -113,10 +115,10 @@ function isEquationBalanced(pt) {
 describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) — Kiểm thử dữ liệu, mô phỏng, hữu cơ & mã phòng', () => {
   it('15.1 Số lượng kho11, danhPhap11, tro11, id không trùng câu cũ và veThe/veDong sạch ký tự thô', () => {
     expect(KHO_11).toHaveLength(19);
-    expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(148);
-    expect(KHO_11.reduce((s, b) => s + b.congThuc.length, 0)).toBe(99);
-    expect(KHO_11.reduce((s, b) => s + b.baiTap.length, 0)).toBe(34);
-    expect(KHO_11.reduce((s, b) => s + b.bay.length, 0)).toBe(45);
+    expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(149);
+    expect(KHO_11.reduce((s, b) => s + b.congThuc.length, 0)).toBe(108);
+    expect(KHO_11.reduce((s, b) => s + b.baiTap.length, 0)).toBe(49);
+    expect(KHO_11.reduce((s, b) => s + b.bay.length, 0)).toBe(54);
 
     expect(DANH_PHAP_11).toHaveLength(9);
     expect(DANH_PHAP_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(43);
@@ -125,21 +127,22 @@ describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) — Kiểm thử dữ liệu, mô p
     expect(DANH_PHAP_11.reduce((s, b) => s + b.bay.length, 0)).toBe(18);
 
     const troEntries = Object.entries(TRO_11);
-    expect(troEntries).toHaveLength(8);
-    expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(238);
-    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(24);
-    expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(41);
-    expect(DATA_GRADE_11_TAB).toHaveLength(238);
+    expect(troEntries).toHaveLength(9);
+    expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(316);
+    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(30);
+    expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(47);
+    expect(DATA_GRADE_11_TAB).toHaveLength(287);
+    expect(DATA_IR_11_NEW).toHaveLength(29);
 
     // Không trùng id giữa câu mới và câu cũ (và giữa các câu mới với nhau)
+    const allNew11 = [...DATA_GRADE_11_TAB, ...DATA_IR_11_NEW];
+    const newIdSet = new Set(allNew11.map((q) => q.id));
+    expect(newIdSet.size).toBe(316);
     const oldIds = new Set(
-      ALL_DATA.filter((it) => !GRADE_11_TAB_GAME_IDS.includes(it.gameId)).map((it) => it.id),
+      ALL_DATA.filter((it) => !newIdSet.has(it.id)).map((it) => it.id),
     );
-    const seenNew = new Set();
-    for (const q of DATA_GRADE_11_TAB) {
+    for (const q of allNew11) {
       expect(oldIds.has(q.id), `Trùng id với câu cũ: ${q.id}`).toBe(false);
-      expect(seenNew.has(q.id), `Trùng id trong tro11: ${q.id}`).toBe(false);
-      seenNew.add(q.id);
     }
 
     const assertClean = (html, ctx) => {
@@ -330,7 +333,7 @@ describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) — Kiểm thử dữ liệu, mô p
           (el) => ganLyThuyet(el, lessons),
           (el) => ganQuyTrinh(el, tro.quyTrinh),
           (el) => ganDangBay(el, lessons, tro.bay),
-          ...(MO_PHONG[gameId] || []).map(([, fn]) => fn),
+          ...(MO_PHONG_11[gameId] || []).map(([, fn]) => fn),
         ];
 
         for (const fn of mountFns) {

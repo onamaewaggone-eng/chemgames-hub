@@ -21,17 +21,27 @@ export function detectElectroEqMisconception(item, state = {}) {
   } = state;
 
   if (item.mode === 'lechatelier' && shiftPick && shiftPick !== item.correctShift) {
-    if (item.correctShift === 'none') {
+    const act = String(item.action || '');
+    if (/xúc tác|chất rắn|than rắn|C\(s\)/i.test(act)) {
       return '⚠️ Chất xúc tác và chất rắn nguyên chất (C(s), CaCO₃(s)...) KHÔNG xuất hiện trong Kc nên KHÔNG làm chuyển dịch cân bằng!';
     }
-    const txt = `${item.action || ''} ${item.enthalpy || ''}`;
-    if (/nhiệt|TĂNG nhiệt|GIẢM nhiệt|ΔᵣH/i.test(txt)) {
+    if (/áp suất|thể tích|nén bình|giãn bình/i.test(act)) {
+      if (item.correctShift === 'none') {
+        return '⚠️ Quy tắc áp suất: Tăng P đẩy cân bằng về phía ít số mol khí hơn; khi tổng số mol khí hai vế bằng nhau (Δn = 0) thì áp suất KHÔNG làm chuyển dịch cân bằng.';
+      }
+      return '⚠️ Quy tắc áp suất: Tăng P đẩy cân bằng về phía có TỔNG SỐ MOL KHÍ ÍT HƠN (không tính chất rắn/lỏng nguyên chất).';
+    }
+    if (/nồng độ|lấy dư|hút bớt|thêm|bớt/i.test(act)) {
+      return '⚠️ Quy tắc nồng độ: Thêm chất nào cân bằng dịch theo chiều LÀM GIẢM chất đó (và ngược lại khi lấy bớt chất).';
+    }
+    const actNoConstT = act.replace(/nhiệt độ không đổi/gi, '');
+    if (/nhiệt|đun nóng|làm lạnh|nước nóng|nước đá/i.test(actNoConstT)) {
       return '⚠️ Quy tắc Le Chatelier với nhiệt độ: Tăng T đẩy cân bằng theo chiều THU nhiệt (ΔᵣH > 0); Giảm T đẩy theo chiều TỎA nhiệt (ΔᵣH < 0).';
     }
-    if (/áp suất/i.test(txt)) {
-      return '⚠️ Quy tắc áp suất: Tăng P đẩy cân bằng về phía có TỔNG SỐ MOL KHÍ NHỎ HƠN (không tính chất rắn/lỏng nguyên chất).';
+    if (item.correctShift === 'none') {
+      return '⚠️ Chất xúc tác và chất rắn nguyên chất KHÔNG làm chuyển dịch cân bằng!';
     }
-    return '⚠️ Khi thêm một chất tan/khí vào hệ, cân bằng dịch chuyển theo chiều LÀM GIẢM bớt lượng chất vừa thêm.';
+    return '⚠️ Khi thêm chất nào vào hệ, cân bằng dịch chuyển theo chiều LÀM GIẢM chất đó.';
   }
 
   if (item.mode === 'acidbase') {

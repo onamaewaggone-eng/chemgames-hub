@@ -174,7 +174,7 @@ describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & �
     );
     expect(ir.getByTestId('ir-main-tabs')).toBeTruthy();
     expect(irNotify).toHaveBeenLastCalledWith(true);
-    fireEvent.click(ir.getByTestId('ir-subtab-4'));
+    fireEvent.click(ir.getByTestId('ir-tab-practice'));
     expect(irNotify).toHaveBeenLastCalledWith(false);
     cleanup();
 

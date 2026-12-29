@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { BookOpen, Sparkles } from '../Icons';
 import { GameHUD, QuickGuideCard } from '../SharedUI';
+import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import IRSpectrumLabPanel from './IRSpectrumLabPanel';
 import { DomMountHost } from './HocTabGame';
 import Grade11ExerciseView from './Grade11ExerciseView';
@@ -8,7 +9,7 @@ import PHO_11 from '../../data/kho/pho11.json';
 import TRO_11 from '../../data/kho/tro11.json';
 import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
 import { MO_PHONG_11 } from '../../data/kho/phoIRMS';
-import { convertLegacyIRQuestion, DATA_IR_11_NEW } from '../../data/grade11TabData';
+import { convertLegacyIRQuestion } from '../../data/grade11TabData';
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import {
@@ -84,21 +85,17 @@ export default function IRGame({
     return () => onTheoryViewChange?.(false);
   }, [isNonPracticeTab, isStudentView, onTheoryViewChange]);
 
-  // Chuẩn hóa danh sách câu hỏi thi:
-  // - Câu mới tro11.ir.baiTap (đã có trong items nếu truyền từ ALL_DATA, fallback bổ sung nếu truyền mỗi legacy)
+  // Chuẩn hóa danh sách câu hỏi thi (giữ đúng phạm vi items đã lọc theo lớp/chương/mã phòng):
+  // - Câu mới tro11.ir.baiTap đã nằm sẵn trong ALL_DATA
   // - Câu cũ ir_11_* và ir_12_* đưa qua chuyenPhoCu(c) của phoIRMS.js (không lộ tên/peak trước khi nộp)
   const examItems = useMemo(() => {
     const rawList = Array.isArray(items) ? items : [];
     const normalized = rawList.map((it) => (Array.isArray(it?.peaks) ? convertLegacyIRQuestion(it) : it));
-    const hasNew = normalized.some((it) => String(it?.id || '').startsWith('pho_11_'));
-    if (!hasNew && String(gradeFilter) !== '12') {
-      return [...DATA_IR_11_NEW, ...normalized];
-    }
     // Đặt câu mới (pho_11_*) trước câu cũ (ir_11_*, ir_12_*)
     const newOnes = normalized.filter((it) => !it?.isLegacyIR);
     const oldOnes = normalized.filter((it) => it?.isLegacyIR);
     return [...newOnes, ...oldOnes];
-  }, [items, gradeFilter]);
+  }, [items]);
 
   // Đếm số câu thi theo bộ lọc khối lớp đang chọn
   const examCountForTab = useMemo(() => {
@@ -253,6 +250,16 @@ export default function IRGame({
           })}
         </div>
       )}
+
+      {/* Thanh tạo câu tự do nhanh cho giáo viên */}
+      <QuickCustomQuestionBar
+        gameId="ir"
+        gameTitle="Phổ IR & MS"
+        teacherMode={teacherMode}
+        isTeacher={isTeacher}
+        onScore={handleExamScore}
+        soundEnabled={soundEnabled}
+      />
 
       {/* TAB 1: LÝ THUYẾT & MẸO */}
       {!isStudentView && activeTab === 'theory' && (
@@ -461,6 +468,7 @@ export default function IRGame({
                 lessonFilter={lessonFilter}
                 onLessonChange={onLessonChange}
                 onHudMetaChange={setHudMeta}
+                hideCustomQuestionBar
               />
             </>
           ) : (

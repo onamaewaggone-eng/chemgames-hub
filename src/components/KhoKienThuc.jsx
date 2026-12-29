@@ -194,15 +194,28 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
   const numVisuals = hasVisuals ? nextNo() : 0;
 
   const resolveSubTab = (gId, desc = '') => {
-    if (!GRADE_11_TAB_GAME_IDS.includes(gId)) return '';
     const d = String(desc || '').toLowerCase();
+    if (gId === 'ir') {
+      if (d.includes('hai phổ')) return 'sim_2';
+      if (d.includes('peak') || d.includes('ms') || d.includes('ion phân tử')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (!GRADE_11_TAB_GAME_IDS.includes(gId)) return '';
     if (gId === 'danh_phap_hc') {
       if (d.includes('đồng phân')) return 'sim_2';
       if (d.includes('bảng tên')) return 'sim_3';
       return 'sim_0';
     }
-    if (gId === 'ctpt_tach' && d.includes('tách chất')) return 'sim_1';
-    if (gId === 'ph_chuan_do' && d.includes('pha loãng')) return 'sim_1';
+    if (gId === 'ctpt_tach') {
+      if (d.includes('dụng cụ')) return 'sim_2';
+      if (d.includes('tách chất')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (gId === 'ph_chuan_do') {
+      if (d.includes('kmno')) return 'sim_2';
+      if (d.includes('pha loãng')) return 'sim_1';
+      return 'sim_0';
+    }
     if (gId === 'alcohol_phenol') {
       if (d.includes('sơ đồ')) return 'sim_2';
       if (d.includes('nhiệt độ sôi')) return 'sim_1';

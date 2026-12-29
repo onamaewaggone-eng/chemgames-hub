@@ -280,7 +280,7 @@ describe('Lỗi 2: Trộn đáp án xác định cho DrillGame và các trò tr�
   });
 
   it('IRGame & ElectroEqGame trộn đáp án mà vẫn chấm đúng và giữ nguyên dữ liệu gốc', () => {
-    const irItems = ALL_DATA.filter((it) => it.gameId === 'ir');
+    const irItems = ALL_DATA.filter((it) => it.gameId === 'ir' && Array.isArray(it.peaks));
     const irOrig = [...irItems[0].options];
     const irView = render(
       <IRGame
@@ -292,8 +292,14 @@ describe('Lỗi 2: Trộn đáp án xác định cho DrillGame và các trò tr�
         initialTab="ms"
       />,
     );
-    fireEvent.click(irView.getByText(irItems[0].name));
-    expect(irView.container.textContent).toContain('Giải thích bản chất:');
+    const irBtns = [0, 1, 2, 3].map((i) => irView.getByTestId(`hoctab-choice-${i}`));
+    const irShortName = irItems[0].name.split('(')[0].trim();
+    const irRightBtn = irBtns.find((b) => b.textContent.includes(irShortName));
+    expect(irRightBtn).toBeTruthy();
+    fireEvent.click(irRightBtn);
+    fireEvent.click(irView.getByTestId('hoctab-check-btn'));
+    expect(irView.getByTestId('hoctab-feedback').textContent).toContain('✓ Đúng');
+    expect(irView.getByTestId('hoctab-explanation')).toBeTruthy();
     expect(irItems[0].options).toEqual(irOrig);
     irView.unmount();
 

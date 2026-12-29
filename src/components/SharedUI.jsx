@@ -17,6 +17,7 @@ import { useReportActiveQuestionId, useTeacherSessionInfo, useIsStudentView } fr
 import { FEATURES } from '../config/features';
 import ChemText from './shared/ChemText';
 import { StudentMinimalTopLine, formatShortChapterLabel } from './shared/StudentMinimalUI';
+import { veDe } from '../data/kho/phoIRMS';
 
 const SUB_SUP_SEARCH_MAP = {
   '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
@@ -78,7 +79,7 @@ export function SearchableQuestionSelect({
         ? getLabel(it, i)
         : `${badge ? `${badge} ` : ''}#${i + 1}${showGradeTag && it?.grade ? ` [L${it.grade}]` : ''} ${it?.title || it?.tag || it?.prompt || it?.question || ''}`;
       const haystack = normalizeChemSearchText(
-        `${i + 1} #${i + 1} ${badge} ${it?.title || ''} ${it?.tag || ''} ${it?.formula || ''} ${it?.question || ''} ${it?.prompt || ''}`,
+        `${i + 1} #${i + 1} ${badge} ${it?.teacherLabel || ''} ${it?.title || ''} ${it?.tag || ''} ${it?.formula || ''} ${it?.question || ''} ${it?.prompt || ''}`,
       );
       return { it, i, title, badge, haystack };
     });
@@ -642,7 +643,21 @@ export function TeacherPanel({
             <div data-testid="reveal-step-1-content" className="space-y-3">
               <div className="bg-white/10 rounded-xl p-4 text-slate-100 chem-presentation-question">
                 <span className="text-amber-300 font-bold">Trọng tâm câu hỏi: </span>
-                <ChemText text={revealContent.step1Prompt} />
+                {currentItem?.hinh || currentItem?.pb ? (
+                  <div
+                    className="ir-de-host ir-present-de mt-2"
+                    data-testid="reveal-step-1-vede"
+                    dangerouslySetInnerHTML={{
+                      __html: veDe({
+                        de: currentItem.rawQuestion || revealContent.step1Prompt,
+                        pb: currentItem.pb,
+                        hinh: currentItem.hinh,
+                      }),
+                    }}
+                  />
+                ) : (
+                  <ChemText text={revealContent.step1Prompt} />
+                )}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-200">
                 <span>Đang ẩn gợi ý và đáp án để học sinh tự suy nghĩ trước.</span>

@@ -307,7 +307,10 @@ describe('PHẦN 3: CurriculumFilterBar, Multi-select, Difficulty Filter & 14/14
       'BingoGame.jsx',
     ];
     for (const file of barGames) {
-      const code = fs.readFileSync(path.join(gamesRoot, file), 'utf8');
+      let code = fs.readFileSync(path.join(gamesRoot, file), 'utf8');
+      if (file === 'IRGame.jsx' && code.includes('Grade11ExerciseView')) {
+        code += '\n' + fs.readFileSync(path.join(gamesRoot, 'Grade11ExerciseView.jsx'), 'utf8');
+      }
       expect(code, `${file} must import and use CurriculumFilterBar`).toContain('useCurriculumFilter');
       expect(code, `${file} must render CurriculumFilterBar`).toContain('<CurriculumFilterBar');
     }

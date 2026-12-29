@@ -195,34 +195,16 @@ function IRSpectrumChart({
           fill={maskFingerprint ? 'url(#irFingerprintHatchLight)' : 'rgba(148, 163, 184, 0.08)'}
         />
         {maskFingerprint && (
-          <g data-testid="ir-svg-fingerprint-mask">
-            <rect
-              x={fpXStart}
-              y={PAD_T}
-              width={fpWidth}
-              height={PLOT_H}
-              fill="rgba(255, 255, 255, 0.70)"
-              stroke="#C2410C"
-              strokeDasharray="6 4"
-              strokeWidth="1.5"
-            />
-            <rect
-              x={fpXStart + fpWidth / 2 - 102}
-              y={PAD_T + PLOT_H / 2 - 26}
-              width={204}
-              height={48}
-              rx={8}
-              fill="#FFFFFF"
-              stroke="#C2410C"
-              strokeWidth="1.5"
-            />
-            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 - 5} textAnchor="middle" fill="#9A3412" fontWeight="800" className="ir-lab-band-text">
-              BỎ QUA VÙNG VÂN TAY
-            </text>
-            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 + 13} textAnchor="middle" fill="#475569" fontWeight="600" className="ir-lab-pill-text">
-              (Trừ soi Kiếm 2 C–O ~1200)
-            </text>
-          </g>
+          <rect
+            x={fpXStart}
+            y={PAD_T}
+            width={fpWidth}
+            height={PLOT_H}
+            fill="rgba(255, 255, 255, 0.70)"
+            stroke="#C2410C"
+            strokeDasharray="6 4"
+            strokeWidth="1.5"
+          />
         )}
 
         {/* Các dải Overlay độ đậm 13% + Nhãn 2 làn tầng phía trên 100%T (y = 3..22 và y = 25..44) */}
@@ -308,6 +290,28 @@ function IRSpectrumChart({
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+
+        {/* Hộp chữ BỎ QUA VÙNG VÂN TAY đặt trên đường phổ để không bị đường cong cắt ngang */}
+        {maskFingerprint && (
+          <g data-testid="ir-svg-fingerprint-mask">
+            <rect
+              x={fpXStart + fpWidth / 2 - 102}
+              y={PAD_T + PLOT_H / 2 - 26}
+              width={204}
+              height={48}
+              rx={8}
+              fill="#FFFFFF"
+              stroke="#C2410C"
+              strokeWidth="1.5"
+            />
+            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 - 5} textAnchor="middle" fill="#9A3412" fontWeight="800" className="ir-lab-band-text">
+              BỎ QUA VÙNG VÂN TAY
+            </text>
+            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 + 13} textAnchor="middle" fill="#475569" fontWeight="600" className="ir-lab-pill-text">
+              (Trừ soi Kiếm 2 C–O ~1200)
+            </text>
+          </g>
+        )}
 
         {/* Pill "Vùng vân tay (< 1500 cm⁻¹)" ở góc dưới phải */}
         <g data-testid="ir-fingerprint-pill">
@@ -772,7 +776,7 @@ export default function IRSpectrumLabPanel({
                       <div className="flex items-center justify-between gap-2 lg:block">
                         <span className="font-extrabold text-[#0F172A]">{row.group}</span>
                         <span
-                          className={`lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-sm font-bold ${
+                          className={`lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-sm font-bold whitespace-nowrap shrink-0 ${
                             isOpen
                               ? 'bg-[#1B263B] text-white border-[#1B263B]'
                               : 'bg-[#F1F4F8] text-[#0F172A] border-[#E2E8F0]'
