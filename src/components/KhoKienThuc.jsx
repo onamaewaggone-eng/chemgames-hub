@@ -14,17 +14,14 @@ import {
   Sparkles,
   Eye,
 } from './Icons';
-import KHO_DATA from '../data/kho/kho.json';
-import KHO_11_DATA from '../data/kho/kho11.json';
-import KHO_12_DATA from '../data/kho/kho12.json';
+import { KHO_ALL_DAY_DU } from '../data/kho/nguonLyThuyet';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
 import { veThe, veDong } from '../data/kho/congThuc';
 import { GAMES, ALL_TAB_GAME_IDS } from '../data';
 import { getGameDisplayShort } from '../data/curriculum';
 
-// Gộp 19 bài lớp 11 (kho11.json) và 22 bài lớp 12 (kho12.json) vào Kho kiến thức dùng chung
-// (không gộp danhPhap11.json, danhPhap12.json vì các thẻ "Danh pháp:" đã có sẵn trong kho11/kho12)
-export const KHO_ALL_DATA = [...KHO_DATA, ...KHO_11_DATA, ...KHO_12_DATA];
+// Gộp toàn bộ bài lớp 7 đến 12 đã qua themY(bai, lienKet) để ý mới có trong lý thuyết, tìm kiếm và số đếm
+export const KHO_ALL_DATA = KHO_ALL_DAY_DU;
 
 // Tạo mục tìm kiếm và thống kê đúng 1 lần duy nhất ở mức module
 export const KHO_MUC = taoMuc(KHO_ALL_DATA);

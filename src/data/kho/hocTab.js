@@ -1,14 +1,16 @@
 // Ba tab hoc dung chung cho sau tro lop 11: ly thuyet, quy trinh giai, dang bai va bay.
 import { veThe, veCongThuc, veDong } from './congThuc.js';
 import { so, docSo } from './moPhong11.js';
+import { veYLyThuyet, ganLienKet } from './lienKet.js';
 const nghe = (el, ham) => { const f = e => { const b = e.target.closest('[data-k]'); if (b && el.contains(b) && !b.disabled) ham(b.dataset.k, b.dataset.v, b); }; el.addEventListener('click', f); return () => el.removeEventListener('click', f); };
 const chipBai = (ds, i) => ds.length < 2 ? '' : `<div class="mp-hang">${ds.map((b, k) => `<button type="button" class="mp-nut${k === i ? ' mp-chon' : ''}" aria-pressed="${k === i}" data-k="bai" data-v="${k}">${b.bai}. ${veDong(b.ten)}</button>`).join('')}</div>`;
 
 // ds: cac bai cua tro, lay tu kho kien thuc
 export function ganLyThuyet(el, ds, bd = 0) {
   let i = bd;
-  const ve = () => { const b = ds[i]; el.innerHTML = `<div class="mp">${chipBai(ds, i)}<section class="ht-khoi"><h3>${b.bai}. ${veDong(b.ten)}</h3><ul class="ht-y">${b.ghiNho.map(x => `<li>${veDong(x)}</li>`).join('')}</ul></section>${b.congThuc.length ? `<section class="ht-khoi"><h3>Công thức và phản ứng cần nhớ</h3><div class="ct-luoi">${b.congThuc.map(c => `<div class="ct-the">${veThe(c)}</div>`).join('')}</div></section>` : ''}</div>`; };
-  const bo = nghe(el, (k, v) => { if (k === 'bai') { i = +v; ve(); } }); ve(); return () => { bo(); el.innerHTML = ''; };
+  const ve = () => { const b = ds[i]; el.innerHTML = `<div class="mp">${chipBai(ds, i)}<section class="ht-khoi"><h3>${b.bai}. ${veDong(b.ten)}</h3>${veYLyThuyet(b)}</section>${b.congThuc.length ? `<section class="ht-khoi"><h3>Công thức và phản ứng cần nhớ</h3><div class="ct-luoi">${b.congThuc.map(c => `<div class="ct-the">${veThe(c)}</div>`).join('')}</div></section>` : ''}</div>`; };
+  let bo2 = ganLienKet(el);
+  const bo = nghe(el, (k, v) => { if (k === 'bai') { bo2(); i = +v; ve(); bo2 = ganLienKet(el); } }); ve(); return () => { bo(); bo2(); el.innerHTML = ''; };
 }
 // ds: tro11.json[tro].quyTrinh
 export function ganQuyTrinh(el, ds) {

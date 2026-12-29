@@ -353,6 +353,7 @@ export function useToanManHinh({
     if (!isFullscreen || typeof window === 'undefined') return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
+      if (document.querySelector('dialog.lk-bang[open]')) return;
       if (annotateEnabledRef.current) return;
       e.preventDefault();
       e.stopImmediatePropagation();

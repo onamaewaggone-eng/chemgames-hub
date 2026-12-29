@@ -351,6 +351,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return undefined;
     const onKeyDown = (e) => {
+      if (document.querySelector('dialog.lk-bang[open]')) return;
       if (isEditableEventTarget(e.target)) return;
 
       const key = String(e.key || '').toLowerCase();
@@ -385,6 +386,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
 
     const onWindowPointerDown = (e) => {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.target?.closest?.('dialog.lk-bang[open]')) return;
       const inToolbar = Boolean(e.target?.closest?.('[data-testid="chem-annotate-toolbar"]'));
       if (inToolbar) return;
 
@@ -398,6 +400,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
     };
 
     const onWindowPointerMove = (e) => {
+      if (e.target?.closest?.('dialog.lk-bang[open]')) return;
       const inToolbar = Boolean(e.target?.closest?.('[data-testid="chem-annotate-toolbar"]'));
       if (inToolbar) return;
 

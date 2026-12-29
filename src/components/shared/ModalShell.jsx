@@ -43,6 +43,7 @@ export function useAccessibleModal({ open, onClose, containerRef, disableEscape 
     }, 0);
 
     const handleKeyDown = (e) => {
+      if (document.querySelector('dialog.lk-bang[open]')) return;
       if (e.key === 'Escape') {
         if (disableEscape) return;
         e.preventDefault();

@@ -28,6 +28,7 @@ import DanhPhapLearnContent, {
 import { hinhCauTao, theGhep } from '../../data/danhPhap/danhPhap';
 import DANH_PHAP_12 from '../../data/kho/danhPhap12.json';
 import { ganLyThuyet } from '../../data/kho/hocTab';
+import '../../data/kho/nguonLyThuyet';
 import { DomMountHost } from './HocTabGame';
 import Grade7NomenclaturePanel from './Grade7NomenclaturePanel';
 

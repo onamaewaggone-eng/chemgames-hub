@@ -77,9 +77,10 @@ import UserGuideModal from './components/UserGuideModal';
 import ProgressBackupModal from './components/ProgressBackupModal';
 import KHO_DATA from './data/kho/kho.json';
 import KHO_11_DATA from './data/kho/kho11.json';
+import KHO_12_DATA from './data/kho/kho12.json';
 import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems, useActiveQuestionId } from './utils/worksheetContext';
 
-const KHO_ALL_HERO = [...KHO_DATA, ...KHO_11_DATA];
+const KHO_ALL_HERO = [...KHO_DATA, ...KHO_11_DATA, ...KHO_12_DATA];
 const KHO_HERO_STATS = {
   bai: KHO_ALL_HERO.length,
   congThuc: KHO_ALL_HERO.reduce((s, b) => s + (b.congThuc?.length || 0), 0),

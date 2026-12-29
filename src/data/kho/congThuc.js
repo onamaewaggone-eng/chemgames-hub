@@ -1,11 +1,11 @@
 // Dung cong thuc tinh toan va phuong trinh hoa hoc thanh HTML. Khong can thu vien.
 // Cu phap: {tu//mau} phan so; _x _{..} chi so duoi; ^x ^{..} chi so tren; "chu" chu thuong; -> <-> mui ten, them ["dk"] la dieu kien.
 import { tachNT, veNT, chuNT } from './kiHieuNT.js';
-const DUOI = { '₊': '+', '₋': '−', 'ₙ': 'n', 'ₓ': 'x', 'ᵧ': 'y' }, TREN = { '¹': '1', '²': '2', '³': '3', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ᵃ': 'a', 'ᵇ': 'b', 'ˣ': 'x', 'ʸ': 'y' };
+const DUOI = { '₊': '+', '₋': '−', 'ₙ': 'n', 'ₓ': 'x', 'ᵧ': 'y', 'ₘ': 'm', 'ₖ': 'k' }, TREN = { '¹': '1', '²': '2', '³': '3', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ᵃ': 'a', 'ᵇ': 'b', 'ˣ': 'x', 'ʸ': 'y' };
 '₀₁₂₃₄₅₆₇₈₉'.split('').forEach((c, i) => { DUOI[c] = String(i); });
 '⁰¹²³⁴⁵⁶⁷⁸⁹'.split('').forEach((c, i) => { TREN[c] = String(i); });
 const thoat = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const TOKEN = /"([^"]*)"|(<->|->)(?:\["([^"]*)"\])?|([₀-₉₊₋ₙₓᵧ]+)|([⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+)|([ΔΣ])|(\p{L}\p{M}*)(?![\p{L}₀-₉₊₋ₙₓᵧ])|([\p{L}\p{M}]+)|(\s+)|(.)/uy;
+const TOKEN = /"([^"]*)"|(<->|->)(?:\["([^"]*)"\])?|([₀-₉₊₋ₙₓᵧₘₖ]+)|([⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+)|([ΔΣ])|(\p{L}\p{M}*)(?![\p{L}₀-₉₊₋ₙₓᵧₘₖ])|([\p{L}\p{M}]+)|(\s+)|(.)/uy;
 
 function nhom(s, i) { // tra ve vi tri dau } khop voi { o vi tri i
   let d = 0;
@@ -53,7 +53,7 @@ const ve = (a, hoa) => a.map(x => {
 export const veCongThuc = (s, hoa = false) => ve(phanTich(s), hoa);
 const veChuDoan = t => thoat(t)
   .replace(/(?<![A-Za-z0-9_])([A-Za-zΔ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>')
-  .replace(/[₀-₉₊₋ₙₓᵧ]+/g, m => '<sub>' + [...m].map(c => DUOI[c]).join('') + '</sub>')
+  .replace(/[₀-₉₊₋ₙₓᵧₘₖ]+/g, m => '<sub>' + [...m].map(c => DUOI[c]).join('') + '</sub>')
   .replace(/[⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+/g, m => '<sup>' + [...m].map(c => TREN[c]).join('') + '</sup>');
 // Dong chu thuong co xen cong thuc giua hai dau $; chi so ₂, ³ trong chu tu thanh sub, sup; ki hieu nguyen tu qua tachNT/veNT
 export const veDong = s => String(s).split('$').map((x, i) => i % 2

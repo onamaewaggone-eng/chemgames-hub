@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Sparkles, BookOpen } from '../Icons';
 import { GameHUD } from '../SharedUI';
 import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
+import '../../data/kho/nguonLyThuyet';
 import { MO_PHONG_11 } from '../../data/kho/phoIRMS';
 import { MO_PHONG_12 } from '../../data/kho/moPhong12b';
 import { THEM_11 } from '../../data/kho/moPhong12c';
