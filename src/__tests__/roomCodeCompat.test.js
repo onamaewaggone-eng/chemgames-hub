@@ -388,4 +388,24 @@ describe('Việc 1 — Tương thích ngược mã phòng 6 ký tự & hỗ tr�
       }
     }
   });
+
+  it('1.6 Lớp 9 hỗ trợ Chương X (k9_c10) và trò mới reaction_chain (#21) mà không làm đổi mã cũ', () => {
+    expect(ROOM_CHAPTER_BIT_SLOTS[9]).toEqual(['k9_c6', 'k9_c7', 'k9_c8', 'k9_c9', 'k9_c10']);
+
+    // Mã chỉ có k9_c10
+    const c10Code = encodeRoomCode({ grade: '9', chapterIds: ['k9_c10'], gameId: 'home', guest: true });
+    const c10Dec = decodeRoomCode(c10Code);
+    expect(c10Dec.valid).toBe(true);
+    expect(c10Dec.grade).toBe('9');
+    expect(c10Dec.chapterIds).toEqual(['k9_c10']);
+    expect(c10Dec.gameId).toBe('home');
+
+    // Mã trò mới reaction_chain
+    const rcCode = encodeRoomCode({ grade: '9', chapterIds: ['k9_c6', 'k9_c8'], gameId: 'reaction_chain', guest: true });
+    const rcDec = decodeRoomCode(rcCode);
+    expect(rcDec.valid).toBe(true);
+    expect(rcDec.grade).toBe('9');
+    expect(rcDec.chapterIds).toEqual(['k9_c6', 'k9_c8']);
+    expect(rcDec.gameId).toBe('reaction_chain');
+  });
 });

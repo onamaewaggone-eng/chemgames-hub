@@ -33,6 +33,7 @@ export const GAMES = [
   { id: 'valence', num: 18, title: 'Ghép hóa trị', short: '18. Ghép hóa trị', icon: Link2, grades: [7, 8], levelTag: 'KHTN 7 – 8', desc: 'Ghép mảnh nguyên tố và nhóm nguyên tử theo số móc hóa trị để lập 31 công thức hóa học, rút gọn chỉ số, thêm ngoặc và chế độ Tìm hóa trị.' },
   { id: 'react_check', num: 19, title: 'Có phản ứng không?', short: '19. Có phản ứng không?', icon: FlaskConical, grades: [8, 9], levelTag: 'KHTN 8 – 9', desc: 'Dự đoán phản ứng hóa học giữa hai chất, chọn dấu hiệu (kết tủa, khí, muối-nước, kim loại mới, đổi màu, mùi thơm) kèm hoạt cảnh ống nghiệm và bảng tra.' },
   { id: 'classify', num: 20, title: 'Phân loại chất', short: '20. Phân loại chất', icon: LayoutGrid, grades: [8, 9], levelTag: 'KHTN 8 – 9', desc: 'Kéo thả phân loại Oxide, Acid, Base, Muối (3 mức), hợp chất hữu cơ lớp 9 và thực hành Thang pH 0–14 với quỳ tím, phenolphthalein.' },
+  { id: 'reaction_chain', num: 21, title: 'Chuỗi chuyển hóa', short: '21. Chuỗi chuyển hóa', icon: Link2, grades: [9], levelTag: 'KHTN 9', desc: 'Kéo thả chất vào đúng vị trí trong 12 chuỗi chuyển hóa vô cơ và hữu cơ lớp 9, kèm phương trình phản ứng và điều kiện (Dễ / Khó).' },
 ];
 
 export const GRADE_FILTERS = [

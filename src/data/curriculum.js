@@ -303,6 +303,7 @@ export function getGameCurriculumProgress(gameId, items = [], gradeFilter = 'all
 export const GRADE_EXPLICIT_GAME_ORDER = Object.freeze({
   7: Object.freeze(['drill', 'atom_build', 'periodic_trend', 'lewis', 'valence', 'mole', 'nomenclature', 'bingo']),
   8: Object.freeze(['drill', 'balance', 'mole', 'thermo_kinetics', 'react_check', 'classify', 'lab', 'nomenclature', 'valence', 'bingo']),
+  9: Object.freeze(['drill', 'reaction_chain', 'react_check', 'classify', 'balance', 'mole', 'metal', 'isomer', 'nomenclature', 'lab', 'bingo']),
 });
 
 export function sortGamesByCurriculum(games = [], items = [], gradeFilter = 'all') {

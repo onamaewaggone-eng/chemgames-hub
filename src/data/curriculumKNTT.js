@@ -86,7 +86,7 @@ export const CURRICULUM_TREE = {
         id: 'k9_c7',
         code: 'Chương VII',
         label: 'Ch. VII: Hợp chất hữu cơ. Hydrocarbon & Nguồn nhiên liệu',
-        title: 'Khai thác tài nguyên từ vỏ Trái Đất',
+        title: 'Hợp chất hữu cơ. Hydrocarbon và nguồn nhiên liệu',
         lessons: [
           { id: 'k9_b22', code: 'Bài 22', title: 'Giới thiệu về hợp chất hữu cơ', isOrganic: true },
           { id: 'k9_b23', code: 'Bài 23', title: 'Alkane', isOrganic: true },
@@ -115,6 +115,17 @@ export const CURRICULUM_TREE = {
           { id: 'k9_b30', code: 'Bài 30', title: 'Tinh bột và cellulose', isOrganic: true },
           { id: 'k9_b31', code: 'Bài 31', title: 'Protein', isOrganic: true },
           { id: 'k9_b32', code: 'Bài 32', title: 'Polymer', isOrganic: true },
+        ],
+      },
+      {
+        id: 'k9_c10',
+        code: 'Chương X',
+        label: 'Ch. X: Khai thác tài nguyên từ vỏ Trái Đất',
+        title: 'Khai thác tài nguyên từ vỏ Trái Đất',
+        lessons: [
+          { id: 'k9_b33', code: 'Bài 33', title: 'Sơ lược về hóa học vỏ Trái Đất và khai thác tài nguyên' },
+          { id: 'k9_b34', code: 'Bài 34', title: 'Khai thác đá vôi. Công nghiệp silicate' },
+          { id: 'k9_b35', code: 'Bài 35', title: 'Khai thác nhiên liệu hóa thạch. Nguồn carbon. Chu trình carbon và sự ấm lên toàn cầu' },
         ],
       },
     ],

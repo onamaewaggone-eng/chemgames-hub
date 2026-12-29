@@ -655,117 +655,6 @@ const RAW_DATA_GRADE_9 = [
       ],
     }),
   },
-  // Nomenclature (10 chất cơ bản + tên thường lớp 9)
-  {
-    id: 'nom_9_1', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', title: 'CH₃COOH (Ethanoic acid / Acetic acid)',
-    answer: 'ethanoic acid', chips: ['methan', 'ethan', 'propan', 'oic ', 'acid'],
-    nodes: [{ id: 1, l: 'CH₃', x: 150, y: 105, m: true, c: '2' }, { id: 2, l: 'C', x: 255, y: 105, m: true, c: '1' }, { id: 3, l: 'O', x: 255, y: 38, m: false }, { id: 4, l: 'OH', x: 360, y: 105, m: false }],
-    bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1]],
-    stepByStepHint: [
-      'Nhận diện nhóm chức –COOH (carboxylic acid).',
-      'Đếm tổng 2 C (tính cả C trong –COOH) → ethan + oic acid (tên thường: acetic acid).'
-    ],
-    coreExplanation: 'Nhóm chức –COOH quyết định tính acid yếu của giấm ăn (CH₃COOH). Tên hệ thống lấy tên alkane tương ứng (ethane) đổi đuôi -e thành -oic acid.'
-  },
-  {
-    id: 'nom_9_2', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', title: 'CH₃COOC₂H₅ (Ethyl ethanoate / Ethyl acetate)',
-    answer: 'ethyl ethanoate', chips: ['ethyl ', 'methyl ', 'ethanoate', 'propanoate'],
-    nodes: [{ id: 1, l: 'CH₃', x: 80, y: 110, m: true, c: '2' }, { id: 2, l: 'C', x: 175, y: 110, m: true, c: '1' }, { id: 3, l: 'O', x: 175, y: 42, m: false }, { id: 4, l: 'O', x: 265, y: 110, m: false }, { id: 5, l: 'CH₂', x: 355, y: 110, m: false }, { id: 6, l: 'CH₃', x: 440, y: 110, m: false }],
-    bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1], [4, 5, 1], [5, 6, 1]],
-    stepByStepHint: [
-      'Cắt giữa nhóm –COO–: phần gắn O là gốc –C₂H₅ đọc là ethyl.',
-      'Phần acid CH₃COO– có 2C đọc là ethanoate → ghép thành ethyl ethanoate (tên thường: ethyl acetate).'
-    ],
-    coreExplanation: 'Ester tạo bởi phản ứng ester hóa giữa ethanoic acid và ethanol; tên gọi luôn đặt gốc hydrocarbon của alcohol lên trước, sau đó đến tên gốc acid đuôi -oate.'
-  },
-  {
-    id: 'nom_9_3', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', title: 'CH₄ (Methane)',
-    answer: 'methane', chips: ['meth', 'eth', 'prop', 'ane', 'ene'],
-    nodes: [{ id: 1, l: 'CH₄', x: 255, y: 95, m: true, c: '1' }],
-    bonds: [],
-    stepByStepHint: [
-      'Alkane có 1 nguyên tử C dùng tiền tố "meth-".',
-      'Chỉ có liên kết đơn (alkane) nên ghép đuôi "-ane" → methane.'
-    ],
-    coreExplanation: 'Methane (CH₄) là thành phần chủ yếu của khí thiên nhiên và khí bùn ao (biogas), thuộc dãy đồng đẳng alkane.'
-  },
-  {
-    id: 'nom_9_4', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', title: 'CH₃–CH₃ (Ethane)',
-    answer: 'ethane', chips: ['meth', 'eth', 'prop', 'ane', 'ene'],
-    nodes: [{ id: 1, l: 'CH₃', x: 185, y: 95, m: true, c: '1' }, { id: 2, l: 'CH₃', x: 325, y: 95, m: true, c: '2' }],
-    bonds: [[1, 2, 1]],
-    stepByStepHint: [
-      'Mạch chính có 2 nguyên tử C dùng tiền tố "eth-".',
-      'Giữa 2 C là liên kết đơn → đuôi "-ane" → ethane.'
-    ],
-    coreExplanation: 'Ethane (C₂H₆) là alkane bậc 2 trong dãy đồng đẳng CₙH₂ₙ₊₂, có tính chất hóa học đặc trưng là phản ứng thế halogen và phản ứng cháy.'
-  },
-  {
-    id: 'nom_9_5', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', title: 'CH₃–CH₂–CH₃ (Propane)',
-    answer: 'propane', chips: ['eth', 'prop', 'but', 'ane', 'ene'],
-    nodes: [{ id: 1, l: 'CH₃', x: 140, y: 95, m: true, c: '1' }, { id: 2, l: 'CH₂', x: 255, y: 95, m: true, c: '2' }, { id: 3, l: 'CH₃', x: 370, y: 95, m: true, c: '3' }],
-    bonds: [[1, 2, 1], [2, 3, 1]],
-    stepByStepHint: [
-      'Đếm mạch carbon liên tiếp gồm 3 nguyên tử C → tiền tố "prop-".',
-      'Toàn bộ là liên kết đơn → ghép "-ane" thành propane.'
-    ],
-    coreExplanation: 'Propane (C₃H₈) cùng với butane là hai thành phần chính của khí dầu mỏ hóa lỏng (LPG – gas đun bếp).'
-  },
-  {
-    id: 'nom_9_6', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', title: 'CH₃–CH₂–CH₂–CH₃ (Butane)',
-    answer: 'butane', chips: ['prop', 'but', 'pent', 'ane', 'ene'],
-    nodes: [{ id: 1, l: 'CH₃', x: 95, y: 95, m: true, c: '1' }, { id: 2, l: 'CH₂', x: 200, y: 95, m: true, c: '2' }, { id: 3, l: 'CH₂', x: 305, y: 95, m: true, c: '3' }, { id: 4, l: 'CH₃', x: 410, y: 95, m: true, c: '4' }],
-    bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1]],
-    stepByStepHint: [
-      'Đếm mạch thẳng không nhánh gồm 4 nguyên tử C → tiền tố "but-".',
-      'Chỉ chứa liên kết đơn (alkane) → butane.'
-    ],
-    coreExplanation: 'Butane (C₄H₁₀) dễ hóa lỏng dưới áp suất nhẹ nên thường được nạp trong bật lửa gas và bình gas mini.'
-  },
-  {
-    id: 'nom_9_7', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', title: 'CH₂=CH₂ (Ethene / Ethylene)',
-    answer: 'ethene', chips: ['meth', 'eth', 'prop', 'ane', 'ene'],
-    nodes: [{ id: 1, l: 'CH₂', x: 185, y: 95, m: true, c: '1' }, { id: 2, l: 'CH₂', x: 325, y: 95, m: true, c: '2' }],
-    bonds: [[1, 2, 2]],
-    stepByStepHint: [
-      'Có 2 nguyên tử C (eth-) nối với nhau bằng 1 liên kết đôi C=C.',
-      'Alkene dùng đuôi "-ene" → ethene (tên thường: ethylene).'
-    ],
-    coreExplanation: 'Ethene (ethylene) là nguyên liệu sản xuất nhựa PE và là hormone thực vật giúp kích thích quả mau chín.'
-  },
-  {
-    id: 'nom_9_8', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c7', title: 'CH₂=CH–CH₃ (Propene / Propylene)',
-    answer: 'propene', chips: ['eth', 'prop', 'but', 'ane', 'ene'],
-    nodes: [{ id: 1, l: 'CH₂', x: 140, y: 95, m: true, c: '1' }, { id: 2, l: 'CH', x: 255, y: 95, m: true, c: '2' }, { id: 3, l: 'CH₃', x: 370, y: 95, m: true, c: '3' }],
-    bonds: [[1, 2, 2], [2, 3, 1]],
-    stepByStepHint: [
-      'Mạch chính có 3 nguyên tử C (prop-) và chứa 1 liên kết đôi C=C.',
-      'Ghép đuôi alkene "-ene" → propene (tên thường: propylene).'
-    ],
-    coreExplanation: 'Propene (C₃H₆) có 1 nối đôi duy nhất nên không cần chỉ số vị trí; trùng hợp propene thu được nhựa polypropylene (PP).'
-  },
-  {
-    id: 'nom_9_9', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', title: 'CH₃–CH₂–OH (Ethanol / Ethylic alcohol)',
-    answer: 'ethanol', chips: ['methan', 'ethan', 'propan', 'ol', 'al'],
-    nodes: [{ id: 1, l: 'CH₃', x: 140, y: 95, m: true, c: '2' }, { id: 2, l: 'CH₂', x: 255, y: 95, m: true, c: '1' }, { id: 3, l: 'OH', x: 365, y: 95, m: false }],
-    bonds: [[1, 2, 1], [2, 3, 1]],
-    stepByStepHint: [
-      'Mạch carbon có 2 C (ethane) gắn nhóm chức alcohol –OH.',
-      'Bỏ đuôi -e của ethane và thêm "-ol" → ethanol (tên thường: ethylic alcohol).'
-    ],
-    coreExplanation: 'Nhóm –OH phân cực tạo liên kết hydrogen với nước giúp ethanol tan vô hạn trong nước và dễ cháy tỏa nhiệt.'
-  },
-  {
-    id: 'nom_9_10', gameId: 'nomenclature', grade: 9, chapterId: 'k9_c8', title: 'HCOOH (Methanoic acid / Formic acid)',
-    answer: 'methanoic acid', chips: ['methan', 'ethan', 'oic ', 'acid', 'ol'],
-    nodes: [{ id: 1, l: 'H', x: 150, y: 105, m: false }, { id: 2, l: 'C', x: 255, y: 105, m: true, c: '1' }, { id: 3, l: 'O', x: 255, y: 38, m: false }, { id: 4, l: 'OH', x: 360, y: 105, m: false }],
-    bonds: [[1, 2, 1], [2, 3, 2], [2, 4, 1]],
-    stepByStepHint: [
-      'Phân tử chỉ có 1 nguyên tử C nằm ngay trong nhóm –COOH.',
-      'Tên alkane 1C (methane) đổi đuôi thành "-oic acid" → methanoic acid (tên thường: formic acid).'
-    ],
-    coreExplanation: 'Methanoic acid (formic acid) có trong nọc kiến và ong; là carboxylic acid đơn giản nhất.'
-  },
   // Bingo (1 bộ lớp 9)
   {
     id: 'bng_9_1', gameId: 'bingo', grade: 9, chapterId: 'k9_c6', title: 'Bộ Bingo KHTN 9 (16 ô)',
@@ -787,7 +676,7 @@ const RAW_DATA_GRADE_9 = [
   },
   // Drill (20 câu tốc độ & Đúng/Sai phủ kín KHTN 9 KNTT)
   {
-    id: 'drl_9_1', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Dãy hoạt động: Fe + CuSO₄',
+    id: 'drl_9_1', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b19', title: 'Dãy hoạt động: Fe + CuSO₄',
     topic: 'Dãy hoạt động hóa học',
     q: 'Cho đinh sắt (Fe) vào dung dịch CuSO₄ màu xanh lam. Hiện tượng quan sát được là gì?',
     options: ['Có kim loại đỏ bám ngoài đinh sắt, màu xanh nhạt dần', 'Không có hiện tượng gì xảy ra', 'Có khí không màu thoát ra mạnh', 'Xuất hiện kết tủa trắng'],
@@ -799,7 +688,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Kim loại hoạt động mạnh hơn (Fe) dễ nhường electron hơn nên đẩy được kim loại yếu hơn (Cu) ra khỏi dung dịch muối, tạo lớp đồng màu đỏ.'
   },
   {
-    id: 'drl_9_2', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Dãy hoạt động: Cu + HCl',
+    id: 'drl_9_2', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b19', title: 'Dãy hoạt động: Cu + HCl',
     topic: 'Dãy hoạt động hóa học',
     q: 'Cho lá đồng (Cu) vào dung dịch HCl loãng. Phản ứng có xảy ra không?',
     options: ['Có, tạo khí H₂', 'Không xảy ra phản ứng', 'Có, tạo dung dịch xanh lam', 'Có, tạo kết tủa CuCl₂'],
@@ -823,7 +712,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'BaSO₄ có năng lượng mạng tinh thể lớn nên hầu như không tan trong nước và các dung dịch acid mạnh, giúp nhận biết chọn lọc ion SO₄²⁻.'
   },
   {
-    id: 'drl_9_4', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Phân biệt tinh bột bằng I₂',
+    id: 'drl_9_4', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b30', title: 'Phân biệt tinh bột bằng I₂',
     topic: 'Carbohydrate (KHTN 9)',
     q: 'Nhỏ vài giọt dung dịch iodine (I₂) lên mặt cắt củ khoai lang thấy xuất hiện màu gì?',
     options: ['Màu đỏ gạch', 'Màu xanh tím đặc trưng', 'Màu vàng chanh', 'Không đổi màu'],
@@ -835,7 +724,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Mạch amylose của tinh bột có cấu trúc xoắn lò xo hấp phụ các phân tử I₂ vào bên trong tạo hợp chất bọc có màu xanh tím đặc trưng.'
   },
   {
-    id: 'drl_9_5', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Tách kim loại Al bằng điện phân nóng chảy',
+    id: 'drl_9_5', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b20', title: 'Tách kim loại Al bằng điện phân nóng chảy',
     topic: 'Tách kim loại',
     q: 'Trong công nghiệp, kim loại nhôm (Al) được tách từ quặng bauxite (Al₂O₃) bằng phương pháp nào?',
     options: ['Điện phân nóng chảy Al₂O₃', 'Khử Al₂O₃ bằng khí CO', 'Dùng Fe đẩy Al ra khỏi muối', 'Nung nóng Al₂O₃ cho tự phân hủy'],
@@ -847,7 +736,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Liên kết trong Al₂O₃ rất bền nên các chất khử thông thường (C, CO, H₂) không khử được; buộc phải dùng dòng điện một chiều điện phân nóng chảy.'
   },
   {
-    id: 'drl_9_6', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Thành phần của Gang và Thép',
+    id: 'drl_9_6', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b20', title: 'Thành phần của Gang và Thép',
     topic: 'Hợp kim',
     q: 'Điểm khác nhau cơ bản nhất về thành phần giữa gang và thép là gì?',
     options: ['Gang có hàm lượng carbon (2–5%) cao hơn thép (< 2%)', 'Thép chứa nhiều carbon hơn gang', 'Gang không chứa sắt', 'Thép là hợp kim của đồng và thiếc'],
@@ -859,7 +748,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Hàm lượng carbon thấp (< 2%) giúp thép cứng, đàn hồi và dẻo dai hơn gang (2–5% C, cứng nhưng giòn).'
   },
   {
-    id: 'drl_9_7', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Đúng/Sai: Phi kim & Kim loại',
+    id: 'drl_9_7', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b21', title: 'Đúng/Sai: Phi kim & Kim loại',
     topic: 'Đúng / Sai — Kim loại & Phi kim',
     q: 'Nhận định sau ĐÚNG hay SAI: "Ở điều kiện thường, tất cả các kim loại đều ở thể rắn và tất cả phi kim đều dẫn điện tốt."',
     options: ['Đúng hoàn toàn', 'Sai (Hg là kim loại lỏng; đa số phi kim cách điện trừ than chì)', 'Đúng với mọi phi kim', 'Sai chỉ vì sắt là chất lỏng'],
@@ -871,7 +760,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Thủy ngân (Hg) nóng chảy ở -39 °C nên lỏng ở nhiệt độ thường; phi kim giữ chặt electron hóa trị nên hầu như không có electron tự do để dẫn điện.'
   },
   {
-    id: 'drl_9_8', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Tài nguyên vỏ Trái Đất: Đá vôi',
+    id: 'drl_9_8', gameId: 'drill', grade: 9, chapterId: 'k9_c10', lesson: 'k9_b34', title: 'Tài nguyên vỏ Trái Đất: Đá vôi',
     topic: 'Khai thác tài nguyên vỏ Trái Đất',
     q: 'Thành phần hóa học chính của đá vôi dùng để sản xuất vôi sống (CaO) và xi măng là gì?',
     options: ['CaCO₃', 'SiO₂', 'NaCl', 'Al₂O₃'],
@@ -883,7 +772,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Đá vôi (CaCO₃) phân bố rất rộng trong vỏ Trái Đất; khi nung (~1000 °C) bị nhiệt phân: CaCO₃ → CaO + CO₂↑.'
   },
   {
-    id: 'drl_9_9', gameId: 'drill', grade: 9, chapterId: 'k9_c6', title: 'Silicon & Công nghiệp silicate',
+    id: 'drl_9_9', gameId: 'drill', grade: 9, chapterId: 'k9_c10', lesson: 'k9_b33', title: 'Silicon & Công nghiệp silicate',
     topic: 'Khai thác tài nguyên vỏ Trái Đất',
     q: 'Nguyên tố nào phổ biến thứ hai trong vỏ Trái Đất (sau oxygen), có trong cát trắng (SiO₂) dùng làm thủy tinh?',
     options: ['Silicon (Si)', 'Carbon (C)', 'Sulfur (S)', 'Nitrogen (N)'],
@@ -895,7 +784,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Silicon tồn tại chủ yếu dưới dạng oxide (SiO₂) và muối silicate, là nền tảng của công nghiệp thủy tinh, gốm sứ và chip bán dẫn.'
   },
   {
-    id: 'drl_9_10', gameId: 'drill', grade: 9, chapterId: 'k9_c7', title: 'Phản ứng đặc trưng của Alkene',
+    id: 'drl_9_10', gameId: 'drill', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b24', title: 'Phản ứng đặc trưng của Alkene',
     topic: 'Hydrocarbon (KHTN 9)',
     q: 'Khí ethylene (C₂H₄) làm mất màu dung dịch nước bromine màu vàng nâu do xảy ra loại phản ứng nào?',
     options: ['Phản ứng cộng vào liên kết đôi C=C', 'Phản ứng thế nguyên tử H', 'Phản ứng trung hòa', 'Phản ứng thủy phân'],
@@ -907,7 +796,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Liên kết π trong nối đôi C=C kém bền dễ bị phá vỡ để gắn thêm nguyên tử Br vào hai nguyên tử carbon, làm mất màu dung dịch bromine.'
   },
   {
-    id: 'drl_9_11', gameId: 'drill', grade: 9, chapterId: 'k9_c7', title: 'Đúng/Sai: Nhiên liệu hóa thạch',
+    id: 'drl_9_11', gameId: 'drill', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b25', title: 'Đúng/Sai: Nhiên liệu hóa thạch',
     topic: 'Đúng / Sai — Nhiên liệu',
     q: 'Nhận định: "Than mỏ, dầu mỏ và khí thiên nhiên là các nguồn nhiên liệu tái tạo vô hạn, cháy không thải khí nhà kính." Nhận định này:',
     options: ['Đúng', 'Sai — Chúng là nhiên liệu hóa thạch không tái tạo và khi cháy sinh CO₂ gây hiệu ứng nhà kính', 'Đúng riêng với dầu mỏ', 'Đúng riêng với khí thiên nhiên'],
@@ -919,7 +808,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Than, dầu mỏ và khí thiên nhiên có trữ lượng hữu hạn và phát thải CO₂ khi đốt, do đó cần tiết kiệm và chuyển dịch sang năng lượng tái tạo.'
   },
   {
-    id: 'drl_9_12', gameId: 'drill', grade: 9, chapterId: 'k9_c8', title: 'Độ cồn của dung dịch ethylic alcohol',
+    id: 'drl_9_12', gameId: 'drill', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b26', title: 'Độ cồn của dung dịch ethylic alcohol',
     topic: 'Ethylic alcohol',
     q: 'Trên nhãn chai cồn sát khuẩn ghi "70°". Điều này có nghĩa là trong 100 mL dung dịch cồn đó có chứa bao nhiêu mL ethylic alcohol nguyên chất?',
     options: ['70 mL', '30 mL', '7 mL', '70 gam'],
@@ -931,7 +820,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Độ cồn biểu thị phần trăm theo THỂ TÍCH của ethylic alcohol nguyên chất có trong 100 mL hỗn hợp alcohol với nước.'
   },
   {
-    id: 'drl_9_13', gameId: 'drill', grade: 9, chapterId: 'k9_c8', title: 'Xúc tác phản ứng ester hóa',
+    id: 'drl_9_13', gameId: 'drill', grade: 9, chapterId: 'k9_c8', lesson: 'k9_b27', title: 'Xúc tác phản ứng ester hóa',
     topic: 'Acetic acid & Ester hóa',
     q: 'Khi đun nóng CH₃COOH với C₂H₅OH để điều chế ester CH₃COOC₂H₅, người ta thường thêm chất xúc tác nào?',
     options: ['H₂SO₄ đặc', 'Dung dịch NaOH loãng', 'Dung dịch NaCl', 'Nước vôi trong'],
@@ -943,7 +832,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'H₂SO₄ đặc vừa đóng vai trò xúc tác tăng tốc độ phản ứng vừa hút nước tạo thành giúp cân bằng chuyển dịch theo chiều tạo nhiều ester hơn.'
   },
   {
-    id: 'drl_9_14', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Bản chất hóa học của Chất béo (Lipid)',
+    id: 'drl_9_14', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b28', title: 'Bản chất hóa học của Chất béo (Lipid)',
     topic: 'Lipid & Chất béo',
     q: 'Chất béo (dầu thực vật, mỡ động vật) là triester của glycerol với chất nào sau đây?',
     options: ['Các acid béo (carboxylic acid mạch C dài, không phân nhánh)', 'Ethanol', 'Acetic acid', 'Glucose'],
@@ -955,7 +844,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Chất béo có khối lượng phân tử lớn, mạch hydrocarbon dài không phân cực nên nhẹ hơn nước và không tan trong nước, nhưng tan tốt trong dung môi hữu cơ.'
   },
   {
-    id: 'drl_9_15', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Phản ứng xà phòng hóa chất béo',
+    id: 'drl_9_15', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b28', title: 'Phản ứng xà phòng hóa chất béo',
     topic: 'Lipid & Chất béo',
     q: 'Đun nóng chất béo với dung dịch NaOH thu được sản phẩm gồm xà phòng (muối sodium của acid béo) và chất nào?',
     options: ['Glycerol', 'Glucose', 'Ethanol', 'Khí CO₂'],
@@ -967,7 +856,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Thủy phân chất béo trong môi trường kiềm (NaOH/KOH) xảy ra một chiều tạo muối của acid béo (xà phòng) và tái tạo alcohol đa chức glycerol.'
   },
   {
-    id: 'drl_9_16', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Glucose và phản ứng tráng bạc',
+    id: 'drl_9_16', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b29', title: 'Glucose và phản ứng tráng bạc',
     topic: 'Carbohydrate (KHTN 9)',
     q: 'Đun nóng dung dịch glucose với AgNO₃ trong dung dịch NH₃ thấy xuất hiện lớp kim loại sáng bóng bám trên thành ống nghiệm. Kim loại đó là:',
     options: ['Bạc (Ag)', 'Đồng (Cu)', 'Nhôm (Al)', 'Kẽm (Zn)'],
@@ -979,7 +868,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Glucose (C₆H₁₂O₆) có tính khử đặc trưng nên khử được ion Ag⁺ trong NH₃ thành Ag, được ứng dụng để tráng gương và ruột phích.'
   },
   {
-    id: 'drl_9_17', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Thủy phân Saccharose',
+    id: 'drl_9_17', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b29', title: 'Thủy phân Saccharose',
     topic: 'Carbohydrate (KHTN 9)',
     q: 'Khi thủy phân hoàn toàn saccharose (C₁₂H₂₂O₁₁) trong môi trường acid đun nóng thu được hai đường đơn nào?',
     options: ['Glucose và Fructose', 'Chỉ toàn Glucose', 'Tinh bột và Cellulose', 'Ethanol và CO₂'],
@@ -991,7 +880,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Saccharose không có phản ứng tráng bạc trực tiếp nhưng dung dịch sau khi thủy phân bằng acid lại tráng bạc được nhờ tạo ra glucose và fructose.'
   },
   {
-    id: 'drl_9_18', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Nhận biết Protein bằng nhiệt & mùi khét',
+    id: 'drl_9_18', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b31', title: 'Nhận biết Protein bằng nhiệt & mùi khét',
     topic: 'Protein (KHTN 9)',
     q: 'Hiện tượng nào sau đây là đặc trưng của Protein (lòng trắng trứng, tơ tằm, len)?',
     options: ['Đông tụ khi đun nóng và khi đốt có mùi khét như tóc cháy', 'Tan vô hạn và chuyển xanh tím với I₂', 'Cháy ngọn lửa xanh không mùi', 'Không bị biến đổi khi gặp acid hoặc nhiệt độ cao'],
@@ -1003,7 +892,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Dưới tác dụng của nhiệt, acid hoặc base mạnh, cấu trúc không gian của protein bị phá vỡ gây đông tụ; khi đốt cháy phân hủy tạo hợp chất chứa N có mùi khét.'
   },
   {
-    id: 'drl_9_19', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Phân loại Polymer thiên nhiên & tổng hợp',
+    id: 'drl_9_19', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b32', title: 'Phân loại Polymer thiên nhiên & tổng hợp',
     topic: 'Polymer (KHTN 9)',
     q: 'Dãy nào sau đây chỉ gồm các polymer THIÊN NHIÊN?',
     options: ['Tinh bột, cellulose, tơ tằm', 'Polyethylene (PE), PVC, tơ nylon', 'Tinh bột, nhựa PE, cao su buna', 'PVC, tơ tằm, cellulose'],
@@ -1015,7 +904,7 @@ const RAW_DATA_GRADE_9 = [
     coreExplanation: 'Tinh bột và cellulose được tổng hợp tự nhiên nhờ quá trình quang hợp ở thực vật, còn tơ tằm là protein tự nhiên do con tằm tiết ra.'
   },
   {
-    id: 'drl_9_20', gameId: 'drill', grade: 9, chapterId: 'k9_c9', title: 'Đúng/Sai: Rác thải nhựa (Polymer)',
+    id: 'drl_9_20', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b32', title: 'Đúng/Sai: Rác thải nhựa (Polymer)',
     topic: 'Đúng / Sai — Polymer & Môi trường',
     q: 'Nhận định: "Các loại nhựa tổng hợp như PE, PP, PVC rất khó phân hủy sinh học nên biện pháp tối ưu là tái chế và giảm thiểu (3R) thay vì đốt bừa bãi." Nhận định này:',
     options: ['Đúng — Đốt nhựa (nhất là PVC) sinh khí độc HCl, dioxin gây ô nhiễm nặng', 'Sai — Nên đốt tất cả rác thải nhựa ở bãi rác lộ thiên', 'Sai — Túi nylon PE tự phân hủy hoàn toàn sau 1 tuần', 'Chỉ đúng với tinh bột'],

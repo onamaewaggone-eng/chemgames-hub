@@ -38,7 +38,7 @@ const ROOM_CODE_SALT = 0x1A5C3927;
 export const ROOM_CHAPTER_BIT_SLOTS = Object.freeze({
   7: Object.freeze(['k7_c1', 'k7_c2']),
   8: Object.freeze(['k8_c1', 'k8_c2']),
-  9: Object.freeze(['k9_c6', 'k9_c7', 'k9_c8', 'k9_c9']),
+  9: Object.freeze(['k9_c6', 'k9_c7', 'k9_c8', 'k9_c9', 'k9_c10']),
   10: Object.freeze(['k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1']),
   11: Object.freeze(['k11_c1', 'k11_c2', 'k11_c3', 'k11_c4', 'k11_c5', 'k11_c6']),
   12: Object.freeze(['k12_c1', 'k12_c2', 'k12_c3', 'k12_c4', 'k12_c5', 'k12_c6', 'k12_c7', 'k12_c8']),
