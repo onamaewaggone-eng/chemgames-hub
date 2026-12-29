@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useContext, useRef } from 'react';
 import {
   Check, ArrowRight, Eye, HelpCircle, Lightbulb, Filter, CheckCircle2, RotateCcw,
 } from '../../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
-import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView, TeacherSessionContext } from '../../../utils/worksheetContext';
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
 import ChemText from '../../shared/ChemText';
@@ -319,6 +319,24 @@ export function computeSandboxMoleProblem({ parsed, formula, taskType, param1, p
   };
 }
 
+const KHO_LESSON_TO_MOLE_TOPICS = {
+  k7_b5: ['g7_mmass'],
+  k7_b7: ['g7_percent'],
+  k8_b3: ['g8_convert', 'g8_density'],
+  k8_b4: ['g8_solubility', 'g8_conc', 'g8_pha'],
+  k8_b5: ['g8_btkl'],
+  k8_b6: ['g8_pt', 'g8_chat_du'],
+  k8_b12: ['g8_conc'],
+  k10_b1: ['g10_atom'],
+  k10_b2: ['g10_atom'],
+  k10_b7: ['g10_periodic'],
+  k10_b8: ['g10_periodic'],
+  k10_b15: ['g10_cons'],
+  k10_b17: ['g10_enthalpy'],
+  k10_b19: ['g10_kinetics'],
+  k10_b22: ['g10_halogen'],
+};
+
 /* ---------- GAME 12: TÍNH TOÁN HÓA HỌC (MOL · NỒNG ĐỘ · HIỆU SUẤT · ENTHALPY · ĐIỆN PHÂN) ---------- */
 export default function MoleGame({
   items,
@@ -330,11 +348,14 @@ export default function MoleGame({
   gradeFilter,
 }) {
   const isStudentView = useIsStudentView();
+  const teacherSession = useContext(TeacherSessionContext);
+  const appliedKhoTsRef = useRef(0);
   const isGrade7Only =
     String(gradeFilter) === '7' ||
     (Array.isArray(items) && items.length > 0 && items.every((it) => it.grade === 7));
   const visiblePlayModes = isGrade7Only ? PLAY_MODES.filter((m) => m.id !== 'step') : PLAY_MODES;
   const [topicFilter, setTopicFilter] = useState('all');
+  const [lessonTopicIds, setLessonTopicIds] = useState(null);
   const [practiceMode, setPracticeMode] = useState('kntt'); // 'kntt' | 'sandbox'
   const [sbFormula, setSbFormula] = useState('Fe2(SO4)3');
   const [sbTaskType, setSbTaskType] = useState('mass_to_mol'); // 'mass_to_mol' | 'mol_to_mass' | 'gas_dkc' | 'c_percent' | 'c_molar'
@@ -389,10 +410,54 @@ export default function MoleGame({
     if (topicFilter !== 'all' && !availableTopics.some((t) => t.id === topicFilter)) {
       setTopicFilter('all');
     }
-  }, [availableTopics, topicFilter]);
+    if (lessonTopicIds && lessonTopicIds.length > 0) {
+      const validIds = lessonTopicIds.filter((id) => availableTopics.some((t) => t.id === id));
+      if (validIds.length === 0) setLessonTopicIds(null);
+      else if (validIds.length !== lessonTopicIds.length) setLessonTopicIds(validIds);
+    }
+  }, [availableTopics, topicFilter, lessonTopicIds]);
+
+  // Nếu mở từ Kho kiến thức theo bài học cụ thể, tự chọn các chủ đề thuộc bài đó
+  useEffect(() => {
+    const target = teacherSession?.pendingKhoTarget;
+    if (!target || !target.ts || target.ts <= appliedKhoTsRef.current) return;
+    if (target.gameId && target.gameId !== 'mole') return;
+    if (availableTopics.length === 0) return;
+    if (target.grade && gradeFilter && gradeFilter !== 'all' && String(gradeFilter) !== String(target.grade)) return;
+
+    appliedKhoTsRef.current = target.ts;
+    const availableSet = new Set(availableTopics.map((t) => t.id));
+    let matched = [];
+    if (target.lessonId && KHO_LESSON_TO_MOLE_TOPICS[target.lessonId]) {
+      matched = KHO_LESSON_TO_MOLE_TOPICS[target.lessonId].filter((id) => availableSet.has(id));
+    }
+    if (matched.length === 0 && target.lessonId) {
+      const fromItems = Array.from(
+        new Set(sortedInputItems.filter((it) => it.lesson === target.lessonId).map((it) => it.topicId)),
+      );
+      matched = fromItems.filter((id) => availableSet.has(id));
+    }
+    if (matched.length === 1) {
+      setLessonTopicIds(null);
+      setTopicFilter(matched[0]);
+      setDiffBucket('all');
+    } else if (matched.length > 1) {
+      setTopicFilter('all');
+      setLessonTopicIds(matched);
+      setDiffBucket('all');
+    } else {
+      setTopicFilter('all');
+      setLessonTopicIds(null);
+    }
+  }, [teacherSession?.pendingKhoTarget, availableTopics, sortedInputItems, gradeFilter]);
 
   const diffCounts = useMemo(() => {
-    const base = topicFilter === 'all' ? sortedInputItems : sortedInputItems.filter((it) => it.topicId === topicFilter);
+    const base =
+      lessonTopicIds && lessonTopicIds.length > 0
+        ? sortedInputItems.filter((it) => lessonTopicIds.includes(it.topicId))
+        : topicFilter === 'all'
+          ? sortedInputItems
+          : sortedInputItems.filter((it) => it.topicId === topicFilter);
     const counts = { all: base.length, basic: 0, apply: 0, advanced: 0 };
     base.forEach((it) => {
       const d = Number(it.difficulty) || 2;
@@ -401,7 +466,7 @@ export default function MoleGame({
       else counts.advanced += 1;
     });
     return counts;
-  }, [sortedInputItems, topicFilter]);
+  }, [sortedInputItems, topicFilter, lessonTopicIds]);
 
   useEffect(() => {
     if (diffBucket !== 'all' && (diffCounts[diffBucket] || 0) === 0) {
@@ -412,11 +477,15 @@ export default function MoleGame({
   const filteredItems = useMemo(() => {
     const bucket = DIFFICULTY_BUCKETS.find((b) => b.id === diffBucket) || DIFFICULTY_BUCKETS[0];
     return sortedInputItems.filter((it) => {
-      if (topicFilter !== 'all' && it.topicId !== topicFilter) return false;
+      if (lessonTopicIds && lessonTopicIds.length > 0) {
+        if (!lessonTopicIds.includes(it.topicId)) return false;
+      } else if (topicFilter !== 'all' && it.topicId !== topicFilter) {
+        return false;
+      }
       if (diffBucket !== 'all' && !bucket.match(Number(it.difficulty) || 2)) return false;
       return true;
     });
-  }, [sortedInputItems, topicFilter, diffBucket]);
+  }, [sortedInputItems, topicFilter, lessonTopicIds, diffBucket]);
 
   useReportWorksheetItems(filteredItems);
 
@@ -436,8 +505,8 @@ export default function MoleGame({
   };
 
   const filterKey = useMemo(
-    () => `${topicFilter}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
-    [topicFilter, diffBucket, filteredItems],
+    () => `${topicFilter}_${(lessonTopicIds || []).join(',')}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
+    [topicFilter, lessonTopicIds, diffBucket, filteredItems],
   );
 
   useEffect(() => {
@@ -950,10 +1019,10 @@ export default function MoleGame({
           <span className="flex items-center gap-1.5 uppercase tracking-wider">
             <Filter className="w-3.5 h-3.5 text-[#C93C1B]" /> Lọc theo chủ đề ({availableTopics.length} chuyên đề)
           </span>
-          {(topicFilter !== 'all' || diffBucket !== 'all') && (
+          {(topicFilter !== 'all' || (lessonTopicIds && lessonTopicIds.length > 0) || diffBucket !== 'all') && (
             <button
               type="button"
-              onClick={() => { setTopicFilter('all'); setDiffBucket('all'); }}
+              onClick={() => { setTopicFilter('all'); setLessonTopicIds(null); setDiffBucket('all'); }}
               className="text-[13px] font-bold text-[#C93C1B] hover:underline cursor-pointer"
             >
               Xem tất cả ({sortedInputItems.length} bài)
@@ -963,29 +1032,34 @@ export default function MoleGame({
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
-            onClick={() => { setTopicFilter('all'); playSound('click', soundEnabled); }}
+            onClick={() => { setTopicFilter('all'); setLessonTopicIds(null); playSound('click', soundEnabled); }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-              topicFilter === 'all'
+              topicFilter === 'all' && !(lessonTopicIds && lessonTopicIds.length > 0)
                 ? 'bg-[#1B263B] text-white border-[#1B263B]'
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
             Tất cả ({sortedInputItems.length})
           </button>
-          {availableTopics.map((tp) => (
-            <button
-              key={tp.id}
-              type="button"
-              onClick={() => { setTopicFilter(tp.id); playSound('click', soundEnabled); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                topicFilter === tp.id
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              [L{tp.grade}] {tp.label} ({tp.count})
-            </button>
-          ))}
+          {availableTopics.map((tp) => {
+            const isSelected =
+              topicFilter === tp.id || (Array.isArray(lessonTopicIds) && lessonTopicIds.includes(tp.id));
+            return (
+              <button
+                key={tp.id}
+                type="button"
+                data-testid={`mole-topic-${tp.id}`}
+                onClick={() => { setLessonTopicIds(null); setTopicFilter(tp.id); playSound('click', soundEnabled); }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                [L{tp.grade}] {tp.label} ({tp.count})
+              </button>
+            );
+          })}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
           <span className="text-[13px] font-extrabold uppercase text-slate-400 mr-1">Độ khó:</span>

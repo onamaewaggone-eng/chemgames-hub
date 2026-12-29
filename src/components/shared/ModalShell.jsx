@@ -123,13 +123,13 @@ export default function ModalShell({
         onClick={(e) => e.stopPropagation()}
         className={`bg-white rounded-3xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden outline-none ${containerClassName}`}
       >
-        <div className="px-4 sm:px-5 py-3.5 bg-[#1B263B] text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-sm sm:text-base font-extrabold leading-snug truncate">
+        <div className="px-4 sm:px-5 py-3.5 bg-[#1B263B] text-white flex items-start justify-between gap-2 shrink-0">
+          <div className="min-w-0 flex-1 pr-1">
+            <h2 id={titleId} className="text-sm sm:text-base font-extrabold leading-snug break-words">
               {title}
             </h2>
             {subtitle && (
-              <div className="text-[11px] text-slate-300 font-semibold truncate">{subtitle}</div>
+              <div className="text-[12px] text-slate-300 font-semibold leading-snug break-words mt-0.5">{subtitle}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -139,9 +139,10 @@ export default function ModalShell({
               onClick={onClose}
               aria-label="Đóng hộp thoại"
               title="Đóng (Esc)"
-              className="p-1.5 rounded-xl bg-white/15 hover:bg-red-500 text-white cursor-pointer transition"
+              data-testid={`${testId}-close`}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/15 hover:bg-red-500 text-white cursor-pointer transition shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>

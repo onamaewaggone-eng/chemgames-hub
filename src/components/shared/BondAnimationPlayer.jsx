@@ -311,23 +311,23 @@ export default function BondAnimationPlayer({
           </g>
         ))}
 
-        {/* Pha 3: hai mũi tên ngắn chỉ vào nhau giữa các ion trái dấu (không vẽ gạch nối) */}
+        {/* Pha 3: hai mũi tên ngắn chỉ vào nhau phía trên các vòng electron, giữa hai ion (không đè vòng hay e nào) */}
         {pha === 3 && hut > 0 && nguyenTu.slice(0, -1).map((left, idx) => {
           const right = nguyenTu[idx + 1];
           const midX = (left.cx + right.cx) / 2;
-          const yArrow = left.cy;
+          const yArrow = 16;
           return (
             <g key={`hut-${idx}`} data-testid={`bond-ion-attract-${idx}`}>
-              <SmallArrow x1={midX - 18} y1={yArrow} x2={midX - 3} y2={yArrow} color="#1B263B" opacity={hut} />
-              <SmallArrow x1={midX + 18} y1={yArrow} x2={midX + 3} y2={yArrow} color="#1B263B" opacity={hut} />
+              <SmallArrow x1={midX - 24} y1={yArrow} x2={midX - 4} y2={yArrow} color="#1B263B" opacity={hut} />
+              <SmallArrow x1={midX + 24} y1={yArrow} x2={midX + 4} y2={yArrow} color="#1B263B" opacity={hut} />
             </g>
           );
         })}
 
-        {/* Electron đang chuyển vẽ trên cùng */}
+        {/* Electron đang chuyển vẽ trên cùng (khi đang khóa ở màn học sinh chưa trả lời: không vẽ đường cong, không vòng chờ, không nhấp nháy, vẽ giống hệt e lớp ngoài) */}
         {electron.map((el, ei) => (
           <g key={`tr-${ei}`}>
-            {pha <= 1 && (
+            {!hideControls && pha <= 1 && (
               <path
                 d={`M${el.tu[0].toFixed(1)} ${el.tu[1].toFixed(1)} Q${el.giua[0].toFixed(1)} ${el.giua[1].toFixed(1)} ${el.den[0].toFixed(1)} ${el.den[1].toFixed(1)}`}
                 fill="none"
@@ -335,9 +335,10 @@ export default function BondAnimationPlayer({
                 strokeOpacity="0.65"
                 strokeWidth="1.6"
                 strokeDasharray="4 4"
+                data-transfer-arc="true"
               />
             )}
-            {el.choTrong && (
+            {!hideControls && el.choTrong && (
               <circle
                 cx={el.den[0]}
                 cy={el.den[1]}
@@ -346,9 +347,10 @@ export default function BondAnimationPlayer({
                 stroke={el.mau}
                 strokeWidth="1.7"
                 strokeDasharray="3 3"
+                data-vacancy-ring="true"
               />
             )}
-            {el.vet.map((vp, vi) => (
+            {!hideControls && el.vet.map((vp, vi) => (
               <circle
                 key={`vet-${vi}`}
                 cx={vp[0]}
@@ -361,11 +363,11 @@ export default function BondAnimationPlayer({
             <circle
               cx={el.p[0]}
               cy={el.p[1]}
-              r={6.5}
+              r={hideControls ? 4.5 : 6.5}
               fill={el.mau}
-              stroke="#1B263B"
-              strokeWidth="1.8"
-              className={el.nhay ? 'animate-pulse motion-reduce:animate-none' : undefined}
+              stroke={hideControls ? '#FFFFFF' : '#1B263B'}
+              strokeWidth={hideControls ? '1' : '1.8'}
+              className={!hideControls && el.nhay ? 'animate-pulse motion-reduce:animate-none' : undefined}
               data-bond-electron="true"
               data-transfer-electron="true"
               data-electron-color={el.mau}

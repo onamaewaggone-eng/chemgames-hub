@@ -1904,7 +1904,7 @@ function AppShell({
                 </div>
                 <div className="text-xs text-slate-600 font-semibold hidden sm:block">
                   {gradeFilter === 'all'
-                    ? `Đang xem tất cả các khối lớp (KHTN 8–9 & Hóa 10–11–12 • ${GAMES.length} trò chơi)`
+                    ? `Đang xem tất cả các khối lớp (Lớp 7–12 • ${GAMES.length} trò chơi)`
                     : `Đang lọc: ${getGradeLabel(gradeFilter)} (${visibleGames.length} trò chơi khả dụng${lockedGradeNum !== null ? ' · Khóa lớp' : ''})`}
                 </div>
               </div>

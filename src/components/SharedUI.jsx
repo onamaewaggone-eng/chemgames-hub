@@ -300,7 +300,7 @@ export function RoomCodeGeneratorPanel({
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
-            {gId === 'all' ? 'Tất cả' : CURRICULUM_TREE[Number(gId)]?.label || `Lớp ${gId}`}
+            {gId === 'all' ? 'Tất cả' : `Lớp ${gId}`}
           </button>
         ))}
 
