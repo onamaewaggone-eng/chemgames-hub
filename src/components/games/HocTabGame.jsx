@@ -15,6 +15,7 @@ import {
   renderStudentTheoryDrawer,
 } from '../shared/StudentMinimalUI';
 import { FEATURES } from '../../config/features';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import Grade11ExerciseView, {
   evaluateGrade11ExerciseAnswer,
 } from './Grade11ExerciseView';
@@ -29,22 +30,24 @@ const SIM_ACTIVE_COLORS = [
 /**
  * Thẻ div rỗng gắn trực tiếp hàm DOM gan...(el) và hủy sạch khi unmount (tương thích React.StrictMode).
  */
-export function DomMountHost({ mountKey, mountFn, testId }) {
+export function DomMountHost({ mountKey, mountFn, testId, hostElRef = null }) {
   const hostRef = useRef(null);
 
   useEffect(() => {
     const el = hostRef.current;
+    if (hostElRef) hostElRef.current = el;
     if (!el || typeof mountFn !== 'function') return undefined;
     el.innerHTML = '';
     const cleanup = mountFn(el);
     return () => {
+      if (hostElRef && hostElRef.current === el) hostElRef.current = null;
       if (typeof cleanup === 'function') {
         cleanup();
       } else if (el) {
         el.innerHTML = '';
       }
     };
-  }, [mountKey, mountFn]);
+  }, [mountKey, mountFn, hostElRef]);
 
   return (
     <div
@@ -99,6 +102,9 @@ export default function HocTabGame({
   const [sectionTab, setSectionTab] = useState(() =>
     resolveInitialTab(initialSectionTab, isStudentView, simList),
   );
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  const [activeLessonIdx, setActiveLessonIdx] = useState(0);
+  const theoryHostRef = useRef(null);
   const [localScore, setLocalScore] = useState(0);
   const [hudMeta, setHudMeta] = useState({
     studentLine: meta?.title || 'Hóa học 11',
@@ -112,7 +118,48 @@ export default function HocTabGame({
 
   useEffect(() => {
     setSectionTab(resolveInitialTab(initialSectionTab, isStudentView, simList));
+    setTheoryFullscreen(false);
+    setActiveLessonIdx(0);
   }, [gameId, initialSectionTab, isStudentView, simList]);
+
+  const isTheoryFullscreenTab = sectionTab === 'theory' || sectionTab === 'steps' || sectionTab === 'traps';
+
+  useEffect(() => {
+    if (!isTheoryFullscreenTab) setTheoryFullscreen(false);
+  }, [isTheoryFullscreenTab]);
+
+  // Đồng bộ chỉ số bài đang chọn khi giáo viên bấm trực tiếp chip bài trong ganLyThuyet
+  useEffect(() => {
+    if (sectionTab !== 'theory') return undefined;
+    const hostEl = theoryHostRef.current;
+    if (!hostEl) return undefined;
+    const onClick = (e) => {
+      const btn = e.target?.closest?.('[data-k="bai"]');
+      if (btn && hostEl.contains(btn)) {
+        const idx = Number(btn.dataset.v);
+        if (Number.isInteger(idx) && idx >= 0 && idx < lessons.length) {
+          setActiveLessonIdx(idx);
+        }
+      }
+    };
+    hostEl.addEventListener('click', onClick);
+    return () => hostEl.removeEventListener('click', onClick);
+  }, [sectionTab, gameId, lessons.length]);
+
+  const selectHocTabLesson = (nextIdx) => {
+    if (nextIdx < 0 || nextIdx >= lessons.length) return;
+    setActiveLessonIdx(nextIdx);
+    const btn = theoryHostRef.current?.querySelector?.(`[data-k="bai"][data-v="${nextIdx}"]`);
+    if (btn) btn.click();
+  };
+
+  const currentLessonObj = lessons[activeLessonIdx] || lessons[0];
+  const fullscreenTitle =
+    sectionTab === 'theory' && currentLessonObj
+      ? `${meta?.title || 'Hóa học 11'} · ${currentLessonObj.bai}. ${currentLessonObj.ten}`
+      : sectionTab === 'steps'
+        ? `${meta?.title || 'Hóa học 11'} · Quy trình giải`
+        : `${meta?.title || 'Hóa học 11'} · Dạng bài và bẫy`;
 
   useEffect(() => {
     onTheoryViewChange?.(!isStudentView && isNonPracticeTab);
@@ -253,6 +300,17 @@ export default function HocTabGame({
               </button>
             );
           })}
+
+          {isTheoryFullscreenTab && (
+            <NutToanManHinh
+              onClick={() => setTheoryFullscreen(true)}
+              tone="dark"
+              teacherMode={teacherMode}
+              isTeacher={isTeacher}
+              className="ml-auto"
+              testId="hoctab-fullscreen-btn"
+            />
+          )}
         </div>
       )}
 
@@ -271,24 +329,39 @@ export default function HocTabGame({
 
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && sectionTab === 'theory' ? (
-        <DomMountHost
-          mountKey={`theory-${gameId}`}
-          mountFn={mountTheoryFn}
-          testId="hoctab-panel-theory"
-        />
-      ) : !isStudentView && sectionTab === 'steps' ? (
-        <DomMountHost
-          mountKey={`steps-${gameId}`}
-          mountFn={mountStepsFn}
-          testId="hoctab-panel-steps"
-        />
-      ) : !isStudentView && sectionTab === 'traps' ? (
-        <DomMountHost
-          mountKey={`traps-${gameId}`}
-          mountFn={mountTrapsFn}
-          testId="hoctab-panel-traps"
-        />
+      {!isStudentView && isTheoryFullscreenTab ? (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={fullscreenTitle}
+          hasLessonNav={sectionTab === 'theory' && lessons.length > 1}
+          hasPrevLesson={activeLessonIdx > 0}
+          hasNextLesson={activeLessonIdx < lessons.length - 1}
+          onPrevLesson={() => selectHocTabLesson(activeLessonIdx - 1)}
+          onNextLesson={() => selectHocTabLesson(activeLessonIdx + 1)}
+          testId="hoctab-fullscreen-frame"
+        >
+          {sectionTab === 'theory' ? (
+            <DomMountHost
+              mountKey={`theory-${gameId}`}
+              mountFn={mountTheoryFn}
+              testId="hoctab-panel-theory"
+              hostElRef={theoryHostRef}
+            />
+          ) : sectionTab === 'steps' ? (
+            <DomMountHost
+              mountKey={`steps-${gameId}`}
+              mountFn={mountStepsFn}
+              testId="hoctab-panel-steps"
+            />
+          ) : (
+            <DomMountHost
+              mountKey={`traps-${gameId}`}
+              mountFn={mountTrapsFn}
+              testId="hoctab-panel-traps"
+            />
+          )}
+        </KhungToanManHinh>
       ) : !isStudentView && activeSim ? (
         <DomMountHost
           mountKey={`sim-${gameId}-${activeSimIndex}`}

@@ -19,6 +19,7 @@ import {
 } from '../Icons';
 import { Button, Card, Chip, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
 import ChemText from '../shared/ChemText';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import SandboxModeBar from '../shared/SandboxModeBar';
@@ -286,6 +287,10 @@ export default function HybridizationGame({
   const timer = useGameTimer(600);
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab = sectionTab === 'lesson';
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
     onTheoryViewChange?.(isTheoryTab);
@@ -749,7 +754,7 @@ export default function HybridizationGame({
       {!isStudentView && (
       <div
         data-testid="hyb-subtab-bar"
-        className="bg-white border border-slate-200 rounded-2xl p-2 shadow-xs overflow-x-auto"
+        className="bg-white border border-slate-200 rounded-2xl p-2 shadow-xs flex flex-wrap items-center justify-between gap-2 overflow-x-auto"
       >
         <Tabs
           tone="light"
@@ -799,6 +804,15 @@ export default function HybridizationGame({
             },
           ]}
         />
+        {isTheoryTab && (
+          <NutToanManHinh
+            onClick={() => setTheoryFullscreen(true)}
+            tone="light"
+            teacherMode={teacherMode}
+            className="ml-auto"
+            testId="hyb-fullscreen-btn"
+          />
+        )}
       </div>
       )}
 
@@ -882,10 +896,17 @@ export default function HybridizationGame({
           onAwardPoints={awardBasicPoints}
         />
       ) : !isStudentView && sectionTab === 'lesson' ? (
-        <HybridLessonPanel
-          onGoPractice={() => setSectionTab('practice')}
-          onOpen3DModel={(mod) => handleOpen3DModel(mod)}
-        />
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title="Xen phủ và Lai hóa · Bài giảng trực quan"
+          testId="hyb-fullscreen-frame"
+        >
+          <HybridLessonPanel
+            onGoPractice={() => setSectionTab('practice')}
+            onOpen3DModel={(mod) => handleOpen3DModel(mod)}
+          />
+        </KhungToanManHinh>
       ) : sectionTab === 'sandbox' ? (
         <Card padding="lg" className="space-y-4" data-testid="hyb-sandbox-panel">
           <Tabs

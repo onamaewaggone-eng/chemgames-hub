@@ -14,6 +14,7 @@ import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, FeedbackBanner } from '../shared/UiKit';
 import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
@@ -711,6 +712,10 @@ export default function LabGame({
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab =
     showHalogenCh7Tab && ['halogen_theory', 'halogen_steps', 'halogen_traps'].includes(sectionTab);
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -1074,6 +1079,15 @@ export default function LabGame({
           >
             <FlaskConical className="w-3.5 h-3.5" /> Ống nghiệm nhận biết ({filteredItems.length})
           </button>
+          {isTheoryTab && (
+            <NutToanManHinh
+              onClick={() => setTheoryFullscreen(true)}
+              tone="dark"
+              teacherMode={teacherMode}
+              className="ml-auto"
+              testId="lab-fullscreen-btn"
+            />
+          )}
         </div>
       )}
 
@@ -1114,27 +1128,38 @@ export default function LabGame({
 
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && sectionTab === 'halogen_theory' && showHalogenCh7Tab ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <HalogenTheoryFourStep
-            soundEnabled={soundEnabled}
-            onGoStage={(stage) => setSectionTab(stage)}
-          />
-        </div>
-      ) : !isStudentView && sectionTab === 'halogen_steps' && showHalogenCh7Tab ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <HalogenStepsPanel
-            soundEnabled={soundEnabled}
-            onGoStage={(stage) => setSectionTab(stage)}
-          />
-        </div>
-      ) : !isStudentView && sectionTab === 'halogen_traps' && showHalogenCh7Tab ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <HalogenTrapsPanel
-            soundEnabled={soundEnabled}
-            onGoStage={(stage) => setSectionTab(stage)}
-          />
-        </div>
+      {!isStudentView && isTheoryTab ? (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={
+            sectionTab === 'halogen_theory'
+              ? 'Nhóm Halogen · Lý thuyết Chương 7'
+              : sectionTab === 'halogen_steps'
+                ? 'Nhóm Halogen · Quy trình giải'
+                : 'Nhóm Halogen · Bẫy hay gặp'
+          }
+          testId="lab-fullscreen-frame"
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            {sectionTab === 'halogen_theory' ? (
+              <HalogenTheoryFourStep
+                soundEnabled={soundEnabled}
+                onGoStage={(stage) => setSectionTab(stage)}
+              />
+            ) : sectionTab === 'halogen_steps' ? (
+              <HalogenStepsPanel
+                soundEnabled={soundEnabled}
+                onGoStage={(stage) => setSectionTab(stage)}
+              />
+            ) : (
+              <HalogenTrapsPanel
+                soundEnabled={soundEnabled}
+                onGoStage={(stage) => setSectionTab(stage)}
+              />
+            )}
+          </div>
+        </KhungToanManHinh>
       ) : sectionTab === 'halogen_ch7' && showHalogenCh7Tab ? (
         <HalogenInteractiveLabPanel
           soundEnabled={soundEnabled}

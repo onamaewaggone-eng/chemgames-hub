@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from '../Icons';
 import { Button, Card, Chip, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import ChemText from '../shared/ChemText';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
@@ -164,6 +165,10 @@ export default function BalanceGame({
   const timer = useGameTimer(300);
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab = sectionTab === 'lesson15' || sectionTab === 'redox_traps';
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
   const showGrade10RedoxTabs =
     hasGrade10Allowed &&
     (lockedGrade === null || lockedGrade === undefined || Number(lockedGrade) === 10) &&
@@ -723,6 +728,15 @@ export default function BalanceGame({
             >
               5. Đ/S &amp; TLN Thực tế ({DATA_REDOX_REALWORLD.length})
             </button>
+            {isTheoryTab && (
+              <NutToanManHinh
+                onClick={() => setTheoryFullscreen(true)}
+                tone="dark"
+                teacherMode={teacherMode}
+                className="ml-auto"
+                testId="balance-fullscreen-btn"
+              />
+            )}
           </>
         ) : (
           <button
@@ -798,16 +812,29 @@ export default function BalanceGame({
 
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && sectionTab === 'lesson15' ? (
-        <RedoxLesson15Panel
-          soundEnabled={soundEnabled}
-          onPracticeSimilar={handlePracticeSimilarFromLesson}
-        />
-      ) : !isStudentView && sectionTab === 'redox_traps' ? (
-        <Ch4RedoxTrapsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setSectionTab(next)}
-        />
+      {!isStudentView && isTheoryTab ? (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={
+            sectionTab === 'lesson15'
+              ? 'Phản ứng oxi hóa – khử · Lý thuyết Bài 15'
+              : 'Phản ứng oxi hóa – khử · Bẫy hay gặp'
+          }
+          testId="balance-fullscreen-frame"
+        >
+          {sectionTab === 'lesson15' ? (
+            <RedoxLesson15Panel
+              soundEnabled={soundEnabled}
+              onPracticeSimilar={handlePracticeSimilarFromLesson}
+            />
+          ) : (
+            <Ch4RedoxTrapsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setSectionTab(next)}
+            />
+          )}
+        </KhungToanManHinh>
       ) : sectionTab === 'redox_realworld' ? (
         <RedoxRealWorldPanel
           soundEnabled={soundEnabled}

@@ -5,6 +5,7 @@ import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import IRSpectrumLabPanel from './IRSpectrumLabPanel';
 import { DomMountHost } from './HocTabGame';
 import Grade11ExerciseView from './Grade11ExerciseView';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import PHO_11 from '../../data/kho/pho11.json';
 import TRO_11 from '../../data/kho/tro11.json';
 import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
@@ -63,6 +64,7 @@ export default function IRGame({
   const [stepsSub, setStepsSub] = useState('user'); // 'user' | 'qt'
   const [trapsSub, setTrapsSub] = useState('user'); // 'user' | 'bay'
   const [practiceSub, setPracticeSub] = useState(init.practiceSub); // 'exam' | 'lab'
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
   const [localScore, setLocalScore] = useState(0);
   const [hudMeta, setHudMeta] = useState({
     studentLine: 'Phổ IR & MS',
@@ -168,6 +170,18 @@ export default function IRGame({
 
   const activeSimIndex = activeTab.startsWith('sim_') ? Number(activeTab.slice(4)) : -1;
   const activeSim = activeSimIndex >= 0 ? simList[activeSimIndex] : null;
+  const isIrTheoryFullscreenTab = activeTab === 'theory' || activeTab === 'steps' || activeTab === 'traps';
+
+  useEffect(() => {
+    if (!isIrTheoryFullscreenTab) setTheoryFullscreen(false);
+  }, [isIrTheoryFullscreenTab]);
+
+  const irFullscreenTitle =
+    activeTab === 'theory'
+      ? 'Phổ IR & MS · Lý thuyết và mẹo'
+      : activeTab === 'steps'
+        ? 'Phổ IR & MS · Từng bước giải'
+        : 'Phổ IR & MS · Bẫy và dạng bài';
 
   return (
     <div className="space-y-4" data-testid="ir-game-root">
@@ -248,6 +262,17 @@ export default function IRGame({
               </button>
             );
           })}
+
+          {isIrTheoryFullscreenTab && (
+            <NutToanManHinh
+              onClick={() => setTheoryFullscreen(true)}
+              tone="dark"
+              teacherMode={teacherMode}
+              isTeacher={isTeacher}
+              className="ml-auto"
+              testId="ir-fullscreen-btn"
+            />
+          )}
         </div>
       )}
 
@@ -261,142 +286,149 @@ export default function IRGame({
         soundEnabled={soundEnabled}
       />
 
-      {/* TAB 1: LÝ THUYẾT & MẸO */}
-      {!isStudentView && activeTab === 'theory' && (
-        <div className="space-y-3" data-testid="ir-view-theory">
-          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
-            <button
-              type="button"
-              data-testid="ir-theory-sub-user"
-              onClick={() => { setTheorySub('user'); playSound('click', soundEnabled); }}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
-                theorySub === 'user'
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              Lưỡi – Kiếm – Răng
-            </button>
-            <button
-              type="button"
-              data-testid="ir-theory-sub-pho11"
-              onClick={() => { setTheorySub('pho11'); playSound('click', soundEnabled); }}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
-                theorySub === 'pho11'
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              Bảng số sóng, phổ MS
-            </button>
-          </div>
+      {/* TAB 1–3: LÝ THUYẾT, TỪNG BƯỚC, BẪY & DẠNG BÀI */}
+      {!isStudentView && isIrTheoryFullscreenTab && (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={irFullscreenTitle}
+          testId="ir-fullscreen-frame"
+        >
+          {activeTab === 'theory' && (
+            <div className="space-y-3" data-testid="ir-view-theory">
+              <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+                <button
+                  type="button"
+                  data-testid="ir-theory-sub-user"
+                  onClick={() => { setTheorySub('user'); playSound('click', soundEnabled); }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                    theorySub === 'user'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  Lưỡi – Kiếm – Răng
+                </button>
+                <button
+                  type="button"
+                  data-testid="ir-theory-sub-pho11"
+                  onClick={() => { setTheorySub('pho11'); playSound('click', soundEnabled); }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                    theorySub === 'pho11'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  Bảng số sóng, phổ MS
+                </button>
+              </div>
 
-          {theorySub === 'user' ? (
-            <IRSpectrumLabPanel
-              soundEnabled={soundEnabled}
-              externalSection="step1"
-              onRequestSection={handleRequestLabSection}
-            />
-          ) : (
-            <DomMountHost
-              mountKey="ir-pho11-theory"
-              mountFn={mountPho11Theory}
-              testId="ir-panel-pho11-theory"
-            />
+              {theorySub === 'user' ? (
+                <IRSpectrumLabPanel
+                  soundEnabled={soundEnabled}
+                  externalSection="step1"
+                  onRequestSection={handleRequestLabSection}
+                />
+              ) : (
+                <DomMountHost
+                  mountKey="ir-pho11-theory"
+                  mountFn={mountPho11Theory}
+                  testId="ir-panel-pho11-theory"
+                />
+              )}
+            </div>
           )}
-        </div>
-      )}
 
-      {/* TAB 2: TỪNG BƯỚC */}
-      {!isStudentView && activeTab === 'steps' && (
-        <div className="space-y-3" data-testid="ir-view-steps">
-          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
-            <button
-              type="button"
-              data-testid="ir-steps-sub-user"
-              onClick={() => { setStepsSub('user'); playSound('click', soundEnabled); }}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
-                stepsSub === 'user'
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              Giải 4 bước theo phổ mẫu (8 chất)
-            </button>
-            <button
-              type="button"
-              data-testid="ir-steps-sub-qt"
-              onClick={() => { setStepsSub('qt'); playSound('click', soundEnabled); }}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
-                stepsSub === 'qt'
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              Quy trình giải bài thi
-            </button>
-          </div>
+          {activeTab === 'steps' && (
+            <div className="space-y-3" data-testid="ir-view-steps">
+              <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+                <button
+                  type="button"
+                  data-testid="ir-steps-sub-user"
+                  onClick={() => { setStepsSub('user'); playSound('click', soundEnabled); }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                    stepsSub === 'user'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  Giải 4 bước theo phổ mẫu (8 chất)
+                </button>
+                <button
+                  type="button"
+                  data-testid="ir-steps-sub-qt"
+                  onClick={() => { setStepsSub('qt'); playSound('click', soundEnabled); }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                    stepsSub === 'qt'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  Quy trình giải bài thi
+                </button>
+              </div>
 
-          {stepsSub === 'user' ? (
-            <IRSpectrumLabPanel
-              soundEnabled={soundEnabled}
-              externalSection="step2"
-              onRequestSection={handleRequestLabSection}
-            />
-          ) : (
-            <DomMountHost
-              mountKey="ir-tro-steps"
-              mountFn={mountIrSteps}
-              testId="ir-panel-tro-steps"
-            />
+              {stepsSub === 'user' ? (
+                <IRSpectrumLabPanel
+                  soundEnabled={soundEnabled}
+                  externalSection="step2"
+                  onRequestSection={handleRequestLabSection}
+                />
+              ) : (
+                <DomMountHost
+                  mountKey="ir-tro-steps"
+                  mountFn={mountIrSteps}
+                  testId="ir-panel-tro-steps"
+                />
+              )}
+            </div>
           )}
-        </div>
-      )}
 
-      {/* TAB 3: BẪY & DẠNG BÀI */}
-      {!isStudentView && activeTab === 'traps' && (
-        <div className="space-y-3" data-testid="ir-view-traps">
-          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
-            <button
-              type="button"
-              data-testid="ir-traps-sub-user"
-              onClick={() => { setTrapsSub('user'); playSound('click', soundEnabled); }}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
-                trapsSub === 'user'
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              Ba bẫy hay gặp
-            </button>
-            <button
-              type="button"
-              data-testid="ir-traps-sub-bay"
-              onClick={() => { setTrapsSub('bay'); playSound('click', soundEnabled); }}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
-                trapsSub === 'bay'
-                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
-                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              Dạng bài hay gặp
-            </button>
-          </div>
+          {activeTab === 'traps' && (
+            <div className="space-y-3" data-testid="ir-view-traps">
+              <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+                <button
+                  type="button"
+                  data-testid="ir-traps-sub-user"
+                  onClick={() => { setTrapsSub('user'); playSound('click', soundEnabled); }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                    trapsSub === 'user'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  Ba bẫy hay gặp
+                </button>
+                <button
+                  type="button"
+                  data-testid="ir-traps-sub-bay"
+                  onClick={() => { setTrapsSub('bay'); playSound('click', soundEnabled); }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                    trapsSub === 'bay'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  Dạng bài hay gặp
+                </button>
+              </div>
 
-          {trapsSub === 'user' ? (
-            <IRSpectrumLabPanel
-              soundEnabled={soundEnabled}
-              externalSection="step3"
-              onRequestSection={handleRequestLabSection}
-            />
-          ) : (
-            <DomMountHost
-              mountKey="ir-tro-traps"
-              mountFn={mountIrTraps}
-              testId="ir-panel-tro-traps"
-            />
+              {trapsSub === 'user' ? (
+                <IRSpectrumLabPanel
+                  soundEnabled={soundEnabled}
+                  externalSection="step3"
+                  onRequestSection={handleRequestLabSection}
+                />
+              ) : (
+                <DomMountHost
+                  mountKey="ir-tro-traps"
+                  mountFn={mountIrTraps}
+                  testId="ir-panel-tro-traps"
+                />
+              )}
+            </div>
           )}
-        </div>
+        </KhungToanManHinh>
       )}
 
       {/* TAB 5–7: MÔ PHỎNG TƯƠNG TÁC TỪ MO_PHONG_11.ir */}

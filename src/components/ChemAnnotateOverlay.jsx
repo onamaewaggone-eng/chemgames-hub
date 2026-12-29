@@ -36,6 +36,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
     onAllowStudentDrawSync,
     externalRaiseHandTrigger = null,
     externalAllowStudentDrawEvent = null,
+    elevated = false,
   },
   ref,
 ) {
@@ -355,6 +356,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
       const key = String(e.key || '').toLowerCase();
       if (key === 'escape') {
         e.preventDefault();
+        e.stopImmediatePropagation();
         onToggleEnabled?.(false);
         return;
       }
@@ -371,8 +373,8 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
       else if (key === 's') { e.preventDefault(); setTool('spotlight'); }
       else if (key === 'e') { e.preventDefault(); setTool('erase'); }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [enabled, handleUndo, onToggleEnabled]);
 
   // Lắng nghe pointermove / pointerdown trên window khi bật Laser để chạy liên tục toàn màn hình (bỏ qua trên thanh bút)
@@ -619,13 +621,16 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
     });
   }, [enabled, tool, laserColor, penColor, activeSize]);
 
+  const canvasZClass = elevated ? 'z-[55]' : 'z-40';
+  const toolbarZClass = elevated ? 'z-[58]' : 'z-[45]';
+
   return (
     <>
       <canvas
         ref={baseCanvasRef}
         aria-hidden="true"
         style={{ pointerEvents: 'none' }}
-        className="fixed inset-0 w-screen h-screen z-40"
+        className={`fixed inset-0 w-screen h-screen ${canvasZClass}`}
       />
       <canvas
         ref={liveCanvasRef}
@@ -640,7 +645,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
           touchAction: enabled ? 'none' : 'auto',
           cursor: liveCursor,
         }}
-        className="fixed inset-0 w-screen h-screen z-40"
+        className={`fixed inset-0 w-screen h-screen ${canvasZClass}`}
       />
 
       {enabled && (
@@ -649,7 +654,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
           style={{
             transform: `translate3d(${toolbarOffset.x}px, ${toolbarOffset.y}px, 0)`,
           }}
-          className="no-print fixed bottom-4 right-4 z-[45] bg-[#1B263B]/95 backdrop-blur text-white rounded-2xl border border-white/20 shadow-2xl p-2.5 max-w-[calc(100vw-2rem)] space-y-2 text-xs"
+          className={`no-print fixed bottom-4 right-4 ${toolbarZClass} bg-[#1B263B]/95 backdrop-blur text-white rounded-2xl border border-white/20 shadow-2xl p-2.5 max-w-[calc(100vw-2rem)] space-y-2 text-xs`}
         >
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/15">
             <div className="flex items-center gap-2 min-w-0">

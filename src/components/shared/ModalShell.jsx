@@ -23,7 +23,7 @@ export function getFocusableElements(container) {
  * - Hỗ trợ đóng bằng phím Escape
  * - Focus trap giữ phím Tab / Shift+Tab nằm trong modal và phục hồi focus khi đóng
  */
-export function useAccessibleModal({ open, onClose, containerRef }) {
+export function useAccessibleModal({ open, onClose, containerRef, disableEscape = false }) {
   useEffect(() => {
     if (!open || typeof document === 'undefined') return undefined;
 
@@ -44,6 +44,7 @@ export function useAccessibleModal({ open, onClose, containerRef }) {
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
+        if (disableEscape) return;
         e.preventDefault();
         onClose?.();
         return;
@@ -87,7 +88,7 @@ export function useAccessibleModal({ open, onClose, containerRef }) {
         previousFocused.focus();
       }
     };
-  }, [open, onClose, containerRef]);
+  }, [open, onClose, containerRef, disableEscape]);
 }
 
 export default function ModalShell({
@@ -99,19 +100,26 @@ export default function ModalShell({
   maxWidthClass = 'max-w-3xl',
   containerClassName = '',
   testId = 'accessible-modal',
+  fullscreen = false,
+  disableEscape = false,
+  zIndexClass = 'z-[60]',
   children,
 }) {
   const panelRef = useRef(null);
   const titleId = useId();
 
-  useAccessibleModal({ open, onClose, containerRef: panelRef });
+  useAccessibleModal({ open, onClose, containerRef: panelRef, disableEscape: disableEscape || fullscreen });
 
   if (!open) return null;
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5"
-      onClick={onClose}
+      className={`no-print fixed inset-0 ${zIndexClass} ${
+        fullscreen
+          ? 'bg-[#F4F6F9] flex flex-col p-0'
+          : 'bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5'
+      }`}
+      onClick={fullscreen ? undefined : onClose}
     >
       <div
         ref={panelRef}
@@ -120,32 +128,44 @@ export default function ModalShell({
         aria-labelledby={titleId}
         tabIndex={-1}
         data-testid={testId}
+        data-fullscreen={fullscreen ? 'true' : 'false'}
         onClick={(e) => e.stopPropagation()}
-        className={`bg-white rounded-3xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden outline-none ${containerClassName}`}
+        className={
+          fullscreen
+            ? `khung-tmh-overlay bg-[#F4F6F9] rounded-none border-0 shadow-none w-full h-full max-w-none max-h-none flex flex-col overflow-hidden outline-none ${containerClassName}`
+            : `bg-white rounded-3xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden outline-none ${containerClassName}`
+        }
       >
-        <div className="px-4 sm:px-5 py-3.5 bg-[#1B263B] text-white flex items-start justify-between gap-2 shrink-0">
-          <div className="min-w-0 flex-1 pr-1">
-            <h2 id={titleId} className="text-sm sm:text-base font-extrabold leading-snug break-words">
-              {title}
-            </h2>
-            {subtitle && (
-              <div className="text-[12px] text-slate-300 font-semibold leading-snug break-words mt-0.5">{subtitle}</div>
-            )}
+        {!fullscreen && (
+          <div className="px-4 sm:px-5 py-3.5 bg-[#1B263B] text-white flex items-start justify-between gap-2 shrink-0">
+            <div className="min-w-0 flex-1 pr-1">
+              <h2 id={titleId} className="text-sm sm:text-base font-extrabold leading-snug break-words">
+                {title}
+              </h2>
+              {subtitle && (
+                <div className="text-[12px] text-slate-300 font-semibold leading-snug break-words mt-0.5">{subtitle}</div>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {headerActions}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Đóng hộp thoại"
+                title="Đóng (Esc)"
+                data-testid={`${testId}-close`}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/15 hover:bg-red-500 text-white cursor-pointer transition shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {headerActions}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Đóng hộp thoại"
-              title="Đóng (Esc)"
-              data-testid={`${testId}-close`}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/15 hover:bg-red-500 text-white cursor-pointer transition shrink-0"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
+        )}
+        {fullscreen && (
+          <h2 id={titleId} className="sr-only">
+            {title}
+          </h2>
+        )}
         {children}
       </div>
     </div>

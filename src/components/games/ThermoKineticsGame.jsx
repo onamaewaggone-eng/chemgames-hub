@@ -28,6 +28,7 @@ import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../..
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ChemText from '../shared/ChemText';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
@@ -364,6 +365,10 @@ function ThermoKineticsGameInner({
   const timer = useGameTimer(420);
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab = sectionTab === 'theory';
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -627,6 +632,15 @@ function ThermoKineticsGameInner({
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" /> 4. Bài tập ({items.length})
         </button>
+        {isTheoryTab && (
+          <NutToanManHinh
+            onClick={() => setTheoryFullscreen(true)}
+            tone="dark"
+            teacherMode={teacherMode}
+            className="ml-auto"
+            testId="tk-fullscreen-btn"
+          />
+        )}
       </div>
       )}
 
@@ -682,10 +696,17 @@ function ThermoKineticsGameInner({
           onAwardPoints={awardQuestionPoints}
         />
       ) : !isStudentView && sectionTab === 'theory' ? (
-        <ThermoKineticsTheoryPanel
-          soundEnabled={soundEnabled}
-          onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
-        />
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title="Năng lượng và Tốc độ phản ứng · Lý thuyết"
+          testId="tk-fullscreen-frame"
+        >
+          <ThermoKineticsTheoryPanel
+            soundEnabled={soundEnabled}
+            onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+          />
+        </KhungToanManHinh>
       ) : (
         <>
           <CurriculumFilterBar {...filterProps} />

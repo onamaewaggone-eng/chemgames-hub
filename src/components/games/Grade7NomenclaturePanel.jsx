@@ -8,6 +8,7 @@ import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { DANH_PHAP_BY_ID, DanhPhapChatCard } from './DanhPhapLearnSection';
 
 const SUB_MAP = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
@@ -58,6 +59,7 @@ export default function Grade7NomenclaturePanel({
 
   // Mục 2: Mặc định ở lớp 7 mở tab 1 với giáo viên; học sinh vào bằng mã lớp vào thẳng luyện tập
   const [setupTab, setSetupTab] = useState(() => (!isStudentView && (isTeacher || teacherMode) ? 'learn' : 'practice'));
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState('les_7');
   const [zoomData, setZoomData] = useState(null);
 
@@ -174,37 +176,57 @@ export default function Grade7NomenclaturePanel({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-            <button
-              type="button"
-              data-testid="g7-nom-tab-learn"
-              onClick={() => { setSetupTab('learn'); playSound('click', soundEnabled); }}
-              className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer bg-white text-[#1B263B] shadow-xs"
-            >
-              <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
-            </button>
-            <button
-              type="button"
-              data-testid="g7-nom-tab-practice"
-              onClick={() => { setSetupTab('practice'); playSound('click', soundEnabled); }}
-              className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 hover:text-[#1B263B]"
-            >
-              <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Luyện tập ({basePool.length} mục)
-            </button>
+          <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
+            <div className="grid grid-cols-2 gap-2 flex-1 min-w-[260px]">
+              <button
+                type="button"
+                data-testid="g7-nom-tab-learn"
+                onClick={() => { setSetupTab('learn'); playSound('click', soundEnabled); }}
+                className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer bg-white text-[#1B263B] shadow-xs"
+              >
+                <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
+              </button>
+              <button
+                type="button"
+                data-testid="g7-nom-tab-practice"
+                onClick={() => { setSetupTab('practice'); setTheoryFullscreen(false); playSound('click', soundEnabled); }}
+                className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 hover:text-[#1B263B]"
+              >
+                <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Luyện tập ({basePool.length} mục)
+              </button>
+            </div>
+            <NutToanManHinh
+              onClick={() => setTheoryFullscreen(true)}
+              tone="light"
+              teacherMode={teacherMode}
+              isTeacher={isTeacher}
+              testId="g7-nom-fullscreen-btn"
+            />
           </div>
 
           {LearnRulesPanelComponent && (
-            <LearnRulesPanelComponent
-              activeLessonId={activeLessonId}
-              onSelectLesson={setActiveLessonId}
-              items={basePool}
-              soundEnabled={soundEnabled}
-              allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
-              onResetFilter={onResetFilter}
-              onGradeChange={onGradeChange}
-              onPracticeGrade7={() => { setSetupTab('practice'); playSound('click', soundEnabled); }}
-              onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
-            />
+            <KhungToanManHinh
+              isOpen={theoryFullscreen}
+              onOpenChange={setTheoryFullscreen}
+              title="Danh pháp hóa học lớp 7 · Học quy tắc đặt tên"
+              testId="g7-nom-fullscreen-frame"
+            >
+              <LearnRulesPanelComponent
+                activeLessonId={activeLessonId}
+                onSelectLesson={setActiveLessonId}
+                items={basePool}
+                soundEnabled={soundEnabled}
+                allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
+                onResetFilter={onResetFilter}
+                onGradeChange={onGradeChange}
+                onPracticeGrade7={() => {
+                  setTheoryFullscreen(false);
+                  setSetupTab('practice');
+                  playSound('click', soundEnabled);
+                }}
+                onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
+              />
+            </KhungToanManHinh>
           )}
         </div>
         <StructureZoomModal data={zoomData} onClose={() => setZoomData(null)} soundEnabled={soundEnabled} />

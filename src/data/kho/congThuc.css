@@ -1,4 +1,4 @@
-.ct-the{background:#fff;color:#1B263B;border:1px solid #D9DEE6;border-radius:12px;padding:16px;min-width:0}
+.ct-the{background:#fff;color:#1B263B;border:1px solid #D9DEE6;border-radius:12px;padding:16px;min-width:0;overflow-x:auto}
 .ct-ten{margin:0 0 12px;font-size:16px;line-height:1.35;font-weight:700}
 .ct-chinh,.ct-doi,.ct-trong,.ct-dv tbody th{font-family:'STIX Two Text',Cambria,'Times New Roman',serif}
 .ct-chinh{background:#F4F6FA;border-radius:8px;padding:16px 12px;text-align:center;font-size:25px;line-height:1.5}
@@ -23,9 +23,21 @@
 .ct-dv,.ct-bang{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin-top:12px}
 .ct-dv th,.ct-dv td,.ct-bang th,.ct-bang td{text-align:left;padding:7px 8px;border-top:1px solid #E6EAF0;vertical-align:middle}
 .ct-dv thead th{border:0;color:#56637A;font-weight:600;font-size:13px;padding-bottom:4px}
+.ct-dv thead th:first-child,.ct-dv thead th:last-child,.ct-dv td:last-child{white-space:nowrap}
+.ct-dv td:nth-child(2){overflow-wrap:break-word}
 .ct-dv tbody th{font-weight:400;font-size:19px;white-space:nowrap}.ct-dv td:last-child{color:#1D4ED8;font-weight:600}
 .ct-bang{margin-top:0;font-size:16px}.ct-bang tr:first-child>*{border-top:0}.ct-bang th{font-weight:700;width:42%;background:#F4F6FA}
 .ct-gc{margin:12px 0 0;font-size:15px;line-height:1.5;color:#46536A}
 .ct-trong{font-size:1.12em}
 .ct-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
 @media(max-width:480px){.ct-the{padding:12px}.ct-chinh{font-size:21px;padding:14px 6px}.ct-p{font-size:17px}.ct-c{font-size:18px}.ct-doi{font-size:18px}.ct-dv,.ct-bang{font-size:14px}.ct-dv th,.ct-dv td,.ct-bang th,.ct-bang td{padding:6px 5px}.ct-dv tbody th{white-space:normal}}
+
+/* Chế độ Toàn màn hình lý thuyết (KhungToanManHinh): phóng cỡ chữ 100% / 125% / 150%, 2 cột masonry từ 1280px, rộng dòng kiến thức <= 75ch */
+.khung-tmh-overlay{margin:0!important}
+.khung-tmh-content[data-zoom="125"]{zoom:1.25}
+.khung-tmh-content[data-zoom="150"]{zoom:1.5}
+.khung-tmh-overlay .ht-y,.khung-tmh-overlay .kho-knowledge-list{max-width:75ch}
+@media(min-width:1280px){
+  .khung-tmh-overlay .ct-luoi{display:block;column-count:2;column-gap:16px}
+  .khung-tmh-overlay .ct-luoi>.ct-the{break-inside:avoid;margin-bottom:14px;width:100%}
+}

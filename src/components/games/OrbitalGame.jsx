@@ -18,6 +18,7 @@ import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, FeedbackBanner } from '../shared/UiKit';
 
 /* ---------- GAME 9: VẼ Ô LƯỢNG TỬ (ORBITAL AO — NGUYÊN TỬ & ION) & TUẦN HOÀN ---------- */
@@ -344,6 +345,10 @@ export default function OrbitalGame({
   const timer = useGameTimer(300);
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab = tab === 'ch1_guide' || tab === 'ch1_traps';
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -821,6 +826,15 @@ export default function OrbitalGame({
             4. Quy luật BTH ({trendItems.length})
           </button>
         )}
+        {isTheoryTab && (
+          <NutToanManHinh
+            onClick={() => setTheoryFullscreen(true)}
+            tone="dark"
+            teacherMode={teacherMode}
+            className="ml-auto"
+            testId="orbital-fullscreen-btn"
+          />
+        )}
       </div>
       )}
 
@@ -861,16 +875,29 @@ export default function OrbitalGame({
 
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && tab === 'ch1_guide' ? (
-        <Ch1AtomicGuideAndStepsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setTab(next)}
-        />
-      ) : !isStudentView && tab === 'ch1_traps' ? (
-        <Ch1AtomicTrapsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setTab(next)}
-        />
+      {!isStudentView && isTheoryTab ? (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={
+            tab === 'ch1_guide'
+              ? 'Ô lượng tử và BTH · Lý thuyết và ví dụ Chương 1'
+              : 'Ô lượng tử và BTH · Bẫy hay gặp Chương 1'
+          }
+          testId="orbital-fullscreen-frame"
+        >
+          {tab === 'ch1_guide' ? (
+            <Ch1AtomicGuideAndStepsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setTab(next)}
+            />
+          ) : (
+            <Ch1AtomicTrapsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setTab(next)}
+            />
+          )}
+        </KhungToanManHinh>
       ) : (
       <>
       <SandboxModeBar

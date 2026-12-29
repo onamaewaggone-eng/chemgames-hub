@@ -10,6 +10,7 @@ import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { DATA_NOMENCLATURE, NOMENCLATURE_GROUPS } from '../../data/nomenclatureData';
 import { sortItemsByCurriculum, getLessonOrder } from '../../data/curriculum';
 import { useReportWorksheetItems, useIsStudentView } from '../../utils/worksheetContext';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
@@ -755,6 +756,7 @@ function NomenclatureGameInner({
   const studentTheoryState = useStudentTheoryState();
   const [showSetup, setShowSetup] = useState(() => !isStudentView);
   const [setupTab, setSetupTab] = useState('learn');
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState(defaultLessonForGrade);
   const [selectedModes, setSelectedModes] = useState(['chips', 'type', 'draw', 'match']);
   const [selectedTopics, setSelectedTopics] = useState([]);
@@ -1051,45 +1053,67 @@ function NomenclatureGameInner({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-            <button
-              type="button"
-              onClick={() => { setSetupTab('learn'); setOpenDropdown(null); playSound('click', soundEnabled); }}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
-                setupTab === 'learn' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
-              }`}
-            >
-              <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
-            </button>
-            <button
-              type="button"
-              onClick={() => { setSetupTab('quiz'); setOpenDropdown(null); playSound('click', soundEnabled); }}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
-                setupTab === 'quiz' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
-              }`}
-            >
-              <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Lọc &amp; Vào thi ({items.length} chất)
-            </button>
+          <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
+            <div className="grid grid-cols-2 gap-2 flex-1 min-w-[260px]">
+              <button
+                type="button"
+                onClick={() => { setSetupTab('learn'); setOpenDropdown(null); playSound('click', soundEnabled); }}
+                className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
+                  setupTab === 'learn' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
+                }`}
+              >
+                <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
+              </button>
+              <button
+                type="button"
+                onClick={() => { setSetupTab('quiz'); setTheoryFullscreen(false); setOpenDropdown(null); playSound('click', soundEnabled); }}
+                className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
+                  setupTab === 'quiz' ? 'bg-white text-[#1B263B] shadow-xs' : 'text-slate-600 hover:text-[#1B263B]'
+                }`}
+              >
+                <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Lọc &amp; Vào thi ({items.length} chất)
+              </button>
+            </div>
+            {setupTab === 'learn' && (
+              <NutToanManHinh
+                onClick={() => setTheoryFullscreen(true)}
+                tone="light"
+                teacherMode={teacherMode}
+                isTeacher={isTeacher}
+                testId="nom-fullscreen-btn"
+              />
+            )}
           </div>
 
           {setupTab === 'learn' ? (
-            <LearnRulesPanel
-              activeLessonId={activeLessonId}
-              onSelectLesson={setActiveLessonId}
-              allTopicIds={allTopicIds}
-              items={items}
-              soundEnabled={soundEnabled}
-              allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
-              onResetFilter={onResetFilter}
-              onGradeChange={onGradeChange}
-              onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
-              onPracticeLesson={(topicIds) => startPlay(topicIds)}
-              onCustomizeLesson={(topicIds) => {
-                setSelectedTopics(topicIds);
-                setSetupTab('quiz');
-                playSound('click', soundEnabled);
-              }}
-            />
+            <KhungToanManHinh
+              isOpen={theoryFullscreen}
+              onOpenChange={setTheoryFullscreen}
+              title="Danh pháp hóa học · Học quy tắc đặt tên"
+              testId="nom-fullscreen-frame"
+            >
+              <LearnRulesPanel
+                activeLessonId={activeLessonId}
+                onSelectLesson={setActiveLessonId}
+                allTopicIds={allTopicIds}
+                items={items}
+                soundEnabled={soundEnabled}
+                allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
+                onResetFilter={onResetFilter}
+                onGradeChange={onGradeChange}
+                onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
+                onPracticeLesson={(topicIds) => {
+                  setTheoryFullscreen(false);
+                  startPlay(topicIds);
+                }}
+                onCustomizeLesson={(topicIds) => {
+                  setTheoryFullscreen(false);
+                  setSelectedTopics(topicIds);
+                  setSetupTab('quiz');
+                  playSound('click', soundEnabled);
+                }}
+              />
+            </KhungToanManHinh>
           ) : (
             <div className="space-y-5 max-w-xl">
               <div ref={modeDropdownRef} className="space-y-1.5 relative">

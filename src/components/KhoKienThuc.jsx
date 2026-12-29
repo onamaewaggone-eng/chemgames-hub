@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import ModalShell from './shared/ModalShell';
 import { Button } from './shared/UiKit';
+import { NutToanManHinh, ThanhToanManHinh, useToanManHinh } from './shared/KhungToanManHinh';
 import {
   BookOpen,
   Search,
@@ -264,7 +265,7 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
             <BookOpen className="w-4 h-4 shrink-0" />
             <span>{numKnowledge}. Kiến thức</span>
           </h4>
-          <ul className="list-disc pl-5 space-y-1.5 text-[#1B263B] leading-relaxed max-w-[75ch]">
+          <ul className="kho-knowledge-list list-disc pl-5 space-y-1.5 text-[#1B263B] leading-relaxed max-w-[75ch]">
             {lesson.ghiNho.map((line, i) => (
               <li key={i} className="break-words">
                 <KhoLine text={line} />
@@ -399,6 +400,9 @@ function KhoBody({
   onPractice = null,
   presentationMode = false,
   autoFocusSearch = true,
+  navControlRef = null,
+  onNavMetaChange = null,
+  scrollContainerRef = null,
 }) {
   const normalizedInitial = [7, 8, 9, 10, 11].includes(Number(initialGrade)) ? Number(initialGrade) : 0;
   const [grade, setGrade] = useState(normalizedInitial);
@@ -406,6 +410,7 @@ function KhoBody({
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [activeTab, setActiveTab] = useState('bai'); // 'bai' | 'congThuc' | 'baiTap' | 'bay'
   const [expandedLessonIds, setExpandedLessonIds] = useState(() => new Set());
+  const [activeLessonId, setActiveLessonId] = useState(null);
   const [openSolutions, setOpenSolutions] = useState(() => new Set());
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
 
@@ -475,8 +480,13 @@ function KhoBody({
   const toggleLesson = (id) => {
     setExpandedLessonIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+        setActiveLessonId((cur) => (cur === id ? ([...next][next.size - 1] || null) : cur));
+      } else {
+        next.add(id);
+        setActiveLessonId(id);
+      }
       return next;
     });
   };
@@ -488,6 +498,21 @@ function KhoBody({
       else next.add(key);
       return next;
     });
+  };
+
+  const scrollLessonToTop = (lessonId) => {
+    setTimeout(() => {
+      const node = lessonNodeRefs.current[lessonId];
+      const scroller = scrollContainerRef?.current;
+      if (node && scroller && typeof scroller.scrollTo === 'function') {
+        const nodeRect = node.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        const nextTop = Math.max(0, scroller.scrollTop + (nodeRect.top - scrollerRect.top) - 12);
+        scroller.scrollTo({ top: nextTop, behavior: 'auto' });
+      } else {
+        node?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      }
+    }, 30);
   };
 
   const jumpToLesson = (lessonObj) => {
@@ -503,10 +528,60 @@ function KhoBody({
       next.add(lessonObj.id);
       return next;
     });
+    setActiveLessonId(lessonObj.id);
     setTimeout(() => {
       lessonNodeRefs.current[lessonObj.id]?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     }, 60);
   };
+
+  const lessonList = useMemo(() => searchResults.bai.map((entry) => entry.bai), [searchResults.bai]);
+  const currentLessonIdx = useMemo(() => {
+    if (activeLessonId) {
+      const idx = lessonList.findIndex((b) => b.id === activeLessonId);
+      if (idx >= 0) return idx;
+    }
+    const firstExpandedIdx = lessonList.findIndex((b) => expandedLessonIds.has(b.id));
+    return firstExpandedIdx;
+  }, [lessonList, activeLessonId, expandedLessonIds]);
+
+  const openOnlyLessonAt = (targetIdx) => {
+    const target = lessonList[targetIdx];
+    if (!target) return;
+    setActiveTab('bai');
+    if (targetIdx >= visibleLimit) {
+      setVisibleLimit(targetIdx + PAGE_SIZE);
+    }
+    setExpandedLessonIds(new Set([target.id]));
+    setActiveLessonId(target.id);
+    scrollLessonToTop(target.id);
+  };
+
+  if (navControlRef) {
+    navControlRef.current = {
+      goPrev: () => {
+        if (currentLessonIdx > 0) openOnlyLessonAt(currentLessonIdx - 1);
+      },
+      goNext: () => {
+        if (lessonList.length === 0) return;
+        const nextIdx = currentLessonIdx < 0 ? 0 : Math.min(lessonList.length - 1, currentLessonIdx + 1);
+        openOnlyLessonAt(nextIdx);
+      },
+    };
+  }
+
+  useEffect(() => {
+    if (typeof onNavMetaChange !== 'function') return;
+    const curLesson = currentLessonIdx >= 0 ? lessonList[currentLessonIdx] : null;
+    const defaultTitle = lockGrade && normalizedInitial
+      ? `Lý thuyết lớp ${normalizedInitial}`
+      : 'Kho kiến thức Hóa học';
+    onNavMetaChange({
+      title: curLesson ? `Lớp ${curLesson.lop} · ${formatLessonHeading(curLesson)}` : defaultTitle,
+      hasLessonNav: lessonList.length > 0,
+      hasPrev: currentLessonIdx > 0,
+      hasNext: lessonList.length > 0 && (currentLessonIdx < 0 || currentLessonIdx < lessonList.length - 1),
+    });
+  }, [currentLessonIdx, lessonList, lockGrade, normalizedInitial, onNavMetaChange]);
 
   const visibleBaiEntries = searchResults.bai.slice(0, visibleLimit);
   const groupedLessons = useMemo(() => {
@@ -850,7 +925,37 @@ export default function KhoKienThuc({
   inline = false,
   onPractice = null,
   presentationMode = false,
+  navControlRef = null,
+  onNavMetaChange = null,
+  scrollContainerRef = null,
 }) {
+  const modalScrollRef = useRef(null);
+  const modalNavRef = useRef({ goPrev: () => {}, goNext: () => {} });
+  const [modalNavMeta, setModalNavMeta] = useState({
+    title: 'Kho kiến thức Hóa học',
+    hasLessonNav: true,
+    hasPrev: false,
+    hasNext: true,
+  });
+
+  const {
+    isFullscreen,
+    zoomLevel,
+    setZoomLevel,
+    enterFullscreen,
+    exitFullscreen,
+    annotateEnabled,
+    canUseAnnotate,
+    onToggleAnnotate,
+  } = useToanManHinh({
+    scrollRef: modalScrollRef,
+  });
+
+  const handleCloseModal = () => {
+    if (isFullscreen) exitFullscreen();
+    onClose?.();
+  };
+
   if (inline) {
     return (
       <div className="bg-[#F4F6F9] rounded-2xl p-3 sm:p-4 border border-slate-200">
@@ -860,6 +965,9 @@ export default function KhoKienThuc({
           onPractice={onPractice}
           presentationMode={presentationMode}
           autoFocusSearch={false}
+          navControlRef={navControlRef}
+          onNavMetaChange={onNavMetaChange}
+          scrollContainerRef={scrollContainerRef}
         />
       </div>
     );
@@ -868,20 +976,58 @@ export default function KhoKienThuc({
   return (
     <ModalShell
       open={open}
-      onClose={onClose}
+      onClose={handleCloseModal}
       title="Kho kiến thức Hóa học (Lớp 7 đến 11)"
       subtitle={`${KHO_COUNTS.bai} bài học · ${KHO_COUNTS.congThuc} công thức · ${KHO_COUNTS.baiTap} bài tập · ${KHO_COUNTS.bay} bẫy hay gặp — Tra cứu nhanh không mất câu đang làm`}
       maxWidthClass="max-w-5xl"
       testId="kho-kien-thuc-modal"
-    >
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#F4F6F9]">
-        <KhoBody
-          initialGrade={initialGrade}
-          lockGrade={lockGrade}
-          onPractice={onPractice}
-          presentationMode={presentationMode}
-          autoFocusSearch
+      fullscreen={isFullscreen}
+      zIndexClass="z-50"
+      headerActions={
+        <NutToanManHinh
+          onClick={enterFullscreen}
+          tone="dark"
+          testId="kho-fullscreen-btn"
         />
+      }
+    >
+      {isFullscreen && (
+        <ThanhToanManHinh
+          title={modalNavMeta.title}
+          zoomLevel={zoomLevel}
+          onZoomChange={setZoomLevel}
+          hasLessonNav={modalNavMeta.hasLessonNav}
+          hasPrevLesson={modalNavMeta.hasPrev}
+          hasNextLesson={modalNavMeta.hasNext}
+          onPrevLesson={() => modalNavRef.current?.goPrev?.()}
+          onNextLesson={() => modalNavRef.current?.goNext?.()}
+          onExit={exitFullscreen}
+          annotateEnabled={annotateEnabled}
+          canUseAnnotate={canUseAnnotate}
+          onToggleAnnotate={onToggleAnnotate}
+        />
+      )}
+      <div
+        ref={modalScrollRef}
+        data-testid="kho-kien-thuc-scroll"
+        className="khung-tmh-scroll flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 bg-[#F4F6F9]"
+      >
+        <div
+          data-testid="kho-kien-thuc-content"
+          data-zoom={isFullscreen ? String(zoomLevel) : '100'}
+          className={isFullscreen ? 'khung-tmh-content w-full max-w-none' : ''}
+        >
+          <KhoBody
+            initialGrade={initialGrade}
+            lockGrade={lockGrade}
+            onPractice={onPractice}
+            presentationMode={presentationMode}
+            autoFocusSearch
+            navControlRef={modalNavRef}
+            onNavMetaChange={setModalNavMeta}
+            scrollContainerRef={modalScrollRef}
+          />
+        </div>
       </div>
     </ModalShell>
   );

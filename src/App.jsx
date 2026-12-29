@@ -355,6 +355,14 @@ function AppShell({
 
   // Trạng thái Bút giảng bài, Giơ tay & Đồng bộ 2 chiều ChemAnnotateOverlay
   const [annotateEnabled, setAnnotateEnabled] = useState(false);
+  const [theoryFullscreenCount, setTheoryFullscreenCount] = useState(0);
+  const isTheoryFullscreen = theoryFullscreenCount > 0;
+  const handleFullscreenTheoryChange = useCallback((active) => {
+    setTheoryFullscreenCount((c) => Math.max(0, c + (active ? 1 : -1)));
+  }, []);
+  const handleToggleAnnotateFromTheory = useCallback((next) => {
+    setAnnotateEnabled((v) => (typeof next === 'boolean' ? next : !v));
+  }, []);
   const [raisedHandAlert, setRaisedHandAlert] = useState(null);
   const [studentHandRaised, setStudentHandRaised] = useState(false);
   const [allowStudentAnnotate, setAllowStudentAnnotate] = useState(false);
@@ -1339,6 +1347,12 @@ function AppShell({
       gradeFilter,
       activeGame,
       isTeacher: Boolean(accessState.isTeacher),
+      teacherMode: Boolean(effectiveTeacherMode),
+      annotateEnabled: Boolean(annotateEnabled && canUseAnnotateButton),
+      canUseAnnotate: Boolean(canUseAnnotateButton),
+      onToggleAnnotate: handleToggleAnnotateFromTheory,
+      isTheoryFullscreen,
+      onFullscreenTheoryChange: handleFullscreenTheoryChange,
       teacherTimerActive: Boolean(
         accessState.isTeacher ? teacherTimerStatus !== 'off' : studentSyncedTimerStatus !== 'off',
       ),
@@ -1360,6 +1374,12 @@ function AppShell({
       gradeFilter,
       activeGame,
       accessState.isTeacher,
+      effectiveTeacherMode,
+      annotateEnabled,
+      canUseAnnotateButton,
+      handleToggleAnnotateFromTheory,
+      isTheoryFullscreen,
+      handleFullscreenTheoryChange,
       teacherTimerStatus,
       studentSyncedTimerStatus,
       isStudentView,
@@ -3846,6 +3866,7 @@ function AppShell({
           libraryMode={chem3dLibraryMode}
           initialGrade={gradeFilter}
           isStudentView={isStudentView}
+          elevated={Boolean(khoOpen || isTheoryFullscreen)}
           externalSyncState={externalChem3DState}
           onSyncStateChange={handleChem3DSyncChange}
           onClose={() => {
@@ -3864,6 +3885,7 @@ function AppShell({
         contentRef={annotateContentRef}
         questionId={activeAnnotateQuestionId}
         enabled={annotateEnabled && canUseAnnotateButton}
+        elevated={Boolean(khoOpen || isTheoryFullscreen)}
         onToggleEnabled={setAnnotateEnabled}
         author={annotateAuthor}
         liveSyncStatus={liveSyncStatus}
@@ -3916,13 +3938,15 @@ function AppShell({
 
     {khoOpen && !isRoomCodeStudent && (
       <Suspense fallback={null}>
-        <KhoKienThuc
-          open={khoOpen}
-          onClose={() => setKhoOpen(false)}
-          initialGrade={gradeFilter && gradeFilter !== 'all' ? Number(gradeFilter) : 0}
-          onPractice={handlePracticeFromKho}
-          presentationMode={Boolean(syncedStepReveal?.open)}
-        />
+        <TeacherSessionContext.Provider value={teacherSessionValue}>
+          <KhoKienThuc
+            open={khoOpen}
+            onClose={() => setKhoOpen(false)}
+            initialGrade={gradeFilter && gradeFilter !== 'all' ? Number(gradeFilter) : 0}
+            onPractice={handlePracticeFromKho}
+            presentationMode={Boolean(syncedStepReveal?.open)}
+          />
+        </TeacherSessionContext.Provider>
       </Suspense>
     )}
 

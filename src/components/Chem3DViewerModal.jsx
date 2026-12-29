@@ -114,6 +114,7 @@ export default function Chem3DViewerModal({
   libraryMode = false,
   initialGrade = 'all',
   isStudentView: isStudentViewProp,
+  elevated = false,
   externalSyncState = null,
   onSyncStateChange,
   onClose,
@@ -672,10 +673,10 @@ export default function Chem3DViewerModal({
       data-testid="chem3d-viewer-container"
       className={
         fullscreen
-          ? `no-print fixed inset-y-0 right-0 left-0 ${isStudentView ? '' : 'lg:left-72'} z-[38] bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4`
+          ? `no-print fixed inset-y-0 right-0 left-0 ${isStudentView || elevated ? '' : 'lg:left-72'} ${elevated ? 'z-[65]' : 'z-[38]'} bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4`
           : inline
           ? 'no-print w-full min-h-[340px]'
-          : `no-print fixed bottom-4 left-4 ${isStudentView ? '' : 'lg:left-[19rem]'} z-[38] w-[calc(100vw-2rem)] sm:w-[500px]`
+          : `no-print fixed bottom-4 left-4 ${isStudentView || elevated ? '' : 'lg:left-[19rem]'} ${elevated ? 'z-[65]' : 'z-[38]'} w-[calc(100vw-2rem)] sm:w-[500px]`
       }
     >
       <div

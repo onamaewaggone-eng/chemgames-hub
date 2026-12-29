@@ -10,6 +10,7 @@ import { Ch2PeriodicStepsPanel, Ch2PeriodicTrapsPanel } from '../../shared/Grade
 import { HinhBanKinhSvg, HinhBanKinhIonSvg, HinhAcidBaseSvg } from '../../shared/Grade10TheoryDiagrams';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
+import KhungToanManHinh, { NutToanManHinh } from '../../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix } from '../../../config/features';
 import ChemText from '../../shared/ChemText';
@@ -169,6 +170,10 @@ function PeriodicTrendGameInner({
   const timer = useGameTimer(480);
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab = ['ch2_theory', 'ch2_steps', 'ch2_traps'].includes(sectionTab);
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -560,6 +565,15 @@ function PeriodicTrendGameInner({
         >
           <Sparkles className="w-3.5 h-3.5" /> 4. Bài tập Quy luật BTH ({items.length})
         </button>
+        {isTheoryTab && (
+          <NutToanManHinh
+            onClick={() => setTheoryFullscreen(true)}
+            tone="dark"
+            teacherMode={teacherMode}
+            className="ml-auto"
+            testId="periodic-fullscreen-btn"
+          />
+        )}
       </div>
       )}
 
@@ -589,65 +603,80 @@ function PeriodicTrendGameInner({
 
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && sectionTab === 'ch2_theory' ? (
-        <div data-testid="ch2-theory-stage-panel" className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-extrabold uppercase tracking-wider text-[#C93C1B]">
-                  Chặng 1 · Lý thuyết &amp; Minh họa trực quan · Chương 2: Bảng tuần hoàn
+      {!isStudentView && isTheoryTab ? (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={
+            sectionTab === 'ch2_theory'
+              ? 'Bảng tuần hoàn · Lý thuyết Chương 2'
+              : sectionTab === 'ch2_steps'
+                ? 'Bảng tuần hoàn · Quy trình giải mẫu'
+                : 'Bảng tuần hoàn · Bẫy hay gặp'
+          }
+          testId="periodic-fullscreen-frame"
+        >
+          {sectionTab === 'ch2_theory' ? (
+            <div data-testid="ch2-theory-stage-panel" className="space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#C93C1B]">
+                      Chặng 1 · Lý thuyết &amp; Minh họa trực quan · Chương 2: Bảng tuần hoàn
+                    </div>
+                    <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
+                      Quy tắc vị trí (Nhóm A / B), Bán kính ion đẳng electron &amp; Quy luật Acid – Base
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setSectionTab('ch2_steps'); playSound('click', soundEnabled); }}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1B263B] text-white cursor-pointer"
+                  >
+                    Sang Chặng 2: Quy trình giải mẫu →
+                  </button>
                 </div>
-                <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
-                  Quy tắc vị trí (Nhóm A / B), Bán kính ion đẳng electron &amp; Quy luật Acid – Base
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13.5px] text-slate-700 leading-relaxed">
+                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
+                    <div className="font-black text-[#1B263B]">1. Quy tắc Nhóm B, Xu hướng &amp; Ngoại lệ BTH</div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+                      <HinhBanKinhSvg testId="ch2-theory-bankinh-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
+                    </div>
+                    <div>• Cấu hình <b>(n−1)dˣ nsʸ</b>: x+y ∈ &#123;3..7&#125; → <b>IIIB–VIIB</b>; x+y ∈ &#123;8, 9, 10&#125; → <b>VIIIB</b>; x+y = 11 → <b>IB</b>; x+y = 12 → <b>IIB</b>.</div>
+                    <div>• Ngoại lệ: <b>He (1s²)</b> họ s nhưng thuộc nhóm <b>VIIIA</b>; <b>H</b> là phi kim ở <b>IA</b>.</div>
+                  </div>
+                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
+                    <div className="font-black text-[#1B263B]">2. Bán kính ion đẳng e &amp; Cùng NT</div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+                      <HinhBanKinhIonSvg testId="ch2-theory-bankinh-ion-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
+                    </div>
+                    <div>• Đẳng 10e: <b>Al³⁺ &lt; Mg²⁺ &lt; Na⁺ &lt; F⁻ &lt; O²⁻ &lt; N³⁻</b> (cùng số lớp, Z càng lớn hạt nhân hút vỏ càng co nhỏ).</div>
+                    <div>• Cùng 1 nguyên tố: <b>r(cation) &lt; r(nguyên tử) &lt; r(anion)</b>.</div>
+                  </div>
+                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
+                    <div className="font-black text-[#1B263B]">3. Tính Acid – Base (CK &amp; Nhóm A)</div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
+                      <HinhAcidBaseSvg testId="ch2-theory-acidbase-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
+                    </div>
+                    <div>• Cùng CK (→): Base giảm, Acid tăng (NaOH &gt; Mg(OH)₂ &gt; Al(OH)₃; H₂SiO₃ &lt; H₃PO₄ &lt; H₂SO₄ &lt; HClO₄).</div>
+                    <div>• Cùng nhóm A (↓): Base tăng, Oxoacid giảm (trái chiều HX: HF &lt; HCl &lt; HBr &lt; HI).</div>
+                  </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => { setSectionTab('ch2_steps'); playSound('click', soundEnabled); }}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1B263B] text-white cursor-pointer"
-              >
-                Sang Chặng 2: Quy trình giải mẫu →
-              </button>
+              <Period3RadiusSlider soundEnabled={soundEnabled} />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13.5px] text-slate-700 leading-relaxed">
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
-                <div className="font-black text-[#1B263B]">1. Quy tắc Nhóm B, Xu hướng &amp; Ngoại lệ BTH</div>
-                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
-                  <HinhBanKinhSvg testId="ch2-theory-bankinh-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
-                </div>
-                <div>• Cấu hình <b>(n−1)dˣ nsʸ</b>: x+y ∈ &#123;3..7&#125; → <b>IIIB–VIIB</b>; x+y ∈ &#123;8, 9, 10&#125; → <b>VIIIB</b>; x+y = 11 → <b>IB</b>; x+y = 12 → <b>IIB</b>.</div>
-                <div>• Ngoại lệ: <b>He (1s²)</b> họ s nhưng thuộc nhóm <b>VIIIA</b>; <b>H</b> là phi kim ở <b>IA</b>.</div>
-              </div>
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
-                <div className="font-black text-[#1B263B]">2. Bán kính ion đẳng e &amp; Cùng NT</div>
-                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
-                  <HinhBanKinhIonSvg testId="ch2-theory-bankinh-ion-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
-                </div>
-                <div>• Đẳng 10e: <b>Al³⁺ &lt; Mg²⁺ &lt; Na⁺ &lt; F⁻ &lt; O²⁻ &lt; N³⁻</b> (cùng số lớp, Z càng lớn hạt nhân hút vỏ càng co nhỏ).</div>
-                <div>• Cùng 1 nguyên tố: <b>r(cation) &lt; r(nguyên tử) &lt; r(anion)</b>.</div>
-              </div>
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 flex flex-col">
-                <div className="font-black text-[#1B263B]">3. Tính Acid – Base (CK &amp; Nhóm A)</div>
-                <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
-                  <HinhAcidBaseSvg testId="ch2-theory-acidbase-svg" className="w-full max-w-[480px] max-h-[174px] h-auto block select-none" />
-                </div>
-                <div>• Cùng CK (→): Base giảm, Acid tăng (NaOH &gt; Mg(OH)₂ &gt; Al(OH)₃; H₂SiO₃ &lt; H₃PO₄ &lt; H₂SO₄ &lt; HClO₄).</div>
-                <div>• Cùng nhóm A (↓): Base tăng, Oxoacid giảm (trái chiều HX: HF &lt; HCl &lt; HBr &lt; HI).</div>
-              </div>
-            </div>
-          </div>
-          <Period3RadiusSlider soundEnabled={soundEnabled} />
-        </div>
-      ) : sectionTab === 'ch2_steps' ? (
-        <Ch2PeriodicStepsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setSectionTab(next)}
-        />
-      ) : sectionTab === 'ch2_traps' ? (
-        <Ch2PeriodicTrapsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setSectionTab(next)}
-        />
+          ) : sectionTab === 'ch2_steps' ? (
+            <Ch2PeriodicStepsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setSectionTab(next)}
+            />
+          ) : (
+            <Ch2PeriodicTrapsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setSectionTab(next)}
+            />
+          )}
+        </KhungToanManHinh>
       ) : (
       <>
       <SandboxModeBar

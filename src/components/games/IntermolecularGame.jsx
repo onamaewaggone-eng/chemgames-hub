@@ -46,6 +46,7 @@ import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../..
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ChemText from '../shared/ChemText';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
@@ -1120,7 +1121,8 @@ export default function IntermolecularGame({
 
   const isStudentView = useIsStudentView();
   const studentTheoryState = useStudentTheoryState();
-  const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialTab)); // 'theory' | 'arena' | 'hbond_filter' | 'ion_crystal' | 'practice'
+  const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialTab));
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false); // 'theory' | 'arena' | 'hbond_filter' | 'ion_crystal' | 'practice'
   const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'order' | 'choice' | 'true_false' | 'short_answer'
   const [idx, setIdx] = useState(0);
   const [localScore, setLocalScore] = useState(0);
@@ -1128,6 +1130,10 @@ export default function IntermolecularGame({
   const timer = useGameTimer(420);
   const { setRunning: setTimerRunning } = timer;
   const isTheoryTab = ['theory', 'ch3_steps', 'ch3_traps'].includes(sectionTab);
+
+  useEffect(() => {
+    if (!isTheoryTab) setTheoryFullscreen(false);
+  }, [isTheoryTab]);
 
   useEffect(() => {
     setTimerRunning(!isTheoryTab);
@@ -1449,6 +1455,15 @@ export default function IntermolecularGame({
         >
           Ion – Tinh thể
         </button>
+        {isTheoryTab && (
+          <NutToanManHinh
+            onClick={() => setTheoryFullscreen(true)}
+            tone="dark"
+            teacherMode={teacherMode}
+            className="ml-auto"
+            testId="inter-fullscreen-btn"
+          />
+        )}
       </div>
       )}
 
@@ -1487,22 +1502,37 @@ export default function IntermolecularGame({
 
       {isStudentView && studentTheory?.panel}
 
-      {!isStudentView && sectionTab === 'theory' ? (
-        <IntermolecularTheoryPanel
-          soundEnabled={soundEnabled}
-          onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
-          onOpenHBondModel={onOpenHBondModel}
-        />
-      ) : !isStudentView && sectionTab === 'ch3_steps' ? (
-        <Ch3BondingStepsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setSectionTab(next)}
-        />
-      ) : !isStudentView && sectionTab === 'ch3_traps' ? (
-        <Ch3BondingTrapsPanel
-          soundEnabled={soundEnabled}
-          onGoStage={(next) => setSectionTab(next)}
-        />
+      {!isStudentView && isTheoryTab ? (
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={
+            sectionTab === 'theory'
+              ? 'Liên kết Hydrogen và van der Waals · Lý thuyết'
+              : sectionTab === 'ch3_steps'
+                ? 'Liên kết Hydrogen và van der Waals · Quy trình giải'
+                : 'Liên kết Hydrogen và van der Waals · Bẫy hay gặp'
+          }
+          testId="inter-fullscreen-frame"
+        >
+          {sectionTab === 'theory' ? (
+            <IntermolecularTheoryPanel
+              soundEnabled={soundEnabled}
+              onStartPractice={() => { setSectionTab('practice'); playSound('click', soundEnabled); }}
+              onOpenHBondModel={onOpenHBondModel}
+            />
+          ) : sectionTab === 'ch3_steps' ? (
+            <Ch3BondingStepsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setSectionTab(next)}
+            />
+          ) : (
+            <Ch3BondingTrapsPanel
+              soundEnabled={soundEnabled}
+              onGoStage={(next) => setSectionTab(next)}
+            />
+          )}
+        </KhungToanManHinh>
       ) : sectionTab === 'arena' ? (
         <IntermolecularArenaPanel
           soundEnabled={soundEnabled}

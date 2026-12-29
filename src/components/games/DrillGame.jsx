@@ -5,6 +5,7 @@ import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import AtomModel, { PeriodicCellVisual } from '../shared/AtomModel';
 import KhoKienThuc, { KHO_ALL_DATA } from '../KhoKienThuc';
+import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, renderHintSteps } from '../../utils/helpers';
 import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
@@ -72,6 +73,14 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   } = useCurriculumFilter(items, { gradeFilter });
 
   const [activeTab, setActiveTab] = useState('practice');
+  const [theoryFullscreen, setTheoryFullscreen] = useState(false);
+  const drillKhoNavRef = React.useRef({ goPrev: () => {}, goNext: () => {} });
+  const [drillKhoNavMeta, setDrillKhoNavMeta] = useState({
+    title: 'Lý thuyết',
+    hasLessonNav: true,
+    hasPrev: false,
+    hasNext: true,
+  });
   const studentTheoryState = useStudentTheoryState('theory');
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -251,6 +260,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             value={activeTab}
             onChange={(next) => {
               setActiveTab(next);
+              if (next !== 'theory') setTheoryFullscreen(false);
               playSound('click', soundEnabled);
             }}
             items={[
@@ -258,6 +268,15 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
               { id: 'theory', label: `Lý thuyết lớp ${activeGradeNum} (${theoryLessons.length} bài)`, testId: 'drill-tab-theory' },
             ]}
           />
+          {activeTab === 'theory' && (
+            <NutToanManHinh
+              onClick={() => setTheoryFullscreen(true)}
+              tone="light"
+              teacherMode={teacherMode}
+              isTeacher={isTeacher}
+              testId="drill-theory-fullscreen-btn"
+            />
+          )}
         </div>
       )}
 
@@ -267,14 +286,28 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
       {isStudentView && studentTheory?.panel}
 
       {!isStudentView && !isRoomCodeStudent && activeTab === 'theory' && theoryLessons.length > 0 ? (
-        <div data-testid={`drill-theory-grade-${activeGradeNum}`}>
-          <KhoKienThuc
-            inline
-            initialGrade={activeGradeNum}
-            lockGrade
-            onPractice={teacherSession?.onNavigateFromKho}
-          />
-        </div>
+        <KhungToanManHinh
+          isOpen={theoryFullscreen}
+          onOpenChange={setTheoryFullscreen}
+          title={drillKhoNavMeta.title || `Lý thuyết lớp ${activeGradeNum}`}
+          hasLessonNav={drillKhoNavMeta.hasLessonNav}
+          hasPrevLesson={drillKhoNavMeta.hasPrev}
+          hasNextLesson={drillKhoNavMeta.hasNext}
+          onPrevLesson={() => drillKhoNavRef.current?.goPrev?.()}
+          onNextLesson={() => drillKhoNavRef.current?.goNext?.()}
+          testId="drill-theory-fullscreen-frame"
+        >
+          <div data-testid={`drill-theory-grade-${activeGradeNum}`}>
+            <KhoKienThuc
+              inline
+              initialGrade={activeGradeNum}
+              lockGrade
+              onPractice={teacherSession?.onNavigateFromKho}
+              navControlRef={drillKhoNavRef}
+              onNavMetaChange={setDrillKhoNavMeta}
+            />
+          </div>
+        </KhungToanManHinh>
       ) : (
         <>
           <CurriculumFilterBar {...filterProps} />
