@@ -1,5 +1,6 @@
 import { DATA_BALANCE_GRADE_8 } from './balancingData';
 import { DATA_DRILL_GRADE_8_NEW } from './grade8DrillExtra';
+import { DATA_REACT_CHECK_GRADE_8 } from './reactCheckData';
 import lop8NhanBiet from './lop8/nhanbiet.json';
 import { convertCompactLabRows } from '../utils/grade789Converters';
 
@@ -15,6 +16,9 @@ const RAW_DATA_GRADE_8 = [
 
   // 140 câu trắc nghiệm KHTN 8 mới (Bài 1 – Bài 12)
   ...DATA_DRILL_GRADE_8_NEW,
+
+  // 34 cặp Có phản ứng không? (KHTN 8)
+  ...DATA_REACT_CHECK_GRADE_8,
 
   // Drill (6 câu KHTN 8: Độ tan S, Thang pH đất & Phân bón hóa học)
   {

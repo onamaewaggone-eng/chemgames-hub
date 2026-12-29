@@ -326,6 +326,7 @@ export function QuestionCard({
 export function OptionButton({
   letter,
   label,
+  children,
   selected = false,
   state = 'default', // 'default' | 'correct' | 'wrong' | 'muted'
   disabled = false,
@@ -366,7 +367,9 @@ export function OptionButton({
         </span>
       )}
       <span className="chem-option-text flex-1 pt-[2px]">
-        {typeof label === 'string' ? <ChemText text={label} /> : label}
+        {label !== undefined && label !== null
+          ? (typeof label === 'string' ? <ChemText text={label} /> : label)
+          : (typeof children === 'string' ? <ChemText text={children} /> : children)}
       </span>
     </button>
   );
@@ -376,13 +379,15 @@ export function OptionButton({
  * Khung phản hồi Đúng / Sai / Gợi ý / Lý thuyết thống nhất màu sắc, biểu tượng và cỡ chữ 16px (max 75ch).
  */
 export function FeedbackBanner({
-  tone = 'ok', // 'ok' | 'bad' | 'hint' | 'theory'
+  tone, // 'ok' | 'bad' | 'hint' | 'theory'
+  type,
   title,
   children,
   className = '',
   testId,
   ...rest
 }) {
+  const resolvedTone = tone || (type === 'wrong' ? 'bad' : type === 'correct' ? 'ok' : type || 'ok');
   const styles = {
     ok: {
       wrap: 'bg-emerald-50 border-emerald-200 text-[#047857]',
@@ -404,7 +409,7 @@ export function FeedbackBanner({
       icon: <BookOpen className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />,
       defaultTitle: 'Lý thuyết',
     },
-  }[tone] || {
+  }[resolvedTone] || {
     wrap: 'bg-emerald-50 border-emerald-200 text-[#047857]',
     icon: <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0 mt-0.5" />,
     defaultTitle: 'Đúng',
