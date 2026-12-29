@@ -99,7 +99,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
     <div className="space-y-4">
       <GameHUD
         label={deck ? `Bingo 4.0 • Lớp ${deck.grade}` : 'Bingo 4.0'}
-        title={winLine ? '🎉 BINGO!' : `Manh mối #${step + 1}`}
+        title={winLine ? 'BINGO!' : `Manh mối #${step + 1}`}
         subtitle={`${marked.length}/16 ô`}
         studentLine={deck ? `Manh mối ${step + 1}/16 · Lớp ${deck.grade}` : 'Bingo 4.0'}
         timer={timer} score={localScore} streak={globalStreak}
@@ -147,7 +147,7 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
             </div>
             <div className="text-xs text-indigo-100">
               <div className="font-bold">Chế độ Phòng đấu lớp học (Sẵn sàng)</div>
-              <div className="opacity-80">Giáo viên đọc manh mối trên màn chiếu — Học sinh bấm nhanh thẻ 4×4.</div>
+              <div className="opacity-80">Giáo viên đọc manh mối trên màn chiếu – Học sinh bấm nhanh thẻ 4×4.</div>
             </div>
           </div>
           <button onClick={() => newGame(deck)} className="bg-[#C93C1B] hover:bg-[#AE3215] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
@@ -178,8 +178,8 @@ export default function BingoGame({ items, onScore, soundEnabled, teacherMode, i
             <div className="flex items-center gap-2.5 text-[#047857]">
               <Trophy className="w-7 h-7 text-amber-500 shrink-0" />
               <div>
-                <div className="font-bold text-base">CHÚC MỪNG BINGO!{formatPointsSuffix(50)}</div>
-                <div className="text-[15px]">Bạn đã hoàn thành 1 hàng 4 ô liên tiếp cực nhanh!</div>
+                <div className="font-bold text-base">CHÚC MỪNG BINGO.{formatPointsSuffix(50)}</div>
+                <div className="text-[15px]">Bạn đã hoàn thành 1 hàng 4 ô liên tiếp cực nhanh.</div>
               </div>
             </div>
             <Button variant="primary" size="md" onClick={() => newGame(deck)} leftIcon={<RotateCcw className="w-4 h-4" />}>

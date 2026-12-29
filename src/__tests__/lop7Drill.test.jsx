@@ -9,7 +9,7 @@ import AtomModel from '../components/shared/AtomModel';
 import DrillGame from '../components/games/DrillGame';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 
-describe('Lớp 7, Phần 2 — 120 câu trắc nghiệm, AtomModel, ô nguyên tố và tab lý thuyết', () => {
+describe('Lớp 7, Phần 2 – 120 câu trắc nghiệm, AtomModel, ô nguyên tố và tab lý thuyết', () => {
   it('đủ 120 câu lớp 7, phân bố theo bài 2..7 đúng 18, 18, 22, 20, 22, 20', () => {
     expect(DATA_DRILL_GRADE_7).toHaveLength(120);
     const byLesson = {};

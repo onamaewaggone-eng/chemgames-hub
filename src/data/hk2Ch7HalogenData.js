@@ -7,7 +7,7 @@
 // =================================================================================================
 
 export const HALOGEN_LAB_REAGENTS = [
-  { id: 'F₂', label: 'Khí F₂', subtitle: 'Oxi hóa cực mạnh (bẫy H₂O)', kind: 'halogen', rank: 4 },
+  { id: 'F₂', label: 'Khí F₂', subtitle: 'Oxi hóa rất mạnh (bẫy H₂O)', kind: 'halogen', rank: 4 },
   { id: 'Cl₂', label: 'Nước Cl₂', subtitle: 'Đẩy được Br⁻, I⁻', kind: 'halogen', rank: 3 },
   { id: 'Br₂', label: 'Nước Br₂', subtitle: 'Đẩy được I⁻', kind: 'halogen', rank: 2 },
   { id: 'I₂', label: 'Dung dịch I₂', subtitle: 'Oxi hóa yếu nhất', kind: 'halogen', rank: 1 },
@@ -74,10 +74,10 @@ export function simulateHalogenTubeExperiment({
       sunlightDarkened: false,
       trapType: 'f2_water_trap',
       equation: '2F₂ + 2H₂O → 4HF + O₂↑',
-      phenomenon: 'Sủi bọt khí không màu O₂↑ mãnh liệt ngay khi khí F₂ tiếp xúc dung dịch!',
+      phenomenon: 'Sủi bọt khí không màu O₂↑ mãnh liệt ngay khi khí F₂ tiếp xúc dung dịch.',
       explanation:
         'Trong dãy tính oxi hóa F₂ > Cl₂ > Br₂ > I₂, F₂ mạnh nhất nhưng KHÔNG đẩy được Cl₂, Br₂, I₂ ra khỏi dung dịch muối vì F₂ phản ứng mãnh liệt ngay với dung môi nước (H₂O) giải phóng khí O₂↑.',
-      trapWarning: `Bẫy F₂ trong dung dịch! Dù F₂ có tính oxi hóa mạnh hơn ${saltObj.halogen}, tuyệt đối KHÔNG viết F₂ đẩy muối ${saltObj.id} trong nước — thực tế F₂ bốc cháy/oxi hóa nước tạo HF và O₂↑.`,
+      trapWarning: `Bẫy F₂ trong dung dịch. Dù F₂ có tính oxi hóa mạnh hơn ${saltObj.halogen}, tuyệt đối KHÔNG viết F₂ đẩy muối ${saltObj.id} trong nước – thực tế F₂ bốc cháy/oxi hóa nước tạo HF và O₂↑.`,
     };
   }
 
@@ -107,7 +107,7 @@ export function simulateHalogenTubeExperiment({
         explanation:
           'Khác với AgCl (↓ trắng), AgBr (↓ vàng nhạt) và AgI (↓ vàng đậm), muối AgF tan tốt trong nước nên không tạo kết tủa và cũng không có kết tủa bị hóa đen khi chiếu sáng.',
         trapWarning:
-          'Bẫy AgF tan! Học sinh rất hay nhầm cả 4 ion halide đều kết tủa với AgNO₃ — nhớ thang chuẩn: AgF tan (không ↓), AgCl ↓ trắng, AgBr ↓ vàng nhạt, AgI ↓ vàng đậm.',
+          'Bẫy AgF tan. Học sinh rất hay nhầm cả 4 ion halide đều kết tủa với AgNO₃ – nhớ thang chuẩn: AgF tan (không ↓), AgCl ↓ trắng, AgBr ↓ vàng nhạt, AgI ↓ vàng đậm.',
       };
     }
 
@@ -194,10 +194,10 @@ export function simulateHalogenTubeExperiment({
           : 'Dung dịch chuyển màu vàng nâu đậm do sinh ra I₂.',
       );
       if (withHexane && !hexaneShaken) {
-        phenomParts.push('Lớp hexane không màu nổi phía trên — bấm "Lắc và để yên" để chiết halogen sang lớp hexane.');
+        phenomParts.push('Lớp hexane không màu nổi phía trên – bấm "Lắc và để yên" để chiết halogen sang lớp hexane.');
       }
     }
-    if (starchBlue) phenomParts.push('Nhỏ hồ tinh bột: xuất hiện phức màu xanh tím đậm đặc trưng của I₂!');
+    if (starchBlue) phenomParts.push('Nhỏ hồ tinh bột: xuất hiện phức màu xanh tím đậm đặc trưng của I₂.');
 
     return {
       reagent: reagentObj.id,
@@ -256,7 +256,7 @@ export function simulateHalogenTubeExperiment({
       phenomParts.push(`${hexInfo.label} (từ chính thuốc thử ${reagentObj.id}).`);
     }
   } else if (withHexane && !hexaneShaken) {
-    phenomParts.push('Lớp hexane không màu nổi phía trên — bấm "Lắc và để yên" để quan sát lớp hữu cơ.');
+    phenomParts.push('Lớp hexane không màu nổi phía trên – bấm "Lắc và để yên" để quan sát lớp hữu cơ.');
   }
   if (starchBlue) phenomParts.push('Hồ tinh bột chuyển xanh tím do chính thuốc thử I₂ nhỏ vào, không phải I₂ mới sinh.');
 
@@ -285,7 +285,7 @@ export function simulateHalogenTubeExperiment({
       ? `Trong nhóm VIIA, tính oxi hóa giảm dần F₂ > Cl₂ > Br₂ > I₂. Vì ${reagentObj.id} có tính oxi hóa yếu hơn ${saltObj.halogen} nên không đẩy được ${saltObj.ion} ra khỏi muối ${saltObj.id}.`
       : `Thuốc thử ${reagentObj.id} và muối ${saltObj.id} chứa cùng một nguyên tố halogen nên không xảy ra phản ứng đẩy.`,
     trapWarning: isWeaker
-      ? `Bẫy cặp không phản ứng! ${reagentObj.id} yếu hơn ${saltObj.halogen} nên tuyệt đối không đẩy được ${saltObj.halogen} ra khỏi ${saltObj.id}.`
+      ? `Bẫy cặp không phản ứng. ${reagentObj.id} yếu hơn ${saltObj.halogen} nên tuyệt đối không đẩy được ${saltObj.halogen} ra khỏi ${saltObj.id}.`
       : null,
   };
 }
@@ -301,10 +301,10 @@ export function evaluateHalogenQuickPrediction(simResult, prediction) {
     return {
       ok,
       msg: ok
-        ? 'Dự đoán chính xác!'
+        ? 'Dự đoán chính xác.'
         : simResult.trapType === 'agf_soluble_trap'
-          ? 'Dự đoán chưa đúng — dính bẫy AgF! AgF tan hoàn toàn nên không tạo kết tủa.'
-          : `Dự đoán chưa đúng — ${simResult.reagent} tạo kết tủa ${simResult.precipitateFormula}↓ với ${simResult.salt}.`,
+          ? 'Dự đoán chưa đúng – dính bẫy AgF. AgF tan hoàn toàn nên không tạo kết tủa.'
+          : `Dự đoán chưa đúng – ${simResult.reagent} tạo kết tủa ${simResult.precipitateFormula}↓ với ${simResult.salt}.`,
     };
   }
 
@@ -315,12 +315,12 @@ export function evaluateHalogenQuickPrediction(simResult, prediction) {
   return {
     ok,
     msg: ok
-      ? 'Dự đoán chính xác!'
+      ? 'Dự đoán chính xác.'
       : simResult.trapType === 'f2_water_trap'
         ? 'Đây là bẫy hay gặp. F₂ KHÔNG đẩy halogen trong dung dịch mà phản ứng mãnh liệt với H₂O giải phóng O₂↑.'
         : actualDisplaced
-          ? `Dự đoán chưa đúng — ${simResult.reagent} oxi hóa mạnh hơn nên đẩy được ${simResult.displacedHalogen}.`
-          : `Dự đoán chưa đúng — ${simResult.reagent} không đẩy được ${simResult.salt}.`,
+          ? `Dự đoán chưa đúng – ${simResult.reagent} oxi hóa mạnh hơn nên đẩy được ${simResult.displacedHalogen}.`
+          : `Dự đoán chưa đúng – ${simResult.reagent} không đẩy được ${simResult.salt}.`,
   };
 }
 
@@ -372,7 +372,7 @@ export const NAX_H2SO4_TUBES = [
     visualKey: 'br2_vapor',
     phenomenon: 'Xuất hiện hơi Br₂ màu nâu đỏ đặc trưng kèm khí SO₂↑ mùi hắc (lẫn ít HBr).',
     canPreparePureHX: false,
-    note: 'Bẫy điều chế: Br⁻ có tính khử đủ mạnh khử S(+6) → S(+4) nên KHÔNG thu được HBr tinh khiết bằng H₂SO₄ đặc!',
+    note: 'Bẫy điều chế: Br⁻ có tính khử đủ mạnh khử S(+6) → S(+4) nên KHÔNG thu được HBr tinh khiết bằng H₂SO₄ đặc.',
   },
   {
     id: 'nai',
@@ -387,7 +387,7 @@ export const NAX_H2SO4_TUBES = [
     visualKey: 'i2_vapor_sulfur',
     phenomenon: 'Hơi I₂ màu tím đen dày đặc, khí H₂S↑ mùi trứng thối và xuất hiện chất rắn S↓ màu vàng.',
     canPreparePureHX: false,
-    note: 'I⁻ có tính khử mạnh nhất dãy (F⁻ < Cl⁻ < Br⁻ < I⁻), khử sâu H₂SO₄ đặc xuống tận S(0) và H₂S (-2) → KHÔNG thu được HI!',
+    note: 'I⁻ có tính khử mạnh nhất dãy (F⁻ < Cl⁻ < Br⁻ < I⁻), khử sâu H₂SO₄ đặc xuống tận S(0) và H₂S (-2) → KHÔNG thu được HI.',
   },
 ];
 
@@ -490,7 +490,7 @@ export const HX_BOND_ACID_SERIES = [
     acidRank: 4,
     electronegativityX: '2,66',
     dissociationEq: 'HI → H⁺ + I⁻ (đứt H⁺ dễ nhất)',
-    dissociationNote: 'Bán kính I lớn nhất làm liên kết H–I dài nhất (161 pm) và kém bền nhất (297 kJ/mol) → tính acid mạnh nhất dãy!',
+    dissociationNote: 'Bán kính I lớn nhất làm liên kết H–I dài nhất (161 pm) và kém bền nhất (297 kJ/mol) → tính acid mạnh nhất dãy.',
     isWeakAcid: false,
   },
 ];
@@ -498,14 +498,14 @@ export const HX_BOND_ACID_SERIES = [
 export const HX_CLASSIC_TRAPS = [
   {
     id: 'hf_glass_etch',
-    title: 'Bẫy 1 — HF là acid yếu nhất nhưng ăn mòn được thủy tinh',
+    title: 'Bẫy 1 – HF là acid yếu nhất nhưng ăn mòn được thủy tinh',
     equation: 'SiO₂ + 4HF → SiF₄↑ + 2H₂O',
     detail:
-      'Dung dịch HF chỉ là acid yếu nhưng có phản ứng đặc trưng hòa tan SiO₂ (thành phần chính của thủy tinh) tạo khí SiF₄↑. Vì vậy dùng HF để khắc chữ trên thủy tinh và bắt buộc đựng HF trong bình nhựa (PE/PTFE), không đựng trong chai thủy tinh!',
+      'Dung dịch HF chỉ là acid yếu nhưng có phản ứng đặc trưng hòa tan SiO₂ (thành phần chính của thủy tinh) tạo khí SiF₄↑. Vì vậy dùng HF để khắc chữ trên thủy tinh và bắt buộc đựng HF trong bình nhựa (PE/PTFE), không đựng trong chai thủy tinh.',
   },
   {
     id: 'oxoacid_reverse',
-    title: 'Bẫy 2 — Không nhầm chiều với dãy Oxoacid (HClO₄ > HBrO₄ > HIO₄)',
+    title: 'Bẫy 2 – Không nhầm chiều với dãy Oxoacid (HClO₄ > HBrO₄ > HIO₄)',
     equation: 'Hydrohalic acid: HF < HCl < HBr < HI   ≠   Oxoacid: HClO₄ > HBrO₄ > HIO₄',
     detail:
       'Trong dung dịch HX, H gắn trực tiếp với X nên độ dài và độ bền liên kết H–X quyết định → tính acid TĂNG từ HF đến HI. Ngược lại, ở acid có oxygen cao nhất (H–O–XO₃), H gắn với O nên độ âm điện X giảm từ Cl → I làm tính acid GIẢM dần.',

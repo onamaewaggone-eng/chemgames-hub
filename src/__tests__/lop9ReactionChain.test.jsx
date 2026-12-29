@@ -11,7 +11,7 @@ import ReactionChainGame from '../components/games/ReactionChainGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 9 — Phần 4: Trò Chuỗi chuyển hóa (reaction_chain)', () => {
+describe('Lớp 9 – Phần 4: Trò Chuỗi chuyển hóa (reaction_chain)', () => {
   it('4.7a mọi phương trình trong 12 chuỗi có chất trước ở vế trái và chất sau ở vế phải; thẻ nhiễu không trùng chất trong chuỗi', () => {
     expect(DATA_REACTION_CHAIN_GRADE_9).toHaveLength(12);
     for (const ch of DATA_REACTION_CHAIN_GRADE_9) {

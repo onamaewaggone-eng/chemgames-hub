@@ -37,7 +37,7 @@ const HALOGEN_ELEMENTS = [
     oxStates: 'Chỉ có −1 (không có phân lớp d trống)',
     cls: 'bg-lime-50 border-lime-300 text-lime-950',
     activeRing: 'ring-2 ring-lime-600 border-lime-500 shadow-sm',
-    withH2: 'H₂ + F₂ → 2HF — Nổ rất mạnh ngay cả trong bóng tối, ở −252 °C.',
+    withH2: 'H₂ + F₂ → 2HF – Nổ rất mạnh ngay cả trong bóng tối, ở −252 °C.',
     withMetal: 'Oxi hóa tất cả kim loại (kể cả Au, Pt ở đk thích hợp): 2Fe + 3F₂ → 2FeF₃.',
     withWater: '2F₂ + 2H₂O → 4HF + O₂↑ (bốc cháy ngay khi gặp nước → KHÔNG có nước fluorine).',
     withAlkali: 'Phản ứng mãnh liệt với nước trong dung dịch kiềm, tạo OF₂ / O₂ và muối fluoride.',
@@ -55,7 +55,7 @@ const HALOGEN_ELEMENTS = [
     oxStates: '−1, 0, +1, +3, +5, +7',
     cls: 'bg-yellow-50 border-yellow-300 text-yellow-950',
     activeRing: 'ring-2 ring-amber-500 border-amber-500 shadow-sm',
-    withH2: 'H₂ + Cl₂ → 2HCl — Nổ khi chiếu ánh sáng mạnh (hν) hoặc đốt nóng.',
+    withH2: 'H₂ + Cl₂ → 2HCl – Nổ khi chiếu ánh sáng mạnh (hν) hoặc đốt nóng.',
     withMetal: 'Đưa kim loại nhiều hóa trị lên mức cao nhất: 2Fe + 3Cl₂ → 2FeCl₃ (t°).',
     withWater: 'Cl₂ + H₂O ⇌ HCl + HClO (thuận nghịch; HClO tẩy màu, diệt khuẩn; Cl₂ khô không tẩy quỳ khô).',
     withAlkali: 't° thường: Cl₂ + 2NaOH → NaCl + NaClO + H₂O (nước Javel). Đun nóng (> 70 °C): 3Cl₂ + 6KOH → 5KCl + KClO₃ + 3H₂O.',
@@ -73,7 +73,7 @@ const HALOGEN_ELEMENTS = [
     oxStates: '−1, 0, +1, +3, +5, +7',
     cls: 'bg-orange-50 border-orange-300 text-orange-950',
     activeRing: 'ring-2 ring-[#C93C1B] border-[#C93C1B] shadow-sm',
-    withH2: 'H₂ + Br₂ → 2HBr — Cần đun nóng (200–400 °C), phản ứng không nổ.',
+    withH2: 'H₂ + Br₂ → 2HBr – Cần đun nóng (200–400 °C), phản ứng không nổ.',
     withMetal: '2Fe + 3Br₂ → 2FeBr₃ (t°), phản ứng yếu hơn Cl₂ nhưng vẫn đưa Fe lên +3.',
     withWater: 'Br₂ + H₂O ⇌ HBr + HBrO (phản ứng chậm và yếu hơn Cl₂).',
     withAlkali: 'Tương tự Cl₂: t° thường tạo NaBr + NaBrO; đun nóng tạo NaBr + NaBrO₃.',
@@ -91,7 +91,7 @@ const HALOGEN_ELEMENTS = [
     oxStates: '−1, 0, +1, +3, +5, +7',
     cls: 'bg-purple-50 border-purple-300 text-purple-950',
     activeRing: 'ring-2 ring-purple-600 border-purple-600 shadow-sm',
-    withH2: 'H₂ + I₂ ⇌ 2HI — Thuận nghịch, cần đun nóng (350–500 °C) & xúc tác Pt.',
+    withH2: 'H₂ + I₂ ⇌ 2HI – Thuận nghịch, cần đun nóng (350–500 °C) & xúc tác Pt.',
     withMetal: 'Tính oxi hóa yếu nên chỉ đưa sắt lên +2: Fe + I₂ → FeI₂ (KHÔNG tạo FeI₃).',
     withWater: 'Hầu như không phản ứng với nước, rất ít tan trong nước (tan tốt trong dd KI tạo KI₃ và làm xanh hồ tinh bột).',
     withAlkali: 'Tác dụng chậm với kiềm đặc nóng tạo muối iodide và iodate (I⁻, IO₃⁻).',
@@ -138,8 +138,8 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
           </div>
           <div className="text-base font-black text-[#1B263B]" data-testid="ch7-step-title">
             {branch === 'A'
-              ? 'Nhánh A — Đơn chất Halogen (F₂ → Cl₂ → Br₂ → I₂) & Điều chế Cl₂'
-              : 'Nhánh B — Hydrogen Halide (HX) & Nhận biết · Tính khử Muối Halide (X⁻)'}
+              ? 'Nhánh A – Đơn chất Halogen (F₂ → Cl₂ → Br₂ → I₂) & Điều chế Cl₂'
+              : 'Nhánh B – Hydrogen Halide (HX) & Nhận biết · Tính khử Muối Halide (X⁻)'}
           </div>
         </div>
         {onGoStage && (
@@ -387,11 +387,11 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[15px]">
               <div className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5 leading-relaxed text-[#1B263B]">
-                <b>Công nghiệp — Điện phân dd NaCl CÓ màng ngăn:</b>{' '}
+                <b>Công nghiệp – Điện phân dd NaCl CÓ màng ngăn:</b>{' '}
                 <span className="font-bold">2NaCl + 2H₂O → 2NaOH + Cl₂↑ + H₂↑</span> (thu riêng Cl₂ và NaOH).
               </div>
               <div className="rounded-xl bg-[#FFFBEB] border border-amber-200 px-3.5 py-2.5 leading-relaxed text-[#92400E]">
-                <b>Công nghiệp — Điện phân dd NaCl KHÔNG màng ngăn:</b> Cl₂ sinh ra tác dụng ngay với NaOH tạo <b>Nước Javel</b> (<span className="font-bold">NaCl + NaClO</span>) + H₂↑.
+                <b>Công nghiệp – Điện phân dd NaCl KHÔNG màng ngăn:</b> Cl₂ sinh ra tác dụng ngay với NaOH tạo <b>Nước Javel</b> (<span className="font-bold">NaCl + NaClO</span>) + H₂↑.
               </div>
             </div>
           </div>
@@ -448,7 +448,7 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
                   })}
                 </div>
                 <div className="text-[15px] font-bold text-[#C93C1B]">
-                  Bán kính X tăng ⇒ độ dài H–X tăng, E<sub>b</sub> giảm ⇒ dễ tách H⁺ hơn ⇒ tính acid tăng dần!
+                  Bán kính X tăng ⇒ độ dài H–X tăng, E<sub>b</sub> giảm ⇒ dễ tách H⁺ hơn ⇒ tính acid tăng dần.
                 </div>
               </div>
 

@@ -40,19 +40,19 @@ export const HBOND_GROUPS = [
   {
     id: 'intermolecular',
     shortLabel: '1. Liên phân tử',
-    label: 'Nhóm 1 — Liên kết Hydrogen liên phân tử',
+    label: 'Nhóm 1 – Liên kết Hydrogen liên phân tử',
     subtitle: 'Giữa các phân tử cùng loại hoặc khác loại (H₂O, C₂H₅OH, CH₃COOH)',
   },
   {
     id: 'intramolecular',
     shortLabel: '2. Nội phân tử',
-    label: 'Nhóm 2 — Liên kết Hydrogen nội phân tử',
+    label: 'Nhóm 2 – Liên kết Hydrogen nội phân tử',
     subtitle: 'Khép vòng 6 cạnh ngay trong 1 phân tử (o-nitrophenol, salicylic acid)',
   },
   {
     id: 'exceptions',
     shortLabel: '3. Ngoại lệ & Đối chứng',
-    label: 'Nhóm 3 — Ngoại lệ & Chất đối chứng (Chống học rập khuôn)',
+    label: 'Nhóm 3 – Ngoại lệ & Chất đối chứng (Chống học rập khuôn)',
     subtitle: 'NH₃, HF và các chất không tạo liên kết hydrogen (CH₄, H₂S, HCl)',
   },
 ];
@@ -503,28 +503,28 @@ export function getHydrogenDonorInfo(hNode, nodes, edges) {
     return {
       isPolarDonor: false,
       donorHeavy: other,
-      reason: 'Không tạo được liên kết hydrogen! Nguyên tử H đang liên kết với C (χ = 2,55 gần bằng H = 2,20): liên kết C–H hầu như không phân cực nên H không đủ δ⁺ linh động.',
+      reason: 'Không tạo được liên kết hydrogen. Nguyên tử H đang liên kết với C (χ = 2,55 gần bằng H = 2,20): liên kết C–H hầu như không phân cực nên H không đủ δ⁺ linh động.',
     };
   }
   if (other.el === 'S') {
     return {
       isPolarDonor: false,
       donorHeavy: other,
-      reason: 'Không tạo được liên kết hydrogen! Trong H₂S, nguyên tử S có độ âm điện nhỏ (χ = 2,58) và bán kính lớn (chu kì 3) nên liên kết S–H phân cực yếu, không tạo được liên kết hydrogen.',
+      reason: 'Không tạo được liên kết hydrogen. Trong H₂S, nguyên tử S có độ âm điện nhỏ (χ = 2,58) và bán kính lớn (chu kì 3) nên liên kết S–H phân cực yếu, không tạo được liên kết hydrogen.',
     };
   }
   if (other.el === 'Cl' || other.el === 'Br' || other.el === 'I') {
     return {
       isPolarDonor: false,
       donorHeavy: other,
-      reason: `Không tạo được liên kết hydrogen! Trong H${other.el}, nguyên tử ${other.el} có bán kính nguyên tử lớn làm mật độ điện tích âm phân tán, lực hút tĩnh điện không đủ tạo liên kết hydrogen.`,
+      reason: `Không tạo được liên kết hydrogen. Trong H${other.el}, nguyên tử ${other.el} có bán kính nguyên tử lớn làm mật độ điện tích âm phân tán, lực hút tĩnh điện không đủ tạo liên kết hydrogen.`,
     };
   }
 
   return {
     isPolarDonor: false,
     donorHeavy: other,
-    reason: `Không tạo được liên kết hydrogen! Nguyên tử H phải liên kết cộng hóa trị trực tiếp với F, O hoặc N (hiện đang nối với ${other.el}).`,
+    reason: `Không tạo được liên kết hydrogen. Nguyên tử H phải liên kết cộng hóa trị trực tiếp với F, O hoặc N (hiện đang nối với ${other.el}).`,
   };
 }
 
@@ -539,7 +539,7 @@ export function getAcceptorLonePairInfo(yNode, edges) {
       usedHBonds: 0,
       freePairs: 0,
       reason: yNode
-        ? `Không tạo được liên kết hydrogen! Nguyên tử ${yNode.el} không thuộc nhóm {F, O, N} có độ âm điện lớn và bán kính nhỏ.`
+        ? `Không tạo được liên kết hydrogen. Nguyên tử ${yNode.el} không thuộc nhóm {F, O, N} có độ âm điện lớn và bán kính nhỏ.`
         : 'Thiếu nguyên tử nhận liên kết hydrogen.',
     };
   }
@@ -556,7 +556,7 @@ export function getAcceptorLonePairInfo(yNode, edges) {
       totalPairs: 0,
       usedHBonds,
       freePairs: 0,
-      reason: `Không tạo được liên kết hydrogen! Nguyên tử ${yNode.el} hiện không còn cặp electron tự do (••) nào chưa liên kết (hoặc chưa chấm cặp e tự do).`,
+      reason: `Không tạo được liên kết hydrogen. Nguyên tử ${yNode.el} hiện không còn cặp electron tự do (••) nào chưa liên kết (hoặc chưa chấm cặp e tự do).`,
     };
   }
 
@@ -566,7 +566,7 @@ export function getAcceptorLonePairInfo(yNode, edges) {
       totalPairs,
       usedHBonds,
       freePairs: 0,
-      reason: `Nguyên tử ${yNode.el} chỉ có ${totalPairs} cặp electron tự do (••) và đã nhận tối đa ${usedHBonds}/${totalPairs} liên kết hydrogen — không còn cặp e riêng trống!`,
+      reason: `Nguyên tử ${yNode.el} chỉ có ${totalPairs} cặp electron tự do (••) và đã nhận tối đa ${usedHBonds}/${totalPairs} liên kết hydrogen – không còn cặp e riêng trống.`,
     };
   }
 
@@ -580,7 +580,7 @@ export function getAcceptorLonePairInfo(yNode, edges) {
 }
 
 export const SP3_RING_STRAIN_MSG =
-  'Hai phân tử có nguyên tử O/N lai hóa sp³ không thể tự khép vòng 2 liên kết hydrogen với nhau do sức căng góc liên kết lớn — hãy nối sang một phân tử thứ 3 để mở rộng mạng lưới!';
+  'Hai phân tử có nguyên tử O/N lai hóa sp³ không thể tự khép vòng 2 liên kết hydrogen với nhau do sức căng góc liên kết lớn – hãy nối sang một phân tử thứ 3 để mở rộng mạng lưới.';
 
 /**
  * Nhận diện tập hợp các nguyên tử thuộc nhóm chức carboxylic acid (–COOH: O=C–O–H) trong 1 phân tử.
@@ -642,7 +642,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
     return { ok: false, reason: 'Hãy chọn nguyên tử H(δ⁺) và cặp electron tự do của F, O hoặc N.' };
   }
   if (nodeA.id === nodeB.id) {
-    return { ok: false, reason: 'Không thể nối liên kết hydrogen trên cùng 1 nguyên tử!' };
+    return { ok: false, reason: 'Không thể nối liên kết hydrogen trên cùng 1 nguyên tử.' };
   }
 
   // Trường hợp cả 2 đều không phải H (ví dụ bấm O với O hoặc N với O)
@@ -657,7 +657,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
   if (nodeA.el === 'H' && nodeB.el === 'H') {
     return {
       ok: false,
-      reason: 'Hai nguyên tử H không thể tạo liên kết hydrogen với nhau — cần nối từ H(δ⁺) tới cặp electron tự do (••) trên F, O hoặc N!',
+      reason: 'Hai nguyên tử H không thể tạo liên kết hydrogen với nhau – cần nối từ H(δ⁺) tới cặp electron tự do (••) trên F, O hoặc N.',
     };
   }
 
@@ -676,7 +676,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
       ok: false,
       donorH,
       acceptorY,
-      reason: `Nguyên tử H này đã liên kết cộng hóa trị trực tiếp với chính nguyên tử ${acceptorY.el} đó rồi — hãy nối sang cặp e riêng (••) của nguyên tử F, O, N khác!`,
+      reason: `Nguyên tử H này đã liên kết cộng hóa trị trực tiếp với chính nguyên tử ${acceptorY.el} đó rồi – hãy nối sang cặp e riêng (••) của nguyên tử F, O, N khác.`,
     };
   }
 
@@ -695,7 +695,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
         ok: false,
         donorH,
         acceptorY,
-        reason: 'Không tạo được liên kết hydrogen với C! Nguyên tử C có độ âm điện nhỏ (2,55) và không có cặp e tự do âm điện mạnh như F, O, N.',
+        reason: 'Không tạo được liên kết hydrogen với C. Nguyên tử C có độ âm điện nhỏ (2,55) và không có cặp e tự do âm điện mạnh như F, O, N.',
       };
     }
     return {
@@ -717,7 +717,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
       ok: false,
       donorH,
       acceptorY,
-      reason: 'Liên kết hydrogen (···) giữa 2 vị trí này đã được nối rồi!',
+      reason: 'Liên kết hydrogen (···) giữa 2 vị trí này đã được nối rồi.',
     };
   }
 
@@ -730,7 +730,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
       ok: false,
       donorH,
       acceptorY,
-      reason: 'Nguyên tử H(δ⁺) này đã tham gia 1 liên kết hydrogen rồi — hãy chọn nguyên tử H linh động khác!',
+      reason: 'Nguyên tử H(δ⁺) này đã tham gia 1 liên kết hydrogen rồi – hãy chọn nguyên tử H linh động khác.',
     };
   }
 
@@ -743,7 +743,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
         ok: false,
         donorH,
         acceptorY,
-        reason: 'Không tạo liên kết hydrogen nội phân tử trong phân tử nhỏ này vì vòng khép quá căng (khoảng cách < 5 cạnh)! Hãy nhân bản thêm phân tử thứ 2 để nối liên kết hydrogen liên phân tử.',
+        reason: 'Không tạo liên kết hydrogen nội phân tử trong phân tử nhỏ này vì vòng khép quá căng (khoảng cách < 5 cạnh). Hãy nhân bản thêm phân tử thứ 2 để nối liên kết hydrogen liên phân tử.',
       };
     }
     const geomDist = Math.hypot(donorH.x - acceptorY.x, donorH.y - acceptorY.y);
@@ -752,7 +752,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
         ok: false,
         donorH,
         acceptorY,
-        reason: 'Hai nhóm chức nằm quá xa nhau trong không gian (tương tự đồng phân meta/para) nên không thể khép vòng liên kết hydrogen nội phân tử!',
+        reason: 'Hai nhóm chức nằm quá xa nhau trong không gian (tương tự đồng phân meta/para) nên không thể khép vòng liên kết hydrogen nội phân tử.',
       };
     }
   }
@@ -808,7 +808,7 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
           donorH,
           acceptorY,
           reason:
-            'Hai phân tử carboxylic acid (–COOH) chỉ tạo tối đa 2 liên kết hydrogen đối xứng khép vòng dimer 8 cạnh — hãy nối sang phân tử khác nếu muốn mở rộng!',
+            'Hai phân tử carboxylic acid (–COOH) chỉ tạo tối đa 2 liên kết hydrogen đối xứng khép vòng dimer 8 cạnh – hãy nối sang phân tử khác nếu muốn mở rộng.',
         };
       }
     }
@@ -820,8 +820,8 @@ export function validateHydrogenBond(nodeA, nodeB, nodes, edges) {
     acceptorY,
     isIntramolecular,
     reason: isIntramolecular
-      ? `Hợp lệ! Liên kết hydrogen nội phân tử ${donorInfo.donorHeavy.el}–H(δ⁺) ··· :${acceptorY.el}(δ⁻) khép vòng bền.`
-      : `Hợp lệ! Liên kết hydrogen liên phân tử ${donorInfo.donorHeavy.el}–H(δ⁺) ··· :${acceptorY.el}(δ⁻).`,
+      ? `Hợp lệ. Liên kết hydrogen nội phân tử ${donorInfo.donorHeavy.el}–H(δ⁺) ··· :${acceptorY.el}(δ⁻) khép vòng bền.`
+      : `Hợp lệ. Liên kết hydrogen liên phân tử ${donorInfo.donorHeavy.el}–H(δ⁺) ··· :${acceptorY.el}(δ⁻).`,
   };
 }
 
@@ -1122,7 +1122,7 @@ export function computeElectronCloudProfile(nodes = [], edges = []) {
     } else if (fNodes.length > 0 && hasPolarH) {
       verdictTitle = 'H(δ⁺) Rất mạnh';
       verdictTone = 'blue_max';
-      verdictSub = 'F hút e cực mạnh (HF)';
+      verdictSub = 'F hút e rất mạnh (HF)';
     } else if (oNodes.length > 0 && hasPolarH && cNodes.length === 0) {
       verdictTitle = 'H(δ⁺) Mạnh';
       verdictTone = 'blue_strong';
@@ -1392,7 +1392,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_h2o_net',
     group: 'intermolecular',
     formula: 'H₂O',
-    name: 'Nước — Mạng lưới tối đa 4 liên kết hydrogen / phân tử',
+    name: 'Nước – Mạng lưới tối đa 4 liên kết hydrogen / phân tử',
     boilingPoint: '100,0 °C',
     stateAt25C: 'Chất lỏng',
     grade: 10,
@@ -1405,10 +1405,10 @@ export const HBOND_PRESETS = [
     stepByStepHint: [
       'Phân tử H₂O ở trung tâm có 2 nguyên tử H(δ⁺) hướng xuống và 2 cặp electron tự do (••) trên nguyên tử O(δ⁻) hướng lên.',
       'Chọn công cụ Liên kết Hydrogen (···), nối 2 nguyên tử H(δ⁺) của H₂O trung tâm tới cặp e riêng (••) trên O của 2 phân tử H₂O phía dưới.',
-      'Nối tiếp 2 nguyên tử H(δ⁺) của 2 phân tử H₂O phía trên vào 2 cặp e riêng (••) trên O của phân tử H₂O trung tâm → đủ 4 liên kết hydrogen!',
+      'Nối tiếp 2 nguyên tử H(δ⁺) của 2 phân tử H₂O phía trên vào 2 cặp e riêng (••) trên O của phân tử H₂O trung tâm → đủ 4 liên kết hydrogen.',
     ],
     coreExplanation:
-      'Nhờ tỉ lệ hoàn hảo 2 nguyên tử H linh động : 2 cặp electron tự do trên O, mỗi phân tử H₂O tạo được mạng lưới không gian 4 liên kết hydrogen bền vững, làm t°s của H₂O đạt 100,0 °C (cao hơn hẳn so với H₂S −60,7 °C) và làm nước đá có cấu trúc tinh thể tứ diện rỗng nhẹ hơn nước lỏng.',
+      'Nhờ tỉ lệ hoàn chỉnh 2 nguyên tử H linh động : 2 cặp electron tự do trên O, mỗi phân tử H₂O tạo được mạng lưới không gian 4 liên kết hydrogen bền vững, làm t°s của H₂O đạt 100,0 °C (cao hơn hẳn so với H₂S −60,7 °C) và làm nước đá có cấu trúc tinh thể tứ diện rỗng nhẹ hơn nước lỏng.',
     singleUnit: () => makeWaterMolecule('w0', 400, 225, -44, 34, 44, 34),
     scaffold: () => {
       const center = makeWaterMolecule('w0', 400, 220, -44, 34, 44, 34);
@@ -1438,7 +1438,7 @@ export const HBOND_PRESETS = [
       if (hEdges.length < 4) {
         return {
           ok: false,
-          reason: `Mới nối được ${hEdges.length}/4 liên kết hydrogen! Hãy nối đủ 4 liên kết hydrogen quanh 1 phân tử H₂O trung tâm (2 H cho đi + 2 cặp e riêng trên O nhận về).`,
+          reason: `Mới nối được ${hEdges.length}/4 liên kết hydrogen. Hãy nối đủ 4 liên kết hydrogen quanh 1 phân tử H₂O trung tâm (2 H cho đi + 2 cặp e riêng trên O nhận về).`,
         };
       }
       // Tìm xem có ít nhất 1 phân tử H₂O đạt 4 liên kết hydrogen quanh nó không
@@ -1451,12 +1451,12 @@ export const HBOND_PRESETS = [
       if (!hasTetraCenter) {
         return {
           ok: false,
-          reason: 'Hãy nối để 1 phân tử H₂O trung tâm tham gia đủ 4 liên kết hydrogen (2 qua H linh động + 2 vào cặp e riêng của O)!',
+          reason: 'Hãy nối để 1 phân tử H₂O trung tâm tham gia đủ 4 liên kết hydrogen (2 qua H linh động + 2 vào cặp e riêng của O).',
         };
       }
       return {
         ok: true,
-        label: 'Mạng lưới H₂O chuẩn xác: phân tử H₂O trung tâm đạt tối đa 4 liên kết hydrogen (2 H linh động + 2 cặp e riêng trên O)',
+        label: 'Mạng lưới H₂O chính xác: phân tử H₂O trung tâm đạt tối đa 4 liên kết hydrogen (2 H linh động + 2 cặp e riêng trên O)',
       };
     },
   },
@@ -1465,7 +1465,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_etoh_pure',
     group: 'intermolecular',
     formula: 'C₂H₅OH',
-    name: 'Ethylic alcohol — Liên kết H qua nhóm –OH',
+    name: 'Ethylic alcohol – Liên kết H qua nhóm –OH',
     boilingPoint: '78,3 °C',
     stateAt25C: 'Chất lỏng',
     grade: 10,
@@ -1474,7 +1474,7 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 3,
     keyTakeaway:
-      'Chỉ nguyên tử H thuộc nhóm –OH mới mang δ⁺ tạo được liên kết hydrogen; 5 nguyên tử H gắn với gốc hydrocarbon –C₂H₅ hoàn toàn không tạo được liên kết hydrogen!',
+      'Chỉ nguyên tử H thuộc nhóm –OH mới mang δ⁺ tạo được liên kết hydrogen; 5 nguyên tử H gắn với gốc hydrocarbon –C₂H₅ hoàn toàn không tạo được liên kết hydrogen.',
     stepByStepHint: [
       'Quan sát 2 phân tử C₂H₅OH: phân biệt rõ 1 nguyên tử H thuộc nhóm –OH với 5 nguyên tử H gắn vào C.',
       'Dùng công cụ Liên kết Hydrogen (···) nối từ nguyên tử H(δ⁺) của nhóm –OH phân tử bên trái sang cặp e riêng (••) trên nguyên tử O(δ⁻) của phân tử bên phải.',
@@ -1526,12 +1526,12 @@ export const HBOND_PRESETS = [
       if (chk.count < 1) {
         return {
           ok: false,
-          reason: 'Hãy nối ít nhất 1 liên kết hydrogen (···) giữa H(δ⁺) của nhóm –OH phân tử C₂H₅OH này với cặp e riêng trên O(δ⁻) của phân tử C₂H₅OH kia!',
+          reason: 'Hãy nối ít nhất 1 liên kết hydrogen (···) giữa H(δ⁺) của nhóm –OH phân tử C₂H₅OH này với cặp e riêng trên O(δ⁻) của phân tử C₂H₅OH kia.',
         };
       }
       return {
         ok: true,
-        label: 'Liên kết hydrogen liên phân tử C₂H₅OH ··· C₂H₅OH chuẩn xác qua nhóm –OH',
+        label: 'Liên kết hydrogen liên phân tử C₂H₅OH ··· C₂H₅OH chính xác qua nhóm –OH',
       };
     },
   },
@@ -1540,7 +1540,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_etoh_h2o',
     group: 'intermolecular',
     formula: 'C₂H₅OH ··· H₂O',
-    name: 'Hỗn hợp C₂H₅OH & H₂O — Giải thích tính tan vô hạn trong nước',
+    name: 'Hỗn hợp C₂H₅OH & H₂O – Giải thích tính tan vô hạn trong nước',
     boilingPoint: 'Hỗn hợp đồng sôi 78,2 °C',
     stateAt25C: 'Tan vô hạn',
     grade: 10,
@@ -1549,11 +1549,11 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 3,
     keyTakeaway:
-      'Phân tử C₂H₅OH vừa dùng cặp e riêng trên O(δ⁻) nhận H(δ⁺) của phân tử H₂O thứ nhất, vừa dùng H(δ⁺) của nhóm –OH nối sang O(δ⁻) của phân tử H₂O thứ hai tạo chuỗi mở bền vững (không khép vòng đôi trên cùng 1 phân tử H₂O) giúp rượu tan vô hạn!',
+      'Phân tử C₂H₅OH vừa dùng cặp e riêng trên O(δ⁻) nhận H(δ⁺) của phân tử H₂O thứ nhất, vừa dùng H(δ⁺) của nhóm –OH nối sang O(δ⁻) của phân tử H₂O thứ hai tạo chuỗi mở bền vững (không khép vòng đôi trên cùng 1 phân tử H₂O) giúp rượu tan vô hạn.',
     stepByStepHint: [
       'Trên khung vẽ có 1 phân tử C₂H₅OH và 2 phân tử H₂O riêng biệt xếp dạng chuỗi mở.',
       'Nối H(δ⁺) của phân tử H₂O phía trên-phải vào cặp e riêng (••) trên nguyên tử O(δ⁻) của C₂H₅OH (đây là kiểu bền nhất: O(ethanol) ··· H(nước)).',
-      'Nối tiếp H(δ⁺) của nhóm –OH trong C₂H₅OH sang cặp e riêng (••) trên O của phân tử H₂O thứ hai ở phía dưới-phải (chú ý không khép vòng 2 liên kết H vào cùng 1 phân tử H₂O)!',
+      'Nối tiếp H(δ⁺) của nhóm –OH trong C₂H₅OH sang cặp e riêng (••) trên O của phân tử H₂O thứ hai ở phía dưới-phải (chú ý không khép vòng 2 liên kết H vào cùng 1 phân tử H₂O).',
     ],
     coreExplanation:
       'Trong dung dịch rượu – nước tồn tại đồng thời 4 kiểu liên kết hydrogen (rượu–rượu, nước–nước, rượu–nước và nước–rượu). Sự hình thành liên kết hydrogen mạnh giữa C₂H₅OH và H₂O giải thích vì sao ethylic alcohol tan vô hạn trong nước.',
@@ -1584,7 +1584,7 @@ export const HBOND_PRESETS = [
       if (chk.count < 1) {
         return {
           ok: false,
-          reason: 'Hãy nối liên kết hydrogen (···) giữa phân tử C₂H₅OH và phân tử H₂O (tốt nhất nối cả 2 chiều cho và nhận)!',
+          reason: 'Hãy nối liên kết hydrogen (···) giữa phân tử C₂H₅OH và phân tử H₂O (tốt nhất nối cả 2 chiều cho và nhận).',
         };
       }
       // Kiểm tra có ít nhất 1 liên kết H giữa phân tử có C (rượu) và phân tử không có C (nước)
@@ -1600,12 +1600,12 @@ export const HBOND_PRESETS = [
       if (!hasCross) {
         return {
           ok: false,
-          reason: 'Hãy nối liên kết hydrogen (···) trực tiếp giữa C₂H₅OH và H₂O để minh họa tính tan vô hạn trong nước!',
+          reason: 'Hãy nối liên kết hydrogen (···) trực tiếp giữa C₂H₅OH và H₂O để minh họa tính tan vô hạn trong nước.',
         };
       }
       return {
         ok: true,
-        label: 'Mô hình liên kết hydrogen C₂H₅OH ··· H₂O chuẩn xác (giải thích tính tan vô hạn)',
+        label: 'Mô hình liên kết hydrogen C₂H₅OH ··· H₂O chính xác (giải thích tính tan vô hạn)',
       };
     },
   },
@@ -1614,7 +1614,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_ch3cooh_dimer',
     group: 'intermolecular',
     formula: 'CH₃COOH',
-    name: 'Acetic acid — Dạng dimer vòng 2 phân tử liên kết đôi',
+    name: 'Acetic acid – Dạng dimer vòng 2 phân tử liên kết đôi',
     boilingPoint: '118,0 °C',
     stateAt25C: 'Chất lỏng',
     grade: 10,
@@ -1627,10 +1627,10 @@ export const HBOND_PRESETS = [
     stepByStepHint: [
       'Quan sát 2 phân tử CH₃COOH đối diện nhau (hoặc lấy 1 phân tử gốc rồi dùng Nhân bản + Xoay 90° × 2).',
       'Nối liên kết hydrogen thứ nhất từ H(δ⁺) nhóm –OH của phân tử trái sang cặp e riêng (••) trên nguyên tử O nối đôi (=O) của phân tử phải.',
-      'Nối liên kết hydrogen thứ hai từ H(δ⁺) nhóm –OH của phân tử phải sang cặp e riêng (••) trên nguyên tử =O của phân tử trái → khép kín vòng dimer!',
+      'Nối liên kết hydrogen thứ hai từ H(δ⁺) nhóm –OH của phân tử phải sang cặp e riêng (••) trên nguyên tử =O của phân tử trái → khép kín vòng dimer.',
     ],
     coreExplanation:
-      'Nhờ tạo hệ dimer vòng khép kín gồm 2 liên kết hydrogen bền chặt ngay cả ở pha lỏng và pha hơi, CH₃COOH có nhiệt độ sôi 118,0 °C — cao hơn hẳn C₂H₅OH (78,3 °C) và propan-1-ol (97,2 °C) có khối lượng phân tử tương đương.',
+      'Nhờ tạo hệ dimer vòng khép kín gồm 2 liên kết hydrogen bền chặt ngay cả ở pha lỏng và pha hơi, CH₃COOH có nhiệt độ sôi 118,0 °C – cao hơn hẳn C₂H₅OH (78,3 °C) và propan-1-ol (97,2 °C) có khối lượng phân tử tương đương.',
     singleUnit: () => makeAceticAcidMolecule('ac1', true),
     scaffold: () => mergeMolecules([makeAceticAcidMolecule('ac1', true), makeAceticAcidMolecule('ac2', false)]),
     sample: () => {
@@ -1665,7 +1665,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_onitrophenol',
     group: 'intramolecular',
     formula: 'o-O₂NC₆H₄OH',
-    name: 'o-Nitrophenol — Liên kết Hydrogen nội phân tử khép vòng 6 cạnh',
+    name: 'o-Nitrophenol – Liên kết Hydrogen nội phân tử khép vòng 6 cạnh',
     boilingPoint: '216,0 °C (thấp hơn đồng phân para 279,0 °C)',
     stateAt25C: 'Tinh thể rắn vàng nhạt',
     grade: 10,
@@ -1674,11 +1674,11 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 1,
     keyTakeaway:
-      'Hai nhóm –OH và –NO₂ ở vị trí ortho (kề nhau) tự khép vòng 6 cạnh bằng liên kết hydrogen nội phân tử → giảm liên kết giữa các phân tử → t°s thấp hơn và độ tan trong nước kém hơn p-nitrophenol!',
+      'Hai nhóm –OH và –NO₂ ở vị trí ortho (kề nhau) tự khép vòng 6 cạnh bằng liên kết hydrogen nội phân tử → giảm liên kết giữa các phân tử → t°s thấp hơn và độ tan trong nước kém hơn p-nitrophenol.',
     stepByStepHint: [
       'Xác định nhóm –OH (gắn ở C1 phía trên-phải vòng benzene) và nhóm –NO₂ (gắn ở C2 phía dưới-phải).',
       'Chọn công cụ Liên kết Hydrogen (···), kéo từ nguyên tử H(δ⁺) của nhóm –OH thẳng xuống cặp e riêng (••) trên nguyên tử O(δ⁻) gần nhất của nhóm –NO₂.',
-      'Quan sát vòng chelate 6 cạnh (O–H···O=N–C–C) khép kín ngay bên trong 1 phân tử!',
+      'Quan sát vòng chelate 6 cạnh (O–H···O=N–C–C) khép kín ngay bên trong 1 phân tử.',
     ],
     coreExplanation:
       'Do nhóm –OH của o-nitrophenol đã "bận" tạo liên kết hydrogen nội phân tử với nhóm –NO₂ kế bên nên ít tạo liên kết hydrogen với các phân tử cùng loại hoặc với H₂O. Hệ quả: o-nitrophenol có t°s thấp hơn hẳn (216 °C so với 279 °C của p-nitrophenol), dễ chưng cất lôi cuốn theo hơi nước và ít tan trong nước hơn đồng phân para.',
@@ -1720,12 +1720,12 @@ export const HBOND_PRESETS = [
       if (!intra) {
         return {
           ok: false,
-          reason: 'Hãy nối liên kết hydrogen nội phân tử (···) khép vòng 6 cạnh giữa H(δ⁺) của nhóm –OH và O(δ⁻) của nhóm –NO₂ ngay trong cùng phân tử o-nitrophenol!',
+          reason: 'Hãy nối liên kết hydrogen nội phân tử (···) khép vòng 6 cạnh giữa H(δ⁺) của nhóm –OH và O(δ⁻) của nhóm –NO₂ ngay trong cùng phân tử o-nitrophenol.',
         };
       }
       return {
         ok: true,
-        label: 'Liên kết hydrogen nội phân tử khép vòng 6 cạnh trong o-nitrophenol chuẩn xác',
+        label: 'Liên kết hydrogen nội phân tử khép vòng 6 cạnh trong o-nitrophenol chính xác',
       };
     },
   },
@@ -1734,7 +1734,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_salicylic',
     group: 'intramolecular',
     formula: 'o-HOC₆H₄COOH',
-    name: 'Salicylic acid — Liên kết Hydrogen nội phân tử vòng 6 cạnh',
+    name: 'Salicylic acid – Liên kết Hydrogen nội phân tử vòng 6 cạnh',
     boilingPoint: 't°nc = 158,6 °C (thăng hoa dễ hơn đồng phân para)',
     stateAt25C: 'Tinh thể rắn không màu',
     grade: 10,
@@ -1790,12 +1790,12 @@ export const HBOND_PRESETS = [
       if (!intra) {
         return {
           ok: false,
-          reason: 'Hãy nối liên kết hydrogen nội phân tử (···) giữa H(δ⁺) của nhóm –OH phenol và nguyên tử =O(δ⁻) của nhóm –COOH!',
+          reason: 'Hãy nối liên kết hydrogen nội phân tử (···) giữa H(δ⁺) của nhóm –OH phenol và nguyên tử =O(δ⁻) của nhóm –COOH.',
         };
       }
       return {
         ok: true,
-        label: 'Liên kết hydrogen nội phân tử vòng 6 cạnh trong salicylic acid chuẩn xác',
+        label: 'Liên kết hydrogen nội phân tử vòng 6 cạnh trong salicylic acid chính xác',
       };
     },
   },
@@ -1805,7 +1805,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_nh3',
     group: 'exceptions',
     formula: 'NH₃',
-    name: 'Ammonia — Có liên kết H nhưng tối đa 2 LK/phân tử (thể khí ở đk thường)',
+    name: 'Ammonia – Có liên kết H nhưng tối đa 2 LK/phân tử (thể khí ở đk thường)',
     boilingPoint: '−33,3 °C',
     stateAt25C: 'Chất khí (mùi khai)',
     grade: 10,
@@ -1814,11 +1814,11 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 2,
     keyTakeaway:
-      'Bẫy hay gặp: Tuy NH₃ có tới 3 nguyên tử H(δ⁺), nhưng nguyên tử N chỉ có ĐÚNG 1 cặp electron tự do (••)! Do đó trung bình mỗi phân tử NH₃ chỉ tạo tối đa 2 liên kết hydrogen (1 nhận + 1 cho) → mạng lưới kém bền hơn H₂O → vẫn ở thể khí ở điều kiện thường (t°s = −33,3 °C).',
+      'Bẫy hay gặp: Tuy NH₃ có tới 3 nguyên tử H(δ⁺), nhưng nguyên tử N chỉ có ĐÚNG 1 cặp electron tự do (••). Do đó trung bình mỗi phân tử NH₃ chỉ tạo tối đa 2 liên kết hydrogen (1 nhận + 1 cho) → mạng lưới kém bền hơn H₂O → vẫn ở thể khí ở điều kiện thường (t°s = −33,3 °C).',
     stepByStepHint: [
       'Quan sát 3 phân tử NH₃ xếp thành chuỗi: mỗi nguyên tử N chỉ có duy nhất 1 cặp e tự do (••) hướng sang trái.',
       'Nối H(δ⁺) của phân tử NH₃ trái vào cặp e riêng (••) của N ở giữa, và nối H(δ⁺) của NH₃ giữa vào cặp e riêng (••) của N bên phải.',
-      'Thử nối thêm 1 liên kết hydrogen thứ 2 vào cùng nguyên tử N để thấy hệ thống báo hết cặp e tự do!',
+      'Thử nối thêm 1 liên kết hydrogen thứ 2 vào cùng nguyên tử N để thấy hệ thống báo hết cặp e tự do.',
     ],
     coreExplanation:
       'Trong NH₃ tinh khiết, số cặp electron tự do là yếu tố giới hạn (tỉ lệ H linh động : cặp e riêng = 3 : 1). Mỗi N chỉ nhận tối đa 1 liên kết hydrogen và trung bình mỗi NH₃ chỉ cho 1 H → tối đa 2 liên kết hydrogen/phân tử, cộng thêm độ âm điện N (3,04) nhỏ hơn O (3,44) nên ở 25 °C NH₃ vẫn là chất khí (t°s = −33,3 °C).',
@@ -1846,12 +1846,12 @@ export const HBOND_PRESETS = [
       if (chk.count < 2) {
         return {
           ok: false,
-          reason: `Hãy nối chuỗi ít nhất 2 liên kết hydrogen giữa 3 phân tử NH₃ (hiện có ${chk.count}/2) để thấy rõ phân tử giữa chỉ nhận 1 và cho 1 (= 2 LK H)!`,
+          reason: `Hãy nối chuỗi ít nhất 2 liên kết hydrogen giữa 3 phân tử NH₃ (hiện có ${chk.count}/2) để thấy rõ phân tử giữa chỉ nhận 1 và cho 1 (= 2 LK H).`,
         };
       }
       return {
         ok: true,
-        label: 'Chuẩn xác! Nguyên tử N chỉ có 1 cặp e tự do nên mỗi phân tử NH₃ tinh khiết chỉ tạo tối đa 2 liên kết hydrogen (t°s = −33,3 °C, thể khí)',
+        label: 'Đúng. Nguyên tử N chỉ có 1 cặp e tự do nên mỗi phân tử NH₃ tinh khiết chỉ tạo tối đa 2 liên kết hydrogen (t°s = −33,3 °C, thể khí)',
       };
     },
   },
@@ -1860,7 +1860,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_hf',
     group: 'exceptions',
     formula: 'HF',
-    name: 'Hydrogen fluoride — Mạch zig-zag nhưng sôi ở 19,5 °C (thể khí ở 25 °C)',
+    name: 'Hydrogen fluoride – Mạch zig-zag nhưng sôi ở 19,5 °C (thể khí ở 25 °C)',
     boilingPoint: '19,5 °C',
     stateAt25C: 'Chất khí ở 25 °C (lỏng dưới 19,5 °C)',
     grade: 10,
@@ -1869,7 +1869,7 @@ export const HBOND_PRESETS = [
     canFormHBond: true,
     maxHBondsPerMolecule: 2,
     keyTakeaway:
-      'Dù F có 3 cặp e riêng và χ lớn nhất (3,98), mỗi phân tử HF chỉ có 1 nguyên tử H linh động duy nhất → chỉ tạo mạch zig-zag (2 LK H/phân tử), không tạo được mạng không gian 3D như H₂O → t°s = 19,5 °C (ở 25 °C HF là chất khí!).',
+      'Dù F có 3 cặp e riêng và χ lớn nhất (3,98), mỗi phân tử HF chỉ có 1 nguyên tử H linh động duy nhất → chỉ tạo mạch zig-zag (2 LK H/phân tử), không tạo được mạng không gian 3D như H₂O → t°s = 19,5 °C (ở 25 °C HF là chất khí).',
     stepByStepHint: [
       'Quan sát 3 phân tử HF xếp lệch góc zig-zag (~116°).',
       'Dùng công cụ Liên kết Hydrogen (···) nối H(δ⁺) của HF thứ nhất sang cặp e riêng (••) trên F(δ⁻) của HF thứ hai, và từ H(δ⁺) của HF thứ hai sang F(δ⁻) của HF thứ ba.',
@@ -1920,7 +1920,7 @@ export const HBOND_PRESETS = [
       }
       return {
         ok: true,
-        label: 'Mạch zig-zag (HF)ₙ chuẩn xác — t°s = 19,5 °C (thể khí ở 25 °C)',
+        label: 'Mạch zig-zag (HF)ₙ chính xác – t°s = 19,5 °C (thể khí ở 25 °C)',
       };
     },
   },
@@ -1929,7 +1929,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_ch4',
     group: 'exceptions',
     formula: 'CH₄',
-    name: 'Methane — Đối chứng KHÔNG tạo liên kết hydrogen',
+    name: 'Methane – Đối chứng KHÔNG tạo liên kết hydrogen',
     boilingPoint: '−161,5 °C',
     stateAt25C: 'Chất khí',
     grade: 10,
@@ -1941,7 +1941,7 @@ export const HBOND_PRESETS = [
       'Chất đối chứng: C có độ âm điện nhỏ (2,55 ≈ H 2,20) nên liên kết C–H hầu như không phân cực và C không có cặp e tự do → CH₄ hoàn toàn KHÔNG tạo được liên kết hydrogen (chỉ có tương tác van der Waals rất yếu, t°s = −161,5 °C).',
     stepByStepHint: [
       'Thử dùng công cụ Liên kết Hydrogen (···) nối giữa 2 phân tử CH₄ để kiểm chứng cảnh báo hóa học.',
-      'Sau khi kiểm chứng điều kiện không thỏa mãn, bấm nút "Kiểm tra" (giữ 0 liên kết hydrogen) để xác nhận kết luận đối chứng!',
+      'Sau khi kiểm chứng điều kiện không thỏa mãn, bấm nút "Kiểm tra" (giữ 0 liên kết hydrogen) để xác nhận kết luận đối chứng.',
     ],
     coreExplanation:
       'Thiếu cả 2 điều kiện cần và đủ của liên kết hydrogen: (1) H không liên kết với F, O, N nên không mang δ⁺ lớn; (2) nguyên tử trung tâm C đã dùng hết 4e hóa trị, không còn cặp electron tự do.',
@@ -1990,15 +1990,15 @@ export const HBOND_PRESETS = [
       if (hCount > 0) {
         return {
           ok: false,
-          reason: 'CH₄ không thể có liên kết hydrogen! Hãy xóa các nét đứt không hợp lệ.',
+          reason: 'CH₄ không thể có liên kết hydrogen. Hãy xóa các nét đứt không hợp lệ.',
         };
       }
       if (!nodes.some((n) => n.el === 'C')) {
-        return { ok: false, reason: 'Hãy giữ phân tử đối chứng CH₄ trên khung vẽ trước khi xác nhận!' };
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng CH₄ trên khung vẽ trước khi xác nhận.' };
       }
       return {
         ok: true,
-        label: 'Nhận biết chuẩn xác: CH₄ không có H linh động gắn với F/O/N và không có cặp e riêng → 0 liên kết hydrogen (t°s = −161,5 °C)',
+        label: 'Nhận biết chính xác: CH₄ không có H linh động gắn với F/O/N và không có cặp e riêng → 0 liên kết hydrogen (t°s = −161,5 °C)',
       };
     },
   },
@@ -2007,7 +2007,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_h2s',
     group: 'exceptions',
     formula: 'H₂S',
-    name: 'Hydrogen sulfide — Đối chứng KHÔNG tạo liên kết hydrogen',
+    name: 'Hydrogen sulfide – Đối chứng KHÔNG tạo liên kết hydrogen',
     boilingPoint: '−60,7 °C',
     stateAt25C: 'Chất khí (mùi trứng thối)',
     grade: 10,
@@ -2016,13 +2016,13 @@ export const HBOND_PRESETS = [
     canFormHBond: false,
     maxHBondsPerMolecule: 0,
     keyTakeaway:
-      'Chất đối chứng cùng nhóm VIA với H₂O: Dù S có 2 cặp e riêng giống O, nhưng S có độ âm điện nhỏ (2,58) và bán kính lớn (chu kì 3) → KHÔNG tạo được liên kết hydrogen → ở 25 °C H₂S là chất khí (t°s = −60,7 °C, thấp hơn H₂O tới 160,7 °C!).',
+      'Chất đối chứng cùng nhóm VIA với H₂O: Dù S có 2 cặp e riêng giống O, nhưng S có độ âm điện nhỏ (2,58) và bán kính lớn (chu kì 3) → KHÔNG tạo được liên kết hydrogen → ở 25 °C H₂S là chất khí (t°s = −60,7 °C, thấp hơn H₂O tới 160,7 °C).',
     stepByStepHint: [
       'Thử kéo công cụ Liên kết Hydrogen (···) từ H của phân tử H₂S này sang cặp e riêng của S ở phân tử H₂S kia để xem giải thích.',
-      'Bấm "Kiểm tra" để xác nhận chất đối chứng H₂S có 0 liên kết hydrogen!',
+      'Bấm "Kiểm tra" để xác nhận chất đối chứng H₂S có 0 liên kết hydrogen.',
     ],
     coreExplanation:
-      'Sự chênh lệch nhiệt độ sôi khổng lồ giữa H₂O (+100,0 °C) và H₂S (−60,7 °C) dù M(H₂S) = 34 > M(H₂O) = 18 chính là bằng chứng kinh điển nhất trong SGK Hóa 10 KNTT về vai trò của liên kết hydrogen.',
+      'Sự chênh lệch nhiệt độ sôi khổng lồ giữa H₂O (+100,0 °C) và H₂S (−60,7 °C) dù M(H₂S) = 34 > M(H₂O) = 18 chính là bằng chứng quen thuộc nhất trong SGK Hóa 10 KNTT về vai trò của liên kết hydrogen.',
     singleUnit: () => ({
       nodes: [
         { id: 's1_s', el: 'S', x: 400, y: 215, loneE: 4, charge: '' },
@@ -2054,14 +2054,14 @@ export const HBOND_PRESETS = [
     validate: (nodes, edges) => {
       const hCount = edges.filter((e) => e.type === 'hbond').length;
       if (hCount > 0) {
-        return { ok: false, reason: 'H₂S không tạo được liên kết hydrogen do S có độ âm điện nhỏ và bán kính lớn!' };
+        return { ok: false, reason: 'H₂S không tạo được liên kết hydrogen do S có độ âm điện nhỏ và bán kính lớn.' };
       }
       if (!nodes.some((n) => n.el === 'S')) {
-        return { ok: false, reason: 'Hãy giữ phân tử đối chứng H₂S trên khung vẽ trước khi xác nhận!' };
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng H₂S trên khung vẽ trước khi xác nhận.' };
       }
       return {
         ok: true,
-        label: 'Nhận biết chuẩn xác: H₂S không tạo liên kết hydrogen vì S có bán kính lớn & χ nhỏ (t°s = −60,7 °C)',
+        label: 'Nhận biết chính xác: H₂S không tạo liên kết hydrogen vì S có bán kính lớn & χ nhỏ (t°s = −60,7 °C)',
       };
     },
   },
@@ -2070,7 +2070,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_hcl',
     group: 'exceptions',
     formula: 'HCl',
-    name: 'Hydrogen chloride — Đối chứng KHÔNG tạo liên kết hydrogen',
+    name: 'Hydrogen chloride – Đối chứng KHÔNG tạo liên kết hydrogen',
     boilingPoint: '−84,9 °C',
     stateAt25C: 'Chất khí',
     grade: 10,
@@ -2082,7 +2082,7 @@ export const HBOND_PRESETS = [
       'Chất đối chứng cùng nhóm VIIA với HF: Dù Cl có độ âm điện khá lớn (3,16) và 3 cặp e riêng, nhưng bán kính nguyên tử Cl lớn (chu kì 3) làm mật độ điện tích âm phân tán → KHÔNG tạo được liên kết hydrogen (t°s = −84,9 °C so với HF +19,5 °C).',
     stepByStepHint: [
       'Thử kéo công cụ Liên kết Hydrogen (···) giữa H của phân tử HCl thứ nhất và cặp e riêng của Cl ở phân tử HCl thứ hai.',
-      'Đọc giải thích vì sao Cl không thỏa điều kiện bán kính nhỏ, sau đó bấm "Kiểm tra" để ghi nhận!',
+      'Đọc giải thích vì sao Cl không thỏa điều kiện bán kính nhỏ, sau đó bấm "Kiểm tra" để ghi nhận.',
     ],
     coreExplanation:
       'So sánh HF (+19,5 °C) và HCl (−84,9 °C): liên kết hydrogen chỉ hình thành bền vững với các nguyên tố chu kì 2 có độ âm điện lớn và bán kính nguyên tử nhỏ (F, O, N). Sang chu kì 3 (Cl, S), bán kính lớn khiến mật độ điện tích không đủ tập trung.',
@@ -2109,14 +2109,14 @@ export const HBOND_PRESETS = [
     validate: (nodes, edges) => {
       const hCount = edges.filter((e) => e.type === 'hbond').length;
       if (hCount > 0) {
-        return { ok: false, reason: 'HCl không tạo được liên kết hydrogen do bán kính nguyên tử Cl lớn!' };
+        return { ok: false, reason: 'HCl không tạo được liên kết hydrogen do bán kính nguyên tử Cl lớn.' };
       }
       if (!nodes.some((n) => n.el === 'Cl')) {
-        return { ok: false, reason: 'Hãy giữ phân tử đối chứng HCl trên khung vẽ trước khi xác nhận!' };
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng HCl trên khung vẽ trước khi xác nhận.' };
       }
       return {
         ok: true,
-        label: 'Nhận biết chuẩn xác: HCl không tạo liên kết hydrogen vì bán kính nguyên tử Cl lớn (t°s = −84,9 °C)',
+        label: 'Nhận biết chính xác: HCl không tạo liên kết hydrogen vì bán kính nguyên tử Cl lớn (t°s = −84,9 °C)',
       };
     },
   },
@@ -2125,7 +2125,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_ch3f',
     group: 'exceptions',
     formula: 'CH₃F',
-    name: 'Fluoromethane — Có F nhưng H gắn C trung hòa (KHÔNG tự tạo LK H)',
+    name: 'Fluoromethane – Có F nhưng H gắn C trung hòa (KHÔNG tự tạo LK H)',
     boilingPoint: '−78,4 °C',
     stateAt25C: 'Chất khí',
     grade: 10,
@@ -2136,9 +2136,9 @@ export const HBOND_PRESETS = [
     keyTakeaway:
       'Bẫy hay gặp: Trong CH₃F có nguyên tử F rất giàu e (vùng đỏ δ⁻), nhưng cả 3 nguyên tử H đều gắn trực tiếp với C (vùng xám trung hòa, không mang đủ δ⁺) → các phân tử CH₃F KHÔNG tự tạo liên kết hydrogen với nhau (t°s = −78,4 °C).',
     stepByStepHint: [
-      'Bật "☁️ Đám mây Electron" để thấy F có mây đỏ đậm (δ⁻) nhưng 3 nguyên tử H gắn với C chỉ có mây xám trung hòa.',
-      'Thử kéo nét ··· từ H sang F của phân tử CH₃F kia để kiểm tra điều kiện cần: H phải gắn trực tiếp với F, O hoặc N!',
-      'Bấm "Kiểm tra" để xác nhận CH₃F tinh khiết có 0 liên kết hydrogen!',
+      'Bật "Đám mây Electron" để thấy F có mây đỏ đậm (δ⁻) nhưng 3 nguyên tử H gắn với C chỉ có mây xám trung hòa.',
+      'Thử kéo nét ··· từ H sang F của phân tử CH₃F kia để kiểm tra điều kiện cần: H phải gắn trực tiếp với F, O hoặc N.',
+      'Bấm "Kiểm tra" để xác nhận CH₃F tinh khiết có 0 liên kết hydrogen.',
     ],
     coreExplanation:
       'Để tự tạo liên kết hydrogen cần đủ CẢ hai vế: nguyên tử F/O/N giàu e (δ⁻) VÀ nguyên tử H linh động (δ⁺) gắn trực tiếp với F/O/N. CH₃F thiếu H linh động nên giống CH₃OCH₃ ở trạng thái tinh khiết: không tự nối liên kết hydrogen (t°s = −78,4 °C).',
@@ -2185,14 +2185,14 @@ export const HBOND_PRESETS = [
     validate: (nodes, edges) => {
       const hCount = edges.filter((e) => e.type === 'hbond').length;
       if (hCount > 0) {
-        return { ok: false, reason: 'Các phân tử CH₃F tinh khiết không tự tạo được liên kết hydrogen vì H gắn với C không mang đủ δ⁺!' };
+        return { ok: false, reason: 'Các phân tử CH₃F tinh khiết không tự tạo được liên kết hydrogen vì H gắn với C không mang đủ δ⁺.' };
       }
       if (!nodes.some((n) => n.el === 'F') || !nodes.some((n) => n.el === 'C')) {
-        return { ok: false, reason: 'Hãy giữ phân tử đối chứng CH₃F trên khung vẽ trước khi xác nhận!' };
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng CH₃F trên khung vẽ trước khi xác nhận.' };
       }
       return {
         ok: true,
-        label: 'Nhận biết chuẩn xác: CH₃F không tự tạo liên kết hydrogen vì H gắn với C trung hòa (t°s = −78,4 °C)',
+        label: 'Nhận biết chính xác: CH₃F không tự tạo liên kết hydrogen vì H gắn với C trung hòa (t°s = −78,4 °C)',
       };
     },
   },
@@ -2201,7 +2201,7 @@ export const HBOND_PRESETS = [
     id: 'hbond_ph3',
     group: 'exceptions',
     formula: 'PH₃',
-    name: 'Phosphine — Đối chứng cùng nhóm VA với NH₃ (KHÔNG tạo LK H)',
+    name: 'Phosphine – Đối chứng cùng nhóm VA với NH₃ (KHÔNG tạo LK H)',
     boilingPoint: '−87,7 °C',
     stateAt25C: 'Chất khí',
     grade: 10,
@@ -2212,7 +2212,7 @@ export const HBOND_PRESETS = [
     keyTakeaway:
       'Chất đối chứng cùng nhóm VA với NH₃: P có bán kính lớn (chu kì 3) nên quầng mật độ e rộng và loãng, lại có độ âm điện rất nhỏ (χ = 2,19) → PH₃ KHÔNG tạo được liên kết hydrogen (t°s = −87,7 °C, thấp hơn hẳn NH₃ −33,3 °C).',
     stepByStepHint: [
-      'Bật "☁️ Đám mây Electron" để thấy P chu kì 3 có quầng to nhạt loãng (không có tâm đỏ đậm như N trong NH₃).',
+      'Bật "Đám mây Electron" để thấy P chu kì 3 có quầng to nhạt loãng (không có tâm đỏ đậm như N trong NH₃).',
       'Thử kéo nét ··· giữa 2 phân tử PH₃ để xem giải thích, rồi bấm "Kiểm tra" để xác nhận 0 liên kết hydrogen.',
     ],
     coreExplanation:
@@ -2254,14 +2254,14 @@ export const HBOND_PRESETS = [
     validate: (nodes, edges) => {
       const hCount = edges.filter((e) => e.type === 'hbond').length;
       if (hCount > 0) {
-        return { ok: false, reason: 'PH₃ không tạo liên kết hydrogen vì P thuộc chu kì 3 bán kính lớn & độ âm điện nhỏ!' };
+        return { ok: false, reason: 'PH₃ không tạo liên kết hydrogen vì P thuộc chu kì 3 bán kính lớn & độ âm điện nhỏ.' };
       }
       if (!nodes.some((n) => n.el === 'P')) {
-        return { ok: false, reason: 'Hãy giữ phân tử đối chứng PH₃ trên khung vẽ trước khi xác nhận!' };
+        return { ok: false, reason: 'Hãy giữ phân tử đối chứng PH₃ trên khung vẽ trước khi xác nhận.' };
       }
       return {
         ok: true,
-        label: 'Nhận biết chuẩn xác: PH₃ không tạo liên kết hydrogen vì vỏ e của P loãng & χ nhỏ (t°s = −87,7 °C)',
+        label: 'Nhận biết chính xác: PH₃ không tạo liên kết hydrogen vì vỏ e của P loãng & χ nhỏ (t°s = −87,7 °C)',
       };
     },
   },
@@ -2386,14 +2386,14 @@ export function parseMixtureSpecs(rawInput, maxTotalMolecules = 12) {
     if (qty > maxTotalMolecules) {
       return {
         ok: false,
-        error: `Hệ số "${qty}" quá lớn — tối đa ${maxTotalMolecules} phân tử trên bảng vẽ để đảm bảo quan sát rõ ràng.`,
+        error: `Hệ số "${qty}" quá lớn – tối đa ${maxTotalMolecules} phân tử trên bảng vẽ để đảm bảo quan sát rõ ràng.`,
       };
     }
     totalCount += qty;
     if (totalCount > maxTotalMolecules) {
       return {
         ok: false,
-        error: `Tổng số phân tử (${totalCount}) vượt giới hạn ${maxTotalMolecules} phân tử/lần thả — hãy giảm hệ số để hình không bị chật!`,
+        error: `Tổng số phân tử (${totalCount}) vượt giới hạn ${maxTotalMolecules} phân tử/lần thả – hãy giảm hệ số để hình không bị chật.`,
       };
     }
     specs.push({
@@ -2815,7 +2815,7 @@ export function buildMixtureSceneMetadata(summaryLabel, nodes, edges) {
   if (!canFormHBond) {
     keyTakeaway =
       molCount <= 1
-        ? `Trên bảng mới có 1 phân tử (${summaryLabel}) không tạo được LK H nội phân tử — hãy bấm "+ Thêm vào bảng hiện tại" hoặc "Nhân bản" để ghép thêm phân tử khác!`
+        ? `Trên bảng mới có 1 phân tử (${summaryLabel}) không tạo được LK H nội phân tử – hãy bấm "+ Thêm vào bảng hiện tại" hoặc "Nhân bản" để ghép thêm phân tử khác.`
         : `Tổ hợp (${summaryLabel}) hiện không thỏa điều kiện cần & đủ để tạo liên kết hydrogen (thiếu H(δ⁺) gắn trực tiếp F, O, N hoặc thiếu nguyên tử F, O, N còn cặp e riêng).`;
     stepByStepHint = [
       `Quan sát các phân tử trong hệ (${summaryLabel}): kiểm tra xem có nguyên tử H nào gắn trực tiếp với F, O, N hay không.`,
@@ -2824,15 +2824,15 @@ export function buildMixtureSceneMetadata(summaryLabel, nodes, edges) {
     ];
     coreExplanation = `Để hình thành liên kết hydrogen bắt buộc phải có đồng thời đầu cho H(δ⁺) liên kết trực tiếp với F, O, N và đầu nhận là cặp electron tự do (••) trên nguyên tử F, O, N khác.`;
   } else if (molCount === 2 && carboxylicCount < 2) {
-    keyTakeaway = `Hệ 2 phân tử (${summaryLabel}): Giữa 2 phân tử có O/N/F lai hóa sp³ CHỈ nối được tối đa 1 liên kết hydrogen dạng mở (không tự khép vòng đôi do sức căng góc liên kết). Muốn nối tiếp liên kết thứ 2, hãy thêm hoặc nhân bản phân tử thứ 3!`;
+    keyTakeaway = `Hệ 2 phân tử (${summaryLabel}): Giữa 2 phân tử có O/N/F lai hóa sp³ CHỈ nối được tối đa 1 liên kết hydrogen dạng mở (không tự khép vòng đôi do sức căng góc liên kết). Muốn nối tiếp liên kết thứ 2, hãy thêm hoặc nhân bản phân tử thứ 3.`;
     stepByStepHint = [
       `Xác định đầu H(δ⁺) linh động và cặp electron tự do (••) trên F, O, N trong 2 phân tử (${summaryLabel}).`,
       'Dùng công cụ Liên kết Hydrogen (···) nối 1 cầu liên kết hydrogen duy nhất giữa 2 phân tử này.',
-      'Nếu muốn biểu diễn mạng lưới nhiều liên kết hydrogen (cả chiều cho và chiều nhận), hãy bấm "+ H₂O" → "Thêm vào bảng hiện tại" (hoặc Nhân bản) để có từ 3 phân tử trở lên!',
+      'Nếu muốn biểu diễn mạng lưới nhiều liên kết hydrogen (cả chiều cho và chiều nhận), hãy bấm "+ H₂O" → "Thêm vào bảng hiện tại" (hoặc Nhân bản) để có từ 3 phân tử trở lên.',
     ];
     coreExplanation =
       hasAlcohol && hasWater
-        ? `Trong dung dịch rượu – nước (${summaryLabel}) tồn tại 4 kiểu liên kết hydrogen (bền nhất là O(rượu) ··· H(nước) do gốc alkyl đẩy e làm O rượu giàu δ⁻ hơn). Lưu ý bản chất cấu trúc: 1 phân tử rượu và 1 phân tử H₂O không khép vòng 6 cạnh 2 liên kết H với nhau mà nối thành chuỗi/mạng lưới mở qua nhiều phân tử!`
+        ? `Trong dung dịch rượu – nước (${summaryLabel}) tồn tại 4 kiểu liên kết hydrogen (bền nhất là O(rượu) ··· H(nước) do gốc alkyl đẩy e làm O rượu giàu δ⁻ hơn). Lưu ý bản chất cấu trúc: 1 phân tử rượu và 1 phân tử H₂O không khép vòng 6 cạnh 2 liên kết H với nhau mà nối thành chuỗi/mạng lưới mở qua nhiều phân tử.`
         : hasAmmonia && hasWater
         ? `Trong dung dịch NH₃ + H₂O tồn tại 4 kiểu liên kết hydrogen, trong đó bền nhất là O–H(nước) ··· N(NH₃). Hai phân tử sp³ chỉ nối 1 liên kết hydrogen với nhau theo dạng chuỗi/mạng mở.`
         : `Giữa hai phân tử sp³ (${summaryLabel}) chỉ hình thành 1 liên kết hydrogen đơn lẻ; mạng lưới đa liên kết luôn mở rộng sang phân tử thứ 3, thứ 4 thay vì khép vòng đôi căng góc.`;
@@ -2872,17 +2872,17 @@ export function buildMixtureSceneMetadata(summaryLabel, nodes, edges) {
       const possibleCount = curPreview.edges.filter((e) => e.type === 'hbond').length;
       if (possibleCount === 0) {
         if (chk.count > 0) {
-          return { ok: false, reason: 'Hệ hiện tại không thỏa điều kiện tạo liên kết hydrogen!' };
+          return { ok: false, reason: 'Hệ hiện tại không thỏa điều kiện tạo liên kết hydrogen.' };
         }
         return {
           ok: true,
-          label: `Xác nhận chuẩn xác: Hệ (${summaryLabel}) không tạo được liên kết hydrogen (0 LK H)`,
+          label: `Xác nhận chính xác: Hệ (${summaryLabel}) không tạo được liên kết hydrogen (0 LK H)`,
         };
       }
       if (chk.count < 1) {
         return {
           ok: false,
-          reason: `Hãy dùng công cụ Liên kết Hydrogen (···) nối ít nhất 1 liên kết hydrogen hợp lệ trong hỗn hợp (${summaryLabel}) trước khi kiểm tra!`,
+          reason: `Hãy dùng công cụ Liên kết Hydrogen (···) nối ít nhất 1 liên kết hydrogen hợp lệ trong hỗn hợp (${summaryLabel}) trước khi kiểm tra.`,
         };
       }
       return {

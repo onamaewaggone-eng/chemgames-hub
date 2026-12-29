@@ -19,7 +19,7 @@ const LEWIS_ITEMS = ALL_DATA.filter((it) => it.gameId === 'lewis');
 const BALANCE_ITEMS = ALL_DATA.filter((it) => it.gameId === 'balance');
 const NOMENCLATURE_ITEMS = ALL_DATA.filter((it) => it.gameId === 'nomenclature');
 
-describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) — ChemGames Hub v5.0', () => {
+describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) – ChemGames Hub v5.0', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();

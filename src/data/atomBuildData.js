@@ -133,7 +133,7 @@ export function validateBuiltAtom({ target, protons, neutrons, shells, shellWron
 
   return {
     ok: true,
-    msg: `Đúng! ${target.displayName} (${target.symbol}) — Chu kì ${target.period}, ${target.groupText}.`,
+    msg: `Đúng. ${target.displayName} (${target.symbol}) – Chu kì ${target.period}, ${target.groupText}.`,
   };
 }
 

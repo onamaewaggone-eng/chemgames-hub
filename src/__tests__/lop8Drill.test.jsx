@@ -7,7 +7,7 @@ import KHO_DATA from '../data/kho/kho.json';
 import { ALL_DATA } from '../data';
 import DrillGame from '../components/games/DrillGame';
 
-describe('Lớp 8 — Phần 2: 140 câu trắc nghiệm & Thẻ lý thuyết 12 bài', () => {
+describe('Lớp 8 – Phần 2: 140 câu trắc nghiệm & Thẻ lý thuyết 12 bài', () => {
   it('đủ 140 câu mới với số câu từng bài (1..12) đúng 8,12,12,12,12,12,14,12,12,10,14,10', () => {
     expect(DATA_DRILL_GRADE_8_NEW).toHaveLength(140);
     const expected = {

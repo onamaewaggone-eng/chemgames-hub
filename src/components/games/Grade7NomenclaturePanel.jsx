@@ -394,7 +394,7 @@ export default function Grade7NomenclaturePanel({
 
           {matchedIds.length === matchSet.left.length && (
             <div className="flex flex-wrap items-center justify-between gap-2 bg-[#ECFDF5] border border-emerald-200 rounded-xl p-3">
-              <span className="font-bold text-[#047857] text-[15px]">Hoàn thành lượt ghép cặp!</span>
+              <span className="font-bold text-[#047857] text-[15px]">Hoàn thành lượt ghép cặp.</span>
               <Button
                 variant="primary"
                 size="sm"
@@ -490,7 +490,7 @@ export default function Grade7NomenclaturePanel({
             <div className="space-y-3">
               <FeedbackBanner
                 type={isRight ? 'correct' : 'wrong'}
-                title={isRight ? 'Đúng!' : 'Chưa đúng'}
+                title={isRight ? 'Đúng.' : 'Chưa đúng'}
                 data-testid="g7-nom-feedback"
               >
                 <p>

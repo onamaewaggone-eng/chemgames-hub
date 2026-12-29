@@ -93,7 +93,7 @@ export function validateValenceBuild({ item, countA, countB }) {
     ok: true,
     code: 'ok',
     eqText,
-    msg: `Đúng! ${eqText} → ${item.formula} (${item.name}).`,
+    msg: `Đúng. ${eqText} → ${item.formula} (${item.name}).`,
   };
 }
 

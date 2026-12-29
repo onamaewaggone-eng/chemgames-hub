@@ -764,15 +764,15 @@ export default function HalogenInteractiveLabPanel({
             Hóa học 10 KNTT · Chương 7: Nhóm Halogen &amp; Hydrogen Halide
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-[#1B263B]">
-            Phòng Lab Tương tác &amp; Bắt bẫy Kinh điển Nhóm Halogen
+            Phòng Lab Tương tác &amp; Bắt bẫy Quen thuộc Nhóm Halogen
           </h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {[
-            { id: 'displacement', testId: 'ch7-station-1', label: '🧪 Trạm 1: Đẩy Halogen & Nhận biết AgNO₃' },
-            { id: 'h2so4_solid', testId: 'ch7-station-2', label: '🔥 Trạm 2: 4 ống NaX (rắn) + H₂SO₄ đặc' },
-            { id: 'hx_acid', testId: 'ch7-station-3', label: '🔬 Trạm 3: Vi mô H–X & Bẫy Acid HF → HI' },
+            { id: 'displacement', testId: 'ch7-station-1', label: 'Trạm 1: Đẩy Halogen & Nhận biết AgNO₃' },
+            { id: 'h2so4_solid', testId: 'ch7-station-2', label: 'Trạm 2: 4 ống NaX (rắn) + H₂SO₄ đặc' },
+            { id: 'hx_acid', testId: 'ch7-station-3', label: 'Trạm 3: Vi mô H–X & Bẫy Acid HF → HI' },
           ].map((st) => (
             <button
               key={st.id}
@@ -880,7 +880,7 @@ export default function HalogenInteractiveLabPanel({
                       : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
                   }`}
                 >
-                  🧪 Thêm lớp Hexane: {withHexane ? 'BẬT' : 'TẮT'}
+                  Thêm lớp Hexane: {withHexane ? 'BẬT' : 'TẮT'}
                 </button>
                 <button
                   type="button"
@@ -895,7 +895,7 @@ export default function HalogenInteractiveLabPanel({
                       : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#1B263B]'
                   }`}
                 >
-                  💧 Nhỏ Hồ tinh bột: {withStarch ? 'BẬT' : 'TẮT'}
+                  Nhỏ Hồ tinh bột: {withStarch ? 'BẬT' : 'TẮT'}
                 </button>
                 <button
                   type="button"
@@ -910,7 +910,7 @@ export default function HalogenInteractiveLabPanel({
                       : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-amber-400'
                   }`}
                 >
-                  ☀️ Chiếu ánh sáng: {withSunlight ? 'BẬT' : 'TẮT'}
+                  Chiếu ánh sáng: {withSunlight ? 'BẬT' : 'TẮT'}
                 </button>
               </div>
             </div>
@@ -918,7 +918,7 @@ export default function HalogenInteractiveLabPanel({
             {/* Chế độ dự đoán nhanh (tùy chọn) */}
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
               <div className="text-[13px] font-bold text-[#1B263B]">
-                Dự đoán nhanh (tùy chọn — có thể bấm thẳng Thực hiện thí nghiệm):
+                Dự đoán nhanh (tùy chọn – có thể bấm thẳng Thực hiện thí nghiệm):
               </div>
               <div className="flex flex-wrap gap-2">
                 {reagent === 'AgNO₃' ? (
@@ -1143,7 +1143,7 @@ export default function HalogenInteractiveLabPanel({
                 data-testid="ch7-st2-summary"
                 className="rounded-xl bg-[#ECFDF5] border border-emerald-300 px-4 py-3 text-[15px] font-bold text-[#047857]"
               >
-                ✓ Tổng kết: Tính khử tăng dần từ F⁻ đến I⁻ (F⁻ &lt; Cl⁻ &lt; Br⁻ &lt; I⁻) — chỉ Br⁻ và I⁻ khử được S(+6) trong H₂SO₄ đặc!
+                ✓ Tổng kết: Tính khử tăng dần từ F⁻ đến I⁻ (F⁻ &lt; Cl⁻ &lt; Br⁻ &lt; I⁻) – chỉ Br⁻ và I⁻ khử được S(+6) trong H₂SO₄ đặc.
               </div>
             )}
 
@@ -1220,7 +1220,7 @@ export default function HalogenInteractiveLabPanel({
                             : 'bg-orange-50 hover:bg-[#C93C1B] text-[#C93C1B] hover:text-white border border-orange-200'
                         }`}
                       >
-                        {isHeated ? '✓ Đã nhỏ H₂SO₄ đặc' : '🔥 Nhỏ H₂SO₄ đặc & Đun'}
+                        {isHeated ? '✓ Đã nhỏ H₂SO₄ đặc' : 'Nhỏ H₂SO₄ đặc & Đun'}
                       </button>
                     </div>
                   );
@@ -1239,7 +1239,7 @@ export default function HalogenInteractiveLabPanel({
                   <div className="text-[13px] text-slate-200">
                     {allTubesHeated
                       ? 'Tính khử tăng dần: F⁻ < Cl⁻ < Br⁻ < I⁻'
-                      : `Đã chạy ${heatedIds.length}/${NAX_H2SO4_TUBES.length} muối — chạy để mở khóa bậc khử`}
+                      : `Đã chạy ${heatedIds.length}/${NAX_H2SO4_TUBES.length} muối – chạy để mở khóa bậc khử`}
                   </div>
                 </div>
 
@@ -1305,7 +1305,7 @@ export default function HalogenInteractiveLabPanel({
                     : 'bg-[#C93C1B] text-white border-[#C93C1B] hover:bg-[#b03316]'
                 }`}
               >
-                💧 Thả vào nước (Phân li H⁺): {inWater ? 'ĐANG BẬT' : 'TẮT'}
+                Thả vào nước (Phân li H⁺): {inWater ? 'ĐANG BẬT' : 'TẮT'}
               </button>
             </div>
 

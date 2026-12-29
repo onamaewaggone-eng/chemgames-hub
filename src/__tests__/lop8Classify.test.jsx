@@ -15,7 +15,7 @@ import ClassifyGame from '../components/games/ClassifyGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 8 — Phần 5: Trò Phân loại chất & Thang pH (classify)', () => {
+describe('Lớp 8 – Phần 5: Trò Phân loại chất & Thang pH (classify)', () => {
   it('có đủ 39 chất trong 9 nhóm và 12 mẫu pH; mỗi mức sinh đúng 8 thẻ', () => {
     const total = Object.values(GRADE8_NHOM).reduce((s, arr) => s + arr.length, 0);
     expect(total).toBe(39);

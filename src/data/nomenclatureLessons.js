@@ -133,7 +133,7 @@ export const NOMENCLATURE_LESSONS = [
       },
     ],
     traps: [
-      'Quên tính nguyên tử C trong nhóm –COOH nên đọc nhầm CH₃COOH là methanoic acid (đúng là ethanoic acid — 2C).',
+      'Quên tính nguyên tử C trong nhóm –COOH nên đọc nhầm CH₃COOH là methanoic acid (đúng là ethanoic acid – 2C).',
       'Đọc ngược ester: phải luôn đọc gốc gắn với O cầu nối (ethyl) lên trước.',
     ],
   },
@@ -212,7 +212,7 @@ export const NOMENCLATURE_LESSONS = [
           { itemId: 'nom_11_cyc1', name: 'cyclopropane', breakdown: 'Vòng tam giác 3C → cyclo + propane' },
           { itemId: 'nom_11_cyc1b', name: 'cyclobutane', breakdown: 'Vòng vuông 4C → cyclo + butane' },
           { itemId: 'nom_11_cyc2', name: 'cyclopentane', breakdown: 'Vòng ngũ giác 5C → cyclo + pentane' },
-          { itemId: 'nom_11_cyc3', name: 'cyclohexane', breakdown: 'Vòng lục giác no 6C (khác benzene!)' },
+          { itemId: 'nom_11_cyc3', name: 'cyclohexane', breakdown: 'Vòng lục giác no 6C (khác benzene)' },
         ],
       },
       {
@@ -248,7 +248,7 @@ export const NOMENCLATURE_LESSONS = [
         ],
       },
       {
-        title: '6. Vòng Benzene 2 nhánh — Quy tắc vị trí ortho (o-), meta (m-), para (p-)',
+        title: '6. Vòng Benzene 2 nhánh – Quy tắc vị trí ortho (o-), meta (m-), para (p-)',
         parts: ['1,2- = ortho- (o-): Kề nhau', '1,3- = meta- (m-): Cách 1 đỉnh', '1,4- = para- (p-): Đối diện'],
         note: 'Đánh số 1 tại 1 nhóm thế rồi đi theo chiều ngắn nhất tới nhóm thế thứ hai.',
         examples: [
@@ -287,7 +287,7 @@ export const NOMENCLATURE_LESSONS = [
       {
         title: '2. Alcohol mạch hở (iso-, tert-, allyl & Polyalcohol)',
         parts: ['Nhánh +', 'Mạch chính (bỏ -e)', '– vị trí –', 'ol'],
-        note: 'Ưu tiên đánh số nhỏ nhất cho C gắn –OH (ưu tiên hơn cả nối đôi!). Polyalcohol giữ nguyên chữ "e" trước diol/triol.',
+        note: 'Ưu tiên đánh số nhỏ nhất cho C gắn –OH (ưu tiên hơn cả nối đôi). Polyalcohol giữ nguyên chữ "e" trước diol/triol.',
         examples: [
           { itemId: 'nom_11_alc1', name: 'propan-2-ol', altName: 'isopropyl alcohol', breakdown: 'Nhóm –OH ở C2 của mạch 3C (bậc II)' },
           { itemId: 'nom_11_alc1b', name: '2-methylpropan-1-ol', altName: 'isobutyl alcohol', breakdown: 'Đánh số 1 từ C gắn –OH, nhánh –CH₃ ở C2' },
@@ -355,7 +355,7 @@ export const NOMENCLATURE_LESSONS = [
         ],
       },
       {
-        title: '2. Ester vòng thơm — Phân biệt Phenyl (–C₆H₅) vs Benzyl (–CH₂–C₆H₅)',
+        title: '2. Ester vòng thơm – Phân biệt Phenyl (–C₆H₅) vs Benzyl (–CH₂–C₆H₅)',
         parts: ['–COO–C₆H₅: phenyl ...', '–COO–CH₂–C₆H₅: benzyl ...'],
         note: 'Phenyl acetate là ester của phenol (phản ứng 2 NaOH → 2 muối); Benzyl acetate có cầu –CH₂– (mùi hoa nhài, phản ứng 1 NaOH).',
         examples: [
@@ -364,7 +364,7 @@ export const NOMENCLATURE_LESSONS = [
         ],
       },
       {
-        title: '3. Chất béo — Triglyceride (RCOO)₃C₃H₅',
+        title: '3. Chất béo – Triglyceride (RCOO)₃C₃H₅',
         parts: ['tri', 'Tên acid béo (đổi -ic → -in)'],
         note: 'C₁₅H₃₁: palmitic (no/rắn) | C₁₇H₃₅: stearic (no/rắn) | C₁₇H₃₃: oleic (1 C=C/lỏng) | C₁₇H₃₁: linoleic (2 C=C/lỏng).',
         examples: [
@@ -407,7 +407,7 @@ export const NOMENCLATURE_LESSONS = [
         note: 'Amine bậc II, III: mạch C dài nhất làm mạch chính, gốc nhỏ gắn trực tiếp lên N ghi vị trí "N-".',
         examples: [
           { itemId: 'nom_12_am1', name: 'ethanamine', altName: 'ethylamine', breakdown: 'Amine bậc I 2C → ethane bỏ -e + amine' },
-          { itemId: 'nom_12_am1b', name: 'propan-2-amine', altName: 'isopropylamine', breakdown: '–NH₂ ở C2 (chú ý: vẫn là amine BẬC I!)' },
+          { itemId: 'nom_12_am1b', name: 'propan-2-amine', altName: 'isopropylamine', breakdown: '–NH₂ ở C2 (chú ý: vẫn là amine BẬC I)' },
           { itemId: 'nom_12_am2', name: 'N-methylmethanamine', altName: 'dimethylamine', breakdown: 'Amine bậc II: nhánh –CH₃ trên N ghi là N-methyl' },
           { itemId: 'nom_12_am2b', name: 'trimethylamine', altName: 'N,N-dimethylmethanamine', breakdown: 'Amine bậc III có 3 gốc –CH₃ gắn quanh N' },
           { itemId: 'nom_12_am3', name: 'benzenamine', altName: 'aniline', breakdown: 'Vòng benzene gắn trực tiếp –NH₂' },

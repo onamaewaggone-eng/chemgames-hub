@@ -32,7 +32,7 @@ vi.mock('../utils/liveRoomSync', async (importOriginal) => {
 
 import App from '../App';
 
-describe('Phần 4.1 — Bút giảng bài mượt, hai lớp canvas, không render lại khi vẽ/nhận laser', () => {
+describe('Phần 4.1 – Bút giảng bài mượt, hai lớp canvas, không render lại khi vẽ/nhận laser', () => {
   beforeEach(() => {
     capturedLiveCallbacks = null;
     cleanup();

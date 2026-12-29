@@ -18,7 +18,7 @@ import NomenclatureGame from '../components/games/NomenclatureGame';
 import BingoGame from '../components/games/BingoGame';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 
-describe('Lớp 7 — Phần 5: Sáu trò dùng lại', () => {
+describe('Lớp 7 – Phần 5: Sáu trò dùng lại', () => {
   it('5.1 Bảng tuần hoàn lớp 7: 3 dạng, có Br/Hg lỏng, KHÔNG có Ge/As/Sb/Te, ẩn tab bán kính/χ/IE', () => {
     const clsSymbols = GRADE7_CLASSIFY_ELEMENTS.map((e) => e.symbol);
     for (const forbidden of ['Ge', 'As', 'Sb', 'Te']) {

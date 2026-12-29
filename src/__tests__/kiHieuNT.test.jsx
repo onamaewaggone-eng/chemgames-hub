@@ -10,7 +10,7 @@ import KHO_DATA from '../data/kho/kho.json';
 import ChemText from '../components/shared/ChemText';
 import { HinhDongViSvg } from '../components/shared/Grade10TheoryDiagrams';
 
-describe('kiHieuNT — kí hiệu nguyên tử A trên Z thẳng cột', () => {
+describe('kiHieuNT – kí hiệu nguyên tử A trên Z thẳng cột', () => {
   it('tachNT phân tách đúng ²³₁₁Na thành { a: "23", z: "11", x: "Na" } và ⟦A|Z|X⟧', () => {
     expect(tachNT('²³₁₁Na')).toEqual([{ a: '23', z: '11', x: 'Na' }]);
     expect(tachNT('Ví dụ ²³₁₁Na và ³⁷₁₇Cl.')).toEqual([

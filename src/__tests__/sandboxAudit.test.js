@@ -34,7 +34,7 @@ import QuickCustomQuestionBar, {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readText = (relPath) => readFileSync(resolve(ROOT, relPath), 'utf8');
 
-describe('Audit Phần 3 — Kiểm thử biên & logic Sandbox 6 game thuật toán', () => {
+describe('Audit Phần 3 – Kiểm thử biên & logic Sandbox 6 game thuật toán', () => {
   it('Balance: từ chối PT vô lý, bắt lỗi chưa tối giản và hiểu ô trống là hệ số 1', () => {
     const impossible = balanceEquation('H2 + O2 -> CO2');
     expect(impossible.valid).toBe(false);

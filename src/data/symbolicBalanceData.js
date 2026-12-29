@@ -46,7 +46,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'C', left: 'y', right: 'y' },
       { el: 'O', left: 'y + y = 2y', right: '2y' },
     ],
-    environmentNote: 'Chất khử: CO · Chất oxi hóa: FeₓOᵧ — Không có chất môi trường (mỗi nguyên tử O trong FeₓOᵧ kết hợp với 1 CO tạo 1 CO₂).',
+    environmentNote: 'Chất khử: CO · Chất oxi hóa: FeₓOᵧ – Không có chất môi trường (mỗi nguyên tử O trong FeₓOᵧ kết hợp với 1 CO tạo 1 CO₂).',
     stepByStepHint: [
       'C⁺² → C⁺⁴ + 2e (nhân y); xFe⁺²ʸ/ˣ + 2ye → xFe⁰ (nhân 1).',
       'Đặt 1 FeₓOᵧ, y CO, x Fe và y CO₂ ⇒ bảo toàn nguyên tử Fe, C, O.',
@@ -89,7 +89,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'Al', left: '2y', right: '2y' },
       { el: 'O', left: '3y', right: '3y' },
     ],
-    environmentNote: 'Chất khử: Al · Chất oxi hóa: FeₓOᵧ — Không có chất môi trường (phản ứng nhiệt nhôm tỏa nhiệt mạnh dùng hàn đường ray).',
+    environmentNote: 'Chất khử: Al · Chất oxi hóa: FeₓOᵧ – Không có chất môi trường (phản ứng nhiệt nhôm tỏa nhiệt mạnh dùng hàn đường ray).',
     stepByStepHint: [
       'Al⁰ → Al⁺³ + 3e (nhân 2y); xFe⁺²ʸ/ˣ + 2ye → xFe⁰ (nhân 3).',
       'Đặt 3 FeₓOᵧ, 2y Al, 3x Fe và y Al₂O₃ ⇒ kiểm tra 3y nguyên tử O hai vế bằng nhau.',
@@ -132,7 +132,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '4y', right: '2(2y) = 4y' },
       { el: 'O', left: '2(4x + y) = 8x + 2y', right: '8x + 2y' },
     ],
-    environmentNote: 'Chất khử: CₓHᵧ · Chất oxi hóa: O₂ — Không có chất môi trường (nhân 4 để tất cả hệ số nguyên dương không phân số).',
+    environmentNote: 'Chất khử: CₓHᵧ · Chất oxi hóa: O₂ – Không có chất môi trường (nhân 4 để tất cả hệ số nguyên dương không phân số).',
     stepByStepHint: [
       'Số oxi hóa trung bình của C trong CₓHᵧ là −y/x: xC⁻ʸ/ˣ → xC⁺⁴ + (4x + y)e (nhân 4).',
       'O₂⁰ + 4e → 2O⁻² (nhân 4x + y) ⇒ đặt 4 CₓHᵧ, (4x + y) O₂, 4x CO₂ và 2y H₂O.',
@@ -177,7 +177,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '2n', right: '2n' },
       { el: 'O', left: '6n', right: '3n + 2n + n = 6n' },
     ],
-    environmentNote: 'Chất khử: kim loại M (hóa trị n) · Chất oxi hóa kiêm môi trường: HNO₃ đặc — Tách 2n HNO₃ = n phân tử oxi hóa (tạo n NO₂) + n phân tử môi trường (tạo 1 M(NO₃)ₙ).',
+    environmentNote: 'Chất khử: kim loại M (hóa trị n) · Chất oxi hóa kiêm môi trường: HNO₃ đặc – Tách 2n HNO₃ = n phân tử oxi hóa (tạo n NO₂) + n phân tử môi trường (tạo 1 M(NO₃)ₙ).',
     stepByStepHint: [
       'M⁰ → M⁺ⁿ + ne (nhân 1); N⁺⁵ + 1e → N⁺⁴ (nhân n) ⇒ đặt 1 M, 1 M(NO₃)ₙ và n NO₂.',
       'Tổng N bên phải = n + n = 2n ⇒ đặt 2n HNO₃ và n H₂O.',
@@ -222,7 +222,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '4n', right: '4n' },
       { el: 'O', left: '8n', right: '4n + 2n + 2n = 8n' },
     ],
-    environmentNote: 'Chất khử: kim loại M · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc — Tách 2n H₂SO₄ = n phân tử oxi hóa (tạo n SO₂) + n phân tử môi trường (tạo 1 M₂(SO₄)ₙ).',
+    environmentNote: 'Chất khử: kim loại M · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc – Tách 2n H₂SO₄ = n phân tử oxi hóa (tạo n SO₂) + n phân tử môi trường (tạo 1 M₂(SO₄)ₙ).',
     stepByStepHint: [
       'Vì M₂(SO₄)ₙ có 2 M nên viết 2M⁰ → 2M⁺ⁿ + 2ne (×1); S⁺⁶ + 2e → S⁺⁴ (×n).',
       'Đặt 2 M, 1 M₂(SO₄)ₙ và n SO₂ ⇒ tổng S = 2n ⇒ đặt 2n H₂SO₄ và 2n H₂O.',
@@ -269,7 +269,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '4n', right: '2(2n) = 4n' },
       { el: 'O', left: '12n', right: '9n + n + 2n = 12n' },
     ],
-    environmentNote: 'Chất khử: kim loại M (hóa trị n) · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 4n HNO₃ = n phân tử oxi hóa (tạo n NO) + 3n phân tử môi trường (tạo 3 M(NO₃)ₙ).',
+    environmentNote: 'Chất khử: kim loại M (hóa trị n) · Chất oxi hóa kiêm môi trường: HNO₃ – Tách 4n HNO₃ = n phân tử oxi hóa (tạo n NO) + 3n phân tử môi trường (tạo 3 M(NO₃)ₙ).',
     stepByStepHint: [
       'M⁰ → M⁺ⁿ + ne (nhân 3); N⁺⁵ + 3e → N⁺² (nhân n) ⇒ đặt 3 M, 3 M(NO₃)ₙ và n NO.',
       'Tổng N bên phải = 3n + n = 4n ⇒ đặt 4n HNO₃ và 2n H₂O.',
@@ -314,7 +314,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '10n', right: '2(5n) = 10n' },
       { el: 'O', left: '30n', right: '24n + n + 5n = 30n' },
     ],
-    environmentNote: 'Chất khử: kim loại M · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 10n HNO₃ = 2n phân tử oxi hóa (tạo n N₂O) + 8n phân tử môi trường (tạo 8 M(NO₃)ₙ).',
+    environmentNote: 'Chất khử: kim loại M · Chất oxi hóa kiêm môi trường: HNO₃ – Tách 10n HNO₃ = 2n phân tử oxi hóa (tạo n N₂O) + 8n phân tử môi trường (tạo 8 M(NO₃)ₙ).',
     stepByStepHint: [
       'M⁰ → M⁺ⁿ + ne (nhân 8); 2N⁺⁵ + 8e → N₂⁺¹ (nhân n) ⇒ đặt 8 M, 8 M(NO₃)ₙ và n N₂O.',
       'Tổng N bên phải = 8n + 2n = 10n ⇒ đặt 10n HNO₃ và 5n H₂O.',
@@ -359,12 +359,12 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '10n', right: '4n + 2(3n) = 10n' },
       { el: 'O', left: '30n', right: '24n + 3n + 3n = 30n' },
     ],
-    environmentNote: 'Chất khử: kim loại M · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 10n HNO₃ = n phân tử oxi hóa (tạo n NH₄⁺) + 9n phân tử môi trường (tạo 8 M(NO₃)ₙ và gốc NO₃⁻ trong n NH₄NO₃). Lưu ý trừ 4n H trong NH₄NO₃ nên chỉ còn 3n H₂O!',
+    environmentNote: 'Chất khử: kim loại M · Chất oxi hóa kiêm môi trường: HNO₃ – Tách 10n HNO₃ = n phân tử oxi hóa (tạo n NH₄⁺) + 9n phân tử môi trường (tạo 8 M(NO₃)ₙ và gốc NO₃⁻ trong n NH₄NO₃). Lưu ý trừ 4n H trong NH₄NO₃ nên chỉ còn 3n H₂O.',
     stepByStepHint: [
       'M⁰ → M⁺ⁿ + ne (nhân 8); N⁺⁵ + 8e → N⁻³ (nhân n) ⇒ đặt 8 M, 8 M(NO₃)ₙ và n NH₄NO₃.',
       'Tổng N phải = 8n + 2n = 10n ⇒ 10n HNO₃. Bảo toàn H: 10n − 4n (trong n NH₄NO₃) = 6n ⇒ 3n H₂O.',
     ],
-    coreExplanation: 'Bẫy cực hay gặp: trong NH₄NO₃ có tới 4 nguyên tử H nên hệ số H₂O là 3n chứ không phải 5n!',
+    coreExplanation: 'Bẫy cực hay gặp: trong NH₄NO₃ có tới 4 nguyên tử H nên hệ số H₂O là 3n chứ không phải 5n.',
   },
   {
     id: 'sym_10_09',
@@ -404,7 +404,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '6x − 2y', right: '2(3x − y) = 6x − 2y' },
       { el: 'O', left: 'y + 3(6x − 2y) = 18x − 5y', right: '9x + 2(3x − 2y) + (3x − y) = 18x − 5y' },
     ],
-    environmentNote: 'Chất khử: FeₓOᵧ · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (6x − 2y) HNO₃ = (3x − 2y) phân tử oxi hóa (tạo NO₂) + 3x phân tử môi trường (tạo x Fe(NO₃)₃).',
+    environmentNote: 'Chất khử: FeₓOᵧ · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (6x − 2y) HNO₃ = (3x − 2y) phân tử oxi hóa (tạo NO₂) + 3x phân tử môi trường (tạo x Fe(NO₃)₃).',
     stepByStepHint: [
       'Feₓ⁺²ʸ/ˣ → xFe⁺³ + (3x − 2y)e (nhân 1); N⁺⁵ + 1e → N⁺⁴ (nhân 3x − 2y).',
       'Đặt 1 FeₓOᵧ, x Fe(NO₃)₃ và (3x − 2y) NO₂ ⇒ tổng N = 6x − 2y ⇒ (6x − 2y) HNO₃ và (3x − y) H₂O.',
@@ -449,7 +449,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '12x − 2y', right: '2(6x − y) = 12x − 2y' },
       { el: 'O', left: '3y + 3(12x − 2y) = 36x − 3y', right: '27x + (3x − 2y) + (6x − y) = 36x − 3y' },
     ],
-    environmentNote: 'Chất khử: FeₓOᵧ · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (12x − 2y) HNO₃ = (3x − 2y) phân tử oxi hóa (tạo NO) + 9x phân tử môi trường (tạo 3x Fe(NO₃)₃).',
+    environmentNote: 'Chất khử: FeₓOᵧ · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (12x − 2y) HNO₃ = (3x − 2y) phân tử oxi hóa (tạo NO) + 9x phân tử môi trường (tạo 3x Fe(NO₃)₃).',
     stepByStepHint: [
       'Feₓ⁺²ʸ/ˣ → xFe⁺³ + (3x − 2y)e (nhân 3); N⁺⁵ + 3e → N⁺² (nhân 3x − 2y).',
       'Đặt 3 FeₓOᵧ, 3x Fe(NO₃)₃ và (3x − 2y) NO ⇒ tổng N = 12x − 2y ⇒ (12x − 2y) HNO₃ và (6x − y) H₂O.',
@@ -496,7 +496,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '2(6x − 2y)', right: '2(6x − 2y)' },
       { el: 'O', left: '2y + 4(6x − 2y) = 24x − 6y', right: '12x + 2(3x − 2y) + (6x − 2y) = 24x − 6y' },
     ],
-    environmentNote: 'Chất khử: FeₓOᵧ · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc — Tách (6x − 2y) H₂SO₄ = (3x − 2y) phân tử oxi hóa (tạo SO₂) + 3x phân tử môi trường (tạo x Fe₂(SO₄)₃).',
+    environmentNote: 'Chất khử: FeₓOᵧ · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc – Tách (6x − 2y) H₂SO₄ = (3x − 2y) phân tử oxi hóa (tạo SO₂) + 3x phân tử môi trường (tạo x Fe₂(SO₄)₃).',
     stepByStepHint: [
       'Nhân đôi bán phản ứng oxi hóa do Fe₂(SO₄)₃ có 2 Fe: 2Feₓ⁺²ʸ/ˣ → 2xFe⁺³ + (6x − 4y)e (×1); S⁺⁶ + 2e → S⁺⁴ (×(3x − 2y)).',
       'Đặt 2 FeₓOᵧ, x Fe₂(SO₄)₃, (3x − 2y) SO₂ ⇒ tổng S = 6x − 2y ⇒ (6x − 2y) H₂SO₄ và (6x − 2y) H₂O.',
@@ -541,7 +541,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '12x − 4y', right: '2(6x − 2y) = 12x − 4y' },
       { el: 'O', left: '36x − 12y', right: '6(5x − 2y) + 2y + (6x − 2y) = 36x − 12y' },
     ],
-    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (12x − 4y) HNO₃ = 2x phân tử oxi hóa (tạo 2 NₓOᵧ) + 2(5x − 2y) phân tử môi trường (tạo Cu(NO₃)₂).',
+    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (12x − 4y) HNO₃ = 2x phân tử oxi hóa (tạo 2 NₓOᵧ) + 2(5x − 2y) phân tử môi trường (tạo Cu(NO₃)₂).',
     stepByStepHint: [
       'Cu⁰ → Cu⁺² + 2e (nhân 5x − 2y); xN⁺⁵ + (5x − 2y)e → xN⁺²ʸ/ˣ (nhân 2).',
       'Đặt (5x − 2y) Cu, (5x − 2y) Cu(NO₃)₂ và 2 NₓOᵧ ⇒ tổng N = 10x − 4y + 2x = 12x − 4y ⇒ (12x − 4y) HNO₃ và (6x − 2y) H₂O.',
@@ -586,7 +586,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '46x − 18y', right: '2(23x − 9y) = 46x − 18y' },
       { el: 'O', left: '4(5x − 2y) + 3(46x − 18y) = 158x − 62y', right: '27(5x − 2y) + y + (23x − 9y) = 158x − 62y' },
     ],
-    environmentNote: 'Chất khử: Fe₃O₄ · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (46x − 18y) HNO₃ = x phân tử oxi hóa (tạo 1 NₓOᵧ) + 9(5x − 2y) phân tử môi trường (tạo 3(5x − 2y) Fe(NO₃)₃).',
+    environmentNote: 'Chất khử: Fe₃O₄ · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (46x − 18y) HNO₃ = x phân tử oxi hóa (tạo 1 NₓOᵧ) + 9(5x − 2y) phân tử môi trường (tạo 3(5x − 2y) Fe(NO₃)₃).',
     stepByStepHint: [
       '3Fe⁺⁸/³ → 3Fe⁺³ + 1e (nhân 5x − 2y); xN⁺⁵ + (5x − 2y)e → xN⁺²ʸ/ˣ (nhân 1).',
       'Đặt (5x − 2y) Fe₃O₄, 3(5x − 2y) Fe(NO₃)₃ và 1 NₓOᵧ ⇒ tổng N = 46x − 18y ⇒ (46x − 18y) HNO₃ và (23x − 9y) H₂O.',
@@ -638,7 +638,7 @@ export const SYMBOLIC_EQUATIONS = [
       method2: [
         'Tách 2 phương trình độc lập: (1) Cu + 4HNO₃ → Cu(NO₃)₂ + 2NO₂ + 2H₂O (nhân x) và (2) 3Cu + 8HNO₃ → 3Cu(NO₃)₂ + 2NO + 4H₂O (nhân y).',
         'Cộng vế theo vế 2 phương trình ⇒ (x + 3y)Cu + (4x + 8y)HNO₃ → (x + 3y)Cu(NO₃)₂ + 2xNO₂ + 2yNO + (2x + 4y)H₂O.',
-        'Thực chiến làm bài tính mol: chỉ cần giữ nguyên 2 phương trình độc lập (hoặc bấm bảo toàn e 2n(Cu) = n(NO₂) + 3n(NO)), không cần gom thành 1 phương trình dài!',
+        'Thực chiến làm bài tính mol: chỉ cần giữ nguyên 2 phương trình độc lập (hoặc bấm bảo toàn e 2n(Cu) = n(NO₂) + 3n(NO)), không cần gom thành 1 phương trình dài.',
       ],
     },
     symbolicAtomChecks: [
@@ -647,7 +647,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '4x + 8y', right: '2(2x + 4y) = 4x + 8y' },
       { el: 'O', left: '12x + 24y', right: '6(x + 3y) + 4x + 2y + (2x + 4y) = 12x + 24y' },
     ],
-    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ (tạo đồng thời 2 sản phẩm khử NO₂ và NO theo tỉ lệ x : y) — Tách (4x + 8y) HNO₃ = (2x + 2y) oxi hóa + 2(x + 3y) môi trường.',
+    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ (tạo đồng thời 2 sản phẩm khử NO₂ và NO theo tỉ lệ x : y) – Tách (4x + 8y) HNO₃ = (2x + 2y) oxi hóa + 2(x + 3y) môi trường.',
     stepByStepHint: [
       'Cách 1 (gộp): Cu⁰ → Cu⁺² + 2e (×(x + 3y)); gộp N⁺⁵ nhận (x + 3y)e tạo x NO₂ + y NO (×2).',
       'Cách 2 (tách): nhân x vào PT tạo NO₂ và nhân y vào PT tạo NO rồi cộng lại.',
@@ -697,7 +697,7 @@ export const SYMBOLIC_EQUATIONS = [
       method2: [
         'Tách 2 phương trình độc lập: (1) Al + 4HNO₃ → Al(NO₃)₃ + NO + 2H₂O (nhân 3x) và (2) 8Al + 30HNO₃ → 8Al(NO₃)₃ + 3N₂O + 15H₂O (nhân y).',
         'Cộng lại thu (3x + 8y)Al + (12x + 30y)HNO₃ → (3x + 8y)Al(NO₃)₃ + 3xNO + 3yN₂O + (6x + 15y)H₂O.',
-        'Thực chiến làm bài tính mol: dùng bảo toàn e 3n(Al) = 3n(NO) + 8n(N₂O) và n(HNO₃) = 4n(NO) + 10n(N₂O) cực nhanh!',
+        'Thực chiến làm bài tính mol: dùng bảo toàn e 3n(Al) = 3n(NO) + 8n(N₂O) và n(HNO₃) = 4n(NO) + 10n(N₂O) cực nhanh.',
       ],
     },
     symbolicAtomChecks: [
@@ -706,7 +706,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '12x + 30y', right: '2(6x + 15y) = 12x + 30y' },
       { el: 'O', left: '36x + 90y', right: '9(3x + 8y) + 3x + 3y + (6x + 15y) = 36x + 90y' },
     ],
-    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (12x + 30y) HNO₃ = (3x + 6y) oxi hóa (tạo 3x NO + 3y N₂O) + 3(3x + 8y) môi trường (tạo muối).',
+    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (12x + 30y) HNO₃ = (3x + 6y) oxi hóa (tạo 3x NO + 3y N₂O) + 3(3x + 8y) môi trường (tạo muối).',
     stepByStepHint: [
       'Cách 1: Al⁰ → Al⁺³ + 3e (×(3x + 8y)); quá trình khử gộp nhận (3x + 8y)e (×3).',
       'Cách 2: nhân 3x vào PT tạo NO và nhân y vào PT tạo N₂O (8Al + 30HNO₃) rồi cộng lại.',
@@ -722,7 +722,7 @@ export const SYMBOLIC_EQUATIONS = [
     difficulty: 5,
     levelTag: 'hard',
     symbolicSubType: 'multi_step',
-    ratioNote: 'Tỉ lệ mol SO₂ : H₂S = x : y (Bẫy H nằm trong cả H₂S và H₂O!)',
+    ratioNote: 'Tỉ lệ mol SO₂ : H₂S = x : y (Bẫy H nằm trong cả H₂S và H₂O)',
     isRedox: true,
     isSymbolic: true,
     redoxCategory: 'symbolic',
@@ -751,7 +751,7 @@ export const SYMBOLIC_EQUATIONS = [
       method1: [
         'Rút gọn chung chia 2: Mg⁰ → Mg⁺² + 2e (nhân x + 4y); gộp khử (x + y)S⁺⁶ + 2(x + 4y)e → xS⁺⁴ + yS⁻² (nhân 1).',
         'Đặt (x + 4y) Mg, (x + 4y) MgSO₄, x SO₂, y H₂S ⇒ tổng S = (x + 4y) + x + y = 2x + 5y H₂SO₄.',
-        'Bẫy bảo toàn H: vế trái có 2(2x + 5y) H; trừ 2y H trong y H₂S còn (4x + 8y) H ⇒ hệ số H₂O là (2x + 4y) (KHÔNG phải 2x + 5y!).',
+        'Bẫy bảo toàn H: vế trái có 2(2x + 5y) H; trừ 2y H trong y H₂S còn (4x + 8y) H ⇒ hệ số H₂O là (2x + 4y) (KHÔNG phải 2x + 5y).',
       ],
       method2: [
         'Tách 2 phương trình: (1) Mg + 2H₂SO₄ → MgSO₄ + SO₂ + 2H₂O (nhân x) và (2) 4Mg + 5H₂SO₄ → 4MgSO₄ + H₂S + 4H₂O (nhân y).',
@@ -765,7 +765,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '2(2x + 5y) = 4x + 10y', right: '2y + 2(2x + 4y) = 4x + 10y' },
       { el: 'O', left: '4(2x + 5y) = 8x + 20y', right: '4(x + 4y) + 2x + (2x + 4y) = 8x + 20y' },
     ],
-    environmentNote: 'Chất khử: Mg · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc — Bẫy cực hay sai: H bên phải nằm trong CẢ y H₂S và (2x + 4y) H₂O nên hệ số H₂O nhỏ hơn hệ số H₂SO₄ đúng y đơn vị!',
+    environmentNote: 'Chất khử: Mg · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc – Bẫy cực hay sai: H bên phải nằm trong CẢ y H₂S và (2x + 4y) H₂O nên hệ số H₂O nhỏ hơn hệ số H₂SO₄ đúng y đơn vị.',
     stepByStepHint: [
       'Cách 1: Mg nhường 2e (×(x + 4y)); gộp S⁺⁶ nhận (2x + 8y)e tạo x SO₂ + y H₂S (×1).',
       'Cẩn thận cân H cuối cùng: tổng H₂ trong (2x + 5y) H₂SO₄ trừ y H₂S còn (2x + 4y) H₂O.',
@@ -823,7 +823,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '10x + 12y', right: '2(5x + 6y) = 10x + 12y' },
       { el: 'O', left: '30x + 36y', right: '6(4x + 5y) + x + (5x + 6y) = 30x + 36y' },
     ],
-    environmentNote: 'Chất khử: Mg · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (10x + 12y) HNO₃ = (2x + 2y) oxi hóa + (8x + 10y) môi trường.',
+    environmentNote: 'Chất khử: Mg · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (10x + 12y) HNO₃ = (2x + 2y) oxi hóa + (8x + 10y) môi trường.',
     stepByStepHint: [
       'Cách 1: 2e và (8x + 10y)e rút gọn chung cho 2 ⇒ nhân chéo (4x + 5y) và 1.',
       'Cách 2: nhân x vào PT tạo N₂O và y vào PT tạo N₂ rồi cộng vế theo vế.',
@@ -882,7 +882,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '8x + 24y', right: '2(4x + 12y) = 8x + 24y' },
       { el: 'O', left: '24x + 72y', right: '6(3x + 10y) + 2x + (4x + 12y) = 24x + 72y' },
     ],
-    environmentNote: 'Chất khử: Zn · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (8x + 24y) HNO₃ = (2x + 4y) oxi hóa + 2(3x + 10y) môi trường.',
+    environmentNote: 'Chất khử: Zn · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (8x + 24y) HNO₃ = (2x + 4y) oxi hóa + 2(3x + 10y) môi trường.',
     stepByStepHint: [
       'Cách 1: Zn nhường 2e (×(3x + 10y)); gộp N⁺⁵ nhận (3x + 10y)e (×2).',
       'Cách 2: nhân x vào PT tạo 2NO và nhân 2y vào PT tạo N₂ (để tỉ lệ NO : N₂ = 2x : 2y = x : y) rồi cộng lại.',
@@ -941,7 +941,7 @@ export const SYMBOLIC_EQUATIONS = [
       { el: 'H', left: '12x + 6y', right: '2(6x + 3y) = 12x + 6y' },
       { el: 'O', left: '36x + 18y', right: '9(3x + y) + 3x + 6y + (6x + 3y) = 36x + 18y' },
     ],
-    environmentNote: 'Chất khử: Fe · Chất oxi hóa kiêm môi trường: HNO₃ — Tách (12x + 6y) HNO₃ = (3x + 3y) oxi hóa + 3(3x + y) môi trường.',
+    environmentNote: 'Chất khử: Fe · Chất oxi hóa kiêm môi trường: HNO₃ – Tách (12x + 6y) HNO₃ = (3x + 3y) oxi hóa + 3(3x + y) môi trường.',
     stepByStepHint: [
       'Cách 1: Fe nhường 3e (×(3x + y)); gộp N⁺⁵ nhận (3x + y)e (×3).',
       'Cách 2: nhân 3x vào PT tạo NO và nhân y vào PT tạo 3NO₂ rồi cộng lại.',

@@ -14,7 +14,7 @@ afterEach(() => {
 
 const getLabById = (id) => ALL_DATA.filter((it) => it.id === id);
 
-describe('Phần 3 — Lab Nhận biết & Mô phỏng Halogen lớp 10 (3.1–3.8)', () => {
+describe('Phần 3 – Lab Nhận biết & Mô phỏng Halogen lớp 10 (3.1–3.8)', () => {
   it('3.1a & 3.8: lab_10_11 vẽ 2 lớp rõ rệt (NaBr cam/nâu đỏ, NaI tím, lớp nước không màu cả 3 ống)', () => {
     const items = getLabById('lab_10_11');
     const { getByTestId, container } = render(

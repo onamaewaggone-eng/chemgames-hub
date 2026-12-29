@@ -8,6 +8,8 @@ import {
   Flame,
   Zap,
   Sparkles,
+  Target,
+  Lightbulb,
 } from '../Icons';
 import {
   ARENA_BP_SERIES_GROUPS,
@@ -87,7 +89,7 @@ export default function IntermolecularArenaPanel({
       playSound('wrong', soundEnabled);
       setAlkaneCheck({
         ok: false,
-        msg: 'Hãy ghép đủ 4 mốc nhiệt độ sôi vào cả 4 alkane trước khi kiểm tra!',
+        msg: 'Hãy ghép đủ 4 mốc nhiệt độ sôi vào cả 4 alkane trước khi kiểm tra.',
       });
       return;
     }
@@ -96,17 +98,17 @@ export default function IntermolecularArenaPanel({
       playSound('correct', soundEnabled);
       setAlkaneCheck({
         ok: true,
-        msg: 'Chuẩn xác 4/4! M tăng (CH₄ 16 → C₄H₁₀ 58) làm tương tác van der Waals tăng đều nên t°s tăng từ −164 °C → 0 °C.',
+        msg: 'Đúng 4/4. M tăng (CH₄ 16 → C₄H₁₀ 58) làm tương tác van der Waals tăng đều nên t°s tăng từ −164 °C → 0 °C.',
       });
       onAwardPoints?.(
-        { id: 'arena_alkane_match', title: 'Đấu trường · Ghép 4 mốc t°s Alkane' },
+        { id: 'arena_alkane_match', title: 'Ghép 4 mốc t°s Alkane' },
         15,
       );
     } else {
       playSound('wrong', soundEnabled);
       setAlkaneCheck({
         ok: false,
-        msg: `Mới khớp ${rightCount}/4 mốc — nhớ mẹo: alkane nhẹ nhất (CH₄, M = 16) sôi thấp nhất (−164 °C), tăng dần tới C₄H₁₀ (0 °C).`,
+        msg: `Mới khớp ${rightCount}/4 mốc – nhớ mẹo: alkane nhẹ nhất (CH₄, M = 16) sôi thấp nhất (−164 °C), tăng dần tới C₄H₁₀ (0 °C).`,
       });
     }
   };
@@ -140,7 +142,7 @@ export default function IntermolecularArenaPanel({
     if (isOk) {
       playSound('correct', soundEnabled);
       onAwardPoints?.(
-        { id: `arena_${duel.id}`, title: `Đấu trường · ${duel.badge}` },
+        { id: `arena_${duel.id}`, title: `${duel.badge}` },
         10,
       );
     } else {
@@ -178,7 +180,7 @@ export default function IntermolecularArenaPanel({
             <span className="w-7 h-7 shrink-0 rounded-xl bg-[#E84A27] text-white flex items-center justify-center text-xs font-black">
               1
             </span>
-            <span>Biểu đồ cột quanh trục 0 °C — So sánh nhiều dãy chất</span>
+            <span>Biểu đồ cột quanh trục 0 °C – So sánh nhiều dãy chất</span>
           </div>
           <span className="max-w-full whitespace-normal break-words px-2.5 py-1 rounded-2xl bg-orange-50 border border-orange-200 text-[#E84A27] text-xs font-extrabold">
             {activeSeries.badge}
@@ -233,7 +235,7 @@ export default function IntermolecularArenaPanel({
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs text-amber-950 font-semibold">
-          🎯 <b>{activeHxObj.formula} ({activeHxObj.bpLabel}):</b> {activeHxObj.note}
+          <Target className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-[#C93C1B] shrink-0" /><b>{activeHxObj.formula} ({activeHxObj.bpLabel}):</b> {activeHxObj.note}
         </div>
       </div>
 
@@ -422,7 +424,7 @@ export default function IntermolecularArenaPanel({
             <span className="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs font-black">
               4
             </span>
-            <span>4 Thẻ đối đầu nhanh 1 chạm (So kèo thực nghiệm)</span>
+            <span>So sánh nhanh 4 cặp chất</span>
           </div>
           <span className="text-xs font-bold text-slate-500">Chạm trực tiếp vào chất thắng cuộc</span>
         </div>
@@ -492,7 +494,7 @@ export default function IntermolecularArenaPanel({
 
                 {chosenId && (
                   <div className="bg-white rounded-xl border border-slate-200 px-2.5 py-1.5 text-[11px] text-slate-700 font-semibold leading-relaxed">
-                    💡 {duel.explain}
+                    <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{duel.explain}
                   </div>
                 )}
               </div>

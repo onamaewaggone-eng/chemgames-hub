@@ -54,7 +54,7 @@ const RAW_DATA_GRADE_10 = [
   },
   {
     id: 'drl_10_3', gameId: 'drill', grade: 10, chapterId: 'k10_c4', title: 'Bẫy số oxi hóa trong NH₄NO₃',
-    topic: 'Số oxi hóa (Hay nhầm!)',
+    topic: 'Số oxi hóa (Hay nhầm)',
     q: 'Số oxi hóa của hai nguyên tử N trong muối NH₄NO₃ lần lượt là bao nhiêu?',
     options: ['-3 và +5', '+1 và +1', '-3 và +3', '+3 và +5'], ans: 0,
     stepByStepHint: [
@@ -135,7 +135,7 @@ const RAW_DATA_GRADE_10 = [
     q: 'Số oxi hóa của nguyên tố oxygen trong hydrogen peroxide (H₂O₂) là bao nhiêu?',
     options: ['-1', '-2', '0', '+2'], ans: 0,
     stepByStepHint: [
-      'H₂O₂ là hợp chất peroxide (cấu tạo H–O–O–H) — trường hợp ngoại lệ của O.',
+      'H₂O₂ là hợp chất peroxide (cấu tạo H–O–O–H) – trường hợp ngoại lệ của O.',
       'Đặt H = +1, O = x ⇒ 2(+1) + 2x = 0 ⇒ x = -1.'
     ],
     coreExplanation: 'Do có liên kết O–O không phân cực giữa 2 nguyên tử O nên số oxi hóa của O trong H₂O₂ là -1 (trung gian giữa -2 và 0), khiến H₂O₂ vừa có tính oxi hóa vừa có tính khử.'
@@ -219,9 +219,9 @@ const RAW_DATA_GRADE_10 = [
   },
   {
     id: 'drl_10_18', gameId: 'drill', grade: 10, chapterId: 'k10_c5', title: 'Đúng/Sai: Biến thiên Enthalpy',
-    topic: 'Đúng / Sai — Năng lượng hóa học',
+    topic: 'Đúng / Sai – Năng lượng hóa học',
     q: 'Nhận định: "Nếu phản ứng thuận có ΔᵣH°₂₉₈ = -92 kJ thì phản ứng nghịch có ΔᵣH°₂₉₈ = +92 kJ; và phản ứng tỏa nhiệt thường xảy ra thuận lợi hơn thu nhiệt."',
-    options: ['Đúng', 'Sai — Phản ứng nghịch cũng có ΔᵣH°₂₉₈ = -92 kJ', 'Sai — Phản ứng thu nhiệt luôn tự xảy ra ở nhiệt độ thường', 'Sai — Đảo chiều phản ứng làm ΔᵣH° bằng 0'], ans: 0,
+    options: ['Đúng', 'Sai – Phản ứng nghịch cũng có ΔᵣH°₂₉₈ = -92 kJ', 'Sai – Phản ứng thu nhiệt luôn tự xảy ra ở nhiệt độ thường', 'Sai – Đảo chiều phản ứng làm ΔᵣH° bằng 0'], ans: 0,
     stepByStepHint: [
       'Đảo chiều phương trình nhiệt hóa học thì đổi dấu ΔᵣH°₂₉₈.',
       'Hệ có xu hướng tự diễn biến về trạng thái năng lượng thấp hơn (tỏa nhiệt).'
@@ -285,9 +285,9 @@ const RAW_DATA_GRADE_10 = [
   },
   {
     id: 'drl_10_24', gameId: 'drill', grade: 10, chapterId: 'k10_c6', title: 'Đúng/Sai: Vai trò của chất xúc tác',
-    topic: 'Đúng / Sai — Tốc độ phản ứng',
+    topic: 'Đúng / Sai – Tốc độ phản ứng',
     q: 'Nhận định: "Chất xúc tác làm tăng tốc độ phản ứng bằng cách hạ thấp năng lượng hoạt hóa và KHÔNG bị tiêu hao sau phản ứng." Nhận định này:',
-    options: ['Đúng', 'Sai — Chất xúc tác bị tiêu thụ hoàn toàn thành sản phẩm', 'Sai — Chất xúc tác làm tăng năng lượng hoạt hóa', 'Sai — Xúc tác chỉ có tác dụng với chất khí'], ans: 0,
+    options: ['Đúng', 'Sai – Chất xúc tác bị tiêu thụ hoàn toàn thành sản phẩm', 'Sai – Chất xúc tác làm tăng năng lượng hoạt hóa', 'Sai – Xúc tác chỉ có tác dụng với chất khí'], ans: 0,
     stepByStepHint: [
       'Nhớ định nghĩa chất xúc tác trong SGK Hóa 10 KNTT.',
       'Xúc tác mở ra con đường phản ứng mới có năng lượng hoạt hóa thấp hơn và được hoàn nguyên sau phản ứng.'
@@ -339,7 +339,7 @@ const RAW_DATA_GRADE_10 = [
       'Mọi hợp chất hai nguyên tố có phi kim với kim loại đều là liên kết ion 100%',
     ],
     ans: 0,
-    misconception: 'Quy tắc Δχ = 1,7 chỉ mang tính kinh nghiệm tương đối! HF (chỉ gồm phi kim H–F, chất khí/lỏng) và AlCl₃ (Al³⁺ nhỏ hút mây e của Cl⁻, Δχ = 1,55, dễ thăng hoa ở 180 °C) đều là cộng hóa trị phân cực.',
+    misconception: 'Quy tắc Δχ = 1,7 chỉ mang tính kinh nghiệm tương đối. HF (chỉ gồm phi kim H–F, chất khí/lỏng) và AlCl₃ (Al³⁺ nhỏ hút mây e của Cl⁻, Δχ = 1,55, dễ thăng hoa ở 180 °C) đều là cộng hóa trị phân cực.',
     stepByStepHint: [
       'Với AlCl₃: Δχ = 3,16 − 1,61 = 1,55 < 1,7 ⇒ liên kết cộng hóa trị có cực.',
       'Với HF: cấu tạo bởi hai phi kim H và F, thực nghiệm chứng minh là phân tử cộng hóa trị phân cực mạnh.',
@@ -358,7 +358,7 @@ const RAW_DATA_GRADE_10 = [
       'H₂O, HF, HBr, CO₂',
     ],
     ans: 0,
-    misconception: 'Đừng nhầm HCl, H₂S hay CH₃OCH₃ có liên kết Hydrogen với nhau! Phải có nguyên tử H gắn TRỰC TIẾP vào nguyên tử F, O hoặc N có cặp e tự do.',
+    misconception: 'Đừng nhầm HCl, H₂S hay CH₃OCH₃ có liên kết Hydrogen với nhau. Phải có nguyên tử H gắn TRỰC TIẾP vào nguyên tử F, O hoặc N có cặp e tự do.',
     stepByStepHint: [
       'Kiểm tra xem trong phân tử có liên kết H–F, H–O hoặc H–N hay không.',
       'Acetone/ether chỉ có O nhưng không có H gắn trên O nên không tự tạo LK H giữa các phân tử cùng loại.',
@@ -372,7 +372,7 @@ const RAW_DATA_GRADE_10 = [
     q: 'Số oxi hóa của nguyên tố H trong CaH₂ (calcium hydride) và của nguyên tố O trong OF₂ lần lượt là bao nhiêu?',
     options: ['-1 và +2', '+1 và -2', '+1 và +2', '-1 và -2'],
     ans: 0,
-    misconception: 'Cảnh giác thói quen luôn đặt H = +1 và O = -2! Trong hydride kim loại (NaH, CaH₂), kim loại đứng trước nên H mang -1; còn trong OF₂, F có độ âm điện lớn nhất (3,98 → luôn -1) nên O mang +2.',
+    misconception: 'Cảnh giác thói quen luôn đặt H = +1 và O = -2. Trong hydride kim loại (NaH, CaH₂), kim loại đứng trước nên H mang -1; còn trong OF₂, F có độ âm điện lớn nhất (3,98 → luôn -1) nên O mang +2.',
     stepByStepHint: [
       'Trong CaH₂: Ca nhóm IIA luôn là +2 ⇒ (+2) + 2x = 0 ⇒ x = -1.',
       'Trong OF₂: F luôn có số oxi hóa -1 trong mọi hợp chất ⇒ y + 2(-1) = 0 ⇒ y = +2.',
@@ -391,7 +391,7 @@ const RAW_DATA_GRADE_10 = [
       'Fe là chất bị khử, Cu²⁺ là chất bị oxi hóa',
     ],
     ans: 0,
-    misconception: 'Bẫy ngôn từ kinh điển: "Chất khử" thực hiện "Quá trình OXI HÓA" (bị oxi hóa); "Chất oxi hóa" thực hiện "Quá trình KHỬ" (bị khử) — luôn ngược tên giữa CHẤT và QUÁ TRÌNH!',
+    misconception: 'Từ ngữ dễ nhầm: "Chất khử" thực hiện "Quá trình OXI HÓA" (bị oxi hóa); "Chất oxi hóa" thực hiện "Quá trình KHỬ" (bị khử) – luôn ngược tên giữa CHẤT và QUÁ TRÌNH.',
     stepByStepHint: [
       'Fe⁰ → Fe⁺² + 2e (nhường e, số oxi hóa tăng): Fe là CHẤT KHỬ (hay chất bị oxi hóa) → QUÁ TRÌNH OXI HÓA.',
       'Cu⁺² + 2e → Cu⁰ (nhận e, số oxi hóa giảm): Cu²⁺ là CHẤT OXI HÓA (chất bị khử) → QUÁ TRÌNH KHỬ.',
@@ -410,7 +410,7 @@ const RAW_DATA_GRADE_10 = [
       'HF ăn mòn thủy tinh vì HF có lực acid mạnh nhất',
     ],
     ans: 0,
-    misconception: 'Đừng suy luận sai kiểu "F mạnh nhất nên HF mạnh nhất"! Liên kết H–F quá bền (năng lượng liên kết lớn) nên HF rất khó phân li H⁺ (là acid YẾU), trái ngược hẳn chiều F₂ oxi hóa mãnh liệt nhất.',
+    misconception: 'Đừng suy luận sai kiểu "F mạnh nhất nên HF mạnh nhất". Liên kết H–F quá bền (năng lượng liên kết lớn) nên HF rất khó phân li H⁺ (là acid YẾU), trái ngược hẳn chiều F₂ oxi hóa mãnh liệt nhất.',
     stepByStepHint: [
       'Trong nhóm VIIA từ trên xuống dưới: độ dài liên kết H–X tăng ⇒ H–X dễ đứt gãy tách H⁺ ⇒ tính acid tăng: HF < HCl < HBr < HI.',
       'F₂ oxi hóa ngay H₂O giải phóng O₂ (2F₂ + 2H₂O → 4HF + O₂) nên F₂ không đẩy Cl₂ trong dung dịch nước.',
@@ -448,7 +448,7 @@ const RAW_DATA_GRADE_10 = [
       'NO và NO₂ (phân tử có số electron lẻ: N có 7e)',
     ],
     ans: 0,
-    misconception: 'Không phải phân tử nào cũng đạt 8e! Nhóm ngoại lệ gồm: thiếu octet (BeH₂, BH₃, BF₃, AlCl₃), mở rộng octet ở chu kỳ ≥ 3 (PCl₅, SF₆) và phân tử lẻ e (NO, NO₂).',
+    misconception: 'Không phải phân tử nào cũng đạt 8e. Nhóm ngoại lệ gồm: thiếu octet (BeH₂, BH₃, BF₃, AlCl₃), mở rộng octet ở chu kỳ ≥ 3 (PCl₅, SF₆) và phân tử lẻ e (NO, NO₂).',
     stepByStepHint: [
       'Trong CH₄: C góp 4e với 4 nguyên tử H đạt đúng 8e octet.',
       'BeH₂ (4e), BF₃/BH₃/AlCl₃ (6e) chưa đủ 8e; PCl₅ (10e), SF₆ (12e) vượt quá 8e; NO/NO₂ có tổng e lẻ.',
@@ -467,7 +467,7 @@ const RAW_DATA_GRADE_10 = [
       '5 nguyên tử (gồm cả Cl trong Cl₂)',
     ],
     ans: 0,
-    misconception: 'Cảnh giác bẫy kép: H chỉ đạt cấu hình Helium (1s², 2e), còn Cl (chu kỳ 3) đạt cấu hình Argon ([Ar] 3s²3p⁶, 18e) — chỉ các nguyên tử gốc chu kỳ 2 (C, O, F) và cation mất lớp 3 (Na⁺) mới đạt Ne (10e)!',
+    misconception: 'Cảnh giác bẫy kép: H chỉ đạt cấu hình Helium (1s², 2e), còn Cl (chu kỳ 3) đạt cấu hình Argon ([Ar] 3s²3p⁶, 18e) – chỉ các nguyên tử gốc chu kỳ 2 (C, O, F) và cation mất lớp 3 (Na⁺) mới đạt Ne (10e).',
     stepByStepHint: [
       'Cl₂: mỗi Cl có 18e ([Ar]) ⇒ không phải Ne.',
       'H₂O: 2 H đạt He (2e), 1 O đạt Ne (10e). NaF: Na⁺ (11−1=10e = Ne) và F⁻ (9+1=10e = Ne). CH₄: C đạt Ne (10e), 4 H đạt He.',
@@ -500,7 +500,7 @@ const RAW_DATA_GRADE_10 = [
       'Vì electron tự do chạy hết ra bề mặt làm tinh thể mất liên kết',
     ],
     ans: 0,
-    misconception: 'Đừng nhầm tinh thể ion mềm hay dễ uốn như kim loại! Khi bị trượt mạng: dương gặp dương, âm gặp âm sẽ đẩy nhau tức thì làm gãy tách tinh thể.',
+    misconception: 'Đừng nhầm tinh thể ion mềm hay dễ uốn như kim loại. Khi bị trượt mạng: dương gặp dương, âm gặp âm sẽ đẩy nhau tức thì làm gãy tách tinh thể.',
     stepByStepHint: [
       'Trạng thái bình thường: mạng xếp xen kẽ + − + − tạo lực hút cực lớn (cứng, khó bay hơi).',
       'Khi búa đập làm lệch đi đúng 1 khoảng cách ion: hàng ion + trượt sang đối diện +, hàng − đối diện − → lực đẩy tĩnh điện xé nứt khối tinh thể.',
@@ -519,7 +519,7 @@ const RAW_DATA_GRADE_10 = [
       'NaF > MgO > NaCl > Na₂O > LiF',
     ],
     ans: 0,
-    misconception: 'Không dựa vào phân tử khối M(NaCl) > M(NaF) để đoán NaCl nóng chảy cao hơn! Trong mạng tinh thể ion, lực hút tăng tỉ lệ thuận với điện tích ion (q₁·q₂) và tỉ lệ NGHỊCH với khoảng cách ion (r).',
+    misconception: 'Không dựa vào phân tử khối M(NaCl) > M(NaF) để đoán NaCl nóng chảy cao hơn. Trong mạng tinh thể ion, lực hút tăng tỉ lệ thuận với điện tích ion (q₁·q₂) và tỉ lệ NGHỊCH với khoảng cách ion (r).',
     stepByStepHint: [
       'Xét tích điện tích |q₁·q₂|: MgO (2×2 = 4) > Na₂O (1×2 = 2) > NaF, LiF, NaCl (đều 1×1 = 1).',
       'Với nhóm 1:1 (NaF, NaCl): bán kính r(F⁻) < r(Cl⁻) ⇒ ion hút nhau gần hơn ⇒ t° nc(NaF = 993 °C) > NaCl (801 °C).',
@@ -538,7 +538,7 @@ const RAW_DATA_GRADE_10 = [
       'r(Na⁺) > r(Na) vì mất bớt 1e làm lực đẩy mạnh hơn',
     ],
     ans: 0,
-    misconception: 'Cảnh giác nhầm ion nào cũng bằng nguyên tử! Khi NHẬN thêm electron tạo anion (O → O²⁻), lực đẩy giữa các e tăng làm vỏ phình to ra; khi NHƯỜNG e tạo cation (Na → Na⁺), mất hẳn lớp ngoài cùng 3s¹ nên bán kính thu nhỏ mạnh.',
+    misconception: 'Cảnh giác nhầm ion nào cũng bằng nguyên tử. Khi NHẬN thêm electron tạo anion (O → O²⁻), lực đẩy giữa các e tăng làm vỏ phình to ra; khi NHƯỜNG e tạo cation (Na → Na⁺), mất hẳn lớp ngoài cùng 3s¹ nên bán kính thu nhỏ mạnh.',
     stepByStepHint: [
       'Na (3 lớp: 1s²2s²2p⁶3s¹) nhường 1e → Na⁺ (còn 2 lớp: 1s²2s²2p⁶) ⇒ r(Na⁺) nhỏ hơn hẳn r(Na).',
       'O (8p, 8e) nhận thêm 2e → O²⁻ (8p, 10e): lực hút hạt nhân chia cho nhiều e hơn + lực đẩy giữa e tăng ⇒ r(O²⁻) > r(O).',
@@ -557,7 +557,7 @@ const RAW_DATA_GRADE_10 = [
       'NH₃, HCl, CO',
     ],
     ans: 0,
-    misconception: 'Rất hay nhầm "có liên kết phân cực ⇒ phân tử chắc chắn phân cực"! Nếu các liên kết bố trí đối xứng tuyệt đối (thẳng O=C=O, tam giác đều BF₃, tứ diện đều CCl₄), tổng hợp vectơ lưỡng cực bằng 0.',
+    misconception: 'Rất hay nhầm "có liên kết phân cực ⇒ phân tử chắc chắn phân cực". Nếu các liên kết bố trí đối xứng (thẳng O=C=O, tam giác đều BF₃, tứ diện đều CCl₄), tổng hợp vectơ lưỡng cực bằng 0.',
     stepByStepHint: [
       'CO₂ (thẳng 180°), BF₃ (tam giác đều 120°), CCl₄ (tứ diện đều 109,5°) có các vectơ phân cực triệt tiêu hoàn toàn nhau.',
       'Ngược lại, H₂O (chữ V), SO₂ (chữ V), NH₃ (chóp tam giác), CH₃Cl (tứ diện lệch do 1 Cl ≠ 3 H) không triệt tiêu ⇒ phân tử phân cực.',
@@ -576,7 +576,7 @@ const RAW_DATA_GRADE_10 = [
       'Khí CO₂ tan tốt nhất khi đun sôi nước ngọt lên trên 80 °C',
     ],
     ans: 0,
-    misconception: 'Khác với nhiều chất rắn (tan tốt hơn khi đun nóng), độ tan của CHẤT KHÍ luôn GIẢM khi nhiệt độ TĂNG — khui chai nước ngọt ấm khiến CO₂ trào bọt mạnh mất gas.',
+    misconception: 'Khác với nhiều chất rắn (tan tốt hơn khi đun nóng), độ tan của CHẤT KHÍ luôn GIẢM khi nhiệt độ TĂNG – khui chai nước ngọt ấm khiến CO₂ trào bọt mạnh mất gas.',
     stepByStepHint: [
       'Nước (H₂O) là dung môi phân cực ⇒ ưu tiên hòa tan phân tử phân cực như SO₂ (~11 g/100 g nước) hơn CO₂ không phân cực (~0,15 g/100 g nước).',
       'Giảm nhiệt độ (ướp lạnh) làm phân tử khí chuyển động chậm, tăng khả năng lưu giữ CO₂ hòa tan trong nước.',
@@ -595,7 +595,7 @@ const RAW_DATA_GRADE_10 = [
       'Ba liên kết đều có năng lượng bằng nhau vì cùng nối C với C',
     ],
     ans: 0,
-    misconception: 'Đừng nhầm độ dài càng lớn thì liên kết càng bền! Cùng cặp nguyên tử, độ dài liên kết CÀNG NGẮN thì hai hạt nhân hút xen phủ electron càng chặt ⇒ năng lượng liên kết CÀNG LỚN (bền hơn).',
+    misconception: 'Đừng nhầm độ dài càng lớn thì liên kết càng bền. Cùng cặp nguyên tử, độ dài liên kết CÀNG NGẮN thì hai hạt nhân hút xen phủ electron càng chặt ⇒ năng lượng liên kết CÀNG LỚN (bền hơn).',
     stepByStepHint: [
       'Bậc liên kết tăng 1 → 2 → 3 kéo hai hạt nhân C lại gần nhau: độ dài giảm 154 → 134 → 120 pm.',
       'Để cắt đứt 1 nối đôi hoặc 1 nối ba cần phá vỡ cả liên kết σ và π ⇒ E_b tăng: C–C < C=C < C≡C.',
@@ -633,7 +633,7 @@ const RAW_DATA_GRADE_10 = [
       'Vì Fluorine là kim loại yếu còn Chlorine là phi kim mạnh nhất',
     ],
     ans: 0,
-    misconception: 'Ngoại lệ cực hay thi HSG/nâng cao! Cứ suy máy móc "ngắn hơn ⇒ bền hơn" sẽ chọn sai E_b(F–F) > E_b(Cl–Cl) — thực tế liên kết F–F yếu hơn Cl–Cl nhiều (góp phần giải thích F₂ phản ứng cực kì mãnh liệt)!',
+    misconception: 'Ngoại lệ cực hay thi HSG/nâng cao. Cứ suy máy móc "ngắn hơn ⇒ bền hơn" sẽ chọn sai E_b(F–F) > E_b(Cl–Cl) – thực tế liên kết F–F yếu hơn Cl–Cl nhiều (góp phần giải thích F₂ phản ứng rất mãnh liệt).',
     stepByStepHint: [
       'Mỗi nguyên tử halogen F, Cl đều còn tới 3 cặp electron hóa trị chưa tham gia liên kết.',
       'Vì F chỉ có 2 lớp e quá bé (d = 142 pm), đám mây e tự do hai bên ép sát gây lực đẩy tĩnh điện lớn, làm suy yếu liên kết F–F (còn Cl₂ có d = 199 pm và có thể tận dụng nhẹ orbital d trống giảm đẩy).',
@@ -653,7 +653,7 @@ const RAW_DATA_GRADE_10 = [
       'J.J. Thomson tìm ra hạt neutron nhờ bắn hạt alpha vào tấm beryllium',
     ],
     ans: 0,
-    misconception: 'Bẫy hay gặp: khẳng định mọi nguyên tử đều có đủ p, n, e là SAI vì đồng vị protium ¹₁H chỉ gồm 1 proton và 1 electron (N = 0)!',
+    misconception: 'Bẫy hay gặp: khẳng định mọi nguyên tử đều có đủ p, n, e là SAI vì đồng vị protium ¹₁H chỉ gồm 1 proton và 1 electron (N = 0).',
     stepByStepHint: [
       'Thomson (1897, tia âm cực) → electron; Rutherford (1911, lá vàng) → hạt nhân & cấu tạo rỗng; Chadwick (1932) → neutron.',
       'Với đồng vị ¹₁H: số khối A = 1, Z = 1 ⇒ số neutron N = A − Z = 0.',
@@ -667,7 +667,7 @@ const RAW_DATA_GRADE_10 = [
     q: 'Trong tự nhiên, Carbon có 2 đồng vị (¹²₆C, ¹³₆C) và Oxygen có 3 đồng vị (¹⁶₈O, ¹⁷₈O, ¹⁸₈O). Có bao nhiêu loại phân tử CO₂ khác nhau về thành phần đồng vị được tạo thành?',
     options: ['12 loại phân tử', '18 loại phân tử', '6 loại phân tử', '9 loại phân tử'],
     ans: 0,
-    misconception: 'Sai lầm phổ biến nhất là nhân 2 × 3 × 3 = 18 vì coi phân tử đối xứng O–C–O có 2 vị trí O trái–phải phân biệt (đếm lặp ¹⁶₈O–C–¹⁸₈O và ¹⁸₈O–C–¹⁶₈O)!',
+    misconception: 'Sai lầm phổ biến nhất là nhân 2 × 3 × 3 = 18 vì coi phân tử đối xứng O–C–O có 2 vị trí O trái–phải phân biệt (đếm lặp ¹⁶₈O–C–¹⁸₈O và ¹⁸₈O–C–¹⁶₈O).',
     stepByStepHint: [
       'Cấu tạo O=C=O đối xứng nên cặp 2 nguyên tử oxygen không phân biệt thứ tự.',
       'Số cách chọn cặp O = C(3+2-1, 2) = 6 cặp: (16,16), (16,17), (16,18), (17,17), (17,18), (18,18) ⇒ 2 × 6 = 12 phân tử.',
@@ -700,7 +700,7 @@ const RAW_DATA_GRADE_10 = [
     q: 'Cho đồng vị ³²₁₆S và ¹⁶₈O. Tổng số hạt proton, neutron và electron trong ion sulfate SO₄²⁻ lần lượt là bao nhiêu?',
     options: ['48p, 48n, 50e', '48p, 48n, 46e', '48p, 48n, 48e', '50p, 48n, 50e'],
     ans: 0,
-    misconception: 'Thấy điện tích 2− liền trừ đi 2 electron (48 - 2 = 46e) thay vì cộng thêm 2 electron (48 + 2 = 50e)!',
+    misconception: 'Thấy điện tích 2− liền trừ đi 2 electron (48 - 2 = 46e) thay vì cộng thêm 2 electron (48 + 2 = 50e).',
     stepByStepHint: [
       'Số proton p = Z(S) + 4×Z(O) = 16 + 4×8 = 48.',
       'Số neutron n = 16 + 4×8 = 48; do ion mang điện tích 2− nên nhận thêm 2e ⇒ e = 48 + 2 = 50.',
@@ -719,7 +719,7 @@ const RAW_DATA_GRADE_10 = [
       'F⁻ < O²⁻ < N³⁻ < Al³⁺ < Mg²⁺ < Na⁺',
     ],
     ans: 0,
-    misconception: 'Thấy Z(Al) = 13 > Z(Na) = 11 lại tưởng ion Al³⁺ phình to hơn Na⁺! Thực tế cùng số lớp electron (10e), hạt nhân càng dương (Z lớn) kéo vỏ càng sát làm R càng NHỎ!',
+    misconception: 'Thấy Z(Al) = 13 > Z(Na) = 11 lại tưởng ion Al³⁺ phình to hơn Na⁺. Thực tế cùng số lớp electron (10e), hạt nhân càng dương (Z lớn) kéo vỏ càng sát làm R càng NHỎ.',
     stepByStepHint: [
       'Các hạt ₁₃Al³⁺, ₁₂Mg²⁺, ₁₁Na⁺, ₉F⁻, ₈O²⁻, ₇N³⁻ đều có cấu hình 1s² 2s² 2p⁶ (10e).',
       'Cùng số e nên Z càng lớn ⇒ lực hút hạt nhân càng mạnh ⇒ bán kính co nhỏ nhất (Al³⁺ nhỏ nhất, N³⁻ lớn nhất).',
@@ -738,7 +738,7 @@ const RAW_DATA_GRADE_10 = [
       '7 chu kì, 9 hàng ngang, 16 cột và 18 nhóm nguyên tố',
     ],
     ans: 0,
-    misconception: 'Rất hay đánh đồng 18 cột = 18 nhóm hoặc 7 chu kì = 7 hàng ngang! Nhớ 2 quy tắc: nhóm VIIIB chiếm tới 3 cột (8, 9, 10) nên 18 cột chỉ tạo 16 nhóm, còn 2 họ f tách riêng thành hàng 8 và 9.',
+    misconception: 'Rất hay đánh đồng 18 cột = 18 nhóm hoặc 7 chu kì = 7 hàng ngang. Nhớ 2 quy tắc: nhóm VIIIB chiếm tới 3 cột (8, 9, 10) nên 18 cột chỉ tạo 16 nhóm, còn 2 họ f tách riêng thành hàng 8 và 9.',
     stepByStepHint: [
       'Kiểm tra số nhóm: 8 nhóm A (IA–VIIIA) + 8 nhóm B (IB–VIIIB) = 16 nhóm.',
       'Kiểm tra số hàng: 7 hàng tương ứng 7 chu kì chính cộng thêm 2 hàng họ Lanthanide và Actinide bên dưới = 9 hàng ngang.',
@@ -757,12 +757,12 @@ const RAW_DATA_GRADE_10 = [
       'Đều thuộc khối p vì nằm ở chu kì 4 phía bên phải của K và Ca',
     ],
     ans: 0,
-    misconception: 'Nhìn thấy tận cùng ghi ...4s¹ nên tưởng electron cuối cùng điền vào phân lớp s và xếp nhầm Cr, Cu vào khối s nhóm IA!',
+    misconception: 'Nhìn thấy tận cùng ghi ...4s¹ nên tưởng electron cuối cùng điền vào phân lớp s và xếp nhầm Cr, Cu vào khối s nhóm IA.',
     stepByStepHint: [
       'Loại khối nguyên tố (s, p, d, f) dựa vào phân lớp có MỨC NĂNG LƯỢNG CAO NHẤT (electron cuối cùng điền vào khi xây dựng lớp vỏ).',
       'Ở Cr và Cu, e cuối điền vào phân lớp 3d (chứ không phải 4s) nên thuộc khối d (nhóm B: Cr nhóm VIB, Cu nhóm IB).',
     ],
-    coreExplanation: 'Nguyên tố khối d gồm các nguyên tố mà electron cuối cùng điền vào phân lớp d — vì vậy Cr (3d⁵4s¹) và Cu (3d¹⁰4s¹) đều thuộc khối d (nhóm B), không phải khối s.',
+    coreExplanation: 'Nguyên tố khối d gồm các nguyên tố mà electron cuối cùng điền vào phân lớp d – vì vậy Cr (3d⁵4s¹) và Cu (3d¹⁰4s¹) đều thuộc khối d (nhóm B), không phải khối s.',
   },
   {
     id: 'drl_10_52', hidden: true, gameId: 'drill', grade: 10, chapterId: 'k10_c2', difficulty: 3,
@@ -795,7 +795,7 @@ const RAW_DATA_GRADE_10 = [
       'Ở (1), tỉ lệ oxi hóa : môi trường = 6 : 2; ở (2), tỉ lệ HCl khử = 3/8',
     ],
     ans: 0,
-    misconception: 'Quên trừ lượng acid đã đi vào gốc muối NO₃⁻ hoặc Cl⁻ nên lấy toàn bộ hệ số acid làm số mol chất oxi hóa/khử!',
+    misconception: 'Quên trừ lượng acid đã đi vào gốc muối NO₃⁻ hoặc Cl⁻ nên lấy toàn bộ hệ số acid làm số mol chất oxi hóa/khử.',
     stepByStepHint: [
       'Trong 8 HNO₃: 2 N⁺⁵ chuyển xuống 2 NO (chất oxi hóa); còn lại 6 NO₃⁻ tạo 3 Cu(NO₃)₂ (môi trường) ⇒ tỉ lệ 2 : 6.',
       'Trong 16 HCl: 10 Cl⁻¹ chuyển lên 5 Cl₂ (chất khử); 6 Cl⁻¹ giữ nguyên -1 trong KCl và MnCl₂ ⇒ tỉ lệ khử = 10/16 = 5/8.',
@@ -814,7 +814,7 @@ const RAW_DATA_GRADE_10 = [
       'H = +1 (trong CaH₂); O = +2 (trong OF₂); O = -2 (trong Na₂O₂); Fe = +2 và S = -2 (trong FeS₂)',
     ],
     ans: 0,
-    misconception: 'Áp dụng máy móc "H luôn +1, O luôn -2" sẽ sai sạch cả 3 nhóm hydride (NaH), OF₂ (F có độ âm điện 3,98 > O), peroxide (H₂O₂) và muối disulfide FeS₂!',
+    misconception: 'Áp dụng máy móc "H luôn +1, O luôn -2" sẽ sai sạch cả 3 nhóm hydride (NaH), OF₂ (F có độ âm điện 3,98 > O), peroxide (H₂O₂) và muối disulfide FeS₂.',
     stepByStepHint: [
       'Trong hydride kim loại (NaH, CaH₂): kim loại IA/IIA là +1/+2 nên H = -1.',
       'Trong OF₂: F luôn là -1 ⇒ O = +2; trong peroxide (O–O): O = -1; trong FeS₂ chứa ion S₂²⁻ ⇒ Fe = +2, S = -1.',
@@ -833,7 +833,7 @@ const RAW_DATA_GRADE_10 = [
       'Chỉ những phản ứng có sự tham gia của khí O₂ mới được coi là phản ứng oxi hóa – khử',
     ],
     ans: 0,
-    misconception: 'Nhầm rằng phản ứng phân hủy (VD: CaCO₃ → CaO + CO₂) hay hóa hợp (CaO + H₂O → Ca(OH)₂) luôn là oxi hóa – khử — chỉ cần có đơn chất tham gia/tạo thành mới chắc chắn là oxi hóa – khử!',
+    misconception: 'Nhầm rằng phản ứng phân hủy (VD: CaCO₃ → CaO + CO₂) hay hóa hợp (CaO + H₂O → Ca(OH)₂) luôn là oxi hóa – khử – chỉ cần có đơn chất tham gia/tạo thành mới chắc chắn là oxi hóa – khử.',
     stepByStepHint: [
       'Trong đơn chất, số oxi hóa = 0; trong hợp chất, số oxi hóa thường ≠ 0 ⇒ hễ có đơn chất chuyển thành hợp chất (hay ngược lại, như phản ứng thế) thì chắc chắn có thay đổi số oxi hóa.',
       'Phản ứng trao đổi chỉ đổi chỗ các ion (số oxi hóa giữ nguyên) nên không bao giờ là oxi hóa – khử.',
@@ -858,7 +858,7 @@ const RAW_DATA_GRADE_10 = [
       'F luôn có số oxi hóa −1 ⇒ OF₂ có x + 2(−1) = 0 ⇒ O = +2. Na = +1 ⇒ H trong NaH = −1.',
       'FeS₂ gồm ion Fe²⁺ và disulfur S₂²⁻ ⇒ Fe = +2, mỗi S = −1 (hoặc coi cả nhóm FeS₂ = 0 nhường 11e).',
     ],
-    coreExplanation: '4 ngoại lệ số oxi hóa kinh điển Chương 4: O = −1/2 (KO₂), O = +2 (OF₂), O = −1 (H₂O₂), H = −1 (NaH), S = −1 (FeS₂).',
+    coreExplanation: '4 ngoại lệ số oxi hóa quen thuộc Chương 4: O = −1/2 (KO₂), O = +2 (OF₂), O = −1 (H₂O₂), H = −1 (NaH), S = −1 (FeS₂).',
   },
   {
     id: 'drl_10_69', gameId: 'drill', grade: 10, chapterId: 'k10_c4', difficulty: 4,
@@ -911,7 +911,7 @@ const RAW_DATA_GRADE_10 = [
       'Dung dịch HF hòa tan được SiO₂ nên HF mạnh hơn cả perchloric acid HClO₄',
     ],
     ans: 0,
-    misconception: 'Lấy độ âm điện lớn của F (3,98) để suy ngược thành HF mạnh nhất! Thực tế liên kết H–F quá bền (565 kJ/mol) và tạo LK hydrogen nên HF là acid YẾU duy nhất trong dãy.',
+    misconception: 'Lấy độ âm điện lớn của F (3,98) để suy ngược thành HF mạnh nhất. Thực tế liên kết H–F quá bền (565 kJ/mol) và tạo LK hydrogen nên HF là acid YẾU duy nhất trong dãy.',
     stepByStepHint: [
       'Từ F → I, bán kính nguyên tử tăng mạnh ⇒ độ dài liên kết H–X tăng, năng lượng liên kết giảm từ 565 kJ/mol (HF) xuống 297 kJ/mol (HI) ⇒ dễ tách H⁺ (tính acid tăng).',
       'Bán kính ion X⁻ tăng từ F⁻ → I⁻ khiến electron lớp ngoài cùng dễ bị tách ra hơn ⇒ tính khử tăng dần (F⁻ < Cl⁻ < Br⁻ < I⁻).',
@@ -949,10 +949,10 @@ const RAW_DATA_GRADE_10 = [
       'Sục khí Cl₂ qua sữa vôi Ca(OH)₂ tạo calcium hypochlorite Ca(ClO)₂ (chất tẩy/sát trùng)',
     ],
     ans: 0,
-    misconception: 'Thấy tính oxi hóa F₂ > Cl₂ > Br₂ > I₂ liền viết máy móc F₂ + 2NaCl → 2NaF + Cl₂ trong dung dịch nước!',
+    misconception: 'Thấy tính oxi hóa F₂ > Cl₂ > Br₂ > I₂ liền viết máy móc F₂ + 2NaCl → 2NaF + Cl₂ trong dung dịch nước.',
     stepByStepHint: [
       'Cl₂ đẩy được Br⁻/I⁻ và Br₂ đẩy được I⁻ trong dung dịch nước bình thường.',
-      'Riêng F₂ có tính oxi hóa cực mạnh nên bốc cháy/oxi hóa ngay dung môi nước: 2F₂ + 2H₂O → 4HF + O₂.',
+      'Riêng F₂ có tính oxi hóa rất mạnh nên bốc cháy/oxi hóa ngay dung môi nước: 2F₂ + 2H₂O → 4HF + O₂.',
     ],
     coreExplanation: 'Quy tắc halogen mạnh đẩy ion halide yếu hơn chỉ áp dụng từ Cl₂ trở xuống; F₂ phản ứng trực tiếp với H₂O giải phóng O₂ chứ không đẩy được Cl₂ trong dung dịch.',
   },
@@ -968,7 +968,7 @@ const RAW_DATA_GRADE_10 = [
       'Từ F₂ đến I₂ nhiệt độ sôi giảm dần vì độ âm điện giảm dần trong nhóm VIIA',
     ],
     ans: 0,
-    misconception: 'Quên phương trình 4HF + SiO₂ → SiF₄ + 2H₂O nên đựng HF vào chai thủy tinh, hoặc nhớ nhầm nhiệt độ sôi F₂ → I₂ giảm dần (thực tế tăng dần -188 °C → 184,5 °C nhờ lực van der Waals)!',
+    misconception: 'Quên phương trình 4HF + SiO₂ → SiF₄ + 2H₂O nên đựng HF vào chai thủy tinh, hoặc nhớ nhầm nhiệt độ sôi F₂ → I₂ giảm dần (thực tế tăng dần -188 °C → 184,5 °C nhờ lực van der Waals).',
     stepByStepHint: [
       'HF tác dụng đặc trưng với SiO₂ (thành phần chính thủy tinh): 4HF + SiO₂ → SiF₄↑ + 2H₂O.',
       'AgF tan trong nước; nhiệt độ sôi F₂ < Cl₂ < Br₂ < I₂ tăng theo khối lượng phân tử và số electron.',
@@ -1006,7 +1006,7 @@ const RAW_DATA_GRADE_10 = [
       'Cả hai mẩu giấy đều chỉ chuyển sang màu xanh lam giống hồ tinh bột',
     ],
     ans: 0,
-    misconception: 'Tưởng khí Cl₂ tự bản thân nó làm mất màu giấy khô mà quên cơ chế tẩy màu là do HClO tạo ra khi Cl₂ gặp nước ẩm!',
+    misconception: 'Tưởng khí Cl₂ tự bản thân nó làm mất màu giấy khô mà quên cơ chế tẩy màu là do HClO tạo ra khi Cl₂ gặp nước ẩm.',
     stepByStepHint: [
       'Dung dịch H₂SO₄ đặc hút sạch hơi nước nên sau bình này chỉ còn khí Cl₂ khô.',
       'Cl₂ khô không tạo được HClO nên không tẩy màu được giấy màu khô; ngược lại giấy ẩm có H₂O tạo cân bằng Cl₂ + H₂O ⇌ HCl + HClO (oxi hóa mạnh tẩy màu).',
@@ -1026,7 +1026,7 @@ const RAW_DATA_GRADE_10 = [
       'Đồng vị ²₁H và ¹₁H có cùng số neutron nhưng khác số proton',
     ],
     ans: 0,
-    misconception: 'Hay nhầm hệ số mũ 10⁻²⁷ kg với 10⁻²⁴ kg (1,6605 × 10⁻²⁴ là theo gam, không phải kilôgam!), hoặc nhầm ngược tính chất đồng vị: cùng vỏ electron nên giống nhau tính chất HÓA HỌC, khác số neutron ⇒ khác tính chất VẬT LÍ!',
+    misconception: 'Hay nhầm hệ số mũ 10⁻²⁷ kg với 10⁻²⁴ kg (1,6605 × 10⁻²⁴ là theo gam, không phải kilôgam), hoặc nhầm ngược tính chất đồng vị: cùng vỏ electron nên giống nhau tính chất HÓA HỌC, khác số neutron ⇒ khác tính chất VẬT LÍ.',
     stepByStepHint: [
       'Quy đổi: 1 amu ≈ 1,6605 × 10⁻²⁴ g = 1,6605 × 10⁻²⁷ kg.',
       'Tính chất hóa học phụ thuộc cấu hình electron (giống nhau giữa các đồng vị), còn khối lượng, tỉ khối, t°s phụ thuộc khối lượng hạt nhân (A khác nhau).',
@@ -1045,7 +1045,7 @@ const RAW_DATA_GRADE_10 = [
       '(3) là trạng thái cơ bản còn (1) là trạng thái bão hòa năng lượng cao',
     ],
     ans: 0,
-    misconception: 'Thấy 2p⁵3s¹ chưa lấp đầy 2p liền vội kết luận viết SAI! Thực chất 2p⁵3s¹ hợp lệ ở trạng thái kích thích (e nhận năng lượng nhảy lên mức cao 3s); còn 2s³ nhồi 3 electron vào 1 ô s mới vi phạm nguyên lí Pauli!',
+    misconception: 'Thấy 2p⁵3s¹ chưa lấp đầy 2p liền vội kết luận viết SAI. Thực chất 2p⁵3s¹ hợp lệ ở trạng thái kích thích (e nhận năng lượng nhảy lên mức cao 3s); còn 2s³ nhồi 3 electron vào 1 ô s mới vi phạm nguyên lí Pauli.',
     stepByStepHint: [
       'Nguyên lí Pauli quy định mỗi orbital chứa tối đa 2 electron có chiều tự quay ngược nhau (1s tối đa 2e, 2s tối đa 2e, 2p tối đa 6e).',
       'Nguyên lí vững bền chỉ áp dụng cho trạng thái CƠ BẢN (thấp năng lượng nhất), còn trạng thái KÍCH THÍCH vẫn cho phép electron nhảy lên 3s¹.',
@@ -1064,7 +1064,7 @@ const RAW_DATA_GRADE_10 = [
       'Ca: 4; Cr: 6; Mn: 7',
     ],
     ans: 0,
-    misconception: 'Áp dụng quy tắc "electron hóa trị = e lớp ngoài cùng" (chỉ đúng với nguyên tố họ s, p) cho nguyên tố chuyển tiếp họ d như Cr (chỉ tính 1e) hay Mn (chỉ tính 2e)!',
+    misconception: 'Áp dụng quy tắc "electron hóa trị = e lớp ngoài cùng" (chỉ đúng với nguyên tố họ s, p) cho nguyên tố chuyển tiếp họ d như Cr (chỉ tính 1e) hay Mn (chỉ tính 2e).',
     stepByStepHint: [
       'Với nguyên tố nhóm A (họ s, p như Ca: [Ar]4s²): số e hóa trị = số e lớp ngoài cùng = 2.',
       'Với kim loại chuyển tiếp họ d có phân lớp (n−1)d CHƯA bão hòa (như Cr: 3d⁵4s¹ = 6e; Mn: 3d⁵4s² = 7e): cả e ở ns và (n−1)d đều là e hóa trị.',
@@ -1083,7 +1083,7 @@ const RAW_DATA_GRADE_10 = [
       '58p, 62n, 60e (tính nhầm sang ion S₂²⁻)',
     ],
     ans: 0,
-    misconception: 'Quên nhân 2 với nguyên tử S trong công thức FeS₂, hoặc mặc định số neutron của Fe bằng 26 thay vì 56 − 26 = 30!',
+    misconception: 'Quên nhân 2 với nguyên tử S trong công thức FeS₂, hoặc mặc định số neutron của Fe bằng 26 thay vì 56 − 26 = 30.',
     stepByStepHint: [
       'Nguyên tử ⁵⁶₂₆Fe có 26p, 30n, 26e; mỗi nguyên tử ³²₁₆S có 16p, 16n, 16e.',
       'Trong FeS₂ trung hòa: p = e = 26 + 2×16 = 58 hạt; n = 30 + 2×16 = 62 hạt ⇒ Tổng hạt = 58 + 62 + 58 = 178.',
@@ -1103,7 +1103,7 @@ const RAW_DATA_GRADE_10 = [
       'Nguyên tố H có 1s¹ nên H là kim loại kiềm tiêu biểu thuộc nhóm IA',
     ],
     ans: 0,
-    misconception: 'Lấy thẳng x+y = 10 hoặc 11, 12 làm số nhóm XB, XIB, XIIB hoặc nhìn He 1s² tưởng thuộc nhóm IIA! Nhớ chuẩn IUPAC/KNTT: x+y ∈ {8,9,10} đều gom vào VIIIB (3 cột); 11 là IB; 12 là IIB.',
+    misconception: 'Lấy thẳng x+y = 10 hoặc 11, 12 làm số nhóm XB, XIB, XIIB hoặc nhìn He 1s² tưởng thuộc nhóm IIA. Nhớ chuẩn IUPAC/KNTT: x+y ∈ {8,9,10} đều gom vào VIIIB (3 cột); 11 là IB; 12 là IIB.',
     stepByStepHint: [
       'Với nguyên tố họ d ((n−1)dˣnsʸ): 3 ≤ x+y ≤ 7 ⇒ nhóm IIIB..VIIB; x+y = 8, 9, 10 ⇒ nhóm VIIIB (cột 8, 9, 10); x+y = 11 ⇒ IB; x+y = 12 ⇒ IIB.',
       'Helium (Z = 2: 1s²) có phân lớp ngoài cùng là s nhưng đã bão hòa 2e như khí hiếm nên xếp ở nhóm VIIIA; Hydrogen là phi kim xếp ở IA.',
@@ -1122,7 +1122,7 @@ const RAW_DATA_GRADE_10 = [
       'Ar > Ca²⁺ > K⁺ > Cl⁻ > S²⁻',
     ],
     ans: 0,
-    misconception: 'Thấy điện tích dương hạt nhân Z(Ca) = 20 > Z(S) = 16 lại tưởng Ca²⁺ lớn hơn S²⁻! Thực chất cùng số electron (3 lớp vỏ y hệt nhau), hạt nhân Z càng lớn kéo vỏ càng chặt nên bán kính càng NHỎ.',
+    misconception: 'Thấy điện tích dương hạt nhân Z(Ca) = 20 > Z(S) = 16 lại tưởng Ca²⁺ lớn hơn S²⁻. Thực chất cùng số electron (3 lớp vỏ y hệt nhau), hạt nhân Z càng lớn kéo vỏ càng chặt nên bán kính càng NHỎ.',
     stepByStepHint: [
       'Kiểm tra tổng số electron: S²⁻ (16+2), Cl⁻ (17+1), Ar (18), K⁺ (19−1), Ca²⁺ (20−2) đều có 18 electron.',
       'Cùng số e ⇒ Z tăng từ 16 → 20 ⇒ lực hút tĩnh điện hạt nhân lên vỏ tăng mạnh ⇒ bán kính giảm đều: S²⁻ > Cl⁻ > Ar > K⁺ > Ca²⁺.',
@@ -1141,7 +1141,7 @@ const RAW_DATA_GRADE_10 = [
       'N: N₂O₅ & HNO₃;  S: SO₂ & H₂SO₃;  Cl: Cl₂O₇ & HCl',
     ],
     ans: 0,
-    misconception: 'Hay chọn nhầm H₂SO₃ (S⁺⁴), HNO₂ (N⁺³) hay HClO₃ (Cl⁺⁵) — quy luật định luật tuần hoàn chỉ so sánh OXIDE CAO NHẤT & HYDROXIDE CAO NHẤT (số oxi hóa đúng bằng STT nhóm A: +5, +6, +7)!',
+    misconception: 'Hay chọn nhầm H₂SO₃ (S⁺⁴), HNO₂ (N⁺³) hay HClO₃ (Cl⁺⁵) – quy luật định luật tuần hoàn chỉ so sánh OXIDE CAO NHẤT & HYDROXIDE CAO NHẤT (số oxi hóa đúng bằng STT nhóm A: +5, +6, +7).',
     stepByStepHint: [
       'Hóa trị cao nhất với oxygen bằng đúng STT nhóm A: N (VA) = +5, S (VIA) = +6, Cl (VIIA) = +7.',
       'Từ đó viết oxide R₂Oₙ và hydroxide cao nhất tương ứng: HNO₃ (+5), H₂SO₄ (+6), HClO₄ (+7).',
@@ -1160,7 +1160,7 @@ const RAW_DATA_GRADE_10 = [
       'HF là acid mạnh nhất trong cả hai dãy nhờ F có độ âm điện lớn nhất 3,98',
     ],
     ans: 0,
-    misconception: 'Áp dụng máy móc "tính phi kim giảm xuống dưới ⇒ mọi acid đều yếu dần" nên kết luận sai HF mạnh nhất > HCl > HBr > HI!',
+    misconception: 'Áp dụng máy móc "tính phi kim giảm xuống dưới ⇒ mọi acid đều yếu dần" nên kết luận sai HF mạnh nhất > HCl > HBr > HI.',
     stepByStepHint: [
       'Ở acid có oxygen HXO₄: X nối với O, độ âm điện X giảm từ Cl → Br → I khiến liên kết O–H bớt phân cực ⇒ tính acid GIẢM: HClO₄ > HBrO₄ > HIO₄.',
       'Ở hydrohalic acid HX: H nối trực tiếp với X, bán kính X tăng nhanh từ F → I làm độ bền liên kết H–X giảm mạnh từ 565 xuống 297 kJ/mol ⇒ dễ phân li H⁺ hơn ⇒ tính acid TĂNG: HF < HCl < HBr < HI.',
@@ -1624,7 +1624,7 @@ const RAW_DATA_GRADE_10 = [
       'Điền đầy 1s² và 2s², còn 5e cho 3 ô của phân lớp 2p.',
       '2p⁵ gồm 2 ô ghép đôi (↑↓) và đúng 1 ô chứa electron độc thân (↑).'
     ],
-    coreExplanation: 'F (Z = 9) thuộc nhóm VIIA (7e lớp ngoài cùng), chỉ còn 1e độc thân và bán kính nhỏ nên hút electron cực mạnh — phi kim mạnh nhất bảng tuần hoàn.'
+    coreExplanation: 'F (Z = 9) thuộc nhóm VIIA (7e lớp ngoài cùng), chỉ còn 1e độc thân và bán kính nhỏ nên hút electron rất mạnh – phi kim mạnh nhất bảng tuần hoàn.'
   },
   {
     id: 'orb_10_ne', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Neon (Ne · Z = 10)',
@@ -1642,7 +1642,7 @@ const RAW_DATA_GRADE_10 = [
       'Điền kín lớp 1 (1s²) và lớp 2 (2s² 2p⁶) hết đúng 10e (cấu hình khí hiếm Ne).',
       'Electron thứ 11 điền đơn lẻ (↑) vào ô lượng tử 3s.'
     ],
-    coreExplanation: 'Na (Z = 11) chỉ có 1e lớp ngoài cùng (3s¹) nằm xa hạt nhân và bị chắn mạnh nên rất dễ nhường 1e tạo cation Na⁺ bền vững — kim loại kiềm mạnh.'
+    coreExplanation: 'Na (Z = 11) chỉ có 1e lớp ngoài cùng (3s¹) nằm xa hạt nhân và bị chắn mạnh nên rất dễ nhường 1e tạo cation Na⁺ bền vững – kim loại kiềm mạnh.'
   },
   {
     id: 'orb_10_mg', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Magnesium (Mg · Z = 12)',
@@ -1720,7 +1720,7 @@ const RAW_DATA_GRADE_10 = [
     id: 'orb_10_cr', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Chromium (Cr · Z = 24 · Nâng cao)',
     symbol: 'Cr', name: 'Chromium (Bán bão hòa 3d⁵ 4s¹)', z: 24, configText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹', outerE: 1, unpairedE: 6,
     stepByStepHint: [
-      'Ngoại lệ bán bão hòa bền: sau 3p⁶ (18e), thay vì 4s² 3d⁴, 1e từ 4s nhảy sang 3d để đạt 4s¹ 3d⁵!',
+      'Ngoại lệ bán bão hòa bền: sau 3p⁶ (18e), thay vì 4s² 3d⁴, 1e từ 4s nhảy sang 3d để đạt 4s¹ 3d⁵.',
       'Đặt 1e (↑) ở ô 4s và 5e độc thân (↑) vào cả 5 ô 3d ⇒ 1e lớp ngoài cùng, 6e độc thân.'
     ],
     coreExplanation: 'Cr (Z = 24) có cấu hình đặc biệt [Ar] 3d⁵ 4s¹ vì phân lớp 3d⁵ bán bão hòa (cả 5 AO đều có 1e cùng chiều spin) có năng lượng thấp và bền vững hơn 3d⁴ 4s².'
@@ -1738,7 +1738,7 @@ const RAW_DATA_GRADE_10 = [
     id: 'orb_10_fe', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Iron (Fe · Z = 26)',
     symbol: 'Fe', name: 'Iron (Sắt)', z: 26, configText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶ 4s²', outerE: 2, unpairedE: 4,
     stepByStepHint: [
-      'Điền đầy 1s² → 3p⁶ (18e), sau đó theo mức năng lượng phải điền đầy 4s² (↑↓) trước khi sang 3d!',
+      'Điền đầy 1s² → 3p⁶ (18e), sau đó theo mức năng lượng phải điền đầy 4s² (↑↓) trước khi sang 3d.',
       'Còn 6e điền vào 5 ô 3d theo Quy tắc Hund: 1 ô ghép đôi (↑↓) và 4 ô độc thân (↑). Lớp ngoài cùng là lớp 4 (4s² → 2e).'
     ],
     coreExplanation: 'Fe (Z = 26) là nguyên tố họ d: mức năng lượng 4s thấp hơn 3d nên điền 4s² trước rồi 3d⁶ (4e độc thân); khi mất e sẽ nhường từ lớp ngoài cùng 4s² trước tạo Fe²⁺, rồi mất tiếp 1e ở 3d tạo Fe³⁺ (3d⁵ bán bão hòa).'
@@ -1747,7 +1747,7 @@ const RAW_DATA_GRADE_10 = [
     id: 'orb_10_cu', gameId: 'orbital', subTab: 'ao', grade: 10, chapterId: 'k10_c1', title: 'Ô lượng tử: Copper (Cu · Z = 29 · Nâng cao)',
     symbol: 'Cu', name: 'Copper (Bão hòa 3d¹⁰ 4s¹)', z: 29, configText: '1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s¹', outerE: 1, unpairedE: 1,
     stepByStepHint: [
-      'Ngoại lệ bão hòa bền: sau 3p⁶ (18e), thay vì 4s² 3d⁹, 1e từ 4s chuyển sang 3d để đạt 4s¹ 3d¹⁰!',
+      'Ngoại lệ bão hòa bền: sau 3p⁶ (18e), thay vì 4s² 3d⁹, 1e từ 4s chuyển sang 3d để đạt 4s¹ 3d¹⁰.',
       'Đặt 1e (↑) ở ô 4s và điền đầy cả 5 ô 3d (↑↓) ⇒ 1e lớp ngoài cùng, 1e độc thân.'
     ],
     coreExplanation: 'Cu (Z = 29) có cấu hình đặc biệt [Ar] 3d¹⁰ 4s¹ vì phân lớp 3d¹⁰ bão hòa hoàn toàn tạo trạng thái đối xứng cầu rất bền vững về mặt năng lượng.'
@@ -2018,7 +2018,7 @@ const RAW_DATA_GRADE_10 = [
       'Xếp theo thứ tự tăng dần Z của nguyên tố trung tâm trong chu kì 3: Si (14) → P (15) → S (16) → Cl (17).',
       'Đi từ trái sang phải trong chu kì, tính phi kim tăng ⇒ tính acid của hydroxide tăng dần.'
     ],
-    coreExplanation: 'Từ Si đến Cl, độ âm điện và số oxi hóa cao nhất tăng từ +4 đến +7 làm liên kết O–H ngày càng phân cực mạnh, khiến tính acid tăng từ yếu (H₂SiO₃) đến cực mạnh (HClO₄).'
+    coreExplanation: 'Từ Si đến Cl, độ âm điện và số oxi hóa cao nhất tăng từ +4 đến +7 làm liên kết O–H ngày càng phân cực mạnh, khiến tính acid tăng từ yếu (H₂SiO₃) đến rất mạnh (HClO₄).'
   },
   {
     id: 'trd_10_8', gameId: 'orbital', subTab: 'trend', grade: 10, chapterId: 'k10_c2', title: 'Quy luật BTH: Tính base của hydroxide',
@@ -2147,7 +2147,7 @@ const RAW_DATA_GRADE_10 = [
     phenomPool: ['Không hiện tượng (AgF tan hoàn toàn)', 'Kết tủa trắng AgCl', 'Kết tủa vàng nhạt AgBr', 'Kết tủa vàng đậm AgI'],
     stepByStepHint: [
       'Ion Ag⁺ tạo với từng ion halide các muối bạc có độ tan và màu sắc khác biệt rõ rệt.',
-      'Chú ý ngoại lệ quan trọng nhất: AgF TAN trong nước (không tạo kết tủa)!',
+      'Chú ý ngoại lệ quan trọng nhất: AgF TAN trong nước (không tạo kết tủa).',
     ],
     coreExplanation: 'Dung dịch AgNO₃ là thuốc thử đặc trưng để phân biệt trọn bộ 4 ion halide: F⁻ (không ↓), Cl⁻ (↓ trắng AgCl), Br⁻ (↓ vàng nhạt AgBr), I⁻ (↓ vàng đậm AgI).',
   },
@@ -2219,7 +2219,7 @@ const RAW_DATA_GRADE_10 = [
     ],
     stepByStepHint: [
       'Cl₂ đẩy được Br₂ (vào Br⁻) và I₂ (vào I⁻), không đẩy được chính Cl⁻.',
-      'Halogen đơn chất (Br₂, I₂) là phân tử không phân cực nên chiết rất mạnh sang lớp dung môi hữu cơ hexane phía trên cho màu sắc cực kỳ sắc nét (nâu đỏ vs tím hồng).',
+      'Halogen đơn chất (Br₂, I₂) là phân tử không phân cực nên chiết rất mạnh sang lớp dung môi hữu cơ hexane phía trên cho màu sắc rõ rệt (nâu đỏ vs tím hồng).',
     ],
     coreExplanation: 'Khi không có AgNO₃, dùng nước Cl₂ kết hợp dung môi không phân cực hexane (nhẹ hơn nước nổi ở lớp trên): Cl₂ + 2NaBr → 2NaCl + Br₂ (nâu đỏ) và Cl₂ + 2NaI → 2NaCl + I₂ (tím hồng).',
   },

@@ -19,7 +19,7 @@ import Grade7BondingPanel from '../components/games/Grade7BondingPanel';
 import AtomBuildGame from '../components/games/AtomBuildGame';
 import { HinhPhanCucSvg, HinhZnCuSvg } from '../components/shared/Grade10TheoryDiagrams';
 
-describe('PROMPT CHEMGAMES-KHO-3 (B7) — Hoạt họa liên kết & Quy ước màu electron', () => {
+describe('PROMPT CHEMGAMES-KHO-3 (B7) – Hoạt họa liên kết & Quy ước màu electron', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

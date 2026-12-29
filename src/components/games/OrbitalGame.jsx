@@ -199,7 +199,7 @@ export function detectOrbitalMisconception(item, boxes) {
   // 2. Bẫy hay gặp: tổng e đúng nhưng vẫn để electron trong ô 4s thay vì bứt 4s trước 3d
   const s4Sum = (boxes['4s'] || []).reduce((a, b) => a + b, 0);
   if (isIon && isCompactAr && placedE === targetE && s4Sum > 0) {
-    return 'Bẫy hay gặp! Khi tạo cation, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
+    return 'Bẫy hay gặp. Khi tạo cation, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
   }
 
   // 3. Kiểm tra Nguyên lý loại trừ Pauli
@@ -216,7 +216,7 @@ export function detectOrbitalMisconception(item, boxes) {
     if (s.boxes > 1) {
       const arr = boxes[s.key] || [];
       if (arr.some((v) => v === 2) && arr.some((v) => v === 0)) {
-        return `Vi phạm Quy tắc Hund tại phân lớp ${s.label}: Phải rải electron độc thân (↑) cùng chiều spin vào hết các ô trống trước khi ghép đôi (↑↓)!`;
+        return `Vi phạm Quy tắc Hund tại phân lớp ${s.label}: Phải rải electron độc thân (↑) cùng chiều spin vào hết các ô trống trước khi ghép đôi (↑↓).`;
       }
     }
   }
@@ -248,8 +248,8 @@ export function detectOrbitalMisconception(item, boxes) {
 
     if (!isIon && (item.z === 24 || item.z === 29) && !isSpecialD && placedE === targetE) {
       return item.z === 24
-        ? 'Chú ý trường hợp đặc biệt Cr (Z = 24): 1e từ 4s nhảy sang 3d để đạt cấu hình bán bão hòa bền vững 3d⁵ 4s¹!'
-        : 'Chú ý trường hợp đặc biệt Cu (Z = 29): 1e từ 4s nhảy sang 3d để đạt cấu hình bão hòa bền vững 3d¹⁰ 4s¹!';
+        ? 'Chú ý trường hợp đặc biệt Cr (Z = 24): 1e từ 4s nhảy sang 3d để đạt cấu hình bán bão hòa bền vững 3d⁵ 4s¹.'
+        : 'Chú ý trường hợp đặc biệt Cu (Z = 29): 1e từ 4s nhảy sang 3d để đạt cấu hình bão hòa bền vững 3d¹⁰ 4s¹.';
     }
   }
 
@@ -587,11 +587,11 @@ export default function OrbitalGame({
     const res = validateOrbitalFill(sbZ, sbCharge, sbBoxes, { compactAr: sbCompactAr });
     if (res.ok) {
       playSound('correct', soundEnabled);
-      onScore(20, true, { id: `sb_orb_${sbZ}_${sbCharge}`, topic: 'Bài tập Tự do — Ô lượng tử', title: sbConfig.symbol });
+      onScore(20, true, { id: `sb_orb_${sbZ}_${sbCharge}`, topic: 'Bài tập Tự do – Ô lượng tử', title: sbConfig.symbol });
       setSbFeedback({ ok: true, msg: `${res.feedback}${formatPointsSuffix(20)}` });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: `sb_orb_${sbZ}_${sbCharge}`, topic: 'Bài tập Tự do — Ô lượng tử', title: sbConfig.symbol, misconception: res.misconception });
+      onScore(0, false, { id: `sb_orb_${sbZ}_${sbCharge}`, topic: 'Bài tập Tự do – Ô lượng tử', title: sbConfig.symbol, misconception: res.misconception });
       setSbFeedback({ ok: false, msg: res.feedback });
     }
   };
@@ -637,7 +637,7 @@ export default function OrbitalGame({
       setAoFeedback({
         ok: false,
         msgs: [
-          '✓ Sơ đồ ô lượng tử đã chuẩn cả 3 quy tắc (Vững bền, Pauli, Hund)!',
+          '✓ Sơ đồ ô lượng tử đã chuẩn cả 3 quy tắc (Vững bền, Pauli, Hund).',
           !outerOk
             ? isCompactAr
               ? `Kiểm tra lại số electron ở phân lớp ngoài cùng 3d của ${curAo.symbol}.`
@@ -672,7 +672,7 @@ export default function OrbitalGame({
     setAoFeedback({
       ok: true,
       msgs: [
-        `Xuất sắc! Đạt chuẩn Nguyên lý vững bền, Pauli & Quy tắc Hund cho ${curAo.symbol} (${curAo.configText}).`,
+        `Đúng. Đạt chuẩn Nguyên lý vững bền, Pauli & Quy tắc Hund cho ${curAo.symbol} (${curAo.configText}).`,
         `Kết luận: ${summaryText}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       ],
     });
@@ -707,7 +707,7 @@ export default function OrbitalGame({
       return setTrendFeedback({
         ok: false,
         incomplete: true,
-        msg: 'Hãy chọn đủ tất cả các nguyên tố theo thứ tự tăng dần trước khi nộp bài!',
+        msg: 'Hãy chọn đủ tất cả các nguyên tố theo thứ tự tăng dần trước khi nộp bài.',
       });
     }
     const isRight = curTrend.correctOrder.every((v, i) => selectedOrder[i] === v);
@@ -727,7 +727,7 @@ export default function OrbitalGame({
       }
       setTrendFeedback({
         ok: true,
-        msg: `✓ Đúng — Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
+        msg: `✓ Đúng – Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -738,7 +738,7 @@ export default function OrbitalGame({
       });
       setTrendFeedback({
         ok: false,
-        msg: `✗ Sai — Đáp án đúng: ${curTrend.correctOrder.join(' < ')}.`,
+        msg: `✗ Sai – Đáp án đúng: ${curTrend.correctOrder.join(' < ')}.`,
       });
     }
   };
@@ -1096,7 +1096,7 @@ export default function OrbitalGame({
                 <div className="rounded-2xl p-3.5 bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-950 font-semibold">
                   <b>Gợi ý điền ô:</b>{' '}
                   {sbCharge > 0
-                    ? `Viết cấu hình nguyên tử trung hòa Z = ${sbZ} theo trật tự năng lượng 1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p rồi bứt ${sbCharge}e từ lớp ngoài cùng n lớn nhất (4s trước 3d nếu là kim loại chuyển tiếp!).`
+                    ? `Viết cấu hình nguyên tử trung hòa Z = ${sbZ} theo trật tự năng lượng 1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p rồi bứt ${sbCharge}e từ lớp ngoài cùng n lớn nhất (4s trước 3d nếu là kim loại chuyển tiếp).`
                     : sbCharge < 0
                       ? `Anion nhận thêm ${Math.abs(sbCharge)}e vào phân lớp còn trống (Z = ${sbZ} ⇒ ${sbConfig.totalElectrons}e), nhớ rải đều mũi tên ↑ trước khi ghép đôi ↑↓ (Hund).`
                       : `Tổng cần điền ${sbZ}e theo nguyên lý Aufbau (${sbZ === 24 ? 'lưu ý ngoại lệ Cr: 3d⁵ 4s¹' : sbZ === 29 ? 'lưu ý ngoại lệ Cu: 3d¹⁰ 4s¹' : '3d sau 4s'}), tối đa 2e ngược spin/ô (Pauli) và rải ↑ hết phân lớp trước khi ghép đôi (Hund).`}
@@ -1391,7 +1391,7 @@ export default function OrbitalGame({
                           : 'bg-orange-50 text-[#C93C1B] border-orange-200 hover:bg-orange-100'
                       }`}
                     >
-                      {ionSimActive ? 'Đang mô phỏng ion' : '⚡ Mất / Nhận e'}
+                      {ionSimActive ? 'Đang mô phỏng ion' : 'Mất / Nhận e'}
                     </button>
                   </>
                 )}
@@ -1457,7 +1457,7 @@ export default function OrbitalGame({
                           }`}
                         >
                           {grp.name}
-                          {isOuterShell ? ' — ngoài cùng' : ''}
+                          {isOuterShell ? ' – ngoài cùng' : ''}
                         </span>
                         <span
                           className={`px-1.5 py-0.5 rounded-md text-[13px] font-extrabold font-mono ${
@@ -1510,7 +1510,7 @@ export default function OrbitalGame({
                                                 ? 'bg-amber-50 border-amber-400 text-[#C93C1B]'
                                                 : 'bg-blue-50 border-blue-500 text-[#1B263B]'
                                       }`}
-                                      title={`Phân lớp ${sub.label} — ô #${bi + 1} (n = ${sub.n}, l = ${sub.l})`}
+                                      title={`Phân lớp ${sub.label} – ô #${bi + 1} (n = ${sub.n}, l = ${sub.l})`}
                                     >
                                       {isJustRemoved && (
                                         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[13px] font-black text-red-600 whitespace-nowrap">
@@ -1592,7 +1592,7 @@ export default function OrbitalGame({
                                         ? 'bg-amber-50 border-amber-400 text-[#C93C1B]'
                                         : 'bg-blue-50 border-blue-500 text-[#1B263B]'
                               }`}
-                              title={`Phân lớp ${sub.label} — ô #${bi + 1} (n + l = ${sub.nPlusL})`}
+                              title={`Phân lớp ${sub.label} – ô #${bi + 1} (n + l = ${sub.nPlusL})`}
                             >
                               {isJustRemoved && (
                                 <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[13px] font-black text-red-600 whitespace-nowrap">
@@ -1640,7 +1640,7 @@ export default function OrbitalGame({
                 data-testid="orbital-order-explanation"
                 className="text-[13px] sm:text-xs text-slate-600 bg-white/90 border border-slate-200/80 rounded-xl px-3 py-2 leading-relaxed"
               >
-                <b className="text-[#1B263B]">Ghi nhớ:</b> Điền vào phân lớp trống theo năng lượng (<b>4s → 3d → 4p</b>). Khi viết cấu hình e, gom theo số thứ tự lớp (<b>n = 1 → 2 → 3 → 4</b>) nên <b>3d đứng trước 4s</b> — khi 3d đã có e, năng lượng 3d thường hạ thấp hơn 4s.
+                <b className="text-[#1B263B]">Ghi nhớ:</b> Điền vào phân lớp trống theo năng lượng (<b>4s → 3d → 4p</b>). Khi viết cấu hình e, gom theo số thứ tự lớp (<b>n = 1 → 2 → 3 → 4</b>) nên <b>3d đứng trước 4s</b> – khi 3d đã có e, năng lượng 3d thường hạ thấp hơn 4s.
               </div>
             )}
           </div>
@@ -1894,7 +1894,7 @@ export default function OrbitalGame({
 
       <QuickGuideCard
         steps={[
-          'Tab A: Bấm liên tiếp vào mỗi ô lượng tử để xoay vòng Trống → ↑ → ↑↓ → Trống. Với ion cation/anion cần tự tính tổng số e (Z − điện tích); đặc biệt với cation kim loại chuyển tiếp (Fe²⁺, Fe³⁺, Cu⁺, Cu²⁺, Cr³⁺, Zn²⁺) luôn mất e ở lớp ngoài cùng 4s trước rồi mới đến 3d (6 ion chuyển tiếp hiển thị ở bộ lọc Tất cả / Lớp 12 hoặc xem trong nút ⚡ Mất / Nhận e).',
+          'Tab A: Bấm liên tiếp vào mỗi ô lượng tử để xoay vòng Trống → ↑ → ↑↓ → Trống. Với ion cation/anion cần tự tính tổng số e (Z − điện tích); đặc biệt với cation kim loại chuyển tiếp (Fe²⁺, Fe³⁺, Cu⁺, Cu²⁺, Cr³⁺, Zn²⁺) luôn mất e ở lớp ngoài cùng 4s trước rồi mới đến 3d (6 ion chuyển tiếp hiển thị ở bộ lọc Tất cả / Lớp 12 hoặc xem trong nút Mất / Nhận e).',
           'Tab B: Bấm lần lượt các thẻ nguyên tố từ nhỏ nhất đến lớn nhất để xếp dãy tăng dần; bấm thẻ đã đặt để gỡ ra.',
         ]}
       />

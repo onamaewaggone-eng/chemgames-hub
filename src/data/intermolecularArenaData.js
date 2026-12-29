@@ -153,7 +153,7 @@ export const ARENA_BP_SERIES_GROUPS = [
         bp: 118,
         bpLabel: '+118 °C',
         isAnomaly: true,
-        note: 'Nhóm –COOH hút e làm H(–OH) δ⁺ mạnh và khép vòng dimer 2 LK H cực bền (+118 °C).',
+        note: 'Nhóm –COOH hút e làm H(–OH) δ⁺ mạnh và khép vòng dimer 2 LK H rất bền (+118 °C).',
       },
     ],
   },
@@ -163,7 +163,7 @@ export const ARENA_THREE_TIER_FUNNEL = [
   {
     tier: 1,
     title: 'Tầng 1 · Liên kết Hydrogen (···)',
-    rule: 'Có H gắn trực tiếp F, O, N → thắng tuyệt đối chất không có LK H cùng tầm M.',
+    rule: 'Có H gắn trực tiếp F, O, N → có nhiệt độ sôi cao hơn chất không có LK H cùng tầm M.',
     examples: 'HF (+19,5 °C), H₂O (100 °C), NH₃ (−33,3 °C), C₂H₅OH (78,3 °C)',
   },
   {
@@ -228,7 +228,7 @@ export const ARENA_QUICK_DUELS = [
     badge: 'Đối chiếu nhanh · Tinh thể Ion đẳng e',
     prompt: 'Cùng có 20e và cùng kiểu mạng NaCl, tinh thể nào có t°nc CAO gần gấp 3 lần?',
     options: [
-      { id: 'mgo', title: 'MgO (Mg²⁺, O²⁻)', temp: 't°nc = 2852 °C', force: 'Điện tích ion 2+, 2− hút cực mạnh' },
+      { id: 'mgo', title: 'MgO (Mg²⁺, O²⁻)', temp: 't°nc = 2852 °C', force: 'Điện tích ion 2+, 2− hút rất mạnh' },
       { id: 'naf', title: 'NaF (Na⁺, F⁻)', temp: 't°nc = 993 °C', force: 'Điện tích ion 1+, 1−' },
     ],
     correctId: 'mgo',
@@ -275,7 +275,7 @@ export const HBOND_FILTER_CARDS = [
     canForm: false,
     bpLabel: '−78,3 °C',
     shortType: 'Bẫy có F · H gắn C',
-    reason: 'Dù có nguyên tử F giàu e (mây đỏ δ⁻), cả 3 H đều gắn vào C (mây xám trung hòa) → thiếu H(δ⁺) nên KHÔNG tự tạo LK hydrogen!',
+    reason: 'Dù có nguyên tử F giàu e (mây đỏ δ⁻), cả 3 H đều gắn vào C (mây xám trung hòa) → thiếu H(δ⁺) nên KHÔNG tự tạo LK hydrogen.',
   },
   {
     id: 'filt_h2o',
@@ -315,7 +315,7 @@ export const HBOND_FILTER_CARDS = [
     canForm: false,
     bpLabel: '−24,8 °C',
     shortType: 'Bẫy có O · H gắn C',
-    reason: 'Có nguyên tử O giàu e (mây đỏ δ⁻), nhưng cả 6 nguyên tử H đều gắn trực tiếp với C (mây xám trung hòa) → KHÔNG tự tạo LK hydrogen!',
+    reason: 'Có nguyên tử O giàu e (mây đỏ δ⁻), nhưng cả 6 nguyên tử H đều gắn trực tiếp với C (mây xám trung hòa) → KHÔNG tự tạo LK hydrogen.',
   },
   {
     id: 'filt_ch3cooh',
@@ -344,7 +344,7 @@ export const HBOND_CLOUD_COMPARE_GROUPS = [
     id: 'grp_hc_trap',
     label: 'Bẫy H gắn C: HF · CH₃F · CH₄',
     formulas: ['HF', 'CH₃F', 'CH₄'],
-    takeaway: 'Soi rõ CH₃F: nguyên tử F vẫn đỏ đậm (δ⁻) nhưng 3 nguyên tử H đều gắn C nên mây vẫn xám trung hòa (thiếu Hδ⁺) → KHÔNG tự tạo LK hydrogen như HF!',
+    takeaway: 'Soi rõ CH₃F: nguyên tử F vẫn đỏ đậm (δ⁻) nhưng 3 nguyên tử H đều gắn C nên mây vẫn xám trung hòa (thiếu Hδ⁺) → KHÔNG tự tạo LK hydrogen như HF.',
   },
   {
     id: 'grp_oxy_series',

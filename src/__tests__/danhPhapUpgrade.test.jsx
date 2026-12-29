@@ -29,7 +29,7 @@ function stripTags(html) {
   return String(html || '').replace(/<[^>]+>/g, '');
 }
 
-describe('PROMPT CHEMGAMES-DANH-PHAP — Mục 17: Dữ liệu, công cụ ghép, trộn thẻ và luyện tập', () => {
+describe('PROMPT CHEMGAMES-DANH-PHAP – Mục 17: Dữ liệu, công cụ ghép, trộn thẻ và luyện tập', () => {
   it('17.1 4 phần, 121 chất, id không trùng, mọi id hợp lệ, dựng mọi hàm vẽ sạch ký tự lỗi và đủ số chất 55/22/32', () => {
     expect(danhPhapData.phan).toHaveLength(4);
     expect(danhPhapData.chat).toHaveLength(121);

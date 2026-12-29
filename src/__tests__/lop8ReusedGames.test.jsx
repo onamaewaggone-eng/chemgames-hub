@@ -18,7 +18,7 @@ import BingoGame from '../components/games/BingoGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 8 — Phần 6: Tốc độ phản ứng & Trò dùng lại', () => {
+describe('Lớp 8 – Phần 6: Tốc độ phản ứng & Trò dùng lại', () => {
   it('6.1 Tốc độ phản ứng lớp 8: kẽm viên/bột cùng tiến tới 247,9 mL, H₂O₂ giữ nguyên 1,0 g MnO₂, ẩn kiến thức lớp 10', () => {
     const kVien = computeGrade8RateK('zn', { conc: 1, temp: 25, surface: 'vien' });
     const kBot = computeGrade8RateK('zn', { conc: 1, temp: 25, surface: 'bot' });

@@ -524,7 +524,7 @@ function MiniDrawBoard({ item, onResult, soundEnabled }) {
     const okTrp = spec.tripleBonds === undefined || trp === spec.tripleBonds;
 
     if (okCount && okDbl && okTrp) {
-      onResult(true, `Chính xác CTCT của "${item.answer}" (${item.formula})! (+25 điểm)`);
+      onResult(true, `Chính xác CTCT của "${item.answer}" (${item.formula}). (+25 điểm)`);
     } else {
       onResult(false, `Chưa khớp công thức ${item.formula} (hiện có C:${counts.C}, H:${totalH}, O:${counts.O}, N:${counts.N}).`);
     }
@@ -701,7 +701,7 @@ function MatchBoard({ pool, onPairScore, soundEnabled }) {
 
       {done && (
         <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
-          <span className="text-sm font-bold text-emerald-800">Xuất sắc! Bạn đã ghép đúng trọn bộ lượt này.</span>
+          <span className="text-sm font-bold text-emerald-800">Đúng. Bạn đã ghép đúng trọn bộ lượt này.</span>
           <button
             onClick={() => { setMatchedIds([]); setSelLeft(null); setRound(r => r + 1); }}
             className="bg-[#1B263B] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5"
@@ -975,8 +975,8 @@ function NomenclatureGameInner({
       setRes({
         ok: true,
         msg: alreadyScored
-          ? `Chính xác! Tên chuẩn: "${q.answer}".${formatAlreadyScoredNote()}`
-          : `Chính xác! Tên chuẩn: "${q.answer}".${formatPointsSuffix(20)}`,
+          ? `Chính xác. Tên chuẩn: "${q.answer}".${formatAlreadyScoredNote()}`
+          : `Chính xác. Tên chuẩn: "${q.answer}".${formatPointsSuffix(20)}`,
       });
       setShowSol(true);
     } else {
@@ -989,7 +989,7 @@ function NomenclatureGameInner({
         ok: false,
         msg: matchedMisconception
           ? matchedMisconception.feedback
-          : `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại!`,
+          : `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại.`,
       });
       if (isStudentView) {
         setShowSol(true);
@@ -1606,7 +1606,7 @@ function NomenclatureGameInner({
             {res && (
               <FeedbackBanner
                 tone={res.ok ? 'ok' : 'bad'}
-                title={res.ok ? `✓ Đúng — ${res.msg}` : `✗ Sai — ${res.msg}`}
+                title={res.ok ? `✓ Đúng – ${res.msg}` : `✗ Sai — ${res.msg}`}
               />
             )}
             {res && !res.ok && q.misconception && (

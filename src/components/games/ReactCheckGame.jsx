@@ -434,7 +434,7 @@ export default function ReactCheckGame({
         {step1Checked && current.reacts && step1Pick === 'yes' && (
           <div className="space-y-2 pt-1 border-t border-slate-200" data-testid="rc-step2-box">
             <div className="text-[14px] font-bold text-[#047857]">
-              ✓ Đúng! Có phản ứng xảy ra. Bước 2: Chọn dấu hiệu chính của phản ứng:
+              ✓ Đúng. Có phản ứng xảy ra. Bước 2: Chọn dấu hiệu chính của phản ứng:
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {signOptions.map((opt, i) => {
@@ -498,7 +498,7 @@ export default function ReactCheckGame({
         {submitted && (
           <FeedbackBanner
             type={isAnswerRight ? 'correct' : 'wrong'}
-            title={isAnswerRight ? 'Đúng!' : 'Chưa đúng'}
+            title={isAnswerRight ? 'Đúng.' : 'Chưa đúng'}
             data-testid="rc-feedback"
           >
             <div className="space-y-1.5">

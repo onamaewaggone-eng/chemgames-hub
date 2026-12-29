@@ -620,7 +620,7 @@ export default function ValenceGame({
           {feedback && (
             <FeedbackBanner
               tone={feedback.incomplete ? 'hint' : feedback.ok ? 'ok' : 'bad'}
-              title={feedback.incomplete ? feedback.msg : feedback.ok ? 'Đúng!' : 'Chưa đúng'}
+              title={feedback.incomplete ? feedback.msg : feedback.ok ? 'Đúng.' : 'Chưa đúng'}
               data-testid="valence-feedback"
             >
               {!feedback.incomplete && (
@@ -740,7 +740,7 @@ export default function ValenceGame({
           {findSubmitted && (
             <FeedbackBanner
               type={pickedVal === currentItem.valA ? 'correct' : 'wrong'}
-              title={pickedVal === currentItem.valA ? 'Đúng!' : 'Sai'}
+              title={pickedVal === currentItem.valA ? 'Đúng.' : 'Sai'}
               data-testid="valence-find-feedback"
             >
               <ChemText

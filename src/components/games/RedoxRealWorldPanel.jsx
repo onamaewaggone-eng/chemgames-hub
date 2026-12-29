@@ -93,11 +93,11 @@ export default function RedoxRealWorldPanel({
       }
       setFeedback({
         ok: true,
-        msg: already ? '✓ Chính xác!' : `✓ Chính xác!${formatPointsSuffix(15)} Xem lời giải chi tiết bên dưới.`,
+        msg: already ? '✓ Chính xác.' : `✓ Chính xác.${formatPointsSuffix(15)} Xem lời giải chi tiết bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);
-      setFeedback({ ok: false, msg: '✗ Chưa chính xác — hãy đối chiếu đáp án và giải thích bên dưới.' });
+      setFeedback({ ok: false, msg: '✗ Chưa chính xác – hãy đối chiếu đáp án và giải thích bên dưới.' });
     }
   };
 

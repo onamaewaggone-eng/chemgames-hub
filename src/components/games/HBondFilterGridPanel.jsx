@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Eye,
   X,
+  Lightbulb,
 } from '../Icons';
 import { ELEMENT_META } from '../../data/constants';
 import {
@@ -465,7 +466,7 @@ export default function HBondFilterGridPanel({
       setTrapModalCard(wrongTrap);
       setCheckedState({
         ok: false,
-        msg: `Chú ý: ${wrongTrap.formula} KHÔNG tự tạo được liên kết hydrogen! Xem popup đám mây e rồi bỏ chọn chất bẫy này nhé.`,
+        msg: `Chú ý: ${wrongTrap.formula} KHÔNG tự tạo được liên kết hydrogen. Xem popup đám mây e rồi bỏ chọn chất bẫy này nhé.`,
       });
       return;
     }
@@ -475,7 +476,7 @@ export default function HBondFilterGridPanel({
       playSound('correct', soundEnabled);
       setCheckedState({
         ok: true,
-        msg: `Tuyệt vời! Bạn đã sàng lọc đúng đủ cả ${validCountTotal}/${validCountTotal} chất tự tạo được liên kết hydrogen (NH₃, HF, CH₃OH, H₂O, CH₃COOH) và loại sạch 6 chất bẫy!`,
+        msg: `Đúng. Bạn đã sàng lọc đúng đủ cả ${validCountTotal}/${validCountTotal} chất tự tạo được liên kết hydrogen (NH₃, HF, CH₃OH, H₂O, CH₃COOH) và loại sạch 6 chất bẫy.`,
       });
       onAwardPoints?.(
         { id: 'inter_hbond_filter_11', title: 'Sàng lọc 11 chất tự tạo LK Hydrogen' },
@@ -485,7 +486,7 @@ export default function HBondFilterGridPanel({
       playSound('wrong', soundEnabled);
       setCheckedState({
         ok: false,
-        msg: `Mới chọn đúng ${pickedRightCount}/${validCountTotal} chất — vẫn còn chất có H gắn trực tiếp F, O hoặc N chưa được chọn!`,
+        msg: `Mới chọn đúng ${pickedRightCount}/${validCountTotal} chất – vẫn còn chất có H gắn trực tiếp F, O hoặc N chưa được chọn.`,
       });
     }
   };
@@ -496,7 +497,7 @@ export default function HBondFilterGridPanel({
     setTrapModalCard(null);
     setCheckedState({
       ok: true,
-      msg: 'Đáp án mẫu (GV): Đúng 5 chất (NH₃, HF, CH₃OH, H₂O, CH₃COOH). Bấm nút "Soi mây e" trên các chất bẫy (CH₃F, CH₃OCH₃, H₂S, PH₃, CH₄, C₆H₆) để chiếu giải thích!',
+      msg: 'Đáp án mẫu (GV): Đúng 5 chất (NH₃, HF, CH₃OH, H₂O, CH₃COOH). Bấm nút "Soi mây e" trên các chất bẫy (CH₃F, CH₃OCH₃, H₂S, PH₃, CH₄, C₆H₆) để chiếu giải thích.',
     });
     playSound('snap', soundEnabled);
   };
@@ -517,7 +518,7 @@ export default function HBondFilterGridPanel({
               Sàng lọc 11 chất: Những chất nào TỰ tạo được liên kết hydrogen?
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              Chọn tất cả chất có <b>H linh động (δ⁺) gắn trực tiếp F, O hoặc N</b>. Bấm nhầm chất bẫy sẽ bật popup ☁️ Đám mây Electron giải thích bản chất!
+              Chọn tất cả chất có <b>H linh động (δ⁺) gắn trực tiếp F, O hoặc N</b>. Bấm nhầm chất bẫy sẽ bật popup Đám mây Electron giải thích bản chất.
             </p>
           </div>
           <span className="px-3 py-1 rounded-full bg-[#1B263B] text-white text-xs font-extrabold shrink-0">
@@ -532,7 +533,7 @@ export default function HBondFilterGridPanel({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-[#1B263B]">
-              ⚖️ So sánh Đám mây Electron (chọn 2–4 chất bằng nút &quot;+ So&quot; hoặc bấm bộ nhanh):
+              So sánh Đám mây Electron (chọn 2–4 chất bằng nút &quot;+ So&quot; hoặc bấm bộ nhanh):
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -545,7 +546,7 @@ export default function HBondFilterGridPanel({
                 }}
                 className="px-3 py-1 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-extrabold cursor-pointer transition"
               >
-                ⚖️ So sánh mây e ({compareFormulas.length} chất)
+                So sánh mây e ({compareFormulas.length} chất)
               </button>
               {compareFormulas.length > 0 && (
                 <button
@@ -633,7 +634,7 @@ export default function HBondFilterGridPanel({
                     }}
                     className="flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-sky-50 text-sky-800 border border-slate-200 hover:border-sky-300 cursor-pointer transition truncate"
                   >
-                    ☁️ Soi mây e
+                    Soi mây e
                   </button>
                   <button
                     type="button"
@@ -716,10 +717,10 @@ export default function HBondFilterGridPanel({
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-0.5 min-w-0">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-black">
-                  ⚖️ Đối chiếu trực quan cùng tỉ lệ ({compareFormulas.length} phân tử)
+                  Đối chiếu trực quan cùng tỉ lệ ({compareFormulas.length} phân tử)
                 </span>
                 <h4 className="text-base sm:text-lg font-black text-[#1B263B]">
-                  ☁️ So sánh Đám mây Electron: {compareFormulas.join(' · ')}
+                  So sánh Đám mây Electron: {compareFormulas.join(' · ')}
                 </h4>
               </div>
               <button
@@ -778,7 +779,7 @@ export default function HBondFilterGridPanel({
 
             {activeCompareGroupId && (
               <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-semibold text-amber-950">
-                💡 <b>Chốt quy luật:</b>{' '}
+                <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" /><b>Quy luật:</b>{' '}
                 {HBOND_CLOUD_COMPARE_GROUPS.find((g) => g.id === activeCompareGroupId)?.takeaway}
               </div>
             )}
@@ -832,10 +833,10 @@ export default function HBondFilterGridPanel({
                       : 'bg-rose-100 text-rose-800'
                   }`}
                 >
-                  {trapModalCard.canForm ? '✓ Tạo được Liên kết Hydrogen' : `⚠️ Bẫy: ${trapModalCard.shortType}`}
+                  {trapModalCard.canForm ? '✓ Tạo được Liên kết Hydrogen' : `Bẫy: ${trapModalCard.shortType}`}
                 </span>
                 <h4 className="text-lg font-black text-[#1B263B]">
-                  ☁️ Đám mây Electron của {trapModalCard.formula}
+                  Đám mây Electron của {trapModalCard.formula}
                 </h4>
               </div>
               <button

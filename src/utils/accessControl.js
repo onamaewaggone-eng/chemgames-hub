@@ -554,7 +554,7 @@ export function formatStudentZaloReport({
       ? 'Chưa hoàn thành câu nào'
       : uniqueWrong.length > 0
       ? `${uniqueWrong.slice(0, 6).join(', ')}${uniqueWrong.length > 6 ? '...' : ''}`
-      : 'Không có (Hoàn thành tốt!)';
+      : 'Không có (Hoàn thành tốt)';
   return `[ChemGames Hub] Báo cáo luyện tập | Trò chơi: ${titlePart} | Đúng: ${correctCount}/${doneCount} câu | Cần ôn lại: ${reviewPart}.`;
 }
 

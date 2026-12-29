@@ -26,7 +26,7 @@ const GRADE10_LEGACY_54_IDS = [
 
 const GRADE10_NEW_VDW_3_IDS = ['vdw_hcl', 'vdw_pentane', 'vdw_neopentane'];
 
-describe('Phần 5 (5.1) — Kiểm tra tự động toàn diện hình & 3D Hóa 10', () => {
+describe('Phần 5 (5.1) – Kiểm tra tự động toàn diện hình & 3D Hóa 10', () => {
   it('1. Đo góc trực tiếp từ tọa độ (gocDo) cho mọi mẫu lớp 10 có ghi góc', () => {
     const checks = [
       // Bắt buộc sai số <= 1°

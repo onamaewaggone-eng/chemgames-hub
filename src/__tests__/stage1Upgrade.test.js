@@ -71,7 +71,7 @@ function withSimulatedWindow({ search = '', pathname = '/', sessionStorage = cre
   }
 }
 
-describe('Giai đoạn 1 — Trải nghiệm dạy & học ChemGames Hub v5.0', () => {
+describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', () => {
   it('1. Mã phòng 6 ký tự (kiểu Kahoot): encode/decode không chứa 0/O/1/I, kiểm tra lỗi và mở đúng lớp/chương/game', () => {
     const configs = [
       { grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis', guest: true },

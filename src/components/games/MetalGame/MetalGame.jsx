@@ -243,7 +243,7 @@ export default function MetalGame({
     if (choiceSubmitted) return;
     if (pickedOpt === null) {
       playSound('wrong', soundEnabled);
-      setChoiceNotice('Vui lòng chọn một phương án trước khi nộp bài!');
+      setChoiceNotice('Vui lòng chọn một phương án trước khi nộp bài.');
       return;
     }
     setChoiceNotice(null);
@@ -273,7 +273,7 @@ export default function MetalGame({
       setOrderFeedback({
         ok: false,
         incomplete: true,
-        msg: `Hãy chọn đủ cả ${target.length} phần tử theo đúng thứ tự trước khi kiểm tra!`,
+        msg: `Hãy chọn đủ cả ${target.length} phần tử theo đúng thứ tự trước khi kiểm tra.`,
       });
       return;
     }
@@ -284,15 +284,15 @@ export default function MetalGame({
       setOrderFeedback({
         ok: true,
         msg: already
-          ? `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}.${formatAlreadyScoredNote()}`
-          : `✓ Đúng — Chính xác! Thứ tự chuẩn: ${target.join(' → ')}.${formatPointsSuffix(20)}`,
+          ? `✓ Đúng – Chính xác. Thứ tự chuẩn: ${target.join(' → ')}.${formatAlreadyScoredNote()}`
+          : `✓ Đúng – Chính xác. Thứ tự chuẩn: ${target.join(' → ')}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title });
       setOrderFeedback({
         ok: false,
-        msg: `✗ Sai — Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Đáp án chuẩn: ${target.join(' → ')}.`,
+        msg: `✗ Sai – Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Đáp án chuẩn: ${target.join(' → ')}.`,
       });
     }
   };
@@ -671,8 +671,8 @@ export default function MetalGame({
                 item.mode === 'order'
                   ? orderFeedback?.msg
                   : isChoiceCorrect
-                    ? `✓ Đúng — Chính xác!${formatPointsSuffix(15)}`
-                    : `✗ Sai — Đáp án đúng: ${correctOptionText}`
+                    ? `✓ Đúng – Chính xác.${formatPointsSuffix(15)}`
+                    : `✗ Sai – Đáp án đúng: ${correctOptionText}`
               }
             >
               <div className="text-[#1B263B]">

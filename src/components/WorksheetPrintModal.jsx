@@ -242,11 +242,11 @@ function WorksheetSheetDocument({
       {/* Tiêu đề trang A4 */}
       <div className="border-b-2 border-[#1B263B] pb-3 mb-4 space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-2 text-[11px] font-bold text-slate-600 uppercase">
-          <span>ChemGames Hub v5.0 · Chuẩn GDPT 2018 (KNTT 7–12)</span>
+          <span>ChemGames Hub v5.0</span>
           <span>Số lượng: {questions.length} câu hỏi</span>
         </div>
         <h1 className="text-lg sm:text-xl font-black text-[#1B263B] uppercase tracking-tight text-center">
-          PHIẾU BÀI TẬP HÓA HỌC — {title}{gradeText ? ` · ${gradeText}` : ''}
+          PHIẾU BÀI TẬP HÓA HỌC – {title}{gradeText ? ` · ${gradeText}` : ''}
         </h1>
         <div className="grid grid-cols-2 gap-4 pt-1 text-xs font-semibold text-slate-700">
           <div>Họ và tên: ........................................................................</div>
@@ -372,7 +372,7 @@ export default function WorksheetPrintModal({
       <ModalShell
         open={open}
         onClose={onClose}
-        title={`🖨️ Xuất phiếu bài tập — ${gameTitle}`}
+        title={`Xuất phiếu bài tập – ${gameTitle}`}
         subtitle={`Đang lấy từ ${items.length} câu theo bộ lọc hiện tại${gradeLabel ? ` · ${gradeLabel}` : ''}`}
         maxWidthClass="max-w-4xl"
         testId="worksheet-print-modal"

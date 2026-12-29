@@ -25,7 +25,7 @@ import ThermoKineticsGame from '../components/games/ThermoKineticsGame';
 import KhoKienThuc from '../components/KhoKienThuc';
 import App from '../App';
 
-describe('PROMPT CHEMGAMES-KHO — Kiểm thử tổng hợp (Mục 20)', () => {
+describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();

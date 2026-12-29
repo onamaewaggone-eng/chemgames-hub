@@ -7,7 +7,7 @@ import ReactCheckGame from '../components/games/ReactCheckGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 8 — Phần 4: Trò Có phản ứng không? (react_check)', () => {
+describe('Lớp 8 – Phần 4: Trò Có phản ứng không? (react_check)', () => {
   it('có đủ 34 cặp phản ứng lớp 8 với đầy đủ loại và CO₂ + Ca(OH)₂ dư là ket_tua', () => {
     expect(DATA_REACT_CHECK_GRADE_8).toHaveLength(34);
     const validKinds = new Set(['ket_tua', 'khi', 'muoi_nuoc', 'kim_loai', 'khong']);

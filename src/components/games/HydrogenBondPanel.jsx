@@ -345,7 +345,7 @@ export default function HydrogenBondPanel({
         fitCanvasView(res.nodes);
         setFeedback({
           ok: true,
-          msg: `Đã thêm ${res.totalAdded} phân tử (${res.summaryLabel}) vào vùng trống bên cạnh! Bạn có thể kéo cụm vừa thêm hoặc chọn (···) để nối liên kết hydrogen.`,
+          msg: `Đã thêm ${res.totalAdded} phân tử (${res.summaryLabel}) vào vùng trống bên cạnh. Bạn có thể kéo cụm vừa thêm hoặc chọn (···) để nối liên kết hydrogen.`,
         });
       } else {
         cluster.clearGroupSelection();
@@ -353,7 +353,7 @@ export default function HydrogenBondPanel({
         setTool('hbond');
         setFeedback({
           ok: true,
-          msg: `Đã dựng ${res.totalAdded} phân tử (${res.summaryLabel}) kèm sẵn liên kết CHT, cặp e riêng & δ⁺/δ⁻!`,
+          msg: `Đã dựng ${res.totalAdded} phân tử (${res.summaryLabel}) kèm sẵn liên kết CHT, cặp e riêng & δ⁺/δ⁻.`,
         });
       }
       playSound('snap', soundEnabled);
@@ -675,7 +675,7 @@ export default function HydrogenBondPanel({
       if (activeScene.isCustomMixture) {
         setFeedback({
           ok: true,
-          msg: `Chính xác! ${res.label}.`,
+          msg: `Chính xác. ${res.label}.`,
         });
         return;
       }
@@ -684,22 +684,22 @@ export default function HydrogenBondPanel({
         onMarkScored(activeScene.id);
         onScore(20, true, {
           id: activeScene.id,
-          topic: `Liên kết Hydrogen — ${activeScene.formula}`,
+          topic: `Liên kết Hydrogen – ${activeScene.formula}`,
           title: activeScene.name,
         });
       }
       setFeedback({
         ok: true,
         msg: already
-          ? `Chính xác! ${res.label}. (Đã ghi nhận điểm bài này)`
-          : `Chính xác! ${res.label}.${formatPointsSuffix(20)}`,
+          ? `Chính xác. ${res.label}. (Đã ghi nhận điểm bài này)`
+          : `Chính xác. ${res.label}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
       if (!activeScene.isCustomMixture) {
         onScore(0, false, {
           id: activeScene.id,
-          topic: `Liên kết Hydrogen — ${activeScene.formula}`,
+          topic: `Liên kết Hydrogen – ${activeScene.formula}`,
           title: activeScene.name,
           misconception: res.reason,
         });
@@ -999,7 +999,7 @@ export default function HydrogenBondPanel({
                 setCustomSceneMeta(null);
                 applyScene(
                   activePreset.singleUnit,
-                  `Đã đặt 1 phân tử gốc ${activePreset.formula} — hãy dùng Khoanh vùng + Nhân bản (Ctrl+C/V) + Xoay / Lật để tự ghép mạng lưới!`,
+                  `Đã đặt 1 phân tử gốc ${activePreset.formula} – hãy dùng Khoanh vùng + Nhân bản (Ctrl+C/V) + Xoay / Lật để tự ghép mạng lưới.`,
                 );
                 setTool('marquee');
                 playSound('click', soundEnabled);
@@ -1023,7 +1023,7 @@ export default function HydrogenBondPanel({
                 } else {
                   applyScene(
                     activePreset.scaffold,
-                    `Đã dựng sẵn các phân tử ${activePreset.formula} — hãy dùng công cụ Liên kết Hydrogen (···) để nối đúng vị trí!`,
+                    `Đã dựng sẵn các phân tử ${activePreset.formula} – hãy dùng công cụ Liên kết Hydrogen (···) để nối đúng vị trí.`,
                   );
                 }
                 setTool('hbond');
@@ -1161,7 +1161,7 @@ export default function HydrogenBondPanel({
 
         <div className="space-y-1.5 pt-1.5 border-t border-slate-100" data-testid="hbond-pair-compare-row">
           <div className="text-[11px] font-extrabold text-sky-900">
-            So sánh cặp (2 chất — tự bật Đám mây e &amp; Lực kéo co):
+            So sánh cặp (2 chất – tự bật Đám mây e &amp; Lực kéo co):
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 w-full min-w-0 box-border">
             {HBOND_PAIR_COMPARE_CHIPS.map((pair) => (
@@ -1244,7 +1244,7 @@ export default function HydrogenBondPanel({
                 : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200/70'
             }`}
           >
-            ☁️ Đám mây Electron: {showElectronCloud ? 'BẬT' : 'TẮT'}
+            Đám mây Electron: {showElectronCloud ? 'BẬT' : 'TẮT'}
           </button>
 
           <button
@@ -1260,7 +1260,7 @@ export default function HydrogenBondPanel({
                 : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200/70'
             }`}
           >
-            🧲 Lực kéo co (hút/đẩy e): {showTugVectors ? 'BẬT' : 'TẮT'}
+            Lực kéo co (hút/đẩy e): {showTugVectors ? 'BẬT' : 'TẮT'}
           </button>
         </div>
 
@@ -2281,7 +2281,7 @@ export default function HydrogenBondPanel({
         steps={[
           'Điều kiện bắt buộc của Liên kết Hydrogen (···): nối từ nguyên tử H(δ⁺) đang liên kết trực tiếp với F, O hoặc N tới cặp electron tự do (••) còn trống của nguyên tử F, O hoặc N khác.',
           'Khoanh vùng (⬚) & Nhân bản nhanh: kéo chuột khoanh vùng chọn cả phân tử (hoặc bấm vào phân tử khi đang chọn ⬚), bấm "Nhân bản" hoặc Ctrl+C / Ctrl+V để nhân đôi, nhân ba cụm phân tử.',
-          'Xoay tự do 0°–360° & Lật hình: kéo tay cầm tròn ↻ phía trên khung Bounding Box hoặc bấm ↻ 45°, ↻ 90°, Lật ngang, Lật dọc — ký hiệu nguyên tố luôn đứng thẳng dễ đọc.',
+          'Xoay tự do 0°–360° & Lật hình: kéo tay cầm tròn ↻ phía trên khung Bounding Box hoặc bấm ↻ 45°, ↻ 90°, Lật ngang, Lật dọc – ký hiệu nguyên tố luôn đứng thẳng dễ đọc.',
           'Chống học rập khuôn: So sánh H₂O (tối đa 4 LK H, lỏng 100 °C) với NH₃ (N chỉ có 1 cặp e riêng → tối đa 2 LK H, khí −33,3 °C), HF (mạch zig-zag, 19,5 °C) và đối chứng CH₄, H₂S, HCl (0 LK H).',
         ]}
       />

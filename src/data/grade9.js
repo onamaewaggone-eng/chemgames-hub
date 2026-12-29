@@ -696,7 +696,7 @@ const RAW_DATA_GRADE_9 = [
   },
   {
     id: 'bng_9_2', gameId: 'bingo', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b32', difficulty: 2,
-    title: 'Bộ Bingo KHTN 9 — Hữu cơ & Vật liệu (24 chất · 4×4)',
+    title: 'Bộ Bingo KHTN 9 – Hữu cơ & Vật liệu (24 chất · 4×4)',
     stepByStepHint: [
       'Đọc đủ gợi ý về số nguyên tử carbon, nhóm chức hoặc phản ứng đặc trưng (như C₂H₆ có 2 carbon, C₃H₈ có 3 carbon trong bình gas).',
     ],
@@ -803,7 +803,7 @@ const RAW_DATA_GRADE_9 = [
   },
   {
     id: 'drl_9_7', gameId: 'drill', grade: 9, chapterId: 'k9_c6', lesson: 'k9_b21', title: 'Đúng/Sai: Phi kim & Kim loại',
-    topic: 'Đúng / Sai — Kim loại & Phi kim',
+    topic: 'Đúng / Sai – Kim loại & Phi kim',
     q: 'Nhận định sau ĐÚNG hay SAI: "Ở điều kiện thường, tất cả các kim loại đều ở thể rắn và tất cả phi kim đều dẫn điện tốt."',
     options: ['Đúng hoàn toàn', 'Sai (Hg là kim loại lỏng; đa số phi kim cách điện trừ than chì)', 'Đúng với mọi phi kim', 'Sai chỉ vì sắt là chất lỏng'],
     ans: 1,
@@ -851,9 +851,9 @@ const RAW_DATA_GRADE_9 = [
   },
   {
     id: 'drl_9_11', gameId: 'drill', grade: 9, chapterId: 'k9_c7', lesson: 'k9_b25', title: 'Đúng/Sai: Nhiên liệu hóa thạch',
-    topic: 'Đúng / Sai — Nhiên liệu',
+    topic: 'Đúng / Sai – Nhiên liệu',
     q: 'Nhận định: "Than mỏ, dầu mỏ và khí thiên nhiên là các nguồn nhiên liệu tái tạo vô hạn, cháy không thải khí nhà kính." Nhận định này:',
-    options: ['Đúng', 'Sai — Chúng là nhiên liệu hóa thạch không tái tạo và khi cháy sinh CO₂ gây hiệu ứng nhà kính', 'Đúng riêng với dầu mỏ', 'Đúng riêng với khí thiên nhiên'],
+    options: ['Đúng', 'Sai – Chúng là nhiên liệu hóa thạch không tái tạo và khi cháy sinh CO₂ gây hiệu ứng nhà kính', 'Đúng riêng với dầu mỏ', 'Đúng riêng với khí thiên nhiên'],
     ans: 1,
     stepByStepHint: [
       'Nhiên liệu hóa thạch cần hàng triệu năm hình thành nên không thể tái tạo nhanh.',
@@ -959,9 +959,9 @@ const RAW_DATA_GRADE_9 = [
   },
   {
     id: 'drl_9_20', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b32', title: 'Đúng/Sai: Rác thải nhựa (Polymer)',
-    topic: 'Đúng / Sai — Polymer & Môi trường',
+    topic: 'Đúng / Sai – Polymer & Môi trường',
     q: 'Nhận định: "Các loại nhựa tổng hợp như PE, PP, PVC rất khó phân hủy sinh học nên biện pháp tối ưu là tái chế và giảm thiểu (3R) thay vì đốt bừa bãi." Nhận định này:',
-    options: ['Đúng — Đốt nhựa (nhất là PVC) sinh khí độc HCl, dioxin gây ô nhiễm nặng', 'Sai — Nên đốt tất cả rác thải nhựa ở bãi rác lộ thiên', 'Sai — Túi nylon PE tự phân hủy hoàn toàn sau 1 tuần', 'Chỉ đúng với tinh bột'],
+    options: ['Đúng – Đốt nhựa (nhất là PVC) sinh khí độc HCl, dioxin gây ô nhiễm nặng', 'Sai – Nên đốt tất cả rác thải nhựa ở bãi rác lộ thiên', 'Sai – Túi nylon PE tự phân hủy hoàn toàn sau 1 tuần', 'Chỉ đúng với tinh bột'],
     ans: 0,
     stepByStepHint: [
       'Nhựa PE, PP, PVC có mạch carbon dài rất trơ về mặt hóa học nên mất hàng trăm năm phân hủy.',
@@ -1015,7 +1015,7 @@ const RAW_DATA_GRADE_9 = [
       'Chỉ CH₄ có phản ứng cháy tỏa nhiệt với O₂',
     ],
     ans: 0,
-    misconception: 'Đừng nhầm phản ứng của methane với Cl₂ (cần ánh sáng, phản ứng thế) sang dung dịch Br₂ ở điều kiện thường!',
+    misconception: 'Đừng nhầm phản ứng của methane với Cl₂ (cần ánh sáng, phản ứng thế) sang dung dịch Br₂ ở điều kiện thường.',
     stepByStepHint: [
       'Methane chỉ chứa liên kết đơn bền vững nên không tác dụng nước Br₂ ở điều kiện thường.',
       'Ethylene chứa 1 liên kết đôi C=C kém bền dễ bẻ gãy tham gia phản ứng cộng: C₂H₄ + Br₂ → C₂H₄Br₂.',
@@ -1034,7 +1034,7 @@ const RAW_DATA_GRADE_9 = [
       'Không xảy ra phản ứng hóa học nào',
     ],
     ans: 0,
-    misconception: 'Cảnh giác bẫy "kim loại đứng trước đẩy kim loại đứng sau"! K, Na, Ca, Ba tan trong nước trước tạo kiềm + H₂↑, sau đó kiềm mới phản ứng trao đổi tạo Cu(OH)₂↓.',
+    misconception: 'Cảnh giác bẫy "kim loại đứng trước đẩy kim loại đứng sau". K, Na, Ca, Ba tan trong nước trước tạo kiềm + H₂↑, sau đó kiềm mới phản ứng trao đổi tạo Cu(OH)₂↓.',
     stepByStepHint: [
       'Bước 1: 2Na + 2H₂O → 2NaOH + H₂↑ (sủi bọt khí không màu).',
       'Bước 2: 2NaOH + CuSO₄ → Cu(OH)₂↓ (xanh lam) + Na₂SO₄.',
@@ -1053,7 +1053,7 @@ const RAW_DATA_GRADE_9 = [
       '1 mol Ag',
     ],
     ans: 0,
-    misconception: 'Nhiều học sinh chỉ nhớ Glucose tráng bạc mà quên Fructose trong môi trường kiềm NH₃ (Tollens) cũng chuyển hóa thành Glucose nên 1 saccharose → 2 monosaccharide → 4 Ag!',
+    misconception: 'Nhiều học sinh chỉ nhớ Glucose tráng bạc mà quên Fructose trong môi trường kiềm NH₃ (Tollens) cũng chuyển hóa thành Glucose nên 1 saccharose → 2 monosaccharide → 4 Ag.',
     stepByStepHint: [
       'Thủy phân 1 mol saccharose: C₁₂H₂₂O₁₁ + H₂O —(H⁺)→ C₆H₁₂O₆ (glucose) + C₆H₁₂O₆ (fructose).',
       '1 mol glucose → 2 Ag và 1 mol fructose → 2 Ag ⇒ Tổng = 4 mol Ag.',
@@ -1064,7 +1064,7 @@ const RAW_DATA_GRADE_9 = [
     id: 'drl_9_26', gameId: 'drill', grade: 9, chapterId: 'k9_c9', lesson: 'k9_b28', difficulty: 3,
     title: 'So sánh Thủy phân Chất béo trong Acid vs trong Kiềm',
     topic: 'Bài 28: Lipid & Chất béo',
-    q: 'Điểm khác nhau cốt lõi giữa phản ứng thủy phân chất béo trong môi trường ACID (H⁺) và trong môi trường KIỀM (NaOH — xà phòng hóa) là gì?',
+    q: 'Điểm khác nhau chính giữa phản ứng thủy phân chất béo trong môi trường ACID (H⁺) và trong môi trường KIỀM (NaOH – xà phòng hóa) là gì?',
     options: [
       'Thủy phân trong acid là phản ứng thuận nghịch (⇌) tạo acid béo; trong kiềm là phản ứng một chiều (→) tạo muối xà phòng',
       'Cả hai đều chỉ tạo muối sodium và nước',
@@ -1072,7 +1072,7 @@ const RAW_DATA_GRADE_9 = [
       'Thủy phân trong kiềm cần ánh sáng mặt trời và không tạo glycerol',
     ],
     ans: 0,
-    misconception: 'Không nhầm lẫn phản ứng xà phòng hóa (một chiều, không còn nhóm –COOH tự do để tái ester hóa) với thủy phân thuận nghịch trong H⁺!',
+    misconception: 'Không nhầm lẫn phản ứng xà phòng hóa (một chiều, không còn nhóm –COOH tự do để tái ester hóa) với thủy phân thuận nghịch trong H⁺.',
     stepByStepHint: [
       'Cả hai phản ứng đều sinh ra sản phẩm chung là glycerol C₃H₅(OH)₃.',
       'Trong NaOH dư, acid béo lập tức bị trung hòa hoàn toàn thành muối RCOONa (phản ứng 1 chiều).',

@@ -12,7 +12,7 @@ import MoleGame from '../components/games/MoleGame/MoleGame';
 import Grade7BondingPanel from '../components/games/Grade7BondingPanel';
 import BondAnimationPlayer from '../components/shared/BondAnimationPlayer';
 
-describe('PROMPT CHEMGAMES-KHO-7 (Mục 13) — Chất hết chất dư, 8 câu mới, hết lộ Liên kết 7 & lọc từ Kho', () => {
+describe('PROMPT CHEMGAMES-KHO-7 (Mục 13) – Chất hết chất dư, 8 câu mới, hết lộ Liên kết 7 & lọc từ Kho', () => {
   afterEach(() => {
     cleanup();
   });

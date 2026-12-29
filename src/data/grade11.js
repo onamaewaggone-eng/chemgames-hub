@@ -54,7 +54,7 @@ const RAW_DATA_GRADE_11 = [
     options: ['Propanone (CH₃COCH₃)', 'Propanal (CH₃CH₂CHO)', 'Ethanol (CH₃CH₂OH)', 'Ethylamine (CH₃CH₂NH₂)'],
     peaks: [
       { wn: 2820, depth: 40, width: 28, label: 'C–H aldehyde (1)', note: 'Cặp mũi đôi Fermi của nhóm –CHO.' },
-      { wn: 2720, depth: 42, width: 28, label: 'C–H aldehyde (2)', note: 'Mũi 2720 cm⁻¹ giúp phân biệt aldehyde với ketone cùng M = 58!' },
+      { wn: 2720, depth: 42, width: 28, label: 'C–H aldehyde (2)', note: 'Mũi 2720 cm⁻¹ giúp phân biệt aldehyde với ketone cùng M = 58.' },
       { wn: 1725, depth: 80, width: 32, label: 'C=O aldehyde', note: 'Mũi C=O mạnh ở ~1725 cm⁻¹.' },
     ],
     stepByStepHint: [
@@ -84,7 +84,7 @@ const RAW_DATA_GRADE_11 = [
     options: ['Butanone (CH₃COCH₂CH₃)', 'Butanal (CH₃CH₂CH₂CHO)', 'Butan-1-ol (C₄H₉OH)', 'Propanoic acid (C₂H₅COOH)'],
     peaks: [
       { wn: 2975, depth: 44, width: 55, label: 'C–H (alkyl)', note: 'Dao động C–H gốc hydrocarbon no, không có mũi 2720 cm⁻¹.' },
-      { wn: 1718, depth: 84, width: 30, label: 'C=O ketone', note: 'Mũi C=O cực mạnh và sắc nhọn tại 1718 cm⁻¹.' },
+      { wn: 1718, depth: 84, width: 30, label: 'C=O ketone', note: 'Mũi C=O rất mạnh và sắc nhọn tại 1718 cm⁻¹.' },
       { wn: 1170, depth: 45, width: 40, label: 'C–C(=O)–C', note: 'Dao động khung ketone.' },
     ],
     stepByStepHint: [
@@ -115,12 +115,12 @@ const RAW_DATA_GRADE_11 = [
     options: ['Propanoic acid (CH₃CH₂COOH)', 'Butan-1-ol (C₄H₉OH)', 'Butanone (CH₃COCH₂CH₃)', 'Butanal (C₃H₇CHO)'],
     peaks: [
       { wn: 2980, depth: 66, width: 310, label: '–OH acid (cực rộng)', note: 'Dải O–H phủ trùm vùng 2500–3300 cm⁻¹ của –COOH.' },
-      { wn: 1712, depth: 82, width: 34, label: 'C=O acid', note: 'Mũi C=O cực mạnh quanh 1712 cm⁻¹.' },
+      { wn: 1712, depth: 82, width: 34, label: 'C=O acid', note: 'Mũi C=O rất mạnh quanh 1712 cm⁻¹.' },
       { wn: 1240, depth: 58, width: 42, label: 'C–O acid', note: 'Dao động hóa trị C–O của nhóm carboxyl.' },
     ],
     stepByStepHint: [
       'M⁺ = 74 có thể là C₄H₁₀O (alcohol) hoặc C₃H₆O₂ (acid/ester).',
-      'Sự có mặt đồng thời của dải –OH siêu rộng 2500–3300 cm⁻¹ và mũi C=O 1712 cm⁻¹ khẳng định Propanoic acid.'
+      'Sự có mặt đồng thời của dải –OH rất rộng 2500–3300 cm⁻¹ và mũi C=O 1712 cm⁻¹ khẳng định Propanoic acid.'
     ],
     coreExplanation: 'Phổ IR phân biệt cực sắc giữa alcohol (–OH ở 3200–3650, không C=O) và carboxylic acid (–OH cực rộng 2500–3300 + C=O ~1712 cm⁻¹) dù có cùng phân tử khối M = 74.'
   },
@@ -130,7 +130,7 @@ const RAW_DATA_GRADE_11 = [
     name: 'Benzyl alcohol (C₆H₅CH₂OH)', ms: 108,
     options: ['Benzyl alcohol (C₆H₅CH₂OH)', 'Anisole (C₆H₅OCH₃)', 'Phenol (C₆H₅OH)', 'Benzaldehyde (C₆H₅CHO)'],
     peaks: [
-      { wn: 3340, depth: 66, width: 170, label: '–OH alcohol (tù, rộng)', note: 'Dải O–H 3200–3650 cm⁻¹ giúp loại ngay ether (Anisole, M = 108)!' },
+      { wn: 3340, depth: 66, width: 170, label: '–OH alcohol (tù, rộng)', note: 'Dải O–H 3200–3650 cm⁻¹ giúp loại ngay ether (Anisole, M = 108).' },
       { wn: 1600, depth: 46, width: 32, label: 'C=C vòng thơm', note: 'Dao động khung vòng benzene C₆H₅–.' },
       { wn: 1030, depth: 62, width: 42, label: 'C–O alcohol bậc I', note: 'Liên kết C–O gắn trên nhóm –CH₂– (gần 1050 cm⁻¹, thấp hơn C–O phenol 1230 cm⁻¹).' },
     ],
@@ -222,7 +222,7 @@ const RAW_DATA_GRADE_11 = [
     id: 'iso_11_c6h14', gameId: 'isomer', grade: 11, chapterId: 'k11_c4', lesson: 'k11_b15',
     title: 'C₆H₁₄ (Hexane – 5 ĐP nhánh)', substanceName: '2,3-dimethylbutane hoặc đồng phân C₆H₁₄', exactMatch: false,
     formula: 'C₆H₁₄', target: 5, C: 6, H: 14, O: 0, N: 0, acyclic: true,
-    desc: 'Săn đủ 5 đồng phân mạch carbon của hexane (C₆H₁₄) — mạch 6C, 5C và 4C.',
+    desc: 'Săn đủ 5 đồng phân mạch carbon của hexane (C₆H₁₄) – mạch 6C, 5C và 4C.',
     stepByStepHint: [
       'Mạch thẳng 6C (1 ĐP): hexane.',
       'Mạch chính 5C + 1 nhánh –CH₃ (2 ĐP): gắn ở C2 (2-methylpentane) và C3 (3-methylpentane).',
@@ -1229,9 +1229,9 @@ const RAW_DATA_GRADE_11 = [
       { c: 'Oleum', q: 'Sản phẩm hấp thụ SO₃ vào H₂SO₄ đặc (H₂SO₄·nSO₃).' }, { c: 'pH < 7', q: 'Môi trường dung dịch có tính acid.' },
       { c: 'Le Chatelier', q: 'Nguyên lí dự đoán chiều chuyển dịch cân bằng.' }, { c: 'CH₄', q: 'Alkane đơn giản nhất, cấu trúc tứ diện đều.' },
       { c: 'C₂H₄', q: 'Alkene làm mất màu Br₂, kích thích quả chín.' }, { c: 'C₂H₂', q: 'Alkyne tạo kết tủa vàng nhạt với AgNO₃/NH₃.' },
-      { c: 'C₆H₆', q: 'Benzene — arene vòng thơm 6 cạnh bền.' }, { c: 'Phenol', q: '–OH gắn trực tiếp vòng benzene, tạo kết tủa trắng với Br₂.' },
+      { c: 'C₆H₆', q: 'Benzene – arene vòng thơm 6 cạnh bền.' }, { c: 'Phenol', q: '–OH gắn trực tiếp vòng benzene, tạo kết tủa trắng với Br₂.' },
       { c: 'Glycerol', q: 'Alcohol đa chức hòa tan Cu(OH)₂ thành phức xanh lam.' }, { c: 'HCHO', q: 'Aldehyde đơn giản nhất (formalin).' },
-      { c: 'Acetone', q: 'Ketone phổ biến nhất (propanone).' }, { c: 'HCOOH', q: 'Formic acid — acid duy nhất có phản ứng tráng bạc.' },
+      { c: 'Acetone', q: 'Ketone phổ biến nhất (propanone).' }, { c: 'HCOOH', q: 'Formic acid – acid duy nhất có phản ứng tráng bạc.' },
     ],
   },
   // Drill (25 câu tốc độ & Đúng/Sai chuẩn KNTT 11 — Markovnikov, Zaitsev, mưa acid, phú dưỡng, H₂SO₄ đặc háo nước...)
@@ -1336,14 +1336,14 @@ const RAW_DATA_GRADE_11 = [
   },
   {
     id: 'drl_11_10', gameId: 'drill', grade: 11, chapterId: 'k11_c2', title: 'Đúng/Sai: Quy tắc pha loãng H₂SO₄ đặc',
-    topic: 'Đúng / Sai — An toàn phòng Lab',
+    topic: 'Đúng / Sai – An toàn phòng Lab',
     q: 'Nhận định: "Để pha loãng H₂SO₄ đặc an toàn, ta rót từ từ NƯỚC vào bình đựng H₂SO₄ đặc và khuấy nhẹ." Nhận định này:',
-    options: ['Sai hoàn toàn — Phải rót từ từ H₂SO₄ đặc vào nước và khuấy đều', 'Đúng hoàn toàn', 'Đúng nếu dùng nước nóng', 'Cách nào cũng an toàn như nhau'], ans: 0,
+    options: ['Sai hoàn toàn – Phải rót từ từ H₂SO₄ đặc vào nước và khuấy đều', 'Đúng hoàn toàn', 'Đúng nếu dùng nước nóng', 'Cách nào cũng an toàn như nhau'], ans: 0,
     stepByStepHint: [
-      'H₂SO₄ đặc nặng hơn nước và khi hòa tan tỏa nhiệt cực mạnh.',
+      'H₂SO₄ đặc nặng hơn nước và khi hòa tan tỏa nhiệt rất mạnh.',
       'Nếu rót nước vào acid, nước nổi lên trên sôi đột ngột bắn tung tóe giọt acid gây bỏng nguy hiểm.'
     ],
-    coreExplanation: 'Rót từ từ acid đặc (nặng hơn) xuống nước giúp acid chìm dần và khuếch tán nhiệt lượng ra toàn bộ khối nước có nhiệt dung lớn, đảm bảo an toàn tuyệt đối.'
+    coreExplanation: 'Rót từ từ acid đặc (nặng hơn) xuống nước giúp acid chìm dần và khuếch tán nhiệt lượng ra toàn bộ khối nước có nhiệt dung lớn, đảm bảo an toàn.'
   },
   {
     id: 'drl_11_11', gameId: 'drill', grade: 11, chapterId: 'k11_c3', title: 'Phương pháp tách tinh dầu sả / chanh',
@@ -1395,7 +1395,7 @@ const RAW_DATA_GRADE_11 = [
     q: 'Khi đun nóng với dung dịch KMnO₄, chất nào sau đây làm mất màu tím của KMnO₄ và xuất hiện kết tủa nâu đen MnO₂?',
     options: ['Toluene (C₆H₅CH₃)', 'Benzene (C₆H₆)', 'Methane (CH₄)', 'Propane (C₃H₈)'], ans: 0,
     stepByStepHint: [
-      'Benzene có vòng thơm cực bền nên không làm mất màu KMnO₄ dù đun nóng.',
+      'Benzene có vòng thơm rất bền nên không làm mất màu KMnO₄ dù đun nóng.',
       'Toluene có nhánh –CH₃ gắn vào vòng thơm bị oxi hóa bởi KMnO₄ đun nóng thành muối potassium benzoate (C₆H₅COOK).'
     ],
     coreExplanation: 'Vòng thơm làm hoạt hóa liên kết C–H ở vị trí benzyl (nhóm –CH₃) khiến toluene bị oxi hóa bởi KMnO₄ khi đun nóng, giúp phân biệt toluene với benzene.'
@@ -1435,9 +1435,9 @@ const RAW_DATA_GRADE_11 = [
   },
   {
     id: 'drl_11_19', gameId: 'drill', grade: 11, chapterId: 'k11_c5', title: 'Đúng/Sai: Tác hại của dẫn xuất CFC',
-    topic: 'Đúng / Sai — Dẫn xuất halogen',
+    topic: 'Đúng / Sai – Dẫn xuất halogen',
     q: 'Nhận định: "Các hợp chất CFC (chlorofluorocarbon) từng dùng làm chất sinh hàn rất trơ ở tầng đối lưu nhưng khi lên tầng bình lưu tạo gốc tự do Cl• phá hủy tầng ozone." Nhận định này:',
-    options: ['Đúng', 'Sai — CFC giúp làm dày thêm tầng ozone', 'Sai — CFC tan hoàn toàn trong nước mưa ngay tầng mặt đất', 'Sai — CFC là hydrocarbon không chứa halogen'], ans: 0,
+    options: ['Đúng', 'Sai – CFC giúp làm dày thêm tầng ozone', 'Sai – CFC tan hoàn toàn trong nước mưa ngay tầng mặt đất', 'Sai – CFC là hydrocarbon không chứa halogen'], ans: 0,
     stepByStepHint: [
       'Dưới tia UV ở tầng bình lưu, liên kết C–Cl trong CFC đứt tạo gốc Cl•.',
       'Mỗi gốc Cl• xúc tác phân hủy hàng chục nghìn phân tử O₃ thành O₂.'
@@ -1479,9 +1479,9 @@ const RAW_DATA_GRADE_11 = [
   },
   {
     id: 'drl_11_23', gameId: 'drill', grade: 11, chapterId: 'k11_c6', title: 'Đúng/Sai: So sánh Aldehyde & Ketone',
-    topic: 'Đúng / Sai — Hợp chất Carbonyl',
+    topic: 'Đúng / Sai – Hợp chất Carbonyl',
     q: 'Nhận định: "Khử aldehyde bằng NaBH₄ hoặc LiAlH₄ thu được alcohol bậc I, còn khử ketone thu được alcohol bậc II." Nhận định này:',
-    options: ['Đúng', 'Sai — Khử ketone thu được alcohol bậc III', 'Sai — Khử aldehyde thu được carboxylic acid', 'Sai — Ketone không bị khử bởi NaBH₄'], ans: 0,
+    options: ['Đúng', 'Sai – Khử ketone thu được alcohol bậc III', 'Sai – Khử aldehyde thu được carboxylic acid', 'Sai – Ketone không bị khử bởi NaBH₄'], ans: 0,
     stepByStepHint: [
       'R–CHO + 2[H] → R–CH₂OH (alcohol bậc I).',
       'R–CO–R\' + 2[H] → R–CH(OH)–R\' (alcohol bậc II).'
@@ -1607,7 +1607,7 @@ const RAW_DATA_GRADE_11 = [
       'H₂SO₄, HNO₃, KOH, NH₄Cl',
     ],
     ans: 0,
-    misconception: 'Cẩn thận bẫy "tan tốt trong nước là điện li mạnh"! Đường saccharose và ethanol tan vô hạn nhưng KHÔNG điện li (không phân li thành ion); ngược lại BaSO₄ tuy ít tan nhưng phần tan phân li 100% là chất điện li mạnh!',
+    misconception: 'Cẩn thận bẫy "tan tốt trong nước là điện li mạnh". Đường saccharose và ethanol tan vô hạn nhưng KHÔNG điện li (không phân li thành ion); ngược lại BaSO₄ tuy ít tan nhưng phần tan phân li 100% là chất điện li mạnh.',
     stepByStepHint: [
       'Chất điện li mạnh: acid mạnh (HCl, HNO₃, H₂SO₄, HClO₄), base tan mạnh (NaOH, KOH, Ba(OH)₂) và hầu hết muối tan.',
       'Chất điện li yếu: acid yếu (CH₃COOH, HF, H₂S, H₂CO₃) và base yếu (NH₃ trong nước).',
@@ -1626,7 +1626,7 @@ const RAW_DATA_GRADE_11 = [
       'FeCl₃ và Na₂CO₃ đều có pH = 7 không đổi màu quỳ',
     ],
     ans: 0,
-    misconception: 'Không phải mọi dung dịch muối đều trung tính pH = 7! Cation gốc base yếu (NH₄⁺, Fe³⁺, Al³⁺) nhường H⁺ cho nước là ACID (pH < 7); anion gốc acid yếu (CO₃²⁻, CH₃COO⁻, S²⁻) nhận H⁺ của nước tạo OH⁻ là BASE (pH > 7).',
+    misconception: 'Không phải mọi dung dịch muối đều trung tính pH = 7. Cation gốc base yếu (NH₄⁺, Fe³⁺, Al³⁺) nhường H⁺ cho nước là ACID (pH < 7); anion gốc acid yếu (CO₃²⁻, CH₃COO⁻, S²⁻) nhận H⁺ của nước tạo OH⁻ là BASE (pH > 7).',
     stepByStepHint: [
       'NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺ (tạo môi trường acid, pH < 7).',
       'CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻ (tạo môi trường kiềm, pH > 7).',
@@ -1645,7 +1645,7 @@ const RAW_DATA_GRADE_11 = [
       'Kc = [CaO]·[CO₂]; thêm CaCO₃ rắn làm Kc tăng',
     ],
     ans: 0,
-    misconception: 'Hai lỗi sai kinh điển về Kc: (1) Đưa nồng độ chất rắn (s) vào biểu thức Kc; (2) Nghĩ tăng áp suất hoặc thêm nồng độ chất đầu làm Kc thay đổi — thực ra Kc là HẰNG SỐ chỉ phụ thuộc vào bản chất phản ứng và NHIỆT ĐỘ!',
+    misconception: 'Hai lỗi hay gặp về Kc: (1) Đưa nồng độ chất rắn (s) vào biểu thức Kc; (2) Nghĩ tăng áp suất hoặc thêm nồng độ chất đầu làm Kc thay đổi – thực ra Kc là HẰNG SỐ chỉ phụ thuộc vào bản chất phản ứng và NHIỆT ĐỘ.',
     stepByStepHint: [
       'Quy ước KNTT: Nồng độ chất rắn nguyên chất không đổi nên lược bỏ khỏi Kc.',
       'Thay đổi nồng độ hay áp suất chỉ làm hệ tự dịch chuyển để tỉ số quay về ĐÚNG hằng số Kc cũ (ở nhiệt độ không đổi).',
@@ -1664,7 +1664,7 @@ const RAW_DATA_GRADE_11 = [
       'Vì nước trong H₂SO₄ đặc làm đông cứng bề mặt sắt',
     ],
     ans: 0,
-    misconception: 'Cẩn thận đừng lẫn: Al, Fe, Cr phản ứng MÃNH LIỆT với H₂SO₄ loãng và với H₂SO₄ đặc ĐUN NÓNG; chúng chỉ bị thụ động hóa trong H₂SO₄ đặc NGUỘI và HNO₃ đặc NGUỘI!',
+    misconception: 'Cẩn thận đừng lẫn: Al, Fe, Cr phản ứng MÃNH LIỆT với H₂SO₄ loãng và với H₂SO₄ đặc ĐUN NÓNG; chúng chỉ bị thụ động hóa trong H₂SO₄ đặc NGUỘI và HNO₃ đặc NGUỘI.',
     stepByStepHint: [
       'Nhớ bộ ba thụ động: Al, Fe, Cr trong H₂SO₄ đặc nguội hoặc HNO₃ đặc nguội.',
       'Khi đun nóng, màng oxide bị phá hủy và kim loại phản ứng mạnh sinh khí SO₂ hoặc NO₂.',
@@ -1683,12 +1683,12 @@ const RAW_DATA_GRADE_11 = [
       'CH₃COOH và C₂H₅OH (cùng có nguyên tử oxygen)',
     ],
     ans: 0,
-    misconception: 'Không chỉ nhìn hơn kém CH₂! Phải cùng nhóm chức và cấu tạo tương tự mới là ĐỒNG ĐẲNG; còn cùng công thức phân tử nhưng khác cấu tạo (như CH₃COOH và HCOOCH₃) là ĐỒNG PHÂN.',
+    misconception: 'Không chỉ nhìn hơn kém CH₂. Phải cùng nhóm chức và cấu tạo tương tự mới là ĐỒNG ĐẲNG; còn cùng công thức phân tử nhưng khác cấu tạo (như CH₃COOH và HCOOCH₃) là ĐỒNG PHÂN.',
     stepByStepHint: [
       'Đồng đẳng: hơn kém k nhóm –CH₂– VÀ có cấu tạo hóa học tương tự (ví dụ đều là R–OH no, đơn chức).',
       'C₂H₅OH vs CH₃OCH₃, hoặc CH₃COOH vs HCOOCH₃ cùng CTPT nên là đồng phân khác loại nhóm chức.',
     ],
-    coreExplanation: 'Ví dụ bẫy kinh điển: C₂H₆ và CH₂=CH₂ không cùng dãy đồng đẳng; CH₃COOCH₃ là đồng đẳng với CH₃COOC₂H₅ chứ không phải đồng đẳng với CH₃COOH.',
+    coreExplanation: 'Ví dụ lỗi hay gặp: C₂H₆ và CH₂=CH₂ không cùng dãy đồng đẳng; CH₃COOCH₃ là đồng đẳng với CH₃COOC₂H₅ chứ không phải đồng đẳng với CH₃COOH.',
   },
   {
     id: 'drl_11_36', gameId: 'drill', grade: 11, chapterId: 'k11_c5', lesson: 'k11_b21', difficulty: 3,
@@ -1702,7 +1702,7 @@ const RAW_DATA_GRADE_11 = [
       'Phenol làm quỳ tím hóa đỏ chói ngay lập tức',
     ],
     ans: 0,
-    misconception: 'Rất hay nhầm vòng benzene luôn phản ứng NaOH! Trong C₆H₅–CH₂–OH, nhóm –CH₂– cách li làm mất hiệu ứng liên hợp nên benzyl alcohol mang tính chất của một alcohol bình thường (chỉ tác dụng Na, không tác dụng NaOH hay Br₂).',
+    misconception: 'Rất hay nhầm vòng benzene luôn phản ứng NaOH. Trong C₆H₅–CH₂–OH, nhóm –CH₂– cách li làm mất hiệu ứng liên hợp nên benzyl alcohol mang tính chất của một alcohol bình thường (chỉ tác dụng Na, không tác dụng NaOH hay Br₂).',
     stepByStepHint: [
       'Trong phenol: –OH gắn trực tiếp C(sp²) của vòng benzene → H⁺ linh động yếu (tan trong NaOH, nhưng yếu hơn cả nấc 1 H₂CO₃ nên không làm đổi màu quỳ và không đẩy CO₂ khỏi muối carbonate).',
       'Nhóm –OH còn hoạt hóa vòng benzene tại o, p giúp phenol thế dễ với nước Br₂.',
@@ -1721,7 +1721,7 @@ const RAW_DATA_GRADE_11 = [
       'Chỉ propane-1,3-diol mới tạo phức xanh lam',
     ],
     ans: 0,
-    misconception: 'Không phải hễ có từ 2 nhóm –OH trở lên là hòa tan được Cu(OH)₂! Điều kiện BẮT BUỘC là phải có ít nhất 2 nhóm –OH gắn ở 2 C LIỀN KỀ nhau (tạo được vòng phức 5 cạnh bền với Cu²⁺).',
+    misconception: 'Không phải hễ có từ 2 nhóm –OH trở lên là hòa tan được Cu(OH)₂. Điều kiện BẮT BUỘC là phải có ít nhất 2 nhóm –OH gắn ở 2 C LIỀN KỀ nhau (tạo được vòng phức 5 cạnh bền với Cu²⁺).',
     stepByStepHint: [
       'Propane-1,2-diol: HO–CH₂–CH(OH)–CH₃ (hai nhóm –OH ở C1 và C2 kề nhau → hòa tan Cu(OH)₂).',
       'Propane-1,3-diol: HO–CH₂–CH₂–CH₂–OH (cách nhau bởi nhóm –CH₂– ở giữa → KHÔNG phản ứng).',
@@ -1735,7 +1735,7 @@ const RAW_DATA_GRADE_11 = [
     q: 'Cho 1 mol methanal (HCHO) tác dụng hoàn toàn với lượng dư thuốc thử Tollens [Ag(NH₃)₂]OH đun nóng. Số mol kim loại Ag tối đa thu được là:',
     options: ['4 mol Ag', '2 mol Ag', '1 mol Ag', '3 mol Ag'],
     ans: 0,
-    misconception: 'Bẫy số mol bạc! Mọi aldehyde đơn chức RCHO (trừ HCHO) chỉ cho tỉ lệ 1 : 2 Ag; riêng HCHO (O=CH₂) có 2 nguyên tử H đều gắn trực tiếp trên C=O nên bị oxi hóa cả 2 nấc tới (NH₄)₂CO₃, cho tới 4 mol Ag!',
+    misconception: 'Bẫy số mol bạc. Mọi aldehyde đơn chức RCHO (trừ HCHO) chỉ cho tỉ lệ 1 : 2 Ag; riêng HCHO (O=CH₂) có 2 nguyên tử H đều gắn trực tiếp trên C=O nên bị oxi hóa cả 2 nấc tới (NH₄)₂CO₃, cho tới 4 mol Ag.',
     stepByStepHint: [
       'PTHH: HCHO + 4[Ag(NH₃)₂]OH —t°→ (NH₄)₂CO₃ + 4Ag↓ + 6NH₃ + 2H₂O.',
       'Chú ý tương tự cho hợp chất chứa H–COO– (HCOOH, HCOOR): cho 2 Ag; riêng hỗn hợp có HCHO phải nhân 4.',
@@ -1744,7 +1744,7 @@ const RAW_DATA_GRADE_11 = [
   },
   {
     id: 'drl_11_39', gameId: 'drill', grade: 11, chapterId: 'k11_c6', lesson: 'k11_b23', difficulty: 4,
-    title: 'Phạm vi Phản ứng Iodoform (CHI₃): Cả Alcohol CH₃–CH(OH)–R!',
+    title: 'Phạm vi Phản ứng Iodoform (CHI₃): Cả Alcohol CH₃–CH(OH)–R.',
     topic: 'Bài 23: Phản ứng Iodoform CHI₃',
     q: 'Ngoài acetaldehyde (CH₃CHO) và các methyl ketone (CH₃–CO–R), chất nào dưới đây CŨNG tạo kết tủa vàng iodoform (CHI₃↓) khi đun với I₂ trong NaOH?',
     options: [
@@ -1754,10 +1754,10 @@ const RAW_DATA_GRADE_11 = [
       'Phenol (C₆H₅OH) và Benzoic acid',
     ],
     ans: 0,
-    misconception: 'Đừng nghĩ chỉ mỗi aldehyde/ketone mới có phản ứng iodoform! Vì I₂/NaOH đóng vai trò chất oxi hóa nhẹ chuyển nhóm CH₃–CH(OH)– thành CH₃–CO– ngay trong bình phản ứng, nên các alcohol dạng CH₃–CH(OH)–R (gồm cả ethanol!) đều dương tính CHI₃↓.',
+    misconception: 'Đừng nghĩ chỉ mỗi aldehyde/ketone mới có phản ứng iodoform. Vì I₂/NaOH đóng vai trò chất oxi hóa nhẹ chuyển nhóm CH₃–CH(OH)– thành CH₃–CO– ngay trong bình phản ứng, nên các alcohol dạng CH₃–CH(OH)–R (gồm cả ethanol) đều dương tính CHI₃↓.',
     stepByStepHint: [
       'Nhận diện nhóm mục tiêu tạo CHI₃: (1) CH₃–C(=O)–R (với R là H, C) hoặc (2) CH₃–CH(OH)–R (với R là H, C).',
-      'Ethanol chính là CH₃–CH(OH)–H; propan-2-ol có CH₃–CH(OH)–CH₃ ⇒ cả 2 đều cho ↓ vàng CHI₃!',
+      'Ethanol chính là CH₃–CH(OH)–H; propan-2-ol có CH₃–CH(OH)–CH₃ ⇒ cả 2 đều cho ↓ vàng CHI₃.',
     ],
     coreExplanation: 'Đây là điểm nhấn mới rất hay ra đề trong SGK Hóa 11 KNTT: dùng I₂/NaOH nhận biết được cả ethanol và các ancol bậc II dạng methyl carbinol (khác biệt hẳn methanol hay propan-1-ol).',
   },
@@ -1792,7 +1792,7 @@ const RAW_DATA_GRADE_11 = [
       'Cả ethanol và glycerol đều tác dụng với Na tạo khí H₂.',
       'Glycerol là polyalcohol có các nhóm –OH liền kề nên hòa tan Cu(OH)₂ ở nhiệt độ thường tạo dung dịch màu xanh lam đặc trưng.'
     ],
-    coreExplanation: 'Các nhóm –OH kề nhau trong phân tử glycerol phối trí với ion Cu²⁺ tạo phức chất vòng càng màu xanh lam đậm tan trong nước — phản ứng đặc trưng của polyalcohol.'
+    coreExplanation: 'Các nhóm –OH kề nhau trong phân tử glycerol phối trí với ion Cu²⁺ tạo phức chất vòng càng màu xanh lam đậm tan trong nước – phản ứng đặc trưng của polyalcohol.'
   },
   {
     id: 'lab_11_3', gameId: 'lab', grade: 11, chapterId: 'k11_c5', title: 'Phân biệt Phenol và Ethanol',
@@ -1816,7 +1816,7 @@ const RAW_DATA_GRADE_11 = [
     reagents: ['Thuốc thử Tollens [Ag(NH₃)₂]OH', 'Quỳ tím', 'Dung dịch BaCl₂', 'Dung dịch I₂'],
     correctReagent: 'Thuốc thử Tollens [Ag(NH₃)₂]OH',
     tubes: [
-      { substance: 'Propanal', correctPhenom: 'Tạo lớp bạc sáng bóng bám thành ống (tráng bạc)', visual: { liquid: '#E2E8F0', precip: '#CBD5E1', gas: false, mirror: true, badge: '✨ Gương bạc Ag' } },
+      { substance: 'Propanal', correctPhenom: 'Tạo lớp bạc sáng bóng bám thành ống (tráng bạc)', visual: { liquid: '#E2E8F0', precip: '#CBD5E1', gas: false, mirror: true, badge: 'Gương bạc Ag' } },
       { substance: 'Propanone', correctPhenom: 'Không có phản ứng tráng bạc', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không hiện tượng' } },
     ],
     phenomPool: ['Tạo lớp bạc sáng bóng bám thành ống (tráng bạc)', 'Không có hiện tượng xảy ra', 'Không có phản ứng tráng bạc', 'Tạo kết tủa trắng'],

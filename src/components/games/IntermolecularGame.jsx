@@ -118,15 +118,15 @@ export function evaluateIntermolecularAnswer(item, payload) {
     if (exact) {
       return {
         ok: true,
-        msg: `Chính xác! Thứ tự tăng dần: ${target.join(' < ')}.`,
+        msg: `Chính xác. Thứ tự tăng dần: ${target.join(' < ')}.`,
       };
     }
     return {
       ok: false,
       isReversed,
       msg: isReversed
-        ? `Cẩn thận! Bạn đang xếp NGƯỢC CHIỀU (giảm dần). Đáp án đúng theo chiều tăng dần: ${target.join(' < ')}.`
-        : item.misconception || `Thứ tự chưa chuẩn! Hãy đối chiếu bảng số liệu thực nghiệm (°C) bên dưới.`,
+        ? `Cẩn thận. Bạn đang xếp NGƯỢC CHIỀU (giảm dần). Đáp án đúng theo chiều tăng dần: ${target.join(' < ')}.`
+        : item.misconception || `Thứ tự chưa chuẩn. Hãy đối chiếu bảng số liệu thực nghiệm (°C) bên dưới.`,
     };
   }
 
@@ -136,11 +136,11 @@ export function evaluateIntermolecularAnswer(item, payload) {
       return { ok: false, incomplete: true, msg: 'Vui lòng chọn một phương án trước khi nộp bài.' };
     }
     if (pickedOpt.isCorrect) {
-      return { ok: true, msg: 'Chính xác! Bạn đã nắm vững bản chất tương tác phân tử.' };
+      return { ok: true, msg: 'Chính xác. Bạn đã nắm vững bản chất tương tác phân tử.' };
     }
     return {
       ok: false,
-      msg: item.misconception || 'Chưa chính xác — hãy xem lại đáp án đúng và giải thích bên dưới.',
+      msg: item.misconception || 'Chưa chính xác – hãy xem lại đáp án đúng và giải thích bên dưới.',
     };
   }
 
@@ -165,8 +165,8 @@ export function evaluateIntermolecularAnswer(item, payload) {
       correctCount,
       totalCount: statements.length,
       msg: allOk
-        ? `Xuất sắc! Đúng trọn vẹn 4/4 ý chuẩn cấu trúc đề 2025.`
-        : `Đúng ${correctCount}/${statements.length} ý — hãy xem giải thích chi tiết từng ý bên dưới!`,
+        ? `Đúng cả 4/4 ý chuẩn cấu trúc đề 2025.`
+        : `Đúng ${correctCount}/${statements.length} ý – hãy xem giải thích chi tiết từng ý bên dưới.`,
     };
   }
 
@@ -180,8 +180,8 @@ export function evaluateIntermolecularAnswer(item, payload) {
   return {
     ok,
     msg: ok
-      ? `Chính xác! Đáp số là ${String(expected).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`
-      : item.misconception || `Chưa đúng (bạn nhập ${String(userNum).replace('.', ',')}). Hãy kiểm tra lại gợi ý từng bước!`,
+      ? `Chính xác. Đáp số là ${String(expected).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`
+      : item.misconception || `Chưa đúng (bạn nhập ${String(userNum).replace('.', ',')}). Hãy kiểm tra lại gợi ý từng bước.`,
   };
 }
 
@@ -422,7 +422,7 @@ export function IntermolecularTheoryPanel({
                 <HclTrapRadiusSvg />
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1 leading-relaxed">
                   <div className="font-black text-amber-900">
-                    ⚠️ Bẫy HCl: χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng HCl KHÔNG tạo liên kết hydrogen!
+                    Bẫy HCl: χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng HCl KHÔNG tạo liên kết hydrogen.
                   </div>
                   <div>
                     • Cl có 3 lớp electron, bán kính lớn <b>r(Cl) = 100 pm &gt; r(N) = 75 pm</b> → mật độ điện tích âm trên Cl loãng, không đủ lực hút tĩnh điện tạo liên kết hydrogen.
@@ -626,7 +626,7 @@ export function IntermolecularTheoryPanel({
               <EthanolWaterPairSvg pairId={activePair.id} />
               <div className="font-semibold text-[#1B263B]">• {activePair.explain}</div>
               <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
-                <div className="font-black text-indigo-950">💡 Giải thích bản chất điện tích δ⁺/δ⁻ &amp; mở rộng sang dung dịch NH₃ + H₂O:</div>
+                <div className="font-black text-indigo-950">Giải thích bản chất điện tích δ⁺/δ⁻ &amp; mở rộng sang dung dịch NH₃ + H₂O:</div>
                 <div>
                   • <b>Dung dịch C₂H₅OH + H₂O:</b> Gốc <b>–C₂H₅</b> đẩy electron làm nguyên tử O của ethanol giàu mật độ electron (<b>δ⁻ lớn hơn O nước</b>), còn H của –OH kém phân cực dương hơn H của nước ⇒ <b>Bền nhất</b>: <b>H(nước, δ⁺ lớn)···O(cồn, δ⁻ lớn)</b>; <b>Trung bình yếu</b>: <b>O(ethanol)···H(ethanol)</b> (cản trở không gian gốc –C₂H₅); <b>Kém bền nhất</b>: <b>O(nước)···H(ethanol)</b> (O nước δ⁻ vừa ghép với H ethanol δ⁺ nhỏ nhất).
                 </div>
@@ -695,7 +695,7 @@ export function IntermolecularTheoryPanel({
             {openVdwTabId === 'vdw_mass' && (
               <div className="p-3.5 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_mass">
                 <div className="font-extrabold text-[#1B263B]">
-                  Quy luật 1 — Tăng theo khối lượng phân tử (M) &amp; tổng số electron:
+                  Quy luật 1 – Tăng theo khối lượng phân tử (M) &amp; tổng số electron:
                 </div>
                 <div className="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-1.5 font-semibold text-[#1B263B]">
                   <div>
@@ -718,7 +718,7 @@ export function IntermolecularTheoryPanel({
                   ))}
                 </div>
                 <div className="text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-                  🦎 <b>Ứng dụng thực tế:</b> Hàng triệu lông tơ cực mảnh trên bàn chân tắc kè tận dụng lực hút van der Waals cộng gộp giúp bám chắc lên mặt kính trơn thẳng đứng!
+                  <BookOpen className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-[#1B263B] shrink-0" /><b>Ứng dụng thực tế:</b> Hàng triệu lông tơ cực mảnh trên bàn chân tắc kè tận dụng lực hút van der Waals cộng gộp giúp bám chắc lên mặt kính trơn thẳng đứng.
                 </div>
               </div>
             )}
@@ -726,7 +726,7 @@ export function IntermolecularTheoryPanel({
             {openVdwTabId === 'vdw_area' && (
               <div className="p-3.5 rounded-2xl bg-[#F4F6F9] border border-slate-200 text-xs text-slate-700 space-y-2.5" data-testid="detail-vdw_area">
                 <div className="font-extrabold text-[#1B263B]">
-                  Quy luật 2 — Tăng theo diện tích tiếp xúc (cùng M, mạch thẳng &gt; mạch nhánh):
+                  Quy luật 2 – Tăng theo diện tích tiếp xúc (cùng M, mạch thẳng &gt; mạch nhánh):
                 </div>
                 <div className="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-1.5">
                   <div>
@@ -745,7 +745,7 @@ export function IntermolecularTheoryPanel({
             {openVdwTabId === 'vdw_traps' && (
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5" data-testid="detail-vdw_traps">
                 <div className="font-black text-amber-900">
-                  ⚠️ Quy luật 3 — Tóm tắt quy tắc áp dụng 2 bẫy nâng cao:
+                  Quy luật 3 – Tóm tắt quy tắc áp dụng 2 bẫy nâng cao:
                 </div>
                 {vdwStage !== 'traps' && <VanDerWaalsTrapsSvg />}
                 <div className="overflow-x-auto">
@@ -846,7 +846,7 @@ export function IntermolecularTheoryPanel({
             <span>4 bẫy nhiệt độ sôi &amp; liên kết hydrogen hay gặp</span>
           </div>
           <span className="text-xs font-bold text-[#C93C1B]">
-            Tránh mất điểm ở câu trắc nghiệm và Đúng / Sai
+            Tránh nhầm ở câu trắc nghiệm và Đúng / Sai
           </span>
         </div>
 
@@ -902,7 +902,7 @@ export function IntermolecularTheoryPanel({
             <span>Sơ đồ Phân loại Độ tan trong nước (Chất phân cực tan tốt trong dung môi phân cực)</span>
           </div>
           <span className="text-xs font-extrabold text-emerald-700">
-            Quy tắc vàng: &quot;Giống nhau thì hòa tan nhau&quot;
+            Quy tắc: &quot;Giống nhau thì hòa tan nhau&quot;
           </span>
         </div>
 
@@ -938,7 +938,7 @@ export function IntermolecularTheoryPanel({
                 </div>
                 <p className="text-slate-700 leading-relaxed">{grp.mechanism}</p>
                 <div className="pt-1 border-t border-slate-200/70 text-[13px] font-semibold text-slate-600 leading-relaxed">
-                  💡 {grp.note}
+                  <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{grp.note}
                 </div>
               </div>
             );
@@ -1022,7 +1022,7 @@ export function IntermolecularTheoryPanel({
             }}
             className="px-3.5 py-2 rounded-xl bg-[#F4F6F9] hover:bg-slate-200/70 border border-slate-200 text-xs font-extrabold text-[#1B263B] cursor-pointer transition flex items-center gap-2"
           >
-            <span>📊 Bảng tra cứu số liệu thực nghiệm (Halogen, Khí hiếm, Hydride nhóm VA/VIA/VIIA)</span>
+            <span>Bảng tra cứu số liệu thực nghiệm (Halogen, Khí hiếm, Hydride nhóm VA/VIA/VIIA)</span>
             <span className="text-[#C93C1B]">{openRefTables ? '▴ Thu gọn' : '▾ Mở rộng'}</span>
           </button>
 
@@ -1473,7 +1473,7 @@ export default function IntermolecularGame({
         studentTheoryButton={studentTheory?.button}
         label={
           sectionTab === 'arena'
-            ? 'Hóa học 10 KNTT · Ch. 3 • Đấu trường So sánh t°s / t°nc'
+            ? 'Hóa học 10 KNTT · Ch. 3 • So sánh t°s / t°nc'
             : sectionTab === 'hbond_filter'
               ? 'Hóa học 10 KNTT · Ch. 3 • Sàng lọc chất tạo Liên kết Hydrogen'
               : sectionTab === 'ion_crystal'
@@ -1484,11 +1484,11 @@ export default function IntermolecularGame({
         }
         title={
           sectionTab === 'arena'
-            ? '🏟 Đấu trường So sánh t°s / t°nc'
+            ? 'So sánh t°s / t°nc'
             : sectionTab === 'hbond_filter'
-              ? '🧪 Sàng lọc 11 chất (LK Hydrogen)'
+              ? 'Sàng lọc 11 chất (LK Hydrogen)'
               : sectionTab === 'ion_crystal'
-                ? '🧱 Ion · Tinh thể · Thực tế'
+                ? 'Ion · Tinh thể · Thực tế'
                 : filteredItems.length
                   ? `Câu #${safeIdx + 1} / ${filteredItems.length}`
                   : '0 câu hỏi'
@@ -1633,7 +1633,7 @@ export default function IntermolecularGame({
                     <div className="min-h-[54px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-wrap items-center gap-2">
                       {orderPicked.length === 0 ? (
                         <span className="text-[13px] font-medium text-[#475569]">
-                          Bấm lần lượt các chất bên dưới theo chiều TĂNG DẦN (&lt;) — bấm lại thẻ đã chọn để gỡ ra...
+                          Bấm lần lượt các chất bên dưới theo chiều TĂNG DẦN (&lt;) – bấm lại thẻ đã chọn để gỡ ra...
                         </span>
                       ) : (
                         orderPicked.map((sym, i) => {
@@ -1881,7 +1881,7 @@ export default function IntermolecularGame({
                         submitState.incomplete
                           ? submitState.msg
                           : submitState.ok
-                            ? `✓ Đúng — ${submitState.msg}`
+                            ? `✓ Đúng – ${submitState.msg}`
                             : `✗ Sai — ${submitState.msg}`
                       }
                     >
@@ -1899,7 +1899,7 @@ export default function IntermolecularGame({
 
                       {isFinalSubmitted && !submitState.ok && item.misconception && (
                         <div className="bg-white/85 border border-red-200 rounded-xl p-2.5 text-[#B91C1C] font-medium">
-                          ⚠️ <b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
+                          <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-700 shrink-0" /><b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
                         </div>
                       )}
 

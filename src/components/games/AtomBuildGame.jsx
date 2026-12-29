@@ -245,7 +245,7 @@ export default function AtomBuildGame({
     setShells([0, 1, 2, 3].map((i) => target.shells[i] || 0));
     setFeedback({
       ok: true,
-      msg: `Đáp án mẫu: ${target.displayName} (${target.symbol}) — Chu kì ${target.period}, ${target.groupText}.`,
+      msg: `Đáp án mẫu: ${target.displayName} (${target.symbol}) – Chu kì ${target.period}, ${target.groupText}.`,
     });
     playSound('snap', soundEnabled);
   };
@@ -566,7 +566,7 @@ export default function AtomBuildGame({
             <FeedbackBanner
               tone={feedback.ok ? 'ok' : 'bad'}
               testId="atom-feedback"
-              title={feedback.ok ? `✓ Đúng — ${feedback.msg}` : `✗ Sai — ${feedback.msg}`}
+              title={feedback.ok ? `✓ Đúng – ${feedback.msg}` : `✗ Sai — ${feedback.msg}`}
             >
               {feedback.ok && (
                 <div className="text-[#1B263B]">
@@ -656,8 +656,8 @@ export default function AtomBuildGame({
               testId="atom-guess-feedback"
               title={
                 guessPickedZ === target.z
-                  ? `✓ Đúng — Đây là nguyên tử ${target.displayName} (${target.symbol}, Z = ${target.z}).`
-                  : `✗ Sai — Đáp án đúng là ${target.displayName} (${target.symbol}, Z = ${target.z}).`
+                  ? `✓ Đúng – Đây là nguyên tử ${target.displayName} (${target.symbol}, Z = ${target.z}).`
+                  : `✗ Sai – Đáp án đúng là ${target.displayName} (${target.symbol}, Z = ${target.z}).`
               }
             >
               <div className="text-[#1B263B]">{currentItem.coreExplanation}</div>

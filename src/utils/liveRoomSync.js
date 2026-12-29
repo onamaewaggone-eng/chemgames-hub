@@ -64,16 +64,16 @@ export function formatLiveSyncStatusBadge({
   const cleanCode = normalizeLiveRoomCode(roomCode);
   if (status === 'connected' && peerCount > 0) {
     if (role === 'student') {
-      return cleanCode ? `🟢 Đã nối 1-1 (${cleanCode})` : '🟢 Đã nối 1-1 (GV)';
+      return cleanCode ? `Đã nối 1-1 (${cleanCode})` : 'Đã nối 1-1 (GV)';
     }
-    return peerCount === 1 ? '🟢 Đã nối 1-1 (1 HS)' : `🟢 Đã nối (${peerCount} HS)`;
+    return peerCount === 1 ? 'Đã nối 1-1 (1 HS)' : `Đã nối (${peerCount} HS)`;
   }
   if (status === 'waiting' && cleanCode) {
     return role === 'student'
-      ? `🟡 Đang chờ kết nối mã ${cleanCode}...`
-      : `🟡 Đang chờ HS vào mã ${cleanCode}...`;
+      ? `Đang chờ kết nối mã ${cleanCode}...`
+      : `Đang chờ HS vào mã ${cleanCode}...`;
   }
-  return '⚪ Ngoại tuyến / Cục bộ';
+  return 'Ngoại tuyến / Cục bộ';
 }
 
 /**

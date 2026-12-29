@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, CheckCircle2, XCircle, ArrowRight, Sparkles } from '../Icons';
+import { Check, CheckCircle2, XCircle, ArrowRight, Sparkles, AlertTriangle } from '../Icons';
 import { Card, Button } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
 import { playSound } from '../../utils/helpers';
@@ -146,7 +146,7 @@ const STEP_EXAMPLES = [
     steps: [
       'Bước 1 (Số oxi hóa): Mn⁺⁷ → Mn⁺² (giảm 5); Cl⁻¹ → Cl₂⁰ (tăng 1 × 2 = 2).',
       'Bước 2 (Quá trình e): 2Cl⁻¹ → Cl₂⁰ + 2e (×5) và Mn⁺⁷ + 5e → Mn⁺² (×2).',
-      'Bước 3 (Đặt sản phẩm trước): 2 KMnO₄, 2 KCl, 2 MnCl₂, 5 Cl₂ (KHÔNG đặt 10 vào HCl!).',
+      'Bước 3 (Đặt sản phẩm trước): 2 KMnO₄, 2 KCl, 2 MnCl₂, 5 Cl₂ (KHÔNG đặt 10 vào HCl).',
       'Bước 4 (Cộng môi trường & H₂O): Tổng Cl phải = 2 + 4 + 10 = 16 ⇒ 2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O (10 HCl khử + 6 HCl môi trường). Tương tự: Cu + 2H₂SO₄(đặc) → CuSO₄ + SO₂ + 2H₂O (1 oxi hóa + 1 môi trường).',
     ],
   },
@@ -231,7 +231,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
       {/* ==================== MỤC I: SỐ OXI HÓA & 4 QUY TẮC ==================== */}
       <Card id="sec-1" padding="lg" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-          <h3 className="text-base font-black text-[#1B263B]">I. Số oxi hóa &amp; 4 Quy tắc xác định (Chuẩn GDPT 2018)</h3>
+          <h3 className="text-base font-black text-[#1B263B]">I. Số oxi hóa &amp; 4 Quy tắc xác định</h3>
           <span className="text-xs font-bold text-[#E84A27] bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg">
             Bắt buộc viết dấu trước, số sau (+1, −1, +5, 0)
           </span>
@@ -296,7 +296,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
               </div>
             </div>
             <div className="rounded-xl bg-amber-50 border-2 border-amber-300 p-3 text-amber-950 font-semibold">
-              ⚠️ <b>Lưu ý ưu tiên:</b> Luôn chốt số oxi hóa của <b>IA (+1), IIA (+2), Al (+3), F (−1)</b> trước khi suy ra H hoặc O (nhờ đó tránh sai ở NaH, CaH₂, OF₂, KO₂!).
+              <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-700 shrink-0" /><b>Lưu ý ưu tiên:</b> Luôn xác định trước số oxi hóa của <b>IA (+1), IIA (+2), Al (+3), F (−1)</b> trước khi suy ra H hoặc O (nhờ đó tránh sai ở NaH, CaH₂, OF₂, KO₂).
             </div>
           </div>
         </div>
@@ -362,7 +362,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <h3 className="text-base font-black text-[#1B263B]">II. Phản ứng Oxi hóa – Khử &amp; Trục số oxi hóa</h3>
           <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-black">
-            Mẹo nhớ: &ldquo;Khử cho — O nhận&rdquo; · Có đơn chất ⇒ chắc chắn OXH–K
+            Mẹo nhớ: &ldquo;Khử cho – O nhận&rdquo; · Có đơn chất ⇒ chắc chắn OXH–K
           </span>
         </div>
 
@@ -579,7 +579,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
                     </div>
                   </li>
                   <li>
-                    <b>Bước 4 (Giải hệ &amp; kiểm tra O):</b> Từ 12 + a = 2(a + 3) ⇒ <b>a = 6</b>, <b>b = 9</b>, <b>c = 3</b>. Kiểm tra O: 5×3 + 2×4 + 6×4 = 47 = 9×4 + 2×4 + 3×1 (khớp tuyệt đối!).
+                    <b>Bước 4 (Giải hệ &amp; kiểm tra O):</b> Từ 12 + a = 2(a + 3) ⇒ <b>a = 6</b>, <b>b = 9</b>, <b>c = 3</b>. Kiểm tra O: 5×3 + 2×4 + 6×4 = 47 = 9×4 + 2×4 + 3×1 (khớp).
                   </li>
                 </ul>
               </div>

@@ -276,7 +276,7 @@ function encodeRawPayload17(payload17) {
   return code;
 }
 
-describe('Việc 1 — Tương thích ngược mã phòng 6 ký tự & hỗ trợ chương Mở đầu k10_c0', () => {
+describe('Việc 1 – Tương thích ngược mã phòng 6 ký tự & hỗ trợ chương Mở đầu k10_c0', () => {
   it('1.1 Bảng bit cố định giữ đúng thứ tự lớp 10 (bit 0..6 = k10_c1..k10_c7, bit 7 = k10_cd1) và khớp tuyệt đối 6 mã đối chiếu', () => {
     expect(ROOM_CHAPTER_BIT_SLOTS[10]).toEqual([
       'k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1',

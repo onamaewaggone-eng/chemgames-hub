@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RotateCcw, Sparkles } from '../Icons';
+import { RotateCcw, Sparkles, AlertTriangle } from '../Icons';
 import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
 import { HinhDuongCheoSvg } from '../shared/Grade10TheoryDiagrams';
@@ -128,7 +128,7 @@ export function removeOneElectronStep(boxes, meta = {}) {
       note = 'Mất ở 4s trước, KHÔNG mất ở 3d (vì 4s thuộc lớp ngoài cùng n = 4).';
     } else if (subKey === '3d' && s4CountAfter === 0) {
       if (wasPaired && dCountAfter === 5) {
-        note = 'Đã mất hết 4s → rút tiếp 1e ở ô ghép đôi ↑↓ của 3d để đạt 3d⁵ bán bão hòa bền!';
+        note = 'Đã mất hết 4s → rút tiếp 1e ở ô ghép đôi ↑↓ của 3d để đạt 3d⁵ bán bão hòa bền.';
       } else if (wasPaired) {
         note = 'Đã mất hết 4s → rút tiếp 1e ở ô ghép đôi ↑↓ của phân lớp 3d.';
       } else {
@@ -658,7 +658,7 @@ export function OrbitalIonRemovalBar({
           data-testid="orbital-sim-soft-warning"
           className="text-xs font-semibold text-amber-950 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2"
         >
-          ⚠ {statusFb.text}
+          <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] shrink-0" />{statusFb.text}
         </div>
       )}
     </div>

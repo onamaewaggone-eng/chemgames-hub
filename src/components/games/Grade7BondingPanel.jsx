@@ -234,8 +234,8 @@ export default function Grade7BondingPanel({
                 className={`mt-2 text-[14px] font-bold ${pickedKind === current.bondKind ? 'text-[#047857]' : 'text-[#B91C1C]'}`}
               >
                 {pickedKind === current.bondKind
-                  ? '✓ Đúng loại liên kết! Trả lời tiếp câu 2 bên dưới:'
-                  : `✗ Chưa đúng — Đây là ${current.bondKind === 'ionic' ? 'liên kết ion' : 'liên kết cộng hóa trị'}. Trả lời tiếp câu 2 bên dưới:`}
+                  ? '✓ Đúng loại liên kết. Trả lời tiếp câu 2 bên dưới:'
+                  : `✗ Chưa đúng – Đây là ${current.bondKind === 'ionic' ? 'liên kết ion' : 'liên kết cộng hóa trị'}. Trả lời tiếp câu 2 bên dưới:`}
               </div>
             )}
           </div>
@@ -322,7 +322,7 @@ export default function Grade7BondingPanel({
         {submitted && (
           <FeedbackBanner
             type={bothRight ? 'correct' : 'wrong'}
-            title={bothRight ? 'Đúng!' : 'Chưa đúng'}
+            title={bothRight ? 'Đúng.' : 'Chưa đúng'}
             data-testid="g7-bond-feedback"
           >
             <p>

@@ -162,7 +162,7 @@ describe('Lỗi 2: Trộn đáp án xác định cho DrillGame và các trò tr�
       fireEvent.click(getByTestId('drill-submit-btn'));
 
       const wrongFeedback = getByTestId('drill-feedback').textContent;
-      expect(wrongFeedback).toContain(`✗ Sai — Đáp án đúng là ${displayedLetter}.`);
+      expect(wrongFeedback).toContain(`✗ Sai – Đáp án đúng là ${displayedLetter}.`);
       expect(scoreCalls[scoreCalls.length - 1].ok).toBe(false);
 
       // Thứ tự hiển thị phải giữ nguyên sau khi nộp
@@ -175,7 +175,7 @@ describe('Lỗi 2: Trộn đáp án xác định cho DrillGame và các trò tr�
       fireEvent.click(getByTestId('drill-submit-btn'));
 
       const rightFeedback = getByTestId('drill-feedback').textContent;
-      expect(rightFeedback).toContain('✓ Đúng — Chính xác!');
+      expect(rightFeedback).toContain('✓ Đúng – Chính xác.');
       expect(scoreCalls[scoreCalls.length - 1].ok).toBe(true);
       expect(scoreCalls[scoreCalls.length - 1].pts).toBe(15);
 
@@ -246,7 +246,7 @@ describe('Lỗi 2: Trộn đáp án xác định cho DrillGame và các trò tr�
     halLetters.add(displayedLetter);
     fireEvent.click(rightBtn);
     fireEvent.click(halView.getByText('Nộp bài'));
-    expect(halView.container.textContent).toContain('✓ Chính xác!');
+    expect(halView.container.textContent).toContain('✓ Chính xác.');
     expect(halView.container.textContent).toContain(`ĐÁP ÁN CHUẨN: ${displayedLetter}. ${firstQCorrectText}`);
     expect(halChoiceQs[0].options).toEqual(halOrigFirst);
     halView.unmount();

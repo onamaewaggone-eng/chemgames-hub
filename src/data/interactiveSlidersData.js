@@ -377,7 +377,7 @@ export const PERIOD3_COMPOUNDS_DATA = [
     hydridePolarityDir: null,
     hydrideWaterBehavior: null,
     hydrideAcidScore: null,
-    hydrideNote: 'Kim loại — không tạo hợp chất khí với H (Na chỉ có xu hướng nhường 1e tạo Na⁺).',
+    hydrideNote: 'Kim loại – không tạo hợp chất khí với H (Na chỉ có xu hướng nhường 1e tạo Na⁺).',
   },
   {
     z: 12,
@@ -415,7 +415,7 @@ export const PERIOD3_COMPOUNDS_DATA = [
     hydridePolarityDir: null,
     hydrideWaterBehavior: null,
     hydrideAcidScore: null,
-    hydrideNote: 'Kim loại — không tạo hợp chất khí với H.',
+    hydrideNote: 'Kim loại – không tạo hợp chất khí với H.',
   },
   {
     z: 13,
@@ -453,7 +453,7 @@ export const PERIOD3_COMPOUNDS_DATA = [
     hydridePolarityDir: null,
     hydrideWaterBehavior: null,
     hydrideAcidScore: null,
-    hydrideNote: 'Kim loại — không tạo hợp chất khí với H.',
+    hydrideNote: 'Kim loại – không tạo hợp chất khí với H.',
   },
   {
     z: 14,
@@ -596,9 +596,9 @@ export const PERIOD3_COMPOUNDS_DATA = [
     hydroxideReaction: 'Làm đỏ quỳ tím (acid mạnh nhất dãy) · HClO₄ + NaOH → NaClO₄ + H₂O',
     oxoStructuralFormula: '(O=)₃Cl–OH',
     oxoCoreLabel: '(O=)₃Cl',
-    oxoPullLabel: 'Nhóm Cl(=O)₃ hút cực mạnh e',
+    oxoPullLabel: 'Nhóm Cl(=O)₃ hút rất mạnh e',
     hydroxideNote:
-      'Trong (O=)₃Cl–OH, nguyên tử trung tâm Cl cùng 3 nguyên tử O nối đôi xung quanh kéo cực mạnh mật độ electron khỏi nhóm –OH, làm liên kết O–H rất yếu và đứt hoàn toàn ra H⁺ (acid mạnh nhất Chu kì 3).',
+      'Trong (O=)₃Cl–OH, nguyên tử trung tâm Cl cùng 3 nguyên tử O nối đôi xung quanh kéo rất mạnh mật độ electron khỏi nhóm –OH, làm liên kết O–H rất yếu và đứt hoàn toàn ra H⁺ (acid mạnh nhất Chu kì 3).',
     hasGaseousHydride: true,
     hydrideFormula: 'HCl',
     valenceH: 1,
@@ -621,7 +621,7 @@ export const GROUP_TRENDS_DATA = {
   IA: {
     id: 'IA',
     tabLabel: 'IA (Hydroxide)',
-    title: 'Nhóm IA — Hydroxide kim loại kiềm (LiOH → RbOH)',
+    title: 'Nhóm IA – Hydroxide kim loại kiềm (LiOH → RbOH)',
     bondModel: 'E-OH',
     metricUpLabel: 'Bán kính r & Tính base (↑)',
     metricDownLabel: 'Độ âm điện χ & Lực giữ OH⁻ (↓)',
@@ -659,7 +659,7 @@ export const GROUP_TRENDS_DATA = {
         shells: 4,
         radiusPm: 243,
         en: 0.82,
-        strengthLabel: 'Base cực mạnh',
+        strengthLabel: 'Base rất mạnh',
         strengthScore: 92,
         bondHoldScore: 46,
         note: '4 lớp e, bán kính lớn giúp liên kết K–OH tách OH⁻ dễ hơn NaOH.',
@@ -681,7 +681,7 @@ export const GROUP_TRENDS_DATA = {
   IIA: {
     id: 'IIA',
     tabLabel: 'IIA (Hydroxide)',
-    title: 'Nhóm IIA — Hydroxide kim loại kiềm thổ (Be(OH)₂ → Ba(OH)₂)',
+    title: 'Nhóm IIA – Hydroxide kim loại kiềm thổ (Be(OH)₂ → Ba(OH)₂)',
     bondModel: 'E-OH',
     metricUpLabel: 'Bán kính r & Tính base (↑)',
     metricDownLabel: 'Độ âm điện χ & Lực giữ OH⁻ (↓)',
@@ -695,7 +695,7 @@ export const GROUP_TRENDS_DATA = {
         shells: 2,
         radiusPm: 112,
         en: 1.57,
-        strengthLabel: 'Lưỡng tính (Điểm chuyển tiếp!)',
+        strengthLabel: 'Lưỡng tính (Điểm chuyển tiếp)',
         strengthScore: 22,
         bondHoldScore: 95,
         isTrap: true,
@@ -742,7 +742,7 @@ export const GROUP_TRENDS_DATA = {
   VIIA: {
     id: 'VIIA',
     tabLabel: 'VIIA (Acid HX)',
-    title: 'Nhóm VIIA — Acid không có oxygen (HF → HI)',
+    title: 'Nhóm VIIA – Acid không có oxygen (HF → HI)',
     bondModel: 'H-X',
     metricUpLabel: 'Độ dài LK H–X & Tính acid (↑)',
     metricDownLabel: 'Độ âm điện χ & Năng lượng LK E_b (↓)',
@@ -758,12 +758,12 @@ export const GROUP_TRENDS_DATA = {
         en: 3.98,
         bondLengthPm: 92,
         bondEnergyKj: 565,
-        strengthLabel: 'Acid yếu (Bẫy ngoại lệ!)',
+        strengthLabel: 'Acid yếu (Bẫy ngoại lệ)',
         strengthScore: 18,
         bondHoldScore: 100,
         isTrap: true,
         hasHBondNote: true,
-        note: 'Bẫy ngoại lệ: Dù χ(F) = 3,98 lớn nhất nhưng liên kết H–F rất ngắn (92 pm) và cực bền (E_b ≈ 565 kJ/mol, giá trị tham khảo) kèm LK Hydrogen giữ chặt → khó tách H⁺ nên HF là acid YẾU.',
+        note: 'Bẫy ngoại lệ: Dù χ(F) = 3,98 lớn nhất nhưng liên kết H–F rất ngắn (92 pm) và rất bền (E_b ≈ 565 kJ/mol, giá trị tham khảo) kèm LK Hydrogen giữ chặt → khó tách H⁺ nên HF là acid YẾU.',
       },
       {
         symbol: 'Cl',
@@ -812,7 +812,7 @@ export const GROUP_TRENDS_DATA = {
   VIA: {
     id: 'VIA',
     tabLabel: 'VIA (Hydride H₂X)',
-    title: 'Nhóm VIA — Hợp chất với Hydrogen (H₂O → H₂Te)',
+    title: 'Nhóm VIA – Hợp chất với Hydrogen (H₂O → H₂Te)',
     bondModel: 'H-X',
     metricUpLabel: 'Bán kính X & Tính acid trong nước (↑)',
     metricDownLabel: 'Độ âm điện χ & Độ bền LK H–X (↓)',
@@ -832,7 +832,7 @@ export const GROUP_TRENDS_DATA = {
         bondHoldScore: 100,
         isTrap: true,
         hasHBondNote: true,
-        note: 'H₂O trung tính (liên kết O–H rất bền ~464 kJ/mol, khó tự phân li H⁺) và tạo mạng 4 LK Hydrogen bền giúp sôi ở 100 °C — xem thêm Mục 6.',
+        note: 'H₂O trung tính (liên kết O–H rất bền ~464 kJ/mol, khó tự phân li H⁺) và tạo mạng 4 LK Hydrogen bền giúp sôi ở 100 °C – xem thêm Mục 6.',
       },
       {
         symbol: 'S',
@@ -969,7 +969,7 @@ export const PERIODIC_DRILL_BANK = [
     elementSymbol: 'P',
     coreGroupLabel: 'O=P',
     hydroxideFormula: 'H₃PO₄ (O=P(OH)₃)',
-    question: 'Hydroxide cao nhất của Phosphorus là H₃PO₄ — cấu tạo O=P(OH)₃. Trong dung dịch nước, H₃PO₄ thể hiện tính chất nào?',
+    question: 'Hydroxide cao nhất của Phosphorus là H₃PO₄ – cấu tạo O=P(OH)₃. Trong dung dịch nước, H₃PO₄ thể hiện tính chất nào?',
     options: [
       { id: 'E-O', label: 'Nhường OH⁻ (Base)', subLabel: 'Mở rộng: đứt tại P | O–H' },
       { id: 'both', label: 'Lưỡng tính (Cả 2)', subLabel: 'Mở rộng: đứt cả 2 vị trí' },
@@ -986,7 +986,7 @@ export const PERIODIC_DRILL_BANK = [
     elementSymbol: 'Cl',
     coreGroupLabel: '(O=)₃Cl',
     hydroxideFormula: 'HClO₄ ((O=)₃Cl–OH)',
-    question: 'Hydroxide cao nhất của Chlorine là HClO₄ — cấu tạo (O=)₃Cl–OH. Trong dung dịch nước, HClO₄ thể hiện tính chất nào?',
+    question: 'Hydroxide cao nhất của Chlorine là HClO₄ – cấu tạo (O=)₃Cl–OH. Trong dung dịch nước, HClO₄ thể hiện tính chất nào?',
     options: [
       { id: 'E-O', label: 'Nhường OH⁻ (Base)', subLabel: 'Mở rộng: đứt tại Cl | O–H' },
       { id: 'both', label: 'Lưỡng tính (Cả 2)', subLabel: 'Mở rộng: đứt cả 2 vị trí' },
@@ -994,7 +994,7 @@ export const PERIODIC_DRILL_BANK = [
     ],
     answerId: 'O-H',
     explanation:
-      'Cl là phi kim rất mạnh nên HClO₄ là acid mạnh nhất Chu kì 3. Mở rộng cấu tạo: trong (O=)₃Cl–OH, nguyên tử Cl cùng 3 nguyên tử O nối đôi xung quanh kéo cực mạnh mật độ electron khỏi nhóm –OH làm liên kết O–H đứt hoàn toàn ra H⁺.',
+      'Cl là phi kim rất mạnh nên HClO₄ là acid mạnh nhất Chu kì 3. Mở rộng cấu tạo: trong (O=)₃Cl–OH, nguyên tử Cl cùng 3 nguyên tử O nối đôi xung quanh kéo rất mạnh mật độ electron khỏi nhóm –OH làm liên kết O–H đứt hoàn toàn ra H⁺.',
   },
 
   // -------- Dạng B: Cặp công thức Oxide cao nhất ↔ HC khí với H (4 câu) --------
@@ -1056,7 +1056,7 @@ export const PERIODIC_DRILL_BANK = [
     ],
     answerId: 'c',
     explanation:
-      'Bẫy hay gặp! Quy tắc tổng hóa trị với O và H bằng 8 chỉ áp dụng cho các phi kim nhóm IVA → VIIA. Kim loại nhóm IA, IIA, IIIA (Na, Mg, Al) không tạo hợp chất khí với H.',
+      'Bẫy hay gặp. Quy tắc tổng hóa trị với O và H bằng 8 chỉ áp dụng cho các phi kim nhóm IVA → VIIA. Kim loại nhóm IA, IIA, IIIA (Na, Mg, Al) không tạo hợp chất khí với H.',
   },
 
   // -------- Dạng C: Tính % khối lượng tìm nguyên tố R (4 câu) --------
@@ -1139,7 +1139,7 @@ export const PERIODIC_DRILL_BANK = [
     ],
     answerId: 'b',
     explanation:
-      'Bán kính F rất nhỏ làm liên kết H–F ngắn (92 pm) và cực bền (E_b ≈ 565 kJ/mol > 432 kJ/mol của H–Cl), cộng thêm LK Hydrogen giữ chặt → HF khó phân li H⁺ hơn HCl.',
+      'Bán kính F rất nhỏ làm liên kết H–F ngắn (92 pm) và rất bền (E_b ≈ 565 kJ/mol > 432 kJ/mol của H–Cl), cộng thêm LK Hydrogen giữ chặt → HF khó phân li H⁺ hơn HCl.',
   },
   {
     id: 'pdr_d2',

@@ -21,7 +21,7 @@ import BondPolaritySlider from '../components/shared/BondPolaritySlider';
 
 afterEach(() => cleanup());
 
-describe('hinh 2.2 — Thay hình cũ bằng hình mẫu đợt 2 & sửa hình không mẫu sẵn', () => {
+describe('hinh 2.2 – Thay hình cũ bằng hình mẫu đợt 2 & sửa hình không mẫu sẵn', () => {
   it('3.1 Chương 5 Năng lượng: 6 bước dùng đủ HinhToaThu, HinhKyHieu, 2 HinhDauH cạnh nhau, HinhMoc0, HinhTaoThanh (VD1/VD2) và HinhLienKet', () => {
     const view = render(<EnthalpySevenStepTheory onStartPractice={() => {}} soundEnabled={false} />);
     expect(view.getByTestId('ch5-step1-svg').textContent).toContain('Môi trường nóng lên');

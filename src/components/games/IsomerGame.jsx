@@ -56,7 +56,7 @@ import {
 const MODE_TABS = [
   { id: 'find', label: 'Tìm đồng phân', Icon: Layers },
   { id: 'draw-name', label: 'Yêu cầu vẽ CTCT', Icon: PenTool },
-  { id: 'sandbox', label: 'Vẽ tự do (Sandbox)', Icon: Hexagon },
+  { id: 'sandbox', label: 'Vẽ tự do', Icon: Hexagon },
 ];
 
 const ISOMER_GRADES = [
@@ -571,7 +571,7 @@ export default function IsomerGame({
       }
       if (!valid) {
         playSound('wrong', soundEnabled);
-        setMsg({ ok: false, text: `Không thể đổi bậc liên kết giữa ${n1?.el} và ${n2?.el} vì đã chạm hóa trị tối đa!` });
+        setMsg({ ok: false, text: `Không thể đổi bậc liên kết giữa ${n1?.el} và ${n2?.el} vì đã chạm hóa trị tối đa.` });
         return;
       }
       chosen = valid;
@@ -605,7 +605,7 @@ export default function IsomerGame({
     }
     if (vis.size !== nodes.length) {
       playSound('wrong', soundEnabled);
-      return setMsg({ ok: false, text: 'Phân tử phải nối liền thành một khối thống nhất (không để nguyên tử đứng rời)!' });
+      return setMsg({ ok: false, text: 'Phân tử phải nối liền thành một khối thống nhất (không để nguyên tử đứng rời).' });
     }
 
     // Kiểm tra chế độ đề tự nhập của Giáo viên (không trùng tên chất nào trong DB)
@@ -627,12 +627,12 @@ export default function IsomerGame({
         return setMsg({ ok: false, text: `Nguyên tử ${under.el} chưa đủ hóa trị (${getBondSum(under.id, edges)}/${getOrganicValence(under.el)})!` });
       }
       playSound('correct', soundEnabled);
-      return setMsg({ ok: true, text: `Cấu tạo cho đề "${activeCustomPrompt}" hợp lệ về mặt hóa trị và nối liền khối!` });
+      return setMsg({ ok: true, text: `Cấu tạo cho đề "${activeCustomPrompt}" hợp lệ về mặt hóa trị và nối liền khối.` });
     }
 
     if (ch.acyclic && edges.length >= nodes.length) {
       playSound('wrong', soundEnabled);
-      return setMsg({ ok: false, text: 'Bài này chỉ tính cấu tạo mạch hở (không tạo vòng)!' });
+      return setMsg({ ok: false, text: 'Bài này chỉ tính cấu tạo mạch hở (không tạo vòng).' });
     }
 
     const cC = nodes.filter((n) => n.el === 'C').length;
@@ -654,7 +654,7 @@ export default function IsomerGame({
       return setMsg({
         ok: false,
         text: isExpandedMode
-          ? `CTCT khai triển hiện có ${cC} C, ${hC} H${reqO || oC ? `, ${oC} O` : ''}${reqN || nC ? `, ${nC} N` : ''}${reqCl || clC ? `, ${clC} Cl` : ''}${reqBr || brC ? `, ${brC} Br` : ''} — cần đặt đủ ${ch.C} C, ${ch.H} H${reqO ? `, ${reqO} O` : ''}${reqN ? `, ${reqN} N` : ''}${reqCl ? `, ${reqCl} Cl` : ''}${reqBr ? `, ${reqBr} Br` : ''} cho ${ch.formula}!`
+          ? `CTCT khai triển hiện có ${cC} C, ${hC} H${reqO || oC ? `, ${oC} O` : ''}${reqN || nC ? `, ${nC} N` : ''}${reqCl || clC ? `, ${clC} Cl` : ''}${reqBr || brC ? `, ${brC} Br` : ''} – cần đặt đủ ${ch.C} C, ${ch.H} H${reqO ? `, ${reqO} O` : ''}${reqN ? `, ${reqN} N` : ''}${reqCl ? `, ${reqCl} Cl` : ''}${reqBr ? `, ${reqBr} Br` : ''} cho ${ch.formula}!`
           : `Công thức hiện tại là C${cC}H${hC}${oC ? `O${oC}` : ''}${nC ? `N${nC}` : ''}${clC ? `Cl${clC}` : ''}${brC ? `Br${brC}` : ''}, chưa khớp ${ch.formula}!`,
       });
     }
@@ -667,7 +667,7 @@ export default function IsomerGame({
         playSound('wrong', soundEnabled);
         return setMsg({
           ok: false,
-          text: `Nguyên tử ${under.el} chưa đủ hóa trị (hiện có ${used}/${reqV} gạch liên kết)! Hãy nối thêm liên kết cho đủ C=4, O=2, H/Cl=1.`,
+          text: `Nguyên tử ${under.el} chưa đủ hóa trị (hiện có ${used}/${reqV} gạch liên kết). Hãy nối thêm liên kết cho đủ C=4, O=2, H/Cl=1.`,
         });
       }
     }
@@ -700,14 +700,14 @@ export default function IsomerGame({
       }
       return setMsg({
         ok: true,
-        text: `Chính xác! Bạn đã vẽ đúng cấu tạo của ${ch.substanceName || ch.title} (${ch.formula})!`,
+        text: `Chính xác. Bạn đã vẽ đúng cấu tạo của ${ch.substanceName || ch.title} (${ch.formula})!`,
       });
     }
 
     // Tab 1: Tìm đồng phân
     if (found.some((f) => f.sig === sig)) {
       playSound('wrong', soundEnabled);
-      return setMsg({ ok: false, text: 'Cấu tạo này đã tìm được rồi (chỉ xoay góc khác)!' });
+      return setMsg({ ok: false, text: 'Cấu tạo này đã tìm được rồi (chỉ xoay góc khác).' });
     }
     playSound('correct', soundEnabled);
     const scoreKey = `${ch.id}::${sig}`;
@@ -722,7 +722,7 @@ export default function IsomerGame({
       ok: true,
       text:
         nf.length === ch.target
-          ? `Xuất sắc! Đã hoàn thành đủ ${ch.target}/${ch.target} cấu tạo của ${ch.formula}!`
+          ? `Đúng. Đã hoàn thành đủ ${ch.target}/${ch.target} cấu tạo của ${ch.formula}!`
           : `Đã lưu đồng phân #${nf.length}/${ch.target}!`,
     });
   };
@@ -870,7 +870,7 @@ export default function IsomerGame({
           )}
 
           {/* Tầng 2: Bài học theo KNTT 2018 */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 flex-1 min-w-0 w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 basis-full sm:basis-auto sm:flex-1 min-w-0 w-full sm:w-auto">
             <span className="text-[11px] font-extrabold uppercase text-slate-400 shrink-0 flex items-center gap-1">
               <BookOpen className="w-3 h-3" /> Bài học:
             </span>
@@ -964,7 +964,7 @@ export default function IsomerGame({
               onClick={() => setActiveTab('sandbox')}
               className="bg-[#E84A27] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
             >
-              Mở Vẽ tự do (Sandbox)
+              Mở Vẽ tự do
             </button>
           </div>
         </div>
@@ -1465,7 +1465,7 @@ export default function IsomerGame({
               <span data-testid="isomer-canvas-prompt">{promptText}</span>
               {pendingFrom && (
                 <span className="text-[#E84A27] font-bold">
-                  Đang chọn công cụ {BOND_TOOLS.find((b) => b.id === tool)?.label}: bấm vào nguyên tử thứ 2 để nối!
+                  Đang chọn công cụ {BOND_TOOLS.find((b) => b.id === tool)?.label}: bấm vào nguyên tử thứ 2 để nối.
                 </span>
               )}
             </div>
@@ -1596,15 +1596,8 @@ export default function IsomerGame({
             </svg>
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSubmit}
-              data-testid="isomer-submit-btn"
-              className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
-            >
-              <Check className="w-4 h-4" /> {activeTab === 'draw-name' ? 'Chấm CTCT' : 'Nộp cấu tạo'}
-            </button>
+          {/* Công cụ chỉnh hình đặt ngay dưới bảng vẽ */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -1617,7 +1610,7 @@ export default function IsomerGame({
                 setPendingFrom(null);
               }}
               disabled={!history.length}
-              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm"
             >
               <RotateCcw className="w-4 h-4" /> Hoàn tác
             </button>
@@ -1635,7 +1628,7 @@ export default function IsomerGame({
                 playSound('snap', soundEnabled);
               }}
               disabled={!nodes.length}
-              className="bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 text-indigo-700 font-bold px-3.5 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
+              className="bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 text-indigo-700 font-bold px-3 py-2 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm"
             >
               <Sparkles className="w-4 h-4" /> Làm đẹp hình
             </button>
@@ -1644,7 +1637,7 @@ export default function IsomerGame({
               onClick={deleteSelected}
               disabled={!selected}
               title="Phím tắt: Delete hoặc Backspace"
-              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5"
+              className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm"
             >
               <Trash2 className="w-4 h-4" /> Xóa chọn (Del)
             </button>
@@ -1676,15 +1669,26 @@ export default function IsomerGame({
                 setPlacePos(null);
                 setMsg(null);
               }}
-              className="bg-white text-red-600 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer"
+              className="bg-white text-red-600 font-semibold px-3 py-2 rounded-xl border border-slate-200 cursor-pointer text-xs sm:text-sm"
             >
               Xóa khung
+            </button>
+          </div>
+
+          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSubmit}
+              data-testid="isomer-submit-btn"
+              className="bg-[#E84A27] text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-sm"
+            >
+              <Check className="w-4 h-4" /> {activeTab === 'draw-name' ? 'Chấm CTCT' : 'Nộp cấu tạo'}
             </button>
             {(ch.stepByStepHint || ch.desc) && (
               <button
                 type="button"
                 onClick={() => setShowHint((h) => !h)}
-                className="bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
+                className="bg-indigo-50 text-indigo-700 font-semibold px-3.5 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5 text-sm"
               >
                 <HelpCircle className="w-4 h-4" /> Gợi ý
               </button>
@@ -1694,7 +1698,7 @@ export default function IsomerGame({
                 type="button"
                 data-testid="isomer-next-btn"
                 onClick={() => resetChallenge((safeChIdx + 1) % activeList.length)}
-                className="ml-auto bg-[#1B263B] text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+                className="ml-auto bg-[#1B263B] text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-sm"
               >
                 <span>Câu tiếp</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1731,7 +1735,7 @@ export default function IsomerGame({
 
       <QuickGuideCard
         steps={[
-          '3 chế độ học tập: "Tìm đồng phân" (vẽ đủ đồng phân theo CTPT), "Yêu cầu vẽ CTCT" (vẽ đúng tên IUPAC kèm phát âm TTS và phân tích lỗi), và "Vẽ tự do (Sandbox)".',
+          '3 chế độ học tập: "Tìm đồng phân" (vẽ đủ đồng phân theo CTPT), "Yêu cầu vẽ CTCT" (vẽ đúng tên IUPAC kèm phát âm TTS và phân tích lỗi), và "Vẽ tự do".',
           'Vẽ & chỉnh liên kết kiểu Lewis: chọn Đơn (—), Đôi (=), Ba (≡) rồi bấm 2 nguyên tử; dùng "Chọn / Kéo" (hoặc giữ Shift + kéo) để nắn đỉnh và "Làm đẹp hình" để tự sắp lại chuẩn góc 120°/180°.',
           'Phân hóa theo khối lớp: Lớp 9 (CTCT khai triển) đặt đủ C, H, O, Cl; Lớp 11–12 hỗ trợ chuyển qua lại CTCT thu gọn (CH₃, CH₂...) và Khung phân tử Zig-zag (tự chấm tròn ở đỉnh C thẳng >160°).',
           'Khi chấm "Yêu cầu vẽ CTCT", hệ thống tự chẩn đoán chi tiết: sai mạch chính, sai vị trí nhánh hay sai vị trí liên kết bội / nhóm chức.',

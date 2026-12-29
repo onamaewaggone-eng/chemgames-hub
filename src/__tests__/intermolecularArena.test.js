@@ -16,7 +16,7 @@ import HBondFilterGridPanel, { MoleculeElectronCloudSvg } from '../components/ga
 
 const LATEX_OR_HEX_REGEX = /#[0-9a-fA-F]{3,6}|\\frac|\\text|\$[^$]+\$|\+I|-I|−I|-C|−C/;
 
-describe('Mục 6 — Phần B: Đấu trường t°s/t°nc & Lưới sàng lọc 11 chất LK Hydrogen', () => {
+describe('Mục 6 – Phần B: Đấu trường t°s/t°nc & Lưới sàng lọc 11 chất LK Hydrogen', () => {
   it('dữ liệu intermolecularArenaData.js tuân thủ 100% Unicode, 0 LaTeX/HEX/+I/-I/-C và đúng thông số SGK', () => {
     const dump = JSON.stringify({
       ARENA_HX_SERIES,

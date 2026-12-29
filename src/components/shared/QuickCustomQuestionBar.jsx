@@ -77,8 +77,8 @@ export function evaluateCustomQuestionAnswer(question, userInputOrIndex) {
       ok,
       expectedDisplay,
       feedback: ok
-        ? `Chính xác! Đáp án: ${expectedDisplay}.`
-        : `Chưa đúng! Đáp án chuẩn là: ${expectedDisplay}.`,
+        ? `Chính xác. Đáp án: ${expectedDisplay}.`
+        : `Chưa đúng. Đáp án chuẩn là: ${expectedDisplay}.`,
     };
   }
 
@@ -92,7 +92,7 @@ export function evaluateCustomQuestionAnswer(question, userInputOrIndex) {
     ok,
     expectedDisplay,
     feedback: ok
-      ? `Chính xác! Đáp án chuẩn: ${expectedDisplay}.`
+      ? `Chính xác. Đáp án chuẩn: ${expectedDisplay}.`
       : `Chưa đúng (bạn nhập: "${userInputOrIndex}"). Đáp án chuẩn: ${expectedDisplay}.`,
   };
 }
@@ -193,13 +193,13 @@ export default function QuickCustomQuestionBar({
       playSound('correct', soundEnabled);
       if (!scoredIds.has(currentQ.id)) {
         setScoredIds((prev) => new Set(prev).add(currentQ.id));
-        onScore?.(15, true, { id: currentQ.id, topic: `Câu tự do — ${gameTitle}`, title: currentQ.prompt });
+        onScore?.(15, true, { id: currentQ.id, topic: `Câu tự do – ${gameTitle}`, title: currentQ.prompt });
       }
     } else {
       playSound('wrong', soundEnabled);
       onScore?.(0, false, {
         id: currentQ.id,
-        topic: `Câu tự do — ${gameTitle}`,
+        topic: `Câu tự do – ${gameTitle}`,
         title: currentQ.prompt,
         misconception: currentQ.explanation || `Đáp án chuẩn: ${res.expectedDisplay}`,
       });
@@ -215,13 +215,13 @@ export default function QuickCustomQuestionBar({
       playSound('correct', soundEnabled);
       if (!scoredIds.has(currentQ.id)) {
         setScoredIds((prev) => new Set(prev).add(currentQ.id));
-        onScore?.(15, true, { id: currentQ.id, topic: `Câu tự do — ${gameTitle}`, title: currentQ.prompt });
+        onScore?.(15, true, { id: currentQ.id, topic: `Câu tự do – ${gameTitle}`, title: currentQ.prompt });
       }
     } else {
       playSound('wrong', soundEnabled);
       onScore?.(0, false, {
         id: currentQ.id,
-        topic: `Câu tự do — ${gameTitle}`,
+        topic: `Câu tự do – ${gameTitle}`,
         title: currentQ.prompt,
         misconception: currentQ.explanation || `Đáp án chuẩn: ${res.expectedDisplay}`,
       });
@@ -291,7 +291,7 @@ export default function QuickCustomQuestionBar({
         >
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs sm:text-sm font-black uppercase text-[#1B263B]">
-              ➕ Tạo câu hỏi tự do nhanh ({gameTitle})
+              Tạo câu hỏi tự do nhanh ({gameTitle})
             </h4>
             <button
               type="button"
@@ -547,7 +547,7 @@ export default function QuickCustomQuestionBar({
               className="rounded-2xl p-3.5 bg-emerald-50/90 border border-emerald-200 text-xs sm:text-sm text-emerald-950 space-y-1 break-words"
             >
               <div className="font-extrabold">
-                👁️ Đáp án mẫu: {currentQ.acceptedAnswers.map((a) => formatUnicodeFormula(a) || a).join(' / ')}
+                Đáp án mẫu: {currentQ.acceptedAnswers.map((a) => formatUnicodeFormula(a) || a).join(' / ')}
               </div>
               {currentQ.explanation && (
                 <div className="text-xs text-emerald-900">

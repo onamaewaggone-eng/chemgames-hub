@@ -143,7 +143,7 @@ export const IR_OVERLAY_ZONES = [
     badgeCls: 'bg-blue-50 text-[#1D4ED8] border-[#1D4ED8]/40',
     activeCls: 'bg-[#1D4ED8] text-white border-[#1D4ED8]',
     bands: [IR_BAND_DEFS.sword1],
-    desc: '1650–1780 cm⁻¹: mũi nhọn cắm rất sâu như thanh kiếm — dấu hiệu của Aldehyde, Ketone, Ester, Carboxylic acid.',
+    desc: '1650–1780 cm⁻¹: mũi nhọn cắm rất sâu như thanh kiếm – dấu hiệu của Aldehyde, Ketone, Ester, Carboxylic acid.',
   },
   {
     id: 'sword2',
@@ -163,7 +163,7 @@ export const IR_CHEAT_SHEET_ROWS = [
     group: 'Alcohol (R–OH)',
     tongue: '✓ Lưỡi bầu rộng (3200–3650 cm⁻¹)',
     teeth: '—',
-    sword1: '— (không có tín hiệu)',
+    sword1: '– (không có tín hiệu)',
     sword2: 'C–O vừa (~1050 cm⁻¹)',
     cue: 'Chỉ có 1 Lưỡi đáy bát, không có Kiếm C=O',
     spectrumId: 'ir_lab_ethanol',
@@ -177,7 +177,7 @@ export const IR_CHEAT_SHEET_ROWS = [
     group: 'Amine (R–NH₂ / R₂NH)',
     tongue: '—',
     teeth: '✓ Răng nhỏ nhọn (3250–3500 cm⁻¹)',
-    sword1: '— (không có tín hiệu)',
+    sword1: '– (không có tín hiệu)',
     sword2: '—',
     cue: 'Số H gắn với N = số răng (–NH₂: 2 răng · –NH–: 1 răng)',
     spectrumId: 'ir_lab_propylamine',
@@ -212,7 +212,7 @@ export const IR_CHEAT_SHEET_ROWS = [
     exampleName: 'Propanal',
     exampleFormula: 'CH₃CH₂CHO',
     highlightBands: ['sword1', 'teeth_cho'],
-    quickRule: 'Có Kiếm 1 C=O (~1730 cm⁻¹) kèm cặp "2 răng thỏ" sắc nét ở 2695–2830 cm⁻¹ ngay sát bên phải mũi C–H ⇒ chốt Aldehyde!',
+    quickRule: 'Có Kiếm 1 C=O (~1730 cm⁻¹) kèm cặp "2 răng thỏ" sắc nét ở 2695–2830 cm⁻¹ ngay sát bên phải mũi C–H ⇒ là aldehyde.',
   },
   {
     groupId: 'ketone',
@@ -431,7 +431,7 @@ export const IR_LAB_SPECTRA = [
         text: 'Lưỡi O–H rất rộng (2500–3300 cm⁻¹) và Kiếm C=O (1715 cm⁻¹). Đây là Carboxylic acid (Acetic acid · CH₃COOH).',
       },
     ],
-    summary: 'Carboxylic acid (CH₃COOH) có combo "Lưỡi rất rộng 2500–3300 cm⁻¹ và Kiếm C=O 1715 cm⁻¹" — khác hẳn Alcohol (không có Kiếm C=O).',
+    summary: 'Carboxylic acid (CH₃COOH) có combo "Lưỡi rất rộng 2500–3300 cm⁻¹ và Kiếm C=O 1715 cm⁻¹" – khác hẳn Alcohol (không có Kiếm C=O).',
   },
   {
     id: 'ir_lab_propanal',
@@ -481,7 +481,7 @@ export const IR_LAB_SPECTRA = [
         exclusiveBands: ['teeth_cho'],
         comboAfterStep: { tongue: false, teeth: true, sword1: true, sword2: false },
         finding: 'CÓ cặp "2 răng thỏ" ở 2820 & 2725 cm⁻¹',
-        text: 'Ngay sát bên phải mũi C–H xuất hiện cặp "2 RĂNG THỎ" nhọn sắc ở 2820 & 2725 cm⁻¹ — dấu hiệu độc quyền của liên kết C–H trong nhóm –CHO!',
+        text: 'Ngay sát bên phải mũi C–H xuất hiện cặp "2 RĂNG THỎ" nhọn sắc ở 2820 & 2725 cm⁻¹ – dấu hiệu độc quyền của liên kết C–H trong nhóm –CHO.',
       },
       {
         step: 4,
@@ -934,7 +934,7 @@ export const IR_LEVEL3_QUESTIONS = [
     ],
     correctId: 'ch3ch2cho',
     hintText: 'Phổ IR xuất hiện thêm đặc trưng ở 2725 và 2820 cm⁻¹ (vùng 2695–2830 cm⁻¹).',
-    explain: 'Có Kiếm C=O (1730 cm⁻¹) kèm cặp "2 răng thỏ" ở 2820 & 2725 cm⁻¹ ⇒ chắc chắn là Aldehyde CH₃CH₂CHO (Propanal)!',
+    explain: 'Có Kiếm C=O (1730 cm⁻¹) kèm cặp "2 răng thỏ" ở 2820 & 2725 cm⁻¹ ⇒ chắc chắn là Aldehyde CH₃CH₂CHO (Propanal).',
   },
   {
     id: 'l3_3',
@@ -1114,7 +1114,7 @@ export function classifyIRChecklist({ tongue = false, teeth = false, sword1 = fa
     return {
       groupId: 'ketone',
       label: 'Ketone (–CO–)',
-      note: 'Ketone keo kiệt — chỉ cho duy nhất 1 thanh Kiếm C=O (~1715 cm⁻¹)!',
+      note: 'Ketone keo kiệt – chỉ cho duy nhất 1 thanh Kiếm C=O (~1715 cm⁻¹).',
     };
   }
   if (teeth && !sword1) {
@@ -1127,6 +1127,6 @@ export function classifyIRChecklist({ tongue = false, teeth = false, sword1 = fa
   return {
     groupId: null,
     label: 'Tổ hợp chưa đặc trưng (chỉ có C–O)',
-    note: 'Chỉ có C–O trong vùng vân tay chưa đủ chốt — hãy kiểm tra thêm vùng 3200–3650 và 1650–1780 cm⁻¹!',
+    note: 'Chỉ có C–O trong vùng vân tay chưa đủ chốt – hãy kiểm tra thêm vùng 3200–3650 và 1650–1780 cm⁻¹.',
   };
 }

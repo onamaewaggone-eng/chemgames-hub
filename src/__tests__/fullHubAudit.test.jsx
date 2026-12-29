@@ -27,7 +27,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Audit toàn diện ChemGames Hub — Dữ liệu, HUD Lý thuyết & Đổi khối lớp', () => {
+describe('Audit toàn diện ChemGames Hub – Dữ liệu, HUD Lý thuyết & Đổi khối lớp', () => {
   it('1. 100% file trong src/data/* sạch LaTeX ($...$, \\frac, \\rightarrow, _{}, ^{}) và không còn dấu mũ ^ thô', () => {
     const files = fs.readdirSync(DATA_DIR).filter((f) => f.endsWith('.js'));
     expect(files.length).toBeGreaterThanOrEqual(25);

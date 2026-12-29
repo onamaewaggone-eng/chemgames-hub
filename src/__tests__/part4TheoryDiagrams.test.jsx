@@ -16,7 +16,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Phần 4 — Bổ sung hình minh họa trong các tab Lý thuyết lớp 10', () => {
+describe('Phần 4 – Bổ sung hình minh họa trong các tab Lý thuyết lớp 10', () => {
   it('4.1 Ô lượng tử Ch. 1: có đủ HinhDongVi, HinhMuc, HinhHund và 4 khung 3D tĩnh AO s, px, py, pz bấm mở được 3D', () => {
     const opened = [];
     const view = render(

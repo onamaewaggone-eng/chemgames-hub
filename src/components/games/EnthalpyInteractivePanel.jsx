@@ -8,6 +8,7 @@ import {
   Flame,
   Sliders,
   ArrowRight,
+  Lock,
 } from '../Icons';
 import {
   ENTHALPY_REACTIONS,
@@ -135,7 +136,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
         >
           <div>
             <div className="text-xs font-black text-red-900 flex items-center justify-between gap-1">
-              <span>✂️ B1: Cắt liên kết cũ</span>
+              <span>B1: Cắt liên kết cũ</span>
               <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-extrabold">
                 THU (+)
               </span>
@@ -174,7 +175,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
         >
           <div>
             <div className="text-xs font-black text-emerald-900 flex items-center justify-between gap-1">
-              <span>🧩 B2: Lắp liên kết mới</span>
+              <span>B2: Lắp liên kết mới</span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
                 TỎA (−)
               </span>
@@ -229,7 +230,7 @@ function BondLegoHorizontalPanel({ reaction, ebCalc }) {
               isExo ? 'bg-[#E84A27] text-white' : 'bg-blue-600 text-white'
             }`}
           >
-            {isExo ? '🔥 Phản ứng Tỏa nhiệt' : '❄️ Phản ứng Thu nhiệt'}
+            {isExo ? 'Phản ứng Tỏa nhiệt' : '❄️ Phản ứng Thu nhiệt'}
           </div>
         </div>
       </div>
@@ -400,7 +401,7 @@ export default function EnthalpyInteractivePanel({
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>🔧 Modify (GV đổi số)</span>
+            <span>Đổi số liệu (giáo viên)</span>
           </button>
         </div>
 
@@ -524,7 +525,7 @@ export default function EnthalpyInteractivePanel({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-sm font-bold text-[#1B263B]">
-              🔧 Chế độ Modify (GV đổi số liệu / hệ số — Sơ đồ &amp; bộ chấm tự cập nhật)
+              Chế độ đổi số liệu (giáo viên đổi số liệu / hệ số – Sơ đồ &amp; bộ chấm tự cập nhật)
             </div>
             <div className="flex items-center gap-2">
               <label className="flex items-center gap-1.5 text-xs font-semibold text-[#1B263B] cursor-pointer">
@@ -747,7 +748,7 @@ export default function EnthalpyInteractivePanel({
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27] cursor-pointer'
             }`}
           >
-            {isEbLocked ? '🔒 ' : ''}Con đường 2: Bẻ &amp; Lắp liên kết <EbSym /> (Trước − Sau)
+            {isEbLocked && <Lock className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] shrink-0" />}Con đường 2: Bẻ &amp; Lắp liên kết <EbSym /> (Trước − Sau)
           </button>
         </div>
 
@@ -758,7 +759,7 @@ export default function EnthalpyInteractivePanel({
             className="rounded-xl px-3.5 py-2 bg-amber-50 border border-dashed border-amber-500 text-amber-900 text-xs font-extrabold flex items-center gap-2"
           >
             <span>
-              🔒 Khóa con đường <EbSym />: Phản ứng có chất rắn (s) / lỏng (l) — chỉ được tính theo <DfH />!
+              Khóa con đường <EbSym />: Phản ứng có chất rắn (s) / lỏng (l) – chỉ được tính theo <DfH />!
             </span>
           </div>
         )}
@@ -769,7 +770,7 @@ export default function EnthalpyInteractivePanel({
             <StaircaseEnthalpySvg reaction={activeReaction} dfhCalc={dfhCalc} />
             <div className="rounded-xl p-3 bg-orange-50/70 border border-orange-200 text-[14px] space-y-1">
               <div className="font-bold text-[#1B263B]">
-                Con đường 1 — Theo <DfH /> (Sau − Trước)
+                Con đường 1 – Theo <DfH /> (Sau − Trước)
               </div>
               <div className="font-bold text-[#C93C1B] tabular-nums">
                 <DrH /> = Σ<DfH with298={false} />(sp) − Σ<DfH with298={false} />(cđ) ={' '}
@@ -826,7 +827,7 @@ export default function EnthalpyInteractivePanel({
               </div>
               {isEbLocked ? (
                 <div className="text-amber-800 font-semibold">
-                  🔒 Phản ứng có {activeReaction.waterState === 'l' ? 'chất lỏng H₂O(l)' : 'chất rắn (s)'} — khóa công thức <EbSym />.
+                  Phản ứng có {activeReaction.waterState === 'l' ? 'chất lỏng H₂O(l)' : 'chất rắn (s)'} – khóa công thức <EbSym />.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
@@ -914,7 +915,7 @@ export default function EnthalpyInteractivePanel({
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27] cursor-pointer'
                 }`}
               >
-                {isEbLocked ? '🔒 ' : ''}Theo <EbSym /> (Trước − Sau)
+                {isEbLocked && <Lock className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] shrink-0" />}Theo <EbSym /> (Trước − Sau)
               </button>
               {isEbLocked && (
                 <span
@@ -1061,7 +1062,7 @@ export default function EnthalpyInteractivePanel({
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
               }`}
             >
-              🔥 Tỏa nhiệt (<DrH with298={false} /> &lt; 0)
+              Tỏa nhiệt (<DrH with298={false} /> &lt; 0)
             </button>
             <button
               type="button"

@@ -162,7 +162,7 @@ const BondPolaritySlider = React.memo(function BondPolaritySlider({
                             : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
                       }`}
                     >
-                      {p.isException ? `⚠️ ${p.label}` : `${p.label} (${formatDelta(p.deltaChi)})`}
+                      {p.isException ? (<span className="inline-flex items-center gap-1"><AlertTriangle className="w-3 h-3 shrink-0" /><span>{p.label}</span></span>) : `${p.label} (${formatDelta(p.deltaChi)})`}
                     </button>
                   );
                 })}

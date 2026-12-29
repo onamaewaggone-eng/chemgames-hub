@@ -14,8 +14,8 @@ import {
 } from '../shared/Grade10TheoryDiagrams';
 
 const CH6_STEP_META = [
-  { id: 1, short: 'v trung bình & TDKL', title: 'Bước 1 — Tốc độ trung bình & Định luật tác dụng khối lượng' },
-  { id: 2, short: "5 Yếu tố & Van't Hoff", title: "Bước 2 — 5 Yếu tố ảnh hưởng & Hệ số nhiệt độ Van't Hoff (γ)" },
+  { id: 1, short: 'v trung bình & TDKL', title: 'Bước 1 – Tốc độ trung bình & Định luật tác dụng khối lượng' },
+  { id: 2, short: "5 Yếu tố & Van't Hoff", title: "Bước 2 – 5 Yếu tố ảnh hưởng & Hệ số nhiệt độ Van't Hoff (γ)" },
   {
     id: 3,
     short: (
@@ -25,11 +25,11 @@ const CH6_STEP_META = [
     ),
     title: (
       <>
-        Bước 3 — Hàng rào Năng lượng hoạt hóa (E<sub>a</sub>) &amp; Chất xúc tác
+        Bước 3 – Hàng rào Năng lượng hoạt hóa (E<sub>a</sub>) &amp; Chất xúc tác
       </>
     ),
   },
-  { id: 4, short: 'Đồ thị C(t) & V(t)', title: 'Bước 4 — Đọc đồ thị thực nghiệm C(t) và V(t)' },
+  { id: 4, short: 'Đồ thị C(t) & V(t)', title: 'Bước 4 – Đọc đồ thị thực nghiệm C(t) và V(t)' },
 ];
 
 /**
@@ -559,9 +559,9 @@ export default function KineticsFourStepTheory({
           <div className="space-y-3.5" data-testid="tk-theory-detail-c6_catalyst">
             <CatalystActivationSvg />
             <div className="bg-[#FFFBEB] border border-amber-200 rounded-xl p-4 space-y-1.5 chem-explanation-text text-[#92400E]">
-              <div className="font-bold">⚠️ Lưu ý dễ nhầm: Tia lửa điện CÓ PHẢI chất xúc tác?</div>
+              <div className="font-bold">Lưu ý dễ nhầm: Tia lửa điện CÓ PHẢI chất xúc tác?</div>
               <div>
-                • <b>KHÔNG!</b> Bật tia lửa điện hay dùng que đóm châm lửa chỉ cấp nhiệt khơi mào để các phân tử ban đầu vượt qua hàng rào E<sub>a</sub> cao (sau đó phản ứng H<sub>2</sub> + O<sub>2</sub> tự tỏa nhiệt duy trì tiếp).
+                • <b>KHÔNG.</b> Bật tia lửa điện hay dùng que đóm châm lửa chỉ cấp nhiệt khơi mào để các phân tử ban đầu vượt qua hàng rào E<sub>a</sub> cao (sau đó phản ứng H<sub>2</sub> + O<sub>2</sub> tự tỏa nhiệt duy trì tiếp).
               </div>
               <div>
                 • <b>Chất xúc tác (như MnO<sub>2</sub> trong 2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>)</b> mở con đường phản ứng mới có hàng rào <b>E<sub>a</sub> thấp hơn</b>, không bị tiêu hao sau phản ứng và <b>không làm thay đổi <DrH /></b>.
@@ -586,7 +586,7 @@ export default function KineticsFourStepTheory({
                   2. Độ dốc vs Điểm dừng cực đại V<sub>max</sub>
                 </div>
                 <div className="text-[#475569]">
-                  • <b>Zn bột</b> (diện tích tiếp xúc lớn) hay xúc tác tốt hơn (<b>MnO<sub>2</sub></b> so với <b>Fe<sub>2</sub>O<sub>3</sub></b>) chỉ làm đường cong dốc hơn (về đích sớm hơn), <b>tổng V<sub>max</sub> cuối không đổi</b> nếu cùng lượng chất ban đầu!
+                  • <b>Zn bột</b> (diện tích tiếp xúc lớn) hay xúc tác tốt hơn (<b>MnO<sub>2</sub></b> so với <b>Fe<sub>2</sub>O<sub>3</sub></b>) chỉ làm đường cong dốc hơn (về đích sớm hơn), <b>tổng V<sub>max</sub> cuối không đổi</b> nếu cùng lượng chất ban đầu.
                 </div>
               </div>
             </div>

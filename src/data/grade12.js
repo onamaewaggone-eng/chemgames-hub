@@ -12,7 +12,7 @@ const RAW_DATA_GRADE_12 = [
     peaks: [
       { wn: 2980, depth: 42, width: 55, label: 'C–H (no)', note: 'Dao động C–H gốc alkyl.' },
       { wn: 1740, depth: 82, width: 32, label: 'C=O ester', note: 'Mũi C=O ester đặc trưng ở 1735–1750 cm⁻¹.' },
-      { wn: 1240, depth: 74, width: 45, label: 'C–O ester', note: 'Mũi C–O cực mạnh ở 1240 cm⁻¹.' },
+      { wn: 1240, depth: 74, width: 45, label: 'C–O ester', note: 'Mũi C–O rất mạnh ở 1240 cm⁻¹.' },
     ],
     stepByStepHint: [
       'Không có mũi –OH (>3200 cm⁻¹), có cặp mũi C=O (1740 cm⁻¹) và C–O mạnh (1240 cm⁻¹).',
@@ -135,7 +135,7 @@ const RAW_DATA_GRADE_12 = [
     formula: 'C₃H₆O₂ (Ester)', target: 2, C: 3, H: 6, O: 2, N: 0, acyclic: true, requireGroup: 'ester',
     desc: 'Săn đủ 2 đồng phân ESTER của C₃H₆O₂: HCOOC₂H₅ và CH₃COOCH₃ (tự điền H).',
     stepByStepHint: [
-      'Vẽ khung nhóm ester C(=O)–O–C (dùng công cụ Đôi = cho C=O và Đơn — cho C–O).',
+      'Vẽ khung nhóm ester C(=O)–O–C (dùng công cụ Đôi = cho C=O và Đơn – cho C–O).',
       'Gắn C thứ 3 vào đầu acid (CH₃COOCH₃) hoặc đầu alcohol (HCOOC₂H₅).'
     ],
     coreExplanation: 'Nhóm chức ester –COO– bất đối xứng (một bên C=O, một bên –O–) nên khi hoán đổi số C ở hai gốc R và R\' tạo ra các đồng phân ester khác nhau.',
@@ -277,7 +277,7 @@ const RAW_DATA_GRADE_12 = [
     id: 'iso_12_c3h9n', gameId: 'isomer', grade: 12, chapterId: 'k12_c3', lesson: 'k12_b8',
     title: 'Amine C₃H₉N (4 ĐP amine)', substanceName: 'trimethylamine hoặc amine C₃H₉N', exactMatch: false,
     formula: 'C₃H₉N (Amine)', target: 4, C: 3, H: 9, O: 0, N: 1, acyclic: true,
-    desc: 'Săn đủ 4 đồng phân AMINE của C₃H₉N (2 bậc I, 1 bậc II, 1 bậc III — tự điền H).',
+    desc: 'Săn đủ 4 đồng phân AMINE của C₃H₉N (2 bậc I, 1 bậc II, 1 bậc III – tự điền H).',
     stepByStepHint: [
       'Amine bậc I: gắn –NH₂ vào C1 hoặc C2 của mạch 3C (2 đồng phân).',
       'Amine bậc II: chèn N vào giữa mạch C–N–C–C (1 đồng phân).',
@@ -301,9 +301,9 @@ const RAW_DATA_GRADE_12 = [
     formula: 'C₄H₁₁N (Amine)', target: 8, C: 4, H: 11, O: 0, N: 1, acyclic: true,
     desc: 'Săn đủ 8 đồng phân AMINE của C₄H₁₁N: 4 bậc I + 3 bậc II + 1 bậc III (tự điền H).',
     stepByStepHint: [
-      'Bậc I (4 ĐP — gắn –NH₂ vào 4 gốc –C₄H₉): butan-1-amine, butan-2-amine, 2-methylpropan-1-amine, 2-methylpropan-2-amine.',
-      'Bậc II (3 ĐP — 2 gốc nối N): C–N–C–C–C, C–N–CH(CH₃)₂ và C–C–N–C–C.',
-      'Bậc III (1 ĐP — 3 gốc nối N): (CH₃)₂N–C₂H₅.'
+      'Bậc I (4 ĐP – gắn –NH₂ vào 4 gốc –C₄H₉): butan-1-amine, butan-2-amine, 2-methylpropan-1-amine, 2-methylpropan-2-amine.',
+      'Bậc II (3 ĐP – 2 gốc nối N): C–N–C–C–C, C–N–CH(CH₃)₂ và C–C–N–C–C.',
+      'Bậc III (1 ĐP – 3 gốc nối N): (CH₃)₂N–C₂H₅.'
     ],
     coreExplanation: 'Công thức tính nhanh số đồng phân amine no đơn chức mạch hở CₙH₂ₙ₊₃N (n < 5) là 2ⁿ⁻¹: C₂H₇N có 2, C₃H₉N có 4 và C₄H₁₁N có đúng 8 đồng phân.',
     sample: () => ({
@@ -638,7 +638,7 @@ const RAW_DATA_GRADE_12 = [
     nodes: [{ id: 1, l: 'HOOC', x: 65, y: 115, m: true, c: '5' }, { id: 2, l: 'CH₂', x: 160, y: 115, m: true, c: '4' }, { id: 3, l: 'CH₂', x: 255, y: 115, m: true, c: '3' }, { id: 4, l: 'CH', x: 345, y: 115, m: true, c: '2' }, { id: 5, l: 'COOH', x: 440, y: 115, m: true, c: '1' }, { id: 6, l: 'NH₂', x: 345, y: 42, m: false }],
     bonds: [[1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 1], [4, 6, 1]],
     stepByStepHint: [
-      'Mạch chính 5C chứa 2 nhóm –COOH (pentanedioic acid — giữ nguyên chữ "e" trước "dioic").',
+      'Mạch chính 5C chứa 2 nhóm –COOH (pentanedioic acid – giữ nguyên chữ "e" trước "dioic").',
       'Đánh số từ đầu gần –NH₂ hơn → vị trí C2 → 2-aminopentanedioic acid.'
     ],
     coreExplanation: 'Với dicarboxylic acid (đuôi -dioic acid), tên alkane mạch chính giữ nguyên chữ "e" ở cuối (pentane + dioic acid).'
@@ -754,7 +754,7 @@ const RAW_DATA_GRADE_12 = [
   {
     id: 'drl_12_5', gameId: 'drill', grade: 12, chapterId: 'k12_c1', title: 'So sánh thủy phân Ester trong Acid và Kiềm',
     topic: 'Ch. 1: Ester – Lipid',
-    q: 'Điểm khác nhau cốt lõi giữa phản ứng thủy phân ester trong môi trường kiềm (xà phòng hóa) so với môi trường acid là gì?',
+    q: 'Điểm khác nhau chính giữa phản ứng thủy phân ester trong môi trường kiềm (xà phòng hóa) so với môi trường acid là gì?',
     options: ['Xà phòng hóa là phản ứng một chiều, còn thủy phân trong môi trường acid là thuận nghịch', 'Cả hai đều là phản ứng thuận nghịch', 'Xà phòng hóa tạo ra carboxylic acid tự do', 'Thủy phân trong acid luôn cho hiệu suất 100%'], ans: 0,
     stepByStepHint: [
       'Trong môi trường kiềm, muối RCOONa tạo thành không phản ứng ngược lại với alcohol R\'OH.',
@@ -786,14 +786,14 @@ const RAW_DATA_GRADE_12 = [
   },
   {
     id: 'drl_12_8', gameId: 'drill', grade: 12, chapterId: 'k12_c1', title: 'Đúng/Sai: Hydrogen hóa chất béo lỏng',
-    topic: 'Đúng / Sai — Ester & Lipid',
+    topic: 'Đúng / Sai – Ester & Lipid',
     q: 'Nhận định: "Hydrogen hóa hoàn toàn triolein (chất béo lỏng, có 3 nối đôi C=C) với H₂ (xúc tác Ni, t°, P) thu được tristearin (chất béo rắn)." Nhận định này:',
-    options: ['Đúng', 'Sai — Thu được trilinolein lỏng hơn', 'Sai — Triolein không chứa nối đôi C=C', 'Sai — Phản ứng chỉ tạo glycerol'], ans: 0,
+    options: ['Đúng', 'Sai – Thu được trilinolein lỏng hơn', 'Sai – Triolein không chứa nối đôi C=C', 'Sai – Phản ứng chỉ tạo glycerol'], ans: 0,
     stepByStepHint: [
       'Triolein là (C₁₇H₃₃COO)₃C₃H₅ có 3 liên kết đôi C=C ở 3 gốc oleate.',
       'Cộng 3 mol H₂ bão hòa hết nối đôi tạo tristearin (C₁₇H₃₅COO)₃C₃H₅ ở thể rắn.'
     ],
-    coreExplanation: 'Mạch gốc acid béo no xếp khít nhau hơn nên tương tác van der Waals mạnh hơn, làm tăng nhiệt độ nóng chảy — ứng dụng sản xuất bơ thực vật (margarine) từ dầu thực vật.'
+    coreExplanation: 'Mạch gốc acid béo no xếp khít nhau hơn nên tương tác van der Waals mạnh hơn, làm tăng nhiệt độ nóng chảy – ứng dụng sản xuất bơ thực vật (margarine) từ dầu thực vật.'
   },
   {
     id: 'drl_12_9', gameId: 'drill', grade: 12, chapterId: 'k12_c2', title: 'Nhóm –OH hemiacetal & Khả năng mở vòng',
@@ -830,12 +830,12 @@ const RAW_DATA_GRADE_12 = [
   },
   {
     id: 'drl_12_12', gameId: 'drill', grade: 12, chapterId: 'k12_c2', title: 'Đúng/Sai: Phản ứng của Glucose, Fructose, Saccharose',
-    topic: 'Đúng / Sai — Carbohydrate',
+    topic: 'Đúng / Sai – Carbohydrate',
     q: 'Nhận định: "Cả ba dung dịch Glucose, Fructose và Saccharose đều hòa tan Cu(OH)₂ ở nhiệt độ thường tạo dung dịch xanh lam, nhưng chỉ Glucose và Fructose làm mất màu nước Br₂." Nhận định này:',
-    options: ['Sai — Fructose KHÔNG làm mất màu nước Br₂ (chỉ Glucose có nhóm –CHO mới làm mất màu nước Br₂)', 'Đúng hoàn toàn', 'Sai — Saccharose không hòa tan được Cu(OH)₂', 'Sai — Cả ba đều làm mất màu nước Br₂'], ans: 0,
+    options: ['Sai – Fructose KHÔNG làm mất màu nước Br₂ (chỉ Glucose có nhóm –CHO mới làm mất màu nước Br₂)', 'Đúng hoàn toàn', 'Sai – Saccharose không hòa tan được Cu(OH)₂', 'Sai – Cả ba đều làm mất màu nước Br₂'], ans: 0,
     stepByStepHint: [
-      'Bẫy hay gặp đề TN THPT! Trong môi trường kiềm (Tollens) fructose chuyển hóa thành glucose nên tráng bạc được.',
-      'Trong nước Br₂ (môi trường acid nhẹ), fructose KHÔNG chuyển hóa thành glucose nên không phản ứng!'
+      'Bẫy hay gặp đề TN THPT. Trong môi trường kiềm (Tollens) fructose chuyển hóa thành glucose nên tráng bạc được.',
+      'Trong nước Br₂ (môi trường acid nhẹ), fructose KHÔNG chuyển hóa thành glucose nên không phản ứng.'
     ],
     coreExplanation: 'Nước Br₂ là thuốc thử phân biệt trực tiếp Glucose (làm mất màu Br₂ tạo gluconic acid) với Fructose (không làm mất màu Br₂).'
   },
@@ -874,9 +874,9 @@ const RAW_DATA_GRADE_12 = [
   },
   {
     id: 'drl_12_16', gameId: 'drill', grade: 12, chapterId: 'k12_c3', title: 'Đúng/Sai: Bản chất & Hoạt tính Enzyme',
-    topic: 'Đúng / Sai — Protein & Enzyme',
+    topic: 'Đúng / Sai – Protein & Enzyme',
     q: 'Nhận định: "Hầu hết enzyme có bản chất protein, có tính chọn lọc xúc tác rất cao và bị mất hoạt tính khi đun sôi ở nhiệt độ cao." Nhận định này:',
-    options: ['Đúng', 'Sai — Đun sôi ở 100 °C giúp mọi enzyme hoạt động mạnh nhất', 'Sai — Enzyme xúc tác cho mọi phản ứng hóa học vô cơ bất kỳ', 'Sai — Enzyme có bản chất là chất béo'], ans: 0,
+    options: ['Đúng', 'Sai – Đun sôi ở 100 °C giúp mọi enzyme hoạt động mạnh nhất', 'Sai – Enzyme xúc tác cho mọi phản ứng hóa học vô cơ bất kỳ', 'Sai – Enzyme có bản chất là chất béo'], ans: 0,
     stepByStepHint: [
       'Enzyme là chất xúc tác sinh học có bản chất protein (nên dễ bị đông tụ/biến tính bởi nhiệt).',
       'Mỗi enzyme chỉ khớp chọn lọc với cơ chất đặc thù như "chìa khóa và ổ khóa".'
@@ -940,9 +940,9 @@ const RAW_DATA_GRADE_12 = [
   },
   {
     id: 'drl_12_22', gameId: 'drill', grade: 12, chapterId: 'k12_c5', title: 'Đúng/Sai: So sánh Pin Galvani và Bình điện phân',
-    topic: 'Đúng / Sai — Pin & Điện phân',
+    topic: 'Đúng / Sai – Pin & Điện phân',
     q: 'Nhận định: "Trong cả Pin Galvani lẫn Bình điện phân, quá trình OXI HÓA luôn xảy ra ở Anode và quá trình KHỬ luôn xảy ra ở Cathode, nhưng dấu (+/–) của hai điện cực ngược nhau." Nhận định này:',
-    options: ['Đúng', 'Sai — Ở bình điện phân, quá trình oxi hóa xảy ra ở Cathode', 'Sai — Dấu điện cực của Pin và Bình điện phân hoàn toàn giống nhau', 'Sai — Pin Galvani chuyển điện năng thành hóa năng'], ans: 0,
+    options: ['Đúng', 'Sai – Ở bình điện phân, quá trình oxi hóa xảy ra ở Cathode', 'Sai – Dấu điện cực của Pin và Bình điện phân hoàn toàn giống nhau', 'Sai – Pin Galvani chuyển điện năng thành hóa năng'], ans: 0,
     stepByStepHint: [
       'Bản chất định nghĩa điện cực không bao giờ đổi: Anode = Oxi hóa (An-Ox), Cathode = Khử (Cat-Red).',
       'Pin Galvani: Anode (-), Cathode (+). Bình điện phân: Anode (+), Cathode (-).'
@@ -986,7 +986,7 @@ const RAW_DATA_GRADE_12 = [
     id: 'drl_12_26', gameId: 'drill', grade: 12, chapterId: 'k12_c6', title: 'Bảo vệ vỏ tàu biển bằng phương pháp điện hóa',
     topic: 'Ch. 6: Ăn mòn & Bảo vệ kim loại',
     q: 'Để chống ăn mòn điện hóa cho vỏ tàu biển bằng thép (Fe–C) ngâm trong nước biển, người ta thường gắn lên vỏ tàu các khối kim loại nào sau đây?',
-    options: ['Kẽm (Zn) — đóng vai trò cực âm (anode hy sinh)', 'Đồng (Cu)', 'Bạc (Ag)', 'Chì (Pb)'], ans: 0,
+    options: ['Kẽm (Zn) – đóng vai trò cực âm (anode hy sinh)', 'Đồng (Cu)', 'Bạc (Ag)', 'Chì (Pb)'], ans: 0,
     stepByStepHint: [
       'Muốn bảo vệ thép (Fe) thì phải ghép với kim loại hoạt động MẠNH hơn Fe để kim loại đó bị oxi hóa thay cho Fe.',
       'Trong 4 đáp án, chỉ Zn có tính khử mạnh hơn Fe (E°(Zn²⁺/Zn) = -0,76 V < E°(Fe²⁺/Fe) = -0,44 V).'
@@ -995,9 +995,9 @@ const RAW_DATA_GRADE_12 = [
   },
   {
     id: 'drl_12_27', gameId: 'drill', grade: 12, chapterId: 'k12_c6', title: 'Đúng/Sai: Đặc điểm của Hợp kim',
-    topic: 'Đúng / Sai — Hợp kim',
+    topic: 'Đúng / Sai – Hợp kim',
     q: 'Nhận định: "Hợp kim thường có độ cứng cao hơn, khả năng chống ăn mòn tốt hơn (như thép không gỉ inox) nhưng dẫn điện và nhiệt độ nóng chảy thường THẤP hơn kim loại nguyên chất thành phần." Nhận định này:',
-    options: ['Đúng', 'Sai — Hợp kim luôn mềm hơn và nóng chảy cao hơn mọi kim loại thành phần', 'Sai — Thép không gỉ dẫn điện tốt hơn bạc', 'Sai — Hợp kim là hợp chất ion'], ans: 0,
+    options: ['Đúng', 'Sai – Hợp kim luôn mềm hơn và nóng chảy cao hơn mọi kim loại thành phần', 'Sai – Thép không gỉ dẫn điện tốt hơn bạc', 'Sai – Hợp kim là hợp chất ion'], ans: 0,
     stepByStepHint: [
       'Các nguyên tử nguyên tố khác xen vào làm méo mạng tinh thể → cản trở lớp nguyên tử trượt lên nhau (tăng độ cứng) và cản trở electron tự do (giảm độ dẫn điện).',
       'Đồng thời phá vỡ tính đồng đều của mạng tinh thể thường làm hạ nhiệt độ nóng chảy.'
@@ -1028,9 +1028,9 @@ const RAW_DATA_GRADE_12 = [
   },
   {
     id: 'drl_12_30', gameId: 'drill', grade: 12, chapterId: 'k12_c8', title: 'Đúng/Sai: Phản ứng thế phối tử của Phức chất Cu²⁺',
-    topic: 'Đúng / Sai — Kim loại chuyển tiếp & Phức chất',
+    topic: 'Đúng / Sai – Kim loại chuyển tiếp & Phức chất',
     q: 'Nhận định: "Khi nhỏ từ từ dung dịch NH₃ đến dư vào dung dịch CuSO₄ màu xanh lam nhạt ([Cu(H₂O)₆]²⁺), ban đầu có kết tủa xanh nhạt Cu(OH)₂, sau đó kết tủa tan tạo phức chất [Cu(NH₃)₄(H₂O)₂]²⁺ màu xanh lam đậm." Nhận định này:',
-    options: ['Đúng', 'Sai — Kết tủa Cu(OH)₂ không bao giờ tan trong NH₃ dư', 'Sai — Dung dịch chuyển sang màu trắng không màu', 'Sai — Ion Cu²⁺ không thể tạo phức với NH₃'], ans: 0,
+    options: ['Đúng', 'Sai – Kết tủa Cu(OH)₂ không bao giờ tan trong NH₃ dư', 'Sai – Dung dịch chuyển sang màu trắng không màu', 'Sai – Ion Cu²⁺ không thể tạo phức với NH₃'], ans: 0,
     stepByStepHint: [
       'NH₃ dư đóng vai trò phối tử mạnh thay thế 4 phối tử H₂O quanh ion trung tâm Cu²⁺.',
       'Tạo phức chất [Cu(NH₃)₄(H₂O)₂]²⁺ tan tốt, có màu xanh lam thẫm rất đặc trưng.'
@@ -1076,7 +1076,7 @@ const RAW_DATA_GRADE_12 = [
     topic: 'Ch. 3: Peptide & Phản ứng Biuret',
     q: 'Cho các chất: (1) Gly–Ala, (2) Gly–Ala–Gly, (3) Ala–Val–Gly–Ala, (4) Albumin (lòng trắng trứng). Những chất nào CÓ phản ứng màu tím Biuret với Cu(OH)₂ trong môi trường kiềm?',
     options: [
-      '(2), (3) và (4) — đều có từ 2 liên kết peptide (–CO–NH–) trở lên',
+      '(2), (3) và (4) – đều có từ 2 liên kết peptide (–CO–NH–) trở lên',
       'Cả (1), (2), (3) và (4)',
       'Chỉ có (4) Albumin, các peptide ngắn không phản ứng',
       'Chỉ có (1) Gly–Ala và (2) Gly–Ala–Gly',
@@ -1134,7 +1134,7 @@ const RAW_DATA_GRADE_12 = [
       'Thủy phân phenyl acetate sinh ra phenol và CH₃COONa không phản ứng tiếp với NaOH',
     ],
     ans: 0,
-    misconception: 'Hai bẫy ester kinh điển bậc nhất Hóa 12: (1) Ester của phenol (RCOOC₆H₄R\') cần TỚI 2 NaOH tạo 2 muối + H₂O (không sinh alcohol/phenol tự do trong kiềm dư); (2) Ester gốc vinyl (RCOOCH=CH–R\') cho ALDEHYDE hoặc KETONE chứ không thu được alcohol không no kém bền.',
+    misconception: 'Hai chỗ dễ nhầm về ester hay gặp nhất Hóa 12: (1) Ester của phenol (RCOOC₆H₄R\') cần TỚI 2 NaOH tạo 2 muối + H₂O (không sinh alcohol/phenol tự do trong kiềm dư); (2) Ester gốc vinyl (RCOOCH=CH–R\') cho ALDEHYDE hoặc KETONE chứ không thu được alcohol không no kém bền.',
     stepByStepHint: [
       'CH₃COOC₆H₅ + 2NaOH —t°→ CH₃COONa + C₆H₅ONa + H₂O.',
       'CH₃COOCH=CH₂ + NaOH —t°→ CH₃COONa + [CH₂=CH–OH] → CH₃COONa + CH₃CHO.',
@@ -1153,7 +1153,7 @@ const RAW_DATA_GRADE_12 = [
       '(CH₃)₃C–NH₂ là amine bậc IV; (CH₃)₂NH là amine bậc III',
     ],
     ans: 0,
-    misconception: 'Đừng nhầm cách xác định bậc alcohol (bậc của nguyên tử C mang nhóm –OH) sang bậc amine! Bậc amine được tính bằng SỐ NGUYÊN TỬ HYDROGEN của NH₃ ĐƯỢC THAY THẾ bởi gốc hydrocarbon (số gốc R gắn trực tiếp lên nguyên tử N).',
+    misconception: 'Đừng nhầm cách xác định bậc alcohol (bậc của nguyên tử C mang nhóm –OH) sang bậc amine. Bậc amine được tính bằng SỐ NGUYÊN TỬ HYDROGEN của NH₃ ĐƯỢC THAY THẾ bởi gốc hydrocarbon (số gốc R gắn trực tiếp lên nguyên tử N).',
     stepByStepHint: [
       'Trong (CH₃)₃C–NH₂: nguyên tử N vẫn còn 2 H và chỉ liên kết với 1 nguyên tử C ⇒ AMINE BẬC I (như R–NH₂).',
       'Trong (CH₃)₂NH: N liên kết với 2 gốc –CH₃ ⇒ amine bậc II; trong (CH₃)₃N: amine bậc III.',
@@ -1172,7 +1172,7 @@ const RAW_DATA_GRADE_12 = [
       '4 mol NaOH (tạo 1 mol H₂O) hoặc 3 mol HCl',
     ],
     ans: 0,
-    misconception: 'Công thức nhanh "n-peptide + n NaOH → n muối + 1 H₂O" CHỈ ĐÚNG khi mọi mắt xích đều có 1 –COOH và 1 –NH₂ (như Gly, Ala, Val)! Khi có thêm Glu (dư 1 –COOH tự do) phải cộng thêm 1 NaOH (và tạo thêm 1 H₂O thành 2 H₂O); khi thủy phân trong HCl dư thì đếm tổng số nhóm –NH₂ / nguyên tử N (Lys đóng góp 2 N ⇒ 1+1+2 = 4 HCl)!',
+    misconception: 'Công thức nhanh "n-peptide + n NaOH → n muối + 1 H₂O" CHỈ ĐÚNG khi mọi mắt xích đều có 1 –COOH và 1 –NH₂ (như Gly, Ala, Val). Khi có thêm Glu (dư 1 –COOH tự do) phải cộng thêm 1 NaOH (và tạo thêm 1 H₂O thành 2 H₂O); khi thủy phân trong HCl dư thì đếm tổng số nhóm –NH₂ / nguyên tử N (Lys đóng góp 2 N ⇒ 1+1+2 = 4 HCl).',
     stepByStepHint: [
       'Đếm với NaOH: có 2 liên kết peptide (tốn 2 OH⁻) + 1 –COOH đầu C (tốn 1 OH⁻ + 1 H₂O) + 1 –COOH nhánh bên của Glu (tốn 1 OH⁻ + 1 H₂O) ⇒ 4 NaOH và sinh 2 H₂O.',
       'Đếm với HCl: thủy phân 2 liên kết peptide cần 2 H₂O, tạo 1 Gly + 1 Glu + 1 Lys với tổng số nguyên tử N = 1 + 1 + 2 = 4 ⇒ cần 4 HCl tạo muối ammonium.',
@@ -1191,7 +1191,7 @@ const RAW_DATA_GRADE_12 = [
       'Nhúng thanh Cu nguyên chất vào dung dịch FeCl₃',
     ],
     ans: 0,
-    misconception: 'Không phải hễ nhúng kim loại vào acid là ăn mòn điện hóa! Sắt tinh khiết trong HCl loãng chỉ bị ăn mòn HÓA HỌC; phải nhỏ CuSO₄ để Cu bám lên Zn/Fe tạo 2 điện cực khác nhau tiếp xúc nhau cùng trong chất điện li HCl mới phát sinh dòng electron ăn mòn điện hóa!',
+    misconception: 'Không phải hễ nhúng kim loại vào acid là ăn mòn điện hóa. Sắt tinh khiết trong HCl loãng chỉ bị ăn mòn HÓA HỌC; phải nhỏ CuSO₄ để Cu bám lên Zn/Fe tạo 2 điện cực khác nhau tiếp xúc nhau cùng trong chất điện li HCl mới phát sinh dòng electron ăn mòn điện hóa.',
     stepByStepHint: [
       'Kiểm tra đủ 3 điều kiện đồng thời của ăn mòn điện hóa:',
       '(1) Hai điện cực khác bản chất (ví dụ Zn–Cu hoặc Fe–C); (2) Tiếp xúc trực tiếp hoặc qua dây dẫn; (3) Cùng tiếp xúc dung dịch chất điện li.',
@@ -1210,7 +1210,7 @@ const RAW_DATA_GRADE_12 = [
       'Kim loại Na kết tủa trước Cu ở cực âm',
     ],
     ans: 0,
-    misconception: 'Lỗi phổ biến là không tính mol e trao đổi ở từng điện cực! Tổng mol e do Cl⁻ cho tối đa = 3a (anode chỉ hết sau khi trao đổi 3a mol e), trong khi Cu²⁺ nhận tối đa 2a mol e (hết sớm hơn ở cathode ⇒ đến lượt H₂O điện phân ở cathode tạo H₂ trong lúc Cl₂ vẫn đang thoát ở anode!).',
+    misconception: 'Lỗi phổ biến là không tính mol e trao đổi ở từng điện cực. Tổng mol e do Cl⁻ cho tối đa = 3a (anode chỉ hết sau khi trao đổi 3a mol e), trong khi Cu²⁺ nhận tối đa 2a mol e (hết sớm hơn ở cathode ⇒ đến lượt H₂O điện phân ở cathode tạo H₂ trong lúc Cl₂ vẫn đang thoát ở anode).',
     stepByStepHint: [
       'Cathode (-): Cu²⁺ + 2e → Cu (cần 2a mol e), sau đó 2H₂O + 2e → H₂↑ + 2OH⁻.',
       'Anode (+): 2Cl⁻ → Cl₂↑ + 2e (cung cấp tới 3a mol e > 2a) nên Cl⁻ vẫn còn dư khi vừa hết Cu²⁺.',
@@ -1229,7 +1229,7 @@ const RAW_DATA_GRADE_12 = [
       'Độ tan M(OH)₂ giảm dần; độ tan MSO₄ tăng dần',
     ],
     ans: 0,
-    misconception: 'Rất nhiều bạn nhầm chiều độ tan MSO₄ tăng giống M(OH)₂! Nhớ cặp đối lập nổi tiếng: Mg(OH)₂ kết tủa trắng, Ba(OH)₂ tan tốt tạo kiềm mạnh; ngược lại MgSO₄ tan tốt, CaSO₄ ít tan (thạch cao), BaSO₄ hầu như không tan.',
+    misconception: 'Rất nhiều bạn nhầm chiều độ tan MSO₄ tăng giống M(OH)₂. Nhớ cặp đối lập nổi tiếng: Mg(OH)₂ kết tủa trắng, Ba(OH)₂ tan tốt tạo kiềm mạnh; ngược lại MgSO₄ tan tốt, CaSO₄ ít tan (thạch cao), BaSO₄ hầu như không tan.',
     stepByStepHint: [
       'So sánh cặp đối xứng để suy ra toàn dãy: Ba(OH)₂ TAN nhưng BaSO₄ KẾT TỦA.',
       'Mg(OH)₂ KẾT TỦA nhưng MgSO₄ TAN ⇒ hai dãy biến thiên ngược chiều nhau.',
@@ -1243,7 +1243,7 @@ const RAW_DATA_GRADE_12 = [
     reagents: ['Thuốc thử Tollens [Ag(NH₃)₂]OH', 'Cu(OH)₂ nhiệt độ thường', 'Dung dịch I₂', 'Quỳ tím'],
     correctReagent: 'Thuốc thử Tollens [Ag(NH₃)₂]OH',
     tubes: [
-      { substance: 'Glucose', correctPhenom: 'Tạo lớp bạc sáng bóng bám thành ống nghiệm', visual: { liquid: '#E2E8F0', precip: '#CBD5E1', gas: false, mirror: true, badge: '✨ Tráng bạc' } },
+      { substance: 'Glucose', correctPhenom: 'Tạo lớp bạc sáng bóng bám thành ống nghiệm', visual: { liquid: '#E2E8F0', precip: '#CBD5E1', gas: false, mirror: true, badge: 'Tráng bạc' } },
       { substance: 'Saccharose', correctPhenom: 'Không có hiện tượng tráng bạc', visual: { liquid: '#F1F5F9', precip: null, gas: false, mirror: false, badge: 'Không tráng bạc' } },
     ],
     phenomPool: ['Tạo lớp bạc sáng bóng bám thành ống nghiệm', 'Không có hiện tượng tráng bạc', 'Chuyển màu xanh tím', 'Tạo kết tủa trắng'],
@@ -1387,7 +1387,7 @@ const RAW_DATA_GRADE_12 = [
       'Cả NH₃ và NaOH đều làm quỳ tím hóa xanh và đều tạo kết tủa Cu(OH)₂ ban đầu với Cu²⁺.',
       'NH₃ dư tiếp tục xảy ra phản ứng thế phối tử hòa tan kết tủa thành phức [Cu(NH₃)₄(H₂O)₂]²⁺ xanh lam thẫm; NaOH dư thì không.',
     ],
-    coreExplanation: 'Phản ứng thế 4 phân tử H₂O bằng 4 phân tử NH₃ tạo phức [Cu(NH₃)₄(H₂O)₂]²⁺ bền và tan tốt trong nước là phản ứng kinh điển minh họa sự chuyển hóa phức chất ở Hóa 12 KNTT.'
+    coreExplanation: 'Phản ứng thế 4 phân tử H₂O bằng 4 phân tử NH₃ tạo phức [Cu(NH₃)₄(H₂O)₂]²⁺ bền và tan tốt trong nước là phản ứng quen thuộc minh họa sự chuyển hóa phức chất ở Hóa 12 KNTT.'
   },
   // Game 11: Pin điện hóa (5 bài) + Điện phân (5 bài) + Phức chất (4 bài) = 14 bài lớp 12
   {
@@ -1460,7 +1460,7 @@ const RAW_DATA_GRADE_12 = [
     ePinOptions: ['0,10 V', '0,78 V', '-0,78 V', '0,44 V'], correctEPin: '0,78 V',
     stepByStepHint: [
       'E°(Fe²⁺/Fe) = -0,44 V < E°(Cu²⁺/Cu) = +0,34 V ⇒ Fe là Anode (-) bị ăn mòn, Cu là Cathode (+).',
-      'Cẩn thận dấu âm: E°pin = (+0,34) - (-0,44) = +0,78 V (không lấy 0,34 - 0,44!).',
+      'Cẩn thận dấu âm: E°pin = (+0,34) - (-0,44) = +0,78 V (không lấy 0,34 - 0,44).',
     ],
     coreExplanation: 'Pin Fe–Cu cũng mô phỏng cơ chế ăn mòn điện hóa khi nối sắt với đồng: sắt có thế điện cực nhỏ hơn trở thành cực âm (anode) bị oxi hóa trước thành Fe²⁺.',
   },
@@ -1648,7 +1648,7 @@ const RAW_DATA_GRADE_12 = [
       'Từ Fe ([Ar] 3d⁶ 4s²), nhường 3e để tạo Fe³⁺ (còn 23e).',
       'Bứt 2e ở lớp ngoài cùng 4s² trước, sau đó bứt tiếp 1e ở 3d⁶ → thu được [Ar] 3d⁵ với cả 5 ô 3d đều có 1e độc thân (↑).'
     ],
-    coreExplanation: 'Fe³⁺ ([Ar] 3d⁵) đạt phân lớp d bán bão hòa rất bền vững với 5 electron độc thân cùng chiều spin — giải thích vì sao Fe²⁺ dễ bị oxi hóa lên Fe³⁺ bền hơn trong không khí.',
+    coreExplanation: 'Fe³⁺ ([Ar] 3d⁵) đạt phân lớp d bán bão hòa rất bền vững với 5 electron độc thân cùng chiều spin – giải thích vì sao Fe²⁺ dễ bị oxi hóa lên Fe³⁺ bền hơn trong không khí.',
     misconception: 'Bứt nhầm 3e từ 3d tạo [Ar] 3d³ 4s² hoặc điền sai Quy tắc Hund trong 3d⁵.'
   },
   {

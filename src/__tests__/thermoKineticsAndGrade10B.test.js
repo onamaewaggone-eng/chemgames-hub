@@ -189,7 +189,7 @@ describe('PHẦN 2: ThermoKineticsGame & DATA_THERMO_KINETICS', () => {
     }
   });
 
-  it('chấm Đúng/Sai chuẩn xác cho cả 3 dạng (Tính toán thực tiễn, Trắc nghiệm bẫy & Đúng/Sai 4 ý)', () => {
+  it('chấm Đúng/Sai chính xác cho cả 3 dạng (Tính toán thực tiễn, Trắc nghiệm bẫy & Đúng/Sai 4 ý)', () => {
     expect(parseShortAnswerNumber(' −92,3 ')).toBe(-92.3);
     expect(parseShortAnswerNumber('1,36')).toBe(1.36);
 

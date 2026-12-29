@@ -121,22 +121,22 @@ export function analyzeToolkitFormula(rawInput = '') {
 }
 
 export const ACTIVITY_SERIES_METALS = [
-  { sym: 'K', note: 'Kiềm — tác dụng mạnh với H₂O ở nhiệt độ thường' },
-  { sym: 'Na', note: 'Kiềm — tác dụng mạnh với H₂O ở nhiệt độ thường' },
-  { sym: 'Ca', note: 'Kiềm thổ — tác dụng với H₂O tạo Ca(OH)₂ + H₂' },
-  { sym: 'Mg', note: 'Đứng trước Al — phản ứng với H₂O nóng & acid loãng' },
-  { sym: 'Al', note: 'Kim loại mạnh — có màng Al₂O₃ bảo vệ' },
-  { sym: 'Zn', note: 'Kim loại trung bình — khử H⁺ tạo H₂' },
+  { sym: 'K', note: 'Kiềm – tác dụng mạnh với H₂O ở nhiệt độ thường' },
+  { sym: 'Na', note: 'Kiềm – tác dụng mạnh với H₂O ở nhiệt độ thường' },
+  { sym: 'Ca', note: 'Kiềm thổ – tác dụng với H₂O tạo Ca(OH)₂ + H₂' },
+  { sym: 'Mg', note: 'Đứng trước Al – phản ứng với H₂O nóng & acid loãng' },
+  { sym: 'Al', note: 'Kim loại mạnh – có màng Al₂O₃ bảo vệ' },
+  { sym: 'Zn', note: 'Kim loại trung bình – khử H⁺ tạo H₂' },
   { sym: 'Fe', note: 'Tác dụng HCl tạo muối Fe(II); với HNO₃/H₂SO₄ đặc nóng lên Fe(III)' },
-  { sym: 'Ni', note: 'Đứng trước H — tan trong HCl/H₂SO₄ loãng' },
-  { sym: 'Sn', note: 'Đứng trước H — tạo muối Sn²⁺' },
+  { sym: 'Ni', note: 'Đứng trước H – tan trong HCl/H₂SO₄ loãng' },
+  { sym: 'Sn', note: 'Đứng trước H – tạo muối Sn²⁺' },
   { sym: 'Pb', note: 'Đứng ngay trước H (PbSO₄ kết tủa cản trở H₂SO₄ loãng)' },
-  { sym: '(H)', isRef: true, note: 'Mốc chuẩn — kim loại đứng trước (H) giải phóng khí H₂ từ HCl, H₂SO₄ loãng' },
-  { sym: 'Cu', note: 'Đứng sau H — không tác dụng HCl, tan trong HNO₃ & H₂SO₄ đặc nóng' },
-  { sym: 'Hg', note: 'Kim loại lỏng — đứng sau H' },
-  { sym: 'Ag', note: 'Kim loại quý — không phản ứng HCl/H₂SO₄ loãng' },
-  { sym: 'Pt', note: 'Kim loại quý trơ — chỉ tan trong nước cường toan' },
-  { sym: 'Au', note: 'Kim loại quý nhất — không bị oxi hóa bởi acid thông thường' },
+  { sym: '(H)', isRef: true, note: 'Mốc chuẩn – kim loại đứng trước (H) giải phóng khí H₂ từ HCl, H₂SO₄ loãng' },
+  { sym: 'Cu', note: 'Đứng sau H – không tác dụng HCl, tan trong HNO₃ & H₂SO₄ đặc nóng' },
+  { sym: 'Hg', note: 'Kim loại lỏng – đứng sau H' },
+  { sym: 'Ag', note: 'Kim loại quý – không phản ứng HCl/H₂SO₄ loãng' },
+  { sym: 'Pt', note: 'Kim loại quý trơ – chỉ tan trong nước cường toan' },
+  { sym: 'Au', note: 'Kim loại quý nhất – không bị oxi hóa bởi acid thông thường' },
 ];
 
 export const SOLUBILITY_ANIONS = ['OH⁻', 'Cl⁻', 'Br⁻', 'I⁻', 'NO₃⁻', 'SO₄²⁻', 'SO₃²⁻', 'CO₃²⁻', 'PO₄³⁻', 'S²⁻'];

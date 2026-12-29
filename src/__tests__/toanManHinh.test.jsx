@@ -41,7 +41,7 @@ function renderWithSession(ui, sessionOverrides = {}) {
   };
 }
 
-describe('PROMPT CHEMGAMES-TOAN-MAN-HINH — Toàn màn hình lý thuyết ở chế độ giáo viên', () => {
+describe('PROMPT CHEMGAMES-TOAN-MAN-HINH – Toàn màn hình lý thuyết ở chế độ giáo viên', () => {
   it('1. Nút Toàn màn hình chỉ hiện ở chế độ giáo viên, ẩn ở màn hình học sinh / khách', () => {
     // Giáo viên thấy nút trong Kho kiến thức
     const { getByTestId, unmount } = renderWithSession(

@@ -774,14 +774,23 @@ export default function KineticsCollisionLabPanel({
                 data-testid="kinetics-chamber-legend"
                 className="flex flex-wrap items-center justify-between gap-1.5 px-1.5 text-[13px] font-semibold text-[#475569]"
               >
-                <span>
-                  <ChemText
-                    text={
-                      simMode === 'gas_gas'
-                        ? '🔴 Khí A · 🔵 Khí B · 🟡 Viền sáng (E ≥ Ea) · 🟢 Sản phẩm (Va chạm hiệu quả)'
-                        : '🔴 HCl(aq) · 🔘 Zn(s) · 🟡 Viền sáng (E ≥ Ea) · 🟢 Sản phẩm (Va chạm hiệu quả)'
-                    }
-                  />
+                <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="inline-flex items-center gap-1">
+                    <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: '#C93C1B' }} />
+                    <span>{simMode === 'gas_gas' ? 'Khí A' : 'HCl(aq)'}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: simMode === 'gas_gas' ? '#1D4ED8' : '#64748B' }} />
+                    <span>{simMode === 'gas_gas' ? 'Khí B' : 'Zn(s)'}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full shrink-0 border-2" style={{ backgroundColor: '#FEF08A', borderColor: '#F59E0B' }} />
+                    <span><ChemText text="Viền sáng (E ≥ Ea)" /></span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: '#047857' }} />
+                    <span>Sản phẩm (Va chạm hiệu quả)</span>
+                  </span>
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {simMode === 'gas_gas' && (
@@ -1146,7 +1155,7 @@ export default function KineticsCollisionLabPanel({
                 </div>
               </div>
               <div className="text-[14px] text-[#1B263B]">
-                {compareResult.predOk === true && <span className="font-bold text-[#047857] mr-1.5">✓ Dự đoán đúng!</span>}
+                {compareResult.predOk === true && <span className="font-bold text-[#047857] mr-1.5">✓ Dự đoán đúng.</span>}
                 {compareResult.predOk === false && <span className="font-bold text-[#B91C1C] mr-1.5">✗ Chưa đúng dự đoán.</span>}
                 <span>{compareResult.reason}</span>
               </div>
@@ -1172,7 +1181,7 @@ export default function KineticsCollisionLabPanel({
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
               }`}
             >
-              🌡️ Hệ số Van&apos;t Hoff (v₂/v₁ &amp; t₁/t₂)
+              Hệ số Van&apos;t Hoff (v₂/v₁ &amp; t₁/t₂)
             </button>
             <button
               type="button"
@@ -1187,7 +1196,7 @@ export default function KineticsCollisionLabPanel({
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#E84A27]'
               }`}
             >
-              ⚖️ Định luật tác dụng khối lượng (v = k·C<sub>A</sub>
+              Định luật tác dụng khối lượng (v = k·C<sub>A</sub>
               <sup>a</sup>·C<sub>B</sub>
               <sup>b</sup>)
             </button>
@@ -1228,7 +1237,7 @@ export default function KineticsCollisionLabPanel({
                     : 'bg-amber-50 text-amber-900 border-amber-300'
                 }`}
               >
-                <Sliders className="w-3.5 h-3.5" /> 🔧 Modify GV
+                <Sliders className="w-3.5 h-3.5" /> Đổi số liệu
               </button>
             </div>
 
@@ -1238,7 +1247,7 @@ export default function KineticsCollisionLabPanel({
                 data-testid="vh-modify-panel"
               >
                 <div className="text-xs font-bold text-[#1B263B]">
-                  🔧 Thiết lập thông số Van&apos;t Hoff mới (tự chấm theo số GV nhập):
+                  Thiết lập thông số Van&apos;t Hoff mới (tự chấm theo số GV nhập):
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                   <label className="space-y-1">
@@ -1456,7 +1465,7 @@ export default function KineticsCollisionLabPanel({
                     : 'bg-amber-50 text-amber-900 border-amber-300'
                 }`}
               >
-                <Sliders className="w-3.5 h-3.5" /> 🔧 Modify GV
+                <Sliders className="w-3.5 h-3.5" /> Đổi số liệu
               </button>
             </div>
 
@@ -1466,7 +1475,7 @@ export default function KineticsCollisionLabPanel({
                 data-testid="ma-modify-panel"
               >
                 <div className="font-bold text-[#1B263B]">
-                  🔧 Đổi hệ số nén thể tích bình khí (P) hoặc hệ số tăng nồng độ từng chất:
+                  Đổi hệ số nén thể tích bình khí (P) hoặc hệ số tăng nồng độ từng chất:
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <label className="space-y-1">

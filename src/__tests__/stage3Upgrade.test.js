@@ -74,7 +74,7 @@ function withSimulatedWindow({ pathname = '/', search = '' }, fn) {
   }
 }
 
-describe('Giai đoạn 3 — Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leaderboard & Daily Quests', () => {
+describe('Giai đoạn 3 – Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leaderboard & Daily Quests', () => {
   it('1. Cấu hình vercel.json fix 404 SPA & /join?code=XXXXXX / /join/ / ?join=1&code= hoạt động chuẩn', () => {
     const vercelConfig = JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8'));
     expect(vercelConfig.trailingSlash).toBe(false);

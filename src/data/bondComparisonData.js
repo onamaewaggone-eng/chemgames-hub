@@ -29,7 +29,7 @@ export const BOILING_SERIES = {
     takeaway: 'Mỗi phân tử H₂O có 2 H linh động và 2 cặp e tự do trên O (tỉ lệ 1:1) nên tạo được tối đa 4 liên kết Hydrogen với 4 phân tử xung quanh, đòi hỏi nhiệt lượng rất lớn để tách ra khi sôi.',
   },
   halogens: {
-    title: 'Đơn chất Halogen (F₂ – Cl₂ – Br₂ – I₂) — Thuần van der Waals',
+    title: 'Đơn chất Halogen (F₂ – Cl₂ – Br₂ – I₂) – Thuần van der Waals',
     subtitle: 'Cả 4 phân tử đều không phân cực (Δχ = 0), không có liên kết Hydrogen → t°s tăng đều theo số electron và khối lượng phân tử M.',
     minVal: -210,
     maxVal: 210,
@@ -43,7 +43,7 @@ export const BOILING_SERIES = {
   },
   sameM: {
     title: 'So sánh cùng M ≈ 16–20 (CH₄ – NH₃ – HF – H₂O)',
-    subtitle: 'Minh họa Bước 1 & Bước 2: Có LK Hydrogen thắng tuyệt đối vdW; cùng có LK Hydrogen thì xét Số lượng LK H (H₂O: tối đa 4) và Độ âm điện (F > O > N).',
+    subtitle: 'Minh họa Bước 1 & Bước 2: Có LK Hydrogen có nhiệt độ sôi cao hơn vdW; cùng có LK Hydrogen thì xét Số lượng LK H (H₂O: tối đa 4) và Độ âm điện (F > O > N).',
     minVal: -185,
     maxVal: 120,
     items: [
@@ -56,7 +56,7 @@ export const BOILING_SERIES = {
   },
   hbond_dimer: {
     title: 'Ngoại lệ Trạng thái 25 °C & Hệ Dimer (NH₃ – HF – C₂H₅OH – CH₃COOH)',
-    subtitle: 'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, NHƯNG không mặc định là chất lỏng ở 25 °C (NH₃, HF vẫn là chất khí; CH₃COOH tạo dimer vòng đôi sôi 118,0 °C)!',
+    subtitle: 'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, NHƯNG không mặc định là chất lỏng ở 25 °C (NH₃, HF vẫn là chất khí; CH₃COOH tạo dimer vòng đôi sôi 118,0 °C).',
     minVal: -55,
     maxVal: 135,
     items: [
@@ -65,21 +65,21 @@ export const BOILING_SERIES = {
       { formula: 'C₂H₅OH', M: 46, bp: 78.3, state: 'Lỏng ở 25 °C', force: '1 nhóm –OH liên kết H liên phân tử' },
       { formula: 'CH₃COOH', M: 60, bp: 118.0, state: 'Lỏng ở 25 °C', force: 'Dimer vòng 8 cạnh (2 LK H đối xứng)' },
     ],
-    takeaway: 'Đừng học vẹt "có liên kết Hydrogen là chất lỏng": NH₃ (−33,3 °C) và HF (+19,5 °C) vẫn là chất khí ở 25 °C! Ngược lại, CH₃COOH tạo hệ dimer vòng 2 phân tử (2 LK H khép kín) nên sôi ở 118,0 °C — cao hơn cả C₂H₅OH (78,3 °C) và H₂O (100,0 °C).',
+    takeaway: 'Đừng học vẹt "có liên kết Hydrogen là chất lỏng": NH₃ (−33,3 °C) và HF (+19,5 °C) vẫn là chất khí ở 25 °C. Ngược lại, CH₃COOH tạo hệ dimer vòng 2 phân tử (2 LK H khép kín) nên sôi ở 118,0 °C – cao hơn cả C₂H₅OH (78,3 °C) và H₂O (100,0 °C).',
   },
 };
 
 // Bộ thẻ Cảnh báo Ngoại lệ & Đối chứng xuyên suốt giữa Tab 2 và Tab 3 (Thuần dữ liệu Hóa học)
 export const HBOND_EXCEPTIONS_SYNC = {
   headline:
-    'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, nhưng KHÔNG mặc định ở thể lỏng ở 25 °C (như NH₃, HF); ngược lại chất KHÔNG có liên kết Hydrogen nhưng M rất lớn (Br₂, I₂) vẫn ở thể lỏng/rắn!',
+    'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, nhưng KHÔNG mặc định ở thể lỏng ở 25 °C (như NH₃, HF); ngược lại chất KHÔNG có liên kết Hydrogen nhưng M rất lớn (Br₂, I₂) vẫn ở thể lỏng/rắn.',
   items: [
     {
       id: 'exc_nh3_hf',
       badge: 'Ngoại lệ trạng thái ở 25 °C',
       title: 'NH₃ (t°s = −33,3 °C) & HF (t°s = +19,5 °C) vẫn ở THỂ KHÍ',
       detail:
-        'Trong NH₃, nguyên tử N chỉ có đúng 1 cặp e tự do → tối đa 2 LK H/phân tử. Trong HF, mỗi phân tử chỉ có 1 H linh động → chỉ tạo mạch zig-zag. Mạng lưới kém bền hơn H₂O (4 LK H) nên ở 25 °C cả hai đều là chất khí!',
+        'Trong NH₃, nguyên tử N chỉ có đúng 1 cặp e tự do → tối đa 2 LK H/phân tử. Trong HF, mỗi phân tử chỉ có 1 H linh động → chỉ tạo mạch zig-zag. Mạng lưới kém bền hơn H₂O (4 LK H) nên ở 25 °C cả hai đều là chất khí.',
     },
     {
       id: 'exc_dimer_intra',
@@ -116,7 +116,7 @@ export const MELTING_COMPARE = [
     qProd: '|+2 × −2| = 4',
     ratio: 'Tỉ lệ 1 : 1 (mạng lập phương xếp khít 6:6)',
     shortNote: 'Lực hút tĩnh điện cực đại do tích điện tích 2×2 = 4 và bán kính ion nhỏ.',
-    detailNote: 'Tích điện tích lớn gấp đôi MgF₂ và gấp 4 lần NaCl, bán kính ion nhỏ → lực hút Coulomb cực đại → dùng làm gạch chịu lửa lót lò luyện thép!',
+    detailNote: 'Tích điện tích lớn gấp đôi MgF₂ và gấp 4 lần NaCl, bán kính ion nhỏ → lực hút Coulomb cực đại → dùng làm gạch chịu lửa lót lò luyện thép.',
   },
   {
     formula: 'MgF₂',
@@ -150,7 +150,7 @@ export const MELTING_COMPARE = [
     bp: 100,
     ions: 'Phân tử CHT phân cực (chỉ cắt LK Hydrogen khi nóng chảy/sôi)',
     qProd: 'Không phải ion',
-    ratio: 'Tinh thể phân tử (nước đá — cấu trúc tứ diện rỗng)',
+    ratio: 'Tinh thể phân tử (nước đá – cấu trúc tứ diện rỗng)',
     shortNote: 'Nóng chảy chỉ cắt một phần liên kết Hydrogen giữa các phân tử H₂O.',
     detailNote: 'Khi nóng chảy hoặc sôi CHỈ cắt đứt liên kết Hydrogen giữa các phân tử (yếu hơn rất nhiều so với liên kết ion), không phá vỡ liên kết O–H bên trong phân tử.',
   },
@@ -163,8 +163,8 @@ export const MELTING_COMPARE = [
     ions: 'Phân tử CHT không cực (chỉ cắt lực vdW khi nóng chảy/sôi)',
     qProd: 'Không phải ion',
     ratio: 'Chỉ có lực hút van der Waals rất yếu',
-    shortNote: 'Chỉ tồn tại lực hút van der Waals cực yếu giữa các phân tử không phân cực.',
-    detailNote: 'Tương tác van der Waals giữa các phân tử CH₄ cực yếu nên dễ dàng tách rời nhau ở nhiệt độ rất âm → tồn tại thể khí ở điều kiện thường.',
+    shortNote: 'Chỉ tồn tại lực hút van der Waals rất yếu giữa các phân tử không phân cực.',
+    detailNote: 'Tương tác van der Waals giữa các phân tử CH₄ rất yếu nên dễ dàng tách rời nhau ở nhiệt độ rất âm → tồn tại thể khí ở điều kiện thường.',
   },
 ];
 
@@ -207,7 +207,7 @@ export const PRACTICE_LEVELS = [
     id: 'ion',
     label: 'Mức 1: Chỉ LK Ion',
     shortNote: 'Hợp chất Ion xét lực hút tĩnh điện theo tích điện tích |q₁·q₂| và bán kính ion, KHÔNG xét M.',
-    detailNote: 'Chiến thuật Mức 1 (Hợp chất Ion): KHÔNG xét M! Xét lực hút tĩnh điện F ∝ |q₁·q₂| / r² → Tích điện tích ion càng lớn, bán kính ion càng nhỏ ⇒ t°nc càng cao.',
+    detailNote: 'Chiến thuật Mức 1 (Hợp chất Ion): KHÔNG xét M. Xét lực hút tĩnh điện F ∝ |q₁·q₂| / r² → Tích điện tích ion càng lớn, bán kính ion càng nhỏ ⇒ t°nc càng cao.',
   },
   {
     id: 'vdw',
@@ -225,7 +225,7 @@ export const PRACTICE_LEVELS = [
     id: 'mixed',
     label: 'Mức 4: Hỗn hợp & Bẫy thi',
     shortNote: 'Áp dụng quy trình 4 bước và chú ý bẫy t°nc khác t°s ở dãy HX cùng độ tan.',
-    detailNote: 'Chiến thuật Mức 4 (Tổng hợp Chương 3): Kết hợp Quy trình 4 bước, cẩn thận bẫy t°nc khác t°s ở dãy HX (HI nóng chảy cao hơn HF!), độ tan (SO₂ vs CO₂) và hiện tượng thực tế.',
+    detailNote: 'Chiến thuật Mức 4 (Tổng hợp Chương 3): Kết hợp Quy trình 4 bước, cẩn thận bẫy t°nc khác t°s ở dãy HX (HI nóng chảy cao hơn HF), độ tan (SO₂ vs CO₂) và hiện tượng thực tế.',
   },
 ];
 
@@ -246,7 +246,7 @@ export const PRACTICE_QUESTIONS = [
     ],
     correctOrder: ['NaCl', 'MgF₂', 'MgO'],
     stepByStepHint: [
-      'Đừng bị lừa bởi M! Hợp chất ion không xét M mà xét tích điện tích |q₁ · q₂|.',
+      'Đừng bị lừa bởi M. Hợp chất ion không xét M mà xét tích điện tích |q₁ · q₂|.',
       'NaCl: 1×1 = 1; MgF₂: 2×1 = 2; MgO: 2×2 = 4 ⇒ lực hút tĩnh điện tăng dần: NaCl < MgF₂ < MgO.',
     ],
     coreExplanation: 'Lực hút Coulomb tỉ lệ thuận với tích điện tích ion |q₁·q₂| nên t°nc tăng mạnh từ NaCl (801 °C) → MgF₂ (1263 °C) → MgO (2852 °C), dù M(MgO) nhỏ nhất.',
@@ -256,7 +256,7 @@ export const PRACTICE_QUESTIONS = [
     level: 'ion',
     type: 'sort',
     metric: 't°nc',
-    tag: 'Mức 1 · Ion (Bán kính anion — Dãy NaX)',
+    tag: 'Mức 1 · Ion (Bán kính anion – Dãy NaX)',
     prompt: 'Cùng có điện tích 1+ : 1−, hãy xếp 4 muối sodium halide sau theo chiều NHIỆT ĐỘ NÓNG CHẢY TĂNG DẦN:',
     pool: [
       { formula: 'NaF', M: '42', sub: 'M = 42', value: '993 °C', force: 'r(F⁻) nhỏ nhất → hút chặt nhất' },
@@ -267,7 +267,7 @@ export const PRACTICE_QUESTIONS = [
     correctOrder: ['NaI', 'NaBr', 'NaCl', 'NaF'],
     stepByStepHint: [
       'Cả 4 muối đều có tích điện tích |+1 × −1| = 1 và chung cation Na⁺.',
-      'Trong nhóm VIIA, bán kính anion giảm từ I⁻ → Br⁻ → Cl⁻ → F⁻ → khoảng cách 2 tâm ion ngắn dần → lực hút tăng → t°nc tăng (ngược chiều M!).',
+      'Trong nhóm VIIA, bán kính anion giảm từ I⁻ → Br⁻ → Cl⁻ → F⁻ → khoảng cách 2 tâm ion ngắn dần → lực hút tăng → t°nc tăng (ngược chiều M).',
     ],
     coreExplanation: 'NaF có M nhỏ nhất (42) nhưng bán kính F⁻ nhỏ nhất nên khoảng cách r giữa Na⁺ và F⁻ ngắn nhất → lực hút Coulomb lớn nhất → t°nc cao nhất (993 °C).',
   },
@@ -297,7 +297,7 @@ export const PRACTICE_QUESTIONS = [
     type: 'sort',
     metric: 't°nc',
     tag: 'Mức 1 · Ion (Bẫy SBT · NaCl, NaF, Na₂O, MgO)',
-    prompt: 'Sắp xếp 4 hợp chất ion kinh điển sau theo chiều NHIỆT ĐỘ NÓNG CHẢY TĂNG DẦN:',
+    prompt: 'Sắp xếp 4 hợp chất ion quen thuộc sau theo chiều NHIỆT ĐỘ NÓNG CHẢY TĂNG DẦN:',
     pool: [
       { formula: 'Na₂O', M: '62', sub: 'M = 62', value: '1132 °C', force: 'Ion 2Na⁺/O²⁻ (|q₁·q₂| = 2)' },
       { formula: 'MgO', M: '40', sub: 'M = 40', value: '2852 °C', force: 'Ion Mg²⁺/O²⁻ (|q₁·q₂| = 4, r nhỏ nhất)' },
@@ -391,10 +391,10 @@ export const PRACTICE_QUESTIONS = [
     level: 'ion',
     type: 'mcq',
     metric: 't°nc',
-    tag: 'Mức 1 · Bẫy Δχ kinh điển (AlCl₃ vs Al₂O₃)',
+    tag: 'Mức 1 · Bẫy Δχ quen thuộc (AlCl₃ vs Al₂O₃)',
     prompt: 'Cho độ âm điện: Al = 1,61; H = 2,20; Cl = 3,16; O = 3,44. Dựa vào thang hiệu độ âm điện (Δχ ≥ 1,7 là ion), có bao nhiêu hợp chất ION trong 4 chất: AlCl₃, HCl, Al₂O₃, H₂O?',
     options: [
-      '1 chất (chỉ có Al₂O₃; chú ý bẫy AlCl₃ có Δχ = 1,55 < 1,7!)',
+      '1 chất (chỉ có Al₂O₃; chú ý bẫy AlCl₃ có Δχ = 1,55 < 1,7)',
       '2 chất (AlCl₃ và Al₂O₃ vì đều chứa kim loại Al)',
       '3 chất (AlCl₃, Al₂O₃ và HCl)',
       '4 chất (cả 4 chất đều có liên kết ion)',
@@ -402,13 +402,13 @@ export const PRACTICE_QUESTIONS = [
     ans: 0,
     evidence: [
       { formula: 'Al₂O₃', M: '102', value: 't°nc = 2072 °C', force: 'Δχ = 3,44 − 1,61 = 1,83 ≥ 1,7 → Liên kết Ion' },
-      { formula: 'AlCl₃', M: '133,5', value: 'Thăng hoa 180 °C', force: 'Δχ = 3,16 − 1,61 = 1,55 < 1,7 → CHT phân cực!' },
+      { formula: 'AlCl₃', M: '133,5', value: 'Thăng hoa 180 °C', force: 'Δχ = 3,16 − 1,61 = 1,55 < 1,7 → CHT phân cực.' },
       { formula: 'H₂O', M: '18', value: 't°nc = 0 °C', force: 'Δχ = 3,44 − 2,20 = 1,24 → CHT phân cực' },
       { formula: 'HCl', M: '36,5', value: 't°nc = −114,8 °C', force: 'Δχ = 3,16 − 2,20 = 0,96 → CHT phân cực' },
     ],
     stepByStepHint: [
-      'Đừng thấy kim loại + phi kim là chốt ngay Ion! Phải bấm máy tính Δχ từng chất.',
-      'AlCl₃: 3,16 − 1,61 = 1,55 (< 1,7 → CHT phân cực, thực tế AlCl₃ dễ thăng hoa ở 180 °C!); Al₂O₃: 3,44 − 1,61 = 1,83 (≥ 1,7 → Ion).',
+      'Đừng thấy kim loại + phi kim là chốt ngay Ion. Phải bấm máy tính Δχ từng chất.',
+      'AlCl₃: 3,16 − 1,61 = 1,55 (< 1,7 → CHT phân cực, thực tế AlCl₃ dễ thăng hoa ở 180 °C); Al₂O₃: 3,44 − 1,61 = 1,83 (≥ 1,7 → Ion).',
     ],
     coreExplanation: 'Đây là bẫy thi rất hay gặp ở Hóa 10 KNTT: AlCl₃ có Δχ = 1,55 < 1,7 nên mang bản chất cộng hóa trị phân cực (thăng hoa ngay ở 180 °C), khác hẳn Al₂O₃ là tinh thể ion nóng chảy tới 2072 °C.',
   },
@@ -502,17 +502,17 @@ export const PRACTICE_QUESTIONS = [
     type: 'sort',
     metric: 't°s',
     tag: 'Mức 2 · Bẫy Bước 3 & 4 (CCl₄ vs CHCl₃ & CH₃F vs C₂H₆)',
-    prompt: 'Cả 4 chất sau ĐỀU KHÔNG CÓ liên kết Hydrogen. Hãy xếp theo chiều NHIỆT ĐỘ SÔI TĂNG DẦN (coi chừng bẫy CCl₄ vs CHCl₃!):',
+    prompt: 'Cả 4 chất sau ĐỀU KHÔNG CÓ liên kết Hydrogen. Hãy xếp theo chiều NHIỆT ĐỘ SÔI TĂNG DẦN (coi chừng bẫy CCl₄ vs CHCl₃):',
     pool: [
       { formula: 'CHCl₃', M: '119,5', sub: 'M = 119,5 · 58e · Có cực', value: '+61,2 °C', force: 'Phân tử phân cực nhưng chỉ 58e' },
       { formula: 'CH₃F', M: '34', sub: 'M = 34 · 18e · Có cực', value: '−78,3 °C', force: 'Cùng 18e với C₂H₆ nhưng phân cực' },
-      { formula: 'CCl₄', M: '154', sub: 'M = 154 · 74e · Không cực', value: '+76,8 °C', force: 'Đám mây 74e khổng lồ → vdW áp đảo!' },
+      { formula: 'CCl₄', M: '154', sub: 'M = 154 · 74e · Không cực', value: '+76,8 °C', force: 'Đám mây 74e khổng lồ → vdW áp đảo.' },
       { formula: 'C₂H₆', M: '30', sub: 'M = 30 · 18e · Không cực', value: '−89,0 °C', force: '18e, không cực → thấp nhất' },
     ],
     correctOrder: ['C₂H₆', 'CH₃F', 'CHCl₃', 'CCl₄'],
     stepByStepHint: [
       'Cặp nhẹ (cùng 18e, M ≈ 30–34): áp dụng Bước 4 → phân tử phân cực CH₃F có thêm lực hút lưỡng cực vĩnh viễn nên sôi cao hơn C₂H₆ không cực.',
-      'Cặp nặng (M chênh lệch lớn): áp dụng Bước 3 → CCl₄ (74e, M = 154) có đám mây electron to hơn hẳn CHCl₃ (58e, M = 119,5) nên lực lưỡng cực tạm thời áp đảo độ phân cực!',
+      'Cặp nặng (M chênh lệch lớn): áp dụng Bước 3 → CCl₄ (74e, M = 154) có đám mây electron to hơn hẳn CHCl₃ (58e, M = 119,5) nên lực lưỡng cực tạm thời áp đảo độ phân cực.',
     ],
     coreExplanation: 'Khi M/số e tương đương (18e), độ phân cực giúp CH₃F (−78,3 °C) > C₂H₆ (−89 °C). Khi M chênh lệch lớn, đám mây 74e của CCl₄ tạo lực vdW áp đảo 58e của CHCl₃ (+76,8 °C > +61,2 °C).',
     misconception: 'Hay nhầm CHCl₃ phân cực hơn nên luôn sôi cao hơn CCl₄ không cực; thực chất đám mây 74e của CCl₄ tạo lực vdW áp đảo độ phân cực của CHCl₃ (58e).',
@@ -528,11 +528,11 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'O₂', M: '32', sub: 'M = 32 · 16e', value: '−183,0 °C', force: 'M & số e lớn hơn N₂ → vdW mạnh hơn' },
       { formula: 'Cl₂', M: '71', sub: 'M = 71 · 34e', value: '−34,1 °C', force: '34e → vdW mạnh nhất dãy' },
       { formula: 'H₂', M: '2', sub: 'M = 2 · 2e', value: '−252,9 °C', force: '2e → vdW nhỏ nhất' },
-      { formula: 'N₂', M: '28', sub: 'M = 28 · 14e', value: '−195,8 °C', force: '14e (dù N≡N cực bền nhưng t°s vẫn rất thấp!)' },
+      { formula: 'N₂', M: '28', sub: 'M = 28 · 14e', value: '−195,8 °C', force: '14e (dù N≡N rất bền nhưng t°s vẫn rất thấp)' },
     ],
     correctOrder: ['H₂', 'N₂', 'O₂', 'Cl₂'],
     stepByStepHint: [
-      'Cẩn thận bẫy: N≡N có liên kết CHT bền nhất (945 kJ/mol), nhưng đun sôi chỉ cắt lực vdW giữa các phân tử N₂!',
+      'Cẩn thận bẫy: N≡N có liên kết CHT bền nhất (945 kJ/mol), nhưng đun sôi chỉ cắt lực vdW giữa các phân tử N₂.',
       'Cả 4 đều là đơn chất không phân cực (Δχ = 0) → xếp theo M và số electron tăng dần: 2 < 14 < 16 < 34.',
     ],
     coreExplanation: 'N₂ có liên kết nội phân tử N≡N bền hơn O=O và Cl–Cl rất nhiều, nhưng t°s của N₂ (−195,8 °C) lại thấp hơn O₂ (−183 °C) và Cl₂ (−34,1 °C) vì t°s chỉ phụ thuộc lực van der Waals (tăng theo M và số e).',
@@ -543,7 +543,7 @@ export const PRACTICE_QUESTIONS = [
     type: 'sort',
     metric: 'E_b',
     tag: 'Mức 2 · Phân biệt Lực nội phân tử (Độ bền liên kết CHT E_b)',
-    prompt: 'KHÔNG phải so t°s! Hãy xếp 4 phân tử HX theo chiều ĐỘ BỀN LIÊN KẾT CỘNG HÓA TRỊ (năng lượng liên kết E_b bên trong phân tử) TĂNG DẦN:',
+    prompt: 'KHÔNG phải so t°s. Hãy xếp 4 phân tử HX theo chiều ĐỘ BỀN LIÊN KẾT CỘNG HÓA TRỊ (năng lượng liên kết E_b bên trong phân tử) TĂNG DẦN:',
     pool: [
       { formula: 'HCl', M: '36,5', sub: 'M = 36,5', value: 'E_b = 432 kJ/mol', force: 'Độ dài H–Cl ngắn hơn H–Br' },
       { formula: 'HI', M: '128', sub: 'M = 128', value: 'E_b = 297 kJ/mol', force: 'Bán kính I lớn nhất → liên kết dài, dễ đứt nhất' },
@@ -552,10 +552,10 @@ export const PRACTICE_QUESTIONS = [
     ],
     correctOrder: ['HI', 'HBr', 'HCl', 'HF'],
     stepByStepHint: [
-      'Đề hỏi ĐỘ BỀN LIÊN KẾT CHT (cắt đứt H–X thành nguyên tử H và X), tức là lực NỘI PHÂN TỬ!',
+      'Đề hỏi ĐỘ BỀN LIÊN KẾT CHT (cắt đứt H–X thành nguyên tử H và X), tức là lực NỘI PHÂN TỬ.',
       'Bán kính nguyên tử X càng nhỏ (F < Cl < Br < I) → độ dài liên kết H–X càng ngắn → năng lượng liên kết E_b càng lớn.',
     ],
-    coreExplanation: 'Độ bền liên kết CHT tăng ngược chiều bán kính: HI (297) < HBr (366) < HCl (432) < HF (565 kJ/mol). Hãy so sánh với t°s (HCl < HBr < HI < HF) để thấy lực nội phân tử và lực liên phân tử hoàn toàn khác nhau!',
+    coreExplanation: 'Độ bền liên kết CHT tăng ngược chiều bán kính: HI (297) < HBr (366) < HCl (432) < HF (565 kJ/mol). Hãy so sánh với t°s (HCl < HBr < HI < HF) để thấy lực nội phân tử và lực liên phân tử hoàn toàn khác nhau.',
     misconception: 'Hay áp dụng nhầm thứ tự nhiệt độ sôi (HCl < HBr < HI < HF) sang độ bền liên kết cộng hóa trị H–X; đun sôi phá lực liên phân tử, còn E_b phá liên kết nội phân tử.',
   },
   {
@@ -582,7 +582,7 @@ export const PRACTICE_QUESTIONS = [
       'Phân tử gồm 2 nguyên tử giống nhau (H₂, O₂, N₂, Cl₂) có liên kết KHÔNG phân cực ngay từ đầu.',
       'Tìm nhóm các phân tử có nguyên tử trung tâm đối xứng hoàn toàn, không còn cặp e tự do làm lệch góc.',
     ],
-    coreExplanation: 'Liên kết phân cực là xét giữa 2 nguyên tử; phân tử phân cực là tổng hợp vectơ cả phân tử. CO₂, BF₃, CCl₄ có các liên kết phân cực hướng đối xứng tuyệt đối nên tổng momen lưỡng cực bằng 0.',
+    coreExplanation: 'Liên kết phân cực là xét giữa 2 nguyên tử; phân tử phân cực là tổng hợp vectơ cả phân tử. CO₂, BF₃, CCl₄ có các liên kết phân cực hướng đối xứng nên tổng momen lưỡng cực bằng 0.',
   },
   {
     id: 'vdw_9',
@@ -630,7 +630,7 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'H₂S (2 S–H)', M: '34', value: 'ΣE_b = 736 kJ/mol', force: 'Phân hủy ở ~400 °C' },
     ],
     stepByStepHint: [
-      'Phản ứng hóa học và nhiệt phân hủy là quá trình CẮT ĐỨT LIÊN KẾT BÊN TRONG phân tử!',
+      'Phản ứng hóa học và nhiệt phân hủy là quá trình CẮT ĐỨT LIÊN KẾT BÊN TRONG phân tử.',
       'Độ bền liên kết CHT tăng theo bậc liên kết (đơn < đôi < ba: C–C 347 < C=C 614 < C≡C 839 kJ/mol) và tỉ lệ nghịch với độ dài liên kết.',
     ],
     coreExplanation: 'Đây là điểm chốt để học sinh không nhầm lẫn: Phản ứng hóa học / phân hủy nhiệt → xét Năng lượng liên kết CHT (E_b). Còn nóng chảy / sôi chất phân tử → xét Lực liên phân tử (LK H & vdW).',
@@ -651,7 +651,7 @@ export const PRACTICE_QUESTIONS = [
     ],
     correctOrder: ['NH₃', 'HF', 'H₂O'],
     stepByStepHint: [
-      'Xét Bước 2: H₂O có 2 H linh động + 2 cặp e tự do → tạo mạng 3D tới 4 LK Hydrogen/phân tử nên sôi cao nhất!',
+      'Xét Bước 2: H₂O có 2 H linh động + 2 cặp e tự do → tạo mạng 3D tới 4 LK Hydrogen/phân tử nên sôi cao nhất.',
       'Giữa HF và NH₃: độ âm điện F (3,98) > N (3,04) nên liên kết H···F bền hơn H···N rất nhiều.',
     ],
     coreExplanation: 'Dù mỗi liên kết H···F đơn lẻ bền hơn H···O, nhưng H₂O tạo được mạng lưới 3D tối đa 4 LK H/phân tử nên sôi cao nhất (100 °C) > HF (+19,5 °C) > NH₃ (−33,3 °C).',
@@ -665,13 +665,13 @@ export const PRACTICE_QUESTIONS = [
     prompt: 'Cả 4 chất lỏng sau đều có liên kết Hydrogen rất mạnh. Hãy xếp theo chiều NHIỆT ĐỘ SÔI TĂNG DẦN:',
     pool: [
       { formula: 'H₂O', M: '18', sub: 'Nước · M = 18', value: '+100,0 °C', force: 'Mạng 4 LK H/phân tử cực chặt' },
-      { formula: 'CH₃COOH', M: '60', sub: 'Acetic acid · M = 60', value: '+118,0 °C', force: 'Nhóm –COOH tạo vòng dimer 2 LK H cực bền + M = 60' },
+      { formula: 'CH₃COOH', M: '60', sub: 'Acetic acid · M = 60', value: '+118,0 °C', force: 'Nhóm –COOH tạo vòng dimer 2 LK H rất bền + M = 60' },
       { formula: 'CH₃OH', M: '32', sub: 'Methanol · M = 32', value: '+64,7 °C', force: '1 nhóm –OH + M nhỏ' },
       { formula: 'C₂H₅OH', M: '46', sub: 'Ethanol · M = 46', value: '+78,3 °C', force: '1 nhóm –OH + gốc C₂H₅ lớn hơn CH₃' },
     ],
     correctOrder: ['CH₃OH', 'C₂H₅OH', 'H₂O', 'CH₃COOH'],
     stepByStepHint: [
-      'Nhớ thực tế chưng cất rượu: cồn (C₂H₅OH, 78,3 °C) bay hơi trước nước (H₂O, 100 °C) dù M(cồn) = 46 > M(nước) = 18!',
+      'Nhớ thực tế chưng cất rượu: cồn (C₂H₅OH, 78,3 °C) bay hơi trước nước (H₂O, 100 °C) dù M(cồn) = 46 > M(nước) = 18.',
       'Giữa 2 alcohol: M(C₂H₅OH) > M(CH₃OH). Riêng CH₃COOH tạo cặp dimer vòng bền vững nhờ –COOH nên sôi cao nhất (118 °C).',
     ],
     coreExplanation: 'CH₃OH (64,7 °C) < C₂H₅OH (78,3 °C) < H₂O (100 °C, nhờ mạng 4 LK H) < CH₃COOH (118 °C, nhờ liên kết H dạng vòng dimer cực bền của nhóm –COOH).',
@@ -681,7 +681,7 @@ export const PRACTICE_QUESTIONS = [
     level: 'hbond',
     type: 'mcq',
     metric: 't°s',
-    tag: 'Mức 3 · Bẫy 1 (Có F, O nhưng H gắn vào C!)',
+    tag: 'Mức 3 · Bẫy 1 (Có F, O nhưng H gắn vào C)',
     prompt: 'Trong 5 chất sau: CH₃F (M=34), CH₃OCH₃ (M=46), CH₃CHO (M=44), C₂H₅OH (M=46), CH₃COOH (M=60), có bao nhiêu chất TỰ tạo được liên kết Hydrogen giữa các phân tử cùng loại?',
     options: [
       '2 chất (chỉ có C₂H₅OH và CH₃COOH)',
@@ -698,7 +698,7 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'CH₃COOH', M: '60', value: '+118,0 °C', force: 'Có H gắn trực tiếp O (–COOH) → Có LK H' },
     ],
     stepByStepHint: [
-      'Cẩn thận Bẫy 1 (hay ra ở đề chuyên!): Thấy F hay O chưa đủ — phải có H gắn TRỰC TIẾP với F, O, N.',
+      'Cẩn thận Bẫy 1 (hay ra ở đề chuyên): Thấy F hay O chưa đủ – phải có H gắn TRỰC TIẾP với F, O, N.',
       'Trong CH₃F, CH₃–O–CH₃ và CH₃–CH=O, mọi nguyên tử H đều gắn vào C ("H chết") nên không tự tạo LK H với nhau.',
     ],
     coreExplanation: 'Chỉ C₂H₅OH và CH₃COOH có nguyên tử H linh động gắn trực tiếp với O (nhóm –OH) nên tự tạo được liên kết Hydrogen, khiến t°s nhảy vọt lên +78,3 °C và +118 °C.',
@@ -752,7 +752,7 @@ export const PRACTICE_QUESTIONS = [
       'Mỗi liên kết Hydrogen cần 1 đầu H(δ⁺) ghép với 1 cặp electron tự do của phân tử khác.',
       'Đếm số H linh động và số cặp e tự do trên O (của H₂O) so với N (của NH₃).',
     ],
-    coreExplanation: 'NH₃ có 3 H nhưng chỉ có 1 cặp e tự do nên số LK H bị giới hạn bởi số cặp e; H₂O cân bằng hoàn hảo 2 H và 2 cặp e tự do nên liên kết với tối đa 4 phân tử H₂O xung quanh.',
+    coreExplanation: 'NH₃ có 3 H nhưng chỉ có 1 cặp e tự do nên số LK H bị giới hạn bởi số cặp e; H₂O cân bằng hoàn chỉnh 2 H và 2 cặp e tự do nên liên kết với tối đa 4 phân tử H₂O xung quanh.',
   },
   {
     id: 'hb_6',
@@ -814,10 +814,10 @@ export const PRACTICE_QUESTIONS = [
     tag: 'Mức 3 · Sơ đồ & Bản chất Liên kết Hydrogen (HF)',
     prompt: 'Sơ đồ nào sau đây biểu diễn ĐÚNG bản chất tĩnh điện của liên kết Hydrogen giữa 2 phân tử HF?',
     options: [
-      'H(δ⁺) — F(δ⁻) ··· H(δ⁺) — F(δ⁻)  (lực hút tĩnh điện âm–dương, KHÔNG phải xen phủ orbital)',
-      'H(δ⁻) — F(δ⁺) ··· H(δ⁻) — F(δ⁺)',
-      'H(δ⁺) — F(δ⁻) ··· F(δ⁻) — H(δ⁺)',
-      'H(δ⁺) — F(δ⁻) — H(δ⁺) — F(δ⁻)  (góp chung cặp electron như liên kết CHT)',
+      'H(δ⁺) – F(δ⁻) ··· H(δ⁺) – F(δ⁻)  (lực hút tĩnh điện âm–dương, KHÔNG phải xen phủ orbital)',
+      'H(δ⁻) – F(δ⁺) ··· H(δ⁻) – F(δ⁺)',
+      'H(δ⁺) – F(δ⁻) ··· F(δ⁻) – H(δ⁺)',
+      'H(δ⁺) – F(δ⁻) – H(δ⁺) – F(δ⁻)  (góp chung cặp electron như liên kết CHT)',
     ],
     ans: 0,
     evidence: [
@@ -862,7 +862,7 @@ export const PRACTICE_QUESTIONS = [
     level: 'mixed',
     type: 'sort',
     metric: 't°s',
-    tag: 'Mức 4 · Hỗn hợp (t°s Dãy HX — LK H vs vdW)',
+    tag: 'Mức 4 · Hỗn hợp (t°s Dãy HX – LK H vs vdW)',
     prompt: 'Sắp xếp 4 hydrogen halide sau theo chiều NHIỆT ĐỘ SÔI (t°s) TĂNG DẦN:',
     pool: [
       { formula: 'HF', M: '20', sub: 'M = 20', value: '+19,5 °C', force: 'Liên kết Hydrogen (Bước 1)' },
@@ -883,20 +883,20 @@ export const PRACTICE_QUESTIONS = [
     level: 'mixed',
     type: 'sort',
     metric: 't°nc',
-    tag: 'Mức 4 · BẪY SIÊU KINH ĐIỂN (t°nc Dãy HX — Khác t°s!)',
-    prompt: 'CẨN THẬN BẪY! Đề hỏi NHIỆT ĐỘ NÓNG CHẢY (t°nc), KHÔNG phải t°s. Xếp 4 chất HX theo chiều t°nc TĂNG DẦN:',
+    tag: 'Mức 4 · Lỗi rất hay gặp (t°nc Dãy HX – Khác t°s)',
+    prompt: 'CẨN THẬN BẪY. Đề hỏi NHIỆT ĐỘ NÓNG CHẢY (t°nc), KHÔNG phải t°s. Xếp 4 chất HX theo chiều t°nc TĂNG DẦN:',
     pool: [
-      { formula: 'HF', M: '20', sub: 'M = 20', value: '−83,1 °C', force: 'Có LK H nên cao hơn HCl, HBr — nhưng vẫn thấp hơn HI!' },
+      { formula: 'HF', M: '20', sub: 'M = 20', value: '−83,1 °C', force: 'Có LK H nên cao hơn HCl, HBr – nhưng vẫn thấp hơn HI.' },
       { formula: 'HCl', M: '36,5', sub: 'M = 36,5', value: '−114,8 °C', force: 'Không LK H & M nhỏ → thấp nhất' },
-      { formula: 'HI', M: '128', sub: 'M = 128', value: '−50,8 °C', force: 'Nguyên tử I cực lớn → vdW trạng thái rắn lớn nhất!' },
+      { formula: 'HI', M: '128', sub: 'M = 128', value: '−50,8 °C', force: 'Nguyên tử I cực lớn → vdW trạng thái rắn lớn nhất.' },
       { formula: 'HBr', M: '81', sub: 'M = 81', value: '−88,5 °C', force: 'Không LK H · vdW lớn hơn HCl' },
     ],
     correctOrder: ['HCl', 'HBr', 'HF', 'HI'],
     stepByStepHint: [
       'Ở trạng thái lỏng→khí (sôi), HF cần phá hết LK Hydrogen nên HF (+19,5 °C) cao nhất.',
-      'Ở trạng thái rắn→lỏng (nóng chảy), LK Hydrogen của HF chỉ bị nới lỏng 1 phần, còn phân tử HI cực nặng và kích thước I rất lớn nên tương tác vdW trong tinh thể rắn thắng cả HF!',
+      'Ở trạng thái rắn→lỏng (nóng chảy), LK Hydrogen của HF chỉ bị nới lỏng 1 phần, còn phân tử HI cực nặng và kích thước I rất lớn nên tương tác vdW trong tinh thể rắn thắng cả HF.',
     ],
-    coreExplanation: 'Bẫy cực hay trong SBT & đề Đúng/Sai: về t°s thì HF cao nhất, nhưng về t°nc thì HCl (−114,8) < HBr (−88,5) < HF (−83,1) < HI (−50,8 °C)!',
+    coreExplanation: 'Bẫy cực hay trong SBT & đề Đúng/Sai: về t°s thì HF cao nhất, nhưng về t°nc thì HCl (−114,8) < HBr (−88,5) < HF (−83,1) < HI (−50,8 °C).',
     misconception: 'Hay nhầm thứ tự nhiệt độ nóng chảy (t°nc) giống hệt nhiệt độ sôi (t°s); trong tinh thể rắn, lực vdW của HI (I cực lớn) thắng cả HF.',
   },
   {
@@ -904,7 +904,7 @@ export const PRACTICE_QUESTIONS = [
     level: 'mixed',
     type: 'sort',
     metric: 't°s',
-    tag: 'Mức 4 · Hỗn hợp (Nhóm VIA — LK H vs vdW)',
+    tag: 'Mức 4 · Hỗn hợp (Nhóm VIA – LK H vs vdW)',
     prompt: 'Sắp xếp 4 hợp chất hydride nhóm VIA sau theo chiều NHIỆT ĐỘ SÔI TĂNG DẦN:',
     pool: [
       { formula: 'H₂O', M: '18', sub: 'M = 18', value: '+100,0 °C', force: 'Mạng 4 LK Hydrogen (Bước 1)' },
@@ -1040,13 +1040,13 @@ export const PRACTICE_QUESTIONS = [
     ],
     ans: 0,
     evidence: [
-      { formula: 'LK nội phân tử (O–H)', M: 'Bên trong', value: '464 kJ/mol', force: 'Liên kết cộng hóa trị nội phân tử — KHÔNG đứt khi sôi ở 100 °C' },
+      { formula: 'LK nội phân tử (O–H)', M: 'Bên trong', value: '464 kJ/mol', force: 'Liên kết cộng hóa trị nội phân tử – KHÔNG đứt khi sôi ở 100 °C' },
       { formula: 'LK Hydrogen (H···O)', M: 'Liên phân tử', value: '~20 kJ/mol', force: 'Bị cắt khi sôi; tạo cấu trúc tứ diện rỗng của nước đá & sức căng bề mặt' },
       { formula: 'Tương tác vdW', M: 'Liên phân tử', value: '1–10 kJ/mol', force: 'Giúp bàn chân tắc kè (hàng triệu lông rất nhỏ) bám chặt mặt kính' },
     ],
     stepByStepHint: [
-      'Sôi ở 100 °C là biến đổi vật lí — phân tử H₂O vẫn nguyên vẹn, chỉ tách rời nhau ra thành hơi nước.',
-      'Kiểm tra lại cả 3 hiện tượng kinh điển trong SGK/SBT: lon bia ngăn đá (nước đá nở thể tích), nhện nước (LK H), tắc kè (vdW).',
+      'Sôi ở 100 °C là biến đổi vật lí – phân tử H₂O vẫn nguyên vẹn, chỉ tách rời nhau ra thành hơi nước.',
+      'Kiểm tra lại cả 3 hiện tượng quen thuộc trong SGK/SBT: lon bia ngăn đá (nước đá nở thể tích), nhện nước (LK H), tắc kè (vdW).',
     ],
     coreExplanation: 'Liên kết CHT O–H (~464 kJ/mol) bền gấp hơn 20 lần liên kết Hydrogen (~20 kJ/mol). Đun sôi nước ở 100 °C chỉ cắt đứt liên kết Hydrogen giữa các phân tử H₂O.',
   },
@@ -1070,7 +1070,7 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'HNO₃', M: '63', value: 'Phân tử CHT', force: 'Không có cation kim loại hay NH₄⁺ → phân tử CHT' },
     ],
     stepByStepHint: [
-      'Liên kết ion hình thành giữa hai ion mang điện tích trái dấu — cation không bắt buộc phải là kim loại!',
+      'Liên kết ion hình thành giữa hai ion mang điện tích trái dấu – cation không bắt buộc phải là kim loại.',
       'Cation đa nguyên tử NH₄⁺ kết hợp với Cl⁻, NO₃⁻, SO₄²⁻ tạo nên mạng tinh thể ion thực thụ.',
     ],
     coreExplanation: 'Các muối ammonium (NH₄Cl, NH₄NO₃, (NH₄)₂SO₄) chỉ gồm nguyên tố phi kim nhưng chứa đồng thời 3 loại liên kết: ion, CHT phân cực và cho–nhận.',
@@ -1122,7 +1122,7 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'AlCl₃', M: '133,5', value: 'Thăng hoa 180 °C', force: 'Δχ = 3,16 − 1,61 = 1,55 → CHT phân cực (cùng Al₂O₃ 1,83 là Ion)' },
     ],
     stepByStepHint: [
-      'Thang Δχ = 1,7 chỉ mang tính chất tương đối, có một số ngoại lệ kinh điển trong SGK KNTT.',
+      'Thang Δχ = 1,7 chỉ mang tính chất tương đối, có một số ngoại lệ quen thuộc trong SGK KNTT.',
       'HF tồn tại ở dạng phân tử khí/lỏng không tạo mạng ion; ngược lại NaH là hydride ion với anion hydride H⁻.',
     ],
     coreExplanation: 'HF (Δχ = 1,78) là ngoại lệ có Δχ > 1,7 nhưng bản chất là cộng hóa trị phân cực; còn NaH (Δχ = 1,27 < 1,7) là tinh thể ion Na⁺H⁻.',
@@ -1151,7 +1151,7 @@ export const PRACTICE_QUESTIONS = [
       'Xét hình học không gian: phân tử nào có dạng thẳng đối xứng hai bên giống CO₂?',
       'C và S đều nằm thẳng hàng nên hai liên kết C=S hướng ngược chiều 180° triệt tiêu nhau hoàn toàn.',
     ],
-    coreExplanation: 'Giống CO₂, BF₃ và CCl₄, phân tử CS₂ có hình học thẳng đối xứng tuyệt đối nên tổng momen lưỡng cực bằng 0, làm CS₂ trở thành dung môi không phân cực.',
+    coreExplanation: 'Giống CO₂, BF₃ và CCl₄, phân tử CS₂ có hình học thẳng đối xứng nên tổng momen lưỡng cực bằng 0, làm CS₂ trở thành dung môi không phân cực.',
   },
   {
     id: 'mix_14',
@@ -1174,10 +1174,10 @@ export const PRACTICE_QUESTIONS = [
     ],
     stepByStepHint: [
       'Số e hóa trị của nguyên tử (theo số thứ tự nhóm A) trừ số e đã đem góp tạo liên kết chia 2 ra số cặp e tự do.',
-      'F có 7e lớp ngoài, góp 1e nối H–F → còn 6e = 3 cặp e tự do trên F!',
+      'F có 7e lớp ngoài, góp 1e nối H–F → còn 6e = 3 cặp e tự do trên F.',
     ],
     coreExplanation: 'Đếm đúng cặp e tự do quyết định góc liên kết VSEPR (NH₃ 107° > H₂O 104,5°) và số cầu nối nhận liên kết Hydrogen.',
-    misconception: 'Quên mất cặp e tự do còn dư trên các nguyên tử biên (O trong CO₂, F trong HF) khi đề hỏi toàn phân tử!',
+    misconception: 'Quên mất cặp e tự do còn dư trên các nguyên tử biên (O trong CO₂, F trong HF) khi đề hỏi toàn phân tử.',
   },
   {
     id: 'mix_15',
@@ -1245,7 +1245,7 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'CH₃COOH', M: '60', value: 't°s = +118,0 °C (Lỏng)', force: 'Hệ dimer vòng 8 cạnh gồm 2 liên kết Hydrogen đối xứng' },
     ],
     stepByStepHint: [
-      'So sánh nhiệt độ sôi với mốc phòng 25 °C: chất có t°s < 25 °C thì ở 25 °C đã hóa hơi thành chất khí!',
+      'So sánh nhiệt độ sôi với mốc phòng 25 °C: chất có t°s < 25 °C thì ở 25 °C đã hóa hơi thành chất khí.',
       'Cả NH₃ (−33,3 °C < 25 °C) và HF (19,5 °C < 25 °C) đều ở thể khí ở 25 °C; riêng CH₃COOH ghép đôi thành vòng dimer 2 LK H bền chặt.',
     ],
     coreExplanation: 'Liên kết Hydrogen làm t°s của NH₃ và HF cao hơn hẳn chất cùng nhóm (PH₃, HCl), nhưng không đủ giữ chúng ở thể lỏng ở 25 °C như H₂O hay hệ dimer CH₃COOH.',
@@ -1343,7 +1343,7 @@ export const PRACTICE_QUESTIONS = [
       'Cùng M ≈ 16–17 (cùng 10 electron), sự khác biệt nằm ở nguyên tử trung tâm N (còn 1 cặp e riêng, χ = 3,04) và C (0 cặp e riêng, χ = 2,55).',
       'Chất vừa tự tạo LK Hydrogen vừa tạo LK Hydrogen với H₂O sẽ đồng thời có t°s cao hơn hẳn và độ tan trong nước vượt trội.',
     ],
-    coreExplanation: 'Liên kết Hydrogen giải thích đồng thời cả hai dị thường của NH₃ so với CH₄: (1) LK H giữa các phân tử NH₃ nâng t°s lên −33,3 °C; (2) LK H bền giữa NH₃ và H₂O giúp khí ammonia tan cực mạnh trong nước.',
+    coreExplanation: 'Liên kết Hydrogen giải thích đồng thời cả hai dị thường của NH₃ so với CH₄: (1) LK H giữa các phân tử NH₃ nâng t°s lên −33,3 °C; (2) LK H bền giữa NH₃ và H₂O giúp khí ammonia tan rất mạnh trong nước.',
   },
   {
     id: 'mix_18',
@@ -1361,12 +1361,12 @@ export const PRACTICE_QUESTIONS = [
     ans: 0,
     evidence: [
       { formula: 'C₂H₅OH', M: '46', value: 't°s = +78,3 °C · Tan vô hạn', force: 'Nhóm –OH vừa cho H(δ⁺) vừa nhận LK H qua O(δ⁻) với H₂O' },
-      { formula: 'CH₃OCH₃', M: '46', value: 't°s = −24,8 °C · Tan một phần (~7,4 g/100 mL)', force: 'Không có H linh động nhưng O còn 2 cặp e riêng nhận được H(δ⁺) của H₂O!' },
+      { formula: 'CH₃OCH₃', M: '46', value: 't°s = −24,8 °C · Tan một phần (~7,4 g/100 mL)', force: 'Không có H linh động nhưng O còn 2 cặp e riêng nhận được H(δ⁺) của H₂O.' },
       { formula: 'C₂H₆', M: '30', value: 't°s = −88,6 °C · Hầu như không tan', force: 'Không phân cực, không có cặp e riêng → không tạo LK H với H₂O' },
     ],
     stepByStepHint: [
-      'Phân biệt rõ "tự tạo LK H giữa các phân tử cùng loại" với "nhận LK H từ phân tử H₂O"!',
-      'CH₃–O–CH₃ không có H gắn trên O nên t°s thấp (−24,8 °C), NHƯNG nguyên tử O vẫn còn 2 cặp electron tự do nên nhận được cầu O(ether) ··· H–O–H từ nước → tan một phần!',
+      'Phân biệt rõ "tự tạo LK H giữa các phân tử cùng loại" với "nhận LK H từ phân tử H₂O".',
+      'CH₃–O–CH₃ không có H gắn trên O nên t°s thấp (−24,8 °C), NHƯNG nguyên tử O vẫn còn 2 cặp electron tự do nên nhận được cầu O(ether) ··· H–O–H từ nước → tan một phần.',
     ],
     coreExplanation: 'Đây là điểm phân loại học sinh giỏi rất hay: CH₃OCH₃ không tự tạo LK H với chính nó (nên t°s = −24,8 °C ≪ C₂H₅OH 78,3 °C), nhưng vẫn tạo được LK H với H₂O ở vai trò chất nhận cặp e riêng nên tan một phần trong nước, vượt xa C₂H₆ không tan.',
     misconception: 'Ngộ nhận rằng chất không tự tạo được liên kết Hydrogen với nhau (như ether, aldehyde, ketone mạch ngắn) thì cũng không thể tạo liên kết Hydrogen với nước.',
@@ -1387,11 +1387,11 @@ export const PRACTICE_QUESTIONS = [
     ans: 0,
     evidence: [
       { formula: 'CH₃OH / C₂H₅OH', M: '32 / 46', value: 'Tan vô hạn / H₂O', force: 'Gốc CH₃–, C₂H₅– nhỏ → nhóm –OH tạo LK H với nước chiếm ưu thế' },
-      { formula: 'C₅H₁₁OH (Pentanol)', M: '88', value: 'Ít tan (~2,2 g/100 g H₂O)', force: 'Gốc –C₅H₁₁ kỵ nước cồng kềnh cản trở & phá vỡ mạng LK H của nước (dù t°s = +138 °C cao hơn!)' },
+      { formula: 'C₅H₁₁OH (Pentanol)', M: '88', value: 'Ít tan (~2,2 g/100 g H₂O)', force: 'Gốc –C₅H₁₁ kỵ nước cồng kềnh cản trở & phá vỡ mạng LK H của nước (dù t°s = +138 °C cao hơn)' },
     ],
     stepByStepHint: [
       'Mỗi phân tử alcohol R–OH gồm 2 phần đối lập: đầu –OH ưa nước (tạo LK H với H₂O) và gốc hydrocarbon R– kỵ nước.',
-      'Chú ý chiều ngược nhau trong dãy đồng đẳng R–OH: mạch C càng dài thì t°s TĂNG (do vdW tăng), nhưng độ tan trong nước GIẢM mạnh (do gốc kỵ nước R– lớn dần)!',
+      'Chú ý chiều ngược nhau trong dãy đồng đẳng R–OH: mạch C càng dài thì t°s TĂNG (do vdW tăng), nhưng độ tan trong nước GIẢM mạnh (do gốc kỵ nước R– lớn dần).',
     ],
     coreExplanation: 'Từ C₁–C₃ alcohol tan vô hạn trong nước; từ C₄–C₅ (như C₅H₁₁OH) trở đi gốc hydrocarbon kỵ nước lớn làm giảm mạnh vai trò của nhóm –OH nên độ tan giảm nhanh (dù nhiệt độ sôi vẫn tăng đều theo M).',
   },
@@ -1415,11 +1415,11 @@ export const PRACTICE_QUESTIONS = [
       { formula: 'CH₄', M: 'Nhóm 3 (16)', value: 'Hầu như không tan', force: 'Phân tử không phân cực → không chen vào mạng LK H của nước' },
     ],
     stepByStepHint: [
-      'Đừng chỉ tìm chất tạo liên kết Hydrogen! Trong nước (dung môi phân cực mạnh), các phân tử HX mạnh như HCl, HBr, HI tuy không có LK H nhưng phân cực mạnh và bị điện li hoàn toàn thành ion nên tan cực tốt.',
+      'Đừng chỉ tìm chất tạo liên kết Hydrogen. Trong nước (dung môi phân cực mạnh), các phân tử HX mạnh như HCl, HBr, HI tuy không có LK H nhưng phân cực mạnh và bị điện li hoàn toàn thành ion nên tan cực tốt.',
       'Loại duy nhất CH₄ (tứ diện đều không phân cực) → còn 4 chất tan tốt.',
     ],
     coreExplanation: 'Quy tắc "Chất phân cực tan tốt trong dung môi phân cực": CH₃OH, HF, NH₃ tan tốt nhờ liên kết Hydrogen với nước; HCl tan rất tốt nhờ phân cực mạnh và điện li ra ion; chỉ CH₄ không phân cực nên rất ít tan.',
-    misconception: 'Thấy HCl không có liên kết Hydrogen nên loại nhầm HCl khỏi nhóm chất tan tốt trong nước!',
+    misconception: 'Thấy HCl không có liên kết Hydrogen nên loại nhầm HCl khỏi nhóm chất tan tốt trong nước.',
   },
   {
     id: 'mix_20',
@@ -1511,7 +1511,7 @@ export const PRACTICE_QUESTIONS = [
     ans: 0,
     evidence: [
       { formula: 'Al₂O₃', M: 'Δχ = 3,44 − 1,61', value: '1,83 (≥ 1,7)', force: 'Liên kết ion (hợp chất ion)' },
-      { formula: 'AlCl₃', M: 'Δχ = 3,16 − 1,61', value: '1,55 (< 1,7)', force: 'Liên kết cộng hóa trị phân cực (bẫy hay gặp!)' },
+      { formula: 'AlCl₃', M: 'Δχ = 3,16 − 1,61', value: '1,55 (< 1,7)', force: 'Liên kết cộng hóa trị phân cực (bẫy hay gặp)' },
       { formula: 'HCl', M: 'Δχ = 3,16 − 2,20', value: '0,96', force: 'Liên kết cộng hóa trị phân cực' },
       { formula: 'H₂O', M: 'Δχ = 3,44 − 2,20', value: '1,24', force: 'Liên kết cộng hóa trị phân cực' },
     ],
@@ -1648,7 +1648,7 @@ export const SOLUTION_4TYPES_HBOND_DATA = {
       svgPairId: 'best',
       deltaSummary: 'δ⁻ lớn nhất (O ethanol) ↔ δ⁺ lớn nhất (H nước)',
       explanation:
-        'Gốc C₂H₅– đẩy electron làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của H₂O phân cực dương (δ⁺) mạnh hơn H của ethanol → lực hút tĩnh điện mạnh nhất!',
+        'Gốc C₂H₅– đẩy electron làm nguyên tử O của ethanol giàu mật độ electron (δ⁻ lớn hơn O của nước), trong khi H của H₂O phân cực dương (δ⁺) mạnh hơn H của ethanol → lực hút tĩnh điện mạnh nhất.',
     },
     {
       id: 'ww',
@@ -1707,7 +1707,7 @@ export const VDW_AND_SOLUBILITY_VISUAL_DATA = {
       title: 'Tan rất tốt trong nước (dù không có LK H)',
       substances: ['HCl', 'HBr', 'HI'],
       mechanism: 'Phân tử phân cực mạnh, khi hòa vào H₂O bị điện li hoàn toàn thành ion H⁺ (H₃O⁺) và X⁻ được nước hydrat hóa.',
-      note: 'Bẫy đếm chất tan: Tuyệt đối không loại HCl, HBr, HI khi đề hỏi số chất tan tốt trong nước!',
+      note: 'Bẫy đếm chất tan: Tuyệt đối không loại HCl, HBr, HI khi đề hỏi số chất tan tốt trong nước.',
     },
     {
       id: 'nonpolar_insoluble',

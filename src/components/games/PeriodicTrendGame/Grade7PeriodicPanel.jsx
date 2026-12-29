@@ -393,7 +393,7 @@ export default function Grade7PeriodicPanel({
         {submitted && (
           <FeedbackBanner
             type={isCorrect ? 'correct' : 'wrong'}
-            title={isCorrect ? 'Đúng!' : 'Chưa đúng'}
+            title={isCorrect ? 'Đúng.' : 'Chưa đúng'}
             data-testid="g7-pt-feedback"
           >
             <p>{current.coreExplanation}</p>

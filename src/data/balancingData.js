@@ -777,7 +777,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 2,
         oxTarget: '2 NO (chất oxi hóa)',
         envQty: 6,
-        envTarget: '3 Cu(NO₃)₂ (tạo muối — môi trường)',
+        envTarget: '3 Cu(NO₃)₂ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -785,7 +785,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Tổng N vế phải = 3×2 + 2 = 8 → đặt 8 HNO₃ và 4 H₂O.',
     ],
     coreExplanation: 'HNO₃ vừa là chất oxi hóa (2 phân tử nhận e tạo khí NO, tỉ lệ 2/8 = 1/4) vừa là môi trường (6 phân tử tạo muối Cu(NO₃)₂, tỉ lệ oxi hóa : môi trường = 2 : 6 = 1 : 3).',
-    misconception: 'Lấy luôn hệ số 8 của HNO₃ làm số phân tử đóng vai trò chất oxi hóa — thực tế chỉ 2 HNO₃ bị khử (NO) và 6 HNO₃ làm môi trường.',
+    misconception: 'Lấy luôn hệ số 8 của HNO₃ làm số phân tử đóng vai trò chất oxi hóa – thực tế chỉ 2 HNO₃ bị khử (NO) và 6 HNO₃ làm môi trường.',
   },
   {
     id: 'bal_10_4',
@@ -833,7 +833,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 10,
         oxTarget: '5 Cl₂ (đóng vai trò chất khử)',
         envQty: 6,
-        envTarget: '2 KCl + 2 MnCl₂ (tạo muối — môi trường)',
+        envTarget: '2 KCl + 2 MnCl₂ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -841,7 +841,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Cân 2 KCl, cộng tổng 16 Cl vế phải → đặt 16 HCl và 8 H₂O.',
     ],
     coreExplanation: 'Phản ứng điều chế khí Cl₂ trong phòng thí nghiệm: KMnO₄ oxi hóa mạnh 10/16 (= 5/8) phân tử HCl đóng vai trò chất khử tạo Cl₂; 6/16 (= 3/8) phân tử HCl còn lại làm môi trường tạo muối.',
-    misconception: 'Nhầm toàn bộ 16 HCl đều là chất khử — thực tế tỉ lệ HCl đóng vai trò chất khử là 10/16 = 5/8.',
+    misconception: 'Nhầm toàn bộ 16 HCl đều là chất khử – thực tế tỉ lệ HCl đóng vai trò chất khử là 10/16 = 5/8.',
   },
   {
     id: 'bal_10_5',
@@ -888,7 +888,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 2,
         oxTarget: '1 N₂O (chất oxi hóa)',
         envQty: 8,
-        envTarget: '4 Zn(NO₃)₂ (tạo muối — môi trường)',
+        envTarget: '4 Zn(NO₃)₂ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -1152,7 +1152,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Tổng Cl = 6 → đặt 3 Cl₂; tổng K = 6 → đặt 6 KOH và 3 H₂O.',
     ],
     coreExplanation: 'Khi đun nóng (~100 °C), Cl₂ tự oxi hóa – khử trong kiềm tạo muối chlorate (KClO₃, Cl = +5) bền nhiệt; tỉ lệ nguyên tử Cl bị oxi hóa (lên +5) : bị khử (về -1) là 1 : 5 (hay 5 Cl nhận 1e : 1 Cl nhường 5e).',
-    misconception: 'Đảo ngược tỉ lệ tự oxi hóa – khử trong 3Cl₂ + 6KOH → 5KCl + KClO₃ + 3H₂O (đúng phải là tỉ lệ chất khử : chất oxi hóa = 1 : 5 — 1 Cl lên +5, 5 Cl xuống −1).',
+    misconception: 'Đảo ngược tỉ lệ tự oxi hóa – khử trong 3Cl₂ + 6KOH → 5KCl + KClO₃ + 3H₂O (đúng phải là tỉ lệ chất khử : chất oxi hóa = 1 : 5 – 1 Cl lên +5, 5 Cl xuống −1).',
   },
   {
     id: 'bal_10_11',
@@ -1201,7 +1201,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'S⁺⁴ → S⁺⁶ + 2e; Br₂⁰ + 2e → 2Br⁻¹ → đặt 1 SO₂, 1 Br₂, 1 H₂SO₄ và 2 HBr.',
       'Tổng H vế phải = 2 + 2 = 4 → đặt hệ số 2 trước H₂O.',
     ],
-    coreExplanation: 'Nước bromine (Br₂) là chất oxi hóa mạnh nên oxi hóa SO₂ thành H₂SO₄ và bị mất màu nâu đỏ — dùng nhận biết khí SO₂.',
+    coreExplanation: 'Nước bromine (Br₂) là chất oxi hóa mạnh nên oxi hóa SO₂ thành H₂SO₄ và bị mất màu nâu đỏ – dùng nhận biết khí SO₂.',
   },
   {
     id: 'bal_10_12',
@@ -1248,7 +1248,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 1,
         oxTarget: '1 H₂S (chất oxi hóa)',
         envQty: 4,
-        envTarget: '4 MgSO₄ (tạo muối — môi trường)',
+        envTarget: '4 MgSO₄ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -1560,7 +1560,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 1,
         oxTarget: '1 NO (chất oxi hóa)',
         envQty: 9,
-        envTarget: '3 Fe(NO₃)₃ (tạo muối — môi trường)',
+        envTarget: '3 Fe(NO₃)₃ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -1628,7 +1628,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Ghép sẵn 2 nguyên tử Fe theo Fe₂(SO₄)₃: 2Fe⁺² → 2Fe⁺³ + 2e (×5); Mn⁺⁷ + 5e → Mn⁺² (×2) ⇒ 10 FeSO₄, 5 Fe₂(SO₄)₃, 2 KMnO₄, 1 K₂SO₄, 2 MnSO₄.',
       'Đếm nhóm SO₄²⁻ vế phải = 5×3 + 1 + 2 = 18 ⇒ trừ 10 nhóm từ FeSO₄ còn 8 H₂SO₄ và 8 H₂O.',
     ],
-    coreExplanation: 'Đây là phản ứng chuẩn độ kinh điển xác định hàm lượng muối Fe²⁺ bằng dung dịch KMnO₄ trong môi trường H₂SO₄ loãng (không thay bằng HCl vì Cl⁻ bị KMnO₄ oxi hóa thành Cl₂).',
+    coreExplanation: 'Đây là phản ứng chuẩn độ quen thuộc xác định hàm lượng muối Fe²⁺ bằng dung dịch KMnO₄ trong môi trường H₂SO₄ loãng (không thay bằng HCl vì Cl⁻ bị KMnO₄ oxi hóa thành Cl₂).',
     misconception: 'Quên nhân chỉ số 2 trong Fe₂(SO₄)₃ khi đặt hệ số hoặc thay H₂SO₄ loãng bằng dung dịch HCl.',
   },
   {
@@ -1690,7 +1690,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Mn⁺⁷ + 5e → Mn⁺² (×2) ⇒ 2 KMnO₄, 5 H₂O₂, 3 H₂SO₄ → 1 K₂SO₄, 2 MnSO₄, 5 O₂, 8 H₂O.',
     ],
     coreExplanation: 'Gặp chất oxi hóa mạnh (KMnO₄/H⁺), hợp chất peroxide H₂O₂ (với số oxi hóa ngoại lệ O = −1) đóng vai trò chất khử, giải phóng bọt khí O₂.',
-    misconception: 'Gán nhầm số oxi hóa của O trong H₂O₂ là -2 giống H₂O nên không tìm được nguyên tố tăng số oxi hóa!',
+    misconception: 'Gán nhầm số oxi hóa của O trong H₂O₂ là -2 giống H₂O nên không tìm được nguyên tố tăng số oxi hóa.',
   },
   {
     id: 'bal_10_22',
@@ -1793,7 +1793,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 1,
         oxTarget: '1 NO (chất oxi hóa)',
         envQty: 27,
-        envTarget: '9 Fe(NO₃)₃ (tạo muối — môi trường)',
+        envTarget: '9 Fe(NO₃)₃ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -2074,7 +2074,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         ],
       },
     },
-    environmentNote: 'Chất khử: H₂ · Chất oxi hóa: N₂ — Không có chất môi trường (nhớ nhân chỉ số chân 2 của N₂ và H₂ khi tính số e).',
+    environmentNote: 'Chất khử: H₂ · Chất oxi hóa: N₂ – Không có chất môi trường (nhớ nhân chỉ số chân 2 của N₂ và H₂ khi tính số e).',
     stepByStepHint: [
       'Cả N₂ và H₂ đều có chỉ số chân 2: H₂⁰ → 2H⁺¹ + 2e (nhân 3); N₂⁰ + 6e → 2N⁻³ (nhân 1).',
       'Đặt 1 N₂, 3 H₂ và 2 NH₃ ⇒ tổng 2 N và 6 H hai vế đã cân bằng.',
@@ -2129,7 +2129,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         applyCoeffs: [{ side: 'r', index: 1, coeff: 5 }],
       },
     },
-    environmentNote: 'Chất khử: C₂H₂ · Chất oxi hóa: O₂ — Không có chất môi trường (nhân hệ số 2 × 2C = 4 CO₂, rồi cân bằng 2 H₂O theo H).',
+    environmentNote: 'Chất khử: C₂H₂ · Chất oxi hóa: O₂ – Không có chất môi trường (nhân hệ số 2 × 2C = 4 CO₂, rồi cân bằng 2 H₂O theo H).',
     stepByStepHint: [
       'Trong C₂H₂ có 2 nguyên tử C (mỗi C là -1): 2C⁻¹ → 2C⁺⁴ + 10e (nhân 2); O₂⁰ + 4e → 2O⁻² (nhân 5).',
       'Đặt 2 C₂H₂, 5 O₂, 4 CO₂ và cân nốt 2 H₂O (tổng O: 10 = 8 + 2).',
@@ -2184,7 +2184,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         applyCoeffs: [{ side: 'r', index: 1, coeff: 5 }],
       },
     },
-    environmentNote: 'Chất khử: C₃H₈ · Chất oxi hóa: O₂ — Không có chất môi trường (3C trong C₃H₈ có số oxi hóa trung bình -8/3, nhường tổng 20e).',
+    environmentNote: 'Chất khử: C₃H₈ · Chất oxi hóa: O₂ – Không có chất môi trường (3C trong C₃H₈ có số oxi hóa trung bình -8/3, nhường tổng 20e).',
     stepByStepHint: [
       'Số oxi hóa trung bình của C trong C₃H₈ là -8/3: 3C⁻⁸/³ → 3C⁺⁴ + 20e (nhân 1); O₂⁰ + 4e → 2O⁻² (nhân 5).',
       'Đặt 1 C₃H₈, 5 O₂, 3 CO₂ rồi cân bằng 4 H₂O theo 8 H.',
@@ -2246,10 +2246,10 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 6,
         oxTarget: '3 N₂O (chất oxi hóa)',
         envQty: 24,
-        envTarget: '8 Al(NO₃)₃ (tạo muối — môi trường)',
+        envTarget: '8 Al(NO₃)₃ (tạo muối – môi trường)',
       },
     },
-    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 30 HNO₃ = 6 phân tử làm chất oxi hóa (tạo 3 N₂O) + 24 phân tử làm môi trường (tạo 8 Al(NO₃)₃).',
+    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: HNO₃ – Tách 30 HNO₃ = 6 phân tử làm chất oxi hóa (tạo 3 N₂O) + 24 phân tử làm môi trường (tạo 8 Al(NO₃)₃).',
     stepByStepHint: [
       'Al⁰ → Al⁺³ + 3e (nhân 8); 2N⁺⁵ + 8e → N₂⁺¹ (nhân 3) ⇒ đặt 8 Al, 8 Al(NO₃)₃ và 3 N₂O trước.',
       'Tổng N bên phải = 8×3 + 3×2 = 30 ⇒ đặt 30 HNO₃ và 15 H₂O.',
@@ -2311,10 +2311,10 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 3,
         oxTarget: '3 SO₂ (chất oxi hóa)',
         envQty: 3,
-        envTarget: '1 Al₂(SO₄)₃ (tạo muối — môi trường)',
+        envTarget: '1 Al₂(SO₄)₃ (tạo muối – môi trường)',
       },
     },
-    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc — Tách 6 H₂SO₄ = 3 phân tử làm chất oxi hóa (tạo 3 SO₂) + 3 phân tử làm môi trường (tạo 1 Al₂(SO₄)₃).',
+    environmentNote: 'Chất khử: Al · Chất oxi hóa kiêm môi trường: H₂SO₄ đặc – Tách 6 H₂SO₄ = 3 phân tử làm chất oxi hóa (tạo 3 SO₂) + 3 phân tử làm môi trường (tạo 1 Al₂(SO₄)₃).',
     stepByStepHint: [
       'Vì Al₂(SO₄)₃ có 2 Al nên viết 2Al⁰ → 2Al⁺³ + 6e (nhân 1); S⁺⁶ + 2e → S⁺⁴ (nhân 3) ⇒ đặt 2 Al, 1 Al₂(SO₄)₃ và 3 SO₂.',
       'Tổng S bên phải = 3 + 3 = 6 ⇒ đặt 6 H₂SO₄ và 6 H₂O.',
@@ -2482,7 +2482,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       },
       roleSummary: '4 phân tử KClO₃ tự oxi hóa – khử theo tỉ lệ khử : oxi hóa = 3 : 1 (3 Cl⁺⁵ lên +7 trong 3 KClO₄ và 1 Cl⁺⁵ xuống -1 trong 1 KCl).',
     },
-    environmentNote: 'Tự oxi hóa – khử của nguyên tố Cl trong KClO₃ (tỉ lệ khử : oxi hóa = 3 : 1) — Không có chất môi trường; đặt hệ số 1 KCl và 3 KClO₄ trước rồi cộng ra 4 KClO₃.',
+    environmentNote: 'Tự oxi hóa – khử của nguyên tố Cl trong KClO₃ (tỉ lệ khử : oxi hóa = 3 : 1) – Không có chất môi trường; đặt hệ số 1 KCl và 3 KClO₄ trước rồi cộng ra 4 KClO₃.',
     stepByStepHint: [
       'Cl⁺⁵ → Cl⁺⁷ + 2e (nhân 3); Cl⁺⁵ + 6e → Cl⁻¹ (nhân 1) ⇒ đặt sản phẩm trước: 1 KCl và 3 KClO₄.',
       'Cộng tổng K (hoặc Cl) vế phải = 1 + 3 = 4 ⇒ đặt 4 KClO₃ (kiểm tra O: 4×3 = 3×4 = 12).',
@@ -2534,12 +2534,12 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       },
       roleSummary: 'Phản ứng oxi hóa – khử nội phân tử trong KClO₃: O⁻² đóng vai trò khử (nhường e lên O₂⁰), Cl⁺⁵ đóng vai trò oxi hóa (nhận e xuống Cl⁻¹).',
     },
-    environmentNote: 'Phản ứng nội oxi hóa – khử: O⁻² (khử) và Cl⁺⁵ (oxi hóa) cùng nằm trong phân tử KClO₃ — Không có chất môi trường.',
+    environmentNote: 'Phản ứng nội oxi hóa – khử: O⁻² (khử) và Cl⁺⁵ (oxi hóa) cùng nằm trong phân tử KClO₃ – Không có chất môi trường.',
     stepByStepHint: [
       '2O⁻² → O₂⁰ + 4e (nhân 3); Cl⁺⁵ + 6e → Cl⁻¹ (nhân 2) ⇒ đặt 2 KClO₃, 2 KCl và 3 O₂.',
       'Kiểm tra nguyên tử: 2 K, 2 Cl, 6 O ở hai vế đã khớp hoàn toàn.',
     ],
-    coreExplanation: 'Nhiệt phân KClO₃ có xúc tác MnO₂ là phản ứng nội oxi hóa – khử kinh điển dùng điều chế khí O₂ trong phòng thí nghiệm.',
+    coreExplanation: 'Nhiệt phân KClO₃ có xúc tác MnO₂ là phản ứng nội oxi hóa – khử quen thuộc dùng điều chế khí O₂ trong phòng thí nghiệm.',
     misconception: 'Quên nhân chỉ số 2 trong O₂⁰ (tính nhầm 2e thay vì 4e).',
   },
   {
@@ -2594,7 +2594,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         ],
       },
     },
-    environmentNote: 'Chất khử: C₂H₅OH · Chất oxi hóa: CrO₃ — Không có chất môi trường (CrO₃ đỏ thẫm oxi hóa mạnh làm ethanol bốc cháy, chuyển thành Cr₂O₃ lục thẫm).',
+    environmentNote: 'Chất khử: C₂H₅OH · Chất oxi hóa: CrO₃ – Không có chất môi trường (CrO₃ đỏ thẫm oxi hóa mạnh làm ethanol bốc cháy, chuyển thành Cr₂O₃ lục thẫm).',
     stepByStepHint: [
       '2C⁻² → 2C⁺⁴ + 12e (nhân 1); 2Cr⁺⁶ + 6e → 2Cr⁺³ (nhân 2) ⇒ đặt 4 CrO₃, 1 C₂H₅OH, 2 Cr₂O₃ và 2 CO₂.',
       'Cân nốt 3 H₂O theo 6 H của C₂H₅OH (kiểm tra O: 12 + 1 = 6 + 4 + 3 = 13).',
@@ -2650,7 +2650,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         applyCoeffs: [{ side: 'r', index: 1, coeff: 3 }],
       },
     },
-    environmentNote: 'Chất khử: ZnS (S⁻² → S⁺⁴) · Chất oxi hóa: O₂ (O₂⁰ → 2O⁻²) — Không có chất môi trường.',
+    environmentNote: 'Chất khử: ZnS (S⁻² → S⁺⁴) · Chất oxi hóa: O₂ (O₂⁰ → 2O⁻²) – Không có chất môi trường.',
     stepByStepHint: [
       'S⁻² → S⁺⁴ + 6e (nhân 2); O₂⁰ + 4e → 2O⁻² (nhân 3) ⇒ đặt 2 ZnS, 3 O₂, 2 ZnO và 2 SO₂.',
       'Kiểm tra O: vế trái 3×2 = 6; vế phải 2×1 + 2×2 = 6.',
@@ -2708,7 +2708,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         ],
       },
     },
-    environmentNote: 'Chất khử: CO · Chất oxi hóa: Fe₂O₃ — Không có chất môi trường (lưu ý chỉ số chân 2 của Fe₂O₃ nhận tổng 6e).',
+    environmentNote: 'Chất khử: CO · Chất oxi hóa: Fe₂O₃ – Không có chất môi trường (lưu ý chỉ số chân 2 của Fe₂O₃ nhận tổng 6e).',
     stepByStepHint: [
       'C⁺² → C⁺⁴ + 2e (nhân 3); 2Fe⁺³ + 6e → 2Fe⁰ (nhân 1).',
       'Đặt 1 Fe₂O₃, 3 CO, 2 Fe và 3 CO₂ ⇒ tổng 2 Fe, 3 C, 6 O hai vế khớp hoàn toàn.',
@@ -2830,7 +2830,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         ],
       },
     },
-    environmentNote: 'Chất khử: NH₃ (N⁻³ → N₂⁰) · Chất oxi hóa: CuO (Cu⁺² → Cu⁰) — Không có chất môi trường.',
+    environmentNote: 'Chất khử: NH₃ (N⁻³ → N₂⁰) · Chất oxi hóa: CuO (Cu⁺² → Cu⁰) – Không có chất môi trường.',
     stepByStepHint: [
       '2N⁻³ → N₂⁰ + 6e (nhân 1); Cu⁺² + 2e → Cu⁰ (nhân 3) ⇒ đặt 3 CuO, 2 NH₃, 3 Cu, 1 N₂.',
       'Cân nốt 3 H₂O theo 6 H và 3 O hai vế.',
@@ -2889,7 +2889,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         ],
       },
     },
-    environmentNote: 'Chất khử: CO · Chất oxi hóa: I₂O₅ — Không có chất môi trường (phản ứng dùng phân tích định lượng khí CO trong không khí).',
+    environmentNote: 'Chất khử: CO · Chất oxi hóa: I₂O₅ – Không có chất môi trường (phản ứng dùng phân tích định lượng khí CO trong không khí).',
     stepByStepHint: [
       'C⁺² → C⁺⁴ + 2e (nhân 5); 2I⁺⁵ + 10e → I₂⁰ (nhân 1).',
       'Đặt 1 I₂O₅, 5 CO, 1 I₂ và 5 CO₂ ⇒ 2 I, 5 C, 10 O hai vế khớp hoàn toàn.',
@@ -2942,7 +2942,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         applyCoeffs: [{ side: 'r', index: 1, coeff: 1 }],
       },
     },
-    environmentNote: 'Chất khử: H₂S (S⁻² → S⁰) · Chất oxi hóa: SO₂ (S⁺⁴ → S⁰) — Không có chất môi trường (cộng tổng 2 + 1 = 3 nguyên tử S sản phẩm).',
+    environmentNote: 'Chất khử: H₂S (S⁻² → S⁰) · Chất oxi hóa: SO₂ (S⁺⁴ → S⁰) – Không có chất môi trường (cộng tổng 2 + 1 = 3 nguyên tử S sản phẩm).',
     stepByStepHint: [
       'S⁻² → S⁰ + 2e (nhân 2); S⁺⁴ + 4e → S⁰ (nhân 1) ⇒ đặt 2 H₂S và 1 SO₂.',
       'Cộng tổng S bên trái = 2 + 1 = 3 ⇒ đặt 3 S và 2 H₂O.',
@@ -3001,7 +3001,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         ],
       },
     },
-    environmentNote: 'Chất khử: Al · Chất oxi hóa: Fe₃O₄ (số oxi hóa trung bình Fe = +8/3, cả cụm nhận 8e) — Không có chất môi trường.',
+    environmentNote: 'Chất khử: Al · Chất oxi hóa: Fe₃O₄ (số oxi hóa trung bình Fe = +8/3, cả cụm nhận 8e) – Không có chất môi trường.',
     stepByStepHint: [
       'Al⁰ → Al⁺³ + 3e (nhân 8); Fe₃⁺⁸/³ + 8e → 3Fe⁰ (nhân 3).',
       'Đặt 8 Al (tạo 4 Al₂O₃) và 3 Fe₃O₄ (tạo 9 Fe) ⇒ 12 O hai vế khớp hoàn toàn.',
@@ -3064,10 +3064,10 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 2,
         oxTarget: '2 NO₂ (chất oxi hóa)',
         envQty: 2,
-        envTarget: '1 Cu(NO₃)₂ (tạo muối — môi trường)',
+        envTarget: '1 Cu(NO₃)₂ (tạo muối – môi trường)',
       },
     },
-    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ đặc — Tách 4 HNO₃ = 2 phân tử oxi hóa (tạo 2 NO₂ nâu đỏ) + 2 phân tử môi trường (tạo 1 Cu(NO₃)₂ xanh lam).',
+    environmentNote: 'Chất khử: Cu · Chất oxi hóa kiêm môi trường: HNO₃ đặc – Tách 4 HNO₃ = 2 phân tử oxi hóa (tạo 2 NO₂ nâu đỏ) + 2 phân tử môi trường (tạo 1 Cu(NO₃)₂ xanh lam).',
     stepByStepHint: [
       'Cu⁰ → Cu⁺² + 2e (nhân 1); N⁺⁵ + 1e → N⁺⁴ (nhân 2) ⇒ đặt sản phẩm trước: 1 Cu(NO₃)₂ và 2 NO₂.',
       'Tổng N bên phải = 2 + 2 = 4 ⇒ đặt 4 HNO₃ và 2 H₂O.',
@@ -3133,10 +3133,10 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
         oxQty: 5,
         oxTarget: '5 NO (chất oxi hóa)',
         envQty: 3,
-        envTarget: '1 Fe(NO₃)₃ (tạo muối — môi trường)',
+        envTarget: '1 Fe(NO₃)₃ (tạo muối – môi trường)',
       },
     },
-    environmentNote: 'Chất khử: FeS₂ (cả phân tử nhường 15e lên Fe⁺³ và 2S⁺⁶) · Chất oxi hóa kiêm môi trường: HNO₃ — Tách 8 HNO₃ = 5 phân tử oxi hóa (tạo 5 NO) + 3 phân tử môi trường (tạo 1 Fe(NO₃)₃).',
+    environmentNote: 'Chất khử: FeS₂ (cả phân tử nhường 15e lên Fe⁺³ và 2S⁺⁶) · Chất oxi hóa kiêm môi trường: HNO₃ – Tách 8 HNO₃ = 5 phân tử oxi hóa (tạo 5 NO) + 3 phân tử môi trường (tạo 1 Fe(NO₃)₃).',
     stepByStepHint: [
       'Coi cả phân tử FeS₂ có tổng số oxi hóa 0: FeS₂⁰ → Fe⁺³ + 2S⁺⁶ + 15e (nhân 1); N⁺⁵ + 3e → N⁺² (nhân 5).',
       'Đặt 1 FeS₂, 1 Fe(NO₃)₃, 2 H₂SO₄, 5 NO ⇒ tổng N = 3 + 5 = 8 HNO₃; trừ 4 H trong 2 H₂SO₄ còn 4 H ⇒ 2 H₂O.',
@@ -3265,7 +3265,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       'Trong môi trường kiềm KOH, KMnO₄ bị khử về K₂MnO₄ (Mn⁺⁷ + 1e → Mn⁺⁶, nhân 2); S⁺⁴ → S⁺⁶ + 2e (nhân 1).',
       'Đặt 1 Na₂SO₃, 2 KMnO₄, 1 Na₂SO₄, 2 K₂MnO₄ ⇒ cân K: vế phải có 4 K, trừ 2 K trong KMnO₄ ⇒ 2 KOH và 1 H₂O.',
     ],
-    coreExplanation: 'Đây là minh họa kinh điển cho vai trò của môi trường kiềm lên sản phẩm khử của thuốc tím: dung dịch tím KMnO₄ chuyển sang màu xanh lục đặc trưng của K₂MnO₄.',
+    coreExplanation: 'Đây là ví dụ quen thuộc cho vai trò của môi trường kiềm lên sản phẩm khử của thuốc tím: dung dịch tím KMnO₄ chuyển sang màu xanh lục đặc trưng của K₂MnO₄.',
     misconception: 'Quên rằng trong môi trường kiềm Mn⁺⁷ chỉ giảm xuống +6 (nhận 1e) chứ không xuống +2 như môi trường acid.',
   },
   {
@@ -3386,7 +3386,7 @@ export const DATA_BALANCE_GRADE_10 = normalizeBalanceList([
       },
       roleSummary: 'Dạng môi trường muối acid KHSO₄ (không đặt thẳng 5 vào K₂SO₄): đặt ẩn a KHSO₄, b K₂SO₄, c H₂O ⇒ hệ bảo toàn K (12 + a = 2b), H (a = 2c), S (5 + a = b + 2) ⇒ a = 6, b = 9, c = 3.',
     },
-    environmentNote: 'Chất khử: K₂SO₃ · Chất oxi hóa: KMnO₄ · Chất môi trường muối acid: KHSO₄ (6 phân tử). Lưu ý K₂SO₄ nhận gốc SO₄²⁻ từ CẢ K₂SO₃ lẫn KHSO₄ nên phải lập hệ đại số (a, b, c) để cân bằng!',
+    environmentNote: 'Chất khử: K₂SO₃ · Chất oxi hóa: KMnO₄ · Chất môi trường muối acid: KHSO₄ (6 phân tử). Lưu ý K₂SO₄ nhận gốc SO₄²⁻ từ CẢ K₂SO₃ lẫn KHSO₄ nên phải lập hệ đại số (a, b, c) để cân bằng.',
     stepByStepHint: [
       'Bước 1 (Thăng bằng e): 5 × (S⁺⁴ → S⁺⁶ + 2e) và 2 × (Mn⁺⁷ + 5e → Mn⁺²) ⇒ 5 K₂SO₃ + 2 KMnO₄ + ? KHSO₄ → ? K₂SO₄ + 2 MnSO₄ + ? H₂O.',
       'Bước 2 (Đặt ẩn): Đặt hệ số của KHSO₄, K₂SO₄, H₂O lần lượt là a, b, c.',
@@ -3620,7 +3620,7 @@ export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
         oxQty: 1,
         oxTarget: '1 NO (chất oxi hóa)',
         envQty: 27,
-        envTarget: '9 Fe(NO₃)₃ (tạo muối — môi trường)',
+        envTarget: '9 Fe(NO₃)₃ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -3675,7 +3675,7 @@ export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
         oxQty: 3,
         oxTarget: '3 SO₂ (chất oxi hóa)',
         envQty: 3,
-        envTarget: '1 Fe₂(SO₄)₃ (tạo muối — môi trường)',
+        envTarget: '1 Fe₂(SO₄)₃ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -3731,7 +3731,7 @@ export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
         total: 4,
         acidLabel: 'HNO₃',
         oxQty: 4,
-        oxTarget: '4 NO₂ (100% HNO₃ đóng vai trò chất oxi hóa — không tạo muối)',
+        oxTarget: '4 NO₂ (100% HNO₃ đóng vai trò chất oxi hóa – không tạo muối)',
         envQty: 0,
         envTarget: 'Không tạo muối nitrate nên không có phần môi trường',
       },
@@ -3845,7 +3845,7 @@ export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
       'Tính số oxi hóa trung bình của C: trong C₂H₄ là -2, trong C₂H₄(OH)₂ là -1 → C₂⁻² → C₂⁻¹ + 2e.',
       'Mn⁺⁷ + 3e → Mn⁺⁴ → nhân chéo đặt 3 C₂H₄, 2 KMnO₄, 3 C₂H₄(OH)₂, 2 MnO₂, 2 KOH và 4 H₂O.',
     ],
-    coreExplanation: 'Ethylene làm mất màu dung dịch thuốc tím KMnO₄ ngay ở điều kiện thường tạo kết tủa nâu đen MnO₂ và ethylene glycol — dùng nhận biết liên kết đôi C=C.',
+    coreExplanation: 'Ethylene làm mất màu dung dịch thuốc tím KMnO₄ ngay ở điều kiện thường tạo kết tủa nâu đen MnO₂ và ethylene glycol – dùng nhận biết liên kết đôi C=C.',
   },
   {
     id: 'bal_11_r6',
@@ -3893,7 +3893,7 @@ export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
         oxQty: 1,
         oxTarget: '1 NO (chất oxi hóa)',
         envQty: 3,
-        envTarget: '1 Al(NO₃)₃ (tạo muối — môi trường)',
+        envTarget: '1 Al(NO₃)₃ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -3948,7 +3948,7 @@ export const DATA_BALANCE_GRADE_11 = normalizeBalanceList([
         oxQty: 1,
         oxTarget: '1 SO₂ (chất oxi hóa)',
         envQty: 1,
-        envTarget: '1 CuSO₄ (tạo muối — môi trường)',
+        envTarget: '1 CuSO₄ (tạo muối – môi trường)',
       },
     },
     stepByStepHint: [
@@ -4321,7 +4321,7 @@ export const DATA_BALANCE_GRADE_12 = normalizeBalanceList([
       'Cu⁰ → Cu⁺² + 2e (nhân 1); Fe⁺³ + 1e → Fe⁺² (nhân 2).',
       'Đặt 1 Cu, 2 FeCl₃, 1 CuCl₂ và 2 FeCl₂.',
     ],
-    coreExplanation: 'Theo dãy điện hóa (E°(Fe³⁺/Fe²⁺) = +0,77 V > E°(Cu²⁺/Cu) = +0,34 V), ion Fe³⁺ oxi hóa được kim loại Cu thành Cu²⁺ theo quy tắc alpha (α) — ứng dụng khắc mạch in đồng.',
+    coreExplanation: 'Theo dãy điện hóa (E°(Fe³⁺/Fe²⁺) = +0,77 V > E°(Cu²⁺/Cu) = +0,34 V), ion Fe³⁺ oxi hóa được kim loại Cu thành Cu²⁺ theo quy tắc alpha (α) – ứng dụng khắc mạch in đồng.',
   },
   {
     id: 'bal_12_r4',

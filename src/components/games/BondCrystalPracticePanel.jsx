@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   Zap,
   Sparkles,
+  Pin,
 } from '../Icons';
 import { Card, Button, Chip } from '../shared/UiKit';
 import {
@@ -265,7 +266,7 @@ export default function BondCrystalPracticePanel({
       playSound('correct', soundEnabled);
       setClassifyCheck({
         ok: true,
-        msg: 'Chính xác 10/10! Nhớ kỹ: NaOH và NH₄Cl có CẢ liên kết ion lẫn liên kết cộng hóa trị; HCl là CHT phân cực.',
+        msg: 'Chính xác 10/10. Nhớ kỹ: NaOH và NH₄Cl có CẢ liên kết ion lẫn liên kết cộng hóa trị; HCl là CHT phân cực.',
       });
       onAwardPoints?.(
         { id: 'hk1_ion_classify_10', title: 'Phân loại 10 chất Δχ & Ion/CHT' },
@@ -311,14 +312,14 @@ export default function BondCrystalPracticePanel({
       playSound('wrong', soundEnabled);
       setRankChecks((prev) => ({
         ...prev,
-        [drill.id]: { ok: false, incomplete: true, msg: 'Hãy bấm chọn đủ các chất theo thứ tự giảm dần!' },
+        [drill.id]: { ok: false, incomplete: true, msg: 'Hãy bấm chọn đủ các chất theo thứ tự giảm dần.' },
       }));
       return;
     }
     const isRight = drill.answer.every((ansVal, idx) => picked[idx] === ansVal);
     if (isRight) {
       playSound('correct', soundEnabled);
-      setRankChecks((prev) => ({ ...prev, [drill.id]: { ok: true, msg: `Chính xác! ${drill.explain}` } }));
+      setRankChecks((prev) => ({ ...prev, [drill.id]: { ok: true, msg: `Chính xác. ${drill.explain}` } }));
       onAwardPoints?.(
         { id: `hk1_${drill.id}`, title: `Xếp hạng độ phân cực · ${drill.title}` },
         10,
@@ -364,7 +365,7 @@ export default function BondCrystalPracticePanel({
       playSound('correct', soundEnabled);
       setMatchCheck({
         ok: true,
-        msg: 'Tuyệt vời! Bạn đã giải thích chính xác cả 4 hiện tượng thực tế theo bản chất liên kết.',
+        msg: 'Đúng. Bạn đã giải thích chính xác cả 4 hiện tượng thực tế theo bản chất liên kết.',
       });
       onAwardPoints?.(
         { id: 'hk1_reallife_match_4', title: 'Nối 4 cặp Thực tế ↔ Bản chất' },
@@ -560,7 +561,7 @@ export default function BondCrystalPracticePanel({
                       : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
                   }`}
                 >
-                  {isPinned ? '📌 ' : ''}
+                  {isPinned && <Pin className="w-3 h-3 inline-block mr-1 align-[-1px] shrink-0" />}
                   {p.formula} ({formatViDecimal(p.val)})
                 </button>
               );
@@ -575,7 +576,7 @@ export default function BondCrystalPracticePanel({
               Bài tập 1: Phân loại nhanh 10 chất tiêu biểu (bấm chọn Có LK Ion hay Chỉ có CHT)
             </div>
             <span className="text-xs text-slate-600 font-semibold">
-              Lưu ý: Có chất chứa ĐỒNG THỜI cả ion &amp; CHT!
+              Lưu ý: Có chất chứa ĐỒNG THỜI cả ion &amp; CHT.
             </span>
           </div>
 
@@ -649,7 +650,7 @@ export default function BondCrystalPracticePanel({
 
                   {picked === 'has_ionic' && it.hasBoth && (
                     <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 font-semibold">
-                      ⚡ {it.detail}
+                      <Zap className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{it.detail}
                     </div>
                   )}
                 </div>
@@ -861,7 +862,7 @@ export default function BondCrystalPracticePanel({
                 modelId="mol_nacl_lattice"
                 testId="nacl-lattice-svg"
                 heightClass="h-[320px] sm:h-[440px] lg:h-[520px]"
-                caption="Mạng tinh thể NaCl 3D: mỗi ion Na⁺ (102 pm) được bao quanh bởi 6 ion Cl⁻ (181 pm) — ion cố định, không dẫn điện."
+                caption="Mạng tinh thể NaCl 3D: mỗi ion Na⁺ (102 pm) được bao quanh bởi 6 ion Cl⁻ (181 pm) – ion cố định, không dẫn điện."
               />
             ) : (
               <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
@@ -885,7 +886,7 @@ export default function BondCrystalPracticePanel({
             <Zap className="w-4 h-4 text-[#E84A27] shrink-0" />
             {naclState === 'solid' ? (
               <span>
-                1 ion Na⁺ được bao quanh gần nhất bởi <b>6 ion Cl⁻</b> (bẫy hay nhầm là 8!) · Tinh thể rắn giữ chặt ion ⇒ <b>KHÔNG dẫn điện</b>.
+                1 ion Na⁺ được bao quanh gần nhất bởi <b>6 ion Cl⁻</b> (bẫy hay nhầm là 8) · Tinh thể rắn giữ chặt ion ⇒ <b>KHÔNG dẫn điện</b>.
               </span>
             ) : (
               <span>
@@ -905,7 +906,7 @@ export default function BondCrystalPracticePanel({
               </h3>
             </div>
             <p className="text-xs text-slate-600">
-              Cùng khối lượng phân tử M — bấm chọn chất có nhiệt độ sôi <b>CAO HƠN</b>:
+              Cùng khối lượng phân tử M – bấm chọn chất có nhiệt độ sôi <b>CAO HƠN</b>:
             </p>
 
             <div className="space-y-3">

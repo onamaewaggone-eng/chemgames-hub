@@ -182,7 +182,7 @@ export const DATA_CLASSIFY_GRADE_8 = [
     difficulty: cfg.difficulty,
     kind: 'sort_g8',
     levelKey: cfg.level,
-    title: `Phân loại chất — ${cfg.label}`,
+    title: `Phân loại chất – ${cfg.label}`,
     stepByStepHint: ['Dựa vào thành phần hóa học và bảng tính tan để xếp từng chất vào đúng giỏ.'],
     coreExplanation: `Phân loại chuẩn 39 chất vô cơ trọng tâm KHTN 8 (${cfg.label}).`,
   })),

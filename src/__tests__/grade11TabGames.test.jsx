@@ -112,7 +112,7 @@ function isEquationBalanced(pt) {
   return keys.size > 0;
 }
 
-describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) — Kiểm thử dữ liệu, mô phỏng, hữu cơ & mã phòng', () => {
+describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) – Kiểm thử dữ liệu, mô phỏng, hữu cơ & mã phòng', () => {
   it('15.1 Số lượng kho11, danhPhap11, tro11, id không trùng câu cũ và veThe/veDong sạch ký tự thô', () => {
     expect(KHO_11).toHaveLength(19);
     expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(149);

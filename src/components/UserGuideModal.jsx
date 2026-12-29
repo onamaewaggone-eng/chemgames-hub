@@ -25,8 +25,8 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
     <ModalShell
       open={open}
       onClose={onClose}
-      title="📖 Hướng dẫn sử dụng ChemGames Hub v5.0"
-      subtitle="Chuẩn GDPT 2018 — SGK Kết nối tri thức với cuộc sống (Lớp 7–12)"
+      title="Hướng dẫn sử dụng ChemGames Hub v5.0"
+      subtitle="SGK Kết nối tri thức với cuộc sống (Lớp 7–12)"
       maxWidthClass="max-w-4xl"
       testId="user-guide-modal"
     >
@@ -124,7 +124,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
               </h3>
               <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  Khi mở một trò chơi và chọn xong khối lớp, bấm <b>📋 Copy link giao bài</b> để chọn hạn dùng (<i>24 giờ / 48 giờ / 7 ngày / Không giới hạn</i>).
+                  Khi mở một trò chơi và chọn xong khối lớp, bấm <b>Copy link giao bài</b> để chọn hạn dùng (<i>24 giờ / 48 giờ / 7 ngày / Không giới hạn</i>).
                 </li>
                 <li>
                   Link gắn chữ ký bảo mật <code>lock=1&amp;sig=...&amp;exp=...</code> khóa cứng đúng game &amp; lớp cho học sinh, ẩn thanh điều hướng khác và chặn sửa URL hoặc nhấn nút Back trình duyệt.
@@ -138,10 +138,10 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
               </h3>
               <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  <b>📌 Chốt lỗi (N):</b> Tự động ghi nhận các câu trả lời sai trong phiên học theo từng mảng kiến thức kèm cảnh báo lỗi hay nhầm, hỗ trợ nút <b>📋 Copy nhận xét gửi Zalo</b> cho lớp/phụ huynh.
+                  <b>Chốt lỗi (N):</b> Tự động ghi nhận các câu trả lời sai trong phiên học theo từng mảng kiến thức kèm cảnh báo lỗi hay nhầm, hỗ trợ nút <b>Copy nhận xét gửi Zalo</b> cho lớp/phụ huynh.
                 </li>
                 <li>
-                  <b>🖨️ Xuất phiếu:</b> Lấy đúng danh sách câu hỏi đang lọc hiện tại (5 / 10 / 15 / Tất cả), tùy chọn chừa dòng làm bài và kèm đáp án chi tiết rồi xuất thẳng sang bản in A4 / Lưu PDF.
+                  <b>Xuất phiếu:</b> Lấy đúng danh sách câu hỏi đang lọc hiện tại (5 / 10 / 15 / Tất cả), tùy chọn chừa dòng làm bài và kèm đáp án chi tiết rồi xuất thẳng sang bản in A4 / Lưu PDF.
                 </li>
               </ul>
             </div>
@@ -163,7 +163,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
                   <b>Đọc cảnh báo lỗi sai đặc trưng:</b> Khi chọn nhầm đáp án hoặc cân bằng/tính toán sai, khung cảnh báo màu cam sẽ chỉ ra đúng bẫy hay nhầm (ví dụ: nhầm `22,4` với `24,79` L/mol, ngược dấu `ΔᵣH°₂₉₈`, quên hệ số `2` của `H₂SO₄`, ngược cực Pin Galvani...).
                 </li>
                 <li>
-                  <b>Gửi báo cáo qua Zalo:</b> Sau khi hoàn thành lượt chơi, bấm nút <b>📤 Nộp kết quả cho thầy</b> (ở đầu trang hoặc cuối trang) để tự động copy tóm tắt điểm số &amp; chủ đề cần ôn lại rồi dán trực tiếp vào Zalo gửi thầy.
+                  <b>Gửi báo cáo qua Zalo:</b> Sau khi hoàn thành lượt chơi, bấm nút <b>Nộp kết quả cho thầy</b> (ở đầu trang hoặc cuối trang) để tự động copy tóm tắt điểm số &amp; chủ đề cần ôn lại rồi dán trực tiếp vào Zalo gửi thầy.
                 </li>
               </ul>
             </div>

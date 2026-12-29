@@ -70,7 +70,7 @@ export function detectPeriodicTrendMisconception(item, orderPicked, elementsMap 
     const expectedDir = item.direction === 'asc' ? 'TĂNG DẦN (<)' : 'GIẢM DẦN (>)';
     return {
       kind: 'reversed',
-      msg: `⚠️ Bạn đang xếp ngược chiều đề bài hỏi (Tăng dần vs Giảm dần)! Đề bài đang yêu cầu sắp xếp theo chiều ${expectedDir}.`,
+      msg: `Bạn đang xếp ngược chiều đề bài hỏi (Tăng dần vs Giảm dần). Đề bài đang yêu cầu sắp xếp theo chiều ${expectedDir}.`,
     };
   }
 
@@ -96,7 +96,7 @@ export function detectPeriodicTrendMisconception(item, orderPicked, elementsMap 
             : '';
           return {
             kind: 'diagonal',
-            msg: `🧭 Lỗi so sánh cặp chéo góc (${a} [CK ${elA.period}, nhóm ${elA.group}] vs ${b} [CK ${elB.period}, nhóm ${elB.group}]): Không so trực tiếp theo đường chéo — hãy dùng nguyên tố trung gian bắc cầu trên cùng hàng (cùng chu kỳ) hoặc cùng cột (cùng nhóm A)${bridgeHint}!`,
+            msg: `Lỗi so sánh cặp chéo góc (${a} [CK ${elA.period}, nhóm ${elA.group}] vs ${b} [CK ${elB.period}, nhóm ${elB.group}]): Không so trực tiếp theo đường chéo – hãy dùng nguyên tố trung gian bắc cầu trên cùng hàng (cùng chu kỳ) hoặc cùng cột (cùng nhóm A)${bridgeHint}!`,
           };
         }
       }
@@ -281,7 +281,7 @@ function PeriodicTrendGameInner({
     } else {
       playSound('wrong', soundEnabled);
       setCellWarning(
-        `Chưa đúng ô! ${symbol} (Z = ${el.Z}, cấu hình ${el.electronConfig}) không nằm ở Chu kỳ ${targetPeriod}, Nhóm ${targetGroup}. Gợi ý: Số lớp e = Chu kỳ; Số e lớp ngoài cùng = Nhóm A.`,
+        `Chưa đúng ô. ${symbol} (Z = ${el.Z}, cấu hình ${el.electronConfig}) không nằm ở Chu kỳ ${targetPeriod}, Nhóm ${targetGroup}. Gợi ý: Số lớp e = Chu kỳ; Số e lớp ngoài cùng = Nhóm A.`,
       );
     }
   };
@@ -310,12 +310,12 @@ function PeriodicTrendGameInner({
     const target = item.answer || [];
     if (!allPlaced) {
       playSound('wrong', soundEnabled);
-      setOrderNotice('Hãy hoàn thành Pha 1 (xếp các nguyên tố lên lưới BTH hoặc bấm "Xếp nhanh vị trí") trước khi nộp bài!');
+      setOrderNotice('Hãy hoàn thành Pha 1 (xếp các nguyên tố lên lưới BTH hoặc bấm "Xếp nhanh vị trí") trước khi nộp bài.');
       return;
     }
     if (orderPicked.length !== target.length) {
       playSound('wrong', soundEnabled);
-      setOrderNotice(`Hãy chọn đủ cả ${target.length} nguyên tố vào thanh thứ tự trước khi nộp bài!`);
+      setOrderNotice(`Hãy chọn đủ cả ${target.length} nguyên tố vào thanh thứ tự trước khi nộp bài.`);
       return;
     }
     setCellWarning(null);
@@ -442,7 +442,7 @@ function PeriodicTrendGameInner({
       setSbCellWarning(null);
     } else {
       playSound('wrong', soundEnabled);
-      setSbCellWarning(`Chưa đúng ô! ${sym} (Z = ${el.Z}, ${el.electronConfig}) nằm ở Chu kỳ ${el.period}, Nhóm ${el.group}.`);
+      setSbCellWarning(`Chưa đúng ô. ${sym} (Z = ${el.Z}, ${el.electronConfig}) nằm ở Chu kỳ ${el.period}, Nhóm ${el.group}.`);
     }
   };
 
@@ -452,7 +452,7 @@ function PeriodicTrendGameInner({
       setSbResult({
         ok: false,
         incomplete: true,
-        feedback: `Hãy chọn đủ ${sbComparableElements.length} nguyên tố vào thanh thứ tự trước khi nộp bài!`,
+        feedback: `Hãy chọn đủ ${sbComparableElements.length} nguyên tố vào thanh thứ tự trước khi nộp bài.`,
       });
       return;
     }
@@ -460,10 +460,10 @@ function PeriodicTrendGameInner({
     setSbResult(res);
     if (res.ok) {
       playSound('correct', soundEnabled);
-      onScore(25, true, { id: `sb_pt_${sbElements.join('_')}_${sbProperty}`, topic: 'Bài tập Tự do — Quy luật BTH', title: sbElements.join(', ') });
+      onScore(25, true, { id: `sb_pt_${sbElements.join('_')}_${sbProperty}`, topic: 'Bài tập Tự do – Quy luật BTH', title: sbElements.join(', ') });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: `sb_pt_${sbElements.join('_')}_${sbProperty}`, topic: 'Bài tập Tự do — Quy luật BTH', title: sbElements.join(', '), misconception: res.feedback });
+      onScore(0, false, { id: `sb_pt_${sbElements.join('_')}_${sbProperty}`, topic: 'Bài tập Tự do – Quy luật BTH', title: sbElements.join(', '), misconception: res.feedback });
     }
   };
 
@@ -581,9 +581,9 @@ function PeriodicTrendGameInner({
       <GameHUD
         studentLine={`Câu ${safeIdx + 1}/${filteredItems.length} · ${formatShortChapterLabel(getChapterLabel(item.grade, item.chapterId)) || 'Chương 2'}`}
         studentTheoryButton={studentTheory?.button}
-        label={practiceMode === 'sandbox' ? 'Bài tập Tự do • Khám phá Quy luật BTH (Z = 1 → 36)' : `Hóa học 10 • ${item.topicName}`}
-        title={practiceMode === 'sandbox' ? `Tự do (${sbElements.length} nguyên tố)` : `Thử thách #${safeIdx + 1} / ${filteredItems.length}`}
-        subtitle={practiceMode === 'sandbox' ? 'Pha 1: Xếp lưới · Pha 2: Chốt thứ tự · X-Ray 36 nguyên tố' : getChapterLabel(item.grade, item.chapterId)}
+        label={practiceMode === 'sandbox' ? 'Bài tập tự do • So sánh quy luật BTH (Z = 1 → 36)' : `Hóa học 10 • ${item.topicName}`}
+        title={practiceMode === 'sandbox' ? `Tự do (${sbElements.length} nguyên tố)` : `Câu #${safeIdx + 1} / ${filteredItems.length}`}
+        subtitle={practiceMode === 'sandbox' ? 'Pha 1: Xếp lưới · Pha 2: Xếp thứ tự · X-Ray 36 nguyên tố' : getChapterLabel(item.grade, item.chapterId)}
         timer={timer}
         score={localScore}
         streak={globalStreak}
@@ -758,7 +758,7 @@ function PeriodicTrendGameInner({
                 className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950"
               >
                 <span>
-                  ⚠️ Khí hiếm / nguyên tố chưa có dữ liệu ở tiêu chí này: <b>{sbIneligible.join(', ')}</b> (ví dụ Khí hiếm He, Ne, Ar, Kr không có giá trị độ âm điện χ hay acid/base chuẩn).
+                  Khí hiếm / nguyên tố chưa có dữ liệu ở tiêu chí này: <b>{sbIneligible.join(', ')}</b> (ví dụ Khí hiếm He, Ne, Ar, Kr không có giá trị độ âm điện χ hay acid/base chuẩn).
                 </span>
                 {sbComparableElements.length >= 2 && (
                   <button
@@ -1043,7 +1043,7 @@ function PeriodicTrendGameInner({
               </div>
               {sbShowHint && !sbResult && (
                 <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900">
-                  <b>Gợi ý nhanh:</b> Trong cùng Chu kỳ (trái → phải): Z tăng ⇒ R giảm, χ tăng, tính phi kim/acid tăng, tính kim loại/base giảm. Trong cùng Nhóm A (trên → dưới): số lớp e tăng ⇒ R tăng, χ giảm, tính kim loại/base tăng. Nếu khác cả CK &amp; Nhóm, dùng nguyên tố bắc cầu!
+                  <b>Gợi ý nhanh:</b> Trong cùng Chu kỳ (trái → phải): Z tăng ⇒ R giảm, χ tăng, tính phi kim/acid tăng, tính kim loại/base giảm. Trong cùng Nhóm A (trên → dưới): số lớp e tăng ⇒ R tăng, χ giảm, tính kim loại/base tăng. Nếu khác cả CK &amp; Nhóm, dùng nguyên tố bắc cầu.
                 </div>
               )}
             </div>
@@ -1286,7 +1286,7 @@ function PeriodicTrendGameInner({
           {submitted && (
             <div className="bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2">
               <div className="text-xs font-extrabold text-indigo-950 uppercase flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#C93C1B]" /> Soi thông số đa chiều (Multi-Metric X-Ray) — Tích chọn nhiều đại lượng để đối chiếu ngay trên ô nguyên tố:
+                <Sparkles className="w-4 h-4 text-[#C93C1B]" /> Soi thông số đa chiều (Multi-Metric X-Ray) – Tích chọn nhiều đại lượng để đối chiếu ngay trên ô nguyên tố:
               </div>
               <div className="flex flex-wrap gap-2">
                 {XRAY_METRICS.map((m) => (
@@ -1454,7 +1454,7 @@ function PeriodicTrendGameInner({
           <div className="text-xs sm:text-sm font-extrabold text-[#1B263B] flex items-center gap-1.5">
             <span className="w-6 h-6 rounded-full bg-[#1B263B] text-white text-xs font-black inline-flex items-center justify-center">2</span>
             <span>
-              Pha 2: Chốt thứ tự {item.direction === 'asc' ? 'TĂNG DẦN' : 'GIẢM DẦN'} ({allPlaced ? 'bấm lần lượt các nguyên tố bên dưới' : 'hoàn thành Pha 1 hoặc bấm Xếp nhanh vị trí để mở khóa'})
+              Pha 2: Xếp thứ tự {item.direction === 'asc' ? 'TĂNG DẦN' : 'GIẢM DẦN'} ({allPlaced ? 'bấm lần lượt các nguyên tố bên dưới' : 'hoàn thành Pha 1 hoặc bấm Xếp nhanh vị trí để mở khóa'})
             </span>
           </div>
 
@@ -1562,8 +1562,8 @@ function PeriodicTrendGameInner({
               testId="pt-feedback"
               title={
                 submitOk
-                  ? `✓ Đúng — Chính xác!${formatPointsSuffix(25)} — Đáp án: ${item.answer.join(` ${compareSign} `)}`
-                  : `✗ Sai — Chưa đúng thứ tự — Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`
+                  ? `✓ Đúng – Chính xác.${formatPointsSuffix(25)} – Đáp án: ${item.answer.join(` ${compareSign} `)}`
+                  : `✗ Sai – Chưa đúng thứ tự – Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`
               }
             >
               {!submitOk && trendMisconception && (
@@ -1612,7 +1612,7 @@ function PeriodicTrendGameInner({
       <QuickGuideCard
         steps={[
           'Pha 1: Kéo thả (hoặc bấm chọn thẻ rồi bấm ô lưới) để đặt các nguyên tố vào đúng Chu kỳ (số lớp e) và Nhóm A (số e lớp ngoài cùng).',
-          'Pha 2: Chốt thứ tự theo chiều đề yêu cầu rồi bấm Nộp bài để mở khóa màn hình "Soi thông số đa chiều" đối chiếu χ, R và tính Acid/Base ngay trên bảng.',
+          'Pha 2: Xếp thứ tự theo chiều đề yêu cầu rồi bấm Nộp bài để mở khóa màn hình "Soi thông số đa chiều" đối chiếu χ, R và tính Acid/Base ngay trên bảng.',
         ]}
       />
         </>

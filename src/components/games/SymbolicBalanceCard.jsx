@@ -253,8 +253,8 @@ export default function SymbolicBalanceCard({
         ok: true,
         results,
         msg: scored
-          ? 'Chính xác mọi hệ số đại số! (Đã ghi nhận điểm bài này)'
-          : `Chính xác mọi hệ số đại số!${formatPointsSuffix(20)}`,
+          ? 'Chính xác mọi hệ số đại số. (Đã ghi nhận điểm bài này)'
+          : `Chính xác mọi hệ số đại số.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);

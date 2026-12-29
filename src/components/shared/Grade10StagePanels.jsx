@@ -193,7 +193,7 @@ function InteractiveTrapsGrid({
                         }`}
                       >
                         {isRight ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
-                        <span>{isRight ? 'Chính xác! Bạn đã né gọn chiếc bẫy này.' : 'Sập bẫy rồi — đọc kỹ bản chất bên dưới nhé!'}</span>
+                        <span>{isRight ? 'Đúng. Bạn không mắc lỗi này.' : 'Chưa đúng. Đọc phần giải thích bên dưới.'}</span>
                       </div>
                     )}
                     <div className="rounded-xl bg-red-50/70 border border-red-200 px-3 py-2 text-red-950">
@@ -287,7 +287,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
             Chặng 1 &amp; Chặng 2 · Hóa học 10 KNTT · Chương 1: Cấu tạo nguyên tử
           </div>
           <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
-            Lý thuyết cốt lõi &amp; Quy trình giải mẫu (Phổ khối MS · Cấu hình e cho Z &gt; 20)
+            Lý thuyết chính &amp; Quy trình giải mẫu (Phổ khối MS · Cấu hình e cho Z &gt; 20)
           </div>
         </div>
         {onGoStage && (
@@ -470,7 +470,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
             Điền theo năng lượng tăng dần: <b>1s 2s 2p 3s 3p 4s 3d 4p</b>. Sau khi điền xong phải <b>sắp xếp lại theo lớp</b>: <b>3d trước 4s</b> (VD Fe: [Ar] 3d⁶ 4s²).
           </p>
           <div className="font-mono text-xs font-bold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-sky-800">
-            Mất e tạo cation: tách 4s trước 3d!
+            Mất e tạo cation: tách 4s trước 3d.
           </div>
         </div>
 
@@ -538,7 +538,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         {/* Ví dụ 1: Phổ khối MS Cu */}
         <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
           <span className="inline-block px-2.5 py-0.5 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
-            Ví dụ 1 · Tính Ā từ phổ khối lượng MS (Đồng — Cu)
+            Ví dụ 1 · Tính Ā từ phổ khối lượng MS (Đồng – Cu)
           </span>
           <p className="font-bold text-[#1B263B] leading-relaxed">
             Phổ khối MS của nguyên tố Cu cho 2 đỉnh: đồng vị <ChemText text="⁶³₂₉Cu" /> chiếm <b>69,15%</b> và đồng vị <ChemText text="⁶⁵₂₉Cu" /> chiếm <b>30,85%</b>. Tính nguyên tử khối trung bình Ā của Cu (làm tròn 2 chữ số thập phân).
@@ -601,18 +601,18 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
 
           {msStatus === 'ok' && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
-              ✓ Chính xác! Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = 63,617 ≈ 63,62.
+              ✓ Chính xác. Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = 63,617 ≈ 63,62.
             </div>
           )}
           {msStatus === 'wrong' && (
             <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
-              ✗ Chưa đúng — bấm công thức Ā = (63 × 69,15 + 65 × 30,85) / 100 ≈ 63,62 nhé!
+              ✗ Chưa đúng – bấm công thức Ā = (63 × 69,15 + 65 × 30,85) / 100 ≈ 63,62 nhé.
             </div>
           )}
           {msShowSol && (
             <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 text-[13px] text-emerald-950 space-y-1">
               <div><b>Bước 1:</b> Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = <b>63,617 ≈ 63,62</b>.</div>
-              <div><b>Bước 2 (Né bẫy % khối lượng):</b> Tính % khối lượng <ChemText text="⁶³₂₉Cu" /> trong Cu₂O: phải nhân <b>2 × 63 × 0,6915</b> chia cho <b>(2 × Ā + 16)</b>!</div>
+              <div><b>Bước 2 (Tránh nhầm % khối lượng):</b> Tính % khối lượng <ChemText text="⁶³₂₉Cu" /> trong Cu₂O: phải nhân <b>2 × 63 × 0,6915</b> chia cho <b>(2 × Ā + 16)</b>!</div>
             </div>
           )}
         </div>
@@ -624,7 +624,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
           </span>
           <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1 text-[13.5px] text-slate-700">
             <div><b>Bước 1 (Điền mức năng lượng):</b> 1s² 2s² 2p⁶ 3s² 3p⁶ <b>4s² 3d⁶</b>.</div>
-            <div><b>Bước 2 (Xếp theo lớp — cấu hình e):</b> [Ar] <b>3d⁶ 4s²</b> (có 2e lớp ngoài cùng ở 4s).</div>
+            <div><b>Bước 2 (Xếp theo lớp – cấu hình e):</b> [Ar] <b>3d⁶ 4s²</b> (có 2e lớp ngoài cùng ở 4s).</div>
             <div><b>Bước 3 (Rải Hund trên 5 ô 3d):</b> ↑↓ | ↑ | ↑ | ↑ | ↑ (5 ô 3d chứa 6e).</div>
           </div>
 
@@ -686,12 +686,12 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
 
           {feStatus === 'ok' && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
-              ✓ Chuẩn xác! Fe có 4e độc thân ở phân lớp 3d (↑↓ | ↑ | ↑ | ↑ | ↑) và khi tạo Fe²⁺ phải rút 2e ở lớp ngoài cùng 4s trước → [Ar] 3d⁶.
+              ✓ Đúng. Fe có 4e độc thân ở phân lớp 3d (↑↓ | ↑ | ↑ | ↑ | ↑) và khi tạo Fe²⁺ phải rút 2e ở lớp ngoài cùng 4s trước → [Ar] 3d⁶.
             </div>
           )}
           {feStatus === 'wrong' && (
             <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
-              ✗ Kiểm tra lại: 3d⁶ có 1 ô ghép đôi + 4 ô độc thân (= 4e độc thân); tạo Fe²⁺ luôn rút 2e ở 4s trước!
+              ✗ Kiểm tra lại: 3d⁶ có 1 ô ghép đôi + 4 ô độc thân (= 4e độc thân); tạo Fe²⁺ luôn rút 2e ở 4s trước.
             </div>
           )}
         </div>
@@ -771,7 +771,7 @@ export function Ch1AtomicTrapsPanel({ soundEnabled = true, onGoStage }) {
     <InteractiveTrapsGrid
       testId="ch1-traps-panel"
       eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 1 (Cấu tạo nguyên tử)"
-      heading="Thử thách né 4 lỗi sai học sinh hay mất điểm nhất ở Chương 1"
+      heading="Bốn lỗi học sinh hay mắc ở Chương 1"
       traps={CH1_TRAPS}
       soundEnabled={soundEnabled}
       backLabel="← Quay lại Chặng 1–2: Lý thuyết & Ví dụ"
@@ -833,7 +833,7 @@ export function Ch2PeriodicStepsPanel({ soundEnabled = true, onGoStage }) {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5">
         {[
           { n: 'Bước 1', t: 'Viết cấu hình e', d: 'Sắp xếp theo lớp (3d trước 4s) để đếm chính xác số lớp và số e hóa trị.' },
-          { n: 'Bước 2', t: 'Chốt Ô · Chu kì · Nhóm', d: 'STT ô = Z; STT chu kì = số lớp e; Nhóm A (s, p): e lớp ngoài; Nhóm B (d): tổng (n−1)d + ns.' },
+          { n: 'Bước 2', t: 'Tìm ô, chu kì, nhóm', d: 'STT ô = Z; STT chu kì = số lớp e; Nhóm A (s, p): e lớp ngoài; Nhóm B (d): tổng (n−1)d + ns.' },
           { n: 'Bước 3', t: 'Lập Oxide & HC khí với H', d: 'Nhóm nA → hóa trị cao nhất với O = n; phi kim (IVA–VIIA) có hóa trị với H = 8 − n.' },
           { n: 'Bước 4', t: 'So sánh Acid – Base', d: 'Cùng CK (→): Base giảm, Acid tăng. Cùng nhóm A (↓): Base tăng, Acid oxo giảm.' },
         ].map((st) => (
@@ -917,12 +917,12 @@ export function Ch2PeriodicStepsPanel({ soundEnabled = true, onGoStage }) {
 
           {sStatus === 'ok' && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
-              ✓ Chính xác! SO₃ (hydroxide H₂SO₄ là acid mạnh hơn H₃PO₄ nhưng yếu hơn HClO₄ cùng chu kì 3) và H₂S.
+              ✓ Chính xác. SO₃ (hydroxide H₂SO₄ là acid mạnh hơn H₃PO₄ nhưng yếu hơn HClO₄ cùng chu kì 3) và H₂S.
             </div>
           )}
           {sStatus === 'wrong' && (
             <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
-              ✗ Nhóm VIA có hóa trị cao nhất với O là VI (SO₃) và hóa trị với H là 8 − 6 = II (H₂S)!
+              ✗ Nhóm VIA có hóa trị cao nhất với O là VI (SO₃) và hóa trị với H là 8 − 6 = II (H₂S).
             </div>
           )}
         </div>
@@ -934,7 +934,7 @@ export function Ch2PeriodicStepsPanel({ soundEnabled = true, onGoStage }) {
           <div className="rounded-xl bg-white border border-slate-200 p-3 text-[13.5px] space-y-1">
             <div><b>Cấu hình e:</b> <span className="font-mono font-bold">[Ar] 3d⁶ 4s²</span> (e cuối cùng điền vào phân lớp 3d → nguyên tố d).</div>
             <div><b>Quy tắc nhóm B:</b> Tổng số e hóa trị = 6 (ở 3d) + 2 (ở 4s) = <b>8</b>.</div>
-            <div><b>Bẫy cần né:</b> Nhìn thấy 4s² ở ngoài cùng rồi kết luận vội nhóm IIA là sai!</div>
+            <div><b>Lỗi cần tránh:</b> Nhìn thấy 4s² ở ngoài cùng rồi kết luận vội nhóm IIA là sai.</div>
           </div>
 
           <div className="space-y-1.5">
@@ -974,12 +974,12 @@ export function Ch2PeriodicStepsPanel({ soundEnabled = true, onGoStage }) {
 
           {feStatus === 'ok' && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
-              ✓ Chuẩn xác! Fe (Z = 26) thuộc Ô 26 · Chu kì 4 · Nhóm VIIIB (x + y = 8 ∈ {'{8, 9, 10}'}).
+              ✓ Đúng. Fe (Z = 26) thuộc Ô 26 · Chu kì 4 · Nhóm VIIIB (x + y = 8 ∈ {'{8, 9, 10}'}).
             </div>
           )}
           {feStatus === 'wrong' && (
             <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
-              ✗ Fe có phân lớp 3d chưa bão hòa (3d⁶ 4s²) nên thuộc nhóm B với tổng e hóa trị 6 + 2 = 8 → Nhóm VIIIB!
+              ✗ Fe có phân lớp 3d chưa bão hòa (3d⁶ 4s²) nên thuộc nhóm B với tổng e hóa trị 6 + 2 = 8 → Nhóm VIIIB.
             </div>
           )}
         </div>
@@ -1047,8 +1047,8 @@ const CH2_TRAPS = [
     ],
     ans: 1,
     wrongBelief: 'Mặc định 2 nguyên tố cùng nhóm A ở 2 chu kì liên tiếp luôn hơn kém nhau 8 đơn vị (Z_B − Z_A = 8).',
-    coreTruth: 'Nếu thử ΔZ = 8 với Z_A + Z_B = 52 ra Z_A = 22 (Ti, nhóm IVB — loại!) và Z_B = 30 (Zn, nhóm IIB — loại!). Phải thử ΔZ = 18 mới ra đúng cặp nhóm VIIA: Cl (17) và Br (35).',
-    keyRule: 'Cùng nhóm A, 2 chu kì liên tiếp: ΔZ ∈ {2 (H–Li), 8, 18, 32} — luôn thử lại nhóm A!',
+    coreTruth: 'Nếu thử ΔZ = 8 với Z_A + Z_B = 52 ra Z_A = 22 (Ti, nhóm IVB – loại) và Z_B = 30 (Zn, nhóm IIB – loại). Phải thử ΔZ = 18 mới ra đúng cặp nhóm VIIA: Cl (17) và Br (35).',
+    keyRule: 'Cùng nhóm A, 2 chu kì liên tiếp: ΔZ ∈ {2 (H–Li), 8, 18, 32} – luôn thử lại nhóm A.',
   },
 ];
 
@@ -1057,11 +1057,11 @@ export function Ch2PeriodicTrapsPanel({ soundEnabled = true, onGoStage }) {
     <InteractiveTrapsGrid
       testId="ch2-traps-panel"
       eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 2 (Bảng tuần hoàn)"
-      heading="Thử thách né 4 chiếc bẫy phổ biến nhất ở Chương 2"
+      heading="Bốn lỗi học sinh hay mắc ở Chương 2"
       traps={CH2_TRAPS}
       soundEnabled={soundEnabled}
       backLabel="← Quay lại Chặng 2: Quy trình giải mẫu"
-      nextLabel="Sang Chặng 4: Luyện 28 thử thách BTH →"
+      nextLabel="Sang Chặng 4: Luyện 28 bài tập BTH →"
       onBack={onGoStage ? () => onGoStage('ch2_steps') : null}
       onNext={onGoStage ? () => onGoStage('practice') : null}
     />
@@ -1186,8 +1186,8 @@ export function Ch3BondingStepsPanel({ soundEnabled = true, onGoStage }) {
           {dxChecked && (
             <div className={`rounded-xl px-3 py-2 text-xs font-bold border ${dxOk ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-900'}`}>
               {dxOk
-                ? '✓ Chính xác! Cl₂ (0 → không phân cực), HCl (0,96 → phân cực), NaCl (2,23 → ion).'
-                : '✗ Kiểm tra lại mốc 0,4 và 1,7 cho 3 giá trị Δχ = 0; 0,96; 2,23 nhé!'}
+                ? '✓ Chính xác. Cl₂ (0 → không phân cực), HCl (0,96 → phân cực), NaCl (2,23 → ion).'
+                : '✗ Kiểm tra lại mốc 0,4 và 1,7 cho 3 giá trị Δχ = 0; 0,96; 2,23 nhé.'}
             </div>
           )}
         </div>
@@ -1264,8 +1264,8 @@ export function Ch3BondingStepsPanel({ soundEnabled = true, onGoStage }) {
           {bpChecked && (
             <div className={`rounded-xl px-3 py-2 text-xs font-bold border ${bpOk ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-900'}`}>
               {bpOk
-                ? '✓ Chính xác! CH₄ (−164 °C) < C₃H₈ (−42 °C, tăng vdW) < C₂H₅OH (+78,3 °C, có 1 nhóm –OH) < H₂O (+100 °C, mạng 4 LK hydrogen).'
-                : '✗ Chưa đúng — xếp 2 alkane không có LK hydrogen trước (CH₄ < C₃H₈), rồi tới C₂H₅OH < H₂O!'}
+                ? '✓ Chính xác. CH₄ (−164 °C) < C₃H₈ (−42 °C, tăng vdW) < C₂H₅OH (+78,3 °C, có 1 nhóm –OH) < H₂O (+100 °C, mạng 4 LK hydrogen).'
+                : '✗ Chưa đúng – xếp 2 alkane không có LK hydrogen trước (CH₄ < C₃H₈), rồi tới C₂H₅OH < H₂O.'}
             </div>
           )}
         </div>
@@ -1344,7 +1344,7 @@ export function Ch3BondingTrapsPanel({ soundEnabled = true, onGoStage }) {
     <InteractiveTrapsGrid
       testId="ch3-traps-panel"
       eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 3 (Liên kết hóa học)"
-      heading="Thử thách né 4 chiếc bẫy dễ nhầm nhất ở Chương 3"
+      heading="Bốn chỗ dễ nhầm ở Chương 3"
       traps={CH3_TRAPS}
       soundEnabled={soundEnabled}
       backLabel="← Quay lại Chặng 2: Quy trình Δχ & t° sôi"
@@ -1416,7 +1416,7 @@ const CH4_TRAPS = [
     ],
     ans: 1,
     wrongBelief: 'Tưởng S luôn là −2 trong FeS₂ (hay quên nhân chỉ số 2 ở S₂) dẫn đến tính sai số e nhường thành 15e hoặc 7e.',
-    coreTruth: 'Mẹo bảo toàn điện tích cả phân tử: FeS₂ (tổng = 0) → Fe⁺³ + 2S⁺⁴ + 11e (thực chất Fe⁺² → Fe⁺³ nhường 1e và 2S⁻¹ → 2S⁺⁴ nhường 10e, tổng 11e). Nhân chéo với O₂ + 4e → 2O⁻² ra ngay hệ số 4 FeS₂ và 11 O₂!',
+    coreTruth: 'Mẹo bảo toàn điện tích cả phân tử: FeS₂ (tổng = 0) → Fe⁺³ + 2S⁺⁴ + 11e (thực chất Fe⁺² → Fe⁺³ nhường 1e và 2S⁻¹ → 2S⁺⁴ nhường 10e, tổng 11e). Nhân chéo với O₂ + 4e → 2O⁻² ra ngay hệ số 4 FeS₂ và 11 O₂.',
     keyRule: 'FeS₂ (tổng 0) → Fe⁺³ + 2S⁺⁴ + 11e (×4) · O₂ + 4e → 2O⁻² (×11)',
   },
 ];
@@ -1426,7 +1426,7 @@ export function Ch4RedoxTrapsPanel({ soundEnabled = true, onGoStage }) {
     <InteractiveTrapsGrid
       testId="ch4-traps-panel"
       eyebrow="Chặng 3 · 4 Bẫy hay gặp Chương 4 (Phản ứng Oxi hóa – Khử)"
-      heading="Thử thách né 4 lỗi sai hay gặp nhất khi xác định số oxi hóa & cân bằng e"
+      heading="Bốn lỗi hay gặp khi xác định số oxi hóa & cân bằng e"
       traps={CH4_TRAPS}
       soundEnabled={soundEnabled}
       backLabel="← Quay lại Chặng 1–2: Lý thuyết Bài 15"

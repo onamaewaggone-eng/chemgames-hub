@@ -402,7 +402,7 @@ export default function Grade8RateSimPanel({
       {/* Cảnh báo đổi nhiều yếu tố cùng lúc */}
       {multiVarWarn && (
         <FeedbackBanner tone="hint" title="Lưu ý thiết kế thí nghiệm" testId="g8-rate-multivar-warn">
-          Bạn đang đổi nhiều yếu tố cùng lúc, chưa kết luận được do yếu tố nào. Hãy chỉ thay đổi 1 yếu tố giữa Cốc A và Cốc B!
+          Bạn đang đổi nhiều yếu tố cùng lúc, chưa kết luận được do yếu tố nào. Hãy chỉ thay đổi 1 yếu tố giữa Cốc A và Cốc B.
         </FeedbackBanner>
       )}
 
@@ -463,7 +463,7 @@ export default function Grade8RateSimPanel({
           {predChecked && (
             <span className={`text-[14px] font-extrabold ${predFaster === trueFaster && predMoreGas === trueMoreGas ? 'text-[#047857]' : 'text-[#B91C1C]'}`} data-testid="g8-pred-result">
               {predFaster === trueFaster && predMoreGas === trueMoreGas
-                ? '✓ Dự đoán hoàn toàn chính xác! Phản ứng nhanh hơn không làm tăng tổng lượng khí (cùng 247,9 mL).'
+                ? '✓ Dự đoán hoàn toàn chính xác. Phản ứng nhanh hơn không làm tăng tổng lượng khí (cùng 247,9 mL).'
                 : `✗ Chưa chính xác: Cốc nhanh hơn là ${trueFaster === 'equal' ? 'hai cốc bằng nhau' : `Cốc ${trueFaster}`}; tổng thể tích khí cuối cùng luôn bằng nhau (247,9 mL).`}
             </span>
           )}

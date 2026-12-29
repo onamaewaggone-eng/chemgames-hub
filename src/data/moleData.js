@@ -804,7 +804,7 @@ export const DATA_MOLE = [
       { label: 'Bước 3: Tính khối lượng CaCO₃', formula: 'm = 0,4 × 100', hint: 'Nhân 0,4 với 100.', expected: 40, unit: 'g', tolerance: 0.1 },
     ],
     stepByStepHint: ['n(CaO) = 0,3 mol → n(CaCO₃) lí thuyết = 0,3 mol.', 'Do H = 75%, n(CaCO₃) cần lấy = 0,3 / 0,75 = 0,4 mol → m = 40 g.'],
-    coreExplanation: 'Quy tắc vàng: tính xuôi (tìm sản phẩm) → nhân H%; tính ngược (tìm chất ban đầu cần lấy) → chia H%.',
+    coreExplanation: 'Quy tắc: tính xuôi (tìm sản phẩm) → nhân H%; tính ngược (tìm chất ban đầu cần lấy) → chia H%.',
   },
   {
     id: 'mole_9_13',
@@ -876,8 +876,8 @@ export const DATA_MOLE = [
       { label: 'Bước 2: Đổi thể tích sang khối lượng (m = V · D)', formula: 'm(C₂H₅OH) = 46 × 0,8', hint: 'Nhân 46 mL với D = 0,8 g/mL.', expected: 36.8, unit: 'g', tolerance: 0.2 },
       { label: 'Bước 3: Tính số mol C₂H₅OH', formula: 'n(C₂H₅OH) = 36,8 / 46', hint: 'Chia 36,8 cho 46.', expected: 0.8, unit: 'mol', tolerance: 0.02 },
     ],
-    stepByStepHint: ['V(C₂H₅OH) = 46 mL ⇒ m = 46 × 0,8 = 36,8 g.', 'n = 36,8 / 46 = 0,8 mol (chú ý KHÔNG chia thẳng 46 mL cho 46 để ra 1,0 mol!).'],
-    coreExplanation: 'Bẫy cực hay sai: nhầm thể tích (mL) bằng khối lượng (gam)! Với chất lỏng C₂H₅OH luôn phải nhân thêm khối lượng riêng D = 0,8 g/mL.',
+    stepByStepHint: ['V(C₂H₅OH) = 46 mL ⇒ m = 46 × 0,8 = 36,8 g.', 'n = 36,8 / 46 = 0,8 mol (chú ý KHÔNG chia thẳng 46 mL cho 46 để ra 1,0 mol).'],
+    coreExplanation: 'Bẫy cực hay sai: nhầm thể tích (mL) bằng khối lượng (gam). Với chất lỏng C₂H₅OH luôn phải nhân thêm khối lượng riêng D = 0,8 g/mL.',
   },
   {
     id: 'mole_9_16',
@@ -901,7 +901,7 @@ export const DATA_MOLE = [
       { label: 'Bước 3: Tính khối lượng Ag kết tủa', formula: 'm(Ag) = 0,2 × 108', hint: 'Nhân 0,2 với 108.', expected: 21.6, unit: 'g', tolerance: 0.1 },
     ],
     stepByStepHint: ['n(saccharose) = 0,05 mol → thủy phân sinh 0,05 mol glucose + 0,05 mol fructose.', 'Cả glucose và fructose (trong kiềm Tollens) đều tráng bạc tạo 2 Ag/mol ⇒ tổng 0,2 mol Ag → 21,6 g.'],
-    coreExplanation: 'Tránh nhầm 1 saccharose → 2 Ag (10,8 g)! Vì thủy phân 1 phân tử saccharose tạo ra 2 phân tử đường đơn đều có phản ứng tráng bạc nên tỉ lệ chuẩn là 1 : 4 Ag.',
+    coreExplanation: 'Tránh nhầm 1 saccharose → 2 Ag (10,8 g). Vì thủy phân 1 phân tử saccharose tạo ra 2 phân tử đường đơn đều có phản ứng tráng bạc nên tỉ lệ chuẩn là 1 : 4 Ag.',
   },
 
   // ======================== HÓA 10 (13 CÂU) ========================
@@ -1132,7 +1132,7 @@ export const DATA_MOLE = [
     options: ['-890,5 kJ', '+890,5 kJ', '-604,7 kJ', '-1039,7 kJ'],
     correctIndex: 0,
     steps: [
-      { label: 'Bước 1: Tính tổng Δ_f H°₂₉₈ sản phẩm', formula: 'Σ(sp) = -393,5 + 2×(-285,8)', hint: 'Nhớ nhân hệ số 2 trước H₂O(l)!', expected: -965.1, unit: 'kJ', tolerance: 0.3 },
+      { label: 'Bước 1: Tính tổng Δ_f H°₂₉₈ sản phẩm', formula: 'Σ(sp) = -393,5 + 2×(-285,8)', hint: 'Nhớ nhân hệ số 2 trước H₂O(l).', expected: -965.1, unit: 'kJ', tolerance: 0.3 },
       { label: 'Bước 2: Tính ΔᵣH°₂₉₈ (lưu ý Δ_f H°(O₂) = 0)', formula: 'ΔᵣH°₂₉₈ = -965,1 - (-74,6)', hint: 'Nhiệt tạo thành chuẩn của đơn chất bền O₂(g) bằng 0.', expected: -890.5, unit: 'kJ', tolerance: 0.5 },
     ],
     stepByStepHint: ['Δ_f H°₂₉₈(O₂) = 0.', 'Σ(sp) = -393,5 + 2×(-285,8) = -965,1 kJ.', 'ΔᵣH°₂₉₈ = -965,1 - (-74,6) = -890,5 kJ.'],
@@ -1276,7 +1276,7 @@ export const DATA_MOLE = [
       { label: 'Bước 3: Áp dụng đúng công thức E_b: Chất đầu − Sản phẩm', formula: 'ΔᵣH°₂₉₈ = 2652 - 3454', hint: 'Lấy ∑E_b(cđ) trừ ∑E_b(sp).', expected: -802, unit: 'kJ', tolerance: 2 },
     ],
     stepByStepHint: ['∑E_b(cđ) = 4×414 + 2×498 = 2652 kJ; ∑E_b(sp) = 2×799 + 4×464 = 3454 kJ.', 'Theo E_b: ΔᵣH° = cđ − sp = 2652 − 3454 = -802 kJ (tỏa nhiệt mạnh).'],
-    coreExplanation: 'Ghi nhớ quy tắc vàng tránh ngược dấu: theo ΔfH° lấy Sản phẩm − Chất đầu; theo năng lượng liên kết E_b lấy Chất đầu − Sản phẩm.',
+    coreExplanation: 'Ghi nhớ để tránh ngược dấu: theo ΔfH° lấy Sản phẩm − Chất đầu; theo năng lượng liên kết E_b lấy Chất đầu − Sản phẩm.',
   },
   // --- BỔ SUNG CHƯƠNG 1, 2, 4 HÓA 10 KNTT (13 CÂU) ---
   {
@@ -1446,7 +1446,7 @@ export const DATA_MOLE = [
     ],
     stepByStepHint: ['Ion Mg²⁺ có điện tích z = +2 nên số khối A = (m/z) × 2 lần lượt là 24 (78,99%), 25 (10%), 26 (11,01%).', 'Ā = 24,3202 ≈ 24,32 amu.'],
     coreExplanation: 'Khi đọc phổ khối lượng MS của ion mang điện tích z > 1, phải nhân giá trị trục hoành m/z với điện tích z mới thu được số khối thực tế A = (m/z)·z.',
-    misconception: 'Lấy trực tiếp giá trị trục hoành m/z = 12; 12,5; 13 làm số khối đồng vị dẫn tới đáp án sai 12,16 amu!',
+    misconception: 'Lấy trực tiếp giá trị trục hoành m/z = 12; 12,5; 13 làm số khối đồng vị dẫn tới đáp án sai 12,16 amu.',
   },
   {
     id: 'mole_10_35',
@@ -1490,7 +1490,7 @@ export const DATA_MOLE = [
     steps: [
       { label: 'Bước 1: Đặt x% là tỉ lệ đồng vị ¹³₆C, suy ra (100 − x)% là ¹²₆C và giải phương trình Ā', formula: 'x = (12,0098 − 12) × 100 / (13 − 12)', hint: '12·(100 − x) + 13·x = 1200 + x = 12,0098 × 100 = 1200,98 ⇒ x = 0,98%.', expected: 0.98, unit: '%', tolerance: 0.02 },
     ],
-    stepByStepHint: ['1200 − 12x + 13x = 1200,98 ⇒ x = 0,98%.', 'Vì tỉ lệ ¹³₆C = 0,98% < 1,07% (nội sinh), mẫu này nghi vấn có bổ sung testosterone tổng hợp từ thực vật!'],
+    stepByStepHint: ['1200 − 12x + 13x = 1200,98 ⇒ x = 0,98%.', 'Vì tỉ lệ ¹³₆C = 0,98% < 1,07% (nội sinh), mẫu này nghi vấn có bổ sung testosterone tổng hợp từ thực vật.'],
     coreExplanation: 'Phương pháp IRMS trong phòng chống doping dựa vào sự khác biệt cực nhỏ của nguyên tử khối trung bình carbon (¹³₆C/¹²₆C) giữa hormone nội sinh và tổng hợp.',
     misconception: 'Nhầm giá trị phần trăm 0,98% thành 0,098% hoặc quên nhân 100 khi giải tỉ lệ x = 0,0098.',
   },
@@ -1514,7 +1514,7 @@ export const DATA_MOLE = [
       { label: 'Bước 1: Xác định hiệu Z_B - Z_A = 8 để tìm Z_A', formula: 'Z_A = (32 - 8) / 2', hint: 'Chu kì 3 sang chu kì 4 ở nhóm A (phạm vi Z ≤ 20) hơn nhau đúng 8 đơn vị.', expected: 12, unit: '', tolerance: 0.1 },
       { label: 'Bước 2: Tính Z_B của nguyên tố chu kì dưới', formula: 'Z_B = 12 + 8', hint: 'Cộng 12 với 8 được Ca (chu kì 4, nhóm IIA).', expected: 20, unit: '', tolerance: 0.1 },
     ],
-    stepByStepHint: ['Với Z_A + Z_B = 32, xét hiệu Z_B - Z_A = 8 ⇒ Z_A = 12 (Mg, chu kì 3, IIA), Z_B = 20 (Ca, chu kì 4, IIA).', '(Thử Z_B - Z_A = 18 ⇒ Z_A = 7 (N, chu kì 2), Z_B = 25 (Mn, chu kì 4, không liên tiếp!) nên loại).'],
+    stepByStepHint: ['Với Z_A + Z_B = 32, xét hiệu Z_B - Z_A = 8 ⇒ Z_A = 12 (Mg, chu kì 3, IIA), Z_B = 20 (Ca, chu kì 4, IIA).', '(Thử Z_B - Z_A = 18 ⇒ Z_A = 7 (N, chu kì 2), Z_B = 25 (Mn, chu kì 4, không liên tiếp) nên loại).'],
     coreExplanation: 'Hai nguyên tố cùng nhóm A ở 2 chu kì liên tiếp chỉ có thể hơn kém nhau 8, 18 hoặc 32 (trừ H–Li hơn 2); cần kiểm tra lại cả vị trí chu kì & nhóm của cặp tìm được.',
     misconception: 'Không kiểm tra lại cấu hình nên nhận nhầm cặp Z_A = 7 (chu kì 2), Z_B = 25 (chu kì 4, nhóm VIIB) hoặc trả lời nhầm Z_A = 12 thay vì Z_B.',
   },
@@ -1538,7 +1538,7 @@ export const DATA_MOLE = [
       { label: 'Bước 1: Dùng hiệu Z_Y - Z_X = 18 tìm Z_X', formula: 'Z_X = (58 - 18) / 2', hint: 'Từ chu kì 4 xuống chu kì 5 có thêm 10 nguyên tố d nên Z hơn nhau 18.', expected: 20, unit: '', tolerance: 0.1 },
       { label: 'Bước 2: Tính Z_Y của nguyên tố chu kì 5', formula: 'Z_Y = 20 + 18', hint: 'Z = 20 (Ca, chu kì 4, IIA) và Z = 38 (Sr, chu kì 5, IIA).', expected: 38, unit: '', tolerance: 0.1 },
     ],
-    stepByStepHint: ['Nếu lấy Z_Y - Z_X = 8 ⇒ Z_X = 25 (Mn, nhóm VIIB — loại).', 'Lấy Z_Y - Z_X = 18 ⇒ Z_X = 20 (Ca, chu kì 4, IIA) và Z_Y = 38 (Sr, chu kì 5, IIA) — thỏa mãn hoàn toàn!'],
+    stepByStepHint: ['Nếu lấy Z_Y - Z_X = 8 ⇒ Z_X = 25 (Mn, nhóm VIIB – loại).', 'Lấy Z_Y - Z_X = 18 ⇒ Z_X = 20 (Ca, chu kì 4, IIA) và Z_Y = 38 (Sr, chu kì 5, IIA) – thỏa mãn hoàn toàn.'],
     coreExplanation: 'Giữa chu kì 4 và chu kì 5 cùng một nhóm A (VD nhóm IIA: Ca và Sr), sự chênh lệch số hiệu nguyên tử là 18 (do xen thêm phân lớp 3d chứa tối đa 10 electron).',
     misconception: 'Mặc định luôn lấy hiệu bằng 8 dẫn tới Z = 25 và 33 (khác hẳn chu kì/nhóm).',
   },
@@ -1611,9 +1611,9 @@ export const DATA_MOLE = [
       { label: 'Bước 1: Thiết lập hiệu Z_Y − Z_X = 11 (1 + 10 nguyên tố chuyển tiếp d) để tìm Z_X', formula: 'Z_X = (51 − 11) / 2', hint: 'Từ IIA sang IIIA ở chu kì 4–5 phải đi qua 10 cột kim loại chuyển tiếp khối d nên hơn nhau 11 đơn vị.', expected: 20, unit: '', tolerance: 0.1 },
       { label: 'Bước 2: Tính số hiệu nguyên tử Z_Y của Y (Gallium)', formula: 'Z_Y = 20 + 11', hint: 'Cộng 20 (Ca, IIA) với 11 để được Ga (Z = 31, IIIA).', expected: 31, unit: '', tolerance: 0.1 },
     ],
-    stepByStepHint: ['Ở chu kì nhỏ 2–3, hai nhóm A liên tiếp cách nhau 1 đơn vị; nhưng ở chu kì 4–5 từ IIA sang IIIA cách tới 11 đơn vị (gồm 10 cột họ d); ở chu kì 6–7 từ IIIB sang IVB cách thêm 14 nguyên tố họ f (= 25 đơn vị)!', 'Z_X + Z_Y = 51 và Z_Y − Z_X = 11 ⇒ Z_X = 20 (Ca), Z_Y = 31 (Ga).'],
+    stepByStepHint: ['Ở chu kì nhỏ 2–3, hai nhóm A liên tiếp cách nhau 1 đơn vị; nhưng ở chu kì 4–5 từ IIA sang IIIA cách tới 11 đơn vị (gồm 10 cột họ d); ở chu kì 6–7 từ IIIB sang IVB cách thêm 14 nguyên tố họ f (= 25 đơn vị).', 'Z_X + Z_Y = 51 và Z_Y − Z_X = 11 ⇒ Z_X = 20 (Ca), Z_Y = 31 (Ga).'],
     coreExplanation: 'Khi hai nguyên tố ở hai chu kì lớn 4–5 thuộc hai nhóm A kế tiếp nhau qua vùng chuyển tiếp (như IIA Ca và IIIA Ga), Z của chúng chênh nhau 11 đơn vị (hoặc 25 ở chu kì 6–7 có họ Lanthanide/Actinide).',
-    misconception: 'Lấy hiệu Z_Y − Z_X = 1 cho mọi cặp nhóm A liên tiếp dẫn tới Z = 25 và 26 (cùng nhóm B, sai vị trí!).',
+    misconception: 'Lấy hiệu Z_Y − Z_X = 1 cho mọi cặp nhóm A liên tiếp dẫn tới Z = 25 và 26 (cùng nhóm B, sai vị trí).',
   },
   {
     id: 'mole_10_38',
@@ -1625,7 +1625,7 @@ export const DATA_MOLE = [
     difficulty: 4,
     mode: 'step',
     title: 'Tìm nguyên tố R nhóm IVA qua %N trong gốm kỹ thuật R₃N₄',
-    question: 'Vật liệu gốm chịu nhiệt siêu bền nitride của nguyên tố R (thuộc nhóm IVA) có công thức R₃N₄, trong đó nguyên tố nitrogen (N = 14) chiếm 40,0% về khối lượng. Xác định nguyên tử khối của nguyên tố R.',
+    question: 'Vật liệu gốm chịu nhiệt rất bền nitride của nguyên tố R (thuộc nhóm IVA) có công thức R₃N₄, trong đó nguyên tố nitrogen (N = 14) chiếm 40,0% về khối lượng. Xác định nguyên tử khối của nguyên tố R.',
     answer: 28,
     unit: 'amu',
     tolerance: 0.2,
@@ -1636,7 +1636,7 @@ export const DATA_MOLE = [
       { label: 'Bước 2: Giải tìm nguyên tử khối của R', formula: 'M(R) = (140 − 56) / 3', hint: 'Lấy 140 trừ 56 được 84, rồi chia cho 3 nguyên tử R.', expected: 28, unit: 'amu', tolerance: 0.2 },
     ],
     stepByStepHint: ['(4 × 14) / (3R + 56) = 40 / 100 = 0,4 ⇒ 3R + 56 = 140 ⇒ 3R = 84 ⇒ R = 28 (Silicon).'],
-    coreExplanation: 'Từ công thức R₃N₄ và hàm lượng nitrogen 40,0%, giải được R = 28 (Si) — vật liệu silicon nitride Si₃N₄ nổi tiếng chịu sốc nhiệt dùng làm vòng bi hàng không.',
+    coreExplanation: 'Từ công thức R₃N₄ và hàm lượng nitrogen 40,0%, giải được R = 28 (Si) – vật liệu silicon nitride Si₃N₄ nổi tiếng chịu sốc nhiệt dùng làm vòng bi hàng không.',
     misconception: 'Quên chia cho chỉ số 3 của R trong R₃N₄ (nên trả lời sai thành 84) hoặc quên nhân 4 cho N.',
   },
   {
@@ -1686,7 +1686,7 @@ export const DATA_MOLE = [
       { label: 'Bước 3: Tính thể tích dung dịch KMnO₄ (mL)', formula: 'V = (0,0004 / 0,02) × 1000', hint: '0,0004 / 0,02 = 0,020 L = 20 mL.', expected: 20, unit: 'mL', tolerance: 0.1 },
     ],
     stepByStepHint: ['10FeSO₄ + 2KMnO₄ + 8H₂SO₄ → 5Fe₂(SO₄)₃ + 2MnSO₄ + K₂SO₄ + 8H₂O.', 'n(KMnO₄) = n(Fe²⁺)/5 = 0,002/5 = 0,0004 mol ⇒ V = 0,0004 / 0,02 = 0,02 L = 20 mL.'],
-    coreExplanation: 'Theo bảo toàn electron: 1 mol KMnO₄ (Mn⁺⁷ → Mn²⁺) nhận 5e nên phản ứng với 5 mol Fe²⁺ (Fe²⁺ → Fe³⁺ + 1e). Quên chia 5 sẽ tính nhầm thành 100 mL!',
+    coreExplanation: 'Theo bảo toàn electron: 1 mol KMnO₄ (Mn⁺⁷ → Mn²⁺) nhận 5e nên phản ứng với 5 mol Fe²⁺ (Fe²⁺ → Fe³⁺ + 1e). Quên chia 5 sẽ tính nhầm thành 100 mL.',
     misconception: 'Nhầm tỉ lệ mol KMnO₄ : FeSO₄ = 1 : 1 (quên hệ số 5 của quá trình Mn⁺⁷ + 5e → Mn²⁺) nên tính sai ra 100 mL.',
   },
   {
@@ -1761,7 +1761,7 @@ export const DATA_MOLE = [
       { label: 'Bước 2: Tính khối lượng NaF (= NaX)', formula: 'm(NaF) = 32,7 − (0,2 × 58,5)', hint: 'Trừ đi khối lượng 0,2 mol NaCl (11,7 g) khỏi 32,7 g hỗn hợp.', expected: 21, unit: 'g', tolerance: 0.2 },
     ],
     stepByStepHint: ['Nếu cả 2 ion halide đều kết tủa với Ag⁺ (M_Ag = 108 > M_Na = 23) thì m_↓ bắt buộc > m_muối. Thực tế 28,7 < 32,7 ⇒ có NaF (AgF tan), muối kia là NaCl.', 'n(AgCl) = 28,7 / 143,5 = 0,2 mol ⇒ m(NaCl) = 11,7 g ⇒ m(NaF) = 32,7 − 11,7 = 21,0 g.'],
-    coreExplanation: 'Khối lượng kết tủa (28,7 g) nhỏ hơn khối lượng muối ban đầu (32,7 g) là dấu hiệu kinh điển khẳng định có ion F⁻ tạo AgF tan hoàn toàn, dẫn tới cặp F – Cl.',
+    coreExplanation: 'Khối lượng kết tủa (28,7 g) nhỏ hơn khối lượng muối ban đầu (32,7 g) là dấu hiệu quen thuộc khẳng định có ion F⁻ tạo AgF tan hoàn toàn, dẫn tới cặp F – Cl.',
     misconception: 'Lập hệ giả sử cả hai muối đều kết tủa ra M_tb bất hợp lý hoặc trả lời nhầm khối lượng NaCl (11,7 g) thay vì NaF (NaX).',
   },
   {
@@ -2386,10 +2386,10 @@ export const DATA_MOLE = [
     options: ['0,08 M', '0,04 M', '0,16 M', '0,0625 M'],
     correctIndex: 0,
     steps: [
-      { label: 'Bước 1: Tính tổng số mol ion H⁺ từ H₂SO₄ (nhân 2!)', formula: 'n(H⁺) = 2 × 0,05 × 0,016', hint: '1 mol H₂SO₄ phân li hoàn toàn ra 2 mol H⁺.', expected: 0.0016, unit: 'mol', tolerance: 0.0001 },
+      { label: 'Bước 1: Tính tổng số mol ion H⁺ từ H₂SO₄ (nhân 2)', formula: 'n(H⁺) = 2 × 0,05 × 0,016', hint: '1 mol H₂SO₄ phân li hoàn toàn ra 2 mol H⁺.', expected: 0.0016, unit: 'mol', tolerance: 0.0001 },
       { label: 'Bước 2: Bảo toàn H⁺ = OH⁻ → tính C_M(NaOH)', formula: 'C_M = 0,0016 / 0,020', hint: 'Chia 0,0016 mol cho V(NaOH) = 0,020 L.', expected: 0.08, unit: 'M', tolerance: 0.002 },
     ],
-    stepByStepHint: ['n(H⁺) = 2 × n(H₂SO₄) = 2 × 0,05 × 0,016 = 0,0016 mol.', 'C_M(NaOH) = 0,0016 / 0,020 = 0,08 M (tránh lấy 0,04 M do quên nhân 2!).'],
+    stepByStepHint: ['n(H⁺) = 2 × n(H₂SO₄) = 2 × 0,05 × 0,016 = 0,0016 mol.', 'C_M(NaOH) = 0,0016 / 0,020 = 0,08 M (tránh lấy 0,04 M do quên nhân 2).'],
     coreExplanation: 'Khi tính pH hay chuẩn độ với acid 2 nấc (H₂SO₄) hoặc base 2 nấc (Ba(OH)₂, Ca(OH)₂), luôn phải nhân hệ số 2 để đổi sang nồng độ H⁺ hoặc OH⁻.',
   },
   {
@@ -2744,7 +2744,7 @@ export const DATA_MOLE = [
       { label: 'Bước 1: Tính số mol ester (tỉ lệ phản ứng 1 : 2 tạo 1 mol H₂O)', formula: 'n(ester) = 13,6 / 136', hint: '0,1 mol phenyl acetate phản ứng 0,2 mol NaOH tạo 0,1 mol H₂O.', expected: 0.1, unit: 'mol', tolerance: 0.005 },
       { label: 'Bước 2: Áp dụng BTKL nhớ trừ m(H₂O) = 0,1 × 18', formula: 'm(rắn) = 13,6 + 0,3×40 - 0,1×18', hint: '13,6 + 12,0 - 1,8 = 23,8 g.', expected: 23.8, unit: 'g', tolerance: 0.1 },
     ],
-    stepByStepHint: ['CH₃COOC₆H₅ + 2NaOH → CH₃COONa + C₆H₅ONa + H₂O (n_H₂O = 0,1 mol = 1,8 g).', 'm(rắn) = 13,6 + 12,0 − 1,8 = 23,8 g (cẩn thận không quên trừ 1,8 g H₂O!).'],
+    stepByStepHint: ['CH₃COOC₆H₅ + 2NaOH → CH₃COONa + C₆H₅ONa + H₂O (n_H₂O = 0,1 mol = 1,8 g).', 'm(rắn) = 13,6 + 12,0 − 1,8 = 23,8 g (cẩn thận không quên trừ 1,8 g H₂O).'],
     coreExplanation: 'Khác với ester của alcohol (BTKL trừ m_alcohol), xà phòng hóa ester của phenol sinh ra H₂O tỉ lệ 1:1 với ester nên BTKL cô cạn rắn phải trừ m(H₂O).',
   },
   {

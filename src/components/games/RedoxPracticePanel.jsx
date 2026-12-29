@@ -8,6 +8,8 @@ import {
   GraduationCap,
   Zap,
   ArrowRight,
+  Lightbulb,
+  AlertTriangle,
 } from '../Icons';
 import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
@@ -236,7 +238,7 @@ export default function RedoxPracticePanel({
       setStep1Unlocked(true);
       setStep1Feedback({
         ok: true,
-        msg: 'Chuẩn xác toàn bộ số oxi hóa theo quy ước GDPT 2018! Đã mở khóa Bước 2 bên dưới.',
+        msg: 'Đúng toàn bộ số oxi hóa theo quy ước GDPT 2018. Đã mở khóa Bước 2 bên dưới.',
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -288,7 +290,7 @@ export default function RedoxPracticePanel({
       playSound('wrong', soundEnabled);
       return setStep2Feedback({
         ok: false,
-        msg: 'Tổng số electron nhường chưa bằng tổng số electron nhận sau khi nhân chéo!',
+        msg: 'Tổng số electron nhường chưa bằng tổng số electron nhận sau khi nhân chéo.',
       });
     }
 
@@ -297,7 +299,7 @@ export default function RedoxPracticePanel({
       playSound('wrong', soundEnabled);
       return setStep2Feedback({
         ok: false,
-        msg: `Hệ số nhân chéo chưa tối giản (cùng chia hết cho ${g}) — rút gọn về ${redox.oxidation.multiplier} và ${redox.reduction.multiplier}!`,
+        msg: `Hệ số nhân chéo chưa tối giản (cùng chia hết cho ${g}) – rút gọn về ${redox.oxidation.multiplier} và ${redox.reduction.multiplier}!`,
       });
     }
 
@@ -321,7 +323,7 @@ export default function RedoxPracticePanel({
     setStep2Passed(true);
     setStep2Feedback({
       ok: true,
-      msg: 'Xuất sắc! Đã cân bằng đúng quá trình cho – nhận electron. Hãy bấm "Đưa hệ số lên phương trình" để điền tự động và hoàn tất các chất môi trường!',
+      msg: 'Đúng. Đã cân bằng đúng quá trình cho – nhận electron. Hãy bấm "Đưa hệ số lên phương trình" để điền tự động và hoàn tất các chất môi trường.',
     });
   };
 
@@ -591,7 +593,7 @@ export default function RedoxPracticePanel({
 
                       {oxSubHint && (
                         <div className="text-xs font-semibold text-orange-900/90 bg-white/80 border border-orange-200/80 rounded-lg px-2.5 py-1 inline-block">
-                          💡 {oxSubHint}
+                          <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{oxSubHint}
                         </div>
                       )}
 
@@ -679,7 +681,7 @@ export default function RedoxPracticePanel({
 
                       {redSubHint && (
                         <div className="text-xs font-semibold text-indigo-900/90 bg-white/80 border border-indigo-200/80 rounded-lg px-2.5 py-1 inline-block">
-                          💡 {redSubHint}
+                          <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{redSubHint}
                         </div>
                       )}
 
@@ -711,7 +713,7 @@ export default function RedoxPracticePanel({
                     data-testid="dual-role-product-first-note"
                     className="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-amber-950"
                   >
-                    ⚠️ <b>Đặt hệ số sơ khởi bên sản phẩm trước!</b> Không đặt thẳng hệ số e vào{' '}
+                    <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-700 shrink-0" /><b>Đặt hệ số sơ khởi bên sản phẩm trước.</b> Không đặt thẳng hệ số e vào{' '}
                     <span className="font-mono font-bold">
                       {redox.acidRole?.acidLabel || redox.oxidant}
                     </span>{' '}
@@ -831,7 +833,7 @@ export default function RedoxPracticePanel({
                 >
                   <div className="flex items-center gap-1.5 font-bold text-amber-900">
                     <GraduationCap className="w-4 h-4 text-amber-700" />
-                    <span>Ghi chú giảng dạy GV — Tách vai trò &amp; Đáp án chuẩn</span>
+                    <span>Ghi chú giảng dạy GV – Tách vai trò &amp; Đáp án chuẩn</span>
                   </div>
 
                   {redox.acidRole ? (

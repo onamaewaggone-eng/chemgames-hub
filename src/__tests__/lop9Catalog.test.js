@@ -11,7 +11,7 @@ import {
   DATA_NOMENCLATURE,
 } from '../data';
 
-describe('Lớp 9 — Phần 1: Danh mục Chương X, sửa dữ liệu cũ & không trùng ID toàn cục', () => {
+describe('Lớp 9 – Phần 1: Danh mục Chương X, sửa dữ liệu cũ & không trùng ID toàn cục', () => {
   it('1.1 & 1.2 sửa tiêu đề k9_c7 và thêm chương k9_c10 (Bài 33–35) vào cuối lớp 9', () => {
     const chs = CURRICULUM_TREE[9].chapters;
     expect(chs.map((c) => c.id)).toEqual(['k9_c6', 'k9_c7', 'k9_c8', 'k9_c9', 'k9_c10']);

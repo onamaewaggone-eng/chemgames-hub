@@ -169,7 +169,7 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
       onStatusChange: (s) => offlineStatuses.push(s),
     });
     expect(offlineSession.getStatus().status).toBe('offline');
-    expect(offlineSession.getStatus().label).toBe('⚪ Ngoại tuyến / Cục bộ');
+    expect(offlineSession.getStatus().label).toBe('Ngoại tuyến / Cục bộ');
     expect(offlineSession.sendAnnotate({ type: 'pen', points: [[0.1, 0.2]] })).toBe(false);
     offlineSession.close();
 
@@ -189,7 +189,7 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
       topic: 'chemgames-live-NN64CM',
     });
     expect(teacherSession.getStatus().status).toBe('waiting');
-    expect(teacherSession.getStatus().label).toBe('🟡 Đang chờ HS vào mã NN64CM...');
+    expect(teacherSession.getStatus().label).toBe('Đang chờ HS vào mã NN64CM...');
 
     const studentSession = await createLiveRoomSession({
       roomCode: 'NN64CM',
@@ -199,9 +199,9 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
     });
     expect(teacherSession.getStatus().status).toBe('connected');
     expect(teacherSession.getStatus().peerCount).toBe(1);
-    expect(teacherSession.getStatus().label).toBe('🟢 Đã nối 1-1 (1 HS)');
+    expect(teacherSession.getStatus().label).toBe('Đã nối 1-1 (1 HS)');
     expect(studentSession.getStatus().status).toBe('connected');
-    expect(studentSession.getStatus().label).toBe('🟢 Đã nối 1-1 (NN64CM)');
+    expect(studentSession.getStatus().label).toBe('Đã nối 1-1 (NN64CM)');
 
     // Học sinh rời phòng -> Giáo viên quay về "Đang chờ HS..."
     studentSession.close();
@@ -380,19 +380,19 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
   });
 
   it('4. Hiển thị trạng thái P2P gọn nhẹ trên Toolbar & nút "Đồng bộ màn hình bài tập" trong App (0 LaTeX)', () => {
-    expect(formatLiveSyncStatusBadge({ status: 'connected', roomCode: 'NN64CM', peerCount: 1, role: 'teacher' })).toBe('🟢 Đã nối 1-1 (1 HS)');
-    expect(formatLiveSyncStatusBadge({ status: 'waiting', roomCode: 'NN64CM', peerCount: 0, role: 'teacher' })).toBe('🟡 Đang chờ HS vào mã NN64CM...');
-    expect(formatLiveSyncStatusBadge({ status: 'offline' })).toBe('⚪ Ngoại tuyến / Cục bộ');
+    expect(formatLiveSyncStatusBadge({ status: 'connected', roomCode: 'NN64CM', peerCount: 1, role: 'teacher' })).toBe('Đã nối 1-1 (1 HS)');
+    expect(formatLiveSyncStatusBadge({ status: 'waiting', roomCode: 'NN64CM', peerCount: 0, role: 'teacher' })).toBe('Đang chờ HS vào mã NN64CM...');
+    expect(formatLiveSyncStatusBadge({ status: 'offline' })).toBe('Ngoại tuyến / Cục bộ');
 
     const toolbarHtml = renderToStaticMarkup(
       React.createElement(ChemAnnotateOverlay, {
         enabled: true,
         defaultTool: 'laser',
-        liveSyncStatus: { status: 'connected', roomCode: 'NN64CM', peerCount: 1, label: '🟢 Đã nối 1-1 (1 HS)' },
+        liveSyncStatus: { status: 'connected', roomCode: 'NN64CM', peerCount: 1, label: 'Đã nối 1-1 (1 HS)' },
       }),
     );
     expect(toolbarHtml).toContain('data-testid="annotate-live-status"');
-    expect(toolbarHtml).toContain('🟢 Đã nối 1-1 (1 HS)');
+    expect(toolbarHtml).toContain('Đã nối 1-1 (1 HS)');
     expect(toolbarHtml).not.toMatch(LATEX_RE);
 
     const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis', guest: true });

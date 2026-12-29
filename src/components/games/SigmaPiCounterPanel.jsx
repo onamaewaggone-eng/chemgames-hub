@@ -279,7 +279,7 @@ export default function SigmaPiCounterPanel({
 
   const handleStartCustomStudent = () => {
     if (!customTitle.trim()) {
-      setCustomSetupErr('Vui lòng nhập Tên chất / Công thức trước khi chuyển sang chế độ Học sinh làm bài!');
+      setCustomSetupErr('Vui lòng nhập Tên chất / Công thức trước khi chuyển sang chế độ Học sinh làm bài.');
       playSound('wrong', soundEnabled);
       return;
     }
@@ -287,7 +287,7 @@ export default function SigmaPiCounterPanel({
     for (const k of keys) {
       const raw = String(customAns[k] ?? '').trim();
       if (raw === '' || Number.isNaN(Number(raw)) || Number(raw) < 0) {
-        setCustomSetupErr('Vui lòng điền đủ 4 ô đáp án chuẩn (số nguyên không âm) cho σ, π, cặp e dùng chung và cặp e riêng!');
+        setCustomSetupErr('Vui lòng điền đủ 4 ô đáp án chuẩn (số nguyên không âm) cho σ, π, cặp e dùng chung và cặp e riêng.');
         playSound('wrong', soundEnabled);
         return;
       }
@@ -326,7 +326,7 @@ export default function SigmaPiCounterPanel({
           setCustomFeedback({
             ok: false,
             incomplete: true,
-            msg: 'Hãy click trực tiếp từng nét trên hình HOẶC nhập đủ cả 4 ô (σ, π, cặp e dùng chung, cặp e riêng) trước khi bấm Kiểm tra!',
+            msg: 'Hãy bấm trực tiếp từng nét trên hình HOẶC nhập đủ cả 4 ô (σ, π, cặp e dùng chung, cặp e riêng) trước khi bấm Kiểm tra.',
           });
           return;
         }
@@ -357,18 +357,18 @@ export default function SigmaPiCounterPanel({
       playSound('correct', soundEnabled);
       setCustomFeedback({
         ok: true,
-        msg: `Chính xác! ${customTitle.trim()} có ${parsed.sigma}σ, ${parsed.pi}π, ${parsed.sharedPairs} cặp e dùng chung và ${parsed.lonePairs} cặp e riêng.`,
+        msg: `Chính xác. ${customTitle.trim()} có ${parsed.sigma}σ, ${parsed.pi}π, ${parsed.sharedPairs} cặp e dùng chung và ${parsed.lonePairs} cặp e riêng.`,
       });
       onAwardPoints?.(`hk1_sp_custom_${customTitle.trim().toLowerCase()}`, 15, {
         id: `hk1_sp_custom_${customTitle.trim().toLowerCase()}`,
-        topic: 'Tự tạo bài đếm σ, π (Modify)',
+        topic: 'Tự tạo bài đếm σ, π',
         title: customTitle.trim(),
       });
     } else {
       playSound('wrong', soundEnabled);
       setCustomFeedback({
         ok: false,
-        msg: `Chưa chính xác — ${diffs.join(' · ')}. Hãy đếm kỹ lại và sửa các ô viền đỏ nhé!`,
+        msg: `Chưa chính xác – ${diffs.join(' · ')}. Hãy đếm kỹ lại và sửa các ô viền đỏ nhé.`,
       });
     }
   };
@@ -431,7 +431,7 @@ export default function SigmaPiCounterPanel({
           setCheckResult({
             ok: false,
             incomplete: true,
-            msg: 'Hãy nhập đủ cả 4 ô số nguyên không âm (σ, π, cặp e dùng chung, cặp e riêng) trước khi kiểm tra!',
+            msg: 'Hãy nhập đủ cả 4 ô số nguyên không âm (σ, π, cặp e dùng chung, cặp e riêng) trước khi kiểm tra.',
           });
           return;
         }
@@ -452,7 +452,7 @@ export default function SigmaPiCounterPanel({
         playSound('correct', soundEnabled);
         setCheckResult({
           ok: true,
-          msg: `Chính xác! ${mol.formula} có ${t.sigma}σ, ${t.pi}π, ${t.sharedPairs} cặp e dùng chung và ${t.lonePairs} cặp e riêng.`,
+          msg: `Chính xác. ${mol.formula} có ${t.sigma}σ, ${t.pi}π, ${t.sharedPairs} cặp e dùng chung và ${t.lonePairs} cặp e riêng.`,
         });
         onAwardPoints?.(`hk1_sp_${mol.id}`, 15, {
           id: `hk1_sp_${mol.id}`,
@@ -480,7 +480,7 @@ export default function SigmaPiCounterPanel({
       setCheckResult({
         ok: false,
         incomplete: true,
-        msg: 'Hãy bấm trực tiếp lên từng nét gạch liên kết (và các cặp chấm e riêng nếu có) trên hình trước khi kiểm tra!',
+        msg: 'Hãy bấm trực tiếp lên từng nét gạch liên kết (và các cặp chấm e riêng nếu có) trên hình trước khi kiểm tra.',
       });
       return;
     }
@@ -493,7 +493,7 @@ export default function SigmaPiCounterPanel({
       playSound('correct', soundEnabled);
       setCheckResult({
         ok: true,
-        msg: `Chính xác! ${mol.formula} có ${t.sigma}σ, ${t.pi}π (${t.sharedPairs} cặp e chung) và ${t.lonePairs} cặp e riêng.`,
+        msg: `Chính xác. ${mol.formula} có ${t.sigma}σ, ${t.pi}π (${t.sharedPairs} cặp e chung) và ${t.lonePairs} cặp e riêng.`,
       });
       onAwardPoints?.(`hk1_sp_${mol.id}`, 15, {
         id: `hk1_sp_${mol.id}`,
@@ -552,7 +552,7 @@ export default function SigmaPiCounterPanel({
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <Chip tone="hint">Cơ bản HK1</Chip>
             <h3 className="text-sm sm:text-base font-bold text-[#1B263B]">
-              Click trực tiếp lên từng liên kết &amp; cặp electron để đếm σ, π, cộng hóa trị
+              Bấm trực tiếp lên từng liên kết &amp; cặp electron để đếm σ, π, cộng hóa trị
             </h3>
           </div>
           <span className="text-xs font-semibold text-slate-600">8 phân tử sát đề thi HK1</span>
@@ -588,7 +588,7 @@ export default function SigmaPiCounterPanel({
                 : 'bg-orange-50 text-[#E84A27] border-[#E84A27] hover:bg-orange-100'
             }`}
           >
-            ➕ Tự tạo bài (Modify)
+            Tự tạo bài
           </button>
         </div>
 
@@ -649,7 +649,7 @@ export default function SigmaPiCounterPanel({
 
               <div className="space-y-1.5">
                 <div className="text-xs font-bold text-[#1B263B]">
-                  4 đáp án chuẩn (tự tính từ hình CTCT bên trên — vẫn có thể sửa tay; sẽ ẩn khi Học sinh làm bài):
+                  4 đáp án chuẩn (tự tính từ hình CTCT bên trên – vẫn có thể sửa tay; sẽ ẩn khi Học sinh làm bài):
                 </div>
                 <div
                   className="grid gap-2.5 min-w-0 box-border"
@@ -725,7 +725,7 @@ export default function SigmaPiCounterPanel({
                     playSound('click', soundEnabled);
                   }}
                 >
-                  ✏️ Sửa lại đề
+                  Sửa lại đề
                 </Button>
               </div>
 
@@ -735,7 +735,7 @@ export default function SigmaPiCounterPanel({
                   <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2 min-w-0 box-border">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                       <span className="font-bold text-[#1B263B]">Hình CTCT tương tác</span>
-                      <span>Click trực tiếp từng nét (σ / π) &amp; cặp (••) để tô màu đếm</span>
+                      <span>Bấm trực tiếp từng nét (σ / π) &amp; cặp (••) để tô màu đếm</span>
                     </div>
 
                     <svg
@@ -895,7 +895,7 @@ export default function SigmaPiCounterPanel({
                         }}
                         className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#E84A27] text-xs font-bold text-[#1B263B] cursor-pointer transition"
                       >
-                        Điền số vừa click vào 4 ô →
+                        Điền số vừa bấm vào 4 ô →
                       </button>
                     </div>
                   </div>
@@ -1186,7 +1186,7 @@ export default function SigmaPiCounterPanel({
                     : 'bg-white text-slate-700 border-slate-200 hover:border-[#1B263B]'
                 }`}
               >
-                👆 Click đếm trên hình
+                Bấm đếm trên hình
               </button>
               <button
                 type="button"
@@ -1202,7 +1202,7 @@ export default function SigmaPiCounterPanel({
                     : 'bg-white text-slate-700 border-slate-200 hover:border-[#E84A27]'
                 }`}
               >
-                📝 Tự nhập (Trả lời ngắn)
+                Tự nhập (Trả lời ngắn)
               </button>
             </div>
 

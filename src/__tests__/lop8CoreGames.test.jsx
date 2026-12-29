@@ -4,7 +4,7 @@ import { DATA_MOLE_GRADE_8_EXTRA, MOLE_TOPICS } from '../data/moleData';
 import { DATA_LAB_GRADE_8_EXTRA } from '../data/grade8';
 import { verifyEquationConservation } from '../utils/grade789Converters';
 
-describe('Lớp 8 — Phần 3: Cân bằng (18 PT), Tính toán (14 bài), Nhận biết (5 bài)', () => {
+describe('Lớp 8 – Phần 3: Cân bằng (18 PT), Tính toán (14 bài), Nhận biết (5 bài)', () => {
   it('3.1 đủ 18 phương trình lớp 8 mới, isRedox: false và 100% bảo toàn nguyên tố', () => {
     expect(DATA_BALANCE_GRADE_8_EXTRA).toHaveLength(18);
     for (const eq of DATA_BALANCE_GRADE_8_EXTRA) {

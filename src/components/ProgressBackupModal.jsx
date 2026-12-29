@@ -43,7 +43,7 @@ export default function ProgressBackupModal({
     onRestoreProgress?.(res.progress);
     setStatus({
       ok: true,
-      msg: `Đã khôi phục thành công! Chuỗi học: ${res.progress.streak} ngày · ${res.progress.solvedIds.length} câu đã vượt qua.`,
+      msg: `Đã khôi phục thành công. Chuỗi học: ${res.progress.streak} ngày · ${res.progress.solvedIds.length} câu đã vượt qua.`,
     });
     setRestoreInput('');
   };
@@ -52,8 +52,8 @@ export default function ProgressBackupModal({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="💾 Sao lưu & Khôi phục tiến độ (Mã ẩn danh)"
-      subtitle="Giữ nguyên chuỗi ngày học (Streak), câu hay sai và huy hiệu chương khi đổi thiết bị — không cần đăng nhập"
+      title="Sao lưu & Khôi phục tiến độ (Mã ẩn danh)"
+      subtitle="Giữ nguyên chuỗi ngày học (Streak), câu hay sai và huy hiệu chương khi đổi thiết bị – không cần đăng nhập"
       maxWidthClass="max-w-2xl"
       testId="progress-backup-modal"
     >
@@ -98,7 +98,7 @@ export default function ProgressBackupModal({
                       : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   }`}
                 >
-                  🏅 L{b.grade} · {b.label} ({b.solved}/{b.total})
+                  L{b.grade} · {b.label} ({b.solved}/{b.total})
                 </span>
               ))}
             </div>
@@ -125,7 +125,7 @@ export default function ProgressBackupModal({
               }`}
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Đã copy mã!' : 'Copy mã sao lưu'}</span>
+              <span>{copied ? 'Đã copy mã.' : 'Copy mã sao lưu'}</span>
             </button>
           </div>
         </div>

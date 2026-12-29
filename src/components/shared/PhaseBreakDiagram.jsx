@@ -27,7 +27,7 @@ const PHASE_BREAK_META = {
   MgO: {
     formula: 'MgO',
     kind: 'ionic',
-    title: 'MgO — Mạng tinh thể Ion (t°nc = 2852 °C · t°s = 3600 °C)',
+    title: 'MgO – Mạng tinh thể Ion (t°nc = 2852 °C · t°s = 3600 °C)',
     forceLabel: 'Liên kết Ion (|q₁·q₂| = |+2 × −2| = 4)',
     breakNote: 'Nóng chảy/sôi CẮT TRỰC TIẾP liên kết ion rất bền giữa Mg²⁺ (r = 72 pm) và O²⁻ (r = 140 pm); tích điện tích = 4 và bán kính nhỏ nhất nên độ dày nét nối lực hút lớn nhất.',
     arrowWidth: 5.5,
@@ -38,7 +38,7 @@ const PHASE_BREAK_META = {
   'MgF₂': {
     formula: 'MgF₂',
     kind: 'ionic',
-    title: 'MgF₂ — Mạng tinh thể Ion 1 : 2 (t°nc = 1263 °C · t°s = 2260 °C)',
+    title: 'MgF₂ – Mạng tinh thể Ion 1 : 2 (t°nc = 1263 °C · t°s = 2260 °C)',
     forceLabel: 'Liên kết Ion (|q₁·q₂| = |+2 × −1| = 2)',
     breakNote: 'Nóng chảy/sôi CẮT TRỰC TIẾP liên kết ion giữa Mg²⁺ (72 pm) và 2 ion F⁻ (133 pm); tích điện tích = 2 (bằng nửa MgO) nên độ dày nét nối lực hút trung bình.',
     arrowWidth: 3.4,
@@ -49,7 +49,7 @@ const PHASE_BREAK_META = {
   NaCl: {
     formula: 'NaCl',
     kind: 'ionic',
-    title: 'NaCl — Mạng tinh thể Ion 1 : 1 (t°nc = 801 °C · t°s = 1465 °C)',
+    title: 'NaCl – Mạng tinh thể Ion 1 : 1 (t°nc = 801 °C · t°s = 1465 °C)',
     forceLabel: 'Liên kết Ion (|q₁·q₂| = |+1 × −1| = 1)',
     breakNote: 'Nóng chảy/sôi CẮT TRỰC TIẾP liên kết ion giữa Na⁺ (102 pm) và Cl⁻ (181 pm); bán kính lớn & tích điện tích = 1 khiến độ dày nét nối lực hút nhỏ hơn MgF₂ và MgO.',
     arrowWidth: 1.9,
@@ -60,16 +60,16 @@ const PHASE_BREAK_META = {
   'H₂O': {
     formula: 'H₂O',
     kind: 'hbond',
-    title: 'H₂O — Tinh thể phân tử / Chất lỏng (t°nc = 0 °C · t°s = 100 °C)',
+    title: 'H₂O – Tinh thể phân tử / Chất lỏng (t°nc = 0 °C · t°s = 100 °C)',
     forceLabel: 'Cắt LK Hydrogen (···) · Bảo toàn LK CHT (O–H)',
-    breakNote: 'Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen. Không phá liên kết O–H bền bên trong.',
+    breakNote: 'Phân tử H₂O vẫn nguyên vẹn – nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen. Không phá liên kết O–H bền bên trong.',
   },
   'CH₄': {
     formula: 'CH₄',
     kind: 'vdw',
-    title: 'CH₄ — Tinh thể phân tử không phân cực (t°nc = −182 °C · t°s = −162 °C)',
+    title: 'CH₄ – Tinh thể phân tử không phân cực (t°nc = −182 °C · t°s = −162 °C)',
     forceLabel: 'Cắt Tương tác van der Waals (~~~) · Bảo toàn LK CHT (C–H)',
-    breakNote: 'Phân tử CH₄ giữ nguyên cấu tạo tứ diện khi nóng chảy/sôi! Chỉ cần năng lượng rất nhỏ để cắt lực van der Waals (~~~) gây ra bởi lưỡng cực tạm thời (δ⁺/δ⁻) giữa các phân tử không phân cực.',
+    breakNote: 'Phân tử CH₄ giữ nguyên cấu tạo tứ diện khi nóng chảy/sôi. Chỉ cần năng lượng rất nhỏ để cắt lực van der Waals (~~~) gây ra bởi lưỡng cực tạm thời (δ⁺/δ⁻) giữa các phân tử không phân cực.',
   },
 };
 
@@ -466,10 +466,10 @@ export default function PhaseBreakDiagram({
 
         <div className="flex flex-wrap gap-2 items-center text-[13px] font-bold max-w-full">
           <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 max-w-full">
-            🔒 Nét liền đậm: LK CHT Không bị đứt
+            Nét liền đậm: LK CHT Không bị đứt
           </span>
           <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-300 text-[#C2410C] max-w-full">
-            ✂️ Vị trí bị cắt khi nóng chảy/sôi
+            Vị trí bị cắt khi nóng chảy/sôi
           </span>
         </div>
       </div>

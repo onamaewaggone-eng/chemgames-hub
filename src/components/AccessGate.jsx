@@ -20,7 +20,7 @@ export default function AccessGate({
     e.preventDefault();
     const ok = onUnlock({ username, password });
     if (!ok) {
-      setError('Tài khoản hoặc mật khẩu giáo viên chưa chính xác. Vui lòng kiểm tra lại!');
+      setError('Tài khoản hoặc mật khẩu giáo viên chưa chính xác. Vui lòng kiểm tra lại.');
     } else {
       setError('');
     }
@@ -31,7 +31,7 @@ export default function AccessGate({
     if (!onJoinRoom) return;
     const res = onJoinRoom(roomCodeInput);
     if (!res?.ok) {
-      setJoinError(res?.error || 'Mã lớp 6 ký tự chưa chính xác. Vui lòng kiểm tra lại!');
+      setJoinError(res?.error || 'Mã lớp 6 ký tự chưa chính xác. Vui lòng kiểm tra lại.');
     } else {
       setJoinError('');
     }
@@ -76,7 +76,7 @@ export default function AccessGate({
                     : 'text-slate-600 hover:text-[#1B263B]'
                 }`}
               >
-                🔐 Giáo viên
+                Giáo viên
               </button>
               <button
                 type="button"
@@ -88,7 +88,7 @@ export default function AccessGate({
                     : 'text-slate-600 hover:text-[#1B263B]'
                 }`}
               >
-                🎓 Mã lớp 6 ký tự
+                Mã lớp 6 ký tự
               </button>
             </div>
 

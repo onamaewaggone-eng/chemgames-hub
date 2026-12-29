@@ -264,10 +264,10 @@ export function recordStudentAttempt(
 }
 
 export const CHEM_RANKS = [
-  { minXp: 600, title: 'Bậc thầy Hóa học', badge: '👑' },
-  { minXp: 300, title: 'Chuyên gia Phản ứng', badge: '⚛️' },
-  { minXp: 100, title: 'Học giả Nguyên tử', badge: '🧪' },
-  { minXp: 0, title: 'Tân binh Phòng Lab', badge: '🔬' },
+  { minXp: 600, title: 'Bậc thầy Hóa học', badge: 'IV' },
+  { minXp: 300, title: 'Chuyên gia Phản ứng', badge: 'III' },
+  { minXp: 100, title: 'Học giả Nguyên tử', badge: 'II' },
+  { minXp: 0, title: 'Tân binh Phòng Lab', badge: 'I' },
 ];
 
 export function getChemRank(xp = 0) {
@@ -452,7 +452,7 @@ export function decodeProgressBackup(rawCode = '') {
   const encodedBody = rest.slice(0, dotIdx);
   const chk = rest.slice(dotIdx + 1).toUpperCase();
   if (computeBackupHash(encodedBody) !== chk) {
-    return { ok: false, error: 'Mã sao lưu bị sai hoặc thiếu ký tự — không thể giải mã.' };
+    return { ok: false, error: 'Mã sao lưu bị sai hoặc thiếu ký tự – không thể giải mã.' };
   }
 
   try {

@@ -27,7 +27,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Trạm)', () => {
+describe('Hóa 10 KNTT – Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Trạm)', () => {
   it('hk2Ch7HalogenData.js thuần Hóa học: 0 HEX, 0 CSS, 0 LaTeX và số oxi hóa dấu trước số sau', () => {
     const raw = fs.readFileSync(
       path.resolve(process.cwd(), 'src/data/hk2Ch7HalogenData.js'),
@@ -256,7 +256,7 @@ describe('Hóa 10 KNTT — Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
     expect(getByTestId('ch7-ex2-area')).toBeTruthy();
     fireEvent.change(getByTestId('ch7-ex2a-input'), { target: { value: '0,05' } });
     fireEvent.click(getByTestId('ch7-ex2a-check'));
-    expect(getByTestId('ch7-ex2-area').textContent).toContain('Chính xác!');
+    expect(getByTestId('ch7-ex2-area').textContent).toContain('Chính xác.');
     fireEvent.change(getByTestId('ch7-ex2b-input'), { target: { value: '3,2' } });
     fireEvent.click(getByTestId('ch7-ex2b-check'));
     expect(getByTestId('ch7-ex2-area').textContent).toContain('3,2 mol');

@@ -23,7 +23,7 @@ export const PERIODIC_ELEMENTS = {
   S:  { Z: 16, symbol: 'S',  name: 'Sulfur',     period: 3, group: 'VIA',   electronConfig: '1s²2s²2p⁶3s²3p⁴',       electronegativity: 2.58, atomicRadius: 88,  character: 'Phi kim mạnh',     highestOxide: 'SO₃',           hydroxide: 'H₂SO₄',   acidBaseStrength: 'Acid mạnh' },
   Cl: { Z: 17, symbol: 'Cl', name: 'Chlorine',   period: 3, group: 'VIIA',  electronConfig: '1s²2s²2p⁶3s²3p⁵',       electronegativity: 3.16, atomicRadius: 79,  character: 'Phi kim rất mạnh', highestOxide: 'Cl₂O₇',         hydroxide: 'HClO₄',   acidBaseStrength: 'Acid mạnh nhất' },
   Ar: { Z: 18, symbol: 'Ar', name: 'Argon',      period: 3, group: 'VIIIA', electronConfig: '1s²2s²2p⁶3s²3p⁶',       electronegativity: null, atomicRadius: 71,  character: 'Khí hiếm',         highestOxide: '—',             hydroxide: '—',       acidBaseStrength: 'Khí hiếm trơ' },
-  K:  { Z: 19, symbol: 'K',  name: 'Potassium',  period: 4, group: 'IA',    electronConfig: '1s²2s²2p⁶3s²3p⁶4s¹',    electronegativity: 0.82, atomicRadius: 243, character: 'Kim loại cực mạnh', highestOxide: 'K₂O',          hydroxide: 'KOH',     acidBaseStrength: 'Base rất mạnh' },
+  K:  { Z: 19, symbol: 'K',  name: 'Potassium',  period: 4, group: 'IA',    electronConfig: '1s²2s²2p⁶3s²3p⁶4s¹',    electronegativity: 0.82, atomicRadius: 243, character: 'Kim loại rất mạnh', highestOxide: 'K₂O',          hydroxide: 'KOH',     acidBaseStrength: 'Base rất mạnh' },
   Ca: { Z: 20, symbol: 'Ca', name: 'Calcium',    period: 4, group: 'IIA',   electronConfig: '1s²2s²2p⁶3s²3p⁶4s²',    electronegativity: 1.00, atomicRadius: 194, character: 'Kim loại rất mạnh', highestOxide: 'CaO',          hydroxide: 'Ca(OH)₂', acidBaseStrength: 'Base mạnh' },
   Ga: { Z: 31, symbol: 'Ga', name: 'Gallium',    period: 4, group: 'IIIA',  electronConfig: '[Ar]3d¹⁰4s²4p¹',        electronegativity: 1.81, atomicRadius: 136, character: 'Kim loại',         highestOxide: 'Ga₂O₃',         hydroxide: 'Ga(OH)₃', acidBaseStrength: 'Lưỡng tính' },
   Ge: { Z: 32, symbol: 'Ge', name: 'Germanium',  period: 4, group: 'IVA',   electronConfig: '[Ar]3d¹⁰4s²4p²',        electronegativity: 2.01, atomicRadius: 125, character: 'Á kim',            highestOxide: 'GeO₂',          hydroxide: 'H₂GeO₃',  acidBaseStrength: 'Lưỡng tính / Acid rất yếu' },
@@ -141,7 +141,7 @@ export const DATA_PERIODIC_TREND = [
       'Cùng nhóm VIA: S (3 lớp) < O (2 lớp). Cùng chu kỳ 2: O (Z=8) < F (Z=9).',
       'Bắc cầu: P < S < O < F.',
     ],
-    coreExplanation: 'Chuỗi bắc cầu hoàn hảo theo hai trục BTH: P < S (cùng chu kỳ 3, Z⁺ tăng) < O (lên chu kỳ 2, giảm lớp e) < F (cùng chu kỳ 2, Z⁺ tăng).',
+    coreExplanation: 'Chuỗi bắc cầu hoàn chỉnh theo hai trục BTH: P < S (cùng chu kỳ 3, Z⁺ tăng) < O (lên chu kỳ 2, giảm lớp e) < F (cùng chu kỳ 2, Z⁺ tăng).',
   },
 
   // ======================== 2. BÁN KÍNH NGUYÊN TỬ (R) ========================
@@ -206,7 +206,7 @@ export const DATA_PERIODIC_TREND = [
       'Cùng nhóm VIA: O (2 lớp) < S (3 lớp).',
       'Cùng chu kỳ 3: S (Z=16) < P (Z=15) do P có Z⁺ nhỏ hơn.',
     ],
-    coreExplanation: 'Bắc cầu qua S: O (48 pm) < S (88 pm) < P (98 pm) — vừa giảm số lớp lên chu kỳ 2, vừa tăng Z⁺ sang phải chu kỳ 3 đều làm R nhỏ đi.',
+    coreExplanation: 'Bắc cầu qua S: O (48 pm) < S (88 pm) < P (98 pm) – vừa giảm số lớp lên chu kỳ 2, vừa tăng Z⁺ sang phải chu kỳ 3 đều làm R nhỏ đi.',
   },
   {
     id: 'pt_11', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
@@ -401,7 +401,7 @@ export const DATA_PERIODIC_TREND = [
       'Cùng nhóm VA: As < P.',
       'Cùng chu kỳ 3: P < S < Cl.',
     ],
-    coreExplanation: 'Ghép 2 trục: As (H₃AsO₄) < P (H₃PO₄) < S (H₂SO₄) < Cl (HClO₄ — acid mạnh nhất).',
+    coreExplanation: 'Ghép 2 trục: As (H₃AsO₄) < P (H₃PO₄) < S (H₂SO₄) < Cl (HClO₄ – acid mạnh nhất).',
   },
 
   // ======================== 5. TÍNH BASE CỦA OXIDE & HYDROXIDE ========================
@@ -473,7 +473,7 @@ export const DATA_PERIODIC_TREND = [
   {
     id: 'pt_27', gameId: 'periodic_trend', grade: 10, chapterId: 'k10_c2',
     topicId: 'electronegativity', topicName: 'Độ âm điện (χ)', difficulty: 4,
-    title: 'Độ âm điện Chu kỳ 4 (Ca, Ga, As, Br — nhảy nhóm d)',
+    title: 'Độ âm điện Chu kỳ 4 (Ca, Ga, As, Br – nhảy nhóm d)',
     question: 'Sắp xếp 4 nguyên tố chu kỳ 4 sau (lưu ý khoảng cách từ Ca Z = 20 nhóm IIA sang Ga Z = 31 nhóm IIIA là 11 đơn vị) theo chiều ĐỘ ÂM ĐIỆN (χ) TĂNG DẦN:',
     direction: 'asc',
     elements: ['Br', 'Ca', 'As', 'Ga'],

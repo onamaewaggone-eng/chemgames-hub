@@ -27,7 +27,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readText = (relPath) => readFileSync(resolve(ROOT, relPath), 'utf8');
 const LATEX_RE = /\\frac|\\rightarrow|\\text|\$(?!\{)[^$\n]+\$/;
 
-describe('PHẦN 1: Game 15 — IntermolecularGame & DATA_INTERMOLECULAR', () => {
+describe('PHẦN 1: Game 15 – IntermolecularGame & DATA_INTERMOLECULAR', () => {
   it('đăng ký đúng Game LK Hydrogen & van der Waals trong GAMES, ALL_DATA, có đủ 4 dạng bài và 0 LaTeX', () => {
     expect(GAMES.length).toBeGreaterThanOrEqual(16);
     const meta = GAMES.find((g) => g.id === 'intermolecular');
@@ -206,7 +206,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(guideHtml).toContain('Năng lượng &amp; Tốc độ PƯ');
   });
 
-  it('PhaseBreakDiagram hiển thị đủ 5 chất (MgO, MgF₂, NaCl, H₂O, CH₄) với quy ước 🔒 Không bị đứt, ✂️ Đứt khi nóng chảy/sôi và đồng bộ BondComparisonPanel + IntermolecularGame', () => {
+  it('PhaseBreakDiagram hiển thị đủ 5 chất (MgO, MgF₂, NaCl, H₂O, CH₄) với quy ước Không bị đứt, Đứt khi nóng chảy/sôi và đồng bộ BondComparisonPanel + IntermolecularGame', () => {
     expect(PHASE_BREAK_KEYS).toEqual(['MgO', 'MgF₂', 'NaCl', 'H₂O', 'CH₄']);
 
     const htmlByKey = {};
@@ -216,8 +216,8 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       );
       htmlByKey[key] = html;
       expect(html).toContain('data-testid="phase-break-diagram"');
-      expect(html).toContain('🔒 Nét liền đậm: LK CHT Không bị đứt');
-      expect(html).toContain('✂️ Vị trí bị cắt khi nóng chảy/sôi');
+      expect(html).toContain('Nét liền đậm: LK CHT Không bị đứt');
+      expect(html).toContain('Vị trí bị cắt khi nóng chảy/sôi');
       expect(html).toContain('#E84A27');
       expect(html).not.toMatch(LATEX_RE);
     }
@@ -249,10 +249,10 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     const h2oSvg = htmlByKey['H₂O'].match(/<svg[^>]*data-testid="phase-break-svg-H2O"[\s\S]*?<\/svg>/)?.[0] || '';
     expect(h2oSvg).toContain('O–H không bị đứt');
     expect(h2oSvg).not.toContain('🔒');
-    expect(h2oSvg).not.toContain('✂');
+    expect(h2oSvg).not.toContain('Cắt ');
     expect(h2oSvg).toContain('δ+');
     expect(h2oSvg).toContain('δ−');
-    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn — nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen.');
+    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn – nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen.');
     expect(htmlByKey['H₂O']).toContain('Liên kết hydrogen bị đứt');
 
     // CH₄: chỉ cắt lực van der Waals nét đứt xanh dương, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
@@ -260,7 +260,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     const ch4Svg = htmlByKey['CH₄'].match(/<svg[^>]*data-testid="phase-break-svg-CH4"[\s\S]*?<\/svg>/)?.[0] || '';
     expect(ch4Svg).toContain('C–H không bị đứt');
     expect(ch4Svg).not.toContain('🔒');
-    expect(ch4Svg).not.toContain('✂');
+    expect(ch4Svg).not.toContain('Cắt ');
     expect(htmlByKey['CH₄']).toContain('Nét đứt xanh dương · Tương tác van der Waals');
     expect(htmlByKey['CH₄']).toContain('lưỡng cực tạm thời (δ⁺/δ⁻)');
 
@@ -297,7 +297,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(interSrc).toContain('activeBreakFormula');
   });
 
-  it('IntermolecularTheoryPanel thu gọn mặc định theo Click-to-Expand và giữ đủ thông số thực nghiệm, CTCT SVG & 0 LaTeX khi mở rộng', () => {
+  it('IntermolecularTheoryPanel thu gọn mặc định theo Bấm-to-Expand và giữ đủ thông số thực nghiệm, CTCT SVG & 0 LaTeX khi mở rộng', () => {
     const renderTheory = (initialExpanded = {}) =>
       renderToStaticMarkup(
         React.createElement(IntermolecularTheoryPanel, {

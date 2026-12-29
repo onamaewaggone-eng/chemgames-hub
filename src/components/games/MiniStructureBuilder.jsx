@@ -861,7 +861,7 @@ export default function MiniStructureBuilder({
             onClick={handleAutoDrawFormula}
             className="px-4 py-2 rounded-xl bg-[#E84A27] hover:bg-[#d13f1e] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition shrink-0 shadow-xs"
           >
-            <Sparkles className="w-4 h-4" /> ✨ Tự vẽ CTCT
+            <Sparkles className="w-4 h-4" /> Tự vẽ CTCT
           </button>
         </div>
 
@@ -905,14 +905,14 @@ export default function MiniStructureBuilder({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
             <span>
               {tool.startsWith('atom:')
-                ? `Click vào ô lưới để đặt nguyên tử ${tool.slice(5)}`
+                ? `Bấm vào ô lưới để đặt nguyên tử ${tool.slice(5)}`
                 : tool.startsWith('bond:')
                 ? pendingFromId
-                  ? 'Click nguyên tử thứ 2 để nối liên kết'
-                  : 'Click lần lượt 2 nguyên tử để nối (hoặc click nét đã có để đổi/xóa)'
+                  ? 'Bấm nguyên tử thứ 2 để nối liên kết'
+                  : 'Bấm lần lượt 2 nguyên tử để nối (hoặc bấm nét đã có để đổi/xóa)'
                 : tool === 'lp'
-                ? 'Click vào nguyên tử để thêm cặp (••), hoặc click cặp (••) để xoay góc'
-                : 'Kéo thả nguyên tử để sắp xếp · Click nét liên kết 2 lần để đổi bậc'}
+                ? 'Bấm vào nguyên tử để thêm cặp (••), hoặc bấm cặp (••) để xoay góc'
+                : 'Kéo thả nguyên tử để sắp xếp · Bấm nét liên kết 2 lần để đổi bậc'}
             </span>
             <div className="flex items-center gap-1.5 ml-auto">
               <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 font-mono font-bold text-[#1B263B] tabular-nums">

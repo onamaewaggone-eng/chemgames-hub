@@ -711,8 +711,8 @@ export default function ChatDuPanel({
             testId="chatdu-pred-feedback"
             title={
               predCorrect
-                ? `Đúng — ${predReason}`
-                : `Chưa đúng — ${predReason}`
+                ? `Đúng – ${predReason}`
+                : `Chưa đúng – ${predReason}`
             }
           />
 

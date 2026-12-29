@@ -214,7 +214,7 @@ const PeriodicQuickDrills = React.memo(function PeriodicQuickDrills({ soundEnabl
               )}
               <div>
                 <div className="font-extrabold mb-0.5">
-                  {isCorrect ? '✓ Chính xác!' : '✗ Chưa chính xác — xem bản chất hóa học:'}
+                  {isCorrect ? '✓ Chính xác.' : '✗ Chưa chính xác – xem bản chất hóa học:'}
                 </div>
                 <div>{item.explanation}</div>
               </div>

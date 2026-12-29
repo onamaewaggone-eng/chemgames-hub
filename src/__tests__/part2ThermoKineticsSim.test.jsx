@@ -21,7 +21,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Phần 2 — Nghiệm thu Năng lượng & Tốc độ (Chương 5 & 6)', () => {
+describe('Phần 2 – Nghiệm thu Năng lượng & Tốc độ (Chương 5 & 6)', () => {
   it('2.1 & 2.7 Hàm thuần tính hệ số tốc độ: Khí+Khí (C×2→×2, P×2→×4, P×3→×9, 20→50°C→×8) & Rắn+DD (đổi P không đổi)', () => {
     expect(computeKineticsRateFactor({ mode: 'gas_gas', concFactor: 1, pressureFactor: 1, tempC: 20 })).toBe(1);
     expect(computeKineticsRateFactor({ mode: 'gas_gas', concFactor: 2, pressureFactor: 1, tempC: 20 })).toBe(2);

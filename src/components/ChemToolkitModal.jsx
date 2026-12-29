@@ -64,8 +64,8 @@ export default function ChemToolkitModal({ open, onClose }) {
     <ModalShell
       open={open}
       onClose={onClose}
-      title="🧰 Bộ Công cụ Hóa học tra cứu nhanh"
-      subtitle="Tra cứu trực tiếp khi đang làm bài — không mất tiến độ hay đồng hồ câu hiện tại"
+      title="Bộ Công cụ Hóa học tra cứu nhanh"
+      subtitle="Tra cứu trực tiếp khi đang làm bài – không mất tiến độ hay đồng hồ câu hiện tại"
       maxWidthClass="max-w-5xl"
       testId="chem-toolkit-modal"
     >

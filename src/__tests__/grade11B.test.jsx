@@ -52,7 +52,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) — Dữ liệu đợt 2, Phổ IR & MS, dạng thi còn thiếu & Cân bằng', () => {
+describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR & MS, dạng thi còn thiếu & Cân bằng', () => {
   it('10.1 Số lượng kho11, pho11, tro11 sau khi ghép khớp 100% và không trùng id', () => {
     expect(KHO_11).toHaveLength(19);
     expect(KHO_11.reduce((s, b) => s + b.ghiNho.length, 0)).toBe(149);

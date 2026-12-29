@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { Clock, Heart, Lightbulb } from '../Icons';
 import {
   IR_GROUPS,
   IR_BAND_DEFS,
@@ -986,7 +987,7 @@ export default function IRSpectrumLabPanel({
           <IRSpectrumChart
             spectrum={step2Spectrum}
             activeBandIds={currentWizard.exclusiveBands}
-            badgeTitle={`${step2Spectrum.name} — Đang soi ${currentWizard.shortTitle}`}
+            badgeTitle={`${step2Spectrum.name} – Đang soi ${currentWizard.shortTitle}`}
             showFormula
           />
 
@@ -1358,11 +1359,14 @@ export default function IRSpectrumLabPanel({
               )}
               {level === 3 && isL3TimerEnabled && (
                 <>
-                  <span data-testid="ir-l3-timer" className={`px-3 py-1.5 rounded-xl border ${l3TimeLeft <= 10 ? 'bg-red-50 border-red-400 text-red-700' : 'bg-blue-50 border-[#1D4ED8]/40 text-[#1D4ED8]'}`}>
-                    ⏱ {l3TimeLeft}s
+                  <span data-testid="ir-l3-timer" className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border ${l3TimeLeft <= 10 ? 'bg-red-50 border-red-400 text-red-700' : 'bg-blue-50 border-[#1D4ED8]/40 text-[#1D4ED8]'}`}>
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{l3TimeLeft}s</span>
                   </span>
-                  <span data-testid="ir-l3-hearts" className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700">
-                    {'♥'.repeat(l3Hearts)}{'♡'.repeat(Math.max(0, 3 - l3Hearts))}
+                  <span data-testid="ir-l3-hearts" aria-label={`Còn ${l3Hearts} trên 3 lượt`} className="inline-flex items-center gap-0.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700">
+                    {[0, 1, 2].map((i) => (
+                      <Heart key={i} filled={i < l3Hearts} className="w-3.5 h-3.5 shrink-0" />
+                    ))}
                   </span>
                 </>
               )}
@@ -1426,13 +1430,14 @@ export default function IRSpectrumLabPanel({
                       type="button"
                       data-testid={level === 1 ? 'ir-l1-hint-btn' : `ir-l${level}-hint-btn`}
                       onClick={() => setShowHint((v) => !v)}
-                      className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer shrink-0 ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer shrink-0 inline-flex items-center gap-1.5 ${
                         showHint
                           ? 'bg-[#A16207] text-white border-[#A16207]'
                           : 'bg-amber-50 text-[#A16207] border-[#A16207]/40 hover:border-[#A16207]'
                       }`}
                     >
-                      💡 {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+                      <Lightbulb className="w-4 h-4 shrink-0" />
+                      <span>{showHint ? 'Ẩn gợi ý' : 'Gợi ý'}</span>
                     </button>
                   )}
                 </div>
@@ -1442,7 +1447,7 @@ export default function IRSpectrumLabPanel({
                     data-testid={level === 1 ? 'ir-l1-hint-box' : `ir-l${level}-hint-box`}
                     className="rounded-xl bg-amber-50 border border-[#A16207]/40 px-3.5 py-2.5 text-sm text-[#0F172A] leading-relaxed"
                   >
-                    <strong className="text-[#A16207]">💡 Gợi ý:</strong> {currentQ.hintText}
+                    <strong className="text-[#A16207]">Gợi ý:</strong> {currentQ.hintText}
                   </div>
                 )}
 

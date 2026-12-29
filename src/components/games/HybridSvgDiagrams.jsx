@@ -858,7 +858,7 @@ export function CollisionOrbitalSvgContent({
               <line x1={xLeft + 14} y1="54" x2={xRight - 14} y2="74" stroke="#B91C1C" strokeWidth="2" opacity="0.65" />
               <line x1={xLeft + 14} y1="162" x2={xRight - 14} y2="142" stroke="#B91C1C" strokeWidth="2" opacity="0.65" />
               <text x="270" y="24" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#B91C1C">
-                {isNarrow ? '× Đứt liên kết π khi xoay 90°' : '× Đứt xen phủ bên π do 2 AO 2p⊥ lệch góc 90°!'}
+                {isNarrow ? '× Đứt liên kết π khi xoay 90°' : '× Đứt xen phủ bên π do 2 AO 2p⊥ lệch góc 90°.'}
               </text>
             </>
           )}
@@ -958,7 +958,7 @@ export function CollisionOrbitalSvgContent({
       {collided && !isPiMode && colAO1 && colAO2 && (
         <text x="270" y="34" textAnchor="middle" fontSize={labelSize} fontWeight="800" fill="#0B7A55">
           {rotated90
-            ? (isNarrow ? 'Xoay 90°: xen phủ σ giữ nguyên!' : 'Xoay 90° quanh trục: vùng xen phủ trục σ giữ nguyên!')
+            ? (isNarrow ? 'Xoay 90°: xen phủ σ giữ nguyên.' : 'Xoay 90° quanh trục: vùng xen phủ trục σ giữ nguyên.')
             : 'Vùng xen phủ trục σ (xanh lá)'}
         </text>
       )}

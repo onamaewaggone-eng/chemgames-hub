@@ -813,7 +813,7 @@ export function parseFormulaToGraph(rawInput) {
   if (!norm) {
     return {
       ok: false,
-      error: 'Hãy nhập công thức (ví dụ: C₂H₅COOH, CH₃–CH=CH–CH₃, NH₃...) trước khi bấm Tự vẽ CTCT!',
+      error: 'Hãy nhập công thức (ví dụ: C₂H₅COOH, CH₃–CH=CH–CH₃, NH₃...) trước khi bấm Tự vẽ CTCT.',
     };
   }
 
@@ -857,6 +857,6 @@ export function parseFormulaToGraph(rawInput) {
 
   return {
     ok: false,
-    error: 'Chưa nhận diện tự động công thức này — bạn có thể vẽ nhanh bằng cột công cụ bên trái',
+    error: 'Chưa nhận diện tự động công thức này – bạn có thể vẽ nhanh bằng cột công cụ bên trái',
   };
 }

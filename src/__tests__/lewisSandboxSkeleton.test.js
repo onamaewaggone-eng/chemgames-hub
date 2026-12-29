@@ -38,7 +38,7 @@ describe('Việc 4 — Sandbox dựng khung chuẩn (KNOWN_SKELETONS), giới h�
       const recheck = validateLewisStructure(f, { nodes: sol.nodes, edges: sol.edges });
       expect(recheck.ok).toBe(true);
       expect(recheck.isOptimalFC).toBe(true);
-      expect(recheck.feedback).toContain('Chuẩn xác');
+      expect(recheck.feedback).toContain('Đúng.');
       expect(recheck.feedback).toContain('FC tối ưu');
     }
 

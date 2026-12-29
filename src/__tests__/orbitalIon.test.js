@@ -25,7 +25,7 @@ import { formatWorksheetQuestion } from '../components/WorksheetPrintModal';
 
 const LATEX_REGEX = /\\frac|\\rightarrow|\\text|[$]/;
 
-describe('OrbitalGame Ion Upgrade — Dữ liệu 16 Ion & Chuẩn KNTT', () => {
+describe('OrbitalGame Ion Upgrade – Dữ liệu 16 Ion & Chuẩn KNTT', () => {
   const orbitalAll = ALL_DATA.filter((it) => it.gameId === 'orbital');
   const ionItems = orbitalAll.filter((it) => it.subTab === 'ao' && (Number(it.charge) || 0) !== 0);
 
@@ -119,7 +119,7 @@ describe('OrbitalGame Ion Upgrade — Dữ liệu 16 Ion & Chuẩn KNTT', () => 
   });
 });
 
-describe('OrbitalGame Ion Upgrade — Bắt lỗi sai đặc trưng (detectOrbitalMisconception)', () => {
+describe('OrbitalGame Ion Upgrade – Bắt lỗi sai đặc trưng (detectOrbitalMisconception)', () => {
   it('phát hiện Bẫy quên nhường/nhận electron (điền đúng bằng Z nguyên tử trung hòa)', () => {
     const naPlus = DATA_GRADE_10.find((x) => x.id === 'orb_10_ion_na_p'); // Z=11 -> 10e
     const naAtomBoxes = buildSolutionOrbitals({ z: 11, charge: 0 });
@@ -143,7 +143,7 @@ describe('OrbitalGame Ion Upgrade — Bắt lỗi sai đặc trưng (detectOrbit
     expect(msgFe).toContain('nhường 2 electron');
   });
 
-  it('phát hiện Bẫy kinh điển bứt e ở 3d trước 4s trên Fe²⁺, Fe³⁺, Cu²⁺, Cr³⁺', () => {
+  it('phát hiện Bẫy quen thuộc bứt e ở 3d trước 4s trên Fe²⁺, Fe³⁺, Cu²⁺, Cr³⁺', () => {
     const fe2Plus = DATA_GRADE_12.find((x) => x.id === 'orb_12_ion_fe_2p'); // 24e: sai [Ar] 3d⁴ 4s²
     const fe2Wrong4s = { '3d': [1, 1, 1, 1, 0], '4s': [2] };
     expect(detectOrbitalMisconception(fe2Plus, fe2Wrong4s)).toContain('4s) trước rồi mới đến phân lớp 3d');
@@ -172,7 +172,7 @@ describe('OrbitalGame Ion Upgrade — Bắt lỗi sai đặc trưng (detectOrbit
   });
 });
 
-describe('OrbitalGame Ion Upgrade — Tích hợp Bộ lọc, Giao diện & In phiếu A4', () => {
+describe('OrbitalGame Ion Upgrade – Tích hợp Bộ lọc, Giao diện & In phiếu A4', () => {
   it('lọc mượt chủ đề Cấu hình & Ô lượng tử Ion qua CurriculumFilterBar và hiển thị được cả Lớp 10 lẫn Lớp 12', () => {
     const allOrbital = ALL_DATA.filter((x) => x.gameId === 'orbital');
     const groups = computeCurriculumGroups(allOrbital);

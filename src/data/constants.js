@@ -13,7 +13,7 @@ export const GAMES = [
 
   // KHTN 9 (Ch. VI Kim loại – Ch. VII–VIII Hữu cơ mở đầu) & THPT
   { id: 'metal', num: 6, title: 'Kim loại & Phi kim', short: '6. Kim loại – Phi kim', icon: Shield, grades: [9, 10, 11, 12], levelTag: 'KHTN 9 – Hóa 12', desc: '63 câu hỏi KHTN 9, Hóa 10, Hóa 11 & Hóa 12: Dãy hoạt động, Thế điện cực E°, Halogen, Nitrogen–Sulfur, H₂SO₄, Gang/Thép, Kiềm–Kiềm thổ, Al–Fe qua 3 dạng bài.' },
-  { id: 'isomer', num: 7, title: 'CTCT & Đồng phân', short: '7. CTCT & Đồng phân', icon: Hexagon, grades: [9, 11, 12], levelTag: 'Lớp 9 · 11 · 12', desc: '3 chế độ: Tìm đồng phân, Yêu cầu vẽ CTCT (kèm phát âm TTS & bắt lỗi mạch/nhánh/nhóm chức) và Vẽ tự do (Sandbox ChemDraw zig-zag, vòng benzen, k).' },
+  { id: 'isomer', num: 7, title: 'CTCT & Đồng phân', short: '7. CTCT & Đồng phân', icon: Hexagon, grades: [9, 11, 12], levelTag: 'Lớp 9 · 11 · 12', desc: '3 chế độ: Tìm đồng phân, Yêu cầu vẽ CTCT (kèm phát âm TTS & bắt lỗi mạch/nhánh/nhóm chức) và Vẽ tự do (ChemDraw zig-zag, vòng benzen, k).' },
 
   // Hóa học 10 KNTT theo tiến trình Ch. 1 → Ch. 2 → Ch. 3 → CĐ 1 → Ch. 5–6
   { id: 'orbital', num: 8, title: 'Ô lượng tử & BTH', short: '8. Ô lượng tử & BTH', icon: LayoutGrid, grades: [10, 12], levelTag: 'THPT · Lớp 10 & 12', desc: 'Tab A: Điền ô lượng tử 1s→3d cho nguyên tử trung hòa & ion (cation/anion) bắt lỗi Vững bền, Pauli, Hund và bẫy mất e ở 4s trước 3d. Tab B: Sắp xếp quy luật Bảng tuần hoàn.' },

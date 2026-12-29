@@ -148,13 +148,13 @@ export default function RedoxFourStepPanel({
     if (allRight) {
       playSound('correct', soundEnabled);
       setStep1Ok(true);
-      setStep1Msg({ ok: true, text: 'Chính xác! Bạn đã xác định đúng toàn bộ số oxi hóa thay đổi.' });
+      setStep1Msg({ ok: true, text: 'Chính xác. Bạn đã xác định đúng toàn bộ số oxi hóa thay đổi.' });
     } else {
       playSound('wrong', soundEnabled);
       setStep1Ok(false); setStep1Msg(null);
       setStep1Msg({
         ok: false,
-        text: 'Chưa chính xác — lưu ý đơn chất có số oxi hóa 0, H thường là +1, O thường là -2, tổng số oxi hóa trong phân tử bằng 0.',
+        text: 'Chưa chính xác – lưu ý đơn chất có số oxi hóa 0, H thường là +1, O thường là -2, tổng số oxi hóa trong phân tử bằng 0.',
       });
     }
   };
@@ -171,7 +171,7 @@ export default function RedoxFourStepPanel({
     if (ok) {
       playSound('correct', soundEnabled);
       setStep2Ok(true);
-      setStep2Msg({ ok: true, text: `Chính xác! ${item.step2Roles.summary}` });
+      setStep2Msg({ ok: true, text: `Chính xác. ${item.step2Roles.summary}` });
     } else {
       playSound('wrong', soundEnabled);
       setStep2Ok(false); setStep2Msg(null);
@@ -203,7 +203,7 @@ export default function RedoxFourStepPanel({
       setStep3Ok(true);
       setStep3Msg({
         ok: true,
-        text: `Chính xác! Tổng e nhường = ${mOx} × ${eOx}e = ${hr.lcmElectrons}e = Tổng e nhận (${mRed} × ${eRed}e).`,
+        text: `Chính xác. Tổng e nhường = ${mOx} × ${eOx}e = ${hr.lcmElectrons}e = Tổng e nhận (${mRed} × ${eRed}e).`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -253,7 +253,7 @@ export default function RedoxFourStepPanel({
       setStep4Ok(false); setStep4Msg(null);
       setStep4Msg({
         ok: false,
-        text: 'Số nguyên tử hai vế đã bằng nhau nhưng bộ hệ số chưa tối giản! Hãy chia cho ước chung lớn nhất.',
+        text: 'Số nguyên tử hai vế đã bằng nhau nhưng bộ hệ số chưa tối giản. Hãy chia cho ước chung lớn nhất.',
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -261,7 +261,7 @@ export default function RedoxFourStepPanel({
       onScore?.(0, false, { id: item.id, topic: 'Oxi hóa – Khử 4 bước KNTT', title: item.title });
       setStep4Msg({
         ok: false,
-        text: 'Số nguyên tử hai vế chưa cân bằng — hãy đặt hệ số từ Bước 3 trước, sau đó kiểm tra gốc acid môi trường và H₂O.',
+        text: 'Số nguyên tử hai vế chưa cân bằng – hãy đặt hệ số từ Bước 3 trước, sau đó kiểm tra gốc acid môi trường và H₂O.',
       });
     }
   };

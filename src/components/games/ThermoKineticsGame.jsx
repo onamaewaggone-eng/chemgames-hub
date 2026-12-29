@@ -95,11 +95,11 @@ export function evaluateThermoKineticsAnswer(item, payload) {
     const isCorrect = Boolean(payload?.isCorrect);
     const rightText = item.options?.[item.ans ?? 0] || '';
     if (isCorrect) {
-      return { ok: true, msg: '✓ Đúng — Bạn đã nắm vững bản chất nhiệt động học / động học phản ứng.' };
+      return { ok: true, msg: '✓ Đúng – Bạn đã nắm vững bản chất nhiệt động học / động học phản ứng.' };
     }
     return {
       ok: false,
-      msg: `✗ Sai — Đáp án chuẩn: ${rightText}.`,
+      msg: `✗ Sai – Đáp án chuẩn: ${rightText}.`,
     };
   }
 
@@ -123,7 +123,7 @@ export function evaluateThermoKineticsAnswer(item, payload) {
         ok: true,
         correctCount,
         totalCount: statements.length,
-        msg: 'Xuất sắc! Bạn xác định đúng cả 4/4 nhận định.',
+        msg: 'Đúng. Bạn xác định đúng cả 4/4 nhận định.',
       };
     }
     return {
@@ -147,7 +147,7 @@ export function evaluateThermoKineticsAnswer(item, payload) {
     const ok = Math.abs(num - Number(item.answer)) <= tol;
     const displayAns = `${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}`;
     if (ok) {
-      return { ok: true, msg: `Chính xác! Kết quả đúng là ${displayAns}.` };
+      return { ok: true, msg: `Chính xác. Kết quả đúng là ${displayAns}.` };
     }
     return {
       ok: false,
@@ -283,7 +283,7 @@ export function ThermoKineticsTheoryPanel({
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
             }`}
           >
-            🔥 Chương 5: Năng lượng Hóa học (7 bước)
+            Chương 5: Năng lượng Hóa học (7 bước)
           </button>
           <button
             type="button"
@@ -298,7 +298,7 @@ export function ThermoKineticsTheoryPanel({
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
             }`}
           >
-            ⚡ Chương 6: Tốc độ Phản ứng (4 bước)
+            Chương 6: Tốc độ Phản ứng (4 bước)
           </button>
         </div>
       </div>
@@ -969,7 +969,7 @@ function ThermoKineticsGameInner({
                     >
                       {isFinalSubmitted && !submitState.ok && item.misconception && (
                         <div className="bg-white/85 border border-red-200 rounded-xl p-3 text-[15px] text-[#B91C1C] font-medium">
-                          ⚠️ <b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
+                          <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-700 shrink-0" /><b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
                         </div>
                       )}
 
@@ -1007,7 +1007,7 @@ function ThermoKineticsGameInner({
                     Chương 5 nhớ 2 công thức ngược dấu: theo <DfH with298={false} /> lấy (Sản phẩm − Chất đầu); theo <EbSym /> lấy (Chất đầu − Sản phẩm). Phản ứng tỏa nhiệt làm NÓNG môi trường, thu nhiệt làm LẠNH môi trường.
                   </>,
                   <>
-                    Chương 6 chú ý: tăng thể tích dung dịch HCl 1 M cùng nồng độ KHÔNG đổi tốc độ ban đầu; tia lửa điện chỉ cấp nhiệt khơi mào chứ KHÔNG phải chất xúc tác!
+                    Chương 6 chú ý: tăng thể tích dung dịch HCl 1 M cùng nồng độ KHÔNG đổi tốc độ ban đầu; tia lửa điện chỉ cấp nhiệt khơi mào chứ KHÔNG phải chất xúc tác.
                   </>,
                 ]}
               />

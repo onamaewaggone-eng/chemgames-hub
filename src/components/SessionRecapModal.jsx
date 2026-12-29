@@ -71,7 +71,7 @@ export function groupMistakesByTopic(mistakes = []) {
  */
 export function formatRecapZaloComment(mistakes = []) {
   if (!Array.isArray(mistakes) || mistakes.length === 0) {
-    return '[ChemGames Hub v5.0] Chốt lỗi cuối buổi: Chưa ghi nhận lỗi sai trong phiên — cả lớp hoàn thành rất tốt!';
+    return '[ChemGames Hub v5.0] Chốt lỗi cuối buổi: Chưa ghi nhận lỗi sai trong phiên – cả lớp hoàn thành rất tốt.';
   }
   const totalAttempts = mistakes.reduce((s, m) => s + (m.count || 1), 0);
   const groups = groupMistakesByTopic(mistakes);
@@ -93,7 +93,7 @@ export function formatRecapZaloComment(mistakes = []) {
     }
   });
 
-  lines.push('→ Các em mở lại mục tương ứng trong ChemGames Hub để ôn chắc trước buổi học tới!');
+  lines.push('→ Các em mở lại mục tương ứng trong ChemGames Hub để ôn chắc trước buổi học tới.');
   return lines.join('\n');
 }
 
@@ -129,7 +129,7 @@ export default function SessionRecapModal({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="📌 Chốt lỗi cuối buổi (Giáo viên)"
+      title="Chốt lỗi cuối buổi (Giáo viên)"
       subtitle={`Ghi nhận ${mistakes.length} câu làm sai (${totalWrongAttempts} lượt nhầm) theo phiên học hiện tại`}
       maxWidthClass="max-w-3xl"
       testId="session-recap-modal"
@@ -244,7 +244,7 @@ export default function SessionRecapModal({
             }}
             className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 transition"
           >
-            <ClipboardList className="w-3.5 h-3.5" /> 📊 Xuất CSV
+            <ClipboardList className="w-3.5 h-3.5" /> Xuất CSV
           </button>
           <button
             type="button"
@@ -257,7 +257,7 @@ export default function SessionRecapModal({
             }`}
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Đã copy nhận xét!' : '📋 Copy nhận xét gửi Zalo'}</span>
+            <span>{copied ? 'Đã copy nhận xét.' : 'Copy nhận xét gửi Zalo'}</span>
           </button>
           <button
             type="button"

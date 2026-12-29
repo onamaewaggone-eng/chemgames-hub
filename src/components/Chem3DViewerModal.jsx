@@ -101,8 +101,8 @@ export function getDynamic3DModelTitle(model, sliderVal) {
       sliderVal: Number.isFinite(sliderVal) ? sliderVal : undefined,
     });
     return prof.isExo
-      ? 'Giản đồ Năng lượng — Phản ứng Tỏa nhiệt (ΔᵣH < 0)'
-      : 'Giản đồ Năng lượng — Phản ứng Thu nhiệt (ΔᵣH > 0)';
+      ? 'Giản đồ Năng lượng – Phản ứng Tỏa nhiệt (ΔᵣH < 0)'
+      : 'Giản đồ Năng lượng – Phản ứng Thu nhiệt (ΔᵣH > 0)';
   }
   return model.title || '';
 }

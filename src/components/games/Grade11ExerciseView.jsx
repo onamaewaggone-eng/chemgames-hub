@@ -87,11 +87,11 @@ export function evaluateGrade11ExerciseAnswer(item, payload) {
       return { ok: false, incomplete: true, msg: 'Vui lòng chọn một phương án trước khi nộp bài.' };
     }
     if (pickedOpt.isCorrect) {
-      return { ok: true, msg: 'Chính xác!' };
+      return { ok: true, msg: 'Chính xác.' };
     }
     return {
       ok: false,
-      msg: 'Chưa chính xác — hãy xem lại đáp án đúng và giải thích bên dưới.',
+      msg: 'Chưa chính xác – hãy xem lại đáp án đúng và giải thích bên dưới.',
     };
   }
 
@@ -116,8 +116,8 @@ export function evaluateGrade11ExerciseAnswer(item, payload) {
       correctCount,
       totalCount: statements.length,
       msg: allOk
-        ? `Xuất sắc! Đúng trọn vẹn ${statements.length}/${statements.length} ý.`
-        : `Đúng ${correctCount}/${statements.length} ý — hãy xem lời giải bên dưới.`,
+        ? `Đúng cả ${statements.length}/${statements.length} ý.`
+        : `Đúng ${correctCount}/${statements.length} ý – hãy xem lời giải bên dưới.`,
     };
   }
 
@@ -149,7 +149,7 @@ export function evaluateGrade11ExerciseAnswer(item, payload) {
   return {
     ok,
     msg: ok
-      ? `Chính xác! Đáp số: ${disp}.`
+      ? `Chính xác. Đáp số: ${disp}.`
       : `Chưa đúng. Đáp số đúng là ${disp}.`,
   };
 }
@@ -681,7 +681,7 @@ export default function Grade11ExerciseView({
                     submitState.incomplete
                       ? submitState.msg
                       : submitState.ok
-                        ? `✓ Đúng — ${submitState.msg}`
+                        ? `✓ Đúng – ${submitState.msg}`
                         : `✗ Sai — ${submitState.msg}`
                   }
                 >

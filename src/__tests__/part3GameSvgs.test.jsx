@@ -22,7 +22,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Phần 3 — Đồng bộ hình SVG theo từng trò lớp 10', () => {
+describe('Phần 3 – Đồng bộ hình SVG theo từng trò lớp 10', () => {
   it('3.1 p3-bohr-svg: dùng mẫu hinhChuKi3 cho mọi nguyên tố & hiển thị cỡ Na tham chiếu', () => {
     const view = render(<Period3RadiusSlider defaultExpanded soundEnabled={false} />);
     fireEvent.click(view.getByTestId('p3-pill-Cl'));

@@ -10,7 +10,7 @@ import MoleGame from '../components/games/MoleGame/MoleGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 9 — Phần 3: Cân bằng (17 PT), Tính toán (17 bài), Nhận biết (6 bài)', () => {
+describe('Lớp 9 – Phần 3: Cân bằng (17 PT), Tính toán (17 bài), Nhận biết (6 bài)', () => {
   it('3.1 đủ 17 PT lớp 9 mới, isRedox: false, đọc được (C₁₇H₃₅COO)₃C₃H₅ và 100% bảo toàn nguyên tố', () => {
     expect(DATA_BALANCE_GRADE_9_EXTRA).toHaveLength(17);
     expect(countFormulaAtoms('(C₁₇H₃₅COO)₃C₃H₅')).toEqual({ C: 57, H: 110, O: 6 });

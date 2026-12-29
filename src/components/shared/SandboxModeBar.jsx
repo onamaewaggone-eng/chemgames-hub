@@ -12,7 +12,7 @@ export default function SandboxModeBar({
   mode = 'kntt',
   onChange,
   knttLabel = 'Theo bài học KNTT',
-  sandboxLabel = 'Bài tập Tự do (Sandbox)',
+  sandboxLabel = 'Bài tập Tự do',
   testPrefix = 'game',
   rightSlot = null,
 }) {

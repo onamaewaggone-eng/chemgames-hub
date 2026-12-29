@@ -54,10 +54,10 @@ function LiveOverlapBuilderSvg({ ao1, ao2, overlapMode }) {
       ? `Xen phủ trục ${ao1}–${ao2} (σ)`
       : overlapMode === 'pi'
       ? invalidPiWithS
-        ? 'Cảnh báo: Orbital s hình cầu không thể xen phủ bên (π)!'
+        ? 'Cảnh báo: Orbital s hình cầu không thể xen phủ bên (π).'
         : 'Xen phủ bên p–p (chỉ π)'
       : invalidPiWithS
-      ? 'Cảnh báo: Có orbital s nên không tạo được xen phủ bên (π)!'
+      ? 'Cảnh báo: Có orbital s nên không tạo được xen phủ bên (π).'
       : 'Xen phủ trục (σ) + Xen phủ bên p–p (π)';
 
   const leftSigmaShapes =
@@ -234,7 +234,7 @@ export default function OrbitalOverlapBasicPanel({
       playSound('correct', soundEnabled);
       setModFeedback({
         ok: true,
-        msg: `Chính xác! ${target.formula}: ${target.explain}`,
+        msg: `Chính xác. ${target.formula}: ${target.explain}`,
       });
       onAwardPoints?.(`hk1_ov_mod_${target.id}`, 10, {
         id: `hk1_ov_mod_${target.id}`,
@@ -271,7 +271,7 @@ export default function OrbitalOverlapBasicPanel({
     }
     setModFeedback({
       ok: false,
-      msg: `Chưa chính xác! ${reasons.join(' ')} ${target.trapHint}`,
+      msg: `Chưa chính xác. ${reasons.join(' ')} ${target.trapHint}`,
     });
   };
 
@@ -327,7 +327,7 @@ export default function OrbitalOverlapBasicPanel({
       playSound('correct', soundEnabled);
       setMatchResult({
         ok: true,
-        msg: 'Xuất sắc! Bạn đã phân loại đúng 11/11 phân tử theo 4 kiểu xen phủ orbital cơ bản HK1.',
+        msg: 'Đúng. Bạn đã phân loại đúng 11/11 phân tử theo 4 kiểu xen phủ orbital cơ bản HK1.',
       });
       onAwardPoints?.('hk1_basic_overlap_11', 20, {
         id: 'hk1_basic_overlap_11',
@@ -380,7 +380,7 @@ export default function OrbitalOverlapBasicPanel({
     const isRight = q.type === 'choice' ? picked === q.ans : picked === q.isTrue;
     if (isRight) {
       playSound('correct', soundEnabled);
-      setTrapChecks((prev) => ({ ...prev, [q.id]: { ok: true, msg: `Chính xác! ${q.explain}` } }));
+      setTrapChecks((prev) => ({ ...prev, [q.id]: { ok: true, msg: `Chính xác. ${q.explain}` } }));
       onAwardPoints?.(`hk1_${q.id}`, 10, {
         id: `hk1_${q.id}`,
         topic: 'Xen phủ orbital (Bẫy HK1)',
@@ -456,7 +456,7 @@ export default function OrbitalOverlapBasicPanel({
             </div>
           ) : (
             <div className="text-xs font-semibold text-emerald-700">
-              Đã xếp hết 11 phân tử vào 4 khung bên dưới — bấm &quot;Kiểm tra 11 chất&quot; để chấm điểm.
+              Đã xếp hết 11 phân tử vào 4 khung bên dưới – bấm &quot;Kiểm tra 11 chất&quot; để chấm điểm.
             </div>
           )}
         </div>
@@ -598,7 +598,7 @@ export default function OrbitalOverlapBasicPanel({
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <Chip tone="hint">Modify &amp; Tự chấm</Chip>
             <h4 className="text-sm sm:text-base font-bold text-[#1B263B]">
-              🔧 Tự lắp ghép xen phủ — Modify &amp; Tự chấm
+              Tự lắp ghép xen phủ – Modify &amp; Tự chấm
             </h4>
           </div>
           <span className="text-xs font-semibold text-slate-600">8 phân tử cơ bản HK1</span>

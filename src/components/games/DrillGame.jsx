@@ -29,34 +29,34 @@ export function detectDrillMisconception(item, pickedOptIdx) {
     return null;
   }
   if (item.misconception) {
-    return item.misconception.startsWith('⚠️') ? item.misconception : `⚠️ Bẫy hay nhầm: ${item.misconception}`;
+    return item.misconception.startsWith('Bẫy') ? item.misconception : `Bẫy hay nhầm: ${item.misconception}`;
   }
   const pickedText = String(item.options?.[pickedOptIdx] || '');
   const fullContext = `${item.title || ''} ${item.q || ''} ${pickedText}`;
 
   if (/NH₄NO₃/i.test(item.q || '') && /\+1/.test(pickedText)) {
-    return '⚠️ Đừng lấy trung bình cộng số oxi hóa của hai nguyên tử N! Phải tách riêng NH₄⁺ (N = −3) và NO₃⁻ (N = +5).';
+    return 'Đừng lấy trung bình cộng số oxi hóa của hai nguyên tử N. Phải tách riêng NH₄⁺ (N = −3) và NO₃⁻ (N = +5).';
   }
   if (/ΔᵣH°|enthalpy|tỏa nhiệt|thu nhiệt/i.test(item.q || '')) {
-    return '⚠️ Nhớ công thức dấu ΔᵣH°₂₉₈: theo ΔfH° lấy Sản phẩm − Chất đầu; theo E_b lấy Chất đầu − Sản phẩm (ΔᵣH° < 0 tỏa nhiệt, ΔᵣH° > 0 thu nhiệt).';
+    return 'Nhớ công thức dấu ΔᵣH°₂₉₈: theo ΔfH° lấy Sản phẩm − Chất đầu; theo E_b lấy Chất đầu − Sản phẩm (ΔᵣH° < 0 tỏa nhiệt, ΔᵣH° > 0 thu nhiệt).';
   }
   if (/Van't Hoff|thời gian.*kết thúc|phút/i.test(fullContext)) {
-    return '⚠️ Lưu ý: Khi tăng nhiệt độ lên, tốc độ phản ứng TĂNG γ^n lần thì thời gian phản ứng sẽ GIẢM đi đúng γ^n lần (tỉ lệ nghịch!).';
+    return 'Lưu ý: Khi tăng nhiệt độ lên, tốc độ phản ứng TĂNG γ^n lần thì thời gian phản ứng sẽ GIẢM đi đúng γ^n lần (tỉ lệ nghịch).';
   }
   if (/xúc tác/i.test(item.q || '') && /chuyển dịch|K_?c|thuận/i.test(pickedText)) {
-    return '⚠️ Bẫy Le Chatelier: Chất xúc tác giúp NHANH đạt trạng thái cân bằng hơn nhưng KHÔNG làm chuyển dịch cân bằng và KHÔNG đổi giá trị Kc.';
+    return 'Bẫy Le Chatelier: Chất xúc tác giúp NHANH đạt trạng thái cân bằng hơn nhưng KHÔNG làm chuyển dịch cân bằng và KHÔNG đổi giá trị Kc.';
   }
   if (/Biuret/i.test(fullContext) && /dipeptide|Gly–Ala(?![–-])/i.test(pickedText)) {
-    return '⚠️ Điều kiện phản ứng màu Biuret: peptide phải có TỪ 2 LIÊN KẾT PEPTIDE trở lên (tức từ tripeptide trở lên); dipeptide chỉ có 1 liên kết peptide nên không cho màu tím.';
+    return 'Điều kiện phản ứng màu Biuret: peptide phải có TỪ 2 LIÊN KẾT PEPTIDE trở lên (tức từ tripeptide trở lên); dipeptide chỉ có 1 liên kết peptide nên không cho màu tím.';
   }
   if (/tráng bạc|AgNO₃\/NH₃|Tollens/i.test(fullContext) && /Saccharose/i.test(pickedText)) {
-    return '⚠️ Saccharose KHÔNG có nhóm –CHO (và không mở vòng được như fructose) nên không tráng bạc (trừ khi đã đun thủy phân trước)!';
+    return 'Saccharose KHÔNG có nhóm –CHO (và không mở vòng được như fructose) nên không tráng bạc (trừ khi đã đun thủy phân trước).';
   }
   if (/22,4|đkc|24,79/i.test(fullContext)) {
-    return '⚠️ Theo chương trình GDPT 2018 (SGK KNTT), thể tích 1 mol khí ở đkc (25 °C, 1 bar) bằng 24,79 L/mol.';
+    return 'Theo chương trình GDPT 2018 (SGK KNTT), thể tích 1 mol khí ở đkc (25 °C, 1 bar) bằng 24,79 L/mol.';
   }
   if (/E°pin|Anode|Cathode/i.test(fullContext)) {
-    return '⚠️ Nhớ quy tắc Pin Galvani KNTT: Anode là cực âm (−, E° nhỏ hơn, nơi oxi hóa); Cathode là cực dương (+, E° lớn hơn, nơi khử); E°pin = E°(+) − E°(−).';
+    return 'Nhớ quy tắc Pin Galvani KNTT: Anode là cực âm (−, E° nhỏ hơn, nơi oxi hóa); Cathode là cực dương (+, E° lớn hơn, nơi khử); E°pin = E°(+) − E°(−).';
   }
 
   return null;
@@ -557,8 +557,8 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                 testId="drill-feedback"
                 title={
                   allRight
-                    ? `✓ Đúng — Chính xác cả ${statements.length}/${statements.length} ý!${formatPointsSuffix(15)}`
-                    : `✗ Sai — Bạn làm đúng ${rightCount}/${statements.length} ý. Xem giải thích từng ý ở trên.`
+                    ? `✓ Đúng – Chính xác cả ${statements.length}/${statements.length} ý.${formatPointsSuffix(15)}`
+                    : `✗ Sai – Bạn làm đúng ${rightCount}/${statements.length} ý. Xem giải thích từng ý ở trên.`
                 }
               >
                 <div className="text-[#1B263B]">
@@ -592,7 +592,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             <FeedbackBanner
               tone={isPickedCorrect ? 'ok' : 'bad'}
               testId="drill-feedback"
-              title={isPickedCorrect ? `✓ Đúng — Chính xác!${formatPointsSuffix(15)}` : `✗ Sai — Đáp án đúng là ${correctLetter}.`}
+              title={isPickedCorrect ? `✓ Đúng – Chính xác.${formatPointsSuffix(15)}` : `✗ Sai – Đáp án đúng là ${correctLetter}.`}
             >
               {pickedMisconception && (
                 <div className="bg-white/80 border border-red-200 text-[#B91C1C] rounded-xl px-3 py-2 text-[15px] font-medium leading-relaxed my-1">

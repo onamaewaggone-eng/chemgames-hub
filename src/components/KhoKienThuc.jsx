@@ -978,7 +978,7 @@ export default function KhoKienThuc({
       open={open}
       onClose={handleCloseModal}
       title="Kho kiến thức Hóa học (Lớp 7 đến 11)"
-      subtitle={`${KHO_COUNTS.bai} bài học · ${KHO_COUNTS.congThuc} công thức · ${KHO_COUNTS.baiTap} bài tập · ${KHO_COUNTS.bay} bẫy hay gặp — Tra cứu nhanh không mất câu đang làm`}
+      subtitle={`${KHO_COUNTS.bai} bài học · ${KHO_COUNTS.congThuc} công thức · ${KHO_COUNTS.baiTap} bài tập · ${KHO_COUNTS.bay} bẫy hay gặp – Tra cứu nhanh không mất câu đang làm`}
       maxWidthClass="max-w-5xl"
       testId="kho-kien-thuc-modal"
       fullscreen={isFullscreen}

@@ -122,7 +122,7 @@ function createMockP2PBus() {
   };
 }
 
-describe('Giai đoạn 5 — Hệ thống Minh họa 3D Tương tác (8–12) & Trình chiếu Từng Bước phủ 100% 1.079 học liệu', () => {
+describe('Giai đoạn 5 – Hệ thống Minh họa 3D Tương tác (8–12) & Trình chiếu Từng Bước phủ 100% 1.079 học liệu', () => {
   it('1. Bao phủ toàn bộ 1.079 học liệu (16 trò chơi, Lớp 8–12): ánh xạ 3D chính xác (ẩn khi không có mẫu phù hợp), Trình chiếu 3 bước đủ 100% và 0 LaTeX', () => {
     expect(ALL_DATA.length).toBeGreaterThanOrEqual(1079);
     expect(GAMES.length).toBeGreaterThanOrEqual(16);

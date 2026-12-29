@@ -834,16 +834,16 @@ export default function LabGame({
   const handleCheck = () => {
     if (!pickedReagent) {
       playSound('wrong', soundEnabled);
-      return setResult({ ok: false, msg: 'Bước 1: Hãy chọn 1 thuốc thử phù hợp trước!' });
+      return setResult({ ok: false, msg: 'Bước 1: Hãy chọn 1 thuốc thử phù hợp trước.' });
     }
     if (pickedReagent !== lab.correctReagent) {
       playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
-      return setResult({ ok: false, msg: `Thuốc thử "${pickedReagent}" chưa phân biệt rõ ràng các ống nghiệm này. Hãy chọn thuốc thử khác!` });
+      return setResult({ ok: false, msg: `Thuốc thử "${pickedReagent}" chưa phân biệt rõ ràng các ống nghiệm này. Hãy chọn thuốc thử khác.` });
     }
     const allChosen = lab.tubes.every(t => phenomMap[t.substance]);
     if (!allChosen) {
       playSound('wrong', soundEnabled);
-      return setResult({ ok: false, msg: 'Bước 2: Bạn đã chọn đúng thuốc thử! Hãy ghép đủ hiện tượng cho tất cả các ống nghiệm.' });
+      return setResult({ ok: false, msg: 'Bước 2: Bạn đã chọn đúng thuốc thử. Hãy ghép đủ hiện tượng cho tất cả các ống nghiệm.' });
     }
     setReacted(true);
     const allRight = lab.tubes.every(t => phenomMap[t.substance] === t.correctPhenom);
@@ -859,11 +859,11 @@ export default function LabGame({
       }
       setResult({
         ok: true,
-        msg: `Thí nghiệm thành công rực rỡ! Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
+        msg: `Thí nghiệm thành công rực rỡ. Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
-      setResult({ ok: false, msg: 'Đúng thuốc thử nhưng có ống nghiệm ghép sai hiện tượng — quan sát hình ảnh phản ứng trên ống nghiệm và sửa lại!' });
+      setResult({ ok: false, msg: 'Đúng thuốc thử nhưng có ống nghiệm ghép sai hiện tượng – quan sát hình ảnh phản ứng trên ống nghiệm và sửa lại.' });
     }
   };
 
@@ -891,13 +891,13 @@ export default function LabGame({
   const handleBlindCheck = () => {
     if (!blindDropped) {
       playSound('wrong', soundEnabled);
-      setResult({ ok: false, msg: 'Hãy chọn thuốc thử đúng và bấm "Nhỏ thuốc thử" để quan sát hiện tượng trước!' });
+      setResult({ ok: false, msg: 'Hãy chọn thuốc thử đúng và bấm "Nhỏ thuốc thử" để quan sát hiện tượng trước.' });
       return;
     }
     const allAssigned = blindTubes.every((slot) => Boolean(blindGuesses[slot.label]));
     if (!allAssigned) {
       playSound('wrong', soundEnabled);
-      setResult({ ok: false, msg: 'Hãy chọn tên chất cho tất cả các ống mất nhãn trước khi kiểm tra!' });
+      setResult({ ok: false, msg: 'Hãy chọn tên chất cho tất cả các ống mất nhãn trước khi kiểm tra.' });
       return;
     }
     setBlindChecked(true);
@@ -914,14 +914,14 @@ export default function LabGame({
       }
       setResult({
         ok: true,
-        msg: `Nhận biết chính xác toàn bộ các lọ mất nhãn!${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
+        msg: `Nhận biết chính xác toàn bộ các lọ mất nhãn.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
       setResult({
         ok: false,
-        msg: 'Có ống gọi sai tên chất — đối chiếu lại hiện tượng quan sát và tên chất thực tế bên trên.',
+        msg: 'Có ống gọi sai tên chất – đối chiếu lại hiện tượng quan sát và tên chất thực tế bên trên.',
       });
     }
   };
@@ -1065,7 +1065,7 @@ export default function LabGame({
                 : 'bg-white/15 text-slate-200 hover:bg-white/25'
             }`}
           >
-            🧪 Mô phỏng 3 Trạm
+            Mô phỏng 3 Trạm
           </button>
           <button
             type="button"
@@ -1567,7 +1567,7 @@ export default function LabGame({
                     <FeedbackBanner
                       tone={result.ok ? 'ok' : 'bad'}
                       testId="lab-feedback"
-                      title={result.ok ? `✓ Đúng — ${result.msg}` : `✗ Sai — ${result.msg}`}
+                      title={result.ok ? `✓ Đúng – ${result.msg}` : `✗ Sai — ${result.msg}`}
                     >
                       {(result.ok || (effectiveLabMode === 'blind' && blindChecked)) && (
                         <div className="text-[#1B263B] chem-explanation-text">
@@ -1611,7 +1611,7 @@ export default function LabGame({
               : [
                   'Bước 1 chọn thuốc thử duy nhất phân biệt được cả 2–3 ống nghiệm, Bước 2 bấm chọn thẻ hiện tượng tương ứng bên dưới từng ống nghiệm.',
                   'Chuyển sang chế độ "Lọ mất nhãn" để tự thử nghiệm với các lọ X, Y, Z (không lộ tên chất trước khi kiểm tra).',
-                  'Mẹo Chương 7 Halogen: nhớ AgF tan — AgCl trắng — AgBr vàng nhạt — AgI vàng đậm; dùng nước Cl₂ + Hexane (tầng nâu đỏ Br₂ vs tầng tím I₂) khi không có AgNO₃, và Cl₂ khô không tẩy giấy khô.'
+                  'Mẹo Chương 7 Halogen: nhớ AgF tan – AgCl trắng – AgBr vàng nhạt – AgI vàng đậm; dùng nước Cl₂ + Hexane (tầng nâu đỏ Br₂ vs tầng tím I₂) khi không có AgNO₃, và Cl₂ khô không tẩy giấy khô.'
                 ]
           } />
         </>

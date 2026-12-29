@@ -24,7 +24,7 @@ const EX1_PHENOM_POOL = [
 ];
 
 const EX1_REAGENTS = [
-  { id: 'AgNO3', label: 'Dung dịch AgNO₃', ok: true, msg: 'Chuẩn! Chỉ cần duy nhất dd AgNO₃ đã tạo 4 hiện tượng khác biệt rõ rệt cho cả 4 ion F⁻, Cl⁻, Br⁻, I⁻.' },
+  { id: 'AgNO3', label: 'Dung dịch AgNO₃', ok: true, msg: 'Chuẩn. Chỉ cần duy nhất dd AgNO₃ đã tạo 4 hiện tượng khác biệt rõ rệt cho cả 4 ion F⁻, Cl⁻, Br⁻, I⁻.' },
   { id: 'Cl2', label: 'Nước Cl₂ + Hexane', ok: false, msg: 'Chưa đủ: Nước Cl₂ chỉ phân biệt được Br⁻ (da cam) và I⁻ (tím), không phân biệt được NaF với NaCl.' },
   { id: 'litmus', label: 'Giấy quỳ tím', ok: false, msg: 'Không phân biệt được: cả 4 dung dịch muối halide này đều không cho 4 màu khác nhau trên quỳ tím.' },
   { id: 'H2SO4', label: 'Dung dịch H₂SO₄ loãng', ok: false, msg: 'Không phân biệt được: H₂SO₄ loãng không tạo kết tủa hay khí khác nhau với 4 dung dịch trên.' },
@@ -96,7 +96,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
             Chặng 2 · Quy trình giải &amp; Thực hành từng bước · Chương 7
           </div>
           <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
-            Lộ trình 3 bước xử lí bài nhận biết &amp; bài toán Halogen không bị mất điểm
+            Lộ trình 3 bước xử lí bài nhận biết &amp; bài toán Halogen không bị nhầm
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -329,8 +329,8 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
               }`}
             >
               {ex1AllCorrect
-                ? '✓ Chính xác hoàn toàn! Thứ tự màu kết tủa đậm dần theo chiều đi xuống nhóm VIIA: AgF tan · AgCl↓ trắng · AgBr↓ vàng nhạt · AgI↓ vàng đậm.'
-                : '✗ Chưa khớp hết — hãy kiểm tra lại thuốc thử AgNO₃ và màu sắc kết tủa của từng ống nghiệm.'}
+                ? '✓ Chính xác hoàn toàn. Thứ tự màu kết tủa đậm dần theo chiều đi xuống nhóm VIIA: AgF tan · AgCl↓ trắng · AgBr↓ vàng nhạt · AgI↓ vàng đậm.'
+                : '✗ Chưa khớp hết – hãy kiểm tra lại thuốc thử AgNO₃ và màu sắc kết tủa của từng ống nghiệm.'}
             </div>
           )}
         </div>
@@ -393,17 +393,17 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
 
             {ex2aStatus === 'ok' && (
               <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-900">
-                ✓ Chính xác! n(Cl₂) = 4,45 / 89 = 0,05 mol.
+                ✓ Chính xác. n(Cl₂) = 4,45 / 89 = 0,05 mol.
               </div>
             )}
             {ex2aStatus === 'wrong' && (
               <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs sm:text-sm font-bold text-red-900">
-                ✗ Chưa đúng — chú ý 1 mol Cl₂ đổi 2 mol X⁻ nên ΔM = 2 × (80 − 35,5) = 89 g/mol!
+                ✗ Chưa đúng – chú ý 1 mol Cl₂ đổi 2 mol X⁻ nên ΔM = 2 × (80 − 35,5) = 89 g/mol.
               </div>
             )}
             {ex2aShowSol && (
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-[13.5px] text-emerald-950 leading-relaxed">
-                <b>Lời giải chuẩn:</b> n(Cl₂) = Δm / ΔM = 4,45 / 89 = <b>0,05 mol</b>. (Mẹo nhớ nhanh: bài toán tăng giảm khối lượng cho phép tìm thẳng số mol Cl₂ mà không cần biết lượng NaBr ban đầu!)
+                <b>Lời giải chuẩn:</b> n(Cl₂) = Δm / ΔM = 4,45 / 89 = <b>0,05 mol</b>. (Mẹo nhớ nhanh: bài toán tăng giảm khối lượng cho phép tìm thẳng số mol Cl₂ mà không cần biết lượng NaBr ban đầu)
               </div>
             )}
           </div>
@@ -462,17 +462,17 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
 
             {ex2bStatus === 'ok' && (
               <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-900">
-                ✓ Chính xác! n(H₂ pư) = 1,6 mol ⇒ n(HCl) = 2 × 1,6 = 3,2 mol.
+                ✓ Chính xác. n(H₂ pư) = 1,6 mol ⇒ n(HCl) = 2 × 1,6 = 3,2 mol.
               </div>
             )}
             {ex2bStatus === 'wrong' && (
               <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs sm:text-sm font-bold text-red-900">
-                ✗ Chưa đúng — nhớ tính hiệu suất theo chất thiếu là H₂ (2,0 mol), không tính theo Cl₂ dư!
+                ✗ Chưa đúng – nhớ tính hiệu suất theo chất thiếu là H₂ (2,0 mol), không tính theo Cl₂ dư.
               </div>
             )}
             {ex2bShowSol && (
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-[13.5px] text-emerald-950 leading-relaxed">
-                <b>Lời giải chuẩn:</b> n(H₂ pư) = 2,0 × 80% = 1,6 mol ⇒ n(HCl) = 2 × 1,6 = <b>3,2 mol</b>. (Bẫy hay sai: lấy 3,0 mol Cl₂ × 80% × 2 = 4,8 mol sẽ sai vì H₂ chỉ có 2,0 mol!)
+                <b>Lời giải chuẩn:</b> n(H₂ pư) = 2,0 × 80% = 1,6 mol ⇒ n(HCl) = 2 × 1,6 = <b>3,2 mol</b>. (Bẫy hay sai: lấy 3,0 mol Cl₂ × 80% × 2 = 4,8 mol sẽ sai vì H₂ chỉ có 2,0 mol)
               </div>
             )}
           </div>
@@ -539,7 +539,7 @@ const CLASSIC_HALOGEN_TRAPS = [
       'Bình 1: dd NaOH đặc trước → Bình 2: H₂SO₄ đặc sau.',
     ],
     ans: 1,
-    wrongBelief: 'Cho khí qua H₂SO₄ đặc làm khô trước rồi mới sục vào dung dịch NaCl bão hòa (làm khí Cl₂ lại bị ướt hơi nước lần nữa!).',
+    wrongBelief: 'Cho khí qua H₂SO₄ đặc làm khô trước rồi mới sục vào dung dịch NaCl bão hòa (làm khí Cl₂ lại bị ướt hơi nước lần nữa).',
     coreTruth: 'Bắt buộc dẫn qua dd NaCl bão hòa TRƯỚC để giữ khí HCl (đồng thời hạn chế Cl₂ tan), sau đó mới dẫn qua H₂SO₄ đặc để hút sạch toàn bộ hơi nước thu được Cl₂ khô.',
     equation: 'Cl₂ (lẫn HCl, H₂O) → [dd NaCl bão hòa: giữ HCl] → [H₂SO₄ đặc: giữ H₂O] → Cl₂ khô',
   },
@@ -583,7 +583,7 @@ export function HalogenTrapsPanel({ soundEnabled = true, onGoStage }) {
             Chặng 3 · 4 Bẫy hay gặp Chương 7 (Nhóm Halogen &amp; Muối Halide)
           </div>
           <div className="text-[15px] sm:text-base font-black text-[#1B263B]">
-            Chọn nhanh đáp án A / B / C để tự kiểm tra xem bạn có sập bẫy đề thi không
+            Chọn nhanh đáp án A / B / C để tự kiểm tra xem bạn có mắc lỗi hay gặp không
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -686,7 +686,7 @@ export function HalogenTrapsPanel({ soundEnabled = true, onGoStage }) {
                         }`}
                       >
                         {isRight ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
-                        <span>{isRight ? 'Chính xác! Bạn đã né gọn chiếc bẫy này.' : 'Sập bẫy rồi — đọc kỹ bản chất bên dưới nhé!'}</span>
+                        <span>{isRight ? 'Đúng. Bạn không mắc lỗi này.' : 'Chưa đúng. Đọc phần giải thích bên dưới.'}</span>
                       </div>
                     )}
                     <div className="rounded-xl bg-red-50/70 border border-red-200 px-3 py-2 text-red-950">

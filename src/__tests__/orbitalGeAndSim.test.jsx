@@ -23,7 +23,7 @@ afterEach(() => {
 
 const ORBITAL_G10_ITEMS = ALL_DATA.filter((it) => it.gameId === 'orbital' && it.grade === 10);
 
-describe('OrbitalGame — Nâng cấp Ge (Z = 32), Đảo 3d ↔ 4s, Sơ đồ năng lượng & Mô phỏng rút e', () => {
+describe('OrbitalGame – Nâng cấp Ge (Z = 32), Đảo 3d ↔ 4s, Sơ đồ năng lượng & Mô phỏng rút e', () => {
   it('Mở rộng 4p chỉ khi Z > 30; Ge (Z = 32) điền đúng Hund 4p (↑ | ↑ | _), đảo 3d ↔ 4s giữ nguyên electron và chấm đúng 4e ngoài cùng / 2e độc thân', () => {
     const geItem = ORBITAL_G10_ITEMS.find((it) => it.z === 32 && !it.charge);
     expect(geItem).toBeTruthy();
@@ -88,7 +88,7 @@ describe('OrbitalGame — Nâng cấp Ge (Z = 32), Đảo 3d ↔ 4s, Sơ đồ n
       getByTestId('orbital-shell-groups-container').querySelectorAll('[data-testid^="orbital-subshell-"]'),
     ).map((el) => el.getAttribute('data-testid'));
     expect(shellSubs.indexOf('orbital-subshell-3d')).toBeLessThan(shellSubs.indexOf('orbital-subshell-4s'));
-    expect(getByTestId('orbital-shell-group-4').textContent).toContain('Lớp 4 (N) — ngoài cùng');
+    expect(getByTestId('orbital-shell-group-4').textContent).toContain('Lớp 4 (N) – ngoài cùng');
     expect(getByTestId('orbital-shell-group-4').textContent).toContain('4e');
     expect(getByTestId('orbital-e-counter').textContent).toContain('32 / 32 e');
 

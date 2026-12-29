@@ -20,7 +20,7 @@ const readText = (relPath) => readFileSync(resolve(ROOT, relPath), 'utf8');
 
 const HAS_LATEX_RE = /\$[^$]+\$/;
 
-describe('ChemGames Hub v5.0 — Đồng bộ phiên bản & giao diện', () => {
+describe('ChemGames Hub v5.0 – Đồng bộ phiên bản & giao diện', () => {
   it('đồng bộ version 5.0.0 trong package.json, index.html, App.jsx và AccessGate.jsx', () => {
     const pkg = JSON.parse(readText('package.json'));
     expect(pkg.version).toBe('5.0.0');
@@ -76,7 +76,7 @@ describe('ChemGames Hub v5.0 — Đồng bộ phiên bản & giao diện', () =>
   });
 });
 
-describe('ChemGames Hub v5.0 — Chốt lỗi cuối buổi (SessionRecapModal)', () => {
+describe('ChemGames Hub v5.0 – Chốt lỗi cuối buổi (SessionRecapModal)', () => {
   it('chống trùng lặp theo itemId nhưng tăng biến đếm count và cập nhật timestamp/misconception', () => {
     let list = recordSessionMistake([], {
       itemId: 'drill_10_1',
@@ -196,7 +196,7 @@ describe('ChemGames Hub v5.0 — Chốt lỗi cuối buổi (SessionRecapModal)'
   });
 });
 
-describe('ChemGames Hub v5.0 — Xuất phiếu bài tập A4 (WorksheetPrintModal)', () => {
+describe('ChemGames Hub v5.0 – Xuất phiếu bài tập A4 (WorksheetPrintModal)', () => {
   it('formatWorksheetQuestion chuyển đổi sạch 100% học liệu hiện có mà không lỗi và không chứa LaTeX', () => {
     expect(ALL_DATA.length).toBeGreaterThanOrEqual(896);
 
@@ -240,7 +240,7 @@ describe('ChemGames Hub v5.0 — Xuất phiếu bài tập A4 (WorksheetPrintMod
   });
 });
 
-describe('ChemGames Hub v5.0 — Hướng dẫn sử dụng (UserGuideModal) & A11y Modal', () => {
+describe('ChemGames Hub v5.0 – Hướng dẫn sử dụng (UserGuideModal) & A11y Modal', () => {
   it('hiển thị Tab Hướng dẫn Giáo viên chỉ khi isTeacher === true', () => {
     const teacherHtml = renderToStaticMarkup(
       React.createElement(UserGuideModal, { open: true, onClose: () => {}, isTeacher: true }),

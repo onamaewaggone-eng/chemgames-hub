@@ -24,79 +24,79 @@ export function detectElectroEqMisconception(item, state = {}) {
   if (item.mode === 'lechatelier' && shiftPick && shiftPick !== item.correctShift) {
     const act = String(item.action || '');
     if (/xúc tác|chất rắn|than rắn|C\(s\)/i.test(act)) {
-      return '⚠️ Chất xúc tác và chất rắn nguyên chất (C(s), CaCO₃(s)...) KHÔNG xuất hiện trong Kc nên KHÔNG làm chuyển dịch cân bằng!';
+      return 'Chất xúc tác và chất rắn nguyên chất (C(s), CaCO₃(s)...) KHÔNG xuất hiện trong Kc nên KHÔNG làm chuyển dịch cân bằng.';
     }
     if (/áp suất|thể tích|nén bình|giãn bình/i.test(act)) {
       if (item.correctShift === 'none') {
-        return '⚠️ Quy tắc áp suất: Tăng P đẩy cân bằng về phía ít số mol khí hơn; khi tổng số mol khí hai vế bằng nhau (Δn = 0) thì áp suất KHÔNG làm chuyển dịch cân bằng.';
+        return 'Quy tắc áp suất: Tăng P đẩy cân bằng về phía ít số mol khí hơn; khi tổng số mol khí hai vế bằng nhau (Δn = 0) thì áp suất KHÔNG làm chuyển dịch cân bằng.';
       }
-      return '⚠️ Quy tắc áp suất: Tăng P đẩy cân bằng về phía có TỔNG SỐ MOL KHÍ ÍT HƠN (không tính chất rắn/lỏng nguyên chất).';
+      return 'Quy tắc áp suất: Tăng P đẩy cân bằng về phía có TỔNG SỐ MOL KHÍ ÍT HƠN (không tính chất rắn/lỏng nguyên chất).';
     }
     if (/nồng độ|lấy dư|hút bớt|thêm|bớt/i.test(act)) {
-      return '⚠️ Quy tắc nồng độ: Thêm chất nào cân bằng dịch theo chiều LÀM GIẢM chất đó (và ngược lại khi lấy bớt chất).';
+      return 'Quy tắc nồng độ: Thêm chất nào cân bằng dịch theo chiều LÀM GIẢM chất đó (và ngược lại khi lấy bớt chất).';
     }
     const actNoConstT = act.replace(/nhiệt độ không đổi/gi, '');
     if (/nhiệt|đun nóng|làm lạnh|nước nóng|nước đá/i.test(actNoConstT)) {
-      return '⚠️ Quy tắc Le Chatelier với nhiệt độ: Tăng T đẩy cân bằng theo chiều THU nhiệt (ΔᵣH > 0); Giảm T đẩy theo chiều TỎA nhiệt (ΔᵣH < 0).';
+      return 'Quy tắc Le Chatelier với nhiệt độ: Tăng T đẩy cân bằng theo chiều THU nhiệt (ΔᵣH > 0); Giảm T đẩy theo chiều TỎA nhiệt (ΔᵣH < 0).';
     }
     if (item.correctShift === 'none') {
-      return '⚠️ Chất xúc tác và chất rắn nguyên chất KHÔNG làm chuyển dịch cân bằng!';
+      return 'Chất xúc tác và chất rắn nguyên chất KHÔNG làm chuyển dịch cân bằng.';
     }
-    return '⚠️ Khi thêm chất nào vào hệ, cân bằng dịch chuyển theo chiều LÀM GIẢM chất đó.';
+    return 'Khi thêm chất nào vào hệ, cân bằng dịch chuyển theo chiều LÀM GIẢM chất đó.';
   }
 
   if (item.mode === 'acidbase') {
     if (abQ1 !== null && abQ1 !== item.q1Ans) {
       if (/H₂SO₄|Ba\(OH\)₂|Ca\(OH\)₂/i.test(item.equation || '')) {
-        return '⚠️ Bẫy nấc điện li: H₂SO₄ phân li 2 ion H⁺ (và Ba(OH)₂ tạo 2 ion OH⁻) nên phải nhân 2 trước khi tính pH!';
+        return 'Bẫy nấc điện li: H₂SO₄ phân li 2 ion H⁺ (và Ba(OH)₂ tạo 2 ion OH⁻) nên phải nhân 2 trước khi tính pH.';
       }
-      return '⚠️ Theo Brønsted–Lowry: Acid là chất/ion NHƯỜNG proton H⁺, còn Base là chất/ion NHẬN proton H⁺.';
+      return 'Theo Brønsted–Lowry: Acid là chất/ion NHƯỜNG proton H⁺, còn Base là chất/ion NHẬN proton H⁺.';
     }
     if (abQ2 !== null && abQ2 !== item.q2Ans) {
       const hintAll = (item.stepByStepHint || []).join(' ');
       if (/pOH|14\s*[-−]/i.test(hintAll)) {
-        return '⚠️ Coi chừng nhầm pOH thành pH! Dung dịch có môi trường kiềm (dư OH⁻) luôn phải lấy pH = 14 − pOH.';
+        return 'Coi chừng nhầm pOH thành pH. Dung dịch có môi trường kiềm (dư OH⁻) luôn phải lấy pH = 14 − pOH.';
       }
       if (/pha loãng/i.test(item.title || '')) {
-        return '⚠️ Thang pH là thang logarit thập phân: pha loãng acid mạnh 10 lần làm pH tăng đúng 1 đơn vị (tiến dần về 7).';
+        return 'Thang pH là thang logarit thập phân: pha loãng acid mạnh 10 lần làm pH tăng đúng 1 đơn vị (tiến dần về 7).';
       }
-      return '⚠️ Hãy đối chiếu lại giá trị pH đặc trưng của môi trường (acid pH < 7, trung tính pH = 7, kiềm pH > 7).';
+      return 'Hãy đối chiếu lại giá trị pH đặc trưng của môi trường (acid pH < 7, trung tính pH = 7, kiềm pH > 7).';
     }
   }
 
   if (item.mode === 'galvanic') {
     if (galAnode === item.correctCathode || galCathode === item.correctAnode) {
-      return '⚠️ Ngược cực Pin Galvani! Cặp oxi hóa–khử có thế điện cực chuẩn E° NHỎ hơn luôn là CỰC ÂM — Anode (-) (xảy ra oxi hóa); E° lớn hơn là CỰC DƯƠNG — Cathode (+).';
+      return 'Ngược cực Pin Galvani. Cặp oxi hóa–khử có thế điện cực chuẩn E° NHỎ hơn luôn là CỰC ÂM – Anode (-) (xảy ra oxi hóa); E° lớn hơn là CỰC DƯƠNG – Cathode (+).';
     }
     if (galFlow && galFlow !== item.correctFlow) {
-      return '⚠️ Dòng electron ở mạch ngoài luôn di chuyển từ cực âm ANODE (-) sang cực dương CATHODE (+).';
+      return 'Dòng electron ở mạch ngoài luôn di chuyển từ cực âm ANODE (-) sang cực dương CATHODE (+).';
     }
     if (galEPin && galEPin !== item.correctEPin) {
-      return '⚠️ Lỗi tính E°pin = E°(+) − E°(−): nhớ lấy thế cực dương trừ thế cực âm (trừ số âm thành phép CỘNG, E°pin luôn dương và KHÔNG nhân hệ số cân bằng!).';
+      return 'Lỗi tính E°pin = E°(+) − E°(−): nhớ lấy thế cực dương trừ thế cực âm (trừ số âm thành phép CỘNG, E°pin luôn dương và KHÔNG nhân hệ số cân bằng).';
     }
   }
 
   if (item.mode === 'electrolysis') {
     if (/nóng chảy/i.test(item.title || '') && elCat && elCat !== item.correctCathode) {
-      return '⚠️ Đây là điện phân NÓNG CHẢY (không có nước) nên cation kim loại mạnh (Na⁺, Al³⁺) bị khử trực tiếp thành kim loại ở Cathode (-)!';
+      return 'Đây là điện phân NÓNG CHẢY (không có nước) nên cation kim loại mạnh (Na⁺, Al³⁺) bị khử trực tiếp thành kim loại ở Cathode (-).';
     }
     if (elCat && elCat !== item.correctCathode) {
-      return '⚠️ Quy tắc tại Cathode (-): Cation kim loại sau Al (Cu²⁺, Ag⁺) bị khử trước; cation nhóm IA/IIA/Al³⁺ không điện phân trong nước nên H₂O bị khử sinh H₂↑ + OH⁻.';
+      return 'Quy tắc tại Cathode (-): Cation kim loại sau Al (Cu²⁺, Ag⁺) bị khử trước; cation nhóm IA/IIA/Al³⁺ không điện phân trong nước nên H₂O bị khử sinh H₂↑ + OH⁻.';
     }
     if (elAn && elAn !== item.correctAnode) {
-      return '⚠️ Quy tắc tại Anode (+): Ion Cl⁻, Br⁻ nhường e dễ hơn H₂O để tạo Cl₂/Br₂; anion gốc acid có oxygen (SO₄²⁻, NO₃⁻) không bị điện phân nên H₂O nhường e sinh O₂↑ + H⁺.';
+      return 'Quy tắc tại Anode (+): Ion Cl⁻, Br⁻ nhường e dễ hơn H₂O để tạo Cl₂/Br₂; anion gốc acid có oxygen (SO₄²⁻, NO₃⁻) không bị điện phân nên H₂O nhường e sinh O₂↑ + H⁺.';
     }
   }
 
   if (item.mode === 'complex') {
     if (cxCentral && cxCentral !== item.correctCentral) {
-      return '⚠️ Nguyên tử trung tâm nằm đầu trong ngoặc vuông [...] là cation kim loại chuyển tiếp (nhớ cân bằng điện tích với các phối tử âm để xác định đúng số oxi hóa).';
+      return 'Nguyên tử trung tâm nằm đầu trong ngoặc vuông [...] là cation kim loại chuyển tiếp (nhớ cân bằng điện tích với các phối tử âm để xác định đúng số oxi hóa).';
     }
     if (cxLigand && cxLigand !== item.correctLigand) {
-      return '⚠️ Phối tử (Ligand) là toàn bộ các phân tử/anion liên kết cho–nhận bên TRONG ngoặc vuông [...] quanh nguyên tử trung tâm.';
+      return 'Phối tử (Ligand) là toàn bộ các phân tử/anion liên kết cho–nhận bên TRONG ngoặc vuông [...] quanh nguyên tử trung tâm.';
     }
     if (cxGeom && cxGeom !== item.correctGeom) {
-      return '⚠️ Phân biệt hình học phức chất chuẩn KNTT: số phối trí 2 → Đường thẳng; 4 → Tứ diện (phổ biến với Cl⁻) hoặc Vuông phẳng (Pt²⁺); 6 → Bát diện.';
+      return 'Phân biệt hình học phức chất chuẩn KNTT: số phối trí 2 → Đường thẳng; 4 → Tứ diện (phổ biến với Cl⁻) hoặc Vuông phẳng (Pt²⁺); 6 → Bát diện.';
     }
   }
 
@@ -212,8 +212,8 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       setFeedback({
         ok: true,
         msg: alreadyScored
-          ? `✓ Đúng — Chính xác!${formatAlreadyScoredNote()}`
-          : `✓ Đúng — Chính xác!${formatPointsSuffix(20)}`,
+          ? `✓ Đúng – Chính xác.${formatAlreadyScoredNote()}`
+          : `✓ Đúng – Chính xác.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -227,7 +227,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       setFeedback({
         ok: false,
         misconception,
-        msg: '✗ Sai — Có ít nhất 1 lựa chọn chưa đúng, hãy xem giải thích bên dưới!',
+        msg: '✗ Sai – Có ít nhất 1 lựa chọn chưa đúng, hãy xem giải thích bên dưới.',
       });
     }
   };
@@ -238,7 +238,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
     else if (item.mode === 'galvanic') { setGalAnode(item.correctAnode); setGalCathode(item.correctCathode); setGalFlow(item.correctFlow); setGalEPin(item.correctEPin); }
     else if (item.mode === 'electrolysis') { setElCat(item.correctCathode); setElAn(item.correctAnode); }
     else if (item.mode === 'complex') { setCxCentral(item.correctCentral); setCxLigand(item.correctLigand); setCxGeom(item.correctGeom); }
-    setFeedback({ ok: true, msg: 'Đã hiển thị đáp án mẫu trực quan!' });
+    setFeedback({ ok: true, msg: 'Đã hiển thị đáp án mẫu trực quan.' });
     playSound('snap', soundEnabled);
   };
 
@@ -355,7 +355,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
                   ? 'Đáp án đúng: Cân bằng chuyển dịch theo chiều THUẬN (→)'
                   : displayedShift === 'reverse'
                     ? 'Đáp án đúng: Cân bằng chuyển dịch theo chiều NGHỊCH (←)'
-                    : 'Đáp án đúng: Thanh cân thăng bằng — KHÔNG chuyển dịch (⇌)'}
+                    : 'Đáp án đúng: Thanh cân thăng bằng – KHÔNG chuyển dịch (⇌)'}
             </div>
           </div>
 
@@ -444,7 +444,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
-              <div className="text-xs font-extrabold text-slate-600">1. Cực âm — Anode (-) (nơi oxi hóa):</div>
+              <div className="text-xs font-extrabold text-slate-600">1. Cực âm – Anode (-) (nơi oxi hóa):</div>
               <div className="flex gap-2">
                 {[item.pairA.metal, item.pairB.metal].map(m => (
                   <button key={m} onClick={() => { setGalAnode(m); setFeedback(null); }} className={`flex-1 py-2.5 rounded-xl border-2 font-extrabold text-sm cursor-pointer ${galAnode === m ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{m}</button>
@@ -452,7 +452,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               </div>
             </div>
             <div className="space-y-1.5">
-              <div className="text-xs font-extrabold text-slate-600">2. Cực dương — Cathode (+) (nơi khử):</div>
+              <div className="text-xs font-extrabold text-slate-600">2. Cực dương – Cathode (+) (nơi khử):</div>
               <div className="flex gap-2">
                 {[item.pairA.metal, item.pairB.metal].map(m => (
                   <button key={m} onClick={() => { setGalCathode(m); setFeedback(null); }} className={`flex-1 py-2.5 rounded-xl border-2 font-extrabold text-sm cursor-pointer ${galCathode === m ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{m}</button>
@@ -489,7 +489,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-blue-50/70 border-2 border-blue-200 rounded-2xl p-4 space-y-2.5">
-              <div className="text-xs font-black uppercase text-blue-900">Cực âm — Cathode (-) (Quá trình khử)</div>
+              <div className="text-xs font-black uppercase text-blue-900">Cực âm – Cathode (-) (Quá trình khử)</div>
               <div className="space-y-2">
                 {shuffledLists.cathodeOptions.map(({ text: opt }) => (
                   <button key={opt} onClick={() => { setElCat(opt); setFeedback(null); }} className={`w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold cursor-pointer ${elCat === opt ? 'bg-blue-700 text-white border-blue-700' : 'bg-white border-blue-200 text-slate-800'}`}>{opt}</button>
@@ -497,7 +497,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               </div>
             </div>
             <div className="bg-red-50/70 border-2 border-red-200 rounded-2xl p-4 space-y-2.5">
-              <div className="text-xs font-black uppercase text-red-900">Cực dương — Anode (+) (Quá trình oxi hóa)</div>
+              <div className="text-xs font-black uppercase text-red-900">Cực dương – Anode (+) (Quá trình oxi hóa)</div>
               <div className="space-y-2">
                 {shuffledLists.anodeOptions.map(({ text: opt }) => (
                   <button key={opt} onClick={() => { setElAn(opt); setFeedback(null); }} className={`w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold cursor-pointer ${elAn === opt ? 'bg-red-600 text-white border-red-600' : 'bg-white border-red-200 text-slate-800'}`}>{opt}</button>

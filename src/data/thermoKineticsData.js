@@ -74,7 +74,7 @@ export const DATA_THERMO_KINETICS = [
       'Đếm liên kết sản phẩm (CH₄ + C₂H₄): gồm 1 liên kết đôi C=C và 8 liên kết C–H ⇒ ΣE_b(sp) = 612 + 8×414 = 3924 kJ ⇒ ΔᵣH° = 4004 − 3924 = +80 kJ.',
     ],
     coreExplanation: 'Theo năng lượng liên kết: ΔᵣH°₂₉₈ = ΣE_b(chất đầu) − ΣE_b(sản phẩm). Tổng năng lượng thu để phá vỡ 2 liên kết C–C (692 kJ) lớn hơn năng lượng tỏa ra khi tạo 1 liên kết C=C (612 kJ) nên phản ứng thu nhiệt (+80 kJ).',
-    misconception: 'Lấy ngược công thức ΔᵣH° = ΣE_b(sp) − ΣE_b(cđ) dẫn tới kết quả âm -80 kJ!',
+    misconception: 'Lấy ngược công thức ΔᵣH° = ΣE_b(sp) − ΣE_b(cđ) dẫn tới kết quả âm -80 kJ.',
   },
   {
     id: 'tk_c5_04',
@@ -282,7 +282,7 @@ export const DATA_THERMO_KINETICS = [
       'Nhiệt lượng tính theo chất hết (1,0 mol CO): cứ 3 mol CO tỏa 24,8 kJ ⇒ 1,0 mol CO tỏa 24,8 / 3 ≈ 8,27 kJ.',
     ],
     coreExplanation: 'Nhiệt lượng trao đổi phụ thuộc vào số mol chất phản ứng thực tế (tính theo chất HẾT trước): chỉ có 1/3 mol Fe₂O₃ kịp phản ứng với 1 mol CO nên nhiệt tỏa ra chỉ bằng 1/3 lần 24,8 kJ.',
-    misconception: 'Tính nhiệt theo 1 mol Fe₂O₃ dư nên chọn nhầm ngay 24,8 kJ mà không kiểm tra chất nào hết trước!',
+    misconception: 'Tính nhiệt theo 1 mol Fe₂O₃ dư nên chọn nhầm ngay 24,8 kJ mà không kiểm tra chất nào hết trước.',
   },
   {
     id: 'tk_c5_13',
@@ -462,7 +462,7 @@ export const DATA_THERMO_KINETICS = [
     ans: 0,
     stepByStepHint: [
       'Tốc độ phản ứng phụ thuộc NỒNG ĐỘ [HCl], không phụ thuộc tổng thể tích dung dịch (miễn còn đủ lượng acid).',
-      'Khi tăng thể tích từ 50 mL lên 100 mL nhưng giữ nguyên HCl 1,0 M, mật độ ion H⁺ tiếp xúc bề mặt hạt Zn vẫn y hệt lúc đầu!',
+      'Khi tăng thể tích từ 50 mL lên 100 mL nhưng giữ nguyên HCl 1,0 M, mật độ ion H⁺ tiếp xúc bề mặt hạt Zn vẫn y hệt lúc đầu.',
     ],
     coreExplanation: 'Tăng gấp đôi thể tích dung dịch cùng nồng độ mol chỉ làm tăng lượng acid dư để kéo dài phản ứng chứ KHÔNG tăng mật độ hạt H⁺ va chạm trên bề mặt Zn tại thời điểm ban đầu.',
     misconception: 'Tưởng tăng thể tích dung dịch lên 100 mL thì có "nhiều HCl hơn" nên tốc độ ban đầu nhanh gấp đôi.',
@@ -479,7 +479,7 @@ export const DATA_THERMO_KINETICS = [
     title: 'Bẫy phân biệt Tia lửa điện khơi mào với Chất xúc tác',
     question: 'Trộn khí H₂ và O₂ ở nhiệt độ phòng thì hỗn hợp hầu như không phản ứng; chỉ khi bật tia lửa điện mới phát nổ tạo H₂O (ΔᵣH°₂₉₈ < 0). Nhận định nào sau đây ĐÚNG về vai trò của tia lửa điện và chất xúc tác?',
     options: [
-      'Tia lửa điện KHÔNG phải chất xúc tác — nó chỉ cấp nhiệt khơi mào vượt rào năng lượng hoạt hóa E_a; còn chất xúc tác hạ thấp trực tiếp rào E_a mà vẫn giữ nguyên ΔᵣH°',
+      'Tia lửa điện KHÔNG phải chất xúc tác – nó chỉ cấp nhiệt khơi mào vượt rào năng lượng hoạt hóa E_a; còn chất xúc tác hạ thấp trực tiếp rào E_a mà vẫn giữ nguyên ΔᵣH°',
       'Tia lửa điện chính là chất xúc tác vật lí giúp làm giảm năng lượng hoạt hóa E_a vĩnh viễn cho phản ứng',
       'Chất xúc tác làm tăng tốc độ phản ứng nhờ cung cấp thêm nhiệt lượng làm ΔᵣH° âm hơn',
       'Chất xúc tác bị tiêu hao hết sau khi phản ứng tạo nước kết thúc',
@@ -537,7 +537,7 @@ export const DATA_THERMO_KINETICS = [
     ans: 0,
     stepByStepHint: [
       'Chất xúc tác MnO₂ tạo trung gian phản ứng có hàng rào thấp hơn 75 − 49 = 26 kJ/mol.',
-      'Trạng thái đầu (2H₂O₂) và cuối (2H₂O + O₂) hoàn toàn không đổi ⇒ ΔᵣH° = -196 kJ giữ nguyên tuyệt đối.',
+      'Trạng thái đầu (2H₂O₂) và cuối (2H₂O + O₂) hoàn toàn không đổi ⇒ ΔᵣH° = -196 kJ giữ nguyên.',
     ],
     coreExplanation: 'Trên giản đồ năng lượng, chất xúc tác chỉ hạ thấp đỉnh năng lượng hoạt hóa E_a chứ không làm thay đổi mức năng lượng chất đầu hay sản phẩm (ΔᵣH° bất biến).',
     misconception: 'Tưởng rằng thêm xúc tác làm ΔᵣH° tỏa nhiệt mạnh hơn hoặc thay đổi năng lượng sản phẩm.',
@@ -565,7 +565,7 @@ export const DATA_THERMO_KINETICS = [
       'Do đó định luật tác dụng khối lượng chỉ viết nồng độ cho các chất khí (g) và chất tan trong dung dịch (aq).',
     ],
     coreExplanation: 'Chất rắn tinh khiết (như C(s), CaCO₃(s), Zn(s)) KHÔNG xuất hiện dưới dạng [nồng độ] trong biểu thức v = k·... mà ảnh hưởng thông qua diện tích bề mặt tiếp xúc (nghiền mịn/đập nhỏ).',
-    misconception: 'Đưa cả [C] vào biểu thức tốc độ hoặc đưa nhầm sản phẩm [CO₂] lên tử số!',
+    misconception: 'Đưa cả [C] vào biểu thức tốc độ hoặc đưa nhầm sản phẩm [CO₂] lên tử số.',
   },
   {
     id: 'tk_c6_11',
@@ -882,7 +882,7 @@ export const DATA_THERMO_KINETICS = [
     topicName: 'Ch. 6: Tốc độ phản ứng & Hệ số Van\'t Hoff γ',
     difficulty: 3,
     mode: 'short_answer',
-    title: 'Chia nhỏ viên đá vôi hình cầu — diện tích bề mặt tăng mấy lần?',
+    title: 'Chia nhỏ viên đá vôi hình cầu – diện tích bề mặt tăng mấy lần?',
     question: 'Chia một mẫu đá vôi hình cầu có thể tích 10 cm³ thành 8 hình cầu nhỏ đều nhau (mỗi viên có thể tích 1,25 cm³). Tổng diện tích bề mặt của 8 viên đá vôi nhỏ tăng lên bao nhiêu lần so với viên đá vôi ban đầu?',
     answer: 2,
     tolerance: 0.05,
@@ -1170,7 +1170,7 @@ export const DATA_THERMO_KINETICS = [
       'Chất đầu (C₂H₂ + 2,5 O₂): 1×Eb(C≡C) + 2×Eb(C–H) + 2,5×Eb(O=O) = 839 + 2×414 + 2,5×498 = 2912 kJ.',
       'Sản phẩm (2 O=C=O + H–O–H): 4×Eb(C=O) + 2×Eb(O–H) = 4×799 + 2×464 = 4124 kJ ⇒ ΔᵣH° = 2912 − 4124 = −1212 kJ.',
     ],
-    coreExplanation: 'Mỗi phân tử CO₂ có 2 liên kết đôi C=O nên 2CO₂ chứa 4 liên kết C=O; mỗi phân tử H₂O có 2 liên kết O–H. Do đó ΔᵣH° = 2912 − 4124 = −1212 kJ (tỏa nhiệt cực mạnh).',
+    coreExplanation: 'Mỗi phân tử CO₂ có 2 liên kết đôi C=O nên 2CO₂ chứa 4 liên kết C=O; mỗi phân tử H₂O có 2 liên kết O–H. Do đó ΔᵣH° = 2912 − 4124 = −1212 kJ (tỏa nhiệt rất mạnh).',
     misconception: 'Đếm thiếu chỉ có 2 liên kết C=O trong 2 phân tử CO₂ (quên mỗi CO₂ có 2 liên kết C=O) hoặc quên nhân 2,5 với Eb(O=O).',
   },
   {
@@ -1243,7 +1243,7 @@ export const DATA_THERMO_KINETICS = [
     ans: 0,
     stepByStepHint: [
       'Tính số mol: n(CO) = 5,6 / 28 = 0,20 mol; n(O₂) = 4,8 / 32 = 0,15 mol.',
-      'So sánh tỉ lệ: 0,20 / 2 = 0,10 < 0,15 / 1 ⇒ CO hết trước! Cứ 2 mol CO tỏa 566,0 kJ ⇒ 0,20 mol CO tỏa 566,0 × (0,20 / 2) = 56,6 kJ.',
+      'So sánh tỉ lệ: 0,20 / 2 = 0,10 < 0,15 / 1 ⇒ CO hết trước. Cứ 2 mol CO tỏa 566,0 kJ ⇒ 0,20 mol CO tỏa 566,0 × (0,20 / 2) = 56,6 kJ.',
     ],
     coreExplanation: 'Vì O₂ dư (chỉ cần 0,10 mol O₂ cho 0,20 mol CO), nhiệt lượng tỏa ra phải tính theo chất hết là CO: Q = (0,20 / 2) × 566,0 = 56,6 kJ.',
     misconception: 'Tính theo số mol O₂ dư (0,15 × 566 = 84,9 kJ) hoặc quên chia hệ số 2 của CO (0,20 × 566 = 113,2 kJ).',
@@ -1419,7 +1419,7 @@ export const DATA_THERMO_KINETICS = [
     ],
     ans: 0,
     stepByStepHint: [
-      'Khi cùng một khối lượng chất rắn được nghiền siêu mịn và phân tán trong không khí, hàng triệu hạt bụi cùng tiếp xúc đồng thời với O₂.',
+      'Khi cùng một khối lượng chất rắn được nghiền rất mịn và phân tán trong không khí, hàng triệu hạt bụi cùng tiếp xúc đồng thời với O₂.',
       'Tổng diện tích bề mặt tiếp xúc tăng lên hàng nghìn lần làm tốc độ cháy bùng phát tức thời gây nổ.',
     ],
     coreExplanation: 'Tai nạn nổ bụi (bụi than, bụi bột mì, bụi đường, bụi nhôm) là ví dụ điển hình về ảnh hưởng cực mạnh của yếu tố DIỆN TÍCH BỀ MẶT TIẾP XÚC đến tốc độ phản ứng.',
@@ -1445,7 +1445,7 @@ export const DATA_THERMO_KINETICS = [
     ans: 0,
     stepByStepHint: [
       'Xương và nước canh là chất rắn và lỏng nên áp suất không làm tăng trực tiếp nồng độ của chúng.',
-      'Vai trò của áp suất cao trong nồi là nâng điểm sôi của nước vượt 100 °C ⇒ yếu tố trực tiếp tăng tốc độ làm chín là NHIỆT ĐỘ cao hơn!',
+      'Vai trò của áp suất cao trong nồi là nâng điểm sôi của nước vượt 100 °C ⇒ yếu tố trực tiếp tăng tốc độ làm chín là NHIỆT ĐỘ cao hơn.',
     ],
     coreExplanation: 'Trong nồi áp suất, áp suất hơi cao nâng nhiệt độ sôi của nước lên ~115–120 °C; nhiệt độ tăng thêm ~15–20 °C khiến tốc độ phản ứng thủy phân collagen tăng gấp nhiều lần.',
     misconception: 'Cho rằng áp suất trực tiếp làm tăng tốc độ phản ứng giữa xương rắn và nước lỏng (thực chất là gián tiếp thông qua tăng nhiệt độ sôi).',
@@ -1779,7 +1779,7 @@ export const DATA_THERMO_KINETICS = [
     question: 'Xét quy tắc thực nghiệm Van\'t Hoff (v₂ / v₁ = γⁿ với n = (T₂ − T₁) / 10) và ứng dụng vào bảo quản thực phẩm, nấu nướng. Đánh giá ĐÚNG hoặc SAI:',
     statements: [
       { id: 'a', text: 'Với đa số phản ứng hóa học thông thường, hệ số nhiệt độ Van\'t Hoff γ nằm trong khoảng từ 2 đến 4 (mỗi khi tăng thêm 10 °C, tốc độ tăng từ 2 đến 4 lần).', isTrue: true },
-      { id: 'b', text: 'Công thức Van\'t Hoff áp dụng chính xác tuyệt đối ở mọi nhiệt độ từ 0 °C đến hàng nghìn độ C, kể cả với các phản ứng có xúc tác enzyme ở 100 °C.', isTrue: false },
+      { id: 'b', text: 'Công thức Van\'t Hoff áp dụng chính xác ở mọi nhiệt độ từ 0 °C đến hàng nghìn độ C, kể cả với các phản ứng có xúc tác enzyme ở 100 °C.', isTrue: false },
       { id: 'c', text: 'Một phản ứng có γ = 2; khi hạ nhiệt độ từ 30 °C xuống 10 °C thì tốc độ giảm 4 lần, tương ứng thời gian phản ứng kéo dài gấp 4 lần.', isTrue: true },
       { id: 'd', text: 'Nhờ tốc độ phản ứng tăng theo hàm mũ với nhiệt độ (γ > 1), chỉ cần tăng nhiệt độ nấu từ 100 °C lên 120 °C bằng nồi áp suất đã rút ngắn đáng kể thời gian hầm thức ăn.', isTrue: true },
     ],
@@ -1788,7 +1788,7 @@ export const DATA_THERMO_KINETICS = [
       'b) Sai: quy tắc Van\'t Hoff chỉ là quy tắc gần đúng trong khoảng nhiệt độ hẹp; riêng enzyme là protein nên bị biến tính, mất hoạt tính ở nhiệt độ cao (~60–100 °C).',
     ],
     coreExplanation: 'Quy tắc Van\'t Hoff rất hữu ích để ước lượng ảnh hưởng của nhiệt độ trong khoảng nhiệt độ thường (tủ lạnh, ủ men, nồi áp suất), nhưng chỉ mang tính gần đúng và không áp dụng khi enzyme bị biến tính nhiệt.',
-    misconception: 'Tưởng công thức Van\'t Hoff đúng tuyệt đối ở mọi mức nhiệt độ, kể cả khi enzyme đã bị phá hủy ở 100 °C.',
+    misconception: 'Tưởng công thức Van\'t Hoff đúng ở mọi mức nhiệt độ, kể cả khi enzyme đã bị phá hủy ở 100 °C.',
   },
 
   // ==================== BỔ SUNG 6 CÂU HÓA 10 MỚI (CH. 5 & CH. 6) ====================

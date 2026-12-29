@@ -101,7 +101,7 @@ export const ENTHALPY_REACTIONS = [
     freeAtomsLabel: 'Không áp dụng Eb cho tinh thể rắn (s)',
     hasNonGas: true,
     nonGasWarning:
-      'Có chất rắn (s) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb!',
+      'Có chất rắn (s) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb.',
     reactantDfH: [
       { id: 'r1', label: 'CaCO₃(s)', coeff: 1, val: -1206.9 },
     ],
@@ -156,7 +156,7 @@ export function buildCh4WaterVariant(baseReaction, waterState = 'g') {
     productsFormula: 'CO₂(g) + 2H₂O(l)',
     hasNonGas: true,
     nonGasWarning:
-      'Có chất lỏng H₂O(l) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb!',
+      'Có chất lỏng H₂O(l) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb.',
     productDfH: [
       { id: 'p1', label: 'CO₂(g)', coeff: 1, val: -393.5 },
       { id: 'p2', label: 'H₂O(l)', coeff: 2, val: -285.8 },
@@ -181,7 +181,7 @@ export function computeReactionEnthalpy(reaction, method = 'dfh') {
       method: 'eb',
       warning:
         reaction.nonGasWarning ||
-        'Có chất rắn (s) hoặc lỏng (l) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb!',
+        'Có chất rắn (s) hoặc lỏng (l) nên chỉ dùng ΔfH°₂₉₈, KHÔNG dùng công thức năng lượng liên kết Eb.',
       sumBefore: null,
       sumAfter: null,
       deltaH: null,
@@ -240,7 +240,7 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
       expected,
       msg:
         expected.warning ||
-        'Bẫy điều kiện thể khí! Phản ứng có chất rắn (s) hoặc lỏng (l) nên KHÔNG được áp dụng công thức Eb — hãy chuyển sang tính theo ΔfH°₂₉₈.',
+        'Bẫy điều kiện thể khí. Phản ứng có chất rắn (s) hoặc lỏng (l) nên KHÔNG được áp dụng công thức Eb – hãy chuyển sang tính theo ΔfH°₂₉₈.',
     };
   }
 
@@ -277,7 +277,7 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
     return {
       ok: true,
       expected,
-      msg: `Chính xác! Áp dụng đúng ${formulaLabel} = ${formatChemNumber(expected.deltaH, 1, true)} kJ (${expected.thermalType === 'exo' ? 'Phản ứng tỏa nhiệt' : 'Phản ứng thu nhiệt'}).`,
+      msg: `Chính xác. Áp dụng đúng ${formulaLabel} = ${formatChemNumber(expected.deltaH, 1, true)} kJ (${expected.thermalType === 'exo' ? 'Phản ứng tỏa nhiệt' : 'Phản ứng thu nhiệt'}).`,
     };
   }
 
@@ -288,13 +288,13 @@ export function evaluateEnthalpyAttempt(reaction, payload = {}) {
   if (isOppositeSign) {
     const detail =
       method === 'dfh'
-        ? 'Với ΔfH°₂₉₈ phải lấy (Sản phẩm − Chất đầu = Sau − Trước), bạn đang trừ ngược thành (Trước − Sau)!'
-        : 'Với năng lượng liên kết Eb phải lấy (Chất đầu − Sản phẩm = Trước − Sau), bạn đang trừ ngược thành (Sau − Trước)!';
+        ? 'Với ΔfH°₂₉₈ phải lấy (Sản phẩm − Chất đầu = Sau − Trước), bạn đang trừ ngược thành (Trước − Sau).'
+        : 'Với năng lượng liên kết Eb phải lấy (Chất đầu − Sản phẩm = Trước − Sau), bạn đang trừ ngược thành (Sau − Trước).';
     return {
       ok: false,
       oppositeSignTrap: true,
       expected,
-      msg: `Bẫy ngược dấu! Bạn đang lấy nhầm chiều (Trước − Sau thay vì Sau − Trước hoặc ngược lại). ${detail}`,
+      msg: `Bẫy ngược dấu. Bạn đang lấy nhầm chiều (Trước − Sau thay vì Sau − Trước hoặc ngược lại). ${detail}`,
     };
   }
 
@@ -643,7 +643,7 @@ export function evaluateVantHoffAttempt(params, userAnswerRaw) {
     return {
       ok: true,
       calc,
-      msg: `Chính xác! Kết quả là ${formatChemNumber(calc.answer, 2)}${unit} (v₂/v₁ = γⁿ = ${formatChemNumber(calc.rateFactor, 2)} lần, với γ = ${formatChemNumber(calc.gamma, 2)} và n = ${formatChemNumber(calc.exponent, 2)}).`,
+      msg: `Chính xác. Kết quả là ${formatChemNumber(calc.answer, 2)}${unit} (v₂/v₁ = γⁿ = ${formatChemNumber(calc.rateFactor, 2)} lần, với γ = ${formatChemNumber(calc.gamma, 2)} và n = ${formatChemNumber(calc.exponent, 2)}).`,
     };
   }
 
@@ -656,13 +656,13 @@ export function evaluateVantHoffAttempt(params, userAnswerRaw) {
   ) {
     const dirNote =
       calc.t2Temp > calc.t1Temp
-        ? 'Nhiệt độ tăng làm tốc độ tăng nên thời gian hoàn thành phản ứng phải GIẢM (chia cho γⁿ với n = (T₂ − T₁)/10, không được nhân)!'
-        : 'Nhiệt độ giảm làm tốc độ chậm đi nên thời gian phản ứng phải TĂNG lên (t₂ = t₁ / γⁿ với n = (T₂ − T₁)/10)!';
+        ? 'Nhiệt độ tăng làm tốc độ tăng nên thời gian hoàn thành phản ứng phải GIẢM (chia cho γⁿ với n = (T₂ − T₁)/10, không được nhân).'
+        : 'Nhiệt độ giảm làm tốc độ chậm đi nên thời gian phản ứng phải TĂNG lên (t₂ = t₁ / γⁿ với n = (T₂ − T₁)/10).';
     return {
       ok: false,
       inverseTimeTrap: true,
       calc,
-      msg: `Bẫy ngược tỉ lệ thời gian! ${dirNote}`,
+      msg: `Bẫy ngược tỉ lệ thời gian. ${dirNote}`,
     };
   }
 
@@ -703,7 +703,7 @@ export const MASS_ACTION_PRESETS = [
     ],
     pressureFactor: 1,
     explanation:
-      'Bẫy chất rắn (s)! Nồng độ chất rắn nguyên chất C(s) coi như không đổi nên KHÔNG đưa vào biểu thức định luật tác dụng khối lượng: v = k·C(O₂). Do đó v chỉ tăng 2¹ = 2 lần.',
+      'Bẫy chất rắn (s). Nồng độ chất rắn nguyên chất C(s) coi như không đổi nên KHÔNG đưa vào biểu thức định luật tác dụng khối lượng: v = k·C(O₂). Do đó v chỉ tăng 2¹ = 2 lần.',
   },
   {
     id: 'ma_n2_h2',
@@ -809,7 +809,7 @@ export function evaluateMassActionAttempt(config, payload = {}) {
       ok: false,
       includedSolidTrap: true,
       calc,
-      msg: `Bẫy chất rắn (s)! Không đưa chất rắn/lỏng nguyên chất vào biểu thức định luật tác dụng khối lượng. Biểu thức đúng là ${calc.rateLawText} ⇒ tốc độ chỉ thay đổi ${formatChemNumber(calc.correctFactor, 2)} lần.`,
+      msg: `Bẫy chất rắn (s). Không đưa chất rắn/lỏng nguyên chất vào biểu thức định luật tác dụng khối lượng. Biểu thức đúng là ${calc.rateLawText} ⇒ tốc độ chỉ thay đổi ${formatChemNumber(calc.correctFactor, 2)} lần.`,
     };
   }
 
@@ -825,7 +825,7 @@ export function evaluateMassActionAttempt(config, payload = {}) {
     return {
       ok: true,
       calc,
-      msg: `Chính xác! Biểu thức ${calc.rateLawText} ⇒ tốc độ phản ứng thay đổi ${formatChemNumber(calc.correctFactor, 2)} lần.`,
+      msg: `Chính xác. Biểu thức ${calc.rateLawText} ⇒ tốc độ phản ứng thay đổi ${formatChemNumber(calc.correctFactor, 2)} lần.`,
     };
   }
 

@@ -321,7 +321,7 @@ const Period3RadiusSlider = React.memo(function Period3RadiusSlider({
             data-testid="p3-conclusion-pill"
             className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 font-semibold leading-relaxed"
           >
-            <b className="text-[#1B263B]">💡 Phá ngộ nhận &quot;nhiều e hơn phải to hơn&quot;:</b> Từ Na đến Cl đều có{' '}
+            <b className="text-[#1B263B]">Phá ngộ nhận &quot;nhiều e hơn phải to hơn&quot;:</b> Từ Na đến Cl đều có{' '}
             <b>đúng 3 lớp electron (K, L, M)</b>, nhưng điện tích hạt nhân tăng từ <b>+11 lên +17</b> nên lực hút hạt nhân kéo lớp vỏ ngoài co chặt lại → bán kính nguyên tử <b>giảm dần</b> (190 → 79 pm) còn độ âm điện <b>tăng dần</b> (0,93 → 3,16).
           </div>
             </div>

@@ -30,7 +30,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & Bắt bẫy', () => {
+describe('Hóa 10 KNTT – Chương 5 & Chương 6: Mô phỏng Tương tác & Bắt bẫy', () => {
   it('hk2Ch5Ch6InteractiveData.js thuần Hóa học: 0 HEX, 0 CSS, 0 LaTeX', () => {
     const raw = fs.readFileSync(
       path.resolve(process.cwd(), 'src/data/hk2Ch5Ch6InteractiveData.js'),
@@ -150,7 +150,7 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
     expect(okRes.ok).toBe(true);
   });
 
-  it('Chương 5 UI: 2 chế độ độc lập (Giản đồ ΔfH° vs Khối Lego Eb), tự động khóa Eb cho CaCO3(s) & 2H2O(l), Modify GV đồng bộ', () => {
+  it('Chương 5 UI: 2 chế độ độc lập (Giản đồ ΔfH° vs Khối Lego Eb), tự động khóa Eb cho CaCO3(s) & 2H2O(l), Đổi số liệu đồng bộ', () => {
     const { getByTestId, queryByTestId } = render(
       React.createElement(EnthalpyInteractivePanel, { soundEnabled: false, teacherMode: true }),
     );
@@ -205,7 +205,7 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
     expect(getByTestId('enthalpy-op-equals').textContent).toContain('=');
   });
 
-  it('Tab Lý thuyết trực quan — Chương 5 (7 bước): chuyển đủ 1→7, tương tác VD Bước 5/6, 4 bẫy Bước 7 và 0 ký tự _ hay ^ thô', () => {
+  it('Tab Lý thuyết trực quan – Chương 5 (7 bước): chuyển đủ 1→7, tương tác VD Bước 5/6, 4 bẫy Bước 7 và 0 ký tự _ hay ^ thô', () => {
     const { getByTestId, container } = render(
       React.createElement(ThermoKineticsGame, {
         items: DATA_THERMO_KINETICS,
@@ -266,7 +266,7 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
     // Bấm đáp án SAI (bẫy) ở Thẻ 1 (chọn A: +144,2 kJ) -> lộ tên Lỗi 1, trạng thái Dính bẫy rồi!, Công thức, ❌ Sai & ✅ Đúng
     fireEvent.click(getByTestId('ch5-step7-opt-1-A'));
     expect(getByTestId('ch5-step7-card-title-1').textContent).toContain('Lỗi 1 · Trừ ngược dấu');
-    expect(getByTestId('ch5-step7-status-1').textContent).toContain('Dính bẫy rồi!');
+    expect(getByTestId('ch5-step7-status-1').textContent).toContain('Chưa đúng.');
     expect(getByTestId('ch5-step7-wrong-1').textContent).toContain('TRƯỚC − SAU');
     expect(getByTestId('ch5-step7-correct-1').textContent).toContain('−144,2 kJ');
     expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 0/4');
@@ -274,7 +274,7 @@ describe('Hóa 10 KNTT — Chương 5 & Chương 6: Mô phỏng Tương tác & B
     // Bấm đáp án ĐÚNG ở Thẻ 2 (chọn C: −185 kJ) -> tăng Đã đúng: 1/4 & Chuẩn xác
     fireEvent.click(getByTestId('ch5-step7-opt-2-C'));
     expect(getByTestId('ch5-step7-card-title-2').textContent).toContain('Lỗi 2 · Quên nhân hệ số cân bằng');
-    expect(getByTestId('ch5-step7-status-2').textContent).toContain('Chuẩn xác');
+    expect(getByTestId('ch5-step7-status-2').textContent).toContain('Đúng');
     expect(getByTestId('ch5-step7-score-badge').textContent).toContain('Đã đúng: 1/4');
 
     // Bấm Hiện tất cả đáp án -> mở đủ cả 4 thẻ kèm tên lỗi chuẩn (gồm Lỗi 3 mới)

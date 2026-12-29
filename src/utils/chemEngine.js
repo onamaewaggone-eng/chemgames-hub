@@ -173,7 +173,7 @@ const PERIODIC_EXTRA_META = {
   S:  { character: 'Phi kim mạnh', highestOxide: 'SO₃', hydroxide: 'H₂SO₄', acidBaseStrength: 'Acid mạnh', acidRank: 17, baseRank: 1, metalRank: 7 },
   Cl: { character: 'Phi kim rất mạnh', highestOxide: 'Cl₂O₇', hydroxide: 'HClO₄', acidBaseStrength: 'Acid mạnh nhất', acidRank: 22, baseRank: 0, metalRank: 3 },
   Ar: { character: 'Khí hiếm', highestOxide: '—', hydroxide: '—', acidBaseStrength: 'Khí hiếm trơ', acidRank: null, baseRank: null, metalRank: null },
-  K:  { character: 'Kim loại cực mạnh', highestOxide: 'K₂O', hydroxide: 'KOH', acidBaseStrength: 'Base rất mạnh', acidRank: 0, baseRank: 22, metalRank: 30 },
+  K:  { character: 'Kim loại rất mạnh', highestOxide: 'K₂O', hydroxide: 'KOH', acidBaseStrength: 'Base rất mạnh', acidRank: 0, baseRank: 22, metalRank: 30 },
   Ca: { character: 'Kim loại rất mạnh', highestOxide: 'CaO', hydroxide: 'Ca(OH)₂', acidBaseStrength: 'Base mạnh', acidRank: 2, baseRank: 19, metalRank: 25 },
   Ga: { character: 'Kim loại', highestOxide: 'Ga₂O₃', hydroxide: 'Ga(OH)₃', acidBaseStrength: 'Lưỡng tính', acidRank: 5, baseRank: 10, metalRank: 18 },
   Ge: { character: 'Á kim', highestOxide: 'GeO₂', hydroxide: 'H₂GeO₃', acidBaseStrength: 'Lưỡng tính / Acid rất yếu', acidRank: 6, baseRank: 5, metalRank: 14 },
@@ -745,7 +745,7 @@ export function balanceEquation(equationStr) {
       coeffs: [],
       reactants,
       products,
-      error: 'Không tìm được bộ hệ số dương khác 0 — hãy kiểm tra lại công thức các chất hai vế.',
+      error: 'Không tìm được bộ hệ số dương khác 0 – hãy kiểm tra lại công thức các chất hai vế.',
     };
   }
   if (freeCols.length > 1) {
@@ -754,7 +754,7 @@ export function balanceEquation(equationStr) {
       coeffs: [],
       reactants,
       products,
-      error: 'Phương trình chứa nhiều phản ứng độc lập song song — hãy tách riêng từng phương trình.',
+      error: 'Phương trình chứa nhiều phản ứng độc lập song song – hãy tách riêng từng phương trình.',
     };
   }
 
@@ -916,7 +916,7 @@ export function validateUserBalance(equationStr, userCoeffs) {
       isSimplified: false,
       unbalancedElements: [],
       expectedCoeffs,
-      feedback: `Các nguyên tố đã bằng nhau nhưng bộ hệ số chưa tối giản (tổng ${sum}, cùng chia hết cho ${g})! Hãy chia toàn bộ hệ số cho ${g}.`,
+      feedback: `Các nguyên tố đã bằng nhau nhưng bộ hệ số chưa tối giản (tổng ${sum}, cùng chia hết cho ${g}). Hãy chia toàn bộ hệ số cho ${g}.`,
     };
   }
 
@@ -926,7 +926,7 @@ export function validateUserBalance(equationStr, userCoeffs) {
     isSimplified: true,
     unbalancedElements: [],
     expectedCoeffs,
-    feedback: `Chính xác! Bộ hệ số tối giản chuẩn: [${expectedCoeffs.join(', ')}].`,
+    feedback: `Chính xác. Bộ hệ số tối giản chuẩn: [${expectedCoeffs.join(', ')}].`,
   };
 }
 
@@ -1124,7 +1124,7 @@ export function validateOrbitalFill(Z, charge = 0, userBoxes = {}, options = {})
 
   // 2. Bẫy hay gặp với cation d-block (mất 3d trước 4s)
   if (isIon && target.z > 20 && totalPlacedE === target.totalElectrons && target.subshells['4s'] === 0 && placedSubSum['4s'] > 0) {
-    const msg = 'Bẫy hay gặp! Khi tạo cation kim loại chuyển tiếp, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
+    const msg = 'Bẫy hay gặp. Khi tạo cation kim loại chuyển tiếp, nguyên tử luôn mất electron ở lớp ngoài cùng (4s) trước rồi mới đến phân lớp 3d.';
     return { ok: false, trap: '4s_before_3d', misconception: msg, feedback: msg, expectedConfig: target };
   }
 
@@ -1134,7 +1134,7 @@ export function validateOrbitalFill(Z, charge = 0, userBoxes = {}, options = {})
     if (subDef.boxes > 1) {
       const arr = Array.isArray(userBoxes[k]) ? userBoxes[k].slice(0, subDef.boxes) : Array(subDef.boxes).fill(0);
       if (arr.some((v) => v === 2) && arr.some((v) => v === 0)) {
-        const msg = `Vi phạm Quy tắc Hund tại phân lớp ${subDef.label}: Phải rải electron độc thân (↑) vào hết các ô trống trước khi ghép đôi (↑↓)!`;
+        const msg = `Vi phạm Quy tắc Hund tại phân lớp ${subDef.label}: Phải rải electron độc thân (↑) vào hết các ô trống trước khi ghép đôi (↑↓).`;
         return { ok: false, trap: 'hund', misconception: msg, feedback: msg, expectedConfig: target };
       }
     }
@@ -1163,7 +1163,7 @@ export function validateOrbitalFill(Z, charge = 0, userBoxes = {}, options = {})
     ok: true,
     trap: null,
     misconception: null,
-    feedback: `Chính xác! Sơ đồ ô lượng tử của ${target.symbol} đạt chuẩn (${target.shortConfig} · ${target.unpairedE}e độc thân).`,
+    feedback: `Chính xác. Sơ đồ ô lượng tử của ${target.symbol} đạt chuẩn (${target.shortConfig} · ${target.unpairedE}e độc thân).`,
     expectedConfig: target,
   };
 }
@@ -1407,12 +1407,12 @@ function detectSkeletonBondAndFcIssues(atomDetails, nonIonicEdges, charge = 0, f
     if (d.ionicDegree > 0 && d.degree === 0) continue;
 
     if (d.el === 'H' && d.bondOrderSum > PERIOD2_AND_HALOGEN_NORMAL_LIMITS.H) {
-      issues.push('Nguyên tử H vượt quá 1 liên kết đơn — khung liên kết có thể chưa đúng.');
+      issues.push('Nguyên tử H vượt quá 1 liên kết đơn – khung liên kết có thể chưa đúng.');
       continue;
     }
 
     if (d.el === 'F' && d.bondOrderSum > PERIOD2_AND_HALOGEN_NORMAL_LIMITS.F) {
-      issues.push('Nguyên tử F chỉ tạo tối đa 1 liên kết đơn — khung liên kết có thể chưa đúng.');
+      issues.push('Nguyên tử F chỉ tạo tối đa 1 liên kết đơn – khung liên kết có thể chưa đúng.');
       continue;
     }
 
@@ -1424,7 +1424,7 @@ function detectSkeletonBondAndFcIssues(atomDetails, nonIonicEdges, charge = 0, f
       const onlyOorF = nbs.length > 0 && nbs.every((nb) => nb.el === 'O' || nb.el === 'F');
       if (!onlyOorF) {
         issues.push(
-          `Halogen ${d.el} chỉ có bậc liên kết > 1 khi mọi nguyên tử nối với nó đều là O hoặc F — khung liên kết có thể chưa đúng.`,
+          `Halogen ${d.el} chỉ có bậc liên kết > 1 khi mọi nguyên tử nối với nó đều là O hoặc F – khung liên kết có thể chưa đúng.`,
         );
         continue;
       }
@@ -1434,7 +1434,7 @@ function detectSkeletonBondAndFcIssues(atomDetails, nonIonicEdges, charge = 0, f
       const allowedPositiveO = d.fc > 0 && (charge > 0 || formula === 'CO' || formula === 'O₃');
       if (!allowedPositiveO) {
         issues.push(
-          `Nguyên tử O đang có tổng bậc liên kết ${d.bondOrderSum} (> 2) tạo phân cực điện tích hình thức không bền — khung liên kết có thể chưa đúng.`,
+          `Nguyên tử O đang có tổng bậc liên kết ${d.bondOrderSum} (> 2) tạo phân cực điện tích hình thức không bền – khung liên kết có thể chưa đúng.`,
         );
         continue;
       }
@@ -1442,7 +1442,7 @@ function detectSkeletonBondAndFcIssues(atomDetails, nonIonicEdges, charge = 0, f
 
     if (d.z <= 10 && !isLewisMetalElement(d.el) && Math.abs(d.fc) >= 2) {
       issues.push(
-        `Nguyên tử chu kỳ 2 (${d.el}) đang mang điện tích hình thức FC = ${d.fc > 0 ? `+${d.fc}` : d.fc} (|FC| ≥ 2) — khung liên kết có thể chưa đúng.`,
+        `Nguyên tử chu kỳ 2 (${d.el}) đang mang điện tích hình thức FC = ${d.fc > 0 ? `+${d.fc}` : d.fc} (|FC| ≥ 2) – khung liên kết có thể chưa đúng.`,
       );
     }
   }
@@ -1827,7 +1827,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     if (visited.size < nodes.length) {
       return {
         ok: false,
-        feedback: `Còn nguyên tử chưa được nối liên kết trong ${formula} — hãy nối thành phân tử hoàn chỉnh.`,
+        feedback: `Còn nguyên tử chưa được nối liên kết trong ${formula} – hãy nối thành phân tử hoàn chỉnh.`,
         totalValence,
         totalDrawnElectrons,
         formalCharges: [],
@@ -1883,7 +1883,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     if (a && b && isLewisMetalElement(a.el) === isLewisMetalElement(b.el) && a.fc * b.fc >= 0) {
       return {
         ok: false,
-        feedback: `Liên kết Ion (⚡) trong ${formula} chỉ nối giữa cation kim loại mang điện dương và anion mang điện âm — không nối trực tiếp ${a.el} với ${b.el}!`,
+        feedback: `Liên kết Ion (⚡) trong ${formula} chỉ nối giữa cation kim loại mang điện dương và anion mang điện âm – không nối trực tiếp ${a.el} với ${b.el}!`,
         totalValence,
         totalDrawnElectrons,
         formalCharges: atomDetails,
@@ -1932,7 +1932,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
       if (d.shellE !== targetAnionShell) {
         return {
           ok: false,
-          feedback: `Anion ${d.el} đang có ${d.shellE}e — cần đạt đúng ${anionRuleLabel} trong hợp chất ion!`,
+          feedback: `Anion ${d.el} đang có ${d.shellE}e – cần đạt đúng ${anionRuleLabel} trong hợp chất ion.`,
           totalValence,
           totalDrawnElectrons,
           formalCharges: atomDetails,
@@ -1946,7 +1946,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
       const periodMsg = d.z <= 10 ? ` (nguyên tố chu kỳ ≤ 2 tuyệt đối không vượt quá ${rule.max}e)` : '';
       return {
         ok: false,
-        feedback: `Nguyên tử ${d.el} đang có ${d.shellE}e — vượt quá giới hạn ${rule.rule}${periodMsg}!`,
+        feedback: `Nguyên tử ${d.el} đang có ${d.shellE}e – vượt quá giới hạn ${rule.rule}${periodMsg}!`,
         totalValence,
         totalDrawnElectrons,
         formalCharges: atomDetails,
@@ -1955,7 +1955,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     if (d.shellE < rule.min) {
       return {
         ok: false,
-        feedback: `Nguyên tử ${d.el} mới có ${d.shellE}e — chưa đạt tối thiểu ${rule.rule}!`,
+        feedback: `Nguyên tử ${d.el} mới có ${d.shellE}e – chưa đạt tối thiểu ${rule.rule}!`,
         totalValence,
         totalDrawnElectrons,
         formalCharges: atomDetails,
@@ -1992,13 +1992,13 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     if (!a || !b) continue;
     if (a.fc > 0 && b.fc < 0 && b.loneE >= 2 && a.z >= 13 && a.shellE + 2 <= 12) {
       fcWarnings.push(
-        `Nguyên tử chu kỳ ≥ 3 (${a.el}) đang mang FC = +${a.fc} và nối với ${b.el} (FC = ${b.fc}) — có thể tăng thêm liên kết đôi (mở rộng octet) để tối tiểu hóa điện tích hình thức về 0.`,
+        `Nguyên tử chu kỳ ≥ 3 (${a.el}) đang mang FC = +${a.fc} và nối với ${b.el} (FC = ${b.fc}) – có thể tăng thêm liên kết đôi (mở rộng octet) để tối tiểu hóa điện tích hình thức về 0.`,
       );
       break;
     }
     if (b.fc > 0 && a.fc < 0 && a.loneE >= 2 && b.z >= 13 && b.shellE + 2 <= 12) {
       fcWarnings.push(
-        `Nguyên tử chu kỳ ≥ 3 (${b.el}) đang mang FC = +${b.fc} và nối với ${a.el} (FC = ${a.fc}) — có thể tăng thêm liên kết đôi (mở rộng octet) để tối tiểu hóa điện tích hình thức về 0.`,
+        `Nguyên tử chu kỳ ≥ 3 (${b.el}) đang mang FC = +${b.fc} và nối với ${a.el} (FC = ${a.fc}) – có thể tăng thêm liên kết đôi (mở rộng octet) để tối tiểu hóa điện tích hình thức về 0.`,
       );
       break;
     }
@@ -2047,7 +2047,7 @@ export function validateLewisStructure(formulaStr, userGraph = {}) {
     totalDrawnElectrons,
     formalCharges: atomDetails,
     feedback: isOptimalFC
-      ? `Chuẩn xác! Cấu trúc Lewis của ${formula} thỏa mãn tổng ${totalValence}e, Octet/mở rộng và có điện tích hình thức (FC tối ưu).`
+      ? `Đúng. Cấu trúc Lewis của ${formula} thỏa mãn tổng ${totalValence}e, Octet/mở rộng và có điện tích hình thức (FC tối ưu).`
       : `Thỏa mãn tổng ${totalValence}e và Octet cho ${formula}, tuy nhiên lưu ý: ${fcWarnings[0]}`,
   };
 }
@@ -2679,7 +2679,7 @@ export function analyzeVsepr(inputOrM, maybeN = 0) {
     if (totalAtoms === 2) {
       return {
         valid: false,
-        error: `Phân tử ${formula} chỉ có 2 nguyên tử (m = 1) nên không dùng lai hóa trung tâm VSEPR phức tạp — hãy nhập phân tử có ≥ 3 nguyên tử (VD: BeCl₂, BF₃, CH₄, NH₃, H₂O, SO₂, PCl₅, SF₆, XeF₄).`,
+        error: `Phân tử ${formula} chỉ có 2 nguyên tử (m = 1) nên không dùng lai hóa trung tâm VSEPR phức tạp – hãy nhập phân tử có ≥ 3 nguyên tử (VD: BeCl₂, BF₃, CH₄, NH₃, H₂O, SO₂, PCl₅, SF₆, XeF₄).`,
       };
     }
 
@@ -2889,8 +2889,8 @@ export function validatePeriodicOrder(symbols = [], property = 'electronegativit
       ties,
       isReversed: reversedOk,
       feedback: reversedOk
-        ? `Bạn đang xếp ngược chiều (${dir === 'asc' ? 'Tăng dần' : 'Giảm dần'})! Thứ tự chuẩn: ${expectedOrder.join(sign)}.`
-        : `Chưa đúng quy luật — Thứ tự chuẩn theo số liệu thực nghiệm: ${expectedOrder.join(sign)}.`,
+        ? `Bạn đang xếp ngược chiều (${dir === 'asc' ? 'Tăng dần' : 'Giảm dần'}). Thứ tự chuẩn: ${expectedOrder.join(sign)}.`
+        : `Chưa đúng quy luật – Thứ tự chuẩn theo số liệu thực nghiệm: ${expectedOrder.join(sign)}.`,
     };
   }
 

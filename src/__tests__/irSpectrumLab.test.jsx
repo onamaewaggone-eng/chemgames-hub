@@ -28,7 +28,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Đọc Phổ IR — Lưỡi · Kiếm · Răng (Data & Spectrum Engine)', () => {
+describe('Đọc Phổ IR – Lưỡi · Kiếm · Răng (Data & Spectrum Engine)', () => {
   it('có đủ 6 nhóm chức, 6 chất đại diện Bước 2, 3 ngân hàng Level 1–3, 0% LaTeX và đường phổ %T mượt', () => {
     expect(IR_GROUPS.map((g) => g.id)).toEqual(['alcohol', 'amine', 'acid', 'aldehyde', 'ketone', 'ester']);
     expect(IR_OVERLAY_ZONES.map((z) => z.id)).toEqual(['tongue', 'teeth', 'sword1', 'sword2']);
@@ -80,7 +80,7 @@ describe('Đọc Phổ IR — Lưỡi · Kiếm · Răng (Data & Spectrum Engine
   });
 });
 
-describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 → 4)', () => {
+describe('Đọc Phổ IR – Lộ trình 4 bước sư phạm (1 → 2 → 3 → 4)', () => {
   it('Bước 1 (Lý thuyết + 4 Mini-SVG + Bảng 6 nhóm) & Bước 2 (Wizard độc quyền từng dải, nhãn trên 100%T, Combo tự tick)', () => {
     const { getByTestId, queryByTestId } = render(
       React.createElement(IRSpectrumLabPanel, { soundEnabled: false }),

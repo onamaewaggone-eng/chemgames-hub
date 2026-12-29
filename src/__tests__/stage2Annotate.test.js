@@ -60,7 +60,7 @@ function withSimulatedWindow({ search = '' }, fn) {
   }
 }
 
-describe('Giai đoạn 2 — Công cụ Bút vẽ, Laser Pointer & Đồng bộ 2 chiều (ChemAnnotateOverlay)', () => {
+describe('Giai đoạn 2 – Công cụ Bút vẽ, Laser Pointer & Đồng bộ 2 chiều (ChemAnnotateOverlay)', () => {
   it('1. Chuẩn hóa & Giải chuẩn hóa tọa độ (0–1) chính xác theo scrollWidth × scrollHeight và devicePixelRatio', () => {
     const box = { left: 100, top: 50, scrollWidth: 1000, scrollHeight: 800, scrollLeft: 0, scrollTop: 200 };
     const [nx, ny] = normalizePoint(600, 250, box);

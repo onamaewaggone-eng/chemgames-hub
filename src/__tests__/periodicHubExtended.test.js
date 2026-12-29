@@ -26,7 +26,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Hub Thanh trượt Chu kì 3 (6 Sub-tab) — Oxide, Hydroxide E–O–H, HC khí, Nhóm A & Luyện bẫy', () => {
+describe('Hub Thanh trượt Chu kì 3 (6 Sub-tab) – Oxide, Hydroxide E–O–H, HC khí, Nhóm A & Luyện bẫy', () => {
   it('PERIOD3_COMPOUNDS_DATA: đủ 7 nguyên tố Na → Cl, đúng valenceO (I → VII), cleavageType & quy tắc tổng hóa trị = 8', () => {
     expect(PERIOD3_COMPOUNDS_DATA).toHaveLength(7);
     expect(PERIOD3_COMPOUNDS_DATA.map((e) => e.symbol)).toEqual(['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl']);
@@ -153,7 +153,7 @@ describe('Hub Thanh trượt Chu kì 3 (6 Sub-tab) — Oxide, Hydroxide E–O–
     const oxidePanel = getByTestId('p3-tab-oxide-panel');
     expect(oxidePanel).toBeTruthy();
     expect(oxidePanel.textContent).not.toContain('Δχ');
-    expect(oxidePanel.textContent).not.toContain('✂');
+    expect(oxidePanel.textContent).not.toContain('Cắt ');
     fireEvent.click(getByTestId('p3c-pill-Al'));
     expect(getByTestId('p3-oxide-formula').textContent).toBe('Al₂O₃');
 

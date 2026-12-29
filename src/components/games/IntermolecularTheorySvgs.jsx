@@ -39,7 +39,7 @@ export function VanDerWaalsNatureInteractiveSvg({
 
   const vdwStep = activeStage === 'balanced' ? 0 : activeStage === 'shifted' ? 1 : 2;
   const stepCaptions = [
-    'Bước 1: Electron phân bố đều quanh hai hạt nhân — hai nguyên tử chưa có lực hút.',
+    'Bước 1: Electron phân bố đều quanh hai hạt nhân – hai nguyên tử chưa có lực hút.',
     'Bước 2: Trong chốc lát electron dồn sang một bên, tạo lưỡng cực tạm thời (δ+ / δ−).',
     'Bước 3: Nguyên tử bên cạnh bị cảm ứng lệch theo, đầu δ− hút đầu δ+ (lực van der Waals nét đứt xanh dương mảnh).',
   ];

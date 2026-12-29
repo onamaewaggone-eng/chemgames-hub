@@ -9,7 +9,7 @@ import ClassifyGame from '../components/games/ClassifyGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 9 — Phần 5: Có phản ứng không? (30 cặp) & Phân loại chất (4 bộ)', () => {
+describe('Lớp 9 – Phần 5: Có phản ứng không? (30 cặp) & Phân loại chất (4 bộ)', () => {
   it('5.1 & 5.2 đủ 30 cặp lớp 9, rc_9_25/27 không hiện khung phương trình trống, và quy tắc loại nhiễu đúng', () => {
     expect(DATA_REACT_CHECK_GRADE_9).toHaveLength(30);
     expect(REACT_TYPE_META.doi_mau.label).toBe('Đổi màu');

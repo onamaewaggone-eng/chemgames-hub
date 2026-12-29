@@ -89,9 +89,9 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Kim loại nhiều hóa trị (Fe, Cu, Cr...) phải kèm hóa trị bằng chữ số La Mã trong ngoặc đơn ngay sau tên kim loại.'
     , misconception: 'Hay quên ghi số La Mã "(III)" cho kim loại nhiều hóa trị như Fe, hoặc ngược lại lại ghi nhầm số La Mã cho kim loại hóa trị cố định (Na, Ca, Al).',
     misconceptions: [
-      { pattern: 'iron oxide', feedback: 'Thiếu hóa trị La Mã! Fe có nhiều hóa trị (II, III) nên bắt buộc ghi rõ "iron(III) oxide".' },
-      { pattern: 'iron(II) oxide', feedback: 'Sai hóa trị của Fe! Trong Fe₂O₃, sắt có hóa trị III (FeO mới là iron(II) oxide).' },
-      { pattern: 'diiron trioxide', feedback: 'Không dùng tiền tố di-/tri- cho oxide kim loại! Phải dùng hóa trị La Mã: "iron(III) oxide".' },
+      { pattern: 'iron oxide', feedback: 'Thiếu hóa trị La Mã. Fe có nhiều hóa trị (II, III) nên bắt buộc ghi rõ "iron(III) oxide".' },
+      { pattern: 'iron(II) oxide', feedback: 'Sai hóa trị của Fe. Trong Fe₂O₃, sắt có hóa trị III (FeO mới là iron(II) oxide).' },
+      { pattern: 'diiron trioxide', feedback: 'Không dùng tiền tố di-/tri- cho oxide kim loại. Phải dùng hóa trị La Mã: "iron(III) oxide".' },
     ],
   },
   {
@@ -126,7 +126,7 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['2 nguyên tử P → diphosphorus; 5 nguyên tử O → pentoxide.', 'Ghép thành diphosphorus pentoxide.'],
     coreExplanation: 'P₂O₅ là oxide acid dạng bột trắng rất háo nước, tan trong nước tạo phosphoric acid H₃PO₄.',
     misconceptions: [
-      { pattern: 'phosphorus pentoxide', feedback: 'Quên tiền tố "di-" cho 2 nguyên tử P! Trong P₂O₅ có 2 P và 5 O → "diphosphorus pentoxide".' },
+      { pattern: 'phosphorus pentoxide', feedback: 'Quên tiền tố "di-" cho 2 nguyên tử P. Trong P₂O₅ có 2 P và 5 O → "diphosphorus pentoxide".' },
       { pattern: 'diphosphorus pentaoxide', feedback: 'Bỏ chữ "a" của penta trước "oxide" → viết chuẩn là "diphosphorus pentoxide".' },
       { pattern: 'phosphorus(V) oxide', feedback: 'Oxide phi kim (P₂O₅) dùng tiền tố chỉ số nguyên tử (di-, pent-), không dùng số La Mã.' },
       { pattern: 'diphosphorus oxide', feedback: 'Thiếu tiền tố "pent-" chỉ 5 nguyên tử O → "diphosphorus pentoxide".' },
@@ -231,9 +231,9 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Acid không có oxygen: hydro + tên phi kim + ic + acid.', 'Cl → hydrochloric acid.'],
     coreExplanation: 'Hydrochloric acid (HCl) là acid mạnh có trong dịch vị dạ dày giúp tiêu hóa thức ăn.',
     misconceptions: [
-      { pattern: 'chloric acid', feedback: 'Thiếu tiền tố "hydro-"! HCl là acid không có oxygen nên phải là "hydrochloric acid" (chloric acid là HClO₃).' },
+      { pattern: 'chloric acid', feedback: 'Thiếu tiền tố "hydro-". HCl là acid không có oxygen nên phải là "hydrochloric acid" (chloric acid là HClO₃).' },
       { pattern: 'chlorous acid', feedback: 'HCl không có oxygen nên dùng cấu trúc hydro + gốc + ic acid → "hydrochloric acid".' },
-      { pattern: 'hydrochloric', feedback: 'Quên từ "acid" ở cuối tên! Viết đủ là "hydrochloric acid".' },
+      { pattern: 'hydrochloric', feedback: 'Quên từ "acid" ở cuối tên. Viết đủ là "hydrochloric acid".' },
     ],
   },
   {
@@ -252,8 +252,8 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Acid có ít oxygen hơn H₂SO₄ dùng đuôi "-ous acid".', 'Ghép thành sulfurous acid.'],
     coreExplanation: 'Sulfurous acid (H₂SO₃) là acid yếu, kém bền, dễ phân hủy thành SO₂ và H₂O.',
     misconceptions: [
-      { pattern: 'sulfuric acid', feedback: 'Nhầm đuôi "-ous" và "-ic"! H₂SO₃ có ít oxygen hơn H₂SO₄ nên phải dùng đuôi "-ous": "sulfurous acid".' },
-      { pattern: 'hydrosulfuric acid', feedback: 'Nhầm với H₂S (không có oxygen)! H₂SO₃ có oxygen nên không có tiền tố "hydro-".' },
+      { pattern: 'sulfuric acid', feedback: 'Nhầm đuôi "-ous" và "-ic". H₂SO₃ có ít oxygen hơn H₂SO₄ nên phải dùng đuôi "-ous": "sulfurous acid".' },
+      { pattern: 'hydrosulfuric acid', feedback: 'Nhầm với H₂S (không có oxygen). H₂SO₃ có oxygen nên không có tiền tố "hydro-".' },
     ],
   },
   {
@@ -401,7 +401,7 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Gốc acid không có oxygen (–Cl) đổi đuôi thành "-ide" → chloride.', 'Ghép: sodium chloride.'],
     coreExplanation: 'Muối của acid không có oxygen (HCl, HBr, H₂S) có tên gốc acid kết thúc bằng đuôi -ide.',
     misconceptions: [
-      { pattern: 'sodium chlorate', feedback: 'Nhầm đuôi "-ide" với "-ate"! Muối gốc Cl⁻ không có oxygen dùng đuôi "-ide" → "sodium chloride" (chlorate là ClO₃⁻).' },
+      { pattern: 'sodium chlorate', feedback: 'Nhầm đuôi "-ide" với "-ate". Muối gốc Cl⁻ không có oxygen dùng đuôi "-ide" → "sodium chloride" (chlorate là ClO₃⁻).' },
       { pattern: 'sodium chlorite', feedback: 'Gốc Cl⁻ không có oxygen là "chloride", không phải "chlorite" (ClO₂⁻).' },
       { pattern: 'sodium chlorine', feedback: 'Tên gốc halogen trong muối phải đổi "-ine" thành "-ide" → "sodium chloride".' },
     ],
@@ -430,7 +430,7 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Gốc HCO₃⁻ còn H nên thêm tiền tố "hydrogen" trước carbonate.'],
     coreExplanation: 'Sodium hydrogencarbonate (baking soda) là muối acid dùng làm bột nở và thuốc giảm đau dạ dày.',
     misconceptions: [
-      { pattern: 'sodium carbonate', feedback: 'Quên tiền tố "hydrogen"! Muối NaHCO₃ còn nguyên tử H trong gốc HCO₃⁻ nên phải gọi là "sodium hydrogencarbonate".' },
+      { pattern: 'sodium carbonate', feedback: 'Quên tiền tố "hydrogen". Muối NaHCO₃ còn nguyên tử H trong gốc HCO₃⁻ nên phải gọi là "sodium hydrogencarbonate".' },
       { pattern: 'sodium hydrogen carbonate', feedback: 'Theo danh pháp SGK KNTT, viết liền "hydrogencarbonate" → "sodium hydrogencarbonate".' },
     ],
   },
@@ -670,10 +670,10 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Gốc C₂H₅ gắn với nhóm –OH → ethylic alcohol (tên thay thế: ethanol).'],
     coreExplanation: 'Ethylic alcohol (ethanol) tan vô hạn trong nước nhờ liên kết hydrogen, là cồn trong rượu, bia và dùng pha xăng E5.',
     misconceptions: [
-      { pattern: 'methanol', feedback: 'Nhầm mạch carbon! Công thức có 2 nguyên tử C (gốc ethyl), không phải 1 C (methyl) → "ethylic alcohol" (ethanol).' },
-      { pattern: 'methylic alcohol', feedback: 'Nhầm mạch carbon! Gốc C₂H₅– có 2 C là ethyl → "ethylic alcohol" (ethanol).' },
+      { pattern: 'methanol', feedback: 'Nhầm mạch carbon. Công thức có 2 nguyên tử C (gốc ethyl), không phải 1 C (methyl) → "ethylic alcohol" (ethanol).' },
+      { pattern: 'methylic alcohol', feedback: 'Nhầm mạch carbon. Gốc C₂H₅– có 2 C là ethyl → "ethylic alcohol" (ethanol).' },
       { pattern: 'methyl alcohol', feedback: 'Gốc C₂H₅– có 2 C là ethyl (không phải methyl) → "ethylic alcohol" (ethanol).' },
-      { pattern: 'ethanal', feedback: 'Nhầm nhóm chức! Hợp chất có nhóm –OH là alcohol → "ethylic alcohol" (ethanol).' },
+      { pattern: 'ethanal', feedback: 'Nhầm nhóm chức. Hợp chất có nhóm –OH là alcohol → "ethylic alcohol" (ethanol).' },
     ],
   },
   {
@@ -687,8 +687,8 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Tính cả C trong nhóm –COOH: có 2 C → acetic acid (tên thay thế: ethanoic acid).'],
     coreExplanation: 'Acetic acid (ethanoic acid) là thành phần tạo vị chua của giấm ăn (nồng độ 2–5%).',
     misconceptions: [
-      { pattern: 'methanoic acid', feedback: 'Quên đếm nguyên tử C của nhóm –COOH! Tổng mạch có 2 C (CH₃ + COOH) → "acetic acid" (ethanoic acid).' },
-      { pattern: 'formic acid', feedback: 'Quên đếm C của nhóm –COOH! HCOOH mới là formic acid (1 C); CH₃COOH là "acetic acid" (ethanoic acid).' },
+      { pattern: 'methanoic acid', feedback: 'Quên đếm nguyên tử C của nhóm –COOH. Tổng mạch có 2 C (CH₃ + COOH) → "acetic acid" (ethanoic acid).' },
+      { pattern: 'formic acid', feedback: 'Quên đếm C của nhóm –COOH. HCOOH mới là formic acid (1 C); CH₃COOH là "acetic acid" (ethanoic acid).' },
     ],
   },
   {
@@ -702,11 +702,11 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Gốc của alcohol (–C₂H₅: ethyl) đọc trước, gốc của acetic acid (CH₃COO–: acetate) đọc sau → ethyl acetate.'],
     coreExplanation: 'Ethyl acetate (ethyl ethanoate) có mùi thơm dễ chịu, tạo thành từ acetic acid và ethylic alcohol.',
     misconceptions: [
-      { pattern: 'ethanoate ethyl', feedback: 'Đảo ngược thứ tự đọc ester! Phải đọc gốc gắn O (ethyl) LÊN TRƯỚC gốc acid → "ethyl acetate" (ethyl ethanoate).' },
-      { pattern: 'acetate ethyl', feedback: 'Đảo ngược thứ tự! Gốc gắn O (ethyl) đứng trước gốc acid (acetate) → "ethyl acetate".' },
-      { pattern: 'methyl propanoate', feedback: 'Cắt nhầm nhóm –COO–! Gốc gắn O là –C₂H₅ (ethyl) đọc trước, gốc CH₃COO– (2 C) là acetate → "ethyl acetate".' },
-      { pattern: 'methyl ethanoate', feedback: 'Nhầm gốc alkyl gắn O! Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl acetate".' },
-      { pattern: 'methyl acetate', feedback: 'Nhầm gốc alkyl gắn O! Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl acetate".' },
+      { pattern: 'ethanoate ethyl', feedback: 'Đảo ngược thứ tự đọc ester. Phải đọc gốc gắn O (ethyl) LÊN TRƯỚC gốc acid → "ethyl acetate" (ethyl ethanoate).' },
+      { pattern: 'acetate ethyl', feedback: 'Đảo ngược thứ tự. Gốc gắn O (ethyl) đứng trước gốc acid (acetate) → "ethyl acetate".' },
+      { pattern: 'methyl propanoate', feedback: 'Cắt nhầm nhóm –COO–. Gốc gắn O là –C₂H₅ (ethyl) đọc trước, gốc CH₃COO– (2 C) là acetate → "ethyl acetate".' },
+      { pattern: 'methyl ethanoate', feedback: 'Nhầm gốc alkyl gắn O. Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl acetate".' },
+      { pattern: 'methyl acetate', feedback: 'Nhầm gốc alkyl gắn O. Công thức có –C₂H₅ (ethyl), không phải –CH₃ (methyl) → "ethyl acetate".' },
     ],
   },
   {
@@ -1089,8 +1089,8 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Quy tắc IUPAC ưu tiên mạch carbon dài nhất và chỉ số vị trí nhánh nhỏ nhất.',
     misconception: 'Hay đánh số từ đầu xa nhánh (phải sang trái) dẫn tới gọi sai thành "3-methylbutane" thay vì chọn chỉ số vị trí nhỏ nhất là 2.',
     misconceptions: [
-      { pattern: '3-methylbutane', feedback: 'Đánh số sai chiều! Phải đánh số từ đầu gần nhánh –CH₃ hơn để được chỉ số nhỏ nhất: "2-methylbutane".' },
-      { pattern: 'isobutane', feedback: 'Đếm thiếu C! Khi gọi tên thường iso-, phải đếm TỔNG số C của phân tử (5 C) → "isopentane" (hoặc "2-methylbutane").' },
+      { pattern: '3-methylbutane', feedback: 'Đánh số sai chiều. Phải đánh số từ đầu gần nhánh –CH₃ hơn để được chỉ số nhỏ nhất: "2-methylbutane".' },
+      { pattern: 'isobutane', feedback: 'Đếm thiếu C. Khi gọi tên thường iso-, phải đếm TỔNG số C của phân tử (5 C) → "isopentane" (hoặc "2-methylbutane").' },
     ],
   },
   {
@@ -1104,7 +1104,7 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Mạch chính 3C (propane), 2 nhánh –CH₃ cùng ở C2 → 2,2-dimethylpropane.', 'Tên thường (có khối (CH₃)₃C– tổng 5C): neopentane.'],
     coreExplanation: 'Hai nhánh giống nhau cùng gắn vào 1 C phải lặp chỉ số (2,2-) và dùng tiền tố di-.',
     misconceptions: [
-      { pattern: '2-dimethylpropane', feedback: 'Quên lặp chỉ số vị trí "2,2-"! Hai nhánh giống nhau ở cùng C2 bắt buộc ghi đủ hai chỉ số → "2,2-dimethylpropane".' },
+      { pattern: '2-dimethylpropane', feedback: 'Quên lặp chỉ số vị trí "2,2-". Hai nhánh giống nhau ở cùng C2 bắt buộc ghi đủ hai chỉ số → "2,2-dimethylpropane".' },
       { pattern: '2,2-methylpropane', feedback: 'Thiếu tiền tố "di-" khi có 2 nhánh methyl giống nhau → "2,2-dimethylpropane".' },
       { pattern: '2-methylpropane', feedback: 'C2 mang tới 2 nhánh –CH₃ nên phải là "2,2-dimethylpropane".' },
     ],
@@ -1225,7 +1225,7 @@ export const DATA_NOMENCLATURE = [
     title: 'Methylcyclohexane', formula: 'C₆H₁₁–CH₃ (vòng 6 cạnh no gắn –CH₃)', renderType: 'formula',
     answer: 'methylcyclohexane', altAnswers: ['1-methylcyclohexane'],
     chips: ['methyl', 'cyclo', 'hex', 'ane', 'toluene'],
-    stepByStepHint: ['Vòng no 6 cạnh (cyclohexane) gắn 1 nhánh –CH₃ → methylcyclohexane (không phải toluene!).'],
+    stepByStepHint: ['Vòng no 6 cạnh (cyclohexane) gắn 1 nhánh –CH₃ → methylcyclohexane (không phải toluene).'],
     coreExplanation: 'Tách hydrogen từ methylcyclohexane thu được toluene (methylbenzene).'
   },
   {
@@ -1233,7 +1233,7 @@ export const DATA_NOMENCLATURE = [
     title: '1,2-dimethylcyclohexane', formula: '1,2-(CH₃)₂C₆H₁₀ (vòng no 6 cạnh)', renderType: 'formula',
     answer: '1,2-dimethylcyclohexane', altAnswers: [],
     chips: ['1,2-', 'di', 'methyl', 'cyclo', 'hex', 'ane'],
-    stepByStepHint: ['Vòng no 6 cạnh có 2 nhánh –CH₃ kề nhau → 1,2-dimethylcyclohexane (không dùng ortho-/meta-/para- cho vòng no!).'],
+    stepByStepHint: ['Vòng no 6 cạnh có 2 nhánh –CH₃ kề nhau → 1,2-dimethylcyclohexane (không dùng ortho-/meta-/para- cho vòng no).'],
     coreExplanation: 'Tiền tố o-/m-/p- chỉ dùng cho vòng thơm benzene, còn vòng no cycloalkane bắt buộc dùng chỉ số 1,2-, 1,3-, 1,4-.'
   },
 
@@ -1259,7 +1259,7 @@ export const DATA_NOMENCLATURE = [
     misconception: 'Hay nhầm "cis-" (2 phần mạch chính nằm cùng phía dạng chữ U) với "trans-" (nằm chéo khác phía qua liên kết đôi C=C dạng chữ Z).',
     misconceptions: [
       { pattern: 'trans-but-2-ene', feedback: 'Nhìn kỹ hai nhóm –CH₃: chúng nằm CÙNG MỘT PHÍA so với nối đôi C=C (dạng chữ U) → phải là "cis-but-2-ene".' },
-      { pattern: 'but-2-ene', feedback: 'Thiếu tiền tố đồng phân hình học! Hình biểu diễn rõ 2 nhóm –CH₃ nằm cùng phía → "cis-but-2-ene".' },
+      { pattern: 'but-2-ene', feedback: 'Thiếu tiền tố đồng phân hình học. Hình biểu diễn rõ 2 nhóm –CH₃ nằm cùng phía → "cis-but-2-ene".' },
       { pattern: 'cis-2-butene', feedback: 'Theo chuẩn IUPAC GDPT 2018, chỉ số nối đôi đặt ngay trước đuôi "-ene" → "cis-but-2-ene".' },
     ],
   },
@@ -1283,8 +1283,8 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Với alkene, luôn ưu tiên đánh số nhỏ nhất cho liên kết đôi C=C trước nhánh alkyl.',
     misconception: 'Thường quên ưu tiên liên kết đôi C=C trước nhánh alkyl, hoặc chọn nhầm mạch dài nhất nhưng không chứa liên kết đôi.',
     misconceptions: [
-      { pattern: '3-methylbut-3-ene', feedback: 'Ưu tiên đánh số từ đầu gần nối đôi C=C nhất! Đúng là "2-methylbut-1-ene".' },
-      { pattern: '2-methylbut-3-ene', feedback: 'Đánh số nối đôi sai chiều! C=C phải mang chỉ số nhỏ nhất (số 1) → "2-methylbut-1-ene".' },
+      { pattern: '3-methylbut-3-ene', feedback: 'Ưu tiên đánh số từ đầu gần nối đôi C=C nhất. Đúng là "2-methylbut-1-ene".' },
+      { pattern: '2-methylbut-3-ene', feedback: 'Đánh số nối đôi sai chiều. C=C phải mang chỉ số nhỏ nhất (số 1) → "2-methylbut-1-ene".' },
       { pattern: '3-methylbut-1-ene', feedback: 'Nhánh –CH₃ gắn vào C số 2 (ngay trên nối đôi C1=C2), không phải C3 → "2-methylbut-1-ene".' },
     ],
   },
@@ -1504,7 +1504,7 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['2 nhánh –CH₃ CÁCH NHAU 1 ĐỈNH trên vòng benzene (vị trí 1,3 = meta) → 1,3-dimethylbenzene (m-xylene).'],
     coreExplanation: 'Hai nhóm thế cách nhau 1 đỉnh C trên vòng benzene ký hiệu là 1,3- hoặc meta- (m-).',
     misconceptions: [
-      { pattern: 'o-xylene', feedback: 'Nhầm vị trí ortho/meta! Hai nhánh –CH₃ cách nhau 1 đỉnh (vị trí 1,3) là meta- ("m-xylene" / "1,3-dimethylbenzene").' },
+      { pattern: 'o-xylene', feedback: 'Nhầm vị trí ortho/meta. Hai nhánh –CH₃ cách nhau 1 đỉnh (vị trí 1,3) là meta- ("m-xylene" / "1,3-dimethylbenzene").' },
       { pattern: 'ortho-xylene', feedback: 'Ortho (1,2-) là 2 nhánh kề nhau; vị trí 1,3 cách 1 đỉnh là "1,3-dimethylbenzene" (m-xylene).' },
       { pattern: 'p-xylene', feedback: 'Para (1,4-) là 2 nhánh đối diện; vị trí 1,3 cách 1 đỉnh là meta- ("m-xylene" / "1,3-dimethylbenzene").' },
       { pattern: '1,2-dimethylbenzene', feedback: 'Hai nhánh cách nhau 1 đỉnh (1 và 3), không kề nhau → "1,3-dimethylbenzene".' },
@@ -1663,7 +1663,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Alcohol bậc III (tert-butyl alcohol) không bị oxi hóa êm dịu bởi CuO đun nóng.',
     misconceptions: [
       { pattern: '2-methylpropan-1-ol', feedback: 'Nhóm –OH gắn vào nguyên tử C ở giữa (C số 2, bậc III), không phải C đầu mạch → "2-methylpropan-2-ol".' },
-      { pattern: 'butan-2-ol', feedback: 'Chọn sai mạch chính! Mạch thẳng dài nhất chứa C mang –OH chỉ có 3 C (với 1 nhánh –CH₃ ở C2) → "2-methylpropan-2-ol".' },
+      { pattern: 'butan-2-ol', feedback: 'Chọn sai mạch chính. Mạch thẳng dài nhất chứa C mang –OH chỉ có 3 C (với 1 nhánh –CH₃ ở C2) → "2-methylpropan-2-ol".' },
       { pattern: 'methylpropan-2-ol', feedback: 'Cần ghi rõ chỉ số vị trí nhánh ở C2 → "2-methylpropan-2-ol".' },
     ],
   },
@@ -1675,11 +1675,11 @@ export const DATA_NOMENCLATURE = [
     nodes: [{ id: 1, l: 'CH₂', x: 95, y: 105, m: true, c: '3' }, { id: 2, l: 'CH', x: 195, y: 105, m: true, c: '2' }, { id: 3, l: 'CH₂', x: 295, y: 105, m: true, c: '1' }, { id: 4, l: 'OH', x: 395, y: 105, m: false }],
     bonds: [[1, 2, 2], [2, 3, 1], [3, 4, 1]],
     drawSpec: { C: 3, H: 6, O: 1, N: 0, doubleBonds: 1 },
-    stepByStepHint: ['Ưu tiên đánh số 1 từ C gắn –OH (hơn nối đôi!) → nối đôi ở C2 → prop-2-en-1-ol (allyl alcohol).'],
+    stepByStepHint: ['Ưu tiên đánh số 1 từ C gắn –OH (hơn nối đôi) → nối đôi ở C2 → prop-2-en-1-ol (allyl alcohol).'],
     coreExplanation: 'Gốc CH₂=CH–CH₂– gọi là gốc allyl; nhóm chức –OH được ưu tiên đánh số nhỏ hơn liên kết đôi C=C.',
     misconception: 'Hay đánh số 1 từ phía liên kết đôi C=C thành "prop-1-en-3-ol"; thực tế nhóm chức –OH được ưu tiên chỉ số nhỏ hơn nối đôi C=C.',
     misconceptions: [
-      { pattern: 'prop-1-en-3-ol', feedback: 'Sai chiều đánh số! Nhóm chức –OH được ưu tiên chỉ số nhỏ nhất (số 1) hơn nối đôi C=C → "prop-2-en-1-ol".' },
+      { pattern: 'prop-1-en-3-ol', feedback: 'Sai chiều đánh số. Nhóm chức –OH được ưu tiên chỉ số nhỏ nhất (số 1) hơn nối đôi C=C → "prop-2-en-1-ol".' },
       { pattern: 'prop-1-en-1-ol', feedback: 'Nhóm –OH ở C1 còn nối đôi nằm ở C2–C3 → "prop-2-en-1-ol".' },
     ],
   },
@@ -1688,11 +1688,11 @@ export const DATA_NOMENCLATURE = [
     title: 'Benzyl alcohol (Phenylmethanol)', formula: 'C₆H₅–CH₂–OH', renderType: 'ring', ringType: 'benzyl_alcohol',
     answer: 'benzyl alcohol', altAnswers: ['phenylmethanol'],
     chips: ['benzyl ', 'phenyl', 'methanol', 'alcohol', 'phenol'],
-    stepByStepHint: ['Có cầu nối –CH₂– giữa vòng benzene và –OH nên là gốc BENZYL (C₆H₅–CH₂–), KHÔNG phải phenol!'],
+    stepByStepHint: ['Có cầu nối –CH₂– giữa vòng benzene và –OH nên là gốc BENZYL (C₆H₅–CH₂–), KHÔNG phải phenol.'],
     coreExplanation: 'Benzyl alcohol (phenylmethanol) là alcohol thơm nên phản ứng với Na nhưng KHÔNG phản ứng với dung dịch NaOH.',
     misconception: 'Hay nhầm gốc benzyl (C₆H₅–CH₂–, có cầu CH₂) với phenyl (C₆H₅–, gắn trực tiếp) nên gọi nhầm sang phenol hoặc phenyl alcohol.',
     misconceptions: [
-      { pattern: 'phenol', feedback: 'Cẩn thận bẫy! Có cầu nối –CH₂– giữa vòng benzene và –OH nên là "benzyl alcohol", không phải phenol.' },
+      { pattern: 'phenol', feedback: 'Cẩn thận bẫy. Có cầu nối –CH₂– giữa vòng benzene và –OH nên là "benzyl alcohol", không phải phenol.' },
       { pattern: 'phenyl alcohol', feedback: 'C₆H₅–CH₂– là gốc benzyl (có cầu –CH₂–), không phải gốc phenyl → gọi đúng là "benzyl alcohol" (phenylmethanol).' },
     ],
   },
@@ -2125,8 +2125,8 @@ export const DATA_NOMENCLATURE = [
     stepByStepHint: ['Đọc gốc gắn O (methyl) trước, phần acid 3C (propanoate) sau.'],
     coreExplanation: 'Luôn đọc gốc hydrocarbon của alcohol lên trước gốc acid đuôi -oate.',
     misconceptions: [
-      { pattern: 'ethyl ethanoate', feedback: 'Cắt nhầm nhóm –COO–! Phần acid C₂H₅COO– có 3 C (propanoate), gốc gắn O là –CH₃ (methyl) → "methyl propanoate".' },
-      { pattern: 'propanoate methyl', feedback: 'Đảo ngược thứ tự ester! Đọc gốc gắn O (methyl) lên trước gốc acid (propanoate) → "methyl propanoate".' },
+      { pattern: 'ethyl ethanoate', feedback: 'Cắt nhầm nhóm –COO–. Phần acid C₂H₅COO– có 3 C (propanoate), gốc gắn O là –CH₃ (methyl) → "methyl propanoate".' },
+      { pattern: 'propanoate methyl', feedback: 'Đảo ngược thứ tự ester. Đọc gốc gắn O (methyl) lên trước gốc acid (propanoate) → "methyl propanoate".' },
     ],
   },
   {
@@ -2156,14 +2156,14 @@ export const DATA_NOMENCLATURE = [
     answer: 'isoamyl acetate', altAnswers: ['3-methylbutyl ethanoate', '3-methylbutyl acetate', 'isopentyl acetate'],
     chips: ['iso', 'amyl ', 'ethyl ', 'acetate', 'propanoate'],
     stepByStepHint: ['Gốc 5C có nhánh iso ở cuối –CH₂CH₂CH(CH₃)₂ gọi là isoamyl (hay 3-methylbutyl).', 'Ghép với gốc acetate → isoamyl acetate (mùi chuối chín).'],
-    coreExplanation: 'Isoamyl acetate (CH₃COOCH₂CH₂CH(CH₃)₂) là ester kinh điển tạo hương thơm chuối chín trong công nghiệp thực phẩm.'
+    coreExplanation: 'Isoamyl acetate (CH₃COOCH₂CH₂CH(CH₃)₂) là ester quen thuộc tạo hương thơm chuối chín trong công nghiệp thực phẩm.'
   },
   {
     id: 'nom_12_est6', gameId: 'nomenclature', grade: 12, chapterId: 'k12_c1', topicId: 'g12_ester', difficulty: 5,
     title: 'Phenyl acetate (CH₃COOC₆H₅)', formula: 'CH₃COO–C₆H₅', renderType: 'ring', ringType: 'phenyl_acetate',
     answer: 'phenyl acetate', altAnswers: ['phenyl ethanoate'],
     chips: ['phenyl ', 'benzyl ', 'acetate', 'benzoate'],
-    stepByStepHint: ['Vòng benzene gắn TRỰC TIẾP vào nguyên tử O cầu nối → gốc PHENYL (không phải benzyl!).'],
+    stepByStepHint: ['Vòng benzene gắn TRỰC TIẾP vào nguyên tử O cầu nối → gốc PHENYL (không phải benzyl).'],
     coreExplanation: 'Phenyl acetate là ester của phenol nên phản ứng với NaOH theo tỉ lệ 1:2 tạo 2 muối (CH₃COONa, C₆H₅ONa) và H₂O.',
     misconception: 'Thường nhầm vòng benzene gắn trực tiếp nguyên tử O là gốc benzyl; nhớ phân biệt: phenyl (–C₆H₅) không có –CH₂–, còn benzyl (–CH₂–C₆H₅) có cầu –CH₂–.',
     misconceptions: [
@@ -2370,7 +2370,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Amine bậc II có nhóm thế gắn trực tiếp trên nguyên tử N được ký hiệu vị trí bằng N-.',
     misconception: 'Hay quên tiền tố vị trí "N-" khi nhóm methyl gắn trên nguyên tử N của amine bậc II, dẫn tới nhầm với amine bậc I đánh số trên mạch C.',
     misconceptions: [
-      { pattern: 'methylmethanamine', feedback: 'Thiếu ký hiệu vị trí "N-"! Nhánh –CH₃ gắn trên nguyên tử N nên phải ghi rõ "N-methylmethanamine".' },
+      { pattern: 'methylmethanamine', feedback: 'Thiếu ký hiệu vị trí "N-". Nhánh –CH₃ gắn trên nguyên tử N nên phải ghi rõ "N-methylmethanamine".' },
       { pattern: 'ethanamine', feedback: 'Đây là amine bậc II có cầu –NH– giữa 2 nhóm –CH₃, không phải mạch thẳng 2 C → "N-methylmethanamine" (dimethylamine).' },
     ],
   },
@@ -2521,7 +2521,7 @@ export const DATA_NOMENCLATURE = [
     title: 'Dipeptide Ala-Gly (H₂N–CH(CH₃)–CO–NH–CH₂–COOH)', formula: 'Ala-Gly', renderType: 'formula',
     answer: 'alanylglycine', altAnswers: ['ala-gly'],
     chips: ['alanyl', 'glycyl', 'glycine', 'alanine'],
-    stepByStepHint: ['Đầu N là Ala (alanyl), đầu C là Gly (giữ nguyên glycine) → alanylglycine (Ala-Gly), khác với Gly-Ala!'],
+    stepByStepHint: ['Đầu N là Ala (alanyl), đầu C là Gly (giữ nguyên glycine) → alanylglycine (Ala-Gly), khác với Gly-Ala.'],
     coreExplanation: 'Ala-Gly và Gly-Ala là hai đồng phân cấu tạo khác nhau vì thứ tự đầu N và đầu C bị đảo ngược.'
   },
 

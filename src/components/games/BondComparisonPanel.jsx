@@ -158,7 +158,7 @@ export default function BondComparisonPanel({
         setFeedback({
           ok: false,
           incomplete: true,
-          msg: `Hãy chọn đủ cả ${currentQ.correctOrder.length} chất vào thứ tự trước khi kiểm tra!`,
+          msg: `Hãy chọn đủ cả ${currentQ.correctOrder.length} chất vào thứ tự trước khi kiểm tra.`,
         });
         return;
       }
@@ -168,7 +168,7 @@ export default function BondComparisonPanel({
       const unanswered = statements.some((st) => typeof tfChoices[st.id] !== 'boolean');
       if (unanswered) {
         playSound('wrong', soundEnabled);
-        setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn đủ Đúng hoặc Sai cho cả 4 ý trước khi kiểm tra!' });
+        setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn đủ Đúng hoặc Sai cho cả 4 ý trước khi kiểm tra.' });
         return;
       }
       isCorrect = statements.every((st) => tfChoices[st.id] === st.isTrue);
@@ -177,14 +177,14 @@ export default function BondComparisonPanel({
       const num = cleaned && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned) ? Number(cleaned) : Number.NaN;
       if (Number.isNaN(num)) {
         playSound('wrong', soundEnabled);
-        setFeedback({ ok: false, incomplete: true, msg: 'Hãy nhập một giá trị số hợp lệ trước khi kiểm tra!' });
+        setFeedback({ ok: false, incomplete: true, msg: 'Hãy nhập một giá trị số hợp lệ trước khi kiểm tra.' });
         return;
       }
       isCorrect = Math.abs(num - Number(currentQ.answer)) < 0.05;
     } else {
       if (mcqChoice === null) {
         playSound('wrong', soundEnabled);
-        setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn 1 đáp án trước khi kiểm tra!' });
+        setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn 1 đáp án trước khi kiểm tra.' });
         return;
       }
       isCorrect = Boolean(shuffledMcqOptions[mcqChoice]?.isCorrect);
@@ -202,8 +202,8 @@ export default function BondComparisonPanel({
       setFeedback({
         ok: true,
         msg: alreadySolved
-          ? `✓ Đúng — Chính xác! Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`
-          : `✓ Đúng — Chính xác!${formatPointsSuffix(15)} Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`,
+          ? `✓ Đúng – Chính xác. Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`
+          : `✓ Đúng – Chính xác.${formatPointsSuffix(15)} Xem giải thích & bảng số liệu ${currentQ.metric} bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -212,8 +212,8 @@ export default function BondComparisonPanel({
         ok: false,
         showMisconception: Boolean(currentQ.misconception),
         msg: currentQ.type === 'sort'
-          ? '✗ Sai — Thứ tự chưa chính xác! Hãy đối chiếu đáp án chuẩn và giải thích chi tiết bên dưới.'
-          : '✗ Sai — Chưa đúng! Hãy đối chiếu đáp án đúng và giải thích chi tiết bên dưới.',
+          ? '✗ Sai – Thứ tự chưa chính xác. Hãy đối chiếu đáp án chuẩn và giải thích chi tiết bên dưới.'
+          : '✗ Sai – Chưa đúng. Hãy đối chiếu đáp án đúng và giải thích chi tiết bên dưới.',
       });
     }
   };
@@ -294,7 +294,7 @@ export default function BondComparisonPanel({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
               <div className="lg:col-span-7 bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-1.5">
-                <div className="font-extrabold text-indigo-950">1. Độ âm điện (χ) — Sức kéo electron (tạo cực δ⁻ / δ⁺):</div>
+                <div className="font-extrabold text-indigo-950">1. Độ âm điện (χ) – Sức kéo electron (tạo cực δ⁻ / δ⁺):</div>
                 <div className="flex flex-wrap items-center gap-1 font-extrabold text-[13px]">
                   {[
                     ['F', '3,98', 'bg-teal-600 text-white'],
@@ -317,7 +317,7 @@ export default function BondComparisonPanel({
               </div>
 
               <div className="lg:col-span-5 bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-1">
-                <div className="font-extrabold text-amber-950">2. Bán kính nguyên tử — Bẫy Cl (3,16) vs N (3,04):</div>
+                <div className="font-extrabold text-amber-950">2. Bán kính nguyên tử – Bẫy Cl (3,16) vs N (3,04):</div>
                 <p className="text-slate-700 leading-relaxed">
                   Bán kính càng nhỏ → mật độ điện tích càng tập trung. Dù <b>χ(Cl) &gt; χ(N)</b>, nhưng <b>Cl ở chu kì 3</b> (bán kính lớn) làm điện tích âm bị loãng → <b>không tạo được liên kết Hydrogen</b> như F, O, N (chu kì 2).
                 </p>
@@ -383,7 +383,7 @@ export default function BondComparisonPanel({
               </div>
               <p className="text-sm text-slate-700 leading-relaxed">
                 <b>Điều kiện kép:</b> Có <b>H gắn trực tiếp F, O, N</b> (H mang δ<sup>+</sup> linh động) <b>VÀ</b> nguyên tử F, O, N khác còn cặp e tự do.
-                <br /><b className="text-red-700">Cảnh báo bẫy:</b> CH<sub>3</sub>F, CH<sub>3</sub>OCH<sub>3</sub>, CH<sub>3</sub>CHO có F/O nhưng H chỉ gắn với C → <b>KHÔNG tự tạo LK Hydrogen!</b>
+                <br /><b className="text-red-700">Cảnh báo bẫy:</b> CH<sub>3</sub>F, CH<sub>3</sub>OCH<sub>3</sub>, CH<sub>3</sub>CHO có F/O nhưng H chỉ gắn với C → <b>KHÔNG tự tạo LK Hydrogen.</b>
               </p>
             </div>
 
@@ -400,7 +400,7 @@ export default function BondComparisonPanel({
                 Sự chuyển động không ngừng của electron tạo lưỡng cực tạm thời trên phân tử này, cảm ứng sang phân tử lân cận gây lực hút yếu giữa mọi phân tử.
               </div>
               <p className="text-sm text-slate-700 leading-relaxed">
-                <b>Gồm 2 thành phần:</b> (1) <b>Lưỡng cực tạm thời/cảm ứng</b> do đám mây e xô lệch (có ở mọi phân tử, tăng mạnh theo <b>M &amp; số e</b>); (2) <b>Lưỡng cực vĩnh viễn</b> (tăng thêm ở <b>phân tử phân cực</b> — chỉ thắng khi M ngang nhau!).
+                <b>Gồm 2 thành phần:</b> (1) <b>Lưỡng cực tạm thời/cảm ứng</b> do đám mây e xô lệch (có ở mọi phân tử, tăng mạnh theo <b>M &amp; số e</b>); (2) <b>Lưỡng cực vĩnh viễn</b> (tăng thêm ở <b>phân tử phân cực</b> – chỉ thắng khi M ngang nhau).
               </p>
             </div>
           </div>
@@ -709,7 +709,7 @@ export default function BondComparisonPanel({
                 </div>
 
                 <div className="bg-white/90 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs text-indigo-950 leading-relaxed">
-                  <b>💡 {SOLUTION_4TYPES_HBOND_DATA.ammoniaNote}</b>
+                  <b><Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{SOLUTION_4TYPES_HBOND_DATA.ammoniaNote}</b>
                 </div>
               </div>
             );
@@ -755,12 +755,12 @@ export default function BondComparisonPanel({
                   {
                     id: 'vdw_pentane',
                     label: 'Pentane',
-                    caption: 'Pentane (mạch không phân nhánh) sôi ở 36,1 °C — diện tích tiếp xúc lớn hơn neopentane (9,5 °C).',
+                    caption: 'Pentane (mạch không phân nhánh) sôi ở 36,1 °C – diện tích tiếp xúc lớn hơn neopentane (9,5 °C).',
                   },
                   {
                     id: 'vdw_neopentane',
                     label: 'Neopentane',
-                    caption: 'Neopentane (mạch phân nhánh gọn) sôi ở 9,5 °C — diện tích tiếp xúc nhỏ hơn pentane (36,1 °C).',
+                    caption: 'Neopentane (mạch phân nhánh gọn) sôi ở 9,5 °C – diện tích tiếp xúc nhỏ hơn pentane (36,1 °C).',
                   },
                 ]}
               />
@@ -812,7 +812,7 @@ export default function BondComparisonPanel({
                     </div>
                     <p className="text-slate-700 leading-relaxed">{grp.mechanism}</p>
                     <div className="pt-1 border-t border-slate-100 text-[13px] font-semibold text-slate-600 leading-relaxed">
-                      💡 {grp.note}
+                      <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" />{grp.note}
                     </div>
                   </div>
                 );
@@ -878,7 +878,7 @@ export default function BondComparisonPanel({
                     • Công thức nhanh: <b>Số cặp e tự do = (Số e hóa trị − Số e góp liên kết) / 2</b>.<br />
                     • <b>0 cặp e tự do:</b> CH₄, CCl₄, CO₂ (trên C), BF₃.<br />
                     • <b>1 cặp e tự do:</b> NH₃ (trên N), SO₂ (trên S).<br />
-                    • <b>2 cặp e tự do:</b> H₂O (trên O) • <b>HF (trên F):</b> có 3 cặp e tự do!
+                    • <b>2 cặp e tự do:</b> H₂O (trên O) • <b>HF (trên F):</b> có 3 cặp e tự do.
                   </p>
                 </div>
               </div>
@@ -905,7 +905,7 @@ export default function BondComparisonPanel({
                 Liên kết phân cực vs Phân tử phân cực &amp; 3 nhóm ngoại lệ Octet
               </h4>
               <span className="text-xs font-bold text-[#C93C1B]">
-                Có liên kết phân cực chưa chắc cả phân tử đã phân cực!
+                Có liên kết phân cực chưa chắc cả phân tử đã phân cực.
               </span>
             </div>
 
@@ -977,7 +977,7 @@ export default function BondComparisonPanel({
               </p>
             </div>
             <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-900">
-              Quy tắc vàng Ion: |q₁ · q₂| càng lớn, bán kính ion r càng nhỏ → t°nc càng cao (KHÔNG xét M)!
+              Quy tắc Ion: |q₁ · q₂| càng lớn, bán kính ion r càng nhỏ → t°nc càng cao (KHÔNG xét M).
             </div>
           </div>
 
@@ -1109,7 +1109,7 @@ export default function BondComparisonPanel({
                     : 'bg-white text-[#C93C1B] border-orange-200 hover:border-[#C93C1B]'
                 }`}
               >
-                {showDetail ? '▴ Thu gọn giải thích chi tiết' : '📖 Xem giải thích & so sánh chi tiết ▾'}
+                {showDetail ? '▴ Thu gọn giải thích chi tiết' : 'Xem giải thích & so sánh chi tiết ▾'}
               </button>
             </div>
 
@@ -1143,7 +1143,7 @@ export default function BondComparisonPanel({
                       NaF (993 °C) &gt; NaCl (801 °C) &gt; NaBr (747 °C) &gt; NaI (661 °C)
                     </div>
                     <p className="leading-relaxed">
-                      Bán kính ion giảm từ I⁻ → F⁻ làm khoảng cách 2 tâm ion ngắn lại → hút tĩnh điện chặt hơn (ngược chiều tăng M!).
+                      Bán kính ion giảm từ I⁻ → F⁻ làm khoảng cách 2 tâm ion ngắn lại → hút tĩnh điện chặt hơn (ngược chiều tăng M).
                     </p>
                   </div>
                 </div>
@@ -1317,7 +1317,7 @@ export default function BondComparisonPanel({
                 </p>
               </div>
               <div className="bg-sky-50/80 border border-sky-200 rounded-xl p-3 text-xs space-y-1">
-                <div className="font-black text-sky-900">Bẫy 3: Ngoại lệ đầu nhóm VA, VIA, VIIA (nhóm IVA thì KHÔNG!)</div>
+                <div className="font-black text-sky-900">Bẫy 3: Ngoại lệ đầu nhóm VA, VIA, VIIA (nhóm IVA thì KHÔNG)</div>
                 <p className="text-slate-700 leading-relaxed">
                   <b>NH₃, H₂O, HF</b> vọt lên cao nhờ LK H (Bước 1); các chất dưới cùng nhóm (H₂S→H₂Te, HCl→HI, PH₃→SbH₃) tăng dần theo M (Bước 3). Riêng <b>nhóm IVA</b> (CH₄→SnH₄) không có LK H nên tăng đều từ đầu đến cuối.
                 </p>
@@ -1353,7 +1353,7 @@ export default function BondComparisonPanel({
           <div className="space-y-0.5">
             <div className="text-xs font-extrabold text-amber-300 uppercase">Học xong lý thuyết rồi?</div>
             <div className="text-sm font-bold text-slate-100">
-              Vào làm {PRACTICE_QUESTIONS.length} bài tập phân 4 mức (Ion → CHT/Phân cực/vdW → LK Hydrogen → Hỗn hợp &amp; Bẫy thi) kèm bảng số liệu minh chứng — đồng hồ sẽ bắt đầu bấm giờ!
+              Vào làm {PRACTICE_QUESTIONS.length} bài tập phân 4 mức (Ion → CHT/Phân cực/vdW → LK Hydrogen → Hỗn hợp &amp; Bẫy thi) kèm bảng số liệu minh chứng – đồng hồ sẽ bắt đầu bấm giờ.
             </div>
           </div>
           <button

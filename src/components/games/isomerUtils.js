@@ -37,8 +37,8 @@ export function getBondSum(nodeId, edges) {
 }
 
 export function validateOrganicBondQuota(fromNode, toNode, bondType, otherEdges) {
-  if (!fromNode || !toNode) return { ok: false, reason: 'Thiếu nguyên tử đầu hoặc cuối!' };
-  if (fromNode.id === toNode.id) return { ok: false, reason: 'Không thể tự nối nguyên tử với chính nó!' };
+  if (!fromNode || !toNode) return { ok: false, reason: 'Thiếu nguyên tử đầu hoặc cuối.' };
+  if (fromNode.id === toNode.id) return { ok: false, reason: 'Không thể tự nối nguyên tử với chính nó.' };
   const addOrder = getBondOrder(bondType);
   for (const node of [fromNode, toNode]) {
     const maxV = getOrganicValence(node.el);
@@ -329,23 +329,23 @@ export function hasRequiredFunctionalGroup(kind, nodes, edges) {
 
 export function getFunctionalGroupErrorMessage(kind) {
   const messages = {
-    alcohol: 'Chưa đúng nhóm chức ALCOHOL (–OH gắn vào C no)! Tránh chèn O vào giữa 2 C (ether).',
-    ether: 'Chưa đúng cấu tạo ETHER (R–O–R′, O nằm giữa 2 nguyên tử C)!',
-    alkyne: 'Chưa đúng ALKYNE — phân tử phải chứa 1 liên kết ba C≡C!',
-    'cis-trans-but2ene': 'Chưa đúng but-2-ene! Liên kết đôi C=C phải nằm giữa mạch (CH₃–CH=CH–CH₃) mới có đồng phân cis–trans.',
-    arene: 'Chưa có vòng benzene 6 cạnh (3 liên kết đôi xen kẽ 3 liên kết đơn)!',
-    phenol: 'Chưa đúng cấu tạo Phenol — nhóm –OH phải gắn trực tiếp vào vòng benzene 6 cạnh!',
-    carbonyl: 'Chưa đúng hợp chất CARBONYL — phân tử phải chứa liên kết đôi C=O (aldehyde hoặc ketone)!',
-    'carboxylic-acid': 'Chưa đúng nhóm chức CARBOXYLIC ACID (–COOH gồm 1 nối đôi C=O và 1 nhóm –OH)!',
-    'methyl-acetate': 'Chưa đúng cấu tạo Methyl acetate CH₃–C(=O)–O–CH₃ (gốc CH₃–COO– nối với gốc –CH₃)!',
-    'ethyl-acetate': 'Chưa đúng cấu tạo Ethyl acetate CH₃–C(=O)–O–CH₂–CH₃ (gốc CH₃–COO– nối với gốc –CH₂–CH₃)!',
-    ester: 'Chưa đúng nhóm chức ESTER (–COO– gắn 2 gốc C)! Kiểm tra lại để tránh vẽ nhầm carboxylic acid.',
-    triester: 'Chưa đủ 3 nhóm chức ESTER gắn trên khung 3C của glycerol (–O–CH=O)!',
-    dipeptide: 'Chưa đúng DIPEPTIDE — cần 1 liên kết peptide (–CO–NH–), 1 đầu –NH₂ và 1 đầu –COOH!',
-    tripeptide: 'Chưa đúng TRIPEPTIDE — cần đủ 2 liên kết peptide (–CO–NH–), 1 đầu –NH₂ và 1 đầu –COOH!',
-    'alpha-amino-acid': 'Chưa đúng cấu tạo α-amino acid (nhóm –NH₂ phải gắn vào Cα ngay cạnh nhóm –COOH)!',
+    alcohol: 'Chưa đúng nhóm chức ALCOHOL (–OH gắn vào C no). Tránh chèn O vào giữa 2 C (ether).',
+    ether: 'Chưa đúng cấu tạo ETHER (R–O–R′, O nằm giữa 2 nguyên tử C).',
+    alkyne: 'Chưa đúng ALKYNE – phân tử phải chứa 1 liên kết ba C≡C.',
+    'cis-trans-but2ene': 'Chưa đúng but-2-ene. Liên kết đôi C=C phải nằm giữa mạch (CH₃–CH=CH–CH₃) mới có đồng phân cis–trans.',
+    arene: 'Chưa có vòng benzene 6 cạnh (3 liên kết đôi xen kẽ 3 liên kết đơn).',
+    phenol: 'Chưa đúng cấu tạo Phenol – nhóm –OH phải gắn trực tiếp vào vòng benzene 6 cạnh.',
+    carbonyl: 'Chưa đúng hợp chất CARBONYL – phân tử phải chứa liên kết đôi C=O (aldehyde hoặc ketone).',
+    'carboxylic-acid': 'Chưa đúng nhóm chức CARBOXYLIC ACID (–COOH gồm 1 nối đôi C=O và 1 nhóm –OH).',
+    'methyl-acetate': 'Chưa đúng cấu tạo Methyl acetate CH₃–C(=O)–O–CH₃ (gốc CH₃–COO– nối với gốc –CH₃).',
+    'ethyl-acetate': 'Chưa đúng cấu tạo Ethyl acetate CH₃–C(=O)–O–CH₂–CH₃ (gốc CH₃–COO– nối với gốc –CH₂–CH₃).',
+    ester: 'Chưa đúng nhóm chức ESTER (–COO– gắn 2 gốc C). Kiểm tra lại để tránh vẽ nhầm carboxylic acid.',
+    triester: 'Chưa đủ 3 nhóm chức ESTER gắn trên khung 3C của glycerol (–O–CH=O).',
+    dipeptide: 'Chưa đúng DIPEPTIDE – cần 1 liên kết peptide (–CO–NH–), 1 đầu –NH₂ và 1 đầu –COOH.',
+    tripeptide: 'Chưa đúng TRIPEPTIDE – cần đủ 2 liên kết peptide (–CO–NH–), 1 đầu –NH₂ và 1 đầu –COOH.',
+    'alpha-amino-acid': 'Chưa đúng cấu tạo α-amino acid (nhóm –NH₂ phải gắn vào Cα ngay cạnh nhóm –COOH).',
   };
-  return messages[kind] || 'Chưa đúng nhóm chức hoặc cấu tạo đặc trưng của chất!';
+  return messages[kind] || 'Chưa đúng nhóm chức hoặc cấu tạo đặc trưng của chất.';
 }
 
 function longestCarbonChainLength(nodes, edges) {
@@ -419,35 +419,35 @@ function summarizeHeavyTopology(nodes, edges) {
 
 export function diagnoseStructureMismatch(userNodes, userEdges, targetNodes, targetEdges) {
   if (!targetNodes?.length) {
-    return 'Cấu tạo bạn vẽ chưa khớp với chất được yêu cầu. Hãy kiểm tra lại mạch carbon, nhánh và vị trí nhóm chức!';
+    return 'Cấu tạo bạn vẽ chưa khớp với chất được yêu cầu. Hãy kiểm tra lại mạch carbon, nhánh và vị trí nhóm chức.';
   }
   const u = summarizeHeavyTopology(userNodes, userEdges);
   const t = summarizeHeavyTopology(targetNodes, targetEdges);
 
   if (u.rings !== t.rings || u.doubleBonds !== t.doubleBonds || u.tripleBonds !== t.tripleBonds || u.cycleCount !== t.cycleCount) {
-    return 'Sai loại liên kết hoặc nhóm chức / số vòng! Hãy kiểm tra lại liên kết đôi, liên kết ba, vòng benzene hoặc nhóm chức của chất cần vẽ.';
+    return 'Sai loại liên kết hoặc nhóm chức / số vòng. Hãy kiểm tra lại liên kết đôi, liên kết ba, vòng benzene hoặc nhóm chức của chất cần vẽ.';
   }
 
   const hasRings = u.cycleCount > 0 || t.cycleCount > 0;
   if (!hasRings && u.longestChain !== t.longestChain) {
-    return `Sai mạch chính! Mạch carbon dài nhất bạn đang vẽ gồm ${u.longestChain} C, trong khi chất cần vẽ có mạch chính ${t.longestChain} C.`;
+    return `Sai mạch chính. Mạch carbon dài nhất bạn đang vẽ gồm ${u.longestChain} C, trong khi chất cần vẽ có mạch chính ${t.longestChain} C.`;
   }
 
   if (u.pureCarbonSig === t.pureCarbonSig) {
     return hasRings
-      ? 'Đúng khung vòng & nhánh chính, nhưng sai vị trí nhóm chức hoặc nguyên tử thế!'
-      : `Đúng khung mạch carbon (${u.longestChain} C), nhưng sai vị trí liên kết bội hoặc vị trí nhóm chức / nguyên tử thế!`;
+      ? 'Đúng khung vòng & nhánh chính, nhưng sai vị trí nhóm chức hoặc nguyên tử thế.'
+      : `Đúng khung mạch carbon (${u.longestChain} C), nhưng sai vị trí liên kết bội hoặc vị trí nhóm chức / nguyên tử thế.`;
   }
 
   if (u.cDegrees !== t.cDegrees) {
     return hasRings
-      ? 'Đúng khung vòng nhưng sai cách phân nhánh (số nhánh hoặc bậc carbon của nhánh chưa khớp)!'
-      : `Đúng độ dài mạch chính (${u.longestChain} C) nhưng sai cách phân nhánh (số nhánh hoặc bậc carbon của nhánh chưa khớp)!`;
+      ? 'Đúng khung vòng nhưng sai cách phân nhánh (số nhánh hoặc bậc carbon của nhánh chưa khớp).'
+      : `Đúng độ dài mạch chính (${u.longestChain} C) nhưng sai cách phân nhánh (số nhánh hoặc bậc carbon của nhánh chưa khớp).`;
   }
 
   return hasRings
-    ? 'Đúng khung vòng nhưng sai vị trí nhánh hoặc vị trí gắn nhóm thế trên vòng!'
-    : `Đúng độ dài mạch chính (${u.longestChain} C) nhưng sai vị trí nhánh hoặc vị trí gắn nhóm thế trên mạch!`;
+    ? 'Đúng khung vòng nhưng sai vị trí nhánh hoặc vị trí gắn nhóm thế trên vòng.'
+    : `Đúng độ dài mạch chính (${u.longestChain} C) nhưng sai vị trí nhánh hoặc vị trí gắn nhóm thế trên mạch.`;
 }
 
 export function formatFormulaFromCounts(counts) {

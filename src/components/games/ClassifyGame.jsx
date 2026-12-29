@@ -561,8 +561,8 @@ export default function ClassifyGame({
               tone={correctCount === activeRound.cards.length ? 'ok' : 'bad'}
               title={
                 correctCount === activeRound.cards.length
-                  ? `Chính xác cả ${activeRound.cards.length}/${activeRound.cards.length} thẻ!`
-                  : `Đúng ${correctCount}/${activeRound.cards.length} thẻ — Xem lí do ngay dưới các thẻ đỏ`
+                  ? `Chính xác cả ${activeRound.cards.length}/${activeRound.cards.length} thẻ.`
+                  : `Đúng ${correctCount}/${activeRound.cards.length} thẻ – Xem lí do ngay dưới các thẻ đỏ`
               }
               testId="classify-feedback"
             >

@@ -117,15 +117,15 @@ export function detectMoleMisconception(item, userVal, targetExpected = item?.an
   const mentionsGasVol = /24,79|đkc|thể tích.*khí|khí.*đkc/i.test(fullText) || ['L', 'mol', 'L/mol'].includes(item.unit);
   if (mentionsGasVol && (approxRatio(ratio, 22.4 / 24.79) || approxRatio(ratio, 24.79 / 22.4))) {
     if (isDktcTarget) {
-      return '⚠️ Bạn vẫn đang dùng 24,79 L/mol cho câu hỏi yêu cầu quy đổi về đktc cũ (0 °C, 1 atm = 22,4 L/mol)! Hãy quy về số mol n trước rồi nhân 22,4.';
+      return 'Bạn vẫn đang dùng 24,79 L/mol cho câu hỏi yêu cầu quy đổi về đktc cũ (0 °C, 1 atm = 22,4 L/mol). Hãy quy về số mol n trước rồi nhân 22,4.';
     }
-    return '⚠️ Nhầm thể tích mol khí (22,4 vs 24,79 L/mol): Theo GDPT 2018 (SGK KNTT), ở điều kiện chuẩn đkc (25 °C, 1 bar) phải dùng V_m = 24,79 L/mol thay vì 22,4 L/mol cũ!';
+    return 'Nhầm thể tích mol khí (22,4 vs 24,79 L/mol): Theo GDPT 2018 (SGK KNTT), ở điều kiện chuẩn đkc (25 °C, 1 bar) phải dùng V_m = 24,79 L/mol thay vì 22,4 L/mol cũ.';
   }
 
   // 2. Kiểm tra lỗi quên đổi mL ↔ L (lệch 1000 lần)
   const mentionsMl = /\bmL\b/i.test(fullText) || ['M', 'mol', 'L', 'g'].includes(item.unit);
   if (mentionsMl && (approxRatio(userVal, targetExpected * 1000) || approxRatio(userVal, targetExpected / 1000))) {
-    return '⚠️ Lỗi quên đổi đơn vị mL ↔ L (lệch đúng 1000 lần)! Nhớ quy đổi 1 L = 1000 mL (lấy số mL chia cho 1000) trước khi tính n = C_M × V hoặc C_M = n / V.';
+    return 'Lỗi quên đổi đơn vị mL ↔ L (lệch đúng 1000 lần). Nhớ quy đổi 1 L = 1000 mL (lấy số mL chia cho 1000) trước khi tính n = C_M × V hoặc C_M = n / V.';
   }
 
   // 3. Kiểm tra lỗi hiệu suất H% (quên H% hoặc nhân/chia ngược chiều)
@@ -144,16 +144,16 @@ export function detectMoleMisconception(item, userVal, targetExpected = item?.an
       if (hFrac > 0 && hFrac < 1) {
         const hLabel = uniqueYields.length === 1 ? `${hVal}%` : `${hVal}% (tổng hợp)`;
         if (approxRatio(userVal * hFrac, targetExpected)) {
-          return `⚠️ Bạn đang tính kết quả lí thuyết (quên nhân hiệu suất H = ${hLabel})! Khi tính lượng sản phẩm thực tế thu được phải NHÂN với ${hLabel} (× ${String(Number(hFrac.toFixed(4))).replace('.', ',')}).`;
+          return `Bạn đang tính kết quả lí thuyết (quên nhân hiệu suất H = ${hLabel}). Khi tính lượng sản phẩm thực tế thu được phải NHÂN với ${hLabel} (× ${String(Number(hFrac.toFixed(4))).replace('.', ',')}).`;
         }
         if (approxRatio(userVal * hFrac * hFrac, targetExpected)) {
-          return `⚠️ Ngược chiều hiệu suất H = ${hLabel}! Bạn đã CHIA cho H thay vì NHÂN khi tính sản phẩm (nhớ quy tắc: tính sản phẩm NHÂN H%, tính chất đầu CHIA H%).`;
+          return `Ngược chiều hiệu suất H = ${hLabel}! Bạn đã CHIA cho H thay vì NHÂN khi tính sản phẩm (nhớ quy tắc: tính sản phẩm NHÂN H%, tính chất đầu CHIA H%).`;
         }
         if (approxRatio(userVal / hFrac, targetExpected)) {
-          return `⚠️ Bạn đang quên CHIA cho hiệu suất H = ${hLabel}! Khi tính lượng chất đầu/nguyên liệu cần dùng phải CHIA cho ${hLabel} (/ ${String(Number(hFrac.toFixed(4))).replace('.', ',')}) để bù phần hao hụt.`;
+          return `Bạn đang quên CHIA cho hiệu suất H = ${hLabel}! Khi tính lượng chất đầu/nguyên liệu cần dùng phải CHIA cho ${hLabel} (/ ${String(Number(hFrac.toFixed(4))).replace('.', ',')}) để bù phần hao hụt.`;
         }
         if (approxRatio(userVal / (hFrac * hFrac), targetExpected)) {
-          return `⚠️ Ngược chiều hiệu suất H = ${hLabel}! Bạn đã NHÂN với H thay vì CHIA khi tính chất đầu cần dùng (nhớ quy tắc: tính sản phẩm NHÂN H%, tính chất đầu CHIA H%).`;
+          return `Ngược chiều hiệu suất H = ${hLabel}! Bạn đã NHÂN với H thay vì CHIA khi tính chất đầu cần dùng (nhớ quy tắc: tính sản phẩm NHÂN H%, tính chất đầu CHIA H%).`;
         }
       }
     }
@@ -161,45 +161,45 @@ export function detectMoleMisconception(item, userVal, targetExpected = item?.an
 
   // 4. Bẫy ngược dấu ΔᵣH°₂₉₈ (theo ΔfH° lấy sp - cđ; theo E_b lấy cđ - sp)
   if (/ΔᵣH°|enthalpy|ΔfH|E_b/i.test(fullText) && Math.abs(userVal + targetExpected) <= Math.max(0.5, Math.abs(targetExpected) * 0.02)) {
-    return '⚠️ Ngược dấu ΔᵣH°₂₉₈! Quy tắc chuẩn KNTT: theo nhiệt tạo thành ΔfH°₂₉₈ lấy (Sản phẩm − Chất đầu); theo năng lượng liên kết E_b lấy (Chất đầu − Sản phẩm).';
+    return 'Ngược dấu ΔᵣH°₂₉₈. Quy tắc chuẩn KNTT: theo nhiệt tạo thành ΔfH°₂₉₈ lấy (Sản phẩm − Chất đầu); theo năng lượng liên kết E_b lấy (Chất đầu − Sản phẩm).';
   }
 
   // 5. Bẫy quên hệ số 2 của H₂SO₄ / Ba(OH)₂ / Ca(OH)₂ khi tính pH / chuẩn độ
   if (/H₂SO₄|Ba\(OH\)₂|Ca\(OH\)₂/i.test(fullText) && /pH|chuẩn độ|H⁺|OH⁻/i.test(fullText)) {
     if (approxRatio(userVal * 2, targetExpected) || approxRatio(userVal / 2, targetExpected)) {
-      return '⚠️ Quên hệ số 2 phân li H⁺ / OH⁻! Mỗi phân tử H₂SO₄ tạo 2 H⁺ (và Ba(OH)₂ tạo 2 OH⁻) nên cần nhân hệ số 2 khi tính nồng độ ion và chuẩn độ.';
+      return 'Quên hệ số 2 phân li H⁺ / OH⁻. Mỗi phân tử H₂SO₄ tạo 2 H⁺ (và Ba(OH)₂ tạo 2 OH⁻) nên cần nhân hệ số 2 khi tính nồng độ ion và chuẩn độ.';
     }
   }
 
   // 6. Bẫy nhầm pOH thành pH (pH = 14 − pOH)
   if (/pH|pOH|OH⁻/i.test(fullText) && targetExpected > 7 && targetExpected < 14 && approxRatio(userVal + targetExpected, 14, 0.04)) {
-    return '⚠️ Bạn đang dừng ở giá trị pOH thay vì pH! Trong môi trường kiềm (dư OH⁻), sau khi tính pOH = −lg[OH⁻] phải lấy pH = 14 − pOH.';
+    return 'Bạn đang dừng ở giá trị pOH thay vì pH. Trong môi trường kiềm (dư OH⁻), sau khi tính pOH = −lg[OH⁻] phải lấy pH = 14 − pOH.';
   }
 
   // 7. Bẫy chuẩn độ Fe²⁺ bằng KMnO₄ quên tỉ lệ 5 : 1
   if (/KMnO₄|MnO₄⁻/i.test(fullText) && (approxRatio(userVal * 5, targetExpected) || approxRatio(userVal / 5, targetExpected))) {
-    return '⚠️ Sai tỉ lệ oxi hóa–khử (5Fe²⁺ + MnO₄⁻ + 8H⁺ → 5Fe³⁺ + Mn²⁺ + 4H₂O)! Phải nhân hệ số 5 cho Fe²⁺ vì Mn⁺⁷ nhận 5e còn Fe²⁺ nhường 1e.';
+    return 'Sai tỉ lệ oxi hóa–khử (5Fe²⁺ + MnO₄⁻ + 8H⁺ → 5Fe³⁺ + Mn²⁺ + 4H₂O). Phải nhân hệ số 5 cho Fe²⁺ vì Mn⁺⁷ nhận 5e còn Fe²⁺ nhường 1e.';
   }
 
   // 8. Bẫy ester của phenol CH₃COOC₆H₅ (1 : 2 NaOH và sinh H₂O)
   if (/phenyl|CH₃COOC₆H₅/i.test(fullText)) {
     if (approxRatio(userVal - 1.8, targetExpected) || approxRatio(userVal - targetExpected, 1.8, 0.05)) {
-      return '⚠️ Quên trừ khối lượng nước sinh ra! Ester của phenol phản ứng tỉ lệ 1 : 2 với NaOH tạo 2 muối + 1 H₂O, nên BTKL rắn phải trừ m(H₂O).';
+      return 'Quên trừ khối lượng nước sinh ra. Ester của phenol phản ứng tỉ lệ 1 : 2 với NaOH tạo 2 muối + 1 H₂O, nên BTKL rắn phải trừ m(H₂O).';
     }
     if (approxRatio(userVal - 4, targetExpected, 0.03) || approxRatio(userVal * 2, targetExpected)) {
-      return '⚠️ Ester của phenol tác dụng với NaOH theo tỉ lệ mol 1 : 2 (tạo muối RCOONa + C₆H₅ONa + H₂O), KHÔNG phải 1 : 1 như ester alcohol thường!';
+      return 'Ester của phenol tác dụng với NaOH theo tỉ lệ mol 1 : 2 (tạo muối RCOONa + C₆H₅ONa + H₂O), KHÔNG phải 1 : 1 như ester alcohol thường.';
     }
   }
 
   // 9. Bẫy thủy phân saccharose tráng bạc 1:4 Ag, BTKL trừ khí bay ra, độ rượu D = 0,8 g/mL
   if (/saccharose/i.test(fullText) && /Ag|tráng bạc/i.test(fullText) && approxRatio(userVal * 2, targetExpected)) {
-    return '⚠️ 1 mol saccharose thủy phân cho ĐỒNG THỜI 1 mol glucose và 1 mol fructose (cả hai đều tráng bạc tạo 2 Ag/mol) ⇒ tổng thu được 4 mol Ag, không phải 2 mol!';
+    return '1 mol saccharose thủy phân cho ĐỒNG THỜI 1 mol glucose và 1 mol fructose (cả hai đều tráng bạc tạo 2 Ag/mol) ⇒ tổng thu được 4 mol Ag, không phải 2 mol.';
   }
   if (/trừ khí|thoát ra/i.test(fullText) && Math.abs((userVal - targetExpected) - 0.2) < 0.03) {
-    return '⚠️ Quên trừ khối lượng khí H₂ bay ra khỏi dung dịch! m(dd sau) = m(kim loại) + m(dd ban đầu) − m(H₂↑).';
+    return 'Quên trừ khối lượng khí H₂ bay ra khỏi dung dịch. m(dd sau) = m(kim loại) + m(dd ban đầu) − m(H₂↑).';
   }
   if (/độ rượu|0,8\s*g\/mL/i.test(fullText) && approxRatio(userVal * 0.8, targetExpected)) {
-    return '⚠️ Nhầm thể tích rượu (mL) thành khối lượng (g)! Luôn phải nhân với khối lượng riêng D = 0,8 g/mL (m = V·D) trước khi chia 46.';
+    return 'Nhầm thể tích rượu (mL) thành khối lượng (g). Luôn phải nhân với khối lượng riêng D = 0,8 g/mL (m = V·D) trước khi chia 46.';
   }
 
   return null;
@@ -640,9 +640,9 @@ export default function MoleGame({
     }
     if (Math.abs(val - sbProblem.expected) <= sbProblem.tolerance) {
       playSound('correct', soundEnabled);
-      onScore(20, true, { id: `sb_mole_${sbFormula}_${sbTaskType}`, topic: 'Bài tập Tự do — Tính toán', title: sbProblem.question });
+      onScore(20, true, { id: `sb_mole_${sbFormula}_${sbTaskType}`, topic: 'Bài tập Tự do – Tính toán', title: sbProblem.question });
       setSbShowSteps(true);
-      setSbFeedback({ ok: true, msg: `Chính xác! Đáp số: ${formatNumberVN(sbProblem.expected)} ${sbProblem.unit}.${formatPointsSuffix(20)}` });
+      setSbFeedback({ ok: true, msg: `Chính xác. Đáp số: ${formatNumberVN(sbProblem.expected)} ${sbProblem.unit}.${formatPointsSuffix(20)}` });
     } else {
       playSound('wrong', soundEnabled);
       const mis = detectMoleMisconception(
@@ -651,10 +651,10 @@ export default function MoleGame({
         sbProblem.expected,
         sbProblem.question,
       );
-      onScore(0, false, { id: `sb_mole_${sbFormula}_${sbTaskType}`, topic: 'Bài tập Tự do — Tính toán', title: sbProblem.question, misconception: mis || '' });
+      onScore(0, false, { id: `sb_mole_${sbFormula}_${sbTaskType}`, topic: 'Bài tập Tự do – Tính toán', title: sbProblem.question, misconception: mis || '' });
       setSbFeedback({
         ok: false,
-        msg: mis || `Chưa đúng (bạn nhập ${formatNumberVN(val)} ${sbProblem.unit}). Hãy kiểm tra lại M(${sbParsed.unicode}) = ${formatNumberVN(sbParsed.molarMass)} g/mol và đơn vị nhé!`,
+        msg: mis || `Chưa đúng (bạn nhập ${formatNumberVN(val)} ${sbProblem.unit}). Hãy kiểm tra lại M(${sbParsed.unicode}) = ${formatNumberVN(sbParsed.molarMass)} g/mol và đơn vị nhé.`,
       });
     }
   };
@@ -703,7 +703,7 @@ export default function MoleGame({
     } else {
       playSound('wrong', soundEnabled);
       const parsedOpt = parseNumericInput(String(chosen?.text || '').replace(/[^0-9.,+-]+.*$/, ''));
-      const misconception = detectMoleMisconception(item, parsedOpt, item.answer) || (item.misconception ? `⚠️ Bẫy hay nhầm: ${item.misconception}` : null);
+      const misconception = detectMoleMisconception(item, parsedOpt, item.answer) || (item.misconception ? `Bẫy hay nhầm: ${item.misconception}` : null);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
       setChoiceMisconception(misconception);
     }
@@ -739,18 +739,18 @@ export default function MoleGame({
       setInputFeedback({
         ok: true,
         msg: already
-          ? `Chính xác! Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatAlreadyScoredNote()}`
-          : `Chính xác! Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(20)}`,
+          ? `Chính xác. Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatAlreadyScoredNote()}`
+          : `Chính xác. Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
-      const misconception = detectMoleMisconception(item, val, item.answer) || (item.misconception ? `⚠️ Bẫy hay nhầm: ${item.misconception}` : null);
+      const misconception = detectMoleMisconception(item, val, item.answer) || (item.misconception ? `Bẫy hay nhầm: ${item.misconception}` : null);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
       setInputFeedback({
         ok: false,
         msg: misconception
           ? `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). ${misconception}`
-          : `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc xem gợi ý!`,
+          : `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc xem gợi ý.`,
       });
     }
   };
@@ -774,7 +774,7 @@ export default function MoleGame({
       playSound('correct', soundEnabled);
       const nextStates = {
         ...stepStates,
-        [sIdx]: { ok: true, msg: `Chuẩn xác: ${formatNumberVN(step.expected)} ${step.unit}` },
+        [sIdx]: { ok: true, msg: `Đúng: ${formatNumberVN(step.expected)} ${step.unit}` },
       };
       setStepStates(nextStates);
 
@@ -791,7 +791,7 @@ export default function MoleGame({
         ...prev,
         [sIdx]: {
           ok: false,
-          msg: misconception || 'Chưa khớp bước này — bấm "Gợi ý bước" để xem công thức nhé!',
+          msg: misconception || 'Chưa khớp bước này – bấm "Gợi ý bước" để xem công thức nhé.',
         },
       }));
     }
@@ -885,7 +885,7 @@ export default function MoleGame({
           resetQuestionState();
           playSound('click', soundEnabled);
         }}
-        sandboxLabel="🧪 Tự tạo bài toán nhanh (Sandbox)"
+        sandboxLabel="Tự tạo bài toán nhanh"
         testPrefix="mole"
       />
       )}
@@ -1262,8 +1262,8 @@ export default function MoleGame({
                 testId="mole-choice-feedback"
                 title={
                   shuffledOptions[pickedOpt]?.isCorrect
-                    ? `✓ Đúng — Đáp án chuẩn: ${canonicalAnswerDisplay}.${formatPointsSuffix(15)}`
-                    : `✗ Sai — Đáp án chuẩn: ${canonicalAnswerDisplay}.`
+                    ? `✓ Đúng – Đáp án chuẩn: ${canonicalAnswerDisplay}.${formatPointsSuffix(15)}`
+                    : `✗ Sai – Đáp án chuẩn: ${canonicalAnswerDisplay}.`
                 }
               >
                 {choiceMisconception && (

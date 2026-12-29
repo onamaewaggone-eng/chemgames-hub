@@ -17,7 +17,7 @@ import { CHEM_3D_BY_ID } from '../data/chem3dCatalog';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 import { SearchableQuestionSelect } from '../components/SharedUI';
 
-describe('PROMPT CHEMGAMES-KHO-9 — Kiểm tra 8 mục sửa sau nghiệm thu', () => {
+describe('PROMPT CHEMGAMES-KHO-9 – Kiểm tra 8 mục sửa sau nghiệm thu', () => {
   it('1 & 2. ChatDuPanel: 6 phản ứng có khung bao không chồng nhau, cách nhau >= 10, cách mép >= 10, vẽ hình tròn trước chữ sau & hạt dư đúng hàng', () => {
     for (const p of PHAN_UNG_DU) {
       for (const [isNarrow, scale] of [[false, 0.92], [true, 0.68]]) {

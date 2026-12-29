@@ -14,7 +14,7 @@ import { TeacherSessionContext } from '../utils/worksheetContext';
 
 afterEach(() => cleanup());
 
-describe('Lớp 7 — Phần 3: Trò Dựng nguyên tử (atom_build)', () => {
+describe('Lớp 7 – Phần 3: Trò Dựng nguyên tử (atom_build)', () => {
   it('có đủ 20 nguyên tố H đến Ca và đủ 20 mô hình 3D trong catalog', () => {
     expect(ATOM_BUILD_ELEMENTS).toHaveLength(20);
     expect(DATA_ATOM_BUILD).toHaveLength(20);

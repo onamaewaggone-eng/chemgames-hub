@@ -395,7 +395,7 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
           fireEvent.click(within(rows2[i]).getByRole('button', { name: st.isTrue ? 'Đúng' : 'Sai' }));
         });
         fireEvent.click(getByTestId('tk-check-btn'));
-        expect(container.textContent).toContain('Xuất sắc! Bạn xác định đúng cả 4/4 nhận định');
+        expect(container.textContent).toContain('Đúng. Bạn xác định đúng cả 4/4 nhận định');
         expect(container.textContent).toContain(item.coreExplanation);
         item.statements.forEach((st) => {
           expect(container.textContent).toContain(st.explain);

@@ -123,7 +123,7 @@ export const DATA_REDOX_REALWORLD = [
         id: 'd',
         text: 'Xét cùng số mol hóa chất ban đầu, 1 mol Na₂O₂ sinh ra nhiều khí O₂ hơn 1 mol KO₂.',
         isTrue: false,
-        explain: 'Sai. 1 mol Na₂O₂ chỉ tạo 0,5 mol O₂, còn 1 mol KO₂ tạo tới 0,75 mol O₂ (vừa nhẹ hơn vừa sinh O₂ nhiều hơn!).',
+        explain: 'Sai. 1 mol Na₂O₂ chỉ tạo 0,5 mol O₂, còn 1 mol KO₂ tạo tới 0,75 mol O₂ (vừa nhẹ hơn vừa sinh O₂ nhiều hơn).',
       },
     ],
     stepByStepHint: [
@@ -232,7 +232,7 @@ export const DATA_REDOX_REALWORLD = [
     stepByStepHint: [
       'n(K₂Cr₂O₇) = 0,030 × 0,002 = 6,0 × 10⁻⁵ mol.',
       'Theo PT, n(C₂H₅OH) = (3/2) × n(K₂Cr₂O₇) = 9,0 × 10⁻⁵ mol ⇒ m(C₂H₅OH) = 9,0 × 10⁻⁵ × 46 = 0,00414 g.',
-      '%m(ethanol) = (0,00414 / 20,0) × 100% = 0,0207% ≈ 0,021% (đã vượt ngưỡng 0,02%!).',
+      '%m(ethanol) = (0,00414 / 20,0) × 100% = 0,0207% ≈ 0,021% (đã vượt ngưỡng 0,02%).',
     ],
     coreExplanation: 'Từ 30 mL K₂Cr₂O₇ 0,002 M (6 × 10⁻⁵ mol) tính được 9 × 10⁻⁵ mol C₂H₅OH (= 0,00414 g) trong 20 g mẫu ⇒ nồng độ 0,0207% ≈ 0,021% (vượt ngưỡng 0,02%).',
     misconception: 'Quên nhân tỉ lệ 3/2 giữa C₂H₅OH và K₂Cr₂O₇ hoặc chia sai đơn vị mL → L.',

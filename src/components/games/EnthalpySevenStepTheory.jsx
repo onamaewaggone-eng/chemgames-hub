@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, AlertTriangle } from '../Icons';
+import { ArrowRight, AlertTriangle, Lightbulb, XCircle, CheckCircle2 } from '../Icons';
 import { playSound } from '../../utils/helpers';
 import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
@@ -37,18 +37,18 @@ export const EbSym = () => (
 );
 
 const STEP_META = [
-  { id: 1, short: 'Trao đổi nhiệt', title: 'Bước 1 — Thực tế & Trao đổi nhiệt' },
-  { id: 2, short: 'Ký hiệu & Trạng thái', title: 'Bước 2 — Biến thiên Enthalpy, Trạng thái & Điều kiện chuẩn' },
+  { id: 1, short: 'Trao đổi nhiệt', title: 'Bước 1 – Thực tế & Trao đổi nhiệt' },
+  { id: 2, short: 'Ký hiệu & Trạng thái', title: 'Bước 2 – Biến thiên Enthalpy, Trạng thái & Điều kiện chuẩn' },
   {
     id: 3,
     short: 'Dấu & Giản đồ',
     title: (
       <>
-        Bước 3 — Dấu của <DrH /> &amp; Giản đồ năng lượng
+        Bước 3 – Dấu của <DrH /> &amp; Giản đồ năng lượng
       </>
     ),
   },
-  { id: 4, short: 'Mốc 0 mặt đất', title: 'Bước 4 — Nhiệt tạo thành chuẩn & Mốc 0 mặt đất' },
+  { id: 4, short: 'Mốc 0 mặt đất', title: 'Bước 4 – Nhiệt tạo thành chuẩn & Mốc 0 mặt đất' },
   {
     id: 5,
     short: (
@@ -56,7 +56,7 @@ const STEP_META = [
         Theo <DfH with298={false} />
       </>
     ),
-    title: 'Bước 5 — Công thức theo nhiệt tạo thành (Sau − Trước)',
+    title: 'Bước 5 – Công thức theo nhiệt tạo thành (Sau − Trước)',
   },
   {
     id: 6,
@@ -65,9 +65,9 @@ const STEP_META = [
         Theo <EbSym />
       </>
     ),
-    title: 'Bước 6 — Công thức theo năng lượng liên kết (Cắt & Ghép)',
+    title: 'Bước 6 – Công thức theo năng lượng liên kết (Cắt & Ghép)',
   },
-  { id: 7, short: '4 Lỗi hay gặp', title: 'Bước 7 — 4 Lỗi sai hay gặp khi làm bài' },
+  { id: 7, short: '4 Lỗi hay gặp', title: 'Bước 7 – 4 Lỗi sai hay gặp khi làm bài' },
 ];
 
 /* ==================== SVG BƯỚC 1: TỎA NHIỆT vs THU NHIỆT ==================== */
@@ -477,7 +477,7 @@ function Step4GroundZeroSvg() {
       {/* TẦNG TRÊN (> 0) */}
       <rect x="72" y="22" width="544" height="90" rx="12" fill="#FEF2F2" stroke="#FECACA" strokeWidth="1.2" />
       <text x="86" y="42" fontSize="12.5" fontWeight="800" fill="#B91C1C">
-        TẦNG TRÊN (&gt; 0 kJ/mol — Thu nhiệt khi tạo thành)
+        TẦNG TRÊN (&gt; 0 kJ/mol – Thu nhiệt khi tạo thành)
       </text>
       <g transform="translate(96, 52)">
         <rect x="0" y="0" width="230" height="44" rx="10" fill="#FFFFFF" stroke="#F87171" strokeWidth="1.6" />
@@ -520,7 +520,7 @@ function Step4GroundZeroSvg() {
       {/* TẦNG DƯỚI (< 0) — Xếp bậc giảm dần theo giá trị thật: H2O(g) -241,8 > H2O(l) -285,8 > CO2(g) -393,5 */}
       <rect x="72" y="208" width="544" height="150" rx="12" fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1.2" />
       <text x="86" y="227" fontSize="12.5" fontWeight="800" fill="#1D4ED8">
-        TẦNG DƯỚI (&lt; 0 kJ/mol — Xếp cao xuống thấp theo giá trị)
+        TẦNG DƯỚI (&lt; 0 kJ/mol – Xếp cao xuống thấp theo giá trị)
       </text>
       {belowItems.map((it) => (
         <g key={it.title} data-testid={`ch5-step4-level-${it.title}`} data-level-y={it.y}>
@@ -679,7 +679,7 @@ function Step6LegoBondsSvg({ exId }) {
           <text x="186" y="95" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1B263B">H</text>
           {/* Nét cắt đỏ */}
           <line x1="124" y1="68" x2="124" y2="112" stroke="#DC2626" strokeWidth="2.5" strokeDasharray="4 3" />
-          <text x="124" y="65" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">✂</text>
+          <text x="124" y="65" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">Cắt </text>
           <text x="124" y="124" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#991B1B">
             1 × (H–H) = 436 kJ
           </text>
@@ -691,7 +691,7 @@ function Step6LegoBondsSvg({ exId }) {
           <circle cx="186" cy="162" r="18" fill="#DCFCE7" stroke="#15803D" strokeWidth="2.2" />
           <text x="186" y="167" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#15803D">Cl</text>
           <line x1="124" y1="140" x2="124" y2="184" stroke="#DC2626" strokeWidth="2.5" strokeDasharray="4 3" />
-          <text x="124" y="138" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">✂</text>
+          <text x="124" y="138" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">Cắt </text>
           <text x="124" y="196" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#991B1B">
             1 × (Cl–Cl) = 243 kJ
           </text>
@@ -720,7 +720,7 @@ function Step6LegoBondsSvg({ exId }) {
               <text x={hx} y={hy + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">H</text>
             </g>
           ))}
-          <text x="122" y="84" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">✂ C=C</text>
+          <text x="122" y="84" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">Cắt C=C</text>
 
           {/* + H—H */}
           <line x1="88" y1="168" x2="156" y2="168" stroke="#DC2626" strokeWidth="3.2" />
@@ -728,7 +728,7 @@ function Step6LegoBondsSvg({ exId }) {
           <text x="80" y="172" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
           <circle cx="164" cy="168" r="12" fill="#FFFFFF" stroke="#1B263B" strokeWidth="1.8" />
           <text x="164" y="172" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1B263B">H</text>
-          <text x="122" y="160" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">✂</text>
+          <text x="122" y="160" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">Cắt </text>
 
           <text x="124" y="198" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#7F1D1D">
             1(C=C) + 4(C–H) + 1(H–H)
@@ -985,7 +985,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
             </div>
             <div className="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
               <div className="rounded-xl p-3.5 bg-orange-50/80 border border-orange-200 space-y-1.5">
-                <div className="font-black text-orange-900">🔥 Phản ứng Tỏa nhiệt</div>
+                <div className="font-black text-orange-900">Phản ứng Tỏa nhiệt</div>
                 <p>
                   Giải phóng năng lượng dưới dạng nhiệt ra môi trường xung quanh → sờ tay hoặc đo nhiệt kế thấy <b>nóng lên</b>.
                 </p>
@@ -1154,7 +1154,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
               </div>
 
               <div className="rounded-xl bg-slate-100 border border-slate-200 p-3 text-sm font-semibold text-slate-800">
-                💡 <b>Ghi nhớ thực tế:</b> Phản ứng <b>tỏa nhiệt</b> thường xảy ra thuận lợi ở nhiệt độ phòng (sau khi khơi mào); phản ứng <b>thu nhiệt</b> thường cần <b>đun nóng liên tục</b> mới diễn ra.
+                <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" /><b>Ghi nhớ thực tế:</b> Phản ứng <b>tỏa nhiệt</b> thường xảy ra thuận lợi ở nhiệt độ phòng (sau khi khơi mào); phản ứng <b>thu nhiệt</b> thường cần <b>đun nóng liên tục</b> mới diễn ra.
               </div>
             </div>
           </div>
@@ -1182,7 +1182,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
                 <div className="font-black text-[#1B263B]">2 Ví dụ mẫu chuẩn (tạo đúng 1 mol sản phẩm):</div>
                 <div className="bg-white rounded-lg p-2.5 border border-slate-200 space-y-0.5">
-                  <div className="font-bold text-blue-800">VD 1 (Tỏa nhiệt — tầng dưới &lt; 0):</div>
+                  <div className="font-bold text-blue-800">VD 1 (Tỏa nhiệt – tầng dưới &lt; 0):</div>
                   <div className="font-mono font-bold text-[#1B263B]">
                     H<sub>2</sub>(g) + ½O<sub>2</sub>(g) → H<sub>2</sub>O(l) &nbsp;
                     <span className="text-blue-700">
@@ -1191,7 +1191,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                   </div>
                 </div>
                 <div className="bg-white rounded-lg p-2.5 border border-slate-200 space-y-0.5">
-                  <div className="font-bold text-red-800">VD 2 (Thu nhiệt — tầng trên &gt; 0):</div>
+                  <div className="font-bold text-red-800">VD 2 (Thu nhiệt – tầng trên &gt; 0):</div>
                   <div className="font-mono font-bold text-[#1B263B]">
                     ½N<sub>2</sub>(g) + ½O<sub>2</sub>(g) → NO(g) &nbsp;
                     <span className="text-red-700">
@@ -1220,7 +1220,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                   </div>
                 </div>
                 <div className="text-[11px] font-semibold text-amber-950 bg-white/80 rounded-lg px-2.5 py-1.5 border border-amber-200">
-                  ⚠️ <b>Lưu ý bẫy:</b> 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O(l) tạo 2 mol nên <DrH with298={false} /> = 2 × <DfH with298={false} />; còn CO + ½O<sub>2</sub> → CO<sub>2</sub> có hợp chất CO nên <DrH with298={false} /> ≠ <DfH with298={false} />(CO<sub>2</sub>).
+                  <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-700 shrink-0" /><b>Lưu ý bẫy:</b> 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O(l) tạo 2 mol nên <DrH with298={false} /> = 2 × <DfH with298={false} />; còn CO + ½O<sub>2</sub> → CO<sub>2</sub> có hợp chất CO nên <DrH with298={false} /> ≠ <DfH with298={false} />(CO<sub>2</sub>).
                 </div>
               </div>
             </div>
@@ -1322,7 +1322,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                     }}
                   />
                   <p className="text-xs text-slate-600">
-                    Đơn vị: <b>Δ<sub>r</sub>H°<sub>298</sub></b> (kJ), <b>Δ<sub>f</sub>H°<sub>298</sub></b> (kJ/mol). Nhân đúng hệ số cân bằng!
+                    Đơn vị: <b>Δ<sub>r</sub>H°<sub>298</sub></b> (kJ), <b>Δ<sub>f</sub>H°<sub>298</sub></b> (kJ/mol). Nhân đúng hệ số cân bằng.
                   </p>
                 </div>
 
@@ -1352,7 +1352,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                       <b>{step5Ch4Water === 'l' ? '−890,5 kJ' : '−802,5 kJ'}</b>
                     </div>
                     <div className="text-slate-600 pt-0.5">
-                      Chênh lệch đúng <b>88,0 kJ</b> chính là nhiệt hóa hơi của 2 mol nước!
+                      Chênh lệch đúng <b>88,0 kJ</b> chính là nhiệt hóa hơi của 2 mol nước.
                     </div>
                   </div>
                 )}
@@ -1370,7 +1370,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
               className="rounded-xl bg-red-50 border-2 border-red-300 px-3.5 py-2.5 text-xs sm:text-sm font-black text-red-800 flex items-center gap-2"
             >
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
-              <span>CHỈ DÙNG KHI TẤT CẢ CÁC CHẤT Ở THỂ KHÍ (g)!</span>
+              <span>CHỈ DÙNG KHI TẤT CẢ CÁC CHẤT Ở THỂ KHÍ (g).</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1512,7 +1512,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                   label: '+144,2 kJ',
                   trapWrong: (
                     <>
-                      Bạn đã lấy TRƯỚC − SAU = −296,8 − (−441,0) = <b>+144,2 kJ</b> (trừ ngược dấu nên ra nhầm thu nhiệt!).
+                      Bạn đã lấy TRƯỚC − SAU = −296,8 − (−441,0) = <b>+144,2 kJ</b> (trừ ngược dấu nên ra nhầm thu nhiệt).
                     </>
                   ),
                 },
@@ -1588,7 +1588,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                   label: '+247 kJ',
                   trapWrong: (
                     <>
-                      Quên nhân hệ số 2 cho HCl → (436 + 243) − 432 = 679 − 432 = <b>+247 kJ</b> (ra nhầm thu nhiệt!).
+                      Quên nhân hệ số 2 cho HCl → (436 + 243) − 432 = 679 − 432 = <b>+247 kJ</b> (ra nhầm thu nhiệt).
                     </>
                   ),
                 },
@@ -1611,7 +1611,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
               ),
               defaultWrong: (
                 <>
-                  Quên nhân 2 → (436 + 243) − 432 = 679 − 432 = <b>+247 kJ</b> (ra nhầm thu nhiệt!).
+                  Quên nhân 2 → (436 + 243) − 432 = 679 − 432 = <b>+247 kJ</b> (ra nhầm thu nhiệt).
                 </>
               ),
               correct: (
@@ -1685,7 +1685,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                   ),
                   trapWrong: (
                     <>
-                      Nhầm tưởng mọi đơn chất đều có <DfH /> = 0 — thực tế chỉ dạng bền nhất O<sub>2</sub>(g) = 0, còn O<sub>3</sub>(g) = +143,0 kJ/mol ≠ 0.
+                      Nhầm tưởng mọi đơn chất đều có <DfH /> = 0 – thực tế chỉ dạng bền nhất O<sub>2</sub>(g) = 0, còn O<sub>3</sub>(g) = +143,0 kJ/mol ≠ 0.
                     </>
                   ),
                 },
@@ -1824,7 +1824,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                     Đã đúng: {correctCount}/4
                   </span>
                   <span className="text-xs sm:text-sm font-semibold text-slate-700">
-                    Chọn đáp án <b>A / B / C</b> trên từng thẻ để kiểm tra xem bạn có tránh được 4 cái bẫy kinh điển không!
+                    Chọn đáp án <b>A / B / C</b> trên từng thẻ để kiểm tra xem bạn có tránh được 4 lỗi hay gặp không.
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1846,7 +1846,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                         : 'bg-[#E84A27] text-white border-[#E84A27] hover:bg-[#d13f1e]'
                     }`}
                   >
-                    {allTrapsRevealed ? '🙈 Ẩn tất cả về chế độ thử thách' : '👁 Hiện tất cả đáp án'}
+                    {allTrapsRevealed ? 'Ẩn tất cả về chế độ thử thách' : 'Hiện tất cả đáp án'}
                   </button>
                 </div>
               </div>
@@ -1966,7 +1966,7 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                                     : 'bg-red-100 text-red-900 border-red-300'
                                 }`}
                               >
-                                {isCorrectPick ? '✅ Chuẩn xác — không dính bẫy!' : '🚨 Dính bẫy rồi!'}
+                                {isCorrectPick ? 'Đúng.' : 'Chưa đúng.'}
                               </div>
                             )}
 
@@ -1981,14 +1981,14 @@ export default function EnthalpySevenStepTheory({ soundEnabled = true, onStartPr
                               data-testid={`ch5-step7-wrong-${card.id}`}
                               className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-red-900 font-semibold"
                             >
-                              ❌ <b>Sai:</b> {wrongDetail}
+                              <XCircle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-red-600 shrink-0" /><b>Sai:</b> {wrongDetail}
                             </div>
 
                             <div
                               data-testid={`ch5-step7-correct-${card.id}`}
                               className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-emerald-950 font-semibold"
                             >
-                              ✅ <b>Đúng:</b> {card.correct}
+                              <CheckCircle2 className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-emerald-600 shrink-0" /><b>Đúng:</b> {card.correct}
                             </div>
                           </div>
                         )}

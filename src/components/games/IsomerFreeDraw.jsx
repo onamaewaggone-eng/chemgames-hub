@@ -624,7 +624,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
       <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-extrabold uppercase tracking-wide text-[#1B263B] px-1">
-            Vẽ tự do (Sandbox)
+            Vẽ tự do
           </span>
           {!gradeLocked ? (
             <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
@@ -888,7 +888,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
               </span>
               {pendingFrom && isExpanded && (
                 <span className="text-xs font-bold text-[#E84A27]">
-                  Đang nối từ 1 nguyên tử — bấm nguyên tử thứ 2!
+                  Đang nối từ 1 nguyên tử – bấm nguyên tử thứ 2.
                 </span>
               )}
             </div>

@@ -51,7 +51,7 @@ export const DATA_BINGO_GRADE_8 = [
     chapterId: 'k8_c2',
     lesson: 'k8_b11',
     difficulty: 2,
-    title: 'Bộ Bingo KHTN 8 — Hợp chất vô cơ (24 chất · 4×4)',
+    title: 'Bộ Bingo KHTN 8 – Hợp chất vô cơ (24 chất · 4×4)',
     stepByStepHint: [
       'Đọc tên gọi quốc tế hoặc đặc điểm nhận biết rồi bấm đúng công thức hóa học trên bảng 4×4.',
     ],

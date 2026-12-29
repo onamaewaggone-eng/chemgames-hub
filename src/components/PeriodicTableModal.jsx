@@ -45,8 +45,8 @@ export default function PeriodicTableModal({ open, onClose }) {
     <ModalShell
       open={open}
       onClose={onClose}
-      title="🧪 Bảng tuần hoàn tra cứu nhanh (Chu kì 1–6)"
-      subtitle="Bấm hoặc di chuột vào nguyên tố bất kỳ — không làm mất tiến độ câu hỏi đang làm"
+      title="Bảng tuần hoàn tra cứu nhanh (Chu kì 1–6)"
+      subtitle="Bấm hoặc di chuột vào nguyên tố bất kỳ – không làm mất tiến độ câu hỏi đang làm"
       maxWidthClass="max-w-6xl"
       testId="periodic-table-modal"
     >
@@ -133,7 +133,7 @@ export default function PeriodicTableModal({ open, onClose }) {
                 <div className="font-black text-indigo-700 mt-0.5">
                   {activeElement.electronegativity !== null
                     ? activeElement.electronegativity.toFixed(2).replace('.', ',')
-                    : '— (Khí hiếm)'}
+                    : '– (Khí hiếm)'}
                 </div>
               </div>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">

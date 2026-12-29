@@ -478,7 +478,7 @@ export default function HybridizationGame({
       return setFeedback({
         ok: false,
         incomplete: true,
-        msg: 'Máy đang trống! Hãy bấm chọn AO s (quả cầu xanh) và AO p (hình số 8 đỏ) để cho vào máy trước.',
+        msg: 'Máy đang trống. Hãy bấm chọn AO s (quả cầu xanh) và AO p (hình số 8 đỏ) để cho vào máy trước.',
       });
     }
     setShaking(true);
@@ -498,7 +498,7 @@ export default function HybridizationGame({
         }
         setFeedback({
           ok: true,
-          msg: `Chính xác! ${item.reqS} AO s + ${item.reqP} AO p → ${item.reqS + item.reqP} AO lai hóa ${item.targetHyb} (${item.targetGeom}, góc ${item.targetAngle}).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
+          msg: `Chính xác. ${item.reqS} AO s + ${item.reqP} AO p → ${item.reqS + item.reqP} AO lai hóa ${item.targetHyb} (${item.targetGeom}, góc ${item.targetAngle}).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
         });
       } else {
         playSound('wrong', soundEnabled);
@@ -511,7 +511,7 @@ export default function HybridizationGame({
             : `${blendS} AO s + ${blendP} AO p`;
         setFeedback({
           ok: false,
-          msg: `Em tạo ra ${madeLabel}, nhưng ${item.targetAtom} trong ${item.formula} không lai hóa kiểu đó. Hãy đếm tổng số liên kết σ và cặp electron chưa liên kết quanh nguyên tử nhé!`,
+          msg: `Em tạo ra ${madeLabel}, nhưng ${item.targetAtom} trong ${item.formula} không lai hóa kiểu đó. Hãy đếm tổng số liên kết σ và cặp electron chưa liên kết quanh nguyên tử nhé.`,
         });
       }
     }, 220);
@@ -525,7 +525,7 @@ export default function HybridizationGame({
       return setFeedback({
         ok: false,
         incomplete: true,
-        msg: 'Hãy chọn đủ orbital của cả hai nguyên tử và loại liên kết (σ hoặc π) trước khi bấm Va chạm!',
+        msg: 'Hãy chọn đủ orbital của cả hai nguyên tử và loại liên kết (σ hoặc π) trước khi bấm Va chạm.',
       });
     }
     setCollided(true);
@@ -540,7 +540,7 @@ export default function HybridizationGame({
       }
       setFeedback({
         ok: true,
-        msg: `Va chạm thành công! AO ${item.reqAO1} + AO ${item.reqAO2} → liên kết ${item.reqBond === 'sigma' ? 'σ (xen phủ trục)' : 'π (xen phủ bên)'} trong ${item.formula}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
+        msg: `Va chạm thành công. AO ${item.reqAO1} + AO ${item.reqAO2} → liên kết ${item.reqBond === 'sigma' ? 'σ (xen phủ trục)' : 'π (xen phủ bên)'} trong ${item.formula}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -567,14 +567,14 @@ export default function HybridizationGame({
       }
       setFeedback({
         ok: true,
-        msg: `Chính xác! ${item.formula} có đúng ${item.sigma} liên kết σ (tô xanh) và ${item.pi} liên kết π (tô đỏ).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
+        msg: `Chính xác. ${item.formula} có đúng ${item.sigma} liên kết σ (tô xanh) và ${item.pi} liên kết π (tô đỏ).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
       });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.title, title: item.title });
       setFeedback({
         ok: false,
-        msg: `Chưa đúng (bạn chọn ${cntSigma} σ và ${cntPi} π). Mẹo: Liên kết đơn = 1 σ; Đôi = 1 σ + 1 π; Ba = 1 σ + 2 π!`,
+        msg: `Chưa đúng (bạn chọn ${cntSigma} σ và ${cntPi} π). Mẹo: Liên kết đơn = 1 σ; Đôi = 1 σ + 1 π; Ba = 1 σ + 2 π.`,
       });
     }
   };
@@ -587,7 +587,7 @@ export default function HybridizationGame({
       return setFeedback({
         ok: false,
         incomplete: true,
-        msg: 'Hãy chọn đủ cả 3 ý (Trạng thái lai hóa, Hình học & góc liên kết, Tổng liên kết σ và π) trước khi kiểm tra!',
+        msg: 'Hãy chọn đủ cả 3 ý (Trạng thái lai hóa, Hình học & góc liên kết, Tổng liên kết σ và π) trước khi kiểm tra.',
       });
     }
     if (aHyb === item.hyb && aGeom === item.geom && aBonds === item.bonds) {
@@ -609,7 +609,7 @@ export default function HybridizationGame({
       onScore(0, false, { id: item.id, topic: item.title, title: item.title });
       setFeedback({
         ok: false,
-        msg: 'Có ít nhất 1 ý chưa đúng — kiểm tra lại trạng thái lai hóa, hình học góc liên kết hoặc tổng liên kết σ, π!',
+        msg: 'Có ít nhất 1 ý chưa đúng – kiểm tra lại trạng thái lai hóa, hình học góc liên kết hoặc tổng liên kết σ, π.',
       });
     }
   };
@@ -700,7 +700,7 @@ export default function HybridizationGame({
       setSbResult({
         ok: false,
         incomplete: true,
-        msg: 'Hãy chọn cả trạng thái lai hóa và dạng hình học phân tử trước khi kiểm tra!',
+        msg: 'Hãy chọn cả trạng thái lai hóa và dạng hình học phân tử trước khi kiểm tra.',
       });
       return;
     }
@@ -708,11 +708,11 @@ export default function HybridizationGame({
     const geomOk = sbPredGeom === sbAnalysis.geometry;
     if (hybOk && geomOk) {
       playSound('correct', soundEnabled);
-      onScore(20, true, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do — Lai hóa & VSEPR', title: sbAnalysis.formula });
-      setSbResult({ ok: true, msg: `Xuất sắc! ${sbAnalysis.formula} (${sbAnalysis.notation}): lai hóa ${sbAnalysis.hybridization}, dạng ${sbAnalysis.geometry}, góc liên kết ${sbAnalysis.angle}.${formatPointsSuffix(20)}` });
+      onScore(20, true, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do – Lai hóa & VSEPR', title: sbAnalysis.formula });
+      setSbResult({ ok: true, msg: `Đúng. ${sbAnalysis.formula} (${sbAnalysis.notation}): lai hóa ${sbAnalysis.hybridization}, dạng ${sbAnalysis.geometry}, góc liên kết ${sbAnalysis.angle}.${formatPointsSuffix(20)}` });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do — Lai hóa & VSEPR', title: sbAnalysis.formula, misconception: `${sbAnalysis.formula} có SN = ${sbAnalysis.stericNumber} → ${sbAnalysis.hybridization} (${sbAnalysis.geometry})` });
+      onScore(0, false, { id: `sb_vsepr_${sbAnalysis.notation}_${sbAnalysis.formula}`, topic: 'Bài tập Tự do – Lai hóa & VSEPR', title: sbAnalysis.formula, misconception: `${sbAnalysis.formula} có SN = ${sbAnalysis.stericNumber} → ${sbAnalysis.hybridization} (${sbAnalysis.geometry})` });
       setSbResult({
         ok: false,
         msg: `${!hybOk ? `Sai lai hóa (SN = m + n = ${sbAnalysis.bondingDomains} + ${sbAnalysis.lonePairs} = ${sbAnalysis.stericNumber} → ${sbAnalysis.hybridization}). ` : ''}${!geomOk ? `Sai hình học phân tử (có ${sbAnalysis.lonePairs} cặp e tự do trên trung tâm → ${sbAnalysis.geometry}, góc ${sbAnalysis.angle}).` : ''}`.trim(),
@@ -767,21 +767,21 @@ export default function HybridizationGame({
           items={[
             {
               id: 'basic_overlap',
-              label: '🧩 Ghép 4 kiểu xen phủ',
+              label: 'Ghép 4 kiểu xen phủ',
               badge: 'Cơ bản',
               testId: 'hyb-tab-basic-overlap',
               className: 'px-2.5 py-1',
             },
             {
               id: 'basic_sigmapi',
-              label: '👆 Click đếm σ, π & cặp e',
+              label: 'Bấm đếm σ, π & cặp e',
               badge: 'Cơ bản',
               testId: 'hyb-tab-basic-sigmapi',
               className: 'px-2.5 py-1',
             },
             {
               id: 'basic_eb',
-              label: <>⚡ Click tính E<sub>b</sub></>,
+              label: <>Bấm tính E<sub>b</sub></>,
               badge: 'Cơ bản',
               testId: 'hyb-tab-basic-eb',
               className: 'px-2.5 py-1',
@@ -829,11 +829,11 @@ export default function HybridizationGame({
         }
         title={
           sectionTab === 'basic_overlap'
-            ? '🧩 Ghép 4 kiểu xen phủ (Cơ bản)'
+            ? 'Ghép 4 kiểu xen phủ (Cơ bản)'
             : sectionTab === 'basic_sigmapi'
-            ? '👆 Click đếm σ, π & cặp e (Cơ bản)'
+            ? 'Bấm đếm σ, π & cặp e (Cơ bản)'
             : sectionTab === 'basic_eb'
-            ? <>⚡ Click tính năng lượng E<sub>b</sub> (Cơ bản)</>
+            ? <>Bấm tính năng lượng E<sub>b</sub> (Cơ bản)</>
             : sectionTab === 'sandbox'
             ? sbAnalysis.valid
               ? `VSEPR: ${sbAnalysis.formula} (${sbAnalysis.notation})`
@@ -848,7 +848,7 @@ export default function HybridizationGame({
             : sectionTab === 'basic_sigmapi'
             ? '8 phân tử sát đề thi HK1 (không lai hóa)'
             : sectionTab === 'basic_eb'
-            ? <>Click từng liên kết cộng E<sub>b</sub> &amp; Ngoại lệ Halogen</>
+            ? <>Bấm từng liên kết cộng E<sub>b</sub> &amp; Ngoại lệ Halogen</>
             : sectionTab === 'sandbox'
             ? 'Dự đoán lai hóa, hình học & góc liên kết'
             : item?.formula || ''
@@ -1225,7 +1225,7 @@ export default function HybridizationGame({
                       SN = m + n = {sbAnalysis.bondingDomains} + {sbAnalysis.lonePairs} ={' '}
                       <b>{sbAnalysis.stericNumber}</b>
                     </span>{' '}
-                    (ký hiệu <span className="font-mono">{sbAnalysis.notation}</span>). Nếu n &gt; 0, lực đẩy cặp e tự do mạnh hơn làm góc liên kết ép nhỏ xuống!
+                    (ký hiệu <span className="font-mono">{sbAnalysis.notation}</span>). Nếu n &gt; 0, lực đẩy cặp e tự do mạnh hơn làm góc liên kết ép nhỏ xuống.
                   </div>
                 )}
 
@@ -1439,7 +1439,7 @@ export default function HybridizationGame({
                     {/* Nguyên liệu AO */}
                     <div className="lg:col-span-4 space-y-3 flex flex-col justify-center">
                       <div className="text-xs font-bold text-slate-600">
-                        Nguyên liệu 4 AO hóa trị (tối đa 1 AO s + 3 AO p) — bấm để nạp vào cối xay:
+                        Nguyên liệu 4 AO hóa trị (tối đa 1 AO s + 3 AO p) – bấm để nạp vào cối xay:
                       </div>
                       <div className="flex items-center gap-3">
                         <button
@@ -1950,7 +1950,7 @@ export default function HybridizationGame({
                       onClick={handleCollide}
                       leftIcon={<Check className="w-4 h-4" />}
                     >
-                      Va chạm!
+                      Va chạm.
                     </Button>
                     <Button
                       variant="secondary"
@@ -2402,7 +2402,7 @@ export default function HybridizationGame({
                       feedback.incomplete
                         ? feedback.msg
                         : feedback.ok
-                          ? `✓ Đúng — ${feedback.msg}`
+                          ? `✓ Đúng – ${feedback.msg}`
                           : `✗ Sai — ${feedback.msg}`
                     }
                   >

@@ -149,7 +149,7 @@ const RAW_DATA_GRADE_8 = [
       'Uốn cong thanh sắt thành hình chữ U',
     ],
     ans: 0,
-    misconception: 'Hòa tan muối, bốc hơi hay đổi hình dạng chỉ là thay đổi trạng thái/hình thức (biến đổi vật lý), chất ban đầu vẫn giữ nguyên công thức!',
+    misconception: 'Hòa tan muối, bốc hơi hay đổi hình dạng chỉ là thay đổi trạng thái/hình thức (biến đổi vật lý), chất ban đầu vẫn giữ nguyên công thức.',
     stepByStepHint: [
       'Biến đổi vật lý: không sinh ra chất mới (chỉ đổi thể rắn/lỏng/khí hoặc kích thước).',
       'Biến đổi hóa học: có chất mới sinh ra với tính chất khác chất ban đầu (như phản ứng cháy).',
@@ -168,7 +168,7 @@ const RAW_DATA_GRADE_8 = [
       'CaO và Fe₂O₃',
     ],
     ans: 0,
-    misconception: 'Rất nhiều bạn nhầm Al₂O₃, ZnO (oxide lưỡng tính) hoặc CO₂, NO₂ (oxide acid) là oxide trung tính! Chỉ CO, NO là oxide trung tính (không tạo muối).',
+    misconception: 'Rất nhiều bạn nhầm Al₂O₃, ZnO (oxide lưỡng tính) hoặc CO₂, NO₂ (oxide acid) là oxide trung tính. Chỉ CO, NO là oxide trung tính (không tạo muối).',
     stepByStepHint: [
       'Oxide trung tính (còn gọi oxide không tạo muối) phổ biến trong KHTN 8 là CO và NO.',
       'Al₂O₃, ZnO là oxide lưỡng tính (tác dụng được với cả acid mạnh và base mạnh).',
@@ -187,7 +187,7 @@ const RAW_DATA_GRADE_8 = [
       'LiOH và KOH',
     ],
     ans: 0,
-    misconception: 'Không phải mọi base đều làm xanh quỳ tím! Chỉ base tan trong nước (kiềm: NaOH, KOH, Ba(OH)₂, Ca(OH)₂) mới làm quỳ hóa xanh và phenolphthalein hóa hồng.',
+    misconception: 'Không phải mọi base đều làm xanh quỳ tím. Chỉ base tan trong nước (kiềm: NaOH, KOH, Ba(OH)₂, Ca(OH)₂) mới làm quỳ hóa xanh và phenolphthalein hóa hồng.',
     stepByStepHint: [
       'Nhớ 4 kiềm (base tan) hay gặp ở lớp 8: KOH, NaOH, Ba(OH)₂, Ca(OH)₂.',
       'Cu(OH)₂ (rắn xanh lam) và Fe(OH)₃ (rắn nâu đỏ) không tan trong nước.',
@@ -201,12 +201,12 @@ const RAW_DATA_GRADE_8 = [
     q: 'Nung 50 g đá vôi CaCO₃ trong bình hở tới khi phản ứng xảy ra hoàn toàn (CaCO₃ —t°→ CaO + CO₂↑) thấy còn lại 28 g chất rắn CaO. Khối lượng khí CO₂ thoát ra ngoài là bao nhiêu gam?',
     options: ['22 g', '78 g', '28 g', '44 g'],
     ans: 0,
-    misconception: 'Không được nói BTKL sai khi bình hở nhẹ đi! Tổng m(CaO) + m(CO₂) vẫn luôn bằng m(CaCO₃), nên m(CO₂) = 50 − 28 = 22 g.',
+    misconception: 'Không được nói BTKL sai khi bình hở nhẹ đi. Tổng m(CaO) + m(CO₂) vẫn luôn bằng m(CaCO₃), nên m(CO₂) = 50 − 28 = 22 g.',
     stepByStepHint: [
       'Theo ĐLBTKL: m(CaCO₃) = m(CaO rắn) + m(CO₂ khí thoát ra).',
       'Suy ra m(CO₂) = 50 − 28 = 22 g.',
     ],
-    coreExplanation: 'Khi hệ phản ứng để hở, chất khí thoát ra khỏi cân làm khối lượng cân giảm đi đúng bằng khối lượng khí sinh ra, định luật BTKL vẫn đúng tuyệt đối.',
+    coreExplanation: 'Khi hệ phản ứng để hở, chất khí thoát ra khỏi cân làm khối lượng cân giảm đi đúng bằng khối lượng khí sinh ra, định luật BTKL vẫn đúng.',
   },
 
   // Lab (2 bài cũ + 5 bài mới KHTN 8 KNTT)

@@ -379,7 +379,7 @@ export default function ReactionChainGame({
               </span>
               {selectedCardId && (
                 <span className="text-[12.5px] font-extrabold text-[#C93C1B]">
-                  Đã chọn thẻ — bấm vào ô trống để đặt
+                  Đã chọn thẻ – bấm vào ô trống để đặt
                 </span>
               )}
             </div>

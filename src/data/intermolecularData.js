@@ -46,7 +46,7 @@ export const INTERMOLECULAR_THEORY_TABLES = {
       title: 'Tan rất tốt trong nước (dù không có LK H)',
       substances: ['HCl', 'HBr', 'HI'],
       mechanism: 'Phân tử phân cực mạnh, khi gặp dung môi phân cực H₂O bị phân li hoàn toàn thành ion H⁺ (H₃O⁺) và X⁻ được nước hydrat hóa bền.',
-      note: 'Bẫy đếm chất tan: Đừng loại HCl, HBr, HI chỉ vì chúng không tự tạo liên kết hydrogen!',
+      note: 'Bẫy đếm chất tan: Đừng loại HCl, HBr, HI chỉ vì chúng không tự tạo liên kết hydrogen.',
     },
     {
       id: 'nonpolar_insoluble',
@@ -85,7 +85,7 @@ export const DATA_INTERMOLECULAR = [
       'H₂O có liên kết hydrogen nên cao nhất (100 °C). Giữa CH₄ (M = 16, không phân cực) và H₂S (M = 34, hơi phân cực), H₂S cao hơn.',
     ],
     coreExplanation: 'Mặc dù H₂O (M = 18) nhẹ hơn H₂S (M = 34), liên kết hydrogen bền vững giúp nước sôi ở 100 °C, bỏ xa H₂S (-60,7 °C) và CH₄ (-161,6 °C).',
-    misconception: 'Không dựa vào phân tử khối M(H₂O) < M(H₂S) để xếp H₂O thấp hơn H₂S!',
+    misconception: 'Không dựa vào phân tử khối M(H₂O) < M(H₂S) để xếp H₂O thấp hơn H₂S.',
   },
   {
     id: 'inter_sort_02',
@@ -112,7 +112,7 @@ export const DATA_INTERMOLECULAR = [
       'Riêng H₂O có liên kết hydrogen nên nhiệt độ sôi nhảy vọt lên cao nhất (100 °C).',
     ],
     coreExplanation: 'Nếu không có liên kết hydrogen, nước chỉ sôi khoảng -80 °C (ở thể khí) và Trái Đất không thể tồn tại đại dương lỏng.',
-    misconception: 'Đừng xếp H₂O đứng đầu dãy theo chiều giảm của M từ H₂Te → H₂S!',
+    misconception: 'Đừng xếp H₂O đứng đầu dãy theo chiều giảm của M từ H₂Te → H₂S.',
   },
   {
     id: 'inter_sort_03',
@@ -139,7 +139,7 @@ export const DATA_INTERMOLECULAR = [
       'HF có liên kết hydrogen nên tăng vọt lên +19,5 °C (cao nhất dãy).',
     ],
     coreExplanation: 'F có độ âm điện lớn nhất (3,98) và bán kính nhỏ giúp phân tử HF tạo mạng chuỗi LK hydrogen làm nhiệt độ sôi cao nhất trong các HX.',
-    misconception: 'Hay nhầm lẫn HCl có LK hydrogen (do χ(Cl) > χ(N)) — thực tế chỉ HF có LK H trong dãy HX.',
+    misconception: 'Hay nhầm lẫn HCl có LK hydrogen (do χ(Cl) > χ(N)) – thực tế chỉ HF có LK H trong dãy HX.',
   },
   {
     id: 'inter_sort_04',
@@ -152,7 +152,7 @@ export const DATA_INTERMOLECULAR = [
     metricType: 'mp',
     direction: 'asc',
     title: 'Bẫy Nhiệt độ NÓNG CHẢY nhóm VIIA: HCl, HBr, HF, HI',
-    question: 'Cẩn thận bẫy thực nghiệm! Sắp xếp dãy sau theo chiều TĂNG DẦN NHIỆT ĐỘ NÓNG CHẢY (°C):',
+    question: 'Cẩn thận bẫy thực nghiệm. Sắp xếp dãy sau theo chiều TĂNG DẦN NHIỆT ĐỘ NÓNG CHẢY (°C):',
     substances: ['HF', 'HI', 'HCl', 'HBr'],
     answer: ['HCl', 'HBr', 'HF', 'HI'],
     xrayData: [
@@ -162,11 +162,11 @@ export const DATA_INTERMOLECULAR = [
       { sym: 'HI', value: '-50,8 °C', m: 128, bondNote: 'Mạng tinh thể đặc + van der Waals cực lớn' },
     ],
     stepByStepHint: [
-      'Chú ý đề hỏi NHIỆT ĐỘ NÓNG CHẢY (không phải nhiệt độ sôi!).',
+      'Chú ý đề hỏi NHIỆT ĐỘ NÓNG CHẢY (không phải nhiệt độ sôi).',
       'Ở trạng thái tinh thể rắn, phân tử lượng rất lớn của HI (M = 128) tạo lực van der Waals đủ thắng mạch 1 chiều của HF (-83,1 °C).',
     ],
-    coreExplanation: 'Khi sôi: HCl < HBr < HI < HF (+19,5 °C). Nhưng khi NÓNG CHẢY: HCl (-114,8) < HBr (-88,5) < HF (-83,1) < HI (-50,8 °C)!',
-    misconception: 'Bẫy siêu kinh điển: rập khuôn thứ tự nhiệt độ sôi (HF đứng cuối) áp sang nhiệt độ nóng chảy!',
+    coreExplanation: 'Khi sôi: HCl < HBr < HI < HF (+19,5 °C). Nhưng khi NÓNG CHẢY: HCl (-114,8) < HBr (-88,5) < HF (-83,1) < HI (-50,8 °C).',
+    misconception: 'Lỗi rất hay gặp: rập khuôn thứ tự nhiệt độ sôi (HF đứng cuối) áp sang nhiệt độ nóng chảy.',
   },
   {
     id: 'inter_sort_05',
@@ -193,7 +193,7 @@ export const DATA_INTERMOLECULAR = [
       'NH₃ nhờ có LK hydrogen nên bật cao hơn PH₃ và AsH₃ (-33,3 °C), nhưng vì chỉ tạo ít LK H yếu hơn H₂O nên vẫn đứng dưới SbH₃ (-17 °C).',
     ],
     coreExplanation: 'Khác với H₂O và HF đứng cao nhất nhóm, NH₃ (-33,3 °C) cao hơn PH₃ và AsH₃ nhưng thấp hơn SbH₃ (-17 °C). PH₃ thấp nhất dãy.',
-    misconception: 'Đừng nghĩ mọi phân tử có LK hydrogen đều cao hơn mọi phân tử nặng cùng nhóm (NH₃ < SbH₃)!',
+    misconception: 'Đừng nghĩ mọi phân tử có LK hydrogen đều cao hơn mọi phân tử nặng cùng nhóm (NH₃ < SbH₃).',
   },
   {
     id: 'inter_sort_06',
@@ -302,7 +302,7 @@ export const DATA_INTERMOLECULAR = [
       'Khi phân nhánh nhiều, phân tử thu gọn gần dạng hình cầu, làm giảm diện tích tiếp xúc giữa các phân tử ⇒ giảm lực van der Waals.',
     ],
     coreExplanation: 'Khi có cùng khối lượng phân tử, chất mạch thẳng luôn có nhiệt độ sôi cao hơn chất mạch nhánh do diện tích tiếp xúc bề mặt lớn hơn.',
-    misconception: 'Cho rằng các chất cùng M = 72 và cùng không phân cực thì phải có nhiệt độ sôi bằng nhau!',
+    misconception: 'Cho rằng các chất cùng M = 72 và cùng không phân cực thì phải có nhiệt độ sôi bằng nhau.',
   },
   {
     id: 'inter_sort_10',
@@ -354,7 +354,7 @@ export const DATA_INTERMOLECULAR = [
       'Giữa C₂H₅OH (M = 46) và H₂O (M = 18): mỗi H₂O có 2 H linh động tạo mạng lưới LK H dày đặc (4 LK H) bền hơn C₂H₅OH (78,3 °C < 100 °C).',
     ],
     coreExplanation: 'Do C₂H₅OH sôi ở 78,3 °C < H₂O (100 °C), khi chưng cất rượu ethylic, hơi alcohol bay ra trước nước giúp làm tăng nồng độ rượu.',
-    misconception: 'Thấy M(C₂H₅OH) = 46 > M(H₂O) = 18 nên tưởng ethanol sôi cao hơn nước!',
+    misconception: 'Thấy M(C₂H₅OH) = 46 > M(H₂O) = 18 nên tưởng ethanol sôi cao hơn nước.',
   },
   {
     id: 'inter_sort_12',
@@ -407,7 +407,7 @@ export const DATA_INTERMOLECULAR = [
       '2-hexanone chứa O ở nhóm C=O nhưng không có H gắn trên O nên không tự tạo LK H với nhau.',
     ],
     coreExplanation: 'Bộ 3 đồng phân/tương đương M ≈ 100 minh họa rõ: van der Waals (heptane 98 °C) < lưỡng cực phân cực (2-hexanone 128 °C) < liên kết hydrogen (1-hexanol 156 °C).',
-    misconception: 'Tưởng cứ thấy nguyên tử O trong ketone (C=O) là phân tử tự tạo được liên kết hydrogen!',
+    misconception: 'Tưởng cứ thấy nguyên tử O trong ketone (C=O) là phân tử tự tạo được liên kết hydrogen.',
   },
   {
     id: 'inter_sort_14',
@@ -427,14 +427,14 @@ export const DATA_INTERMOLECULAR = [
       { sym: 'C₂H₆', value: '−89,0 °C', m: 30, bondNote: '18e · Không phân cực (van der Waals thuần)' },
       { sym: 'CH₃F', value: '−78,3 °C', m: 34, bondNote: '18e · Phân cực C–F (không tạo LK H)' },
       { sym: 'CHCl₃', value: '61,2 °C', m: 119.5, bondNote: '58e · Phân cực, nhưng ít e hơn CCl₄' },
-      { sym: 'CCl₄', value: '76,8 °C', m: 154, bondNote: '74e · Không phân cực, nhưng van der Waals (74e) thắng 58e!' },
+      { sym: 'CCl₄', value: '76,8 °C', m: 154, bondNote: '74e · Không phân cực, nhưng van der Waals (74e) thắng 58e.' },
     ],
     stepByStepHint: [
       'Cặp 1 (cùng 18e): CH₃F phân cực (−78,3 °C) cao hơn C₂H₆ không phân cực (−89,0 °C).',
       'Cặp 2 (58e vs 74e): CCl₄ không phân cực nhưng có vỏ electron lớn (74e, M = 154) nên tổng lực van der Waals mạnh hơn CHCl₃ (58e, M = 119,5).',
     ],
     coreExplanation: 'Tương tác tổng giữa các phân tử phụ thuộc tổng hợp của lực phân tán van der Waals (tăng nhanh theo số electron) và lực định hướng lưỡng cực.',
-    misconception: 'Nghĩ CHCl₃ phân cực thì chắc chắn sôi cao hơn CCl₄ không phân cực (thực tế CCl₄ sôi 76,8 °C > CHCl₃ 61,2 °C)!',
+    misconception: 'Nghĩ CHCl₃ phân cực thì chắc chắn sôi cao hơn CCl₄ không phân cực (thực tế CCl₄ sôi 76,8 °C > CHCl₃ 61,2 °C).',
   },
   {
     id: 'inter_sort_15',
@@ -461,7 +461,7 @@ export const DATA_INTERMOLECULAR = [
       'Giữa C₂H₅OH (1 nhóm –OH), H₂O (mạng 4 LK H) và ethylene glycol HOCH₂CH₂OH (2 nhóm –OH + M lớn): C₂H₅OH < H₂O < HOCH₂CH₂OH.',
     ],
     coreExplanation: 'Ethylene glycol (HOCH₂CH₂OH) vừa có 2 nhóm –OH tạo nhiều cầu LK H liên phân tử vừa có M lớn nên sôi tới 197,3 °C; còn C₂H₅OH bay hơi ở 78,3 °C thấp hơn H₂O (giải thích nguyên tắc chưng cất rượu).',
-    misconception: 'Tưởng C₂H₅OH có M = 46 lớn hơn H₂O (M = 18) thì phải sôi cao hơn nước!',
+    misconception: 'Tưởng C₂H₅OH có M = 46 lớn hơn H₂O (M = 18) thì phải sôi cao hơn nước.',
   },
   {
     id: 'inter_sort_16',
@@ -487,7 +487,7 @@ export const DATA_INTERMOLECULAR = [
       'PH₃ và AsH₃ không có liên kết hydrogen nên xếp theo khối lượng phân tử M tăng dần: PH₃ (34) < AsH₃ (78).',
     ],
     coreExplanation: 'Bộ 3 hydride đơn điệu nhóm VA minh họa rõ liên kết hydrogen thắng tương tác van der Waals: PH₃ (-87,7 °C) < AsH₃ (-62,5 °C) << NH₃ (-33,3 °C).',
-    misconception: 'Dựa vào M(NH₃) = 17 nhỏ nhất để xếp NH₃ sôi thấp hơn PH₃ và AsH₃!',
+    misconception: 'Dựa vào M(NH₃) = 17 nhỏ nhất để xếp NH₃ sôi thấp hơn PH₃ và AsH₃.',
   },
   {
     id: 'inter_sort_17',
@@ -513,7 +513,7 @@ export const DATA_INTERMOLECULAR = [
       'Giữa C₃H₈ (M = 44, không phân cực) và CH₃OCH₃ (M = 46, phân cực C–O–C): CH₃OCH₃ có lực van der Waals lớn hơn nên sôi cao hơn C₃H₈.',
     ],
     coreExplanation: 'Ở cùng vùng phân tử khối M ≈ 44–46: C₃H₈ (-42,1 °C) < CH₃OCH₃ (-24,8 °C) << C₂H₅OH (+78,3 °C) do vai trò quyết định của liên kết hydrogen ở nhóm –OH.',
-    misconception: 'Thấy CH₃OCH₃ có nguyên tử O và cùng M = 46 với C₂H₅OH nên ngộ nhận cả hai đều tự tạo được liên kết hydrogen!',
+    misconception: 'Thấy CH₃OCH₃ có nguyên tử O và cùng M = 46 với C₂H₅OH nên ngộ nhận cả hai đều tự tạo được liên kết hydrogen.',
   },
 
   // ==================== DẠNG 2: TRẮC NGHIỆM NHIỀU LỰA CHỌN (18 CÂU) ====================
@@ -563,7 +563,7 @@ export const DATA_INTERMOLECULAR = [
       'CH₃OCH₃ có O nhưng không có nguyên tử H nào gắn trực tiếp vào O.',
     ],
     coreExplanation: 'Trong C₂H₅OH có nhóm –OH (O–H phân cực mạnh) nên tạo được LK hydrogen liên phân tử; còn ether CH₃–O–CH₃ toàn là H gắn với C.',
-    misconception: 'Bẫy phổ biến: thấy ether (CH₃OCH₃) có nguyên tử O nên chọn nhầm là tự tạo được LK hydrogen!',
+    misconception: 'Bẫy phổ biến: thấy ether (CH₃OCH₃) có nguyên tử O nên chọn nhầm là tự tạo được LK hydrogen.',
   },
   {
     id: 'inter_mc_03',
@@ -587,7 +587,7 @@ export const DATA_INTERMOLECULAR = [
       'Cùng điện tích âm nhưng phân tán trên thể tích lớn ⇒ mật độ điện tích âm giảm mạnh.',
     ],
     coreExplanation: 'Điều kiện tạo LK hydrogen ngoài độ âm điện lớn còn cần bán kính nguyên tử nhỏ (thuộc chu kỳ 2: N, O, F) để mật độ điện tích âm tập trung cao.',
-    misconception: 'Chỉ nhìn giá trị χ(Cl) = 3,16 > 3,04 mà kết luận HCl tạo liên kết hydrogen giống NH₃ hoặc HF!',
+    misconception: 'Chỉ nhìn giá trị χ(Cl) = 3,16 > 3,04 mà kết luận HCl tạo liên kết hydrogen giống NH₃ hoặc HF.',
   },
   {
     id: 'inter_mc_04',
@@ -778,8 +778,8 @@ export const DATA_INTERMOLECULAR = [
       'Liên kết hóa học nội tại (ion, CHT) có năng lượng hàng trăm kJ/mol, bền hơn hẳn tương tác liên phân tử.',
       'Trong tương tác liên phân tử: LK hydrogen (~5–40 kJ/mol) mạnh hơn lực van der Waals (< 5 kJ/mol).',
     ],
-    coreExplanation: 'Quy tắc vàng độ bền: Liên kết ion > Liên kết cộng hóa trị > Liên kết hydrogen > Tương tác van der Waals.',
-    misconception: 'Đặt LK hydrogen lên trên liên kết cộng hóa trị hoặc ion!',
+    coreExplanation: 'Quy tắc về độ bền: Liên kết ion > Liên kết cộng hóa trị > Liên kết hydrogen > Tương tác van der Waals.',
+    misconception: 'Đặt LK hydrogen lên trên liên kết cộng hóa trị hoặc ion.',
   },
   {
     id: 'inter_mc_12',
@@ -803,7 +803,7 @@ export const DATA_INTERMOLECULAR = [
       'Tạo LK hydrogen hay van der Waals không làm thay đổi số electron lớp ngoài cùng của nguyên tử.',
     ],
     coreExplanation: 'Liên kết hydrogen và tương tác van der Waals là tương tác hút tĩnh điện giữa các phân tử, không làm chia sẻ/nhường thêm e nên không xét quy tắc Octet cho tương tác này.',
-    misconception: 'Tưởng rằng khi nối 4 LK H quanh H₂O thì O bị phá vỡ Octet (thực ra vẫn giữ 8e nguyên vẹn!).',
+    misconception: 'Tưởng rằng khi nối 4 LK H quanh H₂O thì O bị phá vỡ Octet (thực ra vẫn giữ 8e nguyên vẹn).',
   },
   {
     id: 'inter_mc_13',
@@ -875,7 +875,7 @@ export const DATA_INTERMOLECULAR = [
       'Hai chất cùng số electron (18e) ⇒ lực phân tán tạm thời tương đương nhau, nhưng CH₃F phân cực mạnh nên lực van der Waals tổng lớn hơn.',
     ],
     coreExplanation: 'Khi số electron và khối lượng gần tương đương, phân tử phân cực (CH₃F) luôn có nhiệt độ sôi cao hơn phân tử không phân cực (C₂H₆).',
-    misconception: 'Thấy trong CH₃F có mặt cả H và F nên ngộ nhận CH₃F tạo liên kết hydrogen!',
+    misconception: 'Thấy trong CH₃F có mặt cả H và F nên ngộ nhận CH₃F tạo liên kết hydrogen.',
   },
   {
     id: 'inter_mc_16',
@@ -896,10 +896,10 @@ export const DATA_INTERMOLECULAR = [
     ans: 0,
     stepByStepHint: [
       'Ở vị trí ortho (1,2), nhóm –OH và –NO₂ nằm kề nhau vừa khít để tạo vòng 6 cạnh LK H nội phân tử.',
-      'Khi nhóm –OH đã "tự khóa" bằng LK H nội phân tử, lực hút giữa các phân tử riêng lẻ yếu đi → dễ bay hơi hơn!',
+      'Khi nhóm –OH đã "tự khóa" bằng LK H nội phân tử, lực hút giữa các phân tử riêng lẻ yếu đi → dễ bay hơi hơn.',
     ],
     coreExplanation: 'LK hydrogen nội phân tử khép kín trong chính 1 phân tử làm giảm số điểm liên kết liên phân tử (t°s giảm) và giảm LK H với H₂O (độ tan giảm) so với đồng phân tạo LK H liên phân tử.',
-    misconception: 'Nghĩ rằng có thêm liên kết hydrogen nội phân tử thì phân tử càng khó tách nhau ra hơn (ngược lại mới đúng!).',
+    misconception: 'Nghĩ rằng có thêm liên kết hydrogen nội phân tử thì phân tử càng khó tách nhau ra hơn (ngược lại mới đúng).',
   },
   {
     id: 'inter_mc_17',
@@ -959,18 +959,18 @@ export const DATA_INTERMOLECULAR = [
     title: 'So sánh độ bền 4 kiểu LK Hydrogen trong dung dịch NH₃ + H₂O',
     question: 'Trong dung dịch ammonia (hỗn hợp NH₃ hòa tan trong H₂O) tồn tại 4 kiểu liên kết hydrogen. Kiểu liên kết hydrogen nào sau đây là BỀN NHẤT?',
     options: [
-      'O–H(nước) ··· N(NH₃) — do liên kết O–H phân cực dương δ⁺ mạnh hơn N–H và cặp electron tự do trên N của NH₃ giàu mật độ âm, nhận proton mạnh nhất',
-      'N–H(NH₃) ··· N(NH₃) — do hai phân tử cùng loại luôn hút nhau mạnh nhất',
-      'N–H(NH₃) ··· O(nước) — do H của NH₃ phân cực dương mạnh hơn H của nước',
+      'O–H(nước) ··· N(NH₃) – do liên kết O–H phân cực dương δ⁺ mạnh hơn N–H và cặp electron tự do trên N của NH₃ giàu mật độ âm, nhận proton mạnh nhất',
+      'N–H(NH₃) ··· N(NH₃) – do hai phân tử cùng loại luôn hút nhau mạnh nhất',
+      'N–H(NH₃) ··· O(nước) – do H của NH₃ phân cực dương mạnh hơn H của nước',
       'Cả 4 kiểu đều có độ bền bằng nhau vì N và O cùng thuộc chu kỳ 2',
     ],
     ans: 0,
     stepByStepHint: [
       'So sánh đầu cho H(δ⁺): χ(O) = 3,44 > χ(N) = 3,04 nên nguyên tử H trong O–H(nước) tích điện dương δ⁺ mạnh hơn H trong N–H(NH₃).',
-      'So sánh đầu nhận cặp electron tự do: nguyên tử N trong NH₃ có độ âm điện thấp hơn O nên cặp e riêng ít bị giữ chặt hơn, hướng thẳng tập trung hút H(δ⁺) cực mạnh (tương tự tính base yếu của NH₃ nhận H⁺ từ nước).',
+      'So sánh đầu nhận cặp electron tự do: nguyên tử N trong NH₃ có độ âm điện thấp hơn O nên cặp e riêng ít bị giữ chặt hơn, hướng thẳng tập trung hút H(δ⁺) rất mạnh (tương tự tính base yếu của NH₃ nhận H⁺ từ nước).',
     ],
     coreExplanation: 'Trong 4 kiểu liên kết hydrogen của dung dịch NH₃ + H₂O [O–H···O, N–H···N, O–H(nước)···N(NH₃), N–H(NH₃)···O(nước)], kiểu O–H(nước) ··· N(NH₃) bền nhất nhờ kết hợp đầu cho H(δ⁺) mạnh nhất của H₂O với đầu nhận cặp e tự do mạnh nhất trên N của NH₃.',
-    misconception: 'Nhầm N–H(NH₃) ··· O(nước) là bền nhất vì chỉ nhìn độ âm điện O > N mà quên xét xem H gắn vào đâu thì phân cực δ⁺ mạnh hơn!',
+    misconception: 'Nhầm N–H(NH₃) ··· O(nước) là bền nhất vì chỉ nhìn độ âm điện O > N mà quên xét xem H gắn vào đâu thì phân cực δ⁺ mạnh hơn.',
   },
   {
     id: 'inter_mc_20',
@@ -994,7 +994,7 @@ export const DATA_INTERMOLECULAR = [
       'Áp dụng quy tắc "Giống nhau thì hòa tan nhau" (Like dissolves like): chất không phân cực tan tốt trong dung môi không phân cực.',
     ],
     coreExplanation: 'Theo quy tắc "Giống nhau thì hòa tan nhau": I₂ không phân cực nên không đủ lực phá vỡ mạng liên kết hydrogen giữa các phân tử H₂O, nhưng dễ dàng hòa trộn qua tương tác van der Waals với dung môi không phân cực như CCl₄, hexane hoặc xăng (ứng dụng chiết I₂ khỏi nước).',
-    misconception: 'Tưởng CCl₄ có liên kết C–Cl phân cực nên là dung môi phân cực mạnh giống nước (thực tế CCl₄ tứ diện đều đối xứng nên toàn phân tử không phân cực!).',
+    misconception: 'Tưởng CCl₄ có liên kết C–Cl phân cực nên là dung môi phân cực mạnh giống nước (thực tế CCl₄ tứ diện đều đối xứng nên toàn phân tử không phân cực).',
   },
 
   // ==================== DẠNG 3: TRẮC NGHIỆM ĐÚNG / SAI 4 Ý (7 CÂU) ====================
@@ -1009,10 +1009,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Cấu trúc nước đá & Bất thường của Nước',
     question: 'Xét tính chất đặc biệt của nước (H₂O) ở trạng thái rắn và lỏng. Đánh giá Đúng hoặc Sai cho mỗi nhận định sau:',
     statements: [
-      { id: 'a', text: 'Ở trạng thái rắn (nước đá), mỗi phân tử H₂O liên kết hydrogen tối đa với 4 phân tử H₂O xung quanh tạo cấu trúc tứ diện đều rỗng.', isTrue: true, explain: 'Đúng — 2 Hδ⁺ nhận 2 cầu LK H và 2 cặp e trên O cho 2 cầu LK H tạo cấu trúc tứ diện rỗng.' },
-      { id: 'b', text: 'Do cấu trúc tinh thể rỗng nên thể tích của nước đá LỚN HƠN nước lỏng cùng khối lượng, khiến nước đá nổi trên mặt nước lỏng.', isTrue: true, explain: 'Đúng — Khối lượng riêng của nước đá (~0,917 g/cm³) nhỏ hơn nước lỏng (1,0 g/cm³).' },
-      { id: 'c', text: 'Không nên ướp lon bia/nước ngọt bằng kim loại đóng kín trong ngăn đá tủ lạnh vì khi đóng băng thể tích tăng có thể làm vỡ hoặc bật nắp lon.', isTrue: true, explain: 'Đúng — Nước đóng băng nở thể tích khoảng 9% gây áp suất mạnh lên vỏ lon kín.' },
-      { id: 'd', text: 'Khi đun nước sôi ở 100 °C, các liên kết cộng hóa trị O–H bên trong phân tử H₂O bị đứt gãy hoàn toàn trước liên kết hydrogen.', isTrue: false, explain: 'Sai — Đun sôi chỉ phá vỡ tương tác liên kết hydrogen giữa các phân tử H₂O, công thức phân tử H₂O vẫn nguyên vẹn.' },
+      { id: 'a', text: 'Ở trạng thái rắn (nước đá), mỗi phân tử H₂O liên kết hydrogen tối đa với 4 phân tử H₂O xung quanh tạo cấu trúc tứ diện đều rỗng.', isTrue: true, explain: 'Đúng – 2 Hδ⁺ nhận 2 cầu LK H và 2 cặp e trên O cho 2 cầu LK H tạo cấu trúc tứ diện rỗng.' },
+      { id: 'b', text: 'Do cấu trúc tinh thể rỗng nên thể tích của nước đá LỚN HƠN nước lỏng cùng khối lượng, khiến nước đá nổi trên mặt nước lỏng.', isTrue: true, explain: 'Đúng – Khối lượng riêng của nước đá (~0,917 g/cm³) nhỏ hơn nước lỏng (1,0 g/cm³).' },
+      { id: 'c', text: 'Không nên ướp lon bia/nước ngọt bằng kim loại đóng kín trong ngăn đá tủ lạnh vì khi đóng băng thể tích tăng có thể làm vỡ hoặc bật nắp lon.', isTrue: true, explain: 'Đúng – Nước đóng băng nở thể tích khoảng 9% gây áp suất mạnh lên vỏ lon kín.' },
+      { id: 'd', text: 'Khi đun nước sôi ở 100 °C, các liên kết cộng hóa trị O–H bên trong phân tử H₂O bị đứt gãy hoàn toàn trước liên kết hydrogen.', isTrue: false, explain: 'Sai – Đun sôi chỉ phá vỡ tương tác liên kết hydrogen giữa các phân tử H₂O, công thức phân tử H₂O vẫn nguyên vẹn.' },
     ],
     stepByStepHint: [
       'Nhớ cấu trúc rỗng tứ diện 4 LK H của tinh thể nước đá (lớn thể tích, nhỏ khối lượng riêng).',
@@ -1032,10 +1032,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: So sánh H₂O, NH₃ và CH₄',
     question: 'Cho 3 chất khí/lỏng phổ biến gồm CH₄ (M = 16), NH₃ (M = 17) và H₂O (M = 18). Hãy chọn Đúng / Sai cho các phát biểu:',
     statements: [
-      { id: 'a', text: 'Trong phân tử O của H₂O còn 2 cặp electron hóa trị tự do, nhiều hơn so với N trong NH₃ (1 cặp electron tự do).', isTrue: true, explain: 'Đúng — O (nhóm VIA, 6e) tạo 2 lk O–H còn 2 cặp e tự do; N (nhóm VA, 5e) tạo 3 lk N–H còn 1 cặp e.' },
-      { id: 'b', text: 'Một phân tử H₂O tạo được số liên kết hydrogen tối đa nhiều hơn một phân tử NH₃, nên nhiệt độ sôi của H₂O (100 °C) cao hơn hẳn NH₃ (-33,3 °C).', isTrue: true, explain: 'Đúng — Ngoài số cặp e (2 > 1) thì độ âm điện của O (3,44) cũng lớn hơn N (3,04) nên LK H ở nước bền hơn.' },
-      { id: 'c', text: 'Phân tử CH₄ không tạo được liên kết hydrogen với nhau nên nhiệt độ sôi của CH₄ (-161,6 °C) thấp hơn hẳn H₂O và NH₃.', isTrue: true, explain: 'Đúng — C có độ âm điện 2,55 nhỏ và không có cặp e tự do trên C.' },
-      { id: 'd', text: 'Cả 3 chất CH₄, NH₃, H₂O đều tan tốt vô hạn trong nước nhờ liên kết hydrogen.', isTrue: false, explain: 'Sai — CH₄ không phân cực và không tạo LK hydrogen nên hầu như không tan trong nước.' },
+      { id: 'a', text: 'Trong phân tử O của H₂O còn 2 cặp electron hóa trị tự do, nhiều hơn so với N trong NH₃ (1 cặp electron tự do).', isTrue: true, explain: 'Đúng – O (nhóm VIA, 6e) tạo 2 lk O–H còn 2 cặp e tự do; N (nhóm VA, 5e) tạo 3 lk N–H còn 1 cặp e.' },
+      { id: 'b', text: 'Một phân tử H₂O tạo được số liên kết hydrogen tối đa nhiều hơn một phân tử NH₃, nên nhiệt độ sôi của H₂O (100 °C) cao hơn hẳn NH₃ (-33,3 °C).', isTrue: true, explain: 'Đúng – Ngoài số cặp e (2 > 1) thì độ âm điện của O (3,44) cũng lớn hơn N (3,04) nên LK H ở nước bền hơn.' },
+      { id: 'c', text: 'Phân tử CH₄ không tạo được liên kết hydrogen với nhau nên nhiệt độ sôi của CH₄ (-161,6 °C) thấp hơn hẳn H₂O và NH₃.', isTrue: true, explain: 'Đúng – C có độ âm điện 2,55 nhỏ và không có cặp e tự do trên C.' },
+      { id: 'd', text: 'Cả 3 chất CH₄, NH₃, H₂O đều tan tốt vô hạn trong nước nhờ liên kết hydrogen.', isTrue: false, explain: 'Sai – CH₄ không phân cực và không tạo LK hydrogen nên hầu như không tan trong nước.' },
     ],
     stepByStepHint: [
       'So sánh số H linh động và số cặp electron riêng trên O (2 cặp) vs N (1 cặp) vs C (0 cặp).',
@@ -1055,17 +1055,17 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Chưng cất rượu & Hỗn hợp C₂H₅OH / H₂O',
     question: 'Trong quá trình chưng cất rượu ethylic (hỗn hợp C₂H₅OH và H₂O), xét các phát biểu Đúng / Sai dưới đây:',
     statements: [
-      { id: 'a', text: 'Do C₂H₅OH có khối lượng phân tử (46) lớn hơn H₂O (18) nên khi đun nóng, hơi nước bay ra trước hơi C₂H₅OH.', isTrue: false, explain: 'Sai — C₂H₅OH sôi ở 78,3 °C < H₂O (100 °C) nên C₂H₅OH hóa hơi trước nước.' },
-      { id: 'b', text: 'Ethanol (C₂H₅OH) tan vô hạn trong nước nhờ hình thành được liên kết hydrogen liên phân tử giữa C₂H₅OH và H₂O.', isTrue: true, explain: 'Đúng — Nhóm –OH của alcohol tương tác tốt với các phân tử H₂O.' },
-      { id: 'c', text: 'Trong hỗn hợp dung dịch gồm C₂H₅OH và H₂O tồn tại tối đa 4 kiểu liên kết hydrogen khác nhau.', isTrue: true, explain: 'Đúng — Gồm 2 kiểu cùng loại [H(H₂O)···O(H₂O), H(C₂H₅OH)···O(C₂H₅OH)] và 2 kiểu khác loại [H(H₂O)···O(C₂H₅OH), H(C₂H₅OH)···O(H₂O)].' },
-      { id: 'd', text: 'Trong 4 kiểu LK hydrogen đó, kiểu O(nước)···H(cồn) bền nhất vì cồn nặng hơn nước.', isTrue: false, explain: 'Sai — Kiểu bền nhất là O(ethanol)···H(nước), còn O(nước)···H(ethanol) là kém bền nhất do O(nước) mang δ⁻ vừa ghép với H(ethanol) có δ⁺ nhỏ nhất.' },
+      { id: 'a', text: 'Do C₂H₅OH có khối lượng phân tử (46) lớn hơn H₂O (18) nên khi đun nóng, hơi nước bay ra trước hơi C₂H₅OH.', isTrue: false, explain: 'Sai – C₂H₅OH sôi ở 78,3 °C < H₂O (100 °C) nên C₂H₅OH hóa hơi trước nước.' },
+      { id: 'b', text: 'Ethanol (C₂H₅OH) tan vô hạn trong nước nhờ hình thành được liên kết hydrogen liên phân tử giữa C₂H₅OH và H₂O.', isTrue: true, explain: 'Đúng – Nhóm –OH của alcohol tương tác tốt với các phân tử H₂O.' },
+      { id: 'c', text: 'Trong hỗn hợp dung dịch gồm C₂H₅OH và H₂O tồn tại tối đa 4 kiểu liên kết hydrogen khác nhau.', isTrue: true, explain: 'Đúng – Gồm 2 kiểu cùng loại [H(H₂O)···O(H₂O), H(C₂H₅OH)···O(C₂H₅OH)] và 2 kiểu khác loại [H(H₂O)···O(C₂H₅OH), H(C₂H₅OH)···O(H₂O)].' },
+      { id: 'd', text: 'Trong 4 kiểu LK hydrogen đó, kiểu O(nước)···H(cồn) bền nhất vì cồn nặng hơn nước.', isTrue: false, explain: 'Sai – Kiểu bền nhất là O(ethanol)···H(nước), còn O(nước)···H(ethanol) là kém bền nhất do O(nước) mang δ⁻ vừa ghép với H(ethanol) có δ⁺ nhỏ nhất.' },
     ],
     stepByStepHint: [
       'Nhớ thông số thực nghiệm chưng cất: ethanol bay ở 78,3 °C trước nước (100 °C).',
       'Xét độ phân cực O–H của nước (mạnh hơn) và độ giàu electron của nguyên tử O ở gốc đẩy e (C₂H₅O).',
     ],
     coreExplanation: 'Hỗn hợp ethanol–nước tạo 4 kiểu liên kết hydrogen giúp tan vô hạn; do tổng mật độ LK hydrogen trong nước dày hơn nên nước sôi cao hơn rượu.',
-    misconception: 'Dễ nhầm chất nặng hơn (M = 46) luôn bay hơi sau chất nhẹ hơn (M = 18)!',
+    misconception: 'Dễ nhầm chất nặng hơn (M = 46) luôn bay hơi sau chất nhẹ hơn (M = 18).',
   },
   {
     id: 'inter_tf_04',
@@ -1078,10 +1078,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Bảng số liệu Halogen (F₂ → I₂) & Hydrogen halide (HF → HI)',
     question: 'Dựa vào bảng số liệu nhiệt độ sôi/nóng chảy của đơn chất Halogen (X₂) và Hydrogen halide (HX), đánh giá Đúng / Sai:',
     statements: [
-      { id: 'a', text: 'Nhiệt độ sôi và nhiệt độ nóng chảy của đơn chất halogen tăng dần từ F₂ → Cl₂ → Br₂ → I₂ do khối lượng phân tử và số electron tăng, làm tăng tương tác van der Waals.', isTrue: true, explain: 'Đúng — Thể vật lý chuyển dần từ khí (F₂, Cl₂) → lỏng (Br₂) → rắn (I₂).' },
-      { id: 'b', text: 'Trong dãy hydrogen halide, nhiệt độ sôi của HF (+19,5 °C) cao đột biến so với HCl, HBr, HI là nhờ tạo được liên kết hydrogen liên phân tử.', isTrue: true, explain: 'Đúng — HCl (-85,1 °C) < HBr (-66,8 °C) < HI (-35,4 °C) < HF (+19,5 °C).' },
-      { id: 'c', text: 'Tương tự nhiệt độ sôi, nhiệt độ nóng chảy của HF cũng cao nhất trong dãy HX (cao hơn cả HI).', isTrue: false, explain: 'Sai — Ở nhiệt độ nóng chảy thực nghiệm: HI (-50,8 °C) CAO HƠN HF (-83,1 °C)!' },
-      { id: 'd', text: 'Nhiệt độ sôi của HBr (-66,8 °C) cao hơn HCl (-85,1 °C) chủ yếu do HBr tạo được liên kết hydrogen mạnh hơn HCl.', isTrue: false, explain: 'Sai — Cả HCl và HBr đều KHÔNG tạo LK hydrogen; HBr sôi cao hơn là do M và số e lớn hơn (tăng lực van der Waals).' },
+      { id: 'a', text: 'Nhiệt độ sôi và nhiệt độ nóng chảy của đơn chất halogen tăng dần từ F₂ → Cl₂ → Br₂ → I₂ do khối lượng phân tử và số electron tăng, làm tăng tương tác van der Waals.', isTrue: true, explain: 'Đúng – Thể vật lý chuyển dần từ khí (F₂, Cl₂) → lỏng (Br₂) → rắn (I₂).' },
+      { id: 'b', text: 'Trong dãy hydrogen halide, nhiệt độ sôi của HF (+19,5 °C) cao đột biến so với HCl, HBr, HI là nhờ tạo được liên kết hydrogen liên phân tử.', isTrue: true, explain: 'Đúng – HCl (-85,1 °C) < HBr (-66,8 °C) < HI (-35,4 °C) < HF (+19,5 °C).' },
+      { id: 'c', text: 'Tương tự nhiệt độ sôi, nhiệt độ nóng chảy của HF cũng cao nhất trong dãy HX (cao hơn cả HI).', isTrue: false, explain: 'Sai – Ở nhiệt độ nóng chảy thực nghiệm: HI (-50,8 °C) CAO HƠN HF (-83,1 °C).' },
+      { id: 'd', text: 'Nhiệt độ sôi của HBr (-66,8 °C) cao hơn HCl (-85,1 °C) chủ yếu do HBr tạo được liên kết hydrogen mạnh hơn HCl.', isTrue: false, explain: 'Sai – Cả HCl và HBr đều KHÔNG tạo LK hydrogen; HBr sôi cao hơn là do M và số e lớn hơn (tăng lực van der Waals).' },
     ],
     stepByStepHint: [
       'Tách biệt rõ xu hướng nhiệt độ sôi vs nhiệt độ nóng chảy cho HF và HI.',
@@ -1101,10 +1101,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Đồ thị nhiệt độ sôi Hydride nhóm VA, VIA, VIIA',
     question: 'Phân tích đồ thị nhiệt độ sôi các hợp chất hydride nhóm VA (NH₃–SbH₃), VIA (H₂O–H₂Te) và VIIA (HF–HI). Chọn Đúng / Sai:',
     statements: [
-      { id: 'a', text: 'Ở chu kỳ 3 (PH₃, H₂S, HCl), nhiệt độ sôi của PH₃ (-87,7 °C) là thấp nhất trong nhóm VA.', isTrue: true, explain: 'Đúng — PH₃ không tạo LK hydrogen và có M nhỏ nhất dãy VA trừ NH₃.' },
-      { id: 'b', text: 'Nhiệt độ sôi của NH₃ (-33,3 °C) cao hơn PH₃ (-87,7 °C) và AsH₃ (-62,5 °C) nhưng vẫn thấp hơn SbH₃ (-17 °C).', isTrue: true, explain: 'Đúng — Giá trị thực nghiệm: PH₃ (-87,7) < AsH₃ (-62,5) < NH₃ (-33,3) < SbH₃ (-17 °C).' },
-      { id: 'c', text: 'Trong 3 nhóm VA, VIA, VIIA, chỉ có H₂O (100 °C) và HF (19,5 °C) đứng cao nhất nhóm của mình về nhiệt độ sôi.', isTrue: true, explain: 'Đúng — Do LK hydrogen ở H₂O và HF rất bền; còn NH₃ vẫn dưới SbH₃.' },
-      { id: 'd', text: 'Nếu xét xu hướng từ chu kỳ 3 xuống chu kỳ 5 (NH₃ bỏ qua LK H), nhiệt độ sôi của cả ba dãy đều GIẢM dần do khối lượng phân tử tăng.', isTrue: false, explain: 'Sai — Từ chu kỳ 3 đến chu kỳ 5 (M tăng), tương tác van der Waals tăng làm nhiệt độ sôi TĂNG dần.' },
+      { id: 'a', text: 'Ở chu kỳ 3 (PH₃, H₂S, HCl), nhiệt độ sôi của PH₃ (-87,7 °C) là thấp nhất trong nhóm VA.', isTrue: true, explain: 'Đúng – PH₃ không tạo LK hydrogen và có M nhỏ nhất dãy VA trừ NH₃.' },
+      { id: 'b', text: 'Nhiệt độ sôi của NH₃ (-33,3 °C) cao hơn PH₃ (-87,7 °C) và AsH₃ (-62,5 °C) nhưng vẫn thấp hơn SbH₃ (-17 °C).', isTrue: true, explain: 'Đúng – Giá trị thực nghiệm: PH₃ (-87,7) < AsH₃ (-62,5) < NH₃ (-33,3) < SbH₃ (-17 °C).' },
+      { id: 'c', text: 'Trong 3 nhóm VA, VIA, VIIA, chỉ có H₂O (100 °C) và HF (19,5 °C) đứng cao nhất nhóm của mình về nhiệt độ sôi.', isTrue: true, explain: 'Đúng – Do LK hydrogen ở H₂O và HF rất bền; còn NH₃ vẫn dưới SbH₃.' },
+      { id: 'd', text: 'Nếu xét xu hướng từ chu kỳ 3 xuống chu kỳ 5 (NH₃ bỏ qua LK H), nhiệt độ sôi của cả ba dãy đều GIẢM dần do khối lượng phân tử tăng.', isTrue: false, explain: 'Sai – Từ chu kỳ 3 đến chu kỳ 5 (M tăng), tương tác van der Waals tăng làm nhiệt độ sôi TĂNG dần.' },
     ],
     stepByStepHint: [
       'Đọc kỹ điểm cực tiểu trên đồ thị: PH₃, H₂S, HCl (đều ở chu kỳ 3, không có LK H).',
@@ -1124,10 +1124,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Đồng phân Pentane vs Neopentane',
     question: 'Xét hai hydrocarbon đồng phân cùng công thức phân tử C₅H₁₂: pentane (CH₃–CH₂–CH₂–CH₂–CH₃, sôi ở 36 °C) và neopentane (C(CH₃)₄, sôi ở 9,5 °C):',
     statements: [
-      { id: 'a', text: 'Pentane và neopentane đều là các phân tử không phân cực và không tạo được liên kết hydrogen với nhau.', isTrue: true, explain: 'Đúng — Cả hai chỉ chứa liên kết C–C và C–H không/rất ít phân cực.' },
-      { id: 'b', text: 'Hai phân tử này đều có khối lượng phân tử bằng nhau (M = 72) và cùng chứa 42 electron.', isTrue: true, explain: 'Đúng — Cùng công thức C₅H₁₂ nên tổng số e = 5×6 + 12×1 = 42e.' },
-      { id: 'c', text: 'Pentane có nhiệt độ sôi cao hơn neopentane vì phân tử mạch thẳng có diện tích tiếp xúc bề mặt lớn hơn dạng hình cầu gọn của neopentane, tạo tương tác van der Waals mạnh hơn.', isTrue: true, explain: 'Đúng — Đây là ảnh hưởng trực tiếp của hình dạng phân tử đến tương tác van der Waals.' },
-      { id: 'd', text: 'Vì neopentane có đối xứng cầu hoàn hảo nên hoàn toàn KHÔNG có bất kỳ tương tác van der Waals nào giữa các phân tử.', isTrue: false, explain: 'Sai — Mọi phân tử đều có electron chuyển động nên vẫn có lực phân tán van der Waals (nên neopentane hóa lỏng được ở 9,5 °C).' },
+      { id: 'a', text: 'Pentane và neopentane đều là các phân tử không phân cực và không tạo được liên kết hydrogen với nhau.', isTrue: true, explain: 'Đúng – Cả hai chỉ chứa liên kết C–C và C–H không/rất ít phân cực.' },
+      { id: 'b', text: 'Hai phân tử này đều có khối lượng phân tử bằng nhau (M = 72) và cùng chứa 42 electron.', isTrue: true, explain: 'Đúng – Cùng công thức C₅H₁₂ nên tổng số e = 5×6 + 12×1 = 42e.' },
+      { id: 'c', text: 'Pentane có nhiệt độ sôi cao hơn neopentane vì phân tử mạch thẳng có diện tích tiếp xúc bề mặt lớn hơn dạng hình cầu gọn của neopentane, tạo tương tác van der Waals mạnh hơn.', isTrue: true, explain: 'Đúng – Đây là ảnh hưởng trực tiếp của hình dạng phân tử đến tương tác van der Waals.' },
+      { id: 'd', text: 'Vì neopentane có đối xứng cầu hoàn chỉnh nên hoàn toàn KHÔNG có bất kỳ tương tác van der Waals nào giữa các phân tử.', isTrue: false, explain: 'Sai – Mọi phân tử đều có electron chuyển động nên vẫn có lực phân tán van der Waals (nên neopentane hóa lỏng được ở 9,5 °C).' },
     ],
     stepByStepHint: [
       'Cả hai chất đều cùng M = 72 và cùng số electron (42e).',
@@ -1147,10 +1147,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Mạch thẳng – nhánh (Butane) & Bẫy CCl₄ vs CHCl₃',
     question: 'Xét hai cặp chất không tạo liên kết hydrogen: Cặp 1 gồm butane (−0,5 °C) và isobutane (−11,7 °C) đều có công thức C₄H₁₀; Cặp 2 gồm CHCl₃ (58e, sôi 61,2 °C) và CCl₄ (74e, sôi 76,8 °C):',
     statements: [
-      { id: 'a', text: 'Butane mạch không nhánh có diện tích tiếp xúc giữa các phân tử lớn hơn isobutane mạch nhánh nên có nhiệt độ sôi cao hơn.', isTrue: true, explain: 'Đúng — Cùng M = 58 (34e), mạch thẳng tiếp xúc nhiều điểm hơn mạch nhánh.' },
-      { id: 'b', text: 'Do CHCl₃ là phân tử phân cực còn CCl₄ không phân cực nên tương tác van der Waals của CCl₄ yếu hơn CHCl₃.', isTrue: false, explain: 'Sai — CCl₄ có 74e (M = 154) vượt trội so với 58e (M = 119,5) nên tổng lực van der Waals của CCl₄ mạnh hơn, khiến CCl₄ sôi ở 76,8 °C > 61,2 °C.' },
-      { id: 'c', text: 'Nếu hai chất có tổng số electron bằng nhau (như CH₃F và C₂H₆ cùng 18e), phân tử phân cực hơn sẽ có nhiệt độ sôi cao hơn.', isTrue: true, explain: 'Đúng — Khi số e bằng nhau, thành phần lưỡng cực–lưỡng cực giúp CH₃F (−78,3 °C) > C₂H₆ (−89 °C).' },
-      { id: 'd', text: 'Ở áp suất thường, bình gas gia đình chứa butane và propane hóa lỏng khi nén là nhờ có tương tác van der Waals giữa các phân tử.', isTrue: true, explain: 'Đúng — Chính lực van der Waals giữ các phân tử alkane lại gần nhau khi tăng áp suất.' },
+      { id: 'a', text: 'Butane mạch không nhánh có diện tích tiếp xúc giữa các phân tử lớn hơn isobutane mạch nhánh nên có nhiệt độ sôi cao hơn.', isTrue: true, explain: 'Đúng – Cùng M = 58 (34e), mạch thẳng tiếp xúc nhiều điểm hơn mạch nhánh.' },
+      { id: 'b', text: 'Do CHCl₃ là phân tử phân cực còn CCl₄ không phân cực nên tương tác van der Waals của CCl₄ yếu hơn CHCl₃.', isTrue: false, explain: 'Sai – CCl₄ có 74e (M = 154) vượt trội so với 58e (M = 119,5) nên tổng lực van der Waals của CCl₄ mạnh hơn, khiến CCl₄ sôi ở 76,8 °C > 61,2 °C.' },
+      { id: 'c', text: 'Nếu hai chất có tổng số electron bằng nhau (như CH₃F và C₂H₆ cùng 18e), phân tử phân cực hơn sẽ có nhiệt độ sôi cao hơn.', isTrue: true, explain: 'Đúng – Khi số e bằng nhau, thành phần lưỡng cực–lưỡng cực giúp CH₃F (−78,3 °C) > C₂H₆ (−89 °C).' },
+      { id: 'd', text: 'Ở áp suất thường, bình gas gia đình chứa butane và propane hóa lỏng khi nén là nhờ có tương tác van der Waals giữa các phân tử.', isTrue: true, explain: 'Đúng – Chính lực van der Waals giữ các phân tử alkane lại gần nhau khi tăng áp suất.' },
     ],
     stepByStepHint: [
       'Cặp C₄H₁₀ khác nhau về hình dạng phân tử (diện tích tiếp xúc).',
@@ -1169,10 +1169,10 @@ export const DATA_INTERMOLECULAR = [
     title: 'Đúng / Sai: Nhiệt độ sôi & Độ tan 3 nấc của C₂H₆, CH₃OCH₃ và C₂H₅OH',
     question: 'Xét 3 chất hữu cơ: ethane (C₂H₆, M = 30), dimethyl ether (CH₃OCH₃, M = 46) và ethanol (C₂H₅OH, M = 46) ở điều kiện chuẩn. Chọn Đúng / Sai cho mỗi phát biểu:',
     statements: [
-      { id: 'a', text: 'Nhiệt độ sôi tăng dần theo thứ tự: C₂H₆ (-88,6 °C) < CH₃OCH₃ (-24,8 °C) << C₂H₅OH (+78,3 °C).', isTrue: true, explain: 'Đúng — C₂H₆ chỉ có lực phân tán vdW yếu; CH₃OCH₃ phân cực nhẹ; C₂H₅OH tự tạo liên kết hydrogen liên phân tử nên sôi cao hơn hẳn.' },
-      { id: 'b', text: 'Ethanol (C₂H₅OH) tan vô hạn trong nước vì nhóm –OH vừa cho H(δ⁺) vừa nhận liên kết hydrogen với các phân tử H₂O.', isTrue: true, explain: 'Đúng — Hỗn hợp C₂H₅OH + H₂O tạo mạng 4 kiểu liên kết hydrogen đan xen bền vững.' },
-      { id: 'c', text: 'Dimethyl ether (CH₃OCH₃) tuy KHÔNG tự tạo liên kết hydrogen với nhau nhưng nguyên tử O còn 2 cặp electron riêng nên nhận được liên kết hydrogen từ H₂O, giúp CH₃OCH₃ tan một phần trong nước (tan tốt hơn hẳn C₂H₆).', isTrue: true, explain: 'Đúng — Cầu O(ether)···H–O–H giúp CH₃OCH₃ tan một phần (~7,4 g/100 mL nước ở 20 °C), trong khi C₂H₆ hầu như không tan.' },
-      { id: 'd', text: 'Cả 6 nguyên tử H trong phân tử CH₃OCH₃ đều có thể tạo liên kết hydrogen trực tiếp với nguyên tử O của nước.', isTrue: false, explain: 'Sai — Cả 6 nguyên tử H của CH₃OCH₃ đều gắn với C (liên kết C–H hầu như không phân cực) nên hoàn toàn không tham gia làm đầu cho liên kết hydrogen.' },
+      { id: 'a', text: 'Nhiệt độ sôi tăng dần theo thứ tự: C₂H₆ (-88,6 °C) < CH₃OCH₃ (-24,8 °C) << C₂H₅OH (+78,3 °C).', isTrue: true, explain: 'Đúng – C₂H₆ chỉ có lực phân tán vdW yếu; CH₃OCH₃ phân cực nhẹ; C₂H₅OH tự tạo liên kết hydrogen liên phân tử nên sôi cao hơn hẳn.' },
+      { id: 'b', text: 'Ethanol (C₂H₅OH) tan vô hạn trong nước vì nhóm –OH vừa cho H(δ⁺) vừa nhận liên kết hydrogen với các phân tử H₂O.', isTrue: true, explain: 'Đúng – Hỗn hợp C₂H₅OH + H₂O tạo mạng 4 kiểu liên kết hydrogen đan xen bền vững.' },
+      { id: 'c', text: 'Dimethyl ether (CH₃OCH₃) tuy KHÔNG tự tạo liên kết hydrogen với nhau nhưng nguyên tử O còn 2 cặp electron riêng nên nhận được liên kết hydrogen từ H₂O, giúp CH₃OCH₃ tan một phần trong nước (tan tốt hơn hẳn C₂H₆).', isTrue: true, explain: 'Đúng – Cầu O(ether)···H–O–H giúp CH₃OCH₃ tan một phần (~7,4 g/100 mL nước ở 20 °C), trong khi C₂H₆ hầu như không tan.' },
+      { id: 'd', text: 'Cả 6 nguyên tử H trong phân tử CH₃OCH₃ đều có thể tạo liên kết hydrogen trực tiếp với nguyên tử O của nước.', isTrue: false, explain: 'Sai – Cả 6 nguyên tử H của CH₃OCH₃ đều gắn với C (liên kết C–H hầu như không phân cực) nên hoàn toàn không tham gia làm đầu cho liên kết hydrogen.' },
     ],
     stepByStepHint: [
       'Phân biệt rõ "tự tạo LK hydrogen giữa các phân tử cùng loại" (quyết định t°s chất nguyên chất) với "nhận LK hydrogen từ phân tử H₂O" (ảnh hưởng đến độ tan trong nước).',
@@ -1197,7 +1197,7 @@ export const DATA_INTERMOLECULAR = [
     unit: 'chất',
     stepByStepHint: [
       'Tìm những phân tử đồng thời chứa nguyên tử H gắn TRỰC TIẾP với F, O hoặc N.',
-      'Chú ý PF₃ có F nhưng KHÔNG có nguyên tử H nào!',
+      'Chú ý PF₃ có F nhưng KHÔNG có nguyên tử H nào.',
     ],
     coreExplanation: 'Có 3 chất tạo được LK hydrogen với nhau là H₂O, NH₃ và C₂H₅OH. C₂H₆ chỉ có lk C–H, còn PF₃ hoàn toàn không có H.',
     misconception: 'Hay đếm nhầm PF₃ (do thấy có chữ F) vào nhóm tạo liên kết hydrogen với nhau.',
@@ -1314,7 +1314,7 @@ export const DATA_INTERMOLECULAR = [
       'Sắp tăng dần 4 giá trị: -164 °C < -88 °C < -42 °C < 0 °C ⇒ C₂H₆ ứng với giá trị đứng thứ 2.',
     ],
     coreExplanation: 'Tương tác van der Waals tăng theo M giúp suy ra tương ứng: CH₄ (-164 °C) < C₂H₆ (-88 °C) < C₃H₈ (-42 °C) < C₄H₁₀ (0 °C).',
-    misconception: 'Hay quên dấu trừ (-) khi sắp xếp các số âm (-88 °C lớn hơn -164 °C)!',
+    misconception: 'Hay quên dấu trừ (-) khi sắp xếp các số âm (-88 °C lớn hơn -164 °C).',
   },
   {
     id: 'inter_sa_08',
@@ -1390,7 +1390,7 @@ export const DATA_INTERMOLECULAR = [
       'CH₃OH, HF, NH₃ tạo liên kết hydrogen tốt với H₂O; HCl phân cực mạnh và điện li hoàn toàn thành H⁺ + Cl⁻; chỉ riêng CH₄ không phân cực nên hầu như không tan.',
     ],
     coreExplanation: 'Có 4 chất tan tốt trong nước là CH₃OH, HF, NH₃ (nhờ tạo liên kết hydrogen với H₂O) và HCl (nhờ phân tử phân cực mạnh, điện li hoàn toàn tạo ion H⁺ và Cl⁻ trong nước). Riêng CH₄ không phân cực nên rất ít tan.',
-    misconception: 'Bẫy rất hay gặp: chỉ đếm 3 chất có liên kết hydrogen (CH₃OH, HF, NH₃) mà bỏ sót khí HCl tan cực tốt trong nước tạo dung dịch hydrochloric acid!',
+    misconception: 'Bẫy rất hay gặp: chỉ đếm 3 chất có liên kết hydrogen (CH₃OH, HF, NH₃) mà bỏ sót khí HCl tan cực tốt trong nước tạo dung dịch hydrochloric acid.',
   },
   {
     id: 'inter_sa_12',

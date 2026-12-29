@@ -8,7 +8,7 @@ import App from '../App';
 import { FEATURES } from '../config/features';
 import { createLiveRoomSession, buildTimerSyncPacket } from '../utils/liveRoomSync';
 
-describe('Việc 13 — Một đồng hồ hẹn giờ giáo viên thay cho Tốc độ 60s/90s & đồng hồ chạy sẵn', () => {
+describe('Việc 13 – Một đồng hồ hẹn giờ giáo viên thay cho Tốc độ 60s/90s & đồng hồ chạy sẵn', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();

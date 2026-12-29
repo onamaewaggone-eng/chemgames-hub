@@ -60,7 +60,7 @@ function LiveParentHarness({ Component, baseItems, extraProps = {} }) {
   );
 }
 
-describe('UiKit Button & dây chuyền sự kiện click căn bản', () => {
+describe('UiKit Button & dây chuyền sự kiện bấm căn bản', () => {
   it('Button mặc định type="button", truyền đầy đủ onClick và tôn trọng disabled', () => {
     let count = 0;
     const { getByTestId, rerender } = render(
@@ -94,7 +94,7 @@ describe('UiKit Button & dây chuyền sự kiện click căn bản', () => {
   });
 });
 
-describe('IntermolecularGame — Tương tác click thật (Dạng 1 Sắp xếp & Dạng 2 Trắc nghiệm)', () => {
+describe('IntermolecularGame – Tương tác bấm thật (Dạng 1 Sắp xếp & Dạng 2 Trắc nghiệm)', () => {
   it('Dạng 1 (Sắp xếp): ẩn dòng lộ đáp án trước khi nộp, nhắc màu amber khi chưa chọn đủ, và hiện Đúng/Sai + Giải thích sau khi Nộp bài', () => {
     const firstOrderItem = DATA_INTERMOLECULAR.find((it) => it.id === 'inter_sort_01');
     expect(firstOrderItem).toBeDefined();
@@ -314,7 +314,7 @@ describe('Kiểm tra dây chuyền Nộp bài trên các game khác (không mấ
     drillView.unmount();
   });
 
-  it('BondComparisonPanel đồng bộ sơ đồ SVG và giải thích khi click thẻ 3 (cc) và thẻ 4 (aw)', () => {
+  it('BondComparisonPanel đồng bộ sơ đồ SVG và giải thích khi bấm thẻ 3 (cc) và thẻ 4 (aw)', () => {
     const view = render(<BondComparisonPanel soundEnabled={false} onScore={() => {}} />);
     const card3 = view.getByTestId('tab2-4types-btn-cc');
     const card4 = view.getByTestId('tab2-4types-btn-aw');

@@ -391,7 +391,7 @@ export function RoomCodeGeneratorPanel({
             className="px-3 py-1.5 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold flex items-center gap-1.5 cursor-pointer"
           >
             {copiedTarget === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedTarget === 'code' ? 'Đã copy mã!' : 'Copy mã phòng'}</span>
+            <span>{copiedTarget === 'code' ? 'Đã copy mã.' : 'Copy mã phòng'}</span>
           </button>
           <button
             type="button"
@@ -400,7 +400,7 @@ export function RoomCodeGeneratorPanel({
             className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             {copiedTarget === 'link' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span className="font-mono">{copiedTarget === 'link' ? 'Đã copy link!' : 'Copy /join?code=...'}</span>
+            <span className="font-mono">{copiedTarget === 'link' ? 'Đã copy link.' : 'Copy /join?code=...'}</span>
           </button>
         </div>
       </div>
@@ -617,7 +617,7 @@ export function TeacherPanel({
               {[
                 { step: 1, label: 'Bước 1: Đề bài & Mô hình' },
                 { step: 2, label: 'Bước 2: Gợi ý & Phương trình' },
-                { step: 3, label: 'Bước 3: Chốt đáp án & Bản chất' },
+                { step: 3, label: 'Bước 3: Kết luận & Bản chất' },
               ].map((st) => (
                 <button
                   key={st.step}
@@ -702,7 +702,7 @@ export function TeacherPanel({
               <div className="bg-emerald-500/20 border border-emerald-400 rounded-xl p-4">
                 <div className="text-sm font-bold text-emerald-300 inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Đáp án chuẩn xác</span>
+                  <span>Đáp án chính xác</span>
                 </div>
                 <div className="chem-presentation-answer text-white mt-1">
                   <ChemText text={revealContent.step3Answer} />
@@ -852,7 +852,7 @@ export function TeacherPanel({
                           }`}
                         >
                           <Download className="w-3.5 h-3.5 shrink-0" />
-                          <span>{csvFeedback ? 'Đã xuất CSV!' : 'Xuất bảng điểm CSV'}</span>
+                          <span>{csvFeedback ? 'Đã xuất CSV.' : 'Xuất bảng điểm CSV'}</span>
                         </button>
 
                         <button

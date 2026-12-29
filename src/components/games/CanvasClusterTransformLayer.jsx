@@ -104,7 +104,7 @@ export function useCanvasClusterTools({
     if (targetSet.size === 0) {
       onFeedback?.({
         ok: false,
-        msg: 'Hãy dùng công cụ "Khoanh vùng" kéo chọn cụm phân tử (hoặc bấm vào 1 nguyên tử) trước khi Sao chép!',
+        msg: 'Hãy dùng công cụ "Khoanh vùng" kéo chọn cụm phân tử (hoặc bấm vào 1 nguyên tử) trước khi Sao chép.',
       });
       return false;
     }
@@ -158,7 +158,7 @@ export function useCanvasClusterTools({
     if (targetSet.size === 0) {
       onFeedback?.({
         ok: false,
-        msg: 'Hãy khoanh vùng chọn cụm phân tử (hoặc bấm chọn 1 nguyên tử trong phân tử) trước khi Nhân bản!',
+        msg: 'Hãy khoanh vùng chọn cụm phân tử (hoặc bấm chọn 1 nguyên tử trong phân tử) trước khi Nhân bản.',
       });
       return false;
     }
@@ -186,7 +186,7 @@ export function useCanvasClusterTools({
       if (targetSet.size < 2) {
         onFeedback?.({
           ok: false,
-          msg: 'Hãy khoanh vùng chọn ít nhất 2 nguyên tử của phân tử để thực hiện Xoay!',
+          msg: 'Hãy khoanh vùng chọn ít nhất 2 nguyên tử của phân tử để thực hiện Xoay.',
         });
         return;
       }
@@ -206,7 +206,7 @@ export function useCanvasClusterTools({
       if (targetSet.size < 2) {
         onFeedback?.({
           ok: false,
-          msg: 'Hãy khoanh vùng chọn ít nhất 2 nguyên tử của phân tử để Lật hình!',
+          msg: 'Hãy khoanh vùng chọn ít nhất 2 nguyên tử của phân tử để Lật hình.',
         });
         return;
       }

@@ -70,7 +70,7 @@ function withSimulatedBrowser({ search = '', pathname = '/', hash = '', storage 
   }
 }
 
-describe('Public / Guest Preview Link (?guest=1 & ?preview=...) — Truy cập xem thử', () => {
+describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập xem thử', () => {
   it('Trường hợp 1: Truy cập mặc định vào trang chủ (/) không có param vẫn bị chặn bởi màn hình mật khẩu', () => {
     const tabStorage = createMemoryStorage();
     const state = resolveAccessState('', tabStorage, Date.now(), '');

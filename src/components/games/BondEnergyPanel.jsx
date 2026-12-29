@@ -290,7 +290,7 @@ export default function BondEnergyPanel({
 
   const handleStartCustomStudent = () => {
     if (!customTitle.trim()) {
-      setCustomSetupErr('Vui lòng nhập Tên chất / Công thức trước khi chuyển sang chế độ Học sinh!');
+      setCustomSetupErr('Vui lòng nhập Tên chất / Công thức trước khi chuyển sang chế độ Học sinh.');
       playSound('wrong', soundEnabled);
       return;
     }
@@ -328,7 +328,7 @@ export default function BondEnergyPanel({
       setCustomFeedback({
         ok: false,
         incomplete: true,
-        msg: 'Hãy nhập số lượng từng loại liên kết trong bảng HOẶC nhập thẳng Tổng E_b (kJ/mol) trước khi kiểm tra!',
+        msg: 'Hãy nhập số lượng từng loại liên kết trong bảng HOẶC nhập thẳng Tổng E_b (kJ/mol) trước khi kiểm tra.',
       });
       return;
     }
@@ -363,11 +363,11 @@ export default function BondEnergyPanel({
         playSound('correct', soundEnabled);
         setCustomFeedback({
           ok: true,
-          msg: `Chính xác! ${customTitle.trim()} có tổng năng lượng liên kết = ${customTargetTotal} kJ/mol.`,
+          msg: `Chính xác. ${customTitle.trim()} có tổng năng lượng liên kết = ${customTargetTotal} kJ/mol.`,
         });
         onAwardPoints?.(`hk1_eb_custom_${customTitle.trim().toLowerCase()}`, 15, {
           id: `hk1_eb_custom_${customTitle.trim().toLowerCase()}`,
-          topic: 'Tự tạo bài tính E_b (Modify)',
+          topic: 'Tự tạo bài tính E_b',
           title: customTitle.trim(),
         });
       } else {
@@ -398,11 +398,11 @@ export default function BondEnergyPanel({
       playSound('correct', soundEnabled);
       setCustomFeedback({
         ok: true,
-        msg: `Chính xác! Tổng năng lượng liên kết của ${customTitle.trim()} = ${customTargetTotal} kJ/mol.`,
+        msg: `Chính xác. Tổng năng lượng liên kết của ${customTitle.trim()} = ${customTargetTotal} kJ/mol.`,
       });
       onAwardPoints?.(`hk1_eb_custom_${customTitle.trim().toLowerCase()}`, 15, {
         id: `hk1_eb_custom_${customTitle.trim().toLowerCase()}`,
-        topic: 'Tự tạo bài tính E_b (Modify)',
+        topic: 'Tự tạo bài tính E_b',
         title: customTitle.trim(),
       });
     } else {
@@ -466,7 +466,7 @@ export default function BondEnergyPanel({
       // Kiểm tra gộp nhầm O–H thành C–H (Ethanol / Acetic acid)
       if (effectiveEnergyMap['O–H'] && effectiveEnergyMap['C–H']) {
         if (diff === effectiveEnergyMap['O–H'] - effectiveEnergyMap['C–H']) {
-          return 'Phát hiện bẫy: bạn đã tính gộp liên kết O–H vào nhóm C–H!';
+          return 'Phát hiện bẫy: bạn đã tính gộp liên kết O–H vào nhóm C–H.';
         }
       }
     } else if (diff < 0) {
@@ -481,7 +481,7 @@ export default function BondEnergyPanel({
         effectiveEnergyMap['C–C'] &&
         extra === 2 * effectiveEnergyMap['C–C'] - effectiveEnergyMap['C=C']
       ) {
-        return 'Phát hiện bẫy: E_b(C=C) nhỏ hơn 2 × E_b(C–C) vì liên kết π kém bền hơn liên kết σ!';
+        return 'Phát hiện bẫy: E_b(C=C) nhỏ hơn 2 × E_b(C–C) vì liên kết π kém bền hơn liên kết σ.';
       }
     }
     return '';
@@ -530,7 +530,7 @@ export default function BondEnergyPanel({
         playSound('correct', soundEnabled);
         setCheckResult({
           ok: true,
-          msg: `Chính xác! Tổng năng lượng liên kết của ${mol.shortName} = ${effectiveTargetTotal} kJ/mol.`,
+          msg: `Chính xác. Tổng năng lượng liên kết của ${mol.shortName} = ${effectiveTargetTotal} kJ/mol.`,
         });
         onAwardPoints?.(`hk1_eb_${mol.id}`, 15, {
           id: `hk1_eb_${mol.id}`,
@@ -553,7 +553,7 @@ export default function BondEnergyPanel({
       setCheckResult({
         ok: false,
         incomplete: true,
-        msg: 'Hãy bấm trực tiếp lên từng liên kết trên công thức cấu tạo (hoặc tự nhập tổng E_b vào ô bên dưới) trước khi kiểm tra!',
+        msg: 'Hãy bấm trực tiếp lên từng liên kết trên công thức cấu tạo (hoặc tự nhập tổng E_b vào ô bên dưới) trước khi kiểm tra.',
       });
       return;
     }
@@ -562,7 +562,7 @@ export default function BondEnergyPanel({
       playSound('correct', soundEnabled);
       setCheckResult({
         ok: true,
-        msg: `Chính xác! Tổng năng lượng liên kết của ${mol.shortName} = ${effectiveTargetTotal} kJ/mol.`,
+        msg: `Chính xác. Tổng năng lượng liên kết của ${mol.shortName} = ${effectiveTargetTotal} kJ/mol.`,
       });
       onAwardPoints?.(`hk1_eb_${mol.id}`, 15, {
         id: `hk1_eb_${mol.id}`,
@@ -607,7 +607,7 @@ export default function BondEnergyPanel({
     const isRight = q.type === 'choice' ? val === q.ans : val === q.isTrue;
     if (isRight) {
       playSound('correct', soundEnabled);
-      setHalChecks((p) => ({ ...p, [q.id]: { ok: true, msg: `Chính xác! ${q.explain}` } }));
+      setHalChecks((p) => ({ ...p, [q.id]: { ok: true, msg: `Chính xác. ${q.explain}` } }));
       onAwardPoints?.(`hk1_${q.id}`, 10, {
         id: `hk1_${q.id}`,
         topic: 'Ngoại lệ E_b Halogen (Cơ bản HK1)',
@@ -627,7 +627,7 @@ export default function BondEnergyPanel({
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <Chip tone="hint">Cơ bản HK1</Chip>
             <h3 className="text-sm sm:text-base font-bold text-[#1B263B]">
-              Click từng liên kết trên CTCT để cộng tổng năng lượng liên kết E<sub>b</sub> (kJ/mol)
+              Bấm từng liên kết trên CTCT để cộng tổng năng lượng liên kết E<sub>b</sub> (kJ/mol)
             </h3>
           </div>
           <span className="text-xs font-semibold text-slate-600">5 chất sát đề thi HK1</span>
@@ -663,7 +663,7 @@ export default function BondEnergyPanel({
                 : 'bg-orange-50 text-[#E84A27] border-[#E84A27] hover:bg-orange-100'
             }`}
           >
-            ➕ Tự tạo bài (Modify)
+            Tự tạo bài
           </button>
         </div>
 
@@ -862,7 +862,7 @@ export default function BondEnergyPanel({
                     playSound('click', soundEnabled);
                   }}
                 >
-                  ✏️ Sửa lại đề
+                  Sửa lại đề
                 </Button>
               </div>
 
@@ -873,7 +873,7 @@ export default function BondEnergyPanel({
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                       <span className="font-bold text-[#1B263B]">Hình CTCT tương tác</span>
                       <span>
-                        Click từng liên kết để cộng dồn:{' '}
+                        Bấm từng liên kết để cộng dồn:{' '}
                         <b className="font-mono text-[#E84A27] tabular-nums">
                           {customStuBondIds.size}/{customAnnotatedBonds.length}
                         </b>{' '}
@@ -1107,7 +1107,7 @@ export default function BondEnergyPanel({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
               <span className="font-mono font-bold text-[#1B263B]">{mol.formula}</span>
               <span>
-                Đã click: <b className="font-mono text-[#E84A27] tabular-nums">{summary.selectedCount}/{summary.totalBondCount}</b> liên kết
+                Đã bấm: <b className="font-mono text-[#E84A27] tabular-nums">{summary.selectedCount}/{summary.totalBondCount}</b> liên kết
               </span>
             </div>
 
@@ -1247,7 +1247,7 @@ export default function BondEnergyPanel({
                         : 'bg-white/15 hover:bg-white/25 text-white'
                     }`}
                   >
-                    🔧 Chỉnh bảng số E<sub>b</sub>
+                    Chỉnh bảng số E<sub>b</sub>
                   </button>
                   {(isEditingTable || hasCustomEnergy) && (
                     <button
@@ -1328,7 +1328,7 @@ export default function BondEnergyPanel({
 
             <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="eb-manual-total-input" className="text-xs font-bold text-[#1B263B]">
-                📝 Nhập tổng E<sub>b</sub> (kJ/mol):
+                Nhập tổng E<sub>b</sub> (kJ/mol):
               </label>
               <input
                 id="eb-manual-total-input"
@@ -1614,7 +1614,7 @@ export default function BondEnergyPanel({
             (1) <b>E<sub>b</sub>(C=C) = 612 &lt; 2 × 346 = 692 kJ/mol</b> vì liên kết π (xen phủ bên) kém bền hơn liên kết σ (xen phủ trục).
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 font-semibold text-emerald-950">
-            (2) <b>N≡N cực bền (945 kJ/mol)</b> nên phân tử N<sub>2</sub> rất trơ về mặt hóa học ở điều kiện thường dù sôi rất thấp ở <b>−196 °C</b>.
+            (2) <b>N≡N rất bền (945 kJ/mol)</b> nên phân tử N<sub>2</sub> rất trơ về mặt hóa học ở điều kiện thường dù sôi rất thấp ở <b>−196 °C</b>.
           </div>
         </div>
       </Card>

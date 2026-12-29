@@ -134,8 +134,8 @@ export const DATA_METAL = [
     answer: ['Na', 'Mg', 'Fe', 'Cu'],
     options: [],
     sequenceItems: ['Fe', 'Cu', 'Na', 'Mg'],
-    stepByStepHint: ['Nhớ câu thần chú KNTT: Khi Nào Bạn Cần May Áo Záp Sắt Nhớ Sang Phố Hỏi Cửa Hàng Á Phi Âu.', 'Na > Mg > Fe > Cu.'],
-    coreExplanation: 'Trong dãy hoạt động: K, Na, Ca, Mg, Al, Zn, Fe, Ni, Sn, Pb, (H), Cu, Hg, Ag, Pt, Au — kim loại đứng trước hoạt động mạnh hơn kim loại đứng sau.',
+    stepByStepHint: ['Nhớ câu KNTT: Khi Nào Bạn Cần May Áo Záp Sắt Nhớ Sang Phố Hỏi Cửa Hàng Á Phi Âu.', 'Na > Mg > Fe > Cu.'],
+    coreExplanation: 'Trong dãy hoạt động: K, Na, Ca, Mg, Al, Zn, Fe, Ni, Sn, Pb, (H), Cu, Hg, Ag, Pt, Au – kim loại đứng trước hoạt động mạnh hơn kim loại đứng sau.',
   },
   {
     id: 'met_9_09', gameId: 'metal', grade: 9, chapterId: 'k9_c6',
@@ -209,7 +209,7 @@ export const DATA_METAL = [
     ],
     correctIndex: 0,
     sequenceItems: [],
-    stepByStepHint: ['Nếu dùng HCl dư chỉ hòa tan được Fe, còn lại Cu lẫn với Ag.', 'FeCl₃ dư hòa tan cả Fe và Cu (Cu + 2FeCl₃ → CuCl₂ + 2FeCl₂) mà không hòa tan Ag!'],
+    stepByStepHint: ['Nếu dùng HCl dư chỉ hòa tan được Fe, còn lại Cu lẫn với Ag.', 'FeCl₃ dư hòa tan cả Fe và Cu (Cu + 2FeCl₃ → CuCl₂ + 2FeCl₂) mà không hòa tan Ag.'],
     coreExplanation: 'Dung dịch FeCl₃ hòa tan sạch Fe và Cu mà giữ nguyên hoàn toàn lượng Ag tinh khiết ban đầu.',
   },
   {
@@ -391,12 +391,12 @@ export const DATA_METAL = [
     topicId: 'g10_halogen', topicName: 'Nhóm Halogen & Nhận biết ion X⁻', difficulty: 3, mode: 'choice',
     title: 'Nhiệt độ sôi bất thường của HF',
     question: 'Trong dãy hydrogen halide (HF, HCl, HBr, HI), chất nào có nhiệt độ sôi cao bất thường (+19,5 °C) và vì sao?',
-    answer: 'HF — do tạo được liên kết hydrogen liên phân tử bền',
+    answer: 'HF – do tạo được liên kết hydrogen liên phân tử bền',
     options: [
-      'HF — do tạo được liên kết hydrogen liên phân tử bền',
-      'HI — do phân tử khối lớn nhất nên tạo liên kết hydrogen',
-      'HCl — do liên kết cộng hóa trị phân cực mạnh nhất',
-      'HF — do là chất khí có khối lượng mol lớn nhất',
+      'HF – do tạo được liên kết hydrogen liên phân tử bền',
+      'HI – do phân tử khối lớn nhất nên tạo liên kết hydrogen',
+      'HCl – do liên kết cộng hóa trị phân cực mạnh nhất',
+      'HF – do là chất khí có khối lượng mol lớn nhất',
     ],
     correctIndex: 0,
     sequenceItems: [],
@@ -637,7 +637,7 @@ export const DATA_METAL = [
     correctIndex: 0,
     sequenceItems: [],
     stepByStepHint: ['H₂SO₄ đặc hút nước của C₁₂H₂₂O₁₁ thành than đen C.', 'Một phần C bị H₂SO₄ đặc oxi hóa tiếp tạo khí CO₂ và SO₂ đẩy khối than xốp trào lên.'],
-    coreExplanation: 'Thí nghiệm kinh điển chứng minh tính háo nước mãnh liệt và tính oxi hóa mạnh của H₂SO₄ đặc.',
+    coreExplanation: 'Thí nghiệm quen thuộc chứng minh tính háo nước mãnh liệt và tính oxi hóa mạnh của H₂SO₄ đặc.',
   },
 
   // ======================== HÓA 12 (21 CÂU) ========================
@@ -964,7 +964,7 @@ export const DATA_METAL = [
     answer: ['Fe²⁺', 'Cu²⁺', 'Fe³⁺', 'Ag⁺'],
     options: [],
     sequenceItems: ['Fe³⁺', 'Fe²⁺', 'Ag⁺', 'Cu²⁺'],
-    stepByStepHint: ['E° tăng dần: -0,44 V (Fe²⁺) < +0,34 V (Cu²⁺) < +0,77 V (Fe³⁺) < +0,80 V (Ag⁺).', 'Chú ý: Ag⁺ có thể oxi hóa Fe²⁺ thành Fe³⁺ và kết tủa Ag↓!'],
+    stepByStepHint: ['E° tăng dần: -0,44 V (Fe²⁺) < +0,34 V (Cu²⁺) < +0,77 V (Fe³⁺) < +0,80 V (Ag⁺).', 'Chú ý: Ag⁺ có thể oxi hóa Fe²⁺ thành Fe³⁺ và kết tủa Ag↓.'],
     coreExplanation: 'Theo quy tắc α: Fe³⁺ oxi hóa được Cu thành Cu²⁺; ngược lại Ag⁺ oxi hóa được Fe²⁺ thành Fe³⁺ (Fe²⁺ + Ag⁺ → Fe³⁺ + Ag↓).',
   },
 ];

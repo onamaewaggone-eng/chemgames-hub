@@ -271,7 +271,7 @@ const Period3CompoundsPanel = React.memo(function Period3CompoundsPanel({
                 data-testid="p3-hydroxide-kntt-summary"
                 className="rounded-xl bg-[#F4F6F9] border border-slate-200 p-2.5 text-xs text-slate-700 leading-relaxed"
               >
-                <b className="text-[#1B263B]">Chốt SGK KNTT:</b> Từ trái sang phải (Na → Cl): r giảm, χ tăng (tính kim loại giảm, phi kim tăng) → tính base giảm dần, tính acid tăng dần.
+                <b className="text-[#1B263B]">Theo SGK KNTT:</b> Từ trái sang phải (Na → Cl): r giảm, χ tăng (tính kim loại giảm, phi kim tăng) → tính base giảm dần, tính acid tăng dần.
               </div>
             </div>
           </div>
@@ -365,7 +365,7 @@ const Period3CompoundsPanel = React.memo(function Period3CompoundsPanel({
                             strokeDasharray="5 4"
                           />
                           <text x="362" y="32" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#E84A27">
-                            ✂️ Đứt E–O | H
+                            Đứt E–O | H
                           </text>
                         </g>
 
@@ -453,7 +453,7 @@ const Period3CompoundsPanel = React.memo(function Period3CompoundsPanel({
                             strokeDasharray="5 4"
                           />
                           <text x="214" y="36" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#E84A27">
-                            ✂️ Đứt E | O–H
+                            Đứt E | O–H
                           </text>
                         </g>
 
@@ -469,7 +469,7 @@ const Period3CompoundsPanel = React.memo(function Period3CompoundsPanel({
                               strokeDasharray="5 4"
                             />
                             <text x="352" y="36" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#E84A27">
-                              ✂️ Đứt E–O | H
+                              Đứt E–O | H
                             </text>
                           </g>
                         )}
@@ -555,7 +555,7 @@ const Period3CompoundsPanel = React.memo(function Period3CompoundsPanel({
                 {current.symbol} (Nhóm {current.group} · Kim loại)
               </div>
               <div className="text-base font-black text-slate-700">
-                Kim loại — không tạo hợp chất khí với H
+                Kim loại – không tạo hợp chất khí với H
               </div>
               <p className="text-xs text-slate-600 max-w-xl mx-auto leading-relaxed">
                 {current.hydrideNote} Hãy kéo thanh trượt sang phải tới nhóm phi kim <b>Si, P, S, Cl</b> (nhóm IVA → VIIA) để quan sát 4 hợp chất khí bền <b>SiH₄, PH₃, H₂S, HCl</b>.

@@ -558,7 +558,7 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
                 bp: '2 liên kết σ',
                 geom: 'Chữ V (Góc)',
                 angle: '104,5°',
-                note: '2 thùy cặp e tự do màu vàng trên O đẩy nhau cực mạnh (LP–LP > LP–BP > BP–BP) ép góc còn 104,5°.',
+                note: '2 thùy cặp e tự do màu vàng trên O đẩy nhau rất mạnh (LP–LP > LP–BP > BP–BP) ép góc còn 104,5°.',
               },
             ].map((item) => (
               <div

@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { playSound } from '../../utils/helpers';
 
 const CH4_STEPS = [
-  { id: 1, short: '4 Quy tắc & Ngoại lệ', title: 'Bước 1 — 4 Quy tắc gốc & Ngoại lệ số oxi hóa' },
-  { id: 2, short: 'Nhận diện & Vai trò', title: 'Bước 2 — Nhận diện phản ứng Oxi hóa – Khử & Vai trò chất' },
-  { id: 3, short: '4 Bước thăng bằng e', title: 'Bước 3 — 4 Bước thăng bằng electron' },
-  { id: 4, short: '4 Lỗi hay gặp', title: 'Bước 4 — 4 Lỗi hay gặp khi cân bằng' },
+  { id: 1, short: '4 Quy tắc & Ngoại lệ', title: 'Bước 1 – 4 Quy tắc gốc & Ngoại lệ số oxi hóa' },
+  { id: 2, short: 'Nhận diện & Vai trò', title: 'Bước 2 – Nhận diện phản ứng Oxi hóa – Khử & Vai trò chất' },
+  { id: 3, short: '4 Bước thăng bằng e', title: 'Bước 3 – 4 Bước thăng bằng electron' },
+  { id: 4, short: '4 Lỗi hay gặp', title: 'Bước 4 – 4 Lỗi hay gặp khi cân bằng' },
 ];
 
 export default function RedoxTheoryFourStep({ soundEnabled = true }) {
@@ -142,7 +142,7 @@ export default function RedoxTheoryFourStep({ soundEnabled = true }) {
           <div className="space-y-3">
             <div className="rounded-xl bg-[#1B263B] text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
               <span className="font-black text-amber-300 text-xs sm:text-sm">
-                Thần chú: &ldquo;Khử cho — O nhận&rdquo;
+                Cách nhớ: &ldquo;Khử cho – O nhận&rdquo;
               </span>
               <span className="text-slate-200 text-xs">
                 Phản ứng Oxi hóa – Khử ⇔ có sự <b>thay đổi số oxi hóa</b> của ít nhất 1 nguyên tố
@@ -232,7 +232,7 @@ export default function RedoxTheoryFourStep({ soundEnabled = true }) {
             <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1">
               <div className="font-black text-[#E84A27]">Lỗi 1 · Quên tách chất môi trường HNO<sub>3</sub> / HCl</div>
               <div className="text-slate-700">
-                Trong <span className="font-mono font-bold">2KMnO<sub>4</sub> + 16HCl</span>: chỉ <b>10 HCl</b> làm chất khử tạo 5Cl<sub>2</sub>, còn <b>6 HCl</b> làm môi trường tạo muối! Tương tự <span className="font-mono font-bold">3Cu + 8HNO<sub>3</sub></span> có 2 oxi hóa, 6 môi trường.
+                Trong <span className="font-mono font-bold">2KMnO<sub>4</sub> + 16HCl</span>: chỉ <b>10 HCl</b> làm chất khử tạo 5Cl<sub>2</sub>, còn <b>6 HCl</b> làm môi trường tạo muối. Tương tự <span className="font-mono font-bold">3Cu + 8HNO<sub>3</sub></span> có 2 oxi hóa, 6 môi trường.
               </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1">

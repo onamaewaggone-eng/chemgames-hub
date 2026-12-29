@@ -16,7 +16,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Phần 6 (hinh 0: sua not) — Kiểm thử tự động 6.1 → 6.5', () => {
+describe('Phần 6 (hinh 0: sua not) – Kiểm thử tự động 6.1 → 6.5', () => {
   it('6.1: Kéo áp suất ×1 → ×3 → ×1 dời hoành độ mọi hạt tỉ lệ thuận, hạt xa nhất bên phải trở lại vị trí cũ (< 1 px) và không đổi số hạt', () => {
     const w1 = computeChamberWidthPx('gas_gas', 1);
     const w3 = computeChamberWidthPx('gas_gas', 3);

@@ -11,7 +11,7 @@ import {
 import { resolveItem3DModel } from '../utils/chem3dMapper';
 import { ALL_DATA } from '../data';
 
-describe('Phần 2 — Thư viện 3D nền sáng, hình học chuẩn, trục x/y/z & bộ ánh xạ chem3dMapper', () => {
+describe('Phần 2 – Thư viện 3D nền sáng, hình học chuẩn, trục x/y/z & bộ ánh xạ chem3dMapper', () => {
   it('1. Toàn bộ 54 mẫu lớp 10 cũ + 3 mẫu van der Waals mới mở được đầy đủ và có góc liên kết đúng chuẩn', () => {
     const g10Models = CHEM_3D_CATALOG.filter((m) => Array.isArray(m.grades) && m.grades.includes(10));
     expect(g10Models.length).toBeGreaterThanOrEqual(57);

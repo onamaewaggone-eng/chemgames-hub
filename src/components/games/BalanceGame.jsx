@@ -76,7 +76,7 @@ export function detectBalanceMisconception(eq, coeffs, balance) {
 
     let msg = `Mất cân bằng nguyên tử: ${mismatchList}.`;
     if (parenGroups.length > 0 && parenEls.size > 0) {
-      msg += ` Lưu ý nhóm nguyên tử trong ngoặc ${parenGroups.join(', ')}: nhớ nhân chỉ số ngoài ngoặc với số nguyên tử ${Array.from(parenEls).join(', ')} bên trong ngoặc!`;
+      msg += ` Lưu ý nhóm nguyên tử trong ngoặc ${parenGroups.join(', ')}: nhớ nhân chỉ số ngoài ngoặc với số nguyên tử ${Array.from(parenEls).join(', ')} bên trong ngoặc.`;
     }
     return { type: 'err', msg };
   }
@@ -402,8 +402,8 @@ export default function BalanceGame({
       type: 'info',
       msg:
         firstPendingPos >= 0
-          ? 'Đã đưa hệ số chất khử & chất oxi hóa lên phương trình! Hãy cân bằng nốt các ô viền nét đứt màu vàng cam rồi bấm Kiểm tra.'
-          : 'Đã đưa toàn bộ hệ số từ thăng bằng electron lên phương trình! Hãy bấm Kiểm tra để xác nhận.',
+          ? 'Đã đưa hệ số chất khử & chất oxi hóa lên phương trình. Hãy cân bằng nốt các ô viền nét đứt màu vàng cam rồi bấm Kiểm tra.'
+          : 'Đã đưa toàn bộ hệ số từ thăng bằng electron lên phương trình. Hãy bấm Kiểm tra để xác nhận.',
     });
 
     if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
@@ -549,7 +549,7 @@ export default function BalanceGame({
       playSound('correct', soundEnabled);
       onScore(15, true, {
         id: `sb_bal_${sandboxEquationStr}`,
-        topic: 'Bài tập Tự do — Cân bằng PTHH',
+        topic: 'Bài tập Tự do – Cân bằng PTHH',
         title: sandboxSolved.formattedEquation || sandboxEquationStr,
       });
       setSandboxStatus({ type: 'ok', msg: `${res.feedback}${formatPointsSuffix(15)}` });
@@ -560,7 +560,7 @@ export default function BalanceGame({
       playSound('wrong', soundEnabled);
       onScore(0, false, {
         id: `sb_bal_${sandboxEquationStr}`,
-        topic: 'Bài tập Tự do — Cân bằng PTHH',
+        topic: 'Bài tập Tự do – Cân bằng PTHH',
         title: sandboxEquationStr,
         misconception: res.feedback,
       });
@@ -593,8 +593,8 @@ export default function BalanceGame({
     setStatus({
       type: 'ok',
       msg: alreadyScored
-        ? `Chính xác! Hệ số nguyên dương tối giản.${formatAlreadyScoredNote()}`
-        : `Chính xác! Hệ số nguyên dương tối giản.${formatPointsSuffix(15)}`,
+        ? `Chính xác. Hệ số nguyên dương tối giản.${formatAlreadyScoredNote()}`
+        : `Chính xác. Hệ số nguyên dương tối giản.${formatPointsSuffix(15)}`,
     });
   };
 
@@ -1606,7 +1606,7 @@ export default function BalanceGame({
                             testId="balance-status"
                             title={
                               status.type === 'ok'
-                                ? `✓ Đúng — ${status.msg}`
+                                ? `✓ Đúng – ${status.msg}`
                                 : status.type === 'err'
                                   ? `✗ Sai — ${status.msg}`
                                   : status.msg

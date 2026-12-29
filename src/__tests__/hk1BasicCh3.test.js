@@ -57,7 +57,7 @@ function readSrc(relPath) {
   return fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
 }
 
-describe('Chủ đề 3 Cơ bản HK1 — Toàn vẹn dữ liệu & Ranh giới Cơ bản/Chuyên đề', () => {
+describe('Chủ đề 3 Cơ bản HK1 – Toàn vẹn dữ liệu & Ranh giới Cơ bản/Chuyên đề', () => {
   it('hk1BasicCh3Data.js thuần Hóa học: 0 HEX, 0 CSS, 0 LaTeX và 0 lai hóa/VSEPR/+I/−I/−C', () => {
     const raw = readSrc('src/data/hk1BasicCh3Data.js');
     expect(raw).not.toMatch(HEX_COLOR_RE);
@@ -103,7 +103,7 @@ describe('Chủ đề 3 Cơ bản HK1 — Toàn vẹn dữ liệu & Ranh giới 
     expect(OVERLAP_BASIC_TRAPS[2].isTrue).toBe(false);
   });
 
-  it('Mục 8B (Click đếm σ, π & cặp e): khớp tuyệt đối 8 chất sát đề HK1', () => {
+  it('Mục 8B (Bấm đếm σ, π & cặp e): khớp tuyệt đối 8 chất sát đề HK1', () => {
     expect(SIGMA_PI_COUNTER_MOLECULES).toHaveLength(8);
     for (const mol of SIGMA_PI_COUNTER_MOLECULES) {
       let sigma = 0;
@@ -239,7 +239,7 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     expect(crystalHtml).toContain('6 ion Cl⁻');
   });
 
-  it('Tương tác click thật trên SigmaPiCounterPanel, BondEnergyPanel & BondCrystalPracticePanel', () => {
+  it('Tương tác bấm thật trên SigmaPiCounterPanel, BondEnergyPanel & BondCrystalPracticePanel', () => {
     // 1. Click nét nối và cặp e trên N₂ trong SigmaPiCounterPanel
     const spView = render(
       React.createElement(SigmaPiCounterPanel, { soundEnabled: false, teacherMode: true, onAwardPoints: () => {} }),
@@ -431,7 +431,7 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     ebView.unmount();
   });
 
-  it('Phần 1–3 cuối HK1: Thứ tự Δχ Nhóm 3 + Full-width Kéo co, 3 chế độ Modify & Tự chấm Mục 8, và viền nét đứt Đám mây Electron', () => {
+  it('Phần 1–3 cuối HK1: Thứ tự Δχ Nhóm 3 + Full-width Kéo co, 3 chế độ Đổi số và tự chấm Mục 8, và viền nét đứt Đám mây Electron', () => {
     // 1A. Kiểm tra thứ tự Δχ Nhóm 3: CH₄ · NH₃ · HCl · H₂O
     const grpTrend = TUG_COMPARISON_GROUPS.find((g) => g.id === 'grp_4_trend');
     expect(grpTrend.formulas).toEqual(['CH₄', 'NH₃', 'HCl', 'H₂O']);
@@ -678,7 +678,7 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     bcView.unmount();
   });
 
-  it('Đợt cuối v5.0: Nút 🧲 Lực kéo co + 2 cặp H₂O vs HF / NH₃ (Tab 3 Mục 5) & MiniStructureBuilder (Modify Tab 2 & 3 Mục 8)', () => {
+  it('Đợt cuối v5.0: Nút Lực kéo co + 2 cặp H₂O vs HF / NH₃ (Tab 3 Mục 5) & MiniStructureBuilder (Modify Tab 2 & 3 Mục 8)', () => {
     // 1. Tab 3 Mục 5: đủ 8 cặp so sánh, nút 🧲 Lực kéo co mặc định TẮT, bấm H₂O vs HF & H₂O vs NH₃ tự bật cả Đám mây e & Lực kéo co
     expect(HBOND_PAIR_COMPARE_CHIPS).toHaveLength(8);
     expect(HBOND_PAIR_COMPARE_CHIPS.map((p) => p.id)).toContain('h2o_vs_hf');

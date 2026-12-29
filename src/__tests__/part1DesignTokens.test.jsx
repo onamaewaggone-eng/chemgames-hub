@@ -16,7 +16,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Phần 1 — Đồng bộ màu sắc, cỡ chữ & hiển thị công thức', () => {
+describe('Phần 1 – Đồng bộ màu sắc, cỡ chữ & hiển thị công thức', () => {
   it('1.1 Khai báo đủ bộ biến màu & cỡ chữ chuẩn trong index.css và designTokens.js', () => {
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
     expect(css).toContain('--color-bg-page: #F4F6F9');

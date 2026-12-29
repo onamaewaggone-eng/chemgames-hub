@@ -1671,9 +1671,19 @@ function AppShell({
                       )}
                       <div
                         data-testid="live-sync-status-badge"
-                        className="text-xs font-semibold text-slate-700"
+                        className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
                       >
-                        {liveSyncStatus.label}
+                        <span
+                          aria-hidden="true"
+                          className={`inline-block w-2 h-2 rounded-full shrink-0 ${
+                            liveSyncStatus.status === 'connected'
+                              ? 'bg-emerald-500'
+                              : liveSyncStatus.status === 'waiting'
+                                ? 'bg-amber-400'
+                                : 'bg-slate-400'
+                          }`}
+                        />
+                        <span>{liveSyncStatus.label}</span>
                       </div>
                       <button
                         type="button"
@@ -1930,7 +1940,7 @@ function AppShell({
                 <div className="flex items-center gap-2 min-w-0">
                   <h1 className="font-bold text-sm sm:text-base text-[#1B263B] truncate">
                     {activeGame === 'home'
-                      ? 'ChemGames Hub — Trung tâm Trò chơi Hóa học'
+                      ? 'ChemGames Hub – Trung tâm Trò chơi Hóa học'
                       : `${currentDisplayNum > 0 ? `${currentDisplayNum}. ` : ''}${getGameTitle(currentGameMeta)}`}
                   </h1>
                   {currentGameMeta?.badgeTag && (
@@ -1959,7 +1969,7 @@ function AppShell({
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold animate-pulse"
               >
                 <Hand className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                <span>Có HS giơ tay!</span>
+                <span>Có HS giơ tay.</span>
                 <button
                   type="button"
                   data-testid="teacher-allow-student-draw-btn"
@@ -1988,7 +1998,7 @@ function AppShell({
               <div className="flex items-center gap-1.5">
                 <span
                   data-testid="live-sync-status-badge"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                     liveSyncStatus.status === 'connected'
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : liveSyncStatus.status === 'waiting'
@@ -1996,6 +2006,16 @@ function AppShell({
                         : 'bg-slate-100 border-slate-200 text-slate-700'
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block w-2 h-2 rounded-full shrink-0 ${
+                      liveSyncStatus.status === 'connected'
+                        ? 'bg-emerald-500'
+                        : liveSyncStatus.status === 'waiting'
+                          ? 'bg-amber-400'
+                          : 'bg-slate-400'
+                    }`}
+                  />
                   <span>{liveSyncStatus.label}</span>
                 </span>
                 <button
@@ -2024,7 +2044,7 @@ function AppShell({
                 data-testid="header-teacher-mode-pill"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-[#1B263B] text-xs font-bold shadow-2xs"
               >
-                <span aria-hidden="true">👨‍🏫</span>
+                <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                 <span>Chế độ Giáo viên</span>
               </span>
             )}
@@ -2320,7 +2340,7 @@ function AppShell({
                       <div className="flex items-center justify-between gap-1.5">
                         <span
                           data-testid="live-sync-status-badge"
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                             liveSyncStatus.status === 'connected'
                               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                               : liveSyncStatus.status === 'waiting'
@@ -2329,6 +2349,16 @@ function AppShell({
                           }`}
                           title={activeLiveRoomCode ? `Kênh P2P: chemgames-live-${activeLiveRoomCode}` : 'Chế độ cục bộ'}
                         >
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block w-2 h-2 rounded-full shrink-0 ${
+                              liveSyncStatus.status === 'connected'
+                                ? 'bg-emerald-500'
+                                : liveSyncStatus.status === 'waiting'
+                                  ? 'bg-amber-400'
+                                  : 'bg-slate-400'
+                            }`}
+                          />
                           <span>{liveSyncStatus.label}</span>
                         </span>
                         {activeLiveRoomCode && (
@@ -2390,7 +2420,7 @@ function AppShell({
                         playSound('click', soundEnabled);
                       }}
                       className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
-                      title={`Mở Kho kiến thức (${KHO_HERO_STATS.bai} bài, ${KHO_HERO_STATS.congThuc} công thức, ${KHO_HERO_STATS.bay} bẫy hay gặp — không mất câu đang làm)`}
+                      title={`Mở Kho kiến thức (${KHO_HERO_STATS.bai} bài, ${KHO_HERO_STATS.congThuc} công thức, ${KHO_HERO_STATS.bay} bẫy hay gặp – không mất câu đang làm)`}
                     >
                       <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
                       <span>Kho kiến thức</span>
@@ -2818,7 +2848,7 @@ function AppShell({
           {copyToast && (
             <div className="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-xs">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Đã copy link giao bài (hạn dùng: {copyToast})! Học sinh mở link sẽ được khóa đúng game và lớp đang chọn.</span>
+              <span>Đã copy link giao bài (hạn dùng: {copyToast}). Học sinh mở link sẽ được khóa đúng game và lớp đang chọn.</span>
             </div>
           )}
 
@@ -2859,7 +2889,7 @@ function AppShell({
             >
               <div className="font-bold flex items-center gap-1.5 text-emerald-800">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Đã copy báo cáo vào Clipboard! Hãy mở Zalo và Dán gửi thầy Công Tiến:</span>
+                <span>Đã copy báo cáo vào Clipboard. Hãy mở Zalo và Dán gửi thầy Công Tiến:</span>
               </div>
               <div className="bg-white border border-emerald-200 rounded-xl px-3 py-2 font-mono text-xs text-[#1B263B] select-all break-words">
                 {reportToast}
@@ -3105,7 +3135,7 @@ function AppShell({
               {wrongReviewMode && visibleGames.length === 0 && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-2">
                   <div className="font-bold text-emerald-900 text-sm sm:text-base">
-                    Hiện không còn câu nào trong danh sách hay sai của bộ lọc này!
+                    Hiện không còn câu nào trong danh sách hay sai của bộ lọc này.
                   </div>
                   <p className="text-xs text-emerald-800">
                     Mỗi câu sai khi trả lời đúng 2 lần liên tiếp sẽ tự động được gỡ khỏi danh sách ôn tập.
@@ -3127,14 +3157,14 @@ function AppShell({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="text-base sm:text-lg font-extrabold text-[#1B263B]">
-                          Lộ trình 7 Chương &amp; Chuyên đề — Hóa học 10 (KNTT)
+                          Lộ trình 7 Chương &amp; Chuyên đề – Hóa học 10 (KNTT)
                         </h3>
                         <p className="text-xs text-slate-600">
                           Bấm trực tiếp vào từng chương để mở đúng bài học &amp; mô phỏng tương tác trọng tâm.
                         </p>
                       </div>
                       <span className="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                        Chuẩn GDPT 2018 · SGK Kết nối tri thức
+                        SGK Kết nối tri thức
                       </span>
                     </div>
 
@@ -3241,7 +3271,7 @@ function AppShell({
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
-                          <span>⚡ Oxi hóa – Khử (4 bước)</span>
+                          <span>Oxi hóa – Khử (4 bước)</span>
                           <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
@@ -3265,7 +3295,7 @@ function AppShell({
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
-                          <span>🔥 Sơ đồ Enthalpy</span>
+                          <span>Sơ đồ Enthalpy</span>
                           <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
@@ -3289,7 +3319,7 @@ function AppShell({
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
-                          <span>⚡ Buồng Va chạm &amp; Van&apos;t Hoff</span>
+                          <span>Buồng Va chạm &amp; Van&apos;t Hoff</span>
                           <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
@@ -3313,7 +3343,7 @@ function AppShell({
                           </p>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold text-[#1B263B]">
-                          <span>🧪 Lab Ch. 7: Nhóm Halogen</span>
+                          <span>Lab Ch. 7: Nhóm Halogen</span>
                           <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-[#C93C1B] text-white shrink-0">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
@@ -3639,7 +3669,7 @@ function AppShell({
                       className="px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
                     >
                       {speedrunCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      <span>{speedrunCopied ? 'Đã copy mã gửi lớp!' : 'Copy mã gửi Zalo / Meet'}</span>
+                      <span>{speedrunCopied ? 'Đã copy mã gửi lớp.' : 'Copy mã gửi Zalo / Meet'}</span>
                     </button>
                   </div>
                 </div>

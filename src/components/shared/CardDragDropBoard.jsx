@@ -50,14 +50,14 @@ export default function CardDragDropBoard({
         <span className="text-[13px] font-bold text-[#475569]">{trayTitle}</span>
         {selectedCardId && !locked && (
           <span className="text-[12px] font-bold text-[#C93C1B]">
-            Đang chọn thẻ — bấm vào ô đích để đặt
+            Đang chọn thẻ – bấm vào ô đích để đặt
           </span>
         )}
       </div>
 
       {trayCards.length === 0 ? (
         <div className="text-[13px] text-[#047857] font-semibold py-1">
-          Đã xếp hết tất cả các thẻ. Hãy bấm Kiểm tra!
+          Đã xếp hết tất cả các thẻ. Hãy bấm Kiểm tra.
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">

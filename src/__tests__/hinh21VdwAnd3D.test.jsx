@@ -11,7 +11,7 @@ import { IntermolecularTheoryPanel } from '../components/games/IntermolecularGam
 
 afterEach(() => cleanup());
 
-describe('hinh 2.1 — Quy ước nét LUC, Van der Waals 3 bước & Mạng nước 3D', () => {
+describe('hinh 2.1 – Quy ước nét LUC, Van der Waals 3 bước & Mạng nước 3D', () => {
   it('1.3b Quy ước nét LUC.hb (đỏ dày), LUC.vdw (xanh dương mảnh), LUC.khung (tím mảnh) khớp hinh-mau-2.js ở cả 2D và 3D', () => {
     expect(LUC.hb).toEqual({ mau: '#D61F1F', day: 4.5, dut: '8 6' });
     expect(LUC.vdw).toEqual({ mau: '#1D4ED8', day: 2.4, dut: '5 5' });

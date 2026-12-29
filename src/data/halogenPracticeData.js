@@ -25,7 +25,7 @@ export const DATA_HALOGEN_PRACTICE = [
     ],
     ans: 0,
     stepByStepHint: [
-      'F₂ có tính oxi hóa cực mạnh nên phản ứng bốc cháy ngay với dung môi nước: 2F₂ + 2H₂O → 4HF + O₂↑.',
+      'F₂ có tính oxi hóa rất mạnh nên phản ứng bốc cháy ngay với dung môi nước: 2F₂ + 2H₂O → 4HF + O₂↑.',
       'Do ưu tiên phản ứng với nước nên F₂ không đẩy được Cl⁻, Br⁻, I⁻ ra khỏi dung dịch muối.',
     ],
     coreExplanation: 'Vì 2F₂ + 2H₂O → 4HF + O₂↑ xảy ra mãnh liệt ngay ở nhiệt độ thường nên khí F₂ không đẩy được Cl₂ từ dung dịch NaCl.',
@@ -221,7 +221,7 @@ export const DATA_HALOGEN_PRACTICE = [
     mode: 'short_answer',
     difficulty: 3,
     tag: 'Tính toán · Tăng giảm khối lượng muối',
-    title: 'Sục Cl₂ vào dung dịch NaBr và KBr — tính số mol Cl₂',
+    title: 'Sục Cl₂ vào dung dịch NaBr và KBr – tính số mol Cl₂',
     question: 'Sục khí Cl₂ vào dung dịch chứa hỗn hợp NaBr và KBr. Sau khi phản ứng xảy ra hoàn toàn, cô cạn dung dịch thu được muối khan có khối lượng giảm 4,45 g so với tổng khối lượng muối ban đầu. Số mol khí Cl₂ đã tham gia phản ứng là bao nhiêu mol?',
     answer: 0.05,
     tolerance: 0.002,
@@ -243,7 +243,7 @@ export const DATA_HALOGEN_PRACTICE = [
     title: 'Xác định 2 halogen chu kì liên tiếp (Bẫy NaF)',
     question: 'Hòa tan hoàn toàn 0,402 g hỗn hợp hai muối NaX và NaY (X, Y là hai nguyên tố halogen ở hai chu kì liên tiếp) vào nước rồi cho tác dụng với dung dịch AgNO₃ dư, thu được 0,574 g kết tủa. Hai nguyên tố X và Y là:',
     options: [
-      'F và Cl (vì nếu cả 2 cùng tạo kết tủa thì M trung bình của halogen bằng 175,66 — vô lý; do đó có NaF không tạo kết tủa)',
+      'F và Cl (vì nếu cả 2 cùng tạo kết tủa thì M trung bình của halogen bằng 175,66 – vô lý; do đó có NaF không tạo kết tủa)',
       'Cl và Br',
       'Br và I',
       'Không xác định được vì thiếu dữ kiện',
@@ -251,8 +251,8 @@ export const DATA_HALOGEN_PRACTICE = [
     ans: 0,
     stepByStepHint: [
       'Giả sử cả 2 muối đều tạo kết tủa AgX, AgY: n(kết tủa) = (0,574 − 0,402) / (108 − 23) = 0,0020235 mol.',
-      'Khi đó M_tb(NaHal) = 0,402 / 0,0020235 = 198,66 ⇒ M_tb(Hal) = 175,66 > 127 (I) → vô lý! Vậy hỗn hợp phải gồm NaF (AgF tan) và NaCl.',
-      'Kiểm tra lại: n(AgCl) = 0,574 / 143,5 = 0,004 mol ⇒ m(NaCl) = 0,234 g < 0,402 g (thỏa mãn!).',
+      'Khi đó M_tb(NaHal) = 0,402 / 0,0020235 = 198,66 ⇒ M_tb(Hal) = 175,66 > 127 (I) → vô lý. Vậy hỗn hợp phải gồm NaF (AgF tan) và NaCl.',
+      'Kiểm tra lại: n(AgCl) = 0,574 / 143,5 = 0,004 mol ⇒ m(NaCl) = 0,234 g < 0,402 g (thỏa mãn).',
     ],
     coreExplanation: 'Do M trung bình tính theo trường hợp 2 kết tủa ra 175,66 (> 127) vô lý, chứng tỏ chỉ có 1 muối tạo kết tủa và muối còn lại là NaF (AgF tan). Hai halogen liên tiếp là F và Cl.',
     misconception: 'Quên kiểm tra trường hợp đặc biệt có NaF không tạo kết tủa với AgNO₃.',
@@ -538,7 +538,7 @@ export const DATA_HALOGEN_PRACTICE = [
       'Chu kì 2 chỉ có phân lớp 2s, 2p (không có 2d) nên F không thể kích thích mở rộng thành 3, 5 hay 7 electron độc thân như Cl, Br, I.',
     ],
     coreExplanation: 'Do χ(F) = 3,98 lớn nhất và không có orbital d trống ở lớp n = 2, nguyên tử F chỉ nhận hoặc hút 1 electron về phía mình nên luôn có số oxi hóa −1 trong mọi hợp chất (kể cả OF₂).',
-    misconception: 'Tưởng F vẫn có số oxi hóa +1 trong hợp chất OF₂ (thực tế trong OF₂ thì F là −1 còn O là +2!).',
+    misconception: 'Tưởng F vẫn có số oxi hóa +1 trong hợp chất OF₂ (thực tế trong OF₂ thì F là −1 còn O là +2).',
   },
   {
     id: 'hal_ch7_25',
@@ -556,7 +556,7 @@ export const DATA_HALOGEN_PRACTICE = [
     ans: 0,
     stepByStepHint: [
       'Viết nhanh số e nhận của mỗi mol chất oxi hóa (mỗi mol Cl₂ nhường 2e): MnO₂ (Mn⁺⁴ → Mn⁺²) nhận 2e ⇒ 1,0 mol Cl₂.',
-      'KMnO₄ (Mn⁺⁷ → Mn⁺²) nhận 5e ⇒ 5/2 = 2,5 mol Cl₂; KClO₃ (Cl⁺⁵ → Cl⁰ và Cl⁻¹ → Cl⁰: KClO₃ + 6HCl → KCl + 3Cl₂ + 3H₂O) tạo tới 3,0 mol Cl₂!',
+      'KMnO₄ (Mn⁺⁷ → Mn⁺²) nhận 5e ⇒ 5/2 = 2,5 mol Cl₂; KClO₃ (Cl⁺⁵ → Cl⁰ và Cl⁻¹ → Cl⁰: KClO₃ + 6HCl → KCl + 3Cl₂ + 3H₂O) tạo tới 3,0 mol Cl₂.',
     ],
     coreExplanation: 'Với 1 mol chất oxi hóa + HCl đặc dư: MnO₂ tạo 1,0 mol Cl₂; KMnO₄ tạo 2,5 mol Cl₂; KClO₃ tạo 3,0 mol Cl₂ (vì cả Cl⁺⁵ trong KClO₃ và 5 Cl⁻¹ trong HCl cùng chuyển về Cl₂).',
     misconception: 'Bảo toàn e cho KClO₃ thành Cl⁺⁵ → Cl⁻¹ nhận 6e rồi chia 2 đúng bằng 3,0 mol Cl₂, nhưng dễ nhầm KMnO₄ sinh 5 mol Cl₂ (quên chia 2 cho phân tử Cl₂).',
@@ -643,7 +643,7 @@ export const DATA_HALOGEN_PRACTICE = [
     ans: 0,
     stepByStepHint: [
       'AgF tan tốt trong nước nên ống NaF không có kết tủa; AgCl (↓ trắng), AgBr (↓ vàng nhạt), AgI (↓ vàng đậm).',
-      'Dưới ánh sáng: 2AgBr → 2Ag (đen) + Br₂ — ứng dụng sản xuất phim chụp ảnh truyền thống.',
+      'Dưới ánh sáng: 2AgBr → 2Ag (đen) + Br₂ – ứng dụng sản xuất phim chụp ảnh truyền thống.',
     ],
     coreExplanation: 'Bốn hiện tượng hoàn toàn khác biệt (tan / ↓ trắng / ↓ vàng nhạt / ↓ vàng đậm) cho phép dùng duy nhất dung dịch AgNO₃ phân biệt cả 4 ion halide.',
     misconception: 'Nhầm thứ tự màu giữa AgBr (vàng nhạt) và AgI (vàng đậm), hoặc quên AgF tan.',
@@ -729,7 +729,7 @@ export const DATA_HALOGEN_PRACTICE = [
       'Trong HX (H gắn trực tiếp vào X): độ bền liên kết H–X giảm từ F đến I ⇒ lực acid TĂNG từ HF → HI.',
       'Trong HXO₄ (H gắn vào O: H–O–XO₃): độ âm điện của X giảm từ Cl → I làm tính phi kim giảm ⇒ tính acid cao nhất GIẢM dần (HClO₄ > HBrO₄ > HIO₄).',
     ],
-    coreExplanation: 'Đây là bẫy kinh điển: lực hydrohalic acid tăng dần từ trên xuống (HF < HCl < HBr < HI), ngược chiều với lực oxoacid cao nhất giảm dần từ trên xuống (HClO₄ > HBrO₄ > HIO₄).',
+    coreExplanation: 'Đây là lỗi hay gặp: lực hydrohalic acid tăng dần từ trên xuống (HF < HCl < HBr < HI), ngược chiều với lực oxoacid cao nhất giảm dần từ trên xuống (HClO₄ > HBrO₄ > HIO₄).',
     misconception: 'Gộp chung hai dãy thành cùng một chiều tăng hoặc cùng một chiều giảm.',
   },
   {
@@ -737,7 +737,7 @@ export const DATA_HALOGEN_PRACTICE = [
     mode: 'choice',
     difficulty: 4,
     tag: 'Muối Halide · Tăng giảm khối lượng (Br₂ + NaI)',
-    title: 'Sục hơi Br₂ dư vào dung dịch NaI — tính khối lượng I₂ tạo thành',
+    title: 'Sục hơi Br₂ dư vào dung dịch NaI – tính khối lượng I₂ tạo thành',
     question: 'Sục hơi Br₂ dư vào dung dịch chứa NaI. Sau khi phản ứng xảy ra hoàn toàn, cô cạn dung dịch (để I₂ và Br₂ dư bay hơi hết) thấy khối lượng muối khan giảm đi 9,4 g so với lượng NaI ban đầu. Khối lượng I₂ (M = 254) đã sinh ra là:',
     options: [
       '25,4 g',
@@ -794,7 +794,7 @@ export const DATA_HALOGEN_PRACTICE = [
         id: 'b',
         text: 'Nên rang muối i-ốt ở lửa thật to trước khi cất trữ để tiêu diệt hết vi khuẩn và giữ iodine được lâu hơn.',
         isTrue: false,
-        explain: 'Sai. Nhiệt độ cao làm hợp chất iodine dễ bị phân hủy, thăng hoa bay mất — nên nêm muối i-ốt sau khi thức ăn gần chín.',
+        explain: 'Sai. Nhiệt độ cao làm hợp chất iodine dễ bị phân hủy, thăng hoa bay mất – nên nêm muối i-ốt sau khi thức ăn gần chín.',
       },
       {
         id: 'c',
@@ -833,7 +833,7 @@ export const DATA_HALOGEN_PRACTICE = [
         id: 'b',
         text: 'Khi tẩy rửa nhà vệ sinh, nên đổ trộn trực tiếp nước Javel với dung dịch tẩy cặn chứa HCl đậm đặc để tăng gấp đôi hiệu quả làm sạch.',
         isTrue: false,
-        explain: 'Sai — Cực kì nguy hiểm! NaClO + 2HCl → NaCl + Cl₂↑ + H₂O giải phóng khí Cl₂ rất độc gây ngạt và bỏng đường hô hấp.',
+        explain: 'Sai – Rất nguy hiểm. NaClO + 2HCl → NaCl + Cl₂↑ + H₂O giải phóng khí Cl₂ rất độc gây ngạt và bỏng đường hô hấp.',
       },
       {
         id: 'c',
@@ -849,7 +849,7 @@ export const DATA_HALOGEN_PRACTICE = [
       },
     ],
     stepByStepHint: [
-      'Cảnh báo an toàn hóa chất gia đình: TUYỆT ĐỐI không trộn nước Javel (NaClO) với chất tẩy chứa acid HCl vì sinh khí độc Cl₂!',
+      'Cảnh báo an toàn hóa chất gia đình: TUYỆT ĐỐI không trộn nước Javel (NaClO) với chất tẩy chứa acid HCl vì sinh khí độc Cl₂.',
       'Nước Javel phải đậy kín nắp và tránh ánh sáng.',
     ],
     coreExplanation: 'Tác dụng diệt khuẩn của Cl₂/Javel đến từ HClO (Cl⁺¹). Tuyệt đối không pha trộn Javel với dung dịch HCl vì phản ứng NaClO + 2HCl → NaCl + Cl₂↑ + H₂O sinh khí độc.',
@@ -950,7 +950,7 @@ export const DATA_HALOGEN_PRACTICE = [
         id: 'b',
         text: 'Thứ tự hai bình rửa khí đúng là: qua bình H₂SO₄ đặc trước để hút nước, sau đó qua bình NaCl bão hòa để giữ HCl.',
         isTrue: false,
-        explain: 'Sai! Phải qua bình NaCl bão hòa TRƯỚC để giữ HCl, rồi mới qua bình H₂SO₄ đặc SAU để làm khô; đảo ngược sẽ làm khí bị ẩm trở lại.',
+        explain: 'Sai. Phải qua bình NaCl bão hòa TRƯỚC để giữ HCl, rồi mới qua bình H₂SO₄ đặc SAU để làm khô; đảo ngược sẽ làm khí bị ẩm trở lại.',
       },
       {
         id: 'c',
@@ -966,7 +966,7 @@ export const DATA_HALOGEN_PRACTICE = [
       },
     ],
     stepByStepHint: [
-      'Luôn kiểm tra thứ tự bình rửa khí: loại tạp chất (dd NaCl bão hòa) trước, làm khô (H₂SO₄ đặc) cuối cùng!',
+      'Luôn kiểm tra thứ tự bình rửa khí: loại tạp chất (dd NaCl bão hòa) trước, làm khô (H₂SO₄ đặc) cuối cùng.',
       'M(Cl₂) = 71 > 29 nên thu bằng cách đặt ngửa bình và chặn miệng bằng bông tẩm NaOH.',
     ],
     coreExplanation: 'Thứ tự bắt buộc khi làm tinh khiết và khô khí Cl₂ là: bình dd NaCl bão hòa (giữ HCl) → bình H₂SO₄ đặc (hút ẩm) → bình thu ngửa miệng có bông tẩm NaOH.',
@@ -1028,7 +1028,7 @@ export const DATA_HALOGEN_PRACTICE = [
         id: 'b',
         text: 'HF ăn mòn được thủy tinh chứng tỏ HF là acid mạnh nhất trong các hydrohalic acid.',
         isTrue: false,
-        explain: 'Sai! Đây là bẫy kinh điển: HF là acid YẾU NHẤT trong dãy HX; khả năng hòa tan SiO₂ là tính chất riêng của ion F⁻/HF.',
+        explain: 'Sai. Đây là lỗi hay gặp: HF là acid YẾU NHẤT trong dãy HX; khả năng hòa tan SiO₂ là tính chất riêng của ion F⁻/HF.',
       },
       {
         id: 'c',
@@ -1067,7 +1067,7 @@ export const DATA_HALOGEN_PRACTICE = [
         id: 'b',
         text: 'Vì bán kính F nhỏ nhất nên liên kết F–F có năng lượng liên kết Eb(F–F) lớn nhất trong dãy X–X.',
         isTrue: false,
-        explain: 'Sai — Ngoại lệ cực hay thi! Do nguyên tử F quá nhỏ, 3 cặp electron riêng trên mỗi F đẩy nhau mạnh làm Eb(F–F) = 159 kJ/mol NHỎ HƠN Eb(Cl–Cl) = 243 kJ/mol và Eb(Br–Br) = 193 kJ/mol.',
+        explain: 'Sai – Ngoại lệ cực hay thi. Do nguyên tử F quá nhỏ, 3 cặp electron riêng trên mỗi F đẩy nhau mạnh làm Eb(F–F) = 159 kJ/mol NHỎ HƠN Eb(Cl–Cl) = 243 kJ/mol và Eb(Br–Br) = 193 kJ/mol.',
       },
       {
         id: 'c',

@@ -142,7 +142,7 @@ export const DATA_LEWIS_GRADE_7 = [
       },
       {
         title: 'Bước 3: Tạo thành ion trái dấu hút nhau',
-        desc: 'Tạo ion dương Na⁺ (2, 8 — giống vỏ khí hiếm Ne) và ion âm Cl⁻ (2, 8, 8 — giống vỏ khí hiếm Ar). Hai ion trái dấu hút nhau tạo liên kết ion.',
+        desc: 'Tạo ion dương Na⁺ (2, 8 – giống vỏ khí hiếm Ne) và ion âm Cl⁻ (2, 8, 8 – giống vỏ khí hiếm Ar). Hai ion trái dấu hút nhau tạo liên kết ion.',
         atoms: [
           { symbol: 'Na⁺', p: 11, shells: [2, 8], label: 'Na⁺ (giống Ne)', charge: '+' },
           { symbol: 'Cl⁻', p: 17, shells: [2, 8, 8], label: 'Cl⁻ (giống Ar)', charge: '−' },
@@ -188,7 +188,7 @@ export const DATA_LEWIS_GRADE_7 = [
       },
       {
         title: 'Bước 3: Tạo thành ion Mg²⁺ và O²⁻',
-        desc: 'Tạo ion Mg²⁺ (2, 8 — giống Ne) và ion O²⁻ (2, 8 — giống Ne). Hai ion trái dấu hút nhau tạo liên kết ion.',
+        desc: 'Tạo ion Mg²⁺ (2, 8 – giống Ne) và ion O²⁻ (2, 8 – giống Ne). Hai ion trái dấu hút nhau tạo liên kết ion.',
         atoms: [
           { symbol: 'Mg²⁺', p: 12, shells: [2, 8], label: 'Mg²⁺ (giống Ne)', charge: '2+' },
           { symbol: 'O²⁻', p: 8, shells: [2, 8], label: 'O²⁻ (giống Ne)', charge: '2−' },
@@ -236,7 +236,7 @@ export const DATA_LEWIS_GRADE_7 = [
       },
       {
         title: 'Bước 3: Tạo 1 ion Mg²⁺ và 2 ion Cl⁻',
-        desc: 'Ion Mg²⁺ (2, 8 — giống Ne) hút 2 ion Cl⁻ (2, 8, 8 — giống Ar) tạo hợp chất ion MgCl₂.',
+        desc: 'Ion Mg²⁺ (2, 8 – giống Ne) hút 2 ion Cl⁻ (2, 8, 8 – giống Ar) tạo hợp chất ion MgCl₂.',
         atoms: [
           { symbol: 'Cl⁻', p: 17, shells: [2, 8, 8], label: 'Cl⁻ (giống Ar)', charge: '−' },
           { symbol: 'Mg²⁺', p: 12, shells: [2, 8], label: 'Mg²⁺ (giống Ne)', charge: '2+' },
@@ -752,7 +752,7 @@ export const DATA_BINGO_GRADE_7 = [
     chapterId: 'k7_c1',
     lesson: 'k7_b4',
     difficulty: 2,
-    title: 'Bộ Bingo KHTN 7 — Nguyên tố hóa học (16 ô)',
+    title: 'Bộ Bingo KHTN 7 – Nguyên tố hóa học (16 ô)',
     stepByStepHint: [
       'Đọc kĩ chu kì, nhóm A hoặc đặc điểm riêng của nguyên tố rồi bấm đúng kí hiệu hóa học.',
     ],

@@ -8,7 +8,7 @@ import BingoGame from '../components/games/BingoGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 9 — Phần 6: Bingo hữu cơ (bng_9_2), Mạng tinh thể Fe/Cu/Al & Bộ lọc Kim loại/CTCT', () => {
+describe('Lớp 9 – Phần 6: Bingo hữu cơ (bng_9_2), Mạng tinh thể Fe/Cu/Al & Bộ lọc Kim loại/CTCT', () => {
   it('6.1 giữ nguyên bng_9_1 và thêm bng_9_2 (24 chất hữu cơ, k9_c9, gợi ý rõ C₂H₆ và C₃H₈)', () => {
     const bingos = DATA_GRADE_9.filter((x) => x.gameId === 'bingo');
     expect(bingos.map((b) => b.id)).toEqual(['bng_9_1', 'bng_9_2']);

@@ -156,14 +156,14 @@ export default function HalogenPracticePanel({
       setFeedback({
         ok: true,
         msg: already
-          ? '✓ Chính xác! Bạn đã nắm vững kiến thức Chương 7.'
-          : `✓ Chính xác!${formatPointsSuffix(15)} Xem giải thích chi tiết bên dưới.`,
+          ? '✓ Chính xác. Bạn đã nắm vững kiến thức Chương 7.'
+          : `✓ Chính xác.${formatPointsSuffix(15)} Xem giải thích chi tiết bên dưới.`,
       });
     } else {
       playSound('wrong', soundEnabled);
       setFeedback({
         ok: false,
-        msg: '✗ Chưa chính xác — hãy đối chiếu đáp án chuẩn và giải thích bên dưới.',
+        msg: '✗ Chưa chính xác – hãy đối chiếu đáp án chuẩn và giải thích bên dưới.',
       });
     }
   };

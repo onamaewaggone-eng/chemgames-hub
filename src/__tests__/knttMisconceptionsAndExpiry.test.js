@@ -155,6 +155,6 @@ describe('PHẦN 3: Format báo cáo Zalo cho học sinh', () => {
 
     expect(
       formatStudentZaloReport({ gameTitle: 'Cân bằng PT', gradeLabel: 'Lớp 10', correctCount: 8, doneCount: 8, wrongTopics: [] }),
-    ).toContain('Không có (Hoàn thành tốt!)');
+    ).toContain('Không có (Hoàn thành tốt)');
   });
 });

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AlertTriangle, Lightbulb } from '../Icons';
 import { GROUP_TRENDS_DATA } from '../../data/interactiveSlidersData';
 import { playSound } from '../../utils/helpers';
 import { AtomBall, BondStick, HBondLine } from './ChemSvgPrimitives';
@@ -114,7 +115,7 @@ const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled =
                       : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:border-[#E84A27]'
                 }`}
               >
-                {it.isTrap ? `⚠️ ${it.formula}` : it.formula} (CK {it.period})
+                {it.isTrap ? (<span className="inline-flex items-center gap-1"><AlertTriangle className="w-3 h-3 shrink-0" /><span>{it.formula}</span></span>) : it.formula} (CK {it.period})
               </button>
             );
           })}
@@ -329,7 +330,7 @@ const GroupTrendsSlider = React.memo(function GroupTrendsSlider({ soundEnabled =
 
           {current.hasHBondNote && (
             <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-1.5 text-[11px] font-bold text-red-900 text-center">
-              💡 <b>{current.formula}</b> có Liên kết Hydrogen (···) mạnh — xem mô phỏng trực quan sâu hơn tại <b>Mục 6 (Hydrogen &amp; t° sôi)</b>.
+              <Lightbulb className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-600 shrink-0" /><b>{current.formula}</b> có Liên kết Hydrogen (···) mạnh – xem mô phỏng trực quan sâu hơn tại <b>Mục 6 (Hydrogen &amp; t° sôi)</b>.
             </div>
           )}
         </div>

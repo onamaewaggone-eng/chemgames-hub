@@ -111,7 +111,7 @@ describe('ChemEngine Phần 1.1: Formula Parser, Molar Mass & Unicode Normalizat
 });
 
 describe('ChemEngine Phần 1.2: Cân bằng PTHH Khử Gauss BigInt', () => {
-  it('cân bằng chính xác các PTHH oxi hóa – khử kinh điển & PT ion', () => {
+  it('cân bằng chính xác các PTHH oxi hóa – khử quen thuộc & PT ion', () => {
     const r1 = balanceEquation('FeS2 + O2 -> Fe2O3 + SO2');
     expect(r1.valid).toBe(true);
     expect(r1.coeffs).toEqual([4, 11, 2, 8]);

@@ -163,8 +163,8 @@ function buildNaClLattice3x3() {
           r: Number((((isCl ? 181 : 102) / 181) * 0.47).toFixed(4)),
           label: isCl ? 'Cl⁻' : 'Na⁺',
           note: isCl
-            ? 'Anion Cl⁻ (r = 181 pm) — lớn hơn Na⁺, bao quanh bởi 6 cation Na⁺'
-            : 'Cation Na⁺ (r = 102 pm) — nhỏ hơn Cl⁻, bao quanh bởi 6 anion Cl⁻',
+            ? 'Anion Cl⁻ (r = 181 pm) – lớn hơn Na⁺, bao quanh bởi 6 cation Na⁺'
+            : 'Cation Na⁺ (r = 102 pm) – nhỏ hơn Cl⁻, bao quanh bởi 6 anion Cl⁻',
         });
       }
     }
@@ -197,7 +197,7 @@ function buildCubicLatticeAtoms(elA, elB, spacing = 1.15) {
           el,
           pos: [ix * spacing, iy * spacing, iz * spacing],
           note: elB
-            ? `${el === elA ? `${elA}⁺ (Cation)` : `${elB}⁻ (Anion)`} — phối trí 6 chiều trong ô mạng lập phương tâm mặt`
+            ? `${el === elA ? `${elA}⁺ (Cation)` : `${elB}⁻ (Anion)`} – phối trí 6 chiều trong ô mạng lập phương tâm mặt`
             : `Ion dương ${el} nằm tại nút mạng tinh thể kim loại, bao quanh bởi biển electron tự do`,
         });
       }
@@ -802,7 +802,7 @@ export const CHEM_3D_CATALOG = [
     category: 'molecule',
     renderKind: 'molecule',
     bondAngle: '180° (Một liên kết ba N≡N)',
-    desc: 'Liên kết ba N≡N cực bền (E_b = 945 kJ/mol) khiến khí Nitrogen rất trơ ở nhiệt độ thường, chỉ phản ứng ở nhiệt độ cao hoặc có tia lửa điện.',
+    desc: 'Liên kết ba N≡N rất bền (E_b = 945 kJ/mol) khiến khí Nitrogen rất trơ ở nhiệt độ thường, chỉ phản ứng ở nhiệt độ cao hoặc có tia lửa điện.',
     ...makeDiatomic('N', 'N', 1.25, 3, [
       'Nitrogen (χ = 3,04) góp chung 3e tạo N≡N',
       'Nitrogen (χ = 3,04) góp chung 3e tạo N≡N',
@@ -843,7 +843,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'mol_h2o',
-    title: 'Phân tử Nước (H₂O — Góc 104,5°)',
+    title: 'Phân tử Nước (H₂O – Góc 104,5°)',
     formula: 'H₂O',
     iupac: 'Water (Oxidane)',
     grades: [8, 10, 11],
@@ -870,7 +870,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'mol_co2',
-    title: 'Phân tử Carbon dioxide (CO₂ — Thẳng 180°)',
+    title: 'Phân tử Carbon dioxide (CO₂ – Thẳng 180°)',
     formula: 'CO₂',
     iupac: 'Carbon dioxide',
     grades: [8, 9, 10, 11],
@@ -891,7 +891,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'mol_so2',
-    title: 'Phân tử Sulfur dioxide (SO₂ — Góc 119,5°)',
+    title: 'Phân tử Sulfur dioxide (SO₂ – Góc 119,5°)',
     formula: 'SO₂',
     iupac: 'Sulfur dioxide',
     grades: [8, 10, 11],
@@ -913,7 +913,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'mol_nh3',
-    title: 'Phân tử Ammonia (NH₃ — Chóp tam giác 107°)',
+    title: 'Phân tử Ammonia (NH₃ – Chóp tam giác 107°)',
     formula: 'NH₃',
     iupac: 'Ammonia (Azane)',
     grades: [8, 10, 11],
@@ -966,7 +966,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'mol_caco3',
-    title: 'Muối Calcium carbonate (CaCO₃ — Đá vôi)',
+    title: 'Muối Calcium carbonate (CaCO₃ – Đá vôi)',
     formula: 'CaCO₃ (Ca²⁺ + CO₃²⁻)',
     iupac: 'Calcium carbonate',
     grades: [8, 9, 10, 11, 12],
@@ -1011,7 +1011,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'lattice_fe',
-    title: 'Mạng tinh thể Kim loại Sắt (Fe) — Lập phương tâm khối',
+    title: 'Mạng tinh thể Kim loại Sắt (Fe) – Lập phương tâm khối',
     formula: 'Fe (Lập phương tâm khối)',
     iupac: 'Iron metallic crystal (BCC)',
     grades: [8, 9, 12],
@@ -1025,7 +1025,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'lattice_cu',
-    title: 'Mạng tinh thể Kim loại Đồng (Cu) — Lập phương tâm mặt',
+    title: 'Mạng tinh thể Kim loại Đồng (Cu) – Lập phương tâm mặt',
     formula: 'Cu (Lập phương tâm mặt)',
     iupac: 'Copper metallic crystal (FCC)',
     grades: [8, 9, 12],
@@ -1039,7 +1039,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'lattice_al',
-    title: 'Mạng tinh thể Kim loại Nhôm (Al) — Lập phương tâm mặt',
+    title: 'Mạng tinh thể Kim loại Nhôm (Al) – Lập phương tâm mặt',
     formula: 'Al (Lập phương tâm mặt)',
     iupac: 'Aluminium metallic crystal (FCC)',
     grades: [8, 9, 12],
@@ -1102,7 +1102,7 @@ export const CHEM_3D_CATALOG = [
   // ==================== LỚP 10: AO, LAI HÓA, XEN PHỦ σ/π, LK HYDROGEN, VAN DER WAALS, NHIỆT & ĐỘNG HỌC ====================
   {
     id: 'ao_s',
-    title: 'Hình dạng Orbital nguyên tử s (AO s — Cầu đối xứng)',
+    title: 'Hình dạng Orbital nguyên tử s (AO s – Cầu đối xứng)',
     formula: 'AO 1s / 2s',
     iupac: 'Spherical s Atomic Orbital',
     grades: [10],
@@ -1158,7 +1158,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'ao_d',
-    title: 'Hình dạng Orbital d (AO 3d — Bốn thùy nằm giữa hai trục)',
+    title: 'Hình dạng Orbital d (AO 3d – Bốn thùy nằm giữa hai trục)',
     formula: 'AO 3d',
     iupac: 'Cloverleaf 3d Atomic Orbital',
     grades: [10, 12],
@@ -1168,7 +1168,7 @@ export const CHEM_3D_CATALOG = [
     aoColor: '#3B78E7',
     truc: 2.05,
     bondAngle: '4 thùy xen kẽ giữa hai trục',
-    desc: 'Một AO d có bốn thùy xen kẽ hai màu xanh dương và cam nằm giữa hai trục tọa độ — đóng vai trò quan trọng ở các kim loại chuyển tiếp.',
+    desc: 'Một AO d có bốn thùy xen kẽ hai màu xanh dương và cam nằm giữa hai trục tọa độ – đóng vai trò quan trọng ở các kim loại chuyển tiếp.',
   },
   {
     id: 'hyb_sp_becl2',
@@ -1198,7 +1198,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'hyb_sp_c2h2',
-    title: 'Lai hóa sp trong Ethyne / Acetylene (C₂H₂ — 1σ + π₁ + π₂ · 180°)',
+    title: 'Lai hóa sp trong Ethyne / Acetylene (C₂H₂ – 1σ + π₁ + π₂ · 180°)',
     formula: 'H–C≡C–H (Lai hóa sp · 3σ + 2π · 180°)',
     iupac: 'sp Hybridization in Ethyne (Acetylene)',
     grades: [10, 11],
@@ -1230,7 +1230,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'hyb_sp_co2',
-    title: 'Lai hóa sp trong Carbon dioxide (CO₂ — O=C=O · 2π vuông góc · 180°)',
+    title: 'Lai hóa sp trong Carbon dioxide (CO₂ – O=C=O · 2π vuông góc · 180°)',
     formula: 'O=C=O (Lai hóa sp · 2σ + 2π · 180°)',
     iupac: 'sp Hybridization in Carbon dioxide',
     grades: [10],
@@ -1295,7 +1295,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'hyb_sp2_c2h4',
-    title: 'Lai hóa sp² trong Ethene / Ethylene (C₂H₄ — Khung 5σ + Mây π₁ · 120°)',
+    title: 'Lai hóa sp² trong Ethene / Ethylene (C₂H₄ – Khung 5σ + Mây π₁ · 120°)',
     formula: 'CH₂=CH₂ (Lai hóa sp² · 5σ + 1π · 120°)',
     iupac: 'sp² Hybridization in Ethene (Ethylene)',
     grades: [10, 11],
@@ -1428,7 +1428,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'hyb_sp3_nh3',
-    title: 'Lai hóa sp³ trong Ammonia (NH₃ — Chóp tam giác 107° · 1 cặp e tự do)',
+    title: 'Lai hóa sp³ trong Ammonia (NH₃ – Chóp tam giác 107° · 1 cặp e tự do)',
     formula: 'NH₃ (Lai hóa sp³ · 3σ + 1 cặp e tự do · 107°)',
     iupac: 'sp³ Trigonal Pyramidal in Ammonia',
     grades: [10, 11],
@@ -1462,7 +1462,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'hyb_sp3_h2o',
-    title: 'Lai hóa sp³ trong Nước (H₂O — Góc 104,5° · 2 cặp e tự do)',
+    title: 'Lai hóa sp³ trong Nước (H₂O – Góc 104,5° · 2 cặp e tự do)',
     formula: 'H₂O (Lai hóa sp³ · 2σ + 2 cặp e tự do · 104,5°)',
     iupac: 'sp³ Bent Geometry in Water',
     grades: [10, 11],
@@ -1750,7 +1750,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_methane',
-    title: 'Methane (CH₄ — Alkane C₁ · Tứ diện 109,5°)',
+    title: 'Methane (CH₄ – Alkane C₁ · Tứ diện 109,5°)',
     formula: 'CH₄',
     iupac: 'Methane',
     grades: [9, 11],
@@ -1759,7 +1759,7 @@ export const CHEM_3D_CATALOG = [
     bondAngle: '109,5° (Tứ diện đều, C lai hóa sp³)',
     desc: 'Thành phần chính của khí thiên nhiên và khí mỏ dầu; 4 liên kết đơn C–H (σ) bền vững tham gia phản ứng thế halogen (Cl₂/ánh sáng) và đốt cháy tỏa nhiều nhiệt.',
     atoms: [
-      { el: 'C', pos: [0, 0, 0], note: 'C1 (sp³) — Mạch chính Methane' },
+      { el: 'C', pos: [0, 0, 0], note: 'C1 (sp³) – Mạch chính Methane' },
       ...T4_DIRS.map((v) => ({ el: 'H', pos: scaleVec3D(v, 1.25), note: 'H liên kết đơn σ (109,5°)' })),
     ],
     bonds: [
@@ -1772,7 +1772,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_ethane',
-    title: 'Ethane (CH₃–CH₃ — Alkane C₂ · Cấu dạng xen kẽ)',
+    title: 'Ethane (CH₃–CH₃ – Alkane C₂ · Cấu dạng xen kẽ)',
     formula: 'C₂H₆',
     iupac: 'Ethane',
     grades: [9, 11],
@@ -1799,7 +1799,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_propane',
-    title: 'Propane (CH₃–CH₂–CH₃ — Khí LPG)',
+    title: 'Propane (CH₃–CH₂–CH₃ – Khí LPG)',
     formula: 'C₃H₈',
     iupac: 'Propane',
     grades: [9, 10, 11],
@@ -1813,7 +1813,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_isobutane',
-    title: '2-Methylpropane (Isobutane — C₄H₁₀ mạch nhánh)',
+    title: '2-Methylpropane (Isobutane – C₄H₁₀ mạch nhánh)',
     formula: 'CH₃–CH(CH₃)–CH₃',
     iupac: '2-Methylpropane (Isobutane)',
     grades: [9, 11],
@@ -1847,7 +1847,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_ethene',
-    title: 'Ethene / Ethylene (CH₂=CH₂ — Phẳng 120°)',
+    title: 'Ethene / Ethylene (CH₂=CH₂ – Phẳng 120°)',
     formula: 'C₂H₄',
     iupac: 'Ethene (Ethylene)',
     grades: [9, 10, 11],
@@ -1919,7 +1919,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_ethyne',
-    title: 'Ethyne / Acetylene (HC≡CH — Thẳng 180°)',
+    title: 'Ethyne / Acetylene (HC≡CH – Thẳng 180°)',
     formula: 'C₂H₂',
     iupac: 'Ethyne (Acetylene)',
     grades: [9, 10, 11],
@@ -1933,7 +1933,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_benzene',
-    title: 'Benzene (C₆H₆ — Lục giác đều & Vòng mây π giải tỏa)',
+    title: 'Benzene (C₆H₆ – Lục giác đều & Vòng mây π giải tỏa)',
     formula: 'C₆H₆',
     iupac: 'Benzene',
     grades: [11],
@@ -1992,7 +1992,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_ethanol',
-    title: 'Ethanol (CH₃–CH₂–OH — Alcohol bậc I)',
+    title: 'Ethanol (CH₃–CH₂–OH – Alcohol bậc I)',
     formula: 'C₂H₅OH',
     iupac: 'Ethanol',
     grades: [9, 10, 11],
@@ -2039,7 +2039,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_phenol',
-    title: 'Phenol (C₆H₅–OH — –OH đính trực tiếp vòng thơm)',
+    title: 'Phenol (C₆H₅–OH – –OH đính trực tiếp vòng thơm)',
     formula: 'C₆H₅OH',
     iupac: 'Phenol (Benzenol)',
     grades: [11],
@@ -2070,7 +2070,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_ethanal',
-    title: 'Ethanal / Acetaldehyde (CH₃–CH=O — Tráng bạc & Iodoform)',
+    title: 'Ethanal / Acetaldehyde (CH₃–CH=O – Tráng bạc & Iodoform)',
     formula: 'CH₃CHO',
     iupac: 'Ethanal (Acetaldehyde)',
     grades: [11],
@@ -2126,14 +2126,14 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_propene',
-    title: 'Propene (CH₂=CH–CH₃ — Quy tắc cộng Markovnikov)',
+    title: 'Propene (CH₂=CH–CH₃ – Quy tắc cộng Markovnikov)',
     formula: 'C₃H₆',
     iupac: 'Propene',
     grades: [9, 11],
     category: 'organic_coord',
     renderKind: 'molecule',
     bondAngle: 'C1=C2 phẳng 120° + C3 tứ diện 109,5°',
-    desc: 'Alkene bất đối xứng: khi cộng HX/H₂O tuân theo quy tắc Markovnikov — H cộng ưu tiên vào C1 (nhiều H hơn), X/–OH cộng vào C2 bậc cao hơn tạo sản phẩm chính.',
+    desc: 'Alkene bất đối xứng: khi cộng HX/H₂O tuân theo quy tắc Markovnikov – H cộng ưu tiên vào C1 (nhiều H hơn), X/–OH cộng vào C2 bậc cao hơn tạo sản phẩm chính.',
     atoms: [
       { el: 'C', pos: [-1.18, -0.15, 0], note: 'C1 (=CH₂) nhiều H hơn → nhận H khi cộng HBr/H₂O' },
       { el: 'C', pos: [0.12, 0.25, 0], note: 'C2 (=CH–) ít H hơn → nhận Br/–OH tạo sản phẩm chính' },
@@ -2175,7 +2175,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_styrene',
-    title: 'Styrene / Vinylbenzene (C₆H₅–CH=CH₂ — Trùng hợp PS)',
+    title: 'Styrene / Vinylbenzene (C₆H₅–CH=CH₂ – Trùng hợp PS)',
     formula: 'C₈H₈ (C₆H₅–CH=CH₂)',
     iupac: 'Ethenylbenzene (Styrene)',
     grades: [11, 12],
@@ -2215,7 +2215,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_methanal',
-    title: 'Methanal / Formaldehyde (H–CH=O — Tráng 4Ag)',
+    title: 'Methanal / Formaldehyde (H–CH=O – Tráng 4Ag)',
     formula: 'HCHO',
     iupac: 'Methanal (Formaldehyde)',
     grades: [10, 11],
@@ -2229,7 +2229,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_formic_acid',
-    title: 'Methanoic acid / Formic acid (H–COOH — Acid có tính tráng bạc)',
+    title: 'Methanoic acid / Formic acid (H–COOH – Acid có tính tráng bạc)',
     formula: 'HCOOH',
     iupac: 'Methanoic acid (Formic acid)',
     grades: [9, 11, 12],
@@ -2252,7 +2252,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_fructose',
-    title: 'Fructose (C₆H₁₂O₆ — Vòng Furanose 5 cạnh · Đường mật ong)',
+    title: 'Fructose (C₆H₁₂O₆ – Vòng Furanose 5 cạnh · Đường mật ong)',
     formula: 'C₆H₁₂O₆',
     iupac: 'D-Fructose (β-D-Fructofuranose)',
     grades: [12],
@@ -2279,7 +2279,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_alanine',
-    title: 'Alanine (CH₃–CH(NH₂)–COOH — α-Amino acid C₃)',
+    title: 'Alanine (CH₃–CH(NH₂)–COOH – α-Amino acid C₃)',
     formula: 'C₃H₇NO₂ (M = 89)',
     iupac: '2-Aminopropanoic acid (Alanine)',
     grades: [12],
@@ -2321,7 +2321,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_acetic_acid',
-    title: 'Ethanoic acid / Acetic acid (CH₃–COOH — Giấm ăn)',
+    title: 'Ethanoic acid / Acetic acid (CH₃–COOH – Giấm ăn)',
     formula: 'CH₃COOH',
     iupac: 'Ethanoic acid (Acetic acid)',
     grades: [9, 10, 11, 12],
@@ -2407,7 +2407,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_glucose',
-    title: 'Glucose (C₆H₁₂O₆ — Vòng Pyranose α/β & Mạch hở)',
+    title: 'Glucose (C₆H₁₂O₆ – Vòng Pyranose α/β & Mạch hở)',
     formula: 'C₆H₁₂O₆',
     iupac: 'D-Glucose (α/β-Glucopyranose)',
     grades: [9, 12],
@@ -2442,7 +2442,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'org_saccharose',
-    title: 'Saccharose / Sucrose (C₁₂H₂₂O₁₁ — α-Glucose-1,2-β-Fructose)',
+    title: 'Saccharose / Sucrose (C₁₂H₂₂O₁₁ – α-Glucose-1,2-β-Fructose)',
     formula: 'C₁₂H₂₂O₁₁',
     iupac: 'Sucrose (α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside)',
     grades: [9, 12],
@@ -2595,7 +2595,7 @@ export const CHEM_3D_CATALOG = [
     category: 'organic_coord',
     renderKind: 'molecule',
     bondAngle: 'Mạch zig-zag sp³ trùng hợp / trùng ngưng',
-    desc: 'Phân biệt phản ứng trùng hợp (cộng liên tiếp monomer có liên kết bội như PE, PP, PVC, PS — không tách phân tử nhỏ) và trùng ngưng (như Nylon-6,6, PET — tách H₂O).',
+    desc: 'Phân biệt phản ứng trùng hợp (cộng liên tiếp monomer có liên kết bội như PE, PP, PVC, PS – không tách phân tử nhỏ) và trùng ngưng (như Nylon-6,6, PET – tách H₂O).',
     atoms: [
       { el: 'C', pos: [-2.4, -0.35, 0], note: 'Mắt xích 1 (–CH₂–)' },
       { el: 'C', pos: [-1.2, 0.42, 0], note: 'Mắt xích 1 (–CHCl–)' },
@@ -2702,7 +2702,7 @@ export const CHEM_3D_CATALOG = [
   },
   {
     id: 'coord_cisplatin',
-    title: 'Phức chất Vuông phẳng [PtCl₂(NH₃)₂] (Cisplatin — Thuốc kháng ung thư)',
+    title: 'Phức chất Vuông phẳng [PtCl₂(NH₃)₂] (Cisplatin – Thuốc kháng ung thư)',
     formula: 'cis-[PtCl₂(NH₃)₂] (Số phối trí = 4 · Vuông phẳng)',
     iupac: 'cis-Diamminedichloroplatinum(II) (Cisplatin)',
     grades: [12],
@@ -2710,7 +2710,7 @@ export const CHEM_3D_CATALOG = [
     renderKind: 'molecule',
     coordGeometry: 'square_planar',
     bondAngle: '90° đồng phẳng (Vuông phẳng · CN = 4)',
-    desc: 'Nguyên tử trung tâm Pt²⁺ nằm tại tâm hình vuông, 2 phối tử Cl⁻ nằm kề nhau góc 90° (dạng cis) và 2 phối tử NH₃ nằm kề nhau — có hoạt tính ức chế nhân đôi DNA tế bào ung thư.',
+    desc: 'Nguyên tử trung tâm Pt²⁺ nằm tại tâm hình vuông, 2 phối tử Cl⁻ nằm kề nhau góc 90° (dạng cis) và 2 phối tử NH₃ nằm kề nhau – có hoạt tính ức chế nhân đôi DNA tế bào ung thư.',
     atoms: [
       { el: 'Pt', pos: [0, 0, 0], note: 'Nguyên tử trung tâm Pt²⁺ (Vuông phẳng)' },
       { el: 'Cl', pos: [-1.18, 1.18, 0], note: 'Phối tử Cl⁻ số 1 (kề 90° → dạng cis)' },

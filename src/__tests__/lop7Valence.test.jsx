@@ -11,7 +11,7 @@ import ValenceGame from '../components/games/ValenceGame';
 
 afterEach(() => cleanup());
 
-describe('Lớp 7 — Phần 4: Trò Ghép hóa trị (valence)', () => {
+describe('Lớp 7 – Phần 4: Trò Ghép hóa trị (valence)', () => {
   it('tính chỉ số bằng BCNN từ hóa trị khớp đúng cả 31 công thức (kể cả ngoặc đơn)', () => {
     expect(VALENCE_COMPOUNDS).toHaveLength(31);
     for (const c of VALENCE_COMPOUNDS) {

@@ -227,7 +227,7 @@ export const OVERLAP_BASIC_TRAPS = [
     givenZ: 'H = 1, Cl = 17',
     prompt: 'Nhận định Đúng / Sai: "Liên kết trong phân tử HCl hình thành do xen phủ bên của các orbital p tạo liên kết σ."',
     isTrue: false,
-    explain: 'Sai — Nguyên tử H chỉ có orbital 1s. Liên kết H–Cl hình thành do xen phủ TRỤC giữa 1s(H) và 3p(Cl) tạo liên kết σ (xen phủ bên chỉ tạo liên kết π).',
+    explain: 'Sai – Nguyên tử H chỉ có orbital 1s. Liên kết H–Cl hình thành do xen phủ TRỤC giữa 1s(H) và 3p(Cl) tạo liên kết σ (xen phủ bên chỉ tạo liên kết π).',
   },
   {
     id: 'trap_ov_3',
@@ -235,7 +235,7 @@ export const OVERLAP_BASIC_TRAPS = [
     givenZ: 'H = 1, O = 8',
     prompt: 'Nhận định Đúng / Sai: "Liên kết σ trong phân tử H₂O do xen phủ bên của hai orbital s."',
     isTrue: false,
-    explain: 'Sai — Orbital s có dạng hình cầu đối xứng mọi hướng nên KHÔNG thể xen phủ bên. Liên kết O–H là xen phủ trục giữa 1s(H) và 2p(O).',
+    explain: 'Sai – Orbital s có dạng hình cầu đối xứng mọi hướng nên KHÔNG thể xen phủ bên. Liên kết O–H là xen phủ trục giữa 1s(H) và 2p(O).',
   },
 ];
 
@@ -280,7 +280,7 @@ export const SIGMA_PI_COUNTER_MOLECULES = [
       lonePairs: 4,
       covalencySummary: 'Cộng hóa trị: C = 4, O = 2, H = 1',
     },
-    trapWarning: 'Cẩn thận bẫy đếm nhầm 6σ, 2π! Nối đôi C=O gồm 1σ + 1π (không phải 2π), cộng 3 C–H + 1 C–C + 1 C–O + 1 O–H = 7σ, 1π và 8 cặp e chung.',
+    trapWarning: 'Cẩn thận bẫy đếm nhầm 6σ, 2π. Nối đôi C=O gồm 1σ + 1π (không phải 2π), cộng 3 C–H + 1 C–C + 1 C–O + 1 O–H = 7σ, 1π và 8 cặp e chung.',
   },
   {
     id: 'sp_but2ene',
@@ -323,7 +323,7 @@ export const SIGMA_PI_COUNTER_MOLECULES = [
       lonePairs: 0,
       covalencySummary: 'Cộng hóa trị: mỗi C đều = 4, H = 1 (0 cặp e riêng)',
     },
-    trapWarning: 'Bẫy đề hay ra: quên 1σ nằm bên trong nối đôi C=C nên đếm thiếu thành 10σ, hoặc đếm gộp cả liên kết π thành 12σ!',
+    trapWarning: 'Bẫy đề hay ra: quên 1σ nằm bên trong nối đôi C=C nên đếm thiếu thành 10σ, hoặc đếm gộp cả liên kết π thành 12σ.',
   },
   {
     id: 'sp_butane',
@@ -370,7 +370,7 @@ export const SIGMA_PI_COUNTER_MOLECULES = [
       lonePairs: 0,
       covalencySummary: 'Đồng phân isobutane CH₃–CH(CH₃)–CH₃ cũng có đúng 13σ, 0π',
     },
-    trapWarning: 'Bẫy hay quên 3 liên kết đơn C–C ở mạch chính nên chỉ đếm 10 C–H! Lưu ý: cả butane lẫn đồng phân isobutane đều có đúng 13σ, 0π.',
+    trapWarning: 'Bẫy hay quên 3 liên kết đơn C–C ở mạch chính nên chỉ đếm 10 C–H. Lưu ý: cả butane lẫn đồng phân isobutane đều có đúng 13σ, 0π.',
   },
   {
     id: 'sp_co2',
@@ -492,7 +492,7 @@ export const SIGMA_PI_COUNTER_MOLECULES = [
       lonePairs: 2,
       covalencySummary: 'Cộng hóa trị của N = 3 · Mỗi N chỉ còn ĐÚNG 1 cặp e riêng',
     },
-    trapWarning: 'Bẫy hay sai: N có 5e hóa trị, góp 3e tạo nối ba N≡N nên MỖI N chỉ còn đúng 1 cặp e riêng (tổng cả phân tử là 2 cặp — không phải mỗi N còn 2 cặp).',
+    trapWarning: 'Bẫy hay sai: N có 5e hóa trị, góp 3e tạo nối ba N≡N nên MỖI N chỉ còn đúng 1 cặp e riêng (tổng cả phân tử là 2 cặp – không phải mỗi N còn 2 cặp).',
   },
   {
     id: 'sp_h2o',
@@ -520,7 +520,7 @@ export const SIGMA_PI_COUNTER_MOLECULES = [
       lonePairs: 2,
       covalencySummary: 'Cộng hóa trị: O = 2, H = 1 · O còn 2 cặp e riêng',
     },
-    trapWarning: 'Bẫy hay khoanh nhầm 2σ, 2π! H₂O CHỈ có 2 liên kết đơn O–H (2σ, 0π); hai chấm đôi trên O là 2 cặp e riêng chứ không phải liên kết π.',
+    trapWarning: 'Bẫy hay khoanh nhầm 2σ, 2π. H₂O CHỈ có 2 liên kết đơn O–H (2σ, 0π); hai chấm đôi trên O là 2 cặp e riêng chứ không phải liên kết π.',
   },
 ];
 
@@ -727,7 +727,7 @@ export const BOND_ENERGY_MOLECULES = [
       { id: 'e10', from: 'c4', to: 'h7', order: 1, bondType: 'C–H', energy: 418 },
       { id: 'e11', from: 'c4', to: 'h8', order: 1, bondType: 'C–H', energy: 418 },
     ],
-    trapNote: 'Bản chất quan trọng: E_b(C=C) = 612 kJ/mol < 2 × 346 = 692 kJ/mol vì liên kết π xen phủ bên kém bền hơn liên kết σ xen phủ trục!',
+    trapNote: 'Bản chất quan trọng: E_b(C=C) = 612 kJ/mol < 2 × 346 = 692 kJ/mol vì liên kết π xen phủ bên kém bền hơn liên kết σ xen phủ trục.',
   },
 ];
 
@@ -744,7 +744,7 @@ export const HALOGEN_EB_QUESTIONS = [
     type: 'tf',
     prompt: 'Đúng hay Sai: "Năng lượng liên kết E_b(Cl–Cl) lớn nhất trong dãy halogen X₂ vì nguyên tử Cl có bán kính nhỏ nhất."',
     isTrue: false,
-    explain: 'Sai — F mới có bán kính nguyên tử nhỏ nhất! Chính vì F quá nhỏ nên các cặp electron riêng trên 2 nguyên tử F ở gần nhau đẩy nhau mạnh, kéo E_b(F–F) tụt xuống 159 kJ/mol < E_b(Cl–Cl) = 243 kJ/mol.',
+    explain: 'Sai – F mới có bán kính nguyên tử nhỏ nhất. Chính vì F quá nhỏ nên các cặp electron riêng trên 2 nguyên tử F ở gần nhau đẩy nhau mạnh, kéo E_b(F–F) tụt xuống 159 kJ/mol < E_b(Cl–Cl) = 243 kJ/mol.',
   },
   {
     id: 'hal_q2',
@@ -869,7 +869,7 @@ export const BOND_CLASSIFY_10_ITEMS = [
     group: 'covalent_only',
     hasBoth: false,
     deltaChi: '0,96',
-    detail: 'Bẫy hay nhầm! Phân tử HCl chỉ có liên kết CHT phân cực (Δχ = 0,96 < 1,7), không phải hợp chất ion.',
+    detail: 'Bẫy hay nhầm. Phân tử HCl chỉ có liên kết CHT phân cực (Δχ = 0,96 < 1,7), không phải hợp chất ion.',
   },
   {
     id: 'cl_n2',
@@ -935,7 +935,7 @@ export const REAL_LIFE_MATCH_PAIRS = [
   {
     id: 'rl_n2',
     phenomenon: 'Khí N₂ sôi rất thấp (−196 °C) nhưng lại rất trơ hóa học ở nhiệt độ thường',
-    essence: 'Tương tác van der Waals giữa các phân tử N₂ rất yếu (dễ sôi), nhưng nối ba N≡N nội phân tử cực bền (E_b = 945 kJ/mol)',
+    essence: 'Tương tác van der Waals giữa các phân tử N₂ rất yếu (dễ sôi), nhưng nối ba N≡N nội phân tử rất bền (E_b = 945 kJ/mol)',
   },
   {
     id: 'rl_noble',
