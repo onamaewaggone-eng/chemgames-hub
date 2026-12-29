@@ -1,4 +1,5 @@
 import React from 'react';
+import { tachNT, veNT, chuNT } from '../../data/kho/kiHieuNT';
 
 /**
  * Biểu thức chính quy nhận diện các ký hiệu hóa học cần hiển thị chỉ số dưới:
@@ -20,24 +21,19 @@ const SYMBOL_PARTS = {
   'Eb': ['E', 'b', ''],
 };
 
-/**
- * Trả về mảng React nodes có <sub> cho các ký hiệu hóa học và chỉ số dưới dạng X_abc.
- * Dùng cùng font với văn bản xung quanh.
- */
-export function formatChemText(text) {
-  if (text === null || text === undefined) return '';
-  const str = String(text);
+function formatChemSymbolsOnly(str, keyPrefix = '') {
   RAW_CHEM_SYMBOL_RE.lastIndex = 0;
   if (!RAW_CHEM_SYMBOL_RE.test(str)) return str;
   RAW_CHEM_SYMBOL_RE.lastIndex = 0;
 
   const chunks = str.split(RAW_CHEM_SYMBOL_RE);
   return chunks.map((part, idx) => {
+    const k = keyPrefix ? `${keyPrefix}-${idx}` : idx;
     const spec = SYMBOL_PARTS[part];
     if (spec) {
       const [prefix, sub, suffix] = spec;
       return (
-        <React.Fragment key={idx}>
+        <React.Fragment key={k}>
           {prefix}
           <sub className="text-[0.75em] leading-none align-baseline relative top-[0.22em]">{sub}</sub>
           {suffix}
@@ -51,7 +47,7 @@ export function formatChemText(text) {
     if (genMatch) {
       const subText = genMatch[2].replace(/_/g, ' ');
       return (
-        <React.Fragment key={idx}>
+        <React.Fragment key={k}>
           {genMatch[1]}
           <sub className="text-[0.75em] leading-none align-baseline relative top-[0.22em]">{subText}</sub>
         </React.Fragment>
@@ -61,9 +57,41 @@ export function formatChemText(text) {
   });
 }
 
-export default function ChemText({ text, children, className = '', as: Component = React.Fragment }) {
+/**
+ * Trả về mảng React nodes có <sub> cho các ký hiệu hóa học, chỉ số dưới dạng X_abc
+ * và kí hiệu nguyên tử xếp thẳng cột A trên Z (qua tachNT / veNT).
+ * Khi keepInlineIsotope = true (dùng cho ô chọn câu): giữ nguyên ²³₁₁Na dạng dòng và bỏ dấu ⟦ ⟧.
+ */
+export function formatChemText(text, { keepInlineIsotope = false } = {}) {
+  if (text === null || text === undefined) return '';
+  const str = String(text);
+  if (keepInlineIsotope) {
+    return formatChemSymbolsOnly(chuNT(str));
+  }
+  const parts = tachNT(str);
+  if (parts.length === 1 && typeof parts[0] === 'string') {
+    return formatChemSymbolsOnly(parts[0]);
+  }
+  return parts.map((part, idx) => {
+    if (typeof part === 'string') {
+      return <React.Fragment key={`t-${idx}`}>{formatChemSymbolsOnly(part, `t${idx}`)}</React.Fragment>;
+    }
+    return <span key={`nt-${idx}`} dangerouslySetInnerHTML={{ __html: veNT(part) }} />;
+  });
+}
+
+export default function ChemText({
+  text,
+  children,
+  className = '',
+  as: Component = React.Fragment,
+  keepInlineIsotope = false,
+}) {
   const raw = text !== undefined ? text : children;
-  const formatted = typeof raw === 'string' || typeof raw === 'number' ? formatChemText(raw) : raw;
+  const formatted =
+    typeof raw === 'string' || typeof raw === 'number'
+      ? formatChemText(raw, { keepInlineIsotope })
+      : raw;
   if (Component === React.Fragment) {
     return <>{formatted}</>;
   }

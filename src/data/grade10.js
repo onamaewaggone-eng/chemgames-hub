@@ -77,7 +77,7 @@ const RAW_DATA_GRADE_10 = [
   {
     id: 'drl_10_5', gameId: 'drill', grade: 10, chapterId: 'k10_c1', title: 'Nguyên tử khối trung bình của Cl',
     topic: 'Ch. 1: Đồng vị',
-    q: 'Chlorine có hai đồng vị bền: ³⁵Cl (chiếm 75%) và ³⁷Cl (chiếm 25%). Nguyên tử khối trung bình của Cl là:',
+    q: 'Chlorine có hai đồng vị bền: ³⁵₁₇Cl (chiếm 75%) và ³⁷₁₇Cl (chiếm 25%). Nguyên tử khối trung bình của Cl là:',
     options: ['35,5', '36,0', '35,25', '36,5'], ans: 0,
     stepByStepHint: [
       'Áp dụng công thức Ā = (35×75 + 37×25) / 100.',
@@ -432,7 +432,7 @@ const RAW_DATA_GRADE_10 = [
     misconception: 'Nguyên tử khối trung bình Ā = 63,54 là giá trị thống kê trọng số của hỗn hợp nhiều đồng vị, nằm lệch về phía đồng vị chiếm tỉ lệ lớn hơn (⁶³Cu).',
     stepByStepHint: [
       'Các đồng vị có CÙNG số proton Z (cùng tính chất hóa học) nhưng KHÁC số neutron N.',
-      '63,54 gần 63 hơn 65 ⇒ % số nguyên tử ⁶³Cu = (65 − 63,54)/(65 − 63) × 100% = 73%.',
+      '63,54 gần 63 hơn 65 ⇒ % số nguyên tử ⁶³₂₉Cu = (65 − 63,54)/(65 − 63) × 100% = 73%.',
     ],
     coreExplanation: 'Số khối A = Z + N luôn là số nguyên cho từng nguyên tử đồng vị cụ thể; còn số lẻ trong bảng tuần hoàn là nguyên tử khối trung bình.',
   },
@@ -643,7 +643,7 @@ const RAW_DATA_GRADE_10 = [
   // Bổ sung 11 câu Drill trọng tâm & bẫy Chương 1, 2, 4 (Hóa 10 KNTT)
   {
     id: 'drl_10_45', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 2,
-    title: 'Lịch sử khám phá hạt cơ bản & Bẫy đồng vị ¹H',
+    title: 'Lịch sử khám phá hạt cơ bản & Bẫy đồng vị ¹₁H',
     topic: 'Ch. 1: Thành phần nguyên tử',
     q: 'Nhận định nào sau đây ĐÚNG về các nhà khoa học khám phá hạt cơ bản và thành phần hạt nhân nguyên tử nhẹ?',
     options: [
@@ -664,10 +664,10 @@ const RAW_DATA_GRADE_10 = [
     id: 'drl_10_46', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 4,
     title: 'Đếm số loại phân tử CO₂ tạo từ đồng vị C và O',
     topic: 'Ch. 1: Đồng vị (Tổ hợp phân tử)',
-    q: 'Trong tự nhiên, Carbon có 2 đồng vị (¹²C, ¹³C) và Oxygen có 3 đồng vị (¹⁶O, ¹⁷O, ¹⁸O). Có bao nhiêu loại phân tử CO₂ khác nhau về thành phần đồng vị được tạo thành?',
+    q: 'Trong tự nhiên, Carbon có 2 đồng vị (¹²₆C, ¹³₆C) và Oxygen có 3 đồng vị (¹⁶₈O, ¹⁷₈O, ¹⁸₈O). Có bao nhiêu loại phân tử CO₂ khác nhau về thành phần đồng vị được tạo thành?',
     options: ['12 loại phân tử', '18 loại phân tử', '6 loại phân tử', '9 loại phân tử'],
     ans: 0,
-    misconception: 'Sai lầm phổ biến nhất là nhân 2 × 3 × 3 = 18 vì coi phân tử đối xứng O–C–O có 2 vị trí O trái–phải phân biệt (đếm lặp ¹⁶O–C–¹⁸O và ¹⁸O–C–¹⁶O)!',
+    misconception: 'Sai lầm phổ biến nhất là nhân 2 × 3 × 3 = 18 vì coi phân tử đối xứng O–C–O có 2 vị trí O trái–phải phân biệt (đếm lặp ¹⁶₈O–C–¹⁸₈O và ¹⁸₈O–C–¹⁶₈O)!',
     stepByStepHint: [
       'Cấu tạo O=C=O đối xứng nên cặp 2 nguyên tử oxygen không phân biệt thứ tự.',
       'Số cách chọn cặp O = C(3+2-1, 2) = 6 cặp: (16,16), (16,17), (16,18), (17,17), (17,18), (18,18) ⇒ 2 × 6 = 12 phân tử.',
@@ -1020,7 +1020,7 @@ const RAW_DATA_GRADE_10 = [
     topic: 'Ch. 1: Đơn vị amu & Đồng vị',
     q: 'Nhận định nào sau đây ĐÚNG về đơn vị khối lượng nguyên tử (amu) và các đồng vị của cùng một nguyên tố hóa học (ví dụ ¹₁H, ²₁H, ³₁H)?',
     options: [
-      '1 amu = 1/12 khối lượng ¹²C (≈ 1,6605 × 10⁻²⁷ kg); chỉ ¹₁H không có neutron (²₁H có 1n, ³₁H có 2n); các đồng vị giống nhau về tính chất hóa học nhưng khác nhau về tính chất vật lí',
+      '1 amu = 1/12 khối lượng ¹²₆C (≈ 1,6605 × 10⁻²⁷ kg); chỉ ¹₁H không có neutron (²₁H có 1n, ³₁H có 2n); các đồng vị giống nhau về tính chất hóa học nhưng khác nhau về tính chất vật lí',
       '1 amu = 1,6605 × 10⁻²⁴ kg; cả 3 đồng vị ¹₁H, ²₁H, ³₁H đều không chứa neutron trong hạt nhân',
       'Các đồng vị cùng nguyên tố có tính chất vật lí giống hệt nhau nhưng tính chất hóa học khác hẳn nhau',
       'Đồng vị ²₁H và ¹₁H có cùng số neutron nhưng khác số proton',
@@ -1031,7 +1031,7 @@ const RAW_DATA_GRADE_10 = [
       'Quy đổi: 1 amu ≈ 1,6605 × 10⁻²⁴ g = 1,6605 × 10⁻²⁷ kg.',
       'Tính chất hóa học phụ thuộc cấu hình electron (giống nhau giữa các đồng vị), còn khối lượng, tỉ khối, t°s phụ thuộc khối lượng hạt nhân (A khác nhau).',
     ],
-    coreExplanation: 'Đơn vị khối lượng nguyên tử 1 amu = 1/12 m(¹²C) ≈ 1,6605 × 10⁻²⁷ kg; đồng vị cùng nguyên tố có cùng Z (tính chất hóa học giống nhau) nhưng khác N (tính chất vật lí khác nhau).',
+    coreExplanation: 'Đơn vị khối lượng nguyên tử 1 amu = 1/12 m(¹²₆C) ≈ 1,6605 × 10⁻²⁷ kg; đồng vị cùng nguyên tố có cùng Z (tính chất hóa học giống nhau) nhưng khác N (tính chất vật lí khác nhau).',
   },
   {
     id: 'drl_10_61', gameId: 'drill', grade: 10, chapterId: 'k10_c1', difficulty: 3,
@@ -1265,17 +1265,17 @@ const RAW_DATA_GRADE_10 = [
     mode: "true_false",
     title: "Đúng/Sai: Hai đồng vị của chlorine",
     topic: "Ch. 1: Cấu tạo nguyên tử",
-    q: "Chlorine (Z = 17) trong tự nhiên có hai đồng vị bền là ³⁵Cl và ³⁷Cl, nguyên tử khối trung bình là 35,5 (coi nguyên tử khối bằng số khối).",
+    q: "Chlorine (Z = 17) trong tự nhiên có hai đồng vị bền là ³⁵₁₇Cl và ³⁷₁₇Cl, nguyên tử khối trung bình là 35,5 (coi nguyên tử khối bằng số khối).",
     statements: [
       {
         id: "a",
-        text: "Phần trăm số nguyên tử của ³⁵Cl là 75%.",
+        text: "Phần trăm số nguyên tử của ³⁵₁₇Cl là 75%.",
         isTrue: true,
         explain: "Đúng. 35x + 37(1 − x) = 35,5 nên x = 0,75.",
       },
       {
         id: "b",
-        text: "Nguyên tử ³⁷Cl có 18 neutron.",
+        text: "Nguyên tử ³⁷₁₇Cl có 18 neutron.",
         isTrue: false,
         explain: "Sai. N = 37 − 17 = 20.",
       },

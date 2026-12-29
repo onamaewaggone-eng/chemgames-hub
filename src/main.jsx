@@ -8,6 +8,7 @@ import './data/kho/congThuc.css';
 import './data/kho/lop11.css';
 import './data/kho/phoIRMS.css';
 import './data/kho/hinhMinhHoa.css';
+import './data/kho/kiHieuNT.css';
 import './components/games/hocTab11.css';
 import './data/danhPhap/danhPhap.css';
 

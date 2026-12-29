@@ -1,5 +1,6 @@
 // Dung cong thuc tinh toan va phuong trinh hoa hoc thanh HTML. Khong can thu vien.
 // Cu phap: {tu//mau} phan so; _x _{..} chi so duoi; ^x ^{..} chi so tren; "chu" chu thuong; -> <-> mui ten, them ["dk"] la dieu kien.
+import { tachNT, veNT, chuNT } from './kiHieuNT.js';
 const DUOI = { '₊': '+', '₋': '−', 'ₙ': 'n', 'ₓ': 'x', 'ᵧ': 'y' }, TREN = { '¹': '1', '²': '2', '³': '3', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ᵃ': 'a', 'ᵇ': 'b', 'ˣ': 'x', 'ʸ': 'y' };
 '₀₁₂₃₄₅₆₇₈₉'.split('').forEach((c, i) => { DUOI[c] = String(i); });
 '⁰¹²³⁴⁵⁶⁷⁸⁹'.split('').forEach((c, i) => { TREN[c] = String(i); });
@@ -50,19 +51,26 @@ const ve = (a, hoa) => a.map(x => {
 }).join('');
 // Cong thuc toan (hoa = false) hoac phuong trinh hoa hoc (hoa = true)
 export const veCongThuc = (s, hoa = false) => ve(phanTich(s), hoa);
-// Dong chu thuong co xen cong thuc giua hai dau $; chi so ₂, ³ trong chu tu thanh sub, sup
-export const veDong = s => s.split('$').map((x, i) => i % 2 ? '<span class="ct-trong">' + veCongThuc(x.trim()) + '</span>' : thoat(x).replace(/(?<![A-Za-z0-9_])([A-Za-zΔ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>').replace(/[₀-₉₊₋ₙₓᵧ]+/g, m => '<sub>' + [...m].map(c => DUOI[c]).join('') + '</sub>').replace(/[⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+/g, m => '<sup>' + [...m].map(c => TREN[c]).join('') + '</sup>')).join('');
+const veChuDoan = t => thoat(t)
+  .replace(/(?<![A-Za-z0-9_])([A-Za-zΔ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>')
+  .replace(/[₀-₉₊₋ₙₓᵧ]+/g, m => '<sub>' + [...m].map(c => DUOI[c]).join('') + '</sub>')
+  .replace(/[⁰¹²³⁴-⁹⁺⁻ⁿᵃᵇˣʸ]+/g, m => '<sup>' + [...m].map(c => TREN[c]).join('') + '</sup>');
+// Dong chu thuong co xen cong thuc giua hai dau $; chi so ₂, ³ trong chu tu thanh sub, sup; ki hieu nguyen tu qua tachNT/veNT
+export const veDong = s => String(s).split('$').map((x, i) => i % 2
+  ? '<span class="ct-trong">' + veCongThuc(x.trim()) + '</span>'
+  : tachNT(x).map(m => typeof m === 'string' ? veChuDoan(m) : veNT(m)).join('')
+).join('');
 // Ban chu thuong, dung cho o tim kiem va aria-label
 const chu = a => a.map(x => x.k === 'ps' ? boc(x.tu) + ' : ' + boc(x.mau) : x.k === 'mt' ? (x.hai ? '⇌' : '→') : x.con ? chu(x.con) : x.t).join('');
 const boc = a => { const t = chu(a).trim(); return / /.test(t) ? '(' + t + ')' : t; };
-export const chuThuong = s => s.split('$').map((x, i) => i % 2 ? chu(phanTich(x)) : x).join('').replace(/"/g, '').replace(/\s+/g, ' ').trim();
-export const chuCongThuc = c => c.kieu === 'b' ? c.ct.map(h => chuThuong(h[0]) + ': ' + chuThuong(h[1])).join('; ') : c.kieu === 'c' ? c.ct.join('; ') : c.ct.concat(c.doi || []).map(x => chu(phanTich(x))).join('; ');
+export const chuThuong = s => chuNT(s).split('$').map((x, i) => i % 2 ? chu(phanTich(x)) : x).join('').replace(/"/g, '').replace(/\s+/g, ' ').trim();
+export const chuCongThuc = c => c.kieu === 'b' ? c.ct.map(h => chuThuong(h[0]) + ': ' + chuThuong(h[1])).join('; ') : c.kieu === 'c' ? c.ct.map(chuThuong).join('; ') : c.ct.concat(c.doi || []).map(x => chu(phanTich(chuNT(x)))).join('; ');
 // Ruot cua mot the cong thuc. kieu: t = tinh toan, p = phuong trinh hoa hoc, b = bang, c = quy tac bang chu
 export function veThe(c) {
   const chinh = c.kieu === 'b'
     ? '<table class="ct-bang"><tbody>' + c.ct.map(h => '<tr><th scope="row">' + veDong(h[0]) + '</th><td>' + veDong(h[1]) + '</td></tr>').join('') + '</tbody></table>'
-    : '<div class="ct-chinh ct-' + c.kieu + '">' + c.ct.map(x => '<div' + (c.kieu === 'c' ? '>' + veDong(x) : ' role="math" aria-label="' + thoat(chu(phanTich(x))) + '">' + veCongThuc(x, c.kieu === 'p')) + '</div>').join('') + '</div>';
-  const doi = c.doi && c.doi.length ? '<div class="ct-doi"><span>' + (c.nhan || 'Suy ra') + '</span>' + c.doi.map(x => '<div role="math" aria-label="' + thoat(chu(phanTich(x))) + '">' + veCongThuc(x) + '</div>').join('') + '</div>' : '';
+    : '<div class="ct-chinh ct-' + c.kieu + '">' + c.ct.map(x => '<div' + (c.kieu === 'c' ? '>' + veDong(x) : ' role="math" aria-label="' + thoat(chu(phanTich(chuNT(x)))) + '">' + veCongThuc(x, c.kieu === 'p')) + '</div>').join('') + '</div>';
+  const doi = c.doi && c.doi.length ? '<div class="ct-doi"><span>' + (c.nhan || 'Suy ra') + '</span>' + c.doi.map(x => '<div role="math" aria-label="' + thoat(chu(phanTich(chuNT(x)))) + '">' + veCongThuc(x) + '</div>').join('') + '</div>' : '';
   const dv = c.dv && c.dv.length ? '<table class="ct-dv"><thead><tr><th scope="col">Kí hiệu</th><th scope="col">Ý nghĩa</th><th scope="col">Đơn vị</th></tr></thead><tbody>' + c.dv.map(h => '<tr><th scope="row">' + veCongThuc(h[0]) + '</th><td>' + veDong(h[1]) + '</td><td>' + (veDong(h[2]) || 'không có') + '</td></tr>').join('') + '</tbody></table>' : '';
   return '<h4 class="ct-ten">' + veDong(c.ten) + '</h4>' + chinh + doi + dv + (c.gc ? '<p class="ct-gc">' + veDong(c.gc) + '</p>' : '');
 }

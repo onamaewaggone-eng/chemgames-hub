@@ -1412,7 +1412,7 @@ export default function HybridizationGame({
               {/* ==================== MODE 1: MÁY XAY LAI HÓA ==================== */}
               {item.mode === 'blender' && (
                 <Card padding="lg" className="space-y-4">
-                  <div className="text-base font-bold text-[#1B263B] leading-snug">{item.prompt}</div>
+                  <div className="text-base font-bold text-[#1B263B] leading-snug"><ChemText text={item.prompt} /></div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch py-1">
                     {/* Nguyên liệu AO */}
@@ -1704,7 +1704,7 @@ export default function HybridizationGame({
               {/* ==================== MODE 2: MÁY VA CHẠM ORBITAL ==================== */}
               {item.mode === 'collision' && (
                 <Card padding="lg" className="space-y-4">
-                  <div className="text-base font-bold text-[#1B263B]">{item.prompt}</div>
+                  <div className="text-base font-bold text-[#1B263B]"><ChemText text={item.prompt} /></div>
 
                   <div className="space-y-2.5">
                     <ZoomableSvgFrame
@@ -1965,7 +1965,7 @@ export default function HybridizationGame({
               {/* ==================== MODE 3: ĐẾM LIÊN KẾT σ – π ==================== */}
               {item.mode === 'sigmapi' && (
                 <Card padding="lg" className="space-y-4">
-                  <div className="text-base font-bold text-[#1B263B]">{item.prompt}</div>
+                  <div className="text-base font-bold text-[#1B263B]"><ChemText text={item.prompt} /></div>
 
                   <div>
                     <ZoomableSvgFrame

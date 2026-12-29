@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CURRICULUM_KNTT } from '../data/curriculum';
+import ChemText from '../components/shared/ChemText';
 
 let sharedAudioCtx = null;
 
@@ -176,7 +177,7 @@ export function renderHintSteps(steps) {
   const list = Array.isArray(steps) ? steps : [steps];
   return (
     <ol className="list-decimal list-inside space-y-1">
-      {list.map((s, i) => <li key={i}>{s}</li>)}
+      {list.map((s, i) => <li key={i}>{typeof s === 'string' ? <ChemText text={s} /> : s}</li>)}
     </ol>
   );
 }

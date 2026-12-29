@@ -53,14 +53,14 @@ function ElectronCloudEllipse({ cx, cy, rx, ry, shiftX = 0, colors = ['#3B78E7',
 
 export function HinhDongViSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dong-vi-svg' }) {
   const isotopes = [
-    { x: 58, label: '¹H', sub: '0 neutron', nucleons: [[0, 0, true]] },
-    { x: 170, label: '²H', sub: '1 neutron', nucleons: [[-10, 0, true], [10, 0, false]] },
-    { x: 282, label: '³H', sub: '2 neutron', nucleons: [[0, -10, true], [-10, 8, false], [10, 8, false]] },
+    { x: 58, a: '1', z: '1', sym: 'H', label: '¹₁H', sub: '0 neutron', nucleons: [[0, 0, true]] },
+    { x: 170, a: '2', z: '1', sym: 'H', label: '²₁H', sub: '1 neutron', nucleons: [[-10, 0, true], [10, 0, false]] },
+    { x: 282, a: '3', z: '1', sym: 'H', label: '³₁H', sub: '2 neutron', nucleons: [[0, -10, true], [-10, 8, false], [10, 8, false]] },
   ];
 
   return (
     <svg
-      viewBox="0 0 340 180"
+      viewBox="0 0 340 190"
       className={className}
       role="img"
       aria-label="Ba đồng vị của hydrogen có cùng 1 proton, khác số neutron"
@@ -69,29 +69,58 @@ export function HinhDongViSvg({ className = SVG_BASE_CLASS, testId = 'hinh-dong-
     >
       {isotopes.map((iso) => (
         <g key={iso.label}>
-          <circle cx={iso.x} cy={62} r={46} fill="none" stroke="#7C8AA0" strokeWidth="1.6" />
+          <circle cx={iso.x} cy={58} r={44} fill="none" stroke="#7C8AA0" strokeWidth="1.6" />
           {iso.nucleons.map(([dx, dy, isP], idx) => (
             <g key={idx}>
-              <circle cx={iso.x + dx} cy={62 + dy} r={11} fill={isP ? MAU_HAT.p : MAU_HAT.n} />
+              <circle cx={iso.x + dx} cy={58 + dy} r={11} fill={isP ? MAU_HAT.p : MAU_HAT.n} />
               {isP && (
                 <path
-                  d={`M${iso.x + dx - 5} ${62 + dy}h10M${iso.x + dx} ${62 + dy - 5}v10`}
+                  d={`M${iso.x + dx - 5} ${58 + dy}h10M${iso.x + dx} ${58 + dy - 5}v10`}
                   stroke="#FFFFFF"
                   strokeWidth="2.4"
                 />
               )}
             </g>
           ))}
-          <ElectronDot x={iso.x + 46 * Math.cos(-0.9)} y={62 + 46 * Math.sin(-0.9)} fill={MAU_HAT.e} stroke="#1B263B" strokeWidth="1.2" />
-          <ChemSvgLabel x={iso.x} y={130} size={16} weight={700}>
-            {iso.label}
-          </ChemSvgLabel>
-          <ChemSvgLabel x={iso.x} y={150} size={14} weight={500} fill={CHEM_INK.phu}>
+          <ElectronDot x={iso.x + 44 * Math.cos(-0.9)} y={58 + 44 * Math.sin(-0.9)} fill={MAU_HAT.e} stroke="#1B263B" strokeWidth="1.2" />
+          <g aria-label={`${iso.sym}, số khối ${iso.a}, số hiệu ${iso.z}`}>
+            <text
+              x={iso.x - 5}
+              y={124}
+              textAnchor="end"
+              fontSize={13.5}
+              fontWeight={700}
+              fill={CHEM_INK.navy}
+            >
+              {iso.a}
+            </text>
+            <text
+              x={iso.x - 5}
+              y={139}
+              textAnchor="end"
+              fontSize={13.5}
+              fontWeight={700}
+              fill={CHEM_INK.navy}
+            >
+              {iso.z}
+            </text>
+            <text
+              x={iso.x - 1}
+              y={137}
+              textAnchor="start"
+              fontSize={20}
+              fontWeight={800}
+              fill={CHEM_INK.navy}
+            >
+              {iso.sym}
+            </text>
+          </g>
+          <ChemSvgLabel x={iso.x} y={159} size={14} weight={500} fill={CHEM_INK.phu}>
             {iso.sub}
           </ChemSvgLabel>
         </g>
       ))}
-      <ChemSvgLabel x={170} y={174} size={14} weight={500} fill={CHEM_INK.phu}>
+      <ChemSvgLabel x={170} y={182} size={13.5} weight={500} fill={CHEM_INK.phu}>
         Đỏ: proton, xám: neutron, cam: electron
       </ChemSvgLabel>
     </svg>

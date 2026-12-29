@@ -4,6 +4,7 @@ import { playSound } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { useSvgUid } from './ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
+import ChemText from './ChemText';
 import InlineChem3DCanvas from './InlineChem3DCanvas';
 import {
   HinhDongViSvg,
@@ -143,7 +144,7 @@ function InteractiveTrapsGrid({
 
               <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                 <div className="space-y-2.5">
-                  <p className="font-bold text-[#1B263B] leading-relaxed">{trap.prompt}</p>
+                  <p className="font-bold text-[#1B263B] leading-relaxed"><ChemText text={trap.prompt} /></p>
                   <div className="space-y-2">
                     {trap.options.map((opt, idx) => {
                       const letter = ['A', 'B', 'C'][idx];
@@ -173,7 +174,7 @@ function InteractiveTrapsGrid({
                           <span className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${badgeCls}`}>
                             {letter}
                           </span>
-                          <span className="leading-relaxed">{opt}</span>
+                          <span className="leading-relaxed"><ChemText text={opt} /></span>
                         </button>
                       );
                     })}
@@ -195,15 +196,15 @@ function InteractiveTrapsGrid({
                       </div>
                     )}
                     <div className="rounded-xl bg-red-50/70 border border-red-200 px-3 py-2 text-red-950">
-                      <b>✗ Ngộ nhận hay mắc:</b> {trap.wrongBelief}
+                      <b>✗ Ngộ nhận hay mắc:</b> <ChemText text={trap.wrongBelief} />
                     </div>
                     <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 px-3 py-2 text-emerald-950 space-y-1">
                       <div>
-                        <b>✓ Bản chất đúng:</b> {trap.coreTruth}
+                        <b>✓ Bản chất đúng:</b> <ChemText text={trap.coreTruth} />
                       </div>
                       {trap.keyRule && (
                         <div className="font-mono font-bold text-[#1B263B] bg-white/80 rounded-lg px-2.5 py-1 border border-emerald-200">
-                          {trap.keyRule}
+                          <ChemText text={trap.keyRule} />
                         </div>
                       )}
                     </div>
@@ -474,7 +475,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
             Ví dụ 1 · Tính Ā từ phổ khối lượng MS (Đồng — Cu)
           </span>
           <p className="font-bold text-[#1B263B] leading-relaxed">
-            Phổ khối MS của nguyên tố Cu cho 2 đỉnh: đồng vị ⁶³Cu chiếm <b>69,15%</b> và đồng vị ⁶⁵Cu chiếm <b>30,85%</b>. Tính nguyên tử khối trung bình Ā của Cu (làm tròn 2 chữ số thập phân).
+            Phổ khối MS của nguyên tố Cu cho 2 đỉnh: đồng vị <ChemText text="⁶³₂₉Cu" /> chiếm <b>69,15%</b> và đồng vị <ChemText text="⁶⁵₂₉Cu" /> chiếm <b>30,85%</b>. Tính nguyên tử khối trung bình Ā của Cu (làm tròn 2 chữ số thập phân).
           </p>
 
           {/* Phổ khối lượng MS dạng vạch mảnh chuẩn phổ thật (giữ 69,15% và 30,85%) */}
@@ -545,7 +546,7 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
           {msShowSol && (
             <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 text-[13px] text-emerald-950 space-y-1">
               <div><b>Bước 1:</b> Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = <b>63,617 ≈ 63,62</b>.</div>
-              <div><b>Bước 2 (Né bẫy % khối lượng):</b> Tính % khối lượng ⁶³Cu trong Cu₂O: phải nhân <b>2 × 63 × 0,6915</b> chia cho <b>(2 × Ā + 16)</b>!</div>
+              <div><b>Bước 2 (Né bẫy % khối lượng):</b> Tính % khối lượng <ChemText text="⁶³₂₉Cu" /> trong Cu₂O: phải nhân <b>2 × 63 × 0,6915</b> chia cho <b>(2 × Ā + 16)</b>!</div>
             </div>
           )}
         </div>
@@ -641,13 +642,13 @@ const CH1_TRAPS = [
     prompt: 'Phát biểu nào sau đây đúng về hạt nhân của mọi nguyên tử hóa học?',
     options: [
       'Hạt nhân của mọi nguyên tử đều bắt buộc chứa cả proton và neutron.',
-      'Hạt nhân nguyên tử protium (¹H) chỉ gồm 1 proton và không có neutron nào.',
+      'Hạt nhân nguyên tử protium (¹₁H) chỉ gồm 1 proton và không có neutron nào.',
       'Trong mọi nguyên tử trung hòa, số neutron luôn bằng số proton.',
     ],
     ans: 1,
     wrongBelief: 'Nghĩ rằng hạt nhân nguyên tử nào cũng luôn có đủ 2 loại hạt proton và neutron.',
-    coreTruth: 'Đồng vị phổ biến nhất của hydrogen là ¹H (Z = 1, A = 1) có N = A − Z = 0, nên hạt nhân chỉ có 1 proton và KHÔNG có neutron.',
-    keyRule: '¹H: p = 1, e = 1, n = 0 (ngoại lệ duy nhất không có neutron)',
+    coreTruth: 'Đồng vị phổ biến nhất của hydrogen là ¹₁H (Z = 1, A = 1) có N = A − Z = 0, nên hạt nhân chỉ có 1 proton và KHÔNG có neutron.',
+    keyRule: '¹₁H: p = 1, e = 1, n = 0 (ngoại lệ duy nhất không có neutron)',
     diagramKey: 'dongvi',
   },
   {
@@ -686,15 +687,15 @@ const CH1_TRAPS = [
     id: 4,
     neutralTitle: 'Thử thách Bẫy 4 · Tính % khối lượng đồng vị trong hợp chất',
     trapName: 'Bẫy 4 · Quên nhân % số nguyên tử hoặc chia nhầm số khối thay vì Ā',
-    prompt: 'Chlorine có 2 đồng vị ³⁵Cl (75%) và ³⁷Cl (25%), Ā(Cl) = 35,5. Công thức đúng tính % khối lượng đồng vị ³⁵Cl trong phân tử HCl (H = 1) là:',
+    prompt: 'Chlorine có 2 đồng vị ³⁵₁₇Cl (75%) và ³⁷₁₇Cl (25%), Ā(Cl) = 35,5. Công thức đúng tính % khối lượng đồng vị ³⁵₁₇Cl trong phân tử HCl (H = 1) là:',
     options: [
       '(35 / (35 + 1)) × 100%',
       '(35 × 0,75 / (1 + 35,5)) × 100%',
       '(35,5 × 0,75 / (1 + 35)) × 100%',
     ],
     ans: 1,
-    wrongBelief: 'Quên nhân tỉ lệ phần trăm số nguyên tử (0,75) của ³⁵Cl hoặc lấy mẫu số M = 1 + 35 thay vì dùng nguyên tử khối trung bình Ā = 35,5.',
-    coreTruth: 'Trong 1 mol HCl có 0,75 mol nguyên tử ³⁵Cl (khối lượng 35 × 0,75 g) trên tổng khối lượng phân tử trung bình M(HCl) = 1 + 35,5 = 36,5 g.',
+    wrongBelief: 'Quên nhân tỉ lệ phần trăm số nguyên tử (0,75) của ³⁵₁₇Cl hoặc lấy mẫu số M = 1 + 35 thay vì dùng nguyên tử khối trung bình Ā = 35,5.',
+    coreTruth: 'Trong 1 mol HCl có 0,75 mol nguyên tử ³⁵₁₇Cl (khối lượng 35 × 0,75 g) trên tổng khối lượng phân tử trung bình M(HCl) = 1 + 35,5 = 36,5 g.',
     keyRule: '%m(đồng vị X trong hợp chất) = (số NT X × A_đv × x%) / M_trung_bình × 100%',
   },
 ];

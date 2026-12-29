@@ -1133,8 +1133,8 @@ export default function OrbitalGame({
                   <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[172px]">
                     <HinhDongViSvg testId="orbital-acc-dongvi-svg" className="w-full max-w-[480px] max-h-[160px] h-auto block select-none" />
                   </div>
-                  <div>• <b>1 amu</b> = 1/12 khối lượng nguyên tử ¹²C ≈ <b>1,6605 × 10⁻²⁷ kg</b> = <b>1,6605 × 10⁻²⁴ g</b>.</div>
-                  <div>• Chỉ protium (<b>¹₁H</b>) <b>không có neutron</b>; deuterium (²₁H) có 1n, tritium (³₁H) có 2n.</div>
+                  <div>• <b>1 amu</b> = 1/12 khối lượng nguyên tử <ChemText text="¹²₆C" /> ≈ <b>1,6605 × 10⁻²⁷ kg</b> = <b>1,6605 × 10⁻²⁴ g</b>.</div>
+                  <div>• Chỉ protium (<b><ChemText text="¹₁H" /></b>) <b>không có neutron</b>; deuterium (<ChemText text="²₁H" />) có 1n, tritium (<ChemText text="³₁H" />) có 2n.</div>
                   <div>• Đồng vị giống tính chất hóa học (cùng cấu hình e), khác tính chất vật lí (M, tỉ khối, t°s). Ion <b>z &gt; 1</b> (VD Mg²⁺) trên phổ MS có số khối <b>A = (m/z) × z</b>.</div>
                 </div>
                 <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
