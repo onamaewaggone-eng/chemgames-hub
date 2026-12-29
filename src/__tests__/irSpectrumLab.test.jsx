@@ -106,9 +106,9 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     // Click lại hàng đang mở -> thu gọn
     fireEvent.click(getByTestId('ir-cheat-row-ester'));
     expect(queryByTestId('ir-cheat-expand-ester')).toBeNull();
-    // Click hàng khác (Aldehyde) -> mở ví dụ CH₃CHO + highlight C=O & 2 răng thỏ
+    // Click hàng khác (Aldehyde) -> mở ví dụ Propanal (CH₃CH₂CHO) + highlight C=O & 2 răng thỏ
     fireEvent.click(getByTestId('ir-cheat-row-aldehyde'));
-    expect(getByTestId('ir-cheat-expand-aldehyde').textContent).toContain('CH₃CHO');
+    expect(getByTestId('ir-cheat-expand-aldehyde').textContent).toContain('CH₃CH₂CHO');
     expect(getByTestId('ir-svg-band-sword1')).toBeTruthy();
     expect(getByTestId('ir-svg-band-teeth_cho')).toBeTruthy();
     fireEvent.click(getByTestId('ir-cheat-row-aldehyde'));
@@ -137,7 +137,7 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     expect(getByTestId('ir-wizard-combo-sword2').textContent).toContain('✓');
   });
 
-  it('Bước 3 (3 Phòng né bẫy) & Bước 4 (3 Level: Gợi ý L1, Bẫy C–H L2, 60s + 3 tim + CTPT→CTCT L3) + tích hợp IRGame.jsx', () => {
+  it('Bước 3 (3 Phòng né bẫy) & Bước 4 (3 Level: Gợi ý L1, Bẫy C–H L2, CTPT→CTCT L3) + tích hợp IRGame.jsx (7 tab thống nhất)', () => {
     const irItems = ALL_DATA.filter((x) => x.gameId === 'ir');
     const { getByTestId, queryByTestId } = render(
       React.createElement(IRGame, {
@@ -151,11 +151,24 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
       }),
     );
 
+    // Thanh 7 tab thống nhất
+    expect(getByTestId('ir-main-tabs')).toBeTruthy();
+    expect(getByTestId('ir-tab-theory')).toBeTruthy();
+    expect(getByTestId('ir-tab-steps')).toBeTruthy();
+    expect(getByTestId('ir-tab-traps')).toBeTruthy();
+    expect(getByTestId('ir-tab-practice')).toBeTruthy();
+    expect(getByTestId('ir-tab-sim-0')).toBeTruthy();
+    expect(getByTestId('ir-tab-sim-1')).toBeTruthy();
+    expect(getByTestId('ir-tab-sim-2')).toBeTruthy();
     expect(getByTestId('ir-spectrum-lab-panel')).toBeTruthy();
-    expect(getByTestId('quick-custom-open-btn')).toBeTruthy();
 
-    // Bước 3: kiểm tra cả 3 Phòng né bẫy
-    fireEvent.click(getByTestId('ir-subtab-3'));
+    // Tab 2: Từng bước có đủ cả 8 phổ mẫu (gồm cả Diethylamine và Butanone)
+    fireEvent.click(getByTestId('ir-tab-steps'));
+    expect(getByTestId('ir-step2-sub-ir_lab_diethylamine')).toBeTruthy();
+    expect(getByTestId('ir-step2-sub-ir_lab_butanone')).toBeTruthy();
+
+    // Tab 3: kiểm tra cả 3 Phòng né bẫy
+    fireEvent.click(getByTestId('ir-tab-traps'));
     expect(getByTestId('ir-trap-room-1')).toBeTruthy();
     expect(getByTestId('ir-svg-fingerprint-mask')).toBeTruthy();
     fireEvent.click(getByTestId('ir-trap1-mask-btn'));
@@ -171,14 +184,23 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     fireEvent.click(getByTestId('ir-trap3-pick-ir_lab_propylamine'));
     expect(getByTestId('ir-svg-band-teeth_nh')).toBeTruthy();
 
-    // Bước 4 — Level 1: bấm Gợi ý bật overlay & trả lời đúng câu 1 (Alcohol)
-    fireEvent.click(getByTestId('ir-subtab-4'));
+    // Tab 4: Bài tập -> mặc định Câu theo đề thi, có nút QuickCustomQuestionBar
+    fireEvent.click(getByTestId('ir-tab-practice'));
+    expect(getByTestId('ir-practice-sub-exam')).toBeTruthy();
+    expect(getByTestId('quick-custom-open-btn')).toBeTruthy();
+
+    // Chuyển sang Luyện nhanh 3 mức (22 câu)
+    fireEvent.click(getByTestId('ir-practice-sub-lab'));
     expect(getByTestId('ir-panel-step4')).toBeTruthy();
+    // Điểm ẩn khi FEATURES.scoring = false
+    expect(queryByTestId('ir-practice-score')).toBeNull();
+    // Level 1: câu hỏi không lộ dấu hiệu, bấm Gợi ý bật overlay & trả lời đúng câu 1 (Alcohol)
+    expect(getByTestId('ir-practice-prompt').textContent).toBe('Phổ này thuộc loại chất nào?');
     fireEvent.click(getByTestId('ir-l1-hint-btn'));
     expect(getByTestId('ir-l1-hint-box')).toBeTruthy();
     expect(getByTestId('ir-svg-band-tongue_alc')).toBeTruthy();
     fireEvent.click(getByTestId('ir-l1-opt-alcohol'));
-    expect(getByTestId('ir-practice-score').textContent).toContain('10 điểm');
+    expect(getByTestId('ir-practice-feedback').textContent).toContain('Chính xác');
 
     // Level 2: câu 1 là Butanone (bẫy C–H sâu) -> chọn nhầm Alcohol kích hoạt khoanh đỏ Bẫy C–H
     fireEvent.click(getByTestId('ir-level-btn-2'));
@@ -186,17 +208,17 @@ describe('Đọc Phổ IR — Lộ trình 4 bước sư phạm (1 → 2 → 3 �
     expect(getByTestId('ir-l2-ch-trap-banner')).toBeTruthy();
     expect(getByTestId('ir-lab-ch-trap-highlight')).toBeTruthy();
 
-    // Level 3: 60s · 3 tim · KHÔNG bật sẵn overlay · CTPT C₃H₆O -> chọn CH₃COCH₃
+    // Level 3: mặc định không giới hạn tim/giờ khi GV chưa bật hẹn giờ; KHÔNG bật sẵn overlay; CTPT C₃H₆O -> chọn CH₃COCH₃
     fireEvent.click(getByTestId('ir-level-btn-3'));
-    expect(getByTestId('ir-l3-timer').textContent).toContain('60s');
-    expect(getByTestId('ir-l3-hearts').textContent).toContain('♥♥♥');
+    expect(queryByTestId('ir-l3-timer')).toBeNull();
+    expect(queryByTestId('ir-l3-hearts')).toBeNull();
     expect(getByTestId('ir-l3-ctpt').textContent).toContain('C₃H₆O');
     expect(queryByTestId('ir-svg-band-sword1')).toBeNull();
     fireEvent.click(getByTestId('ir-l3-opt-ch3coch3'));
-    expect(getByTestId('ir-practice-score').textContent).toContain('10 điểm');
+    expect(getByTestId('ir-practice-feedback').textContent).toContain('Chính xác');
 
-    // Tab Phổ IR & MS (SGK 11–12) cũ vẫn hoạt động bình thường
-    fireEvent.click(getByTestId('ir-main-tab-ms'));
+    // Quay lại Câu theo đề thi hoạt động bình thường
+    fireEvent.click(getByTestId('ir-practice-sub-exam'));
     expect(queryByTestId('ir-spectrum-lab-panel')).toBeNull();
 
     // 0% LaTeX trong SSR

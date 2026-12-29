@@ -3,6 +3,7 @@ import DANH_PHAP_11 from './kho/danhPhap11.json';
 import TRO_11 from './kho/tro11.json';
 import { chuThuong } from './kho/congThuc';
 import { so } from './kho/moPhong11';
+import { chuyenPhoCu } from './kho/phoIRMS';
 import { CURRICULUM_TREE } from './curriculumKNTT';
 
 export const GRADE_11_TAB_GAME_IDS = Object.freeze([
@@ -145,6 +146,8 @@ export function convertTro11Question(raw, gameId) {
     title: plainDe,
     question: plainDe,
     rawQuestion: raw.de || '',
+    hinh: raw.hinh || null,
+    pb: Array.isArray(raw.pb) ? raw.pb : null,
     misconception: raw.bay ? chuThuong(raw.bay) : '',
     rawMisconception: raw.bay || '',
   };
@@ -206,3 +209,44 @@ export const DATA_GRADE_11_TAB = GRADE_11_TAB_GAME_IDS.flatMap((gameId) => {
   const list = TRO_11[gameId]?.baiTap || [];
   return list.map((raw) => convertTro11Question(raw, gameId));
 });
+
+export const DATA_IR_11_NEW = (TRO_11.ir?.baiTap || []).map((raw) => convertTro11Question(raw, 'ir'));
+
+/**
+ * Chuyển một câu phổ IR cũ (ir_11_* hoặc ir_12_*) qua chuyenPhoCu(c) của phoIRMS.js.
+ * Giữ nguyên id, grade, chapterId, lesson và lưu legacyPeaks/teacherLabel để chỉ hiện tên chất trong ô chọn câu GV
+ * và chỉ hiện danh sách peak sau khi đã nộp bài.
+ */
+export function convertLegacyIRQuestion(raw) {
+  if (!raw || !Array.isArray(raw.peaks)) return raw;
+  const c = chuyenPhoCu(raw);
+  const plainDe = chuThuong(c.de || '');
+  return {
+    id: raw.id,
+    gameId: 'ir',
+    grade: Number(raw.grade) || 11,
+    chapterId: raw.chapterId || c.chuong || (Number(raw.grade) === 12 ? 'k12_c1' : 'k11_c3'),
+    lesson: raw.lesson || c.bai || '',
+    topicName: Number(raw.grade) === 12 ? 'Phổ IR & MS (Lớp 12)' : 'Phổ IR & MS (Lớp 11)',
+    difficulty: Number(raw.difficulty) || c.muc || 2,
+    title: plainDe,
+    teacherLabel: raw.title || raw.name || plainDe,
+    question: plainDe,
+    rawQuestion: c.de || '',
+    hinh: c.hinh || null,
+    pb: null,
+    mode: 'choice',
+    options: (c.ds || []).map((s) => chuThuong(s)),
+    rawOptions: c.ds || [],
+    ans: c.dap >= 0 ? c.dap : 0,
+    stepByStepHint: Array.isArray(raw.stepByStepHint) ? raw.stepByStepHint : [],
+    rawHintSteps: Array.isArray(raw.stepByStepHint) ? raw.stepByStepHint : [],
+    coreExplanation: c.giai || raw.coreExplanation || '',
+    rawExplanation: c.giai || raw.coreExplanation || '',
+    misconception: '',
+    rawMisconception: '',
+    isLegacyIR: true,
+    legacyPeaks: raw.peaks,
+    legacyMs: raw.ms,
+  };
+}

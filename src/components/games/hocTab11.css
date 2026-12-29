@@ -114,3 +114,107 @@
   text-align: left;
   font-weight: 500;
 }
+
+/* Bảo vệ bố cục hình vẽ phổ IR/MS, dụng cụ, phát biểu đánh số từ phoIRMS.css */
+.ir-de-host p {
+  margin: 0;
+}
+
+.ir-de-host .ir-pb {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ir-de-host .ir-pb b {
+  font-weight: 700;
+  color: #1b263b;
+}
+
+.ir-de-host .ir-hinh {
+  margin-top: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.ir-de-host .ir-svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin: auto;
+}
+
+/* Chế độ trình chiếu: hình rộng tối đa 900px, chữ rõ từ xa */
+.ir-present-de {
+  color: #f8fafc;
+}
+
+.ir-present-de .ir-pb b {
+  color: #fcd34d;
+}
+
+.ir-present-de .ir-hinh {
+  max-width: 924px;
+  margin-left: auto;
+  margin-right: auto;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.ir-present-de .ir-svg {
+  max-width: 900px;
+}
+
+.ir-present-de .ir-truc {
+  font-size: 15px;
+}
+
+.ir-present-de .ir-so,
+.ir-present-de .ir-vung {
+  font-size: 16px;
+}
+
+/* Chữ SVG của phần Đọc phổ IR (Lưỡi - Kiếm - Răng) đủ lớn khi thu nhỏ xuống 390px (>= 13px quy đổi) */
+.ir-lab-axis-tick {
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.ir-lab-axis-title {
+  font-size: 13.5px;
+  font-family: inherit;
+}
+
+.ir-lab-band-text {
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.ir-lab-pill-text {
+  font-size: 12px;
+  font-family: inherit;
+}
+
+@media (max-width: 760px) {
+  .ir-lab-axis-tick {
+    font-size: 19px;
+  }
+
+  .ir-lab-axis-title {
+    font-size: 20px;
+  }
+
+  .ir-lab-band-text {
+    font-size: 18px;
+  }
+
+  .ir-lab-pill-text {
+    font-size: 17px;
+  }
+}

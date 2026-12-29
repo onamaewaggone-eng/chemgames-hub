@@ -26,7 +26,7 @@ export const GAMES = [
   // Tổng ôn liên chương & Chuyên sâu Hóa 11–12
   { id: 'bingo', num: 14, title: 'Bingo 4.0', short: '14. Bingo 4.0', icon: Grid3X3, grades: [7, 8, 9, 10, 11, 12], levelTag: 'THCS 7–9 & THPT 10–12', desc: 'Các bộ thẻ 4×4 bám sát SGK Kết nối tri thức lớp 7, 8, 9, 10, 11, 12 với chế độ Solo & Phòng lớp học.' },
   { id: 'electro_eq', num: 15, title: 'Cân bằng & Pin – Điện phân', short: '15. Cân bằng & Pin', icon: BatteryCharging, grades: [11, 12], levelTag: 'THPT · Lớp 11–12', desc: 'Lớp 11: Cân nghiêng Le Chatelier (gồm xúc tác & chất rắn) & Brønsted–Lowry/pH. Lớp 12: Sơ đồ Pin Galvani (E°pin), Điện phân & Phức chất.' },
-  { id: 'ir', num: 16, title: 'Phổ IR & MS', short: '16. Phổ IR & MS', icon: Activity, grades: [11, 12], levelTag: 'THPT · Lớp 11–12', desc: 'Phổ hồng ngoại tương tác kết hợp đỉnh ion phân tử M⁺ (MS) chuẩn cấu trúc đề thi TN THPT.' },
+  { id: 'ir', num: 16, title: 'Phổ IR & MS', short: '16. Phổ IR & MS', icon: Activity, grades: [11, 12], levelTag: 'THPT · Lớp 11–12', desc: 'Lý thuyết Lưỡi – Kiếm – Răng, bảng số sóng & phổ MS chuẩn 2025, 3 phòng né bẫy, bài tập đề thi, luyện nhanh 3 mức và 3 mô phỏng tự đọc phổ IR, MS, tìm chất.' },
 
   // Trò chơi mới thêm vào CUỐI danh sách để giữ nguyên chỉ số mã phòng 6 ký tự của các trò 1..16
   { id: 'atom_build', num: 17, title: 'Dựng nguyên tử', short: '17. Dựng nguyên tử', icon: Atom, grades: [7], levelTag: 'KHTN 7', desc: 'Dựng 20 nguyên tử đầu (H → Ca): thêm proton, neutron vào hạt nhân, xếp electron vào từng lớp vỏ 2–8–8–2, chế độ Đoán nguyên tố và xem mô hình 3D.' },

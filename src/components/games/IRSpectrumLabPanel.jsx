@@ -4,7 +4,6 @@ import {
   IR_BAND_DEFS,
   IR_CHEAT_SHEET_ROWS,
   IR_LAB_SPECTRA,
-  IR_STEP2_SPECTRA,
   IR_LEVEL1_QUESTIONS,
   IR_LEVEL2_QUESTIONS,
   IR_LEVEL3_QUESTIONS,
@@ -12,15 +11,17 @@ import {
   buildIRCurvePath,
 } from '../../data/irSpectrumLabData';
 import { playSound } from '../../utils/helpers';
+import { FEATURES } from '../../config/features';
+import { useTeacherSessionInfo } from '../../utils/worksheetContext';
 
-// ==================== HẰNG SỐ ĐỒ THỊ IR GỌN SẠCH (KHÔNG ĐÈ CHỮ) ====================
-// PAD_T = 48 tạo 2 làn nhãn riêng (y = 6..23 và y = 26..43) hoàn toàn phía trên đường 100%T
+// ==================== HẰNG SỐ ĐỒ THỊ IR NỀN SÁNG (KHÔNG ĐÈ CHỮ) ====================
+// PAD_T = 48 tạo 2 làn nhãn riêng (y = 3..22 và y = 25..44) hoàn toàn phía trên đường 100%T
 const SVG_W = 820;
-const SVG_H = 296;
+const SVG_H = 312;
 const PAD_L = 56;
 const PAD_R = 22;
 const PAD_T = 48;
-const PAD_B = 44;
+const PAD_B = 52;
 const PLOT_W = SVG_W - PAD_L - PAD_R;
 const PLOT_H = SVG_H - PAD_T - PAD_B;
 
@@ -33,12 +34,21 @@ const xToWn = (x) => {
 };
 const tToY = (t) => PAD_T + ((100 - t) / 100) * PLOT_H;
 
-const X_TICKS = [4000, 3500, 3000, 2500, 2000, 1750, 1500, 1000, 500];
+const X_TICKS = [4000, 3500, 3000, 2500, 2000, 1500, 1000, 500];
 const Y_TICKS = [100, 75, 50, 25, 0];
 
 const getSpectrumById = (id) => IR_LAB_SPECTRA.find((s) => s.id === id) || IR_LAB_SPECTRA[0];
 
-// ==================== ĐỒ THỊ PHỔ IR DÙNG CHUNG (DARK MODE · 2 LÀN NHÃN TRÊN 100%T) ====================
+function shuffleArray(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// ==================== ĐỒ THỊ PHỔ IR NỀN SÁNG (2 LÀN NHÃN TRÊN 100%T) ====================
 function IRSpectrumChart({
   spectrum,
   activeBandIds = [],
@@ -90,22 +100,22 @@ function IRSpectrumChart({
   const fpWidth = fpXEnd - fpXStart;
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 sm:p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 px-1">
-        <div className="flex items-center gap-2 text-xs">
-          <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          <span className="font-bold text-slate-200">
+    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-3.5 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-0.5">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#C2410C]" />
+          <span className="font-bold text-[#0F172A]" data-testid="ir-chart-title">
             {badgeTitle || (showFormula ? `${spectrum.name} (${spectrum.formula})` : 'Phổ hồng ngoại (IR)')}
           </span>
           {showFormula && badgeTitle && (
-            <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold">
-              {spectrum.formula}
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F1F4F8] border border-[#E2E8F0] text-[#0F172A] text-sm font-semibold">
+              {spectrum.name} · {spectrum.formula}
             </span>
           )}
         </div>
-        <div className="text-[11px] font-medium text-slate-400">
+        <div className="text-sm font-medium text-[#475569]">
           {hoverWn !== null ? (
-            <span className="text-red-300 font-bold">
+            <span className="text-[#C2410C] font-bold">
               ● {hoverWn} cm⁻¹ · {hoverT.toFixed(0)}%T
             </span>
           ) : (
@@ -118,7 +128,7 @@ function IRSpectrumChart({
         ref={svgRef}
         viewBox={`0 0 ${SVG_W} ${SVG_H}`}
         data-testid="ir-spectrum-svg"
-        className="w-full h-auto lg:max-h-[275px] select-none touch-none cursor-crosshair rounded-xl bg-slate-950 border border-slate-800/90"
+        className="w-full h-auto lg:max-h-[300px] select-none touch-none cursor-crosshair rounded-xl bg-white border border-[#E2E8F0]"
         onPointerDown={(e) => {
           setIsDragging(true);
           updatePointerWn(e);
@@ -131,30 +141,30 @@ function IRSpectrumChart({
         }}
       >
         <defs>
-          <pattern id="irFingerprintHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(248, 113, 113, 0.34)" strokeWidth="2.5" />
+          <pattern id="irFingerprintHatchLight" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(194, 65, 12, 0.25)" strokeWidth="2.5" />
           </pattern>
         </defs>
 
         {/* Khoảng trống header nhãn phía trên 100%T */}
-        <rect x={PAD_L} y={0} width={PLOT_W} height={PAD_T} fill="#020617" />
-        {/* Khung vẽ chính */}
-        <rect x={PAD_L} y={PAD_T} width={PLOT_W} height={PLOT_H} fill="#040b18" stroke="#1e293b" strokeWidth="1" />
+        <rect x={PAD_L} y={0} width={PLOT_W} height={PAD_T} fill="#FFFFFF" />
+        {/* Khung vẽ chính nền trắng */}
+        <rect x={PAD_L} y={PAD_T} width={PLOT_W} height={PLOT_H} fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.2" />
 
-        {/* Lưới mờ trục tung %T */}
+        {/* Lưới trục tung %T */}
         {Y_TICKS.map((t) => {
           const y = tToY(t);
           return (
             <g key={`y-${t}`}>
-              <line x1={PAD_L} y1={y} x2={PAD_L + PLOT_W} y2={y} stroke="#1e293b" strokeDasharray={t === 0 || t === 100 ? undefined : '3 4'} strokeWidth="1" />
-              <text x={PAD_L - 8} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="10.5" fontWeight="600">
+              <line x1={PAD_L} y1={y} x2={PAD_L + PLOT_W} y2={y} stroke="#E2E8F0" strokeDasharray={t === 0 || t === 100 ? undefined : '3 4'} strokeWidth="1" />
+              <text x={PAD_L - 8} y={y + 4.5} textAnchor="end" fill="#475569" fontWeight="600" className="ir-lab-axis-tick">
                 {t}
               </text>
             </g>
           );
         })}
 
-        {/* Lưới mờ trục hoành Số sóng (4000 → 500 cm⁻¹) */}
+        {/* Lưới trục hoành Số sóng (4000 → 500 cm⁻¹) */}
         {X_TICKS.map((wn) => {
           const x = wnToX(wn);
           const isKey = wn === 1500 || wn === 3000;
@@ -165,24 +175,24 @@ function IRSpectrumChart({
                 y1={PAD_T}
                 x2={x}
                 y2={PAD_T + PLOT_H}
-                stroke={wn === 1500 ? '#475569' : '#1e293b'}
+                stroke={wn === 1500 ? '#94A3B8' : '#E2E8F0'}
                 strokeDasharray={wn === 1500 ? '5 4' : '3 4'}
                 strokeWidth={isKey ? '1.3' : '1'}
               />
-              <text x={x} y={PAD_T + PLOT_H + 16} textAnchor="middle" fill={wn === 1500 ? '#cbd5e1' : '#94a3b8'} fontSize="10.5" fontWeight={isKey ? '700' : '600'}>
+              <text x={x} y={PAD_T + PLOT_H + 20} textAnchor="middle" fill={wn === 1500 ? '#0F172A' : '#475569'} fontWeight={isKey ? '700' : '600'} className="ir-lab-axis-tick">
                 {wn}
               </text>
             </g>
           );
         })}
 
-        {/* Vùng vân tay (< 1500 cm⁻¹): nền mờ + pill nhỏ gọn ở góc dưới phải (không lẫn răng cưa) */}
+        {/* Vùng vân tay (< 1500 cm⁻¹) */}
         <rect
           x={fpXStart}
           y={PAD_T}
           width={fpWidth}
           height={PLOT_H}
-          fill={maskFingerprint ? 'url(#irFingerprintHatch)' : 'rgba(100, 116, 139, 0.08)'}
+          fill={maskFingerprint ? 'url(#irFingerprintHatchLight)' : 'rgba(148, 163, 184, 0.08)'}
         />
         {maskFingerprint && (
           <g data-testid="ir-svg-fingerprint-mask">
@@ -191,39 +201,39 @@ function IRSpectrumChart({
               y={PAD_T}
               width={fpWidth}
               height={PLOT_H}
-              fill="rgba(15, 23, 42, 0.62)"
-              stroke="#f87171"
+              fill="rgba(255, 255, 255, 0.70)"
+              stroke="#C2410C"
               strokeDasharray="6 4"
               strokeWidth="1.5"
             />
             <rect
-              x={fpXStart + fpWidth / 2 - 96}
-              y={PAD_T + PLOT_H / 2 - 22}
-              width={192}
-              height={40}
+              x={fpXStart + fpWidth / 2 - 102}
+              y={PAD_T + PLOT_H / 2 - 26}
+              width={204}
+              height={48}
               rx={8}
-              fill="rgba(15, 23, 42, 0.92)"
-              stroke="#f87171"
-              strokeWidth="1.2"
+              fill="#FFFFFF"
+              stroke="#C2410C"
+              strokeWidth="1.5"
             />
-            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 - 4} textAnchor="middle" fill="#fecaca" fontSize="11" fontWeight="800">
+            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 - 5} textAnchor="middle" fill="#9A3412" fontWeight="800" className="ir-lab-band-text">
               BỎ QUA VÙNG VÂN TAY
             </text>
-            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 + 11} textAnchor="middle" fill="#cbd5e1" fontSize="9.5">
-              (Trừ soi Kiếm 2 C–O ~1200 của Ester)
+            <text x={fpXStart + fpWidth / 2} y={PAD_T + PLOT_H / 2 + 13} textAnchor="middle" fill="#475569" fontWeight="600" className="ir-lab-pill-text">
+              (Trừ soi Kiếm 2 C–O ~1200)
             </text>
           </g>
         )}
 
-        {/* Các dải Overlay + Nhãn phân 2 làn tầng phía trên 100%T (y = 6..23 và y = 26..43) */}
+        {/* Các dải Overlay độ đậm 13% + Nhãn 2 làn tầng phía trên 100%T (y = 3..22 và y = 25..44) */}
         {activeBands.map((b) => {
           const x1 = wnToX(b.max);
           const x2 = wnToX(b.min);
           const w = Math.max(10, x2 - x1);
           const cx = (x1 + x2) / 2;
-          const badgeW = Math.min(200, Math.max(118, b.tag.length * 6.3 + 16));
+          const badgeW = Math.min(250, Math.max(152, b.tag.length * 7.6 + 20));
           const badgeX = Math.max(PAD_L + 2, Math.min(PAD_L + PLOT_W - badgeW - 2, cx - badgeW / 2));
-          const badgeY = b.lane === 0 ? 5 : 26;
+          const badgeY = b.lane === 0 ? 3 : 25;
           return (
             <g key={b.id} data-testid={`ir-svg-band-${b.id}`}>
               <rect
@@ -233,123 +243,118 @@ function IRSpectrumChart({
                 height={PLOT_H}
                 fill={b.fill}
                 stroke={b.stroke}
-                strokeWidth="1.2"
+                strokeWidth="1.3"
                 strokeDasharray="4 3"
               />
-              {/* Đường nối mảnh từ nhãn tầng xuống mép trên 100%T */}
-              <line x1={cx} y1={badgeY + 17} x2={cx} y2={PAD_T} stroke={b.stroke} strokeWidth="1.1" strokeDasharray="2 2" opacity="0.85" />
+              <line x1={cx} y1={badgeY + 20} x2={cx} y2={PAD_T} stroke={b.stroke} strokeWidth="1.2" strokeDasharray="2 2" opacity="0.85" />
               <rect
                 data-testid={`ir-band-badge-${b.id}`}
                 x={badgeX}
                 y={badgeY}
                 width={badgeW}
-                height={17}
-                rx={5}
+                height={20}
+                rx={6}
                 fill={b.badgeBg}
-                stroke={b.stroke}
-                strokeWidth="1"
               />
-              <text x={badgeX + badgeW / 2} y={badgeY + 12} textAnchor="middle" fill="#f8fafc" fontSize="10" fontWeight="700">
+              <text x={badgeX + badgeW / 2} y={badgeY + 14} textAnchor="middle" fill="#FFFFFF" fontWeight="700" className="ir-lab-band-text">
                 {b.tag}
               </text>
             </g>
           );
         })}
 
-        {/* Bẫy 2: Khoanh đỏ đối chiếu trực tiếp C–H nhọn (~2950) vs Lưỡi O–H tù rộng (3200–3600) */}
+        {/* Bẫy 2: Khoanh đối chiếu trực tiếp C–H nhọn (~2950) vs Lưỡi O–H tù rộng (3200–3650) */}
         {chTrapHighlight && (
           <g data-testid="ir-lab-ch-trap-highlight">
-            {/* Hộp 1: Vùng O–H phẳng */}
             <rect
-              x={wnToX(3580)}
+              x={wnToX(3650)}
               y={PAD_T + 3}
-              width={wnToX(3220) - wnToX(3580)}
+              width={wnToX(3200) - wnToX(3650)}
               height={PLOT_H - 6}
-              fill="rgba(239, 68, 68, 0.14)"
-              stroke="#ef4444"
+              fill="rgba(194, 65, 12, 0.13)"
+              stroke="#C2410C"
               strokeWidth="2"
               strokeDasharray="5 3"
               rx="6"
             />
-            <rect x={wnToX(3580) - 2} y={6} width={156} height={18} rx={5} fill="rgba(127, 29, 29, 0.95)" stroke="#f87171" strokeWidth="1" />
-            <text x={wnToX(3580) + 76} y={18.5} textAnchor="middle" fill="#fecaca" fontSize="10" fontWeight="800">
-              O–H (3200–3600): PHẲNG!
+            <rect x={wnToX(3650) - 2} y={3} width={196} height={20} rx={6} fill="#C2410C" />
+            <text x={wnToX(3650) + 96} y={17} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
+              O–H (3200–3650): PHẲNG!
             </text>
 
-            {/* Hộp 2: Mũi C–H nhọn hẹp ~2950 */}
             <rect
               x={wnToX(3040)}
               y={PAD_T + 3}
               width={wnToX(2840) - wnToX(3040)}
               height={PLOT_H - 6}
-              fill="rgba(251, 146, 60, 0.22)"
-              stroke="#f97316"
+              fill="rgba(161, 98, 7, 0.13)"
+              stroke="#A16207"
               strokeWidth="2.2"
               rx="6"
             />
-            <rect x={wnToX(3040) - 24} y={26} width={152} height={18} rx={5} fill="rgba(124, 45, 18, 0.95)" stroke="#fb923c" strokeWidth="1" />
-            <text x={wnToX(3040) + 52} y={38.5} textAnchor="middle" fill="#ffedd5" fontSize="10" fontWeight="800">
+            <rect x={wnToX(3040) - 34} y={25} width={196} height={20} rx={6} fill="#A16207" />
+            <text x={wnToX(3040) + 64} y={39} textAnchor="middle" fill="#FFFFFF" fontWeight="800" className="ir-lab-band-text">
               C–H (~2950): NHỌN &amp; HẸP!
             </text>
           </g>
         )}
 
-        {/* Đường đồ thị phổ trắng sáng sắc nét */}
+        {/* Đường đồ thị phổ #1B263B sắc nét trên nền trắng */}
         <path
           d={curvePath}
           fill="none"
-          stroke="#f8fafc"
-          strokeWidth="2.1"
+          stroke="#1B263B"
+          strokeWidth="2.2"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
 
-        {/* Pill "Vùng vân tay (< 1500 cm⁻¹)" gọn ở góc dưới phải (nền tối mờ, không lẫn mũi răng cưa) */}
+        {/* Pill "Vùng vân tay (< 1500 cm⁻¹)" ở góc dưới phải */}
         <g data-testid="ir-fingerprint-pill">
           <rect
-            x={fpXEnd - 156}
-            y={PAD_T + PLOT_H - 22}
-            width={150}
-            height={18}
-            rx={9}
-            fill="rgba(2, 6, 23, 0.86)"
-            stroke="rgba(148, 163, 184, 0.4)"
+            x={fpXEnd - 186}
+            y={PAD_T + PLOT_H - 25}
+            width={180}
+            height={21}
+            rx={10}
+            fill="rgba(255, 255, 255, 0.94)"
+            stroke="#94A3B8"
             strokeWidth="1"
           />
-          <text x={fpXEnd - 81} y={PAD_T + PLOT_H - 10} textAnchor="middle" fill="#cbd5e1" fontSize="9.5" fontWeight="700">
+          <text x={fpXEnd - 96} y={PAD_T + PLOT_H - 10} textAnchor="middle" fill="#475569" fontWeight="700" className="ir-lab-pill-text">
             Vùng vân tay (&lt; 1500 cm⁻¹)
           </text>
         </g>
 
-        {/* Chấm đỏ chạy dọc đường phổ + tooltip tọa độ */}
+        {/* Chấm soi chạy dọc đường phổ + tooltip tọa độ */}
         {hoverWn !== null && hoverX !== null && hoverY !== null && (
           <g data-testid="ir-lab-scrubber">
-            <line x1={hoverX} y1={PAD_T} x2={hoverX} y2={PAD_T + PLOT_H} stroke="rgba(239, 68, 68, 0.55)" strokeDasharray="3 3" strokeWidth="1.2" />
-            <circle cx={hoverX} cy={hoverY} r="5.5" fill="#ef4444" stroke="#ffffff" strokeWidth="2" />
-            <g transform={`translate(${hoverX > SVG_W - 185 ? hoverX - 148 : hoverX + 12}, ${Math.max(PAD_T + 8, Math.min(PAD_T + PLOT_H - 44, hoverY - 18))})`}>
-              <rect width="136" height="36" rx="7" fill="rgba(15, 23, 42, 0.95)" stroke="#ef4444" strokeWidth="1.2" />
-              <text x="8" y="15" fill="#f8fafc" fontSize="10.5" fontWeight="800">
+            <line x1={hoverX} y1={PAD_T} x2={hoverX} y2={PAD_T + PLOT_H} stroke="#C2410C" strokeDasharray="3 3" strokeWidth="1.4" />
+            <circle cx={hoverX} cy={hoverY} r="5.5" fill="#C2410C" stroke="#FFFFFF" strokeWidth="2" />
+            <g transform={`translate(${hoverX > SVG_W - 195 ? hoverX - 166 : hoverX + 12}, ${Math.max(PAD_T + 8, Math.min(PAD_T + PLOT_H - 48, hoverY - 20))})`}>
+              <rect width="154" height="42" rx="8" fill="#FFFFFF" stroke="#C2410C" strokeWidth="1.5" />
+              <text x="10" y="17" fill="#0F172A" fontWeight="800" className="ir-lab-band-text">
                 {hoverWn} cm⁻¹
               </text>
-              <text x="8" y="29" fill="#fca5a5" fontSize="10" fontWeight="600">
-                Độ truyền qua: {hoverT.toFixed(0)}%T
+              <text x="10" y="34" fill="#C2410C" fontWeight="700" className="ir-lab-pill-text">
+                Truyền qua: {hoverT.toFixed(0)}%T
               </text>
             </g>
           </g>
         )}
 
         {/* Tên 2 trục tọa độ */}
-        <text x={PAD_L + PLOT_W / 2} y={SVG_H - 8} textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700">
+        <text x={PAD_L + PLOT_W / 2} y={SVG_H - 9} textAnchor="middle" fill="#0F172A" fontWeight="700" className="ir-lab-axis-title">
           Số sóng (cm⁻¹) — giảm dần từ 4000 → 500 cm⁻¹
         </text>
         <text
-          x={15}
+          x={16}
           y={PAD_T + PLOT_H / 2}
           textAnchor="middle"
-          fill="#cbd5e1"
-          fontSize="11"
+          fill="#0F172A"
           fontWeight="700"
-          transform={`rotate(-90 15 ${PAD_T + PLOT_H / 2})`}
+          className="ir-lab-axis-title"
+          transform={`rotate(-90 16 ${PAD_T + PLOT_H / 2})`}
         >
           Độ truyền qua (%T)
         </text>
@@ -358,55 +363,76 @@ function IRSpectrumChart({
   );
 }
 
-// ==================== MINI-SVG CHO 4 THẺ HÌNH DÁNG Ở BƯỚC 1 ====================
+// ==================== MINI-SVG NỀN SÁNG CHO 4 THẺ HÌNH DÁNG Ở BƯỚC 1 ====================
 function SignalMiniSvg({ type }) {
   if (type === 'tongue') {
     return (
-      <svg viewBox="0 0 220 74" data-testid="ir-mini-svg-tongue" className="w-full h-[74px] rounded-xl bg-slate-950 border border-pink-500/30">
-        <rect x="28" y="10" width="66" height="54" fill="rgba(236,72,153,0.16)" stroke="#f472b6" strokeDasharray="3 2" strokeWidth="1" />
-        <path d="M 8 16 L 28 16 Q 60 66 94 16 L 114 16" fill="none" stroke="#f8fafc" strokeWidth="2.2" />
-        <text x="61" y="69" textAnchor="middle" fill="#f9a8d4" fontSize="8.5" fontWeight="700">Alcohol: bầu đáy bát</text>
-        <rect x="122" y="10" width="88" height="54" fill="rgba(244,63,94,0.16)" stroke="#fb7185" strokeDasharray="3 2" strokeWidth="1" />
-        <path d="M 114 16 L 124 16 Q 165 68 208 20 L 214 16" fill="none" stroke="#fda4af" strokeWidth="2.2" />
-        <text x="166" y="69" textAnchor="middle" fill="#fda4af" fontSize="8.5" fontWeight="700">Acid: siêu béo trùm C–H</text>
+      <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-tongue" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
+        <rect x="26" y="10" width="94" height="58" fill="rgba(194,65,12,0.13)" stroke="#C2410C" strokeDasharray="3 2" strokeWidth="1.2" />
+        <path d="M 8 18 L 28 18 Q 73 72 118 18 L 136 18" fill="none" stroke="#1B263B" strokeWidth="2.4" />
+        <text x="73" y="84" textAnchor="middle" fill="#C2410C" fontSize="11.5" fontWeight="700">Alcohol: bầu đáy bát</text>
+        <rect x="148" y="10" width="120" height="58" fill="rgba(194,65,12,0.13)" stroke="#C2410C" strokeDasharray="3 2" strokeWidth="1.2" />
+        <path d="M 136 18 L 152 18 Q 208 74 264 22 L 272 18" fill="none" stroke="#C2410C" strokeWidth="2.4" />
+        <text x="208" y="84" textAnchor="middle" fill="#C2410C" fontSize="11.5" fontWeight="700">Acid: siêu béo trùm C–H</text>
       </svg>
     );
   }
   if (type === 'sword1') {
     return (
-      <svg viewBox="0 0 220 74" data-testid="ir-mini-svg-sword1" className="w-full h-[74px] rounded-xl bg-slate-950 border border-sky-500/30">
-        <rect x="92" y="10" width="36" height="54" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeDasharray="3 2" strokeWidth="1" />
-        <path d="M 10 16 L 96 16 L 106 18 L 110 62 L 114 18 L 124 16 L 210 16" fill="none" stroke="#f8fafc" strokeWidth="2.2" />
-        <text x="110" y="70" textAnchor="middle" fill="#7dd3fc" fontSize="8.8" fontWeight="700">1700–1750 cm⁻¹ · mũi nhọn cắm cực sâu</text>
+      <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-sword1" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
+        <rect x="112" y="10" width="56" height="58" fill="rgba(29,78,216,0.13)" stroke="#1D4ED8" strokeDasharray="3 2" strokeWidth="1.2" />
+        <path d="M 10 18 L 122 18 L 135 20 L 140 66 L 145 20 L 158 18 L 270 18" fill="none" stroke="#1B263B" strokeWidth="2.4" />
+        <text x="140" y="84" textAnchor="middle" fill="#1D4ED8" fontSize="11.5" fontWeight="700">1650–1780 cm⁻¹ · mũi nhọn cắm cực sâu</text>
       </svg>
     );
   }
   if (type === 'teeth') {
     return (
-      <svg viewBox="0 0 220 74" data-testid="ir-mini-svg-teeth" className="w-full h-[74px] rounded-xl bg-slate-950 border border-amber-500/30">
-        <rect x="14" y="10" width="84" height="54" fill="rgba(245,158,11,0.16)" stroke="#fbbf24" strokeDasharray="3 2" strokeWidth="1" />
-        <path d="M 8 16 L 28 16 L 34 44 L 40 18 L 48 42 L 54 16 L 76 16 L 81 42 L 86 16 L 106 16" fill="none" stroke="#f8fafc" strokeWidth="2" />
-        <text x="56" y="69" textAnchor="middle" fill="#fcd34d" fontSize="8.5" fontWeight="700">–NH₂ (2 răng) · –NH– (1)</text>
-        <rect x="122" y="10" width="86" height="54" fill="rgba(250,204,21,0.18)" stroke="#facc15" strokeDasharray="3 2" strokeWidth="1" />
-        <path d="M 114 16 L 136 16 L 143 48 L 150 18 L 158 18 L 164 47 L 170 16 L 212 16" fill="none" stroke="#fde047" strokeWidth="2" />
-        <text x="165" y="69" textAnchor="middle" fill="#fef08a" fontSize="8.5" fontWeight="700">–CHO: 2 răng thỏ (2700–2830)</text>
+      <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-teeth" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
+        <rect x="14" y="10" width="114" height="58" fill="rgba(15,118,110,0.13)" stroke="#0F766E" strokeDasharray="3 2" strokeWidth="1.2" />
+        <path d="M 8 18 L 32 18 L 40 50 L 48 20 L 58 48 L 66 18 L 94 18 L 101 48 L 108 18 L 134 18" fill="none" stroke="#1B263B" strokeWidth="2.2" />
+        <text x="71" y="84" textAnchor="middle" fill="#0F766E" fontSize="11.5" fontWeight="700">–NH₂ (2 răng) · –NH– (1)</text>
+        <rect x="146" y="10" width="122" height="58" fill="rgba(161,98,7,0.13)" stroke="#A16207" strokeDasharray="3 2" strokeWidth="1.2" />
+        <path d="M 136 18 L 168 18 L 177 54 L 186 20 L 198 20 L 207 52 L 216 18 L 272 18" fill="none" stroke="#A16207" strokeWidth="2.2" />
+        <text x="207" y="84" textAnchor="middle" fill="#A16207" fontSize="11.5" fontWeight="700">–CHO: 2 răng thỏ (2695–2830)</text>
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 220 74" data-testid="ir-mini-svg-sword2" className="w-full h-[74px] rounded-xl bg-slate-950 border border-emerald-500/30">
-      <rect x="46" y="10" width="32" height="54" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" strokeDasharray="3 2" strokeWidth="1" />
-      <rect x="124" y="10" width="52" height="54" fill="rgba(16,185,129,0.22)" stroke="#34d399" strokeDasharray="3 2" strokeWidth="1" />
-      <path d="M 10 16 L 54 16 L 62 60 L 70 16 L 136 16 L 146 58 L 156 18 L 166 42 L 174 16 L 210 16" fill="none" stroke="#f8fafc" strokeWidth="2.1" />
-      <text x="62" y="70" textAnchor="middle" fill="#7dd3fc" fontSize="8.3" fontWeight="700">Kiếm 1 C=O</text>
-      <text x="150" y="70" textAnchor="middle" fill="#6ee7b7" fontSize="8.3" fontWeight="700">Kiếm 2 C–O (~1200)</text>
+    <svg viewBox="0 0 280 94" data-testid="ir-mini-svg-sword2" className="w-full h-auto max-h-[104px] rounded-xl bg-white border border-[#E2E8F0]">
+      <rect x="52" y="10" width="46" height="58" fill="rgba(29,78,216,0.13)" stroke="#1D4ED8" strokeDasharray="3 2" strokeWidth="1.2" />
+      <rect x="150" y="10" width="76" height="58" fill="rgba(21,112,58,0.13)" stroke="#15703A" strokeDasharray="3 2" strokeWidth="1.2" />
+      <path d="M 10 18 L 64 18 L 75 64 L 86 18 L 166 18 L 178 62 L 190 20 L 204 46 L 216 18 L 270 18" fill="none" stroke="#1B263B" strokeWidth="2.3" />
+      <text x="75" y="84" textAnchor="middle" fill="#1D4ED8" fontSize="11.5" fontWeight="700">Kiếm 1 C=O</text>
+      <text x="190" y="84" textAnchor="middle" fill="#15703A" fontSize="11.5" fontWeight="700">Kiếm 2 C–O (~1200)</text>
     </svg>
   );
 }
 
-// ==================== COMPONENT CHÍNH: 4 SUB-TAB SƯ PHẠM (1 → 2 → 3 → 4) ====================
-export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange }) {
-  const [activeTab, setActiveTab] = useState('step1'); // 'step1' | 'step2' | 'step3' | 'step4'
+// ==================== COMPONENT CHÍNH: 4 BƯỚC SƯ PHẠM NỀN SÁNG (1 → 2 → 3 → 4) ====================
+export default function IRSpectrumLabPanel({
+  soundEnabled = true,
+  onSubTabChange,
+  externalSection = null,
+  onRequestSection = null,
+  timerEnabled = null,
+}) {
+  const teacherSession = useTeacherSessionInfo();
+  const isL3TimerEnabled =
+    typeof timerEnabled === 'boolean'
+      ? timerEnabled
+      : Boolean(teacherSession?.teacherTimerActive);
+
+  const [internalTab, setInternalTab] = useState('step1'); // 'step1' | 'step2' | 'step3' | 'step4'
+  const activeTab = externalSection || internalTab;
+
+  const goSection = (sec) => {
+    if (externalSection && onRequestSection) {
+      onRequestSection(sec);
+    } else {
+      setInternalTab(sec);
+    }
+  };
 
   useEffect(() => {
     onSubTabChange?.(activeTab);
@@ -415,8 +441,8 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
   // --- STATE BƯỚC 1: Accordion xem nhanh phổ mẫu trong Bảng tóm tắt 6 nhóm (mặc định đóng) ---
   const [expandedCheatRowId, setExpandedCheatRowId] = useState(null);
 
-  // --- STATE BƯỚC 2: Từng bước giải bài toán (6 chất đại diện, overlay ĐỘC QUYỀN theo bước) ---
-  const [step2SubId, setStep2SubId] = useState(IR_STEP2_SPECTRA[0].id);
+  // --- STATE BƯỚC 2: Từng bước giải bài toán (đủ cả 8 phổ mẫu) ---
+  const [step2SubId, setStep2SubId] = useState(IR_LAB_SPECTRA[0].id);
   const [wizardStep, setWizardStep] = useState(1);
 
   // --- STATE BƯỚC 3: 3 Phòng né bẫy ---
@@ -427,23 +453,23 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
   const [trap3Arena, setTrap3Arena] = useState('co_trio'); // 'co_trio' | 'oh_vs_nh'
   const [trap3SubId, setTrap3SubId] = useState('ir_lab_acetone');
 
-  // --- STATE BƯỚC 4: Bài tập luyện tập 3 Level ---
+  // --- STATE BƯỚC 4: Bài tập luyện tập 3 Level (22 câu) ---
   const [level, setLevel] = useState(1); // 1 | 2 | 3
   const [qIdx, setQIdx] = useState(0);
+  const [shuffleNonce, setShuffleNonce] = useState(1);
   const [pickedId, setPickedId] = useState(null);
   const [showHint, setShowHint] = useState(false);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [l2ChTrap, setL2ChTrap] = useState(false);
 
-  // Level 3: 60s · 3 tim · Combo ×1 → ×4
+  // Level 3: 60s · 3 tim chỉ hoạt động khi giáo viên bật hẹn giờ, mặc định không giới hạn
   const [l3TimeLeft, setL3TimeLeft] = useState(60);
   const [l3Hearts, setL3Hearts] = useState(3);
   const [l3Finished, setL3Finished] = useState(false);
 
-  // Đồng hồ đếm ngược 60s cho Level 3 (dọn timer sạch khi đổi tab/level/unmount)
   useEffect(() => {
-    if (activeTab !== 'step4' || level !== 3 || l3Finished) return undefined;
+    if (activeTab !== 'step4' || level !== 3 || !isL3TimerEnabled || l3Finished) return undefined;
     const id = setInterval(() => {
       setL3TimeLeft((prev) => {
         if (prev <= 1) {
@@ -454,11 +480,12 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [activeTab, level, l3Finished]);
+  }, [activeTab, level, isL3TimerEnabled, l3Finished]);
 
   const switchLevel = (lv) => {
     setLevel(lv);
     setQIdx(0);
+    setShuffleNonce((n) => n + 1);
     setPickedId(null);
     setShowHint(false);
     setScore(0);
@@ -469,9 +496,9 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
     setL3Finished(false);
   };
 
-  // Dữ liệu Bước 2
+  // Dữ liệu Bước 2 (cả 8 phổ mẫu)
   const step2Spectrum = useMemo(
-    () => IR_STEP2_SPECTRA.find((s) => s.id === step2SubId) || IR_STEP2_SPECTRA[0],
+    () => IR_LAB_SPECTRA.find((s) => s.id === step2SubId) || IR_LAB_SPECTRA[0],
     [step2SubId],
   );
   const currentWizard = step2Spectrum.wizardSteps[wizardStep - 1] || step2Spectrum.wizardSteps[0];
@@ -488,22 +515,34 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
     return ['teeth_nh'];
   }, [trap3SubId]);
 
-  // Dữ liệu Bước 4
+  // Dữ liệu Bước 4 (xáo thứ tự lựa chọn mỗi lượt, giữ ổn định trong lúc làm câu)
   const currentBank = level === 1 ? IR_LEVEL1_QUESTIONS : level === 2 ? IR_LEVEL2_QUESTIONS : IR_LEVEL3_QUESTIONS;
   const currentQ = currentBank[qIdx % currentBank.length];
   const currentQSpectrum = getSpectrumById(currentQ?.spectrumId);
   const l3Multiplier = Math.min(4, 1 + Math.floor(streak / 2));
 
+  const shuffledL2Groups = useMemo(
+    () => shuffleArray(IR_GROUPS),
+    [level, qIdx, shuffleNonce],
+  );
+
+  const shuffledChoiceOptions = useMemo(
+    () => (currentQ?.options ? shuffleArray(currentQ.options) : []),
+    [currentQ, level, qIdx, shuffleNonce],
+  );
+
   const handleAnswerLevel = (optId) => {
-    if (pickedId || (level === 3 && l3Finished)) return;
+    if (pickedId || (level === 3 && isL3TimerEnabled && l3Finished)) return;
     setPickedId(optId);
     const isCorrect = optId === currentQ.correctId;
 
     if (isCorrect) {
       const nextStreak = streak + 1;
       setStreak(nextStreak);
-      const pts = level === 3 ? 10 * Math.min(4, 1 + Math.floor(streak / 2)) : 10;
-      setScore((s) => s + pts);
+      if (FEATURES.scoring) {
+        const pts = level === 3 ? 10 * Math.min(4, 1 + Math.floor(streak / 2)) : 10;
+        setScore((s) => s + pts);
+      }
       setL2ChTrap(false);
       if (soundEnabled) playSound('correct');
     } else {
@@ -512,7 +551,7 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
       if (level === 2 && optId === 'alcohol' && !currentQSpectrum.hasOH) {
         setL2ChTrap(true);
       }
-      if (level === 3) {
+      if (level === 3 && isL3TimerEnabled) {
         setL3Hearts((h) => {
           const next = Math.max(0, h - 1);
           if (next === 0) setL3Finished(true);
@@ -523,7 +562,7 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
   };
 
   const handleNextQuestion = () => {
-    if (level === 3 && l3Finished) return;
+    if (level === 3 && isL3TimerEnabled && l3Finished) return;
     setPickedId(null);
     setShowHint(false);
     setL2ChTrap(false);
@@ -540,284 +579,307 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
   return (
     <div
       data-testid="ir-spectrum-lab-panel"
-      className="bg-slate-950 text-slate-100 rounded-3xl border border-slate-800 shadow-2xl p-3 sm:p-4 space-y-3"
+      className="bg-[#F1F4F8] text-[#0F172A] rounded-3xl border border-[#E2E8F0] p-3.5 sm:p-4 space-y-3.5"
     >
-      {/* THANH ĐIỀU HƯỚNG 4 BƯỚC SƯ PHẠM (1 → 2 → 3 → 4) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-slate-800/90">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-bold">
-              HÓA 11–12 · PHỔ HỒNG NGOẠI (IR)
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium">
-              Nhìn hình dáng phổ — không học vẹt bảng số
-            </span>
+      {/* Thanh điều hướng nội bộ chỉ hiện khi dùng độc lập (không nhúng trong thanh 7 tab của IRGame) */}
+      {!externalSection && (
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-50 border border-[#C2410C]/30 text-[#C2410C] text-sm font-bold">
+                HÓA 11–12 · PHỔ HỒNG NGOẠI (IR)
+              </span>
+              <span className="text-sm text-[#475569] font-medium">
+                Nhìn hình dáng phổ — không học vẹt bảng số
+              </span>
+            </div>
+            <h2 className="text-lg font-extrabold text-[#0F172A] mt-1">
+              Đọc Phổ IR — Lưỡi · Kiếm · Răng
+            </h2>
           </div>
-          <h2 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
-            Đọc Phổ IR — Lưỡi · Kiếm · Răng
-          </h2>
-        </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5" role="tablist">
-          {SUBTABS.map((t) => {
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                data-testid={`ir-subtab-${t.num}`}
-                onClick={() => setActiveTab(t.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 ${
-                  active
-                    ? 'bg-orange-500 text-white border-orange-400 shadow-md shadow-orange-500/25'
-                    : 'bg-slate-900 text-slate-300 border-slate-700/80 hover:border-slate-500 hover:text-white'
-                }`}
-              >
-                <span
-                  className={`w-5 h-5 rounded-full text-[11px] font-black inline-flex items-center justify-center shrink-0 ${
-                    active ? 'bg-white text-orange-600' : 'bg-slate-800 text-slate-300'
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist">
+            {SUBTABS.map((t) => {
+              const active = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  data-testid={`ir-subtab-${t.num}`}
+                  onClick={() => goSection(t.id)}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer border flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
                   }`}
                 >
-                  {t.num}
-                </span>
-                <span className="truncate">{t.label}</span>
-              </button>
-            );
-          })}
+                  <span
+                    className={`w-5 h-5 rounded-full text-sm font-black inline-flex items-center justify-center shrink-0 ${
+                      active ? 'bg-amber-400 text-[#1B263B]' : 'bg-[#F1F4F8] text-[#0F172A]'
+                    }`}
+                  >
+                    {t.num}
+                  </span>
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ==================== BƯỚC 1: LÝ THUYẾT & MẸO NHẬN BIẾT ==================== */}
       {activeTab === 'step1' && (
-        <div data-testid="ir-panel-step1" className="space-y-3">
+        <div data-testid="ir-panel-step1" className="space-y-3.5">
           {/* Thanh Thần chú */}
           <div
             data-testid="ir-lab-mantra"
-            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/70 border border-slate-700/80 text-xs"
+            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-white border border-[#E2E8F0] text-sm shadow-2xs"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 font-extrabold">
+              <span className="px-2.5 py-0.5 rounded-lg bg-[#C2410C]/10 text-[#C2410C] font-extrabold">
                 THẦN CHÚ 3 BƯỚC
               </span>
-              <span className="font-extrabold text-white text-sm">Tìm Lưỡi → Tìm Kiếm → Đếm Răng</span>
+              <span className="font-extrabold text-[#0F172A] text-base">Tìm Lưỡi → Tìm Kiếm → Đếm Răng</span>
             </div>
-            <div className="text-sky-300 font-bold">
+            <div className="text-[#1D4ED8] font-bold">
               “Ketone keo kiệt, chỉ cho một thanh kiếm”
             </div>
           </div>
 
-          {/* 4 Thẻ hình dáng tín hiệu cốt lõi kèm Mini-SVG */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div className="rounded-2xl bg-slate-900/90 border border-pink-500/35 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/40 text-xs font-extrabold">
-                  1. [Hồng] LƯỠI O–H
+          {/* 4 Thẻ hình dáng tín hiệu cốt lõi kèm Mini-SVG nền sáng */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] border border-[#C2410C]/35 text-sm font-extrabold">
+                  1. LƯỠI O–H
                 </span>
-                <span className="text-[11px] font-bold text-pink-300">3200–3600 / 2500–3300 cm⁻¹</span>
+                <span className="text-sm font-bold text-[#C2410C]">3200–3650 / 2500–3300 cm⁻¹</span>
               </div>
               <SignalMiniSvg type="tongue" />
-              <p className="text-xs text-slate-300 leading-relaxed">
-                <strong className="text-pink-200">Alcohol:</strong> dải tù bầu rộng như đáy bát (3200–3600 cm⁻¹).{' '}
-                <strong className="text-rose-200">Carboxylic acid:</strong> lưỡi siêu rộng 2500–3300 cm⁻¹ trùm cả mũi C–H.
+              <p className="text-sm text-[#475569] leading-relaxed">
+                <strong className="text-[#0F172A]">Alcohol:</strong> dải tù bầu rộng như đáy bát (3200–3650 cm⁻¹).{' '}
+                <strong className="text-[#0F172A]">Carboxylic acid:</strong> lưỡi siêu rộng 2500–3300 cm⁻¹ trùm cả mũi C–H.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/90 border border-sky-500/35 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40 text-xs font-extrabold">
-                  2. [Xanh dương] KIẾM 1 (C=O)
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] border border-[#1D4ED8]/35 text-sm font-extrabold">
+                  2. KIẾM 1 (C=O)
                 </span>
-                <span className="text-[11px] font-bold text-sky-300">1700–1750 cm⁻¹</span>
+                <span className="text-sm font-bold text-[#1D4ED8]">1650–1780 cm⁻¹</span>
               </div>
               <SignalMiniSvg type="sword1" />
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#475569] leading-relaxed">
                 Mũi nhọn sắc cắm cực sâu xuống đáy như thanh kiếm — xuất hiện ở{' '}
-                <strong className="text-sky-200">Aldehyde, Ketone, Ester, Carboxylic acid</strong>.
+                <strong className="text-[#0F172A]">Aldehyde, Ketone, Ester, Carboxylic acid</strong>.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/90 border border-amber-500/35 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 text-xs font-extrabold">
-                  3. [Vàng] RĂNG (N–H / –CHO)
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0F766E] border border-[#0F766E]/35 text-sm font-extrabold">
+                  3. RĂNG (N–H / –CHO)
                 </span>
-                <span className="text-[11px] font-bold text-amber-300">3300–3500 · 2700–2830 cm⁻¹</span>
+                <span className="text-sm font-bold text-[#0F766E]">3250–3500 · 2695–2830 cm⁻¹</span>
               </div>
               <SignalMiniSvg type="teeth" />
-              <p className="text-xs text-slate-300 leading-relaxed">
-                <strong className="text-amber-200">Amine (3300–3500):</strong> số H gắn N = số răng (–NH₂: 2 răng, –NH–: 1 răng, –N–: 0).{' '}
-                <strong className="text-yellow-200">Aldehyde (2700–2830):</strong> 2 răng thỏ ngay cạnh C–H.
+              <p className="text-sm text-[#475569] leading-relaxed">
+                <strong className="text-[#0F766E]">Amine (3250–3500):</strong> số H gắn N = số răng (–NH₂: 2 răng, –NH–: 1 răng, –N–: 0).{' '}
+                <strong className="text-[#A16207]">Aldehyde (2695–2830):</strong> 2 răng thỏ ngay cạnh C–H.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/90 border border-emerald-500/35 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-extrabold">
-                  4. [Xanh lá] KIẾM 2 (C–O)
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 space-y-2.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#15703A] border border-[#15703A]/35 text-sm font-extrabold">
+                  4. KIẾM 2 (C–O)
                 </span>
-                <span className="text-[11px] font-bold text-emerald-300">1000–1300 cm⁻¹ (~1200)</span>
+                <span className="text-sm font-bold text-[#15703A]">1000–1300 cm⁻¹ (~1200)</span>
               </div>
               <SignalMiniSvg type="sword2" />
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#475569] leading-relaxed">
                 Thanh kiếm thứ 2 cắm rất sâu quanh ~1200 cm⁻¹ đi cặp với Kiếm 1 C=O (~1740 cm⁻¹) ⇒{' '}
-                <strong className="text-emerald-200">“Song kiếm” đặc trưng của Ester</strong>.
+                <strong className="text-[#15703A]">“Song kiếm” đặc trưng của Ester</strong>.
               </p>
             </div>
           </div>
 
-          {/* Bảng tóm tắt 6 loại chất tương tác — click vào hàng để xổ phổ IR SVG minh họa */}
-          <div data-testid="ir-lab-cheatsheet" className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          {/* Bảng tóm tắt 6 loại chất: trên máy tính là bảng 7 cột, trên điện thoại tự chuyển thành từng thẻ (không kéo ngang) */}
+          <div data-testid="ir-lab-cheatsheet" className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-xs sm:text-sm font-extrabold text-white">
+                <h3 className="text-base font-extrabold text-[#0F172A]">
                   Bảng tóm tắt 6 loại chất hữu cơ (1 trang nhìn là thuộc)
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F1F4F8] border border-[#E2E8F0] text-sm font-semibold text-[#475569]">
                   Bấm vào từng dòng để xem phổ IR minh họa ▾
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => setActiveTab('step2')}
-                className="px-3 py-1 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold cursor-pointer"
+                onClick={() => goSection('step2')}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-sm font-bold cursor-pointer"
               >
                 Sang Bước 2: Giải từng bước →
               </button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-slate-700 text-slate-300 bg-slate-950/70">
-                    <th className="py-2 px-2.5 font-extrabold">Nhóm chất</th>
-                    <th className="py-2 px-2.5 font-extrabold text-pink-300">Lưỡi O–H</th>
-                    <th className="py-2 px-2.5 font-extrabold text-amber-300">Răng N–H / –CHO</th>
-                    <th className="py-2 px-2.5 font-extrabold text-sky-300">Kiếm 1 (C=O)</th>
-                    <th className="py-2 px-2.5 font-extrabold text-emerald-300">Kiếm 2 (C–O)</th>
-                    <th className="py-2 px-2.5 font-extrabold text-orange-300">Mẹo chốt nhanh</th>
-                    <th className="py-2 px-2.5 font-extrabold text-slate-300 text-right whitespace-nowrap">Phổ mẫu</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/80">
-                  {IR_CHEAT_SHEET_ROWS.map((row) => {
-                    const isOpen = expandedCheatRowId === row.groupId;
-                    const rowSpectrum = getSpectrumById(row.spectrumId);
-                    const toggleRow = () => {
-                      setExpandedCheatRowId((prev) => (prev === row.groupId ? null : row.groupId));
-                      playSound('click', soundEnabled);
-                    };
-                    return (
-                      <React.Fragment key={row.groupId}>
-                        <tr
-                          data-testid={`ir-cheat-row-${row.groupId}`}
-                          role="button"
-                          tabIndex={0}
-                          aria-expanded={isOpen}
-                          onClick={toggleRow}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              toggleRow();
-                            }
-                          }}
-                          className={`cursor-pointer transition-colors ${
+
+            {/* Tiêu đề cột trên màn hình lớn */}
+            <div className="hidden lg:grid lg:grid-cols-[1.15fr_1.15fr_1.15fr_1fr_1fr_1.5fr_auto] gap-2 px-3 py-2.5 rounded-xl bg-[#F1F4F8] border border-[#E2E8F0] text-sm font-extrabold">
+              <div className="text-[#0F172A]">Nhóm chất</div>
+              <div className="text-[#C2410C]">Lưỡi O–H</div>
+              <div className="text-[#0F766E]">Răng N–H / –CHO</div>
+              <div className="text-[#1D4ED8]">Kiếm 1 (C=O)</div>
+              <div className="text-[#15703A]">Kiếm 2 (C–O)</div>
+              <div className="text-[#0F172A]">Mẹo chốt nhanh</div>
+              <div className="text-[#475569] text-right">Phổ mẫu</div>
+            </div>
+
+            {/* 6 dòng (Desktop: dạng hàng bảng · Mobile: dạng thẻ dọc, không kéo ngang) */}
+            <div className="space-y-2.5 lg:space-y-1.5">
+              {IR_CHEAT_SHEET_ROWS.map((row) => {
+                const isOpen = expandedCheatRowId === row.groupId;
+                const rowSpectrum = getSpectrumById(row.spectrumId);
+                const toggleRow = () => {
+                  setExpandedCheatRowId((prev) => (prev === row.groupId ? null : row.groupId));
+                  playSound('click', soundEnabled);
+                };
+                return (
+                  <div
+                    key={row.groupId}
+                    className={`rounded-2xl border transition-colors ${
+                      isOpen
+                        ? 'border-[#C2410C]/60 bg-orange-50/35'
+                        : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div
+                      data-testid={`ir-cheat-row-${row.groupId}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isOpen}
+                      onClick={toggleRow}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toggleRow();
+                        }
+                      }}
+                      className="p-3 lg:grid lg:grid-cols-[1.15fr_1.15fr_1.15fr_1fr_1fr_1.5fr_auto] lg:items-center gap-2 cursor-pointer text-sm space-y-2 lg:space-y-0"
+                    >
+                      <div className="flex items-center justify-between gap-2 lg:block">
+                        <span className="font-extrabold text-[#0F172A]">{row.group}</span>
+                        <span
+                          className={`lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-sm font-bold ${
                             isOpen
-                              ? 'bg-slate-800/90 ring-1 ring-inset ring-orange-400/50'
-                              : 'hover:bg-slate-800/60'
+                              ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                              : 'bg-[#F1F4F8] text-[#0F172A] border-[#E2E8F0]'
                           }`}
                         >
-                          <td className="py-2 px-2.5 font-extrabold text-white whitespace-nowrap">{row.group}</td>
-                          <td className="py-2 px-2.5 text-pink-200">{row.tongue}</td>
-                          <td className="py-2 px-2.5 text-amber-200">{row.teeth}</td>
-                          <td className="py-2 px-2.5 text-sky-200">{row.sword1}</td>
-                          <td className="py-2 px-2.5 text-emerald-200">{row.sword2}</td>
-                          <td className="py-2 px-2.5 text-slate-200 font-medium">{row.cue}</td>
-                          <td className="py-2 px-2.5 text-right whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition ${
-                                isOpen
-                                  ? 'bg-orange-500 text-white border-orange-400'
-                                  : 'bg-slate-950/80 text-slate-200 border-slate-700 hover:border-orange-400'
-                              }`}
-                            >
-                              {isOpen ? 'Thu gọn ▴' : '👁 Xem phổ ▾'}
+                          {isOpen ? 'Thu gọn ▴' : 'Xem phổ ▾'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 lg:contents">
+                        <div className="text-[#C2410C] font-medium">
+                          <span className="lg:hidden font-bold text-[#475569]">Lưỡi O–H: </span>
+                          {row.tongue}
+                        </div>
+                        <div className="text-[#0F766E] font-medium">
+                          <span className="lg:hidden font-bold text-[#475569]">Răng: </span>
+                          {row.teeth}
+                        </div>
+                        <div className="text-[#1D4ED8] font-medium">
+                          <span className="lg:hidden font-bold text-[#475569]">Kiếm 1 (C=O): </span>
+                          {row.sword1}
+                        </div>
+                        <div className="text-[#15703A] font-medium">
+                          <span className="lg:hidden font-bold text-[#475569]">Kiếm 2 (C–O): </span>
+                          {row.sword2}
+                        </div>
+                      </div>
+
+                      <div className="text-[#0F172A] font-medium">
+                        <span className="lg:hidden font-bold text-[#475569]">Mẹo chốt: </span>
+                        {row.cue}
+                      </div>
+
+                      <div className="hidden lg:flex justify-end">
+                        <span
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-sm font-bold whitespace-nowrap transition ${
+                            isOpen
+                              ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                              : 'bg-[#F1F4F8] text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
+                          }`}
+                        >
+                          {isOpen ? 'Thu gọn ▴' : 'Xem phổ ▾'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {isOpen && (
+                      <div data-testid={`ir-cheat-expand-${row.groupId}`} className="px-3 pb-3 pt-1 border-t border-[#E2E8F0] bg-[#F1F4F8]/70 rounded-b-2xl space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="px-3 py-1 rounded-xl bg-white border border-[#C2410C]/40 text-[#C2410C] text-sm font-extrabold">
+                              Ví dụ: {row.exampleName} ({row.exampleFormula})
                             </span>
-                          </td>
-                        </tr>
+                            {(row.highlightBands || []).map((bId) => {
+                              const b = IR_BAND_DEFS[bId];
+                              if (!b) return null;
+                              return (
+                                <span
+                                  key={bId}
+                                  className="px-2.5 py-1 rounded-full text-sm font-bold text-white"
+                                  style={{ backgroundColor: b.badgeBg }}
+                                >
+                                  ● {b.tag}
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedCheatRowId(null);
+                              playSound('click', soundEnabled);
+                            }}
+                            className="min-h-[40px] px-3 py-1 rounded-xl bg-white border border-[#E2E8F0] hover:border-slate-400 text-[#0F172A] text-sm font-bold cursor-pointer"
+                          >
+                            Đóng ✕
+                          </button>
+                        </div>
 
-                        {isOpen && (
-                          <tr data-testid={`ir-cheat-expand-${row.groupId}`} className="bg-slate-950/90">
-                            <td colSpan={7} className="p-3">
-                              <div className="rounded-2xl bg-slate-950 border border-slate-700/90 p-3 space-y-2.5">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-400/50 text-orange-200 text-xs font-extrabold">
-                                      Ví dụ: {row.exampleName} ({row.exampleFormula})
-                                    </span>
-                                    {(row.highlightBands || []).map((bId) => {
-                                      const b = IR_BAND_DEFS[bId];
-                                      if (!b) return null;
-                                      const pillCls =
-                                        bId.startsWith('tongue')
-                                          ? 'bg-pink-500/20 text-pink-200 border-pink-400/50'
-                                          : bId.startsWith('teeth')
-                                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                                            : bId === 'sword1'
-                                              ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
-                                              : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50';
-                                      return (
-                                        <span
-                                          key={bId}
-                                          className={`px-2 py-0.5 rounded-full border text-[11px] font-bold ${pillCls}`}
-                                        >
-                                          ● {b.tag}
-                                        </span>
-                                      );
-                                    })}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setExpandedCheatRowId(null);
-                                      playSound('click', soundEnabled);
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"
-                                  >
-                                    Đóng ✕
-                                  </button>
-                                </div>
+                        <IRSpectrumChart
+                          spectrum={rowSpectrum}
+                          activeBandIds={row.highlightBands || []}
+                          badgeTitle={`Phổ IR minh họa · ${row.group} — ${row.exampleName} (${row.exampleFormula})`}
+                        />
 
-                                <IRSpectrumChart
-                                  spectrum={rowSpectrum}
-                                  activeBandIds={row.highlightBands || []}
-                                  badgeTitle={`Phổ IR minh họa · ${row.group} — ${row.exampleName} (${row.exampleFormula})`}
-                                />
-
-                                <div className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-200 leading-relaxed">
-                                  <strong className="text-orange-300">Chốt nhanh nhận diện: </strong>
-                                  {row.quickRule}
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        <div className="rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 text-sm text-[#0F172A] leading-relaxed">
+                          <strong className="text-[#C2410C]">Chốt nhanh nhận diện: </strong>
+                          {row.quickRule}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       )}
 
-      {/* ==================== BƯỚC 2: TỪNG BƯỚC GIẢI BÀI TOÁN (6 CHẤT ĐẠI DIỆN) ==================== */}
+      {/* ==================== BƯỚC 2: TỪNG BƯỚC GIẢI BÀI TOÁN (ĐỦ CẢ 8 PHỔ MẪU) ==================== */}
       {activeTab === 'step2' && (
-        <div data-testid="ir-panel-step2" className="space-y-3">
-          {/* Chọn 1 trong 6 chất đại diện */}
+        <div data-testid="ir-panel-step2" className="space-y-3.5">
+          {/* Chọn 1 trong 8 chất mẫu */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-bold text-slate-400 mr-1">Chọn chất mẫu (6 nhóm):</span>
-            {IR_STEP2_SPECTRA.map((s) => {
+            <span className="text-sm font-bold text-[#475569] mr-1">Chọn chất mẫu (8 phổ):</span>
+            {IR_LAB_SPECTRA.map((s) => {
               const active = s.id === step2Spectrum.id;
               return (
                 <button
@@ -828,13 +890,13 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                     setStep2SubId(s.id);
                     setWizardStep(1);
                   }}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
                     active
-                      ? 'bg-white text-slate-950 border-white shadow-sm'
-                      : 'bg-slate-900 text-slate-300 border-slate-700/80 hover:border-slate-500'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
                   }`}
                 >
-                  {s.name} <span className={active ? 'text-slate-600' : 'text-slate-400'}>({s.formula})</span>
+                  {s.name} <span className={active ? 'text-slate-300' : 'text-[#475569]'}>({s.formula})</span>
                 </button>
               );
             })}
@@ -849,9 +911,8 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
           />
 
           {/* Khung Wizard 1 → 2 → 3 → 4 + Thanh 4 ô Combo tự động tick */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-            {/* Stepper 4 bước */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-3 shadow-2xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               {step2Spectrum.wizardSteps.map((st) => {
                 const active = st.step === wizardStep;
                 const done = st.step < wizardStep;
@@ -861,51 +922,52 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                     type="button"
                     data-testid={`ir-wizard-step-${st.step}`}
                     onClick={() => setWizardStep(st.step)}
-                    className={`px-2.5 py-2 rounded-xl text-xs font-bold border text-left transition-all cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold border text-left transition-all cursor-pointer ${
                       active
-                        ? 'bg-orange-500/20 border-orange-400 text-orange-100'
+                        ? 'bg-orange-50 border-[#C2410C] text-[#9A3412]'
                         : done
-                          ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+                          ? 'bg-emerald-50 border-[#15703A]/50 text-[#15703A]'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:border-slate-400'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="truncate">{st.shortTitle}</span>
-                      {done && <span className="text-emerald-400">✓</span>}
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span>{st.shortTitle}</span>
+                      {done && <span className="text-[#15703A] font-black">✓</span>}
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Nội dung bước đang chọn */}
-            <div data-testid="ir-wizard-panel" className="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+            <div data-testid="ir-wizard-panel" className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs sm:text-sm font-extrabold text-orange-300">{currentWizard.title}</div>
-                <span className="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+                <div className="text-base font-extrabold text-[#C2410C]">{currentWizard.title}</div>
+                <span className="px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-sm font-bold text-[#0F172A]">
                   {currentWizard.finding}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{currentWizard.text}</p>
+              <p className="text-sm text-[#0F172A] leading-relaxed">{currentWizard.text}</p>
 
-              {/* Thanh 4 ô Combo tự động tick theo kết quả các bước */}
-              <div data-testid="ir-wizard-combo" className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div data-testid="ir-wizard-combo" className="pt-2.5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-bold text-slate-400">Combo ghi nhận:</span>
+                  <span className="text-sm font-bold text-[#475569]">Combo ghi nhận:</span>
                   {[
-                    { key: 'tongue', label: 'Lưỡi O–H', onCls: 'bg-pink-500/25 border-pink-400 text-pink-200' },
-                    { key: 'teeth', label: 'Răng N–H / –CHO', onCls: 'bg-amber-500/25 border-amber-400 text-amber-200' },
-                    { key: 'sword1', label: 'Kiếm 1 (C=O)', onCls: 'bg-sky-500/25 border-sky-400 text-sky-200' },
-                    { key: 'sword2', label: 'Kiếm 2 (C–O)', onCls: 'bg-emerald-500/25 border-emerald-400 text-emerald-200' },
+                    { key: 'tongue', label: 'Lưỡi O–H', color: '#C2410C' },
+                    { key: 'teeth', label: 'Răng N–H / –CHO', color: '#0F766E' },
+                    { key: 'sword1', label: 'Kiếm 1 (C=O)', color: '#1D4ED8' },
+                    { key: 'sword2', label: 'Kiếm 2 (C–O)', color: '#15703A' },
                   ].map((item) => {
                     const checked = Boolean(currentWizard.comboAfterStep?.[item.key]);
                     return (
                       <span
                         key={item.key}
                         data-testid={`ir-wizard-combo-${item.key}`}
-                        className={`px-2 py-0.5 rounded-lg border text-[11px] font-bold ${
-                          checked ? item.onCls : 'bg-slate-900 border-slate-800 text-slate-500'
-                        }`}
+                        className="px-2.5 py-1 rounded-lg border text-sm font-bold"
+                        style={
+                          checked
+                            ? { backgroundColor: `${item.color}18`, borderColor: item.color, color: item.color }
+                            : { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', color: '#64748B' }
+                        }
                       >
                         {checked ? '✓' : '○'} {item.label}
                       </span>
@@ -913,13 +975,13 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                   })}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     data-testid="ir-wizard-prev"
                     disabled={wizardStep <= 1}
                     onClick={() => setWizardStep((w) => Math.max(1, w - 1))}
-                    className="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold text-slate-200 cursor-pointer"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-slate-400 disabled:opacity-40 text-sm font-bold text-[#0F172A] cursor-pointer"
                   >
                     ← Bước trước
                   </button>
@@ -928,7 +990,7 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                     data-testid="ir-wizard-next"
                     disabled={wizardStep >= 4}
                     onClick={() => setWizardStep((w) => Math.min(4, w + 1))}
-                    className="px-3 py-1 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-xs font-bold text-white cursor-pointer"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] disabled:opacity-40 text-sm font-bold text-white cursor-pointer"
                   >
                     Bước tiếp →
                   </button>
@@ -941,8 +1003,7 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
 
       {/* ==================== BƯỚC 3: CÁC BẪY HAY GẶP (3 PHÒNG NÉ BẪY) ==================== */}
       {activeTab === 'step3' && (
-        <div data-testid="ir-panel-step3" className="space-y-3">
-          {/* Chọn 1 trong 3 Phòng né bẫy */}
+        <div data-testid="ir-panel-step3" className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {[
               { id: 'trap1', num: 'Bẫy 1', title: 'Vùng vân tay (< 1500 cm⁻¹)' },
@@ -956,54 +1017,52 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                   type="button"
                   data-testid={`ir-trap-tab-${r.id.slice(-1)}`}
                   onClick={() => setTrapRoom(r.id)}
-                  className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                     active
-                      ? 'bg-red-500/20 border-red-400 text-red-100'
-                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'
+                      ? 'bg-orange-50 border-[#C2410C] text-[#9A3412]'
+                      : 'bg-white border-[#E2E8F0] text-[#0F172A] hover:border-slate-400'
                   }`}
                 >
-                  <div className="text-[11px] font-extrabold text-red-300">{r.num}</div>
-                  <div className="text-xs font-bold mt-0.5">{r.title}</div>
+                  <div className="text-sm font-extrabold text-[#C2410C]">{r.num}</div>
+                  <div className="text-sm font-bold mt-0.5">{r.title}</div>
                 </button>
               );
             })}
           </div>
 
-          {/* PHÒNG BẪY 1: Vùng vân tay (< 1500 cm⁻¹) */}
+          {/* PHÒNG BẪY 1 */}
           {trapRoom === 'trap1' && (
-            <div data-testid="ir-trap-room-1" className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
+            <div data-testid="ir-trap-room-1" className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 bg-white border border-[#E2E8F0] rounded-2xl p-3">
+                <button
+                  type="button"
+                  data-testid="ir-trap1-mask-btn"
+                  onClick={() => setTrap1Mask((v) => !v)}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition-all ${
+                    trap1Mask
+                      ? 'bg-[#C2410C] text-white border-[#C2410C]'
+                      : 'bg-[#F1F4F8] text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
+                  }`}
+                >
+                  {trap1Mask ? '🚫 Đang gạch chéo vùng vân tay' : '👁 Bật gạch chéo vùng vân tay'}
+                </button>
+                {[
+                  { id: 'ir_lab_ethanol', label: 'Ethanol (Bỏ qua < 1500)' },
+                  { id: 'ir_lab_ethyl_acetate', label: 'Ethyl acetate (Ngoại lệ Ester ~1200)' },
+                ].map((item) => (
                   <button
+                    key={item.id}
                     type="button"
-                    data-testid="ir-trap1-mask-btn"
-                    onClick={() => setTrap1Mask((v) => !v)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-all ${
-                      trap1Mask
-                        ? 'bg-red-500 text-white border-red-400'
-                        : 'bg-slate-800 text-slate-200 border-slate-700 hover:border-slate-500'
+                    onClick={() => setTrap1SubId(item.id)}
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${
+                      trap1SubId === item.id
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
                     }`}
                   >
-                    {trap1Mask ? '🚫 Đang gạch chéo vùng vân tay' : '👁 Bật gạch chéo vùng vân tay'}
+                    {item.label}
                   </button>
-                  {[
-                    { id: 'ir_lab_ethanol', label: 'Ethanol (Bỏ qua < 1500)' },
-                    { id: 'ir_lab_ethyl_acetate', label: 'Ethyl acetate (Ngoại lệ Ester ~1200)' },
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setTrap1SubId(item.id)}
-                      className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                        trap1SubId === item.id
-                          ? 'bg-white text-slate-950 border-white'
-                          : 'bg-slate-950 text-slate-300 border-slate-700'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                ))}
               </div>
 
               <IRSpectrumChart
@@ -1013,17 +1072,17 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                 showFormula
               />
 
-              <div className="rounded-2xl bg-slate-900/90 border border-red-500/35 p-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                <strong className="text-red-300">Nguyên tắc né Bẫy 1:</strong> Vùng &lt; 1500 cm⁻¹ là <strong>vùng vân tay</strong> chi chít răng cưa dao động khung C–C, C–H rất rối mắt. Đi thi hãy <strong>bỏ qua hoàn toàn vùng &lt; 1500 cm⁻¹</strong> — ngoại lệ duy nhất là khi đã thấy <strong>Kiếm 1 C=O (~1740 cm⁻¹)</strong> thì liếc xuống <strong>~1200 cm⁻¹</strong> xem có thêm <strong>Kiếm 2 C–O cực sâu của Ester</strong> hay không!
+              <div className="rounded-2xl bg-white border border-[#C2410C]/35 p-3.5 text-sm text-[#0F172A] leading-relaxed">
+                <strong className="text-[#C2410C]">Nguyên tắc né Bẫy 1:</strong> Vùng &lt; 1500 cm⁻¹ là <strong>vùng vân tay</strong> chi chít răng cưa dao động khung C–C, C–H rất rối mắt. Đi thi hãy <strong>bỏ qua hoàn toàn vùng &lt; 1500 cm⁻¹</strong> — ngoại lệ duy nhất là khi đã thấy <strong>Kiếm 1 C=O (~1740 cm⁻¹)</strong> thì liếc xuống <strong>~1200 cm⁻¹</strong> xem có thêm <strong>Kiếm 2 C–O cực sâu của Ester</strong> hay không!
               </div>
             </div>
           )}
 
-          {/* PHÒNG BẪY 2: Nhầm C–H (~2950 cm⁻¹) với Lưỡi O–H (~3300 cm⁻¹) */}
+          {/* PHÒNG BẪY 2 */}
           {trapRoom === 'trap2' && (
-            <div data-testid="ir-trap-room-2" className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
-                <span className="text-xs font-bold text-slate-400 mr-1">Phổ bẫy C–H sâu:</span>
+            <div data-testid="ir-trap-room-2" className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 bg-white border border-[#E2E8F0] rounded-2xl p-3">
+                <span className="text-sm font-bold text-[#475569] mr-1">Phổ bẫy C–H sâu:</span>
                 {[
                   { id: 'ir_lab_butanone', label: 'Butanone (CH₃COC₂H₅ · C–H cực sâu)' },
                   { id: 'ir_lab_acetone', label: 'Acetone (CH₃COCH₃)' },
@@ -1032,10 +1091,10 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                     key={item.id}
                     type="button"
                     onClick={() => setTrap2SubId(item.id)}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${
                       trap2SubId === item.id
-                        ? 'bg-orange-500 text-white border-orange-400'
-                        : 'bg-slate-950 text-slate-300 border-slate-700 text-slate-300'
+                        ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                        : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
                     }`}
                   >
                     {item.label}
@@ -1050,28 +1109,28 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                 showFormula
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-xl bg-orange-950/40 border border-orange-500/40 p-3">
-                  <div className="font-extrabold text-orange-300 mb-1">❌ Mũi C–H (~2950–2970 cm⁻¹) — BẪY!</div>
-                  <p className="text-slate-200 leading-relaxed">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="rounded-xl bg-amber-50 border border-[#A16207]/40 p-3.5">
+                  <div className="font-extrabold text-[#A16207] mb-1">❌ Mũi C–H (~2950–2970 cm⁻¹) — BẪY!</div>
+                  <p className="text-[#0F172A] leading-relaxed">
                     Nằm ngay dưới 3000 cm⁻¹, dáng <strong>NHỌN &amp; HẸP</strong>. Chất hữu cơ nào có liên kết C–H đều có mũi này, dù cắm sâu cũng <strong>KHÔNG phải O–H</strong>!
                   </p>
                 </div>
-                <div className="rounded-xl bg-pink-950/40 border border-pink-500/40 p-3">
-                  <div className="font-extrabold text-pink-300 mb-1">✓ Lưỡi O–H thật (3200–3600 cm⁻¹)</div>
-                  <p className="text-slate-200 leading-relaxed">
-                    Nằm bên trái hẳn 3000 cm⁻¹, dáng <strong>TÙ &amp; BẦU RỘNG như đáy bát</strong>. Trên phổ Ketone này, vùng 3200–3600 cm⁻¹ phẳng lỳ!
+                <div className="rounded-xl bg-orange-50 border border-[#C2410C]/40 p-3.5">
+                  <div className="font-extrabold text-[#C2410C] mb-1">✓ Lưỡi O–H thật (3200–3650 cm⁻¹)</div>
+                  <p className="text-[#0F172A] leading-relaxed">
+                    Nằm bên trái hẳn 3000 cm⁻¹, dáng <strong>TÙ &amp; BẦU RỘNG như đáy bát</strong>. Trên phổ Ketone này, vùng 3200–3650 cm⁻¹ phẳng lỳ!
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* PHÒNG BẪY 3: So sánh trực tiếp Bộ 3 Kiếm C=O & Amine bậc 1 vs Alcohol */}
+          {/* PHÒNG BẪY 3 */}
           {trapRoom === 'trap3' && (
-            <div data-testid="ir-trap-room-3" className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
+            <div data-testid="ir-trap-room-3" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#E2E8F0] rounded-2xl p-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     data-testid="ir-trap3-arena-co"
@@ -1079,10 +1138,10 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                       setTrap3Arena('co_trio');
                       setTrap3SubId('ir_lab_acetone');
                     }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${
                       trap3Arena === 'co_trio'
-                        ? 'bg-sky-500 text-slate-950 border-sky-300'
-                        : 'bg-slate-950 text-slate-300 border-slate-700'
+                        ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                        : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0]'
                     }`}
                   >
                     Bộ 3 có Kiếm C=O (Ketone · Aldehyde · Ester)
@@ -1094,10 +1153,10 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                       setTrap3Arena('oh_vs_nh');
                       setTrap3SubId('ir_lab_ethanol');
                     }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${
                       trap3Arena === 'oh_vs_nh'
-                        ? 'bg-pink-500 text-white border-pink-400'
-                        : 'bg-slate-950 text-slate-300 border-slate-700'
+                        ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                        : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0]'
                     }`}
                   >
                     Alcohol (Lưỡi rộng) vs Amine bậc 1 (2 răng nhọn)
@@ -1121,10 +1180,10 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                       type="button"
                       data-testid={`ir-trap3-pick-${btn.id}`}
                       onClick={() => setTrap3SubId(btn.id)}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold border cursor-pointer ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold border cursor-pointer ${
                         trap3SubId === btn.id
-                          ? 'bg-white text-slate-950 border-white'
-                          : 'bg-slate-800 text-slate-200 border-slate-700'
+                          ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                          : 'bg-white text-[#0F172A] border-[#E2E8F0]'
                       }`}
                     >
                       {btn.label}
@@ -1140,29 +1199,29 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
               />
 
               {trap3Arena === 'co_trio' ? (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-                  <div className={`rounded-xl p-2.5 border ${trap3SubId === 'ir_lab_acetone' ? 'bg-indigo-950/60 border-indigo-400' : 'bg-slate-900 border-slate-800'}`}>
-                    <div className="font-extrabold text-indigo-300">Ketone (CH₃COCH₃)</div>
-                    <p className="text-slate-300 mt-1">Chỉ có <strong>1 thanh Kiếm C=O</strong> (~1715 cm⁻¹). Không 2 răng thỏ, không Kiếm 2 C–O.</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-sm">
+                  <div className={`rounded-xl p-3 border ${trap3SubId === 'ir_lab_acetone' ? 'bg-blue-50 border-[#1D4ED8]' : 'bg-white border-[#E2E8F0]'}`}>
+                    <div className="font-extrabold text-[#1D4ED8]">Ketone (CH₃COCH₃)</div>
+                    <p className="text-[#0F172A] mt-1">Chỉ có <strong>1 thanh Kiếm C=O</strong> (~1715 cm⁻¹). Không 2 răng thỏ, không Kiếm 2 C–O.</p>
                   </div>
-                  <div className={`rounded-xl p-2.5 border ${trap3SubId === 'ir_lab_propanal' ? 'bg-sky-950/60 border-sky-400' : 'bg-slate-900 border-slate-800'}`}>
-                    <div className="font-extrabold text-sky-300">Aldehyde (CH₃CH₂CHO)</div>
-                    <p className="text-slate-300 mt-1"><strong>1 Kiếm C=O</strong> (~1730 cm⁻¹) + <strong>2 răng thỏ –CHO</strong> (2725 &amp; 2820 cm⁻¹).</p>
+                  <div className={`rounded-xl p-3 border ${trap3SubId === 'ir_lab_propanal' ? 'bg-amber-50 border-[#A16207]' : 'bg-white border-[#E2E8F0]'}`}>
+                    <div className="font-extrabold text-[#A16207]">Aldehyde (CH₃CH₂CHO)</div>
+                    <p className="text-[#0F172A] mt-1"><strong>1 Kiếm C=O</strong> (~1730 cm⁻¹) + <strong>2 răng thỏ –CHO</strong> (2725 &amp; 2820 cm⁻¹).</p>
                   </div>
-                  <div className={`rounded-xl p-2.5 border ${trap3SubId === 'ir_lab_ethyl_acetate' ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-900 border-slate-800'}`}>
-                    <div className="font-extrabold text-emerald-300">Ester (CH₃COOC₂H₅)</div>
-                    <p className="text-slate-300 mt-1"><strong>Song kiếm</strong>: Kiếm 1 C=O (~1742 cm⁻¹) + Kiếm 2 C–O cực sâu (~1240 cm⁻¹).</p>
+                  <div className={`rounded-xl p-3 border ${trap3SubId === 'ir_lab_ethyl_acetate' ? 'bg-emerald-50 border-[#15703A]' : 'bg-white border-[#E2E8F0]'}`}>
+                    <div className="font-extrabold text-[#15703A]">Ester (CH₃COOC₂H₅)</div>
+                    <p className="text-[#0F172A] mt-1"><strong>Song kiếm</strong>: Kiếm 1 C=O (~1742 cm⁻¹) + Kiếm 2 C–O cực sâu (~1240 cm⁻¹).</p>
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-                  <div className={`rounded-xl p-2.5 border ${trap3SubId === 'ir_lab_ethanol' ? 'bg-pink-950/60 border-pink-400' : 'bg-slate-900 border-slate-800'}`}>
-                    <div className="font-extrabold text-pink-300">Alcohol (CH₃CH₂OH)</div>
-                    <p className="text-slate-300 mt-1">Liên kết hydrogen mạnh làm mũi O–H (3200–3600 cm⁻¹) <strong>tù, béo và bầu rộng như đáy bát</strong>.</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+                  <div className={`rounded-xl p-3 border ${trap3SubId === 'ir_lab_ethanol' ? 'bg-orange-50 border-[#C2410C]' : 'bg-white border-[#E2E8F0]'}`}>
+                    <div className="font-extrabold text-[#C2410C]">Alcohol (CH₃CH₂OH)</div>
+                    <p className="text-[#0F172A] mt-1">Liên kết hydrogen mạnh làm mũi O–H (3200–3650 cm⁻¹) <strong>tù, béo và bầu rộng như đáy bát</strong>.</p>
                   </div>
-                  <div className={`rounded-xl p-2.5 border ${trap3SubId === 'ir_lab_propylamine' ? 'bg-amber-950/60 border-amber-400' : 'bg-slate-900 border-slate-800'}`}>
-                    <div className="font-extrabold text-amber-300">Amine bậc 1 (CH₃CH₂CH₂NH₂)</div>
-                    <p className="text-slate-300 mt-1">Cùng vùng 3300–3500 cm⁻¹ nhưng nông và <strong>nhọn tách thành 2 mũi răng</strong> (nhóm –NH₂ có 2 H).</p>
+                  <div className={`rounded-xl p-3 border ${trap3SubId === 'ir_lab_propylamine' ? 'bg-teal-50 border-[#0F766E]' : 'bg-white border-[#E2E8F0]'}`}>
+                    <div className="font-extrabold text-[#0F766E]">Amine bậc 1 (CH₃CH₂CH₂NH₂)</div>
+                    <p className="text-[#0F172A] mt-1">Cùng vùng 3250–3500 cm⁻¹ nhưng nông và <strong>nhọn tách thành 2 mũi răng</strong> (nhóm –NH₂ có 2 H).</p>
                   </div>
                 </div>
               )}
@@ -1171,26 +1230,26 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
         </div>
       )}
 
-      {/* ==================== BƯỚC 4: BÀI TẬP LUYỆN TẬP TỪ DỄ ĐẾN KHÓ (3 LEVEL) ==================== */}
+      {/* ==================== BƯỚC 4: LUYỆN NHANH 3 MỨC (22 CÂU) ==================== */}
       {activeTab === 'step4' && (
-        <div data-testid="ir-panel-step4" className="space-y-3">
-          {/* Thanh chọn Level + HUD Điểm / Chuỗi / Timer / Tim */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+        <div data-testid="ir-panel-step4" className="space-y-3.5">
+          {/* Thanh chọn Level + HUD câu (ẩn điểm/streak/hệ số nhân khi FEATURES.scoring = false; tim & 60s chỉ hiện khi GV bật hẹn giờ) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#E2E8F0] rounded-2xl p-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {[
-                { lv: 1, label: 'Level 1 · Dễ (Phổ sạch + Gợi ý)' },
-                { lv: 2, label: 'Level 2 · Trung bình (6 nhóm + Bẫy C–H)' },
-                { lv: 3, label: 'Level 3 · Khó (60s · CTPT + IR → CTCT)' },
+                { lv: 1, label: 'Level 1 · Dễ (6 câu)' },
+                { lv: 2, label: 'Level 2 · Trung bình (8 câu)' },
+                { lv: 3, label: 'Level 3 · Khó (8 câu · CTPT + IR)' },
               ].map((item) => (
                 <button
                   key={item.lv}
                   type="button"
                   data-testid={`ir-level-btn-${item.lv}`}
                   onClick={() => switchLevel(item.lv)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
                     level === item.lv
-                      ? 'bg-orange-500 text-white border-orange-400 shadow-sm'
-                      : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+                      ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                      : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:border-slate-400'
                   }`}
                 >
                   {item.label}
@@ -1198,53 +1257,61 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
               ))}
             </div>
 
-            <div data-testid="ir-practice-hud" className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-              <span className="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-slate-200">
+            <div data-testid="ir-practice-hud" className="flex flex-wrap items-center gap-2 text-sm font-bold">
+              <span className="px-3 py-1.5 rounded-xl bg-[#F1F4F8] border border-[#E2E8F0] text-[#0F172A]">
                 Câu {(qIdx % currentBank.length) + 1}/{currentBank.length}
               </span>
-              <span data-testid="ir-practice-score" className="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">
-                ★ {score} điểm
-              </span>
-              <span className="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200">
-                🔥 Streak {streak}
-              </span>
-              {level === 3 && (
+              {FEATURES.scoring && (
                 <>
-                  <span data-testid="ir-l3-timer" className={`px-2.5 py-1 rounded-xl border ${l3TimeLeft <= 10 ? 'bg-red-500/30 border-red-400 text-red-200' : 'bg-slate-950 border-slate-700 text-sky-200'}`}>
+                  <span data-testid="ir-practice-score" className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-[#15703A]/40 text-[#15703A]">
+                    ★ {score} điểm
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-[#A16207]/40 text-[#A16207]">
+                    Streak {streak}
+                  </span>
+                  {level === 3 && (
+                    <span className="px-3 py-1.5 rounded-xl bg-blue-50 border border-[#1D4ED8]/40 text-[#1D4ED8]">
+                      ×{l3Multiplier}
+                    </span>
+                  )}
+                </>
+              )}
+              {level === 3 && isL3TimerEnabled && (
+                <>
+                  <span data-testid="ir-l3-timer" className={`px-3 py-1.5 rounded-xl border ${l3TimeLeft <= 10 ? 'bg-red-50 border-red-400 text-red-700' : 'bg-blue-50 border-[#1D4ED8]/40 text-[#1D4ED8]'}`}>
                     ⏱ {l3TimeLeft}s
                   </span>
-                  <span data-testid="ir-l3-hearts" className="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200">
+                  <span data-testid="ir-l3-hearts" className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700">
                     {'♥'.repeat(l3Hearts)}{'♡'.repeat(Math.max(0, 3 - l3Hearts))}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-indigo-200">
-                    ×{l3Multiplier}
                   </span>
                 </>
               )}
             </div>
           </div>
 
-          {/* Màn hình kết thúc Level 3 khi hết 60s hoặc hết 3 tim */}
-          {level === 3 && l3Finished ? (
-            <div data-testid="ir-l3-summary" className="rounded-2xl bg-slate-900 border border-orange-500/40 p-6 text-center space-y-3">
-              <div className="text-lg font-extrabold text-white">
-                {l3Hearts === 0 ? '💔 Đã hết 3 tim!' : '⏱ Hết 60 giây thử thách!'}
+          {/* Màn hình kết thúc Level 3 (chỉ khi giáo viên bật hẹn giờ) */}
+          {level === 3 && isL3TimerEnabled && l3Finished ? (
+            <div data-testid="ir-l3-summary" className="rounded-2xl bg-white border border-[#E2E8F0] p-6 text-center space-y-3">
+              <div className="text-lg font-extrabold text-[#0F172A]">
+                {l3Hearts === 0 ? 'Đã hết 3 lượt thử!' : 'Hết 60 giây thử thách!'}
               </div>
-              <div className="text-sm text-slate-300">
-                Tổng điểm Level 3 của bạn: <strong className="text-emerald-300 text-base">{score} điểm</strong>
-              </div>
+              {FEATURES.scoring && (
+                <div className="text-sm text-[#475569]">
+                  Tổng điểm Level 3: <strong className="text-[#15703A] text-base">{score} điểm</strong>
+                </div>
+              )}
               <button
                 type="button"
                 data-testid="ir-l3-restart"
                 onClick={() => switchLevel(3)}
-                className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-extrabold cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-sm font-extrabold cursor-pointer"
               >
-                Chơi lại Level 3 (60s · 3 tim)
+                Làm lại Level 3
               </button>
             </div>
           ) : (
             <>
-              {/* Đồ thị IR câu hỏi hiện tại (Level 3 KHÔNG bật sẵn overlay; Level 1 chỉ bật khi bấm Gợi ý) */}
+              {/* Đồ thị IR câu hỏi: KHÔNG chứa tên chất trước khi trả lời */}
               <IRSpectrumChart
                 spectrum={currentQSpectrum}
                 activeBandIds={level === 1 && showHint ? currentQ.hintBands || [] : []}
@@ -1258,31 +1325,31 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
               />
 
               {/* Khung câu hỏi & lựa chọn */}
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="space-y-1">
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3.5 shadow-2xs">
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
+                  <div className="space-y-1.5">
                     {level === 3 && (
                       <span
                         data-testid="ir-l3-ctpt"
-                        className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-xs font-extrabold"
+                        className="inline-block px-3 py-0.5 rounded-full bg-blue-50 border border-[#1D4ED8]/35 text-[#1D4ED8] text-sm font-extrabold"
                       >
                         CTPT: {currentQ.molecularFormula}
                       </span>
                     )}
-                    <p data-testid="ir-practice-prompt" className="text-sm font-bold text-white leading-relaxed">
+                    <p data-testid="ir-practice-prompt" className="text-base font-bold text-[#0F172A] leading-relaxed">
                       {currentQ.prompt}
                     </p>
                   </div>
 
-                  {level === 1 && (
+                  {currentQ?.hintText && (
                     <button
                       type="button"
-                      data-testid="ir-l1-hint-btn"
+                      data-testid={level === 1 ? 'ir-l1-hint-btn' : `ir-l${level}-hint-btn`}
                       onClick={() => setShowHint((v) => !v)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer shrink-0 ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer shrink-0 ${
                         showHint
-                          ? 'bg-amber-500 text-slate-950 border-amber-300'
-                          : 'bg-slate-950 text-amber-300 border-amber-500/40 hover:border-amber-400'
+                          ? 'bg-[#A16207] text-white border-[#A16207]'
+                          : 'bg-amber-50 text-[#A16207] border-[#A16207]/40 hover:border-[#A16207]'
                       }`}
                     >
                       💡 {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
@@ -1290,23 +1357,26 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                   )}
                 </div>
 
-                {level === 1 && showHint && (
-                  <div data-testid="ir-l1-hint-box" className="rounded-xl bg-amber-950/40 border border-amber-500/40 px-3 py-2 text-xs text-amber-100">
-                    <strong>💡 Gợi ý:</strong> {currentQ.hintText}
+                {showHint && currentQ?.hintText && (
+                  <div
+                    data-testid={level === 1 ? 'ir-l1-hint-box' : `ir-l${level}-hint-box`}
+                    className="rounded-xl bg-amber-50 border border-[#A16207]/40 px-3.5 py-2.5 text-sm text-[#0F172A] leading-relaxed"
+                  >
+                    <strong className="text-[#A16207]">💡 Gợi ý:</strong> {currentQ.hintText}
                   </div>
                 )}
 
-                {/* Các nút lựa chọn */}
+                {/* Các nút lựa chọn (đã xáo thứ tự mỗi lượt) */}
                 {level === 2 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {IR_GROUPS.map((g) => {
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {shuffledL2Groups.map((g) => {
                       const chosen = pickedId === g.id;
                       const isRight = g.id === currentQ.correctId;
-                      let cls = 'bg-slate-950 border-slate-700 text-slate-100 hover:border-orange-400';
+                      let cls = 'bg-white border-[#E2E8F0] text-[#0F172A] hover:border-[#1B263B]';
                       if (pickedId) {
-                        if (isRight) cls = 'bg-emerald-600/30 border-emerald-400 text-emerald-100';
-                        else if (chosen) cls = 'bg-red-600/30 border-red-400 text-red-100';
-                        else cls = 'bg-slate-950/50 border-slate-800 text-slate-500';
+                        if (isRight) cls = 'bg-emerald-50 border-[#15703A] text-[#14532D]';
+                        else if (chosen) cls = 'bg-red-50 border-red-500 text-red-900';
+                        else cls = 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]';
                       }
                       return (
                         <button
@@ -1315,24 +1385,24 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                           disabled={Boolean(pickedId)}
                           data-testid={`ir-l2-opt-${g.id}`}
                           onClick={() => handleAnswerLevel(g.id)}
-                          className={`px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer disabled:cursor-default ${cls}`}
+                          className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border-2 text-left transition-all cursor-pointer disabled:cursor-default ${cls}`}
                         >
-                          <div className="text-xs font-extrabold">{g.name}</div>
-                          <div className="text-[11px] opacity-80">{g.formulaHint}</div>
+                          <div className="text-sm font-extrabold">{g.name}</div>
+                          <div className="text-sm text-[#475569]">{g.formulaHint}</div>
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {currentQ.options.map((opt) => {
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {shuffledChoiceOptions.map((opt) => {
                       const chosen = pickedId === opt.id;
                       const isRight = opt.id === currentQ.correctId;
-                      let cls = 'bg-slate-950 border-slate-700 text-slate-100 hover:border-orange-400';
+                      let cls = 'bg-white border-[#E2E8F0] text-[#0F172A] hover:border-[#1B263B]';
                       if (pickedId) {
-                        if (isRight) cls = 'bg-emerald-600/30 border-emerald-400 text-emerald-100';
-                        else if (chosen) cls = 'bg-red-600/30 border-red-400 text-red-100';
-                        else cls = 'bg-slate-950/50 border-slate-800 text-slate-500';
+                        if (isRight) cls = 'bg-emerald-50 border-[#15703A] text-[#14532D]';
+                        else if (chosen) cls = 'bg-red-50 border-red-500 text-red-900';
+                        else cls = 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]';
                       }
                       return (
                         <button
@@ -1341,7 +1411,7 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                           disabled={Boolean(pickedId)}
                           data-testid={`ir-l${level}-opt-${opt.id}`}
                           onClick={() => handleAnswerLevel(opt.id)}
-                          className={`px-3 py-2.5 rounded-xl border text-xs font-extrabold text-left transition-all cursor-pointer disabled:cursor-default ${cls}`}
+                          className={`min-h-[52px] px-3.5 py-2.5 rounded-xl border-2 text-sm font-extrabold text-left transition-all cursor-pointer disabled:cursor-default ${cls}`}
                         >
                           {opt.label}
                         </button>
@@ -1354,9 +1424,9 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                 {level === 2 && l2ChTrap && (
                   <div
                     data-testid="ir-l2-ch-trap-banner"
-                    className="rounded-xl bg-red-950/70 border border-red-500/60 p-3 text-xs text-red-100 leading-relaxed"
+                    className="rounded-xl bg-red-50 border border-red-300 p-3.5 text-sm text-red-900 leading-relaxed"
                   >
-                    <strong>🚨 Dính Bẫy C–H (~2950 cm⁻¹)!</strong> Đã khoanh đỏ ngay trên đồ thị: mũi ở ~2950 cm⁻¹ là <strong>C–H nhọn &amp; hẹp</strong> (nằm dưới 3000 cm⁻¹), còn vùng Lưỡi O–H (3200–3600 cm⁻¹) đang phẳng lỳ!
+                    <strong>Dính Bẫy C–H (~2950 cm⁻¹)!</strong> Đã khoanh vùng trên đồ thị: mũi ở ~2950 cm⁻¹ là <strong>C–H nhọn &amp; hẹp</strong> (nằm dưới 3000 cm⁻¹), còn vùng Lưỡi O–H (3200–3650 cm⁻¹) đang phẳng lỳ!
                   </div>
                 )}
 
@@ -1364,13 +1434,13 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                 {pickedId && (
                   <div
                     data-testid="ir-practice-feedback"
-                    className={`rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                    className={`rounded-xl border-2 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                       pickedId === currentQ.correctId
-                        ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-100'
-                        : 'bg-rose-950/50 border-rose-500/50 text-rose-100'
+                        ? 'bg-emerald-50 border-[#15703A] text-[#14532D]'
+                        : 'bg-red-50 border-red-400 text-red-900'
                     }`}
                   >
-                    <div className="text-xs sm:text-sm leading-relaxed">
+                    <div className="text-sm leading-relaxed">
                       <strong>{pickedId === currentQ.correctId ? '✓ Chính xác! ' : '✗ Chưa đúng! '}</strong>
                       {currentQ.explain}
                     </div>
@@ -1378,7 +1448,7 @@ export default function IRSpectrumLabPanel({ soundEnabled = true, onSubTabChange
                       type="button"
                       data-testid="ir-practice-next"
                       onClick={handleNextQuestion}
-                      className="px-3.5 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-extrabold shrink-0 cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C93C1B] hover:bg-[#AE3215] text-white text-sm font-extrabold shrink-0 cursor-pointer"
                     >
                       Câu tiếp →
                     </button>

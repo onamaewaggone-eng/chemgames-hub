@@ -1,14 +1,45 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, BookOpen, Info } from '../Icons';
-import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
-import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
-import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { BookOpen, Sparkles } from '../Icons';
+import { GameHUD, QuickGuideCard } from '../SharedUI';
 import IRSpectrumLabPanel from './IRSpectrumLabPanel';
-import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { DomMountHost } from './HocTabGame';
+import Grade11ExerciseView from './Grade11ExerciseView';
+import PHO_11 from '../../data/kho/pho11.json';
+import TRO_11 from '../../data/kho/tro11.json';
+import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
+import { MO_PHONG_11 } from '../../data/kho/phoIRMS';
+import { convertLegacyIRQuestion, DATA_IR_11_NEW } from '../../data/grade11TabData';
+import { playSound, useGameTimer } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import {
+  useStudentTheoryState,
+  renderStudentTheoryDrawer,
+} from '../shared/StudentMinimalUI';
+import { FEATURES } from '../../config/features';
 
-/* ---------- GAME 16: ĐỌC PHỔ IR (LƯỠI – KIẾM – RĂNG) & PHỔ IR – MS ---------- */
+const SIM_ACTIVE_COLORS = [
+  'bg-emerald-400 text-[#1B263B]',
+  'bg-sky-300 text-[#1B263B]',
+  'bg-orange-300 text-[#1B263B]',
+];
+
+function resolveInitialIRState(initialTab, isStudentView) {
+  if (isStudentView) return { main: 'practice', practiceSub: 'exam' };
+  const t = String(initialTab || '').toLowerCase();
+  if (!t || t === 'lab' || t === 'step1' || t === 'theory') return { main: 'theory', practiceSub: 'exam' };
+  if (t === 'step2' || t === 'steps') return { main: 'steps', practiceSub: 'exam' };
+  if (t === 'step3' || t === 'traps') return { main: 'traps', practiceSub: 'exam' };
+  if (t === 'ms' || t === 'practice' || t === 'exam') return { main: 'practice', practiceSub: 'exam' };
+  if (t === 'step4' || t === 'quick3') return { main: 'practice', practiceSub: 'lab' };
+  if (t === 'sim_0' || t === 'ir') return { main: 'sim_0', practiceSub: 'exam' };
+  if (t === 'sim_1') return { main: 'sim_1', practiceSub: 'exam' };
+  if (t === 'sim_2') return { main: 'sim_2', practiceSub: 'exam' };
+  return { main: 'theory', practiceSub: 'exam' };
+}
+
+/* ---------- GAME 16: PHỔ IR & MS (7 TAB THỐNG NHẤT · LỚP 11 & 12) ---------- */
 export default function IRGame({
-  items,
+  items = [],
   onScore,
   soundEnabled,
   teacherMode,
@@ -16,245 +47,441 @@ export default function IRGame({
   globalStreak,
   onResetFilter,
   gradeFilter = 'all',
-  initialTab = 'lab',
+  lessonFilter = 'all',
+  onLessonChange,
+  initialTab = '',
   onTheoryViewChange,
 }) {
-  const [sectionTab, setSectionTab] = useState(initialTab === 'ms' ? 'ms' : 'lab'); // 'lab' | 'ms'
-  const [labSubTab, setLabSubTab] = useState('step1');
-  const {
-    filteredItems,
-    resetCurriculumFilter,
-    filterProps,
-  } = useCurriculumFilter(items || [], { gradeFilter });
+  const isStudentView = useIsStudentView();
+  const studentTheoryState = useStudentTheoryState();
+  const simList = MO_PHONG_11.ir || [];
 
-  const [idx, setIdx] = useState(0);
-  const [hovered, setHovered] = useState(null);
-  const [picked, setPicked] = useState(null);
-  const [showCheat, setShowCheat] = useState(false);
+  const init = resolveInitialIRState(initialTab, isStudentView);
+  const [activeTab, setActiveTab] = useState(init.main); // 'theory' | 'steps' | 'traps' | 'practice' | 'sim_0' | 'sim_1' | 'sim_2'
+  const [theorySub, setTheorySub] = useState('user'); // 'user' | 'pho11'
+  const [stepsSub, setStepsSub] = useState('user'); // 'user' | 'qt'
+  const [trapsSub, setTrapsSub] = useState('user'); // 'user' | 'bay'
+  const [practiceSub, setPracticeSub] = useState(init.practiceSub); // 'exam' | 'lab'
   const [localScore, setLocalScore] = useState(0);
-  const [scoredIds, setScoredIds] = useState(() => new Set());
-  const timer = useGameTimer(300);
-  const { setRunning: setTimerRunning } = timer;
-  const isTheoryTab = sectionTab === 'lab' && labSubTab !== 'step4';
+  const [hudMeta, setHudMeta] = useState({
+    studentLine: 'Phổ IR & MS',
+    label: 'Phổ IR & MS',
+    title: 'Phổ IR & MS',
+    subtitle: undefined,
+  });
 
   useEffect(() => {
-    setTimerRunning(sectionTab === 'ms');
-    onTheoryViewChange?.(isTheoryTab);
+    const next = resolveInitialIRState(initialTab, isStudentView);
+    setActiveTab(next.main);
+    setPracticeSub(next.practiceSub);
+  }, [initialTab, isStudentView]);
+
+  const isNonPracticeTab = activeTab !== 'practice';
+  const timer = useGameTimer(!isNonPracticeTab && practiceSub === 'exam');
+
+  useEffect(() => {
+    onTheoryViewChange?.(!isStudentView && isNonPracticeTab);
     return () => onTheoryViewChange?.(false);
-  }, [sectionTab, isTheoryTab, setTimerRunning, onTheoryViewChange]);
+  }, [isNonPracticeTab, isStudentView, onTheoryViewChange]);
 
-  const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
-  useEffect(() => { setIdx(0); setPicked(null); setHovered(null); }, [filterKey]);
+  // Chuẩn hóa danh sách câu hỏi thi:
+  // - Câu mới tro11.ir.baiTap (đã có trong items nếu truyền từ ALL_DATA, fallback bổ sung nếu truyền mỗi legacy)
+  // - Câu cũ ir_11_* và ir_12_* đưa qua chuyenPhoCu(c) của phoIRMS.js (không lộ tên/peak trước khi nộp)
+  const examItems = useMemo(() => {
+    const rawList = Array.isArray(items) ? items : [];
+    const normalized = rawList.map((it) => (Array.isArray(it?.peaks) ? convertLegacyIRQuestion(it) : it));
+    const hasNew = normalized.some((it) => String(it?.id || '').startsWith('pho_11_'));
+    if (!hasNew && String(gradeFilter) !== '12') {
+      return [...DATA_IR_11_NEW, ...normalized];
+    }
+    // Đặt câu mới (pho_11_*) trước câu cũ (ir_11_*, ir_12_*)
+    const newOnes = normalized.filter((it) => !it?.isLegacyIR);
+    const oldOnes = normalized.filter((it) => it?.isLegacyIR);
+    return [...newOnes, ...oldOnes];
+  }, [items, gradeFilter]);
 
-  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
-  const spec = filteredItems[safeIdx];
-  const shuffledOptions = useMemo(
-    () => (spec ? getShuffledOptionsBySeed(spec.options, spec.id, spec.options?.indexOf(spec.name)) : []),
-    [spec],
+  // Đếm số câu thi theo bộ lọc khối lớp đang chọn
+  const examCountForTab = useMemo(() => {
+    if (!gradeFilter || gradeFilter === 'all') return examItems.length;
+    const gNum = Number(gradeFilter);
+    return examItems.filter((it) => Number(it.grade) === gNum).length;
+  }, [examItems, gradeFilter]);
+
+  const mountPho11Theory = useMemo(() => (el) => ganLyThuyet(el, PHO_11), []);
+  const mountIrSteps = useMemo(() => (el) => ganQuyTrinh(el, TRO_11.ir?.quyTrinh || []), []);
+  const mountIrTraps = useMemo(() => (el) => ganDangBay(el, PHO_11, TRO_11.ir?.bay || []), []);
+
+  const handleExamScore = useCallback(
+    (pts, ok, meta) => {
+      if (ok && FEATURES.scoring) setLocalScore((s) => s + pts);
+      onScore?.(pts, ok, meta);
+    },
+    [onScore],
   );
 
-  const wnToX = (wn) => 50 + ((4000 - wn) / 3600) * 620;
-  const tToY = (t) => 25 + ((100 - t) / 100) * 210;
-  const pts = [];
-  if (spec) {
-    for (let wn = 4000; wn >= 400; wn -= 12) {
-      let tr = 94 - Math.sin(wn * 0.03) * 1.1;
-      spec.peaks.forEach(p => { const d = (wn - p.wn) / p.width; tr -= p.depth * Math.exp(-d * d * 1.4); });
-      if (wn < 1000) tr -= Math.abs(Math.sin(wn * 0.07)) * 14;
-      tr = Math.max(6, Math.min(96, tr));
-      pts.push(`${wn === 4000 ? 'M' : 'L'} ${wnToX(wn).toFixed(1)} ${tToY(tr).toFixed(1)}`);
-    }
-  }
-  const curvePath = pts.join(' ');
+  const handleRequestLabSection = useCallback(
+    (sec) => {
+      if (sec === 'step1') { setActiveTab('theory'); setTheorySub('user'); }
+      else if (sec === 'step2') { setActiveTab('steps'); setStepsSub('user'); }
+      else if (sec === 'step3') { setActiveTab('traps'); setTrapsSub('user'); }
+      else if (sec === 'step4') { setActiveTab('practice'); setPracticeSub('lab'); }
+    },
+    [],
+  );
 
-  const handlePick = (opt) => {
-    if (picked || !spec) return;
-    setPicked(opt);
-    if (opt === spec.name) {
-      playSound('correct', soundEnabled);
-      if (!scoredIds.has(spec.id)) {
-        setScoredIds(prev => new Set(prev).add(spec.id));
-        setLocalScore(s => s + 20);
-        onScore(20, true, { id: spec.id, topic: spec.name || `M⁺ = ${spec.ms}`, title: spec.name });
-      }
-    }
-    else { playSound('wrong', soundEnabled); onScore(0, false, { id: spec.id, topic: spec.name || `M⁺ = ${spec.ms}`, title: spec.name }); }
-  };
+  const studentTheory = renderStudentTheoryDrawer({
+    state: studentTheoryState,
+    soundEnabled,
+    tabs: [
+      {
+        id: 'mantra',
+        label: 'Lưỡi – Kiếm – Răng',
+        render: () => (
+          <IRSpectrumLabPanel
+            soundEnabled={soundEnabled}
+            externalSection="step1"
+            onRequestSection={handleRequestLabSection}
+          />
+        ),
+      },
+      {
+        id: 'pho11',
+        label: 'Bảng số sóng, phổ MS',
+        render: () => (
+          <DomMountHost
+            mountKey="ir-student-pho11"
+            mountFn={mountPho11Theory}
+            testId="ir-student-pho11"
+          />
+        ),
+      },
+      {
+        id: 'steps',
+        label: 'Quy trình giải',
+        render: () => (
+          <DomMountHost
+            mountKey="ir-student-steps"
+            mountFn={mountIrSteps}
+            testId="ir-student-steps"
+          />
+        ),
+      },
+    ],
+  });
 
-  const jump = (i) => {
-    const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
-    setIdx(nextIdx); setPicked(null); setHovered(null);
-  };
+  const activeSimIndex = activeTab.startsWith('sim_') ? Number(activeTab.slice(4)) : -1;
+  const activeSim = activeSimIndex >= 0 ? simList[activeSimIndex] : null;
 
   return (
-    <div className="space-y-4">
-      {/* Thanh chuyển 2 chế độ nằm TRÊN CÙNG ngay dưới header */}
-      <div
-        data-testid="ir-main-tabs"
-        className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs"
-      >
-        <button
-          type="button"
-          data-testid="ir-main-tab-lab"
-          onClick={() => {
-            setSectionTab('lab');
-            playSound('click', soundEnabled);
-          }}
-          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
-            sectionTab === 'lab'
-              ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
-              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-          }`}
+    <div className="space-y-4" data-testid="ir-game-root">
+      {/* MỘT thanh tab nền tối thống nhất 7 tab giống các trò lớp 11 mới */}
+      {!isStudentView && (
+        <div
+          data-testid="ir-main-tabs"
+          className="w-full bg-[#1B263B] rounded-2xl p-2 flex flex-wrap items-center gap-1.5 shadow-xs"
         >
-          🎯 Đọc Phổ IR (Lưỡi – Kiếm – Răng)
-        </button>
-        <button
-          type="button"
-          data-testid="ir-main-tab-ms"
-          onClick={() => {
-            setSectionTab('ms');
-            playSound('click', soundEnabled);
-          }}
-          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
-            sectionTab === 'ms'
-              ? 'bg-[#E84A27] text-white border-[#E84A27] shadow-xs'
-              : 'bg-orange-50/70 text-[#1B263B] border-orange-200 hover:bg-orange-100/70'
-          }`}
-        >
-          🧪 Luyện Phổ IR &amp; MS (SGK 11–12 · {filteredItems.length})
-        </button>
-      </div>
-
-      {sectionTab === 'ms' && (
-      <GameHUD
-        label={
-          spec
-            ? `Lớp ${spec.grade} • ${getChapterLabel(spec.grade, spec.chapterId)}`
-            : 'Phổ IR & MS'
-        }
-        title={
-          filteredItems.length
-            ? `Phổ #${safeIdx + 1} / ${filteredItems.length} • M⁺ = ${spec.ms}`
-            : '0 phổ'
-        }
-        subtitle="(Đỉnh ion phân tử MS)"
-        timer={timer} score={localScore} streak={globalStreak}
-        selector={
-          <button onClick={() => setShowCheat(s => !s)} className="bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-white/20 cursor-pointer flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5" /> {showCheat ? 'Ẩn bảng tra' : 'Bảng tra IR'}
+          <button
+            type="button"
+            data-testid="ir-tab-theory"
+            onClick={() => { setActiveTab('theory'); playSound('click', soundEnabled); }}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+              activeTab === 'theory'
+                ? 'bg-amber-400 text-[#1B263B]'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            <BookOpen className="w-4 h-4 shrink-0" /> 1. Lý thuyết &amp; mẹo
           </button>
-        }
-      />
+
+          <button
+            type="button"
+            data-testid="ir-tab-steps"
+            onClick={() => { setActiveTab('steps'); playSound('click', soundEnabled); }}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer whitespace-nowrap transition ${
+              activeTab === 'steps'
+                ? 'bg-amber-400 text-[#1B263B]'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            2. Từng bước
+          </button>
+
+          <button
+            type="button"
+            data-testid="ir-tab-traps"
+            onClick={() => { setActiveTab('traps'); playSound('click', soundEnabled); }}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer whitespace-nowrap transition ${
+              activeTab === 'traps'
+                ? 'bg-amber-400 text-[#1B263B]'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            3. Bẫy &amp; dạng bài
+          </button>
+
+          <button
+            type="button"
+            data-testid="ir-tab-practice"
+            onClick={() => { setActiveTab('practice'); playSound('click', soundEnabled); }}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+              activeTab === 'practice'
+                ? 'bg-[#C93C1B] text-white'
+                : 'bg-white/15 text-slate-200 hover:bg-white/25'
+            }`}
+          >
+            <Sparkles className="w-4 h-4 shrink-0" /> 4. Bài tập ({examCountForTab})
+          </button>
+
+          {simList.map(([simLabel], sIdx) => {
+            const tabKey = `sim_${sIdx}`;
+            const activeCls = SIM_ACTIVE_COLORS[sIdx % SIM_ACTIVE_COLORS.length];
+            return (
+              <button
+                key={tabKey}
+                type="button"
+                data-testid={`ir-tab-sim-${sIdx}`}
+                onClick={() => { setActiveTab(tabKey); playSound('click', soundEnabled); }}
+                className={`min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer whitespace-nowrap transition ${
+                  activeTab === tabKey
+                    ? activeCls
+                    : 'bg-white/15 text-slate-200 hover:bg-white/25'
+                }`}
+              >
+                {simLabel}
+              </button>
+            );
+          })}
+        </div>
       )}
 
-      <QuickCustomQuestionBar
-        gameId="ir"
-        gameTitle="Phổ IR & MS"
-        teacherMode={teacherMode}
-        isTeacher={isTeacher}
-        onScore={onScore}
-        soundEnabled={soundEnabled}
-      />
+      {/* TAB 1: LÝ THUYẾT & MẸO */}
+      {!isStudentView && activeTab === 'theory' && (
+        <div className="space-y-3" data-testid="ir-view-theory">
+          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+            <button
+              type="button"
+              data-testid="ir-theory-sub-user"
+              onClick={() => { setTheorySub('user'); playSound('click', soundEnabled); }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                theorySub === 'user'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              Lưỡi – Kiếm – Răng
+            </button>
+            <button
+              type="button"
+              data-testid="ir-theory-sub-pho11"
+              onClick={() => { setTheorySub('pho11'); playSound('click', soundEnabled); }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                theorySub === 'pho11'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              Bảng số sóng, phổ MS
+            </button>
+          </div>
 
-      {sectionTab === 'lab' ? (
-        <IRSpectrumLabPanel
-          soundEnabled={soundEnabled}
-          teacherMode={teacherMode}
-          onSubTabChange={setLabSubTab}
-          onScore={(pts, ok, meta) => {
-            if (ok) setLocalScore((s) => s + pts);
-            onScore?.(pts, ok, meta);
-          }}
-        />
-      ) : (
-        <>
-          <CurriculumFilterBar {...filterProps} />
-
-          {!items || items.length === 0 ? (
-            <EmptyFilterState onReset={onResetFilter} />
-          ) : !spec ? (
-            <EmptyFilterState onReset={resetCurriculumFilter} />
+          {theorySub === 'user' ? (
+            <IRSpectrumLabPanel
+              soundEnabled={soundEnabled}
+              externalSection="step1"
+              onRequestSection={handleRequestLabSection}
+            />
           ) : (
-            <>
-              <TeacherPanel
-                enabled={teacherMode}
-                items={filteredItems}
-                currentIndex={safeIdx}
-                onSelectIndex={jump}
-                currentItem={spec}
-                studentAnswered={Boolean(picked)}
-                closedLabel={Number(spec?.grade) === 11 && !picked ? `Câu ${safeIdx + 1}` : null}
-              />
-
-      {showCheat && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-amber-950">
-          <div><b>–OH (Alcohol):</b> 3200–3600 (tù, rộng)</div>
-          <div><b>–OH (Acid):</b> 2500–3300 (rất rộng)</div>
-          <div><b>N–H (Amine I):</b> 3300–3500 (mũi đôi)</div>
-          <div><b>C–H (Aldehyde):</b> 2720 & 2820 (mũi đôi)</div>
-          <div><b>C=O:</b> 1700–1750 (rất mạnh, nhọn)</div>
-          <div><b>C–O (Ester/Alc):</b> 1050–1300 (mạnh)</div>
+            <DomMountHost
+              mountKey="ir-pho11-theory"
+              mountFn={mountPho11Theory}
+              testId="ir-panel-pho11-theory"
+            />
+          )}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
-        <div className="w-full overflow-x-auto">
-          <svg viewBox="0 0 700 275" className="w-full min-w-[520px] h-auto">
-            {[4000, 3500, 3000, 2500, 2000, 1500, 1000, 500].map(wn => (
-              <g key={wn}><line x1={wnToX(wn)} y1={25} x2={wnToX(wn)} y2={235} stroke="#E2E8F0" strokeDasharray="3 3" /><text x={wnToX(wn)} y={253} textAnchor="middle" fontSize="11" fill="#64748B">{wn}</text></g>
-            ))}
-            {[100, 50, 0].map(t => (
-              <g key={t}><line x1={50} y1={tToY(t)} x2={670} y2={tToY(t)} stroke="#E2E8F0" /><text x={42} y={tToY(t) + 4} textAnchor="end" fontSize="11" fill="#64748B">{t}%</text></g>
-            ))}
-            <text x={360} y={271} textAnchor="middle" fontSize="12" fontWeight="700" fill="#1B263B">Số sóng (cm⁻¹)</text>
-            <rect x={50} y={25} width={620} height={210} fill="none" stroke="#94A3B8" strokeWidth={1.5} />
-            <path d={curvePath} fill="none" stroke="#1B263B" strokeWidth={2.2} strokeLinejoin="round" />
-            {spec.peaks.map((p, i) => {
-              const px = wnToX(p.wn), py = tToY(Math.max(10, 93 - p.depth)), act = hovered === i;
-              return (
-                <g key={i} onMouseEnter={() => setHovered(i)} onClick={() => setHovered(i)} className="cursor-pointer">
-                  <line x1={px} y1={25} x2={px} y2={py} stroke="#E84A27" strokeWidth={act ? 2 : 1} strokeDasharray="3 3" opacity={act ? 0.9 : 0.45} />
-                  <circle cx={px} cy={py} r={act ? 7 : 5} fill="#E84A27" stroke="#fff" strokeWidth={2} />
-                  <text x={px} y={Math.min(230, py + 17)} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#E84A27">{p.wn}</text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-        <div className="mt-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs sm:text-sm flex items-center gap-2">
-          <Info className="w-4 h-4 text-[#E84A27] shrink-0" />
-          {hovered !== null && spec.peaks[hovered]
-            ? <span><b>Mũi {spec.peaks[hovered].wn} cm⁻¹ ({spec.peaks[hovered].label}):</b> {spec.peaks[hovered].note}</span>
-            : <span className="text-slate-500">Chạm hoặc di chuột vào các chấm đỏ trên phổ để soi số sóng & nhóm chức.</span>}
-        </div>
-      </div>
+      {/* TAB 2: TỪNG BƯỚC */}
+      {!isStudentView && activeTab === 'steps' && (
+        <div className="space-y-3" data-testid="ir-view-steps">
+          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+            <button
+              type="button"
+              data-testid="ir-steps-sub-user"
+              onClick={() => { setStepsSub('user'); playSound('click', soundEnabled); }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                stepsSub === 'user'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              Giải 4 bước theo phổ mẫu (8 chất)
+            </button>
+            <button
+              type="button"
+              data-testid="ir-steps-sub-qt"
+              onClick={() => { setStepsSub('qt'); playSound('click', soundEnabled); }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                stepsSub === 'qt'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              Quy trình giải bài thi
+            </button>
+          </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {shuffledOptions.map((optObj) => {
-          const opt = optObj.text;
-          const isP = picked === opt, isR = opt === spec.name;
-          let cls = 'bg-white border-slate-200 hover:border-[#1B263B] text-[#1B263B]';
-          if (picked) cls = isR ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : isP ? 'bg-red-50 border-red-400 text-red-900' : 'bg-white border-slate-200 text-slate-400';
-          return <button key={opt} onClick={() => handlePick(opt)} className={`p-4 rounded-2xl border-2 font-bold text-left transition cursor-pointer ${cls}`}>{opt}</button>;
-        })}
-      </div>
+          {stepsSub === 'user' ? (
+            <IRSpectrumLabPanel
+              soundEnabled={soundEnabled}
+              externalSection="step2"
+              onRequestSection={handleRequestLabSection}
+            />
+          ) : (
+            <DomMountHost
+              mountKey="ir-tro-steps"
+              mountFn={mountIrSteps}
+              testId="ir-panel-tro-steps"
+            />
+          )}
+        </div>
+      )}
 
-          {picked && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <p className="text-sm text-slate-700"><b>Giải thích bản chất:</b> {spec.coreExplanation}</p>
-              <button onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl shrink-0 cursor-pointer flex items-center gap-1.5">Phổ tiếp <ArrowRight className="w-4 h-4" /></button>
+      {/* TAB 3: BẪY & DẠNG BÀI */}
+      {!isStudentView && activeTab === 'traps' && (
+        <div className="space-y-3" data-testid="ir-view-traps">
+          <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+            <button
+              type="button"
+              data-testid="ir-traps-sub-user"
+              onClick={() => { setTrapsSub('user'); playSound('click', soundEnabled); }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                trapsSub === 'user'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              3 phòng né bẫy
+            </button>
+            <button
+              type="button"
+              data-testid="ir-traps-sub-bay"
+              onClick={() => { setTrapsSub('bay'); playSound('click', soundEnabled); }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                trapsSub === 'bay'
+                  ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                  : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              Dạng bài hay gặp
+            </button>
+          </div>
+
+          {trapsSub === 'user' ? (
+            <IRSpectrumLabPanel
+              soundEnabled={soundEnabled}
+              externalSection="step3"
+              onRequestSection={handleRequestLabSection}
+            />
+          ) : (
+            <DomMountHost
+              mountKey="ir-tro-traps"
+              mountFn={mountIrTraps}
+              testId="ir-panel-tro-traps"
+            />
+          )}
+        </div>
+      )}
+
+      {/* TAB 5–7: MÔ PHỎNG TƯƠNG TÁC TỪ MO_PHONG_11.ir */}
+      {!isStudentView && activeSim && (
+        <DomMountHost
+          mountKey={`ir-sim-${activeSimIndex}`}
+          mountFn={activeSim[1]}
+          testId={`ir-panel-sim-${activeSimIndex}`}
+        />
+      )}
+
+      {/* TAB 4: BÀI TẬP (Câu theo đề thi & Luyện nhanh 3 mức 22 câu) */}
+      {(isStudentView || activeTab === 'practice') && (
+        <div className="space-y-4" data-testid="ir-view-practice">
+          {!isStudentView && (
+            <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-2xs">
+              <button
+                type="button"
+                data-testid="ir-practice-sub-exam"
+                onClick={() => { setPracticeSub('exam'); playSound('click', soundEnabled); }}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                  practiceSub === 'exam'
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                Câu theo đề thi ({examCountForTab})
+              </button>
+              <button
+                type="button"
+                data-testid="ir-practice-sub-lab"
+                onClick={() => { setPracticeSub('lab'); playSound('click', soundEnabled); }}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold border cursor-pointer transition ${
+                  practiceSub === 'lab'
+                    ? 'bg-[#1B263B] text-white border-[#1B263B]'
+                    : 'bg-slate-50 text-[#0F172A] border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                Luyện nhanh 3 mức (22 câu)
+              </button>
             </div>
           )}
+
+          {(isStudentView || practiceSub === 'exam') ? (
+            <>
+              <GameHUD
+                studentLine={hudMeta.studentLine}
+                studentTheoryButton={studentTheory?.button}
+                label={hudMeta.label}
+                title={hudMeta.title}
+                subtitle={hudMeta.subtitle}
+                timer={timer}
+                score={localScore}
+                streak={globalStreak}
+              />
+
+              {isStudentView && studentTheory?.panel}
+
+              <Grade11ExerciseView
+                gameId="ir"
+                gameTitle="Phổ IR & MS"
+                items={examItems}
+                onScore={handleExamScore}
+                soundEnabled={soundEnabled}
+                teacherMode={teacherMode}
+                isTeacher={isTeacher}
+                onResetFilter={onResetFilter}
+                gradeFilter={gradeFilter}
+                lessonFilter={lessonFilter}
+                onLessonChange={onLessonChange}
+                onHudMetaChange={setHudMeta}
+              />
             </>
+          ) : (
+            <IRSpectrumLabPanel
+              soundEnabled={soundEnabled}
+              externalSection="step4"
+              onRequestSection={handleRequestLabSection}
+            />
           )}
-        </>
+        </div>
       )}
 
-      <QuickGuideCard steps={[
-        'Tab "Đọc Phổ IR (Lưỡi – Kiếm – Răng)": dùng thần chú Tìm Lưỡi → Tìm Kiếm → Đếm Răng, luyện 4 bước suy luận và Chốt Đơn Nhanh.',
-        'Tab "Luyện Phổ IR & MS": kết hợp phân tử khối M⁺ (MS) với các mũi IR đặc trưng theo chương trình Lớp 11–12.'
-      ]} />
+      <QuickGuideCard
+        steps={[
+          'Tab 1 (Lý thuyết & mẹo): học thần chú "Tìm Lưỡi → Tìm Kiếm → Đếm Răng" với 6 nhóm chức và bảng số sóng, phổ MS chuẩn đề thi 2025.',
+          'Tab 2 (Từng bước): thực hành giải 4 bước trên đủ 8 phổ mẫu hoặc xem quy trình giải bài thi IR + MS.',
+          'Tab 3 (Bẫy & dạng bài): né 3 bẫy kinh điển (vùng vân tay, mũi C–H ~2950, phân biệt bộ 3 C=O) và xem các dạng bài hay gặp.',
+          'Tab 4 (Bài tập): làm câu hỏi theo cấu trúc đề thi tốt nghiệp (trắc nghiệm, đúng/sai, trả lời ngắn, phổ IR/MS) hoặc luyện nhanh 3 mức (22 câu).',
+          'Tab 5–7 (Tự đọc phổ IR, Đọc phổ MS, Tìm chất từ hai phổ): kéo thước đọc số sóng, bấm đúng peak ion phân tử [M⁺] và kết hợp %C, %H, MS, IR để chốt công thức cấu tạo.',
+        ]}
+      />
     </div>
   );
 }
-

@@ -1339,6 +1339,9 @@ function AppShell({
       gradeFilter,
       activeGame,
       isTeacher: Boolean(accessState.isTeacher),
+      teacherTimerActive: Boolean(
+        accessState.isTeacher ? teacherTimerStatus !== 'off' : studentSyncedTimerStatus !== 'off',
+      ),
       isStudentView,
       isRoomCodeStudent,
       pendingKhoTarget,
@@ -1357,6 +1360,8 @@ function AppShell({
       gradeFilter,
       activeGame,
       accessState.isTeacher,
+      teacherTimerStatus,
+      studentSyncedTimerStatus,
       isStudentView,
       isRoomCodeStudent,
       pendingKhoTarget,
@@ -3644,7 +3649,11 @@ function AppShell({
                   />
                 )}
                 {activeGame === 'ir' && (
-                  <IRGame items={filteredByGame.ir} {...commonGameProps} />
+                  <IRGame
+                    items={filteredByGame.ir}
+                    initialTab={activeSubTab}
+                    {...commonGameProps}
+                  />
                 )}
                 {activeGame === 'isomer' && (
                   <IsomerGame items={filteredByGame.isomer} {...commonGameProps} />

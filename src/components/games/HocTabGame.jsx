@@ -17,7 +17,8 @@ import {
   parseShortAnswerNumber,
 } from './IntermolecularGame';
 import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
-import { MO_PHONG, so } from '../../data/kho/moPhong11';
+import { so } from '../../data/kho/moPhong11';
+import { MO_PHONG_11 } from '../../data/kho/phoIRMS';
 import { veDong, veCongThuc } from '../../data/kho/congThuc';
 import {
   getGrade11TabLessons,
@@ -207,7 +208,7 @@ export default function HocTabGame({
   const meta = getGrade11TabMeta(gameId);
   const lessons = useMemo(() => getGrade11TabLessons(gameId), [gameId]);
   const troData = useMemo(() => getGrade11TabTroData(gameId), [gameId]);
-  const simList = useMemo(() => MO_PHONG[gameId] || [], [gameId]);
+  const simList = useMemo(() => MO_PHONG_11[gameId] || [], [gameId]);
 
   const [sectionTab, setSectionTab] = useState(() =>
     resolveInitialTab(initialSectionTab, isStudentView, simList),
