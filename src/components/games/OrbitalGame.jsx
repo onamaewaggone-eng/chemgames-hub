@@ -1765,7 +1765,7 @@ export default function OrbitalGame({
             <span className="px-3 py-1 rounded-lg bg-[#FFFBEB] text-[#92400E] border border-amber-200 text-[13px] font-bold">
               {curTrend.property}
             </span>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {trendItems.map((tr, i) => (
                 <button
                   key={tr.id}

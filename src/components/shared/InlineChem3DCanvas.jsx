@@ -82,11 +82,29 @@ export default function InlineChem3DCanvas({
   const resolvedId = hasTabs ? activeTab.id : activeId;
   const model = getChem3DModelById(resolvedId);
 
+  const cardRef = useRef(null);
   const canvasRef = useRef(null);
   const teacherSession = useTeacherSessionInfo();
   const dragRef = useRef(null);
   const resumeSpinAtRef = useRef(0);
   const rafRef = useRef(null);
+  const [isCompactToolbar, setIsCompactToolbar] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return undefined;
+    const syncWidth = () => {
+      const w = el.getBoundingClientRect?.().width || el.clientWidth || 0;
+      if (w > 0) setIsCompactToolbar(w < 340);
+    };
+    syncWidth();
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(syncWidth);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    return undefined;
+  }, []);
 
   const initCam = getInitialCameraForModel(model);
   const [rot, setRot] = useState(() => ({
@@ -231,14 +249,15 @@ export default function InlineChem3DCanvas({
 
   return (
     <div
+      ref={cardRef}
       data-testid={testId || `inline-3d-${resolvedId}`}
       data-3d-model-id={resolvedId}
-      className={`rounded-2xl border border-[#CBD5E1] bg-white p-2.5 sm:p-3 space-y-2.5 ${className}`}
+      className={`rounded-2xl border border-[#CBD5E1] bg-white p-2.5 sm:p-3 space-y-2.5 min-w-0 max-w-full overflow-hidden ${className}`}
     >
       {/* Thanh nút chọn mẫu + điều khiển thu phóng gọn */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
         {hasTabs ? (
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chọn mô hình 3D">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0" role="group" aria-label="Chọn mô hình 3D">
             {models.map((item) => {
               const isAct = item.id === resolvedId;
               return (
@@ -262,16 +281,17 @@ export default function InlineChem3DCanvas({
             })}
           </div>
         ) : (
-          <span className="text-[13px] font-semibold text-[#475569]">
+          <span className="text-[12.5px] font-semibold text-[#475569] truncate">
             Kéo để xoay 3D
           </span>
         )}
 
-        <div className="flex items-center gap-1 shrink-0 ml-auto">
+        <div className="flex flex-wrap items-center gap-1 min-w-0 max-w-full ml-auto">
           {!isSim && (
             <button
               type="button"
               data-testid="inline-3d-autorotate-btn"
+              aria-label={autoRotate ? 'Tắt tự xoay 360°' : 'Bật tự xoay 360°'}
               onClick={() => {
                 setAutoRotate((v) => {
                   const next = !v;
@@ -280,15 +300,15 @@ export default function InlineChem3DCanvas({
                   return next;
                 });
               }}
-              className={`h-8 px-2.5 rounded-lg border text-[12.5px] font-bold flex items-center gap-1 cursor-pointer transition ${
+              className={`h-8 ${isCompactToolbar ? 'w-8 px-0 justify-center' : 'px-2.5 gap-1'} rounded-lg border text-[12.5px] font-bold flex items-center cursor-pointer transition ${
                 autoRotate
                   ? 'bg-[#1B263B] text-white border-[#1B263B]'
                   : 'bg-white text-[#1B263B] border-slate-300 hover:border-[#1B263B]'
               }`}
-              title="Bật/tắt tự xoay 360°"
+              title={autoRotate ? 'Đang xoay 360° (bấm để dừng)' : 'Bật tự xoay 360°'}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{autoRotate ? 'Đang xoay 360°' : 'Xoay 360°'}</span>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              {!isCompactToolbar && <span>{autoRotate ? 'Đang xoay 360°' : 'Xoay 360°'}</span>}
             </button>
           )}
           <button
@@ -327,11 +347,11 @@ export default function InlineChem3DCanvas({
               type="button"
               aria-label="Mở khung 3D toàn màn hình"
               onClick={handleOpenFullscreen}
-              className="h-8 px-2.5 rounded-lg border border-slate-300 bg-white hover:border-[#1B263B] text-[#1B263B] text-[13px] font-semibold flex items-center gap-1 cursor-pointer transition"
+              className={`h-8 ${isCompactToolbar ? 'w-8 px-0 justify-center' : 'px-2.5 gap-1'} rounded-lg border border-slate-300 bg-white hover:border-[#1B263B] text-[#1B263B] text-[13px] font-semibold flex items-center cursor-pointer transition`}
               title="Mở toàn màn hình"
             >
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Phóng to</span>
+              <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+              {!isCompactToolbar && <span className="hidden sm:inline">Phóng to</span>}
             </button>
           )}
         </div>

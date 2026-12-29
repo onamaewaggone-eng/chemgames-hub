@@ -128,6 +128,63 @@ export function isSymbolicExprEqual(userInput, expected) {
   });
 }
 
+function extractOxidationChange(halfRxn = '') {
+  const s = String(halfRxn || '').trim();
+  if (!s) return '';
+  const noE = s
+    .replace(/\s*\+\s*(?:\([^)]+\)|[0-9xyn]+)?e\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const [lhsRaw = '', rhsRaw = ''] = noE.split('→').map((p) => p.trim());
+  const stripCoeff = (part) =>
+    part
+      .split(/\s*\+\s*/)
+      .map((term) =>
+        term
+          .trim()
+          .replace(/^(?:\([^)]+\)|[0-9]*[xyn]|[0-9]+)(?=[A-Z])/, '')
+          .replace(/([A-Z][a-z]?)ₓ/g, '$1'),
+      )
+      .filter(Boolean)
+      .join(', ');
+  const lhs = stripCoeff(lhsRaw);
+  const rhs = stripCoeff(rhsRaw);
+  return lhs && rhs ? `${lhs} → ${rhs}` : noE;
+}
+
+function deterministicShuffle(list, seedStr = '') {
+  const arr = [...list];
+  let seed = 2166136261;
+  for (let i = 0; i < seedStr.length; i += 1) {
+    seed ^= seedStr.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildSymbolicChoiceBank(eq) {
+  const expectedNorm = new Set((eq?.symbolicCoeffs || []).map((c) => normalizeSymbolicExpr(c)));
+  const rawUnique = Array.from(new Set(eq?.symbolicBank || []));
+  const distractors = rawUnique.filter((expr) => !expectedNorm.has(normalizeSymbolicExpr(expr)));
+  const fallbackPool = ['1', '2', 'x', 'y', 'n', '2x', '2y', '2n', 'x + y', '2x + y', '3x'];
+  const combined = [...rawUnique];
+  if (distractors.length < 2) {
+    for (const cand of fallbackPool) {
+      if (combined.length >= rawUnique.length + 2) break;
+      const norm = normalizeSymbolicExpr(cand);
+      if (!expectedNorm.has(norm) && !combined.some((v) => normalizeSymbolicExpr(v) === norm)) {
+        combined.push(cand);
+      }
+    }
+  }
+  return deterministicShuffle(combined, eq?.id || 'sym');
+}
+
 export default function SymbolicBalanceCard({
   eq,
   teacherMode = false,
@@ -140,7 +197,7 @@ export default function SymbolicBalanceCard({
   const [inputs, setInputs] = useState(() => Array(totalTerms).fill(''));
   const [activeSlot, setActiveSlot] = useState(0);
   const [status, setStatus] = useState(null);
-  const [showHint, setShowHint] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
   const [showTeacherAns, setShowTeacherAns] = useState(false);
   const [scored, setScored] = useState(false);
   const [methodTab, setMethodTab] = useState('method1');
@@ -149,7 +206,7 @@ export default function SymbolicBalanceCard({
     setInputs(Array((eq?.reactants?.length || 0) + (eq?.products?.length || 0)).fill(''));
     setActiveSlot(0);
     setStatus(null);
-    setShowHint(false);
+    setHintLevel(0);
     setShowTeacherAns(false);
     setScored(false);
     setMethodTab('method1');
@@ -161,7 +218,10 @@ export default function SymbolicBalanceCard({
   const hr = eq.symbolicHalfReactions || {};
   const catMeta = REDOX_CATEGORY_META.symbolic;
   const levelMeta = eq.levelTag ? DIFFICULTY_LEVEL_META[eq.levelTag] : null;
-  const uniqueBank = Array.from(new Set(eq.symbolicBank || []));
+  const uniqueBank = buildSymbolicChoiceBank(eq);
+  const isRevealed = Boolean(status?.ok || showTeacherAns);
+  const oxChangeText = extractOxidationChange(hr.oxidation);
+  const redChangeText = extractOxidationChange(hr.reduction);
 
   const setSlot = (idx, val) => {
     setInputs((prev) => prev.map((v, i) => (i === idx ? val : v)));
@@ -203,7 +263,7 @@ export default function SymbolicBalanceCard({
       setStatus({
         ok: false,
         results,
-        msg: `Còn ${wrongCount} vị trí chưa khớp biểu thức hệ số chuẩn — xem lại bán phản ứng bên trái hoặc bật Gợi ý!`,
+        msg: `Còn ${wrongCount} vị trí chưa khớp biểu thức hệ số chuẩn. Hãy kiểm tra lại hoặc bấm Gợi ý.`,
       });
     }
   };
@@ -260,46 +320,58 @@ export default function SymbolicBalanceCard({
               <span className="text-sm font-black text-[#1B263B]">Phân tích thăng bằng e theo ẩn x, y, n</span>
             </div>
             {teacherMode && (
-              <Button variant="amber" size="sm" onClick={handleRevealTeacher} leftIcon={<GraduationCap className="w-3.5 h-3.5" />}>
-                {showTeacherAns ? 'Ẩn đáp án' : 'Điền mẫu GV'}
+              <Button variant="amber" size="sm" data-testid="symbolic-teacher-ans-btn" onClick={handleRevealTeacher} leftIcon={<GraduationCap className="w-3.5 h-3.5" />}>
+                {showTeacherAns ? 'Ẩn đáp án' : 'Đáp án mẫu'}
               </Button>
             )}
           </div>
 
-          <div className="space-y-2 text-sm">
-            <div className="rounded-xl bg-orange-50/80 border border-orange-200 p-3 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-lg bg-[#E84A27] text-white text-xs font-extrabold">Quá trình Oxi hóa (nhường e)</span>
-                <span className="text-xs font-mono font-bold text-[#E84A27]">× {hr.oxMultiplier}</span>
-              </div>
-              <div className="font-mono font-bold text-[#1B263B] text-base">{hr.oxidation}</div>
+          {!isRevealed ? (
+            <div
+              data-testid="symbolic-pre-answer-prompt"
+              className="rounded-xl bg-white border border-slate-200 p-3 text-sm text-slate-700 leading-relaxed"
+            >
+              Viết quá trình oxi hóa và quá trình khử ra nháp, rồi điền hệ số theo ẩn.
             </div>
+          ) : (
+            <div className="space-y-2 text-sm" data-testid="symbolic-half-reactions-revealed">
+              <div className="rounded-xl bg-orange-50/80 border border-orange-200 p-3 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#E84A27] text-white text-xs font-extrabold">Quá trình Oxi hóa (nhường e)</span>
+                  <span className="text-xs font-mono font-bold text-[#E84A27]">× {hr.oxMultiplier}</span>
+                </div>
+                <div className="font-mono font-bold text-[#1B263B] text-base">{hr.oxidation}</div>
+              </div>
 
-            <div className="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">Quá trình Khử (nhận e)</span>
-                <span className="text-xs font-mono font-bold text-indigo-700">× {hr.redMultiplier}</span>
+              <div className="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">Quá trình Khử (nhận e)</span>
+                  <span className="text-xs font-mono font-bold text-indigo-700">× {hr.redMultiplier}</span>
+                </div>
+                <div className="font-mono font-bold text-[#1B263B] text-base">{hr.reduction}</div>
               </div>
-              <div className="font-mono font-bold text-[#1B263B] text-base">{hr.reduction}</div>
             </div>
-          </div>
+          )}
 
           {eq.ratioNote && (
             <div
               data-testid="symbolic-ratio-note"
               className="rounded-xl bg-fuchsia-50 border border-fuchsia-200 px-3 py-2 text-xs sm:text-sm font-bold text-fuchsia-900"
             >
-              📌 {eq.ratioNote}
+              {eq.ratioNote}
             </div>
           )}
 
-          {eq.environmentNote && (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs sm:text-sm text-amber-950 leading-relaxed">
+          {isRevealed && eq.environmentNote && (
+            <div
+              data-testid="symbolic-environment-note"
+              className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs sm:text-sm text-amber-950 leading-relaxed"
+            >
               <b>Vai trò chất &amp; Môi trường:</b> {eq.environmentNote}
             </div>
           )}
 
-          {eq.twoMethodsGuide && (
+          {isRevealed && eq.twoMethodsGuide && (
             <div
               data-testid="symbolic-two-methods-guide"
               className="rounded-xl bg-white border border-indigo-200 p-3 space-y-2.5"
@@ -426,8 +498,14 @@ export default function SymbolicBalanceCard({
             >
               Xóa nhập lại
             </Button>
-            <Button variant={showHint ? 'navy' : 'amber'} size="md" onClick={() => setShowHint((h) => !h)} leftIcon={<HelpCircle className="w-4 h-4" />}>
-              Gợi ý
+            <Button
+              variant={hintLevel > 0 ? 'navy' : 'amber'}
+              size="md"
+              data-testid="symbolic-hint-btn"
+              onClick={() => setHintLevel((lvl) => (lvl >= 2 ? 0 : lvl + 1))}
+              leftIcon={<HelpCircle className="w-4 h-4" />}
+            >
+              {hintLevel === 0 ? 'Gợi ý' : hintLevel === 1 ? 'Gợi ý (1/2 · Xem thêm)' : 'Ẩn gợi ý (2/2)'}
             </Button>
             {hasNext && (
               <Button variant="primary" size="md" onClick={onNext} rightIcon={<ArrowRight className="w-4 h-4" />}>
@@ -452,7 +530,7 @@ export default function SymbolicBalanceCard({
               )}
               <div className="space-y-1.5 flex-1">
                 <div>{status.msg}</div>
-                {eq.coreExplanation && (
+                {isRevealed && eq.coreExplanation && (
                   <div className="text-xs sm:text-sm font-normal bg-white/80 border border-slate-200 rounded-xl px-3 py-2 text-slate-800">
                     <b>Giải thích bản chất:</b> {eq.coreExplanation}
                   </div>
@@ -461,15 +539,36 @@ export default function SymbolicBalanceCard({
             </div>
           )}
 
-          {showHint && (
-            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-950 space-y-2">
-              <div className="font-bold text-amber-900">Gợi ý từng bước:</div>
-              {renderHintSteps(eq.stepByStepHint)}
+          {hintLevel > 0 && (
+            <div
+              data-testid="symbolic-hint-box"
+              className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-950 space-y-2.5"
+            >
+              <div className="font-bold text-amber-900">Gợi ý bước 1: Số oxi hóa thay đổi</div>
+              <div className="space-y-1 font-mono text-xs sm:text-sm bg-white/90 border border-amber-200 rounded-xl px-3 py-2 text-[#1B263B]">
+                <div><b>Tăng số oxi hóa:</b> {oxChangeText}</div>
+                <div><b>Giảm số oxi hóa:</b> {redChangeText}</div>
+              </div>
+              {hintLevel >= 2 && (
+                <div className="space-y-1.5 pt-1 border-t border-amber-200/80" data-testid="symbolic-hint-step2">
+                  <div className="font-bold text-amber-900">Gợi ý bước 2: Hai bán phản ứng (tự tìm hệ số nhân)</div>
+                  <div className="space-y-1 font-mono text-xs sm:text-sm bg-white/90 border border-amber-200 rounded-xl px-3 py-2 text-[#1B263B]">
+                    <div><b>Quá trình oxi hóa:</b> {hr.oxidation}</div>
+                    <div><b>Quá trình khử:</b> {hr.reduction}</div>
+                  </div>
+                </div>
+              )}
+              {isRevealed && eq.stepByStepHint && (
+                <div className="pt-1 border-t border-amber-200/80">
+                  {renderHintSteps(eq.stepByStepHint)}
+                </div>
+              )}
             </div>
           )}
         </Card>
 
-        {/* Bảng đếm nguyên tử hai vế theo biểu thức đại số */}
+        {/* Bảng đếm nguyên tử hai vế theo biểu thức đại số — chỉ hiện sau khi trả lời đúng hoặc GV mở đáp án mẫu */}
+        {isRevealed && (
         <Card padding="md" data-testid="symbolic-atom-counter">
           <div className="text-xs sm:text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
             <Scale className="w-4 h-4 text-[#1B263B]" />
@@ -479,15 +578,11 @@ export default function SymbolicBalanceCard({
             {(eq.symbolicAtomChecks || []).map((row) => (
               <div
                 key={row.el}
-                className={`rounded-xl p-2.5 border text-xs sm:text-sm font-mono ${
-                  status?.ok || showTeacherAns
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
-                }`}
+                className="rounded-xl p-2.5 border text-xs sm:text-sm font-mono bg-emerald-50 border-emerald-200 text-emerald-950"
               >
                 <div className="flex items-center justify-between font-bold text-[#1B263B]">
                   <span>Nguyên tố {row.el}</span>
-                  {(status?.ok || showTeacherAns) && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
                 <div className="mt-1 text-xs">
                   <b>Trái:</b> {row.left} &nbsp;=&nbsp; <b>Phải:</b> {row.right}
@@ -496,6 +591,7 @@ export default function SymbolicBalanceCard({
             ))}
           </div>
         </Card>
+        )}
         </div>
       </div>
     </div>

@@ -728,8 +728,8 @@ export function TeacherPanel({
           data-testid="teacher-unified-bar"
           className="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 shadow-xs space-y-2"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 min-w-0 flex-1 basis-[240px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 min-w-0 w-full sm:w-auto sm:flex-1 sm:basis-[240px]">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-300/70 text-[#1B263B] font-extrabold shrink-0">
                 <Presentation className="w-3.5 h-3.5 shrink-0" />
                 <span>GV</span>
@@ -746,11 +746,11 @@ export function TeacherPanel({
                       ? `#${currentIndex + 1} · ${currentItem?.topicName || currentItem?.topic || currentItem?.tag || getChapterLabel(currentItem?.grade, currentItem?.chapterId) || 'Câu hỏi'}`
                       : null
                 }
-                className="flex-1 min-w-0 max-w-[300px]"
+                className="flex-1 min-w-0 w-full sm:max-w-[300px]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0 w-full sm:w-auto">
               <button
                 type="button"
                 title="Gợi ý từng bước"

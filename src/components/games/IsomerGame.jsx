@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   Check,
   CheckCircle2,
@@ -32,7 +33,8 @@ import {
 import { sortItemsByCurriculum } from '../../data/curriculum';
 import { getLessonsByGrade, findLessonById } from '../../data/curriculumKNTT';
 import { speakEnglish } from '../shared/StructureView';
-import { TeacherSessionContext } from '../../utils/worksheetContext';
+import { TeacherSessionContext, useIsStudentView } from '../../utils/worksheetContext';
+import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
 import IsomerFreeDraw from './IsomerFreeDraw';
 import {
@@ -64,6 +66,60 @@ const ISOMER_GRADES = [
   { id: '12', label: 'Lớp 12' },
 ];
 
+const SUB_DIGITS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+function toSubNumber(n) {
+  return String(n).split('').map((d) => SUB_DIGITS[Number(d)] ?? d).join('');
+}
+
+export function getPureMolecularFormula(item) {
+  if (!item) return '';
+  const parts = [];
+  for (const el of ['C', 'H', 'O', 'N', 'Cl', 'Br']) {
+    const count = Number(item[el]) || 0;
+    if (count > 0) parts.push(count === 1 ? el : `${el}${toSubNumber(count)}`);
+  }
+  return parts.length > 0 ? parts.join('') : (item.formula || '');
+}
+
+export function getCleanSubstanceName(item) {
+  if (!item) return '';
+  const raw = String(item.substanceName || '').trim();
+  if (raw && !/[₀-₉=≡]|CH₃|CH₂|COOH|NH₂|COCH|OOCH/.test(raw)) return raw;
+  if (item.id === 'iso_12_triester') return 'khung triester glycerol';
+  const stripped = raw
+    .replace(/C[₀-₉\d]+H[₀-₉\d]+\([^)]+\)[₀-₉\d]*/g, '')
+    .replace(/^\s*\(([^)]+)\)\s*$/, '$1')
+    .trim();
+  return stripped || getPureMolecularFormula(item);
+}
+
+export function getIsomerPromptText(item, { activeTab, activeCustomPrompt, isSolved }) {
+  if (activeCustomPrompt) return `Vẽ công thức cấu tạo của ${activeCustomPrompt}.`;
+  if (!item) return '';
+  if (item.exactMatch || activeTab === 'draw-name') {
+    return `Vẽ công thức cấu tạo của ${getCleanSubstanceName(item)}.`;
+  }
+  if (isSolved && item.desc) return item.desc;
+  const mol = getPureMolecularFormula(item);
+  const groupHint =
+    item.requireGroup === 'ester'
+      ? ' ester'
+      : item.requireGroup === 'alcohol'
+        ? ' alcohol'
+        : item.requireGroup === 'carboxylic'
+          ? ' carboxylic acid'
+          : item.requireGroup === 'aldehyde'
+            ? ' aldehyde'
+            : item.requireGroup === 'ketone'
+              ? ' ketone'
+              : item.requireGroup === 'alkene'
+                ? ' alkene'
+                : item.requireGroup === 'alkyne'
+                  ? ' alkyne'
+                  : '';
+  return `Vẽ các đồng phân${groupHint} của ${mol}.`;
+}
+
 export default function IsomerGame({
   items,
   onScore,
@@ -80,6 +136,7 @@ export default function IsomerGame({
   onLessonChange,
 }) {
   const teacherSession = useContext(TeacherSessionContext);
+  const isStudentView = useIsStudentView();
   const [activeTab, setActiveTab] = useState('find'); // 'find' | 'draw-name' | 'sandbox'
   const [localGrade, setLocalGrade] = useState(lockedGrade !== null ? String(lockedGrade) : gradeFilter || 'all');
   const [localLesson, setLocalLesson] = useState(lessonFilter || 'all');
@@ -164,7 +221,13 @@ export default function IsomerGame({
     );
   }, [lockedGrade, allowedGrades]);
 
-  // Danh sách bài học tầng 2 từ curriculumKNTT.js
+  useEffect(() => {
+    if (isStudentView && activeTab === 'sandbox') {
+      setActiveTab('find');
+    }
+  }, [isStudentView, activeTab]);
+
+  // Danh sách bài học tầng 2 từ curriculumKNTT.js (ẩn bài có 0 mẫu)
   const lessonGroups = useMemo(() => {
     const gradesToLoad =
       effectiveGrade !== 'all'
@@ -184,10 +247,12 @@ export default function IsomerGame({
         return {
           grade: g,
           label: `Lớp ${g} · SGK KNTT`,
-          lessons: organicLessons.map((l) => ({
-            ...l,
-            count: itemCountByLesson[l.id] || 0,
-          })),
+          lessons: organicLessons
+            .map((l) => ({
+              ...l,
+              count: itemCountByLesson[l.id] || 0,
+            }))
+            .filter((l) => l.count > 0),
         };
       })
       .filter((grp) => grp.lessons.length > 0);
@@ -743,12 +808,16 @@ export default function IsomerGame({
     );
   };
 
-  // Thanh 3 Tab + Bộ lọc 2 tầng
+  // Thanh 3 Tab + Bộ lọc 2 tầng (màn hình học sinh ẩn hàng lọc KHỐI, BÀI HỌC và Sandbox)
+  const visibleModeTabs = isStudentView
+    ? MODE_TABS.filter((t) => t.id !== 'sandbox')
+    : MODE_TABS;
+
   const renderTopControls = () => (
-    <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5">
+    <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5 max-w-full overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-          {MODE_TABS.map(({ id, label, Icon }) => {
+          {visibleModeTabs.map(({ id, label, Icon }) => {
             const active = activeTab === id;
             return (
               <button
@@ -768,18 +837,18 @@ export default function IsomerGame({
           })}
         </div>
 
-        {activeTab !== 'sandbox' && (
+        {!isStudentView && activeTab !== 'sandbox' && (
           <div className="text-xs font-semibold text-slate-500">
             Đang lọc: <b className="text-[#1B263B]">{activeList.length}</b> bài tập
           </div>
         )}
       </div>
 
-      {activeTab !== 'sandbox' && (
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+      {!isStudentView && activeTab !== 'sandbox' && (
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 min-w-0">
           {/* Tầng 1: Khối lớp (ẩn khi lockedGrade !== null) */}
           {gradeOptions.length > 0 && (
-            <div className="flex items-center gap-1 flex-wrap" data-testid="isomer-grade-filter">
+            <div className="flex items-center gap-1 flex-wrap min-w-0" data-testid="isomer-grade-filter">
               <span className="text-[11px] font-extrabold uppercase text-slate-400 mr-1 flex items-center gap-1">
                 <Filter className="w-3 h-3" /> Khối:
               </span>
@@ -801,7 +870,7 @@ export default function IsomerGame({
           )}
 
           {/* Tầng 2: Bài học theo KNTT 2018 */}
-          <div className="flex items-center gap-1.5 flex-1 min-w-[230px]">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 flex-1 min-w-0 w-full sm:w-auto">
             <span className="text-[11px] font-extrabold uppercase text-slate-400 shrink-0 flex items-center gap-1">
               <BookOpen className="w-3 h-3" /> Bài học:
             </span>
@@ -809,7 +878,7 @@ export default function IsomerGame({
               data-testid="isomer-lesson-filter"
               value={localLesson}
               onChange={(e) => handleTier2LessonSelect(e.target.value)}
-              className="flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer max-w-[360px]"
+              className="flex-1 min-w-0 w-full max-w-full sm:max-w-[360px] bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer"
             >
               <option value="all">Tất cả bài học Hữu cơ ({items.filter((it) => effectiveGrade === 'all' || String(it.grade) === effectiveGrade).length} bài)</option>
               {lessonGroups.map((grp) => (
@@ -825,7 +894,7 @@ export default function IsomerGame({
           </div>
         </div>
       )}
-      {activeTab !== 'sandbox' && (
+      {!isStudentView && activeTab !== 'sandbox' && (
         <CurriculumFilterBar {...filterProps} title="Lọc nhanh bài học & độ khó (SGK KNTT)" className="pt-2 border-t border-slate-100 rounded-xl shadow-none border-0 p-0 sm:p-0" />
       )}
       {(effectiveGrade === '11' || Number(ch?.grade) === 11) && teacherSession?.onNavigateFromKho && !teacherSession?.isRoomCodeStudent && (
@@ -903,9 +972,28 @@ export default function IsomerGame({
     );
   }
 
+  const safeChIdx = activeList.length > 0 ? chIdx % activeList.length : 0;
   const lessonMeta = ch.lesson ? findLessonById(ch.lesson) : null;
-  const hudTitle = activeTab === 'draw-name' ? (ch.substanceName || ch.title) : ch.formula;
-  const hudSubtitle = activeTab === 'draw-name' ? ch.formula : `(${found.length}/${ch.target})`;
+  const pureFormula = getPureMolecularFormula(ch);
+  const cleanSubstanceName = getCleanSubstanceName(ch);
+  const isSolvedCurrent = Boolean(
+    msg?.ok ||
+      (ch.exactMatch && scoredNamedIds.has(ch.id)) ||
+      (!ch.exactMatch && found.length >= (ch.target || 1)),
+  );
+  const hudTitle =
+    activeTab === 'draw-name'
+      ? cleanSubstanceName
+      : teacherMode
+        ? ch.formula
+        : `Câu ${safeChIdx + 1}/${activeList.length} · ${pureFormula}`;
+  const hudSubtitle =
+    activeTab === 'draw-name'
+      ? pureFormula
+      : teacherMode
+        ? `(${found.length}/${ch.target})`
+        : undefined;
+  const studentLineText = `Câu ${safeChIdx + 1}/${activeList.length} · ${pureFormula}`;
 
   const atomPalette = isExpandedMode
     ? [
@@ -934,7 +1022,12 @@ export default function IsomerGame({
   const brPlaced = nodes.filter((n) => n.el === 'Br').length;
 
   const selectedEdge = selected?.kind === 'edge' ? edges.find((e) => e.id === selected.id) : null;
-  const displayPromptName = activeCustomPrompt || ch.substanceName || ch.title;
+  const displayPromptName = activeCustomPrompt || cleanSubstanceName;
+  const promptText = getIsomerPromptText(ch, {
+    activeTab,
+    activeCustomPrompt,
+    isSolved: isSolvedCurrent,
+  });
 
   return (
     <div className="space-y-4">
@@ -950,6 +1043,7 @@ export default function IsomerGame({
       />
 
       <GameHUD
+        studentLine={studentLineText}
         label={`Lớp ${ch.grade} • ${lessonMeta ? `${lessonMeta.code}: ${lessonMeta.title}` : getChapterLabel(ch.grade, ch.chapterId)}`}
         title={hudTitle}
         subtitle={hudSubtitle}
@@ -958,13 +1052,15 @@ export default function IsomerGame({
         streak={globalStreak}
         selector={
           <select
-            value={chIdx % activeList.length}
+            value={safeChIdx}
             onChange={(e) => resetChallenge(Number(e.target.value))}
             className="bg-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-2 border border-white/20 outline-none cursor-pointer max-w-[260px]"
           >
             {activeList.map((item, i) => (
               <option key={item.id} value={i} className="text-slate-900">
-                {i + 1}. [L{item.grade}] {activeTab === 'draw-name' ? `${item.substanceName || item.title} (${item.formula})` : item.title}
+                {teacherMode
+                  ? `${i + 1}. [L${item.grade}] ${activeTab === 'draw-name' ? `${getCleanSubstanceName(item)} (${getPureMolecularFormula(item)})` : item.title}`
+                  : `Câu ${i + 1} · ${activeTab === 'draw-name' ? getCleanSubstanceName(item) : getPureMolecularFormula(item)}`}
               </option>
             ))}
           </select>
@@ -977,7 +1073,7 @@ export default function IsomerGame({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
-                {activeCustomPrompt ? 'Đề Giáo viên yêu cầu vẽ CTCT' : 'Hãy vẽ đúng CTCT của hợp chất sau'}
+                {activeCustomPrompt ? 'Đề Giáo viên yêu cầu vẽ CTCT' : 'Yêu cầu vẽ công thức cấu tạo'}
               </div>
               <div className="flex flex-wrap items-baseline gap-2.5">
                 <span className="text-xl sm:text-2xl font-black text-[#1B263B]" data-testid="draw-name-prompt">
@@ -985,12 +1081,12 @@ export default function IsomerGame({
                 </span>
                 {!activeCustomPrompt && (
                   <span className="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white text-indigo-700 border border-indigo-200">
-                    {ch.formula}
+                    {pureFormula}
                   </span>
                 )}
               </div>
-              {!activeCustomPrompt && ch.title && (
-                <div className="text-xs text-slate-600 font-medium">{ch.title}</div>
+              {!activeCustomPrompt && isSolvedCurrent && ch.desc && (
+                <div className="text-xs text-slate-600 font-medium">{ch.desc}</div>
               )}
             </div>
 
@@ -1153,22 +1249,25 @@ export default function IsomerGame({
             {lockValence ? '✓ Khóa hóa trị: BẬT' : 'Khóa hóa trị: TẮT'}
           </button>
 
-          {activeTab === 'find' && (
+          {activeTab === 'find' && (!isStudentView || !ch.exactMatch) && (
             <div className="pt-2 border-t border-slate-100 space-y-1.5">
               <div className="text-[11px] font-extrabold uppercase text-slate-500">
-                Tiến độ ({found.length}/{ch.target})
+                {isStudentView && !ch.exactMatch
+                  ? `Đã tìm: ${found.length} đồng phân`
+                  : `Tiến độ (${found.length}/${ch.target})`}
               </div>
-              {Array.from({ length: ch.target }).map((_, i) => (
-                <div
-                  key={i}
-                  className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between ${
-                    found[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-dashed border-slate-200 text-slate-400'
-                  }`}
-                >
-                  <span>Cấu tạo #{i + 1}</span>
-                  {found[i] ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : 'Chưa tìm'}
-                </div>
-              ))}
+              {!isStudentView &&
+                Array.from({ length: ch.target }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between ${
+                      found[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-dashed border-slate-200 text-slate-400'
+                    }`}
+                  >
+                    <span>Cấu tạo #{i + 1}</span>
+                    {found[i] ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : 'Chưa tìm'}
+                  </div>
+                ))}
             </div>
           )}
         </div>
@@ -1241,9 +1340,10 @@ export default function IsomerGame({
               <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
                 σ = {stats.sigma} · π = {stats.pi}
               </span>
-              {ch.sample && (
+              {!isStudentView && ch.sample && (
                 <button
                   type="button"
+                  data-testid="isomer-sample-btn"
                   onClick={() => {
                     const s = ch.sample();
                     pushHistory(nodes, edges);
@@ -1252,7 +1352,7 @@ export default function IsomerGame({
                     setSelected(null);
                     setPendingFrom(null);
                     setPlacePos(null);
-                    setMsg({ ok: true, text: `Đã hiện cấu tạo mẫu của ${activeTab === 'draw-name' ? (ch.substanceName || ch.title) : ch.formula}.` });
+                    setMsg({ ok: true, text: `Đã hiện cấu tạo mẫu của ${activeTab === 'draw-name' ? cleanSubstanceName : pureFormula}.` });
                   }}
                   className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer flex items-center gap-1"
                 >
@@ -1362,7 +1462,7 @@ export default function IsomerGame({
             className="w-full h-[395px] sm:h-[420px] bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none touch-none overflow-hidden"
           >
             <div className="absolute top-2.5 left-3 right-3 text-xs font-semibold text-slate-500 pointer-events-none flex flex-wrap justify-between gap-2">
-              <span>{activeTab === 'draw-name' ? `Vẽ CTCT của: ${displayPromptName}` : ch.desc}</span>
+              <span data-testid="isomer-canvas-prompt">{promptText}</span>
               {pendingFrom && (
                 <span className="text-[#E84A27] font-bold">
                   Đang chọn công cụ {BOND_TOOLS.find((b) => b.id === tool)?.label}: bấm vào nguyên tử thứ 2 để nối!
@@ -1496,7 +1596,7 @@ export default function IsomerGame({
             </svg>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleSubmit}
@@ -1580,16 +1680,27 @@ export default function IsomerGame({
             >
               Xóa khung
             </button>
-            {ch.stepByStepHint && (
+            {(ch.stepByStepHint || ch.desc) && (
               <button
                 type="button"
                 onClick={() => setShowHint((h) => !h)}
-                className="ml-auto bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
+                className="bg-indigo-50 text-indigo-700 font-semibold px-4 py-2.5 rounded-xl border border-indigo-200 cursor-pointer flex items-center gap-1.5"
               >
                 <HelpCircle className="w-4 h-4" /> Gợi ý
               </button>
             )}
-          </div>
+            {activeList.length > 1 && (
+              <button
+                type="button"
+                data-testid="isomer-next-btn"
+                onClick={() => resetChallenge((safeChIdx + 1) % activeList.length)}
+                className="ml-auto bg-[#1B263B] text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Câu tiếp</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </StudentStickyActionBar>
 
           {msg && (
             <div
@@ -1599,14 +1710,20 @@ export default function IsomerGame({
               }`}
             >
               {msg.ok ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertTriangle className="w-5 h-5 shrink-0" />}
-              <span>{msg.text}</span>
+              <div className="space-y-1">
+                <div>{msg.text}</div>
+                {msg.ok && ch.desc && (
+                  <div className="text-xs font-medium text-emerald-900/90">{ch.desc}</div>
+                )}
+              </div>
             </div>
           )}
 
-          {showHint && ch.stepByStepHint && (
-            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
-              <div className="font-bold mb-1">Gợi ý ({ch.formula}):</div>
-              {renderHintSteps(ch.stepByStepHint)}
+          {showHint && (ch.stepByStepHint || ch.desc) && (
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950 space-y-1.5">
+              <div className="font-bold">Gợi ý ({pureFormula}):</div>
+              {ch.desc && <div className="text-xs text-indigo-900">{ch.desc}</div>}
+              {ch.stepByStepHint && renderHintSteps(ch.stepByStepHint)}
             </div>
           )}
         </div>

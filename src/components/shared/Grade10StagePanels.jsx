@@ -6,6 +6,7 @@ import { useSvgUid } from './ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
 import ChemText from './ChemText';
 import InlineChem3DCanvas from './InlineChem3DCanvas';
+import { veCongThuc } from '../../data/kho/congThuc';
 import {
   HinhDongViSvg,
   HinhDuongCheoSvg,
@@ -303,11 +304,11 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         )}
       </div>
 
-      {/* Chặng 1: Sơ đồ đường chéo Klechkovski (1s -> 7f) + So sánh ngoại lệ Cr & Cu */}
+      {/* Chặng 1: Sơ đồ đường chéo Klechkovski (1s -> 7p) + So sánh ngoại lệ Cr & Cu */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        <div className="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 flex flex-col">
           <div className="text-[14px] font-black text-[#1B263B]">
-            Sơ đồ đường chéo Klechkovski (Quy tắc mũi tên chéo từ 1s đến 7f):
+            Sơ đồ đường chéo Klechkovski (Quy tắc mũi tên chéo từ 1s đến 7p):
           </div>
           <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
             <HinhDuongCheoSvg
@@ -327,7 +328,10 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         </div>
 
         {/* Thẻ so sánh trực quan 2 ngoại lệ Cr (Z=24) và Cu (Z=29) */}
-        <div className="lg:col-span-5 rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-2.5 flex flex-col justify-between">
+        <div
+          data-testid="ch1-crcu-exception-card"
+          className="lg:col-span-5 rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-3 flex flex-col justify-start"
+        >
           <div className="text-[14px] font-black text-amber-950">
             So sánh trực quan 2 ngoại lệ bão hòa / bán bão hòa sớm:
           </div>
@@ -376,6 +380,46 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
               </div>
               <div className="text-xs text-sky-800 font-semibold">→ 1e nhảy 4s → 3d; còn 1 electron độc thân ở 4s¹.</div>
             </div>
+
+            {/* So sánh cấu hình không bền (vẽ mờ, gạch bỏ) */}
+            <div
+              data-testid="ch1-crcu-unstable-compare"
+              className="rounded-xl bg-white/70 border border-dashed border-red-200 p-2.5 space-y-2 opacity-80"
+            >
+              <div className="text-[11.5px] font-bold text-red-700">
+                Cấu hình kém bền (không phải cấu hình thực tế):
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                  <span className="font-bold text-red-700">Cr · không phải</span>
+                  <div className="flex relative">
+                    {['↑', '↑', '↑', '↑', ''].map((ar, i) => (
+                      <span key={i} className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r">
+                        {ar}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="line-through text-red-600 font-bold">3d⁴</span>
+                  <span className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[10px]">↑↓</span>
+                  <span className="line-through text-red-600 font-bold">4s²</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                  <span className="font-bold text-red-700">Cu · không phải</span>
+                  <div className="flex relative">
+                    {['↑↓', '↑↓', '↑↓', '↑↓', '↑'].map((ar, i) => (
+                      <span key={i} className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[10px]">
+                        {ar}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="line-through text-red-600 font-bold">3d⁹</span>
+                  <span className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[10px]">↑↓</span>
+                  <span className="line-through text-red-600 font-bold">4s²</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -387,11 +431,33 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
           <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
             <HinhDongViSvg testId="ch1-theory-dongvi-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
           </div>
-          <p className="text-[13.5px] text-slate-700 leading-relaxed flex-1">
+          <p className="text-[13.5px] text-slate-700 leading-relaxed">
             Số hiệu nguyên tử <b>Z = p = e</b>; số khối <b>A = Z + N</b>. Đồng vị có cùng Z, khác N. Từ phổ khối MS tính nguyên tử khối trung bình:
           </p>
-          <div className="font-mono text-xs font-bold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[#E84A27]">
-            Ā = (A₁·x₁ + A₂·x₂ + ...) / 100
+          <div
+            data-testid="ch1-avg-mass-formula"
+            className="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-[#1B263B] space-y-1.5"
+          >
+            <div
+              className="ct-ct text-[14px] font-bold text-[#C93C1B] flex items-center justify-center"
+              dangerouslySetInnerHTML={{ __html: veCongThuc('Ā = {A₁ · x₁ + A₂ · x₂ + ...//100}') }}
+            />
+            <table className="w-full text-[11.5px] text-slate-600 border-t border-slate-100 pt-1">
+              <tbody>
+                <tr className="border-b border-slate-100">
+                  <td className="py-0.5 pr-2 font-bold text-[#1B263B] whitespace-nowrap">Ā</td>
+                  <td className="py-0.5">Nguyên tử khối trung bình</td>
+                </tr>
+                <tr className="border-b border-slate-100">
+                  <td className="py-0.5 pr-2 font-bold text-[#1B263B] whitespace-nowrap">A₁, A₂</td>
+                  <td className="py-0.5">Số khối (hoặc nguyên tử khối) từng đồng vị</td>
+                </tr>
+                <tr>
+                  <td className="py-0.5 pr-2 font-bold text-[#1B263B] whitespace-nowrap">x₁, x₂</td>
+                  <td className="py-0.5">Phần trăm số nguyên tử (%)</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 

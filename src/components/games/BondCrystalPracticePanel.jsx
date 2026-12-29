@@ -816,7 +816,7 @@ export default function BondCrystalPracticePanel({
       {/* KHỐI 2: TINH THỂ ION NaCl (2 TRẠNG THÁI) + THẺ ĐỐI CHIẾU 1 CHẠM DIỆN TÍCH TIẾP XÚC */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch min-w-0">
         {/* Cột Trái: Tinh thể NaCl 2 trạng thái */}
-        <Card padding="md" className="lg:col-span-7 space-y-3 min-w-0 box-border flex flex-col justify-between">
+        <Card padding="md" className="lg:col-span-7 space-y-3 min-w-0 box-border flex flex-col justify-start">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold text-[#1B263B]">
@@ -860,7 +860,7 @@ export default function BondCrystalPracticePanel({
               <InlineChem3DCanvas
                 modelId="mol_nacl_lattice"
                 testId="nacl-lattice-svg"
-                heightClass="h-[320px] sm:h-[360px]"
+                heightClass="h-[320px] sm:h-[440px] lg:h-[520px]"
                 caption="Mạng tinh thể NaCl 3D: mỗi ion Na⁺ (102 pm) được bao quanh bởi 6 ion Cl⁻ (181 pm) — ion cố định, không dẫn điện."
               />
             ) : (
@@ -896,7 +896,7 @@ export default function BondCrystalPracticePanel({
         </Card>
 
         {/* Cột Phải: Thẻ đối chiếu 1 chạm Diện tích tiếp xúc (gọn, không lặp lại lý thuyết dài) */}
-        <Card padding="md" className="lg:col-span-5 space-y-3 min-w-0 box-border flex flex-col justify-between">
+        <Card padding="md" className="lg:col-span-5 space-y-3 min-w-0 box-border flex flex-col justify-start">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#E84A27] shrink-0" />
