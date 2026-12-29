@@ -4,8 +4,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import AtomModel, { PeriodicCellVisual } from '../shared/AtomModel';
-import KhoKienThuc from '../KhoKienThuc';
-import KHO_DATA from '../../data/kho/kho.json';
+import KhoKienThuc, { KHO_ALL_DATA } from '../KhoKienThuc';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, renderHintSteps } from '../../utils/helpers';
 import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
@@ -93,8 +92,8 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   const isRoomCodeStudent = Boolean(teacherSession?.isRoomCodeStudent);
   const theoryLessons = useMemo(
     () => (
-      !isRoomCodeStudent && activeGradeNum && [7, 8, 9, 10].includes(activeGradeNum)
-        ? KHO_DATA.filter((b) => b.lop === activeGradeNum)
+      !isRoomCodeStudent && activeGradeNum && [7, 8, 9, 10, 11].includes(activeGradeNum)
+        ? KHO_ALL_DATA.filter((b) => b.lop === activeGradeNum)
         : []
     ),
     [activeGradeNum, isRoomCodeStudent],

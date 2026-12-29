@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import KHO_DATA from '../data/kho/kho.json';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
@@ -243,14 +243,23 @@ describe('PROMPT CHEMGAMES-KHO — Kiểm thử tổng hợp (Mục 20)', () => 
     expect(r5).toEqual([]);
   });
 
-  it('KhoKienThuc UI: không có nút lớp 11, 12; mở bài có nút Xem lời giải; lớp 10 có tab Lý thuyết trong Trọng tâm', () => {
-    const { unmount } = render(<KhoKienThuc inline initialGrade={11} />);
-    expect(screen.queryByTestId('kho-grade-11')).toBeNull();
+  it('KhoKienThuc UI: có nút lớp 7 đến 11 (không có lớp 12); mở bài có nút Xem lời giải; lớp 10 và lớp 11 có tab Lý thuyết trong Trọng tâm', () => {
+    const onPractice = vi.fn();
+    const { unmount } = render(<KhoKienThuc inline initialGrade={11} onPractice={onPractice} />);
+    expect(screen.getByTestId('kho-grade-11')).toBeTruthy();
     expect(screen.queryByTestId('kho-grade-12')).toBeNull();
     expect(screen.getByTestId('kho-grade-0')).toBeTruthy();
     expect(screen.getByTestId('kho-grade-7')).toBeTruthy();
     expect(screen.getByTestId('kho-grade-10')).toBeTruthy();
 
+    // Lớp 11 có 19 bài, bấm mở bài 13 thấy nút trucQuan mở danh_phap_hc
+    fireEvent.click(screen.getByTestId('kho-lesson-toggle-k11_b13'));
+    const dpBtn = screen.getAllByTestId('kho-visual-btn-k11_b13-danh_phap_hc')[0];
+    fireEvent.click(dpBtn);
+    expect(onPractice).toHaveBeenCalledWith(expect.objectContaining({ grade: 11, gameId: 'danh_phap_hc' }));
+
+    // Đổi sang Lớp 8 kiểm tra bài tập điển hình Xem lời giải
+    fireEvent.click(screen.getByTestId('kho-grade-8'));
     fireEvent.click(screen.getByTestId('kho-lesson-toggle-k8_b4'));
     expect(screen.queryByTestId('kho-sol-body-k8_b4-0')).toBeNull();
     fireEvent.click(screen.getByTestId('kho-sol-btn-k8_b4-0'));
@@ -258,8 +267,13 @@ describe('PROMPT CHEMGAMES-KHO — Kiểm thử tổng hợp (Mục 20)', () => 
     unmount();
 
     const g10Drills = ALL_DATA.filter((x) => x.gameId === 'drill' && Number(x.grade) === 10).slice(0, 3);
-    render(<DrillGame items={g10Drills} gradeFilter="10" soundEnabled={false} onScore={() => {}} />);
+    const r10 = render(<DrillGame items={g10Drills} gradeFilter="10" soundEnabled={false} onScore={() => {}} />);
     expect(screen.getByTestId('drill-tab-theory').textContent).toContain('Lý thuyết lớp 10 (17 bài)');
+    r10.unmount();
+
+    const g11Drills = ALL_DATA.filter((x) => x.gameId === 'drill' && Number(x.grade) === 11).slice(0, 3);
+    render(<DrillGame items={g11Drills} gradeFilter="11" soundEnabled={false} onScore={() => {}} />);
+    expect(screen.getByTestId('drill-tab-theory').textContent).toContain('Lý thuyết lớp 11 (19 bài)');
   });
 
   it('Bấm nút Kho kiến thức trên Trang chủ mở hộp thoại Kho kiến thức không lỗi', async () => {

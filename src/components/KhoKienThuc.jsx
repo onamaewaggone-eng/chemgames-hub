@@ -14,19 +14,23 @@ import {
   Eye,
 } from './Icons';
 import KHO_DATA from '../data/kho/kho.json';
+import KHO_11_DATA from '../data/kho/kho11.json';
 import { taoMuc, timKiem } from '../data/kho/timKiem';
 import { veThe, veDong } from '../data/kho/congThuc';
-import { GAMES } from '../data/constants';
+import { GAMES, GRADE_11_TAB_GAME_IDS } from '../data';
 import { getGameDisplayShort } from '../data/curriculum';
 
+// Gộp 19 bài lớp 11 (kho11.json) vào Kho kiến thức dùng chung (không gộp danhPhap11.json vì thẻ "Danh pháp:" đã có trong kho11.json)
+export const KHO_ALL_DATA = [...KHO_DATA, ...KHO_11_DATA];
+
 // Tạo mục tìm kiếm và thống kê đúng 1 lần duy nhất ở mức module
-export const KHO_MUC = taoMuc(KHO_DATA);
+export const KHO_MUC = taoMuc(KHO_ALL_DATA);
 
 export const KHO_COUNTS = {
-  bai: KHO_DATA.length,
-  congThuc: KHO_DATA.reduce((s, b) => s + (b.congThuc?.length || 0), 0),
-  baiTap: KHO_DATA.reduce((s, b) => s + (b.baiTap?.length || 0), 0),
-  bay: KHO_DATA.reduce((s, b) => s + (b.bay?.length || 0), 0),
+  bai: KHO_ALL_DATA.length,
+  congThuc: KHO_ALL_DATA.reduce((s, b) => s + (b.congThuc?.length || 0), 0),
+  baiTap: KHO_ALL_DATA.reduce((s, b) => s + (b.baiTap?.length || 0), 0),
+  bay: KHO_ALL_DATA.reduce((s, b) => s + (b.bay?.length || 0), 0),
 };
 
 const GRADE_OPTIONS = [
@@ -35,6 +39,7 @@ const GRADE_OPTIONS = [
   { id: 8, label: 'Lớp 8' },
   { id: 9, label: 'Lớp 9' },
   { id: 10, label: 'Lớp 10' },
+  { id: 11, label: 'Lớp 11' },
 ];
 
 const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
@@ -188,7 +193,30 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
   const numTraps = hasTraps ? nextNo() : 0;
   const numVisuals = hasVisuals ? nextNo() : 0;
 
-  const triggerGame = (gId) => {
+  const resolveSubTab = (gId, desc = '') => {
+    if (!GRADE_11_TAB_GAME_IDS.includes(gId)) return '';
+    const d = String(desc || '').toLowerCase();
+    if (gId === 'danh_phap_hc') {
+      if (d.includes('đồng phân')) return 'sim_2';
+      if (d.includes('bảng tên')) return 'sim_3';
+      return 'sim_0';
+    }
+    if (gId === 'ctpt_tach' && d.includes('tách chất')) return 'sim_1';
+    if (gId === 'ph_chuan_do' && d.includes('pha loãng')) return 'sim_1';
+    if (gId === 'alcohol_phenol') {
+      if (d.includes('sơ đồ')) return 'sim_2';
+      if (d.includes('nhiệt độ sôi')) return 'sim_1';
+      return 'sim_0';
+    }
+    if (gId === 'carbonyl_acid') {
+      if (d.includes('thuốc thử') || d.includes('mất nhãn')) return 'sim_2';
+      if (d.includes('nhiệt độ sôi')) return 'sim_1';
+      return 'sim_0';
+    }
+    return 'sim_0';
+  };
+
+  const triggerGame = (gId, desc = '') => {
     if (!onPractice) return;
     if (gId === 'chat_du') {
       onPractice({
@@ -204,6 +232,7 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
     onPractice({
       grade: lesson.lop,
       gameId: gId,
+      subTab: resolveSubTab(gId, desc),
       lessonId: lesson.id,
       bai: lesson.bai,
       chuong: lesson.chuong,
@@ -320,7 +349,7 @@ export function KhoLessonDetail({ lesson, openSolutions, onToggleSolution, onPra
                     variant="primary"
                     size="md"
                     data-testid={`kho-visual-btn-${lesson.id}-${gId}`}
-                    onClick={() => triggerGame(gId)}
+                    onClick={() => triggerGame(gId, desc)}
                     rightIcon={<ArrowRight className="w-4 h-4" />}
                     className="shrink-0 whitespace-nowrap"
                   >
@@ -358,7 +387,7 @@ function KhoBody({
   presentationMode = false,
   autoFocusSearch = true,
 }) {
-  const normalizedInitial = [7, 8, 9, 10].includes(Number(initialGrade)) ? Number(initialGrade) : 0;
+  const normalizedInitial = [7, 8, 9, 10, 11].includes(Number(initialGrade)) ? Number(initialGrade) : 0;
   const [grade, setGrade] = useState(normalizedInitial);
   const [rawQuery, setRawQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -827,7 +856,7 @@ export default function KhoKienThuc({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="Kho kiến thức Hóa học (Lớp 7–10)"
+      title="Kho kiến thức Hóa học (Lớp 7 đến 11)"
       subtitle={`${KHO_COUNTS.bai} bài học · ${KHO_COUNTS.congThuc} công thức · ${KHO_COUNTS.baiTap} bài tập · ${KHO_COUNTS.bay} bẫy hay gặp — Tra cứu nhanh không mất câu đang làm`}
       maxWidthClass="max-w-5xl"
       testId="kho-kien-thuc-modal"

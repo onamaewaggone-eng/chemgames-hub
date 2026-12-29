@@ -75,13 +75,15 @@ import WorksheetPrintModal from './components/WorksheetPrintModal';
 import UserGuideModal from './components/UserGuideModal';
 import ProgressBackupModal from './components/ProgressBackupModal';
 import KHO_DATA from './data/kho/kho.json';
+import KHO_11_DATA from './data/kho/kho11.json';
 import { WorksheetProvider, TeacherSessionContext, useActiveWorksheetItems, useActiveQuestionId } from './utils/worksheetContext';
 
+const KHO_ALL_HERO = [...KHO_DATA, ...KHO_11_DATA];
 const KHO_HERO_STATS = {
-  bai: KHO_DATA.length,
-  congThuc: KHO_DATA.reduce((s, b) => s + (b.congThuc?.length || 0), 0),
-  baiTap: KHO_DATA.reduce((s, b) => s + (b.baiTap?.length || 0), 0),
-  bay: KHO_DATA.reduce((s, b) => s + (b.bay?.length || 0), 0),
+  bai: KHO_ALL_HERO.length,
+  congThuc: KHO_ALL_HERO.reduce((s, b) => s + (b.congThuc?.length || 0), 0),
+  baiTap: KHO_ALL_HERO.reduce((s, b) => s + (b.baiTap?.length || 0), 0),
+  bay: KHO_ALL_HERO.reduce((s, b) => s + (b.bay?.length || 0), 0),
 };
 
 const PeriodicTableModal = lazy(() => import('./components/PeriodicTableModal'));
@@ -408,13 +410,14 @@ function AppShell({
   const isRoomCodeStudent = Boolean(accessState.roomCode || accessState.isRoomStudent);
 
   const handlePracticeFromKho = useCallback(
-    ({ grade, gameId, mode, lessonId, bai, chuong } = {}) => {
+    ({ grade, gameId, mode, subTab, lessonId, bai, chuong } = {}) => {
       if (!gameId) return;
       setKhoOpen(false);
       setWrongReviewMode(false);
       if (grade && lockedGradeNum === null) {
         setGradeFilter(String(grade));
       }
+      setActiveSubTab(subTab || '');
       setPendingKhoTarget({ grade, gameId, mode: mode || null, lessonId, bai, chuong, ts: Date.now() });
       setActiveGame(gameId);
       playSound('click', soundEnabled);
@@ -2362,7 +2365,7 @@ function AppShell({
                         playSound('click', soundEnabled);
                       }}
                       className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
-                      title="Mở Kho kiến thức (53 bài, 141 công thức, 82 bẫy hay gặp — không mất câu đang làm)"
+                      title={`Mở Kho kiến thức (${KHO_HERO_STATS.bai} bài, ${KHO_HERO_STATS.congThuc} công thức, ${KHO_HERO_STATS.bay} bẫy hay gặp — không mất câu đang làm)`}
                     >
                       <BookOpen className="w-4 h-4 text-[#C93C1B] shrink-0" />
                       <span>Kho kiến thức</span>
@@ -2880,7 +2883,7 @@ function AppShell({
                         <span>Kho kiến thức</span>
                       </button>
                       <span className="text-xs text-slate-300">
-                        {KHO_HERO_STATS.bai} bài học · {KHO_HERO_STATS.congThuc} công thức · {KHO_HERO_STATS.baiTap} bài tập · {KHO_HERO_STATS.bay} bẫy hay gặp (Lớp 7–10)
+                        {KHO_HERO_STATS.bai} bài học · {KHO_HERO_STATS.congThuc} công thức · {KHO_HERO_STATS.baiTap} bài tập · {KHO_HERO_STATS.bay} bẫy hay gặp (Lớp 7 đến 11)
                       </span>
                     </div>
                   )}
