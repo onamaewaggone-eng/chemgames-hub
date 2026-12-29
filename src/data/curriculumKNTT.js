@@ -40,7 +40,15 @@ export const CURRICULUM_TREE = {
         code: 'Chương I',
         label: 'Ch. I: Phản ứng hóa học',
         title: 'Phản ứng hóa học',
-        lessons: [],
+        lessons: [
+          { id: 'k8_b1', code: 'Bài 1', title: 'Sử dụng một số hóa chất, thiết bị cơ bản trong phòng thí nghiệm' },
+          { id: 'k8_b2', code: 'Bài 2', title: 'Phản ứng hóa học' },
+          { id: 'k8_b3', code: 'Bài 3', title: 'Mol và tỉ khối chất khí' },
+          { id: 'k8_b4', code: 'Bài 4', title: 'Dung dịch và nồng độ' },
+          { id: 'k8_b5', code: 'Bài 5', title: 'Định luật bảo toàn khối lượng và phương trình hóa học' },
+          { id: 'k8_b6', code: 'Bài 6', title: 'Tính theo phương trình hóa học' },
+          { id: 'k8_b7', code: 'Bài 7', title: 'Tốc độ phản ứng và chất xúc tác' },
+        ],
       },
       {
         id: 'k8_c2',

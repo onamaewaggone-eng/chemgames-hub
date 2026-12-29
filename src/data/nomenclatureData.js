@@ -61,7 +61,7 @@ export const NOMENCLATURE_GROUPS = [
 export const DATA_NOMENCLATURE = [
   // ======================== KHTN 8: OXIDE ========================
   {
-    id: 'nom_8_ox1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 1,
+    id: 'nom_8_ox1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
     title: 'Na₂O (Sodium oxide)', formula: 'Na₂O', renderType: 'formula',
     answer: 'sodium oxide', altAnswers: [],
     chips: ['sodium ', 'potassium ', 'oxide', 'hydroxide', 'dioxide'],
@@ -73,7 +73,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_ox2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 1,
+    id: 'nom_8_ox2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
     title: 'CaO (Calcium oxide)', formula: 'CaO', renderType: 'formula',
     answer: 'calcium oxide', altAnswers: ['vôi sống'],
     chips: ['calcium ', 'copper ', 'oxide', 'carbonate'],
@@ -81,7 +81,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Calcium oxide (CaO, vôi sống) là oxide base phản ứng mạnh với nước tạo dung dịch Ca(OH)₂.'
   },
   {
-    id: 'nom_8_ox3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 3,
+    id: 'nom_8_ox3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 3,
     title: 'Fe₂O₃ (Iron(III) oxide)', formula: 'Fe₂O₃', renderType: 'formula',
     answer: 'iron(III) oxide', altAnswers: ['iron (III) oxide'],
     chips: ['iron', '(II) ', '(III) ', 'oxide', 'copper'],
@@ -95,7 +95,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_ox4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 2,
+    id: 'nom_8_ox4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
     title: 'CuO (Copper(II) oxide)', formula: 'CuO', renderType: 'formula',
     answer: 'copper(II) oxide', altAnswers: ['copper (II) oxide'],
     chips: ['copper', '(I) ', '(II) ', 'oxide', 'iron'],
@@ -103,7 +103,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Copper(II) oxide là chất rắn màu đen, thuộc nhóm oxide base không tan trong nước.'
   },
   {
-    id: 'nom_8_ox5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 2,
+    id: 'nom_8_ox5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
     title: 'SO₂ (Sulfur dioxide)', formula: 'SO₂', renderType: 'formula',
     answer: 'sulfur dioxide', altAnswers: [],
     chips: ['sulfur ', 'carbon ', 'di', 'tri', 'oxide'],
@@ -111,7 +111,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Sulfur dioxide (SO₂) là oxide acid mùi hắc, là một trong các khí chính gây mưa acid.'
   },
   {
-    id: 'nom_8_ox6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 3,
+    id: 'nom_8_ox6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 3,
     title: 'SO₃ (Sulfur trioxide)', formula: 'SO₃', renderType: 'formula',
     answer: 'sulfur trioxide', altAnswers: [],
     chips: ['sulfur ', 'di', 'tri', 'oxide', 'sulfate'],
@@ -119,7 +119,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'SO₃ tác dụng mạnh với nước tạo dung dịch sulfuric acid (H₂SO₄).'
   },
   {
-    id: 'nom_8_ox7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 4,
+    id: 'nom_8_ox7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 4,
     title: 'P₂O₅ (Diphosphorus pentoxide)', formula: 'P₂O₅', renderType: 'formula',
     answer: 'diphosphorus pentoxide', altAnswers: [],
     chips: ['di', 'phosphorus ', 'pent', 'tri', 'oxide'],
@@ -133,7 +133,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_ox8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 1,
+    id: 'nom_8_ox8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 1,
     title: 'CO₂ (Carbon dioxide)', formula: 'CO₂', renderType: 'formula',
     answer: 'carbon dioxide', altAnswers: [],
     chips: ['carbon ', 'mono', 'di', 'oxide'],
@@ -141,7 +141,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Carbon dioxide (CO₂) là oxide acid làm đục nước vôi trong và là khí nhà kính chủ yếu.'
   },
   {
-    id: 'nom_8_ox9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 2,
+    id: 'nom_8_ox9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 2,
     title: 'Al₂O₃ (Aluminium oxide)', formula: 'Al₂O₃', renderType: 'formula',
     answer: 'aluminium oxide', altAnswers: ['aluminum oxide'],
     chips: ['aluminium ', 'iron', '(III) ', 'oxide', 'tri'],
@@ -149,7 +149,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Aluminium oxide (Al₂O₃) là oxide lưỡng tính, thành phần chính của quặng bauxite dùng sản xuất nhôm.'
   },
   {
-    id: 'nom_8_ox10', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_oxide', difficulty: 5,
+    id: 'nom_8_ox10', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b10', topicId: 'g8_oxide', difficulty: 5,
     title: 'N₂O₅ (Dinitrogen pentoxide)', formula: 'N₂O₅', renderType: 'formula',
     answer: 'dinitrogen pentoxide', altAnswers: [],
     chips: ['di', 'nitrogen ', 'pent', 'oxide', 'tetra'],
@@ -159,7 +159,7 @@ export const DATA_NOMENCLATURE = [
 
   // ======================== KHTN 8: ACID ========================
   {
-    id: 'nom_8_ac1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 1,
+    id: 'nom_8_ac1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 1,
     title: 'HCl (Hydrochloric acid)', formula: 'HCl', renderType: 'formula',
     answer: 'hydrochloric acid', altAnswers: [],
     chips: ['hydro', 'chlor', 'ic ', 'ous ', 'acid'],
@@ -172,7 +172,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_ac2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 1,
+    id: 'nom_8_ac2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 1,
     title: 'H₂SO₄ (Sulfuric acid)', formula: 'H₂SO₄', renderType: 'formula',
     answer: 'sulfuric acid', altAnswers: [],
     chips: ['sulfur', 'hydro', 'ic ', 'ous ', 'acid'],
@@ -180,7 +180,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Sulfuric acid (H₂SO₄) là hóa chất nền tảng hàng đầu trong công nghiệp hóa chất.'
   },
   {
-    id: 'nom_8_ac3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 3,
+    id: 'nom_8_ac3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 3,
     title: 'H₂SO₃ (Sulfurous acid)', formula: 'H₂SO₃', renderType: 'formula',
     answer: 'sulfurous acid', altAnswers: [],
     chips: ['sulfur', 'ic ', 'ous ', 'acid'],
@@ -192,7 +192,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_ac4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 2,
+    id: 'nom_8_ac4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 2,
     title: 'HNO₃ (Nitric acid)', formula: 'HNO₃', renderType: 'formula',
     answer: 'nitric acid', altAnswers: [],
     chips: ['nitr', 'sulfur', 'ic ', 'ous ', 'acid'],
@@ -200,7 +200,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Nitric acid (HNO₃) là acid mạnh có tính oxi hóa rất mạnh.'
   },
   {
-    id: 'nom_8_ac5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 2,
+    id: 'nom_8_ac5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 2,
     title: 'H₃PO₄ (Phosphoric acid)', formula: 'H₃PO₄', renderType: 'formula',
     answer: 'phosphoric acid', altAnswers: [],
     chips: ['phosphor', 'nitr', 'ic ', 'ous ', 'acid'],
@@ -208,7 +208,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Phosphoric acid (H₃PO₄) là acid trung bình 3 nấc, dùng sản xuất phân bón phosphate.'
   },
   {
-    id: 'nom_8_ac6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 3,
+    id: 'nom_8_ac6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 3,
     title: 'H₂CO₃ (Carbonic acid)', formula: 'H₂CO₃', renderType: 'formula',
     answer: 'carbonic acid', altAnswers: [],
     chips: ['carbon', 'ic ', 'ous ', 'acid', 'hydro'],
@@ -216,7 +216,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Carbonic acid (H₂CO₃) là acid rất yếu có trong nước giải khát có gas.'
   },
   {
-    id: 'nom_8_ac7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 3,
+    id: 'nom_8_ac7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 3,
     title: 'H₂S (Hydrosulfuric acid)', formula: 'H₂S (dung dịch)', renderType: 'formula',
     answer: 'hydrosulfuric acid', altAnswers: [],
     chips: ['hydro', 'sulfur', 'ic ', 'ous ', 'acid'],
@@ -224,7 +224,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Dung dịch H₂S có tính acid rất yếu (mùi trứng thối); khi ở thể khí gọi là hydrogen sulfide.'
   },
   {
-    id: 'nom_8_ac8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 4,
+    id: 'nom_8_ac8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 4,
     title: 'HNO₂ (Nitrous acid)', formula: 'HNO₂', renderType: 'formula',
     answer: 'nitrous acid', altAnswers: [],
     chips: ['nitr', 'ous ', 'ic ', 'hydro', 'acid'],
@@ -232,7 +232,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Nitrous acid (HNO₂) là acid yếu, kém bền, tạo muối nitrite (NO₂⁻).'
   },
   {
-    id: 'nom_8_ac9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_acid', difficulty: 5,
+    id: 'nom_8_ac9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b8', topicId: 'g8_acid', difficulty: 5,
     title: 'HClO (Hypochlorous acid)', formula: 'HClO', renderType: 'formula',
     answer: 'hypochlorous acid', altAnswers: [],
     chips: ['hypo', 'chlor', 'ous ', 'ic ', 'acid'],
@@ -242,7 +242,7 @@ export const DATA_NOMENCLATURE = [
 
   // ======================== KHTN 8: BASE ========================
   {
-    id: 'nom_8_bs1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 1,
+    id: 'nom_8_bs1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 1,
     title: 'NaOH (Sodium hydroxide)', formula: 'NaOH', renderType: 'formula',
     answer: 'sodium hydroxide', altAnswers: [],
     chips: ['sodium ', 'potassium ', 'hydroxide', 'oxide'],
@@ -250,7 +250,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Sodium hydroxide (NaOH, xút ăn da) là base mạnh tan tốt trong nước, làm quỳ tím hóa xanh.'
   },
   {
-    id: 'nom_8_bs2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 1,
+    id: 'nom_8_bs2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 1,
     title: 'Ca(OH)₂ (Calcium hydroxide)', formula: 'Ca(OH)₂', renderType: 'formula',
     answer: 'calcium hydroxide', altAnswers: [],
     chips: ['calcium ', 'magnesium ', 'hydroxide', 'oxide'],
@@ -258,7 +258,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Dung dịch calcium hydroxide (nước vôi trong) dùng nhận biết khí CO₂.'
   },
   {
-    id: 'nom_8_bs3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 3,
+    id: 'nom_8_bs3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 3,
     title: 'Cu(OH)₂ (Copper(II) hydroxide)', formula: 'Cu(OH)₂', renderType: 'formula',
     answer: 'copper(II) hydroxide', altAnswers: ['copper (II) hydroxide'],
     chips: ['copper', '(I) ', '(II) ', 'hydroxide', 'oxide'],
@@ -270,7 +270,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_bs4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 3,
+    id: 'nom_8_bs4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 3,
     title: 'Fe(OH)₃ (Iron(III) hydroxide)', formula: 'Fe(OH)₃', renderType: 'formula',
     answer: 'iron(III) hydroxide', altAnswers: ['iron (III) hydroxide'],
     chips: ['iron', '(II) ', '(III) ', 'hydroxide', 'oxide'],
@@ -278,7 +278,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Iron(III) hydroxide là kết tủa màu nâu đỏ đặc trưng của ion Fe³⁺.'
   },
   {
-    id: 'nom_8_bs5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 1,
+    id: 'nom_8_bs5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 1,
     title: 'KOH (Potassium hydroxide)', formula: 'KOH', renderType: 'formula',
     answer: 'potassium hydroxide', altAnswers: [],
     chips: ['potassium ', 'sodium ', 'hydroxide', 'oxide'],
@@ -286,7 +286,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Potassium hydroxide (KOH) là kiềm mạnh tan nhiều trong nước, dùng sản xuất xà phòng mềm.'
   },
   {
-    id: 'nom_8_bs6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 2,
+    id: 'nom_8_bs6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 2,
     title: 'Ba(OH)₂ (Barium hydroxide)', formula: 'Ba(OH)₂', renderType: 'formula',
     answer: 'barium hydroxide', altAnswers: [],
     chips: ['barium ', 'calcium ', 'hydroxide', 'oxide'],
@@ -294,7 +294,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Barium hydroxide là base tan (kiềm), thường dùng nhận biết ion SO₄²⁻ và CO₃²⁻.'
   },
   {
-    id: 'nom_8_bs7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 2,
+    id: 'nom_8_bs7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 2,
     title: 'Mg(OH)₂ (Magnesium hydroxide)', formula: 'Mg(OH)₂', renderType: 'formula',
     answer: 'magnesium hydroxide', altAnswers: [],
     chips: ['magnesium ', 'manganese ', 'hydroxide', 'oxide'],
@@ -302,7 +302,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Magnesium hydroxide là kết tủa trắng không tan trong nước, dùng làm thuốc kháng acid dạ dày.'
   },
   {
-    id: 'nom_8_bs8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 4,
+    id: 'nom_8_bs8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 4,
     title: 'Al(OH)₃ (Aluminium hydroxide)', formula: 'Al(OH)₃', renderType: 'formula',
     answer: 'aluminium hydroxide', altAnswers: ['aluminum hydroxide'],
     chips: ['aluminium ', '(III) ', 'hydroxide', 'oxide'],
@@ -310,7 +310,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Al(OH)₃ là kết tủa keo trắng có tính lưỡng tính, tan được trong cả acid mạnh và kiềm mạnh.'
   },
   {
-    id: 'nom_8_bs9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_base', difficulty: 5,
+    id: 'nom_8_bs9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b9', topicId: 'g8_base', difficulty: 5,
     title: 'Fe(OH)₂ (Iron(II) hydroxide)', formula: 'Fe(OH)₂', renderType: 'formula',
     answer: 'iron(II) hydroxide', altAnswers: ['iron (II) hydroxide'],
     chips: ['iron', '(II) ', '(III) ', 'hydroxide', 'oxide'],
@@ -320,7 +320,7 @@ export const DATA_NOMENCLATURE = [
 
   // ======================== KHTN 8: MUỐI ========================
   {
-    id: 'nom_8_sl1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 1,
+    id: 'nom_8_sl1', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 1,
     title: 'NaCl (Sodium chloride)', formula: 'NaCl', renderType: 'formula',
     answer: 'sodium chloride', altAnswers: [],
     chips: ['sodium ', 'chlor', 'ide', 'ate', 'ite'],
@@ -333,7 +333,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_sl2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 2,
+    id: 'nom_8_sl2', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
     title: 'CuSO₄ (Copper(II) sulfate)', formula: 'CuSO₄', renderType: 'formula',
     answer: 'copper(II) sulfate', altAnswers: ['copper (II) sulfate'],
     chips: ['copper', '(II) ', 'sulf', 'ate', 'ite'],
@@ -341,7 +341,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Dung dịch copper(II) sulfate có màu xanh lam đặc trưng của ion Cu²⁺.'
   },
   {
-    id: 'nom_8_sl3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 2,
+    id: 'nom_8_sl3', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
     title: 'Na₂CO₃ (Sodium carbonate)', formula: 'Na₂CO₃', renderType: 'formula',
     answer: 'sodium carbonate', altAnswers: ['soda'],
     chips: ['sodium ', 'carbon', 'ate', 'hydrogencarbonate'],
@@ -349,7 +349,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Sodium carbonate (soda) dùng để làm mềm nước cứng và sản xuất thủy tinh.'
   },
   {
-    id: 'nom_8_sl4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 4,
+    id: 'nom_8_sl4', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 4,
     title: 'NaHCO₃ (Sodium hydrogencarbonate)', formula: 'NaHCO₃', renderType: 'formula',
     answer: 'sodium hydrogencarbonate', altAnswers: ['sodium bicarbonate', 'baking soda'],
     chips: ['sodium ', 'hydrogen', 'carbonate', 'sulfate'],
@@ -361,7 +361,7 @@ export const DATA_NOMENCLATURE = [
     ],
   },
   {
-    id: 'nom_8_sl5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 3,
+    id: 'nom_8_sl5', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 3,
     title: 'FeCl₃ (Iron(III) chloride)', formula: 'FeCl₃', renderType: 'formula',
     answer: 'iron(III) chloride', altAnswers: ['iron (III) chloride'],
     chips: ['iron', '(II) ', '(III) ', 'chloride', 'chlorate'],
@@ -369,7 +369,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Dung dịch FeCl₃ có màu vàng nâu, dùng làm chất keo tụ xử lí nước.'
   },
   {
-    id: 'nom_8_sl6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 1,
+    id: 'nom_8_sl6', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 1,
     title: 'AgNO₃ (Silver nitrate)', formula: 'AgNO₃', renderType: 'formula',
     answer: 'silver nitrate', altAnswers: [],
     chips: ['silver ', 'nitr', 'ate', 'ite', 'ide'],
@@ -377,7 +377,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Silver nitrate (AgNO₃) là thuốc thử chuẩn nhận biết các ion halide Cl⁻, Br⁻, I⁻.'
   },
   {
-    id: 'nom_8_sl7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 2,
+    id: 'nom_8_sl7', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 2,
     title: 'CaCO₃ (Calcium carbonate)', formula: 'CaCO₃', renderType: 'formula',
     answer: 'calcium carbonate', altAnswers: [],
     chips: ['calcium ', 'carbon', 'ate', 'hydrogencarbonate'],
@@ -385,7 +385,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Calcium carbonate là thành phần chính của đá vôi, đá phấn và vỏ sò ốc.'
   },
   {
-    id: 'nom_8_sl8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 4,
+    id: 'nom_8_sl8', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 4,
     title: 'Na₂SO₃ (Sodium sulfite)', formula: 'Na₂SO₃', renderType: 'formula',
     answer: 'sodium sulfite', altAnswers: [],
     chips: ['sodium ', 'sulf', 'ite', 'ate', 'ide'],
@@ -393,7 +393,7 @@ export const DATA_NOMENCLATURE = [
     coreExplanation: 'Phân biệt gốc của S: S²⁻ (sulfide), SO₃²⁻ (sulfite) và SO₄²⁻ (sulfate).'
   },
   {
-    id: 'nom_8_sl9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', topicId: 'g8_salt', difficulty: 5,
+    id: 'nom_8_sl9', gameId: 'nomenclature', grade: 8, chapterId: 'k8_c2', lesson: 'k8_b11', topicId: 'g8_salt', difficulty: 5,
     title: 'Ca(H₂PO₄)₂ (Calcium dihydrogenphosphate)', formula: 'Ca(H₂PO₄)₂', renderType: 'formula',
     answer: 'calcium dihydrogenphosphate', altAnswers: ['calcium dihydrogen phosphate'],
     chips: ['calcium ', 'di', 'hydrogen', 'phosphate', 'phosphite'],

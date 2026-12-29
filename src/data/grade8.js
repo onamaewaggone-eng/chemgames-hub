@@ -7,7 +7,7 @@ const RAW_DATA_GRADE_8 = [
 
   // Drill (6 câu KHTN 8: Độ tan S, Thang pH đất & Phân bón hóa học)
   {
-    id: 'drl_8_1', gameId: 'drill', grade: 8, chapterId: 'k8_c1', title: 'Độ tan (S) của chất rắn và chất khí trong nước',
+    id: 'drl_8_1', gameId: 'drill', grade: 8, chapterId: 'k8_c1', lesson: 'k8_b4', title: 'Độ tan (S) của chất rắn và chất khí trong nước',
     topic: 'Ch. I: Độ tan S',
     q: 'Độ tan S (gam/100 g nước) của đa số chất rắn và chất khí thay đổi như thế nào khi TĂNG nhiệt độ (ở áp suất không đổi)?',
     options: [
@@ -24,7 +24,7 @@ const RAW_DATA_GRADE_8 = [
     coreExplanation: 'Khác với phần lớn muối/đường tan nhiều hơn khi đun nóng, các chất khí (O₂, CO₂...) giảm độ tan khi nhiệt độ tăng và chỉ tăng độ tan khi tăng áp suất khí (như đóng chai nước ngọt có gas).',
   },
   {
-    id: 'drl_8_2', gameId: 'drill', grade: 8, chapterId: 'k8_c1', title: 'Mối liên hệ giữa Độ tan S và Nồng độ C% bão hòa',
+    id: 'drl_8_2', gameId: 'drill', grade: 8, chapterId: 'k8_c1', lesson: 'k8_b4', title: 'Mối liên hệ giữa Độ tan S và Nồng độ C% bão hòa',
     topic: 'Ch. I: Độ tan S & Kết tinh',
     q: 'Ở 20 °C, độ tan của muối ăn NaCl trong nước là S = 36 g (trên 100 g H₂O). Nồng độ phần trăm C% của dung dịch NaCl bão hòa ở nhiệt độ này được tính theo công thức nào?',
     options: [
@@ -109,7 +109,7 @@ const RAW_DATA_GRADE_8 = [
     coreExplanation: 'Bón vôi là ứng dụng thực tế quan trọng của phản ứng trung hòa acid–base trong KHTN 8 (vì vôi bột CaO/Ca(OH)₂ rẻ tiền, dễ rải và cung cấp thêm Ca²⁺ cho đất).',
   },
   {
-    id: 'drl_8_7', gameId: 'drill', grade: 8, chapterId: 'k8_c1', difficulty: 1,
+    id: 'drl_8_7', gameId: 'drill', grade: 8, chapterId: 'k8_c1', lesson: 'k8_b2', difficulty: 1,
     title: 'Phân biệt Biến đổi vật lý và Biến đổi hóa học',
     topic: 'Ch. I: Biến đổi vật lý & Hóa học',
     q: 'Quá trình nào sau đây thuộc loại BIẾN ĐỔI HÓA HỌC (có tạo ra chất mới)?',
@@ -166,7 +166,7 @@ const RAW_DATA_GRADE_8 = [
     coreExplanation: 'Base tan trong nước được gọi là kiềm, phân li ra ion OH⁻ tự do làm đổi màu chất chỉ thị; base không tan bị nhiệt phân hủy thành oxide và hơi nước.',
   },
   {
-    id: 'drl_8_10', gameId: 'drill', grade: 8, chapterId: 'k8_c1', difficulty: 3,
+    id: 'drl_8_10', gameId: 'drill', grade: 8, chapterId: 'k8_c1', lesson: 'k8_b5', difficulty: 3,
     title: 'Bẫy Định luật Bảo toàn khối lượng (BTKL) khi có khí bay ra',
     topic: 'Ch. I: Bảo toàn khối lượng',
     q: 'Nung 50 g đá vôi CaCO₃ trong bình hở tới khi phản ứng xảy ra hoàn toàn (CaCO₃ —t°→ CaO + CO₂↑) thấy còn lại 28 g chất rắn CaO. Khối lượng khí CO₂ thoát ra ngoài là bao nhiêu gam?',

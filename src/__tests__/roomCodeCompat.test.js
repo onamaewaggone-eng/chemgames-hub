@@ -372,4 +372,20 @@ describe('Việc 1 — Tương thích ngược mã phòng 6 ký tự & hỗ tr�
     const invalidDec = decodeRoomCode(encodeRawPayload17(invalidChPayload));
     expect(invalidDec.valid).toBe(false);
   });
+
+  it('1.5 Lớp 8 tạo và giải mã đúng mã phòng cho hai trò mới react_check (#19) và classify (#20)', () => {
+    const combos = [[], ['k8_c1'], ['k8_c2'], ['k8_c1', 'k8_c2']];
+    for (const gameId of ['react_check', 'classify', 'thermo_kinetics', 'valence', 'bingo']) {
+      for (const chapterIds of combos) {
+        const code = encodeRoomCode({ grade: '8', chapterIds, gameId, guest: true });
+        expect(code).toHaveLength(6);
+        const dec = decodeRoomCode(code);
+        expect(dec.valid).toBe(true);
+        expect(dec.grade).toBe('8');
+        expect(dec.gameId).toBe(gameId);
+        expect(dec.chapterIds).toEqual(chapterIds);
+        expect(dec.guest).toBe(true);
+      }
+    }
+  });
 });

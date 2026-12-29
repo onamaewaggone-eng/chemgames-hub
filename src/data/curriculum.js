@@ -299,6 +299,7 @@ export function getGameCurriculumProgress(gameId, items = [], gradeFilter = 'all
  */
 export const GRADE_EXPLICIT_GAME_ORDER = Object.freeze({
   7: Object.freeze(['drill', 'atom_build', 'periodic_trend', 'lewis', 'valence', 'mole', 'nomenclature', 'bingo']),
+  8: Object.freeze(['drill', 'balance', 'mole', 'thermo_kinetics', 'react_check', 'classify', 'lab', 'nomenclature', 'valence', 'bingo']),
 });
 
 export function sortGamesByCurriculum(games = [], items = [], gradeFilter = 'all') {
@@ -364,6 +365,17 @@ export function getGameDisplayShort(game, displayNum, gradeFilter = 'all') {
     else if (game.id === 'lewis') baseShort = 'Liên kết';
     else if (game.id === 'mole') baseShort = 'Khối lượng';
     else if (game.id === 'nomenclature') baseShort = 'Danh pháp';
+    else if (game.id === 'bingo') baseShort = 'Bingo';
+  } else if (String(gradeFilter) === '8') {
+    if (game.id === 'drill') baseShort = 'Trọng tâm';
+    else if (game.id === 'balance') baseShort = 'Cân bằng';
+    else if (game.id === 'mole') baseShort = 'Tính toán';
+    else if (game.id === 'thermo_kinetics') baseShort = 'Tốc độ phản ứng';
+    else if (game.id === 'react_check') baseShort = 'Có phản ứng không?';
+    else if (game.id === 'classify') baseShort = 'Phân loại chất';
+    else if (game.id === 'lab') baseShort = 'Nhận biết';
+    else if (game.id === 'nomenclature') baseShort = 'Danh pháp';
+    else if (game.id === 'valence') baseShort = 'Ghép hóa trị';
     else if (game.id === 'bingo') baseShort = 'Bingo';
   }
   if (game.id === 'electro_eq') {

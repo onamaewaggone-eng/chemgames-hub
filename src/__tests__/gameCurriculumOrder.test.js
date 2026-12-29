@@ -65,10 +65,25 @@ describe('Sắp xếp danh sách 16 game theo đúng trình tự tiến độ ch
       'nomenclature',
       'bingo',
     ]);
+
+    // Lớp 8: đúng 10 trò theo đúng thứ tự yêu cầu
+    const g8Games = GAMES.filter((g) => (g.grades || []).includes(8));
+    expect(sortGamesByCurriculum(g8Games, ALL_DATA, 8).map((g) => g.id)).toEqual([
+      'drill',
+      'balance',
+      'mole',
+      'thermo_kinetics',
+      'react_check',
+      'classify',
+      'lab',
+      'nomenclature',
+      'valence',
+      'bingo',
+    ]);
   });
 
-  it('với từng khối lớp (8, 9, 10, 11, 12), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {
-    for (const grade of [8, 9, 10, 11, 12]) {
+  it('với từng khối lớp (9, 10, 11, 12), các game hiển thị được sắp xếp không giảm theo chương học sớm nhất trong ALL_DATA', () => {
+    for (const grade of [9, 10, 11, 12]) {
       const available = GAMES.filter((g) => ALL_DATA.some((it) => it.gameId === g.id && it.grade === grade));
       const sorted = sortGamesByCurriculum(available, ALL_DATA, grade);
 
