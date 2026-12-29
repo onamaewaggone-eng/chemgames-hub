@@ -67,9 +67,12 @@ export const DATA_ATOM_BUILD = ATOM_BUILD_ELEMENTS.map((el) => ({
 }));
 
 /**
- * Kiểm tra cấu trúc nguyên tử do học sinh dựng theo đúng thứ tự ưu tiên lỗi của Lớp 7, mục 3.3.
+ * Kiểm tra cấu trúc nguyên tử do học sinh dựng theo đúng thứ tự ưu tiên lỗi (p -> n -> tổng e -> vỏ).
+ * Lỗi vỏ báo theo 2 nấc:
+ * - shellWrongAttempt <= 1: chỉ báo lớp sai đầu tiên ("Số electron ở lớp k chưa đúng."), chưa lộ quy tắc.
+ * - shellWrongAttempt >= 2: mới nêu quy tắc lớp tối đa hoặc xếp đầy lớp trong trước.
  */
-export function validateBuiltAtom({ target, protons, neutrons, shells }) {
+export function validateBuiltAtom({ target, protons, neutrons, shells, shellWrongAttempt = 1 }) {
   const p = Number(protons) || 0;
   const n = Number(neutrons) || 0;
   const arr = [0, 1, 2, 3].map((i) => Math.max(0, Number(shells?.[i]) || 0));
@@ -88,30 +91,44 @@ export function validateBuiltAtom({ target, protons, neutrons, shells }) {
       msg: `Nguyên tử phải trung hòa về điện (số electron phải bằng số proton là ${target.z}, hiện có ${totalE}).`,
     };
   }
-  if (arr[0] > 2) {
-    return { ok: false, field: 'shells', msg: 'Lớp 1 chỉ chứa tối đa 2 electron.' };
-  }
-  if (arr[1] > 8) {
-    return { ok: false, field: 'shells', msg: 'Lớp 2 chỉ chứa tối đa 8 electron.' };
-  }
-  if (arr[2] > 8) {
-    return { ok: false, field: 'shells', msg: 'Lớp 3 xếp tối đa 8 electron trước khi sang lớp 4 (trong 20 nguyên tố đầu).' };
-  }
-  const hasInnerGap =
-    (arr[1] > 0 && arr[0] < 2) ||
-    (arr[2] > 0 && (arr[0] < 2 || arr[1] < 8)) ||
-    (arr[3] > 0 && (arr[0] < 2 || arr[1] < 8 || arr[2] < 8));
-  if (hasInnerGap) {
-    return { ok: false, field: 'shells', msg: 'Xếp đầy lớp trong trước.' };
+
+  let firstBadShellIdx = -1;
+  for (let i = 0; i < 4; i += 1) {
+    const expected = target.shells[i] || 0;
+    if (arr[i] !== expected) {
+      firstBadShellIdx = i;
+      break;
+    }
   }
 
-  const trimmed = [...arr];
-  while (trimmed.length > 1 && trimmed[trimmed.length - 1] === 0) trimmed.pop();
-  const exactMatch =
-    trimmed.length === target.shells.length &&
-    trimmed.every((v, i) => v === target.shells[i]);
-  if (!exactMatch) {
-    return { ok: false, field: 'shells', msg: 'Xếp đầy lớp trong trước.' };
+  if (firstBadShellIdx !== -1) {
+    const firstBadShell = firstBadShellIdx + 1;
+    let ruleMsg = 'Xếp đầy lớp trong trước.';
+    if (arr[0] > 2) {
+      ruleMsg = 'Lớp 1 chỉ chứa tối đa 2 electron.';
+    } else if (arr[1] > 8) {
+      ruleMsg = 'Lớp 2 chỉ chứa tối đa 8 electron.';
+    } else if (arr[2] > 8) {
+      ruleMsg = 'Lớp 3 xếp tối đa 8 electron trước khi sang lớp 4 (trong 20 nguyên tố đầu).';
+    } else {
+      ruleMsg = 'Xếp đầy lớp trong trước.';
+    }
+
+    if (Number(shellWrongAttempt) <= 1) {
+      return {
+        ok: false,
+        field: 'shells',
+        firstBadShell,
+        msg: `Số electron ở lớp ${firstBadShell} chưa đúng.`,
+      };
+    }
+
+    return {
+      ok: false,
+      field: 'shells',
+      firstBadShell,
+      msg: ruleMsg,
+    };
   }
 
   return {

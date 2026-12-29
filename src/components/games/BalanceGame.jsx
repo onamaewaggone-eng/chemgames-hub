@@ -467,9 +467,22 @@ export default function BalanceGame({
   }
 
   const setVal = (i, v) => {
-    setCoeffs((p) => p.map((c, j) => (j === i ? Math.max(1, Math.min(99, Number(v) || 1)) : c)));
+    const rawStr = String(v ?? '').replace(/\D+/g, '');
+    if (rawStr === '') {
+      setCoeffs((p) => p.map((c, j) => (j === i ? '' : c)));
+      setStatus(null);
+      return;
+    }
+    const parsed = parseInt(rawStr, 10);
+    const next = Number.isFinite(parsed) ? Math.max(1, Math.min(99, parsed)) : 1;
+    setCoeffs((p) => p.map((c, j) => (j === i ? next : c)));
     setStatus(null);
   };
+
+  const normalizedCoeffs = coeffs.map((c) => {
+    const num = Number(c);
+    return Number.isFinite(num) && num >= 1 ? num : 1;
+  });
 
   const left = {};
   const right = {};
@@ -478,13 +491,13 @@ export default function BalanceGame({
     eq.reactants.forEach((r, i) =>
       Object.entries(r.a || {}).forEach(([k, v]) => {
         els.add(k);
-        left[k] = (left[k] || 0) + v * (coeffs[i] || 1);
+        left[k] = (left[k] || 0) + v * (normalizedCoeffs[i] || 1);
       }),
     );
     eq.products.forEach((p, i) =>
       Object.entries(p.a || {}).forEach(([k, v]) => {
         els.add(k);
-        right[k] = (right[k] || 0) + v * (coeffs[eq.reactants.length + i] || 1);
+        right[k] = (right[k] || 0) + v * (normalizedCoeffs[eq.reactants.length + i] || 1);
       }),
     );
   }
@@ -552,7 +565,8 @@ export default function BalanceGame({
 
   const handleCheck = () => {
     if (!eq) return;
-    const mis = detectBalanceMisconception(eq, coeffs, balance);
+    setCoeffs(normalizedCoeffs);
+    const mis = detectBalanceMisconception(eq, normalizedCoeffs, balance);
     if (mis) {
       if (mis.type === 'err') {
         playSound('wrong', soundEnabled);
@@ -1367,16 +1381,18 @@ export default function BalanceGame({
                                     <div className="flex flex-col gap-0.5">
                                       <button
                                         type="button"
+                                        tabIndex={-1}
                                         aria-label={`Tăng hệ số của ${r.f}`}
-                                        onClick={() => setVal(i, (coeffs[i] || 1) + 1)}
+                                        onClick={() => setVal(i, (normalizedCoeffs[i] || 1) + 1)}
                                         className="p-0.5 hover:bg-slate-200 rounded cursor-pointer"
                                       >
                                         <Plus className="w-3 h-3" />
                                       </button>
                                       <button
                                         type="button"
+                                        tabIndex={-1}
                                         aria-label={`Giảm hệ số của ${r.f}`}
-                                        onClick={() => setVal(i, (coeffs[i] || 1) - 1)}
+                                        onClick={() => setVal(i, Math.max(1, (normalizedCoeffs[i] || 1) - 1))}
                                         className="p-0.5 hover:bg-slate-200 rounded cursor-pointer"
                                       >
                                         <Minus className="w-3 h-3" />
@@ -1384,12 +1400,23 @@ export default function BalanceGame({
                                     </div>
                                     <input
                                       ref={(el) => { coeffInputRefs.current[i] = el; }}
-                                      type="number"
-                                      min={1}
-                                      max={99}
+                                      type="text"
+                                      inputMode="numeric"
+                                      pattern="[0-9]*"
+                                      aria-label={`Hệ số của ${r.f}`}
                                       data-testid={`coeff-r-${i}`}
-                                      value={coeffs[i] || 1}
+                                      value={coeffs[i] === '' ? '' : String(coeffs[i] ?? 1)}
+                                      onFocus={(e) => e.target.select()}
+                                      onBlur={() => {
+                                        if (coeffs[i] === '') setVal(i, 1);
+                                      }}
                                       onChange={(e) => setVal(i, e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          handleCheck();
+                                        }
+                                      }}
                                       className={`${
                                         isTwoColRedox ? 'w-11 h-10 text-lg' : 'w-12 h-11 text-xl'
                                       } text-center font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#C93C1B] rounded-xl outline-none`}
@@ -1442,16 +1469,18 @@ export default function BalanceGame({
                                     <div className="flex flex-col gap-0.5">
                                       <button
                                         type="button"
+                                        tabIndex={-1}
                                         aria-label={`Tăng hệ số của ${p.f}`}
-                                        onClick={() => setVal(k, (coeffs[k] || 1) + 1)}
+                                        onClick={() => setVal(k, (normalizedCoeffs[k] || 1) + 1)}
                                         className="p-0.5 hover:bg-slate-200 rounded cursor-pointer"
                                       >
                                         <Plus className="w-3 h-3" />
                                       </button>
                                       <button
                                         type="button"
+                                        tabIndex={-1}
                                         aria-label={`Giảm hệ số của ${p.f}`}
-                                        onClick={() => setVal(k, (coeffs[k] || 1) - 1)}
+                                        onClick={() => setVal(k, Math.max(1, (normalizedCoeffs[k] || 1) - 1))}
                                         className="p-0.5 hover:bg-slate-200 rounded cursor-pointer"
                                       >
                                         <Minus className="w-3 h-3" />
@@ -1459,12 +1488,23 @@ export default function BalanceGame({
                                     </div>
                                     <input
                                       ref={(el) => { coeffInputRefs.current[k] = el; }}
-                                      type="number"
-                                      min={1}
-                                      max={99}
+                                      type="text"
+                                      inputMode="numeric"
+                                      pattern="[0-9]*"
+                                      aria-label={`Hệ số của ${p.f}`}
                                       data-testid={`coeff-p-${i}`}
-                                      value={coeffs[k] || 1}
+                                      value={coeffs[k] === '' ? '' : String(coeffs[k] ?? 1)}
+                                      onFocus={(e) => e.target.select()}
+                                      onBlur={() => {
+                                        if (coeffs[k] === '') setVal(k, 1);
+                                      }}
                                       onChange={(e) => setVal(k, e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          handleCheck();
+                                        }
+                                      }}
                                       className={`${
                                         isTwoColRedox ? 'w-11 h-10 text-lg' : 'w-12 h-11 text-xl'
                                       } text-center font-bold font-mono tabular-nums text-[#1B263B] bg-white border border-slate-300 focus:border-[#C93C1B] rounded-xl outline-none`}

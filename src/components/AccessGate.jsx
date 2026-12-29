@@ -47,7 +47,7 @@ export default function AccessGate({
             </div>
             <h1 className="text-xl font-black tracking-tight">ChemGames Hub</h1>
             <div className="inline-block text-[11px] font-extrabold bg-amber-400 text-[#1B263B] px-2.5 py-0.5 rounded-full">
-              v5.0 (Full KNTT 8–12)
+              v5.0 (Full KNTT 7–12)
             </div>
           </div>
 
@@ -149,7 +149,7 @@ export default function AccessGate({
                 <div className="text-center space-y-1">
                   <h2 className="text-base font-black text-[#1B263B]">Đăng nhập Giáo viên</h2>
                   <p className="text-xs text-slate-500 font-semibold">
-                    Tài liệu giảng dạy &amp; luyện tập Hóa học 8–12 của thầy Công Tiến
+                    Tài liệu giảng dạy &amp; luyện tập Hóa học 7–12 của thầy Công Tiến
                   </p>
                 </div>
 

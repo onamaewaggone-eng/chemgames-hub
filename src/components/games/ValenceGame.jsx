@@ -21,15 +21,22 @@ const LEVEL_TABS = [
   { id: 'hard', label: 'Khó (có ngoặc)' },
 ];
 
+const MAX_VALENCE_PIECES = 12;
+
+function parseValenceCount(raw) {
+  const digits = String(raw ?? '').replace(/\D+/g, '');
+  if (!digits) return 0;
+  return Math.max(0, Math.min(MAX_VALENCE_PIECES, parseInt(digits, 10)));
+}
+
 /**
  * Khung SVG hai hàng mảnh ghép đối diện có số móc bằng hóa trị.
  */
-function ValenceHookBoard({ item, countA, countB }) {
+function ValenceHookBoard({ item, countA, countB, checkedOk = false }) {
   const hooksA = countA * item.valA;
   const hooksB = countB * item.valB;
   const pairedCount = Math.min(hooksA, hooksB);
-  const allMatched = hooksA > 0 && hooksA === hooksB;
-  const isMinimal = allMatched && gcd(countA, countB) === 1;
+  const linkColor = checkedOk ? '#047857' : '#0284C7';
 
   const W = 460;
   const H = 200;
@@ -80,7 +87,7 @@ function ValenceHookBoard({ item, countA, countB }) {
               key={`link-${i}`}
               d={`M ${p1.x} ${p1.y + 8} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y - 8}`}
               fill="none"
-              stroke={isMinimal ? '#047857' : '#0284C7'}
+              stroke={linkColor}
               strokeWidth="2.6"
               strokeLinecap="round"
             />
@@ -97,15 +104,15 @@ function ValenceHookBoard({ item, countA, countB }) {
                 y1={pt.y}
                 x2={pt.x}
                 y2={pt.y + 8}
-                stroke={matched ? (isMinimal ? '#047857' : '#0284C7') : '#C93C1B'}
+                stroke={matched ? linkColor : '#C93C1B'}
                 strokeWidth="2.5"
               />
               <circle
                 cx={pt.x}
                 cy={pt.y + 9}
                 r="4"
-                fill={matched ? (isMinimal ? '#047857' : '#0284C7') : '#FFFFFF'}
-                stroke={matched ? (isMinimal ? '#047857' : '#0284C7') : '#C93C1B'}
+                fill={matched ? linkColor : '#FFFFFF'}
+                stroke={matched ? linkColor : '#C93C1B'}
                 strokeWidth="2"
               />
             </g>
@@ -122,15 +129,15 @@ function ValenceHookBoard({ item, countA, countB }) {
                 y1={pt.y}
                 x2={pt.x}
                 y2={pt.y - 8}
-                stroke={matched ? (isMinimal ? '#047857' : '#0284C7') : '#C93C1B'}
+                stroke={matched ? linkColor : '#C93C1B'}
                 strokeWidth="2.5"
               />
               <circle
                 cx={pt.x}
                 cy={pt.y - 9}
                 r="4"
-                fill={matched ? (isMinimal ? '#047857' : '#0284C7') : '#FFFFFF'}
-                stroke={matched ? (isMinimal ? '#047857' : '#0284C7') : '#C93C1B'}
+                fill={matched ? linkColor : '#FFFFFF'}
+                stroke={matched ? linkColor : '#C93C1B'}
                 strokeWidth="2"
               />
             </g>
@@ -282,7 +289,6 @@ export default function ValenceGame({
 
   const hooksA = countA * currentItem.valA;
   const hooksB = countB * currentItem.valB;
-  const isMatchedMinimal = hooksA > 0 && hooksA === hooksB && gcd(countA, countB) === 1;
 
   const handleCheckBuild = () => {
     const res = validateValenceBuild({ item: currentItem, countA, countB });
@@ -406,28 +412,18 @@ export default function ValenceGame({
               .
             </h3>
             <p className="text-[14px] text-[#475569]">
-              Thêm hoặc bớt số mảnh ở mỗi hàng sao cho tất cả các móc được nối hết và chỉ số tối giản.
+              Nhập hoặc thêm/bớt số mảnh ở mỗi hàng rồi bấm Kiểm tra.
             </p>
           </div>
 
-          <ValenceHookBoard item={currentItem} countA={countA} countB={countB} />
+          <ValenceHookBoard
+            item={currentItem}
+            countA={countA}
+            countB={countB}
+            checkedOk={Boolean(feedback?.ok)}
+          />
 
-          {/* Khi mọi móc vừa khớp và tối giản, hiện công thức ngay */}
-          {isMatchedMinimal && (
-            <div
-              data-testid="valence-live-formula"
-              className="rounded-xl bg-[#ECFDF5] border border-[#047857]/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
-            >
-              <div className="text-[15px] font-bold text-[#047857]">
-                Mọi móc đã nối hết! Công thức tạo thành:
-              </div>
-              <div className="text-xl font-extrabold text-[#1B263B]">
-                <ChemText text={currentItem.formula} />
-              </div>
-            </div>
-          )}
-
-          {/* Bộ nút thêm/bớt cho 2 hàng */}
+          {/* Bộ nhập số và nút thêm/bớt cho 2 hàng (0 đến 12 giống nhau) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#EFF6FF] border border-blue-200 px-3.5 py-2.5">
               <div className="min-w-0">
@@ -441,10 +437,11 @@ export default function ValenceGame({
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
+                  tabIndex={-1}
                   aria-label={`Giảm số mảnh ${currentItem.a}`}
                   data-testid="valence-a-minus"
                   onClick={() => {
-                    setCountA((v) => Math.max(1, v - 1));
+                    setCountA((v) => Math.max(0, v - 1));
                     setFeedback(null);
                     playSound('click', soundEnabled);
                   }}
@@ -452,15 +449,36 @@ export default function ValenceGame({
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-7 text-center font-extrabold text-[16px] tabular-nums" data-testid="valence-a-count">
-                  {countA}
-                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  aria-label={`Số mảnh ${currentItem.a}`}
+                  data-testid="valence-a-input"
+                  value={String(countA)}
+                  onFocus={(e) => {
+                    e.target.select();
+                    e.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+                  }}
+                  onChange={(e) => {
+                    setCountA(parseValenceCount(e.target.value));
+                    setFeedback(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleCheckBuild();
+                    }
+                  }}
+                  className="w-12 min-h-[44px] rounded-xl bg-white border-2 border-slate-300 focus:border-[#C93C1B] outline-none text-center font-extrabold text-[16px] text-[#1B263B] tabular-nums"
+                />
                 <button
                   type="button"
+                  tabIndex={-1}
                   aria-label={`Tăng số mảnh ${currentItem.a}`}
                   data-testid="valence-a-plus"
                   onClick={() => {
-                    setCountA((v) => Math.min(8, v + 1));
+                    setCountA((v) => Math.min(MAX_VALENCE_PIECES, v + 1));
                     setFeedback(null);
                     playSound('click', soundEnabled);
                   }}
@@ -483,10 +501,11 @@ export default function ValenceGame({
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
+                  tabIndex={-1}
                   aria-label={`Giảm số mảnh ${currentItem.b}`}
                   data-testid="valence-b-minus"
                   onClick={() => {
-                    setCountB((v) => Math.max(1, v - 1));
+                    setCountB((v) => Math.max(0, v - 1));
                     setFeedback(null);
                     playSound('click', soundEnabled);
                   }}
@@ -494,15 +513,36 @@ export default function ValenceGame({
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-7 text-center font-extrabold text-[16px] tabular-nums" data-testid="valence-b-count">
-                  {countB}
-                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  aria-label={`Số mảnh ${currentItem.b}`}
+                  data-testid="valence-b-input"
+                  value={String(countB)}
+                  onFocus={(e) => {
+                    e.target.select();
+                    e.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+                  }}
+                  onChange={(e) => {
+                    setCountB(parseValenceCount(e.target.value));
+                    setFeedback(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleCheckBuild();
+                    }
+                  }}
+                  className="w-12 min-h-[44px] rounded-xl bg-white border-2 border-slate-300 focus:border-[#C93C1B] outline-none text-center font-extrabold text-[16px] text-[#1B263B] tabular-nums"
+                />
                 <button
                   type="button"
+                  tabIndex={-1}
                   aria-label={`Tăng số mảnh ${currentItem.b}`}
                   data-testid="valence-b-plus"
                   onClick={() => {
-                    setCountB((v) => Math.min(8, v + 1));
+                    setCountB((v) => Math.min(MAX_VALENCE_PIECES, v + 1));
                     setFeedback(null);
                     playSound('click', soundEnabled);
                   }}

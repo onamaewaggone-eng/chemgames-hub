@@ -26,13 +26,13 @@ describe('ChemGames Hub v5.0 — Đồng bộ phiên bản & giao diện', () =>
     expect(pkg.version).toBe('5.0.0');
 
     const html = readText('index.html');
-    expect(html).toContain('<title>ChemGames Hub — v5.0 (KNTT 8–12)</title>');
+    expect(html).toContain('<title>ChemGames Hub — v5.0 (KNTT 7–12)</title>');
 
     const appSource = readText('src/App.jsx');
     const gateSource = readText('src/components/AccessGate.jsx');
 
-    expect(appSource).toContain('v5.0 (Full KNTT 8–12)');
-    expect(gateSource).toContain('v5.0 (Full KNTT 8–12)');
+    expect(appSource).toContain('v5.0 (Full KNTT 7–12)');
+    expect(gateSource).toContain('v5.0 (Full KNTT 7–12)');
     expect(appSource).not.toMatch(/v4\.[59]/);
     expect(gateSource).not.toMatch(/v4\.[59]/);
 

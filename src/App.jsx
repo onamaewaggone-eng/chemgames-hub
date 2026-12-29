@@ -1367,7 +1367,7 @@ function AppShell({
           <div>
             <div className="font-bold text-base text-white leading-none">ChemGames Hub</div>
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-xs font-bold bg-amber-400 text-[#1B263B] px-1.5 py-0.5 rounded-lg">v5.0 (Full KNTT 8–12)</span>
+              <span className="text-xs font-bold bg-amber-400 text-[#1B263B] px-1.5 py-0.5 rounded-lg">v5.0 (Full KNTT 7–12)</span>
             </div>
           </div>
         </button>
@@ -1479,10 +1479,10 @@ function AppShell({
                   </div>
                 </div>
                 <span
-                  title={`${count} câu hỏi / học liệu tương tác`}
+                  title={`${count} ${g.id === 'bingo' ? 'bộ Bingo' : 'câu hỏi / học liệu tương tác'}`}
                   className="px-2 py-0.5 rounded-lg text-[13px] font-semibold font-mono tabular-nums shrink-0 bg-white/15 text-slate-200 whitespace-nowrap"
                 >
-                  {count} câu
+                  {count} {g.id === 'bingo' ? 'bộ' : 'câu'}
                 </span>
               </button>
             );
@@ -2765,10 +2765,10 @@ function AppShell({
               <div className="bg-[#1B263B] text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-sm relative overflow-hidden">
                 <div className="relative z-10 max-w-3xl space-y-3">
                   <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-lg text-xs font-semibold text-amber-300">
-                    <Sparkles className="w-3.5 h-3.5" /> v5.0 (Full KNTT 8–12) • {visibleGames.length} Trò chơi GDPT 2018 – Kết nối tri thức
+                    <Sparkles className="w-3.5 h-3.5" /> v5.0 (Full KNTT 7–12) • {visibleGames.length} Trò chơi GDPT 2018 – Kết nối tri thức
                   </div>
                   <h2 className="text-2xl font-bold">
-                    Học Hóa học 8–12 qua {GAMES.length} trò chơi tương tác trực quan
+                    Học Hóa học 7–12 qua {GAMES.length} trò chơi tương tác trực quan
                   </h2>
                   <p className="text-sm text-slate-300 leading-relaxed">
                     {lockedGradeNum !== null
@@ -3249,7 +3249,7 @@ function AppShell({
                                     <Icon className="w-4 h-4" />
                                   </div>
                                   <span className="px-2 py-0.5 rounded-lg text-[13px] font-semibold font-mono bg-slate-100 text-slate-700">
-                                    {count} câu
+                                    {count} {g.id === 'bingo' ? 'bộ' : 'câu'}
                                   </span>
                                 </div>
                                 <div>
@@ -3284,7 +3284,7 @@ function AppShell({
                           </div>
                           <div className="flex flex-col items-end gap-1">
                             <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold font-mono tabular-nums bg-slate-100 text-slate-700 border border-slate-200">
-                              {count} câu
+                              {count} {g.id === 'bingo' ? 'bộ' : 'câu'}
                             </span>
                             {g.badgeTag && (
                               <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
