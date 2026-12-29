@@ -46,15 +46,12 @@ function isHybridStageOrOverlapModel(m) {
   );
 }
 
+import { giamChuyenDong } from '../utils/chuyenDong';
+
 const STORAGE_3D_AUTOROTATE_KEY = 'chemgames_3d_autorotate';
 
-function prefersReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
+function isReducedMotionEnabled() {
+  return giamChuyenDong();
 }
 
 function readSaved3DAutoRotate() {
@@ -83,7 +80,7 @@ function getDefault3DAutoRotate(mod) {
   if (mod?.renderKind?.startsWith('sim_')) return false;
   const saved = readSaved3DAutoRotate();
   if (saved !== null) return saved;
-  return !prefersReducedMotion();
+  return !isReducedMotionEnabled();
 }
 
 function extractFirstSentence(text) {
@@ -146,7 +143,7 @@ export default function Chem3DViewerModal({
   const [rotZ, setRotZ] = useState(initialCam.rotZ);
   const [zoom, setZoom] = useState(initialCam.zoom || 1);
   const [autoRotate, setAutoRotate] = useState(() => getDefault3DAutoRotate(resolvedInitialModel));
-  const [simPlaying, setSimPlaying] = useState(() => !prefersReducedMotion());
+  const [simPlaying, setSimPlaying] = useState(() => !isReducedMotionEnabled());
   const [showAxes, setShowAxes] = useState(shouldDefaultShowAxes(resolvedInitialModel));
 
   const [sliderVal, setSliderVal] = useState(resolvedInitialModel?.isHybridStage ? 100 : 85);
@@ -182,7 +179,7 @@ export default function Chem3DViewerModal({
       setZoom(cam.zoom || 1);
       setShowAxes(shouldDefaultShowAxes(nextMod));
       setAutoRotate(getDefault3DAutoRotate(nextMod));
-      setSimPlaying(!prefersReducedMotion());
+      setSimPlaying(!isReducedMotionEnabled());
       resumeSpinAtRef.current = 0;
       if (nextIsHyb) {
         setFullscreen(true);
@@ -288,7 +285,7 @@ export default function Chem3DViewerModal({
     setLayers(DEFAULT_LAYERS);
     setMobilePickerOpen(false);
     setAutoRotate(getDefault3DAutoRotate(nextMod));
-    setSimPlaying(!prefersReducedMotion());
+    setSimPlaying(!isReducedMotionEnabled());
     resumeSpinAtRef.current = 0;
     emitSync(
       {
@@ -320,12 +317,12 @@ export default function Chem3DViewerModal({
       activeModel?.renderKind === 'sim_electrochem',
   );
 
-  // Mục 7: Khi nút Xoay 360° hoặc nút Chạy mô phỏng đang bật thì PHẢI chạy, không bị prefers-reduced-motion chặn
+  // Mục 7: Khi nút Xoay 360° hoặc nút Chạy mô phỏng đang bật thì luôn chạy
   const needsContinuousAnim = Boolean(
     open &&
       ((autoRotate && !isSim2D) ||
         (isAnimatedSim2D && simPlaying) ||
-        (!prefersReducedMotion() &&
+        (!isReducedMotionEnabled() &&
           (activeModel?.renderKind === 'bohr_atom' ||
             activeModel?.renderKind === 'metallic_lattice'))),
   );
@@ -850,7 +847,7 @@ export default function Chem3DViewerModal({
                 }`}
               />
 
-              {/* Nút Chạy / Tạm dừng cho các mô phỏng động 2D (sim_...) để luôn chạy được khi bật prefers-reduced-motion */}
+              {/* Nút Chạy / Tạm dừng cho các mô phỏng động 2D (sim_...) */}
               {isAnimatedSim2D && (
                 <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <button

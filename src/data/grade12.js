@@ -708,7 +708,7 @@ const RAW_DATA_GRADE_12 = [
   },
   // Drill (30 câu tốc độ & Đúng/Sai chuẩn đề thi TN THPT mới — phủ kín 8 chương Hóa 12 KNTT)
   {
-    id: 'drl_12_1', gameId: 'drill', grade: 12, chapterId: 'k12_c5', title: 'Tính E°pin Zn–Cu',
+    id: 'drl_12_1', hidden: true, gameId: 'drill', grade: 12, chapterId: 'k12_c5', title: 'Tính E°pin Zn–Cu',
     topic: 'Pin điện hóa (Galvani)',
     q: 'Cho E°(Zn²⁺/Zn) = -0,76 V và E°(Cu²⁺/Cu) = +0,34 V. Sức điện động chuẩn E°pin của pin Zn–Cu bằng bao nhiêu?',
     options: ['0,42 V', '1,10 V', '-1,10 V', '0,76 V'], ans: 1,
@@ -1504,7 +1504,7 @@ const RAW_DATA_GRADE_12 = [
       'Không có nước nên tại Cathode (-): Al³⁺ nhận 3e thành Al nóng chảy.',
       'Tại Anode (+): ion O²⁻ nhường electron tạo khí O₂.'
     ],
-    coreExplanation: 'Nhôm là kim loại hoạt động mạnh nên chỉ điều chế bằng điện phân nóng chảy Al₂O₃; thêm cryolite giúp hạ nhiệt độ nóng chảy từ ~2050 °C xuống ~900 °C và tăng độ dẫn điện.'
+    coreExplanation: 'Nhôm là kim loại hoạt động mạnh nên chỉ điều chế bằng điện phân nóng chảy Al₂O₃; thêm cryolite giúp hạ nhiệt độ nóng chảy từ ~2050 °C xuống khoảng 950 °C và tăng độ dẫn điện.'
   },
   {
     id: 'el_12_11', gameId: 'electro_eq', mode: 'electrolysis', grade: 12, chapterId: 'k12_c5', title: 'Điện phân nóng chảy NaCl',

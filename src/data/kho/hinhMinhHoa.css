@@ -11,5 +11,5 @@
 @keyframes hm-lua{from{transform:scaleY(.94)}to{transform:scaleY(1.05)}}.hm-lua{animation:hm-lua .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes hm-vach{from{transform:translateY(0)}to{transform:translateY(var(--d))}}.hm-vach{animation:hm-vach 3s ease-out}
 @keyframes hm-khoi{from{transform:translateY(5px)}to{transform:translateY(-5px)}}.hm-khoi{animation:hm-khoi 2.4s ease-in-out infinite alternate}
-@media(prefers-reduced-motion:reduce){.hm-svg *{animation:none!important}.hm-bot,.hm-hoi,.hm-troi{opacity:.85}.hm-bot{transform:translateY(calc(var(--cao)*.45))}}
+.giam-chuyen-dong .hm-svg *{animation:none!important}.giam-chuyen-dong .hm-bot,.giam-chuyen-dong .hm-hoi,.giam-chuyen-dong .hm-troi{opacity:.85}.giam-chuyen-dong .hm-bot{transform:translateY(calc(var(--cao)*.45))}
 .mp-giua>.hm-svg{max-width:500px}.mp-giua>.hm-svg .hm-nho{font-size:12.5px}

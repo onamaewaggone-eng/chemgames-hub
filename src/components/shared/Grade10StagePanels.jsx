@@ -330,92 +330,92 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         {/* Thẻ so sánh trực quan 2 ngoại lệ Cr (Z=24) và Cu (Z=29) */}
         <div
           data-testid="ch1-crcu-exception-card"
-          className="lg:col-span-5 rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-3 flex flex-col justify-start"
+          className="lg:col-span-5 rounded-2xl bg-amber-50/80 border border-amber-200 p-4 flex flex-col gap-3.5"
         >
-          <div className="text-[14px] font-black text-amber-950">
+          <div className="text-[15px] font-black text-amber-950">
             So sánh trực quan 2 ngoại lệ bão hòa / bán bão hòa sớm:
           </div>
 
-          <div className="space-y-2.5">
+          <div className="flex-1 flex flex-col justify-between gap-3.5">
             {/* Cr */}
-            <div className="rounded-xl bg-white border border-amber-200 p-2.5 space-y-1.5">
+            <div className="rounded-xl bg-white border border-amber-200 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-black text-[#1B263B] text-xs sm:text-sm">Cr (Z = 24) · Bán bão hòa 3d⁵</span>
-                <span className="text-[11px] font-bold text-red-600 line-through">3d⁴ 4s²</span>
+                <span className="font-black text-[#1B263B] text-sm">Cr (Z = 24) · Bán bão hòa 3d⁵</span>
+                <span className="text-xs font-bold text-red-600 line-through">3d⁴ 4s²</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-black">
-                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[14px] font-black">
+                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
                 <div className="flex">
                   {['↑', '↑', '↑', '↑', '↑'].map((ar, i) => (
-                    <span key={i} className="w-6 h-6 border border-emerald-500 bg-emerald-50 text-emerald-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r">
+                    <span key={i} className="w-[30px] h-[30px] border border-emerald-500 bg-emerald-50 text-emerald-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[15px]">
                       {ar}
                     </span>
                   ))}
                 </div>
                 <span className="text-emerald-800">3d⁵</span>
-                <span className="w-6 h-6 border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded">↑</span>
+                <span className="w-[30px] h-[30px] border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded text-[15px]">↑</span>
                 <span className="text-amber-900">4s¹</span>
               </div>
-              <div className="text-xs text-emerald-800 font-semibold">→ Tổng 6 electron độc thân (rất bền).</div>
+              <div className="text-[13px] text-emerald-800 font-semibold">→ Tổng 6 electron độc thân (rất bền).</div>
             </div>
 
             {/* Cu */}
-            <div className="rounded-xl bg-white border border-amber-200 p-2.5 space-y-1.5">
+            <div className="rounded-xl bg-white border border-amber-200 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-black text-[#1B263B] text-xs sm:text-sm">Cu (Z = 29) · Bão hòa 3d¹⁰</span>
-                <span className="text-[11px] font-bold text-red-600 line-through">3d⁹ 4s²</span>
+                <span className="font-black text-[#1B263B] text-sm">Cu (Z = 29) · Bão hòa 3d¹⁰</span>
+                <span className="text-xs font-bold text-red-600 line-through">3d⁹ 4s²</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-black">
-                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[14px] font-black">
+                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
                 <div className="flex">
                   {['↑↓', '↑↓', '↑↓', '↑↓', '↑↓'].map((ar, i) => (
-                    <span key={i} className="w-6 h-6 border border-sky-500 bg-sky-50 text-sky-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[11px]">
+                    <span key={i} className="w-[30px] h-[30px] border border-sky-500 bg-sky-50 text-sky-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[14px]">
                       {ar}
                     </span>
                   ))}
                 </div>
                 <span className="text-sky-800">3d¹⁰</span>
-                <span className="w-6 h-6 border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded">↑</span>
+                <span className="w-[30px] h-[30px] border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded text-[15px]">↑</span>
                 <span className="text-amber-900">4s¹</span>
               </div>
-              <div className="text-xs text-sky-800 font-semibold">→ 1e nhảy 4s → 3d; còn 1 electron độc thân ở 4s¹.</div>
+              <div className="text-[13px] text-sky-800 font-semibold">→ 1e nhảy 4s → 3d; còn 1 electron độc thân ở 4s¹.</div>
             </div>
 
             {/* So sánh cấu hình không bền (vẽ mờ, gạch bỏ) */}
             <div
               data-testid="ch1-crcu-unstable-compare"
-              className="rounded-xl bg-white/70 border border-dashed border-red-200 p-2.5 space-y-2 opacity-80"
+              className="rounded-xl bg-white/70 border border-dashed border-red-200 p-3.5 space-y-2.5 opacity-85"
             >
-              <div className="text-[11.5px] font-bold text-red-700">
+              <div className="text-[13px] font-bold text-red-700">
                 Cấu hình kém bền (không phải cấu hình thực tế):
               </div>
 
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-slate-500">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-slate-500">
                   <span className="font-bold text-red-700">Cr · không phải</span>
                   <div className="flex relative">
                     {['↑', '↑', '↑', '↑', ''].map((ar, i) => (
-                      <span key={i} className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r">
+                      <span key={i} className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[14px]">
                         {ar}
                       </span>
                     ))}
                   </div>
                   <span className="line-through text-red-600 font-bold">3d⁴</span>
-                  <span className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[10px]">↑↓</span>
+                  <span className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[13px]">↑↓</span>
                   <span className="line-through text-red-600 font-bold">4s²</span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-slate-500">
                   <span className="font-bold text-red-700">Cu · không phải</span>
                   <div className="flex relative">
                     {['↑↓', '↑↓', '↑↓', '↑↓', '↑'].map((ar, i) => (
-                      <span key={i} className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[10px]">
+                      <span key={i} className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[13px]">
                         {ar}
                       </span>
                     ))}
                   </div>
                   <span className="line-through text-red-600 font-bold">3d⁹</span>
-                  <span className="w-5 h-5 border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[10px]">↑↓</span>
+                  <span className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[13px]">↑↓</span>
                   <span className="line-through text-red-600 font-bold">4s²</span>
                 </div>
               </div>

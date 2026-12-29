@@ -14,6 +14,7 @@ import MoleGame, { renderMoleStepFormulaHtml } from '../components/games/MoleGam
 import ChemText from '../components/shared/ChemText';
 import Chem3DViewerModal from '../components/Chem3DViewerModal';
 import { CHEM_3D_BY_ID } from '../data/chem3dCatalog';
+import { datChuyenDong } from '../utils/chuyenDong';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 import { SearchableQuestionSelect } from '../components/SharedUI';
 
@@ -193,15 +194,9 @@ describe('PROMPT CHEMGAMES-KHO-9 – Kiểm tra 8 mục sửa sau nghiệm thu',
     view.unmount();
   });
 
-  it('7. Chem3DViewerModal: dòng hướng dẫn chuẩn và lưu lựa chọn Xoay 360° vào localStorage kể cả khi prefers-reduced-motion', () => {
+  it('7. Chem3DViewerModal: dòng hướng dẫn chuẩn và lưu lựa chọn Xoay 360° vào localStorage kể cả khi tắt Chuyển động', () => {
     window.localStorage.removeItem('chemgames_3d_autorotate');
-    const origMatchMedia = window.matchMedia;
-    window.matchMedia = vi.fn().mockImplementation((q) => ({
-      matches: q.includes('prefers-reduced-motion'),
-      media: q,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
+    datChuyenDong(false);
     try {
       const view = render(
         <Chem3DViewerModal open={true} model={CHEM_3D_BY_ID.org_ethanol} onClose={vi.fn()} />,
@@ -210,7 +205,7 @@ describe('PROMPT CHEMGAMES-KHO-9 – Kiểm tra 8 mục sửa sau nghiệm thu',
         'Kéo để xoay · Lăn chuột hoặc bấm + / − để phóng to · Bấm nguyên tử xem chú thích',
       );
       const btn = view.getByTestId('chem3d-autorotate-btn');
-      // Mở lần đầu trên máy reduced-motion -> mặc định tắt
+      // Mở lần đầu khi tắt chuyển động -> mặc định tắt
       expect(btn.textContent).toContain('Xoay 360°');
       expect(btn.textContent).not.toContain('Đang xoay');
 
@@ -220,14 +215,14 @@ describe('PROMPT CHEMGAMES-KHO-9 – Kiểm tra 8 mục sửa sau nghiệm thu',
       expect(window.localStorage.getItem('chemgames_3d_autorotate')).toBe('1');
       view.unmount();
 
-      // Mở lại lần sau trên cùng máy reduced-motion -> giữ trạng thái đã bật
+      // Mở lại lần sau khi vẫn tắt chuyển động -> giữ trạng thái đã bật
       const view2 = render(
         <Chem3DViewerModal open={true} model={CHEM_3D_BY_ID.org_ethanol} onClose={vi.fn()} />,
       );
       expect(view2.getByTestId('chem3d-autorotate-btn').textContent).toContain('Đang xoay 360°');
       view2.unmount();
     } finally {
-      window.matchMedia = origMatchMedia;
+      datChuyenDong(true);
       window.localStorage.removeItem('chemgames_3d_autorotate');
     }
   });

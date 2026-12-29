@@ -27,6 +27,7 @@ import {
 import { DATA_HALOGEN_PRACTICE } from './data/halogenPracticeData';
 import { DATA_BALANCE_SYMBOLIC } from './data/balancingData';
 import { playSound, useGameTimer } from './utils/helpers';
+import { docChuyenDong, datChuyenDong } from './utils/chuyenDong';
 import {
   resolveAccessState,
   unlockWithTeacherCode,
@@ -295,6 +296,15 @@ function AppShell({
     );
   });
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [motionEnabled, setMotionEnabled] = useState(() => docChuyenDong());
+  const handleToggleMotion = useCallback(() => {
+    setMotionEnabled((prev) => {
+      const next = !prev;
+      datChuyenDong(next);
+      return next;
+    });
+    playSound('click', soundEnabled);
+  }, [soundEnabled]);
   const [totalScore, setTotalScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -911,7 +921,7 @@ function AppShell({
     }
     if (g.id === 'electro_eq') {
       if (gradeFilter === '11') return 'Luyện nhanh cân bằng';
-      if (gradeFilter === '12') return 'Pin, Điện phân & Phức';
+      if (gradeFilter === '12') return 'Luyện nhanh pin, điện phân, phức chất';
       return 'Cân bằng & Pin – Điện phân';
     }
     return g.title;
@@ -1811,6 +1821,16 @@ function AppShell({
                       <span>{soundEnabled ? 'Âm thanh: Đang bật' : 'Âm thanh: Đang tắt'}</span>
                     </button>
 
+                    <button
+                      type="button"
+                      data-testid="toggle-motion-btn"
+                      onClick={handleToggleMotion}
+                      className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                    >
+                      {motionEnabled ? <Play className="w-4 h-4 text-slate-600 shrink-0" /> : <Pause className="w-4 h-4 text-slate-600 shrink-0" />}
+                      <span>{motionEnabled ? 'Chuyển động: Bật' : 'Chuyển động: Tắt'}</span>
+                    </button>
+
                     {activeGame !== 'home' && (
                       <button
                         type="button"
@@ -2113,20 +2133,35 @@ function AppShell({
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      data-testid="teacher-recap-btn"
-                      onClick={() => {
-                        close();
-                        setRecapOpen(true);
-                        playSound('click', soundEnabled);
-                      }}
-                      className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
-                      title="Tổng hợp các câu làm sai trong phiên để chốt kiến thức & gửi Zalo cuối buổi"
-                    >
-                      <Pin className="w-4 h-4 text-slate-600" />
-                      <span>Chốt lỗi ({sessionMistakes.length})</span>
-                    </button>
+                      <button
+                        type="button"
+                        data-testid="teacher-recap-btn"
+                        onClick={() => {
+                          close();
+                          setRecapOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
+                        title="Tổng hợp các câu làm sai trong phiên để chốt kiến thức & gửi Zalo cuối buổi"
+                      >
+                        <Pin className="w-4 h-4 text-slate-600" />
+                        <span>Chốt lỗi ({sessionMistakes.length})</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        data-testid="toggle-motion-btn"
+                        onClick={handleToggleMotion}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center justify-between"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          {motionEnabled ? <Play className="w-4 h-4 text-slate-600" /> : <Pause className="w-4 h-4 text-slate-600" />}
+                          <span>Chuyển động:</span>
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-lg font-bold ${motionEnabled ? 'bg-slate-100 text-[#1B263B]' : 'bg-amber-100 text-amber-900'}`}>
+                          {motionEnabled ? 'Bật' : 'Tắt'}
+                        </span>
+                      </button>
 
                     {/* Hẹn giờ giáo viên (mặc định tắt, đồng bộ qua kênh phòng nếu có phòng) */}
                     <div className="space-y-1.5">
@@ -2793,6 +2828,15 @@ function AppShell({
                       >
                         {soundEnabled ? <Volume2 className="w-4 h-4 text-slate-600 shrink-0" /> : <VolumeX className="w-4 h-4 text-slate-600 shrink-0" />}
                         <span>{soundEnabled ? 'Âm thanh: Đang bật' : 'Âm thanh: Đang tắt'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="toggle-motion-btn"
+                        onClick={handleToggleMotion}
+                        className="w-full px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#1B263B] text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
+                      >
+                        {motionEnabled ? <Play className="w-4 h-4 text-slate-600 shrink-0" /> : <Pause className="w-4 h-4 text-slate-600 shrink-0" />}
+                        <span>{motionEnabled ? 'Chuyển động: Bật' : 'Chuyển động: Tắt'}</span>
                       </button>
                       {effectiveTeacherMode && (
                         <button

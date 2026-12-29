@@ -430,7 +430,7 @@ export function getGameDisplayShort(game, displayNum, gradeFilter = 'all') {
   }
   if (game.id === 'electro_eq') {
     if (String(gradeFilter) === '11') baseShort = 'Luyện nhanh cân bằng';
-    else if (String(gradeFilter) === '12') baseShort = 'Pin, Điện phân & Phức';
+    else if (String(gradeFilter) === '12') baseShort = 'Luyện nhanh pin, điện phân, phức chất';
     else baseShort = 'Cân bằng & Pin';
   }
   const num = Number(displayNum);

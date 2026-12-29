@@ -26,6 +26,7 @@ import { DrH } from './EnthalpySevenStepTheory';
 import ChemText from '../shared/ChemText';
 import { HinhXucTacSvg } from '../shared/Grade10TheoryDiagrams';
 import { playSound } from '../../utils/helpers';
+import { giamChuyenDong, MOTION_CHANGE_EVENT } from '../../utils/chuyenDong';
 
 const CANVAS_W = 460;
 const CANVAS_H = 240;
@@ -199,13 +200,17 @@ export default function KineticsCollisionLabPanel({
   const [tempC, setTempC] = useState(KINETICS_SIM_DEFAULTS.t0C); // T0 = 20 °C
   const [surfaceMode, setSurfaceMode] = useState('block'); // 'block' | 'powder'
   const [hasCatalyst, setHasCatalyst] = useState(false);
-  const [isRunning, setIsRunning] = useState(() => {
-    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return true;
-  });
+  const [isRunning, setIsRunning] = useState(() => !giamChuyenDong());
   const [lastFactor, setLastFactor] = useState('conc');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onMotionChange = () => {
+      if (giamChuyenDong()) setIsRunning(false);
+    };
+    window.addEventListener(MOTION_CHANGE_EVENT, onMotionChange);
+    return () => window.removeEventListener(MOTION_CHANGE_EVENT, onMotionChange);
+  }, []);
 
   // Trạng thái so sánh Trước / Sau (2.2, không tính điểm)
   const [compareId, setCompareId] = useState(COMPARE_SCENARIOS[0].id);
@@ -256,7 +261,7 @@ export default function KineticsCollisionLabPanel({
       rescaleParticlesForChamberWidth(particlesRef.current, prevChamberWidthRef.current, nextChamberW, CHAMBER_LEFT);
     }
     prevChamberWidthRef.current = nextChamberW;
-    // Luôn vẽ lại ngay cả khi đang Tạm dừng hoặc máy bật prefers-reduced-motion
+    // Luôn vẽ lại ngay cả khi đang Tạm dừng hoặc bật chế độ giảm chuyển động
     drawFrameRef.current?.();
   }, [metrics, simMode, isRunning]);
 

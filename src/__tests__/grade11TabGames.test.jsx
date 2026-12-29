@@ -460,7 +460,7 @@ describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) – Kiểm thử dữ liệu, mô p
     // Mục 12: đổi tên electro_eq ở lớp 11 thành "Luyện nhanh cân bằng", lớp 12 giữ nguyên
     const electroMeta = GAMES.find((g) => g.id === 'electro_eq');
     expect(getGameDisplayShort(electroMeta, 13, '11')).toBe('13. Luyện nhanh cân bằng');
-    expect(getGameDisplayShort(electroMeta, 9, '12')).toBe('9. Pin, Điện phân & Phức');
+    expect(getGameDisplayShort(electroMeta, 9, '12')).toBe('9. Luyện nhanh pin, điện phân, phức chất');
 
     // Mục 13: 4 câu trùng được ẩn khỏi ALL_DATA nhưng giữ nguyên id trong dữ liệu gốc
     const hiddenIds = ['drl_11_1', 'drl_11_3', 'drl_11_4', 'mole_11_05'];

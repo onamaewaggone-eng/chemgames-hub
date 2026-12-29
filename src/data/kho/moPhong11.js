@@ -7,7 +7,7 @@ export const so = (x, n = 2) => { const v = Number(Math.abs(x) < 1e-12 ? 0 : x);
 export const docSo = s => { const t = String(s).trim().replace(/\s/g, '').replace('−', '-').replace(',', '.'); return t === '' || !isFinite(t) ? NaN : Number(t); };
 const nut = (k, v, chu, chon, them = '') => `<button type="button" class="mp-nut${chon ? ' mp-chon' : ''}" data-k="${k}" data-v="${v}" aria-pressed="${!!chon}" ${them}>${chu}</button>`;
 const kq = (dung, chu) => `<div class="mp-kq ${dung ? 'mp-dung' : 'mp-sai'}" role="status"><b>${dung ? 'Đúng.' : 'Chưa đúng.'}</b> ${chu}</div>`;
-const it = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const it = () => typeof document !== 'undefined' && !!document.documentElement && document.documentElement.classList.contains('giam-chuyen-dong');
 const hop = v => { let a = 1; const r = () => (a = (a * 9301 + 49297 + v) % 233280) / 233280; return r; };
 const tron = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function nghe(el, ham) {

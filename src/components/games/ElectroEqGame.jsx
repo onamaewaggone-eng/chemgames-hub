@@ -4,7 +4,7 @@ import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../Shar
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import { playSound, useGameTimer, getShuffledOptionsBySeed } from '../../utils/helpers';
-import { useIsStudentView } from '../../utils/worksheetContext';
+import { useIsStudentView, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import { veGalvani } from '../../data/kho/hinhMinhHoa';
 
@@ -106,6 +106,7 @@ export function detectElectroEqMisconception(item, state = {}) {
 /* ---------- GAME 11: MÔ PHỎNG CÂN BẰNG (11) & PIN ĐIỆN – ĐIỆN PHÂN – PHỨC CHẤT (12) ---------- */
 export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all' }) {
   const isStudentView = useIsStudentView();
+  const teacherSession = useTeacherSessionInfo();
   const {
     filteredItems,
     resetCurriculumFilter,
@@ -256,7 +257,24 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   const isGrade11View =
     String(gradeFilter) === '11' ||
     (filteredItems.length > 0 && filteredItems.every((x) => Number(x.grade) === 11));
-  const gameDisplayName = isGrade11View ? 'Luyện nhanh cân bằng' : 'Cân bằng & Pin – Điện phân';
+  const isGrade12View =
+    String(gradeFilter) === '12' ||
+    (filteredItems.length > 0 && filteredItems.every((x) => Number(x.grade) === 12));
+  const gameDisplayName = isGrade11View
+    ? 'Luyện nhanh cân bằng'
+    : isGrade12View
+      ? 'Luyện nhanh pin, điện phân, phức chất'
+      : 'Cân bằng & Pin – Điện phân';
+
+  // Đổi chỗ hai điện cực ở đúng một nửa số câu pin Galvani (đáp án không đổi)
+  const galvanicOrder =
+    item?.mode === 'galvanic'
+      ? filteredItems.filter((x) => x.mode === 'galvanic').findIndex((x) => x.id === item.id)
+      : -1;
+  const swapGalvanic = galvanicOrder >= 0 && galvanicOrder % 2 === 1;
+  const leftPair = item?.mode === 'galvanic' ? (swapGalvanic ? item.pairB : item.pairA) : null;
+  const rightPair = item?.mode === 'galvanic' ? (swapGalvanic ? item.pairA : item.pairB) : null;
+  const shouldHideTitle = Boolean(item && (Number(item.grade) === 11 || Number(item.grade) === 12) && !isSubmitted);
 
   return (
     <div className="space-y-4">
@@ -265,7 +283,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         title={filteredItems.length ? `Bài #${safeIdx + 1} / ${filteredItems.length}` : '0 bài'}
         subtitle={
           item
-            ? Number(item.grade) === 11 && !isSubmitted
+            ? shouldHideTitle
               ? `Câu ${safeIdx + 1}`
               : item.title
             : 'Chọn bài học'
@@ -277,7 +295,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               <select value={safeIdx} onChange={(e) => jump(Number(e.target.value))} className="bg-white/15 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/20 outline-none cursor-pointer max-w-[200px]">
                 {filteredItems.map((it, i) => (
                   <option key={it.id} value={i} className="text-slate-900">
-                    {Number(it.grade) === 11 && !teacherMode ? `Câu ${i + 1}` : `#${i + 1} [L${it.grade}] ${it.title}`}
+                    {(Number(it.grade) === 11 || Number(it.grade) === 12) && !teacherMode ? `Câu ${i + 1}` : `#${i + 1} [L${it.grade}] ${it.title}`}
                   </option>
                 ))}
               </select>
@@ -309,7 +327,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             onSelectIndex={jump}
             currentItem={item}
             studentAnswered={isSubmitted}
-            closedLabel={Number(item.grade) === 11 && !isSubmitted ? `Câu ${safeIdx + 1}` : null}
+            closedLabel={shouldHideTitle ? `Câu ${safeIdx + 1}` : null}
           />
 
       {/* MODE 1: LE CHATELIER (LỚP 11) */}
@@ -424,20 +442,28 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       )}
 
       {/* MODE 3: PIN GALVANI (LỚP 12) */}
-      {item.mode === 'galvanic' && (
+      {item.mode === 'galvanic' && leftPair && rightPair && (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
           <div className="flex flex-wrap justify-center gap-3">
-            <span className="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-extrabold text-sm">{item.pairA.label}</span>
-            <span className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">{item.pairB.label}</span>
+            <span className="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-extrabold text-sm">{leftPair.label}</span>
+            <span className="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">{rightPair.label}</span>
           </div>
 
-          {/* Sơ đồ Pin Galvani SVG (veGalvani) */}
+          {/* Sơ đồ Pin Galvani SVG (veGalvani): mũi tên e⁻ và E°pin chỉ hiện sau khi nộp bài */}
           <div className="bg-white border border-slate-200 rounded-2xl p-3 flex justify-center">
             <div
               className="w-full max-w-[640px]"
               data-testid="electro-galvani-svg"
+              data-left-metal={leftPair.metal}
+              data-right-metal={rightPair.metal}
+              data-swapped={swapGalvanic ? 'true' : 'false'}
               dangerouslySetInnerHTML={{
-                __html: veGalvani(item.pairA, item.pairB, galEPin || '? V', galFlow || ''),
+                __html: veGalvani(
+                  leftPair,
+                  rightPair,
+                  isSubmitted ? item.correctEPin : '? V',
+                  isSubmitted ? item.correctFlow : '',
+                ),
               }}
             />
           </div>
@@ -446,7 +472,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold text-slate-600">1. Cực âm – Anode (-) (nơi oxi hóa):</div>
               <div className="flex gap-2">
-                {[item.pairA.metal, item.pairB.metal].map(m => (
+                {[leftPair.metal, rightPair.metal].map(m => (
                   <button key={m} onClick={() => { setGalAnode(m); setFeedback(null); }} className={`flex-1 py-2.5 rounded-xl border-2 font-extrabold text-sm cursor-pointer ${galAnode === m ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{m}</button>
                 ))}
               </div>
@@ -454,7 +480,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold text-slate-600">2. Cực dương – Cathode (+) (nơi khử):</div>
               <div className="flex gap-2">
-                {[item.pairA.metal, item.pairB.metal].map(m => (
+                {[leftPair.metal, rightPair.metal].map(m => (
                   <button key={m} onClick={() => { setGalCathode(m); setFeedback(null); }} className={`flex-1 py-2.5 rounded-xl border-2 font-extrabold text-sm cursor-pointer ${galCathode === m ? 'bg-[#1B263B] text-white border-[#1B263B]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{m}</button>
                 ))}
               </div>
@@ -462,7 +488,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold text-slate-600">3. Chiều dòng electron ở mạch ngoài:</div>
               <div className="flex gap-2">
-                {[`${item.pairA.metal} → ${item.pairB.metal}`, `${item.pairB.metal} → ${item.pairA.metal}`].map(fl => (
+                {[`${leftPair.metal} → ${rightPair.metal}`, `${rightPair.metal} → ${leftPair.metal}`].map(fl => (
                   <button key={fl} onClick={() => { setGalFlow(fl); setFeedback(null); }} className={`flex-1 py-2.5 rounded-xl border-2 font-extrabold text-sm cursor-pointer ${galFlow === fl ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>{fl}</button>
                 ))}
               </div>
@@ -486,6 +512,27 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="text-xs uppercase text-amber-300 font-bold">Bình điện phân</div>
             <div className="text-base sm:text-lg font-black mt-0.5">{item.system}</div>
           </div>
+
+          {!isStudentView && teacherSession?.onNavigateFromKho && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                data-testid="electro-open-dien-phan-btn"
+                onClick={() => {
+                  playSound('click', soundEnabled);
+                  teacherSession.onNavigateFromKho({
+                    grade: 12,
+                    gameId: 'dien_phan',
+                    subTab: 'sim_0',
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[#1B263B] text-xs font-bold cursor-pointer transition min-h-[44px]"
+              >
+                <span>Xem bình điện phân chạy</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-blue-50/70 border-2 border-blue-200 rounded-2xl p-4 space-y-2.5">
@@ -518,65 +565,74 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       {item.mode === 'complex' && (
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-            <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
-              <svg viewBox="0 0 240 190" className="w-full max-w-[230px] h-auto">
-                {item.shape === 'octahedral' ? (
-                  <g>
-                    {[[120,25],[120,165],[45,75],[195,75],[55,125],[185,125]].map(([lx, ly], k) => {
-                      const lbl = item.ligandLabels?.[k] || 'H₂O';
-                      const isAmmonia = lbl === 'NH₃';
-                      return (
-                        <g key={k}>
-                          <line x1={lx} y1={ly} x2={120} y2={95} stroke={isAmmonia ? '#4338CA' : '#2563EB'} strokeWidth="2.5" strokeDasharray={k >= 2 && k <= 3 ? '4 3' : undefined} />
-                          <circle cx={lx} cy={ly} r={16} fill={isAmmonia ? '#E0E7FF' : '#DBEAFE'} stroke={isAmmonia ? '#4338CA' : '#2563EB'} strokeWidth="1.8" />
-                          <text x={lx} y={ly + 4} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={isAmmonia ? '#312E81' : '#1E3A8A'}>{lbl}</text>
-                        </g>
-                      );
-                    })}
-                    <circle cx="120" cy="95" r="22" fill={item.colorHex} />
-                    <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">{item.centerLabel || 'Cu²⁺'}</text>
-                  </g>
-                ) : item.shape === 'tetrahedral' ? (
-                  <g>
-                    {[[120,26],[46,136],[194,136],[152,158]].map(([lx, ly], k) => (
-                      <g key={k}>
-                        <line x1={lx} y1={ly} x2={120} y2={98} stroke="#1D4ED8" strokeWidth={k === 3 ? '2' : '3'} strokeDasharray={k === 3 ? '4 3' : undefined} />
-                        <circle cx={lx} cy={ly} r={17} fill="#DCFCE7" stroke="#16A34A" strokeWidth="2" />
-                        <text x={lx} y={ly + 4} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#166534">Cl⁻</text>
+            <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[160px]">
+              {!isSubmitted ? (
+                <div data-testid="electro-complex-formula-only" className="text-center space-y-2 py-6">
+                  <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Công thức phức chất</div>
+                  <div className="text-2xl sm:text-3xl font-black text-[#1B263B]">{item.formula}</div>
+                </div>
+              ) : (
+                <div data-testid="electro-complex-diagram" className="w-full flex flex-col items-center">
+                  <svg viewBox="0 0 240 190" className="w-full max-w-[230px] h-auto">
+                    {item.shape === 'octahedral' ? (
+                      <g>
+                        {[[120,25],[120,165],[45,75],[195,75],[55,125],[185,125]].map(([lx, ly], k) => {
+                          const lbl = item.ligandLabels?.[k] || 'H₂O';
+                          const isAmmonia = lbl === 'NH₃';
+                          return (
+                            <g key={k}>
+                              <line x1={lx} y1={ly} x2={120} y2={95} stroke={isAmmonia ? '#4338CA' : '#2563EB'} strokeWidth="2.5" strokeDasharray={k >= 2 && k <= 3 ? '4 3' : undefined} />
+                              <circle cx={lx} cy={ly} r={16} fill={isAmmonia ? '#E0E7FF' : '#DBEAFE'} stroke={isAmmonia ? '#4338CA' : '#2563EB'} strokeWidth="1.8" />
+                              <text x={lx} y={ly + 4} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={isAmmonia ? '#312E81' : '#1E3A8A'}>{lbl}</text>
+                            </g>
+                          );
+                        })}
+                        <circle cx="120" cy="95" r="22" fill={item.colorHex} />
+                        <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">{item.centerLabel || 'Cu²⁺'}</text>
                       </g>
-                    ))}
-                    <circle cx="120" cy="98" r="22" fill={item.colorHex} />
-                    <text x="120" y="103" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Co²⁺</text>
-                    <text x="120" y="183" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#E84A27">Góc tứ diện ≈ 109,5°</text>
-                  </g>
-                ) : item.shape === 'square_planar' ? (
-                  <g>
-                    <polygon points="56,52 184,52 184,138 56,138" fill="#F5F3FF" stroke="#C4B5FD" strokeWidth="1.5" strokeDasharray="4 4" />
-                    {[[56,52,'NH₃','#DBEAFE','#2563EB','#1E3A8A'],[184,52,'NH₃','#DBEAFE','#2563EB','#1E3A8A'],[56,138,'Cl⁻','#DCFCE7','#16A34A','#166534'],[184,138,'Cl⁻','#DCFCE7','#16A34A','#166534']].map(([lx, ly, lbl, fl, st, tx], k) => (
-                      <g key={k}>
-                        <line x1={lx} y1={ly} x2={120} y2={95} stroke="#7C3AED" strokeWidth="2.8" />
-                        <circle cx={lx} cy={ly} r={18} fill={fl} stroke={st} strokeWidth="2" />
-                        <text x={lx} y={ly + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill={tx}>{lbl}</text>
+                    ) : item.shape === 'tetrahedral' ? (
+                      <g>
+                        {[[120,26],[46,136],[194,136],[152,158]].map(([lx, ly], k) => (
+                          <g key={k}>
+                            <line x1={lx} y1={ly} x2={120} y2={98} stroke="#1D4ED8" strokeWidth={k === 3 ? '2' : '3'} strokeDasharray={k === 3 ? '4 3' : undefined} />
+                            <circle cx={lx} cy={ly} r={17} fill="#DCFCE7" stroke="#16A34A" strokeWidth="2" />
+                            <text x={lx} y={ly + 4} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#166534">Cl⁻</text>
+                          </g>
+                        ))}
+                        <circle cx="120" cy="98" r="22" fill={item.colorHex} />
+                        <text x="120" y="103" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Co²⁺</text>
+                        <text x="120" y="183" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#E84A27">Góc tứ diện ≈ 109,5°</text>
                       </g>
-                    ))}
-                    <circle cx="120" cy="95" r="22" fill={item.colorHex} />
-                    <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Pt²⁺</text>
-                    <text x="120" y="180" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#E84A27">Đồng phẳng · Góc 90°</text>
-                  </g>
-                ) : (
-                  <g>
-                    <line x1="50" y1="95" x2="190" y2="95" stroke="#475569" strokeWidth="3.5" />
-                    <circle cx="48" cy="95" r="20" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
-                    <text x="48" y="99" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1E3A8A">NH₃</text>
-                    <circle cx="192" cy="95" r="20" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
-                    <text x="192" y="99" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1E3A8A">NH₃</text>
-                    <circle cx="120" cy="95" r="23" fill={item.colorHex} />
-                    <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Ag⁺</text>
-                    <text x="120" y="150" textAnchor="middle" fontSize="11" fontWeight="800" fill="#E84A27">Góc liên kết: 180°</text>
-                  </g>
-                )}
-              </svg>
-              <div className="text-lg font-black text-[#1B263B]">{item.formula}</div>
+                    ) : item.shape === 'square_planar' ? (
+                      <g>
+                        <polygon points="56,52 184,52 184,138 56,138" fill="#F5F3FF" stroke="#C4B5FD" strokeWidth="1.5" strokeDasharray="4 4" />
+                        {[[56,52,'NH₃','#DBEAFE','#2563EB','#1E3A8A'],[184,52,'NH₃','#DBEAFE','#2563EB','#1E3A8A'],[56,138,'Cl⁻','#DCFCE7','#16A34A','#166534'],[184,138,'Cl⁻','#DCFCE7','#16A34A','#166534']].map(([lx, ly, lbl, fl, st, tx], k) => (
+                          <g key={k}>
+                            <line x1={lx} y1={ly} x2={120} y2={95} stroke="#7C3AED" strokeWidth="2.8" />
+                            <circle cx={lx} cy={ly} r={18} fill={fl} stroke={st} strokeWidth="2" />
+                            <text x={lx} y={ly + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill={tx}>{lbl}</text>
+                          </g>
+                        ))}
+                        <circle cx="120" cy="95" r="22" fill={item.colorHex} />
+                        <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Pt²⁺</text>
+                        <text x="120" y="180" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#E84A27">Đồng phẳng · Góc 90°</text>
+                      </g>
+                    ) : (
+                      <g>
+                        <line x1="50" y1="95" x2="190" y2="95" stroke="#475569" strokeWidth="3.5" />
+                        <circle cx="48" cy="95" r="20" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
+                        <text x="48" y="99" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1E3A8A">NH₃</text>
+                        <circle cx="192" cy="95" r="20" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
+                        <text x="192" y="99" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#1E3A8A">NH₃</text>
+                        <circle cx="120" cy="95" r="23" fill={item.colorHex} />
+                        <text x="120" y="100" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">Ag⁺</text>
+                        <text x="120" y="150" textAnchor="middle" fontSize="11" fontWeight="800" fill="#E84A27">Góc liên kết: 180°</text>
+                      </g>
+                    )}
+                  </svg>
+                  <div className="text-lg font-black text-[#1B263B]">{item.formula}</div>
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-7 space-y-3.5">
@@ -651,10 +707,16 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
                 'Câu Le Chatelier: chọn chiều chuyển dịch theo tác động (nhiệt độ, áp suất, nồng độ, xúc tác, chất rắn) rồi bấm Nộp bài để xem đòn cân nghiêng theo đáp án đúng.',
                 'Câu Acid – Base & pH: áp dụng thuyết Brønsted – Lowry và công thức pH = −lg[H⁺]; sau khi nộp bài, mũi tên chỉ đúng giá trị pH trên thang 0–14.',
               ]
-            : [
-                'Ở Lớp 11: Dự đoán chiều chuyển dịch Le Chatelier (T, P, xúc tác) và thang màu pH 0–14.',
-                'Ở Lớp 12: Xác định cực Anode (-)/Cathode (+), chiều dòng electron và tính E°pin; luyện điện phân NaCl/CuSO₄/Al₂O₃ và hình học phức chất.',
-              ]
+            : isGrade12View
+              ? [
+                  'Câu Pin Galvani: so sánh thế điện cực chuẩn E° để chọn cực âm (anode), cực dương (cathode), chiều dòng electron và tính E°pin; sau khi nộp bài hình sẽ hiện mũi tên dòng electron và hiệu điện thế.',
+                  'Câu Điện phân: chọn quá trình xảy ra ở cathode (cực âm) và anode (cực dương) cho điện phân nóng chảy hoặc dung dịch.',
+                  'Câu Phức chất: đọc công thức để xác định nguyên tử trung tâm, phối tử và dạng hình học; hình cấu trúc không gian hiện sau khi nộp bài.',
+                ]
+              : [
+                  'Ở Lớp 11: Dự đoán chiều chuyển dịch Le Chatelier (T, P, xúc tác) và thang màu pH 0–14.',
+                  'Ở Lớp 12: Xác định cực Anode (-)/Cathode (+), chiều dòng electron và tính E°pin; luyện điện phân NaCl/CuSO₄/Al₂O₃ và hình học phức chất.',
+                ]
         }
       />
     </div>

@@ -1292,7 +1292,7 @@ function NomenclatureGameInner({
         onSelectIndex={jump}
         currentItem={q}
         studentAnswered={Boolean(res || showSol)}
-        closedLabel={Number(q?.grade) === 11 && !res && !showSol ? `Câu ${safeIdx + 1}` : null}
+        closedLabel={(Number(q?.grade) === 11 || Number(q?.grade) === 12) && !res && !showSol ? `Câu ${safeIdx + 1}` : null}
       />
 
       {isStudentView && (

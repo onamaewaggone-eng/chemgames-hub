@@ -9,6 +9,7 @@ import KineticsCollisionLabPanel, {
 } from '../components/games/KineticsCollisionLabPanel';
 import EnthalpyInteractivePanel from '../components/games/EnthalpyInteractivePanel';
 import HalogenTheoryFourStep from '../components/games/HalogenTheoryFourStep';
+import { datChuyenDong } from '../utils/chuyenDong';
 import { QuickGuideCard } from '../components/SharedUI';
 import { Menu } from '../components/shared/UiKit';
 
@@ -42,16 +43,8 @@ describe('Phần 6 (hinh 0: sua not) – Kiểm thử tự động 6.1 → 6.5',
     });
   });
 
-  it('6.1: Khi prefers-reduced-motion bật, buồng va chạm khởi đầu đứng yên và nút ghi "Chạy"; bấm "Chạy" mới đổi sang "Tạm dừng"; có nhãn tốc độ cạnh V = V₀', () => {
-    const origMatchMedia = window.matchMedia;
-    window.matchMedia = (q) => ({
-      matches: q.includes('prefers-reduced-motion'),
-      media: q,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-    });
+  it('6.1: Khi tắt Chuyển động (.giam-chuyen-dong), buồng va chạm khởi đầu đứng yên và nút ghi "Chạy"; bấm "Chạy" mới đổi sang "Tạm dừng"; có nhãn tốc độ cạnh V = V₀', () => {
+    datChuyenDong(false);
     try {
       const { getByTestId } = render(
         React.createElement(KineticsCollisionLabPanel, { soundEnabled: false }),
@@ -73,7 +66,7 @@ describe('Phần 6 (hinh 0: sua not) – Kiểm thử tự động 6.1 → 6.5',
       expect(prodLabel).toBeTruthy();
       expect(Number(prodLabel.getAttribute('y'))).toBeLessThanOrEqual(216);
     } finally {
-      window.matchMedia = origMatchMedia;
+      datChuyenDong(true);
     }
   });
 

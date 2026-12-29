@@ -18,23 +18,17 @@ import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, FeedbackBanner } from '../shared/UiKit';
 import { useSvgUid } from '../shared/ChemSvgPrimitives';
 import { CHEM_INK } from '../../config/chemVisualPalette';
+import { giamChuyenDong, MOTION_CHANGE_EVENT } from '../../utils/chuyenDong';
 
 const BLIND_LABELS = ['X', 'Y', 'Z', 'T'];
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+function useReducedMotionFlag() {
+  const [reduced, setReduced] = useState(() => giamChuyenDong());
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e) => setReduced(e.matches);
-    if (mq.addEventListener) {
-      mq.addEventListener('change', onChange);
-      return () => mq.removeEventListener('change', onChange);
-    }
-    return undefined;
+    if (typeof window === 'undefined') return undefined;
+    const onChange = () => setReduced(giamChuyenDong());
+    window.addEventListener(MOTION_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(MOTION_CHANGE_EVENT, onChange);
   }, []);
   return reduced;
 }
@@ -661,7 +655,7 @@ export default function LabGame({
 }) {
   const isStudentView = useIsStudentView();
   const studentTheoryState = useStudentTheoryState();
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = useReducedMotionFlag();
   const {
     filteredItems,
     resetCurriculumFilter,
@@ -1117,7 +1111,7 @@ export default function LabGame({
               : sectionTab === 'halogen_practice'
                 ? 'Trắc nghiệm · Đúng / Sai · Trả lời ngắn thực tế'
                 : lab
-                  ? Number(lab.grade) === 11 && !result && !teacherMode
+                  ? (Number(lab.grade) === 11 || Number(lab.grade) === 12) && !result && !teacherMode
                     ? `Câu ${safeIdx + 1}`
                     : lab.title
                   : 'Chọn bài học'
@@ -1195,6 +1189,7 @@ export default function LabGame({
                 onSelectIndex={jump}
                 currentItem={lab}
                 studentAnswered={Boolean(result)}
+                closedLabel={(Number(lab.grade) === 11 || Number(lab.grade) === 12) && !result ? `Câu ${safeIdx + 1}` : null}
               />
 
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-5">

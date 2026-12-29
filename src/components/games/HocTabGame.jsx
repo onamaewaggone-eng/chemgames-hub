@@ -4,6 +4,7 @@ import { GameHUD } from '../SharedUI';
 import { ganLyThuyet, ganQuyTrinh, ganDangBay } from '../../data/kho/hocTab';
 import { MO_PHONG_11 } from '../../data/kho/phoIRMS';
 import { MO_PHONG_12 } from '../../data/kho/moPhong12b';
+import { THEM_11 } from '../../data/kho/moPhong12c';
 import {
   getGrade11TabLessons,
   getGrade11TabMeta,
@@ -99,7 +100,11 @@ export default function HocTabGame({
   const gradeLabelFallback = meta?.grade === 12 ? 'Hóa học 12' : 'Hóa học 11';
   const lessons = useMemo(() => getGrade11TabLessons(gameId), [gameId]);
   const troData = useMemo(() => getGrade11TabTroData(gameId), [gameId]);
-  const simList = useMemo(() => MO_PHONG_11[gameId] || MO_PHONG_12[gameId] || [], [gameId]);
+  const simList = useMemo(() => {
+    const base = MO_PHONG_11[gameId] || MO_PHONG_12[gameId] || [];
+    const extra = THEM_11[gameId];
+    return extra ? [...base, ...extra] : base;
+  }, [gameId]);
 
   const [sectionTab, setSectionTab] = useState(() =>
     resolveInitialTab(initialSectionTab, isStudentView, simList),

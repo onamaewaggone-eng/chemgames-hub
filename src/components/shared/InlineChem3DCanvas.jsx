@@ -8,17 +8,9 @@ import {
 } from '../../utils/chem3dRenderer';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
 import ChemText from './ChemText';
+import { giamChuyenDong } from '../../utils/chuyenDong';
 
 const STORAGE_3D_AUTOROTATE_KEY = 'chemgames_3d_autorotate';
-
-function prefersReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-}
 
 function readSaved3DAutoRotate() {
   try {
@@ -46,7 +38,7 @@ function getDefaultInlineAutoRotate(mod) {
   if (mod?.renderKind?.startsWith('sim_')) return false;
   const saved = readSaved3DAutoRotate();
   if (saved !== null) return saved;
-  return !prefersReducedMotion();
+  return !giamChuyenDong();
 }
 
 /**
@@ -135,7 +127,7 @@ export default function InlineChem3DCanvas({
     resumeSpinAtRef.current = 0;
   }, [resolvedId, model, showAxesProp]);
 
-  // Mục 7: Khi autoRotate bật thì luôn xoay ở 0,6 rad/s (không bị prefers-reduced-motion chặn);
+  // Mục 7: Khi autoRotate bật thì luôn xoay ở 0,6 rad/s;
   // kéo tạm dừng, thả ra 1 giây sau xoay tiếp từ góc vừa kéo.
   useEffect(() => {
     const cv = canvasRef.current;

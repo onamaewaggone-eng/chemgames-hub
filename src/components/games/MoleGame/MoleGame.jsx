@@ -1098,7 +1098,7 @@ export default function MoleGame({
         onSelectIndex={jump}
         currentItem={item}
         studentAnswered={isItemAnswered}
-        hideTitleUntilAnswered={isGrade7to10Item}
+        hideTitleUntilAnswered={isGrade7to10Item || Number(item?.grade) === 12}
       />
 
       {/* Bộ lọc Chủ đề (topicId) — ẩn hoàn toàn ở màn hình học sinh tối giản */}
@@ -1192,7 +1192,7 @@ export default function MoleGame({
         )}
 
         <div className={`bg-[#F4F6F9] border border-slate-200 rounded-2xl ${isStudentView ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'}`}>
-          {(!isGrade7to10Item ? !isStudentView : isItemAnswered) && (
+          {(!(isGrade7to10Item || Number(item?.grade) === 12) ? !isStudentView : isItemAnswered) && (
           <div data-testid="mole-revealed-title" className="text-[13px] font-bold uppercase tracking-wider text-[#475569] mb-1.5">
             <ChemText text={item.title} />
           </div>

@@ -124,11 +124,9 @@ canvas {
   transition: opacity 0.7s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .vdw-e-glide,
-  .vdw-cloud-fade {
-    transition: none !important;
-  }
+.giam-chuyen-dong .vdw-e-glide,
+.giam-chuyen-dong .vdw-cloud-fade {
+  transition: none !important;
 }
 
 * {
@@ -203,13 +201,12 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.giam-chuyen-dong *,
+.giam-chuyen-dong *::before,
+.giam-chuyen-dong *::after {
+  scroll-behavior: auto !important;
+  transition-property: none !important;
+  animation: none !important;
 }
 
 #chem-worksheet-print-root {

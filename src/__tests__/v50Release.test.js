@@ -44,14 +44,16 @@ describe('ChemGames Hub v5.0 – Đồng bộ phiên bản & giao diện', () =>
     expect(appSource).toContain('CongTien99');
   });
 
-  it('bổ sung biến màu thương hiệu, :focus-visible, prefers-reduced-motion và @media print trong src/index.css', () => {
+  it('bổ sung biến màu thương hiệu, :focus-visible, .giam-chuyen-dong và @media print trong src/index.css', () => {
     const css = readText('src/index.css');
     expect(css).toContain('--color-brand-navy: #1B263B');
     expect(css).toContain('--color-brand-orange: #E84A27');
     expect(css).toContain('--color-brand-bg: #F4F6F9');
     expect(css).toContain('--color-brand-amber: #F59E0B');
     expect(css).toContain(':focus-visible');
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('.giam-chuyen-dong');
+    expect(css).not.toContain('prefers-reduced-motion');
+    expect(css).not.toContain('0.01ms');
     expect(css).toContain('@media print');
     expect(css).toContain('#chem-worksheet-print-root');
   });

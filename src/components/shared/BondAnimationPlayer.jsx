@@ -8,18 +8,8 @@ import {
   loiThoaiChung,
 } from '../../data/kho/hoatHoaLienKet';
 import { playSound } from '../../utils/helpers';
+import { giamChuyenDong, MOTION_CHANGE_EVENT } from '../../utils/chuyenDong';
 import ChemText from './ChemText';
-
-const REDUCED_MOTION_STOPS = [0, 0.375, 0.8, 1];
-
-function prefersReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  try {
-    return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  } catch {
-    return false;
-  }
-}
 
 function SmallArrow({ x1, y1, x2, y2, color, opacity = 1 }) {
   const angle = Math.atan2(y2 - y1, x2 - x1);
@@ -104,7 +94,22 @@ export default function BondAnimationPlayer({
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Vòng chạy hoạt họa (rAF 5s / Chậm 10s). Khi người dùng đã bấm nút chạy thì luôn chạy, không bị prefers-reduced-motion chặn.
+  // Khi người dùng tắt Chuyển động trong lúc đang chạy, nhảy thẳng tới kết quả (t = 1)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onMotionChange = () => {
+      if (giamChuyenDong() && playing) {
+        stopAnim();
+        setPlaying(false);
+        tRef.current = 1;
+        setT(1);
+      }
+    };
+    window.addEventListener(MOTION_CHANGE_EVENT, onMotionChange);
+    return () => window.removeEventListener(MOTION_CHANGE_EVENT, onMotionChange);
+  }, [playing]);
+
+  // Vòng chạy hoạt họa (rAF 5s / Chậm 10s).
   useEffect(() => {
     stopAnim();
     if (!playing || hideControls) return undefined;
@@ -155,6 +160,14 @@ export default function BondAnimationPlayer({
   const handleTogglePlay = () => {
     if (hideControls) return;
     playSound('click', soundEnabled);
+    if (giamChuyenDong()) {
+      stopAnim();
+      setPlaying(false);
+      const nextT = effectiveT >= 0.999 ? 0 : 1;
+      tRef.current = nextT;
+      setT(nextT);
+      return;
+    }
     if (playing) {
       stopAnim();
       setPlaying(false);
@@ -342,7 +355,7 @@ export default function BondAnimationPlayer({
               fill={el.mau}
               stroke={hideControls ? '#FFFFFF' : '#1B263B'}
               strokeWidth={hideControls ? '1' : '1.8'}
-              className={!hideControls && el.nhay ? 'animate-pulse motion-reduce:animate-none' : undefined}
+              className={!hideControls && el.nhay ? 'animate-pulse' : undefined}
               data-bond-electron="true"
               data-transfer-electron="true"
               data-electron-color={el.mau}
