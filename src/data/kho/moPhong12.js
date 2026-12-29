@@ -5,7 +5,7 @@ import { veOngNghiem } from './hinhMinhHoa.js';
 
 export const nut = (k, v, chu, chon, them = '') => `<button type="button" class="mp-nut${chon ? ' mp-chon' : ''}" data-k="${k}" data-v="${v}" aria-pressed="${!!chon}" ${them}>${chu}</button>`;
 export const kq = (dung, chu) => `<div class="mp-kq ${dung ? 'mp-dung' : 'mp-sai'}" role="status"><b>${dung ? 'Đúng.' : 'Chưa đúng.'}</b> ${chu}</div>`;
-export const it = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const it = () => typeof document !== 'undefined' && !!document.documentElement && document.documentElement.classList.contains('giam-chuyen-dong');
 export const tron = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function nghe(el, ham) {
   const f = e => { const b = e.target.closest('[data-k]'); if (b && el.contains(b) && !b.disabled) ham(b.dataset.k, b.dataset.v, b, e); };
@@ -172,55 +172,88 @@ ${b === 0 ? cauHoi('Phần nào của phân tử sẽ cắm vào vết dầu?', 
 }
 
 /* ============ 4. CARBOHYDRATE ============ */
-// Vong Haworth. nhom: { so C: [tren, duoi] }; noi bat cac C trong hot
 const nhan12 = (x, y, s, neo, c) => { const m = /₂/.test(s) ? s.replace('₂', '<tspan dy="4" font-size="10">2</tspan><tspan dy="-4">') + '</tspan>' : s; return chu(x, y, m, 'mh-nhom', neo, c); };
-function vong6(cx, cy, beta, hot = '', bo = {}) { // glucopyranose; hot: '1' to mau OH o C1; bo: { 1: true } khong ve nhom o C do
-  const P = { 5: [cx - 30, cy - 26], O: [cx + 28, cy - 26], 1: [cx + 58, cy], 2: [cx + 30, cy + 28], 3: [cx - 28, cy + 28], 4: [cx - 58, cy] };
-  const T = { 1: beta ? 'u' : 'd', 2: 'd', 3: 'u', 4: 'd' };
-  let s = `<path d="M${P[4]}L${P[5]}L${P.O}L${P[1]}" fill="none" stroke="#334155" stroke-width="2"/><path d="M${P[4]}L${P[3]}L${P[2]}L${P[1]}" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P.O[0]}" cy="${P.O[1]}" r="9" fill="#fff"/>${chu(P.O[0], P.O[1] + 5, 'O', 'mh-nhom', 'middle', DO)}`;
-  s += `<path d="M${P[5]}v-24" stroke="#334155" stroke-width="2"/>` + nhan12(P[5][0], P[5][1] - 29, 'CH₂OH', 'middle');
-  for (const c of [1, 2, 3, 4]) { if (bo[c]) continue; const [x, y] = P[c], u = T[c] === 'u', m = c === 1 && hot.includes('1') ? CAM : ''; s += `<path d="M${x} ${y}v${u ? -22 : 22}" stroke="${m || '#334155'}" stroke-width="2"/>` + chu(x, u ? y - 27 : y + 36, c === 4 ? 'HO' : 'OH', 'mh-nhom', 'middle', m); }
-  s += [1, 2, 3, 4, 5].map(c => { const [x, y] = P[c], d = { 1: [15, 4], 2: [-9, -7], 3: [9, -7], 4: [-13, 4], 5: [9, 14] }[c]; return chu(x + d[0], y + d[1], c, 'mh-so'); }).join('');
-  return { s, P };
-}
-function vong5(cx, cy, beta, hot = '', lat = false, bo = {}) { // fructofuranose; lat: quay de C2 nam ben trai
-  const f = lat ? -1 : 1, P = { O: [cx, cy - 32], 2: [cx + 46 * f, cy - 4], 3: [cx + 27 * f, cy + 28], 4: [cx - 27 * f, cy + 28], 5: [cx - 46 * f, cy - 4] };
-  const tren = lat ? { 3: 0, 4: 1, 5: 0 } : { 3: 1, 4: 0, 5: 1 }, oh2 = beta ? (lat ? 0 : 1) : (lat ? 1 : 0);
-  let s = `<path d="M${P[5]}L${P.O}L${P[2]}" fill="none" stroke="#334155" stroke-width="2"/><path d="M${P[5]}L${P[4]}L${P[3]}L${P[2]}" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P.O[0]}" cy="${P.O[1]}" r="9" fill="#fff"/>${chu(P.O[0], P.O[1] + 5, 'O', 'mh-nhom', 'middle', DO)}`;
-  const v = (c, u, t, m, neo = 'middle') => { const [x, y] = P[c]; s += `<path d="M${x} ${y}v${u ? -22 : 22}" stroke="${m || '#334155'}" stroke-width="2"/>` + nhan12(x + (neo === 'start' ? -6 : neo === 'end' ? 6 : 0), u ? y - 27 : y + 36, t, neo, m); };
-  if (!bo.oh2) v(2, oh2, 'OH', hot.includes('2') ? CAM : ''); v(2, !oh2, 'CH₂OH', '', f > 0 ? 'start' : 'end'); v(3, tren[3], 'OH'); v(4, tren[4], 'OH'); v(5, tren[5], 'CH₂OH', '', f > 0 ? 'end' : 'start');
-  s += [2, 3, 4, 5].map(c => { const [x, y] = P[c], d = { 2: [13 * f, 4], 3: [-7 * f, -8], 4: [7 * f, -8], 5: [-13 * f, 4] }[c]; return chu(x + d[0], y + d[1], c, 'mh-so'); }).join('');
-  return { s, P };
-}
 function machHo(loai, cx, y0, hot) { // cong thuc Fischer
   const g = loai === 'glu' ? [['CHO', 1], ['r'], ['l'], ['r'], ['r'], ['CH₂OH']] : [['CH₂OH'], ['co', 1], ['l'], ['r'], ['r'], ['CH₂OH']];
   let s = `<path d="M${cx} ${y0 + 6}V${y0 + 5 * 30 - 14}" stroke="#334155" stroke-width="2"/>`;
   g.forEach(([k, h], i) => { const y = y0 + i * 30, m = h && hot ? CAM : ''; if (k === 'r' || k === 'l') s += `<path d="M${cx - 22} ${y}H${cx + 22}" stroke="#334155" stroke-width="2"/>` + chu(cx + 28, y + 5, k === 'r' ? 'OH' : 'H', 'mh-nhom', 'start') + chu(cx - 28, y + 5, k === 'r' ? 'H' : 'HO', 'mh-nhom', 'end'); else if (k === 'co') s += `<path d="M${cx} ${y - 3}H${cx + 22}M${cx} ${y + 3}H${cx + 22}" stroke="${m || '#334155'}" stroke-width="2"/>` + chu(cx + 28, y + 5, 'O', 'mh-nhom', 'start', m); else s += `<rect x="${cx - 22}" y="${y - 10}" width="44" height="18" fill="#fff"/>` + nhan12(cx, y + 5, k, 'middle', m); s += chu(cx - (k === 'r' || k === 'l' ? 58 : 34), y + 4, i + 1, 'mh-so', 'end'); });
   return s;
 }
-const O_ = (w, h, nhan, than) => svg(w, h, nhan, than, 'mh-vong');
+/* Mo vong tung buoc. Toa do vong theo kieu Haworth; t tu 0 (dong) den 1 (mo) */
 export const DUONG = {
-  glu: { ten: 'Glucose', mo: true, hoi: 'Khi vòng glucose mở ra, nhóm chức mới xuất hiện là', ds: ['–CHO', '–COOH', 'C=O (ketone)'], vi: 'Nhóm OH hemiacetal ở C1 và nguyên tử O trong vòng biến thành nhóm –CHO. Vì vậy glucose phản ứng với thuốc thử Tollens và nước bromine.' },
-  fru: { ten: 'Fructose', mo: true, hoi: 'Khi vòng fructose mở ra, nhóm chức mới xuất hiện là', ds: ['C=O (ketone)', '–CHO', '–COOH'], vi: 'Nhóm C=O nằm ở C2. Fructose không làm mất màu nước bromine; trong kiềm nó chuyển thành glucose nên vẫn phản ứng với thuốc thử Tollens.' },
-  mal: { ten: 'Maltose', hoi: 'Maltose có mở vòng được không?', ds: ['Được, ở đơn vị glucose bên phải', 'Được, ở cả hai đơn vị', 'Không mở được'], vi: 'C1 của đơn vị bên trái đã nằm trong liên kết α-1,4-glycoside. C1 của đơn vị bên phải còn nhóm OH hemiacetal nên mở vòng, tạo nhóm –CHO.' },
-  sac: { ten: 'Saccharose', hoi: 'Saccharose có mở vòng được không?', ds: ['Không mở được', 'Được, ở đơn vị glucose', 'Được, ở đơn vị fructose'], vi: 'Liên kết α-1,2-glycoside dùng hết C1 của glucose và C2 của fructose, không còn nhóm OH hemiacetal hay hemiketal. Saccharose không phản ứng với thuốc thử Tollens.' },
+  glu: { ten: 'Glucose', dung: ['a1'], don: ['g'], nhom: 'CHO', tol: true, brom: true,
+    vi: 'C1 gắn cùng lúc với O của vòng và một nhóm OH. Đó là nhóm OH hemiacetal, vòng mở được ở đây.', chot: 'Vòng mở ra nhóm CHO nên glucose phản ứng với cả thuốc thử Tollens và nước bromine.' },
+  fru: { ten: 'Fructose', dung: ['a2'], don: ['f'], nhom: 'C=O (ketone)', tol: true, brom: false,
+    vi: 'C2 gắn cùng lúc với O của vòng và một nhóm OH (gọi là OH hemiketal), vòng mở được ở đây.', chot: 'Vòng mở ra nhóm C=O nên fructose không làm mất màu nước bromine. Thuốc thử Tollens có môi trường kiềm, fructose chuyển thành glucose nên vẫn tạo Ag.' },
+  mal: { ten: 'Maltose', dung: ['b1'], don: ['g', 'g'], nhom: 'CHO', tol: true, brom: true,
+    vi: 'C1 của đơn vị bên trái đã nối sang C4 của đơn vị bên phải, không còn OH. C1 của đơn vị bên phải vẫn còn OH nên vòng bên phải mở được.', chot: 'Chỉ cần một vòng mở được là có nhóm CHO. Maltose phản ứng với cả thuốc thử Tollens và nước bromine.' },
+  sac: { ten: 'Saccharose', dung: ['0'], don: ['g', 'f'], tol: false, brom: false,
+    vi: 'Liên kết glycoside dùng cả C1 của glucose và C2 của fructose. Hai carbon này không còn nhóm OH nên không vòng nào mở được.', chot: 'Không mở vòng thì không có nhóm CHO. Saccharose không phản ứng với cả hai. Phải thuỷ phân ra glucose và fructose rồi mới phản ứng với thuốc thử Tollens.' },
+  met: { ten: 'Methyl glucoside', dung: ['0'], don: ['g'], tol: false, brom: false,
+    vi: 'Nhóm OH ở C1 đã đổi thành OCH₃. C1 không còn OH hemiacetal nên vòng bị khoá.', chot: 'Vòng bị khoá, không có nhóm CHO. Methyl glucoside không phản ứng với cả hai. Đây là bằng chứng cho thấy glucose phản ứng được nhờ nhóm OH ở C1.' },
 };
+const gach = (a, b, m = '#334155', w = 2.4, them = '') => `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="${m}" stroke-width="${w}" ${them}/>`;
+// Ve mot don vi. o: { loai, cx, cy, ma: 'a'|'b', t, mo: mo duoc tai day, bam, sai: [], xong, bo: so C khong ve nhom (da noi glycoside), och3, lat }
+function donVi(o) {
+  const { cx, cy, ma, t = 0, bam, bo = [], xong } = o, g = o.loai === 'g', f = o.lat ? -1 : 1, q = (x, y) => [cx + x * f, cy + y];
+  const P = g ? { 5: q(-42, -42), O: q(40, -42), 1: q(82, 0), 2: q(42, 42), 3: q(-42, 42), 4: q(-82, 0) } : { 5: q(-68, -6), O: q(0, -48), 2: q(68, -6), 3: q(40, 42), 4: q(-40, 42) };
+  const A = g ? 1 : 2, so = g ? [1, 2, 3, 4, 5] : [2, 3, 4, 5], sang = xong && o.mo === A, NB = o.khoa ? LAM : CAM, m = t > 0 || sang ? CAM : '';
+  if (t) { P[A] = [P[A][0] + 22 * t * f, P[A][1] + 10 * t]; P.O = [P.O[0] - (g ? 26 : 22) * t * f, P.O[1] - 12 * t]; }
+  let s = gach(P[5], P.O) + (t ? gach(P.O, P[A], DO, 2.4, `stroke-dasharray="5 5" opacity="${(1 - t).toFixed(2)}"`) : gach(P.O, P[A], sang && !o.khoa ? CAM : '#334155', sang && !o.khoa ? 4 : 2.4));
+  s += `<path d="M${(g ? [P[4], P[3], P[2], P[1]] : [P[5], P[4], P[3], P[2]]).map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#1e293b" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round"/>`; if (g) s += gach(P[5], P[4]);
+  const gan = (c, u, chuoi, neo = 'middle', mm = '', mo = 1) => { const [x, y] = P[c]; s += `<g opacity="${mo}">` + gach([x, y], [x, y + (u ? -26 : 26)], mm || '#334155', mm ? 3 : 2.4) + nhan12(x + (neo === 'start' ? -7 : neo === 'end' ? 7 : 0), u ? y - 32 : y + 42, chuoi, neo, mm) + '</g>'; };
+  const beta = o.beta;
+  if (g) { gan(5, 1, 'CH₂OH'); if (!bo.includes(4)) gan(4, 0, 'HO'); gan(3, 1, 'OH'); gan(2, 0, 'OH'); if (!bo.includes(1) && t < 1) gan(1, beta, o.och3 ? 'OCH₃' : 'OH', o.och3 ? 'start' : 'middle', o.och3 && xong ? LAM : m, 1 - t); }
+  else { const L = o.lat; gan(5, L ? 0 : 1, 'CH₂OH', L ? 'start' : 'end'); gan(3, L ? 0 : 1, 'OH'); gan(4, L ? 1 : 0, 'OH'); if (!L) { if (t < 1) gan(2, beta, 'OH', 'middle', m, 1 - t); gan(2, !beta || t > 0, 'CH₂OH', 'start', '', t > 0 && beta ? t : 1); if (t > 0 && beta && t < 1) gan(2, 0, 'CH₂OH', 'start', '', 1 - t); } else gan(2, 1, 'CH₂OH', 'end'); }
+  s += `<circle cx="${P.O[0]}" cy="${P.O[1]}" r="12" fill="#fff"/>` + chu(P.O[0] + (t > 0.95 ? (g ? 7 : 0) : 0), P.O[1] + 6, t > 0.95 ? 'OH' : 'O', 'mh-nhom', 'middle', DO);
+  if (t > 0) { const [x, y] = P[A], d = g ? [30, -24] : [34, -4]; s += `<g opacity="${t.toFixed(2)}">` + [-2.6, 2.6].map(e => gach([x + e * 0.7, y + e], [x + d[0] + e * 0.7, y + d[1] + e], CAM, 2.6)).join('') + chu(x + d[0] + 12, y + d[1] + 2, 'O', 'mh-nhom', 'middle', CAM) + (g ? gach([x, y], [x + 24, y + 20], CAM, 2.4) + chu(x + 34, y + 32, 'H', 'mh-nhom', 'middle', CAM) : '') + '</g>'; }
+  if (t > 0 && t < 0.95) { const y0 = P[A][1] + (beta ? -40 : 40), x = P[A][0] + (P.O[0] - P[A][0]) * t, y = y0 + (P.O[1] - y0) * t; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${DO}"/>` + chu(x, y + 5, 'H', 'mh-trang'); }
+  s += so.map(c => { const [x, y] = P[c], k = ma + c, sai = (o.sai || []).includes(k), ro = sang && c === A; return `<g ${bam ? `data-k="c" data-v="${k}" role="button" tabindex="0" aria-label="Carbon số ${c} của ${g ? 'glucose' : 'fructose'}${ma === 'b' ? ', đơn vị bên phải' : ''}" class="mh-c"` : ''}>${bam ? `<circle cx="${x}" cy="${y}" r="21" fill="transparent"/>` : ''}<circle cx="${x}" cy="${y}" r="11" fill="${ro ? NB : sai ? '#fecaca' : '#fff'}" stroke="${ro ? NB : sai ? '#b91c1c' : bam ? '#1d4ed8' : '#64748b'}" stroke-width="2"/>${chu(x, y + 5, c, ro ? 'mh-trang' : 'mh-so mh-so2')}</g>`; }).join('');
+  return { s, P };
+}
+const BUOC_MV = ['Tìm chỗ mở', 'Mở vòng', 'Nhóm chức mới', 'Thuốc thử'];
 export function ganMoVong(el) {
-  let d = 'glu', ds, chon;
-  const chuan = () => { chon = null; ds = tron(DUONG[d].ds); };
+  let d = 'glu', b, sai, xong, t, beta, loi, ds, chon, tl, raf = 0;
+  const moi = () => { cancelAnimationFrame(raf); b = 0; sai = []; xong = false; t = 0; beta = false; loi = ''; chon = null; tl = {}; ds = tron(['CHO', 'C=O (ketone)', 'COOH']); };
+  const duoc = () => DUONG[d].dung[0] !== '0';
+  function lyDo(k) { // vi sao carbon do khong mo duoc
+    const D = DUONG[d], g = D.don[k[0] === 'b' ? 1 : 0] === 'g', c = +k[1], A = g ? 1 : 2;
+    if (c === A) return `C${c} này gắn với O của vòng, nhưng nhóm OH của nó đã đổi thành ${d === 'met' ? 'OCH₃' : 'liên kết với đơn vị bên cạnh'}, không còn OH.`;
+    if (c === 5) return 'C5 gắn với O của vòng nhưng không mang nhóm OH, chỉ có nhóm CH₂OH.';
+    return `C${c} có nhóm OH nhưng không gắn với O của vòng. Đây là nhóm OH alcohol bình thường.`;
+  }
   function hinh() {
-    const h = chon !== null, H = h ? '12' : '';
-    if (d === 'glu') return `<div class="mh-ba">${O_(210, 210, 'α-glucose', vong6(100, 100, false, H).s + chu(100, 200, 'α-glucose, OH ở C1 ở dưới'))}<b>⇌</b>${O_(210, 210, 'Glucose mạch hở', machHo('glu', 110, 22, h) + chu(105, 200, 'dạng mạch hở'))}<b>⇌</b>${O_(210, 210, 'β-glucose', vong6(100, 100, true, H).s + chu(100, 200, 'β-glucose, OH ở C1 ở trên'))}</div>`;
-    if (d === 'fru') return `<div class="mh-ba">${O_(210, 210, 'α-fructose', vong5(98, 100, false, H).s + chu(105, 200, 'α-fructose'))}<b>⇌</b>${O_(210, 210, 'Fructose mạch hở', machHo('fru', 110, 22, h) + chu(105, 200, 'dạng mạch hở'))}<b>⇌</b>${O_(210, 210, 'β-fructose', vong5(98, 100, true, H).s + chu(105, 200, 'β-fructose'))}</div>`;
-    if (d === 'mal') { const a = vong6(100, 90, false, '', { 1: 1 }), b = vong6(280, 90, false, H, { 4: 1 }); return O_(400, 200, 'Maltose', a.s + b.s + `<path d="M158 90V116Q158 122 164 122H216Q222 122 222 116V90" fill="none" stroke="${LAM}" stroke-width="2.600"/><circle cx="190" cy="122" r="10" fill="#fff"/>${chu(190, 127, 'O', 'mh-nhom', 'middle', LAM)}${chu(190, 178, 'liên kết α-1,4-glycoside', '', 'middle', LAM)}`); }
-    const a = vong6(100, 90, false, '', { 1: 1 }), b = vong5(268, 92, true, '', true, { oh2: 1 }); return O_(400, 200, 'Saccharose', a.s + b.s + `<path d="M158 90V116Q158 122 164 122H216Q222 122 222 116V88" fill="none" stroke="${LAM}" stroke-width="2.600"/><circle cx="190" cy="122" r="10" fill="#fff"/>${chu(190, 127, 'O', 'mh-nhom', 'middle', LAM)}${chu(100, 178, 'đơn vị α-glucose', 'hm-nho')}${chu(286, 178, 'đơn vị β-fructose', 'hm-nho')}${chu(193, 196, 'liên kết α-1,2-glycoside', '', 'middle', LAM)}`);
+    const D = DUONG[d], bam = b === 0 && !xong, chung = { sai, xong, bam, khoa: !duoc() }, hai = D.don.length > 1;
+    if (!hai) { const v = donVi({ ...chung, loai: D.don[0], cx: 190, cy: 118, ma: 'a', t, beta, mo: D.don[0] === 'g' ? 1 : 2, och3: d === 'met' }); return svg(400, 226, D.ten + (t > 0.5 ? ' đã mở vòng' : ' dạng vòng'), v.s, 'mh-vong'); }
+    const p = d === 'mal', a = donVi({ ...chung, loai: 'g', cx: 118, cy: 108, ma: 'a', mo: p ? 0 : 1, bo: [1] }), c = donVi({ ...chung, loai: p ? 'g' : 'f', cx: 390, cy: 108, ma: 'b', t: p ? t : 0, beta, mo: p ? 1 : 2, bo: p ? [4] : [], lat: !p, xong: xong });
+    const x1 = a.P[1][0], x2 = (p ? c.P[4] : c.P[2])[0], y1 = a.P[1][1], y2 = (p ? c.P[4] : c.P[2])[1], y = 168, mm = xong ? LAM : '#334155', xm = (x1 + x2) / 2;
+    return svg(p ? 566 : 530, p ? 236 : 262, D.ten, `<path d="M${x1} ${y1 + 11}V${y}H${x2}V${y2 + 11}" fill="none" stroke="${mm}" stroke-width="3" stroke-linejoin="round"/><circle cx="${xm}" cy="${y}" r="12" fill="#fff"/>${chu(xm, y + 6, 'O', 'mh-nhom', 'middle', xong ? LAM : DO)}${chu(xm, y + 56, p ? 'liên kết α-1,4-glycoside' : 'liên kết α-1,2-glycoside', '', 'middle', xong ? LAM : '')}${a.s}${c.s}${p ? '' : chu(118, 252, 'đơn vị glucose', 'hm-nho') + chu(400, 252, 'đơn vị fructose', 'hm-nho')}`, 'mh-vong mh-vong2');
+  }
+  function than() {
+    const D = DUONG[d], mo = duoc();
+    if (b === 0) return `<p><b>Bấm vào carbon mà vòng có thể mở ra.</b> Carbon đó gắn cùng lúc với nguyên tử O của vòng và một nhóm OH.</p><div class="mp-hang">${nut('c', '0', 'Không có carbon nào như vậy', false, xong ? 'disabled' : '')}</div>${xong ? kq(true, D.vi) + `<div class="mp-hang">${nut('b', 1, 'Bước tiếp theo')}</div>` : loi ? kq(false, loi) : ''}`;
+    if (b === 1) return mo ? (t === 0 ? `<p>Liên kết giữa C${d === 'fru' ? 2 : 1} và O của vòng (màu cam) sắp đứt. Nguyên tử H của nhóm OH chuyển sang O này.</p><div class="mp-hang">${nut('mo', 1, 'Mở vòng')}</div>` : t < 1 ? '<p>Liên kết đang đứt, nguyên tử H đang chuyển sang O của vòng.</p>' : `<p>O của vòng cũ thành nhóm OH ở C5. C${d === 'fru' ? 2 : 1} bây giờ nối đôi với O. Mở vòng không thêm, không bớt nguyên tử nào nên công thức phân tử không đổi.</p><p>Phản ứng này đi được cả hai chiều. Khi đóng lại, nhóm OH mới có thể nằm dưới hoặc trên vòng.</p><div class="mp-hang">${nut('dg', 'a', 'Đóng thành dạng α')}${nut('dg', 'b', 'Đóng thành dạng β')}${nut('b', 2, 'Bước tiếp theo')}</div>`) + (t === 0 && loi ? `<p>${loi}</p>` : '') : `<p>${D.vi}</p><p>${d === 'sac' ? 'Màu xanh là liên kết glycoside nối C1 của glucose với C2 của fructose.' : 'Muốn có lại nhóm OH ở C1 phải thuỷ phân trong acid để cắt nhóm OCH₃.'} Vòng không mở nên không có nhóm chức mới.</p><div class="mp-hang">${nut('b', 3, 'Sang bước thuốc thử')}</div>`;
+    if (b === 2) { const dap = D.nhom === 'CHO' ? 'CHO' : 'C=O (ketone)'; return `${cauHoi(`Nhóm chức mới hiện ra ở C${d === 'fru' ? 2 : 1} là`, ds, ds.indexOf(dap), chon, dap === 'CHO' ? 'C1 ở đầu mạch, nối đôi với O và còn một H nên là nhóm CHO (aldehyde).' : 'C2 ở giữa mạch, hai bên đều là carbon nên là nhóm C=O của ketone.')}${chon === null ? '' : `<div class="mp-hang">${nut('b', 3, 'Bước tiếp theo')}</div>`}`; }
+    const hang = (k, ten, dung) => `<div class="mh-tt"><span>${ten}</span><div class="mp-hang">${[['1', 'Có phản ứng'], ['0', 'Không phản ứng']].map(([v, c]) => `<button type="button" class="mp-nut${tl[k] === undefined ? '' : (v === '1') === dung ? ' mp-dung' : tl[k] === v ? ' mp-sai' : ''}" data-k="${k}" data-v="${v}" ${tl[k] === undefined ? '' : 'disabled'}>${c}</button>`).join('')}</div></div>`;
+    return `<p><b>${D.ten} có phản ứng với hai thuốc thử này không?</b></p>${hang('tol', 'Thuốc thử Tollens', D.tol)}${hang('br', 'Nước bromine', D.brom)}${tl.tol !== undefined && tl.br !== undefined ? kq((tl.tol === '1') === D.tol && (tl.br === '1') === D.brom, D.chot) : ''}`;
   }
   function ve() {
-    const D = DUONG[d];
-    el.innerHTML = `<div class="mp"><div class="mp-hang">${Object.keys(DUONG).map(k => nut('d', k, DUONG[k].ten, k === d)).join('')}</div><section class="mp-o">${hinh()}<p class="mp-nho">Cạnh vẽ đậm ở phía gần người nhìn. Số nhỏ là số thứ tự carbon. Nguyên tử H gắn với carbon trong vòng không vẽ.</p></section>${cauHoi(D.hoi, ds, ds.indexOf(D.ds[0]), chon, D.vi)}</div>`;
+    const cu = document.activeElement, giu = cu && el.contains(cu) && cu.dataset.k ? [cu.dataset.k, cu.dataset.v] : null, mach = b >= 2 && duoc();
+    el.innerHTML = `<div class="mp"><div class="mp-hang">${Object.keys(DUONG).map(k => nut('d', k, DUONG[k].ten, k === d)).join('')}</div>
+<ol class="mh-buoc">${BUOC_MV.map((x, i) => `<li class="${i === b ? 'mh-nay' : i < b ? 'mh-qua' : ''}"${i === b ? ' aria-current="step"' : ''}><button type="button" data-k="b" data-v="${i}" ${i < b ? '' : 'disabled'}>${i + 1}. ${x}</button></li>`).join('')}</ol>
+<div class="mp-cot2"><section class="mp-o">${mach && DUONG[d].don.length === 1 ? `<div class="mh-doi">${hinh()}<figure>${svg(200, 200, 'Công thức mạch hở', machHo(d === 'fru' ? 'fru' : 'glu', 100, 22, chon !== null || b === 3) + chu(100, 194, 'viết theo mạch thẳng', 'hm-nho'))}</figure></div>` : hinh()}<p class="mp-nho">Số trong vòng tròn là số thứ tự carbon. Cạnh vẽ đậm ở phía gần người nhìn. Nguyên tử H gắn với carbon trong vòng không vẽ.</p></section><section class="mp-o ht-cot">${than()}</section></div></div>`;
+    if (giu) { const x = el.querySelector(`[data-k="${giu[0]}"][data-v="${giu[1]}"]:not([disabled])`) || el.querySelector('.ht-cot button:not([disabled])'); if (x) x.focus({ preventScroll: true }); }
   }
-  const bo = nghe(el, (k, v) => { if (k === 'd') { d = v; chuan(); } if (k === 'tl') chon = +v; ve(); });
-  chuan(); ve(); return () => { bo(); el.innerHTML = ''; };
+  function chay(den, xongRoi) { const dau = t, t0 = performance.now(), lau = it() ? 1 : 1500; const buoc = n => { const p = Math.min(1, (n - t0) / lau); t = dau + (den - dau) * (p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p)); if (p === 1) { t = den; if (xongRoi) xongRoi(); } ve(); if (p < 1) raf = requestAnimationFrame(buoc); }; cancelAnimationFrame(raf); raf = requestAnimationFrame(buoc); }
+  const bo = nghe(el, (k, v) => {
+    if (k === 'd') { d = v; moi(); }
+    if (k === 'c' && !xong) { if (DUONG[d].dung.includes(v)) { xong = true; loi = ''; sai = []; } else { if (v === '0') loi = 'Có một carbon như vậy. Tìm carbon nằm cạnh O của vòng rồi xem nó còn nhóm OH không.'; else { if (!sai.includes(v)) sai.push(v); loi = lyDo(v); } } }
+    if (k === 'b') { cancelAnimationFrame(raf); b = +v; loi = ''; if (duoc()) t = b >= 2 ? 1 : 0; }
+    if (k === 'mo' && t === 0) { chay(1); return; }
+    if (k === 'dg' && t === 1) { beta = v === 'b'; chay(0, () => { loi = beta ? 'Vừa đóng thành dạng β: nhóm OH ở C' + (d === 'fru' ? 2 : 1) + ' nằm phía trên vòng.' : 'Vừa đóng thành dạng α: nhóm OH ở C' + (d === 'fru' ? 2 : 1) + ' nằm phía dưới vòng.'; }); return; }
+    if (k === 'tl') chon = +v; if (k === 'tol' || k === 'br') tl[k] = v; ve();
+  });
+  moi(); ve(); return () => { cancelAnimationFrame(raf); bo(); el.innerHTML = ''; };
 }
 const XL = ['Dung dịch xanh lam', '#3b82f6', '', false], BAC = ['Có lớp bạc sáng', '#dbe4ee', '', false, true], DOG = ['Kết tủa đỏ gạch', '#cfe0ee', '#b4431f', false];
 export const TT_CARB = {

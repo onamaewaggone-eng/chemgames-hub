@@ -3,6 +3,7 @@ import { veCongThuc, veDong } from './congThuc.js';
 import { so, docSo } from './moPhong11.js';
 import { veGalvani, veOngNghiem } from './hinhMinhHoa.js';
 import { ganChuanDoMn } from './phoIRMS.js';
+import { ganProtein, ganXepProtein } from './moPhong12c.js';
 import { nut, kq, it, tron, nghe, chu, svg, cauHoi, ganLo, ganXepNhom, ganEster, ganThuyPhan, ganChatBeo, ganXaPhong, ganMoVong, ganLoCarb, ganNoiMach, ganDienDi, ganPeptide, ganLoN, ganNoiMono, ganLuuHoa, ganXepPolymer } from './moPhong12.js';
 
 const VIEN = '#526277', KINH = 'rgba(226,236,246,.42)', DO = '#DC2626', TIM = '#7C3AED', CAM = '#C2410C';
@@ -410,7 +411,7 @@ ${xong ? kq(true, `Cấu hình của ${veDong(ion)} là [Ar]${dd ? `3d<sup>${dd}
 export const MO_PHONG_12 = {
   ester_lipid: [['Ghép ester, gọi tên', ganEster], ['Thuỷ phân ester', ganThuyPhan], ['Lắp chất béo', ganChatBeo], ['Xà phòng và vết dầu', ganXaPhong]],
   carbohydrate: [['Mở vòng', ganMoVong], ['Lọ mất nhãn', ganLoCarb], ['Nối mạch polysaccharide', ganNoiMach]],
-  amine_protein: [['Điện di theo pH', ganDienDi], ['Ghép và cắt peptide', ganPeptide], ['Lọ mất nhãn', ganLoN]],
+  amine_protein: [['Điện di theo pH', ganDienDi], ['Ghép và cắt peptide', ganPeptide], ['Cấu trúc và biến tính', ganProtein], ['Biến tính hay thuỷ phân', ganXepProtein], ['Lọ mất nhãn', ganLoN]],
   polymer: [['Nối monomer', ganNoiMono], ['Lưu hoá cao su', ganLuuHoa], ['Xếp loại vật liệu', ganXepPolymer]],
   pin_dien: [['Lắp pin', ganLapPin], ['Phản ứng có xảy ra không', ganTrucThe]],
   dien_phan: [['Bình điện phân', ganBinhDP], ['Thứ tự điện phân', ganThuTuDP], ['Nhôm, tinh luyện, mạ', ganUngDungDP]],
