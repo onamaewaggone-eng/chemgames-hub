@@ -493,11 +493,13 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
     setShowSol(Boolean(data?.showSol));
   }, [data]);
 
-  const isOpen = Boolean(data && data.item);
+  const isOpen = Boolean(data && (data.item || data.svgHtml));
   useAccessibleModal({ open: isOpen, onClose, containerRef: modalRef });
 
   if (!isOpen) return null;
-  const { item, name, altName, breakdown, revealAnswer = true } = data;
+  const { item, svgHtml, formula, name, altName, breakdown, revealAnswer = true } = data;
+  const displayFormula = formula || item?.formula || '';
+  const displayName = name || item?.answer || '';
 
   const changeZoom = (delta) => {
     setZoom(z => Math.max(75, Math.min(225, z + delta)));
@@ -520,7 +522,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
       >
         <div className="px-4 sm:px-5 py-3 bg-[#1B263B] text-white flex flex-wrap items-center justify-between gap-2">
           <div id={titleId} className="text-xs sm:text-sm font-extrabold">
-            Xem phóng to công thức cấu tạo {revealAnswer && item.formula ? `· ${item.formula}` : ''}
+            Xem phóng to công thức cấu tạo {revealAnswer && displayFormula ? `· ${displayFormula}` : ''}
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -553,7 +555,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
               <Plus className="w-4 h-4" />
             </button>
 
-            {revealAnswer && (
+            {revealAnswer && !svgHtml && (
               <button
                 type="button"
                 onClick={() => { setShowSol(s => !s); playSound('click', soundEnabled); }}
@@ -582,7 +584,14 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
             style={{ width: `${zoom}%` }}
             className="mx-auto bg-white rounded-2xl border border-slate-200 p-4 shadow-xs transition-all duration-150 shrink-0"
           >
-            <StructureView item={item} showSol={showSol} fullWidth={true} />
+            {svgHtml ? (
+              <div
+                className="w-full flex items-center justify-center [&_.dp-hinh]:max-h-[420px] [&_.dp-hinh]:max-w-none [&_.dp-hinh]:w-full"
+                dangerouslySetInnerHTML={{ __html: svgHtml }}
+              />
+            ) : (
+              <StructureView item={item} showSol={showSol} fullWidth={true} />
+            )}
           </div>
         </div>
 
@@ -590,7 +599,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
           <div className="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-lg sm:text-xl font-black text-[#E84A27]">{name || item.answer}</span>
+                <span className="text-lg sm:text-xl font-black text-[#E84A27]">{displayName}</span>
                 {altName && (
                   <button
                     type="button"
@@ -606,7 +615,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
 
             <button
               type="button"
-              onClick={() => speakEnglish(name || item.answer)}
+              onClick={() => speakEnglish(displayName)}
               className="bg-[#1B263B] hover:bg-[#E84A27] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 shrink-0 transition"
             >
               <Volume2 className="w-4 h-4" /> Nghe phát âm

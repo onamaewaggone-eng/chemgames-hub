@@ -13,11 +13,12 @@ export const CARBON_PREFIXES = [
 ];
 
 export const LESSON_GRADES = [
-  { grade: 8, label: 'KHTN 8' },
-  { grade: 9, label: 'KHTN 9' },
-  { grade: 10, label: 'Hóa 10' },
-  { grade: 11, label: 'Hóa 11' },
-  { grade: 12, label: 'Hóa 12' },
+  { grade: 7, label: 'Lớp 7' },
+  { grade: 8, label: 'Lớp 8' },
+  { grade: 9, label: 'Lớp 9' },
+  { grade: 10, label: 'Lớp 10' },
+  { grade: 11, label: 'Lớp 11' },
+  { grade: 12, label: 'Lớp 12' },
 ];
 
 export const NOMENCLATURE_LESSONS = [

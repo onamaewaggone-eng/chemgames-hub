@@ -19,6 +19,7 @@ import {
   LESSON_GRADES,
   CARBON_PREFIXES,
 } from '../../data/nomenclatureLessons';
+import DanhPhapLearnContent from './DanhPhapLearnSection';
 import Grade7NomenclaturePanel from './Grade7NomenclaturePanel';
 
 const PLAY_MODES = [
@@ -48,9 +49,20 @@ function shuffleArr(arr) {
   return copy;
 }
 
-/* ---------- CHẾ ĐỘ HỌC: CHIA RIÊNG TỪNG LỚP 8–12 & GOM QUY TẮC + CTCT + TÊN + LOA ---------- */
-function LearnRulesPanel({
-  activeLessonId, onSelectLesson, allTopicIds, items, onPracticeLesson, onCustomizeLesson, onResetFilter, onZoomItem, soundEnabled, allowedGrades = [8, 9, 10, 11, 12],
+/* ---------- CHẾ ĐỘ HỌC: LỚP 7–10 DÙNG DANH PHÁP MỚI, LỚP 11–12 GIỮ BẢN CŨ ---------- */
+export function LearnRulesPanel({
+  activeLessonId,
+  onSelectLesson,
+  allTopicIds = [],
+  items = [],
+  onPracticeLesson,
+  onCustomizeLesson,
+  onResetFilter,
+  onZoomItem,
+  onGradeChange,
+  onPracticeGrade7,
+  soundEnabled = true,
+  allowedGrades = [7, 8, 9, 10, 11, 12],
 }) {
   const [largeCards, setLargeCards] = useState(false);
 
@@ -65,18 +77,50 @@ function LearnRulesPanel({
     return map;
   }, []);
 
-  const fallbackLesson = NOMENCLATURE_LESSONS.find(l => allowedGrades.includes(l.grade)) || NOMENCLATURE_LESSONS[0];
+  const parsedGradeFromId = useMemo(() => {
+    if (activeLessonId === 'les_7') return 7;
+    if (activeLessonId === 'les_8') return 8;
+    if (activeLessonId === 'les_9') return 9;
+    if (activeLessonId === 'les_10') return 10;
+    const found = NOMENCLATURE_LESSONS.find(l => l.id === activeLessonId);
+    return found ? found.grade : null;
+  }, [activeLessonId]);
+
+  const fallbackGrade = visibleLessonGrades[0]?.grade ?? 8;
+  const selectedGrade = parsedGradeFromId && allowedGrades.includes(parsedGradeFromId)
+    ? parsedGradeFromId
+    : fallbackGrade;
+
+  const isNewLearnGrade = selectedGrade >= 7 && selectedGrade <= 10;
+
+  const fallbackLesson = NOMENCLATURE_LESSONS.find(l => l.grade === selectedGrade)
+    || NOMENCLATURE_LESSONS.find(l => allowedGrades.includes(l.grade))
+    || NOMENCLATURE_LESSONS[0];
   const candidateLesson = NOMENCLATURE_LESSONS.find(l => l.id === activeLessonId) || fallbackLesson;
-  const lesson = allowedGrades.includes(candidateLesson.grade) ? candidateLesson : fallbackLesson;
+  const lesson = candidateLesson.grade === selectedGrade ? candidateLesson : fallbackLesson;
+
   const subLessonsOfGrade = useMemo(
-    () => NOMENCLATURE_LESSONS.filter(l => l.grade === lesson.grade),
-    [lesson.grade]
+    () => (isNewLearnGrade ? [] : NOMENCLATURE_LESSONS.filter(l => l.grade === selectedGrade)),
+    [isNewLearnGrade, selectedGrade]
   );
 
-  const matchedTopicIds = lesson.topicIds.filter(id => allTopicIds.includes(id));
-  const matchedCount = items.filter(it => matchedTopicIds.includes(it.topicId)).length;
+  const gradeTopicIds = useMemo(() => {
+    if (selectedGrade === 7) return [];
+    const matched = NOMENCLATURE_LESSONS.filter(l => l.grade === selectedGrade).flatMap(l => l.topicIds || []);
+    return isNewLearnGrade ? matched : (lesson?.topicIds || []);
+  }, [selectedGrade, isNewLearnGrade, lesson]);
+
+  const matchedTopicIds = gradeTopicIds.filter(id => allTopicIds.includes(id));
+  const matchedCount = selectedGrade === 7
+    ? items.filter(it => it.grade === 7).length
+    : items.filter(it => matchedTopicIds.includes(it.topicId)).length;
 
   const handleSelectGradeTab = (gradeNum) => {
+    if (gradeNum >= 7 && gradeNum <= 10) {
+      onSelectLesson(`les_${gradeNum}`);
+      playSound('click', soundEnabled);
+      return;
+    }
     const firstOfGrade = NOMENCLATURE_LESSONS.find(l => l.grade === gradeNum);
     if (firstOfGrade) {
       onSelectLesson(firstOfGrade.id);
@@ -86,20 +130,21 @@ function LearnRulesPanel({
 
   return (
     <div className="space-y-4">
-      {/* Hàng 1: Nút chọn Lớp (ẩn lớp ngoài quyền khi lockedGrade != null) + Nút chuyển cỡ CTCT */}
+      {/* Hàng 1: Nút chọn Lớp 7–12 (ẩn nút Phóng lớn CTCT ở lớp 7–10) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="nom-learn-grade-tabs">
           {visibleLessonGrades.map(g => {
-            const isAct = lesson.grade === g.grade;
+            const isAct = selectedGrade === g.grade;
             return (
               <button
                 key={g.grade}
                 type="button"
+                data-testid={`nom-learn-grade-${g.grade}`}
                 onClick={() => handleSelectGradeTab(g.grade)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer border ${
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-[13px] sm:text-[14px] font-extrabold transition cursor-pointer border ${
                   isAct
                     ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 {g.label}
@@ -108,22 +153,24 @@ function LearnRulesPanel({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => { setLargeCards(v => !v); playSound('click', soundEnabled); }}
-          className={`px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
-            largeCards
-              ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
-              : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
-          }`}
-          title="Chuyển kích thước thẻ CTCT giữa 2 cột gọn và 1 cột phóng lớn"
-        >
-          <LayoutGrid className="w-3.5 h-3.5" />
-          {largeCards ? 'Đang phóng lớn (1 cột)' : 'Phóng lớn CTCT (1 cột)'}
-        </button>
+        {!isNewLearnGrade && (
+          <button
+            type="button"
+            onClick={() => { setLargeCards(v => !v); playSound('click', soundEnabled); }}
+            className={`px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
+              largeCards
+                ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
+                : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
+            }`}
+            title="Chuyển kích thước thẻ CTCT giữa 2 cột gọn và 1 cột phóng lớn"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            {largeCards ? 'Đang phóng lớn (1 cột)' : 'Phóng lớn CTCT (1 cột)'}
+          </button>
+        )}
       </div>
 
-      {/* Hàng 2 (nếu lớp có 2 phần con như Hóa 11, Hóa 12) */}
+      {/* Hàng 2 (chỉ cho Hóa 11, Hóa 12) */}
       {subLessonsOfGrade.length > 1 && (
         <div className="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-xl">
           {subLessonsOfGrade.map(sub => {
@@ -144,162 +191,200 @@ function LearnRulesPanel({
         </div>
       )}
 
-      {/* Nội dung bài học */}
-      <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
-        <div>
-          <h3 className="text-base sm:text-lg font-black text-[#1B263B]">{lesson.title}</h3>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">{lesson.summary} (Bấm trực tiếp vào hình CTCT bất kỳ để phóng to / thu nhỏ.)</p>
-        </div>
-
-        {/* Bảng 10 tiền tố mạch Carbon */}
-        {lesson.showCarbonTable && (
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2">
-            <div className="text-xs font-extrabold text-[#1B263B] uppercase flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#C93C1B]" /> Bảng 10 tiền tố số nguyên tử Carbon (1C → 10C)
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-              {CARBON_PREFIXES.map(cp => (
-                <button
-                  key={cp.c}
-                  type="button"
-                  onClick={() => speakEnglish(cp.ex)}
-                  title={`Bấm nghe phát âm mẫu: ${cp.ex}`}
-                  className="bg-amber-50/70 hover:bg-amber-100 border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs flex items-center justify-between cursor-pointer"
-                >
-                  <span className="font-black text-[#C93C1B]">{cp.c}C</span>
-                  <span className="font-extrabold text-[#1B263B]">{cp.pre}</span>
-                </button>
-              ))}
-            </div>
+      {/* Nội dung bài học: Lớp 7–10 dùng bộ dữ liệu danhPhap.json mới; Lớp 11–12 giữ bản cũ */}
+      {isNewLearnGrade ? (
+        <DanhPhapLearnContent
+          grade={selectedGrade}
+          onZoomSvg={onZoomItem}
+          soundEnabled={soundEnabled}
+        />
+      ) : (
+        <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
+          <div>
+            <h3 className="text-base sm:text-lg font-black text-[#1B263B]">{lesson.title}</h3>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">{lesson.summary} (Bấm trực tiếp vào hình CTCT bất kỳ để phóng to / thu nhỏ.)</p>
           </div>
-        )}
 
-        {/* Từng khối: CÁCH ĐẶT TÊN + NGAY DƯỚI LÀ CTCT KÈM TÊN & LOA */}
-        <div className="space-y-4">
-          {lesson.rules.map((rule, rIdx) => (
-            <div key={rIdx} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-2xs">
-              <div className="space-y-2">
-                <div className="text-sm font-black text-indigo-800 flex items-center gap-1.5">
-                  <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>{rule.title}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {rule.parts.map((part, pIdx) => (
-                    <span key={pIdx} className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#1B263B] text-white">
-                      {part}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">{rule.note}</p>
+          {/* Bảng 10 tiền tố mạch Carbon */}
+          {lesson.showCarbonTable && (
+            <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2">
+              <div className="text-xs font-extrabold text-[#1B263B] uppercase flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#C93C1B]" /> Bảng 10 tiền tố số nguyên tử Carbon (1C → 10C)
               </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                {CARBON_PREFIXES.map(cp => (
+                  <button
+                    key={cp.c}
+                    type="button"
+                    onClick={() => speakEnglish(cp.ex)}
+                    title={`Bấm nghe phát âm mẫu: ${cp.ex}`}
+                    className="bg-amber-50/70 hover:bg-amber-100 border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs flex items-center justify-between cursor-pointer"
+                  >
+                    <span className="font-black text-[#C93C1B]">{cp.c}C</span>
+                    <span className="font-extrabold text-[#1B263B]">{cp.pre}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
-              <div className={`pt-3 border-t border-slate-100 grid grid-cols-1 ${largeCards ? '' : 'md:grid-cols-2'} gap-3`}>
-                {rule.examples.map((ex, eIdx) => {
-                  const structItem = itemById[ex.itemId];
-                  const openZoom = () => onZoomItem({
-                    item: structItem,
-                    name: ex.name,
-                    altName: ex.altName,
-                    breakdown: ex.breakdown,
-                    showSol: true,
-                    revealAnswer: true,
-                  });
+          {/* Từng khối: CÁCH ĐẶT TÊN + NGAY DƯỚI LÀ CTCT KÈM TÊN & LOA */}
+          <div className="space-y-4">
+            {lesson.rules.map((rule, rIdx) => (
+              <div key={rIdx} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-2xs">
+                <div className="space-y-2">
+                  <div className="text-sm font-black text-indigo-800 flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>{rule.title}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {rule.parts.map((part, pIdx) => (
+                      <span key={pIdx} className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#1B263B] text-white">
+                        {part}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{rule.note}</p>
+                </div>
 
-                  return (
-                    <div
-                      key={eIdx}
-                      className="bg-slate-50/80 border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2.5"
-                    >
-                      {/* Khung CTCT có nút phóng to & bấm vào để zoom */}
+                <div className={`pt-3 border-t border-slate-100 grid grid-cols-1 ${largeCards ? '' : 'md:grid-cols-2'} gap-3`}>
+                  {rule.examples.map((ex, eIdx) => {
+                    const structItem = itemById[ex.itemId];
+                    const openZoom = () => onZoomItem({
+                      item: structItem,
+                      name: ex.name,
+                      altName: ex.altName,
+                      breakdown: ex.breakdown,
+                      showSol: true,
+                      revealAnswer: true,
+                    });
+
+                    return (
                       <div
-                        onClick={openZoom}
-                        title="Bấm để phóng to / thu nhỏ CTCT"
-                        className="relative group bg-white rounded-lg border border-slate-100 hover:border-[#C93C1B] px-2 py-2 flex items-center justify-center min-h-[96px] cursor-zoom-in transition"
+                        key={eIdx}
+                        className="bg-slate-50/80 border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2.5"
                       >
-                        <StructureView item={structItem} showSol={true} compact={!largeCards} />
-                        <span className="absolute top-1.5 right-1.5 bg-slate-100/90 group-hover:bg-[#C93C1B] group-hover:text-white text-slate-600 text-[13px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 transition">
-                          <Plus className="w-3 h-3" /> Phóng to
-                        </span>
-                      </div>
-
-                      {/* Tên minh họa + nút Loa ngay bên phải */}
-                      <div className="flex items-start justify-between gap-2 pt-0.5">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm sm:text-base font-black text-[#C93C1B] break-words">{ex.name}</span>
-                            {ex.altName && (
-                              <button
-                                type="button"
-                                onClick={() => speakEnglish(ex.altName)}
-                                title={`Bấm nghe tên thường: ${ex.altName}`}
-                                className="text-[13px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-1"
-                              >
-                                {ex.altName}
-                                <Volume2 className="w-3 h-3" />
-                              </button>
-                            )}
-                          </div>
-                          <div className="text-xs text-slate-600 mt-1 leading-snug">{ex.breakdown}</div>
+                        {/* Khung CTCT có nút phóng to & bấm vào để zoom */}
+                        <div
+                          onClick={openZoom}
+                          title="Bấm để phóng to / thu nhỏ CTCT"
+                          className="relative group bg-white rounded-lg border border-slate-100 hover:border-[#C93C1B] px-2 py-2 flex items-center justify-center min-h-[96px] cursor-zoom-in transition"
+                        >
+                          <StructureView item={structItem} showSol={true} compact={!largeCards} />
+                          <span className="absolute top-1.5 right-1.5 bg-slate-100/90 group-hover:bg-[#C93C1B] group-hover:text-white text-slate-600 text-[13px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 transition">
+                            <Plus className="w-3 h-3" /> Phóng to
+                          </span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => speakEnglish(ex.name)}
-                          className="p-2 rounded-xl bg-white hover:bg-[#1B263B] hover:text-white text-[#1B263B] border border-slate-200 shadow-2xs shrink-0 transition cursor-pointer"
-                          title={`Nghe phát âm: ${ex.name}`}
-                          aria-label={`Nghe phát âm tiếng Anh: ${ex.name}`}
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
+                        {/* Tên minh họa + nút Loa ngay bên phải */}
+                        <div className="flex items-start justify-between gap-2 pt-0.5">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-sm sm:text-base font-black text-[#C93C1B] break-words">{ex.name}</span>
+                              {ex.altName && (
+                                <button
+                                  type="button"
+                                  onClick={() => speakEnglish(ex.altName)}
+                                  title={`Bấm nghe tên thường: ${ex.altName}`}
+                                  className="text-[13px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-1"
+                                >
+                                  {ex.altName}
+                                  <Volume2 className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-600 mt-1 leading-snug">{ex.breakdown}</div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => speakEnglish(ex.name)}
+                            className="p-2 rounded-xl bg-white hover:bg-[#1B263B] hover:text-white text-[#1B263B] border border-slate-200 shadow-2xs shrink-0 transition cursor-pointer"
+                            title={`Nghe phát âm: ${ex.name}`}
+                            aria-label={`Nghe phát âm tiếng Anh: ${ex.name}`}
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Lỗi hay gặp */}
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5">
-          <div className="text-xs font-extrabold text-amber-900 uppercase flex items-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-700" /> Lưu ý tránh sai ở {LESSON_GRADES.find(g => g.grade === lesson.grade)?.label}
+            ))}
           </div>
-          <ul className="text-xs text-amber-950 space-y-1 list-disc list-inside leading-relaxed">
-            {lesson.traps.map((t, i) => <li key={i}>{t}</li>)}
-          </ul>
-        </div>
-      </div>
 
-      {/* Thanh hành động chuyển thẳng sang thi */}
+          {/* Lỗi hay gặp */}
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5">
+            <div className="text-xs font-extrabold text-amber-900 uppercase flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-700" /> Lưu ý tránh sai ở {LESSON_GRADES.find(g => g.grade === lesson.grade)?.label}
+            </div>
+            <ul className="text-xs text-amber-950 space-y-1 list-disc list-inside leading-relaxed">
+              {lesson.traps.map((t, i) => <li key={i}>{t}</li>)}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* Thanh hành động chuyển thẳng sang luyện tập / thi */}
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
-        {matchedCount > 0 ? (
+        {selectedGrade === 7 ? (
+          onPracticeGrade7 ? (
+            <button
+              type="button"
+              onClick={onPracticeGrade7}
+              className="bg-[#C93C1B] hover:bg-[#AE3215] text-white font-extrabold text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 shadow-xs"
+            >
+              Vào luyện tập Lớp 7 ({matchedCount || 63} mục) <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : onGradeChange ? (
+            <button
+              type="button"
+              onClick={() => onGradeChange('7')}
+              className="bg-[#C93C1B] hover:bg-[#AE3215] text-white font-extrabold text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 shadow-xs"
+            >
+              Mở bài luyện tập Lớp 7 <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : null
+        ) : matchedCount > 0 ? (
           <>
             <button
               type="button"
-              onClick={() => onPracticeLesson(matchedTopicIds)}
+              onClick={() => onPracticeLesson?.(matchedTopicIds)}
               className="bg-[#C93C1B] hover:bg-[#AE3215] text-white font-extrabold text-sm px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 shadow-xs"
             >
               Vào thi ngay phần này ({matchedCount} chất) <ArrowRight className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => onCustomizeLesson(matchedTopicIds)}
-              className="bg-white hover:bg-slate-50 text-[#1B263B] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-300 cursor-pointer flex items-center gap-1.5"
-            >
-              <Filter className="w-4 h-4" /> Chọn kiểu chơi cho phần này
-            </button>
+            {onCustomizeLesson && (
+              <button
+                type="button"
+                onClick={() => onCustomizeLesson(matchedTopicIds)}
+                className="bg-white hover:bg-slate-50 text-[#1B263B] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-300 cursor-pointer flex items-center gap-1.5"
+              >
+                <Filter className="w-4 h-4" /> Chọn kiểu chơi cho phần này
+              </button>
+            )}
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-slate-100 px-3.5 py-2.5 rounded-xl w-full justify-between">
-            <span>Khối lớp đang lọc ở thanh bên không chứa bài thi của lớp này.</span>
-            <button
-              type="button"
-              onClick={onResetFilter}
-              className="bg-[#1B263B] text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer"
-            >
-              Mở tất cả khối lớp
-            </button>
+            <span>Khối lớp đang lọc ở thanh bên không chứa bài thi của Lớp {selectedGrade}.</span>
+            {onGradeChange ? (
+              <button
+                type="button"
+                onClick={() => onGradeChange(String(selectedGrade))}
+                className="bg-[#1B263B] text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+              >
+                Chuyển sang Lớp {selectedGrade}
+              </button>
+            ) : onResetFilter ? (
+              <button
+                type="button"
+                onClick={onResetFilter}
+                className="bg-[#1B263B] text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+              >
+                Mở tất cả khối lớp
+              </button>
+            ) : null}
           </div>
         )}
       </div>
@@ -559,13 +644,13 @@ export default function NomenclatureGame(props) {
     String(props.gradeFilter) === '7' ||
     (Array.isArray(props.items) && props.items.length > 0 && props.items.every((it) => it.grade === 7));
   if (isGrade7Only) {
-    return <Grade7NomenclaturePanel {...props} />;
+    return <Grade7NomenclaturePanel {...props} LearnRulesPanelComponent={LearnRulesPanel} />;
   }
   return <NomenclatureGameInner {...props} />;
 }
 
 function NomenclatureGameInner({
-  items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, onBackHome, gradeFilter = 'all', lockedGrade = null, allowedGrades = [8, 9, 10, 11, 12], onTheoryViewChange,
+  items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, onBackHome, onGradeChange, gradeFilter = 'all', lockedGrade = null, allowedGrades = [7, 8, 9, 10, 11, 12], onTheoryViewChange,
 }) {
   const availableGroups = useMemo(() => {
     const topicSet = new Set(items.map(i => i.topicId));
@@ -583,9 +668,13 @@ function NomenclatureGameInner({
 
   const defaultLessonForGrade = useMemo(() => {
     const gNum = Number(gradeFilter);
+    if (gNum >= 7 && gNum <= 10) return `les_${gNum}`;
     const match = NOMENCLATURE_LESSONS.find(l => l.grade === gNum);
-    return match ? match.id : NOMENCLATURE_LESSONS[0].id;
-  }, [gradeFilter]);
+    if (match) return match.id;
+    const firstAllowed = allowedGrades[0];
+    if (firstAllowed >= 7 && firstAllowed <= 10) return `les_${firstAllowed}`;
+    return NOMENCLATURE_LESSONS[0].id;
+  }, [gradeFilter, allowedGrades]);
 
   const isStudentView = useIsStudentView();
   const studentTheoryState = useStudentTheoryState();
@@ -832,7 +921,7 @@ function NomenclatureGameInner({
             <div>
               <h2 className="text-2xl sm:text-3xl font-black text-[#1B263B]">Danh pháp hóa học</h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Học quy tắc kèm CTCT minh họa riêng cho từng lớp 7–12, nghe phát âm chuẩn rồi chuyển sang luyện tập / thi (SGK KNTT).
+                Học cách gọi tên theo từng lớp, nghe phát âm, rồi luyện tập.
               </p>
             </div>
             {onBackHome && (
@@ -872,6 +961,7 @@ function NomenclatureGameInner({
               soundEnabled={soundEnabled}
               allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
               onResetFilter={onResetFilter}
+              onGradeChange={onGradeChange}
               onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
               onPracticeLesson={(topicIds) => startPlay(topicIds)}
               onCustomizeLesson={(topicIds) => {

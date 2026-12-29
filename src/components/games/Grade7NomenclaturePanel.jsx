@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { Check, ArrowRight, RotateCcw, Volume2 } from '../Icons';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Check, ArrowRight, RotateCcw, Volume2, BookOpen, GraduationCap } from '../Icons';
 import { GameHUD, TeacherPanel } from '../SharedUI';
-import { speakEnglish } from '../shared/StructureView';
+import { speakEnglish, StructureZoomModal } from '../shared/StructureView';
 import ChemText from '../shared/ChemText';
 import { DATA_NOMENCLATURE_GRADE_7 } from '../../data/grade7ReusedData';
 import { playSound, useGameTimer } from '../../utils/helpers';
@@ -41,13 +41,26 @@ export default function Grade7NomenclaturePanel({
   onScore,
   soundEnabled = true,
   teacherMode = false,
+  isTeacher = false,
   globalStreak = 0,
+  onBackHome,
+  onGradeChange,
+  onResetFilter,
+  lockedGrade = null,
+  allowedGrades = [7, 8, 9, 10, 11, 12],
+  onTheoryViewChange,
+  LearnRulesPanelComponent = null,
 }) {
   const isStudentView = useIsStudentView();
   const basePool = useMemo(
     () => (Array.isArray(items) && items.length > 0 ? items : DATA_NOMENCLATURE_GRADE_7),
     [items],
   );
+
+  // Mục 2: Mặc định ở lớp 7 mở tab 1 với giáo viên; học sinh vào bằng mã lớp vào thẳng luyện tập
+  const [setupTab, setSetupTab] = useState(() => (!isStudentView && (isTeacher || teacherMode) ? 'learn' : 'practice'));
+  const [activeLessonId, setActiveLessonId] = useState('les_7');
+  const [zoomData, setZoomData] = useState(null);
 
   const [scope, setScope] = useState('all'); // 'all' | 'element' | 'compound'
   const [mode, setMode] = useState('sym_to_name'); // 'sym_to_name' | 'name_to_sym' | 'match'
@@ -63,6 +76,13 @@ export default function Grade7NomenclaturePanel({
   const [wrongPair, setWrongPair] = useState(null);
 
   const timer = useGameTimer(240);
+
+  const isLearnView = !isStudentView && setupTab === 'learn';
+
+  useEffect(() => {
+    onTheoryViewChange?.(isLearnView);
+    return () => onTheoryViewChange?.(false);
+  }, [isLearnView, onTheoryViewChange]);
 
   const pool = useMemo(() => {
     if (scope === 'all') return basePool;
@@ -135,8 +155,89 @@ export default function Grade7NomenclaturePanel({
     }
   };
 
+  if (isLearnView) {
+    return (
+      <div className="space-y-4" data-testid="grade7-nomenclature-game">
+        <div className="max-w-4xl mx-auto bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-lg space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#1B263B]">Danh pháp hóa học</h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                Học cách gọi tên theo từng lớp, nghe phát âm, rồi luyện tập.
+              </p>
+            </div>
+            {onBackHome && (
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer"
+              >
+                Quay lại Hub
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+            <button
+              type="button"
+              data-testid="g7-nom-tab-learn"
+              onClick={() => { setSetupTab('learn'); playSound('click', soundEnabled); }}
+              className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer bg-white text-[#1B263B] shadow-xs"
+            >
+              <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
+            </button>
+            <button
+              type="button"
+              data-testid="g7-nom-tab-practice"
+              onClick={() => { setSetupTab('practice'); playSound('click', soundEnabled); }}
+              className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 hover:text-[#1B263B]"
+            >
+              <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Luyện tập ({basePool.length} mục)
+            </button>
+          </div>
+
+          {LearnRulesPanelComponent && (
+            <LearnRulesPanelComponent
+              activeLessonId={activeLessonId}
+              onSelectLesson={setActiveLessonId}
+              items={basePool}
+              soundEnabled={soundEnabled}
+              allowedGrades={lockedGrade !== null ? [Number(lockedGrade)] : allowedGrades}
+              onResetFilter={onResetFilter}
+              onGradeChange={onGradeChange}
+              onPracticeGrade7={() => { setSetupTab('practice'); playSound('click', soundEnabled); }}
+              onZoomItem={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
+            />
+          )}
+        </div>
+        <StructureZoomModal data={zoomData} onClose={() => setZoomData(null)} soundEnabled={soundEnabled} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4" data-testid="grade7-nomenclature-game">
+      {!isStudentView && (
+        <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+          <button
+            type="button"
+            data-testid="g7-nom-tab-learn"
+            onClick={() => { setSetupTab('learn'); playSound('click', soundEnabled); }}
+            className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 hover:text-[#1B263B]"
+          >
+            <BookOpen className="w-4 h-4 text-[#C93C1B]" /> 1. Học quy tắc đặt tên
+          </button>
+          <button
+            type="button"
+            data-testid="g7-nom-tab-practice"
+            onClick={() => { setSetupTab('practice'); playSound('click', soundEnabled); }}
+            className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer bg-white text-[#1B263B] shadow-xs"
+          >
+            <GraduationCap className="w-4 h-4 text-[#C93C1B]" /> 2. Luyện tập ({basePool.length} mục)
+          </button>
+        </div>
+      )}
+
       <GameHUD
         label="Lớp 7 • Kí hiệu nguyên tố & Công thức hợp chất"
         title={mode === 'match' ? `Ghép cặp (${matchedIds.length}/${matchSet.left.length})` : `Mục #${safeIdx + 1} / ${pool.length}`}
