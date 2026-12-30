@@ -90,8 +90,9 @@ describe('hinh 2.2 – Thay hình cũ bằng hình mẫu đợt 2 & sửa hình 
     expect(klechView.getByTestId('orbital-klechkowski-svg').textContent).toContain('Đi theo từng mũi tên');
 
     const labView = render(<HalogenTheoryFourStep soundEnabled={false} />);
-    expect(labView.getByTestId('ch7-cl2-prep-svg').textContent).toContain('Dung dịch NaCl bão hòa');
-    expect(labView.getByTestId('ch7-cl2-prep-svg').textContent).toContain('H₂SO₄ đặc hút hơi nước');
+    expect(labView.getByTestId('ch7-cl2-prep-svg').querySelector('[data-phim="cl2"]')).toBeTruthy();
+    expect(labView.getByTestId('ch7-cl2-prep-section').textContent).toContain('dung dịch NaCl bão hòa');
+    expect(labView.getByTestId('ch7-cl2-prep-section').textContent).toContain('H₂SO₄ đặc');
 
     const bpView = render(<BondPolaritySlider defaultExpanded={true} />);
     expect(bpView.getByTestId('bp-cloud-svg').textContent).toContain('Cặp electron lệch về phía Cl');

@@ -3,8 +3,8 @@ import { Sparkles, Layers, BookOpen, Info, Box, ArrowRight } from '../Icons';
 import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { ZoomableSvgFrame } from '../shared/ZoomableSvg';
 import { ScientificSvgDefs } from './HybridSvgDiagrams';
-import { AtomBall, useSvgUid } from '../shared/ChemSvgPrimitives';
-import { XenPhuSvg } from '../shared/Grade10TheoryDiagrams';
+import { AtomBall } from '../shared/ChemSvgPrimitives';
+import PhimNgan from '../../data/kho/PhimNgan';
 import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { useTeacherSessionInfo } from '../../utils/worksheetContext';
@@ -105,12 +105,8 @@ const HYB_CARDS = [
 
 export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
   const [tab, setTab] = useState('overlap'); // 'overlap' | 'hyb' | 'vsepr'
-  const [ovId, setOvId] = useState('ss');
   const [local3DModel, setLocal3DModel] = useState(null);
   const teacherSession = useTeacherSessionInfo();
-  const lovUid = useSvgUid('lov');
-
-  const activeOv = OVERLAP_DEMOS.find((d) => d.id === ovId) || OVERLAP_DEMOS[0];
 
   const triggerOpen3D = (modelId) => {
     const mod = getChem3DModelById(modelId);
@@ -191,235 +187,153 @@ export default function HybridLessonPanel({ onGoPractice, onOpen3DModel }) {
 
       {/* PHẦN 1: XEN PHỦ ORBITAL */}
       {tab === 'overlap' && (
-        <Card padding="lg" className="space-y-4">
-          {/* Lưới 4 hình xen phủ orbital (clipPath phần giao thật; bấm để chuyển xem chi tiết) */}
-          <div className="space-y-2" data-testid="lesson-4-overlap-grid">
+        <Card padding="lg" className="space-y-5">
+          {/* Lưới 4 phim xen phủ orbital (mỗi hàng 2 phim, lý thuyết ngay dưới từng phim) */}
+          <div className="space-y-3" data-testid="lesson-4-overlap-grid">
             <div className="text-sm font-black text-[#1B263B]">
-              4 kiểu xen phủ orbital cơ bản (vùng xanh lá là phần giao thật của hai orbital):
+              4 kiểu xen phủ orbital cơ bản (phần xanh lá là vùng hai orbital chồng lên nhau):
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {[
-                { kind: 'ss', targetId: 'ss' },
-                { kind: 'sp', targetId: 'sp' },
-                { kind: 'pp', targetId: 'pp_sigma' },
-                { kind: 'pi', targetId: 'pp_pi' },
-              ].map((item) => {
-                const isSel = ovId === item.targetId;
-                return (
-                  <button
-                    key={item.kind}
-                    type="button"
-                    data-testid={`lesson-overlap-tile-${item.kind}`}
-                    onClick={() => setOvId(item.targetId)}
-                    className={`rounded-xl border-2 p-2 bg-white transition cursor-pointer flex items-center justify-center ${
-                      isSel ? 'border-[#1B263B] shadow-xs' : 'border-slate-200 hover:border-[#C93C1B]'
-                    }`}
+                { phim: 'ss', demo: OVERLAP_DEMOS[0] },
+                { phim: 'sp', demo: OVERLAP_DEMOS[1] },
+                { phim: 'pp', demo: OVERLAP_DEMOS[2] },
+                { phim: 'pi', demo: OVERLAP_DEMOS[3] },
+              ].map(({ phim, demo }) => (
+                <div
+                  key={phim}
+                  data-testid={`lesson-overlap-tile-${phim}`}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-black text-[#1B263B] text-sm">{demo.label}</span>
+                      <Chip tone="navy">{demo.bondType}</Chip>
+                    </div>
+                    <div data-testid={`lesson-xenphu-${phim}`} className="min-w-0">
+                      <PhimNgan ma={phim} />
+                    </div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        <span className="font-bold text-[#1B263B]">{demo.strength}</span>
+                        <span className="font-mono text-xs font-bold text-[#C93C1B]">Ví dụ: {demo.example}</span>
+                      </div>
+                      <p>{demo.desc}</p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="navy"
+                    size="sm"
+                    onClick={() => triggerOpen3D(demo.model3dId)}
+                    leftIcon={<Box className="w-4 h-4 shrink-0" />}
+                    className="w-full"
                   >
-                    <XenPhuSvg kind={item.kind} testId={`lesson-xenphu-${item.kind}`} className="w-full max-w-[200px] h-auto block select-none" />
-                  </button>
-                );
-              })}
+                    <span>Xem 3D:</span>
+                    <span className="font-mono">{demo.example}</span>
+                  </Button>
+                </div>
+              ))}
             </div>
           </div>
 
-          <Tabs
-            value={ovId}
-            onChange={setOvId}
-            items={OVERLAP_DEMOS.map((d) => ({ id: d.id, label: d.label }))}
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-            <div className="lg:col-span-6 space-y-2.5">
-              <ZoomableSvgFrame
-                baseWidth={360}
-                baseHeight={175}
-                svgClassName="w-full max-w-md h-auto"
-                title={activeOv.label}
-                subtitle={`Ví dụ: ${activeOv.example}`}
-                resetKey={ovId}
-                testId="lesson-overlap-svg"
-              >
-                <ScientificSvgDefs prefix="lesson-ov" />
-                <defs>
-                  <radialGradient id={`${lovUid}-a`} cx="0.5" cy="0.5" r="0.55">
-                    <stop offset="0" stopColor="#BBD3FF" />
-                    <stop offset="1" stopColor="#3B78E7" />
-                  </radialGradient>
-                  <radialGradient id={`${lovUid}-b`} cx="0.5" cy="0.5" r="0.55">
-                    <stop offset="0" stopColor="#FFD9BF" />
-                    <stop offset="1" stopColor="#E8743B" />
-                  </radialGradient>
-                  <clipPath id={`${lovUid}-ss`}>
-                    <circle cx="145" cy="88" r="44" />
-                  </clipPath>
-                  <clipPath id={`${lovUid}-sp`}>
-                    <circle cx="122" cy="88" r="42" />
-                  </clipPath>
-                  <clipPath id={`${lovUid}-pp`}>
-                    <ellipse cx="90" cy="88" rx="22" ry="16" />
-                    <ellipse cx="152" cy="88" rx="38" ry="24" />
-                  </clipPath>
-                  <clipPath id={`${lovUid}-pi`}>
-                    <ellipse cx="152" cy="52" rx="28" ry="33" />
-                    <ellipse cx="152" cy="124" rx="28" ry="33" />
-                  </clipPath>
-                </defs>
-                <line x1="16" y1="88" x2="344" y2="88" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 4" />
-                <text x="340" y="76" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
-                  trục liên kết
-                </text>
-
-                {ovId === 'ss' && (
-                  <g>
-                    <circle cx="145" cy="88" r="44" fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8" />
-                    <circle cx="215" cy="88" r="44" fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8" />
-                    <g clipPath={`url(#${lovUid}-ss)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="ss">
-                      <circle cx="215" cy="88" r="44" />
-                    </g>
-                    <AtomBall x={145} y={88} r={12} element="H" label="H" fontSize={13} />
-                    <AtomBall x={215} y={88} r={12} element="H" label="H" fontSize={13} />
-                    <text x="180" y="160" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0B7A55">
-                      Xen phủ trục s–s (liên kết σ)
-                    </text>
-                  </g>
-                )}
-
-                {ovId === 'sp' && (
-                  <g>
-                    <circle cx="122" cy="88" r="42" fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8" />
-                    <g fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8">
-                      <ellipse cx="186" cy="88" rx="38" ry="24" />
-                      <ellipse cx="250" cy="88" rx="24" ry="17" />
-                    </g>
-                    <g clipPath={`url(#${lovUid}-sp)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="sp">
-                      <ellipse cx="186" cy="88" rx="38" ry="24" />
-                    </g>
-                    <AtomBall x={122} y={88} r={12} element="H" label="H" fontSize={13} />
-                    <AtomBall x={224} y={88} r={13} element="F" label="F" fontSize={13} />
-                    <text x="180" y="160" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0B7A55">
-                      Xen phủ trục s–pₓ (liên kết σ)
-                    </text>
-                  </g>
-                )}
-
-                {ovId === 'pp_sigma' && (
-                  <g>
-                    <g fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8">
-                      <ellipse cx="90" cy="88" rx="22" ry="16" />
-                      <ellipse cx="152" cy="88" rx="38" ry="24" />
-                    </g>
-                    <g fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8">
-                      <ellipse cx="208" cy="88" rx="38" ry="24" />
-                      <ellipse cx="270" cy="88" rx="22" ry="16" />
-                    </g>
-                    <g clipPath={`url(#${lovUid}-pp)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="pp">
-                      <ellipse cx="208" cy="88" rx="38" ry="24" />
-                    </g>
-                    <AtomBall x={114} y={88} r={13} element="Cl" label="Cl" fontSize={13} />
-                    <AtomBall x={246} y={88} r={13} element="Cl" label="Cl" fontSize={13} />
-                    <text x="180" y="160" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0B7A55">
-                      Xen phủ trục pₓ–pₓ (liên kết σ)
-                    </text>
-                  </g>
-                )}
-
-                {ovId === 'pp_pi' && (
-                  <g>
-                    <g fill={`url(#${lovUid}-a)`} fillOpacity="0.72" stroke="#1D4ED8" strokeWidth="1.8">
-                      <ellipse cx="152" cy="52" rx="28" ry="33" />
-                      <ellipse cx="152" cy="124" rx="28" ry="33" />
-                    </g>
-                    <g fill={`url(#${lovUid}-b)`} fillOpacity="0.72" stroke="#B4481A" strokeWidth="1.8">
-                      <ellipse cx="208" cy="52" rx="28" ry="33" />
-                      <ellipse cx="208" cy="124" rx="28" ry="33" />
-                    </g>
-                    {/* Phần giao thật nằm hoàn toàn phía trên & phía dưới trục (không nằm trên trục) */}
-                    <g clipPath={`url(#${lovUid}-pi)`} fill="#0B8F63" fillOpacity="0.92" data-overlap-intersection="pi">
-                      <ellipse cx="208" cy="52" rx="28" ry="33" />
-                      <ellipse cx="208" cy="124" rx="28" ry="33" />
-                    </g>
-                    <AtomBall x={152} y={88} r={12} element="C" label="C" fontSize={13} />
-                    <AtomBall x={208} y={88} r={12} element="C" label="C" fontSize={13} />
-                    <text x="180" y="16" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B7A55">
-                      Xen phủ bên p–p (π): giao ở trên &amp; dưới trục
-                    </text>
-                  </g>
-                )}
-
-                {ovId === 'triple' && (
-                  <g>
-                    <line x1="88" y1="88" x2="272" y2="88" stroke="#0B8F63" strokeWidth="4.2" />
-                    <path
-                      d="M 134 52 C 146 20, 214 20, 226 52 C 214 64, 194 54, 180 56 C 166 54, 146 64, 134 52 Z"
-                      fill="url(#lesson-ov-pi1-lobe)"
-                      fillOpacity="0.48"
-                      stroke="#1D4ED8"
-                      strokeWidth="1.6"
-                    />
-                    <path
-                      d="M 134 124 C 146 156, 214 156, 226 124 C 214 112, 194 122, 180 120 C 166 122, 146 112, 134 124 Z"
-                      fill="url(#lesson-ov-pi1-lobe)"
-                      fillOpacity="0.48"
-                      stroke="#1D4ED8"
-                      strokeWidth="1.6"
-                    />
-                    <path
-                      d="M 126 110 C 146 132, 206 132, 228 110 C 208 100, 152 100, 126 110 Z"
-                      fill="url(#lesson-ov-pi2-lobe)"
-                      fillOpacity="0.48"
-                      stroke="#B4481A"
-                      strokeWidth="1.7"
-                    />
-                    <AtomBall x={84} y={88} r={11.5} element="H" label="H" fontSize={13} />
-                    <AtomBall x={276} y={88} r={11.5} element="H" label="H" fontSize={13} />
-                    <AtomBall x={145} y={88} r={12.5} element="C" label="C" fontSize={13} />
-                    <AtomBall x={215} y={88} r={12.5} element="C" label="C" fontSize={13} />
-                    <text x="180" y="16" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1B263B">
-                      C₂H₂: σ (xanh lá) + π₁ (xanh dương) ⊥ π₂ (cam)
-                    </text>
-                  </g>
-                )}
-              </ZoomableSvgFrame>
-
-              <Button
-                variant="navy"
-                size="md"
-                data-testid="lesson-open-3d-btn"
-                onClick={() => triggerOpen3D(activeOv.model3dId)}
-                leftIcon={<Box className="w-4 h-4 shrink-0" />}
-                className="w-full"
-              >
-                <span>Mở sân khấu 3D xoay 360°:</span>
-                <span className="font-mono">{activeOv.example}</span>
-              </Button>
-            </div>
-
-            <div className="lg:col-span-6 space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Chip tone="navy">{activeOv.bondType}</Chip>
-                <Chip tone="hint">
-                  Ví dụ: <span className="font-mono">{activeOv.example}</span>
-                </Chip>
-              </div>
-              <div className="text-sm font-bold text-[#1B263B]">{activeOv.strength}</div>
-              <p className="text-sm text-slate-700 leading-relaxed">{activeOv.desc}</p>
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
-                <div className="font-bold text-amber-900">Quy tắc đếm nhanh σ và π:</div>
-                <div>
-                  • Liên kết đơn (—): <b className="font-mono">1 σ</b> · Liên kết đôi (=):{' '}
-                  <b className="font-mono">1 σ + 1 π₁</b> · Liên kết ba (≡):{' '}
-                  <b className="font-mono">1 σ + π₁ + π₂</b>.
+          {/* Hình liên kết ba 1σ + π₁ + π₂ (không có phim tương ứng nên giữ nguyên) + Quy tắc đếm σ và π */}
+          {(() => {
+            const tripleDemo = OVERLAP_DEMOS[4];
+            return (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-black text-[#1B263B] text-sm">{tripleDemo.label}</div>
+                  <Chip tone="hint">
+                    Ví dụ: <span className="font-mono">{tripleDemo.example}</span>
+                  </Chip>
                 </div>
-                <div>• Mẹo phân tử <b>mạch hở</b>: Tổng số liên kết σ = <b>(Tổng số nguyên tử) − 1</b>.</div>
-                <div>
-                  • Ví dụ đối chiếu Chương 3: <b className="font-mono">H₂O₂</b> (3 σ, 0 π),{' '}
-                  <b>propadiene</b> <span className="font-mono">CH₂=C=CH₂</span> (6 σ, 2 π),{' '}
-                  <b>vinylacetylene</b> <span className="font-mono">CH₂=CH–C≡CH</span> (7 σ, 3 π),{' '}
-                  <b>but-2-yne</b> <span className="font-mono">CH₃–C≡C–CH₃</span> (9 σ, 2 π).
+                <div className="cap-hinh">
+                  <div className="space-y-2.5">
+                    <ZoomableSvgFrame
+                      baseWidth={360}
+                      baseHeight={175}
+                      svgClassName="w-full max-w-md h-auto"
+                      title={tripleDemo.label}
+                      subtitle={`Ví dụ: ${tripleDemo.example}`}
+                      resetKey="triple"
+                      testId="lesson-overlap-svg"
+                    >
+                      <ScientificSvgDefs prefix="lesson-ov" />
+                      <line x1="16" y1="88" x2="344" y2="88" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 4" />
+                      <text x="340" y="76" textAnchor="end" fontSize="13" fontWeight="700" fill="#475569">
+                        trục liên kết
+                      </text>
+                      <g>
+                        <line x1="88" y1="88" x2="272" y2="88" stroke="#0B8F63" strokeWidth="4.2" />
+                        <path
+                          d="M 134 52 C 146 20, 214 20, 226 52 C 214 64, 194 54, 180 56 C 166 54, 146 64, 134 52 Z"
+                          fill="url(#lesson-ov-pi1-lobe)"
+                          fillOpacity="0.48"
+                          stroke="#1D4ED8"
+                          strokeWidth="1.6"
+                        />
+                        <path
+                          d="M 134 124 C 146 156, 214 156, 226 124 C 214 112, 194 122, 180 120 C 166 122, 146 112, 134 124 Z"
+                          fill="url(#lesson-ov-pi1-lobe)"
+                          fillOpacity="0.48"
+                          stroke="#1D4ED8"
+                          strokeWidth="1.6"
+                        />
+                        <path
+                          d="M 126 110 C 146 132, 206 132, 228 110 C 208 100, 152 100, 126 110 Z"
+                          fill="url(#lesson-ov-pi2-lobe)"
+                          fillOpacity="0.48"
+                          stroke="#B4481A"
+                          strokeWidth="1.7"
+                        />
+                        <AtomBall x={84} y={88} r={11.5} element="H" label="H" fontSize={13} />
+                        <AtomBall x={276} y={88} r={11.5} element="H" label="H" fontSize={13} />
+                        <AtomBall x={145} y={88} r={12.5} element="C" label="C" fontSize={13} />
+                        <AtomBall x={215} y={88} r={12.5} element="C" label="C" fontSize={13} />
+                        <text x="180" y="16" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1B263B">
+                          C₂H₂: σ (xanh lá) + π₁ (xanh dương) ⊥ π₂ (cam)
+                        </text>
+                      </g>
+                    </ZoomableSvgFrame>
+
+                    <Button
+                      variant="navy"
+                      size="md"
+                      data-testid="lesson-open-3d-btn"
+                      onClick={() => triggerOpen3D(tripleDemo.model3dId)}
+                      leftIcon={<Box className="w-4 h-4 shrink-0" />}
+                      className="w-full"
+                    >
+                      <span>Mở mô hình 3D xoay 360°:</span>
+                      <span className="font-mono">{tripleDemo.example}</span>
+                    </Button>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-1.5">
+                      <div className="text-sm font-bold text-[#1B263B]">{tripleDemo.strength}</div>
+                      <p className="text-sm text-slate-700 leading-relaxed">{tripleDemo.desc}</p>
+                    </div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                      <div className="font-bold text-amber-900">Quy tắc đếm nhanh σ và π:</div>
+                      <div>
+                        • Liên kết đơn (—): <b className="font-mono">1 σ</b> · Liên kết đôi (=):{' '}
+                        <b className="font-mono">1 σ + 1 π₁</b> · Liên kết ba (≡):{' '}
+                        <b className="font-mono">1 σ + π₁ + π₂</b>.
+                      </div>
+                      <div>• Với phân tử <b>mạch hở</b>: Tổng số liên kết σ = <b>(Tổng số nguyên tử) − 1</b>.</div>
+                      <div>
+                        • Ví dụ đối chiếu Chương 3: <b className="font-mono">H₂O₂</b> (3 σ, 0 π),{' '}
+                        <b>propadiene</b> <span className="font-mono">CH₂=C=CH₂</span> (6 σ, 2 π),{' '}
+                        <b>vinylacetylene</b> <span className="font-mono">CH₂=CH–C≡CH</span> (7 σ, 3 π),{' '}
+                        <b>but-2-yne</b> <span className="font-mono">CH₃–C≡C–CH₃</span> (9 σ, 2 π).
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            );
+          })()}
         </Card>
       )}
 

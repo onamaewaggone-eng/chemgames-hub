@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { playSound } from '../../utils/helpers';
 import { HX_BOND_ENERGIES } from '../../data/hk2Ch7HalogenData';
 import {
-  HinhDieuCheSvg,
   HinhHalogenSvg,
   HinhHexaneSvg,
   HinhKetTuaSvg,
   HinhMuoiVoiAcidSvg,
   HinhSoiSvg,
 } from '../shared/Grade10TheoryDiagrams';
+import PhimNgan from '../../data/kho/PhimNgan';
 
 function useIsNarrowScreen(maxWidth = 639) {
   const [narrow, setNarrow] = useState(() => {
@@ -374,15 +374,30 @@ export default function HalogenTheoryFourStep({ soundEnabled = true, onGoStage }
               </span>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
-              <HinhDieuCheSvg
-                testId="ch7-cl2-prep-svg"
-                className="w-full max-w-[480px] h-auto block select-none"
-              />
-            </div>
+            <div className="cap-hinh">
+              <div data-testid="ch7-cl2-prep-svg" className="min-w-0">
+                <PhimNgan ma="cl2" />
+              </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-[15px] text-[#1B263B] leading-relaxed">
-              <b>Thứ tự bắt buộc trong PTN:</b> Bình 1 chứa <b>MnO₂ + HCl đặc</b> (đun nhẹ sinh Cl₂) → Bình 2 chứa <b>dd NaCl bão hòa</b> (giữ khí HCl bay sang) → Bình 3 chứa <b>H₂SO₄ đặc</b> (hút sạch hơi nước) → Bình 4 là <b>bình thu đặt ngửa miệng</b> (M = 71 &gt; 29) kèm <b>bông tẩm dd NaOH</b> ngăn khí Cl₂ độc thoát ra.
+              <div className="space-y-2.5 text-[14.5px] text-[#1B263B] leading-relaxed">
+                <div className="font-bold text-sm text-[#1B263B]">
+                  Vai trò từng bình trong phòng thí nghiệm (khớp số 1 đến 4 trên hình):
+                </div>
+                <ol className="space-y-2">
+                  <li className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                    <b>1. Bình cầu (MnO₂ + HCl đặc, đun nhẹ):</b> Sinh khí Cl₂ lẫn tạp chất là khí HCl và hơi nước.
+                  </li>
+                  <li className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                    <b>2. Bình rửa khí chứa dung dịch NaCl bão hòa:</b> Giữ lại khí HCl bay sang (hạn chế Cl₂ tan).
+                  </li>
+                  <li className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                    <b>3. Bình rửa khí chứa H₂SO₄ đặc:</b> Hút hơi nước để thu được khí Cl₂ khô.
+                  </li>
+                  <li className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                    <b>4. Bình thu khí đặt ngửa miệng:</b> Thu Cl₂ bằng cách đẩy không khí (M = 71 &gt; 29); miệng bình đặt bông tẩm dung dịch NaOH ngăn khí Cl₂ thoát ra ngoài.
+                  </li>
+                </ol>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[15px]">

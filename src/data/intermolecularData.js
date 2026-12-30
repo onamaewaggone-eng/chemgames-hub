@@ -29,7 +29,7 @@ export const INTERMOLECULAR_THEORY_TABLES = {
     { group: 'Nhóm VIIA', list: 'HF (+19,5 °C) >> HI (-35,4 °C) > HBr (-66,8 °C) > HCl (-85,1 °C)', note: 'Nhiệt độ nóng chảy bẫy: HI (-50,8 °C) > HF (-83,1 °C) > HBr (-88,5 °C) > HCl (-114,8 °C)' },
     { group: 'Nhóm VIA', list: 'H₂O (+100 °C) >> H₂Te (-2 °C) > H₂Se (-42 °C) > H₂S (-61 °C)', note: '1 phân tử H₂O tạo tới 4 LK hydrogen ⇒ sôi cao hơn hẳn' },
     { group: 'Nhóm VA', list: 'SbH₃ (-17 °C) > NH₃ (-33,3 °C) > AsH₃ (-62,5 °C) > PH₃ (-87,7 °C)', note: 'NH₃ bật cao nhờ LK hydrogen nhưng vẫn thấp hơn SbH₃ (M lớn)' },
-    { group: 'Bẫy cùng số e / CCl₄', list: 'CCl₄ (76,8 °C; 74e) > CHCl₃ (61,2 °C; 58e)  |  CH₃F (−78,3 °C; phân cực) > C₂H₆ (−89,0 °C; không phân cực)', note: 'Cùng 18e: phân tử phân cực sôi cao hơn; với CCl₄ vs CHCl₃: lực van der Waals (74e) thắng lực định hướng (58e)' },
+    { group: 'Bẫy cùng số e / CCl₄', list: 'CCl₄ (76,7 °C; 74e) > CHCl₃ (61,2 °C; 58e)  |  CH₃F (−78,3 °C; phân cực) > C₂H₆ (−89,0 °C; không phân cực)', note: 'Cùng 18e: phân tử phân cực sôi cao hơn; với CCl₄ vs CHCl₃: lực van der Waals (74e) thắng lực định hướng (58e)' },
   ],
   solubilityGroups: [
     {

@@ -4,7 +4,8 @@ import { Card, Button } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
 import { playSound } from '../../utils/helpers';
 import { CHEM_INK } from '../../config/chemVisualPalette';
-import { HinhZnCuSvg, HinhSoOxiSvg } from '../shared/Grade10TheoryDiagrams';
+import { HinhSoOxiSvg } from '../shared/Grade10TheoryDiagrams';
+import PhimNgan from '../../data/kho/PhimNgan';
 
 const LESSON15_OX_DIAGRAM_ROWS = {
   NS: [
@@ -366,26 +367,26 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          {/* Bảng 2 cột đối chiếu Chất khử vs Chất oxi hóa */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="cap-hinh">
+          {/* Hoạt hình Zn + CuSO4 -> ZnSO4 + Cu bên trái */}
+          <div data-testid="lesson15-zncu-svg" className="min-w-0">
+            <PhimNgan ma="zncu" />
+          </div>
+
+          {/* Định nghĩa Chất khử vs Chất oxi hóa bên phải */}
+          <div className="space-y-3">
             <div className="rounded-xl bg-orange-50/70 border border-orange-200 p-3.5 space-y-1">
               <div className="font-black text-[#E84A27] text-[15px]">Chất khử (bị oxi hóa)</div>
               <div>• <b>Nhường</b> electron (cho e).</div>
-              <div>• Số oxi hóa <b>TĂNG</b> sau phản ứng.</div>
+              <div>• Số oxi hóa <b>tăng</b> sau phản ứng (Zn⁰ → Zn²⁺ + 2e).</div>
               <div>• Tham gia <b>quá trình oxi hóa</b>.</div>
             </div>
             <div className="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-1">
               <div className="font-black text-indigo-800 text-[15px]">Chất oxi hóa (bị khử)</div>
               <div>• <b>Nhận</b> electron.</div>
-              <div>• Số oxi hóa <b>GIẢM</b> sau phản ứng.</div>
+              <div>• Số oxi hóa <b>giảm</b> sau phản ứng (Cu²⁺ + 2e → Cu⁰).</div>
               <div>• Tham gia <b>quá trình khử</b>.</div>
             </div>
-          </div>
-
-          {/* Sơ đồ trực quan Zn + CuSO4 -> ZnSO4 + Cu (dùng chuẩn HinhZnCuSvg) */}
-          <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-3 flex justify-center">
-            <HinhZnCuSvg testId="lesson15-zncu-svg" className="w-full max-w-[480px] h-auto block select-none" />
           </div>
         </div>
 

@@ -1920,7 +1920,7 @@ export default function IntermolecularGame({
                 steps={[
                   'Chuyển qua tab Lý thuyết trực quan bất cứ lúc nào để tra bảng số liệu nhiệt độ sôi F₂ → I₂, He → Rn, Hydride VA/VIA/VIIA và 4 kiểu LK H trong dung dịch rượu ethylic.',
                   'Quy tắc 3 bước so sánh t° sôi: (1) Tìm chất có LK hydrogen (H–F, H–O, H–N) → (2) Phân tử phân cực (cùng e/M) → (3) Lực van der Waals tăng theo M/số e và diện tích tiếp xúc mạch thẳng.',
-                  'Đề thi hay bẫy: HCl không tạo LK H (Cl lớn), HCl < HBr < HF < HI khi xét nhiệt độ NÓNG CHẢY, C₂H₅OH (78,3 °C) < H₂O (100 °C) và CCl₄ (76,8 °C) > CHCl₃ (61,2 °C).',
+                  'Đề thi hay bẫy: HCl không tạo LK H (Cl lớn), HCl < HBr < HF < HI khi xét nhiệt độ NÓNG CHẢY, C₂H₅OH (78,3 °C) < H₂O (100 °C) và CCl₄ (76,7 °C) > CHCl₃ (61,2 °C).',
                 ]}
               />
             </>

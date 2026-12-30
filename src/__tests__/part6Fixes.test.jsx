@@ -74,15 +74,17 @@ describe('Phần 6 (hinh 0: sua not) – Kiểm thử tự động 6.1 → 6.5',
     const { getByTestId, container } = render(
       React.createElement(HalogenTheoryFourStep, { soundEnabled: false }),
     );
-    const svg = getByTestId('ch7-cl2-prep-svg');
-    const paths = Array.from(svg.querySelectorAll('path')).map((p) => p.getAttribute('d') || '');
-    // HinhDieuCheSvg chuẩn hinh-mau-2.js: ống vào bình 2 (x=130) và bình 3 (x=222) cắm sâu xuống y=146 (dưới mặt dd y=110), bình 4 xuống y=150
-    expect(paths.some((d) => d.includes('H130V146'))).toBe(true);
-    expect(paths.some((d) => d.includes('H222V146'))).toBe(true);
-    expect(paths.some((d) => d.includes('H324V150'))).toBe(true);
-    // Có đầy đủ chú giải bình NaCl bão hòa và Cl₂ khô
-    expect(svg.textContent).toContain('Cl₂ khô');
-    expect(svg.textContent).toContain('NaCl bão hòa');
+    const prepWrap = getByTestId('ch7-cl2-prep-svg');
+    expect(prepWrap.querySelector('[data-phim="cl2"]')).toBeTruthy();
+    const paths = Array.from(prepWrap.querySelectorAll('path')).map((p) => p.getAttribute('d') || '');
+    // Phim cl2: ống vào bình 2 (H222V240), bình 3 (H362V240) ngập sâu dưới mặt dung dịch (y=196) và bình 4 (H502V252)
+    expect(paths.some((d) => d.includes('H222V240'))).toBe(true);
+    expect(paths.some((d) => d.includes('H362V240'))).toBe(true);
+    expect(paths.some((d) => d.includes('H502V252'))).toBe(true);
+    // Có đầy đủ vai trò bình 1 đến 4 trong khung điều chế Cl₂
+    const sectionText = getByTestId('ch7-cl2-prep-section').textContent || '';
+    expect(sectionText).toContain('Cl₂ khô');
+    expect(sectionText).toContain('NaCl bão hòa');
 
     // Hai khung điện phân dd NaCl không dùng font-mono
     const electroSpans = Array.from(container.querySelectorAll('span')).filter((s) =>

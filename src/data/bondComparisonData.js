@@ -184,8 +184,8 @@ export const BOILING_STEPS = [
   {
     step: 'Bước 3',
     sign: 'KHÔNG CÓ LK Hydrogen (chỉ có vdW) & M chênh lệch rõ',
-    rule: 'Tạm bỏ qua phân cực → xét M / Tổng số electron: đám mây e càng lớn → lực lưỡng cực tạm thời càng mạnh → áp đảo cả độ phân cực.',
-    example: 'Bẫy: CCl₄ (phân tử không cực, M=154, 74e, 76,8 °C) > CHCl₃ (phân tử phân cực, M=119,5, 58e, 61,2 °C)',
+    rule: 'Tạm bỏ qua phân cực → xét M / Tổng số electron: đám mây e càng lớn → lực lưỡng cực tạm thời càng mạnh, lớn hơn cả ảnh hưởng của độ phân cực.',
+    example: 'Bẫy: CCl₄ (phân tử không cực, M=154, 74e, 76,7 °C) > CHCl₃ (phân tử phân cực, M=119,5, 58e, 61,2 °C)',
   },
   {
     step: 'Bước 4',
