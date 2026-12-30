@@ -92,7 +92,7 @@ const TRONG = { H: [], C: [2], N: [2], O: [2], Cl: [2, 8] };
 export const CHAT_CHUNG = {
   H2: { ten: 'H₂', giua: 'H', canh: [['H', 0, 1]] },
   Cl2: { ten: 'Cl₂', giua: 'Cl', canh: [['Cl', 0, 1]] },
-  HCl: { ten: 'HCl', giua: 'Cl', canh: [['H', 180, 1]], lech: 3 },
+  HCl: { ten: 'HCl', giua: 'Cl', canh: [['H', 180, 1]], lech: 1 },
   O2: { ten: 'O₂', giua: 'O', canh: [['O', 0, 2]] },
   N2: { ten: 'N₂', giua: 'N', canh: [['N', 0, 3]] },
   H2O: { ten: 'H₂O', giua: 'O', canh: [['H', 142.25, 1], ['H', 37.75, 1]], doi: [235, 305], trong: 90 },
@@ -100,14 +100,16 @@ export const CHAT_CHUNG = {
   CO2: { ten: 'CO₂', giua: 'C', canh: [['O', 180, 2], ['O', 0, 2]], doi: [] },
   NH4: { ten: 'NH₄⁺', giua: 'N', canh: [['H', 180, 1, 'san'], ['H', 90, 1, 'san'], ['H', 0, 1, 'san'], ['H', 270, 1, 'cho']], doi: [] },
 };
-const PHU = 22, XA = 44;
+// Electron chung luon nam tren vong ngoai cung. Moi cap: mot cham tren vong nguyen tu nay, mot cham tren vong nguyen tu kia, ca hai trong phan chung.
+// PHU: be rong phan chung theo so cap electron. HANG: khoang cach hai cap. NE: do ne nhau khi hai cham di qua nhau luc lai gan.
+const PHU = { 1: 14, 2: 15, 3: 18 }, XA = 44, HANG = 15, NE = { 1: 7, 2: 3.75, 3: 3.75 };
 export function trangThaiChung(ma, t) {
   const c = CHAT_CHUNG[ma], gan = doan(t, MOC[0], MOC[1]), sang = doan(t, MOC[1], MOC[2]), het = doan(t, MOC[2], 1);
   const huong = g => [Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180)];
   const G = V[c.giua], Rg = G[1][G[1].length - 1];
   const nt = [{ kh: c.giua, x: 0, y: 0, R: Rg, ion: '' }];
-  c.canh.forEach(([kh, g, , kieu]) => {
-    const R = V[kh][1][V[kh][1].length - 1], h = huong(g), d = Rg + R - PHU + (kieu === 'san' ? 0 : XA * (1 - gan));
+  c.canh.forEach(([kh, g, so, kieu]) => {
+    const R = V[kh][1][V[kh][1].length - 1], h = huong(g), d = Rg + R - PHU[so] + (kieu === 'san' ? 0 : XA * (1 - gan));
     nt.push({ kh, x: h[0] * d, y: h[1] * d, R, ion: kieu === 'cho' && t < MOC[1] ? '⁺' : '' });
   });
   const e = [], vung = [];
@@ -117,16 +119,17 @@ export function trangThaiChung(ma, t) {
   let dungGiua = 0;
   c.canh.forEach(([kh, g, so, kieu], i) => {
     const a = nt[0], b = nt[i + 1], h = huong(g), v = [-h[1], h[0]], k = kieu === 'san' ? 1 : gan;
-    const dx = Rg + b.R - PHU + XA, xa = { x: h[0] * dx, y: h[1] * dx, R: b.R };
-    const s = Rg - PHU / 2 - (c.lech || 0) * gan, tam = [h[0] * s, h[1] * s];
+    const s = Rg - PHU[so] / 2, tam = [h[0] * s, h[1] * s];
+    const ne = kieu === 'san' ? 0 : NE[so] * Math.sin(Math.PI * k);
     for (let j = 0; j < so; j++) {
-      const w = (j - (so - 1) / 2) * 13;
-      const den = z => [tam[0] + v[0] * w + h[0] * z, tam[1] + v[1] * w + h[1] * z];
-      const di = (tu, toi) => [tron(tu[0], toi[0], k), tron(tu[1], toi[1], k)];
-      if (kieu === 'cho') { them(a, di(tren(a, g, -6), den(-5)), 'chung'); them(a, di(tren(a, g, 6), den(5)), 'chung'); dungGiua += 2; }
-      else { them(a, di(tren(a, g, w), den(-5)), 'chung'); them(b, di(tren(xa, g + 180, -w), den(5)), 'chung'); dungGiua += 1; }
+      const w = (j - (so - 1) / 2) * HANG;
+      if (kieu === 'cho') {
+        // Ca cap do nguyen tu giua dua ra. Mot cham o lai vong cua minh, cham kia nam tren vong cua nguyen tu nhan khi vong do toi noi.
+        const vao = Math.min(1, Math.max(0, 1 - XA * (1 - gan) / PHU[so])), z = 7 * (1 - vao);
+        them(a, tren(a, g, -z), 'chung'); them(a, vao ? tren(b, g + 180, -z) : tren(a, g, z), 'chung'); dungGiua += 2;
+      } else { them(a, tren(a, g, w - ne), 'chung'); them(b, tren(b, g + 180, -w - ne), 'chung'); dungGiua += 1; }
     }
-    vung.push({ x: tam[0], y: tam[1], g, rong: 24, cao: so * 13 + 8, mo: kieu === 'san' ? 0.6 : sang });
+    vung.push({ x: tam[0], y: tam[1], g, rong: PHU[so] + 14, cao: so * HANG + 3, mo: kieu === 'san' ? 0.6 : sang });
     // cap electron rieng cua nguyen tu ben canh
     const rieng = (V[kh][0] - so) / 2;
     const goc = kh === 'H' ? [] : rieng === 3 ? [90, 180, 270] : rieng === 2 ? [120, 240] : [180];
@@ -139,7 +142,7 @@ export function trangThaiChung(ma, t) {
   nt.forEach(a => TRONG[a.kh].forEach((so, k) => { for (let j = 0; j < so; j++) them(a, diem(a.x, a.y, V[a.kh][1][k], 360 / so * j + (k ? 22.5 : c.trong ?? 45)), 'trong'); }));
   // khung hinh co dinh theo luc xa nhat
   let x0 = -Rg, x1 = Rg, y0 = -Rg, y1 = Rg;
-  c.canh.forEach(([kh, g, , kieu]) => { const R = V[kh][1][V[kh][1].length - 1], h = huong(g), d = Rg + R - PHU + (kieu === 'san' ? 0 : XA); x0 = Math.min(x0, h[0] * d - R); x1 = Math.max(x1, h[0] * d + R); y0 = Math.min(y0, h[1] * d - R); y1 = Math.max(y1, h[1] * d + R); });
+  c.canh.forEach(([kh, g, so, kieu]) => { const R = V[kh][1][V[kh][1].length - 1], h = huong(g), d = Rg + R - PHU[so] + (kieu === 'san' ? 0 : XA); x0 = Math.min(x0, h[0] * d - R); x1 = Math.max(x1, h[0] * d + R); y0 = Math.min(y0, h[1] * d - R); y1 = Math.max(y1, h[1] * d + R); });
   // giu nguyen co khung, doi tam khung theo cum nguyen tu de hinh luon nam giua
   const giua = (z, d) => (Math.min(...nt.map(a => a[z] - a.R)) + Math.max(...nt.map(a => a[z] + a.R))) / 2 - d / 2;
   const rong = x1 - x0, cao = y1 - y0; x0 = giua('x', rong); y0 = giua('y', cao);

@@ -230,4 +230,116 @@ describe('PROMPT CHEMGAMES-KHO-3 (B7) – Hoạt họa liên kết & Quy ước 
     const html = container.innerHTML;
     expect(html).toContain(MAU_E.Zn);
   });
+
+  it('GOP-CHUNG-3: mọi electron nằm đúng trên vòng (sai số < 0,01), t = 1 cách nhau >= 11,9 và e chung nằm trong/trên vòng ngoài cả hai nguyên tử', () => {
+    const steps = Array.from({ length: 51 }, (_, i) => Number((i * 0.02).toFixed(2)));
+
+    // 1. Mọi chất trong CHAT_CHUNG
+    for (const ma of Object.keys(CHAT_CHUNG)) {
+      for (const t of steps) {
+        const st = trangThaiChung(ma, t);
+        for (let ei = 0; ei < st.e.length; ei += 1) {
+          const el = st.e[ei];
+          const outerOnly = el.loai === 'chung' || el.loai === 'rieng';
+          let minDiff = Infinity;
+          for (const a of st.nguyenTu) {
+            const rings = outerOnly ? [a.vong[a.vong.length - 1]] : a.vong;
+            for (const r of rings) {
+              const diff = Math.abs(Math.hypot(el.p[0] - a.cx, el.p[1] - a.cy) - r);
+              if (diff < minDiff) minDiff = diff;
+            }
+          }
+          expect(
+            minDiff,
+            `CHAT_CHUNG ${ma} t=${t} e[${ei}] (${el.loai}): lệch vòng ${minDiff.toFixed(4)}`,
+          ).toBeLessThan(0.01);
+        }
+      }
+
+      // Tại t = 1: hai electron bất kỳ cách nhau >= 11,9; mỗi e chung nằm trong hoặc trên vòng ngoài của cả hai nguyên tử
+      const st1 = trangThaiChung(ma, 1);
+      for (let i = 0; i < st1.e.length; i += 1) {
+        for (let j = i + 1; j < st1.e.length; j += 1) {
+          const d = Math.hypot(st1.e[i].p[0] - st1.e[j].p[0], st1.e[i].p[1] - st1.e[j].p[1]);
+          expect(
+            d,
+            `CHAT_CHUNG ${ma} t=1: e[${i}] và e[${j}] cách nhau ${d.toFixed(3)} < 11.9`,
+          ).toBeGreaterThanOrEqual(11.9);
+        }
+      }
+
+      const center = st1.nguyenTu[0];
+      const rCenter = center.vong[center.vong.length - 1];
+      for (let ei = 0; ei < st1.e.length; ei += 1) {
+        const el = st1.e[ei];
+        if (el.loai !== 'chung') continue;
+        const dCenter = Math.hypot(el.p[0] - center.cx, el.p[1] - center.cy);
+        expect(
+          dCenter,
+          `CHAT_CHUNG ${ma} t=1 e chung [${ei}]: ngoài vòng tâm (${dCenter.toFixed(3)} > ${rCenter})`,
+        ).toBeLessThanOrEqual(rCenter + 1e-6);
+
+        const inNeighbor = st1.nguyenTu.slice(1).some((b) => {
+          const rB = b.vong[b.vong.length - 1];
+          return Math.hypot(el.p[0] - b.cx, el.p[1] - b.cy) <= rB + 1e-6;
+        });
+        expect(
+          inNeighbor,
+          `CHAT_CHUNG ${ma} t=1 e chung [${ei}]: không nằm trong/trên vòng nguyên tử bên cạnh`,
+        ).toBe(true);
+      }
+    }
+
+    // 2. Mọi chất trong CHAT_ION
+    for (const ma of Object.keys(CHAT_ION)) {
+      for (const t of steps) {
+        const st = trangThaiIon(ma, t);
+        // Electron gắn trên nguyên tử luôn nằm trên một vòng của nguyên tử đó
+        for (const a of st.nguyenTu) {
+          for (let ei = 0; ei < a.e.length; ei += 1) {
+            const el = a.e[ei];
+            const minDiff = Math.min(
+              ...a.vong.map((v) => Math.abs(Math.hypot(el.p[0] - a.cx, el.p[1] - a.cy) - v.r)),
+            );
+            expect(
+              minDiff,
+              `CHAT_ION ${ma} t=${t} ${a.kh} e[${ei}]: lệch vòng ${minDiff.toFixed(4)}`,
+            ).toBeLessThan(0.01);
+          }
+        }
+        // Electron chuyển khi KHÔNG đang bay (t <= 0,15 hoặc t >= 0,6) phải nằm trên vòng ngoài cùng
+        if (t <= 0.15 + 1e-9 || t >= 0.6 - 1e-9) {
+          for (let ei = 0; ei < st.electron.length; ei += 1) {
+            const el = st.electron[ei];
+            const minDiff = Math.min(
+              ...st.nguyenTu.map((a) => {
+                const rOut = a.vong[a.vong.length - 1].r;
+                return Math.abs(Math.hypot(el.p[0] - a.cx, el.p[1] - a.cy) - rOut);
+              }),
+            );
+            expect(
+              minDiff,
+              `CHAT_ION ${ma} t=${t} e chuyển [${ei}]: lệch vòng ngoài ${minDiff.toFixed(4)}`,
+            ).toBeLessThan(0.01);
+          }
+        }
+      }
+
+      // Tại t = 1: hai electron bất kỳ cách nhau >= 11,9
+      const st1 = trangThaiIon(ma, 1);
+      const allPts = [
+        ...st1.nguyenTu.flatMap((a) => a.e.map((el) => el.p)),
+        ...st1.electron.map((el) => el.p),
+      ];
+      for (let i = 0; i < allPts.length; i += 1) {
+        for (let j = i + 1; j < allPts.length; j += 1) {
+          const d = Math.hypot(allPts[i][0] - allPts[j][0], allPts[i][1] - allPts[j][1]);
+          expect(
+            d,
+            `CHAT_ION ${ma} t=1: e[${i}] và e[${j}] cách nhau ${d.toFixed(3)} < 11.9`,
+          ).toBeGreaterThanOrEqual(11.9);
+        }
+      }
+    }
+  });
 });
