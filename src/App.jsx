@@ -565,10 +565,14 @@ function AppShell({
     return map;
   }, [allowedItems, gradeFilter, lockedGradeNum, wrongReviewMode, activeWrongIdSet]);
 
-  const handleGradeChange = (g) => {
+  const handleGradeChange = (g, fromSidebar = false) => {
     if (lockedGradeNum !== null && g !== String(lockedGradeNum)) return;
     setGradeFilter(g);
     setLessonFilter('all');
+    if (fromSidebar && g !== 'all' && desktopSidebarHoverAsideRef.current) {
+      clearDesktopSidebarTimers();
+      setDesktopSidebarOpen(true);
+    }
     if (activeGame !== 'home' && !accessState.isScopedStudent) {
       const hasAny = allowedItems.some(item => item.gameId === activeGame && (g === 'all' || String(item.grade) === g));
       if (!hasAny) {
@@ -581,6 +585,132 @@ function AppShell({
   const handleLessonChange = useCallback((nextLesson) => {
     setLessonFilter(nextLesson || 'all');
   }, []);
+
+  // ==================== THANH BÊN TRÁI TỰ ẨN (DESKTOP >= lg) ====================
+  const isDesktopSidebarAutoHide = !isStudentView && (activeGame !== 'home' || gradeFilter !== 'all');
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(() => (
+    typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
+  ));
+  const isSidebarButtonHidden = isStudentView || isRoomCodeStudent || isTheoryFullscreen || isNativeFullscreen;
+
+  const desktopSidebarOpenTimerRef = useRef(null);
+  const desktopSidebarCloseTimerRef = useRef(null);
+  const desktopSidebarBtnRef = useRef(null);
+  const desktopSidebarAsideRef = useRef(null);
+  const desktopSidebarHoverBtnRef = useRef(false);
+  const desktopSidebarHoverAsideRef = useRef(false);
+
+  const clearDesktopSidebarTimers = useCallback(() => {
+    if (desktopSidebarOpenTimerRef.current) {
+      clearTimeout(desktopSidebarOpenTimerRef.current);
+      desktopSidebarOpenTimerRef.current = null;
+    }
+    if (desktopSidebarCloseTimerRef.current) {
+      clearTimeout(desktopSidebarCloseTimerRef.current);
+      desktopSidebarCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const closeDesktopSidebarNow = useCallback(() => {
+    clearDesktopSidebarTimers();
+    desktopSidebarHoverBtnRef.current = false;
+    desktopSidebarHoverAsideRef.current = false;
+    setDesktopSidebarOpen(false);
+  }, [clearDesktopSidebarTimers]);
+
+  const scheduleDesktopSidebarClose = useCallback(() => {
+    if (desktopSidebarOpenTimerRef.current) {
+      clearTimeout(desktopSidebarOpenTimerRef.current);
+      desktopSidebarOpenTimerRef.current = null;
+    }
+    if (desktopSidebarCloseTimerRef.current) {
+      clearTimeout(desktopSidebarCloseTimerRef.current);
+    }
+    desktopSidebarCloseTimerRef.current = setTimeout(() => {
+      desktopSidebarCloseTimerRef.current = null;
+      if (!desktopSidebarHoverBtnRef.current && !desktopSidebarHoverAsideRef.current) {
+        setDesktopSidebarOpen(false);
+      }
+    }, 300);
+  }, []);
+
+  const handleDesktopSidebarBtnEnter = useCallback(() => {
+    desktopSidebarHoverBtnRef.current = true;
+    if (desktopSidebarCloseTimerRef.current) {
+      clearTimeout(desktopSidebarCloseTimerRef.current);
+      desktopSidebarCloseTimerRef.current = null;
+    }
+    if (annotateEnabled) return;
+    if (desktopSidebarOpenTimerRef.current) {
+      clearTimeout(desktopSidebarOpenTimerRef.current);
+    }
+    desktopSidebarOpenTimerRef.current = setTimeout(() => {
+      desktopSidebarOpenTimerRef.current = null;
+      setDesktopSidebarOpen(true);
+    }, 120);
+  }, [annotateEnabled]);
+
+  const handleDesktopSidebarBtnLeave = useCallback(() => {
+    desktopSidebarHoverBtnRef.current = false;
+    scheduleDesktopSidebarClose();
+  }, [scheduleDesktopSidebarClose]);
+
+  const handleDesktopSidebarBtnClick = useCallback(() => {
+    clearDesktopSidebarTimers();
+    setDesktopSidebarOpen((v) => !v);
+  }, [clearDesktopSidebarTimers]);
+
+  const handleDesktopSidebarAsideEnter = useCallback(() => {
+    desktopSidebarHoverAsideRef.current = true;
+    if (desktopSidebarCloseTimerRef.current) {
+      clearTimeout(desktopSidebarCloseTimerRef.current);
+      desktopSidebarCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const handleDesktopSidebarAsideLeave = useCallback(() => {
+    desktopSidebarHoverAsideRef.current = false;
+    if (isDesktopSidebarAutoHide) {
+      scheduleDesktopSidebarClose();
+    }
+  }, [isDesktopSidebarAutoHide, scheduleDesktopSidebarClose]);
+
+  useEffect(() => () => clearDesktopSidebarTimers(), [clearDesktopSidebarTimers]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onFsChange = () => setIsNativeFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktopSidebarAutoHide || isSidebarButtonHidden) {
+      closeDesktopSidebarNow();
+    }
+  }, [isDesktopSidebarAutoHide, isSidebarButtonHidden, closeDesktopSidebarNow]);
+
+  useEffect(() => {
+    if (!isDesktopSidebarAutoHide || !desktopSidebarOpen || typeof document === 'undefined') return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        closeDesktopSidebarNow();
+      }
+    };
+    const onMouseDown = (e) => {
+      const target = e.target;
+      if (desktopSidebarAsideRef.current?.contains(target)) return;
+      if (desktopSidebarBtnRef.current?.contains(target)) return;
+      closeDesktopSidebarNow();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [isDesktopSidebarAutoHide, desktopSidebarOpen, closeDesktopSidebarNow]);
 
   const [isDesktopLg, setIsDesktopLg] = useState(() => {
     if (typeof window === 'undefined' || typeof window.innerWidth !== 'number') return true;
@@ -1284,8 +1414,9 @@ function AppShell({
       setLewisNavTarget({ tab: subTab || 'draw', ...(extraLewisNav || {}), ts: Date.now() });
     }
     setMobileMenuOpen(false);
+    closeDesktopSidebarNow();
     playSound('click', soundEnabled);
-  }, [soundEnabled]);
+  }, [soundEnabled, closeDesktopSidebarNow]);
 
   const handleExitTeacherMode = useCallback(() => {
     writePersistedTeacherMode(false);
@@ -1431,6 +1562,7 @@ function AppShell({
           onClick={() => {
             if (!accessState.isScopedStudent) setActiveGame('home');
             setMobileMenuOpen(false);
+            closeDesktopSidebarNow();
           }}
           className={`flex items-center gap-2.5 text-left ${accessState.isScopedStudent ? 'cursor-default' : 'cursor-pointer'}`}
         >
@@ -1468,7 +1600,7 @@ function AppShell({
             <button
               key={gf.id}
               type="button"
-              onClick={() => handleGradeChange(gf.id)}
+              onClick={() => handleGradeChange(gf.id, true)}
               className={`px-2 py-1.5 rounded-lg text-xs transition cursor-pointer ${
                 gradeFilter === gf.id
                   ? 'bg-white text-[#1B263B] font-bold shadow-xs'
@@ -1492,7 +1624,7 @@ function AppShell({
           {!accessState.isScopedStudent && !isStudentView && (
             <button
               type="button"
-              onClick={() => { setActiveGame('home'); setActiveSubTab(''); setMobileMenuOpen(false); }}
+              onClick={() => { setActiveGame('home'); setActiveSubTab(''); setMobileMenuOpen(false); closeDesktopSidebarNow(); }}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
                 activeGame === 'home'
                   ? 'bg-white/15 text-white border-l-[3px] border-[#C93C1B] font-bold'
@@ -1591,11 +1723,46 @@ function AppShell({
   return (
     <>
     <div className="no-print min-h-screen bg-[#F4F6F9] text-slate-900 flex">
-      {/* Sidebar Desktop (ẩn mặc định ở màn hình học sinh tối giản kể cả trên máy tính) */}
-      {!isStudentView && (
-        <aside className="hidden lg:block w-72 bg-[#1B263B] text-white shrink-0 sticky top-0 h-screen shadow-xl">
+      {/* Sidebar Desktop: hiện như cũ ở trang chủ chưa chọn lớp; tự ẩn thành nút nổi khi đã chọn lớp hoặc đang mở trò */}
+      {!isStudentView && !isDesktopSidebarAutoHide && (
+        <aside
+          ref={desktopSidebarAsideRef}
+          onMouseEnter={handleDesktopSidebarAsideEnter}
+          onMouseLeave={handleDesktopSidebarAsideLeave}
+          className="hidden lg:block w-72 bg-[#1B263B] text-white shrink-0 sticky top-0 h-screen shadow-xl"
+        >
           {renderSidebarContent()}
         </aside>
+      )}
+
+      {isDesktopSidebarAutoHide && !isSidebarButtonHidden && (
+        <>
+          <button
+            ref={desktopSidebarBtnRef}
+            type="button"
+            data-testid="sidebar-hover-btn"
+            aria-label="Mở danh sách lớp và trò chơi"
+            aria-expanded={desktopSidebarOpen}
+            onMouseEnter={handleDesktopSidebarBtnEnter}
+            onMouseLeave={handleDesktopSidebarBtnLeave}
+            onClick={handleDesktopSidebarBtnClick}
+            className="hidden lg:flex print:hidden fixed top-2 left-2 z-40 w-11 h-11 items-center justify-center rounded-xl bg-[#1B263B] text-white shadow-md opacity-[0.45] hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 cursor-pointer"
+          >
+            <MenuIcon className="w-5 h-5" />
+          </button>
+
+          {desktopSidebarOpen && (
+            <aside
+              ref={desktopSidebarAsideRef}
+              data-testid="desktop-sidebar-overlay"
+              onMouseEnter={handleDesktopSidebarAsideEnter}
+              onMouseLeave={handleDesktopSidebarAsideLeave}
+              className="hidden lg:block print:hidden fixed inset-y-0 left-0 z-50 w-72 bg-[#1B263B] text-white h-screen shadow-2xl"
+            >
+              {renderSidebarContent()}
+            </aside>
+          )}
+        </>
       )}
 
       {/* Sidebar Drawer (Mobile hoặc khi học sinh bấm nút Menu) */}
@@ -2603,7 +2770,7 @@ function AppShell({
 
           if (isDesktopLg) {
             return (
-              <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+              <header className={`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 ${isDesktopSidebarAutoHide && !isSidebarButtonHidden ? 'lg:pl-16' : ''}`}>
                 {teacherTitleRow}
                 {teacherActionsRow}
               </header>
@@ -2866,7 +3033,7 @@ function AppShell({
             <>
               <header
                 data-testid="teacher-mobile-sticky-header"
-                className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2"
+                className={`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 ${isDesktopSidebarAutoHide && !isSidebarButtonHidden ? 'lg:pl-16' : ''}`}
               >
                 {teacherTitleRow}
               </header>
