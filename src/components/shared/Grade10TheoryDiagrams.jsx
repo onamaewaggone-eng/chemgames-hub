@@ -973,7 +973,7 @@ export function HinhHaiLucSvg({ className = SVG_BASE_CLASS, testId = 'hinh-hai-l
   ];
   return (
     <svg
-      viewBox="0 0 360 232"
+      viewBox="10 10 342 198"
       className={className}
       role="img"
       aria-label="Hai phân tử ethanol: liên kết hydrogen nét đỏ đậm giữa H và O, lực van der Waals nét xanh mảnh giữa hai gốc C2H5"

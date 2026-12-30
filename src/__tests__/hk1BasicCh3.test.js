@@ -312,58 +312,44 @@ describe('Sắp xếp Tab & Tương tác UI thật (Mục 6 & Mục 8)', () => {
     expect(interDataRaw).not.toMatch(/\b80e\b|\b64e\b/);
     expect(interDataRaw).not.toMatch(/Không cực|không cực|không có cực|có cực/);
 
-    const theoryView = render(
-      React.createElement(IntermolecularTheoryPanel, {
-        soundEnabled: false,
-        initialExpanded: { vdwTabId: 'vdw_traps' },
-      }),
-    );
-    expect(theoryView.getByTestId('vdw-nature-interactive')).toBeTruthy();
-    expect(theoryView.getByTestId('svg-vdw-nature-general')).toBeTruthy();
-    expect(theoryView.getByTestId('inter-theory-hexe-svg')).toBeTruthy();
-    expect(theoryView.getByTestId('detail-vdw_traps').textContent).toContain('74e');
-    expect(theoryView.getByTestId('detail-vdw_traps').textContent).toContain('58e');
-    expect(theoryView.getByTestId('detail-vdw_traps').textContent).toContain('KHÔNG phân cực');
-    theoryView.unmount();
-
-    // Kiểm tra Mục 2 van der Waals (Phần 2.1): 3 nút cố định (bỏ tự chạy, bỏ nút He vs Xe thừa), khớp 100% với hình & 3 mục cột phải
+    // Kiểm tra Mục 2 van der Waals (5 thẻ hiện sẵn vdw-2a..vdw-2e kèm hoạt hình PhimNgan)
     const vdwView = render(
       React.createElement(IntermolecularTheoryPanel, { soundEnabled: false }),
     );
-    // 1. Mặc định mở ở bước 1 (Phân bố đều): không có đường nối lực hút
-    expect(vdwView.getByTestId('svg-vdw-nature-general').textContent).toContain('1. Electron phân bố đều');
-    expect(vdwView.queryByTestId('vdw-attraction-lines')).toBeNull();
-    expect(vdwView.queryByTestId('vdw-loop-controls')).toBeNull();
-    expect(vdwView.queryByTestId('vdw-nature-mode-he_xe')).toBeNull();
+    expect(vdwView.queryByTestId('vdw-nature-interactive')).toBeNull();
+    expect(vdwView.queryByTestId('inter-vdw-3cards-grid')).toBeNull();
+    expect(vdwView.getByTestId('vdw-2a').querySelector('[data-phim="vdw"]')).toBeTruthy();
+    expect(vdwView.getByTestId('vdw-2b').querySelector('[data-phim="hcl"]')).toBeTruthy();
+    expect(vdwView.getByTestId('vdw-2c').querySelector('[data-phim="hexe"]')).toBeTruthy();
+    expect(vdwView.getByTestId('vdw-2d')).toBeTruthy();
+    expect(vdwView.getByTestId('vdw-2e')).toBeTruthy();
 
-    // 2. Bước 2 (Lệch tạm thời) & Bước 3 (Hút nhau)
-    fireEvent.click(vdwView.getByTestId('vdw-nature-state-shifted'));
-    expect(vdwView.getByTestId('svg-vdw-nature-general').textContent).toContain('2. Electron dồn sang một bên');
-    fireEvent.click(vdwView.getByTestId('vdw-nature-mode-general'));
-    expect(vdwView.getByTestId('svg-vdw-nature-general').textContent).toContain('3. Đầu δ− hút đầu δ+');
-    expect(vdwView.getByTestId('vdw-attraction-lines')).toBeTruthy();
-
-    // 3. Mục 1 (↑ M & số e): mặc định mở sẵn, giữ đủ bộ số liệu Halogen & Khí hiếm thống nhất
+    // Mục 2c (↑ M & số e): giữ đủ bộ số liệu Halogen & Khí hiếm
     const massTxt = vdwView.getByTestId('detail-vdw_mass').textContent;
-    expect(massTxt).toContain('F₂ (-188,1 °C)');
-    expect(massTxt).toContain('Cl₂ (-34,0 °C)');
-    expect(massTxt).toContain('Br₂ (58,8 °C)');
-    expect(massTxt).toContain('I₂ (184 °C)');
-    expect(massTxt).toContain('Kr (-153 °C)');
+    expect(massTxt).toContain('F₂');
+    expect(massTxt).toContain('−188 °C');
+    expect(massTxt).toContain('Cl₂');
+    expect(massTxt).toContain('−34 °C');
+    expect(massTxt).toContain('Br₂');
+    expect(massTxt).toContain('59 °C');
+    expect(massTxt).toContain('I₂');
+    expect(massTxt).toContain('184 °C');
+    expect(massTxt).toContain('Kr (−153 °C)');
 
-    // 4. Mục 2 (Diện tích tiếp xúc) + khung 3D Pentane/Neopentane bên dưới
-    fireEvent.click(vdwView.getByTestId('chip-vdw_area'));
+    // Mục 2d (Diện tích tiếp xúc) + khung 3D Pentane/Neopentane
     expect(vdwView.getByTestId('detail-vdw_area').textContent).toContain('36,1 °C');
     expect(vdwView.getByTestId('detail-vdw_area').textContent).toContain('9,5 °C');
     expect(vdwView.getByTestId('inter-vdw-pentane-3d')).toBeTruthy();
 
-    // 5. Mục 3 (2 bẫy nâng cao)
-    fireEvent.click(vdwView.getByTestId('chip-vdw_traps'));
+    // Mục 2e (2 trường hợp hay nhầm)
     expect(vdwView.getByTestId('svg-vdw-traps')).toBeTruthy();
+    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('74e');
+    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('58e');
+    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('không phân cực');
     expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('76,7 °C');
     expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('61,2 °C');
-    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('-78,3 °C');
-    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('-89,0 °C');
+    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('−78,3 °C');
+    expect(vdwView.getByTestId('detail-vdw_traps').textContent).toContain('−89,0 °C');
     vdwView.unmount();
 
     // Việc 1 & 2: Thước Δχ (0 -> 3,2) với sân khấu A–B sống + ghim nhiều chất + mini-SVG tiếp xúc vdW

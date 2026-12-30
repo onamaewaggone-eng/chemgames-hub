@@ -304,198 +304,136 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         )}
       </div>
 
-      {/* Chặng 1: Sơ đồ đường chéo Klechkovski (1s -> 7p) + So sánh ngoại lệ Cr & Cu */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        <div className="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 flex flex-col">
-          <div className="text-[14px] font-black text-[#1B263B]">
-            Sơ đồ đường chéo Klechkovski (Quy tắc mũi tên chéo từ 1s đến 7p):
-          </div>
-          <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
-            <HinhDuongCheoSvg
-              testId="ch1-klechkovski-svg"
-              className="w-full max-w-[480px] h-auto block select-none"
-            />
-          </div>
-          <div className="rounded-xl bg-[#FFFBEB] border border-amber-300 px-3 py-2 text-[13.5px] text-[#92400E] flex flex-wrap items-center gap-x-4 gap-y-1">
-            <b className="text-[#C93C1B]">4s ↔ 3d:</b>
-            <span><b>Điền:</b> 4s trước</span>
-            <span><b>Viết:</b> 3d trước</span>
-            <span className="text-[#B91C1C] font-bold"><b>Mất e:</b> rút 4s trước</span>
-          </div>
-          <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-1.5 text-xs text-red-950 leading-relaxed">
-            <b>Lưu ý tạo cation kim loại chuyển tiếp:</b> Luôn rút electron ở lớp ngoài cùng <b>4s trước</b> rồi mới đến 3d (VD: Fe [Ar] 3d⁶ 4s² → <b>Fe²⁺: [Ar] 3d⁶</b>).
-          </div>
+      {/* MỤC 1: HẠT NHÂN, ĐỒNG VỊ, PHỔ KHỐI LƯỢNG MS + VÍ DỤ 1 NGAY DƯỚI */}
+      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-4">
+        <div className="font-black text-[#1B263B] text-[15px]">
+          1. Hạt nhân, đồng vị và phổ khối lượng MS
         </div>
-
-        {/* Thẻ so sánh trực quan 2 ngoại lệ Cr (Z=24) và Cu (Z=29) */}
-        <div
-          data-testid="ch1-crcu-exception-card"
-          className="lg:col-span-5 rounded-2xl bg-amber-50/80 border border-amber-200 p-4 flex flex-col gap-3.5"
-        >
-          <div className="text-[15px] font-black text-amber-950">
-            So sánh trực quan 2 ngoại lệ bão hòa / bán bão hòa sớm:
+        <div className="cap-hinh">
+          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-center">
+            <HinhDongViSvg testId="ch1-theory-dongvi-svg" className="w-full max-w-[480px] h-auto block select-none" />
           </div>
-
-          <div className="flex-1 flex flex-col justify-between gap-3.5">
-            {/* Cr */}
-            <div className="rounded-xl bg-white border border-amber-200 p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-black text-[#1B263B] text-sm">Cr (Z = 24) · Bán bão hòa 3d⁵</span>
-                <span className="text-xs font-bold text-red-600 line-through">3d⁴ 4s²</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[14px] font-black">
-                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
-                <div className="flex">
-                  {['↑', '↑', '↑', '↑', '↑'].map((ar, i) => (
-                    <span key={i} className="w-[30px] h-[30px] border border-emerald-500 bg-emerald-50 text-emerald-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[15px]">
-                      {ar}
-                    </span>
-                  ))}
-                </div>
-                <span className="text-emerald-800">3d⁵</span>
-                <span className="w-[30px] h-[30px] border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded text-[15px]">↑</span>
-                <span className="text-amber-900">4s¹</span>
-              </div>
-              <div className="text-[13px] text-emerald-800 font-semibold">→ Tổng 6 electron độc thân (rất bền).</div>
-            </div>
-
-            {/* Cu */}
-            <div className="rounded-xl bg-white border border-amber-200 p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-black text-[#1B263B] text-sm">Cu (Z = 29) · Bão hòa 3d¹⁰</span>
-                <span className="text-xs font-bold text-red-600 line-through">3d⁹ 4s²</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[14px] font-black">
-                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
-                <div className="flex">
-                  {['↑↓', '↑↓', '↑↓', '↑↓', '↑↓'].map((ar, i) => (
-                    <span key={i} className="w-[30px] h-[30px] border border-sky-500 bg-sky-50 text-sky-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[14px]">
-                      {ar}
-                    </span>
-                  ))}
-                </div>
-                <span className="text-sky-800">3d¹⁰</span>
-                <span className="w-[30px] h-[30px] border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded text-[15px]">↑</span>
-                <span className="text-amber-900">4s¹</span>
-              </div>
-              <div className="text-[13px] text-sky-800 font-semibold">→ 1e nhảy 4s → 3d; còn 1 electron độc thân ở 4s¹.</div>
-            </div>
-
-            {/* So sánh cấu hình không bền (vẽ mờ, gạch bỏ) */}
+          <div className="space-y-2.5 text-[14px] text-slate-700 leading-relaxed">
+            <p className="bg-white rounded-xl border border-slate-200 p-3">
+              Số hiệu nguyên tử <b>Z = p = e</b>; số khối <b>A = Z + N</b>. Các đồng vị của cùng một nguyên tố có cùng số proton Z nhưng khác số neutron N. Từ phổ khối lượng MS tính nguyên tử khối trung bình:
+            </p>
             <div
-              data-testid="ch1-crcu-unstable-compare"
-              className="rounded-xl bg-white/70 border border-dashed border-red-200 p-3.5 space-y-2.5 opacity-85"
+              data-testid="ch1-avg-mass-formula"
+              className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[#1B263B] space-y-1.5"
             >
-              <div className="text-[13px] font-bold text-red-700">
-                Cấu hình kém bền (không phải cấu hình thực tế):
-              </div>
+              <div
+                className="ct-ct text-[14px] font-bold text-[#C93C1B] flex items-center justify-center"
+                dangerouslySetInnerHTML={{ __html: veCongThuc('Ā = {A₁ · x₁ + A₂ · x₂ + ...//100}') }}
+              />
+              <table className="w-full text-xs text-slate-600 border-t border-slate-100 pt-1">
+                <tbody>
+                  <tr className="border-b border-slate-100">
+                    <td className="py-1 pr-2 font-bold text-[#1B263B] whitespace-nowrap">Ā</td>
+                    <td className="py-1">Nguyên tử khối trung bình</td>
+                  </tr>
+                  <tr className="border-b border-slate-100">
+                    <td className="py-1 pr-2 font-bold text-[#1B263B] whitespace-nowrap">A₁, A₂</td>
+                    <td className="py-1">Số khối (hoặc nguyên tử khối) từng đồng vị</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 font-bold text-[#1B263B] whitespace-nowrap">x₁, x₂</td>
+                    <td className="py-1">Phần trăm số nguyên tử (%)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-slate-500">
-                  <span className="font-bold text-red-700">Cr · không phải</span>
-                  <div className="flex relative">
-                    {['↑', '↑', '↑', '↑', ''].map((ar, i) => (
-                      <span key={i} className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[14px]">
-                        {ar}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="line-through text-red-600 font-bold">3d⁴</span>
-                  <span className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[13px]">↑↓</span>
-                  <span className="line-through text-red-600 font-bold">4s²</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-slate-500">
-                  <span className="font-bold text-red-700">Cu · không phải</span>
-                  <div className="flex relative">
-                    {['↑↓', '↑↓', '↑↓', '↑↓', '↑'].map((ar, i) => (
-                      <span key={i} className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[13px]">
-                        {ar}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="line-through text-red-600 font-bold">3d⁹</span>
-                  <span className="w-[28px] h-[28px] border border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center rounded text-[13px]">↑↓</span>
-                  <span className="line-through text-red-600 font-bold">4s²</span>
-                </div>
+        {/* Ví dụ 1 ngay dưới Mục 1 */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <span className="inline-block px-2.5 py-0.5 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
+            Ví dụ 1 · Tính Ā từ phổ khối lượng MS (Đồng – Cu)
+          </span>
+          <div className="cap-hinh">
+            <svg
+              viewBox="0 0 340 132"
+              className="w-full max-w-[420px] mx-auto h-auto bg-slate-50 rounded-xl border border-slate-200"
+              role="img"
+              aria-label="Phổ khối lượng MS của nguyên tố Cu với hai vạch mảnh ở m/z 63 (69,15%) và m/z 65 (30,85%)"
+              data-testid="ch1-ms-svg"
+              fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
+            >
+              <line x1="50" y1="14" x2="50" y2="98" stroke={CHEM_INK.navy} strokeWidth="1.8" />
+              <line x1="50" y1="98" x2="320" y2="98" stroke={CHEM_INK.navy} strokeWidth="1.8" />
+              <text x="44" y="24" textAnchor="end" fontSize="13.5" fill={CHEM_INK.phu} fontWeight="700">100%</text>
+              <text x="44" y="100" textAnchor="end" fontSize="13.5" fill={CHEM_INK.phu} fontWeight="700">0%</text>
+              <rect x="134" y="34" width="4" height="64" rx="1.5" fill={CHEM_INK.cam} data-ms-peak="63" />
+              <circle cx="136" cy="34" r="3.2" fill={CHEM_INK.cam} />
+              <text x="136" y="24" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.cam}>69,15%</text>
+              <text x="136" y="120" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.navy}>m/z = 63</text>
+              <rect x="242" y="69" width="4" height="29" rx="1.5" fill={CHEM_INK.xanh} data-ms-peak="65" />
+              <circle cx="244" cy="69" r="3.2" fill={CHEM_INK.xanh} />
+              <text x="244" y="59" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.xanh}>30,85%</text>
+              <text x="244" y="120" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.navy}>m/z = 65</text>
+            </svg>
+            <div className="space-y-3">
+              <p className="font-bold text-[#1B263B] leading-relaxed">
+                Phổ khối MS của nguyên tố Cu cho 2 đỉnh: đồng vị <ChemText text="⁶³₂₉Cu" /> chiếm <b>69,15%</b> và đồng vị <ChemText text="⁶⁵₂₉Cu" /> chiếm <b>30,85%</b>. Tính nguyên tử khối trung bình Ā của Cu (làm tròn 2 chữ số thập phân).
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  data-testid="ch1-ms-input"
+                  value={msInput}
+                  onChange={(e) => {
+                    setMsInput(e.target.value);
+                    setMsStatus(null);
+                  }}
+                  placeholder="Nhập Ā..."
+                  className="w-32 h-10 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] bg-white font-mono font-bold text-[#1B263B] outline-none"
+                />
+                <button
+                  type="button"
+                  data-testid="ch1-ms-check"
+                  onClick={checkMs}
+                  className="bg-[#E84A27] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer"
+                >
+                  Kiểm tra
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMsShowSol((v) => !v)}
+                  className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" /> {msShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
+                </button>
               </div>
+              {msStatus === 'ok' && (
+                <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
+                  ✓ Chính xác. Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = 63,617 ≈ 63,62.
+                </div>
+              )}
+              {msStatus === 'wrong' && (
+                <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
+                  ✗ Chưa đúng. Tính theo công thức Ā = (63 × 69,15 + 65 × 30,85) / 100 ≈ 63,62.
+                </div>
+              )}
+              {msShowSol && (
+                <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 text-[13px] text-emerald-950 space-y-1">
+                  <div><b>Bước 1:</b> Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = <b>63,617 ≈ 63,62</b>.</div>
+                  <div><b>Bước 2 (tránh nhầm phần trăm khối lượng):</b> Tính phần trăm khối lượng <ChemText text="⁶³₂₉Cu" /> trong Cu₂O bằng cách lấy <b>2 × 63 × 0,6915</b> chia cho <b>(2 × Ā + 16)</b>.</div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Chặng 1: 3 thẻ cốt lõi kèm hình minh họa chuẩn (đặt ngay dưới tiêu đề, cùng chiều cao, rộng tối đa 480 px) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 flex flex-col">
-          <div className="font-black text-[#1B263B]">1. Hạt nhân, Đồng vị &amp; Phổ khối MS</div>
-          <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
-            <HinhDongViSvg testId="ch1-theory-dongvi-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
-          </div>
-          <p className="text-[13.5px] text-slate-700 leading-relaxed">
-            Số hiệu nguyên tử <b>Z = p = e</b>; số khối <b>A = Z + N</b>. Đồng vị có cùng Z, khác N. Từ phổ khối MS tính nguyên tử khối trung bình:
-          </p>
-          <div
-            data-testid="ch1-avg-mass-formula"
-            className="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-[#1B263B] space-y-1.5"
-          >
-            <div
-              className="ct-ct text-[14px] font-bold text-[#C93C1B] flex items-center justify-center"
-              dangerouslySetInnerHTML={{ __html: veCongThuc('Ā = {A₁ · x₁ + A₂ · x₂ + ...//100}') }}
-            />
-            <table className="w-full text-[11.5px] text-slate-600 border-t border-slate-100 pt-1">
-              <tbody>
-                <tr className="border-b border-slate-100">
-                  <td className="py-0.5 pr-2 font-bold text-[#1B263B] whitespace-nowrap">Ā</td>
-                  <td className="py-0.5">Nguyên tử khối trung bình</td>
-                </tr>
-                <tr className="border-b border-slate-100">
-                  <td className="py-0.5 pr-2 font-bold text-[#1B263B] whitespace-nowrap">A₁, A₂</td>
-                  <td className="py-0.5">Số khối (hoặc nguyên tử khối) từng đồng vị</td>
-                </tr>
-                <tr>
-                  <td className="py-0.5 pr-2 font-bold text-[#1B263B] whitespace-nowrap">x₁, x₂</td>
-                  <td className="py-0.5">Phần trăm số nguyên tử (%)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 flex flex-col">
-          <div className="font-black text-[#1B263B]">2. Mức năng lượng vs Cấu hình e</div>
-          <div className="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[188px]">
-            <HinhMucSvg testId="ch1-theory-muc-svg" showNPlusL={true} className="w-full max-w-[480px] h-auto block select-none" />
-          </div>
-          <p className="text-[13.5px] text-slate-700 leading-relaxed flex-1">
-            Điền theo năng lượng tăng dần: <b>1s 2s 2p 3s 3p 4s 3d 4p</b>. Sau khi điền xong phải <b>sắp xếp lại theo lớp</b>: <b>3d trước 4s</b> (VD Fe: [Ar] 3d⁶ 4s²).
-          </p>
-          <div className="font-mono text-xs font-bold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-sky-800">
-            Mất e tạo cation: tách 4s trước 3d.
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-2 flex flex-col">
-          <div className="font-black text-amber-950">3. Quy tắc Hund, Pauli &amp; Ngoại lệ</div>
-          <div className="bg-white rounded-xl border border-amber-200 p-2 flex items-center justify-center min-h-[188px]">
-            <HinhHundSvg testId="ch1-theory-hund-svg" className="w-full max-w-[480px] max-h-[172px] h-auto block select-none" />
-          </div>
-          <p className="text-[13.5px] text-amber-950 leading-relaxed flex-1">
-            Mỗi AO tối đa <b>2e ngược spin (↑↓)</b>; điền độc thân tối đa (↑) trước khi ghép đôi. Nhớ 2 ngoại lệ bão hòa / bán bão hòa sớm:
-          </p>
-          <div className="font-mono text-xs font-bold bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 text-[#1B263B]">
-            Cr (24): [Ar] 3d⁵ 4s¹ · Cu (29): [Ar] 3d¹⁰ 4s¹
-          </div>
-        </div>
-      </div>
-
-      {/* Hình dạng Orbital AO s và 3 AO pₓ, p_y, p_z (vẽ tĩnh 3D có trục x, y, z cùng góc nhìn; bấm mở 3D) */}
+      {/* MỤC 2: HÌNH DẠNG ORBITAL AO s, p */}
       <div
         data-testid="ch1-orbital-3d-static-card"
-        className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4 space-y-3"
+        className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-black text-[#1B263B]">
-            4. Hình dạng Orbital nguyên tử (AO s và ba AO p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>)
+          <div className="font-black text-[#1B263B] text-[15px]">
+            2. Hình dạng orbital nguyên tử (AO s và ba AO p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>)
           </div>
           <span className="text-xs font-semibold text-slate-600">
             Bấm vào từng hình để mở mô hình 3D xoay tương tác
@@ -533,99 +471,168 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
         </div>
       </div>
 
-      {/* Chặng 2: 2 Ví dụ tương tác */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Ví dụ 1: Phổ khối MS Cu */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-          <span className="inline-block px-2.5 py-0.5 rounded-lg bg-orange-50 text-[#E84A27] border border-orange-200 text-xs font-extrabold">
-            Ví dụ 1 · Tính Ā từ phổ khối lượng MS (Đồng – Cu)
-          </span>
-          <p className="font-bold text-[#1B263B] leading-relaxed">
-            Phổ khối MS của nguyên tố Cu cho 2 đỉnh: đồng vị <ChemText text="⁶³₂₉Cu" /> chiếm <b>69,15%</b> và đồng vị <ChemText text="⁶⁵₂₉Cu" /> chiếm <b>30,85%</b>. Tính nguyên tử khối trung bình Ā của Cu (làm tròn 2 chữ số thập phân).
-          </p>
-
-          {/* Phổ khối lượng MS dạng vạch mảnh chuẩn phổ thật (giữ 69,15% và 30,85%) */}
-          <svg
-            viewBox="0 0 340 132"
-            className="w-full max-w-[420px] mx-auto h-auto bg-white rounded-xl border border-slate-200"
-            role="img"
-            aria-label="Phổ khối lượng MS của nguyên tố Cu với hai vạch mảnh ở m/z 63 (69,15%) và m/z 65 (30,85%)"
-            data-testid="ch1-ms-svg"
-            fontFamily='"Inter Variable", Inter, system-ui, sans-serif'
-          >
-            <line x1="50" y1="14" x2="50" y2="98" stroke={CHEM_INK.navy} strokeWidth="1.8" />
-            <line x1="50" y1="98" x2="320" y2="98" stroke={CHEM_INK.navy} strokeWidth="1.8" />
-            <text x="44" y="24" textAnchor="end" fontSize="13.5" fill={CHEM_INK.phu} fontWeight="700">100%</text>
-            <text x="44" y="100" textAnchor="end" fontSize="13.5" fill={CHEM_INK.phu} fontWeight="700">0%</text>
-            {/* Vạch phổ mảnh m/z = 63 (69,15%) */}
-            <rect x="134" y="34" width="4" height="64" rx="1.5" fill={CHEM_INK.cam} data-ms-peak="63" />
-            <circle cx="136" cy="34" r="3.2" fill={CHEM_INK.cam} />
-            <text x="136" y="24" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.cam}>69,15%</text>
-            <text x="136" y="120" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.navy}>m/z = 63</text>
-            {/* Vạch phổ mảnh m/z = 65 (30,85%) */}
-            <rect x="242" y="69" width="4" height="29" rx="1.5" fill={CHEM_INK.xanh} data-ms-peak="65" />
-            <circle cx="244" cy="69" r="3.2" fill={CHEM_INK.xanh} />
-            <text x="244" y="59" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.xanh}>30,85%</text>
-            <text x="244" y="120" textAnchor="middle" fontSize="14" fontWeight="800" fill={CHEM_INK.navy}>m/z = 65</text>
-          </svg>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              inputMode="decimal"
-              data-testid="ch1-ms-input"
-              value={msInput}
-              onChange={(e) => {
-                setMsInput(e.target.value);
-                setMsStatus(null);
-              }}
-              placeholder="Nhập Ā..."
-              className="w-32 h-10 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] bg-white font-mono font-bold text-[#1B263B] outline-none"
+      {/* MỤC 3: MỨC NĂNG LƯỢNG VÀ THỨ TỰ KLECHKOVSKI (SƠ ĐỒ BÊN TRÁI, CÁCH ĐỌC BÊN PHẢI) */}
+      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+        <div className="font-black text-[#1B263B] text-[15px]">
+          3. Mức năng lượng và thứ tự Klechkovski (từ 1s đến 7p)
+        </div>
+        <div className="cap-hinh">
+          <div className="bg-white rounded-xl border border-[#CBD5E1] p-2.5 flex justify-center">
+            <HinhDuongCheoSvg
+              testId="ch1-klechkovski-svg"
+              className="w-full max-w-[480px] h-auto block select-none"
             />
-            <button
-              type="button"
-              data-testid="ch1-ms-check"
-              onClick={checkMs}
-              className="bg-[#E84A27] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer"
-            >
-              Kiểm tra
-            </button>
-            <button
-              type="button"
-              onClick={() => setMsShowSol((v) => !v)}
-              className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1"
-            >
-              <HelpCircle className="w-3.5 h-3.5" /> {msShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
-            </button>
           </div>
+          <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+            <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex justify-center">
+              <HinhMucSvg testId="ch1-theory-muc-svg" showNPlusL={true} className="w-full max-w-[440px] h-auto block select-none" />
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5 text-[13.5px]">
+              <div>• <b>Cách đọc sơ đồ:</b> Đi theo chiều các mũi tên chéo từ trên xuống: <b>1s 2s 2p 3s 3p 4s 3d 4p ...</b></div>
+              <div>• <b>Khi viết cấu hình electron:</b> Sau khi điền xong phải xếp lại theo thứ tự lớp từ trong ra ngoài, tức viết <b>3d trước 4s</b> (ví dụ Fe: [Ar] 3d⁶ 4s²).</div>
+            </div>
+            <div className="rounded-xl bg-[#FFFBEB] border border-amber-300 px-3 py-2 text-[13.5px] text-[#92400E] flex flex-wrap items-center gap-x-4 gap-y-1">
+              <b className="text-[#C93C1B]">4s và 3d:</b>
+              <span><b>Điền:</b> 4s trước</span>
+              <span><b>Viết:</b> 3d trước</span>
+              <span className="text-[#B91C1C] font-bold"><b>Mất e:</b> rút 4s trước</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          {msStatus === 'ok' && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
-              ✓ Chính xác. Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = 63,617 ≈ 63,62.
+      {/* MỤC 4: NGUYÊN LÍ PAULI VÀ QUY TẮC HUND */}
+      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+        <div className="font-black text-[#1B263B] text-[15px]">
+          4. Nguyên lí Pauli và quy tắc Hund
+        </div>
+        <div className="cap-hinh">
+          <div className="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-center">
+            <HinhHundSvg testId="ch1-theory-hund-svg" className="w-full max-w-[480px] h-auto block select-none" />
+          </div>
+          <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <div>
+              • <b>Nguyên lí Pauli:</b> Trên một orbital nguyên tử (một ô lượng tử) chỉ chứa tối đa <b>2 electron</b> và hai electron này phải có chiều tự quay ngược nhau (<b>↑↓</b>).
             </div>
-          )}
-          {msStatus === 'wrong' && (
-            <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
-              ✗ Chưa đúng – bấm công thức Ā = (63 × 69,15 + 65 × 30,85) / 100 ≈ 63,62 nhé.
+            <div>
+              • <b>Quy tắc Hund:</b> Trong cùng một phân lớp, các electron phân bố vào các orbital sao cho số electron độc thân là lớn nhất (điền mỗi ô 1 mũi tên cùng chiều <b>↑</b> trước, sau đó mới ghép đôi <b>↑↓</b>).
             </div>
-          )}
-          {msShowSol && (
-            <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 text-[13px] text-emerald-950 space-y-1">
-              <div><b>Bước 1:</b> Ā(Cu) = (63 × 69,15 + 65 × 30,85) / 100 = <b>63,617 ≈ 63,62</b>.</div>
-              <div><b>Bước 2 (Tránh nhầm % khối lượng):</b> Tính % khối lượng <ChemText text="⁶³₂₉Cu" /> trong Cu₂O: phải nhân <b>2 × 63 × 0,6915</b> chia cho <b>(2 × Ā + 16)</b>!</div>
-            </div>
-          )}
+          </div>
+        </div>
+      </div>
+
+      {/* MỤC 5: NGOẠI LỆ Cr, Cu VÀ CẤU HÌNH CATION + VÍ DỤ 2 (Fe) NGAY DƯỚI */}
+      <div
+        data-testid="ch1-crcu-exception-card"
+        className="rounded-2xl bg-amber-50/75 border border-amber-200 p-4 space-y-4"
+      >
+        <div className="font-black text-[#1B263B] text-[15px]">
+          5. Ngoại lệ Cr, Cu và cấu hình cation
         </div>
 
-        {/* Ví dụ 2: Z > 20 Fe -> Fe2+ */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+        {/* Hai cấu hình Cr và Cu đặt cạnh nhau, không còn khoảng trống lớn */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {/* Cr */}
+          <div className="rounded-xl bg-white border border-amber-200 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-black text-[#1B263B] text-sm">Cr (Z = 24) · Bán bão hòa 3d⁵</span>
+              <span className="text-xs font-bold text-red-600 line-through">3d⁴ 4s²</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[14px] font-black">
+              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
+              <div className="flex">
+                {['↑', '↑', '↑', '↑', '↑'].map((ar, i) => (
+                  <span key={i} className="w-[30px] h-[30px] border border-emerald-500 bg-emerald-50 text-emerald-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[15px]">
+                    {ar}
+                  </span>
+                ))}
+              </div>
+              <span className="text-emerald-800">3d⁵</span>
+              <span className="w-[30px] h-[30px] border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded text-[15px]">↑</span>
+              <span className="text-amber-900">4s¹</span>
+            </div>
+            <div className="text-[13px] text-emerald-800 font-semibold">
+              1 electron chuyển từ 4s sang 3d để đạt bán bão hòa 3d⁵; tổng 6 electron độc thân.
+            </div>
+          </div>
+
+          {/* Cu */}
+          <div className="rounded-xl bg-white border border-amber-200 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-black text-[#1B263B] text-sm">Cu (Z = 29) · Bão hòa 3d¹⁰</span>
+              <span className="text-xs font-bold text-red-600 line-through">3d⁹ 4s²</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[14px] font-black">
+              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">[Ar]</span>
+              <div className="flex">
+                {['↑↓', '↑↓', '↑↓', '↑↓', '↑↓'].map((ar, i) => (
+                  <span key={i} className="w-[30px] h-[30px] border border-sky-500 bg-sky-50 text-sky-900 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[14px]">
+                    {ar}
+                  </span>
+                ))}
+              </div>
+              <span className="text-sky-800">3d¹⁰</span>
+              <span className="w-[30px] h-[30px] border border-amber-500 bg-amber-50 text-amber-900 flex items-center justify-center rounded text-[15px]">↑</span>
+              <span className="text-amber-900">4s¹</span>
+            </div>
+            <div className="text-[13px] text-sky-800 font-semibold">
+              1 electron chuyển từ 4s sang 3d để đạt bão hòa 3d¹⁰; còn 1 electron độc thân ở 4s¹.
+            </div>
+          </div>
+        </div>
+
+        {/* Ô Cấu hình kém bền: nền xám nhạt #F1F5F9, chữ #475569, viền đứt */}
+        <div
+          data-testid="ch1-crcu-unstable-compare"
+          className="rounded-xl bg-[#F1F5F9] text-[#475569] border border-dashed border-slate-400 p-3.5 space-y-2"
+        >
+          <div className="text-[13px] font-bold text-[#475569]">
+            Cấu hình kém bền (không phải cấu hình thực tế):
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-[#475569]">
+              <span className="font-bold">Cr · không phải</span>
+              <div className="flex relative">
+                {['↑', '↑', '↑', '↑', ''].map((ar, i) => (
+                  <span key={i} className="w-[28px] h-[28px] border border-slate-300 bg-white text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[14px]">
+                    {ar}
+                  </span>
+                ))}
+              </div>
+              <span className="line-through font-bold">3d⁴</span>
+              <span className="w-[28px] h-[28px] border border-slate-300 bg-white text-slate-400 flex items-center justify-center rounded text-[13px]">↑↓</span>
+              <span className="line-through font-bold">4s²</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-[#475569]">
+              <span className="font-bold">Cu · không phải</span>
+              <div className="flex relative">
+                {['↑↓', '↑↓', '↑↓', '↑↓', '↑'].map((ar, i) => (
+                  <span key={i} className="w-[28px] h-[28px] border border-slate-300 bg-white text-slate-400 flex items-center justify-center -ml-px first:ml-0 first:rounded-l last:rounded-r text-[13px]">
+                    {ar}
+                  </span>
+                ))}
+              </div>
+              <span className="line-through font-bold">3d⁹</span>
+              <span className="w-[28px] h-[28px] border border-slate-300 bg-white text-slate-400 flex items-center justify-center rounded text-[13px]">↑↓</span>
+              <span className="line-through font-bold">4s²</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-white border border-amber-200 px-3.5 py-2.5 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+          <b>Lưu ý tạo cation kim loại chuyển tiếp:</b> Luôn rút electron ở lớp ngoài cùng <b>4s trước</b> rồi mới đến 3d (ví dụ Fe: [Ar] 3d⁶ 4s² → <b>Fe²⁺: [Ar] 3d⁶</b>, <b>Fe³⁺: [Ar] 3d⁵</b>).
+        </div>
+
+        {/* Ví dụ 2 (Fe) ngay dưới Mục 5 */}
+        <div className="rounded-2xl border border-amber-200 bg-white p-4 space-y-3">
           <span className="inline-block px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-extrabold">
-            Ví dụ 2 · Cấu hình e, số e độc thân &amp; Ion cho Z &gt; 20 (Fe, Z = 26)
+            Ví dụ 2 · Cấu hình e, số e độc thân và ion cho Z &gt; 20 (Fe, Z = 26)
           </span>
-          <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1 text-[13.5px] text-slate-700">
-            <div><b>Bước 1 (Điền mức năng lượng):</b> 1s² 2s² 2p⁶ 3s² 3p⁶ <b>4s² 3d⁶</b>.</div>
-            <div><b>Bước 2 (Xếp theo lớp – cấu hình e):</b> [Ar] <b>3d⁶ 4s²</b> (có 2e lớp ngoài cùng ở 4s).</div>
-            <div><b>Bước 3 (Rải Hund trên 5 ô 3d):</b> ↑↓ | ↑ | ↑ | ↑ | ↑ (5 ô 3d chứa 6e).</div>
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-[13.5px] text-slate-700">
+            <div><b>Bước 1 (điền theo mức năng lượng):</b> 1s² 2s² 2p⁶ 3s² 3p⁶ <b>4s² 3d⁶</b>.</div>
+            <div><b>Bước 2 (xếp theo lớp):</b> [Ar] <b>3d⁶ 4s²</b> (có 2e lớp ngoài cùng ở 4s).</div>
+            <div><b>Bước 3 (rải Hund trên 5 ô 3d):</b> ↑↓ | ↑ | ↑ | ↑ | ↑ (5 ô 3d chứa 6e).</div>
           </div>
 
           <div className="space-y-2">
@@ -686,12 +693,12 @@ export function Ch1AtomicGuideAndStepsPanel({ soundEnabled = true, onGoStage }) 
 
           {feStatus === 'ok' && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">
-              ✓ Đúng. Fe có 4e độc thân ở phân lớp 3d (↑↓ | ↑ | ↑ | ↑ | ↑) và khi tạo Fe²⁺ phải rút 2e ở lớp ngoài cùng 4s trước → [Ar] 3d⁶.
+              ✓ Đúng. Fe có 4e độc thân ở phân lớp 3d (↑↓ | ↑ | ↑ | ↑ | ↑) và khi tạo Fe²⁺ phải rút 2e ở lớp ngoài cùng 4s trước, còn [Ar] 3d⁶.
             </div>
           )}
           {feStatus === 'wrong' && (
             <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs font-bold text-red-900">
-              ✗ Kiểm tra lại: 3d⁶ có 1 ô ghép đôi + 4 ô độc thân (= 4e độc thân); tạo Fe²⁺ luôn rút 2e ở 4s trước.
+              ✗ Kiểm tra lại: 3d⁶ có 1 ô ghép đôi và 4 ô độc thân (4e độc thân); tạo Fe²⁺ luôn rút 2e ở 4s trước.
             </div>
           )}
         </div>

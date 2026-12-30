@@ -67,27 +67,20 @@ describe('Phần 4 – Bổ sung hình minh họa trong các tab Lý thuyết l�
     expect(boilSvg.className.baseVal || '').not.toContain('min-w-[460px]');
   });
 
-  it('4.4 Hydrogen & t° sôi: có HinhNuoc, khung 3D xoay được Nước/HF/Ethanol-Nước, HinhVdw 3 bước, HinhLuongCuc, HinhHeXe, 3D Pentane/Neopentane, HinhHaiLuc và HinhSoi HX', () => {
+  it('4.4 Hydrogen & t° sôi: có phim hbond/vdw/hcl/hexe, khung 3D xoay được Nước/HF/Ethanol-Nước, 3D Pentane/Neopentane, HinhHaiLuc và HinhSoi HX', () => {
     const view = render(<IntermolecularTheoryPanel onStartPractice={() => {}} soundEnabled={false} />);
-    expect(view.getByTestId('inter-theory-hinhnuoc-svg')).toBeTruthy();
+    expect(view.getByTestId('inter-theory-hinhnuoc-svg').querySelector('[data-phim="hbond"]')).toBeTruthy();
     expect(view.getByTestId('inter-water-network-3d')).toBeTruthy();
     expect(view.getByTestId('inline-3d-tab-hbond_h2o_network')).toBeTruthy();
     expect(view.getByTestId('inline-3d-tab-hbond_hf_chain')).toBeTruthy();
     expect(view.getByTestId('inline-3d-tab-hbond_ethanol_water')).toBeTruthy();
     expect(view.queryByTestId('svg-h2o-tetrahedral')).toBeNull();
     expect(view.getByTestId('inter-theory-hx-soi-svg')).toBeTruthy();
-    expect(view.getByTestId('svg-vdw-nature-general')).toBeTruthy();
-    expect(view.getByTestId('inter-theory-luongcuc-svg')).toBeTruthy();
-    expect(view.getByTestId('inter-theory-hexe-svg')).toBeTruthy();
+    expect(view.getByTestId('vdw-2a').querySelector('[data-phim="vdw"]')).toBeTruthy();
+    expect(view.getByTestId('vdw-2b').querySelector('[data-phim="hcl"]')).toBeTruthy();
+    expect(view.getByTestId('vdw-2c').querySelector('[data-phim="hexe"]')).toBeTruthy();
     expect(view.getByTestId('inter-vdw-pentane-3d')).toBeTruthy();
     expect(view.getByTestId('inter-theory-hailuc-svg')).toBeTruthy();
-
-    // Kiểm tra 3 bước của hinhVdw luôn khớp đúng với nút đang chọn (mở ra ở bước 1)
-    expect(view.getByTestId('svg-vdw-nature-general').textContent).toContain('1. Electron phân bố đều');
-    fireEvent.click(view.getByTestId('vdw-nature-state-shifted'));
-    expect(view.getByTestId('svg-vdw-nature-general').textContent).toContain('2. Electron dồn sang một bên');
-    fireEvent.click(view.getByTestId('vdw-nature-mode-general'));
-    expect(view.getByTestId('svg-vdw-nature-general').textContent).toContain('3. Đầu δ− hút đầu δ+');
   });
 
   it('4.5 Xen phủ & Lai hóa: 4 hình XenPhu + 3D tĩnh sp/sp2/sp3 và VSEPR CH4/NH3/H2O', () => {

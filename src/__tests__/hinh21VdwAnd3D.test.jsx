@@ -74,34 +74,18 @@ describe('hinh 2.1 – Quy ước nét LUC, Van der Waals 3 bước & Mạng nư
     expect(recordedStrokes.some((s) => s.strokeStyle === LUC.vdw.mau && s.lineCap === 'butt' && s.dash.length === 2)).toBe(true);
   });
 
-  it('2.1 Ở mỗi nút van der Waals, hình và chữ khớp 100% với nút đang chọn; có HinhHaiLuc và 3D Pentane/Neopentane', () => {
+  it('2.1 Năm thẻ van der Waals hiện sẵn (vdw-2a..vdw-2e) với hoạt hình PhimNgan; có HinhHaiLuc và 3D Pentane/Neopentane', () => {
     const view = render(<IntermolecularTheoryPanel onStartPractice={() => {}} soundEnabled={false} />);
 
-    // Mặc định mở ở bước 1
-    expect(view.getByTestId('svg-vdw-nature-general').getAttribute('data-vdw-step')).toBe('0');
-    expect(view.getByTestId('svg-vdw-nature-general').textContent).toContain('1. Electron phân bố đều');
-    expect(view.getByTestId('vdw-step-caption').textContent).toContain('Bước 1');
+    expect(view.getByTestId('vdw-2a').querySelector('[data-phim="vdw"]')).toBeTruthy();
+    expect(view.getByTestId('vdw-2b').querySelector('[data-phim="hcl"]')).toBeTruthy();
+    expect(view.getByTestId('vdw-2c').querySelector('[data-phim="hexe"]')).toBeTruthy();
+    expect(view.getByTestId('vdw-2d')).toBeTruthy();
+    expect(view.getByTestId('vdw-2e')).toBeTruthy();
+    expect(view.queryByTestId('vdw-nature-interactive')).toBeNull();
+    expect(view.queryByTestId('inter-vdw-3cards-grid')).toBeNull();
 
-    // Bước 2
-    fireEvent.click(view.getByTestId('vdw-nature-state-shifted'));
-    expect(view.getByTestId('svg-vdw-nature-general').getAttribute('data-vdw-step')).toBe('1');
-    expect(view.getByTestId('svg-vdw-nature-general').textContent).toContain('2. Electron dồn sang một bên');
-    expect(view.getByTestId('vdw-step-caption').textContent).toContain('Bước 2');
-
-    // Bước 3
-    fireEvent.click(view.getByTestId('vdw-nature-mode-general'));
-    expect(view.getByTestId('svg-vdw-nature-general').getAttribute('data-vdw-step')).toBe('2');
-    expect(view.getByTestId('svg-vdw-nature-general').textContent).toContain('3. Đầu δ− hút đầu δ+');
-    expect(view.getByTestId('vdw-step-caption').textContent).toContain('Bước 3');
-    expect(view.getByTestId('vdw-attraction-lines')).toBeTruthy();
-
-    // Không còn thanh tự chạy hay nút He vs Xe thừa
-    expect(view.queryByTestId('vdw-loop-controls')).toBeNull();
-    expect(view.queryByTestId('vdw-nature-mode-he_xe')).toBeNull();
-
-    // Có đủ 3 thẻ bên dưới (HCl, He/Xe, 3D Pentane/Neopentane) và HinhHaiLuc
-    expect(view.getByTestId('inter-theory-luongcuc-svg')).toBeTruthy();
-    expect(view.getByTestId('inter-theory-hexe-svg')).toBeTruthy();
+    // Có 3D Pentane/Neopentane và HinhHaiLuc
     expect(view.getByTestId('inter-vdw-pentane-3d')).toBeTruthy();
     expect(view.getByTestId('inter-theory-hailuc-svg')).toBeTruthy();
 

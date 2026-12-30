@@ -216,20 +216,19 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       );
       htmlByKey[key] = html;
       expect(html).toContain('data-testid="phase-break-diagram"');
-      expect(html).toContain('Nét liền đậm: LK CHT Không bị đứt');
-      expect(html).toContain('Vị trí bị cắt khi nóng chảy/sôi');
+      expect(html).toContain('Nét liền: liên kết cộng hóa trị không bị đứt');
+      expect(html).toContain('Vị trí lực bị đứt khi nóng chảy, sôi');
       expect(html).toContain('#E84A27');
       expect(html).not.toMatch(LATEX_RE);
     }
 
-    // Chống tràn mép phải + đồng bộ từ ngữ nét nối lực hút (không còn 'mũi tên')
+    // Chống tràn mép phải + không dùng từ 'mũi tên'
     expect(htmlByKey['MgO']).toContain('flex-wrap gap-2');
     for (const k of ['MgO', 'MgF₂', 'NaCl']) {
       expect(htmlByKey[k]).not.toContain('mũi tên');
-      expect(htmlByKey[k]).toContain('nét nối lực hút');
     }
 
-    // Lưới ion MgO, MgF₂, NaCl dùng nét liền mảnh xám (#94A3B8, 1.8) & bán kính tỉ lệ thực từ ION_RADII_PM (0.185 px/pm)
+    // Lưới ion MgO, MgF₂ giữ hình tĩnh nét mảnh xám (#94A3B8, 1.8) & bán kính tỉ lệ thực từ ION_RADII_PM; NaCl, H₂O, CH₄ dùng hoạt hình PhimNgan
     expect(htmlByKey['MgO']).toContain('data-testid="phase-break-svg-MgO"');
     expect(htmlByKey['MgO']).toContain('stroke="#94A3B8"');
     expect(htmlByKey['MgO']).toContain('stroke-width="1.8"');
@@ -239,29 +238,18 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(htmlByKey['MgF₂']).toContain('stroke-width="1.8"');
     expect(htmlByKey['MgF₂']).toContain('r="24.6"');
     expect(htmlByKey['MgF₂']).toContain('r = 72 pm');
-    expect(htmlByKey['NaCl']).toContain('data-testid="phase-break-svg-NaCl"');
-    expect(htmlByKey['NaCl']).toContain('stroke-width="1.8"');
-    expect(htmlByKey['NaCl']).toContain('r="18.9"');
-    expect(htmlByKey['NaCl']).toContain('r="33.5"');
 
-    // H₂O: chỉ cắt nét đứt đỏ LK Hydrogen, bảo toàn O-H, có nhãn δ⁺ / δ⁻ và không có emoji trong hình SVG
-    expect(htmlByKey['H₂O']).toContain('data-testid="phase-break-svg-H2O"');
-    const h2oSvg = htmlByKey['H₂O'].match(/<svg[^>]*data-testid="phase-break-svg-H2O"[\s\S]*?<\/svg>/)?.[0] || '';
-    expect(h2oSvg).toContain('O–H không bị đứt');
-    expect(h2oSvg).not.toContain('🔒');
-    expect(h2oSvg).not.toContain('Cắt ');
-    expect(h2oSvg).toContain('δ+');
-    expect(h2oSvg).toContain('δ−');
-    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn – nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen.');
-    expect(htmlByKey['H₂O']).toContain('Liên kết hydrogen bị đứt');
+    expect(htmlByKey['NaCl']).toContain('data-phim="ncnacl"');
+    expect(htmlByKey['NaCl']).toContain('801 °C');
 
-    // CH₄: chỉ cắt lực van der Waals nét đứt xanh dương, bảo toàn C-H, có lưỡng cực tạm thời (δ⁺/δ⁻)
-    expect(htmlByKey['CH₄']).toContain('data-testid="phase-break-svg-CH4"');
-    const ch4Svg = htmlByKey['CH₄'].match(/<svg[^>]*data-testid="phase-break-svg-CH4"[\s\S]*?<\/svg>/)?.[0] || '';
-    expect(ch4Svg).toContain('C–H không bị đứt');
-    expect(ch4Svg).not.toContain('🔒');
-    expect(ch4Svg).not.toContain('Cắt ');
-    expect(htmlByKey['CH₄']).toContain('Nét đứt xanh dương · Tương tác van der Waals');
+    // H₂O: dùng hoạt hình soi, bảo toàn O-H, đứt liên kết hydrogen
+    expect(htmlByKey['H₂O']).toContain('data-phim="soi"');
+    expect(htmlByKey['H₂O']).toContain('Phân tử H₂O vẫn nguyên vẹn');
+    expect(htmlByKey['H₂O']).toContain('liên kết hydrogen');
+
+    // CH₄: dùng hoạt hình soich4, bảo toàn C-H, đứt lực van der Waals
+    expect(htmlByKey['CH₄']).toContain('data-phim="soich4"');
+    expect(htmlByKey['CH₄']).toContain('lực van der Waals');
     expect(htmlByKey['CH₄']).toContain('lưỡng cực tạm thời (δ⁺/δ⁻)');
 
     // Rà soát các câu đếm 4 kiểu LK hydrogen (H₂O + HF, NH₃ + H₂O, CH₃OH + H₂O)
@@ -307,25 +295,27 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
         }),
       );
 
-    // 1. Mặc định thu gọn: chỉ hiện tiêu đề, tóm tắt gọn & các nút mở rộng + PhaseBreakDiagram
+    // 1. Bố cục mới: Mục 1a, 1c và 5 thẻ van der Waals (vdw-2a..vdw-2e) hiện sẵn cùng hoạt hình PhimNgan; bảng tra cứu thu gọn mặc định
     const compactHtml = renderTheory();
     expect(compactHtml).toContain('data-testid="inter-theory-panel"');
     expect(compactHtml).toContain('data-testid="inter-solubility-card"');
     expect(compactHtml).toContain('data-testid="phase-break-diagram"');
-    expect(compactHtml).toContain('data-testid="toggle-cond-trap"');
-    expect(compactHtml).toContain('data-testid="toggle-water-net"');
+    expect(compactHtml).toContain('data-testid="detail-cond-trap"');
+    expect(compactHtml).toContain('data-testid="detail-water-net"');
+    expect(compactHtml).toContain('data-testid="vdw-2a"');
+    expect(compactHtml).toContain('data-testid="vdw-2b"');
+    expect(compactHtml).toContain('data-testid="vdw-2c"');
+    expect(compactHtml).toContain('data-testid="vdw-2d"');
+    expect(compactHtml).toContain('data-testid="vdw-2e"');
     expect(compactHtml).toContain('data-testid="chip-hbond-example-dimer"');
     expect(compactHtml).toContain('data-testid="chip-ethanol-pair-best"');
-    expect(compactHtml).toContain('data-testid="chip-vdw_area"');
     expect(compactHtml).toContain('data-testid="bond-tier-btn-1"');
     expect(compactHtml).toContain('data-testid="toggle-ref-tables"');
-    expect(compactHtml).not.toContain('data-testid="detail-cond-trap"');
-    expect(compactHtml).not.toContain('data-testid="detail-water-net"');
     expect(compactHtml).not.toContain('data-testid="ref-tables-content"');
     expect(compactHtml).not.toMatch(LATEX_RE);
 
-    // 2. Mở rộng Mục 1 Thẻ 1 (Điều kiện & Bẫy HCl + SVG bán kính N vs Cl) & Thẻ 2 (khung 3D mạng nước + D nước đá)
-    const condAndWaterHtml = renderTheory({ condTrap: true, waterNet: true });
+    // 2. Mục 1a (Điều kiện & HCl + SVG bán kính N vs Cl) & 1c (khung 3D mạng nước + D nước đá) hiện sẵn
+    const condAndWaterHtml = compactHtml;
     expect(condAndWaterHtml).toContain('data-testid="svg-hcl-trap-radius"');
     expect(condAndWaterHtml).toContain('data-testid="inter-water-network-3d"');
     expect(condAndWaterHtml).not.toContain('data-testid="svg-h2o-tetrahedral"');
@@ -336,11 +326,11 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       'χ(H) = 2,20',
       'χ(Cl) = 3,16',
       'r(Cl) = 100 pm',
-      '-85 °C',
-      '-33,4 °C',
-      'D(nước đá) = 0,92 g/cm³',
+      '−85 °C',
+      '−33,4 °C',
+      'D(nước đá, 0 °C) = 0,92 g/cm³',
       'D(nước lỏng, 4 °C) = 1,00 g/cm³',
-      '~9%',
+      '9%',
     ]) {
       expect(condAndWaterHtml, `Thiếu Mục 1 Thẻ 1–2: ${token}`).toContain(token);
     }
@@ -378,30 +368,27 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
       expect(h).not.toMatch(LATEX_RE);
     }
 
-    // 5. Mở rộng Mục 2: 3 tab van der Waals (↑ M & e, CTCT pentane vs neopentane, 2 bẫy nâng cao)
-    const vdwMassHtml = renderTheory({ vdwTabId: 'vdw_mass' });
-    expect(vdwMassHtml).toContain('-188,1 °C');
-    expect(vdwMassHtml).toContain('58,8 °C');
-    expect(vdwMassHtml).toContain('184 °C');
-    expect(vdwMassHtml).toContain('-268,9 °C');
-    expect(vdwMassHtml).toContain('-62 °C');
+    // 5. Mục 2: 5 thẻ van der Waals hiện sẵn (vdw-2a..vdw-2e)
+    expect(compactHtml).toContain('−188 °C');
+    expect(compactHtml).toContain('59 °C');
+    expect(compactHtml).toContain('184 °C');
+    expect(compactHtml).toContain('−268,9 °C');
+    expect(compactHtml).toContain('−62 °C');
 
-    const vdwAreaHtml = renderTheory({ vdwTabId: 'vdw_area' });
-    expect(vdwAreaHtml).toContain('data-testid="inter-vdw-pentane-3d"');
-    expect(vdwAreaHtml).toContain('Pentane');
-    expect(vdwAreaHtml).toContain('36,1 °C');
-    expect(vdwAreaHtml).toContain('9,5 °C');
-    expect(vdwAreaHtml).toContain('Butane (−0,5 °C)');
-    expect(vdwAreaHtml).toContain('Isobutane (−11,7 °C)');
+    expect(compactHtml).toContain('data-testid="inter-vdw-pentane-3d"');
+    expect(compactHtml).toContain('Pentane');
+    expect(compactHtml).toContain('36,1 °C');
+    expect(compactHtml).toContain('9,5 °C');
+    expect(compactHtml).toContain('Butane (−0,5 °C)');
+    expect(compactHtml).toContain('Isobutane (−11,7 °C)');
 
-    const vdwTrapsHtml = renderTheory({ vdwTabId: 'vdw_traps' });
-    expect(vdwTrapsHtml).toContain('data-testid="svg-vdw-traps"');
-    expect(vdwTrapsHtml).toContain('74e');
-    expect(vdwTrapsHtml).toContain('58e');
-    expect(vdwTrapsHtml).toContain('76,7 °C');
-    expect(vdwTrapsHtml).toContain('61,2 °C');
-    expect(vdwTrapsHtml).toContain('-78,3 °C');
-    expect(vdwTrapsHtml).toContain('-89,0 °C');
+    expect(compactHtml).toContain('data-testid="svg-vdw-traps"');
+    expect(compactHtml).toContain('74e');
+    expect(compactHtml).toContain('58e');
+    expect(compactHtml).toContain('76,7 °C');
+    expect(compactHtml).toContain('61,2 °C');
+    expect(compactHtml).toContain('−78,3 °C');
+    expect(compactHtml).toContain('−89,0 °C');
 
     // 6. Mở rộng Mục 3: 4 thanh thang độ bền & bảng tra cứu thực nghiệm
     for (const rank of [1, 2, 3, 4]) {

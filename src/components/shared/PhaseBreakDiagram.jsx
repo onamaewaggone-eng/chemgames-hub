@@ -1,5 +1,6 @@
 import React from 'react';
 import { Flame } from '../Icons';
+import PhimNgan from '../../data/kho/PhimNgan';
 import {
   CHEM_INK,
   ION_RADII_PM,
@@ -29,7 +30,7 @@ const PHASE_BREAK_META = {
     kind: 'ionic',
     title: 'MgO – Mạng tinh thể Ion (t°nc = 2852 °C · t°s = 3600 °C)',
     forceLabel: 'Liên kết Ion (|q₁·q₂| = |+2 × −2| = 4)',
-    breakNote: 'Nóng chảy/sôi CẮT TRỰC TIẾP liên kết ion rất bền giữa Mg²⁺ (r = 72 pm) và O²⁻ (r = 140 pm); tích điện tích = 4 và bán kính nhỏ nhất nên độ dày nét nối lực hút lớn nhất.',
+    breakNote: 'Khi nóng chảy hoặc sôi, lực hút tĩnh điện trực tiếp giữa ion Mg²⁺ (r = 72 pm) và O²⁻ (r = 140 pm) bị phá vỡ. Tích điện tích bằng 4 và bán kính nhỏ nên lực hút rất mạnh.',
     arrowWidth: 5.5,
     cat: { sym: 'Mg²⁺', el: 'Mg', r: ionR('Mg2+'), rPm: '72 pm' },
     an: { sym: 'O²⁻', el: 'O', r: ionR('O2-'), rPm: '140 pm' },
@@ -40,7 +41,7 @@ const PHASE_BREAK_META = {
     kind: 'ionic',
     title: 'MgF₂ – Mạng tinh thể Ion 1 : 2 (t°nc = 1263 °C · t°s = 2260 °C)',
     forceLabel: 'Liên kết Ion (|q₁·q₂| = |+2 × −1| = 2)',
-    breakNote: 'Nóng chảy/sôi CẮT TRỰC TIẾP liên kết ion giữa Mg²⁺ (72 pm) và 2 ion F⁻ (133 pm); tích điện tích = 2 (bằng nửa MgO) nên độ dày nét nối lực hút trung bình.',
+    breakNote: 'Khi nóng chảy hoặc sôi, liên kết ion giữa Mg²⁺ (72 pm) và 2 ion F⁻ (133 pm) bị phá vỡ. Tích điện tích bằng 2 (bằng nửa MgO) nên nhiệt độ nóng chảy thấp hơn MgO.',
     arrowWidth: 3.4,
     cat: { sym: 'Mg²⁺', el: 'Mg', r: ionR('Mg2+'), rPm: '72 pm' },
     an: { sym: 'F⁻', el: 'F', r: ionR('F-'), rPm: '133 pm' },
@@ -49,9 +50,10 @@ const PHASE_BREAK_META = {
   NaCl: {
     formula: 'NaCl',
     kind: 'ionic',
+    phim: 'ncnacl',
     title: 'NaCl – Mạng tinh thể Ion 1 : 1 (t°nc = 801 °C · t°s = 1465 °C)',
     forceLabel: 'Liên kết Ion (|q₁·q₂| = |+1 × −1| = 1)',
-    breakNote: 'Nóng chảy/sôi CẮT TRỰC TIẾP liên kết ion giữa Na⁺ (102 pm) và Cl⁻ (181 pm); bán kính lớn & tích điện tích = 1 khiến độ dày nét nối lực hút nhỏ hơn MgF₂ và MgO.',
+    breakNote: 'Khi nóng chảy ở 801 °C, mạng tinh thể ion giữa Na⁺ (102 pm) và Cl⁻ (181 pm) bị phá vỡ để ion tự do chuyển động. Tích điện tích bằng 1 và bán kính lớn hơn nên nóng chảy thấp hơn MgF₂ và MgO.',
     arrowWidth: 1.9,
     cat: { sym: 'Na⁺', el: 'Na', r: ionR('Na+'), rPm: '102 pm' },
     an: { sym: 'Cl⁻', el: 'Cl', r: ionR('Cl-'), rPm: '181 pm' },
@@ -60,16 +62,18 @@ const PHASE_BREAK_META = {
   'H₂O': {
     formula: 'H₂O',
     kind: 'hbond',
-    title: 'H₂O – Tinh thể phân tử / Chất lỏng (t°nc = 0 °C · t°s = 100 °C)',
-    forceLabel: 'Cắt LK Hydrogen (···) · Bảo toàn LK CHT (O–H)',
-    breakNote: 'Phân tử H₂O vẫn nguyên vẹn – nóng chảy (0 °C) đứt một phần, sôi (100 °C) đứt hoàn toàn nét đứt đỏ Liên kết Hydrogen. Không phá liên kết O–H bền bên trong.',
+    phim: 'soi',
+    title: 'H₂O – Chất lỏng / Tinh thể phân tử (t°nc = 0 °C · t°s = 100 °C)',
+    forceLabel: 'Đứt liên kết Hydrogen (···) · Giữ nguyên liên kết O–H',
+    breakNote: 'Phân tử H₂O vẫn nguyên vẹn. Khi nóng chảy (0 °C) đứt một phần, khi sôi (100 °C) đứt hết các liên kết hydrogen (nét đứt đỏ) giữa các phân tử, không phá vỡ liên kết O–H bên trong.',
   },
   'CH₄': {
     formula: 'CH₄',
     kind: 'vdw',
-    title: 'CH₄ – Tinh thể phân tử không phân cực (t°nc = −182 °C · t°s = −162 °C)',
-    forceLabel: 'Cắt Tương tác van der Waals (~~~) · Bảo toàn LK CHT (C–H)',
-    breakNote: 'Phân tử CH₄ giữ nguyên cấu tạo tứ diện khi nóng chảy/sôi. Chỉ cần năng lượng rất nhỏ để cắt lực van der Waals (~~~) gây ra bởi lưỡng cực tạm thời (δ⁺/δ⁻) giữa các phân tử không phân cực.',
+    phim: 'soich4',
+    title: 'CH₄ – Phân tử không phân cực (t°nc = −182 °C · t°s = −162 °C)',
+    forceLabel: 'Đứt lực van der Waals · Giữ nguyên liên kết C–H',
+    breakNote: 'Phân tử CH₄ giữ nguyên cấu tạo tứ diện khi nóng chảy và sôi. Chỉ cần rất ít nhiệt để phá vỡ lực van der Waals (nét đứt xanh dương) do lưỡng cực tạm thời (δ⁺/δ⁻) giữa các phân tử.',
   },
 };
 
@@ -445,12 +449,12 @@ function MethaneBreakSvg({ isNarrow }) {
  * cho 5 chất đối chứng: MgO, MgF₂, NaCl, H₂O, CH₄.
  */
 export default function PhaseBreakDiagram({
-  formula = 'MgO',
+  formula = 'H₂O',
   onSelectFormula,
   showSelector = true,
 }) {
   const isNarrow = useIsNarrowViewport();
-  const safeKey = PHASE_BREAK_META[formula] ? formula : 'MgO';
+  const safeKey = PHASE_BREAK_META[formula] ? formula : 'H₂O';
   const meta = PHASE_BREAK_META[safeKey];
 
   return (
@@ -461,15 +465,15 @@ export default function PhaseBreakDiagram({
       <div className="flex flex-wrap gap-2 items-center justify-between min-w-0">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-[#1B263B] min-w-0">
           <Flame className="w-4 h-4 text-[#E84A27] shrink-0" />
-          <span>Sơ đồ cấu trúc &amp; Vị trí lực bị cắt khi nóng chảy / sôi</span>
+          <span>Sơ đồ cấu trúc và vị trí lực bị đứt khi nóng chảy, sôi</span>
         </div>
 
         <div className="flex flex-wrap gap-2 items-center text-[13px] font-bold max-w-full">
           <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 max-w-full">
-            Nét liền đậm: LK CHT Không bị đứt
+            Nét liền: liên kết cộng hóa trị không bị đứt
           </span>
           <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-300 text-[#C2410C] max-w-full">
-            Vị trí bị cắt khi nóng chảy/sôi
+            Vị trí lực bị đứt khi nóng chảy, sôi
           </span>
         </div>
       </div>
@@ -494,21 +498,28 @@ export default function PhaseBreakDiagram({
         </div>
       )}
 
-      <div className="rounded-2xl bg-[#F4F6F9] border border-slate-200 p-3 space-y-2.5">
-        <div className="flex flex-wrap gap-2 items-center justify-between text-xs min-w-0">
-          <span className="font-black text-[#1B263B] min-w-0 max-w-full break-words">{meta.title}</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-extrabold max-w-full break-words">
-            {meta.forceLabel}
-          </span>
+      <div className="rounded-2xl bg-[#F4F6F9] border border-slate-200 p-3.5">
+        <div className="cap-hinh">
+          <div className="min-w-0">
+            {meta.phim ? (
+              <PhimNgan ma={meta.phim} data-testid={`phase-break-svg-${safeKey}`} />
+            ) : (
+              <IonicBreakSvg meta={meta} isNarrow={isNarrow} />
+            )}
+          </div>
+
+          <div className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <div className="font-black text-[#1B263B] text-sm sm:text-base break-words">{meta.title}</div>
+            <div>
+              <span className="inline-block px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold max-w-full break-words">
+                {meta.forceLabel}
+              </span>
+            </div>
+            <p className="text-sm font-medium text-slate-700 leading-relaxed bg-white rounded-xl px-3.5 py-3 border border-slate-200">
+              {meta.breakNote}
+            </p>
+          </div>
         </div>
-
-        {meta.kind === 'ionic' && <IonicBreakSvg meta={meta} isNarrow={isNarrow} />}
-        {meta.kind === 'hbond' && <WaterBreakSvg isNarrow={isNarrow} />}
-        {meta.kind === 'vdw' && <MethaneBreakSvg isNarrow={isNarrow} />}
-
-        <p className="text-xs font-semibold text-slate-700 leading-relaxed bg-white rounded-xl px-3.5 py-2.5 border border-slate-200">
-          {meta.breakNote}
-        </p>
       </div>
     </div>
   );
