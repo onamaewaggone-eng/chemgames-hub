@@ -14,6 +14,7 @@ import './data/kho/lop12.css';
 import './components/games/hocTab11.css';
 import './data/danhPhap/danhPhap.css';
 import './data/kho/lyThuyet.css';
+import './data/kho/chuyenDong.css';
 
 datChuyenDong(docChuyenDong());
 

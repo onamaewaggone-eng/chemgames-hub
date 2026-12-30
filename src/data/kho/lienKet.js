@@ -1,11 +1,12 @@
 // Lý thuyết lớp 7 đến 12: mỗi ý có phương trình hoặc ví dụ, kèm nút mở ngay công thức, bài mẫu, quy trình, mô phỏng.
 import { veThe, veCongThuc, veDong } from './congThuc.js';
 import { ganQuyTrinh } from './hocTab.js';
+import { PHIM, ganChuyenDong } from './chuyenDong.js';
 
 const tho = t => t.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
 const thoat = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const NHAN = { c: 'Công thức', b: 'Bài mẫu', q: 'Quy trình', m: 'Mô phỏng', g: 'Trò chơi' };
-const THU_TU = { b: 0, m: 1, g: 1, c: 2, q: 3 };
+const NHAN = { c: 'Công thức', b: 'Bài mẫu', q: 'Quy trình', m: 'Mô phỏng', g: 'Trò chơi', p: 'Hoạt hình' };
+const THU_TU = { p: -1, b: 0, m: 1, g: 1, c: 2, q: 3 };
 const SO_NUT = 4; // số nút hiện sẵn ở mỗi ý, phần còn lại sau nút "Thêm"
 
 let N = { bai: [], quyTrinh: {}, moPhong: {}, lienKet: {}, tenTro: {} };
@@ -20,9 +21,10 @@ export function timDich([k, a, ten]) {
   if (k === 'c' || k === 'b') { const b = N.bai.find(x => x.id === a), x = b && (k === 'c' ? b.congThuc.find(y => y.ten === ten) : b.baiTap.find(y => y.dang === ten)); return x ? { bai: b, muc: x } : null; }
   if (k === 'q') { const x = (N.quyTrinh[a] || []).find(y => y.ten === ten); return x ? { muc: x } : null; }
   if (k === 'm') { const x = (N.moPhong[a] || []).find(y => y[0] === ten); return x ? { muc: x } : null; }
+  if (k === 'p') return PHIM[a] ? { muc: a } : null;
   return k === 'g' && N.tenTro[a] ? { muc: a } : null;
 }
-const tenNut = d => d[0] === 'g' ? N.tenTro[d[1]] : d[2];
+const tenNut = d => d[0] === 'g' ? N.tenTro[d[1]] : d[0] === 'p' ? PHIM[d[1]].ten : d[2];
 const dam = s => { const m = s.match(/^([^:.,()$]{3,48}):\s/); return m ? `<b>${veDong(m[1])}:</b> ${veDong(s.slice(m[0].length))}` : veDong(s); };
 
 // Danh sách ý của một bài. tro: có mở được trò chơi lớp 7 đến 10 từ chỗ này không.
@@ -61,6 +63,7 @@ export function moLienKet(d, { nut = null, choi = null } = {}) {
   }
   if (d[0] === 'q') bang.go = ganQuyTrinh(o, [x]);
   if (d[0] === 'm') bang.go = x[1](o);
+  if (d[0] === 'p') bang.go = ganChuyenDong(o, x);
 }
 
 // Gắn cú bấm cho vùng chứa danh sách ý. choi(mã trò): mở trò chơi lớp 7 đến 10. Trả về hàm gỡ.

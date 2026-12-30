@@ -1,0 +1,14 @@
+.cd{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cd svg{display:block;width:100%;height:auto;max-height:420px;background:#fff;border:1px solid #CBD5E1;border-radius:12px;font-family:Inter,'Segoe UI',Arial,sans-serif}
+.cd-loi{min-height:76px;color:#334155;font-size:16px;line-height:1.5}
+.cd-loi b{display:block;color:#1B263B;font-weight:700}
+.cd-nut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cd-nut button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#1B263B;font:inherit;font-weight:600;cursor:pointer}
+.cd-nut .cd-chay{min-width:112px;background:#C93C1B;border-color:#C93C1B;color:#fff}
+.cd-nut button:focus-visible,.cd-nut input:focus-visible{outline:3px solid #FDBA74;outline-offset:2px}
+.cd-nut .dang,.cd-nut [aria-pressed=true]{background:#1B263B;border-color:#1B263B;color:#fff}
+.cd-nut input{flex:1 1 80px;min-width:70px;height:44px;accent-color:#C93C1B}
+.cd-moc{display:flex;gap:6px}
+/* mỗi ý một hàng: hình bên trái, lý thuyết bên phải */
+.cap-hinh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.cap-hinh{grid-template-columns:minmax(0,1fr)}.cd-loi{min-height:100px}}
