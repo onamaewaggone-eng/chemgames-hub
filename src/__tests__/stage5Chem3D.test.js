@@ -250,12 +250,12 @@ describe('Giai đoạn 5 – Hệ thống Minh họa 3D Tương tác (8–12) & 
     const studentRevealLog = [];
 
     const teacher = await createLiveRoomSession({
-      roomCode: 'C3D812',
+      roomCode: 'C3D81234',
       role: 'teacher',
       joinRoomImpl,
     });
     const student = await createLiveRoomSession({
-      roomCode: 'C3D812',
+      roomCode: 'C3D81234',
       role: 'student',
       joinRoomImpl,
       onChem3DSync: (pkt) => student3DLog.push(pkt),
@@ -354,7 +354,7 @@ describe('Giai đoạn 5 – Hệ thống Minh họa 3D Tương tác (8–12) & 
     expect(studentQuestionBarHtml).not.toContain('data-testid="reveal-step-3-content"');
 
     // Header App.jsx có nút Thư viện 3D
-    const appHtml = withSimulatedWindow({ search: '?guest=1' }, () => renderToStaticMarkup(React.createElement(App)));
+    const appHtml = withSimulatedWindow({ search: '?teacher=1' }, () => renderToStaticMarkup(React.createElement(App)));
     expect(appHtml).toContain('data-testid="open-chem3d-library-btn"');
     expect(appHtml).toContain('Thư viện 3D');
     expect(appHtml).not.toContain('role="dialog"');

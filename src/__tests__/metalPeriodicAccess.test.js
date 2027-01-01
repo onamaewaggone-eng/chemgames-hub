@@ -186,7 +186,7 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     expect(tampered.isLocked).toBe(true);
     expect(tampered.isScopedStudent).toBe(false);
 
-    // 3. Valid student share URL -> scoped student locked to game + grade
+    // 3. Link giao bài cũ (?game&lock=1&sig) không còn vào được nữa
     const shareUrl = buildStudentShareUrl({
       gameId: 'periodic_trend',
       grade: '10',
@@ -195,26 +195,21 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     });
     const qs = new URL(shareUrl).search;
     const student = resolveAccessState(qs, storage);
-    expect(student.isLocked).toBe(false);
+    expect(student.isLocked).toBe(true);
     expect(student.isTeacher).toBe(false);
-    expect(student.isScopedStudent).toBe(true);
-    expect(student.allowedGame).toBe('periodic_trend');
-    expect(student.allowedGrade).toBe('10');
+    expect(student.isScopedStudent).toBe(false);
+    expect(student.legacyLinkBlocked).toBe(true);
 
-    // 4. Subsequent reload without params remembers scoped student session
+    // 4. Reload sau đó vẫn bị khóa
     const studentReload = resolveAccessState('', storage);
-    expect(studentReload.isScopedStudent).toBe(true);
-    expect(studentReload.allowedGame).toBe('periodic_trend');
+    expect(studentReload.isLocked).toBe(true);
+    expect(studentReload.isScopedStudent).toBe(false);
 
-    // 5. Valid teacher key unlocks teacher mode and persists in sessionStorage
-    const teacher = resolveAccessState(`?key=${encodeURIComponent(TEACHER_SECRET)}`, storage);
-    expect(teacher.isLocked).toBe(false);
-    expect(teacher.isTeacher).toBe(true);
-    expect(teacher.isScopedStudent).toBe(false);
-
-    const teacherReload = resolveAccessState('?game=metal', storage);
-    expect(teacherReload.isTeacher).toBe(true);
-    expect(teacherReload.isLocked).toBe(false);
+    // 5. Link cũ ?key=... cũng không còn mở được
+    const teacherByOldKey = resolveAccessState(`?key=${encodeURIComponent(TEACHER_SECRET)}`, storage);
+    expect(teacherByOldKey.isLocked).toBe(true);
+    expect(teacherByOldKey.isTeacher).toBe(false);
+    expect(teacherByOldKey.legacyLinkBlocked).toBe(true);
 
     // 6. Signature verification helpers
     const sig = generateSig('metal', '12');
@@ -222,7 +217,7 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     expect(verifySig('metal', '9', sig)).toBe(false);
     expect(verifySig('mole', '12', sig)).toBe(false);
 
-    // 7. Manual code unlock helper
+    // 7. Manual code unlock helper (khóa phiên giáo viên mới) vẫn hoạt động
     const freshStorage = createMemoryStorage();
     expect(unlockWithTeacherCode('wrong-code', freshStorage)).toBe(false);
     expect(unlockWithTeacherCode(TEACHER_SECRET, freshStorage)).toBe(true);
@@ -240,7 +235,7 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     logoutTeacherAccess(loginStorage);
     expect(resolveAccessState('', loginStorage).isLocked).toBe(true);
 
-    // 9. Expiring share URLs (valid exp, expired exp, tampered exp, removed exp)
+    // 9. Mọi link share lock=1 (kể cả còn hạn hay không giới hạn) đều ngừng nhận
     const expStorage = createMemoryStorage();
     const t0Ms = 1_800_000_000_000;
     const url24h = buildStudentShareUrl({
@@ -254,36 +249,26 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
     const qs24h = new URL(url24h).search;
     expect(qs24h).toContain('exp=');
 
-    // Valid before deadline (t0 + 1h)
     const activeExpState = resolveAccessState(qs24h, expStorage, t0Ms + 3600 * 1000);
-    expect(activeExpState.isLocked).toBe(false);
-    expect(activeExpState.isScopedStudent).toBe(true);
-    expect(activeExpState.allowedGame).toBe('mole');
-    expect(activeExpState.allowedGrade).toBe('9');
-    expect(activeExpState.isExpired).toBe(false);
+    expect(activeExpState.isLocked).toBe(true);
+    expect(activeExpState.isScopedStudent).toBe(false);
+    expect(activeExpState.legacyLinkBlocked).toBe(true);
 
-    // Tampered exp timestamp (student tries extending deadline by +1000s without changing sig)
     const tamperedExpParams = new URLSearchParams(qs24h);
     tamperedExpParams.set('exp', String(Number(tamperedExpParams.get('exp')) + 1000));
     const tamperedExpState = resolveAccessState(`?${tamperedExpParams.toString()}`, createMemoryStorage(), t0Ms);
     expect(tamperedExpState.isLocked).toBe(true);
-    expect(tamperedExpState.isExpired).toBe(false);
 
-    // Tampered by stripping exp while keeping sig generated with exp
     const strippedExpParams = new URLSearchParams(qs24h);
     strippedExpParams.delete('exp');
     const strippedExpState = resolveAccessState(`?${strippedExpParams.toString()}`, createMemoryStorage(), t0Ms);
     expect(strippedExpState.isLocked).toBe(true);
 
-    // Expired after 25 hours (nowMs >= expMs) -> locked with isExpired = true
     const expiredState = resolveAccessState(qs24h, expStorage, t0Ms + 25 * 3600 * 1000);
     expect(expiredState.isLocked).toBe(true);
-    expect(expiredState.isExpired).toBe(true);
     expect(expiredState.isScopedStudent).toBe(false);
-    // Stored session must also be purged when expired
     expect(resolveAccessState('', expStorage, t0Ms + 25 * 3600 * 1000).isLocked).toBe(true);
 
-    // Unlimited share link (no exp param) stays valid indefinitely
     const unlimitedUrl = buildStudentShareUrl({
       gameId: 'mole',
       grade: '9',
@@ -292,7 +277,7 @@ describe('Part 4: Registration & Scoped URL Access Control', () => {
       pathname: '/',
     });
     expect(unlimitedUrl).not.toContain('exp=');
-    expect(resolveAccessState(new URL(unlimitedUrl).search, createMemoryStorage(), t0Ms + 999999999999).isScopedStudent).toBe(true);
+    expect(resolveAccessState(new URL(unlimitedUrl).search, createMemoryStorage(), t0Ms + 999999999999).isLocked).toBe(true);
 
     // 10. Student Zalo report formatter & PeriodicTrendGame misconceptions
     const report = formatStudentZaloReport({

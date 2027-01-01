@@ -1,7 +1,17 @@
-// ==================== QUẢN LÝ PHÂN QUYỀN TRUY CẬP THEO URL (SCOPED ACCESS LINK & ROOM CODE 6 KÝ TỰ) ====================
+// ==================== QUẢN LÝ PHÂN QUYỀN TRUY CẬP (MÃ PHÒNG 8 KÝ TỰ CÓ HẠN & MẬT KHẨU HỌC SINH) ====================
 import { GAMES } from '../data/constants';
-import { CURRICULUM_TREE } from '../data/curriculumKNTT';
 import { persistActiveRoomCode, clearActiveRoomCode } from './liveRoomSync';
+import {
+  ROOM_HOURS,
+  normalizeRoomCode,
+  formatRoomCode,
+  createTimedCode,
+  readTimedCode,
+} from './maPhongCoHan.js';
+import { checkStudentPin, cleanName } from './matKhauHocSinh.js';
+import { roomNow } from './gioMayChu.js';
+
+export { ROOM_HOURS, normalizeRoomCode, formatRoomCode, createTimedCode, readTimedCode };
 
 export const TEACHER_SECRET =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_TEACHER_KEY) ||
@@ -19,13 +29,32 @@ export const PREVIEW_SECRET =
   (typeof import.meta !== 'undefined' && import.meta.env && String(import.meta.env.VITE_PREVIEW_KEY || '').trim()) ||
   '';
 
-const STORAGE_TEACHER_KEY = 'chemgames_teacher_key';
-const STORAGE_SCOPED_KEY = 'chemgames_scoped_access';
-export const STORAGE_GUEST_KEY = 'chemgames_guest_preview';
-export const STORAGE_ROOM_KEY = 'chemgames_room_session';
-const DISABLED_PREVIEW_VALUES = new Set(['false', 'off', 'disabled']);
+// Khóa mới (phiên bản khóa link)
+export const STORAGE_TEACHER_KEY = 'chemgames_teacher_session_v2';
+export const STORAGE_ROOM_KEY = 'chemgames_phong_v2';
 
-// Bảng chữ cái 32 ký tự dễ đọc cho mã phòng 6 ký tự (loại bỏ hoàn toàn 0/O, 1/I để tránh nhầm lẫn)
+// Khóa cũ cần xóa sạch khi mở trang
+export const LEGACY_STORAGE_KEYS = Object.freeze([
+  'chemgames_scoped_access',
+  'chemgames_guest_preview',
+  'chemgames_room_session',
+  'chemgames_teacher_key',
+]);
+export const LEGACY_LOCAL_KEYS = Object.freeze([
+  'chemgames_teacher_mode',
+  'chemgames_scoped_access',
+  'chemgames_guest_preview',
+  'chemgames_room_session',
+  'chemgames_teacher_key',
+]);
+export const STORAGE_GUEST_KEY = 'chemgames_guest_preview';
+
+export const LEGACY_LINK_BLOCKED_MSG =
+  'Link này không còn dùng được. Em xin thầy link và mã phòng mới nhé.';
+export const ROOM_EXPIRED_MSG =
+  'Mã phòng đã hết hạn. Em xin thầy mã mới nhé.';
+
+// Bảng chữ cái 32 ký tự dễ đọc (loại bỏ hoàn toàn 0/O, 1/I để tránh nhầm lẫn)
 export const ROOM_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const ROOM_GRADE_SLOTS = ['all', '8', '9', '10', '11', '12'];
 const ROOM_GAME_SLOTS = ['home', ...GAMES.slice(0, 29).map((g) => g.id)];
@@ -43,11 +72,8 @@ export const CHO_LOP_12 = Object.freeze({
 const CHO_LOP_12_BY_SLOT = Object.freeze(
   Object.fromEntries(Object.entries(CHO_LOP_12).map(([gameId, slot]) => [slot, gameId])),
 );
-const ROOM_CODE_SALT = 0x1A5C3927;
 
-// Bảng vị trí bit chương CỐ ĐỊNH cho mã phòng 6 ký tự (bit 0..7).
-// KHÔNG ĐƯỢC ĐỔI THỨ TỰ BẢNG NÀY — tách riêng khỏi thứ tự hiển thị CURRICULUM_TREE
-// để bảo toàn 100% mã phòng 6 ký tự đã phát cho học sinh khi thêm/sắp xếp lại chương.
+// Bảng vị trí bit chương CỐ ĐỊNH (bit 0..7).
 // Giá trị khối lớp 0..5: all, 8, 9, 10, 11, 12; giá trị 6: lớp 10 có chương Mở đầu (k10_c0); giá trị 7: lớp 7.
 export const ROOM_CHAPTER_BIT_SLOTS = Object.freeze({
   7: Object.freeze(['k7_c1', 'k7_c2']),
@@ -97,9 +123,80 @@ function getDefaultStorage() {
   }
 }
 
+function getDefaultLocalStorage() {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Tạo chữ ký deterministic ngắn từ gameId + grade (+ exp nếu có) + secret
- * để ngăn học sinh tự sửa URL sang game, lớp hoặc gia hạn exp trái phép.
+ * Xóa toàn bộ khóa phiên truy cập cũ khỏi sessionStorage và localStorage
+ * để máy học sinh đang mở sẵn hoặc từng mở nhầm không còn giữ quyền vào cũ.
+ */
+export function cleanupLegacyAccessStorage(
+  sessionStore = getDefaultStorage(),
+  localStore = getDefaultLocalStorage(),
+) {
+  LEGACY_STORAGE_KEYS.forEach((k) => safeStorageRemove(sessionStore, k));
+  LEGACY_LOCAL_KEYS.forEach((k) => safeStorageRemove(localStore, k));
+}
+
+export function sanitizeDisplayName(raw = '') {
+  return String(raw ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 40)
+    .trim();
+}
+
+export function titleCaseStudentName(raw = '') {
+  const cleaned = sanitizeDisplayName(raw);
+  if (!cleaned) return '';
+  return cleaned
+    .split(' ')
+    .map((word) => {
+      if (!word) return '';
+      return word.charAt(0).toLocaleUpperCase('vi-VN') + word.slice(1).toLocaleLowerCase('vi-VN');
+    })
+    .join(' ');
+}
+
+export function formatVietnamExpiry(expiresAt) {
+  if (!expiresAt || !Number.isFinite(Number(expiresAt))) return '';
+  try {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(new Date(Number(expiresAt)));
+  } catch {
+    return new Date(Number(expiresAt)).toLocaleString('vi-VN');
+  }
+}
+
+export function formatVietnamExpiryShort(expiresAt) {
+  if (!expiresAt || !Number.isFinite(Number(expiresAt))) return '';
+  try {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+    }).format(new Date(Number(expiresAt)));
+  } catch {
+    return new Date(Number(expiresAt)).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  }
+}
+
+/**
+ * Tạo chữ ký ngắn (giữ lại chỉ để tương thích import nội bộ nếu có; URL lock=1 đã ngừng nhận).
  */
 export function generateSig(gameId, grade = '', exp = '') {
   const cleanGame = String(gameId || '').trim();
@@ -127,23 +224,17 @@ export function verifySig(gameId, grade = '', sig, exp = '') {
 }
 
 export const SHARE_EXPIRY_OPTIONS = [
+  { id: '12h', label: '12 giờ', hours: 12 },
   { id: '24h', label: '24 giờ', hours: 24 },
-  { id: '48h', label: '48 giờ', hours: 48 },
-  { id: '7d', label: '7 ngày', hours: 168 },
-  { id: 'unlimited', label: 'Không giới hạn', hours: null },
 ];
 
 export function parseExpTimestampMs(rawExp) {
   if (rawExp === undefined || rawExp === null || String(rawExp).trim() === '') return null;
   const num = Number(String(rawExp).trim());
   if (!Number.isFinite(num) || num <= 0) return null;
-  // Unix timestamp tính bằng giây (< 1e11) quy đổi sang milliseconds
   return num < 1e11 ? Math.floor(num * 1000) : Math.floor(num);
 }
 
-/**
- * Tạo đường dẫn giao bài khóa cứng phạm vi (tùy chọn gắn hạn dùng exp ký trong sig) cho học sinh.
- */
 export function buildStudentShareUrl({
   gameId,
   grade = 'all',
@@ -165,7 +256,7 @@ export function buildStudentShareUrl({
   if (exp !== undefined && exp !== null && String(exp).trim() !== '') {
     expToken = String(exp).trim();
   } else if (typeof expiresInHours === 'number' && Number.isFinite(expiresInHours) && expiresInHours > 0) {
-    const baseSec = Math.floor((nowMs ?? Date.now()) / 1000);
+    const baseSec = Math.floor((nowMs ?? roomNow()) / 1000);
     expToken = String(baseSec + Math.round(expiresInHours * 3600));
   }
 
@@ -186,37 +277,32 @@ export function buildAccessResult(overrides = {}) {
     isLocked: true,
     isExpired: false,
     joinRequested: false,
+    legacyLinkBlocked: false,
+    noticeMessage: '',
+    prefillStudentName: '',
     allowedGame: null,
     allowedGrade: null,
     roomCode: null,
     roomChapterIds: [],
     expiresAt: null,
+    studentName: '',
+    needPin: false,
     ...overrides,
   };
 }
 
-function computeRoomChecksum13(payload17) {
-  let h = (payload17 ^ 0x15A39) >>> 0;
-  h = Math.imul(h ^ (h >>> 7), 0x45D9F3B) >>> 0;
-  h = (h ^ (h >>> 16) ^ (h >>> 9)) >>> 0;
-  return h & 0x1FFF;
-}
-
 export function normalizeRoomCodeInput(rawCode = '') {
-  return String(rawCode || '')
-    .trim()
-    .toUpperCase()
-    .replace(/[\s-]+/g, '');
+  return normalizeRoomCode(rawCode);
 }
 
 /**
- * Mã hóa cấu hình lớp/chương/game/guest=1 thành Mã phòng 6 ký tự (kiểu Kahoot), không chứa 0/O/1/I.
+ * Ghép khối (3 bit), trò (5 bit dịch 3), chương (8 bit dịch 8) thành scope 16 bit.
+ * Giữ nguyên các trường hợp đặc biệt: lớp 7, chương Mở đầu lớp 10 (k10_c0), các trò riêng lớp 12.
  */
-export function encodeRoomCode({
+export function encodeRoomScope({
   grade = 'all',
   chapterIds = [],
   gameId = 'home',
-  guest = true,
 } = {}) {
   const gameStr = !gameId ? 'home' : String(gameId);
   const isGrade12TabGame = Object.prototype.hasOwnProperty.call(CHO_LOP_12, gameStr);
@@ -247,63 +333,29 @@ export function encodeRoomCode({
     });
   }
 
-  const guestBit = guest ? 1 : 0;
-  const payload17 =
+  return (
     (safeGradeIdx & 0x7) |
     ((safeGameIdx & 0x1F) << 3) |
-    ((chapterMask & 0xFF) << 8) |
-    ((guestBit & 0x1) << 16);
-
-  const chk13 = computeRoomChecksum13(payload17);
-  const scrambledLow = (payload17 ^ ((chk13 * 0x45D9) & 0x1FFFF)) & 0x1FFFF;
-  const combined30 = (((chk13 << 17) >>> 0) | scrambledLow) >>> 0;
-  const encoded30 = (combined30 ^ ROOM_CODE_SALT) & 0x3FFFFFFF;
-
-  let code = '';
-  let val = encoded30;
-  for (let i = 0; i < 6; i += 1) {
-    code = ROOM_CODE_ALPHABET[val & 0x1F] + code;
-    val = val >>> 5;
-  }
-  return code;
+    ((chapterMask & 0xFF) << 8)
+  );
 }
 
 /**
- * Giải mã & kiểm tra tính hợp lệ của Mã phòng 6 ký tự.
+ * Đọc scope 16 bit ra grade, gameId, chapterIds.
  */
-export function decodeRoomCode(rawCode = '') {
-  const clean = normalizeRoomCodeInput(rawCode);
-  if (clean.length !== 6) {
-    return { valid: false, error: 'Mã lớp phải gồm đúng 6 ký tự (chữ in hoa & số 2–9).' };
+export function decodeRoomScope(scope) {
+  if (!Number.isInteger(scope) || scope < 0 || scope >= 1 << 16) {
+    return { valid: false, error: 'Phạm vi phòng không hợp lệ.' };
   }
 
-  let encoded30 = 0;
-  for (let i = 0; i < 6; i += 1) {
-    const idx = ROOM_CODE_ALPHABET.indexOf(clean[i]);
-    if (idx < 0) {
-      return { valid: false, error: 'Mã lớp chứa ký tự không hợp lệ (tránh nhập 0, O, 1, I).' };
-    }
-    encoded30 = ((encoded30 << 5) | idx) >>> 0;
-  }
-
-  const combined30 = (encoded30 ^ ROOM_CODE_SALT) & 0x3FFFFFFF;
-  const chk13 = (combined30 >>> 17) & 0x1FFF;
-  const scrambledLow = combined30 & 0x1FFFF;
-  const payload17 = (scrambledLow ^ ((chk13 * 0x45D9) & 0x1FFFF)) & 0x1FFFF;
-
-  if (computeRoomChecksum13(payload17) !== chk13) {
-    return { valid: false, error: 'Mã lớp chưa chính xác hoặc đã bị sai ký tự.' };
-  }
-
-  const gradeIdx = payload17 & 0x7;
-  const gameIdx = (payload17 >>> 3) & 0x1F;
-  const chapterMask = (payload17 >>> 8) & 0xFF;
-  const guest = Boolean((payload17 >>> 16) & 0x1);
+  const gradeIdx = scope & 0x7;
+  const gameIdx = (scope >>> 3) & 0x1F;
+  const chapterMask = (scope >>> 8) & 0xFF;
 
   const isGrade10WithC0 = gradeIdx === ROOM_GRADE10_WITH_C0_SLOT;
   const isGrade7 = gradeIdx === ROOM_GRADE7_SLOT;
   if ((!isGrade10WithC0 && !isGrade7 && gradeIdx >= ROOM_GRADE_SLOTS.length) || gameIdx >= ROOM_GAME_SLOTS.length) {
-    return { valid: false, error: 'Mã lớp không khớp dữ liệu chương trình.' };
+    return { valid: false, error: 'Mã phòng không khớp dữ liệu chương trình.' };
   }
 
   const grade = isGrade10WithC0 ? '10' : isGrade7 ? '7' : ROOM_GRADE_SLOTS[gradeIdx];
@@ -311,6 +363,7 @@ export function decodeRoomCode(rawCode = '') {
     grade === '12' && Object.prototype.hasOwnProperty.call(CHO_LOP_12_BY_SLOT, gameIdx)
       ? CHO_LOP_12_BY_SLOT[gameIdx]
       : ROOM_GAME_SLOTS[gameIdx];
+
   const chapterIds = [];
   if (isGrade10WithC0) {
     chapterIds.push(ROOM_GRADE10_C0_ID);
@@ -326,241 +379,259 @@ export function decodeRoomCode(rawCode = '') {
       }
     }
   } else if (grade === 'all' && chapterMask > 0) {
-    return { valid: false, error: 'Cấu hình mã lớp không hợp lệ.' };
+    return { valid: false, error: 'Cấu hình phòng không hợp lệ.' };
   }
 
   return {
     valid: true,
-    code: clean,
     grade,
-    chapterIds,
     gameId,
-    guest,
-  };
-}
-
-export function buildRoomJoinUrl({
-  code,
-  origin,
-} = {}) {
-  const cleanCode = normalizeRoomCodeInput(code);
-  const baseOrigin = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
-  return `${baseOrigin}/join?code=${encodeURIComponent(cleanCode)}`;
-}
-
-function resolveGuestPreviewCheck(params, previewKey = PREVIEW_SECRET) {
-  const configuredKey = String(previewKey || '').trim();
-  if (DISABLED_PREVIEW_VALUES.has(configuredKey.toLowerCase())) {
-    return { disabled: true, hasGuestParam: false, matched: false, expectedToken: null };
-  }
-  const urlGuest = params.get('guest');
-  const urlPreview = params.get('preview');
-  const hasGuestParam = urlGuest !== null || urlPreview !== null;
-  if (configuredKey) {
-    return {
-      disabled: false,
-      hasGuestParam,
-      matched: urlPreview === configuredKey,
-      expectedToken: configuredKey,
-    };
-  }
-  return {
-    disabled: false,
-    hasGuestParam,
-    matched: urlGuest === '1' || urlPreview === '1',
-    expectedToken: 'default_guest_preview',
+    chapterIds,
   };
 }
 
 /**
- * Xác định trạng thái truy cập từ URL + sessionStorage:
- * 1. isScopedStudent = true (có ?game=...&lock=1&sig=... hợp lệ và còn hạn exp nếu có)
- * 2. isTeacher = true (có ?key=<TEACHER_SECRET> hợp lệ hoặc đã đăng nhập qua sessionStorage)
- * 3. isGuestPreview = true (có ?guest=1 / ?preview=1 hoặc ?preview=<VITE_PREVIEW_KEY> hợp lệ, lưu tạm trong sessionStorage)
- * 4. isLocked = true (chưa đăng nhập, sai chữ ký hoặc link hết hạn với isExpired = true)
+ * Tạo mã phòng 8 ký tự có hạn dùng (12 hoặc 24 giờ).
+ */
+export function createTimedRoomCode({
+  grade = 'all',
+  chapterIds = [],
+  gameId = 'home',
+  hours = 12,
+  needPin = false,
+  turn = 0,
+  now = roomNow(),
+} = {}) {
+  const scope = encodeRoomScope({ grade, chapterIds, gameId });
+  const { code, expiresAt } = createTimedCode({ scope, hours, needPin, turn, now });
+  return {
+    code,
+    formattedCode: formatRoomCode(code),
+    scope,
+    hours,
+    needPin: Boolean(needPin),
+    turn,
+    expiresAt,
+  };
+}
+
+/**
+ * Tương thích ngắn gọn: tạo mã phòng 8 ký tự (mặc định 12 giờ).
+ */
+export function encodeRoomCode({
+  grade = 'all',
+  chapterIds = [],
+  gameId = 'home',
+  hours = 12,
+  needPin = false,
+  turn = 0,
+  now = roomNow(),
+} = {}) {
+  return createTimedRoomCode({ grade, chapterIds, gameId, hours, needPin, turn, now }).code;
+}
+
+/**
+ * Giải mã & kiểm tra hạn của mã phòng 8 ký tự. Mã 6 ký tự kiểu cũ sẽ bị từ chối.
+ */
+export function decodeRoomCode(rawCode = '', now = roomNow()) {
+  const timed = readTimedCode(rawCode, now);
+  if (!timed.ok) {
+    return {
+      valid: false,
+      ok: false,
+      expired: Boolean(timed.expired),
+      expiresAt: timed.expiresAt || null,
+      error: timed.error,
+    };
+  }
+  const scopeRes = decodeRoomScope(timed.scope);
+  if (!scopeRes.valid) {
+    return {
+      valid: false,
+      ok: false,
+      expired: false,
+      expiresAt: null,
+      error: 'Mã phòng chưa đúng. Em kiểm tra lại từng ký tự nhé.',
+    };
+  }
+  return {
+    valid: true,
+    ok: true,
+    code: timed.code,
+    formattedCode: formatRoomCode(timed.code),
+    scope: timed.scope,
+    needPin: Boolean(timed.needPin),
+    expiresAt: timed.expiresAt,
+    grade: scopeRes.grade,
+    chapterIds: scopeRes.chapterIds,
+    gameId: scopeRes.gameId,
+    guest: true,
+  };
+}
+
+/**
+ * Tạo link /join gửi học sinh. TUYỆT ĐỐI không gắn mã phòng hay mật khẩu vào link.
+ * Nếu có studentName, chỉ gắn ?ten=... (đã mã hóa encodeURIComponent).
+ */
+export function buildRoomJoinUrl({
+  studentName = '',
+  origin,
+} = {}) {
+  const baseOrigin = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  const cleanStudent = sanitizeDisplayName(studentName);
+  if (cleanStudent) {
+    return `${baseOrigin}/join?ten=${encodeURIComponent(cleanStudent)}`;
+  }
+  return `${baseOrigin}/join`;
+}
+
+/**
+ * Xác thực lại phiên phòng học sinh từ mã phòng (+ tên và mật khẩu 4 số nếu needPin = true).
+ */
+export function verifyRoomSession({ code, name = '', pin = '' } = {}, now = roomNow()) {
+  const decoded = decodeRoomCode(code, now);
+  if (!decoded.valid) {
+    return {
+      ok: false,
+      expired: Boolean(decoded.expired),
+      expiresAt: decoded.expiresAt || null,
+      error: decoded.error,
+    };
+  }
+  if (decoded.needPin) {
+    const validPin = checkStudentPin({ room: decoded.code, name, pin });
+    if (!validPin) {
+      return {
+        ok: false,
+        expired: false,
+        needPin: true,
+        error: 'Tên hoặc mật khẩu chưa đúng.',
+      };
+    }
+  }
+  return {
+    ok: true,
+    decoded,
+    studentName: decoded.needPin ? sanitizeDisplayName(name) : '',
+  };
+}
+
+/**
+ * Xác định trạng thái truy cập từ URL + sessionStorage (khóa mới chemgames_phong_v2 và chemgames_teacher_session_v2).
+ * Ngừng nhận mọi cách vào cũ: lock=1/sig/exp, ?code= (6 hoặc 8 ký tự), ?guest=1, ?preview=, ?key=.
  */
 export function resolveAccessState(
   search,
   storage = getDefaultStorage(),
-  nowMs = Date.now(),
-  previewKey = PREVIEW_SECRET,
+  nowMs = roomNow(),
+  _previewKey = PREVIEW_SECRET,
   pathname,
+  localStore = getDefaultLocalStorage(),
 ) {
+  cleanupLegacyAccessStorage(storage, localStore);
+
   const rawSearch =
     search !== undefined
       ? search
       : typeof window !== 'undefined'
-      ? window.location.search
-      : '';
+        ? window.location.search
+        : '';
   const rawPath =
     pathname !== undefined
       ? pathname
       : typeof window !== 'undefined'
-      ? window.location.pathname
-      : '';
+        ? window.location.pathname
+        : '';
   const params = new URLSearchParams(rawSearch || '');
   const cleanPath = String(rawPath || '').toLowerCase().replace(/\/+$/, '');
   const isJoinRoute = cleanPath === '/join' || cleanPath.endsWith('/join') || params.get('join') === '1';
-  const urlKey = params.get('key');
-  const urlGame = params.get('game');
-  const urlGrade = params.get('grade');
-  const urlLock = params.get('lock');
-  const urlSig = params.get('sig');
-  const urlExp = params.get('exp');
-  const urlCode = params.get('code');
+  const prefillStudentName = sanitizeDisplayName(params.get('ten') || '');
 
-  // 1. Ưu tiên kiểm tra link giao bài học sinh nếu URL có lock=1
-  if (urlLock === '1') {
-    if (urlGame && verifySig(urlGame, urlGrade || '', urlSig, urlExp || '')) {
-      let expMs = null;
-      if (urlExp !== null) {
-        expMs = parseExpTimestampMs(urlExp);
-        if (!expMs) {
-          return buildAccessResult();
-        }
-        if (nowMs >= expMs) {
-          safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-          return buildAccessResult({ isExpired: true, expiresAt: expMs });
-        }
-      }
+  // 1. Khóa mọi cách vào bằng link cũ (lock=1, sig, exp, code=, guest=, preview=, key=)
+  const hasLegacyParam =
+    params.get('lock') === '1' ||
+    params.has('sig') ||
+    params.has('exp') ||
+    params.has('code') ||
+    params.has('guest') ||
+    params.has('preview') ||
+    params.has('key');
 
-      const normalizedGrade = urlGrade && urlGrade !== 'all' ? String(urlGrade) : null;
-      const scoped = { allowedGame: urlGame, allowedGrade: normalizedGrade, expiresAt: expMs };
-      safeStorageSet(storage, STORAGE_SCOPED_KEY, JSON.stringify(scoped));
-      safeStorageRemove(storage, STORAGE_TEACHER_KEY);
-      safeStorageRemove(storage, STORAGE_GUEST_KEY);
-      safeStorageRemove(storage, STORAGE_ROOM_KEY);
-      return buildAccessResult({
-        isScopedStudent: true,
-        isLocked: false,
-        allowedGame: scoped.allowedGame,
-        allowedGrade: scoped.allowedGrade,
-        expiresAt: scoped.expiresAt,
-      });
-    }
-    // Học sinh tự sửa tham số lock=1, exp hoặc sig sai -> khóa ngay
-    return buildAccessResult();
+  if (hasLegacyParam && params.get('teacher') !== '1') {
+    safeStorageRemove(storage, STORAGE_ROOM_KEY);
+    clearActiveRoomCode(storage);
+    return buildAccessResult({
+      isLocked: true,
+      joinRequested: true,
+      legacyLinkBlocked: true,
+      noticeMessage: LEGACY_LINK_BLOCKED_MSG,
+      prefillStudentName,
+    });
   }
 
-  // 2. Kiểm tra mã phòng 6 ký tự trên URL (/join?code=... hoặc ?code=...)
-  if (urlCode !== null && String(urlCode).trim() !== '') {
-    const decoded = decodeRoomCode(urlCode);
-    if (decoded.valid) {
-      const roomSession = {
-        code: decoded.code,
-        grade: decoded.grade,
-        chapterIds: decoded.chapterIds,
-        gameId: decoded.gameId,
-        guest: decoded.guest,
-      };
-      safeStorageSet(storage, STORAGE_ROOM_KEY, JSON.stringify(roomSession));
-      persistActiveRoomCode(decoded.code, storage);
-      safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-      safeStorageRemove(storage, STORAGE_GUEST_KEY);
-      return buildAccessResult({
-        isRoomStudent: true,
-        isGuestPreview: Boolean(decoded.guest),
-        isLocked: false,
-        allowedGame: decoded.gameId !== 'home' ? decoded.gameId : null,
-        allowedGrade: decoded.grade !== 'all' ? String(decoded.grade) : null,
-        roomCode: decoded.code,
-        roomChapterIds: decoded.chapterIds,
-      });
-    }
-    return buildAccessResult({ joinRequested: true });
-  }
-
-  // 3. Kiểm tra mã giáo viên từ URL hoặc sessionStorage
-  if (urlKey !== null) {
-    if (urlKey === TEACHER_SECRET) {
-      safeStorageSet(storage, STORAGE_TEACHER_KEY, urlKey);
-      safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-      safeStorageRemove(storage, STORAGE_GUEST_KEY);
-      safeStorageRemove(storage, STORAGE_ROOM_KEY);
-      return buildAccessResult({ isTeacher: true, isLocked: false });
-    }
-    return buildAccessResult();
-  }
-
+  // 2. Phiên giáo viên đã đăng nhập (khóa mới chemgames_teacher_session_v2)
   const storedTeacher = safeStorageGet(storage, STORAGE_TEACHER_KEY);
   if (storedTeacher === TEACHER_SECRET) {
     return buildAccessResult({ isTeacher: true, isLocked: false });
   }
 
-  // 4. Kiểm tra link xem thử công khai (?guest=1 / ?preview=1 hoặc ?preview=<VITE_PREVIEW_KEY>)
-  const guestCheck = resolveGuestPreviewCheck(params, previewKey);
-  if (guestCheck.hasGuestParam) {
-    if (!guestCheck.disabled && guestCheck.matched) {
-      safeStorageSet(storage, STORAGE_GUEST_KEY, guestCheck.expectedToken);
-      safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-      safeStorageRemove(storage, STORAGE_ROOM_KEY);
-      return buildAccessResult({ isGuestPreview: true, isLocked: false });
-    }
-    return buildAccessResult({ joinRequested: isJoinRoute });
-  }
-
-  // 5. Khôi phục phiên phòng 6 ký tự từ sessionStorage trong cùng tab (trừ khi vừa truy cập thẳng /join để nhập mã mới)
+  // 3. Khôi phục phiên phòng học sinh từ khóa mới chemgames_phong_v2 và kiểm tra lại từ đầu
   const storedRoomRaw = safeStorageGet(storage, STORAGE_ROOM_KEY);
-  if (storedRoomRaw && !isJoinRoute) {
+  if (storedRoomRaw) {
     try {
       const parsed = JSON.parse(storedRoomRaw);
       if (parsed && parsed.code) {
-        const verified = decodeRoomCode(parsed.code);
-        if (verified.valid) {
-          persistActiveRoomCode(verified.code, storage);
+        const verified = verifyRoomSession(
+          { code: parsed.code, name: parsed.name || '', pin: parsed.pin || '' },
+          nowMs,
+        );
+        if (verified.ok) {
+          const { decoded, studentName } = verified;
+          persistActiveRoomCode(decoded.code, storage);
           return buildAccessResult({
             isRoomStudent: true,
-            isGuestPreview: Boolean(verified.guest),
+            isGuestPreview: true,
             isLocked: false,
-            allowedGame: verified.gameId !== 'home' ? verified.gameId : null,
-            allowedGrade: verified.grade !== 'all' ? String(verified.grade) : null,
-            roomCode: verified.code,
-            roomChapterIds: verified.chapterIds,
+            allowedGame: decoded.gameId !== 'home' ? decoded.gameId : null,
+            allowedGrade: decoded.grade !== 'all' ? String(decoded.grade) : null,
+            roomCode: decoded.code,
+            roomChapterIds: decoded.chapterIds,
+            expiresAt: decoded.expiresAt,
+            studentName,
+            needPin: decoded.needPin,
+            prefillStudentName: studentName || prefillStudentName,
+          });
+        }
+        safeStorageRemove(storage, STORAGE_ROOM_KEY);
+        clearActiveRoomCode(storage);
+        if (verified.expired) {
+          return buildAccessResult({
+            isLocked: true,
+            isExpired: true,
+            joinRequested: true,
+            noticeMessage: ROOM_EXPIRED_MSG,
+            prefillStudentName: sanitizeDisplayName(parsed.name || '') || prefillStudentName,
           });
         }
       }
     } catch {
-      /* ignore */
+      safeStorageRemove(storage, STORAGE_ROOM_KEY);
     }
   }
 
-  // 6. Khôi phục phiên xem thử từ sessionStorage trong cùng tab (refresh / chuyển trang giữ phiên, tab mới sạch sẽ bị khóa)
-  const storedGuest = safeStorageGet(storage, STORAGE_GUEST_KEY);
-  if (!guestCheck.disabled && storedGuest && storedGuest === guestCheck.expectedToken) {
-    return buildAccessResult({ isGuestPreview: true, isLocked: false });
-  }
-
-  // 7. Khôi phục phiên học sinh đã mở link giao bài hợp lệ trước đó (nếu chưa hết hạn)
-  const storedScopedRaw = safeStorageGet(storage, STORAGE_SCOPED_KEY);
-  if (storedScopedRaw) {
-    try {
-      const parsed = JSON.parse(storedScopedRaw);
-      if (parsed && parsed.allowedGame) {
-        if (parsed.expiresAt && nowMs >= Number(parsed.expiresAt)) {
-          safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-          return buildAccessResult({ isExpired: true, expiresAt: Number(parsed.expiresAt) });
-        }
-        return buildAccessResult({
-          isScopedStudent: true,
-          isLocked: false,
-          allowedGame: parsed.allowedGame,
-          allowedGrade: parsed.allowedGrade || null,
-          expiresAt: parsed.expiresAt || null,
-        });
-      }
-    } catch {
-      /* ignore */
-    }
-  }
-
-  // 8. Mặc định khóa truy cập khi không có key, preview, mã lớp hay link giao bài hợp lệ
-  return buildAccessResult({ joinRequested: isJoinRoute });
+  // 4. Mặc định khóa truy cập; mở /join hoặc có ?ten= thì vào thẳng ô nhập mã phòng
+  return buildAccessResult({
+    isLocked: true,
+    joinRequested: isJoinRoute || Boolean(prefillStudentName),
+    prefillStudentName,
+  });
 }
 
 /**
  * Tạo đoạn báo cáo ngắn gọn chuẩn để học sinh dán trực tiếp vào Zalo gửi giáo viên.
  */
 export function formatStudentZaloReport({
+  studentName = '',
   gameTitle = 'ChemGames Hub',
   gradeLabel = '',
   correctCount = 0,
@@ -568,6 +639,8 @@ export function formatStudentZaloReport({
   wrongTopics = [],
 } = {}) {
   const titlePart = gradeLabel ? `${gameTitle} (${gradeLabel})` : `${gameTitle}`;
+  const cleanStudent = sanitizeDisplayName(studentName);
+  const studentPart = cleanStudent ? ` | Học sinh: ${cleanStudent}` : '';
   const uniqueWrong = Array.from(
     new Set((wrongTopics || []).map((t) => String(t || '').trim()).filter(Boolean)),
   );
@@ -575,18 +648,17 @@ export function formatStudentZaloReport({
     doneCount === 0
       ? 'Chưa hoàn thành câu nào'
       : uniqueWrong.length > 0
-      ? `${uniqueWrong.slice(0, 6).join(', ')}${uniqueWrong.length > 6 ? '...' : ''}`
-      : 'Không có (Hoàn thành tốt)';
-  return `[ChemGames Hub] Báo cáo luyện tập | Trò chơi: ${titlePart} | Đúng: ${correctCount}/${doneCount} câu | Cần ôn lại: ${reviewPart}.`;
+        ? `${uniqueWrong.slice(0, 6).join(', ')}${uniqueWrong.length > 6 ? '...' : ''}`
+        : 'Không có (Hoàn thành tốt)';
+  return `[ChemGames Hub] Báo cáo luyện tập${studentPart} | Trò chơi: ${titlePart} | Đúng: ${correctCount}/${doneCount} câu | Cần ôn lại: ${reviewPart}.`;
 }
 
 export function unlockWithTeacherCode(code, storage = getDefaultStorage()) {
   const cleaned = String(code || '').trim();
   if (cleaned === TEACHER_SECRET) {
     safeStorageSet(storage, STORAGE_TEACHER_KEY, cleaned);
-    safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-    safeStorageRemove(storage, STORAGE_GUEST_KEY);
     safeStorageRemove(storage, STORAGE_ROOM_KEY);
+    cleanupLegacyAccessStorage(storage);
     return true;
   }
   return false;
@@ -597,60 +669,101 @@ export function unlockWithCredentials(username, password, storage = getDefaultSt
   const cleanPass = String(password || '');
   if (cleanUser === ADMIN_USER && cleanPass === ADMIN_PASS) {
     safeStorageSet(storage, STORAGE_TEACHER_KEY, TEACHER_SECRET);
-    safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-    safeStorageRemove(storage, STORAGE_GUEST_KEY);
     safeStorageRemove(storage, STORAGE_ROOM_KEY);
+    cleanupLegacyAccessStorage(storage);
     return true;
   }
   return false;
 }
 
 /**
- * Mở khóa trực tiếp bằng Mã lớp 6 ký tự (ở chế độ học sinh/khách, không bật quyền giáo viên).
+ * Mở khóa vào phòng bằng mã phòng 8 ký tự có hạn (+ tên và mật khẩu 4 số nếu needPin = true).
  */
-export function unlockWithRoomCode(rawCode, storage = getDefaultStorage()) {
-  const decoded = decodeRoomCode(rawCode);
+export function unlockWithRoomCode(
+  rawCode,
+  storage = getDefaultStorage(),
+  options = {},
+) {
+  const { name = '', pin = '', now = roomNow(), fromLinkName = false } = options || {};
+  const decoded = decodeRoomCode(rawCode, now);
   if (!decoded.valid) {
-    return { ok: false, error: decoded.error || 'Mã lớp 6 ký tự chưa hợp lệ.' };
+    return {
+      ok: false,
+      expired: Boolean(decoded.expired),
+      error: decoded.error || 'Mã phòng chưa đúng. Em kiểm tra lại từng ký tự nhé.',
+    };
   }
+
+  let finalName = '';
+  let finalPin = '';
+  if (decoded.needPin) {
+    const cleanPin = String(pin ?? '').trim();
+    if (!cleanName(name) || !cleanPin) {
+      return {
+        ok: false,
+        needPin: true,
+        code: decoded.code,
+        expiresAt: decoded.expiresAt,
+        decoded,
+        error: 'Tên hoặc mật khẩu chưa đúng.',
+      };
+    }
+    if (!checkStudentPin({ room: decoded.code, name, pin: cleanPin })) {
+      return {
+        ok: false,
+        needPin: true,
+        code: decoded.code,
+        expiresAt: decoded.expiresAt,
+        error: 'Tên hoặc mật khẩu chưa đúng.',
+      };
+    }
+    finalName = fromLinkName ? sanitizeDisplayName(name) : titleCaseStudentName(name);
+    finalPin = cleanPin;
+  }
+
   const roomSession = {
     code: decoded.code,
-    grade: decoded.grade,
-    chapterIds: decoded.chapterIds,
-    gameId: decoded.gameId,
-    guest: decoded.guest,
+    name: finalName,
+    pin: finalPin,
   };
   safeStorageSet(storage, STORAGE_ROOM_KEY, JSON.stringify(roomSession));
   persistActiveRoomCode(decoded.code, storage);
   safeStorageRemove(storage, STORAGE_TEACHER_KEY);
-  safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-  safeStorageRemove(storage, STORAGE_GUEST_KEY);
+  cleanupLegacyAccessStorage(storage);
 
   return {
     ok: true,
     decoded,
     accessState: buildAccessResult({
       isRoomStudent: true,
-      isGuestPreview: Boolean(decoded.guest),
+      isGuestPreview: true,
       isLocked: false,
       allowedGame: decoded.gameId !== 'home' ? decoded.gameId : null,
       allowedGrade: decoded.grade !== 'all' ? String(decoded.grade) : null,
       roomCode: decoded.code,
       roomChapterIds: decoded.chapterIds,
+      expiresAt: decoded.expiresAt,
+      studentName: finalName,
+      needPin: decoded.needPin,
+      prefillStudentName: finalName,
     }),
   };
 }
 
-export function logoutTeacherAccess(storage = getDefaultStorage()) {
-  safeStorageRemove(storage, STORAGE_TEACHER_KEY);
-  safeStorageRemove(storage, STORAGE_SCOPED_KEY);
-  safeStorageRemove(storage, STORAGE_GUEST_KEY);
+export function clearRoomSessionStorage(storage = getDefaultStorage()) {
   safeStorageRemove(storage, STORAGE_ROOM_KEY);
   clearActiveRoomCode(storage);
 }
 
+export function logoutTeacherAccess(storage = getDefaultStorage()) {
+  safeStorageRemove(storage, STORAGE_TEACHER_KEY);
+  safeStorageRemove(storage, STORAGE_ROOM_KEY);
+  cleanupLegacyAccessStorage(storage);
+  clearActiveRoomCode(storage);
+}
+
 /**
- * Thoát chế độ xem thử / phiên truy cập hiện tại: xóa sessionStorage, dọn query URL và trả về trạng thái khóa.
+ * Thoát phiên truy cập hiện tại: xóa sessionStorage, dọn query URL và trả về trạng thái khóa.
  */
 export function exitAccessSession(
   storage = getDefaultStorage(),

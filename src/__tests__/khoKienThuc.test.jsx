@@ -378,21 +378,11 @@ describe('PROMPT CHEMGAMES-KHO – Kiểm thử tổng hợp (Mục 20)', () => 
     expect(drillRender.queryByTestId('student-theory-toggle-btn')).toBeNull();
   });
 
-  it('Mã phòng cũ giải ra y như trước', () => {
-    const samples = [
-      ['WYN669', '10', 'home', []],
-      ['E67L6M', '10', 'home', ['k10_c1']],
-      ['62XCH7', '10', 'home', ['k10_c7']],
-      ['RCKULG', '10', 'home', ['k10_cd1']],
-      ['NRGT5B', '10', 'home', ['k10_c1', 'k10_c3', 'k10_cd1']],
-      ['3QFK3K', '10', 'home', ['k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1']],
-    ];
-    for (const [code, grade, gameId, chapterIds] of samples) {
+  it('Mã phòng 6 ký tự cũ không còn dùng được nữa', () => {
+    const legacySamples = ['WYN669', 'E67L6M', '62XCH7', 'RCKULG', 'NRGT5B', '3QFK3K'];
+    for (const code of legacySamples) {
       const dec = decodeRoomCode(code);
-      expect(dec.valid, `Mã ${code} phải hợp lệ`).toBe(true);
-      expect(dec.grade).toBe(grade);
-      expect(dec.gameId).toBe(gameId);
-      expect(dec.chapterIds).toEqual(chapterIds);
+      expect(dec.valid, `Mã cũ ${code} phải bị từ chối`).toBe(false);
     }
   });
 });

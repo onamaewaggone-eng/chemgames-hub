@@ -125,12 +125,12 @@ describe('Việc 13 – Một đồng hồ hẹn giờ giáo viên thay cho Tố
 
     const received = [];
     const teacherSession = await createLiveRoomSession({
-      roomCode: 'AB23CD',
+      roomCode: 'AB23CD45',
       role: 'teacher',
       joinRoomImpl: mockJoinRoom,
     });
     const studentSession = await createLiveRoomSession({
-      roomCode: 'AB23CD',
+      roomCode: 'AB23CD45',
       role: 'student',
       joinRoomImpl: mockJoinRoom,
       onTimerSync: (p) => received.push(p),

@@ -127,8 +127,9 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
     const introBtnHome = homeView.getByTestId('room-gen-chapter-k10_c0');
     expect(introBtnHome.disabled).toBe(false);
     fireEvent.click(introBtnHome);
+    fireEvent.click(homeView.getByTestId('create-room-code-btn'));
     const introOnlyCode = homeView.getByTestId('generated-room-code').textContent.trim();
-    expect(introOnlyCode).toHaveLength(6);
+    expect(introOnlyCode.replace(/-/g, '')).toHaveLength(8);
     expect(decodeRoomCode(introOnlyCode)).toMatchObject({
       valid: true,
       grade: '10',
@@ -166,21 +167,9 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
     expect(drillView.getByTestId('room-gen-chapter-k10_c0').disabled).toBe(false);
     cleanup();
 
-    // Đối chiếu trực tiếp 2 mã phòng cũ bắt buộc trong Nghiệm thu
-    expect(decodeRoomCode('RCKULG')).toMatchObject({
-      valid: true,
-      grade: '10',
-      chapterIds: ['k10_cd1'],
-      gameId: 'home',
-      guest: true,
-    });
-    expect(decodeRoomCode('E67L6M')).toMatchObject({
-      valid: true,
-      grade: '10',
-      chapterIds: ['k10_c1'],
-      gameId: 'home',
-      guest: true,
-    });
+    // Mã 6 ký tự cũ không còn vào được nữa
+    expect(decodeRoomCode('RCKULG').valid).toBe(false);
+    expect(decodeRoomCode('E67L6M').valid).toBe(false);
   });
 
   it('Chấm thử tương tác đầy đủ 12 câu Drill mới (4 choice có ans ≠ 0 + 8 true_false): đúng, sai, gợi ý & lời giải', () => {

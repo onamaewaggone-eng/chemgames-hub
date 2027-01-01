@@ -5,7 +5,7 @@ import { render, fireEvent, cleanup, waitFor } from '@testing-library/react';
 
 import App from '../App';
 import { FEATURES } from '../config/features';
-import { encodeRoomCode, decodeRoomCode } from '../utils/accessControl';
+import { encodeRoomCode, decodeRoomCode, formatRoomCode } from '../utils/accessControl';
 import { STORAGE_PROGRESS_KEY } from '../utils/studentProgress';
 
 beforeEach(() => {
@@ -51,7 +51,7 @@ describe('Việc A: Màn hình học sinh tối giản (isStudentView)', () => {
     // Mở menu "⋯" kiểm tra đủ các mục theo yêu cầu
     fireEvent.click(getByTestId('student-overflow-menu-btn'));
     const overflowText = getByTestId('student-overflow-menu').textContent;
-    expect(overflowText).toContain(`Phòng: ${code}`);
+    expect(overflowText).toContain(`Phòng: ${formatRoomCode(code)}`);
     expect(overflowText).toContain('Bảng tuần hoàn');
     expect(overflowText).toContain('Công cụ Hóa');
     expect(overflowText).toContain('Thư viện 3D');
@@ -142,9 +142,10 @@ describe('Việc C: Nút "Tạo mã lớp" trên thanh trên cùng cho giáo vi�
     expect(view.getByTestId('header-room-code-modal')).toBeTruthy();
     expect(view.queryByTestId('room-gen-only-game-toggle')).toBeNull();
 
-    // Chọn Lớp 10 + Chương 3
+    // Chọn Lớp 10 + Chương 3 rồi bấm Tạo mã phòng
     fireEvent.click(view.getByTestId('room-gen-grade-10'));
     fireEvent.click(view.getByTestId('room-gen-chapter-k10_c3'));
+    fireEvent.click(view.getByTestId('create-room-code-btn'));
     const homeCode = view.getByTestId('generated-room-code').textContent.trim();
     const decodedHome = decodeRoomCode(homeCode);
     expect(decodedHome.valid).toBe(true);
@@ -162,6 +163,7 @@ describe('Việc C: Nút "Tạo mã lớp" trên thanh trên cùng cho giáo vi�
     fireEvent.click(lewisView.getByTestId('header-create-room-code-btn'));
     expect(lewisView.getByTestId('room-gen-only-game-toggle')).toBeTruthy();
     fireEvent.click(lewisView.getByTestId('room-gen-chapter-k10_c3'));
+    fireEvent.click(lewisView.getByTestId('create-room-code-btn'));
     const lewisCode = lewisView.getByTestId('generated-room-code').textContent.trim();
     const decodedLewis = decodeRoomCode(lewisCode);
     expect(decodedLewis.valid).toBe(true);

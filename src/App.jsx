@@ -35,11 +35,16 @@ import {
   unlockWithRoomCode,
   logoutTeacherAccess,
   exitAccessSession,
+  clearRoomSessionStorage,
+  cleanupLegacyAccessStorage,
   buildAccessResult,
-  buildStudentShareUrl,
-  SHARE_EXPIRY_OPTIONS,
   formatStudentZaloReport,
+  formatRoomCode,
+  formatVietnamExpiryShort,
+  readTimedCode,
+  ROOM_EXPIRED_MSG,
 } from './utils/accessControl';
+import { roomNow, syncRoomClock } from './utils/gioMayChu';
 import {
   detectAndNormalizeTeacherUrl,
   readPersistedTeacherMode,
@@ -194,8 +199,13 @@ function AppShell({
         roomCode: initialAccess.roomCode ?? null,
         roomChapterIds: Array.isArray(initialAccess.roomChapterIds) ? initialAccess.roomChapterIds : [],
         expiresAt: initialAccess.expiresAt ?? null,
+        studentName: initialAccess.studentName ?? '',
+        needPin: Boolean(initialAccess.needPin),
+        noticeMessage: initialAccess.noticeMessage ?? '',
+        prefillStudentName: initialAccess.prefillStudentName ?? '',
       });
     }
+    cleanupLegacyAccessStorage();
     const base = resolveAccessState();
     const urlHasTeacher = detectAndNormalizeTeacherUrl();
     const persistedTeacher = readPersistedTeacherMode();
@@ -203,6 +213,8 @@ function AppShell({
       !base.isGuestPreview &&
       !base.isScopedStudent &&
       !base.isRoomStudent &&
+      !base.legacyLinkBlocked &&
+      !base.joinRequested &&
       (urlHasTeacher || persistedTeacher)
     ) {
       writePersistedTeacherMode(true);
@@ -1108,27 +1120,12 @@ function AppShell({
     }
   };
 
-  const handleCopyStudentLink = async (expiresInHours = null, expiryLabel = 'Không giới hạn') => {
-    if (activeGame === 'home') return;
-    setSharePopoverOpen(false);
-    const shareUrl = buildStudentShareUrl({
-      gameId: activeGame,
-      grade: gradeFilter,
-      expiresInHours,
-    });
-    const ok = await copyTextToClipboard(shareUrl, 'Copy đường link giao bài cho học sinh:');
-    if (ok) {
-      setCopyToast(expiryLabel);
-      playSound('correct', soundEnabled);
-      setTimeout(() => setCopyToast(false), 3200);
-    }
-  };
-
   const handleSubmitZaloReport = async () => {
     const effectiveGradeVal = lockedGradeNum !== null ? String(lockedGradeNum) : gradeFilter;
     const gradeLabel =
       effectiveGradeVal && effectiveGradeVal !== 'all' ? `Lớp ${effectiveGradeVal}` : '';
     const reportText = formatStudentZaloReport({
+      studentName: accessState.studentName || '',
       gameTitle: getGameTitle(currentGameMeta) || 'ChemGames Hub',
       gradeLabel,
       correctCount: sessionStats.correctCount,
@@ -1154,8 +1151,11 @@ function AppShell({
     return ok;
   };
 
-  const handleJoinRoom = (rawCode) => {
-    const res = unlockWithRoomCode(rawCode);
+  const handleJoinRoom = (payload) => {
+    const isObj = typeof payload === 'object' && payload !== null;
+    const rawCode = isObj ? payload.code : payload;
+    const options = isObj ? payload : {};
+    const res = unlockWithRoomCode(rawCode, undefined, options);
     if (res.ok) {
       setTeacherMode(false);
       setAccessState(res.accessState);
@@ -1194,6 +1194,56 @@ function AppShell({
       label: formatLiveSyncStatusBadge({ status: 'offline' }),
     });
   }, [accessState.isTeacher]);
+
+  // Kiểm tra hạn mã phòng định kỳ mỗi 30 giây, khi quay lại tab và ngay sau khi đồng bộ giờ máy chủ
+  useEffect(() => {
+    if (!accessState.isRoomStudent || !accessState.roomCode) return undefined;
+    let cancelled = false;
+    const expireOut = () => {
+      if (cancelled) return;
+      handleCloseLiveRoom();
+      clearRoomSessionStorage();
+      setAccessState(
+        buildAccessResult({
+          isLocked: true,
+          isExpired: true,
+          joinRequested: true,
+          noticeMessage: ROOM_EXPIRED_MSG,
+          prefillStudentName: accessState.studentName || '',
+        }),
+      );
+    };
+    const checkExpiryNow = () => {
+      const now = roomNow();
+      if (accessState.expiresAt && now >= Number(accessState.expiresAt)) {
+        expireOut();
+        return;
+      }
+      const checked = readTimedCode(accessState.roomCode, now);
+      if (!checked.ok && checked.expired) {
+        expireOut();
+      }
+    };
+
+    syncRoomClock().then(() => {
+      if (!cancelled) checkExpiryNow();
+    });
+
+    const intervalId = window.setInterval(checkExpiryNow, 30000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncRoomClock().then(() => {
+          if (!cancelled) checkExpiryNow();
+        });
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [accessState.isRoomStudent, accessState.roomCode, accessState.expiresAt, accessState.studentName, handleCloseLiveRoom]);
 
   const activeAnnotateQuestionId = activeGame === 'home' ? 'home' : (liveQuestionId || `${activeGame}::${gradeFilter}`);
   const canUseAnnotateButton = accessState.isTeacher || accessState.isGuestPreview || allowStudentAnnotate;
@@ -1550,6 +1600,8 @@ function AppShell({
         onJoinRoom={handleJoinRoom}
         isExpired={Boolean(accessState.isExpired)}
         defaultJoinMode={Boolean(accessState.joinRequested)}
+        noticeMessage={accessState.noticeMessage || ''}
+        prefillStudentName={accessState.prefillStudentName || ''}
       />
     );
   }
@@ -1777,6 +1829,7 @@ function AppShell({
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
         {isStudentView ? (
+          <>
           <header
             data-testid="student-minimal-header"
             className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2"
@@ -1796,6 +1849,27 @@ function AppShell({
                   ? 'Bài tập được giao'
                   : getGameTitle(currentGameMeta)}
               </h1>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2 min-w-0 shrink-0">
+              {accessState.studentName && (
+                <span
+                  data-testid="student-header-greeting"
+                  className="text-xs sm:text-sm font-semibold text-[#1B263B] truncate max-w-[210px]"
+                  title={`Xin chào ${accessState.studentName}`}
+                >
+                  Xin chào <b className="text-[#E84A27]">{accessState.studentName}</b>
+                </span>
+              )}
+              {accessState.expiresAt && (
+                <span
+                  data-testid="student-header-expiry"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold whitespace-nowrap shrink-0"
+                >
+                  <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>Hạn: {formatVietnamExpiryShort(accessState.expiresAt)}</span>
+                </span>
+              )}
             </div>
 
             {studentSyncedTimerStatus !== 'off' && (
@@ -1843,7 +1917,7 @@ function AppShell({
                             data-testid="room-code-active-badge"
                             className="font-mono font-bold text-[#1B263B]"
                           >
-                            Phòng: {accessState.roomCode}
+                            Phòng: {formatRoomCode(accessState.roomCode)}
                           </span>
                         </div>
                       )}
@@ -2052,6 +2126,26 @@ function AppShell({
               )}
             </Menu>
           </header>
+          {(accessState.studentName || accessState.expiresAt) && (
+            <div
+              data-testid="student-mobile-greeting-bar"
+              className="sm:hidden bg-slate-50 border-b border-slate-200 px-3 py-1 flex items-center justify-between gap-2 text-xs text-[#1B263B]"
+            >
+              {accessState.studentName ? (
+                <span className="font-semibold truncate min-w-0">
+                  Xin chào <b className="text-[#E84A27]">{accessState.studentName}</b>
+                </span>
+              ) : (
+                <span />
+              )}
+              {accessState.expiresAt && (
+                <span className="text-slate-600 font-semibold whitespace-nowrap shrink-0">
+                  Hạn: {formatVietnamExpiryShort(accessState.expiresAt)}
+                </span>
+              )}
+            </div>
+          )}
+          </>
         ) : (() => {
           const activeTimerStatus = accessState.isTeacher ? teacherTimerStatus : studentSyncedTimerStatus;
           const activeTimerObj = accessState.isTeacher ? teacherTimer : studentSyncedTimer;
@@ -2248,7 +2342,7 @@ function AppShell({
                   playSound('click', soundEnabled);
                 }}
                 leftIcon={<KeyRound className="w-4 h-4" />}
-                title="Tạo mã phòng 6 ký tự cho học sinh vào thẳng lớp / chương"
+                title="Tạo mã phòng có hạn cho học sinh vào thẳng lớp và chương"
               >
                 <span>Tạo mã lớp</span>
               </Button>
@@ -2456,8 +2550,8 @@ function AppShell({
                           <div className="text-[12px] text-[#475569] leading-snug">
                             Hết giờ chỉ hiện thông báo, không khóa hay tự nộp bài.
                             {activeLiveRoomCode
-                              ? ` Đang đồng bộ sang phòng ${activeLiveRoomCode}.`
-                              : ' Khi mở phòng mã 6 ký tự, học sinh sẽ tự thấy đồng hồ.'}
+                              ? ` Đang đồng bộ sang phòng ${formatRoomCode(activeLiveRoomCode)}.`
+                              : ' Khi mở phòng học, học sinh sẽ tự thấy đồng hồ.'}
                           </div>
                         </div>
                       )}
@@ -2481,62 +2575,20 @@ function AppShell({
                     )}
 
                     {activeGame !== 'home' && (
-                      <div className="space-y-1.5">
-                        <button
-                          type="button"
-                          data-testid="copy-share-link-btn"
-                          onClick={() => {
-                            setSharePopoverOpen((o) => !o);
-                            playSound('click', soundEnabled);
-                          }}
-                          className={`w-full px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
-                            copyToast
-                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-bold'
-                              : 'bg-white border-slate-200 text-[#1B263B] hover:bg-slate-50'
-                          }`}
-                          title="Chọn thời hạn và copy link giao bài khóa cứng game/lớp cho học sinh"
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            {copyToast ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4 text-slate-600" />}
-                            <span>{copyToast ? `Đã copy (${copyToast})` : 'Copy link giao bài'}</span>
-                          </span>
-                        </button>
-
-                        {sharePopoverOpen && (
-                          <div
-                            data-testid="share-expiry-popover"
-                            className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5"
-                          >
-                            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B263B]">
-                              <Clock className="w-3.5 h-3.5 text-amber-700" />
-                              <span>Chọn hạn dùng link giao bài</span>
-                            </div>
-                            <div className="text-xs text-slate-600 leading-snug">
-                              Khóa phạm vi: <b>{getGameTitle(currentGameMeta)}</b>
-                              {gradeFilter !== 'all' ? ` · ${getGradeLabel(gradeFilter)}` : ''}
-                            </div>
-                            <div className="grid grid-cols-1 gap-1 pt-1">
-                              {SHARE_EXPIRY_OPTIONS.map((opt) => (
-                                <button
-                                  key={opt.id}
-                                  type="button"
-                                  data-testid={`share-expiry-${opt.id}`}
-                                  onClick={() => {
-                                    handleCopyStudentLink(opt.hours, opt.label);
-                                    close();
-                                  }}
-                                  className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#1B263B] hover:text-white hover:border-[#1B263B] text-left text-xs font-semibold text-[#1B263B] transition flex items-center justify-between cursor-pointer"
-                                >
-                                  <span>{opt.label}</span>
-                                  <span className="text-xs opacity-75">
-                                    {opt.hours ? 'Có hạn' : 'Vĩnh viễn'}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        data-testid="copy-share-link-btn"
+                        onClick={() => {
+                          close();
+                          setRoomModalOpen(true);
+                          playSound('click', soundEnabled);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-[#1B263B] hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5"
+                        title="Mở bảng Tạo mã lớp để tạo mã phòng có hạn cho trò chơi này"
+                      >
+                        <Copy className="w-4 h-4 text-slate-600" />
+                        <span>Copy link giao bài</span>
+                      </button>
                     )}
 
                     <div className="pt-1.5 border-t border-slate-100 space-y-1.5">
@@ -2890,8 +2942,9 @@ function AppShell({
                           type="button"
                           data-testid="copy-share-link-btn"
                           onClick={() => {
-                            handleCopyStudentLink(null, 'Vĩnh viễn');
                             close();
+                            setRoomModalOpen(true);
+                            playSound('click', soundEnabled);
                           }}
                           className="w-full px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#1B263B] transition cursor-pointer flex items-center gap-1.5"
                         >
@@ -4214,8 +4267,8 @@ function AppShell({
       <ModalShell
         open={roomModalOpen && accessState.isTeacher}
         onClose={() => setRoomModalOpen(false)}
-        title="Tạo mã lớp 6 ký tự"
-        subtitle="Chọn khối lớp và chương để tạo mã cho học sinh vào thẳng bài tập"
+        title="Tạo mã lớp"
+        subtitle="Chọn khối lớp, chương, hạn dùng và danh sách học sinh để tạo mã phòng"
         maxWidthClass="max-w-2xl"
         testId="header-room-code-modal"
       >

@@ -97,81 +97,51 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
       const storage = createMemoryStorage();
       const guestState = resolveAccessState(qs, storage, Date.now(), '');
 
-      expect(guestState.isLocked).toBe(false);
-      expect(guestState.isGuestPreview).toBe(true);
+      expect(guestState.isLocked).toBe(true);
+      expect(guestState.isGuestPreview).toBe(false);
       expect(guestState.isTeacher).toBe(false);
       expect(guestState.isScopedStudent).toBe(false);
-      expect(storage.getItem(STORAGE_GUEST_KEY)).toBeTruthy();
+      expect(guestState.legacyLinkBlocked).toBe(true);
+      expect(storage.getItem(STORAGE_GUEST_KEY)).toBeNull();
 
-      // Reload trang trong cùng tab (mất query) vẫn giữ quyền xem thử qua sessionStorage
+      // Reload trang vẫn bị khóa
       const sameTabReload = resolveAccessState('', storage, Date.now(), '');
-      expect(sameTabReload.isGuestPreview).toBe(true);
-      expect(sameTabReload.isLocked).toBe(false);
+      expect(sameTabReload.isGuestPreview).toBe(false);
+      expect(sameTabReload.isLocked).toBe(true);
 
-      // Mở tab mới với sessionStorage trống ở `/` vẫn bị khóa mật khẩu
+      // Mở tab mới với sessionStorage trống ở `/` vẫn bị khóa
       const freshTab = resolveAccessState('', createMemoryStorage(), Date.now(), '');
       expect(freshTab.isLocked).toBe(true);
     }
 
-    // 2B. Kiểm tra khóa tùy chọn VITE_PREVIEW_KEY
+    // 2B. ?guest=1 và ?preview=... đều bị khóa kể cả có VITE_PREVIEW_KEY
     const customStorage = createMemoryStorage();
     expect(resolveAccessState('?guest=1', customStorage, Date.now(), 'audit2026').isLocked).toBe(true);
     expect(resolveAccessState('?preview=1', customStorage, Date.now(), 'audit2026').isLocked).toBe(true);
     expect(resolveAccessState('?preview=wrong', customStorage, Date.now(), 'audit2026').isLocked).toBe(true);
-    const matchedCustom = resolveAccessState('?preview=audit2026', customStorage, Date.now(), 'audit2026');
-    expect(matchedCustom.isLocked).toBe(false);
-    expect(matchedCustom.isGuestPreview).toBe(true);
-
-    // Tắt nhanh khi đặt VITE_PREVIEW_KEY=off/false
+    expect(resolveAccessState('?preview=audit2026', customStorage, Date.now(), 'audit2026').isLocked).toBe(true);
     expect(resolveAccessState('?preview=off', createMemoryStorage(), Date.now(), 'off').isLocked).toBe(true);
     expect(resolveAccessState('?guest=1', createMemoryStorage(), Date.now(), 'false').isLocked).toBe(true);
 
-    // 2C. Render thực tế App ở chế độ ?guest=1 (kể cả khi thử chèn &teacher=1 vào URL)
-    const storageForRender = createMemoryStorage();
-    const guestHtml = withSimulatedBrowser({ search: '?guest=1&teacher=1', storage: storageForRender }, () => (
+    // 2C. Render thực tế App với ?guest=1 hoặc ?preview=1 -> về màn hình nhập mã phòng với thông báo link cũ ngừng dùng
+    const guestHtml = withSimulatedBrowser({ search: '?guest=1', storage: createMemoryStorage() }, () => (
       renderToStaticMarkup(React.createElement(App))
     ));
+    expect(guestHtml).toContain('data-testid="room-join-form"');
+    expect(guestHtml).toContain('Link này không còn dùng được');
+    expect(guestHtml).not.toContain('Trang chủ Hub');
 
-    // Vào thẳng Hub, không còn màn hình mật khẩu, không có modal/popup che giao diện
-    expect(guestHtml).not.toContain('Đăng nhập Giáo viên');
-    expect(guestHtml).toContain('Trang chủ Hub');
-    expect(guestHtml).not.toContain('role="dialog"');
-
-    // Hiển thị đầy đủ tất cả trò chơi (HTML escape & -> &amp;)
-    expect(GAMES.length).toBeGreaterThanOrEqual(16);
-    for (const g of GAMES) {
-      expect(guestHtml).toContain(g.title.replaceAll('&', '&amp;'));
-    }
-
-    // Không bật teacherMode hay nút công cụ giáo viên
-    expect(guestHtml).not.toContain('Chế độ GV:');
-    expect(guestHtml).not.toContain('data-testid="teacher-recap-btn"');
-    expect(guestHtml).not.toContain('data-testid="worksheet-print-btn"');
-    expect(guestHtml).not.toContain('data-testid="copy-share-link-btn"');
-
-    // Có nhãn gọn & nút Thoát chế độ xem thử / Khóa lại trên thanh điều hướng
-    expect(guestHtml).toContain('data-testid="guest-preview-badge"');
-    expect(guestHtml).toContain('data-testid="exit-guest-preview-btn"');
-    expect(guestHtml).toContain('Thoát chế độ xem thử / Khóa lại');
-
-    // Cũng kiểm tra ?preview=1 render thẳng Hub tương tự
     const previewHtml = withSimulatedBrowser({ search: '?preview=1', storage: createMemoryStorage() }, () => (
       renderToStaticMarkup(React.createElement(App))
     ));
-    expect(previewHtml).toContain('Trang chủ Hub');
-    expect(previewHtml).toContain('data-testid="exit-guest-preview-btn"');
+    expect(previewHtml).toContain('data-testid="room-join-form"');
+    expect(previewHtml).toContain('Link này không còn dùng được');
+    expect(previewHtml).not.toContain('Trang chủ Hub');
   });
 
-  it('Trường hợp 3: Bấm thoát chế độ xem thử sẽ xóa sessionStorage, xóa query URL và khóa lại về màn hình mật khẩu', () => {
+  it('Trường hợp 3: Bấm thoát phiên sẽ xóa sessionStorage, xóa query URL và khóa lại về màn hình nhập mã/đăng nhập', () => {
     const tabStorage = createMemoryStorage();
-
-    // Bước 1: Mở link ?guest=1 (đã vào Hub và lưu sessionStorage)
-    const guestHtml = withSimulatedBrowser(
-      { search: '?guest=1&game=orbital&grade=10', pathname: '/', storage: tabStorage },
-      () => renderToStaticMarkup(React.createElement(App)),
-    );
-    expect(guestHtml).toContain('data-testid="exit-guest-preview-btn"');
-    expect(tabStorage.getItem(STORAGE_GUEST_KEY)).toBeTruthy();
+    tabStorage.setItem(STORAGE_GUEST_KEY, 'default_guest_preview');
 
     // Kiểm tra nút thoát trong App.jsx gắn đúng handleLogout gọi exitAccessSession()
     const appCode = readFileSync(resolve(ROOT, 'src/App.jsx'), 'utf8');
@@ -179,11 +149,7 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
     expect(appCode).toContain('onClick={handleLogout}');
     expect(appCode).toContain('setAccessState(exitAccessSession())');
 
-    // Không sử dụng localStorage trong accessControl.js
-    const acCode = readFileSync(resolve(ROOT, 'src/utils/accessControl.js'), 'utf8');
-    expect(acCode).not.toContain('localStorage');
-
-    // Bước 2: Giả lập hành động bấm nút Thoát -> exitAccessSession xóa sessionStorage & query URL -> khóa lại
+    // Mở lại với chemgames_guest_preview cũ -> tự xóa khóa cũ và khóa lại
     const lockedHtml = withSimulatedBrowser(
       { search: '?guest=1&game=orbital&grade=10', pathname: '/', storage: tabStorage },
       (fakeWin) => {
@@ -195,7 +161,6 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
         expect(fakeWin.history.replaceState).toHaveBeenCalledWith(null, '', '/');
         expect(fakeWin.location.search).toBe('');
 
-        // Re-render / reload lại trang sau khi thoát phải quay về màn hình mật khẩu
         expect(resolveAccessState(fakeWin.location.search, tabStorage).isLocked).toBe(true);
         return renderToStaticMarkup(React.createElement(App));
       },

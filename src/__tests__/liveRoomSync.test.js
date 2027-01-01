@@ -144,27 +144,28 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liveRoomSync)', () => {
-  it('1. Khởi tạo/đóng phòng P2P theo roomCode 6 ký tự, lưu sessionStorage & an toàn khi không có WebRTC', async () => {
-    expect(normalizeLiveRoomCode(' nn64-cm ')).toBe('NN64CM');
-    expect(getLiveRoomTopic('NN64CM')).toBe('chemgames-live-NN64CM');
+describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 8 ký tự (liveRoomSync)', () => {
+  it('1. Khởi tạo/đóng phòng P2P theo roomCode 8 ký tự, lưu sessionStorage & an toàn khi không có WebRTC', async () => {
+    expect(normalizeLiveRoomCode(' nn64-cm23 ')).toBe('NN64CM23');
+    expect(getLiveRoomTopic('NN64CM23')).toBe('chemgames-live-NN64CM23');
+    expect(getLiveRoomTopic('NN64CM')).toBe('');
     expect(getLiveRoomTopic('ABC')).toBe('');
 
     // Lưu activeRoomCode khi mở khóa phòng
     const memStore = createMemoryStorage();
-    const roomCode = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis', guest: true });
+    const roomCode = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis' });
     const unlocked = unlockWithRoomCode(roomCode, memStore);
     expect(unlocked.ok).toBe(true);
     expect(readActiveRoomCode(memStore)).toBe(roomCode);
-    persistActiveRoomCode('NN64CM', memStore);
-    expect(readActiveRoomCode(memStore)).toBe('NN64CM');
+    persistActiveRoomCode('NN64CM23', memStore);
+    expect(readActiveRoomCode(memStore)).toBe('NN64CM23');
     clearActiveRoomCode(memStore);
     expect(readActiveRoomCode(memStore)).toBe('');
 
     // An toàn tuyệt đối trong môi trường Node/Vitest (không có RTCPeerConnection) -> trạng thái Ngoại tuyến
     const offlineStatuses = [];
     const offlineSession = await createLiveRoomSession({
-      roomCode: 'NN64CM',
+      roomCode: 'NN64CM23',
       role: 'teacher',
       onStatusChange: (s) => offlineStatuses.push(s),
     });
@@ -179,20 +180,20 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
     const studentStatuses = [];
 
     const teacherSession = await createLiveRoomSession({
-      roomCode: 'NN64CM',
+      roomCode: 'NN64CM23',
       role: 'teacher',
       joinRoomImpl: net.joinRoomImpl,
       onStatusChange: (s) => teacherStatuses.push(s),
     });
     expect(net.joinedConfigLog[0]).toEqual({
       config: { appId: APP_SYNC_ID },
-      topic: 'chemgames-live-NN64CM',
+      topic: 'chemgames-live-NN64CM23',
     });
     expect(teacherSession.getStatus().status).toBe('waiting');
-    expect(teacherSession.getStatus().label).toBe('Đang chờ HS vào mã NN64CM...');
+    expect(teacherSession.getStatus().label).toBe('Đang chờ HS vào mã NN64CM23...');
 
     const studentSession = await createLiveRoomSession({
-      roomCode: 'NN64CM',
+      roomCode: 'NN64CM23',
       role: 'student',
       joinRoomImpl: net.joinRoomImpl,
       onStatusChange: (s) => studentStatuses.push(s),
@@ -201,7 +202,7 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
     expect(teacherSession.getStatus().peerCount).toBe(1);
     expect(teacherSession.getStatus().label).toBe('Đã nối 1-1 (1 HS)');
     expect(studentSession.getStatus().status).toBe('connected');
-    expect(studentSession.getStatus().label).toBe('Đã nối 1-1 (NN64CM)');
+    expect(studentSession.getStatus().label).toBe('Đã nối 1-1 (NN64CM23)');
 
     // Học sinh rời phòng -> Giáo viên quay về "Đang chờ HS..."
     studentSession.close();
@@ -245,12 +246,12 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
     const net = createMockP2PNetwork();
     const receivedByStudent = [];
     const teacher = await createLiveRoomSession({
-      roomCode: 'P2P35M',
+      roomCode: 'P2P35M22',
       role: 'teacher',
       joinRoomImpl: net.joinRoomImpl,
     });
     const student = await createLiveRoomSession({
-      roomCode: 'P2P35M',
+      roomCode: 'P2P35M22',
       role: 'student',
       joinRoomImpl: net.joinRoomImpl,
       onAnnotateEvent: (evt) => receivedByStudent.push(evt),
@@ -291,14 +292,14 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
     const teacherReceivedAnnotates = [];
 
     const teacher = await createLiveRoomSession({
-      roomCode: 'SYNC88',
+      roomCode: 'SYNC8899',
       role: 'teacher',
       joinRoomImpl: net.joinRoomImpl,
       onAnnotateEvent: (evt) => teacherReceivedAnnotates.push(evt),
     });
 
     const student = await createLiveRoomSession({
-      roomCode: 'SYNC88',
+      roomCode: 'SYNC8899',
       role: 'student',
       joinRoomImpl: net.joinRoomImpl,
       onAnnotateEvent: (evt) => studentReceivedAnnotates.push(evt),
@@ -380,26 +381,26 @@ describe('Đồng bộ WebRTC Peer-to-Peer 2 máy qua Mã phòng 6 ký tự (liv
   });
 
   it('4. Hiển thị trạng thái P2P gọn nhẹ trên Toolbar & nút "Đồng bộ màn hình bài tập" trong App (0 LaTeX)', () => {
-    expect(formatLiveSyncStatusBadge({ status: 'connected', roomCode: 'NN64CM', peerCount: 1, role: 'teacher' })).toBe('Đã nối 1-1 (1 HS)');
-    expect(formatLiveSyncStatusBadge({ status: 'waiting', roomCode: 'NN64CM', peerCount: 0, role: 'teacher' })).toBe('Đang chờ HS vào mã NN64CM...');
+    expect(formatLiveSyncStatusBadge({ status: 'connected', roomCode: 'NN64CM23', peerCount: 1, role: 'teacher' })).toBe('Đã nối 1-1 (1 HS)');
+    expect(formatLiveSyncStatusBadge({ status: 'waiting', roomCode: 'NN64CM23', peerCount: 0, role: 'teacher' })).toBe('Đang chờ HS vào mã NN64CM23...');
     expect(formatLiveSyncStatusBadge({ status: 'offline' })).toBe('Ngoại tuyến / Cục bộ');
 
     const toolbarHtml = renderToStaticMarkup(
       React.createElement(ChemAnnotateOverlay, {
         enabled: true,
         defaultTool: 'laser',
-        liveSyncStatus: { status: 'connected', roomCode: 'NN64CM', peerCount: 1, label: 'Đã nối 1-1 (1 HS)' },
+        liveSyncStatus: { status: 'connected', roomCode: 'NN64CM23', peerCount: 1, label: 'Đã nối 1-1 (1 HS)' },
       }),
     );
     expect(toolbarHtml).toContain('data-testid="annotate-live-status"');
     expect(toolbarHtml).toContain('Đã nối 1-1 (1 HS)');
     expect(toolbarHtml).not.toMatch(LATEX_RE);
 
-    const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis', guest: true });
+    const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis' });
     const store = createMemoryStorage();
     unlockWithRoomCode(code, store);
     const roomAppHtml = withSimulatedWindow(
-      { pathname: '/join', search: `?code=${code}`, sessionStorage: store },
+      { pathname: '/', search: '', sessionStorage: store },
       () => renderToStaticMarkup(React.createElement(App)),
     );
     expect(roomAppHtml).toContain('data-testid="live-sync-status-badge"');

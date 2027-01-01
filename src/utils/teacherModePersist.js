@@ -3,7 +3,8 @@
  * Tách riêng khỏi accessControl.js để giữ sạch quy chuẩn không nhúng localStorage trong accessControl.js.
  */
 
-export const TEACHER_MODE_STORAGE_KEY = 'chemgames_teacher_mode';
+export const LEGACY_TEACHER_MODE_STORAGE_KEY = 'chemgames_teacher_mode';
+export const TEACHER_MODE_STORAGE_KEY = 'chemgames_teacher_mode_v2';
 
 function getSafeWindow(win) {
   if (win) return win;
@@ -43,6 +44,7 @@ export function detectAndNormalizeTeacherUrl(win = undefined) {
 export function readPersistedTeacherMode(win = undefined) {
   const w = getSafeWindow(win);
   try {
+    w?.localStorage?.removeItem(LEGACY_TEACHER_MODE_STORAGE_KEY);
     return w?.localStorage?.getItem(TEACHER_MODE_STORAGE_KEY) === '1';
   } catch {
     return false;
@@ -53,6 +55,7 @@ export function writePersistedTeacherMode(enabled, win = undefined) {
   const w = getSafeWindow(win);
   try {
     if (!w?.localStorage) return;
+    w.localStorage.removeItem(LEGACY_TEACHER_MODE_STORAGE_KEY);
     if (enabled) {
       w.localStorage.setItem(TEACHER_MODE_STORAGE_KEY, '1');
     } else {

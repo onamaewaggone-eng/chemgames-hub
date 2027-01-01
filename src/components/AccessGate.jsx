@@ -1,20 +1,115 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Atom, Check, AlertTriangle, Eye, ArrowRight } from './Icons';
+import { normalizeRoomCode, readTimedCode } from '../utils/maPhongCoHan.js';
+import { checkStudentPin, cleanName } from '../utils/matKhauHocSinh.js';
+import { roomNow, syncRoomClock } from '../utils/gioMayChu.js';
+import {
+  sanitizeDisplayName,
+  titleCaseStudentName,
+  ROOM_EXPIRED_MSG,
+} from '../utils/accessControl';
+
+export const JOIN_LOCKOUT_STORAGE_KEY = 'chemgames_join_lockout_v1';
+const MAX_JOIN_FAILS = 5;
+const LOCKOUT_MS = 60 * 1000;
+
+function readLockoutState() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return { fails: 0, lockUntil: 0 };
+    const raw = window.localStorage.getItem(JOIN_LOCKOUT_STORAGE_KEY);
+    if (!raw) return { fails: 0, lockUntil: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      fails: Math.max(0, Number(parsed?.fails) || 0),
+      lockUntil: Math.max(0, Number(parsed?.lockUntil) || 0),
+    };
+  } catch {
+    return { fails: 0, lockUntil: 0 };
+  }
+}
+
+function writeLockoutState(state) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (!state || (!state.fails && !state.lockUntil)) {
+      window.localStorage.removeItem(JOIN_LOCKOUT_STORAGE_KEY);
+      return;
+    }
+    window.localStorage.setItem(JOIN_LOCKOUT_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* ignore */
+  }
+}
 
 export default function AccessGate({
   onUnlock,
   onJoinRoom,
   isExpired = false,
   defaultJoinMode = false,
+  noticeMessage = '',
+  prefillStudentName = '',
 }) {
-  const [gateTab, setGateTab] = useState(defaultJoinMode ? 'join' : 'teacher'); // 'teacher' | 'join'
+  const safePrefill = sanitizeDisplayName(prefillStudentName);
+  const [gateTab, setGateTab] = useState(defaultJoinMode ? 'join' : 'teacher');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   const [roomCodeInput, setRoomCodeInput] = useState('');
+  const [verifiedPinRoomCode, setVerifiedPinRoomCode] = useState('');
+  const [studentNameInput, setStudentNameInput] = useState(safePrefill);
+  const [studentPinInput, setStudentPinInput] = useState('');
   const [joinError, setJoinError] = useState('');
+  const [checkingRoom, setCheckingRoom] = useState(false);
+  const [lockRemainingSec, setLockRemainingSec] = useState(() => {
+    const st = readLockoutState();
+    const left = st.lockUntil - roomNow();
+    return left > 0 ? Math.ceil(left / 1000) : 0;
+  });
+
+  useEffect(() => {
+    if (defaultJoinMode) setGateTab('join');
+  }, [defaultJoinMode]);
+
+  useEffect(() => {
+    if (safePrefill && !studentNameInput) {
+      setStudentNameInput(safePrefill);
+    }
+  }, [safePrefill]);
+
+  useEffect(() => {
+    if (lockRemainingSec <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      const st = readLockoutState();
+      const left = st.lockUntil - roomNow();
+      if (left <= 0) {
+        writeLockoutState({ fails: 0, lockUntil: 0 });
+        setLockRemainingSec(0);
+      } else {
+        setLockRemainingSec(Math.ceil(left / 1000));
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [lockRemainingSec]);
+
+  const recordFailure = (nowMs) => {
+    const st = readLockoutState();
+    const nextFails = (st.lockUntil > nowMs ? MAX_JOIN_FAILS : st.fails) + 1;
+    if (nextFails >= MAX_JOIN_FAILS) {
+      const lockUntil = nowMs + LOCKOUT_MS;
+      writeLockoutState({ fails: MAX_JOIN_FAILS, lockUntil });
+      setLockRemainingSec(60);
+      return true;
+    }
+    writeLockoutState({ fails: nextFails, lockUntil: 0 });
+    return false;
+  };
+
+  const clearFailure = () => {
+    writeLockoutState({ fails: 0, lockUntil: 0 });
+    setLockRemainingSec(0);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -26,16 +121,107 @@ export default function AccessGate({
     }
   };
 
-  const handleJoinSubmit = (e) => {
+  const normalizedInputCode = normalizeRoomCode(roomCodeInput);
+  const showPinFields = Boolean(verifiedPinRoomCode && verifiedPinRoomCode === normalizedInputCode);
+
+  const handleJoinSubmit = async (e) => {
     e.preventDefault();
-    if (!onJoinRoom) return;
-    const res = onJoinRoom(roomCodeInput);
-    if (!res?.ok) {
-      setJoinError(res?.error || 'Mã lớp 6 ký tự chưa chính xác. Vui lòng kiểm tra lại.');
-    } else {
-      setJoinError('');
+    if (!onJoinRoom || checkingRoom) return;
+
+    const currentLock = readLockoutState();
+    const nowBefore = roomNow();
+    if (currentLock.lockUntil > nowBefore) {
+      const sec = Math.ceil((currentLock.lockUntil - nowBefore) / 1000);
+      setLockRemainingSec(sec);
+      setJoinError(`Em nhập sai quá 5 lần liên tiếp. Chờ ${sec} giây rồi thử lại nhé.`);
+      return;
+    }
+    if (currentLock.lockUntil > 0 && currentLock.lockUntil <= nowBefore) {
+      writeLockoutState({ fails: 0, lockUntil: 0 });
+      setLockRemainingSec(0);
+    }
+
+    setCheckingRoom(true);
+    try {
+      await syncRoomClock();
+      const now = roomNow();
+      const timed = readTimedCode(roomCodeInput, now);
+      if (!timed.ok) {
+        const lockedNow = recordFailure(now);
+        setVerifiedPinRoomCode('');
+        setJoinError(
+          lockedNow
+            ? `${timed.error} Em nhập sai 5 lần liên tiếp, chờ 60 giây rồi thử lại nhé.`
+            : timed.error,
+        );
+        return;
+      }
+
+      if (!timed.needPin) {
+        const res = onJoinRoom({ code: timed.code, now });
+        if (res?.ok) {
+          clearFailure();
+          setJoinError('');
+        } else {
+          const lockedNow = recordFailure(now);
+          setJoinError(
+            lockedNow
+              ? `${res?.error || 'Mã phòng chưa đúng.'} Chờ 60 giây rồi thử lại nhé.`
+              : res?.error || 'Mã phòng chưa đúng. Em kiểm tra lại từng ký tự nhé.',
+          );
+        }
+        return;
+      }
+
+      // Phòng có yêu cầu mật khẩu 4 số
+      if (!showPinFields) {
+        setVerifiedPinRoomCode(timed.code);
+        if (safePrefill && !studentNameInput) {
+          setStudentNameInput(safePrefill);
+        }
+        setJoinError('');
+        return;
+      }
+
+      const rawName = sanitizeDisplayName(studentNameInput);
+      const rawPin = String(studentPinInput || '').trim();
+      if (!checkStudentPin({ room: timed.code, name: rawName, pin: rawPin })) {
+        const lockedNow = recordFailure(now);
+        setJoinError(
+          lockedNow
+            ? 'Tên hoặc mật khẩu chưa đúng. Em nhập sai 5 lần liên tiếp, chờ 60 giây rồi thử lại nhé.'
+            : 'Tên hoặc mật khẩu chưa đúng.',
+        );
+        return;
+      }
+
+      const keptLinkName = Boolean(safePrefill && cleanName(rawName) === cleanName(safePrefill));
+      const finalDisplayName = keptLinkName ? safePrefill : titleCaseStudentName(rawName);
+      const res = onJoinRoom({
+        code: timed.code,
+        name: finalDisplayName,
+        pin: rawPin,
+        fromLinkName: keptLinkName,
+        now,
+      });
+
+      if (res?.ok) {
+        clearFailure();
+        setJoinError('');
+      } else {
+        const lockedNow = recordFailure(now);
+        setJoinError(
+          lockedNow
+            ? 'Tên hoặc mật khẩu chưa đúng. Em nhập sai 5 lần liên tiếp, chờ 60 giây rồi thử lại nhé.'
+            : res?.error || 'Tên hoặc mật khẩu chưa đúng.',
+        );
+      }
+    } finally {
+      setCheckingRoom(false);
     }
   };
+
+  const bannerMessage = noticeMessage || (isExpired ? ROOM_EXPIRED_MSG : '');
 
   return (
     <div className="min-h-screen bg-[#F4F6F9] flex flex-col justify-between p-4">
@@ -52,19 +238,16 @@ export default function AccessGate({
           </div>
 
           <div className="p-6 space-y-4">
-            {isExpired && (
+            {bannerMessage && (
               <div
                 data-testid="access-expired-notice"
                 className="flex items-start gap-2.5 bg-red-50 border-2 border-red-200 text-red-800 rounded-2xl p-3.5 text-xs font-extrabold leading-relaxed shadow-2xs"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#E84A27]" />
-                <span>
-                  Link bài tập này đã hết hạn làm bài. Vui lòng liên hệ thầy Công Tiến để nhận link mới.
-                </span>
+                <span>{bannerMessage}</span>
               </div>
             )}
 
-            {/* Thanh chuyển: Học sinh nhập Mã lớp 6 ký tự vs Giáo viên đăng nhập */}
             <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200">
               <button
                 type="button"
@@ -88,38 +271,95 @@ export default function AccessGate({
                     : 'text-slate-600 hover:text-[#1B263B]'
                 }`}
               >
-                Mã lớp 6 ký tự
+                Vào phòng học
               </button>
             </div>
 
             {gateTab === 'join' ? (
               <form onSubmit={handleJoinSubmit} className="space-y-3.5" data-testid="room-join-form">
                 <div className="text-center space-y-1">
-                  <h2 className="text-base font-black text-[#1B263B]">Vào lớp bằng Mã 6 ký tự</h2>
-                  <p className="text-xs text-slate-500 font-semibold">
-                    Nhập mã phòng giáo viên vừa đọc để mở thẳng đúng lớp, chương và bài tập.
+                  <h2 data-testid="join-greeting-heading" className="text-lg font-black text-[#1B263B] break-words">
+                    {safePrefill ? (
+                      <>
+                        Xin chào <span className="text-[#E84A27]">{safePrefill}</span>
+                      </>
+                    ) : (
+                      'Xin chào em'
+                    )}
+                  </h2>
+                  <p className="text-xs text-slate-600 font-semibold">
+                    {safePrefill
+                      ? 'Em nhập mã phòng và mật khẩu thầy gửi để vào bài.'
+                      : 'Em nhập mã phòng thầy gửi để vào bài.'}
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
-                    Mã lớp 6 ký tự
+                    Mã phòng
                   </label>
                   <input
                     type="text"
-                    maxLength={8}
+                    maxLength={14}
                     autoCapitalize="characters"
                     autoComplete="off"
                     data-testid="room-code-input"
                     value={roomCodeInput}
                     onChange={(e) => {
-                      setRoomCodeInput(e.target.value.toUpperCase());
+                      const nextVal = e.target.value.toUpperCase();
+                      setRoomCodeInput(nextVal);
                       setJoinError('');
+                      if (verifiedPinRoomCode && normalizeRoomCode(nextVal) !== verifiedPinRoomCode) {
+                        setVerifiedPinRoomCode('');
+                      }
                     }}
-                    placeholder="VD: A7K3M9"
-                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-black text-center tracking-[0.28em] text-xl text-[#1B263B] uppercase font-mono"
+                    placeholder="VD: TAMF-7PX9"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-black text-center tracking-[0.2em] text-xl text-[#1B263B] uppercase font-mono"
                   />
                 </div>
+
+                {showPinFields && (
+                  <div className="space-y-3 pt-1" data-testid="room-pin-step">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
+                        Họ và tên
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={40}
+                        autoComplete="name"
+                        data-testid="room-student-name-input"
+                        value={studentNameInput}
+                        onChange={(e) => {
+                          setStudentNameInput(e.target.value);
+                          setJoinError('');
+                        }}
+                        placeholder="Nhập họ tên của em..."
+                        className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-bold text-sm text-[#1B263B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
+                        Mật khẩu 4 số
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        autoComplete="off"
+                        data-testid="room-student-pin-input"
+                        value={studentPinInput}
+                        onChange={(e) => {
+                          setStudentPinInput(e.target.value.replace(/\D/g, '').slice(0, 4));
+                          setJoinError('');
+                        }}
+                        placeholder="Nhập 4 chữ số"
+                        className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-[#E84A27] outline-none font-black text-center tracking-[0.35em] text-lg text-[#1B263B] font-mono"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {joinError && (
                   <div
@@ -133,23 +373,28 @@ export default function AccessGate({
 
                 <button
                   type="submit"
+                  disabled={checkingRoom || lockRemainingSec > 0}
                   data-testid="room-code-submit"
-                  className="w-full bg-[#E84A27] hover:bg-[#d13f1e] text-white font-extrabold text-sm py-3 rounded-xl cursor-pointer flex items-center justify-center gap-2 shadow-xs transition"
+                  className="w-full bg-[#E84A27] hover:bg-[#d13f1e] disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold text-sm py-3 rounded-xl cursor-pointer flex items-center justify-center gap-2 shadow-xs transition"
                 >
-                  <span>Vào lớp làm bài ngay</span>
+                  <span>
+                    {lockRemainingSec > 0
+                      ? `Chờ ${lockRemainingSec} giây`
+                      : checkingRoom
+                        ? 'Đang kiểm tra...'
+                        : showPinFields
+                          ? 'Xác nhận và vào bài'
+                          : 'Vào lớp làm bài'}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-
-                <div className="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs text-sky-900 leading-relaxed font-semibold text-center">
-                  Không cần tạo tài khoản hay nhập mật khẩu; hệ thống tự động mở đúng chuyên đề giáo viên đã giao.
-                </div>
               </form>
             ) : (
               <>
                 <div className="text-center space-y-1">
                   <h2 className="text-base font-black text-[#1B263B]">Đăng nhập Giáo viên</h2>
                   <p className="text-xs text-slate-500 font-semibold">
-                    Tài liệu giảng dạy &amp; luyện tập Hóa học 7–12 của thầy Công Tiến
+                    Tài liệu giảng dạy và luyện tập Hóa học 7 đến 12 của thầy Công Tiến
                   </p>
                 </div>
 
@@ -209,7 +454,7 @@ export default function AccessGate({
                 </form>
 
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950 leading-relaxed font-semibold text-center">
-                  Học sinh vui lòng mở trực tiếp đường link bài tập được thầy gửi hoặc chuyển sang tab <b>Mã lớp 6 ký tự</b> ở trên.
+                  Học sinh chuyển sang tab <b>Vào phòng học</b> ở trên để nhập mã phòng thầy gửi.
                 </div>
               </>
             )}

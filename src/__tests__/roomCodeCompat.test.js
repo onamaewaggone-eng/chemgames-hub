@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   ROOM_CODE_ALPHABET,
   ROOM_CHAPTER_BIT_SLOTS,
+  encodeRoomScope,
+  decodeRoomScope,
   encodeRoomCode,
   decodeRoomCode,
 } from '../utils/accessControl';
@@ -276,54 +278,54 @@ function encodeRawPayload17(payload17) {
   return code;
 }
 
-describe('Việc 1 – Tương thích ngược mã phòng 6 ký tự & hỗ trợ chương Mở đầu k10_c0', () => {
-  it('1.1 Bảng bit cố định giữ đúng thứ tự lớp 10 (bit 0..6 = k10_c1..k10_c7, bit 7 = k10_cd1) và khớp tuyệt đối 6 mã đối chiếu', () => {
+describe('Việc 1 – Scope 16 bit, mã phòng 8 ký tự có hạn & chặn mã 6 ký tự cũ', () => {
+  it('1.1 Bảng bit cố định giữ đúng thứ tự lớp 10 (bit 0..6 = k10_c1..k10_c7, bit 7 = k10_cd1) và 6 mã 6 ký tự cũ bị khóa', () => {
     expect(ROOM_CHAPTER_BIT_SLOTS[10]).toEqual([
       'k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1',
     ]);
 
     for (const ref of PRODUCTION_REFERENCE_CODES) {
-      expect(encodeRoomCode(ref.cfg), ref.label).toBe(ref.code);
-      const dec = decodeRoomCode(ref.code);
+      expect(decodeRoomCode(ref.code).valid, `Mã cũ ${ref.code} phải bị từ chối`).toBe(false);
+      const timedCode = encodeRoomCode(ref.cfg);
+      expect(timedCode).toHaveLength(8);
+      const dec = decodeRoomCode(timedCode);
       expect(dec.valid, ref.label).toBe(true);
       expect(dec.grade).toBe(ref.cfg.grade);
       expect(dec.chapterIds).toEqual(ref.cfg.chapterIds);
       expect(dec.gameId).toBe(ref.cfg.gameId);
-      expect(dec.guest).toBe(ref.cfg.guest);
     }
   });
 
-  it('1.2 Toàn bộ 234 mã mẫu cũ (mọi khối lớp × không chọn/từng chương/tất cả × guest true/false × home/drill/thermo_kinetics) đọc ra đúng & tạo lại ra đúng mã cũ', () => {
+  it('1.2 Toàn bộ 234 mã 6 ký tự cũ đều bị khóa; scope 16 bit và mã 8 ký tự mới tạo/đọc đúng 100%', () => {
     expect(LEGACY_ROOM_CODE_FIXTURES).toHaveLength(234);
-    for (const [grade, chapterIds, gameId, guest, expectedCode] of LEGACY_ROOM_CODE_FIXTURES) {
-      const dec = decodeRoomCode(expectedCode);
-      expect(dec.valid, expectedCode).toBe(true);
-      expect(dec.grade).toBe(grade);
-      expect(dec.chapterIds).toEqual(chapterIds);
-      expect(dec.gameId).toBe(gameId);
-      expect(dec.guest).toBe(guest);
-
-      const reEncoded = encodeRoomCode({ grade, chapterIds, gameId, guest });
-      expect(reEncoded, `re-encode ${grade}/${chapterIds.join(',')}/${gameId}/${guest}`).toBe(expectedCode);
+    for (const [grade, chapterIds, gameId, _guest, legacyCode] of LEGACY_ROOM_CODE_FIXTURES) {
+      expect(decodeRoomCode(legacyCode).valid, `Mã cũ ${legacyCode} phải bị khóa`).toBe(false);
+      const scope = encodeRoomScope({ grade, chapterIds, gameId });
+      const decScope = decodeRoomScope(scope);
+      expect(decScope.valid).toBe(true);
+      expect(decScope.grade).toBe(grade);
+      expect(decScope.chapterIds).toEqual(chapterIds);
+      expect(decScope.gameId).toBe(gameId);
     }
   });
 
   it('1.3 Tạo rồi đọc lại đủ cả 512 tổ hợp của 9 mục lớp 10 (k10_c0..k10_c7 và k10_cd1): đúng tổ hợp, không trùng mã; chỉ chọn k10_c0 trả về đúng ["k10_c0"]', () => {
     const all9 = ['k10_c0', 'k10_c1', 'k10_c2', 'k10_c3', 'k10_c4', 'k10_c5', 'k10_c6', 'k10_c7', 'k10_cd1'];
     const seenCodes = new Set();
+    const fixedNow = Date.UTC(2027, 0, 1, 2, 0, 0);
 
     for (let mask = 0; mask < 512; mask += 1) {
       const chosen = [];
       for (let b = 0; b < 9; b += 1) {
         if ((mask & (1 << b)) !== 0) chosen.push(all9[b]);
       }
-      const code = encodeRoomCode({ grade: '10', chapterIds: chosen, gameId: 'home', guest: true });
-      expect(code).toHaveLength(6);
-      expect(code).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
+      const code = encodeRoomCode({ grade: '10', chapterIds: chosen, gameId: 'home', now: fixedNow });
+      expect(code).toHaveLength(8);
+      expect(code).toMatch(/^[2-9A-HJ-NP-Z]{8}$/);
       expect(seenCodes.has(code), `Trùng mã ở mask=${mask}: ${code}`).toBe(false);
       seenCodes.add(code);
 
-      const dec = decodeRoomCode(code);
+      const dec = decodeRoomCode(code, fixedNow + 1000);
       expect(dec.valid, `Decode lỗi ở mask=${mask}`).toBe(true);
       expect(dec.grade).toBe('10');
       expect(dec.gameId).toBe('home');
@@ -332,10 +334,10 @@ describe('Việc 1 – Tương thích ngược mã phòng 6 ký tự & hỗ tr�
     }
     expect(seenCodes.size).toBe(512);
 
-    // Trường hợp biên đặc biệt: chỉ chọn riêng k10_c0 -> KHÔNG được hiểu là cả lớp ([])
-    const onlyC0Code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c0'], gameId: 'home', guest: true });
-    expect(onlyC0Code).not.toBe('WYN669');
-    const onlyC0Dec = decodeRoomCode(onlyC0Code);
+    const onlyC0Code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c0'], gameId: 'home', now: fixedNow });
+    const allGrade10Code = encodeRoomCode({ grade: '10', chapterIds: [], gameId: 'home', now: fixedNow });
+    expect(onlyC0Code).not.toBe(allGrade10Code);
+    const onlyC0Dec = decodeRoomCode(onlyC0Code, fixedNow + 1000);
     expect(onlyC0Dec.valid).toBe(true);
     expect(onlyC0Dec.grade).toBe('10');
     expect(onlyC0Dec.chapterIds).toEqual(['k10_c0']);
@@ -346,39 +348,39 @@ describe('Việc 1 – Tương thích ngược mã phòng 6 ký tự & hỗ tr�
     const grade7Games = ['home', 'drill', 'atom_build', 'periodic_trend', 'lewis', 'valence', 'mole', 'nomenclature', 'bingo'];
     const chapterCombos = [[], ['k7_c1'], ['k7_c2'], ['k7_c1', 'k7_c2']];
     const seen = new Set();
+    const fixedNow = Date.UTC(2027, 0, 1, 2, 0, 0);
 
     for (const gameId of grade7Games) {
       for (const chapterIds of chapterCombos) {
-        for (const guest of [true, false]) {
-          const code = encodeRoomCode({ grade: '7', chapterIds, gameId, guest });
-          expect(code).toHaveLength(6);
-          expect(code).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
-          expect(seen.has(code), `Trùng mã lớp 7: ${code}`).toBe(false);
-          seen.add(code);
+        const code = encodeRoomCode({ grade: '7', chapterIds, gameId, now: fixedNow });
+        expect(code).toHaveLength(8);
+        expect(code).toMatch(/^[2-9A-HJ-NP-Z]{8}$/);
+        expect(seen.has(code), `Trùng mã lớp 7: ${code}`).toBe(false);
+        seen.add(code);
 
-          const dec = decodeRoomCode(code);
-          expect(dec.valid, `${gameId}/${chapterIds.join(',')}`).toBe(true);
-          expect(dec.grade).toBe('7');
-          expect(dec.gameId).toBe(gameId);
-          expect(dec.chapterIds).toEqual(chapterIds);
-          expect(dec.guest).toBe(guest);
-        }
+        const dec = decodeRoomCode(code, fixedNow + 1000);
+        expect(dec.valid, `${gameId}/${chapterIds.join(',')}`).toBe(true);
+        expect(dec.grade).toBe('7');
+        expect(dec.gameId).toBe(gameId);
+        expect(dec.chapterIds).toEqual(chapterIds);
+        expect(dec.guest).toBe(true);
       }
     }
-    expect(seen.size).toBe(grade7Games.length * chapterCombos.length * 2);
+    expect(seen.size).toBe(grade7Games.length * chapterCombos.length);
 
-    // Bit chương không tồn tại ở lớp 7 (bit >= 2) vẫn bị từ chối
-    const invalidChPayload = 7 | (0 << 3) | (0b100 << 8) | (1 << 16);
-    const invalidDec = decodeRoomCode(encodeRawPayload17(invalidChPayload));
-    expect(invalidDec.valid).toBe(false);
+    // Bit chương không tồn tại ở lớp 7 (bit >= 2) bị từ chối ở decodeRoomScope
+    const invalidScope = 7 | (0 << 3) | (0b100 << 8);
+    expect(decodeRoomScope(invalidScope).valid).toBe(false);
+    // Mã 6 ký tự thô cũ cũng bị từ chối
+    expect(decodeRoomCode(encodeRawPayload17(invalidScope | (1 << 16))).valid).toBe(false);
   });
 
   it('1.5 Lớp 8 tạo và giải mã đúng mã phòng cho hai trò mới react_check (#19) và classify (#20)', () => {
     const combos = [[], ['k8_c1'], ['k8_c2'], ['k8_c1', 'k8_c2']];
     for (const gameId of ['react_check', 'classify', 'thermo_kinetics', 'valence', 'bingo']) {
       for (const chapterIds of combos) {
-        const code = encodeRoomCode({ grade: '8', chapterIds, gameId, guest: true });
-        expect(code).toHaveLength(6);
+        const code = encodeRoomCode({ grade: '8', chapterIds, gameId });
+        expect(code).toHaveLength(8);
         const dec = decodeRoomCode(code);
         expect(dec.valid).toBe(true);
         expect(dec.grade).toBe('8');

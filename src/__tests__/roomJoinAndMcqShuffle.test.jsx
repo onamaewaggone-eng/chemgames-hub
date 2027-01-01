@@ -17,6 +17,7 @@ import {
   ADMIN_USER,
   ADMIN_PASS,
   encodeRoomCode,
+  formatRoomCode,
 } from '../utils/accessControl';
 
 beforeEach(() => {
@@ -56,7 +57,7 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
       fireEvent.click(getByTestId('room-code-submit'));
 
       await waitFor(() => {
-        expect(getByTestId('room-code-active-badge').textContent).toContain(roomCodes[attempt]);
+        expect(getByTestId('room-code-active-badge').textContent).toContain(formatRoomCode(roomCodes[attempt]));
       });
       expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
 

@@ -379,17 +379,17 @@ describe('PROMPT CHEMGAMES-LOP-11 (Mục 15) – Kiểm thử dữ liệu, mô p
       expect(decoded.gameId).toBe(gameId);
     }
 
-    // Các mã mẫu cũ lớp 10 (home, guest=true) phải giữ nguyên 100%
-    expect(encodeRoomCode({ grade: '10', chapterIds: [], gameId: 'home', guest: true })).toBe('WYN669');
-    expect(encodeRoomCode({ grade: '10', chapterIds: ['k10_c1'], gameId: 'home', guest: true })).toBe('E67L6M');
-    expect(encodeRoomCode({ grade: '10', chapterIds: ['k10_c7'], gameId: 'home', guest: true })).toBe('62XCH7');
-    expect(encodeRoomCode({ grade: '10', chapterIds: ['k10_cd1'], gameId: 'home', guest: true })).toBe('RCKULG');
+    // Các mã 6 ký tự cũ không còn vào được nữa
+    for (const legacy6 of ['WYN669', 'E67L6M', '62XCH7', 'RCKULG']) {
+      expect(decodeRoomCode(legacy6).valid).toBe(false);
+    }
 
-    // Mọi trò cũ 1..21 ở mọi lớp đều mã hóa & giải mã tròn trịa
+    // Mọi trò 1..21 ở mọi lớp đều mã hóa & giải mã tròn trịa bằng mã 8 ký tự mới
     const legacyGames = GAMES.slice(0, 21);
     for (const g of legacyGames) {
       for (const grade of g.grades) {
-        const code = encodeRoomCode({ grade: String(grade), chapterIds: [], gameId: g.id, guest: true });
+        const code = encodeRoomCode({ grade: String(grade), chapterIds: [], gameId: g.id });
+        expect(code).toHaveLength(8);
         const dec = decodeRoomCode(code);
         expect(dec.valid, `Mã hỏng cho ${g.id} lớp ${grade}`).toBe(true);
         expect(dec.grade).toBe(String(grade));

@@ -120,14 +120,14 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
 
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <h3 className="font-black text-[#1B263B] text-sm">
-                3. Copy link giao bài có thời hạn &amp; Khóa phạm vi
+                3. Tạo mã phòng có hạn và mật khẩu học sinh
               </h3>
               <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  Khi mở một trò chơi và chọn xong khối lớp, bấm <b>Copy link giao bài</b> để chọn hạn dùng (<i>24 giờ / 48 giờ / 7 ngày / Không giới hạn</i>).
+                  Bấm <b>Tạo mã lớp</b> (hoặc <b>Copy link giao bài</b>) để chọn khối, chương, hạn dùng <i>12 giờ</i> hoặc <i>24 giờ</i> và nhập danh sách học sinh nếu cần cấp mật khẩu 4 số riêng.
                 </li>
                 <li>
-                  Link gắn chữ ký bảo mật <code>lock=1&amp;sig=...&amp;exp=...</code> khóa cứng đúng game &amp; lớp cho học sinh, ẩn thanh điều hướng khác và chặn sửa URL hoặc nhấn nút Back trình duyệt.
+                  Link gửi học sinh là <code>/join</code> (không chứa mã phòng hay mật khẩu). Hết hạn hệ thống tự đóng phòng.
                 </li>
               </ul>
             </div>
@@ -157,7 +157,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
               </h3>
               <ul className="space-y-2 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  <b>Mở link trực tiếp:</b> Chỉ cần bấm vào đường link bài tập thầy gửi (không cần đăng nhập tài khoản hay mật khẩu). Chú ý thời hạn làm bài hiển thị ở khung đầu trang.
+                  <b>Vào phòng bằng mã:</b> Mở link <code>/join</code> thầy gửi, nhập mã phòng 8 ký tự (và họ tên cùng mật khẩu 4 số nếu thầy có cấp). Chú ý giờ hết hạn ở thanh trên cùng.
                 </li>
                 <li>
                   <b>Đọc cảnh báo lỗi sai đặc trưng:</b> Khi chọn nhầm đáp án hoặc cân bằng/tính toán sai, khung cảnh báo màu cam sẽ chỉ ra đúng bẫy hay nhầm (ví dụ: nhầm `22,4` với `24,79` L/mol, ngược dấu `ΔᵣH°₂₉₈`, quên hệ số `2` của `H₂SO₄`, ngược cực Pin Galvani...).

@@ -16,6 +16,7 @@ import {
   ROOM_CODE_ALPHABET,
   encodeRoomCode,
   decodeRoomCode,
+  formatRoomCode,
   buildRoomJoinUrl,
   unlockWithRoomCode,
   resolveAccessState,
@@ -72,18 +73,18 @@ function withSimulatedWindow({ search = '', pathname = '/', sessionStorage = cre
 }
 
 describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', () => {
-  it('1. Mã phòng 6 ký tự (kiểu Kahoot): encode/decode không chứa 0/O/1/I, kiểm tra lỗi và mở đúng lớp/chương/game', () => {
+  it('1. Mã phòng 8 ký tự có hạn: encode/decode không chứa 0/O/1/I, kiểm tra lỗi, chặn link ?code= cũ và mở đúng lớp/chương/game', () => {
     const configs = [
-      { grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis', guest: true },
-      { grade: '11', chapterIds: ['k11_c1', 'k11_c2'], gameId: 'home', guest: true },
-      { grade: '12', chapterIds: ['k12_c5'], gameId: 'electro_eq', guest: true },
-      { grade: '8', chapterIds: ['k8_c2'], gameId: 'lab', guest: true },
-      { grade: 'all', chapterIds: [], gameId: 'balance', guest: true },
+      { grade: '10', chapterIds: ['k10_c3'], gameId: 'lewis' },
+      { grade: '11', chapterIds: ['k11_c1', 'k11_c2'], gameId: 'home' },
+      { grade: '12', chapterIds: ['k12_c5'], gameId: 'electro_eq' },
+      { grade: '8', chapterIds: ['k8_c2'], gameId: 'lab' },
+      { grade: 'all', chapterIds: [], gameId: 'balance' },
     ];
 
     for (const cfg of configs) {
       const code = encodeRoomCode(cfg);
-      expect(code).toHaveLength(6);
+      expect(code).toHaveLength(8);
       expect(code).not.toMatch(/[0O1I]/);
       for (const ch of code) {
         expect(ROOM_CODE_ALPHABET).toContain(ch);
@@ -96,32 +97,35 @@ describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', 
       expect(decoded.gameId).toBe(cfg.gameId);
       expect(decoded.guest).toBe(true);
 
-      const joinUrl = buildRoomJoinUrl({ code, origin: 'https://chemgames.vn' });
-      expect(joinUrl).toBe(`https://chemgames.vn/join?code=${code}`);
+      const joinUrl = buildRoomJoinUrl({ origin: 'https://chemgames.vn' });
+      expect(joinUrl).toBe('https://chemgames.vn/join');
+      expect(joinUrl).not.toContain(code);
     }
 
-    // Chặn mã sai/tampered/có 0, O, 1, I
-    expect(decodeRoomCode('ABC0E2').valid).toBe(false);
-    expect(decodeRoomCode('ABC1E2').valid).toBe(false);
+    // Chặn mã sai/tampered/có 0, O, 1, I và mã 6 ký tự cũ
+    expect(decodeRoomCode('ABC0E234').valid).toBe(false);
+    expect(decodeRoomCode('ABC1E234').valid).toBe(false);
     expect(decodeRoomCode('ABC').valid).toBe(false);
-    const validCode = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'home', guest: true });
+    expect(decodeRoomCode('WYN669').valid).toBe(false);
+    const validCode = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'home' });
     const tamperedChar = validCode[0] === 'A' ? 'B' : 'A';
     expect(decodeRoomCode(`${tamperedChar}${validCode.slice(1)}`).valid).toBe(false);
 
-    // Luồng mở khóa qua ?code=XXXXXX & ?join=1 trên resolveAccessState + App
+    // Mở /join vào thẳng ô nhập mã phòng; ?code=... trên URL bị khóa
     const storage = createMemoryStorage();
     const joinWithoutCode = resolveAccessState('', storage, Date.now(), '', '/join');
     expect(joinWithoutCode.isLocked).toBe(true);
     expect(joinWithoutCode.joinRequested).toBe(true);
+    expect(resolveAccessState(`?code=${validCode}`, createMemoryStorage(), Date.now(), '', '/join').isLocked).toBe(true);
 
     const joinGateHtml = renderToStaticMarkup(
       React.createElement(AccessGate, { onUnlock: () => false, onJoinRoom: () => ({ ok: false }), defaultJoinMode: true }),
     );
     expect(joinGateHtml).toContain('data-testid="room-code-input"');
-    expect(joinGateHtml).toContain('Vào lớp làm bài ngay');
+    expect(joinGateHtml).toContain('Vào lớp làm bài');
 
     // Khi mở khóa bằng mã chỉ lấy Lớp 10 Chương 3 (home)
-    const ch3Code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'home', guest: true });
+    const ch3Code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c3'], gameId: 'home' });
     const roomRes = unlockWithRoomCode(ch3Code, storage);
     expect(roomRes.ok).toBe(true);
     expect(roomRes.accessState.isRoomStudent).toBe(true);
@@ -129,17 +133,16 @@ describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', 
     expect(roomRes.accessState.allowedGrade).toBe('10');
     expect(roomRes.accessState.roomChapterIds).toEqual(['k10_c3']);
 
-    const roomAppHtml = withSimulatedWindow({ search: `?code=${ch3Code}`, pathname: '/join', sessionStorage: storage }, () => (
+    const roomAppHtml = withSimulatedWindow({ search: '', pathname: '/', sessionStorage: storage }, () => (
       renderToStaticMarkup(React.createElement(App))
     ));
     expect(roomAppHtml).not.toContain('Đăng nhập Giáo viên');
-    expect(roomAppHtml).toContain(`Phòng: ${ch3Code}`);
+    expect(roomAppHtml).toContain(`Phòng: ${formatRoomCode(ch3Code)}`);
     expect(roomAppHtml).not.toContain('Chế độ GV:');
-    // Chỉ hiển thị các game thuộc Lớp 10 Chương 3 (ví dụ Lewis & Electron), ẩn Phổ IR & MS (Lớp 11-12)
     expect(roomAppHtml).toContain('Lewis &amp; Electron');
     expect(roomAppHtml).not.toContain('Phổ IR &amp; MS');
 
-    // TeacherPanel có đủ nút Tạo mã phòng 6 ký tự và Xuất bảng điểm CSV (bật cờ tính điểm trong phạm vi test)
+    // TeacherPanel có đủ nút Tạo mã phòng và Xuất bảng điểm CSV (bật cờ tính điểm trong phạm vi test)
     const prevScoring = FEATURES.scoring;
     FEATURES.scoring = true;
     try {
@@ -153,7 +156,7 @@ describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', 
         }),
       );
       expect(tpHtml).toContain('data-testid="teacher-room-code-btn"');
-      expect(tpHtml).toContain('Tạo mã phòng 6 ký tự');
+      expect(tpHtml).toContain('Tạo mã phòng');
       expect(tpHtml).toContain('data-testid="teacher-export-csv-btn"');
       expect(tpHtml).toContain('Xuất bảng điểm CSV');
     } finally {
@@ -183,9 +186,9 @@ describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', 
     expect(ptHtml).not.toMatch(LATEX_RE);
 
     // Thanh công cụ App luôn có nút mở nhanh Bảng tuần hoàn
-    const appGuestHtml = withSimulatedWindow({ search: '?guest=1' }, () => renderToStaticMarkup(React.createElement(App)));
-    expect(appGuestHtml).toContain('data-testid="open-periodic-table-btn"');
-    expect(appGuestHtml).toContain('Bảng tuần hoàn');
+    const appTeacherHtml = withSimulatedWindow({ search: '?teacher=1' }, () => renderToStaticMarkup(React.createElement(App)));
+    expect(appTeacherHtml).toContain('data-testid="open-periodic-table-btn"');
+    expect(appTeacherHtml).toContain('Bảng tuần hoàn');
   });
 
   it('3. Ôn tập câu sai (đúng 2 lần liên tiếp tự gỡ), Streak & Sao lưu/Khôi phục mã ẩn danh', () => {
@@ -239,7 +242,7 @@ describe('Giai đoạn 1 – Trải nghiệm dạy & học ChemGames Hub v5.0', 
     const ls = createMemoryStorage();
     const pWithWrong = recordStudentAttempt(createEmptyProgress(), { itemId: 'drl_10_60', isCorrect: false, dateStr: '2026-12-06' });
     ls.setItem('chemgames_student_progress_v1', JSON.stringify(pWithWrong));
-    const appHtml = withSimulatedWindow({ search: '?guest=1', localStorage: ls }, () => (
+    const appHtml = withSimulatedWindow({ search: '?teacher=1', localStorage: ls }, () => (
       renderToStaticMarkup(React.createElement(App))
     ));
     expect(appHtml).toContain('data-testid="wrong-review-toggle-btn"');

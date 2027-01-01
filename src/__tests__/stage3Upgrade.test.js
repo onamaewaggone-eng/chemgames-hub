@@ -75,7 +75,7 @@ function withSimulatedWindow({ pathname = '/', search = '' }, fn) {
 }
 
 describe('Giai đoạn 3 – Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leaderboard & Daily Quests', () => {
-  it('1. Cấu hình vercel.json fix 404 SPA & /join?code=XXXXXX / /join/ / ?join=1&code= hoạt động chuẩn', () => {
+  it('1. Cấu hình vercel.json fix 404 SPA & chặn mọi link /join?code= / ?join=1&code= (kể cả 6 và 8 ký tự)', () => {
     const vercelConfig = JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8'));
     expect(vercelConfig.trailingSlash).toBe(false);
     expect(Array.isArray(vercelConfig.rewrites)).toBe(true);
@@ -88,26 +88,29 @@ describe('Giai đoạn 3 – Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
       grade: '10',
       chapterIds: ['k10_c3'],
       gameId: 'intermolecular',
-      guest: true,
     });
-    expect(code).toMatch(/^[A-Z2-9]{6}$/);
+    expect(code).toMatch(/^[A-Z2-9]{8}$/);
 
+    // Link có ?code= không tự vào, luôn khóa về màn hình nhập mã
     const r1 = withSimulatedWindow({ pathname: '/join', search: `?code=${code}` }, () => resolveAccessState());
-    expect(r1.isLocked).toBe(false);
-    expect(r1.isRoomStudent).toBe(true);
-    expect(r1.allowedGrade).toBe('10');
-    expect(r1.allowedGame).toBe('intermolecular');
-    expect(r1.roomChapterIds).toEqual(['k10_c3']);
+    expect(r1.isLocked).toBe(true);
+    expect(r1.isRoomStudent).toBe(false);
+    expect(r1.joinRequested).toBe(true);
+    expect(r1.legacyLinkBlocked).toBe(true);
 
-    const r2 = withSimulatedWindow({ pathname: '/join/', search: `?code=${code}` }, () => resolveAccessState());
-    expect(r2.isLocked).toBe(false);
-    expect(r2.isRoomStudent).toBe(true);
-    expect(r2.allowedGame).toBe('intermolecular');
+    const r2 = withSimulatedWindow({ pathname: '/join/', search: '?code=WYN669' }, () => resolveAccessState());
+    expect(r2.isLocked).toBe(true);
+    expect(r2.legacyLinkBlocked).toBe(true);
 
     const r3 = withSimulatedWindow({ pathname: '/', search: `?join=1&code=${code}` }, () => resolveAccessState());
-    expect(r3.isLocked).toBe(false);
-    expect(r3.isRoomStudent).toBe(true);
-    expect(r3.allowedGrade).toBe('10');
+    expect(r3.isLocked).toBe(true);
+    expect(r3.legacyLinkBlocked).toBe(true);
+
+    // Mở thẳng /join (không kèm ?code=) -> vào màn hình nhập mã không báo lỗi link cũ
+    const r4 = withSimulatedWindow({ pathname: '/join', search: '' }, () => resolveAccessState());
+    expect(r4.isLocked).toBe(true);
+    expect(r4.joinRequested).toBe(true);
+    expect(r4.legacyLinkBlocked).toBe(false);
   });
 
   it('2. ChemToolkit: Tính M, % khối lượng (Unicode/ASCII/ngậm nước/chữ thường), Bảng tính tan & 24,79 L/mol', () => {
@@ -315,7 +318,7 @@ describe('Giai đoạn 3 – Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
     FEATURES.scoring = true;
     FEATURES.speedrun = true;
     try {
-      const homeHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1' }, () =>
+      const homeHtml = withSimulatedWindow({ pathname: '/', search: '?teacher=1' }, () =>
         renderToStaticMarkup(React.createElement(App)),
       );
       expect(homeHtml).toContain('data-testid="open-chem-toolkit-btn"');
@@ -325,7 +328,7 @@ describe('Giai đoạn 3 – Vercel SPA Rewrite, Công cụ Hóa, Speedrun Leade
       expect(homeHtml).not.toContain('role="dialog"');
       expect(LATEX_RE.test(homeHtml)).toBe(false);
 
-      const gameHtml = withSimulatedWindow({ pathname: '/', search: '?guest=1&game=lewis&grade=10' }, () =>
+      const gameHtml = withSimulatedWindow({ pathname: '/', search: '?teacher=1&game=lewis&grade=10' }, () =>
         renderToStaticMarkup(React.createElement(App)),
       );
       expect(gameHtml).toContain('data-testid="speedrun-mode-bar"');

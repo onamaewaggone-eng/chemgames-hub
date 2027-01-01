@@ -1,4 +1,4 @@
-// ==================== ĐỒNG BỘ 2 MÁY THỜI GIAN THỰC QUA WEBRTC P2P (ZERO-CONFIG) THEO MÃ PHÒNG 6 KÝ TỰ ====================
+// ==================== ĐỒNG BỘ 2 MÁY THỜI GIAN THỰC QUA WEBRTC P2P (ZERO-CONFIG) THEO MÃ PHÒNG 8 KÝ TỰ ====================
 import { clamp01 } from './annotateStore';
 
 export const APP_SYNC_ID = 'chemgames-hub-v5';
@@ -7,11 +7,11 @@ export const ACTIVE_ROOM_CODE_KEY = 'chemgames_active_room_code';
 export const LASER_THROTTLE_MS = 35; // ~28 FPS cho luồng Laser mượt không nghẽn WebRTC DataChannel
 
 /**
- * Chuẩn hóa mã phòng 6 ký tự (in hoa, bỏ khoảng trắng/ký tự lạ).
+ * Chuẩn hóa mã phòng 8 ký tự (in hoa, bỏ khoảng trắng, gạch nối và ký tự lạ).
  */
 export function normalizeLiveRoomCode(rawCode = '') {
   const clean = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return clean.length === 6 ? clean : '';
+  return clean.length === 8 ? clean : '';
 }
 
 export function getLiveRoomTopic(roomCode = '') {
@@ -338,7 +338,7 @@ function createOfflineController(roomCode, role, onStatusChange) {
 }
 
 /**
- * Khởi tạo phiên kết nối P2P serverless qua Trystero gắn trực tiếp với mã phòng 6 ký tự.
+ * Khởi tạo phiên kết nối P2P serverless qua Trystero gắn trực tiếp với mã phòng 8 ký tự.
  * An toàn 100% trong môi trường Node/Vitest hoặc khi mạng / WebRTC bị chặn.
  */
 export async function createLiveRoomSession({

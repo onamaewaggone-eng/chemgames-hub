@@ -157,15 +157,15 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR
     expect(l3_5.options).toHaveLength(2);
     expect(l3_5.options.some((o) => o.id === 'ch3cho')).toBe(false);
 
-    // Mã phòng cũ của các trò 1..29 (gồm ir = 16) không đổi
-    expect(encodeRoomCode({ grade: '10', chapterIds: [], gameId: 'home', guest: true })).toBe('WYN669');
-    expect(encodeRoomCode({ grade: '10', chapterIds: ['k10_c1'], gameId: 'home', guest: true })).toBe('E67L6M');
-    expect(encodeRoomCode({ grade: '10', chapterIds: ['k10_c7'], gameId: 'home', guest: true })).toBe('62XCH7');
-    expect(encodeRoomCode({ grade: '10', chapterIds: ['k10_cd1'], gameId: 'home', guest: true })).toBe('RCKULG');
+    // Mã phòng 6 ký tự cũ ngừng nhận; mã 8 ký tự có hạn mới giải mã đúng mọi trò 1..29
+    for (const legacy6 of ['WYN669', 'E67L6M', '62XCH7', 'RCKULG']) {
+      expect(decodeRoomCode(legacy6).valid).toBe(false);
+    }
 
     for (const g of GAMES) {
       for (const grade of g.grades) {
-        const code = encodeRoomCode({ grade: String(grade), chapterIds: [], gameId: g.id, guest: true });
+        const code = encodeRoomCode({ grade: String(grade), chapterIds: [], gameId: g.id });
+        expect(code).toHaveLength(8);
         const dec = decodeRoomCode(code);
         expect(dec.valid).toBe(true);
         expect(dec.gameId).toBe(g.id);

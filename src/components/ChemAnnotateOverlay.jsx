@@ -674,7 +674,7 @@ const ChemAnnotateOverlay = forwardRef(function ChemAnnotateOverlay(
               <span
                 data-testid="annotate-live-status"
                 className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-slate-100 truncate max-w-[190px]"
-                title="Trạng thái đồng bộ P2P WebRTC theo mã phòng 6 ký tự"
+                title="Trạng thái đồng bộ P2P WebRTC theo mã phòng"
               >
                 {liveSyncStatus?.label || '⚪ Ngoại tuyến / Cục bộ'}
               </span>

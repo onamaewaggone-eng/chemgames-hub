@@ -230,9 +230,9 @@ describe('Giai đoạn 2 – Công cụ Bút vẽ, Laser Pointer & Đồng bộ 
     expect(onHtml).not.toMatch(LATEX_RE);
 
     // Kiểm tra nút Bút giảng bài trên thanh công cụ & nút Giơ tay ở phía học sinh trong App.jsx
-    const guestHomeHtml = withSimulatedWindow({ search: '?guest=1' }, () => renderToStaticMarkup(React.createElement(App)));
-    expect(guestHomeHtml).toContain('data-testid="toggle-annotate-btn"');
-    expect(guestHomeHtml).toContain('Bút giảng bài');
+    const teacherHomeHtml = withSimulatedWindow({ search: '?teacher=1' }, () => renderToStaticMarkup(React.createElement(App)));
+    expect(teacherHomeHtml).toContain('data-testid="toggle-annotate-btn"');
+    expect(teacherHomeHtml).toContain('Bút giảng bài');
 
     const studentGameHtml = withSimulatedWindow({ search: '?guest=1&game=drill' }, () => (
       renderToStaticMarkup(React.createElement(App, {
