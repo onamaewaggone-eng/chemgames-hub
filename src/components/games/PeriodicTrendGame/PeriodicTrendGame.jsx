@@ -12,6 +12,8 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum'
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import KhungToanManHinh, { NutToanManHinh } from '../../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../../shared/StudentMinimalUI';
+import ThanhCau from '../../shared/ThanhCau';
+import { useLuuBaiLam } from '../../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix } from '../../../config/features';
 import ChemText from '../../shared/ChemText';
 import { Button, FeedbackBanner } from '../../shared/UiKit';
@@ -220,8 +222,11 @@ function PeriodicTrendGameInner({
 
   useReportWorksheetItems(filteredItems);
 
+  const baiLam = useLuuBaiLam('periodic_trend', filteredItems);
+
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const currentItemId = item?.id || '';
 
   const resetForItem = (targetItem) => {
     setSelectedCard(null);
@@ -240,10 +245,36 @@ function PeriodicTrendGameInner({
     [topicFilter, diffBucket, filteredItems],
   );
 
+  const prevFilterKeyRef = React.useRef(null);
   useEffect(() => {
-    setIdx(0);
-    resetForItem(filteredItems[0]);
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setSelectedCard(null);
+      setPlacedMap(saved.placedMap || {});
+      setCellWarning(null);
+      setOrderPicked(Array.isArray(saved.orderPicked) ? saved.orderPicked : []);
+      setOrderNotice(null);
+      setSubmitted(Boolean(saved.submitted));
+      setSubmitOk(Boolean(saved.submitOk));
+      setTrendMisconception(saved.trendMisconception ?? null);
+      setXrayFlags(defaultMetricsForItem(item));
+    } else {
+      resetForItem(item);
+    }
+  }, [currentItemId]);
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
+    resetForItem(item);
+  };
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
   if (!item) {
@@ -264,7 +295,6 @@ function PeriodicTrendGameInner({
   const jump = (nextIdx) => {
     const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(clamped);
-    resetForItem(filteredItems[clamped]);
     playSound('click', soundEnabled);
   };
 
@@ -328,17 +358,35 @@ function PeriodicTrendGameInner({
     if (ok) {
       playSound('correct', soundEnabled);
       setTrendMisconception(null);
-      if (!scoredIds.has(item.id)) {
+      const already = scoredIds.has(item.id);
+      if (!already) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         if (FEATURES.scoring) {
           setLocalScore((s) => s + 25);
         }
-        onScore(25, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
       }
+      onScore(already ? 0 : 25, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
+      baiLam.recordState(item.id, {
+        placedMap: { ...placedMap },
+        orderPicked: [...orderPicked],
+        submitted: true,
+        submitOk: true,
+        trendMisconception: null,
+        result: 'dung',
+      });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title });
-      setTrendMisconception(detectPeriodicTrendMisconception(item, orderPicked));
+      const mis = detectPeriodicTrendMisconception(item, orderPicked);
+      setTrendMisconception(mis);
+      baiLam.recordState(item.id, {
+        placedMap: { ...placedMap },
+        orderPicked: [...orderPicked],
+        submitted: true,
+        submitOk: false,
+        trendMisconception: mis,
+        result: 'sai',
+      });
     }
   };
 
@@ -1575,38 +1623,18 @@ function PeriodicTrendGameInner({
                 <b>Tư duy nhân quả gốc rễ:</b> <ChemText text={item.coreExplanation} />
               </div>
             </FeedbackBanner>
-            {isStudentView && (
-            <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="w-full sm:w-auto"
-              >
-                Câu tiếp
-              </Button>
-            </StudentStickyActionBar>
-            )}
           </div>
         )}
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1B263B] text-xs font-bold cursor-pointer"
-          >
-            Câu trước
-          </button>
-          <button
-            type="button"
-            onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-            className="px-5 py-2.5 rounded-xl bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1.5 transition"
-          >
-            Câu tiếp <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <ThanhCau
+          index={safeIdx}
+          total={filteredItems.length}
+          statuses={baiLam.statuses}
+          onChangeIndex={(nextIdx) => jump(nextIdx)}
+          canRedo={submitted}
+          onRedo={handleRedoCurrent}
+          soundEnabled={soundEnabled}
+        />
       </div>
 
       <QuickGuideCard

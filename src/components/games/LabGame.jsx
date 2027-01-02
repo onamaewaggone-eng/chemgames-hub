@@ -13,6 +13,8 @@ import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
@@ -718,39 +720,55 @@ export default function LabGame({
     return () => onTheoryViewChange?.(false);
   }, [isTheoryTab, setTimerRunning, onTheoryViewChange]);
 
+  const baiLam = useLuuBaiLam('lab', filteredItems);
+
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+  const prevFilterKeyRef = React.useRef(null);
   useEffect(() => {
-    setIdx(0);
-    setPickedReagent('');
-    setPhenomMap({});
-    setReacted(false);
-    setResult(null);
-    setBlindDropped(false);
-    setBlindDropMsg('');
-    setBlindGuesses({});
-    setBlindChecked(false);
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const lab = filteredItems[safeIdx];
+  const currentLabId = lab?.id || '';
 
   const supportsBlindMode = Boolean(
     lab && lab.grade === 10 && lab.id !== 'lab_10_12' && Array.isArray(lab.tubes) && lab.tubes.length >= 2,
   );
   const effectiveLabMode = supportsBlindMode ? labMode : 'learn';
 
-  // Khởi tạo thứ tự xáo ngẫu nhiên khi đổi bài hoặc chuyển sang Lọ mất nhãn
+  // Khởi tạo / khôi phục bài làm khi đổi bài hoặc tải lại trang
   useEffect(() => {
     if (!lab) return;
+    baiLam.setLastPosition(lab.id, safeIdx);
     if (!supportsBlindMode && labMode === 'blind') {
       setLabMode('learn');
     }
-    setBlindOrder(shuffleIndices(lab.tubes?.length || 0));
-    setBlindDropped(false);
-    setBlindDropMsg('');
-    setBlindGuesses({});
-    setBlindChecked(false);
-  }, [lab?.id, supportsBlindMode]);
+    const saved = baiLam.getSaved(lab.id);
+    if (saved) {
+      setPickedReagent(saved.pickedReagent ?? '');
+      setPhenomMap(saved.phenomMap || {});
+      setReacted(Boolean(saved.reacted));
+      setResult(saved.resultObj ?? null);
+      setBlindOrder(Array.isArray(saved.blindOrder) && saved.blindOrder.length === (lab.tubes?.length || 0) ? saved.blindOrder : shuffleIndices(lab.tubes?.length || 0));
+      setBlindDropped(Boolean(saved.blindDropped));
+      setBlindDropMsg('');
+      setBlindGuesses(saved.blindGuesses || {});
+      setBlindChecked(Boolean(saved.blindChecked));
+    } else {
+      setPickedReagent('');
+      setPhenomMap({});
+      setReacted(false);
+      setResult(null);
+      setBlindOrder(shuffleIndices(lab.tubes?.length || 0));
+      setBlindDropped(false);
+      setBlindDropMsg('');
+      setBlindGuesses({});
+      setBlindChecked(false);
+    }
+  }, [currentLabId, supportsBlindMode]);
 
   const isReactedVisual = effectiveLabMode === 'blind' ? blindDropped : reacted;
   const hasAnimatedPaper = Boolean(
@@ -808,14 +826,11 @@ export default function LabGame({
   const jump = (i) => {
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(nextIdx);
-    setPickedReagent('');
-    setPhenomMap({});
-    setReacted(false);
-    setResult(null);
-    setBlindDropped(false);
-    setBlindDropMsg('');
-    setBlindGuesses({});
-    setBlindChecked(false);
+  };
+
+  const handleRedoCurrent = () => {
+    if (lab?.id) baiLam.clearState(lab.id);
+    resetCurrentAttempt(true);
   };
 
   const handleModeSwitch = (nextMode) => {
@@ -833,7 +848,9 @@ export default function LabGame({
     }
     if (pickedReagent !== lab.correctReagent) {
       playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
-      return setResult({ ok: false, msg: `Thuốc thử "${pickedReagent}" chưa phân biệt rõ ràng các ống nghiệm này. Hãy chọn thuốc thử khác.` });
+      const errObj = { ok: false, msg: `Thuốc thử "${pickedReagent}" chưa phân biệt rõ ràng các ống nghiệm này. Hãy chọn thuốc thử khác.` };
+      baiLam.recordState(lab.id, { pickedReagent, phenomMap: { ...phenomMap }, reacted: false, resultObj: errObj, result: 'sai' });
+      return setResult(errObj);
     }
     const allChosen = lab.tubes.every(t => phenomMap[t.substance]);
     if (!allChosen) {
@@ -850,15 +867,19 @@ export default function LabGame({
         if (FEATURES.scoring) {
           setLocalScore(s => s + 20);
         }
-        onScore(20, true, { id: lab.id, topic: lab.title, title: lab.title });
       }
-      setResult({
+      onScore(alreadyScored ? 0 : 20, true, { id: lab.id, topic: lab.title, title: lab.title });
+      const okObj = {
         ok: true,
         msg: `Thí nghiệm thành công rực rỡ. Dùng "${lab.correctReagent}" phân biệt hoàn toàn chính xác.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
-      });
+      };
+      setResult(okObj);
+      baiLam.recordState(lab.id, { pickedReagent, phenomMap: { ...phenomMap }, reacted: true, resultObj: okObj, result: 'dung' });
     } else {
       playSound('wrong', soundEnabled); onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
-      setResult({ ok: false, msg: 'Đúng thuốc thử nhưng có ống nghiệm ghép sai hiện tượng – quan sát hình ảnh phản ứng trên ống nghiệm và sửa lại.' });
+      const errObj = { ok: false, msg: 'Đúng thuốc thử nhưng có ống nghiệm ghép sai hiện tượng – quan sát hình ảnh phản ứng trên ống nghiệm và sửa lại.' };
+      setResult(errObj);
+      baiLam.recordState(lab.id, { pickedReagent, phenomMap: { ...phenomMap }, reacted: true, resultObj: errObj, result: 'sai' });
     }
   };
 
@@ -905,18 +926,38 @@ export default function LabGame({
         if (FEATURES.scoring) {
           setLocalScore((s) => s + 20);
         }
-        onScore(20, true, { id: lab.id, topic: lab.title, title: lab.title });
       }
-      setResult({
+      onScore(alreadyScored ? 0 : 20, true, { id: lab.id, topic: lab.title, title: lab.title });
+      const okObj = {
         ok: true,
         msg: `Nhận biết chính xác toàn bộ các lọ mất nhãn.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
+      };
+      setResult(okObj);
+      baiLam.recordState(lab.id, {
+        pickedReagent,
+        blindOrder: [...blindOrder],
+        blindDropped: true,
+        blindGuesses: { ...blindGuesses },
+        blindChecked: true,
+        resultObj: okObj,
+        result: 'dung',
       });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: lab.id, topic: lab.title, title: lab.title });
-      setResult({
+      const errObj = {
         ok: false,
         msg: 'Có ống gọi sai tên chất – đối chiếu lại hiện tượng quan sát và tên chất thực tế bên trên.',
+      };
+      setResult(errObj);
+      baiLam.recordState(lab.id, {
+        pickedReagent,
+        blindOrder: [...blindOrder],
+        blindDropped: true,
+        blindGuesses: { ...blindGuesses },
+        blindChecked: true,
+        resultObj: errObj,
+        result: 'sai',
       });
     }
   };
@@ -1581,22 +1622,18 @@ export default function LabGame({
                         </div>
                       )}
                     </FeedbackBanner>
-                    {filteredItems.length > 1 && (
-                      <StudentStickyActionBar isStudentView={isStudentView && Boolean(result?.ok)} className="flex justify-end">
-                        <Button
-                          variant={result.ok ? 'primary' : 'secondary'}
-                          size="md"
-                          data-testid="lab-next-btn"
-                          onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                          rightIcon={<ArrowRight className="w-4 h-4" />}
-                          className={isStudentView ? 'w-full sm:w-auto' : ''}
-                        >
-                          Câu tiếp
-                        </Button>
-                      </StudentStickyActionBar>
-                    )}
                   </div>
                 )}
+
+                <ThanhCau
+                  index={safeIdx}
+                  total={filteredItems.length}
+                  statuses={baiLam.statuses}
+                  onChangeIndex={jump}
+                  canRedo={Boolean(result)}
+                  onRedo={handleRedoCurrent}
+                  soundEnabled={soundEnabled}
+                />
               </div>
             </>
           )}

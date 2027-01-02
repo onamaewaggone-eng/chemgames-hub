@@ -19,6 +19,8 @@ import {
   Volume2,
 } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import {
@@ -318,25 +320,66 @@ export default function IsomerGame({
     return named.length > 0 ? named : filteredItems;
   }, [filteredItems, activeTab]);
 
+  const baiLam = useLuuBaiLam(`isomer_${activeTab}`, activeList);
   const itemsKey = useMemo(() => activeList.map((it) => it.id).join('|'), [activeList]);
+  const prevItemsKeyRef = useRef(null);
 
   useEffect(() => {
-    setChIdx(0);
-    setNodes([]);
-    setEdges([]);
-    setHistory([]);
-    setPendingFrom(null);
-    setSelected(null);
-    setPlacePos(null);
-    setFound([]);
-    setMsg(null);
-    setShowHint(false);
-    setActiveCustomPrompt('');
+    const isInitial = prevItemsKeyRef.current === null;
+    prevItemsKeyRef.current = `${activeTab}_${itemsKey}`;
+    setChIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [itemsKey, activeTab]);
 
-  const ch = activeList[chIdx % Math.max(1, activeList.length)];
+  const safeChIdx = activeList.length > 0 ? Math.min(chIdx, activeList.length - 1) : 0;
+  const ch = activeList[safeChIdx];
+  const currentChId = ch?.id || '';
   const isExpandedMode = ch?.grade === 9;
   const isSkeletal = !isExpandedMode && displayStyle === 'skeletal';
+
+  useEffect(() => {
+    if (!currentChId) return;
+    baiLam.setLastPosition(currentChId, safeChIdx);
+    const saved = baiLam.getSaved(currentChId);
+    if (saved) {
+      setNodes(Array.isArray(saved.nodes) ? saved.nodes : []);
+      setEdges(Array.isArray(saved.edges) ? saved.edges : []);
+      setHistory([]);
+      setPendingFrom(null);
+      setSelected(null);
+      setPlacePos(null);
+      setFound(Array.isArray(saved.found) ? saved.found : []);
+      setMsg(saved.msg ?? null);
+      setShowHint(Boolean(saved.showHint));
+      setActiveCustomPrompt('');
+    } else {
+      setNodes([]);
+      setEdges([]);
+      setHistory([]);
+      setPendingFrom(null);
+      setSelected(null);
+      setPlacePos(null);
+      setFound([]);
+      setMsg(null);
+      setShowHint(false);
+      setActiveCustomPrompt('');
+    }
+  }, [currentChId, activeTab]);
+
+  // Lưu bài vẽ và trạng thái theo từng câu khi vẽ hoặc khi có kết quả chấm
+  useEffect(() => {
+    if (!currentChId) return;
+    if (nodes.length === 0 && edges.length === 0 && !msg && found.length === 0) return;
+    const prevSaved = baiLam.getSaved(currentChId);
+    const result = msg ? (msg.ok ? 'dung' : 'sai') : (prevSaved?.result || null);
+    baiLam.recordState(currentChId, {
+      nodes,
+      edges,
+      found,
+      msg,
+      showHint,
+      result,
+    });
+  }, [currentChId, nodes, edges, found, msg, showHint]);
 
   const handleTier1GradeSelect = (gId) => {
     if (lockedGrade !== null && lockedGrade !== undefined) return;
@@ -394,7 +437,13 @@ export default function IsomerGame({
   }, [selected, deleteSelected, activeTab]);
 
   const resetChallenge = (i) => {
-    setChIdx(i);
+    const clamped = Math.max(0, Math.min(Number(i) || 0, Math.max(0, activeList.length - 1)));
+    setChIdx(clamped);
+    zoomPan.fitView();
+  };
+
+  const handleRedoCurrentChallenge = () => {
+    if (ch?.id) baiLam.clearState(ch.id);
     setNodes([]);
     setEdges([]);
     setHistory([]);
@@ -1010,7 +1059,6 @@ export default function IsomerGame({
     );
   }
 
-  const safeChIdx = activeList.length > 0 ? chIdx % activeList.length : 0;
   const lessonMeta = ch.lesson ? findLessonById(ch.lesson) : null;
   const pureFormula = getPureMolecularFormula(ch);
   const cleanSubstanceName = getCleanSubstanceName(ch);
@@ -1752,18 +1800,18 @@ export default function IsomerGame({
                 <HelpCircle className="w-4 h-4" /> Gợi ý
               </button>
             )}
-            {activeList.length > 1 && (
-              <button
-                type="button"
-                data-testid="isomer-next-btn"
-                onClick={() => resetChallenge((safeChIdx + 1) % activeList.length)}
-                className="ml-auto bg-[#1B263B] text-white font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 text-sm"
-              >
-                <span>Câu tiếp</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeChIdx}
+            total={activeList.length}
+            statuses={baiLam.statuses}
+            onChangeIndex={resetChallenge}
+            canRedo={Boolean(msg || nodes.length > 0)}
+            onRedo={handleRedoCurrentChallenge}
+            soundEnabled={soundEnabled}
+            disabledKeyboard
+          />
 
           {msg && (
             <div

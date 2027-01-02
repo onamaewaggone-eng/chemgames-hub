@@ -12,6 +12,8 @@ import {
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { Button, Card, FeedbackBanner, OptionButton } from '../shared/UiKit';
 
 const GRADE8_SIGN_IDS = ['ket_tua', 'khi', 'muoi_nuoc', 'kim_loai'];
@@ -171,16 +173,36 @@ export default function ReactCheckGame({
   const [openRef, setOpenRef] = useState(null); // 'activity' | 'solubility' | null
   const timer = useGameTimer(240);
 
-  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
-
-  const pool = filteredItems.length > 0 ? filteredItems : items;
+  const pool = filteredItems.length > 0 ? filteredItems : (items || []);
+  const baiLam = useLuuBaiLam('react_check', pool);
   const safeIdx = Math.min(idx, Math.max(0, pool.length - 1));
   const current = pool[safeIdx] || pool[0];
+  const currentId = current?.id || '';
+
+  React.useEffect(() => {
+    if (!currentId) return;
+    baiLam.setLastPosition(currentId, safeIdx);
+    const saved = baiLam.getSaved(currentId);
+    if (saved) {
+      setStep1Pick(saved.step1Pick ?? null);
+      setStep1Checked(Boolean(saved.step1Checked));
+      setStep2Pick(saved.step2Pick ?? null);
+      setSubmitted(Boolean(saved.submitted));
+    } else {
+      setStep1Pick(null);
+      setStep1Checked(false);
+      setStep2Pick(null);
+      setSubmitted(false);
+    }
+  }, [currentId]);
+
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const visuals = useMemo(() => inferReactCheckVisuals(current), [current]);
   const signOptions = useMemo(() => buildSignOptionsForItem(current), [current]);
 
   const resetRound = () => {
+    if (current?.id) baiLam.clearState(current.id);
     setStep1Pick(null);
     setStep1Checked(false);
     setStep2Pick(null);
@@ -188,9 +210,8 @@ export default function ReactCheckGame({
   };
 
   const jump = (nextIdx) => {
-    const clamped = ((Number(nextIdx) || 0) % pool.length + pool.length) % pool.length;
+    const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, pool.length - 1)));
     setIdx(clamped);
-    resetRound();
     playSound('click', soundEnabled);
   };
 
@@ -211,6 +232,7 @@ export default function ReactCheckGame({
         setStep1Checked(true);
         setSubmitted(true);
         const ok = step1Pick === 'no';
+        baiLam.recordState(current.id, { step1Pick, step1Checked: true, step2Pick: null, submitted: true, result: ok ? 'dung' : 'sai' });
         playSound(ok ? 'correct' : 'wrong', soundEnabled);
         onScore?.(ok ? 15 : 0, ok, { id: current.id, topic: 'Có phản ứng không?', title: current.title });
         return;
@@ -219,6 +241,7 @@ export default function ReactCheckGame({
       if (step1Pick === 'no') {
         setStep1Checked(true);
         setSubmitted(true);
+        baiLam.recordState(current.id, { step1Pick, step1Checked: true, step2Pick: null, submitted: true, result: 'sai' });
         playSound('wrong', soundEnabled);
         onScore?.(0, false, { id: current.id, topic: 'Có phản ứng không?', title: current.title });
         return;
@@ -236,6 +259,7 @@ export default function ReactCheckGame({
     }
     setSubmitted(true);
     const ok = step2Pick === current.kind;
+    baiLam.recordState(current.id, { step1Pick, step1Checked: true, step2Pick, submitted: true, result: ok ? 'dung' : 'sai' });
     if (ok) {
       playSound('correct', soundEnabled);
       onScore?.(15, true, { id: current.id, topic: 'Có phản ứng không?', title: current.title });
@@ -463,7 +487,7 @@ export default function ReactCheckGame({
         )}
 
         <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2 pt-1">
-          {!submitted ? (
+          {!submitted && (
             <Button
               variant="primary"
               size="md"
@@ -473,27 +497,18 @@ export default function ReactCheckGame({
             >
               Kiểm tra
             </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={resetRound}
-              leftIcon={<RotateCcw className="w-4 h-4" />}
-            >
-              Làm lại
-            </Button>
           )}
-          <Button
-            variant={submitted ? 'primary' : 'secondary'}
-            size="md"
-            data-testid="rc-next-btn"
-            onClick={() => jump(safeIdx + 1)}
-            rightIcon={<ArrowRight className="w-4 h-4" />}
-            className="ml-auto"
-          >
-            Câu tiếp
-          </Button>
         </StudentStickyActionBar>
+
+        <ThanhCau
+          index={safeIdx}
+          total={pool.length}
+          statuses={baiLam.statuses}
+          onChangeIndex={jump}
+          canRedo={submitted}
+          onRedo={resetRound}
+          soundEnabled={soundEnabled}
+        />
 
         {submitted && (
           <FeedbackBanner

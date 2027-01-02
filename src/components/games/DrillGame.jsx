@@ -11,6 +11,8 @@ import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, ren
 import { useIsStudentView, usePhamVi, TeacherSessionContext } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { StudentStickyActionBar, useStudentTheoryState, renderStudentTheoryDrawer } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import ChemText from '../shared/ChemText';
 import { Button, OptionButton, FeedbackBanner, HintBox, Tabs } from '../shared/UiKit';
 import { FEATURES, formatPointsSuffix } from '../../config/features';
@@ -123,18 +125,38 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     return () => onTheoryViewChange?.(false);
   }, [activeTab, isStudentView, onTheoryViewChange]);
 
+  const baiLam = useLuuBaiLam('drill', filteredItems);
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+  const prevFilterKeyRef = React.useRef(null);
   useEffect(() => {
-    setIdx(0);
-    setPicked(null);
-    setTfAnswers({});
-    setSubmitted(false);
-    setShowHint(false);
-    setIncompleteNotice(null);
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const currentItemId = item?.id || '';
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setPicked(saved.picked ?? null);
+      setTfAnswers(saved.tfAnswers || {});
+      setSubmitted(Boolean(saved.submitted));
+      setShowHint(Boolean(saved.showHint));
+      setIncompleteNotice(null);
+    } else {
+      setPicked(null);
+      setTfAnswers({});
+      setSubmitted(false);
+      setShowHint(false);
+      setIncompleteNotice(null);
+    }
+  }, [currentItemId]);
+
   const isGrade789Item = Boolean(item && [7, 8, 9].includes(Number(item.grade)));
   const isTrueFalse = item?.mode === 'true_false';
   const shuffledOptions = useMemo(
@@ -148,6 +170,10 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   const jump = (i) => {
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(nextIdx);
+  };
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
     setPicked(null);
     setTfAnswers({});
     setSubmitted(false);
@@ -175,15 +201,22 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
       setIncompleteNotice(null);
       setSubmitted(true);
       const allRight = statements.every((st) => tfAnswers[st.id] === st.isTrue);
+      baiLam.recordState(item.id, {
+        tfAnswers: { ...tfAnswers },
+        submitted: true,
+        result: allRight ? 'dung' : 'sai',
+        showHint,
+      });
       if (allRight) {
         playSound('correct', soundEnabled);
-        if (!scoredIds.has(item.id)) {
+        const already = scoredIds.has(item.id);
+        if (!already) {
           setScoredIds(prev => new Set(prev).add(item.id));
           if (FEATURES.scoring) {
             setLocalScore(s => s + 15);
           }
-          onScore(15, true, { id: item.id, topic: item.topic || item.title, title: item.title });
         }
+        onScore(already ? 0 : 15, true, { id: item.id, topic: item.topic || item.title, title: item.title });
       } else {
         playSound('wrong', soundEnabled);
         onScore(0, false, { id: item.id, topic: item.topic || item.title, title: item.title, misconception: item.misconception || '' });
@@ -199,15 +232,23 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
     setIncompleteNotice(null);
     setSubmitted(true);
     const chosen = shuffledOptions[picked];
-    if (chosen?.isCorrect) {
+    const isOk = Boolean(chosen?.isCorrect);
+    baiLam.recordState(item.id, {
+      picked,
+      submitted: true,
+      result: isOk ? 'dung' : 'sai',
+      showHint,
+    });
+    if (isOk) {
       playSound('correct', soundEnabled);
-      if (!scoredIds.has(item.id)) {
+      const already = scoredIds.has(item.id);
+      if (!already) {
         setScoredIds(prev => new Set(prev).add(item.id));
         if (FEATURES.scoring) {
           setLocalScore(s => s + 15);
         }
-        onScore(15, true, { id: item.id, topic: item.topic || item.title, title: item.title });
       }
+      onScore(already ? 0 : 15, true, { id: item.id, topic: item.topic || item.title, title: item.title });
     } else {
       playSound('wrong', soundEnabled);
       const misconception = detectDrillMisconception(item, chosen?.origIdx);
@@ -513,11 +554,7 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
             size="md"
             data-testid="drill-reset-btn"
             onClick={() => {
-              setPicked(null);
-              setTfAnswers({});
-              setSubmitted(false);
-              setShowHint(false);
-              setIncompleteNotice(null);
+              handleRedoCurrent();
               playSound('click', soundEnabled);
             }}
             leftIcon={<RotateCcw className="w-4 h-4" />}
@@ -569,19 +606,6 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                   <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
                 </div>
               </FeedbackBanner>
-              {isStudentView && (
-                <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-                  <Button
-                    variant="primary"
-                    size="md"
-                    onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                    rightIcon={<ArrowRight className="w-4 h-4" />}
-                    className="w-full sm:w-auto"
-                  >
-                    Câu tiếp
-                  </Button>
-                </StudentStickyActionBar>
-              )}
             </div>
           );
         })()}
@@ -607,42 +631,19 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
                 <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
               </div>
             </FeedbackBanner>
-            {isStudentView && (
-              <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="w-full sm:w-auto"
-                >
-                  Câu tiếp
-                </Button>
-              </StudentStickyActionBar>
-            )}
           </div>
           );
         })()}
 
-        {!isStudentView && filteredItems.length > 1 && (
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-            >
-              Câu trước
-            </Button>
-            <Button
-              variant={submitted ? 'primary' : 'secondary'}
-              size="md"
-              onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              Câu tiếp
-            </Button>
-          </div>
-        )}
+        <ThanhCau
+          index={safeIdx}
+          total={filteredItems.length}
+          statuses={baiLam.statuses}
+          onChangeIndex={jump}
+          canRedo={submitted}
+          onRedo={handleRedoCurrent}
+          soundEnabled={soundEnabled}
+        />
           </div>
         </>
       )}

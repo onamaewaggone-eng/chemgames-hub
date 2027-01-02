@@ -18,6 +18,8 @@ import {
   HelpCircle,
 } from '../Icons';
 import { Button, Card, Chip, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
@@ -402,16 +404,54 @@ export default function HybridizationGame({
     setFeedback(null);
   };
 
+  const baiLam = useLuuBaiLam('hybridization', filteredItems);
+
   const filterKey = useMemo(
     () =>
       `${Array.from(selectedSubs).sort().join(',')}_${shuffleSeed}_${filteredItems.map((it) => it.id).join('|')}`,
     [selectedSubs, shuffleSeed, filteredItems],
   );
 
+  const prevFilterKeyRef = useRef(null);
   useEffect(() => {
-    setIdx(0);
-    resetInputs();
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
+
+  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
+  const itemForHydrate = filteredItems[safeIdx];
+  const currentItemId = itemForHydrate?.id || '';
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setBlendS(saved.blendS ?? 0);
+      setBlendP(saved.blendP ?? 0);
+      setBlended(saved.blended ?? null);
+      setShaking(false);
+      setProductTab(saved.productTab ?? 'atomic');
+      setMolTabUnlocked(Boolean(saved.molTabUnlocked));
+      setColAO1(saved.colAO1 ?? '');
+      setColAO2(saved.colAO2 ?? '');
+      setColBond(saved.colBond ?? '');
+      setCollided(Boolean(saved.collided));
+      setRotated90(false);
+      setTripleLayer('all');
+      setCntSigma(saved.cntSigma ?? 0);
+      setCntPi(saved.cntPi ?? 0);
+      setHighlightBonds(Boolean(saved.highlightBonds));
+      setAHyb(saved.aHyb ?? '');
+      setAGeom(saved.aGeom ?? '');
+      setABonds(saved.aBonds ?? '');
+      setVseprRevealed(Boolean(saved.vseprRevealed));
+      setFeedback(saved.feedback ?? null);
+    } else {
+      resetInputs();
+    }
+  }, [currentItemId]);
 
   const dropdownSummary = useMemo(() => {
     if (selectedSubs.size === ALL_SUB_IDS.length) return `Tất cả (${filteredItems.length} bài)`;
@@ -463,11 +503,30 @@ export default function HybridizationGame({
     setSelectedSubs(new Set());
   };
 
-  const item = filteredItems[idx % Math.max(1, filteredItems.length)];
+  const item = filteredItems[safeIdx];
 
   const jump = (newIdx) => {
-    setIdx(newIdx);
+    const clamped = Math.max(0, Math.min(Number(newIdx) || 0, Math.max(0, filteredItems.length - 1)));
+    setIdx(clamped);
+  };
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
     resetInputs();
+  };
+
+  // Tự lưu trạng thái khi feedback hoàn tất thay đổi (hỗ trợ cả 4 chế độ blender/collision/sigmapi/vsepr)
+  const recordHybridResult = (ok, fb, extra = {}) => {
+    if (!item?.id) return;
+    baiLam.recordState(item.id, {
+      blendS, blendP, blended, productTab, molTabUnlocked,
+      colAO1, colAO2, colBond, collided,
+      cntSigma, cntPi, highlightBonds,
+      aHyb, aGeom, aBonds, vseprRevealed,
+      ...extra,
+      feedback: fb,
+      result: ok ? 'dung' : 'sai',
+    });
   };
 
   // --- Handlers: Máy xay lai hóa ---
@@ -494,12 +553,14 @@ export default function HybridizationGame({
         if (!alreadyScored) {
           setScoredIds((prev) => new Set(prev).add(item.id));
           if (FEATURES.scoring) setLocalScore((s) => s + 20);
-          onScore(20, true, { id: item.id, topic: item.title, title: item.title });
         }
-        setFeedback({
+        onScore(alreadyScored ? 0 : 20, true, { id: item.id, topic: item.title, title: item.title });
+        const fb = {
           ok: true,
           msg: `Chính xác. ${item.reqS} AO s + ${item.reqP} AO p → ${item.reqS + item.reqP} AO lai hóa ${item.targetHyb} (${item.targetGeom}, góc ${item.targetAngle}).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
-        });
+        };
+        setFeedback(fb);
+        recordHybridResult(true, fb, { blended: { s: blendS, p: blendP }, molTabUnlocked: true });
       } else {
         playSound('wrong', soundEnabled);
         setProductTab('atomic');
@@ -509,10 +570,12 @@ export default function HybridizationGame({
           blendS === 1 && blendP >= 1 && blendP <= 3
             ? `${1 + blendP} AO ${blendP === 1 ? 'sp' : blendP === 2 ? 'sp²' : 'sp³'}`
             : `${blendS} AO s + ${blendP} AO p`;
-        setFeedback({
+        const fb = {
           ok: false,
           msg: `Em tạo ra ${madeLabel}, nhưng ${item.targetAtom} trong ${item.formula} không lai hóa kiểu đó. Hãy đếm tổng số liên kết σ và cặp electron chưa liên kết quanh nguyên tử nhé.`,
-        });
+        };
+        setFeedback(fb);
+        recordHybridResult(false, fb, { blended: { s: blendS, p: blendP }, molTabUnlocked: false, productTab: 'atomic' });
       }
     }, 220);
   };
@@ -536,12 +599,14 @@ export default function HybridizationGame({
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         if (FEATURES.scoring) setLocalScore((s) => s + 20);
-        onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
-      setFeedback({
+      onScore(alreadyScored ? 0 : 20, true, { id: item.id, topic: item.title, title: item.title });
+      const fb = {
         ok: true,
         msg: `Va chạm thành công. AO ${item.reqAO1} + AO ${item.reqAO2} → liên kết ${item.reqBond === 'sigma' ? 'σ (xen phủ trục)' : 'π (xen phủ bên)'} trong ${item.formula}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
-      });
+      };
+      setFeedback(fb);
+      recordHybridResult(true, fb, { collided: true });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.title, title: item.title });
@@ -549,7 +614,9 @@ export default function HybridizationGame({
       if (colAO1 !== item.reqAO1) errs.push(`xem lại orbital chứa e độc thân của ${item.atom1.sym} (${item.atom1.config})`);
       if (colAO2 !== item.reqAO2) errs.push(`xem lại orbital chứa e độc thân của ${item.atom2.sym} (${item.atom2.config})`);
       if (colBond !== item.reqBond) errs.push('kiểu xen phủ chưa đúng (σ là xen phủ trục, π là xen phủ bên)');
-      setFeedback({ ok: false, msg: `Chưa khớp: ${errs.join('; ')}.` });
+      const fb = { ok: false, msg: `Chưa khớp: ${errs.join('; ')}.` };
+      setFeedback(fb);
+      recordHybridResult(false, fb, { collided: true });
     }
   };
 
@@ -563,19 +630,23 @@ export default function HybridizationGame({
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         if (FEATURES.scoring) setLocalScore((s) => s + 15);
-        onScore(15, true, { id: item.id, topic: item.title, title: item.title });
       }
-      setFeedback({
+      onScore(alreadyScored ? 0 : 15, true, { id: item.id, topic: item.title, title: item.title });
+      const fb = {
         ok: true,
         msg: `Chính xác. ${item.formula} có đúng ${item.sigma} liên kết σ (tô xanh) và ${item.pi} liên kết π (tô đỏ).${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
-      });
+      };
+      setFeedback(fb);
+      recordHybridResult(true, fb, { highlightBonds: true });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.title, title: item.title });
-      setFeedback({
+      const fb = {
         ok: false,
         msg: `Chưa đúng (bạn chọn ${cntSigma} σ và ${cntPi} π). Mẹo: Liên kết đơn = 1 σ; Đôi = 1 σ + 1 π; Ba = 1 σ + 2 π.`,
-      });
+      };
+      setFeedback(fb);
+      recordHybridResult(false, fb);
     }
   };
 
@@ -598,19 +669,23 @@ export default function HybridizationGame({
       if (!alreadyScored) {
         setScoredIds((prev) => new Set(prev).add(item.id));
         if (FEATURES.scoring) setLocalScore((s) => s + 20);
-        onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
-      setFeedback({
+      onScore(alreadyScored ? 0 : 20, true, { id: item.id, topic: item.title, title: item.title });
+      const fb = {
         ok: true,
         msg: `Chính xác cả 3 ý cho ${item.formula}!${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
-      });
+      };
+      setFeedback(fb);
+      recordHybridResult(true, fb, { vseprRevealed: true });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.title, title: item.title });
-      setFeedback({
+      const fb = {
         ok: false,
         msg: 'Có ít nhất 1 ý chưa đúng – kiểm tra lại trạng thái lai hóa, hình học góc liên kết hoặc tổng liên kết σ, π.',
-      });
+      };
+      setFeedback(fb);
+      recordHybridResult(false, fb);
     }
   };
 
@@ -2392,6 +2467,17 @@ export default function HybridizationGame({
                   </Card>
                 </div>
               )}
+
+              {/* Thanh chuyển câu dùng chung cho cả 4 chế độ luyện tập */}
+              <ThanhCau
+                index={safeIdx}
+                total={filteredItems.length}
+                statuses={baiLam.statuses}
+                onChangeIndex={jump}
+                canRedo={Boolean(feedback && !feedback.incomplete)}
+                onRedo={handleRedoCurrent}
+                soundEnabled={soundEnabled}
+              />
 
               {/* Hộp phản hồi kết quả + Giải thích nhân quả (π) + Bẫy hay sai (misconception) */}
               {feedback && (

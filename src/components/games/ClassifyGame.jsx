@@ -13,6 +13,8 @@ import {
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
 
 const PH_GRADIENT =
@@ -361,9 +363,28 @@ export default function ClassifyGame({
     };
   }, [isGrade9Only, g9Sets, g9Idx, g8Level, roundIdx]);
 
+  const g9ListForStore = useMemo(
+    () => (isGrade9Only ? g9Sets : [{ id: `${GRADE8_CLASSIFY_LEVELS[g8Level]?.id}_r0` }, { id: `${GRADE8_CLASSIFY_LEVELS[g8Level]?.id}_r1` }, { id: `${GRADE8_CLASSIFY_LEVELS[g8Level]?.id}_r2` }]),
+    [isGrade9Only, g9Sets, g8Level],
+  );
+  const baiLam = useLuuBaiLam(`classify_${isGrade9Only ? 'g9' : g8Level}`, g9ListForStore);
+
+  React.useEffect(() => {
+    if (!activeRound?.id) return;
+    const saved = baiLam.getSaved(activeRound.id);
+    if (saved) {
+      setPlacedMap(saved.placedMap || {});
+      setSubmitted(Boolean(saved.submitted));
+    } else {
+      setPlacedMap({});
+      setSubmitted(false);
+    }
+  }, [activeRound?.id]);
+
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const resetSort = () => {
+    if (activeRound?.id) baiLam.clearState(activeRound.id);
     setPlacedMap({});
     setSubmitted(false);
   };
@@ -406,6 +427,11 @@ export default function ClassifyGame({
     }
     setSubmitted(true);
     const allRight = correctCount === activeRound.cards.length;
+    baiLam.recordState(activeRound.id, {
+      placedMap: { ...placedMap },
+      submitted: true,
+      result: allRight ? 'dung' : 'sai',
+    });
     if (allRight) {
       playSound('correct', soundEnabled);
       onScore?.(15, true, { id: activeRound.id, topic: 'Phân loại chất', title: activeRound.title });
@@ -518,7 +544,7 @@ export default function ClassifyGame({
           />
 
           <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2 pt-1">
-            {!submitted ? (
+            {!submitted && (
               <Button
                 variant="primary"
                 size="md"
@@ -529,32 +555,21 @@ export default function ClassifyGame({
               >
                 Kiểm tra ({activeRound.cards.length - trayCards.length}/{activeRound.cards.length})
               </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={resetSort}
-                leftIcon={<RotateCcw className="w-4 h-4" />}
-              >
-                Làm lại lượt này
-              </Button>
             )}
-            <Button
-              variant={submitted ? 'primary' : 'secondary'}
-              size="md"
-              data-testid="classify-next-btn"
-              onClick={() => {
-                if (isGrade9Only) setG9Idx((i) => (i + 1) % Math.max(1, g9Sets.length));
-                else setRoundIdx((r) => r + 1);
-                resetSort();
-                playSound('click', soundEnabled);
-              }}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="ml-auto"
-            >
-              Lượt tiếp
-            </Button>
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={isGrade9Only ? (g9Idx % Math.max(1, g9Sets.length)) : (roundIdx % g9ListForStore.length)}
+            total={g9ListForStore.length}
+            statuses={baiLam.statuses}
+            onChangeIndex={(nextIdx) => {
+              if (isGrade9Only) setG9Idx(nextIdx);
+              else setRoundIdx(nextIdx);
+            }}
+            canRedo={submitted}
+            onRedo={resetSort}
+            soundEnabled={soundEnabled}
+          />
 
           {submitted && (
             <FeedbackBanner

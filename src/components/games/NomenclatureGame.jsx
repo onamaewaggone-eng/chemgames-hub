@@ -13,6 +13,8 @@ import { useReportWorksheetItems, useIsStudentView, usePhamVi } from '../../util
 import { duocXemPhamVi } from '../../utils/phamVi';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import { Button, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -885,7 +887,40 @@ function NomenclatureGameInner({
     return base;
   }, [items, effectiveSelectedTopics, activeMode]);
 
+  const baiLam = useLuuBaiLam('nomenclature', filteredPool);
+
   useReportWorksheetItems(filteredPool);
+
+  const safeIdx = filteredPool.length > 0 ? Math.min(idx, filteredPool.length - 1) : 0;
+  const qForHydrate = filteredPool[safeIdx];
+  const currentQId = qForHydrate?.id || '';
+  const prevNomPoolKeyRef = useRef(null);
+  const nomPoolKey = useMemo(() => filteredPool.map((it) => it.id).join('|'), [filteredPool]);
+
+  useEffect(() => {
+    const isInitial = prevNomPoolKeyRef.current === null;
+    prevNomPoolKeyRef.current = nomPoolKey;
+    if (isInitial && baiLam.savedInitialIndex > 0) {
+      setIdx(baiLam.savedInitialIndex);
+    }
+  }, [nomPoolKey]);
+
+  useEffect(() => {
+    if (!currentQId) return;
+    baiLam.setLastPosition(currentQId, safeIdx);
+    const saved = baiLam.getSaved(currentQId);
+    if (saved) {
+      setSelectedChipIndices(Array.isArray(saved.selectedChipIndices) ? saved.selectedChipIndices : []);
+      setTyped(saved.typed ?? '');
+      setShowSol(Boolean(saved.showSol));
+      setRes(saved.res ?? null);
+    } else {
+      setSelectedChipIndices([]);
+      setTyped('');
+      setShowSol(false);
+      setRes(null);
+    }
+  }, [currentQId]);
 
   if (items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
@@ -949,7 +984,6 @@ function NomenclatureGameInner({
     ? 'Tất cả'
     : `Đã chọn ${selectedTopics.length}/${allTopicIds.length} phần`;
 
-  const safeIdx = filteredPool.length > 0 ? Math.min(idx, filteredPool.length - 1) : 0;
   const q = filteredPool[safeIdx];
   const dpChat = q ? DANH_PHAP_BY_ID[q.id] : null;
   const isInorganicQuestion = Boolean(q && q.renderType === 'formula' && !dpChat?.hinh);
@@ -968,13 +1002,10 @@ function NomenclatureGameInner({
   const jump = (i) => {
     const clamped = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredPool.length - 1)));
     setIdx(clamped);
-    setSelectedChipIndices([]);
-    setTyped('');
-    setShowSol(false);
-    setRes(null);
   };
 
   const handleRetry = () => {
+    if (q?.id) baiLam.clearState(q.id);
     setSelectedChipIndices([]);
     setTyped('');
     setRes(null);
@@ -994,30 +1025,47 @@ function NomenclatureGameInner({
         if (FEATURES.scoring) {
           setLocalScore(s => s + 20);
         }
-        onScore(20, true, { id: q.id, topic: q.title, title: q.title });
       }
-      setRes({
+      onScore(alreadyScored ? 0 : 20, true, { id: q.id, topic: q.title, title: q.title });
+      const nextRes = {
         ok: true,
         msg: alreadyScored
           ? `Chính xác. Tên chuẩn: "${q.answer}".${formatAlreadyScoredNote()}`
           : `Chính xác. Tên chuẩn: "${q.answer}".${formatPointsSuffix(20)}`,
-      });
+      };
+      setRes(nextRes);
       setShowSol(true);
+      baiLam.recordState(q.id, {
+        selectedChipIndices: [...selectedChipIndices],
+        typed,
+        res: nextRes,
+        showSol: true,
+        result: 'dung',
+      });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: q.id, topic: q.title, title: q.title });
       const matchedMisconception = (q.misconceptions || []).find(
         (m) => normalizeName(m.pattern) === normGuess
       );
-      setRes({
+      const nextRes = {
         ok: false,
         msg: matchedMisconception
           ? matchedMisconception.feedback
           : `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại.`,
-      });
+      };
+      setRes(nextRes);
+      const nextShowSol = Boolean(isStudentView || showSol);
       if (isStudentView) {
         setShowSol(true);
       }
+      baiLam.recordState(q.id, {
+        selectedChipIndices: [...selectedChipIndices],
+        typed,
+        res: nextRes,
+        showSol: nextShowSol,
+        result: 'sai',
+      });
     }
   };
 
@@ -1640,17 +1688,17 @@ function NomenclatureGameInner({
                   Đọc tên
                 </Button>
               )}
-              <Button
-                variant={res ? 'primary' : 'secondary'}
-                size="md"
-                data-testid="nomenclature-next-btn"
-                onClick={() => jump((safeIdx + 1) % filteredPool.length)}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="ml-auto"
-              >
-                Câu tiếp
-              </Button>
             </StudentStickyActionBar>
+
+            <ThanhCau
+              index={safeIdx}
+              total={filteredPool.length}
+              statuses={baiLam.statuses}
+              onChangeIndex={jump}
+              canRedo={Boolean(res)}
+              onRedo={handleRetry}
+              soundEnabled={soundEnabled}
+            />
 
             {res && (
               <FeedbackBanner

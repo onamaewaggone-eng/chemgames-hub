@@ -17,6 +17,8 @@ import ChemText from '../../shared/ChemText';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../../SharedUI';
 import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../../shared/QuickCustomQuestionBar';
+import ThanhCau from '../../shared/ThanhCau';
+import { useLuuBaiLam } from '../../../utils/luuBaiLam';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import { playSound, useGameTimer, getChapterLabel } from '../../../utils/helpers';
@@ -181,19 +183,39 @@ export default function MetalGame({
     setOrderFeedback(null);
   };
 
+  const baiLam = useLuuBaiLam('metal', filteredItems);
+
   const filterKey = useMemo(
     () => `${topicFilter}_${modeFilter}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
     [topicFilter, modeFilter, diffBucket, filteredItems],
   );
 
+  const prevFilterKeyRef = React.useRef(null);
   useEffect(() => {
-    setIdx(0);
-    resetQuestionState();
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const currentItemId = item?.id || '';
   const shuffledOptions = useMemo(() => (item ? getShuffledOptions(item) : []), [item]);
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setPickedOpt(saved.pickedOpt ?? null);
+      setChoiceSubmitted(Boolean(saved.choiceSubmitted));
+      setChoiceNotice(null);
+      setOrderPicked(Array.isArray(saved.orderPicked) ? saved.orderPicked : []);
+      setOrderFeedback(saved.orderFeedback ?? null);
+    } else {
+      resetQuestionState();
+    }
+  }, [currentItemId]);
 
   if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
@@ -215,8 +237,12 @@ export default function MetalGame({
   const jump = (nextIdx) => {
     const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(clamped);
-    resetQuestionState();
     playSound('click', soundEnabled);
+  };
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
+    resetQuestionState();
   };
 
   const awardPoints = (pts) => {
@@ -226,8 +252,8 @@ export default function MetalGame({
       if (FEATURES.scoring) {
         setLocalScore((s) => s + pts);
       }
-      onScore(pts, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
     }
+    onScore(already ? 0 : pts, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
     return already;
   };
 
@@ -249,7 +275,13 @@ export default function MetalGame({
     setChoiceNotice(null);
     setChoiceSubmitted(true);
     const chosen = shuffledOptions[pickedOpt];
-    if (chosen?.isCorrect) {
+    const isOk = Boolean(chosen?.isCorrect);
+    baiLam.recordState(item.id, {
+      pickedOpt,
+      choiceSubmitted: true,
+      result: isOk ? 'dung' : 'sai',
+    });
+    if (isOk) {
       playSound('correct', soundEnabled);
       awardPoints(15);
     } else {
@@ -281,19 +313,23 @@ export default function MetalGame({
     if (isOk) {
       playSound('correct', soundEnabled);
       const already = awardPoints(20);
-      setOrderFeedback({
+      const fb = {
         ok: true,
         msg: already
           ? `✓ Đúng – Chính xác. Thứ tự chuẩn: ${target.join(' → ')}.${formatAlreadyScoredNote()}`
           : `✓ Đúng – Chính xác. Thứ tự chuẩn: ${target.join(' → ')}.${formatPointsSuffix(20)}`,
-      });
+      };
+      setOrderFeedback(fb);
+      baiLam.recordState(item.id, { orderPicked: [...orderPicked], orderFeedback: fb, result: 'dung' });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title });
-      setOrderFeedback({
+      const fb = {
         ok: false,
         msg: `✗ Sai – Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Đáp án chuẩn: ${target.join(' → ')}.`,
-      });
+      };
+      setOrderFeedback(fb);
+      baiLam.recordState(item.id, { orderPicked: [...orderPicked], orderFeedback: fb, result: 'sai' });
     }
   };
 
@@ -679,41 +715,18 @@ export default function MetalGame({
                 <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
               </div>
             </FeedbackBanner>
-            {isStudentView && (
-              <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="w-full sm:w-auto"
-                >
-                  Câu tiếp
-                </Button>
-              </StudentStickyActionBar>
-            )}
           </div>
         )}
 
-        {!isStudentView && (
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-          >
-            Câu trước
-          </Button>
-          <Button
-            variant={showExplanation ? 'primary' : 'secondary'}
-            size="md"
-            onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-            rightIcon={<ArrowRight className="w-4 h-4" />}
-          >
-            Câu tiếp
-          </Button>
-        </div>
-        )}
+        <ThanhCau
+          index={safeIdx}
+          total={filteredItems.length}
+          statuses={baiLam.statuses}
+          onChangeIndex={jump}
+          canRedo={showExplanation}
+          onRedo={handleRedoCurrent}
+          soundEnabled={soundEnabled}
+        />
       </Card>
 
       <QuickGuideCard

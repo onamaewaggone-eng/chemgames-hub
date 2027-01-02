@@ -10,6 +10,8 @@ import {
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
 
 export default function ReactionChainGame({
@@ -44,11 +46,38 @@ export default function ReactionChainGame({
     };
   }, []);
 
-  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
-
-  const pool = filteredItems.length > 0 ? filteredItems : items;
+  const pool = filteredItems.length > 0 ? filteredItems : (items || []);
+  const baiLam = useLuuBaiLam('reaction_chain', pool);
   const safeIdx = Math.min(idx, Math.max(0, pool.length - 1));
   const chain = pool[safeIdx] || pool[0];
+  const currentChainId = chain?.id || '';
+
+  useEffect(() => {
+    if (!currentChainId) return;
+    baiLam.setLastPosition(currentChainId, safeIdx);
+    const saved = baiLam.getSaved(currentChainId);
+    if (saved) {
+      setPlacedBySlot(saved.placedBySlot || {});
+      setLockedSlots(saved.lockedSlots || {});
+      setWrongFlashSlots({});
+      setWrongCounts(saved.wrongCounts || {});
+      setSelectedCardId(null);
+      setDragCardId(null);
+      setCompleted(Boolean(saved.completed));
+      setCheckCount(saved.checkCount ?? 0);
+    } else {
+      setPlacedBySlot({});
+      setLockedSlots({});
+      setWrongFlashSlots({});
+      setWrongCounts({});
+      setSelectedCardId(null);
+      setDragCardId(null);
+      setCompleted(false);
+      setCheckCount(0);
+    }
+  }, [currentChainId]);
+
+  if (!items || items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 
   const allCards = useMemo(() => buildChainTrayCards(chain), [chain]);
   const cardById = useMemo(
@@ -58,6 +87,7 @@ export default function ReactionChainGame({
 
   const resetChain = () => {
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
+    if (chain?.id) baiLam.clearState(chain.id);
     setPlacedBySlot({});
     setLockedSlots({});
     setWrongFlashSlots({});
@@ -69,9 +99,8 @@ export default function ReactionChainGame({
   };
 
   const jump = (nextIdx) => {
-    const clamped = ((Number(nextIdx) || 0) % pool.length + pool.length) % pool.length;
+    const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, pool.length - 1)));
     setIdx(clamped);
-    resetChain();
     playSound('click', soundEnabled);
   };
 
@@ -149,9 +178,25 @@ export default function ReactionChainGame({
 
     if (allCorrect) {
       setCompleted(true);
+      baiLam.recordState(chain.id, {
+        placedBySlot: { ...placedBySlot },
+        lockedSlots: nextLocked,
+        wrongCounts: nextWrongCounts,
+        completed: true,
+        checkCount: checkCount + 1,
+        result: 'dung',
+      });
       playSound('correct', soundEnabled);
       onScore?.(20, true, { id: chain.id, topic: 'Chuỗi chuyển hóa', title: chain.title });
     } else {
+      baiLam.recordState(chain.id, {
+        placedBySlot: { ...placedBySlot },
+        lockedSlots: nextLocked,
+        wrongCounts: nextWrongCounts,
+        completed: false,
+        checkCount: checkCount + 1,
+        result: 'sai',
+      });
       playSound('wrong', soundEnabled);
       onScore?.(0, false, { id: chain.id, topic: 'Chuỗi chuyển hóa', title: chain.title });
       if (wrongSlotsToReturn.length > 0) {
@@ -446,17 +491,17 @@ export default function ReactionChainGame({
               Đáp án mẫu
             </Button>
           )}
-          <Button
-            variant={completed ? 'primary' : 'secondary'}
-            size="md"
-            data-testid="chain-next-btn"
-            onClick={() => jump(safeIdx + 1)}
-            rightIcon={<ArrowRight className="w-4 h-4" />}
-            className="ml-auto"
-          >
-            Chuỗi tiếp theo
-          </Button>
         </StudentStickyActionBar>
+
+        <ThanhCau
+          index={safeIdx}
+          total={pool.length}
+          statuses={baiLam.statuses}
+          onChangeIndex={jump}
+          canRedo={completed || checkCount > 0}
+          onRedo={resetChain}
+          soundEnabled={soundEnabled}
+        />
 
         {/* Khi hoàn thành: hiện đủ phương trình dưới từng mũi tên */}
         {completed && (

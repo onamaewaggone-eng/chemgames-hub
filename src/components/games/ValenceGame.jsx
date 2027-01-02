@@ -12,6 +12,8 @@ import {
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { Button, Card, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
 
 const LEVEL_TABS = [
@@ -283,8 +285,31 @@ export default function ValenceGame({
     return filtered.length > 0 ? filtered : basePool;
   }, [basePool, levelFilter]);
 
+  const baiLam = useLuuBaiLam(`valence_${mode}`, pool);
   const safeIdx = Math.min(idx, Math.max(0, pool.length - 1));
   const currentItem = pool[safeIdx] || VALENCE_COMPOUNDS[0];
+  const currentItemId = currentItem?.id || '';
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setCountA(saved.countA ?? 0);
+      setCountB(saved.countB ?? 0);
+      setFeedback(saved.feedback ?? null);
+      setPickedVal(saved.pickedVal ?? null);
+      setFindSubmitted(Boolean(saved.findSubmitted));
+      setShowFindHint(Boolean(saved.showFindHint));
+    } else {
+      setCountA(0);
+      setCountB(0);
+      setFeedback(null);
+      setPickedVal(null);
+      setFindSubmitted(false);
+      setShowFindHint(false);
+    }
+  }, [currentItemId, mode]);
 
   const resetInputs = () => {
     setCountA(0);
@@ -296,10 +321,14 @@ export default function ValenceGame({
   };
 
   const jump = (nextIdx) => {
-    const clamped = ((Number(nextIdx) || 0) % pool.length + pool.length) % pool.length;
+    const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, pool.length - 1)));
     setIdx(clamped);
-    resetInputs();
     playSound('click', soundEnabled);
+  };
+
+  const handleRedoCurrent = () => {
+    if (currentItem?.id) baiLam.clearState(currentItem.id);
+    resetInputs();
   };
 
   const hooksA = countA * currentItem.valA;
@@ -313,12 +342,14 @@ export default function ValenceGame({
     }
     const res = validateValenceBuild({ item: currentItem, countA, countB });
     setFeedback(res);
+    baiLam.recordState(currentItem.id, { countA, countB, feedback: res, result: res.ok ? 'dung' : 'sai' });
     if (res.ok) {
       playSound('correct', soundEnabled);
-      if (!scoredIds.has(currentItem.id)) {
+      const already = scoredIds.has(currentItem.id);
+      if (!already) {
         setScoredIds((s) => new Set(s).add(currentItem.id));
-        onScore?.(15, true, { id: currentItem.id, topic: 'Bài 7. Hóa trị và công thức hóa học', title: currentItem.title });
       }
+      onScore?.(already ? 0 : 15, true, { id: currentItem.id, topic: 'Bài 7. Hóa trị và công thức hóa học', title: currentItem.title });
     } else {
       playSound('wrong', soundEnabled);
       onScore?.(0, false, { id: currentItem.id, topic: 'Bài 7. Hóa trị và công thức hóa học', title: currentItem.title, misconception: res.msg });
@@ -341,6 +372,7 @@ export default function ValenceGame({
     }
     setFindSubmitted(true);
     const isRight = pickedVal === currentItem.valA;
+    baiLam.recordState(currentItem.id, { pickedVal, findSubmitted: true, showFindHint, result: isRight ? 'dung' : 'sai' });
     if (isRight) {
       playSound('correct', soundEnabled);
       onScore?.(10, true, { id: `${currentItem.id}_find`, topic: 'Bài 7. Hóa trị và công thức hóa học', title: `Tìm hóa trị trong ${currentItem.formula}` });
@@ -605,17 +637,17 @@ export default function ValenceGame({
                 Đáp án mẫu
               </Button>
             )}
-            <Button
-              variant={feedback?.ok ? 'primary' : 'secondary'}
-              size="md"
-              data-testid="valence-next-btn"
-              onClick={() => jump(safeIdx + 1)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="ml-auto"
-            >
-              Câu tiếp
-            </Button>
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeIdx}
+            total={pool.length}
+            statuses={baiLam.statuses}
+            onChangeIndex={jump}
+            canRedo={Boolean(feedback && !feedback.incomplete)}
+            onRedo={handleRedoCurrent}
+            soundEnabled={soundEnabled}
+          />
 
           {feedback && (
             <FeedbackBanner
@@ -696,7 +728,7 @@ export default function ValenceGame({
           </div>
 
           <StudentStickyActionBar isStudentView={isStudentView && !findSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
-            {!findSubmitted ? (
+            {!findSubmitted && (
               <>
                 <Button
                   variant="primary"
@@ -717,19 +749,18 @@ export default function ValenceGame({
                   {showFindHint ? 'Ẩn gợi ý' : 'Gợi ý'}
                 </Button>
               </>
-            ) : (
-              <Button
-                variant="primary"
-                size="md"
-                data-testid="valence-find-next"
-                onClick={() => jump(safeIdx + 1)}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="ml-auto"
-              >
-                Câu tiếp
-              </Button>
             )}
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeIdx}
+            total={pool.length}
+            statuses={baiLam.statuses}
+            onChangeIndex={jump}
+            canRedo={findSubmitted}
+            onRedo={handleRedoCurrent}
+            soundEnabled={soundEnabled}
+          />
 
           {showFindHint && !findSubmitted && (
             <HintBox title="Gợi ý" testId="valence-find-hint-box">

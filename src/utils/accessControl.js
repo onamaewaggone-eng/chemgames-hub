@@ -1,6 +1,7 @@
 // ==================== QUẢN LÝ PHÂN QUYỀN TRUY CẬP (MÃ PHÒNG 8 KÝ TỰ CÓ HẠN & MẬT KHẨU THẦY TỰ GÕ) ====================
 import { GAMES } from '../data/constants';
 import { persistActiveRoomCode, clearActiveRoomCode } from './liveRoomSync';
+import { clearAllBaiLam } from './luuBaiLam';
 import {
   ROOM_HOURS,
   normalizeRoomCode,
@@ -810,6 +811,16 @@ export function unlockWithRoomCode(
     pass: finalPass,
     keys: finalKeys,
   };
+  const prevRoomRaw = safeStorageGet(storage, STORAGE_ROOM_KEY);
+  let prevCode = '';
+  try {
+    prevCode = prevRoomRaw ? String(JSON.parse(prevRoomRaw)?.code || '') : '';
+  } catch {
+    prevCode = '';
+  }
+  if (prevCode && prevCode !== decoded.code) {
+    clearAllBaiLam(storage);
+  }
   safeStorageSet(storage, STORAGE_ROOM_KEY, JSON.stringify(roomSession));
   persistActiveRoomCode(decoded.code, storage);
   safeStorageRemove(storage, STORAGE_TEACHER_KEY);
@@ -838,6 +849,7 @@ export function unlockWithRoomCode(
 export function clearRoomSessionStorage(storage = getDefaultStorage()) {
   safeStorageRemove(storage, STORAGE_ROOM_KEY);
   clearActiveRoomCode(storage);
+  clearAllBaiLam(storage);
 }
 
 export function logoutTeacherAccess(storage = getDefaultStorage()) {
@@ -845,6 +857,7 @@ export function logoutTeacherAccess(storage = getDefaultStorage()) {
   safeStorageRemove(storage, STORAGE_ROOM_KEY);
   cleanupLegacyAccessStorage(storage);
   clearActiveRoomCode(storage);
+  clearAllBaiLam(storage);
 }
 
 /**

@@ -173,7 +173,7 @@ describe('Lớp 7 – Phần 3: Trò Dựng nguyên tử (atom_build)', () => {
         expect(openedModel?.id).toBe('atom_bohr_h');
       }
       if (i < DATA_ATOM_BUILD.length - 1) {
-        fireEvent.click(getByTestId('atom-next-btn'));
+        fireEvent.click(getByTestId('thanh-cau-next'));
       }
     }
   });

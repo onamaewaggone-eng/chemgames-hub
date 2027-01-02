@@ -17,6 +17,8 @@ import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
@@ -313,11 +315,17 @@ export default function OrbitalGame({
     else if (tab === 'trend' && trendItems.length === 0 && aoItems.length > 0) setTab('ao');
   }, [tab, aoItems.length, trendItems.length]);
 
+  const baiLamAo = useLuuBaiLam('orbital_ao', aoItems);
+  const baiLamTrend = useLuuBaiLam('orbital_trend', trendItems);
+
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
+  const prevFilterKeyRef = useRef(null);
 
   useEffect(() => {
-    setAoIdx(0);
-    setTrendIdx(0);
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setAoIdx(isInitial ? baiLamAo.savedInitialIndex : 0);
+    setTrendIdx(isInitial ? baiLamTrend.savedInitialIndex : 0);
   }, [filterKey]);
 
   // Tab A state
@@ -364,13 +372,24 @@ export default function OrbitalGame({
   const activeItem = tab === 'ao' ? curAo : curTrend;
   const activeGlobalIndex = filteredItems.findIndex((it) => it.id === activeItem?.id);
 
-  // Khi chuyển bài hoặc lọc thay đổi, reset sạch các ô đang điền để tránh giữ state cũ
+  // Khi chuyển bài hoặc tải lại trang, khôi phục bài làm nếu đã lưu
   useEffect(() => {
-    setBoxes(createEmptyOrbitals());
-    setOuterAns('');
-    setUnpairedAns('');
-    setAoFeedback(null);
-    setShowTargetHint(false);
+    if (!curAo?.id) return;
+    baiLamAo.setLastPosition(curAo.id, safeAoIdx);
+    const saved = baiLamAo.getSaved(curAo.id);
+    if (saved) {
+      setBoxes(saved.boxes || createEmptyOrbitals());
+      setOuterAns(saved.outerAns ?? '');
+      setUnpairedAns(saved.unpairedAns ?? '');
+      setAoFeedback(saved.aoFeedback ?? null);
+      setShowTargetHint(Boolean(saved.showTargetHint));
+    } else {
+      setBoxes(createEmptyOrbitals());
+      setOuterAns('');
+      setUnpairedAns('');
+      setAoFeedback(null);
+      setShowTargetHint(false);
+    }
     setIonSimActive(false);
     setIonSimBoxes(null);
     setIonSimRemovedStack([]);
@@ -379,14 +398,30 @@ export default function OrbitalGame({
   }, [curAo?.id]);
 
   useEffect(() => {
-    setSelectedOrder([]);
-    setTrendFeedback(null);
+    if (!curTrend?.id) return;
+    baiLamTrend.setLastPosition(curTrend.id, safeTrendIdx);
+    const saved = baiLamTrend.getSaved(curTrend.id);
+    if (saved) {
+      setSelectedOrder(Array.isArray(saved.selectedOrder) ? saved.selectedOrder : []);
+      setTrendFeedback(saved.trendFeedback ?? null);
+    } else {
+      setSelectedOrder([]);
+      setTrendFeedback(null);
+    }
   }, [curTrend?.id]);
 
   if (!items || !items.length) return <EmptyFilterState onReset={onResetFilter} />;
 
   const resetAo = (newIdx) => {
-    setAoIdx(newIdx);
+    setAoIdx(Math.max(0, Math.min(Number(newIdx) || 0, Math.max(0, aoItems.length - 1))));
+  };
+
+  const resetTrend = (newIdx) => {
+    setTrendIdx(Math.max(0, Math.min(Number(newIdx) || 0, Math.max(0, trendItems.length - 1))));
+  };
+
+  const handleRedoAo = () => {
+    if (curAo?.id) baiLamAo.clearState(curAo.id);
     setBoxes(createEmptyOrbitals());
     setOuterAns('');
     setUnpairedAns('');
@@ -394,8 +429,8 @@ export default function OrbitalGame({
     setShowTargetHint(false);
   };
 
-  const resetTrend = (newIdx) => {
-    setTrendIdx(newIdx);
+  const handleRedoTrend = () => {
+    if (curTrend?.id) baiLamTrend.clearState(curTrend.id);
     setSelectedOrder([]);
     setTrendFeedback(null);
   };
@@ -635,7 +670,7 @@ export default function OrbitalGame({
     const unpOk = Number(unpairedAns) === curAo.unpairedE;
     if (!outerAns || !unpairedAns || !outerOk || !unpOk) {
       playSound('wrong', soundEnabled);
-      setAoFeedback({
+      const errFb = {
         ok: false,
         msgs: [
           '✓ Sơ đồ ô lượng tử đã chuẩn cả 3 quy tắc (Vững bền, Pauli, Hund).',
@@ -650,7 +685,10 @@ export default function OrbitalGame({
             ? 'Kiểm tra lại số electron độc thân (đếm số ô chỉ có 1 mũi tên ↑).'
             : '✓ Số electron độc thân chính xác.',
         ],
-      });
+      };
+      setAoFeedback(errFb);
+      onScore(0, false, { id: curAo.id, topic: curAo.topicName || curAo.title, title: curAo.title });
+      baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, aoFeedback: errFb, showTargetHint, result: 'sai' });
       return;
     }
 
@@ -658,25 +696,27 @@ export default function OrbitalGame({
     const alreadyScored = scoredIds.has(curAo.id);
     if (!alreadyScored) {
       setScoredIds((prev) => new Set(prev).add(curAo.id));
-      setLocalScore((s) => s + 20);
-      onScore(20, true, {
-        id: curAo.id,
-        topic: curAo.topicName || curAo.title,
-        title: curAo.title,
-      });
+      if (FEATURES.scoring) setLocalScore((s) => s + 20);
     }
+    onScore(alreadyScored ? 0 : 20, true, {
+      id: curAo.id,
+      topic: curAo.topicName || curAo.title,
+      title: curAo.title,
+    });
     const summaryText =
       isCompactAr && curAo.dElectrons !== undefined
         ? `3d có ${curAo.dElectrons}e (tổng lớp ngoài cùng n = 3 là ${curAo.outerE}e) · ${curAo.unpairedE}e độc thân`
         : `${curAo.outerE}e lớp ngoài cùng · ${curAo.unpairedE}e độc thân`;
 
-    setAoFeedback({
+    const okFb = {
       ok: true,
       msgs: [
         `Đúng. Đạt chuẩn Nguyên lý vững bền, Pauli & Quy tắc Hund cho ${curAo.symbol} (${curAo.configText}).`,
         `Kết luận: ${summaryText}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(20)}`,
       ],
-    });
+    };
+    setAoFeedback(okFb);
+    baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, aoFeedback: okFb, showTargetHint, result: 'dung' });
   };
 
   const loadAoSample = () => {
@@ -720,16 +760,18 @@ export default function OrbitalGame({
         if (FEATURES.scoring) {
           setLocalScore((s) => s + 15);
         }
-        onScore(15, true, {
-          id: curTrend.id,
-          topic: curTrend.property || curTrend.title,
-          title: curTrend.title,
-        });
       }
-      setTrendFeedback({
+      onScore(alreadyScored ? 0 : 15, true, {
+        id: curTrend.id,
+        topic: curTrend.property || curTrend.title,
+        title: curTrend.title,
+      });
+      const okFb = {
         ok: true,
         msg: `✓ Đúng – Thứ tự chuẩn: ${curTrend.correctOrder.join(' < ')}.${alreadyScored ? formatAlreadyScoredNote() : formatPointsSuffix(15)}`,
-      });
+      };
+      setTrendFeedback(okFb);
+      baiLamTrend.recordState(curTrend.id, { selectedOrder: [...selectedOrder], trendFeedback: okFb, result: 'dung' });
     } else {
       playSound('wrong', soundEnabled);
       onScore(0, false, {
@@ -737,10 +779,12 @@ export default function OrbitalGame({
         topic: curTrend.property || curTrend.title,
         title: curTrend.title,
       });
-      setTrendFeedback({
+      const errFb = {
         ok: false,
         msg: `✗ Sai – Đáp án đúng: ${curTrend.correctOrder.join(' < ')}.`,
-      });
+      };
+      setTrendFeedback(errFb);
+      baiLamTrend.recordState(curTrend.id, { selectedOrder: [...selectedOrder], trendFeedback: errFb, result: 'sai' });
     }
   };
 
@@ -1733,17 +1777,17 @@ export default function OrbitalGame({
               Đáp án mẫu
             </Button>
             )}
-            <Button
-              variant={aoFeedback?.ok ? 'primary' : 'secondary'}
-              size="md"
-              data-testid="orbital-next-btn"
-              onClick={() => resetAo((safeAoIdx + 1) % aoItems.length)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="ml-auto"
-            >
-              {isIon ? 'Bài tiếp' : 'Câu tiếp'}
-            </Button>
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeAoIdx}
+            total={aoItems.length}
+            statuses={baiLamAo.statuses}
+            onChangeIndex={resetAo}
+            canRedo={Boolean(aoFeedback)}
+            onRedo={handleRedoAo}
+            soundEnabled={soundEnabled}
+          />
 
           {aoFeedback && (
             <FeedbackBanner
@@ -1872,16 +1916,17 @@ export default function OrbitalGame({
               Đáp án mẫu
             </Button>
             )}
-            <Button
-              variant={trendFeedback && !trendFeedback.incomplete ? 'primary' : 'secondary'}
-              size="md"
-              onClick={() => resetTrend((safeTrendIdx + 1) % trendItems.length)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="ml-auto"
-            >
-              Bài tiếp
-            </Button>
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeTrendIdx}
+            total={trendItems.length}
+            statuses={baiLamTrend.statuses}
+            onChangeIndex={resetTrend}
+            canRedo={Boolean(trendFeedback && !trendFeedback.incomplete)}
+            onRedo={handleRedoTrend}
+            soundEnabled={soundEnabled}
+          />
 
           {trendFeedback && (
             <FeedbackBanner

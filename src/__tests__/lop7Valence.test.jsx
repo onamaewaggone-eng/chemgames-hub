@@ -94,7 +94,7 @@ describe('Lớp 7 – Phần 4: Trò Ghép hóa trị (valence)', () => {
       expect(fb.textContent).toContain('Đúng');
 
       if (i < VALENCE_COMPOUNDS.length - 1) {
-        fireEvent.click(getByTestId('valence-next-btn'));
+        fireEvent.click(getByTestId('thanh-cau-next'));
       }
     }
 

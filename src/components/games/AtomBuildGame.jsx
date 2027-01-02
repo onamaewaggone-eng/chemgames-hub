@@ -12,6 +12,8 @@ import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { Button, Card, Tabs, FeedbackBanner, OptionButton } from '../shared/UiKit';
 
 const MAX_PARTICLES = 30;
@@ -110,12 +112,37 @@ export default function AtomBuildGame({
   // Chế độ Đoán
   const [guessPickedZ, setGuessPickedZ] = useState(null);
   const [guessSubmitted, setGuessSubmitted] = useState(false);
+  const baiLam = useLuuBaiLam(`atom_build_${mode}`, pool);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const timer = useGameTimer(240);
 
   const safeIdx = Math.min(idx, Math.max(0, pool.length - 1));
   const currentItem = pool[safeIdx] || DATA_ATOM_BUILD[0];
+  const currentItemId = currentItem?.id || '';
   const target = currentItem.element || ATOM_BUILD_ELEMENTS[safeIdx % ATOM_BUILD_ELEMENTS.length];
+
+  React.useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setProtons(saved.protons ?? 0);
+      setNeutrons(saved.neutrons ?? 0);
+      setShells(Array.isArray(saved.shells) ? saved.shells : [0, 0, 0, 0]);
+      setShellWrongCount(saved.shellWrongCount ?? 0);
+      setFeedback(saved.feedback ?? null);
+      setGuessPickedZ(saved.guessPickedZ ?? null);
+      setGuessSubmitted(Boolean(saved.guessSubmitted));
+    } else {
+      setProtons(0);
+      setNeutrons(0);
+      setShells([0, 0, 0, 0]);
+      setShellWrongCount(0);
+      setFeedback(null);
+      setGuessPickedZ(null);
+      setGuessSubmitted(false);
+    }
+  }, [currentItemId, mode]);
 
   const guessOptions = useMemo(() => buildGuessOptionsForElement(target), [target]);
   const model3d = useMemo(() => getChem3DModelById(target.model3dId), [target.model3dId]);
@@ -136,10 +163,14 @@ export default function AtomBuildGame({
   };
 
   const jump = (nextIdx) => {
-    const clamped = ((Number(nextIdx) || 0) % pool.length + pool.length) % pool.length;
+    const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, pool.length - 1)));
     setIdx(clamped);
-    resetInputs();
     playSound('click', soundEnabled);
+  };
+
+  const handleRedoCurrent = () => {
+    if (currentItem?.id) baiLam.clearState(currentItem.id);
+    resetInputs();
   };
 
   const setProtonsVal = (nextVal) => {
@@ -208,12 +239,21 @@ export default function AtomBuildGame({
       shellWrongAttempt: nextAttempt,
     });
     setFeedback(res);
+    baiLam.recordState(currentItem.id, {
+      protons,
+      neutrons,
+      shells: [...shells],
+      shellWrongCount: res.field === 'shells' ? nextAttempt : shellWrongCount,
+      feedback: res,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
-      if (!scoredIds.has(currentItem.id)) {
+      const already = scoredIds.has(currentItem.id);
+      if (!already) {
         setScoredIds((s) => new Set(s).add(currentItem.id));
-        onScore?.(15, true, { id: currentItem.id, topic: 'Bài 2. Nguyên tử', title: currentItem.title });
       }
+      onScore?.(already ? 0 : 15, true, { id: currentItem.id, topic: 'Bài 2. Nguyên tử', title: currentItem.title });
     } else {
       if (res.field === 'shells') {
         setShellWrongCount(nextAttempt);
@@ -230,6 +270,11 @@ export default function AtomBuildGame({
     }
     setGuessSubmitted(true);
     const isRight = guessPickedZ === target.z;
+    baiLam.recordState(currentItem.id, {
+      guessPickedZ,
+      guessSubmitted: true,
+      result: isRight ? 'dung' : 'sai',
+    });
     if (isRight) {
       playSound('correct', soundEnabled);
       onScore?.(10, true, { id: `${currentItem.id}_guess`, topic: 'Bài 2. Nguyên tử', title: `Đoán ${target.name}` });
@@ -543,17 +588,17 @@ export default function AtomBuildGame({
                 Xem 3D ({target.symbol})
               </Button>
             )}
-            <Button
-              variant={feedback?.ok ? 'primary' : 'secondary'}
-              size="md"
-              data-testid="atom-next-btn"
-              onClick={() => jump(safeIdx + 1)}
-              rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
-              className="sm:ml-auto px-2.5 sm:px-4 text-[14px] sm:text-[15px] whitespace-nowrap shrink-0"
-            >
-              Câu tiếp
-            </Button>
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeIdx}
+            total={pool.length}
+            statuses={baiLam.statuses}
+            onChangeIndex={jump}
+            canRedo={Boolean(feedback)}
+            onRedo={handleRedoCurrent}
+            soundEnabled={soundEnabled}
+          />
           {teacherMode && !isStudentView && (
             <div className="sm:hidden pt-1">
               <Button variant="amber" size="sm" onClick={handleTeacherSample} className="w-full">
@@ -638,17 +683,17 @@ export default function AtomBuildGame({
                 Nộp bài
               </Button>
             )}
-            <Button
-              variant={guessSubmitted ? 'primary' : 'secondary'}
-              size="md"
-              data-testid="atom-guess-next"
-              onClick={() => jump(safeIdx + 1)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="ml-auto"
-            >
-              Câu tiếp
-            </Button>
           </StudentStickyActionBar>
+
+          <ThanhCau
+            index={safeIdx}
+            total={pool.length}
+            statuses={baiLam.statuses}
+            onChangeIndex={jump}
+            canRedo={guessSubmitted}
+            onRedo={handleRedoCurrent}
+            soundEnabled={soundEnabled}
+          />
 
           {guessSubmitted && (
             <FeedbackBanner

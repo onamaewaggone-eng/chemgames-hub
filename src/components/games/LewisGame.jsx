@@ -10,6 +10,8 @@ import SandboxModeBar from '../shared/SandboxModeBar';
 import BondPolaritySlider from '../shared/BondPolaritySlider';
 import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionInfo, useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import { resolveItem3DModel } from '../../utils/chem3dMapper';
@@ -1423,22 +1425,17 @@ function LewisGameInner({
     return curriculumItems.filter((it) => it.bondGroup === bondFilter);
   }, [curriculumItems, bondFilter]);
 
+  const baiLam = useLuuBaiLam('lewis', filteredItems);
+
   useReportWorksheetItems(filteredItems);
 
   const filterKey = useMemo(() => `${bondFilter}_${filteredItems.map((it) => it.id).join('|')}`, [bondFilter, filteredItems]);
+  const prevLewisFilterKeyRef = useRef(null);
   useEffect(() => {
-    setMolIdx(0);
-    setNodes([]);
-    setEdges([]);
-    setIonGroups([]);
-    setHistory([]);
+    const isInitial = prevLewisFilterKeyRef.current === null;
+    prevLewisFilterKeyRef.current = filterKey;
+    setMolIdx(isInitial ? baiLam.savedInitialIndex : 0);
     saltDraftsRef.current = { ion: null, ctct_dative: null };
-    setSelected(null);
-    setPendingFrom(null);
-    setPlacePos(null);
-    setFeedback(null);
-    setIsAnswerShown(false);
-    setShowHint(false);
     setTugPreviewFormula(null);
     setTugComparePairId(null);
   }, [filterKey]);
@@ -2024,10 +2021,64 @@ function LewisGameInner({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [sectionTab, selected, deleteSelected]);
 
+  const currentMolId = mol?.id || '';
+
+  useEffect(() => {
+    if (!currentMolId) return;
+    baiLam.setLastPosition(currentMolId, safeMolIdx);
+    const saved = baiLam.getSaved(currentMolId);
+    if (saved) {
+      setNodes(Array.isArray(saved.nodes) ? saved.nodes : []);
+      setEdges(Array.isArray(saved.edges) ? saved.edges : []);
+      setIonGroups(Array.isArray(saved.ionGroups) ? saved.ionGroups : []);
+      setFeedback(saved.feedback ?? null);
+      setShowHint(Boolean(saved.showHint));
+      setHistory([]);
+      setSelected(null);
+      setPendingFrom(null);
+      setPlacePos(null);
+      setIsAnswerShown(false);
+    } else {
+      setNodes([]);
+      setEdges([]);
+      setIonGroups([]);
+      setFeedback(null);
+      setShowHint(false);
+      setHistory([]);
+      setSelected(null);
+      setPendingFrom(null);
+      setPlacePos(null);
+      setIsAnswerShown(false);
+    }
+  }, [currentMolId]);
+
+  useEffect(() => {
+    if (!currentMolId || isAnswerShown) return;
+    if (nodes.length === 0 && edges.length === 0 && ionGroups.length === 0 && !feedback) return;
+    const prevSaved = baiLam.getSaved(currentMolId);
+    const result = feedback && !feedback.incomplete ? (feedback.ok ? 'dung' : 'sai') : (prevSaved?.result || null);
+    baiLam.recordState(currentMolId, {
+      nodes,
+      edges,
+      ionGroups,
+      feedback,
+      showHint,
+      result,
+    });
+  }, [currentMolId, nodes, edges, ionGroups, feedback, showHint, isAnswerShown]);
+
   const switchMol = (idx) => {
-    setMolIdx(idx);
+    const clamped = Math.max(0, Math.min(Number(idx) || 0, Math.max(0, filteredItems.length - 1)));
+    setMolIdx(clamped);
     setSaltMode('ion');
     saltDraftsRef.current = { ion: null, ctct_dative: null };
+    setTugPreviewFormula(null);
+    setTugComparePairId(null);
+    zoomPan.fitView();
+  };
+
+  const handleRedoCurrentMol = () => {
+    if (mol?.id) baiLam.clearState(mol.id);
     setNodes([]);
     setEdges([]);
     setIonGroups([]);
@@ -2038,8 +2089,6 @@ function LewisGameInner({
     setFeedback(null);
     setIsAnswerShown(false);
     setShowHint(false);
-    setTugPreviewFormula(null);
-    setTugComparePairId(null);
     zoomPan.fitView();
   };
 
@@ -4855,18 +4904,6 @@ function LewisGameInner({
                 >
                   Kiểm tra
                 </Button>
-                {isStudentView && filteredItems.length > 1 && (
-                  <Button
-                    variant={feedback?.ok ? 'primary' : 'secondary'}
-                    size="md"
-                    data-testid="lewis-student-next-btn"
-                    onClick={() => switchMol((safeMolIdx + 1) % filteredItems.length)}
-                    rightIcon={<ArrowRight className="w-4 h-4" />}
-                    className="ml-auto"
-                  >
-                    Câu tiếp
-                  </Button>
-                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -4958,6 +4995,19 @@ function LewisGameInner({
                   </button>
                 </div>
               </StudentStickyActionBar>
+
+              {!isSandbox && (
+                <ThanhCau
+                  index={safeMolIdx}
+                  total={filteredItems.length}
+                  statuses={baiLam.statuses}
+                  onChangeIndex={switchMol}
+                  canRedo={Boolean(feedback || nodes.length > 0)}
+                  onRedo={handleRedoCurrentMol}
+                  soundEnabled={soundEnabled}
+                  disabledKeyboard
+                />
+              )}
 
               {feedback && (
                 <FeedbackBanner

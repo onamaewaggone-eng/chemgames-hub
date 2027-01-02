@@ -8,6 +8,8 @@ import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum'
 import { useReportWorksheetItems, useIsStudentView, TeacherSessionContext } from '../../../utils/worksheetContext';
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
+import ThanhCau from '../../shared/ThanhCau';
+import { useLuuBaiLam } from '../../../utils/luuBaiLam';
 import ModalShell from '../../shared/ModalShell';
 import ChatDuPanel from './ChatDuPanel';
 import ChemText from '../../shared/ChemText';
@@ -568,18 +570,46 @@ export default function MoleGame({
     setChatDuModalOpen(false);
   };
 
+  const baiLam = useLuuBaiLam('mole', filteredItems);
+
   const filterKey = useMemo(
     () => `${topicFilter}_${(lessonTopicIds || []).join(',')}_${diffBucket}_${filteredItems.map((it) => it.id).join('|')}`,
     [topicFilter, lessonTopicIds, diffBucket, filteredItems],
   );
 
+  const prevFilterKeyRef = useRef(null);
   useEffect(() => {
-    setIdx(0);
-    resetQuestionState();
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
-  const safeIdx = filteredItems.length > 0 ? idx % filteredItems.length : 0;
+  const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const currentItemId = item?.id || '';
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setPickedOpt(saved.pickedOpt ?? null);
+      setChoiceMisconception(saved.choiceMisconception ?? null);
+      setChoiceSubmitted(Boolean(saved.choiceSubmitted));
+      setChoiceNotice(null);
+      setTypedAnswer(saved.typedAnswer ?? '');
+      setInputFeedback(saved.inputFeedback ?? null);
+      setStepInputs(saved.stepInputs || {});
+      setStepStates(saved.stepStates || {});
+      setRevealedHints(saved.revealedHints || {});
+      setRevealedValues(saved.revealedValues || {});
+      setShowSolutionBox(Boolean(saved.showSolutionBox));
+      setShowHintBox(Boolean(saved.showHintBox));
+      setChatDuModalOpen(false);
+    } else {
+      resetQuestionState();
+    }
+  }, [currentItemId]);
 
   const shuffledOptions = useMemo(() => (item ? getShuffledOptions(item) : []), [item]);
 
@@ -660,9 +690,14 @@ export default function MoleGame({
   };
 
   const jump = (nextIdx) => {
-    setIdx(nextIdx);
-    resetQuestionState();
+    const clamped = Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, filteredItems.length - 1)));
+    setIdx(clamped);
     playSound('click', soundEnabled);
+  };
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
+    resetQuestionState();
   };
 
   const awardPoints = (pts) => {
@@ -672,8 +707,8 @@ export default function MoleGame({
       if (FEATURES.scoring) {
         setLocalScore((s) => s + pts);
       }
-      onScore(pts, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
     }
+    onScore(alreadyScored ? 0 : pts, true, { id: item.id, topic: item.topicName || item.title, title: item.title });
     return alreadyScored;
   };
 
@@ -700,12 +735,28 @@ export default function MoleGame({
       awardPoints(15);
       setChoiceMisconception(null);
       setShowSolutionBox(true);
+      baiLam.recordState(item.id, {
+        pickedOpt,
+        choiceSubmitted: true,
+        choiceMisconception: null,
+        showSolutionBox: true,
+        showHintBox,
+        result: 'dung',
+      });
     } else {
       playSound('wrong', soundEnabled);
       const parsedOpt = parseNumericInput(String(chosen?.text || '').replace(/[^0-9.,+-]+.*$/, ''));
       const misconception = detectMoleMisconception(item, parsedOpt, item.answer) || (item.misconception ? `Bẫy hay nhầm: ${item.misconception}` : null);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
       setChoiceMisconception(misconception);
+      baiLam.recordState(item.id, {
+        pickedOpt,
+        choiceSubmitted: true,
+        choiceMisconception: misconception,
+        showSolutionBox: true,
+        showHintBox,
+        result: 'sai',
+      });
     }
   };
 
@@ -736,21 +787,37 @@ export default function MoleGame({
       playSound('correct', soundEnabled);
       const already = awardPoints(20);
       setShowSolutionBox(true);
-      setInputFeedback({
+      const okFb = {
         ok: true,
         msg: already
           ? `Chính xác. Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatAlreadyScoredNote()}`
           : `Chính xác. Đáp số: ${formatNumberVN(item.answer)} ${item.unit}.${formatPointsSuffix(20)}`,
+      };
+      setInputFeedback(okFb);
+      baiLam.recordState(item.id, {
+        typedAnswer,
+        inputFeedback: okFb,
+        showSolutionBox: true,
+        showHintBox,
+        result: 'dung',
       });
     } else {
       playSound('wrong', soundEnabled);
       const misconception = detectMoleMisconception(item, val, item.answer) || (item.misconception ? `Bẫy hay nhầm: ${item.misconception}` : null);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
-      setInputFeedback({
+      const errFb = {
         ok: false,
         msg: misconception
           ? `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). ${misconception}`
           : `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc xem gợi ý.`,
+      };
+      setInputFeedback(errFb);
+      baiLam.recordState(item.id, {
+        typedAnswer,
+        inputFeedback: errFb,
+        showSolutionBox: true,
+        showHintBox,
+        result: 'sai',
       });
     }
   };
@@ -1455,35 +1522,24 @@ export default function MoleGame({
             <Button
               variant="secondary"
               size="md"
-              onClick={() => { resetQuestionState(); playSound('click', soundEnabled); }}
+              onClick={() => { handleRedoCurrent(); playSound('click', soundEnabled); }}
               leftIcon={<RotateCcw className="w-4 h-4" />}
             >
               Làm lại
             </Button>
           </div>
-
-          <div className="flex items-center gap-2 ml-auto">
-            {!isStudentView && (
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => jump((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
-            >
-              Câu trước
-            </Button>
-            )}
-            <Button
-              variant={choiceSubmitted || (inputFeedback && !inputFeedback.incomplete) ? 'primary' : 'secondary'}
-              size="md"
-              data-testid="mole-next-btn"
-              onClick={() => jump((safeIdx + 1) % filteredItems.length)}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              Câu tiếp
-            </Button>
-          </div>
         </StudentStickyActionBar>
         )}
+
+        <ThanhCau
+          index={safeIdx}
+          total={filteredItems.length}
+          statuses={baiLam.statuses}
+          onChangeIndex={jump}
+          canRedo={Boolean(choiceSubmitted || (inputFeedback && !inputFeedback.incomplete) || baiLam.statuses[safeIdx])}
+          onRedo={handleRedoCurrent}
+          soundEnabled={soundEnabled}
+        />
 
         {item.stepByStepHint?.length > 0 && (
           <div className="space-y-2">

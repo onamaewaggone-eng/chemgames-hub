@@ -1059,8 +1059,8 @@ function AppShell({
             byId: {
               ...prev.byId,
               [qId]: {
-                correct: existing ? (existing.correct || safeOk) : safeOk,
-                hadError: existing ? (existing.hadError || !safeOk) : !safeOk,
+                correct: safeOk,
+                hadError: !safeOk,
                 topic: topicLabel || existing?.topic || '',
               },
             },

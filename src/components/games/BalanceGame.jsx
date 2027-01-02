@@ -44,6 +44,8 @@ import { playSound, gcdArray, useGameTimer, getChapterLabel, renderHintSteps } f
 import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /**
@@ -321,15 +323,38 @@ export default function BalanceGame({
     playSound('click', soundEnabled);
   };
 
+  const baiLam = useLuuBaiLam('balance', filteredEquations);
+
   const safeIdx = filteredEquations.length > 0 ? Math.min(idx, filteredEquations.length - 1) : 0;
   const eq = filteredEquations[safeIdx];
+  const currentEqId = eq?.id || '';
+  const prevEqListKeyRef = useRef(null);
+  const eqListKey = useMemo(() => filteredEquations.map((it) => it.id).join('|'), [filteredEquations]);
+
+  useEffect(() => {
+    const isInitial = prevEqListKeyRef.current === null;
+    prevEqListKeyRef.current = eqListKey;
+    if (isInitial && baiLam.savedInitialIndex > 0) {
+      setIdx(baiLam.savedInitialIndex);
+    }
+  }, [eqListKey]);
 
   useEffect(() => {
     if (eq) {
-      setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
-      setStatus(null);
-      setShowHint(false);
-      setAppliedMeta(null);
+      baiLam.setLastPosition(eq.id, safeIdx);
+      const saved = baiLam.getSaved(eq.id);
+      const expectedLen = eq.reactants.length + eq.products.length;
+      if (saved && Array.isArray(saved.coeffs) && saved.coeffs.length === expectedLen) {
+        setCoeffs(saved.coeffs);
+        setStatus(saved.status ?? null);
+        setShowHint(Boolean(saved.showHint));
+        setAppliedMeta(saved.appliedMeta ?? null);
+      } else {
+        setCoeffs(Array(expectedLen).fill(1));
+        setStatus(null);
+        setShowHint(false);
+        setAppliedMeta(null);
+      }
     }
     return () => {
       if (pulseTimerRef.current) {
@@ -337,7 +362,16 @@ export default function BalanceGame({
         pulseTimerRef.current = null;
       }
     };
-  }, [eq?.id]);
+  }, [currentEqId]);
+
+  const handleRedoCurrentEq = () => {
+    if (!eq) return;
+    baiLam.clearState(eq.id);
+    setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
+    setStatus(null);
+    setShowHint(false);
+    setAppliedMeta(null);
+  };
 
   const handleSelectGradePill = (gId) => {
     if (lockedGrade !== null && lockedGrade !== undefined) return;
@@ -577,6 +611,13 @@ export default function BalanceGame({
       if (mis.type === 'err') {
         playSound('wrong', soundEnabled);
         onScore(0, false, { id: eq.id, topic: eq.chapter || eq.title, title: eq.title });
+        baiLam.recordState(eq.id, {
+          coeffs: [...normalizedCoeffs],
+          status: mis,
+          showHint,
+          appliedMeta,
+          result: 'sai',
+        });
       } else {
         playSound('click', soundEnabled);
       }
@@ -589,13 +630,21 @@ export default function BalanceGame({
       if (FEATURES.scoring) {
         setLocalScore((s) => s + 15);
       }
-      onScore(15, true, { id: eq.id, topic: eq.chapter || eq.title, title: eq.title });
     }
-    setStatus({
+    onScore(alreadyScored ? 0 : 15, true, { id: eq.id, topic: eq.chapter || eq.title, title: eq.title });
+    const okStatus = {
       type: 'ok',
       msg: alreadyScored
         ? `Chính xác. Hệ số nguyên dương tối giản.${formatAlreadyScoredNote()}`
         : `Chính xác. Hệ số nguyên dương tối giản.${formatPointsSuffix(15)}`,
+    };
+    setStatus(okStatus);
+    baiLam.recordState(eq.id, {
+      coeffs: [...normalizedCoeffs],
+      status: okStatus,
+      showHint,
+      appliedMeta,
+      result: 'dung',
     });
   };
 
@@ -1575,11 +1624,7 @@ export default function BalanceGame({
                             variant="secondary"
                             size="md"
                             className="whitespace-nowrap"
-                            onClick={() => {
-                              setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
-                              setStatus(null);
-                              setAppliedMeta(null);
-                            }}
+                            onClick={handleRedoCurrentEq}
                             leftIcon={<RotateCcw className="w-4 h-4" />}
                           >
                             Đặt về 1
@@ -1593,18 +1638,17 @@ export default function BalanceGame({
                           >
                             Gợi ý
                           </Button>
-                          {filteredEquations.length > 1 && (
-                            <Button
-                              variant={status?.type === 'ok' ? 'primary' : 'secondary'}
-                              size="md"
-                              className="whitespace-nowrap ml-auto"
-                              onClick={() => setIdx((safeIdx + 1) % filteredEquations.length)}
-                              rightIcon={<ArrowRight className="w-4 h-4" />}
-                            >
-                              Câu tiếp
-                            </Button>
-                          )}
                         </StudentStickyActionBar>
+
+                        <ThanhCau
+                          index={safeIdx}
+                          total={filteredEquations.length}
+                          statuses={baiLam.statuses}
+                          onChangeIndex={(nextIdx) => setIdx(nextIdx)}
+                          canRedo={Boolean(status && (status.type === 'ok' || status.type === 'err'))}
+                          onRedo={handleRedoCurrentEq}
+                          soundEnabled={soundEnabled}
+                        />
 
                         {status && (
                           <FeedbackBanner

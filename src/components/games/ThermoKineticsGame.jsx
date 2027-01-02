@@ -28,6 +28,8 @@ import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../..
 import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -437,33 +439,58 @@ function ThermoKineticsGameInner({
     setShowHint(false);
   };
 
+  const baiLam = useLuuBaiLam('thermo_kinetics', filteredItems);
+
   const filterKey = useMemo(
     () => `${modeFilter}_${filteredItems.map((it) => it.id).join('|')}`,
     [modeFilter, filteredItems],
   );
 
+  const prevFilterKeyRef = React.useRef(null);
   useEffect(() => {
-    setIdx(0);
-    resetAttemptState();
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
   const safeIdx = filteredItems.length ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx] || null;
+  const currentItemId = item?.id || '';
   const shuffledChoices = useMemo(() => getShuffledChoices(item), [item]);
 
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setPickedOptIdx(saved.pickedOptIdx ?? null);
+      setTfAnswers(saved.tfAnswers || {});
+      setShortInput(saved.shortInput ?? '');
+      setSubmitState(saved.submitState ?? null);
+      setShowHint(Boolean(saved.showHint));
+    } else {
+      resetAttemptState();
+    }
+  }, [currentItemId]);
+
   const jumpTo = (nextIdx) => {
-    setIdx(nextIdx);
-    resetAttemptState();
+    setIdx(Math.max(0, Math.min(Number(nextIdx) || 0, Math.max(0, filteredItems.length - 1))));
     playSound('click', soundEnabled);
+  };
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
+    resetAttemptState();
   };
 
   const awardQuestionPoints = (targetItem, points) => {
     if (!targetItem) return;
-    if (!scoredIds.has(targetItem.id)) {
+    const already = scoredIds.has(targetItem.id);
+    if (!already) {
       if (FEATURES.scoring) setLocalScore((s) => s + points);
       setScoredIds((prev) => new Set(prev).add(targetItem.id));
     }
-    onScore?.(points, true, {
+    onScore?.(already ? 0 : points, true, {
       id: targetItem.id,
       topic: targetItem.topicName || 'Năng lượng & Tốc độ phản ứng',
       title: targetItem.title,
@@ -487,6 +514,12 @@ function ThermoKineticsGameInner({
     const picked = shuffledChoices[pickedOptIdx];
     const res = evaluateThermoKineticsAnswer(item, picked);
     setSubmitState(res);
+    baiLam.recordState(item.id, {
+      pickedOptIdx,
+      submitState: res,
+      showHint,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 10);
@@ -509,6 +542,12 @@ function ThermoKineticsGameInner({
       playSound('wrong', soundEnabled);
       return;
     }
+    baiLam.recordState(item.id, {
+      tfAnswers: { ...tfAnswers },
+      submitState: res,
+      showHint,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 20);
@@ -536,6 +575,12 @@ function ThermoKineticsGameInner({
       playSound('wrong', soundEnabled);
       return;
     }
+    baiLam.recordState(item.id, {
+      shortInput,
+      submitState: res,
+      showHint,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 15);
@@ -1021,23 +1066,18 @@ function ThermoKineticsGameInner({
                         </div>
                       )}
                     </FeedbackBanner>
-
-                    {isFinalSubmitted && filteredItems.length > 1 && (
-                      <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-                        <Button
-                          variant="primary"
-                          size="md"
-                          data-testid="tk-feedback-next-btn"
-                          onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                          rightIcon={<ArrowRight className="w-4 h-4" />}
-                          className={isStudentView ? 'w-full sm:w-auto' : ''}
-                        >
-                          Câu tiếp
-                        </Button>
-                      </StudentStickyActionBar>
-                    )}
                   </div>
                 )}
+
+                <ThanhCau
+                  index={safeIdx}
+                  total={filteredItems.length}
+                  statuses={baiLam.statuses}
+                  onChangeIndex={jumpTo}
+                  canRedo={Boolean(isFinalSubmitted)}
+                  onRedo={handleRedoCurrent}
+                  soundEnabled={soundEnabled}
+                />
               </div>
 
               <QuickGuideCard

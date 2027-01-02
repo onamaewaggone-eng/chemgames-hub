@@ -3,6 +3,8 @@ import { Check, ArrowRight, Eye } from '../Icons';
 import { TeacherPanel, EmptyFilterState, GameHUD, QuickGuideCard } from '../SharedUI';
 import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { playSound, useGameTimer, getShuffledOptionsBySeed } from '../../utils/helpers';
 import { useIsStudentView, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
@@ -141,11 +143,42 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
     setFeedback(null);
   };
 
+  const baiLam = useLuuBaiLam('electro_eq', filteredItems);
+
   const filterKey = useMemo(() => filteredItems.map((it) => it.id).join('|'), [filteredItems]);
-  useEffect(() => { setIdx(0); resetLocal(); }, [filterKey]);
+  const prevFilterKeyRef = React.useRef(null);
+  useEffect(() => {
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
+  }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const currentItemId = item?.id || '';
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setShiftPick(saved.shiftPick ?? null);
+      setAbQ1(saved.abQ1 ?? null);
+      setAbQ2(saved.abQ2 ?? null);
+      setGalAnode(saved.galAnode ?? '');
+      setGalCathode(saved.galCathode ?? '');
+      setGalFlow(saved.galFlow ?? '');
+      setGalEPin(saved.galEPin ?? '');
+      setElCat(saved.elCat ?? '');
+      setElAn(saved.elAn ?? '');
+      setCxCentral(saved.cxCentral ?? '');
+      setCxLigand(saved.cxLigand ?? '');
+      setCxGeom(saved.cxGeom ?? '');
+      setFeedback(saved.feedback ?? null);
+    } else {
+      resetLocal();
+    }
+  }, [currentItemId]);
 
   const shuffledLists = useMemo(() => {
     if (!item) return {};
@@ -166,6 +199,10 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   const jump = (i) => {
     const nextIdx = Math.max(0, Math.min(Number(i) || 0, Math.max(0, filteredItems.length - 1)));
     setIdx(nextIdx);
+  };
+
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
     resetLocal();
   };
 
@@ -208,13 +245,19 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         if (FEATURES.scoring) {
           setLocalScore(s => s + 20);
         }
-        onScore(20, true, { id: item.id, topic: item.title, title: item.title });
       }
-      setFeedback({
+      onScore(alreadyScored ? 0 : 20, true, { id: item.id, topic: item.title, title: item.title });
+      const fb = {
         ok: true,
         msg: alreadyScored
           ? `✓ Đúng – Chính xác.${formatAlreadyScoredNote()}`
           : `✓ Đúng – Chính xác.${formatPointsSuffix(20)}`,
+      };
+      setFeedback(fb);
+      baiLam.recordState(item.id, {
+        shiftPick, abQ1, abQ2, galAnode, galCathode, galFlow, galEPin, elCat, elAn, cxCentral, cxLigand, cxGeom,
+        feedback: fb,
+        result: 'dung',
       });
     } else {
       playSound('wrong', soundEnabled);
@@ -225,10 +268,16 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         cxCentral, cxLigand, cxGeom,
       });
       onScore(0, false, { id: item.id, topic: item.title, title: item.title, misconception });
-      setFeedback({
+      const fb = {
         ok: false,
         misconception,
         msg: '✗ Sai – Có ít nhất 1 lựa chọn chưa đúng, hãy xem giải thích bên dưới.',
+      };
+      setFeedback(fb);
+      baiLam.recordState(item.id, {
+        shiftPick, abQ1, abQ2, galAnode, galCathode, galFlow, galEPin, elCat, elAn, cxCentral, cxLigand, cxGeom,
+        feedback: fb,
+        result: 'sai',
       });
     }
   };
@@ -669,12 +718,21 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
       {/* Thanh nút điều khiển chung cho Game 11 */}
       <div className="flex flex-wrap gap-2">
         <button type="button" data-testid="electro-check-btn" onClick={handleCheck} className="bg-[#E84A27] text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"><Check className="w-4 h-4" /> Nộp bài</button>
-        <button type="button" onClick={resetLocal} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Làm lại</button>
+        <button type="button" onClick={handleRedoCurrent} className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Làm lại</button>
         {!isStudentView && (
         <button type="button" onClick={showSample} className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5"><Eye className="w-4 h-4" /> Đáp án mẫu</button>
         )}
-        <button type="button" onClick={() => jump((safeIdx + 1) % filteredItems.length)} className="ml-auto bg-[#1B263B] text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">Bài tiếp <ArrowRight className="w-4 h-4" /></button>
       </div>
+
+      <ThanhCau
+        index={safeIdx}
+        total={filteredItems.length}
+        statuses={baiLam.statuses}
+        onChangeIndex={jump}
+        canRedo={Boolean(feedback && !feedback.incomplete)}
+        onRedo={handleRedoCurrent}
+        soundEnabled={soundEnabled}
+      />
 
       {feedback && (
         <div

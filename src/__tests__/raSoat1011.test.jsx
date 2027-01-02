@@ -160,7 +160,7 @@ describe('Ra soat 10-11.1: Lo dap an va bo cuc', () => {
         expect(queryByTestId('isomer-sample-btn')).toBeNull();
         expect(container.textContent).toContain(`Câu ${i + 1}/${EXACT_MATCH_ISOMERS.length}`);
         if (i < EXACT_MATCH_ISOMERS.length - 1) {
-          fireEvent.click(getByTestId('isomer-next-btn'));
+          fireEvent.click(getByTestId('thanh-cau-next'));
         }
       }
     });

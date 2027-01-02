@@ -23,6 +23,8 @@ import {
   StudentStickyActionBar,
   formatShortChapterLabel,
 } from '../shared/StudentMinimalUI';
+import ThanhCau from '../shared/ThanhCau';
+import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
@@ -208,7 +210,9 @@ export default function Grade11ExerciseView({
     return currItems.filter((it) => it.mode === modeFilter);
   }, [currItems, modeFilter]);
 
+  const baiLam = useLuuBaiLam(`hoctab_${gameId}`, filteredItems);
   const filterKey = `${gameId}|${currFilterKey}|${modeFilter}`;
+  const prevFilterKeyRef = React.useRef(null);
 
   function resetAttemptState() {
     setPickedOptIdx(null);
@@ -219,12 +223,29 @@ export default function Grade11ExerciseView({
   }
 
   useEffect(() => {
-    setIdx(0);
-    resetAttemptState();
+    const isInitial = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
+    setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
   const safeIdx = filteredItems.length > 0 ? Math.min(idx, filteredItems.length - 1) : 0;
   const item = filteredItems[safeIdx];
+  const currentItemId = item?.id || '';
+
+  useEffect(() => {
+    if (!currentItemId) return;
+    baiLam.setLastPosition(currentItemId, safeIdx);
+    const saved = baiLam.getSaved(currentItemId);
+    if (saved) {
+      setPickedOptIdx(saved.pickedOptIdx ?? null);
+      setTfAnswers(saved.tfAnswers || {});
+      setShortInput(saved.shortInput ?? '');
+      setSubmitState(saved.submitState ?? null);
+      setShowHint(Boolean(saved.showHint));
+    } else {
+      resetAttemptState();
+    }
+  }, [currentItemId]);
 
   useEffect(() => {
     if (!onHudMetaChange) return;
@@ -264,19 +285,26 @@ export default function Grade11ExerciseView({
 
   const jumpTo = (nextIdx) => {
     setIdx(Math.max(0, Math.min(nextIdx, Math.max(0, filteredItems.length - 1))));
-    resetAttemptState();
     playSound('click', soundEnabled);
   };
 
+  const handleRedoCurrent = () => {
+    if (item?.id) baiLam.clearState(item.id);
+    resetAttemptState();
+  };
+
   const awardQuestionPoints = (targetItem, pts = 15) => {
-    if (!targetItem || scoredIds.has(targetItem.id)) return true;
-    setScoredIds((prev) => new Set(prev).add(targetItem.id));
-    onScore?.(pts, true, {
+    if (!targetItem) return true;
+    const already = scoredIds.has(targetItem.id);
+    if (!already) {
+      setScoredIds((prev) => new Set(prev).add(targetItem.id));
+    }
+    onScore?.(already ? 0 : pts, true, {
       id: targetItem.id,
       topic: gameTitle || gameId,
       title: targetItem.teacherLabel || targetItem.title,
     });
-    return false;
+    return already;
   };
 
   const handleSubmitChoice = () => {
@@ -288,6 +316,12 @@ export default function Grade11ExerciseView({
       playSound('wrong', soundEnabled);
       return;
     }
+    baiLam.recordState(item.id, {
+      pickedOptIdx,
+      submitState: res,
+      showHint,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 15);
@@ -310,6 +344,12 @@ export default function Grade11ExerciseView({
       playSound('wrong', soundEnabled);
       return;
     }
+    baiLam.recordState(item.id, {
+      tfAnswers: { ...tfAnswers },
+      submitState: res,
+      showHint,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 20);
@@ -332,6 +372,12 @@ export default function Grade11ExerciseView({
       playSound('wrong', soundEnabled);
       return;
     }
+    baiLam.recordState(item.id, {
+      shortInput,
+      submitState: res,
+      showHint,
+      result: res.ok ? 'dung' : 'sai',
+    });
     if (res.ok) {
       playSound('correct', soundEnabled);
       awardQuestionPoints(item, 15);
@@ -750,23 +796,18 @@ export default function Grade11ExerciseView({
                     </div>
                   )}
                 </FeedbackBanner>
-
-                {isFinalSubmitted && filteredItems.length > 1 && (
-                  <StudentStickyActionBar isStudentView={isStudentView} className="flex justify-end">
-                    <Button
-                      variant="primary"
-                      size="md"
-                      data-testid="hoctab-feedback-next-btn"
-                      onClick={() => jumpTo((safeIdx + 1) % filteredItems.length)}
-                      rightIcon={<ArrowRight className="w-4 h-4" />}
-                      className={isStudentView ? 'w-full sm:w-auto' : ''}
-                    >
-                      Câu tiếp
-                    </Button>
-                  </StudentStickyActionBar>
-                )}
               </div>
             )}
+
+            <ThanhCau
+              index={safeIdx}
+              total={filteredItems.length}
+              statuses={baiLam.statuses}
+              onChangeIndex={jumpTo}
+              canRedo={Boolean(isFinalSubmitted)}
+              onRedo={handleRedoCurrent}
+              soundEnabled={soundEnabled}
+            />
           </div>
         </>
       )}
