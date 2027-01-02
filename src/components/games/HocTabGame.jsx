@@ -175,7 +175,10 @@ export default function HocTabGame({
   }, [isNonPracticeTab, isStudentView, onTheoryViewChange]);
 
   const mountTheoryFn = useMemo(() => (el) => ganLyThuyet(el, lessons), [lessons]);
-  const mountStepsFn = useMemo(() => (el) => ganQuyTrinh(el, troData.quyTrinh || []), [troData]);
+  const mountStepsFn = useMemo(
+    () => (el) => ganQuyTrinh(el, troData.quyTrinh || [], { laGiaoVien: !isStudentView }),
+    [troData, isStudentView],
+  );
   const mountTrapsFn = useMemo(
     () => (el) => ganDangBay(el, lessons, troData.bay || []),
     [lessons, troData],

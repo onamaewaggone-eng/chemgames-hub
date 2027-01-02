@@ -135,6 +135,28 @@ export default function SessionRecapModal({
       testId="session-recap-modal"
     >
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 bg-[#F4F6F9]">
+        {sessionStats && (sessionStats.doneCount > 0 || Number.isFinite(sessionStats.firstTryCorrectCount)) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-testid="recap-accuracy-breakdown">
+            <div className="bg-white rounded-2xl p-3 border border-slate-200">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Đúng ngay lần đầu</div>
+              <div className="text-xl font-black text-emerald-700 tabular-nums">
+                {sessionStats.firstTryCorrectCount ?? 0}
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl p-3 border border-slate-200">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Đúng sau khi sửa</div>
+              <div className="text-xl font-black text-amber-700 tabular-nums">
+                {sessionStats.correctedCount ?? 0}
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl p-3 border border-slate-200 col-span-2 sm:col-span-1">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Tổng đã làm</div>
+              <div className="text-xl font-black text-[#1B263B] tabular-nums">
+                {sessionStats.correctCount ?? 0}/{sessionStats.doneCount ?? 0}
+              </div>
+            </div>
+          </div>
+        )}
         {mistakes.length === 0 ? (
           <div className="bg-white border-2 border-dashed border-emerald-200 rounded-2xl p-8 text-center space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />

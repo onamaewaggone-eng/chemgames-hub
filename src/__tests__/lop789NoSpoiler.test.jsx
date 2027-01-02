@@ -47,8 +47,12 @@ describe('Rà soát không lộ đáp án trước khi trả lời & gõ số b�
     expect(queryByTestId('drill-revealed-title')).toBeNull();
     expect(container.textContent).not.toContain(targetItem.title);
 
-    // Chọn 1 đáp án và Nộp bài -> sau khi trả lời mới hiện tiêu đề câu
-    fireEvent.click(getByTestId('drill-choice-0'));
+    // Chọn đúng đáp án và Nộp bài -> sau khi làm đúng mới hiện tiêu đề câu (GOP-4 Phần 2)
+    const rightText = targetItem.options[targetItem.ans ?? 0];
+    const rightBtn = [0, 1, 2, 3]
+      .map((i) => getByTestId(`drill-choice-${i}`))
+      .find((b) => b.textContent.includes(rightText));
+    fireEvent.click(rightBtn);
     fireEvent.click(getByTestId('drill-submit-btn'));
     expect(getByTestId('drill-revealed-title').textContent).toContain(targetItem.title);
   });

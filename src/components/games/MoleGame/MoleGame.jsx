@@ -12,6 +12,13 @@ import ThanhCau from '../../shared/ThanhCau';
 import ODapSo from '../../shared/ODapSo';
 import { useLuuBaiLam } from '../../../utils/luuBaiLam';
 import { chamDapSo, docDapSo, hienSo } from '../../../utils/dapSo';
+import {
+  duocXemDapAn,
+  locGoiYChoHocSinh,
+  coTheHienBayHayNham,
+  lamSachDongGoiY,
+  lamSachCongThucBuoc,
+} from '../../../utils/xemDapAn';
 import ModalShell from '../../shared/ModalShell';
 import ChatDuPanel from './ChatDuPanel';
 import ChemText from '../../shared/ChemText';
@@ -428,6 +435,7 @@ export default function MoleGame({
 
   // State cho chế độ Trắc nghiệm
   const [pickedOpt, setPickedOpt] = useState(null);
+  const [wrongPickedIndices, setWrongPickedIndices] = useState([]);
   const [choiceMisconception, setChoiceMisconception] = useState(null);
   const [choiceSubmitted, setChoiceSubmitted] = useState(false);
   const [choiceNotice, setChoiceNotice] = useState(null);
@@ -558,6 +566,7 @@ export default function MoleGame({
 
   const resetQuestionState = () => {
     setPickedOpt(null);
+    setWrongPickedIndices([]);
     setChoiceMisconception(null);
     setChoiceSubmitted(false);
     setChoiceNotice(null);
@@ -596,6 +605,7 @@ export default function MoleGame({
     const saved = baiLam.getSaved(currentItemId);
     if (saved) {
       setPickedOpt(saved.pickedOpt ?? null);
+      setWrongPickedIndices(Array.isArray(saved.wrongPickedIndices) ? saved.wrongPickedIndices : []);
       setChoiceMisconception(saved.choiceMisconception ?? null);
       setChoiceSubmitted(Boolean(saved.choiceSubmitted));
       setChoiceNotice(null);
@@ -619,10 +629,11 @@ export default function MoleGame({
   if (!item) {
     const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
-    showSolutionBox ||
-    (effectiveMode === 'choice' && choiceSubmitted) ||
-    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
-    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+    canViewAnswer &&
+      (showSolutionBox ||
+        (effectiveMode === 'choice' && choiceSubmitted) ||
+        (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+        (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok)))),
   );
 
   return (
@@ -715,15 +726,31 @@ export default function MoleGame({
   };
 
   /* ---------- XỬ LÝ CHẾ ĐỘ 1: TRẮC NGHIỆM NHANH ---------- */
+  const laGiaoVien = !isStudentView;
+  const isChoiceRight = Boolean(choiceSubmitted && pickedOpt !== null && shuffledOptions[pickedOpt]?.isCorrect);
+  const isInputRight = Boolean(inputFeedback && !inputFeedback.incomplete && inputFeedback.ok);
+  const isStepAllRight = Boolean(hasSteps && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok)));
+  const isCurrentCorrect =
+    effectiveMode === 'choice'
+      ? isChoiceRight
+      : effectiveMode === 'input'
+        ? isInputRight
+        : isStepAllRight;
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: isCurrentCorrect });
+  const isChoiceLocked = isChoiceRight || (choiceSubmitted && laGiaoVien);
+
   const handlePickOption = (optIdx) => {
-    if (choiceSubmitted) return;
+    if (isChoiceLocked) return;
     setPickedOpt(optIdx);
+    if (!laGiaoVien && choiceSubmitted) {
+      setChoiceSubmitted(false);
+    }
     setChoiceNotice(null);
     playSound('click', soundEnabled);
   };
 
   const handleSubmitChoice = () => {
-    if (choiceSubmitted) return;
+    if (isChoiceLocked) return;
     if (pickedOpt === null) {
       playSound('wrong', soundEnabled);
       setChoiceNotice('Vui lòng chọn một phương án trả lời trước khi bấm Nộp bài.');
@@ -739,6 +766,7 @@ export default function MoleGame({
       setShowSolutionBox(true);
       baiLam.recordState(item.id, {
         pickedOpt,
+        wrongPickedIndices,
         choiceSubmitted: true,
         choiceMisconception: null,
         showSolutionBox: true,
@@ -747,15 +775,24 @@ export default function MoleGame({
       });
     } else {
       playSound('wrong', soundEnabled);
+      const nextWrongPicked = Array.from(new Set([...wrongPickedIndices, pickedOpt]));
+      setWrongPickedIndices(nextWrongPicked);
       const parsedOpt = parseNumericInput(String(chosen?.text || '').replace(/[^0-9.,+-]+.*$/, ''));
       const misconception = detectMoleMisconception(item, parsedOpt, item.answer) || (item.misconception ? `Bẫy hay nhầm: ${item.misconception}` : null);
-      onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
+      onScore(0, false, {
+        id: item.id,
+        topic: item.topicName || item.title,
+        title: item.title,
+        misconception,
+        answerSignature: `choice:${pickedOpt}`,
+      });
       setChoiceMisconception(misconception);
       baiLam.recordState(item.id, {
         pickedOpt,
+        wrongPickedIndices: nextWrongPicked,
         choiceSubmitted: true,
         choiceMisconception: misconception,
-        showSolutionBox: true,
+        showSolutionBox: laGiaoVien,
         showHintBox,
         result: 'sai',
       });
@@ -806,18 +843,31 @@ export default function MoleGame({
     } else {
       playSound('wrong', soundEnabled);
       const misconception = detectMoleMisconception(item, val, item.answer) || (item.misconception ? `Bẫy hay nhầm: ${item.misconception}` : null);
-      onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
+      onScore(0, false, {
+        id: item.id,
+        topic: item.topicName || item.title,
+        title: item.title,
+        misconception,
+        answerSignature: `input:${String(typedAnswer || '').trim()}`,
+      });
+      const safeMisconception =
+        misconception && (laGiaoVien || coTheHienBayHayNham(misconception, item, { laGiaoVien }))
+          ? misconception
+          : null;
       const errFb = {
         ok: false,
-        msg: misconception
-          ? `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). ${misconception}`
-          : `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc xem gợi ý.`,
+        misconception: safeMisconception,
+        msg: laGiaoVien
+          ? misconception
+            ? `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). ${misconception}`
+            : `Chưa đúng (bạn nhập ${formatNumberVN(val)}${item.unit ? ` ${item.unit}` : ''}). Hãy kiểm tra lại đơn vị, hệ số PTHH hoặc xem gợi ý.`
+          : 'Chưa đúng, em sửa rồi nộp lại nhé',
       };
       setInputFeedback(errFb);
       baiLam.recordState(item.id, {
         typedAnswer,
         inputFeedback: errFb,
-        showSolutionBox: true,
+        showSolutionBox: laGiaoVien,
         showHintBox,
         result: 'sai',
       });
@@ -848,8 +898,8 @@ export default function MoleGame({
       setStepStates(nextStates);
 
       const allSolved = (item.steps || []).every((_, i) => Boolean(nextStates[i]?.ok));
-      const nextShowSol = showSolutionBox || allSolved || sIdx === (item.steps || []).length - 1;
-      if (allSolved || sIdx === (item.steps || []).length - 1) {
+      const nextShowSol = showSolutionBox || allSolved || (laGiaoVien && sIdx === (item.steps || []).length - 1);
+      if (allSolved || (laGiaoVien && sIdx === (item.steps || []).length - 1)) {
         awardPoints(25);
         setShowSolutionBox(true);
       }
@@ -865,12 +915,26 @@ export default function MoleGame({
     } else {
       playSound('wrong', soundEnabled);
       const misconception = detectMoleMisconception(item, val, step.expected, `${step.label || ''} ${step.formula || ''}`);
-      onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
+      onScore(0, false, {
+        id: item.id,
+        topic: item.topicName || item.title,
+        title: item.title,
+        misconception,
+        answerSignature: `step:${sIdx}:${String(raw).trim()}`,
+      });
+      const safeMis =
+        misconception && (laGiaoVien || coTheHienBayHayNham(misconception, { ...item, answer: step.expected }, { laGiaoVien }))
+          ? misconception
+          : null;
       const nextStates = {
         ...stepStates,
         [sIdx]: {
           ok: false,
-          msg: misconception || 'Chưa khớp bước này – bấm "Gợi ý bước" để xem công thức nhé.',
+          msg: laGiaoVien
+            ? misconception || 'Chưa khớp bước này – bấm "Gợi ý bước" để xem công thức nhé.'
+            : safeMis
+              ? `Chưa đúng, em sửa rồi nộp lại nhé. ${safeMis}`
+              : 'Chưa đúng, em sửa rồi nộp lại nhé',
         },
       };
       setStepStates(nextStates);
@@ -902,10 +966,11 @@ export default function MoleGame({
 
   const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
-    showSolutionBox ||
-    (effectiveMode === 'choice' && choiceSubmitted) ||
-    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
-    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+    canViewAnswer &&
+      (showSolutionBox ||
+        (effectiveMode === 'choice' && choiceSubmitted) ||
+        (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+        (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok)))),
   );
 
   return (
@@ -1299,22 +1364,17 @@ export default function MoleGame({
                 const letter = ['A', 'B', 'C', 'D'][i];
                 const isPicked = pickedOpt === i;
                 const isRight = opt.isCorrect;
-                const optState = choiceSubmitted
+                const wasWrong = wrongPickedIndices.includes(i);
+                const optState = choiceSubmitted && canViewAnswer
                   ? isRight
                     ? 'correct'
-                    : isPicked
+                    : isPicked || wasWrong
                     ? 'wrong'
                     : 'muted'
+                  : wasWrong || (choiceSubmitted && isPicked && !isRight)
+                  ? 'wrong'
                   : 'default';
-                const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
-  const isItemAnswered = Boolean(
-    showSolutionBox ||
-    (effectiveMode === 'choice' && choiceSubmitted) ||
-    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
-    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
-  );
-
-  return (
+                return (
                   <OptionButton
                     key={i}
                     testId={`mole-choice-${i}`}
@@ -1322,13 +1382,13 @@ export default function MoleGame({
                     label={opt.text}
                     selected={isPicked}
                     state={optState}
-                    disabled={choiceSubmitted}
+                    disabled={isChoiceLocked}
                     onClick={() => handlePickOption(i)}
                   />
                 );
               })}
             </div>
-            {!choiceSubmitted && (
+            {!isChoiceLocked && (
               <StudentStickyActionBar isStudentView={isStudentView}>
                 <Button
                   variant="primary"
@@ -1345,21 +1405,29 @@ export default function MoleGame({
             {choiceNotice && !choiceSubmitted && (
               <FeedbackBanner tone="hint" testId="mole-choice-feedback" title={choiceNotice} />
             )}
-            {choiceSubmitted && pickedOpt !== null && (
+            {choiceSubmitted && pickedOpt !== null && (() => {
+              const showChoiceMis = Boolean(
+                choiceMisconception &&
+                  (canViewAnswer || coTheHienBayHayNham(choiceMisconception, item, { laGiaoVien })),
+              );
+              return (
               <FeedbackBanner
                 tone={shuffledOptions[pickedOpt]?.isCorrect ? 'ok' : 'bad'}
                 testId="mole-choice-feedback"
                 title={
                   shuffledOptions[pickedOpt]?.isCorrect
                     ? `✓ Đúng – Đáp án chuẩn: ${canonicalAnswerDisplay}.${formatPointsSuffix(15)}`
-                    : `✗ Sai – Đáp án chuẩn: ${canonicalAnswerDisplay}.`
+                    : canViewAnswer
+                      ? `✗ Sai – Đáp án chuẩn: ${canonicalAnswerDisplay}.`
+                      : 'Chưa đúng, em chọn lại nhé'
                 }
               >
-                {choiceMisconception && (
+                {showChoiceMis && (
                   <div className="font-medium text-[#B91C1C]"><ChemText text={choiceMisconception} /></div>
                 )}
               </FeedbackBanner>
-            )}
+              );
+            })()}
           </div>
         )}
 
@@ -1401,8 +1469,18 @@ export default function MoleGame({
               <FeedbackBanner
                 tone={inputFeedback.incomplete ? 'hint' : inputFeedback.ok ? 'ok' : 'bad'}
                 testId="mole-input-feedback"
-                title={inputFeedback.msg}
-              />
+                title={
+                  inputFeedback.incomplete || inputFeedback.ok || canViewAnswer
+                    ? inputFeedback.msg
+                    : 'Chưa đúng, em sửa rồi nộp lại nhé'
+                }
+              >
+                {!canViewAnswer && !inputFeedback.ok && !inputFeedback.incomplete && inputFeedback.misconception && (
+                  <div className="font-medium text-[#B91C1C]">
+                    <ChemText text={inputFeedback.misconception} />
+                  </div>
+                )}
+              </FeedbackBanner>
             )}
           </div>
         )}
@@ -1416,10 +1494,11 @@ export default function MoleGame({
               const isValRevealed = Boolean(revealedValues[sIdx]);
               const isGrade7to10Item = Boolean(item && [7, 8, 9, 10].includes(Number(item.grade)));
   const isItemAnswered = Boolean(
-    showSolutionBox ||
-    (effectiveMode === 'choice' && choiceSubmitted) ||
-    (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
-    (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok))),
+    canViewAnswer &&
+      (showSolutionBox ||
+        (effectiveMode === 'choice' && choiceSubmitted) ||
+        (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete) ||
+        (effectiveMode === 'step' && (item.steps || []).length > 0 && (item.steps || []).every((_, i) => Boolean(stepStates[i]?.ok)))),
   );
 
   return (
@@ -1459,16 +1538,26 @@ export default function MoleGame({
                     </div>
                   </div>
 
-                  {isHintOpen && (
-                    <div className="bg-white border border-indigo-200 rounded-xl p-3 text-xs sm:text-sm space-y-1 text-indigo-950">
-                      <div
-                        className="ct-trong font-semibold text-[#C93C1B] text-[17px]"
-                        role="math"
-                        dangerouslySetInnerHTML={{ __html: renderMoleStepFormulaHtml(step.formula) }}
-                      />
-                      <div className="text-slate-600"><ChemText text={step.hint} /></div>
+                  {isHintOpen && (() => {
+                    const displayFormula = lamSachCongThucBuoc(step.formula, { laGiaoVien });
+                    const displayHint = laGiaoVien
+                      ? step.hint
+                      : lamSachDongGoiY(step.hint, { ...item, answer: step.expected });
+                    return (
+                    <div className="bg-white border border-indigo-200 rounded-xl p-3 text-xs sm:text-sm space-y-1 text-indigo-950" data-testid={`mole-step-hint-${sIdx}`}>
+                      {displayFormula && (
+                        <div
+                          className="ct-trong font-semibold text-[#C93C1B] text-[17px]"
+                          role="math"
+                          dangerouslySetInnerHTML={{ __html: renderMoleStepFormulaHtml(displayFormula) }}
+                        />
+                      )}
+                      {displayHint && (
+                        <div className="text-slate-600"><ChemText text={displayHint} /></div>
+                      )}
                     </div>
-                  )}
+                    );
+                  })()}
 
                   <div className="space-y-2">
                     <ODapSo
@@ -1573,14 +1662,14 @@ export default function MoleGame({
             </Button>
             {showHintBox && (
               <HintBox title="Gợi ý phương pháp giải" testId="mole-hint-box">
-                {renderHintSteps(item.stepByStepHint)}
+                {renderHintSteps(locGoiYChoHocSinh(item, item.stepByStepHint, { laGiaoVien }))}
               </HintBox>
             )}
           </div>
         )}
 
         {/* Hộp lời giải chi tiết */}
-        {(showSolutionBox || (effectiveMode === 'choice' && choiceSubmitted) || (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete)) && (
+        {canViewAnswer && (showSolutionBox || (effectiveMode === 'choice' && choiceSubmitted) || (effectiveMode === 'input' && inputFeedback && !inputFeedback.incomplete)) && (
           <div data-testid="mole-solution-box" className="bg-[#FFFBEB] border border-amber-200 rounded-2xl p-4 space-y-2 chem-explanation-text text-[#92400E]">
             <div className="font-bold text-[#1B263B]">
               Đáp án chuẩn: <span className="text-[#C93C1B]"><ChemText text={canonicalAnswerDisplay} /></span>

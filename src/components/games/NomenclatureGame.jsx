@@ -15,6 +15,7 @@ import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam, loadBaiLam, saveQuestionState } from '../../utils/luuBaiLam';
+import { duocXemDapAn, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import { Button, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -1050,6 +1051,7 @@ function NomenclatureGameInner({
 
   const handleCheck = () => {
     if (!q) return;
+    const laGiaoVien = !isStudentView;
     const normGuess = normalizeName(guess);
     const validList = [q.answer, ...(q.altAnswers || [])].map(normalizeName);
     if (validList.includes(normGuess)) {
@@ -1079,20 +1081,32 @@ function NomenclatureGameInner({
       });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: q.id, topic: q.title, title: q.title });
+      onScore(0, false, {
+        id: q.id,
+        topic: q.title,
+        title: q.title,
+        answerSignature: `nom:${activeMode}:${normGuess}`,
+      });
       const matchedMisconception = (q.misconceptions || []).find(
         (m) => normalizeName(m.pattern) === normGuess
       );
+      const safeMatchedFeedback =
+        matchedMisconception &&
+        (laGiaoVien || coTheHienBayHayNham(matchedMisconception.feedback, q, { laGiaoVien }))
+          ? matchedMisconception.feedback
+          : null;
       const nextRes = {
         ok: false,
-        msg: matchedMisconception
-          ? matchedMisconception.feedback
-          : `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại.`,
+        msg: safeMatchedFeedback
+          ? safeMatchedFeedback
+          : laGiaoVien
+            ? `Chưa đúng (bạn nhập: "${guess || '...'}"). Hãy kiểm tra lại.`
+            : 'Chưa đúng, em sửa rồi nộp lại nhé',
       };
       setRes(nextRes);
-      const nextShowSol = Boolean(isStudentView || showSol);
-      if (isStudentView) {
-        setShowSol(true);
+      const nextShowSol = Boolean(laGiaoVien && showSol);
+      if (!laGiaoVien) {
+        setShowSol(false);
       }
       baiLam.recordState(q.id, {
         selectedChipIndices: [...selectedChipIndices],
@@ -1103,6 +1117,8 @@ function NomenclatureGameInner({
       });
     }
   };
+  const laGiaoVien = !isStudentView;
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: Boolean(res?.ok) });
 
   const studentTheory = renderStudentTheoryDrawer({
     state: studentTheoryState,
@@ -1482,7 +1498,7 @@ function NomenclatureGameInner({
             </button>
           </div>
           {res && <div className={`p-3.5 rounded-xl border text-sm font-semibold ${res.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>{res.msg}</div>}
-          {res && !res.ok && q.misconception && (
+          {res && !res.ok && q.misconception && (canViewAnswer || coTheHienBayHayNham(q.misconception, q, { laGiaoVien })) && (
             <div data-testid="nomenclature-misconception" className="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-sm text-amber-950 flex items-start gap-2.5">
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
@@ -1556,15 +1572,15 @@ function NomenclatureGameInner({
                               name: q.answer,
                               altName: q.altAnswers?.[0],
                               breakdown: dpChat.giai,
-                              revealAnswer: Boolean(res || showSol),
+                              revealAnswer: Boolean(canViewAnswer && (res || showSol)),
                             }
                           : {
                               item: q,
                               name: q.answer,
                               altName: q.altAnswers?.[0],
                               breakdown: q.coreExplanation,
-                              showSol,
-                              revealAnswer: showSol,
+                              showSol: Boolean(canViewAnswer && showSol),
+                              revealAnswer: Boolean(canViewAnswer && showSol),
                             },
                       );
                       playSound('click', soundEnabled);
@@ -1588,15 +1604,15 @@ function NomenclatureGameInner({
                               name: q.answer,
                               altName: q.altAnswers?.[0],
                               breakdown: dpChat.giai,
-                              revealAnswer: Boolean(res || showSol),
+                              revealAnswer: Boolean(canViewAnswer && (res || showSol)),
                             }
                           : {
                               item: q,
                               name: q.answer,
                               altName: q.altAnswers?.[0],
                               breakdown: q.coreExplanation,
-                              showSol,
-                              revealAnswer: showSol,
+                              showSol: Boolean(canViewAnswer && showSol),
+                              revealAnswer: Boolean(canViewAnswer && showSol),
                             },
                       );
                       playSound('click', soundEnabled);
@@ -1718,7 +1734,7 @@ function NomenclatureGameInner({
                   {isInorganicQuestion ? 'Đáp án' : 'Đáp án & Đánh số'}
                 </Button>
               )}
-              {(res || showSol) && (
+              {canViewAnswer && (res || showSol) && (
                 <Button variant="secondary" size="md" onClick={() => speakEnglish(q.answer)} leftIcon={<Volume2 className="w-4 h-4" />} title="Nghe phát âm tiếng Anh">
                   Đọc tên
                 </Button>
@@ -1738,15 +1754,16 @@ function NomenclatureGameInner({
             {res && (
               <FeedbackBanner
                 tone={res.ok ? 'ok' : 'bad'}
-                title={res.ok ? `✓ Đúng – ${res.msg}` : `✗ Sai — ${res.msg}`}
+                testId="nomenclature-feedback"
+                title={res.ok ? `✓ Đúng – ${res.msg}` : canViewAnswer ? `✗ Sai — ${res.msg}` : res.msg}
               />
             )}
-            {res && !res.ok && q.misconception && (
+            {res && !res.ok && q.misconception && (canViewAnswer || coTheHienBayHayNham(q.misconception, q, { laGiaoVien })) && (
               <HintBox testId="nomenclature-misconception" title="Bẫy hay sai">
                 <ChemText text={q.misconception} />
               </HintBox>
             )}
-            {(res || showSol) && (
+            {canViewAnswer && (res || showSol) && (
               dpChat ? (
                 <DanhPhapChatCard
                   chat={dpChat}

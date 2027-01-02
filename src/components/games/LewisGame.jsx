@@ -12,6 +12,7 @@ import { useReportWorksheetItems, useReportActiveQuestionId, useTeacherSessionIn
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import { resolveItem3DModel } from '../../utils/chem3dMapper';
@@ -5072,12 +5073,12 @@ function LewisGameInner({
                 </div>
               )}
 
-              {/* Thẻ Tổng kết ghi vở – Bản chất liên kết (mặc định thu gọn 1 dòng; ẩn ở màn hình HS trước khi bấm Kiểm tra) */}
-              {!isSandbox && mol && (
+              {/* Thẻ Tổng kết ghi vở – Bản chất liên kết (mặc định thu gọn 1 dòng; học sinh chỉ thấy khi làm đúng) */}
+              {!isSandbox && mol && duocXemDapAn({ laGiaoVien: !isStudentView, daDung: Boolean(feedback?.ok) }) && (
                 <LewisNotebookCard
                   mol={mol}
-                  autoExpand={Boolean(feedback || isAnswerShown)}
-                  hidden={Boolean(isStudentView && !feedback)}
+                  autoExpand={Boolean(feedback?.ok || isAnswerShown)}
+                  hidden={false}
                 />
               )}
             </div>

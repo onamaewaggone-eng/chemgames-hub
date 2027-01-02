@@ -14,6 +14,7 @@ import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { Button, Card, FeedbackBanner, OptionButton } from '../shared/UiKit';
 
 const GRADE8_SIGN_IDS = ['ket_tua', 'khi', 'muoi_nuoc', 'kim_loai'];
@@ -220,6 +221,11 @@ export default function ReactCheckGame({
     if (!current.reacts) return step1Pick === 'no';
     return step1Pick === 'yes' && step2Pick === current.kind;
   })();
+  const laGiaoVien = !isStudentView;
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: isAnswerRight });
+  const isLocked = isAnswerRight || (submitted && laGiaoVien);
+  const isStep1Locked =
+    isLocked || Boolean(step1Checked && current.reacts && step1Pick === 'yes');
 
   const handleCheck = () => {
     if (!step1Checked) {
@@ -392,7 +398,7 @@ export default function ReactCheckGame({
           <MiniTestTubeSvg label={current.substanceA} visual={visuals.tubeA} />
           <div className="text-2xl font-extrabold text-[#475569]">+</div>
           <MiniTestTubeSvg label={current.substanceB} visual={visuals.tubeB} />
-          {submitted && (
+          {submitted && canViewAnswer && (
             <>
               <div className="text-2xl font-extrabold text-[#C93C1B]">→</div>
               <MiniTestTubeSvg
@@ -410,20 +416,29 @@ export default function ReactCheckGame({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <OptionButton
               letter="A"
-              disabled={step1Checked || submitted}
-              selected={step1Pick === 'yes' && !step1Checked && !submitted}
+              disabled={isStep1Locked}
+              selected={step1Pick === 'yes' && !isStep1Locked}
               state={
-                step1Checked || submitted
+                (step1Checked || submitted) && canViewAnswer
                   ? current.reacts
                     ? 'correct'
                     : step1Pick === 'yes'
                       ? 'wrong'
                       : 'default'
-                  : 'default'
+                  : step1Checked && current.reacts && step1Pick === 'yes'
+                    ? 'correct'
+                    : (step1Checked || submitted) && step1Pick === 'yes' && !current.reacts
+                      ? 'wrong'
+                      : 'default'
               }
               data-testid="rc-step1-yes"
               onClick={() => {
+                if (isStep1Locked) return;
                 setStep1Pick('yes');
+                if (!laGiaoVien && submitted) {
+                  setSubmitted(false);
+                  setStep1Checked(false);
+                }
                 playSound('click', soundEnabled);
               }}
             >
@@ -431,21 +446,28 @@ export default function ReactCheckGame({
             </OptionButton>
             <OptionButton
               letter="B"
-              disabled={step1Checked || submitted}
-              selected={step1Pick === 'no' && !step1Checked && !submitted}
+              disabled={isStep1Locked}
+              selected={step1Pick === 'no' && !isStep1Locked}
               state={
-                step1Checked || submitted
+                (step1Checked || submitted) && canViewAnswer
                   ? !current.reacts
                     ? 'correct'
                     : step1Pick === 'no'
                       ? 'wrong'
                       : 'default'
-                  : 'default'
+                  : (step1Checked || submitted) && step1Pick === 'no' && current.reacts
+                    ? 'wrong'
+                    : 'default'
               }
               data-testid="rc-step1-no"
               onClick={() => {
+                if (isStep1Locked) return;
                 setStep1Pick('no');
                 setStep2Pick(null);
+                if (!laGiaoVien && submitted) {
+                  setSubmitted(false);
+                  setStep1Checked(false);
+                }
                 playSound('click', soundEnabled);
               }}
             >
@@ -463,18 +485,20 @@ export default function ReactCheckGame({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {signOptions.map((opt, i) => {
                 const isSelected = step2Pick === opt.id;
-                const isRight = submitted && opt.id === current.kind;
+                const isRight = submitted && canViewAnswer && opt.id === current.kind;
                 const isWrong = submitted && isSelected && opt.id !== current.kind;
                 return (
                   <OptionButton
                     key={opt.id}
                     letter={String.fromCharCode(65 + i)}
-                    disabled={submitted}
-                    selected={isSelected && !submitted}
+                    disabled={isLocked}
+                    selected={isSelected && !isLocked}
                     state={isRight ? 'correct' : isWrong ? 'wrong' : 'default'}
                     data-testid={`rc-sign-${opt.id}`}
                     onClick={() => {
+                      if (isLocked) return;
                       setStep2Pick(opt.id);
+                      if (!laGiaoVien && submitted) setSubmitted(false);
                       playSound('click', soundEnabled);
                     }}
                   >
@@ -486,8 +510,8 @@ export default function ReactCheckGame({
           </div>
         )}
 
-        <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2 pt-1">
-          {!submitted && (
+        <StudentStickyActionBar isStudentView={isStudentView && !isLocked} className="flex flex-wrap items-center gap-2 pt-1">
+          {!isLocked && (
             <Button
               variant="primary"
               size="md"
@@ -513,19 +537,27 @@ export default function ReactCheckGame({
         {submitted && (
           <FeedbackBanner
             type={isAnswerRight ? 'correct' : 'wrong'}
-            title={isAnswerRight ? 'Đúng.' : 'Chưa đúng'}
+            title={
+              isAnswerRight
+                ? 'Đúng.'
+                : canViewAnswer
+                  ? 'Chưa đúng'
+                  : 'Chưa đúng, em chọn lại nhé'
+            }
             data-testid="rc-feedback"
           >
-            <div className="space-y-1.5">
-              {current.equation && (
-                <div className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-extrabold text-[#1B263B] inline-block">
-                  <ChemText text={current.equation} />
-                </div>
-              )}
-              <p>
-                <ChemText text={current.explanation} />
-              </p>
-            </div>
+            {canViewAnswer && (
+              <div className="space-y-1.5">
+                {current.equation && (
+                  <div className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-extrabold text-[#1B263B] inline-block">
+                    <ChemText text={current.equation} />
+                  </div>
+                )}
+                <p>
+                  <ChemText text={current.explanation} />
+                </p>
+              </div>
+            )}
           </FeedbackBanner>
         )}
       </Card>

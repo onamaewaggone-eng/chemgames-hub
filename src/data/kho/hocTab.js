@@ -14,7 +14,7 @@ export function ganLyThuyet(el, ds, bd = 0) {
   const bo = nghe(el, (k, v) => { if (k === 'bai') { bo2(); i = +v; ve(); bo2 = ganLienKet(el); } }); ve(); return () => { bo(); bo2(); el.innerHTML = ''; };
 }
 // ds: tro11.json[tro].quyTrinh
-export function ganQuyTrinh(el, ds) {
+export function ganQuyTrinh(el, ds, { laGiaoVien = true } = {}) {
   let i = 0, b = 0, sai = '', saiDo = false, nhap = '', dangGo = false;
   const tinh = s => veCongThuc(s.replace(/\^\((-?\d+)\)/g, '^{$1}').replace(/\^0,5/g, '^{0,5}').replace(/log\(([^)]*)\)/g, '"lg"($1)').replace(/-/g, '−'));
   const demO = (dap) => Math.max(soO(dap), String(dap).length);
@@ -34,7 +34,7 @@ export function ganQuyTrinh(el, ds) {
       <p class="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
       <div class="mp-hang">
         <button type="button" class="mp-nut${!nhap ? ' opacity-50 cursor-not-allowed' : ''}" data-k="kt"${!nhap ? ' disabled' : ''}>Kiểm tra</button>
-        <button type="button" class="mp-nut mp-phu" data-k="xem">Xem cách tính</button>
+        ${laGiaoVien ? '<button type="button" class="mp-nut mp-phu" data-k="xem">Xem cách tính</button>' : ''}
       </div>
     </div>`;
   };
@@ -80,13 +80,18 @@ export function ganQuyTrinh(el, ds) {
       sai = ''; saiDo = false;
     }
     if (k === 'chon') { if (+v === x.dap) qua(); else sai = 'Chưa đúng, đọc lại các bước giải rồi chọn lại.'; }
-    if (k === 'xem') { sai = `Cách tính: ${tinh(x.tinh)}`; saiDo = false; }
+    if (k === 'xem' && laGiaoVien) { sai = `Cách tính: ${tinh(x.tinh)}`; saiDo = false; }
     if (k === 'kt') {
       const n = docDapSo(nhap);
       const tol = typeof x.sai === 'number' ? x.sai : Math.max(Math.abs(x.dap) * 0.01, 0);
       if (isNaN(n)) { sai = 'Nhập một số.'; saiDo = true; }
       else if (chamDapSo(nhap, x.dap, tol)) qua();
-      else { sai = 'Chưa đúng, em sửa rồi nộp lại nhé. Bấm "Xem cách tính" nếu cần.'; saiDo = true; }
+      else {
+        sai = laGiaoVien
+          ? 'Chưa đúng, em sửa rồi nộp lại nhé. Bấm "Xem cách tính" nếu cần.'
+          : 'Chưa đúng, em sửa rồi nộp lại nhé';
+        saiDo = true;
+      }
     }
     ve(k !== 'dang');
   });

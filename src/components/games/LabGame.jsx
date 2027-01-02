@@ -15,6 +15,7 @@ import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
@@ -1609,7 +1610,8 @@ export default function LabGame({
                       testId="lab-feedback"
                       title={result.ok ? `✓ Đúng – ${result.msg}` : `✗ Sai — ${result.msg}`}
                     >
-                      {(result.ok || (effectiveLabMode === 'blind' && blindChecked)) && (
+                      {duocXemDapAn({ laGiaoVien: !isStudentView, daDung: Boolean(result.ok) }) &&
+                        (result.ok || (effectiveLabMode === 'blind' && blindChecked)) && (
                         <div className="text-[#1B263B] chem-explanation-text">
                           <b>Giải thích:</b>{' '}
                           <ChemText

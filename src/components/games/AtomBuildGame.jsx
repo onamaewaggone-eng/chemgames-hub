@@ -14,6 +14,7 @@ import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetCo
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { Button, Card, Tabs, FeedbackBanner, OptionButton } from '../shared/UiKit';
 
 const MAX_PARTICLES = 30;
@@ -111,6 +112,7 @@ export default function AtomBuildGame({
 
   // Chế độ Đoán
   const [guessPickedZ, setGuessPickedZ] = useState(null);
+  const [wrongGuessZs, setWrongGuessZs] = useState([]);
   const [guessSubmitted, setGuessSubmitted] = useState(false);
   const baiLam = useLuuBaiLam(`atom_build_${mode}`, pool);
   const [scoredIds, setScoredIds] = useState(() => new Set());
@@ -132,6 +134,7 @@ export default function AtomBuildGame({
       setShellWrongCount(saved.shellWrongCount ?? 0);
       setFeedback(saved.feedback ?? null);
       setGuessPickedZ(saved.guessPickedZ ?? null);
+      setWrongGuessZs(Array.isArray(saved.wrongGuessZs) ? saved.wrongGuessZs : []);
       setGuessSubmitted(Boolean(saved.guessSubmitted));
     } else {
       setProtons(0);
@@ -140,6 +143,7 @@ export default function AtomBuildGame({
       setShellWrongCount(0);
       setFeedback(null);
       setGuessPickedZ(null);
+      setWrongGuessZs([]);
       setGuessSubmitted(false);
     }
   }, [currentItemId, mode]);
@@ -159,6 +163,7 @@ export default function AtomBuildGame({
     setShellWrongCount(0);
     setFeedback(null);
     setGuessPickedZ(null);
+    setWrongGuessZs([]);
     setGuessSubmitted(false);
   };
 
@@ -270,8 +275,11 @@ export default function AtomBuildGame({
     }
     setGuessSubmitted(true);
     const isRight = guessPickedZ === target.z;
+    const nextWrongZs = isRight ? wrongGuessZs : Array.from(new Set([...wrongGuessZs, guessPickedZ]));
+    if (!isRight) setWrongGuessZs(nextWrongZs);
     baiLam.recordState(currentItem.id, {
       guessPickedZ,
+      wrongGuessZs: nextWrongZs,
       guessSubmitted: true,
       result: isRight ? 'dung' : 'sai',
     });
@@ -280,9 +288,18 @@ export default function AtomBuildGame({
       onScore?.(10, true, { id: `${currentItem.id}_guess`, topic: 'Bài 2. Nguyên tử', title: `Đoán ${target.name}` });
     } else {
       playSound('wrong', soundEnabled);
-      onScore?.(0, false, { id: `${currentItem.id}_guess`, topic: 'Bài 2. Nguyên tử', title: `Đoán ${target.name}` });
+      onScore?.(0, false, {
+        id: `${currentItem.id}_guess`,
+        topic: 'Bài 2. Nguyên tử',
+        title: `Đoán ${target.name}`,
+        answerSignature: `guess:${guessPickedZ}`,
+      });
     }
   };
+  const laGiaoVien = !isStudentView;
+  const isGuessRight = Boolean(guessSubmitted && guessPickedZ === target.z);
+  const canViewGuessAnswer = duocXemDapAn({ laGiaoVien, daDung: isGuessRight });
+  const isGuessLocked = isGuessRight || (guessSubmitted && laGiaoVien);
 
   const handleTeacherSample = () => {
     setProtons(target.z);
@@ -646,12 +663,15 @@ export default function AtomBuildGame({
               const letter = ['A', 'B', 'C', 'D'][i];
               const isPicked = guessPickedZ === opt.z;
               const isRight = opt.z === target.z;
-              const state = guessSubmitted
+              const wasWrong = wrongGuessZs.includes(opt.z);
+              const state = guessSubmitted && canViewGuessAnswer
                 ? isRight
                   ? 'correct'
-                  : isPicked
+                  : isPicked || wasWrong
                   ? 'wrong'
                   : 'muted'
+                : wasWrong || (guessSubmitted && isPicked && !isRight)
+                ? 'wrong'
                 : 'default';
               return (
                 <OptionButton
@@ -661,9 +681,11 @@ export default function AtomBuildGame({
                   label={`${opt.displayName} (${opt.symbol})`}
                   selected={isPicked}
                   state={state}
-                  disabled={guessSubmitted}
+                  disabled={isGuessLocked}
                   onClick={() => {
+                    if (isGuessLocked) return;
                     setGuessPickedZ(opt.z);
+                    if (!laGiaoVien && guessSubmitted) setGuessSubmitted(false);
                     playSound('click', soundEnabled);
                   }}
                 />
@@ -671,8 +693,8 @@ export default function AtomBuildGame({
             })}
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView && !guessSubmitted} className="flex flex-wrap items-center gap-2">
-            {!guessSubmitted && (
+          <StudentStickyActionBar isStudentView={isStudentView && !isGuessLocked} className="flex flex-wrap items-center gap-2">
+            {!isGuessLocked && (
               <Button
                 variant="primary"
                 size="md"
@@ -702,10 +724,14 @@ export default function AtomBuildGame({
               title={
                 guessPickedZ === target.z
                   ? `✓ Đúng – Đây là nguyên tử ${target.displayName} (${target.symbol}, Z = ${target.z}).`
-                  : `✗ Sai – Đáp án đúng là ${target.displayName} (${target.symbol}, Z = ${target.z}).`
+                  : canViewGuessAnswer
+                    ? `✗ Sai – Đáp án đúng là ${target.displayName} (${target.symbol}, Z = ${target.z}).`
+                    : 'Chưa đúng, em chọn lại nhé'
               }
             >
-              <div className="text-[#1B263B]">{currentItem.coreExplanation}</div>
+              {canViewGuessAnswer && (
+                <div className="text-[#1B263B]">{currentItem.coreExplanation}</div>
+              )}
             </FeedbackBanner>
           )}
         </Card>

@@ -36,6 +36,7 @@ import { sortItemsByCurriculum } from '../../data/curriculum';
 import { getLessonsByGrade, findLessonById } from '../../data/curriculumKNTT';
 import { speakEnglish } from '../shared/StructureView';
 import { TeacherSessionContext, useIsStudentView } from '../../utils/worksheetContext';
+import { locGoiYChoHocSinh } from '../../utils/xemDapAn';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
 import IsomerFreeDraw from './IsomerFreeDraw';
@@ -1831,10 +1832,10 @@ export default function IsomerGame({
           )}
 
           {showHint && (ch.stepByStepHint || ch.desc) && (
-            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950 space-y-1.5">
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950 space-y-1.5" data-testid="isomer-hint-box">
               <div className="font-bold">Gợi ý ({pureFormula}):</div>
-              {ch.desc && <div className="text-xs text-indigo-900">{ch.desc}</div>}
-              {ch.stepByStepHint && renderHintSteps(ch.stepByStepHint)}
+              {(!isStudentView || msg?.ok) && ch.desc && <div className="text-xs text-indigo-900">{ch.desc}</div>}
+              {ch.stepByStepHint && renderHintSteps(locGoiYChoHocSinh(ch, ch.stepByStepHint, { laGiaoVien: !isStudentView }))}
             </div>
           )}
         </div>

@@ -172,11 +172,15 @@ describe('PROMPT CHEMGAMES-KHO-9 – Kiểm tra 8 mục sửa sau nghiệm thu',
     // Trước khi nộp bài: không có nút Xem mô phỏng
     expect(view.queryByTestId('mole-open-chatdu-modal-btn')).toBeNull();
 
-    // Chọn 1 đáp án và bấm Nộp bài
-    fireEvent.click(view.getByTestId('mole-choice-0'));
+    // Chọn đúng đáp án và bấm Nộp bài -> sau khi làm đúng mới hiện nút Xem mô phỏng (GOP-4 Phần 2)
+    const rightDu1Text = choiceDu1.options[choiceDu1.correctIndex ?? 0];
+    const rightDu1Btn = [0, 1, 2, 3]
+      .map((i) => view.getByTestId(`mole-choice-${i}`))
+      .find((b) => b.textContent.includes(rightDu1Text));
+    fireEvent.click(rightDu1Btn);
     fireEvent.click(view.getByTestId('mole-choice-submit-btn'));
 
-    // Sau khi nộp bài: hiện nút Xem mô phỏng
+    // Sau khi làm đúng: hiện nút Xem mô phỏng
     const openBtn = view.getByTestId('mole-open-chatdu-modal-btn');
     expect(openBtn.textContent).toContain('Xem mô phỏng');
 

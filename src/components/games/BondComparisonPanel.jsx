@@ -4,6 +4,8 @@ import {
   AlertTriangle, ArrowRight, RotateCcw, HelpCircle, Lightbulb, Eye, BookOpen,
 } from '../Icons';
 import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { duocXemDapAn, locGoiYChoHocSinh, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import { formatPointsSuffix } from '../../config/features';
 import ODapSo from '../shared/ODapSo';
 import { chamDapSo, docDapSo } from '../../utils/dapSo';
@@ -70,10 +72,13 @@ export default function BondComparisonPanel({
   const isNarrow = useIsNarrowViewport();
 
   // State cho Tab 4: Bài tập phân mức
+  const isStudentView = useIsStudentView();
+  const laGiaoVien = !isStudentView;
   const [levelFilter, setLevelFilter] = useState('all'); // 'all' | 'ion' | 'vdw' | 'hbond' | 'mixed'
   const [qIdx, setQIdx] = useState(0);
   const [sortOrder, setSortOrder] = useState([]);
   const [mcqChoice, setMcqChoice] = useState(null);
+  const [wrongMcqIndices, setWrongMcqIndices] = useState([]);
   const [tfChoices, setTfChoices] = useState({});
   const [shortAnswerInput, setShortAnswerInput] = useState('');
   const [feedback, setFeedback] = useState(null);
@@ -106,6 +111,7 @@ export default function BondComparisonPanel({
   const resetQuestionState = () => {
     setSortOrder([]);
     setMcqChoice(null);
+    setWrongMcqIndices([]);
     setTfChoices({});
     setShortAnswerInput('');
     setFeedback(null);
@@ -154,6 +160,8 @@ export default function BondComparisonPanel({
   const handleCheckPractice = () => {
     if (!currentQ) return;
     let isCorrect = false;
+    let tfCorrectCount = 0;
+    let tfTotalCount = 0;
 
     if (currentQ.type === 'sort') {
       if (sortOrder.length !== currentQ.correctOrder.length) {
@@ -174,7 +182,9 @@ export default function BondComparisonPanel({
         setFeedback({ ok: false, incomplete: true, msg: 'Hãy chọn đủ Đúng hoặc Sai cho cả 4 ý trước khi kiểm tra.' });
         return;
       }
-      isCorrect = statements.every((st) => tfChoices[st.id] === st.isTrue);
+      tfTotalCount = statements.length;
+      tfCorrectCount = statements.filter((st) => tfChoices[st.id] === st.isTrue).length;
+      isCorrect = tfCorrectCount === tfTotalCount;
     } else if (currentQ.type === 'short_answer') {
       const num = docDapSo(shortAnswerInput);
       if (Number.isNaN(num)) {
@@ -191,9 +201,13 @@ export default function BondComparisonPanel({
         return;
       }
       isCorrect = Boolean(shuffledMcqOptions[mcqChoice]?.isCorrect);
+      if (!isCorrect) {
+        setWrongMcqIndices((prev) => Array.from(new Set([...prev, mcqChoice])));
+      }
     }
 
-    setShowProof(true);
+    const canRevealNow = duocXemDapAn({ laGiaoVien, daDung: isCorrect });
+    setShowProof(canRevealNow);
     if (isCorrect) {
       playSound('correct', soundEnabled);
       const alreadySolved = solvedIds.has(currentQ.id);
@@ -211,15 +225,32 @@ export default function BondComparisonPanel({
     } else {
       playSound('wrong', soundEnabled);
       if (onScore) onScore(0, false, { id: currentQ.id, topic: currentQ.tag || currentQ.metric, title: currentQ.tag });
+      const studentWrongMsg =
+        currentQ.type === 'mcq'
+          ? 'Chưa đúng, em chọn lại nhé'
+          : currentQ.type === 'true_false'
+            ? `Đúng ${tfCorrectCount} trên ${tfTotalCount} ý`
+            : currentQ.type === 'sort'
+              ? 'Chưa đúng, em xếp lại rồi nộp nhé'
+              : 'Chưa đúng, em sửa rồi nộp lại nhé';
       setFeedback({
         ok: false,
-        showMisconception: Boolean(currentQ.misconception),
-        msg: currentQ.type === 'sort'
-          ? '✗ Sai – Thứ tự chưa chính xác. Hãy đối chiếu đáp án chuẩn và giải thích chi tiết bên dưới.'
-          : '✗ Sai – Chưa đúng. Hãy đối chiếu đáp án đúng và giải thích chi tiết bên dưới.',
+        showMisconception: Boolean(
+          currentQ.misconception &&
+            (canRevealNow || coTheHienBayHayNham(currentQ.misconception, currentQ, { laGiaoVien })),
+        ),
+        msg: canRevealNow
+          ? currentQ.type === 'sort'
+            ? '✗ Sai – Thứ tự chưa chính xác. Hãy đối chiếu đáp án chuẩn và giải thích chi tiết bên dưới.'
+            : '✗ Sai – Chưa đúng. Hãy đối chiếu đáp án đúng và giải thích chi tiết bên dưới.'
+          : studentWrongMsg,
       });
     }
   };
+  const canViewPracticeAnswer = duocXemDapAn({
+    laGiaoVien,
+    daDung: Boolean(feedback && !feedback.incomplete && feedback.ok),
+  });
 
   const getEvidenceRows = (q) => {
     if (!q) return [];
@@ -1614,11 +1645,12 @@ export default function BondComparisonPanel({
                 {(currentQ.statements || []).map((st) => {
                   const chosen = tfChoices[st.id];
                   const isSubmittedFinal = Boolean(feedback && !feedback.incomplete);
+                  const revealStmt = (isSubmittedFinal || showProof) && canViewPracticeAnswer;
                   return (
                     <div
                       key={st.id}
                       className={`rounded-2xl border p-3.5 space-y-2 ${
-                        isSubmittedFinal
+                        revealStmt
                           ? chosen === st.isTrue
                             ? 'bg-emerald-50 border-emerald-300'
                             : 'bg-red-50 border-red-300'
@@ -1654,7 +1686,7 @@ export default function BondComparisonPanel({
                           ))}
                         </div>
                       </div>
-                      {(isSubmittedFinal || showProof) && st.explain && (
+                      {(isSubmittedFinal || showProof) && canViewPracticeAnswer && st.explain && (
                         <div className="text-xs text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200">
                           <b>Đáp án: {st.isTrue ? 'Đúng' : 'Sai'}</b> — {st.explain}
                         </div>
@@ -1691,22 +1723,26 @@ export default function BondComparisonPanel({
                   const isSel = mcqChoice === idx;
                   const isSubmittedFinal = Boolean(feedback && !feedback.incomplete);
                   const isRightOpt = opt.isCorrect;
+                  const wasWrong = wrongMcqIndices.includes(idx);
                   const letter = ['A', 'B', 'C', 'D'][idx];
                   let optCls = isSel
                     ? 'bg-orange-50 border-[#C93C1B] text-[#1B263B]'
                     : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700';
                   let badgeCls = isSel ? 'bg-[#C93C1B] text-white' : 'bg-slate-100 text-slate-600';
-                  if (isSubmittedFinal) {
+                  if (isSubmittedFinal && canViewPracticeAnswer) {
                     optCls = isRightOpt
                       ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
-                      : isSel
+                      : isSel || wasWrong
                         ? 'bg-red-50 border-red-400 text-red-900'
                         : 'bg-slate-50 border-slate-200 text-slate-500';
                     badgeCls = isRightOpt
                       ? 'bg-emerald-600 text-white'
-                      : isSel
+                      : isSel || wasWrong
                         ? 'bg-red-600 text-white'
                         : 'bg-slate-200 text-slate-600';
+                  } else if (wasWrong || (isSubmittedFinal && isSel && !isRightOpt)) {
+                    optCls = 'bg-red-50 border-red-400 text-red-900';
+                    badgeCls = 'bg-red-600 text-white';
                   }
                   return (
                     <button
@@ -1745,6 +1781,7 @@ export default function BondComparisonPanel({
                   <RotateCcw className="w-4 h-4" /> Xếp lại
                 </button>
               )}
+              {laGiaoVien && (
               <button
                 type="button"
                 onClick={() => setShowProof(p => !p)}
@@ -1752,6 +1789,7 @@ export default function BondComparisonPanel({
               >
                 <Eye className="w-4 h-4" /> {showProof ? 'Ẩn đáp án' : `Xem đáp án & ${currentQ.metric}`}
               </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowHint(h => !h)}
@@ -1777,7 +1815,7 @@ export default function BondComparisonPanel({
                   {feedback.ok ? <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" /> : <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />}
                   <span>{feedback.msg}</span>
                 </div>
-                {!feedback.ok && !feedback.incomplete && !showProof && (
+                {laGiaoVien && !feedback.ok && !feedback.incomplete && !showProof && (
                   <button
                     type="button"
                     onClick={() => setShowProof(true)}
@@ -1806,12 +1844,12 @@ export default function BondComparisonPanel({
             {showHint && (
               <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
                 <div className="font-bold text-indigo-700 mb-1">Gợi ý từng bước:</div>
-                {renderHintSteps(currentQ.stepByStepHint)}
+                {renderHintSteps(locGoiYChoHocSinh(currentQ, currentQ.stepByStepHint, { laGiaoVien }))}
               </div>
             )}
 
             {/* BẢNG ĐÁP ÁN & MINH CHỨNG SỐ LIỆU THỰC NGHIỆM */}
-            {showProof && (
+            {showProof && canViewPracticeAnswer && (
               <div className="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs sm:text-sm font-black text-emerald-900">

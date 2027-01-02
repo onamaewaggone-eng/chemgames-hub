@@ -46,6 +46,7 @@ import ThanhCau from '../shared/ThanhCau';
 import ODapSo from '../shared/ODapSo';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { chamDapSo, docDapSo, hienSo } from '../../utils/dapSo';
+import { duocXemDapAn, locGoiYChoHocSinh, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -1137,6 +1138,7 @@ export default function IntermolecularGame({
   // State cho câu đang làm
   const [orderPicked, setOrderPicked] = useState([]);
   const [pickedOptIdx, setPickedOptIdx] = useState(null);
+  const [wrongPickedIndices, setWrongPickedIndices] = useState([]);
   const [tfAnswers, setTfAnswers] = useState({}); // { a: true|false, ... }
   const [shortInput, setShortInput] = useState('');
   const [submitState, setSubmitState] = useState(null);
@@ -1164,6 +1166,7 @@ export default function IntermolecularGame({
   const resetAttemptState = () => {
     setOrderPicked([]);
     setPickedOptIdx(null);
+    setWrongPickedIndices([]);
     setTfAnswers({});
     setShortInput('');
     setSubmitState(null);
@@ -1198,6 +1201,7 @@ export default function IntermolecularGame({
       setPickedOptIdx(saved.pickedOptIdx ?? null);
       setTfAnswers(saved.tfAnswers || {});
       setShortInput(saved.shortInput ?? '');
+      setWrongPickedIndices(Array.isArray(saved.wrongPickedIndices) ? saved.wrongPickedIndices : []);
       setSubmitState(saved.submitState ?? null);
       setShowHint(Boolean(saved.showHint));
     } else {
@@ -1258,12 +1262,13 @@ export default function IntermolecularGame({
         topic: 'LK Hydrogen & van der Waals',
         title: item.title,
         misconception: res.msg,
+        answerSignature: `order:${orderPicked.join('<')}`,
       });
     }
   };
 
   const handlePickChoice = (cIdx) => {
-    if (!item || isFinalSubmitted) return;
+    if (!item || isLocked) return;
     setPickedOptIdx(cIdx);
     setSubmitState(null);
     playSound('click', soundEnabled);
@@ -1278,8 +1283,13 @@ export default function IntermolecularGame({
       playSound('wrong', soundEnabled);
       return;
     }
+    const nextWrongPicked = res.ok
+      ? wrongPickedIndices
+      : Array.from(new Set([...wrongPickedIndices, pickedOptIdx]));
+    if (!res.ok) setWrongPickedIndices(nextWrongPicked);
     baiLam.recordState(item.id, {
       pickedOptIdx,
+      wrongPickedIndices: nextWrongPicked,
       submitState: res,
       showHint,
       result: res.ok ? 'dung' : 'sai',
@@ -1294,6 +1304,7 @@ export default function IntermolecularGame({
         topic: 'LK Hydrogen & van der Waals',
         title: item.title,
         misconception: res.msg,
+        answerSignature: `choice:${pickedOptIdx}`,
       });
     }
   };
@@ -1317,7 +1328,8 @@ export default function IntermolecularGame({
       awardQuestionPoints(item, 20);
     } else {
       playSound('wrong', soundEnabled);
-      const pts = (res.correctCount || 0) >= 3 ? 10 : 0;
+      const tfSig = `tf:${(item.statements || []).map((st) => `${st.id}:${tfAnswers[st.id]}`).join(',')}`;
+      const pts = !isStudentView && (res.correctCount || 0) >= 3 ? 10 : 0;
       if (pts > 0) {
         awardQuestionPoints(item, pts);
       } else {
@@ -1326,6 +1338,7 @@ export default function IntermolecularGame({
           topic: 'LK Hydrogen & van der Waals (Đúng/Sai)',
           title: item.title,
           misconception: item.misconception || res.msg,
+          answerSignature: tfSig,
         });
       }
     }
@@ -1355,6 +1368,7 @@ export default function IntermolecularGame({
         topic: 'LK Hydrogen & van der Waals (Trả lời ngắn)',
         title: item.title,
         misconception: res.msg,
+        answerSignature: `short:${String(shortInput || '').trim()}`,
       });
     }
   };
@@ -1386,6 +1400,12 @@ export default function IntermolecularGame({
 
   const diffMeta = DIFFICULTY_META[item?.difficulty] || DIFFICULTY_META[1];
   const isFinalSubmitted = Boolean(submitState && !submitState.incomplete);
+  const laGiaoVien = !isStudentView;
+  const isAnsweredCorrect = Boolean(isFinalSubmitted && submitState.ok);
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: isAnsweredCorrect });
+  const isLocked = isAnsweredCorrect || (isFinalSubmitted && laGiaoVien);
+  const canSubmitAgain =
+    item?.mode === 'short_answer' ? !isAnsweredCorrect : !isLocked;
 
   const studentTheory = renderStudentTheoryDrawer({
     state: studentTheoryState,
@@ -1665,7 +1685,7 @@ export default function IntermolecularGame({
                 </div>
 
                 <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 space-y-1">
-                  {isFinalSubmitted && (
+                  {isFinalSubmitted && canViewAnswer && (
                     <div data-testid="inter-revealed-title" className="text-[13px] font-bold text-[#475569]"><ChemText text={item.title} /></div>
                   )}
                   <h3 className="chem-question-text">
@@ -1683,18 +1703,21 @@ export default function IntermolecularGame({
                         </span>
                       ) : (
                         orderPicked.map((sym, i) => {
-                          const posOk = isFinalSubmitted && item.answer?.[i] === sym;
-                          const chipCls = isFinalSubmitted
+                          const posOk = isFinalSubmitted && canViewAnswer && item.answer?.[i] === sym;
+                          const chipCls = isFinalSubmitted && canViewAnswer
                             ? posOk
                               ? 'bg-[#047857] text-white'
                               : 'bg-[#B91C1C] text-white'
-                            : 'bg-[#1B263B] text-white';
+                            : isFinalSubmitted && !submitState?.ok
+                              ? 'bg-[#B91C1C] text-white'
+                              : 'bg-[#1B263B] text-white';
                           return (
                             <React.Fragment key={sym}>
                               <button
                                 type="button"
-                                disabled={isFinalSubmitted}
+                                disabled={isLocked}
                                 onClick={() => {
+                                  if (isLocked) return;
                                   setOrderPicked((p) => p.filter((x) => x !== sym));
                                   setSubmitState(null);
                                 }}
@@ -1718,9 +1741,10 @@ export default function IntermolecularGame({
                           <button
                             key={sym}
                             type="button"
-                            disabled={used || isFinalSubmitted}
+                            disabled={used || isLocked}
                             data-testid={`inter-sub-btn-${sym}`}
                             onClick={() => {
+                              if (isLocked) return;
                               setOrderPicked((p) => [...p, sym]);
                               setSubmitState(null);
                               playSound('click', soundEnabled);
@@ -1744,13 +1768,16 @@ export default function IntermolecularGame({
                   <div className="grid grid-cols-1 gap-2.5" data-testid="inter-choice-area">
                     {shuffledChoices.map((ch, cIdx) => {
                       const isPicked = pickedOptIdx === cIdx;
-                      const optState = isFinalSubmitted
+                      const wasWrong = wrongPickedIndices.includes(cIdx);
+                      const optState = isFinalSubmitted && canViewAnswer
                         ? ch.isCorrect
                           ? 'correct'
-                          : isPicked
+                          : isPicked || wasWrong
                             ? 'wrong'
                             : 'muted'
-                        : 'default';
+                        : wasWrong || (isFinalSubmitted && isPicked && !ch.isCorrect)
+                          ? 'wrong'
+                          : 'default';
                       return (
                         <OptionButton
                           key={cIdx}
@@ -1759,7 +1786,7 @@ export default function IntermolecularGame({
                           label={ch.text}
                           selected={isPicked}
                           state={optState}
-                          disabled={isFinalSubmitted}
+                          disabled={isLocked}
                           onClick={() => handlePickChoice(cIdx)}
                         />
                       );
@@ -1772,7 +1799,7 @@ export default function IntermolecularGame({
                   <div className="space-y-2.5" data-testid="inter-tf-area">
                     {(item.statements || []).map((st) => {
                       const val = tfAnswers[st.id];
-                      const revealed = isFinalSubmitted;
+                      const revealed = isFinalSubmitted && canViewAnswer;
                       const stOk = revealed && val === st.isTrue;
                       return (
                         <div
@@ -1800,9 +1827,10 @@ export default function IntermolecularGame({
                                 <button
                                   key={String(opt.boolVal)}
                                   type="button"
-                                  disabled={isFinalSubmitted}
+                                  disabled={isLocked}
                                   data-testid={`inter-tf-${st.id}-${opt.boolVal}`}
                                   onClick={() => {
+                                    if (isLocked) return;
                                     setTfAnswers((p) => ({ ...p, [st.id]: opt.boolVal }));
                                     setSubmitState(null);
                                     playSound('click', soundEnabled);
@@ -1847,10 +1875,10 @@ export default function IntermolecularGame({
 
                 {/* Thanh nút hành động chung */}
                 <StudentStickyActionBar
-                  isStudentView={isStudentView && (item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted)}
+                  isStudentView={isStudentView && canSubmitAgain}
                   className="flex flex-wrap items-center gap-2 pt-1"
                 >
-                  {(item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted) && (
+                  {canSubmitAgain && (
                     <Button
                       variant="primary"
                       size="md"
@@ -1907,14 +1935,31 @@ export default function IntermolecularGame({
                 </StudentStickyActionBar>
 
                 {/* Gợi ý từng bước (không làm lộ đáp án ở chế độ HS) */}
-                {showHint && !isFinalSubmitted && item.stepByStepHint?.length > 0 && (
-                  <HintBox title="Gợi ý suy luận">
-                    {renderHintSteps(item.stepByStepHint)}
+                {showHint && !isAnsweredCorrect && item.stepByStepHint?.length > 0 && (
+                  <HintBox title="Gợi ý suy luận" testId="inter-hint-box">
+                    {renderHintSteps(locGoiYChoHocSinh(item, item.stepByStepHint, { laGiaoVien }))}
                   </HintBox>
                 )}
 
-                {/* Kết quả & Giải thích / Bẫy nhận thức (CHỈ hiện sau khi nộp bài) */}
-                {submitState && (
+                {/* Kết quả & Giải thích / Bẫy nhận thức */}
+                {submitState && (() => {
+                  const studentWrongTitle =
+                    item.mode === 'choice'
+                      ? 'Chưa đúng, em chọn lại nhé'
+                      : item.mode === 'true_false'
+                        ? `Đúng ${submitState.correctCount ?? 0} trên ${submitState.totalCount ?? (item.statements || []).length} ý`
+                        : item.mode === 'order'
+                          ? submitState.isReversed
+                            ? 'Chưa đúng, em đang xếp ngược chiều, hãy xếp lại nhé'
+                            : 'Chưa đúng, em xếp lại rồi nộp nhé'
+                          : 'Chưa đúng, em sửa rồi nộp lại nhé';
+                  const showMisconception = Boolean(
+                    isFinalSubmitted &&
+                      !submitState.ok &&
+                      item.misconception &&
+                      (canViewAnswer || coTheHienBayHayNham(item.misconception, item, { laGiaoVien })),
+                  );
+                  return (
                   <div className="space-y-3">
                     <FeedbackBanner
                       tone={submitState.incomplete ? 'hint' : submitState.ok ? 'ok' : 'bad'}
@@ -1924,35 +1969,37 @@ export default function IntermolecularGame({
                           ? submitState.msg
                           : submitState.ok
                             ? `✓ Đúng – ${submitState.msg}`
-                            : `✗ Sai — ${submitState.msg}`
+                            : canViewAnswer
+                              ? `✗ Sai — ${submitState.msg}`
+                              : studentWrongTitle
                       }
                     >
-                      {isFinalSubmitted && !submitState.ok && item.mode === 'choice' && (
+                      {isFinalSubmitted && canViewAnswer && !submitState.ok && item.mode === 'choice' && (
                         <div className="bg-white/85 border border-emerald-200 rounded-xl p-2.5 text-[#047857] font-semibold">
                           Đáp án đúng: <ChemText text={shuffledChoices.find((c) => c.isCorrect)?.text || item.options?.[item.ans ?? 0]} />
                         </div>
                       )}
 
-                      {isFinalSubmitted && !submitState.ok && item.mode === 'order' && !submitState.isReversed && (
+                      {isFinalSubmitted && canViewAnswer && !submitState.ok && item.mode === 'order' && !submitState.isReversed && (
                         <div className="bg-white/85 border border-emerald-200 rounded-xl p-2.5 text-[#047857] font-semibold">
                           Thứ tự đúng: {(item.answer || []).join(' < ')}
                         </div>
                       )}
 
-                      {isFinalSubmitted && !submitState.ok && item.misconception && (
+                      {showMisconception && (
                         <div className="bg-white/85 border border-red-200 rounded-xl p-2.5 text-[#B91C1C] font-medium">
                           <AlertTriangle className="w-3.5 h-3.5 inline-block mr-1 align-[-2px] text-amber-700 shrink-0" /><b>Cảnh báo bẫy:</b> <ChemText text={item.misconception} />
                         </div>
                       )}
 
-                      {isFinalSubmitted && item.coreExplanation && (
+                      {isFinalSubmitted && canViewAnswer && item.coreExplanation && (
                         <div className="text-[#1B263B] bg-white/90 border border-slate-200 rounded-xl p-3">
                           <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
                         </div>
                       )}
 
                       {/* Bảng số liệu nhiệt độ sôi / nóng chảy thực nghiệm cho Dạng 1 */}
-                      {isFinalSubmitted && item.mode === 'order' && item.xrayData?.length > 0 && (
+                      {isFinalSubmitted && canViewAnswer && item.mode === 'order' && item.xrayData?.length > 0 && (
                         <div className="pt-1 overflow-x-auto" data-testid="inter-xray-table">
                           <div className="text-[13px] font-bold text-[#1B263B] mb-1.5 flex items-center gap-1">
                             <Flame className="w-3.5 h-3.5 text-[#C93C1B]" />
@@ -1982,7 +2029,8 @@ export default function IntermolecularGame({
                       )}
                     </FeedbackBanner>
                   </div>
-                )}
+                  );
+                })()}
 
                 <ThanhCau
                   index={safeIdx}

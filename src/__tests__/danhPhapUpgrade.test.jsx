@@ -293,11 +293,17 @@ describe('PROMPT CHEMGAMES-DANH-PHAP – Mục 17: Dữ liệu, công cụ ghép
       fireEvent.click(view.getByTestId('nom-mode-btn-type'));
       expect(view.container.textContent.toLowerCase()).not.toContain(item.answer.toLowerCase());
 
-      // Gõ sai -> báo sai, có nút Làm lại và hiện thẻ chất đầy đủ
+      // Gõ sai -> báo chưa đúng, có nút Làm lại, KHÔNG lộ tên chuẩn hay thẻ chất
       fireEvent.change(view.getByTestId('nom-type-input'), { target: { value: 'wrong answer' } });
       fireEvent.click(view.getByTestId('nomenclature-check-btn'));
-      expect(view.container.textContent).toContain('✗ Sai');
+      expect(view.container.textContent).toContain('Chưa đúng');
       expect(view.getByTestId('nomenclature-retry-btn')).toBeTruthy();
+      expect(view.queryByTestId(`dp-chat-card-${item.id}`)).toBeNull();
+      expect(view.container.textContent.toLowerCase()).not.toContain(item.answer.toLowerCase());
+
+      // Gõ đúng -> mới hiện thẻ chất đầy đủ
+      fireEvent.change(view.getByTestId('nom-type-input'), { target: { value: item.answer } });
+      fireEvent.click(view.getByTestId('nomenclature-check-btn'));
       expect(view.getByTestId(`dp-chat-card-${item.id}`)).toBeTruthy();
 
       view.unmount();

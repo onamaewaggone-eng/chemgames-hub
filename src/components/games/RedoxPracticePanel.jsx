@@ -13,7 +13,7 @@ import {
 } from '../Icons';
 import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
-import { useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { useTeacherSessionInfo, useIsStudentView } from '../../utils/worksheetContext';
 import { loadBaiLam, saveQuestionState, clearQuestionState } from '../../utils/luuBaiLam';
 import { gcd, playSound } from '../../utils/helpers';
 
@@ -165,6 +165,7 @@ export default function RedoxPracticePanel({
   redoSeq = 0,
 }) {
   const teacherSession = useTeacherSessionInfo();
+  const isStudentView = useIsStudentView();
   const roomCode = teacherSession?.roomCode || 'local';
   const redox = eq?.redoxData;
   const [teacherRevealed, setTeacherRevealed] = useState(false);
@@ -358,7 +359,9 @@ export default function RedoxPracticePanel({
       playSound('wrong', soundEnabled);
       return setStep2Feedback({
         ok: false,
-        msg: `Số electron chưa khớp (nhớ nhân chỉ số nguyên tử nếu có: quá trình oxi hóa nhường ${redox.oxidation.eCount}e, quá trình khử nhận ${redox.reduction.eCount}e).`,
+        msg: isStudentView
+          ? 'Số electron nhường hoặc nhận chưa khớp (nhớ nhân chỉ số nguyên tử nếu có), em kiểm tra lại rồi sửa nhé.'
+          : `Số electron chưa khớp (nhớ nhân chỉ số nguyên tử nếu có: quá trình oxi hóa nhường ${redox.oxidation.eCount}e, quá trình khử nhận ${redox.reduction.eCount}e).`,
       });
     }
 
@@ -375,7 +378,9 @@ export default function RedoxPracticePanel({
       playSound('wrong', soundEnabled);
       return setStep2Feedback({
         ok: false,
-        msg: `Hệ số nhân chéo chưa tối giản (cùng chia hết cho ${g}) – rút gọn về ${redox.oxidation.multiplier} và ${redox.reduction.multiplier}!`,
+        msg: isStudentView
+          ? `Hệ số nhân chéo chưa tối giản (cùng chia hết cho ${g}), em rút gọn lại nhé.`
+          : `Hệ số nhân chéo chưa tối giản (cùng chia hết cho ${g}) – rút gọn về ${redox.oxidation.multiplier} và ${redox.reduction.multiplier}!`,
       });
     }
 

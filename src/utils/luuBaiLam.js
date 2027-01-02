@@ -22,18 +22,19 @@ export function getBaiLamKey(roomCode = '', gameId = '') {
 
 export function loadBaiLam(roomCode = '', gameId = '', storage = null) {
   const store = getSessionStore(storage);
-  if (!store || !gameId) return { byId: {}, lastIndex: 0, lastQuestionId: '' };
+  if (!store || !gameId) return { byId: {}, attemptMeta: {}, lastIndex: 0, lastQuestionId: '' };
   try {
     const raw = store.getItem(getBaiLamKey(roomCode, gameId));
-    if (!raw) return { byId: {}, lastIndex: 0, lastQuestionId: '' };
+    if (!raw) return { byId: {}, attemptMeta: {}, lastIndex: 0, lastQuestionId: '' };
     const parsed = JSON.parse(raw);
     return {
       byId: parsed && typeof parsed.byId === 'object' && parsed.byId ? parsed.byId : {},
+      attemptMeta: parsed && typeof parsed.attemptMeta === 'object' && parsed.attemptMeta ? parsed.attemptMeta : {},
       lastIndex: Number.isInteger(parsed?.lastIndex) && parsed.lastIndex >= 0 ? parsed.lastIndex : 0,
       lastQuestionId: typeof parsed?.lastQuestionId === 'string' ? parsed.lastQuestionId : '',
     };
   } catch {
-    return { byId: {}, lastIndex: 0, lastQuestionId: '' };
+    return { byId: {}, attemptMeta: {}, lastIndex: 0, lastQuestionId: '' };
   }
 }
 
@@ -45,6 +46,7 @@ export function saveBaiLam(roomCode = '', gameId = '', data = {}, storage = null
       getBaiLamKey(roomCode, gameId),
       JSON.stringify({
         byId: data.byId || {},
+        attemptMeta: data.attemptMeta || {},
         lastIndex: Number.isInteger(data.lastIndex) ? data.lastIndex : 0,
         lastQuestionId: String(data.lastQuestionId || ''),
       }),
@@ -52,6 +54,58 @@ export function saveBaiLam(roomCode = '', gameId = '', data = {}, storage = null
   } catch {
     /* ignore storage quota errors */
   }
+}
+
+/**
+ * Ghi nhận kết quả một lần nộp để tách "Đúng ngay lần đầu" và "Đúng sau khi sửa".
+ * - Tải lại trang hay bấm "Làm lại câu này" (clearQuestionState) KHÔNG xóa attemptMeta.
+ * - Nộp lại y nguyên câu trả lời vừa sai (trùng answerSignature) thì không tăng số lần sai.
+ */
+export function recordAttemptMeta(roomCode = '', gameId = '', questionId = '', { ok = false, answerSignature = '' } = {}, storage = null) {
+  if (!questionId) return null;
+  const current = loadBaiLam(roomCode, gameId, storage);
+  const key = String(questionId);
+  const prev = current.attemptMeta?.[key] || { wrongCount: 0, lastWrongSig: '', firstTryCorrect: null, everCorrect: false };
+  const sig = String(answerSignature ?? '').trim();
+
+  let wrongCount = Number(prev.wrongCount) || 0;
+  let lastWrongSig = prev.lastWrongSig || '';
+  let firstTryCorrect = prev.firstTryCorrect;
+  let everCorrect = Boolean(prev.everCorrect);
+
+  if (ok) {
+    if (firstTryCorrect === null) {
+      firstTryCorrect = wrongCount === 0;
+    }
+    everCorrect = true;
+    lastWrongSig = '';
+  } else {
+    const isSameWrong = Boolean(sig && lastWrongSig && sig === lastWrongSig);
+    if (!isSameWrong) {
+      wrongCount += 1;
+      if (sig) lastWrongSig = sig;
+    }
+    if (firstTryCorrect === null) {
+      firstTryCorrect = false;
+    }
+  }
+
+  const nextMeta = { wrongCount, lastWrongSig, firstTryCorrect, everCorrect };
+  const next = {
+    ...current,
+    attemptMeta: {
+      ...(current.attemptMeta || {}),
+      [key]: nextMeta,
+    },
+  };
+  saveBaiLam(roomCode, gameId, next, storage);
+  return nextMeta;
+}
+
+export function getAttemptMeta(roomCode = '', gameId = '', questionId = '', storage = null) {
+  if (!questionId) return { wrongCount: 0, lastWrongSig: '', firstTryCorrect: null, everCorrect: false };
+  const current = loadBaiLam(roomCode, gameId, storage);
+  return current.attemptMeta?.[String(questionId)] || { wrongCount: 0, lastWrongSig: '', firstTryCorrect: null, everCorrect: false };
 }
 
 export function saveQuestionState(roomCode = '', gameId = '', questionId = '', stateObj = {}, storage = null) {
@@ -193,13 +247,31 @@ export function useLuuBaiLam(gameId, items = [], options = {}) {
     return 0;
   }, [items, storeState.lastQuestionId, storeState.lastIndex]);
 
+  const recordAttempt = useCallback(
+    (questionId, { ok = false, answerSignature = '' } = {}) => {
+      if (!questionId) return null;
+      const meta = recordAttemptMeta(roomCode, gameId, questionId, { ok, answerSignature });
+      setStoreState((prev) => ({
+        ...prev,
+        attemptMeta: {
+          ...(prev.attemptMeta || {}),
+          [String(questionId)]: meta,
+        },
+      }));
+      return meta;
+    },
+    [roomCode, gameId],
+  );
+
   return {
     roomCode,
     savedById: storeState.byId,
+    attemptMetaById: storeState.attemptMeta || {},
     statuses,
     savedInitialIndex,
     getSaved,
     recordState,
+    recordAttempt,
     clearState,
     setLastPosition,
   };

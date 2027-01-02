@@ -3,7 +3,7 @@ import { Check, CheckCircle2, XCircle, Eye, RotateCcw, ArrowRight } from '../Ico
 import { REDOX_FOUR_STEP_DATA, verifyRedoxEquationAtomBalance } from '../../data/redoxFourStepData';
 import { playSound } from '../../utils/helpers';
 import { formatPointsSuffix } from '../../config/features';
-import { useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { useTeacherSessionInfo, useIsStudentView } from '../../utils/worksheetContext';
 import { loadBaiLam, saveQuestionState, clearQuestionState } from '../../utils/luuBaiLam';
 
 /**
@@ -59,6 +59,7 @@ export default function RedoxFourStepPanel({
   const [step4Msg, setStep4Msg] = useState(null);
 
   const teacherSession = useTeacherSessionInfo();
+  const isStudentView = useIsStudentView();
   const roomCode = teacherSession?.roomCode || 'local';
   const hydratedItemIdRef = useRef('');
   const item = REDOX_FOUR_STEP_DATA[idx] || REDOX_FOUR_STEP_DATA[0];
@@ -339,7 +340,7 @@ export default function RedoxFourStepPanel({
             <span className="px-2.5 py-1 rounded-xl bg-slate-100 text-[#1B263B] text-xs font-bold border border-slate-200">
               {item.categoryLabel}
             </span>
-            {teacherMode && (
+            {teacherMode && !isStudentView && (
               <button
                 type="button"
                 data-testid="redox4-teacher-reveal-btn"

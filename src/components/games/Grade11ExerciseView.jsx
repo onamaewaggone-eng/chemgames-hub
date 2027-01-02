@@ -27,6 +27,7 @@ import ThanhCau from '../shared/ThanhCau';
 import ODapSo from '../shared/ODapSo';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
 import { chamDapSo, docDapSo, hienSo } from '../../utils/dapSo';
+import { duocXemDapAn, locGoiYChoHocSinh, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
@@ -182,6 +183,7 @@ export default function Grade11ExerciseView({
   const [scoredIds, setScoredIds] = useState(() => new Set());
 
   const [pickedOptIdx, setPickedOptIdx] = useState(null);
+  const [wrongPickedIndices, setWrongPickedIndices] = useState([]);
   const [tfAnswers, setTfAnswers] = useState({});
   const [shortInput, setShortInput] = useState('');
   const [submitState, setSubmitState] = useState(null);
@@ -220,6 +222,7 @@ export default function Grade11ExerciseView({
 
   function resetAttemptState() {
     setPickedOptIdx(null);
+    setWrongPickedIndices([]);
     setTfAnswers({});
     setShortInput('');
     setSubmitState(null);
@@ -242,6 +245,7 @@ export default function Grade11ExerciseView({
     const saved = baiLam.getSaved(currentItemId);
     if (saved) {
       setPickedOptIdx(saved.pickedOptIdx ?? null);
+      setWrongPickedIndices(Array.isArray(saved.wrongPickedIndices) ? saved.wrongPickedIndices : []);
       setTfAnswers(saved.tfAnswers || {});
       setShortInput(saved.shortInput ?? '');
       setSubmitState(saved.submitState ?? null);
@@ -320,8 +324,13 @@ export default function Grade11ExerciseView({
       playSound('wrong', soundEnabled);
       return;
     }
+    const nextWrongPicked = res.ok
+      ? wrongPickedIndices
+      : Array.from(new Set([...wrongPickedIndices, pickedOptIdx]));
+    if (!res.ok) setWrongPickedIndices(nextWrongPicked);
     baiLam.recordState(item.id, {
       pickedOptIdx,
+      wrongPickedIndices: nextWrongPicked,
       submitState: res,
       showHint,
       result: res.ok ? 'dung' : 'sai',
@@ -336,6 +345,7 @@ export default function Grade11ExerciseView({
         topic: gameTitle || gameId,
         title: item.teacherLabel || item.title,
         misconception: item.misconception || res.msg,
+        answerSignature: `choice:${pickedOptIdx}`,
       });
     }
   };
@@ -359,11 +369,13 @@ export default function Grade11ExerciseView({
       awardQuestionPoints(item, 20);
     } else {
       playSound('wrong', soundEnabled);
+      const tfSig = `tf:${(item.statements || []).map((st) => `${st.id}:${tfAnswers[st.id]}`).join(',')}`;
       onScore?.(0, false, {
         id: item.id,
         topic: gameTitle || gameId,
         title: item.teacherLabel || item.title,
         misconception: item.misconception || res.msg,
+        answerSignature: tfSig,
       });
     }
   };
@@ -392,6 +404,7 @@ export default function Grade11ExerciseView({
         topic: gameTitle || gameId,
         title: item.teacherLabel || item.title,
         misconception: item.misconception || res.msg,
+        answerSignature: `short:${String(shortInput || '').trim()}`,
       });
     }
   };
@@ -420,6 +433,16 @@ export default function Grade11ExerciseView({
   };
 
   const isFinalSubmitted = Boolean(submitState && !submitState.incomplete);
+  const laGiaoVien = !isStudentView;
+  const isAnsweredCorrect = Boolean(isFinalSubmitted && submitState.ok);
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: isAnsweredCorrect });
+  const isLocked = isAnsweredCorrect || (isFinalSubmitted && laGiaoVien);
+  const canSubmitAgain =
+    item?.mode === 'short_answer' ? !isAnsweredCorrect : !isLocked;
+  const filteredHintSteps = useMemo(
+    () => (item?.rawHintSteps?.length > 0 ? locGoiYChoHocSinh(item, item.rawHintSteps, { laGiaoVien }) : []),
+    [item, laGiaoVien],
+  );
   const diffMeta = DIFFICULTY_META[item?.difficulty] || DIFFICULTY_META[1];
   const hasPb = Array.isArray(item?.pb) && item.pb.length > 0;
   const hasMultipleModes =
@@ -532,13 +555,16 @@ export default function Grade11ExerciseView({
               <div className="grid grid-cols-1 gap-2.5" data-testid="hoctab-choice-area">
                 {shuffledChoices.map((ch, cIdx) => {
                   const isPicked = pickedOptIdx === cIdx;
-                  const optState = isFinalSubmitted
+                  const wasWrong = wrongPickedIndices.includes(cIdx);
+                  const optState = isFinalSubmitted && canViewAnswer
                     ? ch.isCorrect
                       ? 'correct'
-                      : isPicked
+                      : isPicked || wasWrong
                         ? 'wrong'
                         : 'muted'
-                    : 'default';
+                    : wasWrong || (isFinalSubmitted && isPicked && !ch.isCorrect)
+                      ? 'wrong'
+                      : 'default';
                   return (
                     <OptionButton
                       key={cIdx}
@@ -547,9 +573,9 @@ export default function Grade11ExerciseView({
                       label={<VeDongSpan text={ch.text} />}
                       selected={isPicked}
                       state={optState}
-                      disabled={isFinalSubmitted}
+                      disabled={isLocked}
                       onClick={() => {
-                        if (isFinalSubmitted) return;
+                        if (isLocked) return;
                         setPickedOptIdx(cIdx);
                         setSubmitState(null);
                         playSound('click', soundEnabled);
@@ -565,7 +591,7 @@ export default function Grade11ExerciseView({
               <div className="space-y-2.5" data-testid="hoctab-tf-area">
                 {(item.statements || []).map((st) => {
                   const val = tfAnswers[st.id];
-                  const revealed = isFinalSubmitted;
+                  const revealed = isFinalSubmitted && canViewAnswer;
                   const stOk = revealed && val === st.isTrue;
                   return (
                     <div
@@ -593,9 +619,10 @@ export default function Grade11ExerciseView({
                             <button
                               key={String(opt.boolVal)}
                               type="button"
-                              disabled={isFinalSubmitted}
+                              disabled={isLocked}
                               data-testid={`hoctab-tf-${st.id}-${opt.boolVal}`}
                               onClick={() => {
+                                if (isLocked) return;
                                 setTfAnswers((p) => ({ ...p, [st.id]: opt.boolVal }));
                                 setSubmitState(null);
                                 playSound('click', soundEnabled);
@@ -643,10 +670,10 @@ export default function Grade11ExerciseView({
 
             {/* Thanh nút hành động */}
             <StudentStickyActionBar
-              isStudentView={isStudentView && (item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted)}
+              isStudentView={isStudentView && canSubmitAgain}
               className="flex flex-wrap items-center gap-2 pt-1"
             >
-              {(item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted) && (
+              {canSubmitAgain && (
                 <Button
                   variant="primary"
                   size="md"
@@ -676,7 +703,7 @@ export default function Grade11ExerciseView({
                 Làm lại
               </Button>
 
-              {item.rawHintSteps?.length > 0 && !isFinalSubmitted && (
+              {filteredHintSteps.length > 0 && !isAnsweredCorrect && (
                 <Button
                   variant="amber"
                   size="md"
@@ -702,11 +729,11 @@ export default function Grade11ExerciseView({
               )}
             </StudentStickyActionBar>
 
-            {/* Gợi ý từng bước (chỉ hiện khi bấm Gợi ý trước khi nộp) */}
-            {showHint && !isFinalSubmitted && item.rawHintSteps?.length > 0 && (
-              <HintBox title="Gợi ý từng bước">
+            {/* Gợi ý từng bước */}
+            {showHint && !isAnsweredCorrect && filteredHintSteps.length > 0 && (
+              <HintBox title="Gợi ý từng bước" testId="hoctab-hint-box">
                 <ol className="list-decimal pl-5 space-y-1">
-                  {item.rawHintSteps.map((st, sIdx) => (
+                  {filteredHintSteps.map((st, sIdx) => (
                     <li key={sIdx}>
                       <VeDongSpan text={st} />
                     </li>
@@ -715,8 +742,20 @@ export default function Grade11ExerciseView({
               </HintBox>
             )}
 
-            {/* Kết quả, lời giải từng bước, danh sách peak (câu phổ cũ) & bẫy (CHỈ hiện sau khi nộp bài) */}
-            {submitState && (
+            {/* Kết quả, lời giải từng bước, danh sách peak (câu phổ cũ) & bẫy */}
+            {submitState && (() => {
+              const studentWrongTitle =
+                item.mode === 'choice'
+                  ? 'Chưa đúng, em chọn lại nhé'
+                  : item.mode === 'true_false'
+                    ? `Đúng ${submitState.correctCount ?? 0} trên ${submitState.totalCount ?? (item.statements || []).length} ý`
+                    : 'Chưa đúng, em sửa rồi nộp lại nhé';
+              const showMisconception = Boolean(
+                isFinalSubmitted &&
+                  item.rawMisconception &&
+                  (canViewAnswer || coTheHienBayHayNham(item.rawMisconception, item, { laGiaoVien })),
+              );
+              return (
               <div className="space-y-3">
                 <FeedbackBanner
                   tone={submitState.incomplete ? 'hint' : submitState.ok ? 'ok' : 'bad'}
@@ -726,10 +765,12 @@ export default function Grade11ExerciseView({
                       ? submitState.msg
                       : submitState.ok
                         ? `✓ Đúng – ${submitState.msg}`
-                        : `✗ Sai — ${submitState.msg}`
+                        : canViewAnswer
+                          ? `✗ Sai — ${submitState.msg}`
+                          : studentWrongTitle
                   }
                 >
-                  {isFinalSubmitted && !submitState.ok && item.mode === 'choice' && (
+                  {isFinalSubmitted && canViewAnswer && !submitState.ok && item.mode === 'choice' && (
                     <div className="bg-white/85 border border-emerald-200 rounded-xl p-2.5 text-[#047857] font-semibold">
                       Đáp án đúng:{' '}
                       <VeDongSpan
@@ -741,7 +782,7 @@ export default function Grade11ExerciseView({
                     </div>
                   )}
 
-                  {isFinalSubmitted && item.mode === 'short_answer' && item.steps?.length > 0 && (
+                  {isFinalSubmitted && canViewAnswer && item.mode === 'short_answer' && item.steps?.length > 0 && (
                     <div className="text-[#1B263B] bg-white/90 border border-slate-200 rounded-xl p-3 space-y-2" data-testid="hoctab-steps-solution">
                       <div className="font-bold">Lời giải từng bước:</div>
                       <ol className="list-decimal pl-5 space-y-1.5">
@@ -767,13 +808,13 @@ export default function Grade11ExerciseView({
                     </div>
                   )}
 
-                  {isFinalSubmitted && item.rawExplanation && (
+                  {isFinalSubmitted && canViewAnswer && item.rawExplanation && (
                     <div className="text-[#1B263B] bg-white/90 border border-slate-200 rounded-xl p-3" data-testid="hoctab-explanation">
                       <b>Giải thích:</b> <VeDongSpan text={item.rawExplanation} />
                     </div>
                   )}
 
-                  {isFinalSubmitted && Array.isArray(item.legacyPeaks) && item.legacyPeaks.length > 0 && (
+                  {isFinalSubmitted && canViewAnswer && Array.isArray(item.legacyPeaks) && item.legacyPeaks.length > 0 && (
                     <div className="text-[#1B263B] bg-white/90 border border-slate-200 rounded-xl p-3 space-y-1.5" data-testid="ir-legacy-peaks-list">
                       <div className="font-bold">Danh sách tín hiệu (peak) đặc trưng:</div>
                       <ul className="list-disc pl-5 space-y-1">
@@ -786,14 +827,15 @@ export default function Grade11ExerciseView({
                     </div>
                   )}
 
-                  {isFinalSubmitted && item.rawMisconception && (
+                  {showMisconception && (
                     <div className="bg-white/85 border border-red-200 rounded-xl p-2.5 text-[#B91C1C] font-medium" data-testid="hoctab-misconception">
                       <b>Chỗ hay nhầm:</b> <VeDongSpan text={item.rawMisconception} />
                     </div>
                   )}
                 </FeedbackBanner>
               </div>
-            )}
+              );
+            })()}
 
             <ThanhCau
               index={safeIdx}

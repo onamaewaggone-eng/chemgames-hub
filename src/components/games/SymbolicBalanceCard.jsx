@@ -13,6 +13,7 @@ import {
 import { Button, Card, Chip } from '../shared/UiKit';
 import { REDOX_CATEGORY_META, DIFFICULTY_LEVEL_META } from '../../data/balancingData';
 import { playSound, renderHintSteps } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
 import { formatPointsSuffix } from '../../config/features';
 
 /**
@@ -193,6 +194,7 @@ export default function SymbolicBalanceCard({
   onNext,
   hasNext = false,
 }) {
+  const isStudentView = useIsStudentView();
   const totalTerms = (eq?.reactants?.length || 0) + (eq?.products?.length || 0);
   const [inputs, setInputs] = useState(() => Array(totalTerms).fill(''));
   const [activeSlot, setActiveSlot] = useState(0);
@@ -319,7 +321,7 @@ export default function SymbolicBalanceCard({
               <Sparkles className="w-4 h-4 text-fuchsia-700" />
               <span className="text-sm font-black text-[#1B263B]">Phân tích thăng bằng e theo ẩn x, y, n</span>
             </div>
-            {teacherMode && (
+            {teacherMode && !isStudentView && (
               <Button variant="amber" size="sm" data-testid="symbolic-teacher-ans-btn" onClick={handleRevealTeacher} leftIcon={<GraduationCap className="w-3.5 h-3.5" />}>
                 {showTeacherAns ? 'Ẩn đáp án' : 'Đáp án mẫu'}
               </Button>

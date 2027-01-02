@@ -5,6 +5,7 @@ import CurriculumFilterBar, { useCurriculumFilter } from '../CurriculumFilterBar
 import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import { playSound, useGameTimer, getShuffledOptionsBySeed } from '../../utils/helpers';
 import { useIsStudentView, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
@@ -331,7 +332,10 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   };
 
   const isSubmitted = Boolean(feedback && !feedback.incomplete);
-  const displayedShift = isSubmitted ? item?.correctShift : null;
+  const laGiaoVien = !isStudentView;
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: Boolean(isSubmitted && feedback?.ok) });
+  const canRevealVisual = Boolean(isSubmitted && canViewAnswer);
+  const displayedShift = canRevealVisual ? item?.correctShift : null;
   const beamAngle = displayedShift === 'forward' ? 11 : displayedShift === 'reverse' ? -11 : 0;
   const isGrade11View =
     String(gradeFilter) === '11' ||
@@ -447,8 +451,8 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
               </g>
             </svg>
             <div className="text-xs font-bold text-slate-500">
-              {!isSubmitted
-                ? 'Chọn chiều chuyển dịch bên dưới rồi bấm Nộp bài để xem cân nghiêng theo đáp án đúng.'
+              {!canRevealVisual
+                ? 'Chọn chiều chuyển dịch bên dưới rồi bấm Nộp bài để kiểm tra.'
                 : displayedShift === 'forward'
                   ? 'Đáp án đúng: Cân bằng chuyển dịch theo chiều THUẬN (→)'
                   : displayedShift === 'reverse'
@@ -480,7 +484,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
             <div className="flex justify-between text-[11px] font-bold text-slate-500">
               <span>pH = 0 (Acid mạnh)</span><span>pH = 7 (Trung tính)</span><span>pH = 14 (Base mạnh)</span>
             </div>
-            {isSubmitted && typeof item.phValue === 'number' && Number.isFinite(item.phValue) && (
+            {canRevealVisual && typeof item.phValue === 'number' && Number.isFinite(item.phValue) && (
               <div className="relative h-8 w-full" data-testid="electro-ph-pointer">
                 <div
                   className="absolute bottom-0 -translate-x-1/2 flex flex-col items-center leading-none"
@@ -541,8 +545,8 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
                 __html: veGalvani(
                   leftPair,
                   rightPair,
-                  isSubmitted ? item.correctEPin : '? V',
-                  isSubmitted ? item.correctFlow : '',
+                  canRevealVisual ? item.correctEPin : '? V',
+                  canRevealVisual ? item.correctFlow : '',
                 ),
               }}
             />
@@ -646,7 +650,7 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[160px]">
-              {!isSubmitted ? (
+              {!canRevealVisual ? (
                 <div data-testid="electro-complex-formula-only" className="text-center space-y-2 py-6">
                   <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Công thức phức chất</div>
                   <div className="text-2xl sm:text-3xl font-black text-[#1B263B]">{item.formula}</div>
@@ -775,13 +779,17 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
                 : 'bg-red-50 border-red-200 text-red-900'
           }`}
         >
-          <div className="font-bold">{feedback.msg}</div>
-          {!feedback.incomplete && !feedback.ok && feedback.misconception && (
+          <div className="font-bold">
+            {feedback.incomplete || feedback.ok || canViewAnswer
+              ? feedback.msg
+              : 'Chưa đúng, em chọn lại nhé'}
+          </div>
+          {!feedback.incomplete && !feedback.ok && feedback.misconception && (canViewAnswer || coTheHienBayHayNham(feedback.misconception, item, { laGiaoVien })) && (
             <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3 py-2 text-xs font-semibold leading-relaxed">
               {feedback.misconception}
             </div>
           )}
-          {!feedback.incomplete && item.coreExplanation && (
+          {!feedback.incomplete && canViewAnswer && item.coreExplanation && (
             <div className="text-xs"><b>Giải thích bản chất:</b> {item.coreExplanation}</div>
           )}
         </div>

@@ -10,6 +10,8 @@ import {
 } from '../Icons';
 import { DATA_REDOX_REALWORLD, REDOX_REALWORLD_MODES } from '../../data/redoxRealWorldData';
 import { playSound, renderHintSteps } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { duocXemDapAn, locGoiYChoHocSinh } from '../../utils/xemDapAn';
 import { formatPointsSuffix } from '../../config/features';
 import ODapSo from '../shared/ODapSo';
 import { chamDapSo, docDapSo } from '../../utils/dapSo';
@@ -25,6 +27,8 @@ export default function RedoxRealWorldPanel({
   soundEnabled = true,
   onAwardPoints,
 }) {
+  const isStudentView = useIsStudentView();
+  const laGiaoVien = !isStudentView;
   const [modeFilter, setModeFilter] = useState('all');
   const [idx, setIdx] = useState(0);
   const [tfChoices, setTfChoices] = useState({});
@@ -66,6 +70,8 @@ export default function RedoxRealWorldPanel({
   const handleCheck = () => {
     if (!q) return;
     let ok = false;
+    let tfCorrectCount = 0;
+    let tfTotalCount = 0;
     if (q.mode === 'true_false') {
       const stmts = q.statements || [];
       if (stmts.some((st) => typeof tfChoices[st.id] !== 'boolean')) {
@@ -73,7 +79,9 @@ export default function RedoxRealWorldPanel({
         setFeedback({ ok: false, incomplete: true, msg: 'Vui lòng chọn đủ Đúng hoặc Sai cho cả 4 ý trước khi nộp bài.' });
         return;
       }
-      ok = stmts.every((st) => tfChoices[st.id] === st.isTrue);
+      tfTotalCount = stmts.length;
+      tfCorrectCount = stmts.filter((st) => tfChoices[st.id] === st.isTrue).length;
+      ok = tfCorrectCount === tfTotalCount;
     } else {
       const val = docDapSo(saInput);
       if (Number.isNaN(val)) {
@@ -85,7 +93,8 @@ export default function RedoxRealWorldPanel({
       ok = chamDapSo(saInput, q.answer, tol);
     }
 
-    setShowAnswer(true);
+    const canRevealNow = duocXemDapAn({ laGiaoVien, daDung: ok });
+    setShowAnswer(canRevealNow);
     if (ok) {
       playSound('correct', soundEnabled);
       const already = solvedIds.has(q.id);
@@ -99,11 +108,21 @@ export default function RedoxRealWorldPanel({
       });
     } else {
       playSound('wrong', soundEnabled);
-      setFeedback({ ok: false, msg: '✗ Chưa chính xác – hãy đối chiếu đáp án và giải thích bên dưới.' });
+      const studentWrongMsg =
+        q.mode === 'true_false'
+          ? `Đúng ${tfCorrectCount} trên ${tfTotalCount} ý`
+          : 'Chưa đúng, em sửa rồi nộp lại nhé';
+      setFeedback({
+        ok: false,
+        msg: canRevealNow
+          ? '✗ Chưa chính xác – hãy đối chiếu đáp án và giải thích bên dưới.'
+          : studentWrongMsg,
+      });
     }
   };
 
   if (!q) return null;
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: Boolean(feedback && !feedback.incomplete && feedback.ok) });
 
   return (
     <div className="space-y-4" data-testid="ch4-redox-realworld-panel">
@@ -188,11 +207,12 @@ export default function RedoxRealWorldPanel({
             {(q.statements || []).map((st) => {
               const chosen = tfChoices[st.id];
               const isSubmitted = Boolean(feedback && !feedback.incomplete);
+              const revealStmt = (isSubmitted || showAnswer) && canViewAnswer;
               return (
                 <div
                   key={st.id}
                   className={`rounded-2xl border p-3.5 space-y-2 ${
-                    isSubmitted
+                    revealStmt
                       ? chosen === st.isTrue
                         ? 'bg-emerald-50 border-emerald-300'
                         : 'bg-red-50 border-red-300'
@@ -228,7 +248,7 @@ export default function RedoxRealWorldPanel({
                       ))}
                     </div>
                   </div>
-                  {(isSubmitted || showAnswer) && st.explain && (
+                  {(isSubmitted || showAnswer) && canViewAnswer && st.explain && (
                     <div className="text-xs text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200">
                       <b>Đáp án: {st.isTrue ? 'Đúng' : 'Sai'}</b> — {st.explain}
                     </div>
@@ -273,6 +293,7 @@ export default function RedoxRealWorldPanel({
           >
             <RotateCcw className="w-4 h-4" /> Làm lại
           </button>
+          {laGiaoVien && (
           <button
             type="button"
             onClick={() => setShowAnswer((v) => !v)}
@@ -280,6 +301,7 @@ export default function RedoxRealWorldPanel({
           >
             <Eye className="w-4 h-4" /> {showAnswer ? 'Ẩn đáp án' : 'Xem đáp án'}
           </button>
+          )}
           <button
             type="button"
             onClick={() => setShowHint((v) => !v)}
@@ -307,11 +329,11 @@ export default function RedoxRealWorldPanel({
         {showHint && (
           <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
             <div className="font-bold text-indigo-700 mb-1">Gợi ý từng bước:</div>
-            {renderHintSteps(q.stepByStepHint)}
+            {renderHintSteps(locGoiYChoHocSinh(q, q.stepByStepHint, { laGiaoVien }))}
           </div>
         )}
 
-        {showAnswer && (
+        {showAnswer && canViewAnswer && (
           <div className="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
             <div className="font-black text-emerald-900">
               ĐÁP ÁN CHUẨN:{' '}

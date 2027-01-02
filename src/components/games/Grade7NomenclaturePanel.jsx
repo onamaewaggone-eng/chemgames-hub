@@ -6,6 +6,7 @@ import ChemText from '../shared/ChemText';
 import { DATA_NOMENCLATURE_GRADE_7 } from '../../data/grade7ReusedData';
 import { playSound, useGameTimer } from '../../utils/helpers';
 import { useIsStudentView } from '../../utils/worksheetContext';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
@@ -433,8 +434,11 @@ export default function Grade7NomenclaturePanel({
               <input
                 type="text"
                 value={typed}
-                disabled={submitted}
-                onChange={(e) => setTyped(e.target.value)}
+                disabled={submitted && (isRight || !isStudentView)}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  if (isStudentView && submitted && !isRight) setSubmitted(false);
+                }}
                 data-testid="g7-nom-input"
                 placeholder={
                   mode === 'sym_to_name'
@@ -450,8 +454,8 @@ export default function Grade7NomenclaturePanel({
               )}
             </div>
 
-            <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2">
-              {!submitted ? (
+            <StudentStickyActionBar isStudentView={isStudentView && !(submitted && isRight)} className="flex flex-wrap items-center gap-2">
+              {!(submitted && (isRight || !isStudentView)) ? (
                 <Button
                   type="submit"
                   variant="primary"
@@ -486,18 +490,28 @@ export default function Grade7NomenclaturePanel({
             </StudentStickyActionBar>
           </form>
 
-          {submitted && (
+          {submitted && (() => {
+            const canViewAnswer = duocXemDapAn({ laGiaoVien: !isStudentView, daDung: isRight });
+            return (
             <div className="space-y-3">
               <FeedbackBanner
                 type={isRight ? 'correct' : 'wrong'}
-                title={isRight ? 'Đúng.' : 'Chưa đúng'}
+                title={
+                  isRight
+                    ? 'Đúng.'
+                    : canViewAnswer
+                      ? 'Chưa đúng'
+                      : 'Chưa đúng, em sửa rồi nộp lại nhé'
+                }
                 data-testid="g7-nom-feedback"
               >
-                <p>
-                  <ChemText text={`Đáp án đúng: ${current.formula} — ${current.answer}. ${current.coreExplanation}`} />
-                </p>
+                {canViewAnswer && (
+                  <p>
+                    <ChemText text={`Đáp án đúng: ${current.formula} — ${current.answer}. ${current.coreExplanation}`} />
+                  </p>
+                )}
               </FeedbackBanner>
-              {DANH_PHAP_BY_ID[current.id] && (
+              {canViewAnswer && DANH_PHAP_BY_ID[current.id] && (
                 <DanhPhapChatCard
                   chat={DANH_PHAP_BY_ID[current.id]}
                   onZoomSvg={(d) => { setZoomData(d); playSound('click', soundEnabled); }}
@@ -505,7 +519,8 @@ export default function Grade7NomenclaturePanel({
                 />
               )}
             </div>
-          )}
+            );
+          })()}
         </Card>
       )}
       <StructureZoomModal data={zoomData} onClose={() => setZoomData(null)} soundEnabled={soundEnabled} />

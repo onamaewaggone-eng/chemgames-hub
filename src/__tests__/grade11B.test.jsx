@@ -263,8 +263,12 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR
     expect(vLegacy.getByTestId('hoctab-question-text').textContent).not.toContain('Ethanol');
     expect(vLegacy.queryByTestId('ir-legacy-peaks-list')).toBeNull();
     expect(vLegacy.container.textContent).not.toContain(rawEthanol.peaks[0].note);
-    fireEvent.click(vLegacy.getByTestId('hoctab-choice-0'));
-    fireEvent.click(vLegacy.getByTestId('hoctab-check-btn'));
+    // Chọn đúng phương án mới mở giải thích và danh sách peak (GOP-4 Phần 2)
+    for (let i = 0; i < 4; i += 1) {
+      fireEvent.click(vLegacy.getByTestId(`hoctab-choice-${i}`));
+      fireEvent.click(vLegacy.getByTestId('hoctab-check-btn'));
+      if (vLegacy.queryByTestId('hoctab-explanation')) break;
+    }
     expect(vLegacy.getByTestId('hoctab-explanation')).toBeTruthy();
     expect(vLegacy.getByTestId('ir-legacy-peaks-list').textContent).toContain('3340 cm⁻¹');
     expect(vLegacy.getByTestId('ir-legacy-peaks-list').textContent).toContain(rawEthanol.peaks[0].note);

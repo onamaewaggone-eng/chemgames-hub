@@ -46,6 +46,7 @@ import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam, clearQuestionState } from '../../utils/luuBaiLam';
+import { duocXemDapAn, locGoiYChoHocSinh } from '../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /**
@@ -631,7 +632,12 @@ export default function BalanceGame({
     if (mis) {
       if (mis.type === 'err') {
         playSound('wrong', soundEnabled);
-        onScore(0, false, { id: eq.id, topic: eq.chapter || eq.title, title: eq.title });
+        onScore(0, false, {
+          id: eq.id,
+          topic: eq.chapter || eq.title,
+          title: eq.title,
+          answerSignature: `coeffs:${normalizedCoeffs.join(',')}`,
+        });
         baiLam.recordState(eq.id, {
           coeffs: [...normalizedCoeffs],
           status: mis,
@@ -1694,7 +1700,9 @@ export default function BalanceGame({
                                   : status.msg
                             }
                           >
-                            {(status.type === 'ok' || status.type === 'err') && eq.coreExplanation && (
+                            {(status.type === 'ok' || status.type === 'err') &&
+                              duocXemDapAn({ laGiaoVien: !isStudentView, daDung: status.type === 'ok' }) &&
+                              eq.coreExplanation && (
                               <div className="bg-white/90 border border-slate-200 rounded-xl px-3 py-2 text-[#1B263B]">
                                 <b>Giải thích bản chất:</b> <ChemText text={eq.coreExplanation} />
                               </div>
@@ -1702,9 +1710,11 @@ export default function BalanceGame({
                           </FeedbackBanner>
                         )}
                         {showHint && (
-                          <HintBox title="Gợi ý">
-                            {renderHintSteps(eq.stepByStepHint)}
-                            {eq.environmentNote && (
+                          <HintBox title="Gợi ý" testId="balance-hint-box">
+                            {renderHintSteps(
+                              locGoiYChoHocSinh(eq, eq.stepByStepHint, { laGiaoVien: !isStudentView }),
+                            )}
+                            {(!isStudentView || status?.type === 'ok') && eq.environmentNote && (
                               <div
                                 data-testid="balance-hint-environment-note"
                                 className="rounded-xl bg-white/90 border border-amber-300 px-3 py-2 text-[15px] font-medium text-[#92400E]"

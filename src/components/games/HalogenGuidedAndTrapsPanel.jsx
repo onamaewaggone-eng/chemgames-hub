@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Check, RotateCcw, Eye, CheckCircle2, AlertTriangle, HelpCircle } from '../Icons';
 import { playSound } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import ODapSo from '../shared/ODapSo';
 import { chamDapSo } from '../../utils/dapSo';
 
@@ -36,6 +38,8 @@ const EX1_REAGENTS = [
  * CHẶNG 2 — QUY TRÌNH GIẢI & THỰC HÀNH TỪNG BƯỚC (CHƯƠNG 7 HALOGEN)
  */
 export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
+  const isStudentView = useIsStudentView();
+  const laGiaoVien = !isStudentView;
   const [exTab, setExTab] = useState(1); // 1 | 2
 
   // State Ví dụ 1 (Nhận biết 4 dd NaF, NaCl, NaBr, NaI)
@@ -205,6 +209,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
             <div className="text-[15px] font-black text-[#1B263B]">
               Đề bài: Có 4 lọ mất nhãn đựng riêng biệt 4 dung dịch NaF, NaCl, NaBr, NaI. Chỉ dùng 1 thuốc thử để nhận biết cả 4 dung dịch.
             </div>
+            {laGiaoVien && (
             <button
               type="button"
               onClick={fillEx1Sample}
@@ -212,6 +217,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
             >
               <Eye className="w-3.5 h-3.5" /> Điền mẫu
             </button>
+            )}
           </div>
 
           {/* Bước 1: Chọn thuốc thử */}
@@ -384,6 +390,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
                 >
                   Kiểm tra
                 </button>
+                {laGiaoVien && (
                 <button
                   type="button"
                   onClick={() => setEx2aShowSol((v) => !v)}
@@ -391,6 +398,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
                 >
                   <HelpCircle className="w-3.5 h-3.5" /> {ex2aShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
                 </button>
+                )}
               </div>
             </div>
 
@@ -401,10 +409,12 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
             )}
             {ex2aStatus === 'wrong' && (
               <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs sm:text-sm font-bold text-red-900">
-                ✗ Chưa đúng – chú ý 1 mol Cl₂ đổi 2 mol X⁻ nên ΔM = 2 × (80 − 35,5) = 89 g/mol.
+                {laGiaoVien
+                  ? '✗ Chưa đúng – chú ý 1 mol Cl₂ đổi 2 mol X⁻ nên ΔM = 2 × (80 − 35,5) = 89 g/mol.'
+                  : 'Chưa đúng, em sửa rồi nộp lại nhé'}
               </div>
             )}
-            {ex2aShowSol && (
+            {ex2aShowSol && duocXemDapAn({ laGiaoVien, daDung: ex2aStatus === 'ok' }) && (
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-[13.5px] text-emerald-950 leading-relaxed">
                 <b>Lời giải chuẩn:</b> n(Cl₂) = Δm / ΔM = 4,45 / 89 = <b>0,05 mol</b>. (Mẹo nhớ nhanh: bài toán tăng giảm khối lượng cho phép tìm thẳng số mol Cl₂ mà không cần biết lượng NaBr ban đầu)
               </div>
@@ -456,6 +466,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
                 >
                   Kiểm tra
                 </button>
+                {laGiaoVien && (
                 <button
                   type="button"
                   onClick={() => setEx2bShowSol((v) => !v)}
@@ -463,6 +474,7 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
                 >
                   <HelpCircle className="w-3.5 h-3.5" /> {ex2bShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
                 </button>
+                )}
               </div>
             </div>
 
@@ -473,10 +485,12 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
             )}
             {ex2bStatus === 'wrong' && (
               <div className="rounded-xl bg-red-50 border border-red-300 px-3 py-2 text-xs sm:text-sm font-bold text-red-900">
-                ✗ Chưa đúng – nhớ tính hiệu suất theo chất thiếu là H₂ (2,0 mol), không tính theo Cl₂ dư.
+                {laGiaoVien
+                  ? '✗ Chưa đúng – nhớ tính hiệu suất theo chất thiếu là H₂ (2,0 mol), không tính theo Cl₂ dư.'
+                  : 'Chưa đúng, em sửa rồi nộp lại nhé'}
               </div>
             )}
-            {ex2bShowSol && (
+            {ex2bShowSol && duocXemDapAn({ laGiaoVien, daDung: ex2bStatus === 'ok' }) && (
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-[13.5px] text-emerald-950 leading-relaxed">
                 <b>Lời giải chuẩn:</b> n(H₂ pư) = 2,0 × 80% = 1,6 mol ⇒ n(HCl) = 2 × 1,6 = <b>3,2 mol</b>. (Bẫy hay sai: lấy 3,0 mol Cl₂ × 80% × 2 = 4,8 mol sẽ sai vì H₂ chỉ có 2,0 mol)
               </div>

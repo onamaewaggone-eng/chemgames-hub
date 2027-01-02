@@ -53,6 +53,7 @@ import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { useIsNarrowViewport } from '../../utils/useIsNarrowViewport';
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
+import { duocXemDapAn, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 const ALL_SUB_IDS = HYB_FILTER_TREE.flatMap((g) => g.children.map((c) => c.id));
@@ -2510,7 +2511,19 @@ export default function HybridizationGame({
               />
 
               {/* Hộp phản hồi kết quả + Giải thích nhân quả (π) + Bẫy hay sai (misconception) */}
-              {feedback && (
+              {feedback && (() => {
+                const laGiaoVien = !isStudentView;
+                const canViewAnswer = duocXemDapAn({
+                  laGiaoVien,
+                  daDung: Boolean(!feedback.incomplete && feedback.ok),
+                });
+                const showMisconception = Boolean(
+                  !feedback.ok &&
+                    !feedback.incomplete &&
+                    item.misconception &&
+                    (canViewAnswer || coTheHienBayHayNham(item.misconception, item, { laGiaoVien })),
+                );
+                return (
                 <div className="space-y-2.5" data-testid="hyb-feedback-area">
                   <FeedbackBanner
                     tone={feedback.incomplete ? 'hint' : feedback.ok ? 'ok' : 'bad'}
@@ -2522,7 +2535,7 @@ export default function HybridizationGame({
                           : `✗ Sai — ${feedback.msg}`
                     }
                   >
-                    {!feedback.incomplete && item.causalReason && (
+                    {!feedback.incomplete && canViewAnswer && item.causalReason && (
                       <div
                         data-testid="hyb-causal-reason"
                         className="bg-white/85 border border-slate-200 rounded-xl px-3 py-2 text-[#1B263B] font-medium"
@@ -2530,20 +2543,21 @@ export default function HybridizationGame({
                         <b>Giải thích nhân quả:</b> <ChemText text={item.causalReason} />
                       </div>
                     )}
-                    {!feedback.incomplete && item.coreExplanation && (
+                    {!feedback.incomplete && canViewAnswer && item.coreExplanation && (
                       <div className="bg-white/90 border border-slate-200 rounded-xl px-3 py-2 text-[#1B263B]">
                         <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
                       </div>
                     )}
                   </FeedbackBanner>
 
-                  {!feedback.ok && !feedback.incomplete && item.misconception && (
+                  {showMisconception && (
                     <HintBox testId="hyb-misconception-box" title="Bẫy hay sai">
                       <ChemText text={item.misconception} />
                     </HintBox>
                   )}
                 </div>
-              )}
+                );
+              })()}
             </>
           )}
 

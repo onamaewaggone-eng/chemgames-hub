@@ -19,6 +19,7 @@ import { DIFFICULTY_BUCKETS } from '../../CurriculumFilterBar';
 import QuickCustomQuestionBar from '../../shared/QuickCustomQuestionBar';
 import ThanhCau from '../../shared/ThanhCau';
 import { useLuuBaiLam } from '../../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../../utils/xemDapAn';
 import { sortItemsByCurriculum, getLessonOrder } from '../../../data/curriculum';
 import { useReportWorksheetItems, useIsStudentView } from '../../../utils/worksheetContext';
 import { playSound, useGameTimer, getChapterLabel } from '../../../utils/helpers';
@@ -81,6 +82,7 @@ export default function MetalGame({
   const [filterOpen, setFilterOpen] = useState(false);
   const [idx, setIdx] = useState(0);
   const [pickedOpt, setPickedOpt] = useState(null);
+  const [wrongPickedIndices, setWrongPickedIndices] = useState([]);
   const [choiceSubmitted, setChoiceSubmitted] = useState(false);
   const [choiceNotice, setChoiceNotice] = useState(null);
   const [orderPicked, setOrderPicked] = useState([]);
@@ -177,6 +179,7 @@ export default function MetalGame({
 
   const resetQuestionState = () => {
     setPickedOpt(null);
+    setWrongPickedIndices([]);
     setChoiceSubmitted(false);
     setChoiceNotice(null);
     setOrderPicked([]);
@@ -208,6 +211,7 @@ export default function MetalGame({
     const saved = baiLam.getSaved(currentItemId);
     if (saved) {
       setPickedOpt(saved.pickedOpt ?? null);
+      setWrongPickedIndices(Array.isArray(saved.wrongPickedIndices) ? saved.wrongPickedIndices : []);
       setChoiceSubmitted(Boolean(saved.choiceSubmitted));
       setChoiceNotice(null);
       setOrderPicked(Array.isArray(saved.orderPicked) ? saved.orderPicked : []);
@@ -258,15 +262,25 @@ export default function MetalGame({
   };
 
   /* ---------- XỬ LÝ TRẮC NGHIỆM / CHUỖI / NHẬN BIẾT ---------- */
+  const laGiaoVien = !isStudentView;
+  const isChoiceCorrect = Boolean(choiceSubmitted && pickedOpt !== null && shuffledOptions[pickedOpt]?.isCorrect);
+  const isOrderCorrect = Boolean(orderFeedback && !orderFeedback.incomplete && orderFeedback.ok);
+  const explanationIsOk = item.mode === 'order' ? isOrderCorrect : isChoiceCorrect;
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: explanationIsOk });
+  const isChoiceLocked = isChoiceCorrect || (choiceSubmitted && laGiaoVien);
+
   const handlePickOption = (optIdx) => {
-    if (choiceSubmitted) return;
+    if (isChoiceLocked) return;
     setPickedOpt(optIdx);
+    if (!laGiaoVien && choiceSubmitted) {
+      setChoiceSubmitted(false);
+    }
     setChoiceNotice(null);
     playSound('click', soundEnabled);
   };
 
   const handleSubmitChoice = () => {
-    if (choiceSubmitted) return;
+    if (isChoiceLocked) return;
     if (pickedOpt === null) {
       playSound('wrong', soundEnabled);
       setChoiceNotice('Vui lòng chọn một phương án trước khi nộp bài.');
@@ -276,8 +290,13 @@ export default function MetalGame({
     setChoiceSubmitted(true);
     const chosen = shuffledOptions[pickedOpt];
     const isOk = Boolean(chosen?.isCorrect);
+    const nextWrongPicked = isOk
+      ? wrongPickedIndices
+      : Array.from(new Set([...wrongPickedIndices, pickedOpt]));
+    if (!isOk) setWrongPickedIndices(nextWrongPicked);
     baiLam.recordState(item.id, {
       pickedOpt,
+      wrongPickedIndices: nextWrongPicked,
       choiceSubmitted: true,
       result: isOk ? 'dung' : 'sai',
     });
@@ -286,7 +305,12 @@ export default function MetalGame({
       awardPoints(15);
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title });
+      onScore(0, false, {
+        id: item.id,
+        topic: item.topicName || item.title,
+        title: item.title,
+        answerSignature: `choice:${pickedOpt}`,
+      });
     }
   };
 
@@ -323,21 +347,27 @@ export default function MetalGame({
       baiLam.recordState(item.id, { orderPicked: [...orderPicked], orderFeedback: fb, result: 'dung' });
     } else {
       playSound('wrong', soundEnabled);
-      onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title });
+      onScore(0, false, {
+        id: item.id,
+        topic: item.topicName || item.title,
+        title: item.title,
+        answerSignature: `order:${orderPicked.join('>')}`,
+      });
       const fb = {
         ok: false,
-        msg: `✗ Sai – Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Đáp án chuẩn: ${target.join(' → ')}.`,
+        msg: laGiaoVien
+          ? `✗ Sai – Chưa đúng thứ tự (bạn xếp: ${orderPicked.join(' → ')}). Đáp án chuẩn: ${target.join(' → ')}.`
+          : 'Chưa đúng, em xếp lại rồi nộp nhé',
       };
       setOrderFeedback(fb);
       baiLam.recordState(item.id, { orderPicked: [...orderPicked], orderFeedback: fb, result: 'sai' });
     }
   };
 
-  const isChoiceCorrect = Boolean(choiceSubmitted && pickedOpt !== null && shuffledOptions[pickedOpt]?.isCorrect);
   const showExplanation =
     (item.mode !== 'order' && choiceSubmitted) ||
     (item.mode === 'order' && Boolean(orderFeedback && !orderFeedback.incomplete));
-  const explanationIsOk = item.mode === 'order' ? Boolean(orderFeedback?.ok) : isChoiceCorrect;
+  const isOrderLocked = isOrderCorrect || (Boolean(orderFeedback && !orderFeedback.incomplete) && laGiaoVien);
 
   const correctOptionText = shuffledOptions.find((o) => o.isCorrect)?.text || '';
 
@@ -517,7 +547,7 @@ export default function MetalGame({
         )}
 
         <div className="bg-[#F4F6F9] border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          {([7, 8, 9, 10, 11, 12].includes(Number(item?.grade)) ? showExplanation : !isStudentView) && (
+          {([7, 8, 9, 10, 11, 12].includes(Number(item?.grade)) ? showExplanation && canViewAnswer : !isStudentView) && (
             <div className="text-[13px] font-semibold text-[#475569]"><ChemText text={item.title} /></div>
           )}
           <h3 className="chem-question-text"><ChemText text={item.question} /></h3>
@@ -606,8 +636,8 @@ export default function MetalGame({
               })}
             </div>
 
-            <StudentStickyActionBar isStudentView={isStudentView && !showExplanation} className="flex flex-wrap items-center gap-2">
-              {!showExplanation && (
+            <StudentStickyActionBar isStudentView={isStudentView && !isOrderLocked} className="flex flex-wrap items-center gap-2">
+              {!isOrderLocked && (
                 <Button
                   variant="primary"
                   size="md"
@@ -644,12 +674,15 @@ export default function MetalGame({
                 const letter = ['A', 'B', 'C', 'D'][i];
                 const isPicked = pickedOpt === i;
                 const isRight = opt.isCorrect;
-                const optState = choiceSubmitted
+                const wasWrong = wrongPickedIndices.includes(i);
+                const optState = choiceSubmitted && canViewAnswer
                   ? isRight
                     ? 'correct'
-                    : isPicked
+                    : isPicked || wasWrong
                     ? 'wrong'
                     : 'muted'
+                  : wasWrong || (choiceSubmitted && isPicked && !isRight)
+                  ? 'wrong'
                   : 'default';
                 return (
                   <OptionButton
@@ -659,14 +692,14 @@ export default function MetalGame({
                     label={opt.text}
                     selected={isPicked}
                     state={optState}
-                    disabled={choiceSubmitted}
+                    disabled={isChoiceLocked}
                     onClick={() => handlePickOption(i)}
                   />
                 );
               })}
             </div>
 
-            {!choiceSubmitted && (
+            {!isChoiceLocked && (
               <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"
@@ -705,15 +738,21 @@ export default function MetalGame({
               testId="metal-feedback"
               title={
                 item.mode === 'order'
-                  ? orderFeedback?.msg
+                  ? canViewAnswer
+                    ? orderFeedback?.msg
+                    : 'Chưa đúng, em xếp lại rồi nộp nhé'
                   : isChoiceCorrect
                     ? `✓ Đúng – Chính xác.${formatPointsSuffix(15)}`
-                    : `✗ Sai – Đáp án đúng: ${correctOptionText}`
+                    : canViewAnswer
+                      ? `✗ Sai – Đáp án đúng: ${correctOptionText}`
+                      : 'Chưa đúng, em chọn lại nhé'
               }
             >
-              <div className="text-[#1B263B]">
-                <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
-              </div>
+              {canViewAnswer && (
+                <div className="text-[#1B263B]">
+                  <b>Giải thích bản chất:</b> <ChemText text={item.coreExplanation} />
+                </div>
+              )}
             </FeedbackBanner>
           </div>
         )}

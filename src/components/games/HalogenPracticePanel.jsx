@@ -13,6 +13,8 @@ import { filterVisibleItems } from '../../data';
 import { DIFFICULTY_BUCKETS } from '../CurriculumFilterBar';
 import { SearchableQuestionSelect } from '../SharedUI';
 import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
+import { useIsStudentView } from '../../utils/worksheetContext';
+import { duocXemDapAn, locGoiYChoHocSinh, coTheHienBayHayNham } from '../../utils/xemDapAn';
 import { formatPointsSuffix } from '../../config/features';
 import ODapSo from '../shared/ODapSo';
 import { chamDapSo, docDapSo } from '../../utils/dapSo';
@@ -36,10 +38,13 @@ export default function HalogenPracticePanel({
   teacherMode = false,
   onAwardPoints,
 }) {
+  const isStudentView = useIsStudentView();
+  const laGiaoVien = !isStudentView;
   const [modeFilter, setModeFilter] = useState('all');
   const [diffBucket, setDiffBucket] = useState('all');
   const [idx, setIdx] = useState(0);
   const [mcqChoice, setMcqChoice] = useState(null);
+  const [wrongMcqIndices, setWrongMcqIndices] = useState([]);
   const [tfChoices, setTfChoices] = useState({});
   const [saInput, setSaInput] = useState('');
   const [feedback, setFeedback] = useState(null);
@@ -104,6 +109,7 @@ export default function HalogenPracticePanel({
 
   const resetLocal = () => {
     setMcqChoice(null);
+    setWrongMcqIndices([]);
     setTfChoices({});
     setSaInput('');
     setFeedback(null);
@@ -120,6 +126,8 @@ export default function HalogenPracticePanel({
   const handleCheck = () => {
     if (!q) return;
     let ok = false;
+    let tfCorrectCount = 0;
+    let tfTotalCount = 0;
 
     if (q.mode === 'choice') {
       if (mcqChoice === null) {
@@ -128,6 +136,9 @@ export default function HalogenPracticePanel({
         return;
       }
       ok = Boolean(shuffledOptions[mcqChoice]?.isCorrect);
+      if (!ok) {
+        setWrongMcqIndices((prev) => Array.from(new Set([...prev, mcqChoice])));
+      }
     } else if (q.mode === 'true_false') {
       const stmts = q.statements || [];
       if (stmts.some((st) => typeof tfChoices[st.id] !== 'boolean')) {
@@ -135,7 +146,9 @@ export default function HalogenPracticePanel({
         setFeedback({ ok: false, incomplete: true, msg: 'Vui lòng chọn đủ Đúng hoặc Sai cho cả 4 ý trước khi nộp bài.' });
         return;
       }
-      ok = stmts.every((st) => tfChoices[st.id] === st.isTrue);
+      tfTotalCount = stmts.length;
+      tfCorrectCount = stmts.filter((st) => tfChoices[st.id] === st.isTrue).length;
+      ok = tfCorrectCount === tfTotalCount;
     } else {
       const val = docDapSo(saInput);
       if (Number.isNaN(val)) {
@@ -147,7 +160,8 @@ export default function HalogenPracticePanel({
       ok = chamDapSo(saInput, q.answer, tol);
     }
 
-    setShowAnswer(true);
+    const canRevealNow = duocXemDapAn({ laGiaoVien, daDung: ok });
+    setShowAnswer(canRevealNow);
     if (ok) {
       playSound('correct', soundEnabled);
       const already = solvedIds.has(q.id);
@@ -163,15 +177,26 @@ export default function HalogenPracticePanel({
       });
     } else {
       playSound('wrong', soundEnabled);
+      const studentWrongMsg =
+        q.mode === 'choice'
+          ? 'Chưa đúng, em chọn lại nhé'
+          : q.mode === 'true_false'
+            ? `Đúng ${tfCorrectCount} trên ${tfTotalCount} ý`
+            : 'Chưa đúng, em sửa rồi nộp lại nhé';
       setFeedback({
         ok: false,
-        msg: '✗ Chưa chính xác – hãy đối chiếu đáp án chuẩn và giải thích bên dưới.',
+        correctCount: tfCorrectCount,
+        totalCount: tfTotalCount,
+        msg: canRevealNow
+          ? '✗ Chưa chính xác – hãy đối chiếu đáp án chuẩn và giải thích bên dưới.'
+          : studentWrongMsg,
       });
     }
   };
 
   if (!q) return null;
   const diffMeta = getDifficultyBadge(q.difficulty);
+  const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: Boolean(feedback && !feedback.incomplete && feedback.ok) });
 
   return (
     <div className="space-y-4" data-testid="ch7-halogen-practice-panel">
@@ -308,22 +333,26 @@ export default function HalogenPracticePanel({
               const isSel = mcqChoice === i;
               const isSubmitted = Boolean(feedback && !feedback.incomplete);
               const isRight = opt.isCorrect;
+              const wasWrong = wrongMcqIndices.includes(i);
               const letter = ['A', 'B', 'C', 'D'][i];
               let cls = isSel
                 ? 'bg-orange-50 border-[#C93C1B] text-[#1B263B]'
                 : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700';
               let badge = isSel ? 'bg-[#C93C1B] text-white' : 'bg-slate-100 text-slate-600';
-              if (isSubmitted || (teacherMode && showAnswer)) {
+              if ((isSubmitted && canViewAnswer) || (laGiaoVien && teacherMode && showAnswer)) {
                 cls = isRight
                   ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
-                  : isSel
+                  : isSel || wasWrong
                     ? 'bg-red-50 border-red-400 text-red-900'
                     : 'bg-slate-50 border-slate-200 text-slate-500';
                 badge = isRight
                   ? 'bg-emerald-600 text-white'
-                  : isSel
+                  : isSel || wasWrong
                     ? 'bg-red-600 text-white'
                     : 'bg-slate-200 text-slate-600';
+              } else if (wasWrong || (isSubmitted && isSel && !isRight)) {
+                cls = 'bg-red-50 border-red-400 text-red-900';
+                badge = 'bg-red-600 text-white';
               }
               return (
                 <button
@@ -353,11 +382,12 @@ export default function HalogenPracticePanel({
             {(q.statements || []).map((st) => {
               const chosen = tfChoices[st.id];
               const isSubmitted = Boolean(feedback && !feedback.incomplete);
+              const revealStmt = (isSubmitted || showAnswer) && canViewAnswer;
               return (
                 <div
                   key={st.id}
                   className={`rounded-2xl border p-3.5 space-y-2 ${
-                    isSubmitted
+                    revealStmt
                       ? chosen === st.isTrue
                         ? 'bg-emerald-50 border-emerald-300'
                         : 'bg-red-50 border-red-300'
@@ -393,7 +423,7 @@ export default function HalogenPracticePanel({
                       ))}
                     </div>
                   </div>
-                  {(isSubmitted || showAnswer) && st.explain && (
+                  {(isSubmitted || showAnswer) && canViewAnswer && st.explain && (
                     <div className="text-xs text-slate-700 bg-white/80 rounded-xl px-3 py-1.5 border border-slate-200">
                       <b>Đáp án: {st.isTrue ? 'Đúng' : 'Sai'}</b> — {st.explain}
                     </div>
@@ -442,6 +472,7 @@ export default function HalogenPracticePanel({
           >
             <RotateCcw className="w-4 h-4" /> Làm lại
           </button>
+          {laGiaoVien && (
           <button
             type="button"
             onClick={() => setShowAnswer((v) => !v)}
@@ -449,6 +480,7 @@ export default function HalogenPracticePanel({
           >
             <Eye className="w-4 h-4" /> {showAnswer ? 'Ẩn đáp án' : 'Xem đáp án'}
           </button>
+          )}
           <button
             type="button"
             data-testid="ch7-hint-btn"
@@ -482,11 +514,11 @@ export default function HalogenPracticePanel({
         {showHint && (
           <div data-testid="ch7-hint-box" className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-sm text-indigo-950">
             <div className="font-bold text-indigo-700 mb-1">Gợi ý từng bước:</div>
-            {renderHintSteps(q.stepByStepHint)}
+            {renderHintSteps(locGoiYChoHocSinh(q, q.stepByStepHint, { laGiaoVien }))}
           </div>
         )}
 
-        {showAnswer && (
+        {showAnswer && canViewAnswer && (
           <div data-testid="ch7-answer-box" className="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
             <div className="font-black text-emerald-900">
               ĐÁP ÁN CHUẨN:{' '}

@@ -19,6 +19,7 @@ import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
@@ -820,7 +821,9 @@ export default function OrbitalGame({
       });
       const errFb = {
         ok: false,
-        msg: `✗ Sai – Đáp án đúng: ${curTrend.correctOrder.join(' < ')}.`,
+        msg: isStudentView
+          ? 'Chưa đúng, em xếp lại rồi nộp nhé'
+          : `✗ Sai – Đáp án đúng: ${curTrend.correctOrder.join(' < ')}.`,
       };
       setTrendFeedback(errFb);
       baiLamTrend.recordState(curTrend.id, { selectedOrder: [...selectedOrder], trendFeedback: errFb, result: 'sai' });
@@ -1967,18 +1970,28 @@ export default function OrbitalGame({
             soundEnabled={soundEnabled}
           />
 
-          {trendFeedback && (
+          {trendFeedback && (() => {
+            const canViewTrendAnswer = duocXemDapAn({
+              laGiaoVien: !isStudentView,
+              daDung: Boolean(!trendFeedback.incomplete && trendFeedback.ok),
+            });
+            return (
             <FeedbackBanner
               tone={trendFeedback.incomplete ? 'hint' : trendFeedback.ok ? 'ok' : 'bad'}
-              title={trendFeedback.msg}
+              title={
+                trendFeedback.incomplete || trendFeedback.ok || canViewTrendAnswer
+                  ? trendFeedback.msg
+                  : 'Chưa đúng, em xếp lại rồi nộp nhé'
+              }
             >
-              {!trendFeedback.incomplete && curTrend.coreExplanation && (
+              {!trendFeedback.incomplete && canViewTrendAnswer && curTrend.coreExplanation && (
                 <div className="mt-1 text-[#1B263B]">
                   <b>Giải thích bản chất:</b> <ChemText text={curTrend.coreExplanation} />
                 </div>
               )}
             </FeedbackBanner>
-          )}
+            );
+          })()}
         </div>
       )}
 

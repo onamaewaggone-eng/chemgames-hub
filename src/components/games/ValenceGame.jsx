@@ -14,6 +14,7 @@ import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { Button, Card, Tabs, FeedbackBanner, HintBox } from '../shared/UiKit';
 
 const LEVEL_TABS = [
@@ -267,6 +268,7 @@ export default function ValenceGame({
 
   // Chế độ Tìm hóa trị
   const [pickedVal, setPickedVal] = useState(null);
+  const [wrongPickedVals, setWrongPickedVals] = useState([]);
   const [findSubmitted, setFindSubmitted] = useState(false);
   const [showFindHint, setShowFindHint] = useState(false);
   const [scoredIds, setScoredIds] = useState(() => new Set());
@@ -299,6 +301,7 @@ export default function ValenceGame({
       setCountB(saved.countB ?? 0);
       setFeedback(saved.feedback ?? null);
       setPickedVal(saved.pickedVal ?? null);
+      setWrongPickedVals(Array.isArray(saved.wrongPickedVals) ? saved.wrongPickedVals : []);
       setFindSubmitted(Boolean(saved.findSubmitted));
       setShowFindHint(Boolean(saved.showFindHint));
     } else {
@@ -306,6 +309,7 @@ export default function ValenceGame({
       setCountB(0);
       setFeedback(null);
       setPickedVal(null);
+      setWrongPickedVals([]);
       setFindSubmitted(false);
       setShowFindHint(false);
     }
@@ -316,6 +320,7 @@ export default function ValenceGame({
     setCountB(0);
     setFeedback(null);
     setPickedVal(null);
+    setWrongPickedVals([]);
     setFindSubmitted(false);
     setShowFindHint(false);
   };
@@ -365,6 +370,11 @@ export default function ValenceGame({
   };
 
   // Chế độ Tìm hóa trị: cho công thức & hóa trị bên B, hỏi hóa trị bên A
+  const laGiaoVien = !isStudentView;
+  const isFindRight = Boolean(findSubmitted && pickedVal === currentItem.valA);
+  const canViewFindAnswer = duocXemDapAn({ laGiaoVien, daDung: isFindRight });
+  const isFindLocked = isFindRight || (findSubmitted && laGiaoVien);
+
   const handleCheckFind = () => {
     if (!pickedVal) {
       playSound('wrong', soundEnabled);
@@ -372,13 +382,26 @@ export default function ValenceGame({
     }
     setFindSubmitted(true);
     const isRight = pickedVal === currentItem.valA;
-    baiLam.recordState(currentItem.id, { pickedVal, findSubmitted: true, showFindHint, result: isRight ? 'dung' : 'sai' });
+    const nextWrong = isRight ? wrongPickedVals : Array.from(new Set([...wrongPickedVals, pickedVal]));
+    if (!isRight) setWrongPickedVals(nextWrong);
+    baiLam.recordState(currentItem.id, {
+      pickedVal,
+      wrongPickedVals: nextWrong,
+      findSubmitted: true,
+      showFindHint,
+      result: isRight ? 'dung' : 'sai',
+    });
     if (isRight) {
       playSound('correct', soundEnabled);
       onScore?.(10, true, { id: `${currentItem.id}_find`, topic: 'Bài 7. Hóa trị và công thức hóa học', title: `Tìm hóa trị trong ${currentItem.formula}` });
     } else {
       playSound('wrong', soundEnabled);
-      onScore?.(0, false, { id: `${currentItem.id}_find`, topic: 'Bài 7. Hóa trị và công thức hóa học', title: `Tìm hóa trị trong ${currentItem.formula}` });
+      onScore?.(0, false, {
+        id: `${currentItem.id}_find`,
+        topic: 'Bài 7. Hóa trị và công thức hóa học',
+        title: `Tìm hóa trị trong ${currentItem.formula}`,
+        answerSignature: `val:${pickedVal}`,
+      });
     }
   };
 
@@ -699,16 +722,19 @@ export default function ValenceGame({
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
             {[1, 2, 3, 4, 5, 6].map((v) => {
               const isSelected = pickedVal === v;
-              const isCorrect = findSubmitted && v === currentItem.valA;
-              const isWrongPicked = findSubmitted && isSelected && v !== currentItem.valA;
+              const isCorrect = findSubmitted && canViewFindAnswer && v === currentItem.valA;
+              const isWrongPicked =
+                wrongPickedVals.includes(v) || (findSubmitted && isSelected && v !== currentItem.valA);
               return (
                 <button
                   key={v}
                   type="button"
-                  disabled={findSubmitted}
+                  disabled={isFindLocked}
                   data-testid={`valence-find-opt-${v}`}
                   onClick={() => {
+                    if (isFindLocked) return;
                     setPickedVal(v);
+                    if (!laGiaoVien && findSubmitted) setFindSubmitted(false);
                     playSound('click', soundEnabled);
                   }}
                   className={`min-h-[48px] rounded-xl border-2 text-[17px] font-extrabold cursor-pointer transition ${
@@ -727,8 +753,8 @@ export default function ValenceGame({
             })}
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView && !findSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
-            {!findSubmitted && (
+          <StudentStickyActionBar isStudentView={isStudentView && !isFindLocked} className="flex flex-wrap items-center gap-2 pt-1">
+            {!isFindLocked && (
               <>
                 <Button
                   variant="primary"
@@ -762,7 +788,7 @@ export default function ValenceGame({
             soundEnabled={soundEnabled}
           />
 
-          {showFindHint && !findSubmitted && (
+          {showFindHint && !isFindRight && (
             <HintBox title="Gợi ý" testId="valence-find-hint-box">
               Áp dụng quy tắc hóa trị: tích của chỉ số và hóa trị của nguyên tố này bằng tích của chỉ số và hóa trị của nguyên tố (nhóm nguyên tử) kia (a × x = b × y).
             </HintBox>
@@ -771,12 +797,20 @@ export default function ValenceGame({
           {findSubmitted && (
             <FeedbackBanner
               type={pickedVal === currentItem.valA ? 'correct' : 'wrong'}
-              title={pickedVal === currentItem.valA ? 'Đúng.' : 'Sai'}
+              title={
+                pickedVal === currentItem.valA
+                  ? 'Đúng.'
+                  : canViewFindAnswer
+                    ? 'Sai'
+                    : 'Chưa đúng, em chọn lại nhé'
+              }
               data-testid="valence-find-feedback"
             >
-              <ChemText
-                text={`Ta có ${currentItem.idxA} × x = ${currentItem.idxB} × ${currentItem.valB} → x = ${currentItem.valA} (hóa trị ${ROMAN_VALENCE[currentItem.valA]}). Công thức: ${currentItem.formula} (${currentItem.name}).`}
-              />
+              {canViewFindAnswer && (
+                <ChemText
+                  text={`Ta có ${currentItem.idxA} × x = ${currentItem.idxB} × ${currentItem.valB} → x = ${currentItem.valA} (hóa trị ${ROMAN_VALENCE[currentItem.valA]}). Công thức: ${currentItem.formula} (${currentItem.name}).`}
+                />
+              )}
             </FeedbackBanner>
           )}
         </Card>

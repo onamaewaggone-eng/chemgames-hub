@@ -709,6 +709,8 @@ export function formatStudentZaloReport({
   gradeLabel = '',
   correctCount = 0,
   doneCount = 0,
+  firstTryCorrectCount = null,
+  correctedCount = null,
   wrongTopics = [],
 } = {}) {
   const titlePart = gradeLabel ? `${gameTitle} (${gradeLabel})` : `${gameTitle}`;
@@ -723,7 +725,11 @@ export function formatStudentZaloReport({
       : uniqueWrong.length > 0
         ? `${uniqueWrong.slice(0, 6).join(', ')}${uniqueWrong.length > 6 ? '...' : ''}`
         : 'Không có (Hoàn thành tốt)';
-  return `[ChemGames Hub] Báo cáo luyện tập${studentPart} | Trò chơi: ${titlePart} | Đúng: ${correctCount}/${doneCount} câu | Cần ôn lại: ${reviewPart}.`;
+  const detailPart =
+    Number.isFinite(firstTryCorrectCount) && Number.isFinite(correctedCount)
+      ? ` (Đúng ngay lần đầu: ${firstTryCorrectCount}, Đúng sau khi sửa: ${correctedCount})`
+      : '';
+  return `[ChemGames Hub] Báo cáo luyện tập${studentPart} | Trò chơi: ${titlePart} | Đúng: ${correctCount}/${doneCount} câu${detailPart} | Cần ôn lại: ${reviewPart}.`;
 }
 
 export function unlockWithTeacherCode(code, storage = getDefaultStorage()) {

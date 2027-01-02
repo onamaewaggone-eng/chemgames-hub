@@ -59,6 +59,7 @@ import {
   resolveStudentNavSync,
   isTeacherViewInRoomScope,
 } from './utils/phamVi';
+import { recordAttemptMeta } from './utils/luuBaiLam';
 import {
   loadStudentProgress,
   saveStudentProgress,
@@ -1049,14 +1050,26 @@ function AppShell({
         const qId = safeMeta?.id ? String(safeMeta.id) : null;
         const topicLabel = safeMeta?.topic || safeMeta?.title || '';
         if (qId) {
+          const attemptMeta = recordAttemptMeta(
+            activeLiveRoomCode || 'local',
+            activeGame || 'game',
+            qId,
+            { ok: safeOk, answerSignature: safeMeta?.answerSignature || '' },
+          );
           const existing = prev.byId[qId];
+          const hadError = Boolean(
+            existing?.hadError ||
+            !safeOk ||
+            (attemptMeta && attemptMeta.wrongCount > 0),
+          );
           return {
             ...prev,
             byId: {
               ...prev.byId,
               [qId]: {
                 correct: safeOk,
-                hadError: !safeOk,
+                hadError,
+                wrongCount: attemptMeta?.wrongCount ?? (existing?.wrongCount || 0) + (safeOk ? 0 : 1),
                 topic: topicLabel || existing?.topic || '',
               },
             },
@@ -1071,18 +1084,20 @@ function AppShell({
     } catch {
       /* Bảo vệ tuyệt đối không ném lỗi làm ngắt ngang handleSubmit/handleCheck ở game con */
     }
-  }, [activeGame, gradeFilter]);
+  }, [activeGame, gradeFilter, activeLiveRoomCode]);
 
   const sessionStats = useMemo(() => {
     const entries = Object.values(sessionProgress.byId);
     const doneCount = entries.length + sessionProgress.fallbackTotal;
     const correctCount = entries.filter(e => e.correct).length + sessionProgress.fallbackCorrect;
+    const firstTryCorrectCount = entries.filter(e => e.correct && !e.hadError).length + sessionProgress.fallbackCorrect;
+    const correctedCount = entries.filter(e => e.correct && e.hadError).length;
     const unsolvedTopics = entries.filter(e => !e.correct && e.topic).map(e => e.topic);
     const errorHistoryTopics = entries.filter(e => e.hadError && e.topic).map(e => e.topic);
     const wrongTopics = Array.from(
       new Set(unsolvedTopics.length > 0 ? unsolvedTopics : errorHistoryTopics),
     );
-    return { doneCount, correctCount, wrongTopics };
+    return { doneCount, correctCount, firstTryCorrectCount, correctedCount, wrongTopics };
   }, [sessionProgress]);
 
   useEffect(() => {
@@ -1208,6 +1223,8 @@ function AppShell({
       gradeLabel,
       correctCount: sessionStats.correctCount,
       doneCount: sessionStats.doneCount,
+      firstTryCorrectCount: sessionStats.firstTryCorrectCount,
+      correctedCount: sessionStats.correctedCount,
       wrongTopics: sessionStats.wrongTopics,
     });
     await copyTextToClipboard(reportText, 'Copy báo cáo gửi thầy Công Tiến qua Zalo:');
@@ -1422,7 +1439,8 @@ function AppShell({
         setExternalChem3DState({ ...pkt, _rx: Date.now() });
       },
       onRevealSync: (pkt) => {
-        if (disposed || accessState.isTeacher || !pkt) return;
+        // Đáp án giáo viên mở trên máy thầy không tự hiện trên máy học sinh vào bằng mã phòng
+        if (disposed || accessState.isTeacher || accessStateRef.current.isRoomStudent || !pkt) return;
         setSyncedStepReveal({ ...pkt, _rx: Date.now() });
       },
       onTimerSync: (pkt) => {

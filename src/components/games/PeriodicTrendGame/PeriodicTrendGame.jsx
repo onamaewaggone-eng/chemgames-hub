@@ -14,6 +14,7 @@ import KhungToanManHinh, { NutToanManHinh } from '../../shared/KhungToanManHinh'
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../../shared/StudentMinimalUI';
 import ThanhCau from '../../shared/ThanhCau';
 import { useLuuBaiLam } from '../../../utils/luuBaiLam';
+import { duocXemDapAn, coTheHienBayHayNham } from '../../../utils/xemDapAn';
 import { FEATURES, formatPointsSuffix } from '../../../config/features';
 import ChemText from '../../shared/ChemText';
 import { Button, FeedbackBanner } from '../../shared/UiKit';
@@ -1591,8 +1592,8 @@ function PeriodicTrendGameInner({
             })}
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2">
-            {!submitted && (
+          <StudentStickyActionBar isStudentView={isStudentView && !(submitted && submitOk)} className="flex flex-wrap items-center gap-2">
+            {!(submitted && (submitOk || !isStudentView)) && (
               <Button
                 variant="primary"
                 size="md"
@@ -1620,7 +1621,15 @@ function PeriodicTrendGameInner({
         </div>
 
         {/* Kết quả & Tư duy nhân quả gốc rễ */}
-        {submitted && (
+        {submitted && (() => {
+          const laGiaoVien = !isStudentView;
+          const canViewAnswer = duocXemDapAn({ laGiaoVien, daDung: submitOk });
+          const showTrendMis = Boolean(
+            !submitOk &&
+              trendMisconception?.msg &&
+              (canViewAnswer || coTheHienBayHayNham(trendMisconception.msg, item, { laGiaoVien })),
+          );
+          return (
           <div className="space-y-3">
             <FeedbackBanner
               tone={submitOk ? 'ok' : 'bad'}
@@ -1628,20 +1637,25 @@ function PeriodicTrendGameInner({
               title={
                 submitOk
                   ? `✓ Đúng – Chính xác.${formatPointsSuffix(25)} – Đáp án: ${item.answer.join(` ${compareSign} `)}`
-                  : `✗ Sai – Chưa đúng thứ tự – Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`
+                  : canViewAnswer
+                    ? `✗ Sai – Chưa đúng thứ tự – Thứ tự chuẩn: ${item.answer.join(` ${compareSign} `)}`
+                    : 'Chưa đúng, em xếp lại rồi nộp nhé'
               }
             >
-              {!submitOk && trendMisconception && (
+              {showTrendMis && (
                 <div className="mb-2 p-2.5 rounded-xl bg-[#FFFBEB] border border-amber-200 text-[#92400E] font-medium">
                   <ChemText text={trendMisconception.msg} />
                 </div>
               )}
-              <div className="bg-white/90 border border-slate-200 rounded-xl p-3 text-[#1B263B]">
-                <b>Tư duy nhân quả gốc rễ:</b> <ChemText text={item.coreExplanation} />
-              </div>
+              {canViewAnswer && (
+                <div className="bg-white/90 border border-slate-200 rounded-xl p-3 text-[#1B263B]">
+                  <b>Tư duy nhân quả gốc rễ:</b> <ChemText text={item.coreExplanation} />
+                </div>
+              )}
             </FeedbackBanner>
           </div>
-        )}
+          );
+        })()}
 
         <ThanhCau
           index={safeIdx}

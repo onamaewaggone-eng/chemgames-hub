@@ -15,6 +15,7 @@ import { useIsStudentView } from '../../utils/worksheetContext';
 import { StudentStickyActionBar } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { duocXemDapAn } from '../../utils/xemDapAn';
 import { Button, Card, Tabs, FeedbackBanner } from '../shared/UiKit';
 
 const PH_GRADIENT =
@@ -288,12 +289,18 @@ function PhScalePanel({ soundEnabled, onScore }) {
         )}
       </StudentStickyActionBar>
 
-      {submitted && (
+      {submitted && (() => {
+        const canViewPhAnswer = duocXemDapAn({
+          laGiaoVien: !isStudentView,
+          daDung: results.right === GRADE8_PH_SAMPLES.length,
+        });
+        return (
         <FeedbackBanner
           tone={results.right === GRADE8_PH_SAMPLES.length ? 'ok' : 'bad'}
           title={`Đúng ${results.right} / ${GRADE8_PH_SAMPLES.length} mẫu`}
           testId="ph-feedback"
         >
+          {canViewPhAnswer ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[13.5px]">
             {GRADE8_PH_SAMPLES.map((s) => {
               const r = results.map[s.id];
@@ -309,8 +316,12 @@ function PhScalePanel({ soundEnabled, onScore }) {
               );
             })}
           </div>
+          ) : (
+            <p className="text-[13.5px]">Chưa đúng hết, em bấm Làm lại rồi đặt lại các mẫu viền đỏ nhé.</p>
+          )}
         </FeedbackBanner>
-      )}
+        );
+      })()}
     </Card>
   );
 }
@@ -404,6 +415,14 @@ export default function ClassifyGame({
   };
 
   const trayCards = activeRound.cards.filter((c) => !placedMap[c.id]);
+  const correctCount = activeRound.cards.filter((c) => placedMap[c.id] === c.basketId).length;
+  const allPlaced = trayCards.length === 0;
+  const canViewSortAnswer = duocXemDapAn({
+    laGiaoVien: !isStudentView,
+    daDung: Boolean(submitted && correctCount === activeRound.cards.length),
+  });
+  const isSortLocked = Boolean(submitted && (correctCount === activeRound.cards.length || !isStudentView));
+
   const zones = activeRound.baskets.map((b) => ({
     id: b.id,
     title: b.title,
@@ -413,12 +432,9 @@ export default function ClassifyGame({
         id: c.id,
         label: c.label,
         status: submitted ? (c.basketId === b.id ? 'ok' : 'bad') : undefined,
-        reason: c.reason,
+        reason: canViewSortAnswer ? c.reason : undefined,
       })),
   }));
-
-  const correctCount = activeRound.cards.filter((c) => placedMap[c.id] === c.basketId).length;
-  const allPlaced = trayCards.length === 0;
 
   const handleCheckSort = () => {
     if (!allPlaced) {
@@ -536,15 +552,21 @@ export default function ClassifyGame({
           <CardDragDropBoard
             trayCards={trayCards}
             zones={zones}
-            onPlaceCard={handlePlace}
-            onRemoveCard={handleRemove}
-            locked={submitted}
+            onPlaceCard={(cid, zid) => {
+              if (!isSortLocked && submitted) setSubmitted(false);
+              handlePlace(cid, zid);
+            }}
+            onRemoveCard={(cid) => {
+              if (!isSortLocked && submitted) setSubmitted(false);
+              handleRemove(cid);
+            }}
+            locked={isSortLocked}
             trayTitle={`Còn ${trayCards.length} thẻ chưa xếp:`}
             testIdPrefix="classify"
           />
 
-          <StudentStickyActionBar isStudentView={isStudentView && !submitted} className="flex flex-wrap items-center gap-2 pt-1">
-            {!submitted && (
+          <StudentStickyActionBar isStudentView={isStudentView && !isSortLocked} className="flex flex-wrap items-center gap-2 pt-1">
+            {!isSortLocked && (
               <Button
                 variant="primary"
                 size="md"
@@ -577,14 +599,18 @@ export default function ClassifyGame({
               title={
                 correctCount === activeRound.cards.length
                   ? `Chính xác cả ${activeRound.cards.length}/${activeRound.cards.length} thẻ.`
-                  : `Đúng ${correctCount}/${activeRound.cards.length} thẻ – Xem lí do ngay dưới các thẻ đỏ`
+                  : canViewSortAnswer
+                    ? `Đúng ${correctCount}/${activeRound.cards.length} thẻ – Xem lí do ngay dưới các thẻ đỏ`
+                    : `Đúng ${correctCount} trên ${activeRound.cards.length} thẻ`
               }
               testId="classify-feedback"
             >
               <p>
                 {correctCount === activeRound.cards.length
                   ? 'Bạn đã phân loại chính xác toàn bộ các chất trong lượt này.'
-                  : 'Các thẻ viền đỏ đang ở nhầm giỏ; đọc lí do một dòng ngay bên dưới mỗi thẻ để ghi nhớ.'}
+                  : canViewSortAnswer
+                    ? 'Các thẻ viền đỏ đang ở nhầm giỏ; đọc lí do một dòng ngay bên dưới mỗi thẻ để ghi nhớ.'
+                    : 'Các thẻ viền đỏ đang ở nhầm giỏ, em gỡ ra xếp lại rồi kiểm tra nhé.'}
               </p>
             </FeedbackBanner>
           )}

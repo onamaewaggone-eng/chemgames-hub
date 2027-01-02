@@ -100,7 +100,7 @@ describe('Phần 2: Quay lại câu trước, danh sách câu và lưu bài làm
     const wrongBtn = screen.getAllByTestId(/^drill-choice-/).find((b) => !b.textContent.includes('Neutron'));
     fireEvent.click(wrongBtn);
     fireEvent.click(screen.getByTestId('drill-submit-btn'));
-    expect(screen.getByTestId('drill-feedback').textContent).toContain('Sai');
+    expect(screen.getByTestId('drill-feedback').textContent).toContain('Chưa đúng, em chọn lại nhé');
 
     // Quay lại câu 1 -> vẫn còn nguyên kết quả đúng và lời giải
     fireEvent.click(screen.getByTestId('thanh-cau-prev'));
