@@ -50,7 +50,7 @@ export default function PeriodicTableModal({ open, onClose }) {
       maxWidthClass="max-w-6xl"
       testId="periodic-table-modal"
     >
-      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 bg-[#F4F6F9]">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-4 bg-[#F4F6F9]">
         {/* Thanh tìm kiếm & lọc nhóm */}
         <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex-1 min-w-[200px]">

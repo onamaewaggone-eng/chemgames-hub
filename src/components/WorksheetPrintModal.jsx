@@ -418,7 +418,7 @@ export default function WorksheetPrintModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#F4F6F9]">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 bg-[#F4F6F9]">
           {formattedQuestions.length === 0 ? (
             <div className="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center text-sm font-bold text-slate-600">
               Không có câu hỏi nào trong bộ lọc hiện tại để xuất phiếu. Hãy điều chỉnh lại bộ lọc bài học.

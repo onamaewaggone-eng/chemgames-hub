@@ -54,7 +54,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
       </div>
 
       {/* Nội dung từng Tab */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#F4F6F9] space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 bg-[#F4F6F9] space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
         {activeTab === 'overview' && (
           <div className="space-y-3" data-testid="guide-panel-overview">
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1.5">

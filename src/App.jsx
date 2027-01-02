@@ -4405,7 +4405,11 @@ function AppShell({
         maxWidthClass="max-w-2xl"
         testId="header-room-code-modal"
       >
-        <div className="p-4 bg-[#F4F6F9]">
+        <div
+          data-modal-scroll="true"
+          data-testid="header-room-code-scroll"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 bg-[#F4F6F9]"
+        >
           <RoomCodeGeneratorPanel
             initialGrade={
               activeQuestionObj?.grade

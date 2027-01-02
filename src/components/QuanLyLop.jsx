@@ -337,8 +337,18 @@ export default function QuanLyLop({
     onActivateRoomCode?.(roomRecord.code);
 
     window.setTimeout(() => {
-      if (resultRef.current && typeof resultRef.current.scrollIntoView === 'function') {
-        resultRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const target = resultRef.current;
+      if (!target) return;
+      const scrollBox = typeof target.closest === 'function' ? target.closest('[data-modal-scroll="true"]') : null;
+      if (scrollBox && typeof scrollBox.scrollTo === 'function') {
+        const offsetTop =
+          target.getBoundingClientRect().top -
+          scrollBox.getBoundingClientRect().top +
+          scrollBox.scrollTop -
+          12;
+        scrollBox.scrollTo({ top: Math.max(0, offsetTop), behavior: 'smooth' });
+      } else if (typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }, 30);
   };

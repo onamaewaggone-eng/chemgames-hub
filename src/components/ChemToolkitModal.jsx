@@ -91,7 +91,7 @@ export default function ChemToolkitModal({ open, onClose }) {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-[#F4F6F9] space-y-4 text-xs sm:text-sm">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 bg-[#F4F6F9] space-y-4 text-xs sm:text-sm">
         {/* TAB 1: TÍNH PHÂN TỬ KHỐI M & % KHỐI LƯỢNG */}
         {tab === 'molar' && (
           <div className="space-y-4" data-testid="toolkit-molar-panel">

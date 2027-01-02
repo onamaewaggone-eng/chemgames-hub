@@ -57,7 +57,7 @@ export default function ProgressBackupModal({
       maxWidthClass="max-w-2xl"
       testId="progress-backup-modal"
     >
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#F4F6F9] text-xs sm:text-sm">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 bg-[#F4F6F9] text-xs sm:text-sm">
         {/* Tóm tắt thành tích hiện tại */}
         <div className={`grid ${FEATURES.scoring ? 'grid-cols-3' : 'grid-cols-1'} gap-2.5`}>
           {FEATURES.scoring && (

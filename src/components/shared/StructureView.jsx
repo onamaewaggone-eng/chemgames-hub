@@ -517,10 +517,10 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden outline-none"
+        className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl modal-max-h flex flex-col overflow-hidden outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-4 sm:px-5 py-3 bg-[#1B263B] text-white flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-3 bg-[#1B263B] text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div id={titleId} className="text-xs sm:text-sm font-extrabold">
             Xem phóng to công thức cấu tạo {revealAnswer && displayFormula ? `· ${displayFormula}` : ''}
           </div>
@@ -579,7 +579,7 @@ export function StructureZoomModal({ data, onClose, soundEnabled }) {
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto bg-slate-50 p-4 sm:p-6 flex items-center justify-center min-h-[260px]">
+        <div className="flex-1 min-h-0 overflow-auto overscroll-contain bg-slate-50 p-4 sm:p-6 flex items-center justify-center">
           <div
             style={{ width: `${zoom}%` }}
             className="mx-auto bg-white rounded-2xl border border-slate-200 p-4 shadow-xs transition-all duration-150 shrink-0"

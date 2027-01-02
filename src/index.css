@@ -242,3 +242,8 @@ textarea:focus-visible,
     page-break-inside: avoid;
   }
 }
+
+.modal-max-h {
+  max-height: 90vh;
+  max-height: 90dvh;
+}

@@ -134,7 +134,7 @@ export default function SessionRecapModal({
       maxWidthClass="max-w-3xl"
       testId="session-recap-modal"
     >
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#F4F6F9]">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 bg-[#F4F6F9]">
         {mistakes.length === 0 ? (
           <div className="bg-white border-2 border-dashed border-emerald-200 rounded-2xl p-8 text-center space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />

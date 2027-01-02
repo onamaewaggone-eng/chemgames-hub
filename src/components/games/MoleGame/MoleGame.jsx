@@ -1633,7 +1633,7 @@ export default function MoleGame({
         size="xl"
         testId="mole-chatdu-modal"
       >
-        <div className="p-3 sm:p-4 bg-[#F4F6F9]">
+        <div data-modal-scroll="true" className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-4 bg-[#F4F6F9]">
           <ChatDuPanel
             key={item.id}
             initialReactionId={CHAT_DU_QUESTION_TO_RX[item.id] || 'h2o2'}

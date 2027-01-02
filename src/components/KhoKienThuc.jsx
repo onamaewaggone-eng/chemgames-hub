@@ -1091,7 +1091,7 @@ export default function KhoKienThuc({
       <div
         ref={modalScrollRef}
         data-testid="kho-kien-thuc-scroll"
-        className="khung-tmh-scroll flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 bg-[#F4F6F9]"
+        className="khung-tmh-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-5 bg-[#F4F6F9]"
       >
         <div
           data-testid="kho-kien-thuc-content"

@@ -134,7 +134,7 @@ export default function ModalShell({
         className={
           fullscreen
             ? `khung-tmh-overlay bg-[#F4F6F9] rounded-none border-0 shadow-none w-full h-full max-w-none max-h-none flex flex-col overflow-hidden outline-none ${containerClassName}`
-            : `bg-white rounded-3xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden outline-none ${containerClassName}`
+            : `bg-white rounded-3xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} modal-max-h flex flex-col overflow-hidden outline-none ${containerClassName}`
         }
       >
         {!fullscreen && (
