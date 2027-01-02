@@ -149,7 +149,7 @@ describe('IntermolecularGame – Tương tác bấm thật (Dạng 1 Sắp xếp
     expect(wrongFeedback.textContent).toContain('✗ Sai');
     expect(wrongFeedback.textContent).toContain('Đáp án đúng');
     expect(wrongFeedback.textContent).toContain('Giải thích bản chất:');
-    expect(getByText(firstOrderItem.coreExplanation, { exact: false })).toBeTruthy();
+    expect(getByText(firstOrderItem.coreExplanation.replace(/\u00A0/g, ' '), { exact: false })).toBeTruthy();
   });
 
   it('Dạng 2 (Trắc nghiệm): nhắc màu amber khi chưa chọn đáp án, và hiện Đúng/Sai + Giải thích khi bấm Nộp bài', () => {

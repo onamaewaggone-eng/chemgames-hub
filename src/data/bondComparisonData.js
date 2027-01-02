@@ -4,7 +4,7 @@
 export const BOILING_SERIES = {
   hx: {
     title: 'Dãy Hydrogen halide (HF – HCl – HBr – HI)',
-    subtitle: 'Liên kết Hydrogen làm HF nhảy vọt bất thường (+19,5 °C); còn HCl → HBr → HI không có LK H nên tăng dần theo tương tác van der Waals.',
+    subtitle: 'Liên kết Hydrogen làm HF tăng cao bất thường (+19,5 °C); còn HCl → HBr → HI không có LK H nên tăng dần theo tương tác van der Waals.',
     minVal: -110,
     maxVal: 40,
     items: [
@@ -56,7 +56,7 @@ export const BOILING_SERIES = {
   },
   hbond_dimer: {
     title: 'Ngoại lệ Trạng thái 25 °C & Hệ Dimer (NH₃ – HF – C₂H₅OH – CH₃COOH)',
-    subtitle: 'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, NHƯNG không mặc định là chất lỏng ở 25 °C (NH₃, HF vẫn là chất khí; CH₃COOH tạo dimer vòng đôi sôi 118,0 °C).',
+    subtitle: 'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, nhưng không mặc định là chất lỏng ở 25 °C (NH₃, HF vẫn là chất khí; CH₃COOH tạo dimer vòng đôi sôi 118,0 °C).',
     minVal: -55,
     maxVal: 135,
     items: [
@@ -72,12 +72,12 @@ export const BOILING_SERIES = {
 // Bộ thẻ Cảnh báo Ngoại lệ & Đối chứng xuyên suốt giữa Tab 2 và Tab 3 (Thuần dữ liệu Hóa học)
 export const HBOND_EXCEPTIONS_SYNC = {
   headline:
-    'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, nhưng KHÔNG mặc định ở thể lỏng ở 25 °C (như NH₃, HF); ngược lại chất KHÔNG có liên kết Hydrogen nhưng M rất lớn (Br₂, I₂) vẫn ở thể lỏng/rắn.',
+    'Có liên kết Hydrogen giúp t°s cao bất thường so với chất cùng nhóm, nhưng không mặc định ở thể lỏng ở 25 °C (như NH₃, HF); ngược lại chất không có liên kết Hydrogen nhưng M rất lớn (Br₂, I₂) vẫn ở thể lỏng/rắn.',
   items: [
     {
       id: 'exc_nh3_hf',
       badge: 'Ngoại lệ trạng thái ở 25 °C',
-      title: 'NH₃ (t°s = −33,3 °C) & HF (t°s = +19,5 °C) vẫn ở THỂ KHÍ',
+      title: 'NH₃ (t°s = −33,3 °C) & HF (t°s = +19,5 °C) vẫn ở thể khí',
       detail:
         'Trong NH₃, nguyên tử N chỉ có đúng 1 cặp e tự do → tối đa 2 LK H/phân tử. Trong HF, mỗi phân tử chỉ có 1 H linh động → chỉ tạo mạch zig-zag. Mạng lưới kém bền hơn H₂O (4 LK H) nên ở 25 °C cả hai đều là chất khí.',
     },
@@ -86,7 +86,7 @@ export const HBOND_EXCEPTIONS_SYNC = {
       badge: 'Dimer vòng đôi vs Nội phân tử',
       title: 'CH₃COOH dimer (118,0 °C) vs o-Nitrophenol nội phân tử (216 °C < para 279 °C)',
       detail:
-        'CH₃COOH ghép đôi thành vòng dimer 8 cạnh (2 LK H liên phân tử bền chặt) làm t°s vọt lên 118,0 °C (> H₂O). Ngược lại, o-nitrophenol tự khép vòng LK H nội phân tử 6 cạnh nên giảm hút phân tử khác → t°s và độ tan thấp hơn p-nitrophenol.',
+        'CH₃COOH ghép đôi thành vòng dimer 8 cạnh (2 LK H liên phân tử bền chặt) làm t°s tăng lên 118,0 °C (> H₂O). Ngược lại, o-nitrophenol tự khép vòng LK H nội phân tử 6 cạnh nên giảm hút phân tử khác → t°s và độ tan thấp hơn p-nitrophenol.',
     },
     {
       id: 'exc_h2o_vs_via',
@@ -115,8 +115,8 @@ export const MELTING_COMPARE = [
     ions: 'Mg²⁺ & O²⁻',
     qProd: '|+2 × −2| = 4',
     ratio: 'Tỉ lệ 1 : 1 (mạng lập phương xếp khít 6:6)',
-    shortNote: 'Lực hút tĩnh điện cực đại do tích điện tích 2×2 = 4 và bán kính ion nhỏ.',
-    detailNote: 'Tích điện tích lớn gấp đôi MgF₂ và gấp 4 lần NaCl, bán kính ion nhỏ → lực hút Coulomb cực đại → dùng làm gạch chịu lửa lót lò luyện thép.',
+    shortNote: 'Lực hút tĩnh điện rất mạnh do tích điện tích 2×2 = 4 và bán kính ion nhỏ.',
+    detailNote: 'Tích điện tích lớn gấp đôi MgF₂ và gấp 4 lần NaCl, bán kính ion nhỏ → lực hút Coulomb rất mạnh → dùng làm gạch chịu lửa lót lò luyện thép.',
   },
   {
     formula: 'MgF₂',
@@ -152,7 +152,7 @@ export const MELTING_COMPARE = [
     qProd: 'Không phải ion',
     ratio: 'Tinh thể phân tử (nước đá – cấu trúc tứ diện rỗng)',
     shortNote: 'Nóng chảy chỉ cắt một phần liên kết Hydrogen giữa các phân tử H₂O.',
-    detailNote: 'Khi nóng chảy hoặc sôi CHỈ cắt đứt liên kết Hydrogen giữa các phân tử (yếu hơn rất nhiều so với liên kết ion), không phá vỡ liên kết O–H bên trong phân tử.',
+    detailNote: 'Khi nóng chảy hoặc sôi chỉ cắt đứt liên kết Hydrogen giữa các phân tử (yếu hơn rất nhiều so với liên kết ion), không phá vỡ liên kết O–H bên trong phân tử.',
   },
   {
     formula: 'CH₄',
@@ -177,19 +177,19 @@ export const BOILING_STEPS = [
   },
   {
     step: 'Bước 2',
-    sign: 'Các chất ĐỀU CÓ Liên kết Hydrogen',
+    sign: 'Các chất đều có liên kết Hydrogen',
     rule: '1) Số lượng LK H / phân tử (nhiều hơn → cao hơn). 2) Độ bền theo độ âm điện (F > O > N).',
     example: 'H₂O (100 °C · tối đa 4 LK H) > HF (19,5 °C) > NH₃ (−33,3 °C)',
   },
   {
     step: 'Bước 3',
-    sign: 'KHÔNG CÓ LK Hydrogen (chỉ có vdW) & M chênh lệch rõ',
+    sign: 'Không có LK Hydrogen (chỉ có vdW) & M chênh lệch rõ',
     rule: 'Tạm bỏ qua phân cực → xét M / Tổng số electron: đám mây e càng lớn → lực lưỡng cực tạm thời càng mạnh, lớn hơn cả ảnh hưởng của độ phân cực.',
     example: 'Bẫy: CCl₄ (phân tử không cực, M=154, 74e, 76,7 °C) > CHCl₃ (phân tử phân cực, M=119,5, 58e, 61,2 °C)',
   },
   {
     step: 'Bước 4',
-    sign: 'KHÔNG CÓ LK Hydrogen & M xấp xỉ nhau',
+    sign: 'Không có LK Hydrogen & M xấp xỉ nhau',
     rule: '1) Phân tử phân cực (thêm lưỡng cực vĩnh viễn) > Phân tử không cực. 2) Đồng phân: Mạch thẳng (diện tích tiếp xúc lớn) > Mạch nhánh.',
     example: 'CH₃F (M=34, 18e, −78,3 °C) > C₂H₆ (M=30, 18e, −89 °C); n-pentane (36 °C) > neopentane (9,5 °C)',
   },
@@ -206,8 +206,8 @@ export const PRACTICE_LEVELS = [
   {
     id: 'ion',
     label: 'Mức 1: Chỉ LK Ion',
-    shortNote: 'Hợp chất Ion xét lực hút tĩnh điện theo tích điện tích |q₁·q₂| và bán kính ion, KHÔNG xét M.',
-    detailNote: 'Chiến thuật Mức 1 (Hợp chất Ion): KHÔNG xét M. Xét lực hút tĩnh điện F ∝ |q₁·q₂| / r² → Tích điện tích ion càng lớn, bán kính ion càng nhỏ ⇒ t°nc càng cao.',
+    shortNote: 'Hợp chất Ion xét lực hút tĩnh điện theo tích điện tích |q₁·q₂| và bán kính ion, không xét M.',
+    detailNote: 'Chiến thuật Mức 1 (Hợp chất Ion): không xét M. Xét lực hút tĩnh điện F ∝ |q₁·q₂| / r² → Tích điện tích ion càng lớn, bán kính ion càng nhỏ ⇒ t°nc càng cao.',
   },
   {
     id: 'vdw',
@@ -1679,7 +1679,7 @@ export const SOLUTION_4TYPES_HBOND_DATA = {
     },
   ],
   ammoniaNote:
-    'Mở rộng tương tự cho dung dịch NH₃ + H₂O: Tồn tại đủ 4 kiểu liên kết Hydrogen [O–H(nước)···O(nước), N–H(NH₃)···N(NH₃), O–H(nước)···N(NH₃), N–H(NH₃)···O(nước)], trong đó BỀN NHẤT là O–H(nước) ··· N(NH₃) vì liên kết O–H phân cực δ⁺ mạnh hơn N–H và cặp e riêng trên N cho mật độ âm tập trung mạnh.',
+    'Mở rộng tương tự cho dung dịch NH₃ + H₂O: Tồn tại đủ 4 kiểu liên kết Hydrogen [O–H(nước)···O(nước), N–H(NH₃)···N(NH₃), O–H(nước)···N(NH₃), N–H(NH₃)···O(nước)], trong đó bền nhất là O–H(nước) ··· N(NH₃) vì liên kết O–H phân cực δ⁺ mạnh hơn N–H và cặp e riêng trên N cho mật độ âm tập trung mạnh.',
 };
 
 // Dữ liệu thuần Hóa học cho 2 thẻ trực quan bổ sung: (1) Tương tác van der Waals & (2) Phân loại 3 nhóm Độ tan trong nước

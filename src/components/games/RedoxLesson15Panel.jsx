@@ -147,7 +147,7 @@ const STEP_EXAMPLES = [
     steps: [
       'Bước 1 (Số oxi hóa): Mn⁺⁷ → Mn⁺² (giảm 5); Cl⁻¹ → Cl₂⁰ (tăng 1 × 2 = 2).',
       'Bước 2 (Quá trình e): 2Cl⁻¹ → Cl₂⁰ + 2e (×5) và Mn⁺⁷ + 5e → Mn⁺² (×2).',
-      'Bước 3 (Đặt sản phẩm trước): 2 KMnO₄, 2 KCl, 2 MnCl₂, 5 Cl₂ (KHÔNG đặt 10 vào HCl).',
+      'Bước 3 (Đặt sản phẩm trước): 2 KMnO₄, 2 KCl, 2 MnCl₂, 5 Cl₂ (không đặt 10 vào HCl).',
       'Bước 4 (Cộng môi trường & H₂O): Tổng Cl phải = 2 + 4 + 10 = 16 ⇒ 2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O (10 HCl khử + 6 HCl môi trường). Tương tự: Cu + 2H₂SO₄(đặc) → CuSO₄ + SO₂ + 2H₂O (1 oxi hóa + 1 môi trường).',
     ],
   },
@@ -363,7 +363,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <h3 className="text-base font-black text-[#1B263B]">II. Phản ứng Oxi hóa – Khử &amp; Trục số oxi hóa</h3>
           <span className="px-2.5 py-1 rounded-lg bg-[#1B263B] text-amber-300 text-xs font-black">
-            Mẹo nhớ: &ldquo;Khử cho – O nhận&rdquo; · Có đơn chất ⇒ chắc chắn OXH–K
+            Ghi nhớ: &ldquo;Khử cho – O nhận&rdquo; · Có đơn chất ⇒ chắc chắn OXH–K
           </span>
         </div>
 
@@ -619,7 +619,7 @@ export default function RedoxLesson15Panel({ soundEnabled = true, onPracticeSimi
                     <b>Cách 2 (Tách 2 PT độc lập):</b> Nhân <b>3x</b> vào PT (Al + 4HNO₃ → Al(NO₃)₃ + NO + 2H₂O) và nhân <b>y</b> vào PT (8Al + 30HNO₃ → 8Al(NO₃)₃ + 3N₂O + 15H₂O) rồi cộng vế theo vế.
                   </li>
                   <li>
-                    <b>Mẹo tính nhanh:</b> 3n(Al) = 3n(NO) + 8n(N₂O) và n(HNO₃) = 4n(NO) + 10n(N₂O).
+                    <b>Công thức tính nhanh:</b> 3n(Al) = 3n(NO) + 8n(N₂O) và n(HNO₃) = 4n(NO) + 10n(N₂O).
                   </li>
                 </ul>
               </div>

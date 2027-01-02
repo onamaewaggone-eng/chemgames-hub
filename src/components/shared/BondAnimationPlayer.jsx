@@ -462,6 +462,33 @@ export default function BondAnimationPlayer({
           />
         ))}
 
+        {/* Mũi tên nhỏ N → H cạnh liên kết cho – nhận phía trên của NH4+ ở cảnh cuối */}
+        {validKey === 'NH4' && ngoac > 0 && (
+          <g opacity={ngoac} data-testid="bond-nh4-dative-arrow">
+            <SmallArrow
+              x1={18}
+              y1={-28}
+              x2={18}
+              y2={-60}
+              color={nguyenTu[0]?.mau || '#3566DB'}
+              opacity={1}
+            />
+            <text
+              x={25}
+              y={-40}
+              textAnchor="start"
+              fontSize={11.5}
+              fontWeight="800"
+              fill={nguyenTu[0]?.mau || '#3566DB'}
+              paintOrder="stroke"
+              stroke="#FFFFFF"
+              strokeWidth="3.5"
+            >
+              N → H
+            </text>
+          </g>
+        )}
+
         {/* Dấu ngoặc vuông và dấu + cho NH4+ */}
         {validKey === 'NH4' && ngoac > 0 && Number.isFinite(bx0) && (
           <g opacity={ngoac} data-testid="bond-nh4-brackets">

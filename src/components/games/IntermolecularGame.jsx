@@ -183,6 +183,19 @@ export function evaluateIntermolecularAnswer(item, payload) {
 }
 
 /* ==================== DỮ LIỆU TRỰC QUAN CHO TAB LÝ THUYẾT ==================== */
+const TEMP_C_RE = /([+−]?\d+(?:[.,]\d+)? °C)/g;
+function InterText({ text }) {
+  if (typeof text !== 'string') return text ?? null;
+  if (!text.includes('°C')) return <ChemText text={text} />;
+  return text.split(TEMP_C_RE).map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="whitespace-nowrap">{part}</span>
+    ) : (
+      <React.Fragment key={i}><ChemText text={part} /></React.Fragment>
+    ),
+  );
+}
+
 const BOND_STRENGTH_SCALE = [
   {
     rank: 1,
@@ -222,7 +235,7 @@ const BOND_STRENGTH_SCALE = [
     name: 'Tương tác van der Waals',
     energy: '~1–10 kJ/mol (yếu nhất)',
     mechanism: 'Lực hút lưỡng cực tạm thời – cảm ứng xuất hiện tức thời giữa mọi nguyên tử, phân tử.',
-    evidence: 'Thực nghiệm: cần rất ít nhiệt để thắng lực hút nên CH₄ sôi ở -162 °C (chất khí).',
+    evidence: 'Thực nghiệm: cần rất ít nhiệt để thắng lực hút nên CH₄ sôi ở −162 °C (chất khí).',
     badgeCls: 'bg-slate-200 text-slate-800 border-slate-300',
     cardCls: 'bg-slate-50 border-slate-200',
     barWidth: 'w-1/5',
@@ -346,20 +359,20 @@ export function IntermolecularTheoryPanel({
             <span>Liên kết hydrogen (kí hiệu dấu ba chấm ···)</span>
           </div>
           <span className="text-xs font-bold text-slate-500">
-            H₂O (100 °C) · HF (19,5 °C) · NH₃ (−33,4 °C) · C₂H₅OH (78,3 °C)
+            <InterText text="H₂O (100 °C) · HF (19,5 °C) · NH₃ (−33,4 °C) · C₂H₅OH (78,3 °C)" />
           </span>
         </div>
 
         {/* 1a. Điều kiện tạo thành */}
         <div className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-3">
           <div className="font-extrabold text-[#1B263B] text-sm">
-            1a. Điều kiện tạo thành và trường hợp HCl
+            1a. Điều kiện tạo thành liên kết hydrogen
           </div>
           <div className="cap-hinh">
             <div data-testid="inter-theory-hinhnuoc-svg" className="min-w-0">
               <PhimNgan ma="hbond" />
             </div>
-            <div className="space-y-2.5 text-sm text-slate-700 leading-relaxed" data-testid="detail-cond-trap">
+            <div className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
               <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
                 <div>• <b>Nguyên tử H linh động (δ⁺):</b> gắn trực tiếp với nguyên tử F, O hoặc N.</div>
                 <div>• <b>Nguyên tử nhận (δ⁻):</b> F, O hoặc N còn ít nhất <b>1 cặp electron riêng</b> để hút H(δ⁺).</div>
@@ -378,17 +391,34 @@ export function IntermolecularTheoryPanel({
                   so với χ(H) = 2,20
                 </span>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Thẻ riêng: Vì sao HCl không tạo liên kết hydrogen */}
+        <div
+          data-testid="inter-hcl-card"
+          className="bg-[#F4F6F9] rounded-2xl p-4 border border-slate-200 space-y-3"
+        >
+          <div className="font-extrabold text-[#1B263B] text-sm">
+            Vì sao HCl không tạo liên kết hydrogen
+          </div>
+          <div className="cap-hinh">
+            <div className="min-w-0">
               <HclTrapRadiusSvg />
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-1 leading-relaxed">
-                <div className="font-bold text-amber-900">
-                  Trường hợp HCl: χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng HCl không tạo liên kết hydrogen.
-                </div>
-                <div>
-                  • Cl có 3 lớp electron, bán kính lớn <b>r(Cl) = 100 pm &gt; r(N) = 75 pm</b> nên mật độ điện tích âm trên Cl loãng, không đủ lực hút tĩnh điện tạo liên kết hydrogen.
-                </div>
-                <div>
-                  • <b>Thực nghiệm:</b> <b>t°s(HCl) = −85 °C &lt; t°s(NH₃) = −33,4 °C</b> dù <b>M(HCl) = 36,5 &gt; M(NH₃) = 17</b>.
-                </div>
+            </div>
+            <div
+              data-testid="detail-cond-trap"
+              className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm space-y-2 leading-relaxed"
+            >
+              <div className="font-bold text-amber-900">
+                Trường hợp HCl: χ(Cl) = 3,16 &gt; χ(N) = 3,04 nhưng HCl không tạo liên kết hydrogen.
+              </div>
+              <div>
+                • Cl có 3 lớp electron, bán kính lớn <b>r(Cl) = 100 pm &gt; r(N) = 75 pm</b> nên mật độ điện tích âm trên Cl loãng, không đủ lực hút tĩnh điện tạo liên kết hydrogen.
+              </div>
+              <div>
+                • <b>Thực nghiệm:</b> <b>t°s(HCl) = <span className="whitespace-nowrap">−85 °C</span> &lt; t°s(NH₃) = <span className="whitespace-nowrap">−33,4 °C</span></b> dù <b>M(HCl) = 36,5 &gt; M(NH₃) = 17</b>.
               </div>
             </div>
           </div>
@@ -417,7 +447,7 @@ export function IntermolecularTheoryPanel({
                 HF sôi cao nhất dãy vì có liên kết hydrogen. Từ HCl đến HI không có liên kết hydrogen, số electron tăng nên van der Waals mạnh dần và nhiệt độ sôi tăng dần.
               </p>
               <div className="text-xs text-slate-600 font-semibold">
-                HF (+19,5 °C) · HCl (−84,9 °C) · HBr (−66,7 °C) · HI (−35,8 °C)
+                <InterText text="HF (+19,5 °C) · HCl (−84,9 °C) · HBr (−66,7 °C) · HI (−35,8 °C)" />
               </div>
             </div>
           </div>
@@ -459,10 +489,10 @@ export function IntermolecularTheoryPanel({
                 • 1 phân tử H₂O có <b>2 nguyên tử H (δ⁺)</b> và <b>2 cặp electron riêng trên O (δ⁻)</b> nên tạo tối đa <b>4 liên kết hydrogen</b> hướng về bốn đỉnh tứ diện.
               </div>
               <div>
-                • Khi đông đặc ở 0 °C, mạng liên kết hydrogen tạo cấu trúc tứ diện rỗng làm thể tích tăng khoảng 9%.
+                • Khi đông đặc ở <span className="whitespace-nowrap">0 °C</span>, mạng liên kết hydrogen tạo cấu trúc tứ diện rỗng làm thể tích tăng khoảng 9%.
               </div>
               <div>
-                • Vì vậy khối lượng riêng của nước đá nhỏ hơn nước lỏng: <b>D(nước đá, 0 °C) = 0,92 g/cm³ &lt; D(nước lỏng, 4 °C) = 1,00 g/cm³</b> nên đá nổi trên mặt nước.
+                • Vì vậy khối lượng riêng của nước đá nhỏ hơn nước lỏng: <b><span className="whitespace-nowrap">D(nước đá, 0 °C) = 0,92 g/cm³</span> &lt; <span className="whitespace-nowrap">D(nước lỏng, 4 °C) = 1,00 g/cm³</span></b> nên đá nổi trên mặt nước.
               </div>
             </div>
           </div>
@@ -493,7 +523,7 @@ export function IntermolecularTheoryPanel({
                       : 'bg-white text-[#1B263B] border-slate-200 hover:border-[#C93C1B]'
                   }`}
                 >
-                  <span>{ex.chipLabel}</span>
+                  <span><InterText text={ex.chipLabel} /></span>
                   <span className={isOpen ? 'text-amber-300' : 'text-[#C93C1B]'}>
                     {isOpen ? '▴' : '▾'}
                   </span>
@@ -514,7 +544,7 @@ export function IntermolecularTheoryPanel({
                 </span>
               </div>
               <StructureExampleSvg kind={activeExample.id} />
-              <p className="text-slate-700 leading-relaxed font-medium">{activeExample.summary}</p>
+              <p className="text-slate-700 leading-relaxed font-medium"><InterText text={activeExample.summary} /></p>
             </div>
           )}
         </div>
@@ -568,7 +598,7 @@ export function IntermolecularTheoryPanel({
               data-testid={`detail-ethanol-pair-${activePair.id}`}
             >
               <EthanolWaterPairSvg pairId={activePair.id} />
-              <div className="font-semibold text-[#1B263B]">• {activePair.explain}</div>
+              <div className="font-semibold text-[#1B263B]">• <InterText text={activePair.explain} /></div>
               <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1">
                 <div className="font-black text-indigo-950">Giải thích điện tích δ⁺/δ⁻ và mở rộng sang dung dịch NH₃ + H₂O:</div>
                 <div>
@@ -612,7 +642,7 @@ export function IntermolecularTheoryPanel({
                 Lực này có ở mọi phân tử, kể cả khí hiếm và chất không phân cực. Lực yếu, chỉ khoảng 1 đến 10 kJ/mol.
               </p>
               <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-950 text-xs font-medium">
-                <b>Ví dụ:</b> Nhờ lực này mà cả khí hiếm Ar cũng hóa lỏng được, ở −186 °C.
+                <b>Ví dụ:</b> Nhờ lực này mà cả khí hiếm Ar cũng hóa lỏng được, ở <span className="whitespace-nowrap">−186 °C</span>.
               </div>
             </div>
           </div>
@@ -630,7 +660,7 @@ export function IntermolecularTheoryPanel({
                 Phân tử phân cực luôn có sẵn hai đầu δ<sup>+</sup> và δ<sup>−</sup>. Đầu trái dấu quay vào nhau nên có thêm lực hút.
               </p>
               <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-950 text-xs font-medium">
-                <b>Ví dụ:</b> HCl và Ar cùng có 18 electron. HCl phân cực nên sôi ở −85 °C, còn Ar sôi ở −186 °C.
+                <b>Ví dụ:</b> HCl và Ar cùng có 18 electron. HCl phân cực nên sôi ở <span className="whitespace-nowrap">−85 °C</span>, còn Ar sôi ở <span className="whitespace-nowrap">−186 °C</span>.
               </div>
             </div>
           </div>
@@ -649,7 +679,7 @@ export function IntermolecularTheoryPanel({
                   Tăng theo khối lượng phân tử (M) và tổng số electron:
                 </div>
                 <div>
-                  • <b>Khí hiếm:</b> He (−268,9 °C) &lt; Ne (−246 °C) &lt; Ar (−186 °C) &lt; Kr (−153 °C) &lt; Xe (−108,1 °C) &lt; Rn (−62 °C)
+                  • <b>Khí hiếm:</b> <InterText text="He (−268,9 °C) < Ne (−246 °C) < Ar (−186 °C) < Kr (−153 °C) < Xe (−108,1 °C) < Rn (−62 °C)" />
                 </div>
               </div>
               <div className="overflow-x-auto bg-white rounded-xl border border-slate-200">
@@ -659,7 +689,7 @@ export function IntermolecularTheoryPanel({
                       <th className="px-3 py-2">Halogen</th>
                       <th className="px-3 py-2">Số electron</th>
                       <th className="px-3 py-2">Nhiệt độ sôi</th>
-                      <th className="px-3 py-2">Trạng thái ở 25 °C</th>
+                      <th className="px-3 py-2">Trạng thái ở <span className="whitespace-nowrap">25 °C</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -667,7 +697,7 @@ export function IntermolecularTheoryPanel({
                       <tr key={h.formula} className="font-semibold text-slate-700">
                         <td className="px-3 py-2 font-black text-[#1B263B]">{h.formula}</td>
                         <td className="px-3 py-2">{h.eCount}</td>
-                        <td className="px-3 py-2 font-bold text-[#C93C1B]">{h.bp}</td>
+                        <td className="px-3 py-2 font-bold text-[#C93C1B] whitespace-nowrap">{h.bp}</td>
                         <td className="px-3 py-2">{h.state25}</td>
                       </tr>
                     ))}
@@ -709,10 +739,10 @@ export function IntermolecularTheoryPanel({
                   Cùng khối lượng phân tử M: mạch thẳng có nhiệt độ sôi cao hơn mạch nhánh.
                 </div>
                 <div>
-                  • <b>C₅H₁₂ (M = 72):</b> <b>Pentane</b> mạch thẳng (CH₃–CH₂–CH₂–CH₂–CH₃) nhiều điểm tiếp xúc (<b>36,1 °C</b>) &gt; <b>Neopentane</b> mạch nhánh gọn hình cầu (<b>9,5 °C</b>).
+                  • <b>C₅H₁₂ (M = 72):</b> <b>Pentane</b> mạch thẳng (CH₃–CH₂–CH₂–CH₂–CH₃) nhiều điểm tiếp xúc (<b className="whitespace-nowrap">36,1 °C</b>) &gt; <b>Neopentane</b> mạch nhánh gọn hình cầu (<b className="whitespace-nowrap">9,5 °C</b>).
                 </div>
                 <div>
-                  • <b>C₄H₁₀ (M = 58):</b> <b>Butane (−0,5 °C) &gt; Isobutane (−11,7 °C)</b> vì mạch thẳng tiếp xúc lớn hơn mạch nhánh.
+                  • <b>C₄H₁₀ (M = 58):</b> <b className="whitespace-nowrap">Butane (−0,5 °C)</b> &gt; <b className="whitespace-nowrap">Isobutane (−11,7 °C)</b> vì mạch thẳng tiếp xúc lớn hơn mạch nhánh.
                 </div>
               </div>
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
@@ -745,16 +775,16 @@ export function IntermolecularTheoryPanel({
                     <tr>
                       <td className="px-2.5 py-2 font-bold text-[#1B263B]">M và số e chênh lệch lớn</td>
                       <td className="px-2.5 py-2 font-bold">
-                        CCl₄ (M = 154 · 74e · không phân cực · 76,7 °C) &gt; CHCl₃ (M = 119,5 · 58e · phân cực · 61,2 °C)
+                        <InterText text="CCl₄ (M = 154 · 74e · không phân cực · 76,7 °C) > CHCl₃ (M = 119,5 · 58e · phân cực · 61,2 °C)" />
                       </td>
-                      <td className="px-2.5 py-2">Số e và kích thước đám mây electron lớn hơn nhiều nên lực van der Waals mạnh hơn hẳn (+15,5 °C).</td>
+                      <td className="px-2.5 py-2"><InterText text="Số e và kích thước đám mây electron lớn hơn nhiều nên lực van der Waals mạnh hơn hẳn (+15,5 °C)." /></td>
                     </tr>
                     <tr>
                       <td className="px-2.5 py-2 font-bold text-[#1B263B]">Cùng tổng số e (18e)</td>
                       <td className="px-2.5 py-2 font-bold">
-                        CH₃F (M = 34 · 18e · phân cực · −78,3 °C) &gt; C₂H₆ (M = 30 · 18e · không phân cực · −89,0 °C)
+                        <InterText text="CH₃F (M = 34 · 18e · phân cực · −78,3 °C) > C₂H₆ (M = 30 · 18e · không phân cực · −89,0 °C)" />
                       </td>
-                      <td className="px-2.5 py-2">Lực khuếch tán tương đương, phân tử phân cực có thêm tương tác giữa hai đầu trái dấu (+10,7 °C; CH₃F không tự tạo liên kết hydrogen).</td>
+                      <td className="px-2.5 py-2"><InterText text="Lực khuếch tán tương đương, phân tử phân cực có thêm tương tác giữa hai đầu trái dấu (+10,7 °C; CH₃F không tự tạo liên kết hydrogen)." /></td>
                     </tr>
                   </tbody>
                 </table>
@@ -816,7 +846,7 @@ export function IntermolecularTheoryPanel({
                     <div className="w-full h-1.5 rounded-full bg-white/80 overflow-hidden">
                       <div className={`h-full rounded-full ${tier.barCls} ${tier.barWidth}`} />
                     </div>
-                    <div className="font-semibold text-[#1B263B]">{tier.evidence}</div>
+                    <div className="font-semibold text-[#1B263B]"><InterText text={tier.evidence} /></div>
                   </button>
                   {isOpen && (
                     <div
@@ -947,7 +977,7 @@ export function IntermolecularTheoryPanel({
 
           <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-1 text-sm">
             <div className="font-extrabold text-[#1B263B]">
-              3. CCl<sub>4</sub> không phân cực (74e, 76,7 °C) sôi cao hơn CHCl<sub>3</sub> phân cực (58e, 61,2 °C)
+              3. CCl<sub>4</sub> không phân cực (74e, <span className="whitespace-nowrap">76,7 °C</span>) sôi cao hơn CHCl<sub>3</sub> phân cực (58e, <span className="whitespace-nowrap">61,2 °C</span>)
             </div>
             <p className="leading-relaxed text-[13.5px]">
               CCl<sub>4</sub> có số electron (74e &gt; 58e), khối lượng phân tử và kích thước đám mây electron lớn hơn hẳn CHCl<sub>3</sub> nên tương tác van der Waals mạnh hơn, thắng ảnh hưởng của độ phân cực.
@@ -956,10 +986,10 @@ export function IntermolecularTheoryPanel({
 
           <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-1">
             <div className="font-extrabold text-[#1B263B]">
-              4. H<sub>2</sub>O (100 °C) &gt; NH<sub>3</sub> (−33,4 °C) và các hệ đặc biệt
+              4. H<sub>2</sub>O (<span className="whitespace-nowrap">100 °C</span>) &gt; NH<sub>3</sub> (<span className="whitespace-nowrap">−33,4 °C</span>) và các hệ đặc biệt
             </div>
             <p className="leading-relaxed">
-              O có độ âm điện lớn hơn N và mỗi phân tử H<sub>2</sub>O tạo tối đa 4 (trung bình 2) liên kết H, nhiều hơn NH<sub>3</sub> (trung bình 1). Ghi nhớ thêm: 4 kiểu liên kết H trong hỗn hợp H<sub>2</sub>O + HF và C<sub>2</sub>H<sub>5</sub>OH + H<sub>2</sub>O; liên kết H nội phân tử của ethylene glycol (HO–CH<sub>2</sub>–CH<sub>2</sub>–OH); và dạng dimer vòng đôi của CH<sub>3</sub>COOH (118 °C).
+              O có độ âm điện lớn hơn N và mỗi phân tử H<sub>2</sub>O tạo tối đa 4 (trung bình 2) liên kết H, nhiều hơn NH<sub>3</sub> (trung bình 1). Ghi nhớ thêm: 4 kiểu liên kết H trong hỗn hợp H<sub>2</sub>O + HF và C<sub>2</sub>H<sub>5</sub>OH + H<sub>2</sub>O; liên kết H nội phân tử của ethylene glycol (HO–CH<sub>2</sub>–CH<sub>2</sub>–OH); và dạng dimer vòng đôi của CH<sub>3</sub>COOH (<span className="whitespace-nowrap">118 °C</span>).
             </p>
           </div>
         </div>
@@ -1008,8 +1038,8 @@ export function IntermolecularTheoryPanel({
                         <td className="px-3 py-2 font-black text-[#1B263B]">{row.formula}</td>
                         <td className="px-3 py-2">{row.eCount}e / {row.m}</td>
                         <td className="px-3 py-2">{row.state}</td>
-                        <td className="px-3 py-2">{row.mp}</td>
-                        <td className="px-3 py-2 font-bold text-[#C93C1B]">{row.bp}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{row.mp}</td>
+                        <td className="px-3 py-2 font-bold text-[#C93C1B] whitespace-nowrap">{row.bp}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1032,7 +1062,7 @@ export function IntermolecularTheoryPanel({
                         <td className="px-3 py-2 font-black text-[#1B263B]">{row.formula}</td>
                         <td className="px-3 py-2">{row.eCount}e</td>
                         <td className="px-3 py-2">{row.m}</td>
-                        <td className="px-3 py-2 font-bold text-indigo-700">{row.bp}</td>
+                        <td className="px-3 py-2 font-bold text-indigo-700 whitespace-nowrap">{row.bp}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1044,9 +1074,9 @@ export function IntermolecularTheoryPanel({
               {INTERMOLECULAR_THEORY_TABLES.hydrides.map((row) => (
                 <div key={row.group} className="p-3 rounded-xl bg-[#F4F6F9] border border-slate-200 text-xs space-y-0.5">
                   <div className="font-extrabold text-[#1B263B]">
-                    {row.group}: <span className="text-[#C93C1B]">{row.list}</span>
+                    {row.group}: <span className="text-[#C93C1B]"><InterText text={row.list} /></span>
                   </div>
-                  <div className="text-slate-600 font-medium">{row.note}</div>
+                  <div className="text-slate-600 font-medium"><InterText text={row.note} /></div>
                 </div>
               ))}
             </div>
@@ -1888,7 +1918,7 @@ export default function IntermolecularGame({
                                 <tr key={row.sym} className="border-t border-slate-100 font-medium text-[#1B263B]">
                                   <td className="px-3 py-2 font-bold">{row.sym}</td>
                                   <td className="px-3 py-2 tabular-nums">{String(row.m).replace('.', ',')}</td>
-                                  <td className="px-3 py-2 font-bold text-[#C93C1B] tabular-nums">{String(row.value).replace('.', ',')}</td>
+                                  <td className="px-3 py-2 font-bold text-[#C93C1B] tabular-nums whitespace-nowrap">{String(row.value).replace('.', ',')}</td>
                                   <td className="px-3 py-2 text-[#475569]">{row.bondNote}</td>
                                 </tr>
                               ))}

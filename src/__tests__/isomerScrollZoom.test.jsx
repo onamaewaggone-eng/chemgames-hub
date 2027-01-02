@@ -28,7 +28,7 @@ function ZoomPanHarness({ cuonTrang = false, nodes = null, baseWidth = 600, base
   );
 }
 
-describe('PHẦN 2: Khung vẽ CTCT & Đồng phân — cuonTrang & giữ hình trong khung', () => {
+describe('PHẦN 2: Khung vẽ CTCT & Đồng phân - cuonTrang & giữ hình trong khung', () => {
   afterEach(() => cleanup());
 
   it('1. Khi cuonTrang = true: lăn chuột thường không preventDefault và không đổi pan/zoom; Ctrl+cuộn chỉ preventDefault, không đổi tỉ lệ', () => {

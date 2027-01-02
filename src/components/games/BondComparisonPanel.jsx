@@ -1010,7 +1010,7 @@ export default function BondComparisonPanel({
               </p>
             </div>
             <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-900">
-              Quy tắc Ion: |q₁ · q₂| càng lớn, bán kính ion r càng nhỏ → t°nc càng cao (KHÔNG xét M).
+              Quy tắc Ion: |q₁ · q₂| càng lớn, bán kính ion r càng nhỏ → t°nc càng cao (<b>không</b> xét M).
             </div>
           </div>
 

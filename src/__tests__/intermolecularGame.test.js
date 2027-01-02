@@ -405,7 +405,7 @@ describe('PHẦN 2 & 3: Bổ sung Chương 3 (Drill, Lewis, Hybridization) & Hư
     expect(tablesHtml).toContain('945 kJ/mol');
     expect(tablesHtml).toContain('801 °C');
     expect(tablesHtml).toContain('2852 °C');
-    expect(tablesHtml).toContain('-162 °C');
+    expect(tablesHtml).toContain('−162 °C');
   });
 
   it('bổ sung không trùng lặp 5 câu còn thiếu ở DATA_INTERMOLECULAR (Dạng A, B, C) và chuẩn hóa độ bền 4 kiểu LK H', () => {

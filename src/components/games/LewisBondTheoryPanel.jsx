@@ -102,7 +102,7 @@ const DATIVE_SUBSTANCE = {
   ma: 'NH4',
   formula: 'NH₄⁺',
   rows: [
-    { sym: 'N', el: 'N (trong NH₃)', before: '8e xung quanh (3 cặp chung + 1 cặp riêng)', action: 'Đưa cả cặp 2e riêng dùng chung với H⁺ (N → H), KHÔNG mất e', after: 'Vẫn đủ 8e xung quanh (4 liên kết N–H tương đương)' },
+    { sym: 'N', el: 'N (trong NH₃)', before: '8e xung quanh (3 cặp chung + 1 cặp riêng)', action: 'Đưa cả cặp 2e riêng dùng chung với H⁺ (N → H), không mất electron', after: 'Vẫn đủ 8e xung quanh (4 liên kết N–H tương đương)' },
     { sym: 'H', el: 'Ion H⁺', before: '0e (orbital 1s trống)', action: 'Nhận dùng chung cặp 2e do N đưa ra', after: '2e dùng chung (đạt cấu hình bền giống He)' },
   ],
 };
@@ -133,7 +133,7 @@ const MECHANISMS = [
     title: 'Cơ chế Cho – Nhận (Liên kết Cộng hóa trị phối trí: [NH₄]⁺)',
     badge: '1 bên góp cả cặp 2e · Mũi tên N → H',
     targetSaltMode: 'ctct_dative',
-    keyNote: 'Mấu chốt hay bị nhầm: N KHÔNG cho đứt 2e (nếu mất hẳn sẽ thành 6e, sai!). N chỉ đưa cặp 2e tự do (cả hai chấm màu N) ra DÙNG CHUNG với H⁺ nên tổng e quanh N vẫn giữ nguyên 8e.',
+    keyNote: 'Chỗ hay nhầm: N không mất 2 electron. N đưa cặp electron riêng (hai chấm màu của N) ra dùng chung với H⁺, nên quanh N vẫn đủ 8 electron. Màu chỉ cho biết electron từ đâu tới, bốn liên kết N–H trong NH₄⁺ giống hệt nhau.',
   },
 ];
 
