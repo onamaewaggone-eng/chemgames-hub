@@ -1,4 +1,4 @@
-// ==================== QUẢN LÝ PHÂN QUYỀN TRUY CẬP (MÃ PHÒNG 8 KÝ TỰ CÓ HẠN & MẬT KHẨU HỌC SINH) ====================
+// ==================== QUẢN LÝ PHÂN QUYỀN TRUY CẬP (MÃ PHÒNG 8 KÝ TỰ CÓ HẠN & MẬT KHẨU THẦY TỰ GÕ) ====================
 import { GAMES } from '../data/constants';
 import { persistActiveRoomCode, clearActiveRoomCode } from './liveRoomSync';
 import {
@@ -8,10 +8,12 @@ import {
   createTimedCode,
   readTimedCode,
 } from './maPhongCoHan.js';
-import { checkStudentPin, cleanName } from './matKhauHocSinh.js';
+import { checkStudent, cleanName } from './matKhauHocSinh.js';
 import { roomNow } from './gioMayChu.js';
 
 export { ROOM_HOURS, normalizeRoomCode, formatRoomCode, createTimedCode, readTimedCode };
+
+export const PRODUCTION_PUBLIC_ORIGIN = 'https://chemgames-hub.vercel.app';
 
 export const TEACHER_SECRET =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_TEACHER_KEY) ||
@@ -29,9 +31,9 @@ export const PREVIEW_SECRET =
   (typeof import.meta !== 'undefined' && import.meta.env && String(import.meta.env.VITE_PREVIEW_KEY || '').trim()) ||
   '';
 
-// Khóa mới (phiên bản khóa link)
+// Khóa mới (phiên bản mật khẩu tự gõ)
 export const STORAGE_TEACHER_KEY = 'chemgames_teacher_session_v2';
-export const STORAGE_ROOM_KEY = 'chemgames_phong_v2';
+export const STORAGE_ROOM_KEY = 'chemgames_phong_v3';
 
 // Khóa cũ cần xóa sạch khi mở trang
 export const LEGACY_STORAGE_KEYS = Object.freeze([
@@ -39,6 +41,7 @@ export const LEGACY_STORAGE_KEYS = Object.freeze([
   'chemgames_guest_preview',
   'chemgames_room_session',
   'chemgames_teacher_key',
+  'chemgames_phong_v2',
 ]);
 export const LEGACY_LOCAL_KEYS = Object.freeze([
   'chemgames_teacher_mode',
@@ -46,6 +49,7 @@ export const LEGACY_LOCAL_KEYS = Object.freeze([
   'chemgames_guest_preview',
   'chemgames_room_session',
   'chemgames_teacher_key',
+  'chemgames_phong_v2',
 ]);
 export const STORAGE_GUEST_KEY = 'chemgames_guest_preview';
 
@@ -53,6 +57,8 @@ export const LEGACY_LINK_BLOCKED_MSG =
   'Link này không còn dùng được. Em xin thầy link và mã phòng mới nhé.';
 export const ROOM_EXPIRED_MSG =
   'Mã phòng đã hết hạn. Em xin thầy mã mới nhé.';
+export const MISSING_ROOM_KEYS_MSG =
+  'Em mở đúng link thầy gửi cho phòng này nhé.';
 
 // Bảng chữ cái 32 ký tự dễ đọc (loại bỏ hoàn toàn 0/O, 1/I để tránh nhầm lẫn)
 export const ROOM_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -133,8 +139,7 @@ function getDefaultLocalStorage() {
 }
 
 /**
- * Xóa toàn bộ khóa phiên truy cập cũ khỏi sessionStorage và localStorage
- * để máy học sinh đang mở sẵn hoặc từng mở nhầm không còn giữ quyền vào cũ.
+ * Xóa toàn bộ khóa phiên truy cập cũ khỏi sessionStorage và localStorage.
  */
 export function cleanupLegacyAccessStorage(
   sessionStore = getDefaultStorage(),
@@ -192,6 +197,22 @@ export function formatVietnamExpiryShort(expiresAt) {
     }).format(new Date(Number(expiresAt)));
   } catch {
     return new Date(Number(expiresAt)).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  }
+}
+
+export function resolveShareOrigin(origin) {
+  const raw = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return PRODUCTION_PUBLIC_ORIGIN;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return PRODUCTION_PUBLIC_ORIGIN;
+    }
+    return parsed.origin;
+  } catch {
+    return trimmed;
   }
 }
 
@@ -277,9 +298,11 @@ export function buildAccessResult(overrides = {}) {
     isLocked: true,
     isExpired: false,
     joinRequested: false,
+    teacherLoginRequested: false,
     legacyLinkBlocked: false,
     noticeMessage: '',
     prefillStudentName: '',
+    roomKeys: '',
     allowedGame: null,
     allowedGrade: null,
     roomCode: null,
@@ -297,7 +320,6 @@ export function normalizeRoomCodeInput(rawCode = '') {
 
 /**
  * Ghép khối (3 bit), trò (5 bit dịch 3), chương (8 bit dịch 8) thành scope 16 bit.
- * Giữ nguyên các trường hợp đặc biệt: lớp 7, chương Mở đầu lớp 10 (k10_c0), các trò riêng lớp 12.
  */
 export function encodeRoomScope({
   grade = 'all',
@@ -415,9 +437,6 @@ export function createTimedRoomCode({
   };
 }
 
-/**
- * Tương thích ngắn gọn: tạo mã phòng 8 ký tự (mặc định 12 giờ).
- */
 export function encodeRoomCode({
   grade = 'all',
   chapterIds = [],
@@ -430,9 +449,6 @@ export function encodeRoomCode({
   return createTimedRoomCode({ grade, chapterIds, gameId, hours, needPin, turn, now }).code;
 }
 
-/**
- * Giải mã & kiểm tra hạn của mã phòng 8 ký tự. Mã 6 ký tự kiểu cũ sẽ bị từ chối.
- */
 export function decodeRoomCode(rawCode = '', now = roomNow()) {
   const timed = readTimedCode(rawCode, now);
   if (!timed.ok) {
@@ -471,24 +487,30 @@ export function decodeRoomCode(rawCode = '', now = roomNow()) {
 
 /**
  * Tạo link /join gửi học sinh. TUYỆT ĐỐI không gắn mã phòng hay mật khẩu vào link.
- * Nếu có studentName, chỉ gắn ?ten=... (đã mã hóa encodeURIComponent).
+ * Nếu trang đang mở ở localhost hoặc 127.0.0.1 thì dùng https://chemgames-hub.vercel.app.
  */
 export function buildRoomJoinUrl({
   studentName = '',
+  keys = '',
   origin,
 } = {}) {
-  const baseOrigin = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  const baseOrigin = resolveShareOrigin(origin);
   const cleanStudent = sanitizeDisplayName(studentName);
+  const cleanKeys = String(keys || '').trim().toUpperCase();
+  const queryParts = [];
   if (cleanStudent) {
-    return `${baseOrigin}/join?ten=${encodeURIComponent(cleanStudent)}`;
+    queryParts.push(`ten=${encodeURIComponent(cleanStudent)}`);
   }
-  return `${baseOrigin}/join`;
+  if (cleanKeys) {
+    queryParts.push(`k=${encodeURIComponent(cleanKeys)}`);
+  }
+  return queryParts.length > 0 ? `${baseOrigin}/join?${queryParts.join('&')}` : `${baseOrigin}/join`;
 }
 
 /**
- * Xác thực lại phiên phòng học sinh từ mã phòng (+ tên và mật khẩu 4 số nếu needPin = true).
+ * Xác thực lại phiên phòng học sinh từ mã phòng (+ tên, mật khẩu và k từ link nếu needPin = true).
  */
-export function verifyRoomSession({ code, name = '', pin = '' } = {}, now = roomNow()) {
+export function verifyRoomSession({ code, name = '', pass = '', keys = '' } = {}, now = roomNow()) {
   const decoded = decodeRoomCode(code, now);
   if (!decoded.valid) {
     return {
@@ -499,8 +521,18 @@ export function verifyRoomSession({ code, name = '', pin = '' } = {}, now = room
     };
   }
   if (decoded.needPin) {
-    const validPin = checkStudentPin({ room: decoded.code, name, pin });
-    if (!validPin) {
+    const cleanKeys = String(keys || '').trim().toUpperCase();
+    if (!cleanKeys) {
+      return {
+        ok: false,
+        expired: false,
+        missingKeys: true,
+        needPin: true,
+        error: MISSING_ROOM_KEYS_MSG,
+      };
+    }
+    const validStudent = checkStudent({ room: decoded.code, name, pass, keys: cleanKeys });
+    if (!validStudent) {
       return {
         ok: false,
         expired: false,
@@ -517,8 +549,9 @@ export function verifyRoomSession({ code, name = '', pin = '' } = {}, now = room
 }
 
 /**
- * Xác định trạng thái truy cập từ URL + sessionStorage (khóa mới chemgames_phong_v2 và chemgames_teacher_session_v2).
+ * Xác định trạng thái truy cập từ URL + sessionStorage (khóa mới chemgames_phong_v3 và chemgames_teacher_session_v2).
  * Ngừng nhận mọi cách vào cũ: lock=1/sig/exp, ?code= (6 hoặc 8 ký tự), ?guest=1, ?preview=, ?key=.
+ * Form đăng nhập giáo viên chỉ mở khi URL có ?giaovien=1.
  */
 export function resolveAccessState(
   search,
@@ -543,9 +576,9 @@ export function resolveAccessState(
         ? window.location.pathname
         : '';
   const params = new URLSearchParams(rawSearch || '');
-  const cleanPath = String(rawPath || '').toLowerCase().replace(/\/+$/, '');
-  const isJoinRoute = cleanPath === '/join' || cleanPath.endsWith('/join') || params.get('join') === '1';
   const prefillStudentName = sanitizeDisplayName(params.get('ten') || '');
+  const urlKeys = String(params.get('k') || '').trim().toUpperCase();
+  const isTeacherLoginUrl = params.get('giaovien') === '1';
 
   // 1. Khóa mọi cách vào bằng link cũ (lock=1, sig, exp, code=, guest=, preview=, key=)
   const hasLegacyParam =
@@ -563,9 +596,11 @@ export function resolveAccessState(
     return buildAccessResult({
       isLocked: true,
       joinRequested: true,
+      teacherLoginRequested: false,
       legacyLinkBlocked: true,
       noticeMessage: LEGACY_LINK_BLOCKED_MSG,
       prefillStudentName,
+      roomKeys: urlKeys,
     });
   }
 
@@ -575,14 +610,40 @@ export function resolveAccessState(
     return buildAccessResult({ isTeacher: true, isLocked: false });
   }
 
-  // 3. Khôi phục phiên phòng học sinh từ khóa mới chemgames_phong_v2 và kiểm tra lại từ đầu
+  // 3. Nếu mở /?giaovien=1 thì hiện riêng form đăng nhập giáo viên
+  if (isTeacherLoginUrl) {
+    return buildAccessResult({
+      isLocked: true,
+      joinRequested: false,
+      teacherLoginRequested: true,
+    });
+  }
+
+  // 4. Khôi phục phiên phòng học sinh từ khóa mới chemgames_phong_v3 và kiểm tra lại từ đầu
   const storedRoomRaw = safeStorageGet(storage, STORAGE_ROOM_KEY);
   if (storedRoomRaw) {
     try {
       const parsed = JSON.parse(storedRoomRaw);
+      const savedKeys = String(parsed?.keys || '').trim().toUpperCase();
+      // Mở một link có k khác với phiên đang lưu thì bỏ phiên cũ và hỏi mã lại
+      if (urlKeys && urlKeys !== savedKeys) {
+        safeStorageRemove(storage, STORAGE_ROOM_KEY);
+        clearActiveRoomCode(storage);
+        return buildAccessResult({
+          isLocked: true,
+          joinRequested: true,
+          prefillStudentName,
+          roomKeys: urlKeys,
+        });
+      }
       if (parsed && parsed.code) {
         const verified = verifyRoomSession(
-          { code: parsed.code, name: parsed.name || '', pin: parsed.pin || '' },
+          {
+            code: parsed.code,
+            name: parsed.name || '',
+            pass: parsed.pass || '',
+            keys: savedKeys,
+          },
           nowMs,
         );
         if (verified.ok) {
@@ -600,6 +661,7 @@ export function resolveAccessState(
             studentName,
             needPin: decoded.needPin,
             prefillStudentName: studentName || prefillStudentName,
+            roomKeys: savedKeys,
           });
         }
         safeStorageRemove(storage, STORAGE_ROOM_KEY);
@@ -611,6 +673,7 @@ export function resolveAccessState(
             joinRequested: true,
             noticeMessage: ROOM_EXPIRED_MSG,
             prefillStudentName: sanitizeDisplayName(parsed.name || '') || prefillStudentName,
+            roomKeys: urlKeys || savedKeys,
           });
         }
       }
@@ -619,17 +682,16 @@ export function resolveAccessState(
     }
   }
 
-  // 4. Mặc định khóa truy cập; mở /join hoặc có ?ten= thì vào thẳng ô nhập mã phòng
+  // 5. Mặc định khóa truy cập: luôn vào thẳng màn hình nhập mã phòng của học sinh
   return buildAccessResult({
     isLocked: true,
-    joinRequested: isJoinRoute || Boolean(prefillStudentName),
+    joinRequested: true,
+    teacherLoginRequested: false,
     prefillStudentName,
+    roomKeys: urlKeys,
   });
 }
 
-/**
- * Tạo đoạn báo cáo ngắn gọn chuẩn để học sinh dán trực tiếp vào Zalo gửi giáo viên.
- */
 export function formatStudentZaloReport({
   studentName = '',
   gameTitle = 'ChemGames Hub',
@@ -666,8 +728,8 @@ export function unlockWithTeacherCode(code, storage = getDefaultStorage()) {
 
 export function unlockWithCredentials(username, password, storage = getDefaultStorage()) {
   const cleanUser = String(username || '').trim();
-  const cleanPass = String(password || '');
-  if (cleanUser === ADMIN_USER && cleanPass === ADMIN_PASS) {
+  const cleanPassVal = String(password || '');
+  if (cleanUser === ADMIN_USER && cleanPassVal === ADMIN_PASS) {
     safeStorageSet(storage, STORAGE_TEACHER_KEY, TEACHER_SECRET);
     safeStorageRemove(storage, STORAGE_ROOM_KEY);
     cleanupLegacyAccessStorage(storage);
@@ -677,14 +739,24 @@ export function unlockWithCredentials(username, password, storage = getDefaultSt
 }
 
 /**
- * Mở khóa vào phòng bằng mã phòng 8 ký tự có hạn (+ tên và mật khẩu 4 số nếu needPin = true).
+ * Mở khóa vào phòng bằng mã phòng 8 ký tự có hạn (+ tên, mật khẩu và k từ link nếu needPin = true).
  */
 export function unlockWithRoomCode(
   rawCode,
   storage = getDefaultStorage(),
   options = {},
 ) {
-  const { name = '', pin = '', now = roomNow(), fromLinkName = false } = options || {};
+  const {
+    name = '',
+    pass = '',
+    pin = '',
+    keys = '',
+    now = roomNow(),
+    fromLinkName = false,
+  } = options || {};
+  const rawPass = String(pass || pin || '').trim();
+  const cleanKeys = String(keys || '').trim().toUpperCase();
+
   const decoded = decodeRoomCode(rawCode, now);
   if (!decoded.valid) {
     return {
@@ -695,20 +767,20 @@ export function unlockWithRoomCode(
   }
 
   let finalName = '';
-  let finalPin = '';
+  let finalPass = '';
+  let finalKeys = '';
   if (decoded.needPin) {
-    const cleanPin = String(pin ?? '').trim();
-    if (!cleanName(name) || !cleanPin) {
+    if (!cleanKeys) {
       return {
         ok: false,
+        missingKeys: true,
         needPin: true,
         code: decoded.code,
         expiresAt: decoded.expiresAt,
-        decoded,
-        error: 'Tên hoặc mật khẩu chưa đúng.',
+        error: MISSING_ROOM_KEYS_MSG,
       };
     }
-    if (!checkStudentPin({ room: decoded.code, name, pin: cleanPin })) {
+    if (!cleanName(name) || !rawPass || !checkStudent({ room: decoded.code, name, pass: rawPass, keys: cleanKeys })) {
       return {
         ok: false,
         needPin: true,
@@ -718,13 +790,15 @@ export function unlockWithRoomCode(
       };
     }
     finalName = fromLinkName ? sanitizeDisplayName(name) : titleCaseStudentName(name);
-    finalPin = cleanPin;
+    finalPass = rawPass;
+    finalKeys = cleanKeys;
   }
 
   const roomSession = {
     code: decoded.code,
     name: finalName,
-    pin: finalPin,
+    pass: finalPass,
+    keys: finalKeys,
   };
   safeStorageSet(storage, STORAGE_ROOM_KEY, JSON.stringify(roomSession));
   persistActiveRoomCode(decoded.code, storage);
@@ -746,6 +820,7 @@ export function unlockWithRoomCode(
       studentName: finalName,
       needPin: decoded.needPin,
       prefillStudentName: finalName,
+      roomKeys: finalKeys,
     }),
   };
 }
@@ -763,7 +838,7 @@ export function logoutTeacherAccess(storage = getDefaultStorage()) {
 }
 
 /**
- * Thoát phiên truy cập hiện tại: xóa sessionStorage, dọn query URL và trả về trạng thái khóa.
+ * Thoát phiên truy cập hiện tại: xóa sessionStorage, dọn query URL và trả về màn hình nhập mã phòng.
  */
 export function exitAccessSession(
   storage = getDefaultStorage(),
@@ -776,5 +851,5 @@ export function exitAccessSession(
     const hash = win.location?.hash || '';
     win.history.replaceState(null, '', `${cleanPath}${hash}`);
   }
-  return buildAccessResult();
+  return buildAccessResult({ isLocked: true, joinRequested: true });
 }

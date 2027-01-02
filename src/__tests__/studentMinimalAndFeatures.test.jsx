@@ -25,7 +25,6 @@ describe('Việc A: Màn hình học sinh tối giản (isStudentView)', () => {
     const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c1'], gameId: 'mole', guest: true });
     const { getByTestId, queryByTestId, container } = render(<App />);
 
-    fireEvent.click(getByTestId('gate-tab-join'));
     fireEvent.change(getByTestId('room-code-input'), { target: { value: code } });
     fireEvent.click(getByTestId('room-code-submit'));
 
@@ -58,12 +57,12 @@ describe('Việc A: Màn hình học sinh tối giản (isStudentView)', () => {
     expect(overflowText).toContain('Âm thanh');
     expect(overflowText).toContain('Giơ tay');
     expect(overflowText).toContain('Hướng dẫn sử dụng');
-    expect(overflowText).toContain('Rời lớp');
+    expect(overflowText).toContain('Thoát phòng');
 
-    // Bấm Rời lớp quay về màn hình khóa
+    // Bấm Thoát phòng quay về màn hình nhập mã
     fireEvent.click(getByTestId('exit-guest-preview-btn'));
     await waitFor(() => {
-      expect(getByTestId('gate-tab-join')).toBeTruthy();
+      expect(getByTestId('room-code-input')).toBeTruthy();
     });
   });
 
@@ -71,7 +70,6 @@ describe('Việc A: Màn hình học sinh tối giản (isStudentView)', () => {
     const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c4'], gameId: 'balance', guest: true });
     const { getByTestId, queryByTestId } = render(<App />);
 
-    fireEvent.click(getByTestId('gate-tab-join'));
     fireEvent.change(getByTestId('room-code-input'), { target: { value: code } });
     fireEvent.click(getByTestId('room-code-submit'));
 

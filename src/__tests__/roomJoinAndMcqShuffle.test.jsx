@@ -51,8 +51,7 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
         </ErrorBoundary>,
       );
 
-      // Mở tab "Mã lớp 6 ký tự"
-      fireEvent.click(getByTestId('gate-tab-join'));
+      // Trang chủ hiện thẳng ô nhập mã phòng (không còn tab chuyển)
       fireEvent.change(getByTestId('room-code-input'), { target: { value: roomCodes[attempt] } });
       fireEvent.click(getByTestId('room-code-submit'));
 
@@ -61,10 +60,10 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
       });
       expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
 
-      // Thoát phiên khóa lại (chuyển isLocked false -> true) cũng không gây lỗi hook (#300)
+      // Thoát phòng (chuyển isLocked false -> true) cũng không gây lỗi hook (#300)
       fireEvent.click(getByTestId('exit-guest-preview-btn'));
       await waitFor(() => {
-        expect(getByTestId('gate-tab-join')).toBeTruthy();
+        expect(getByTestId('room-code-input')).toBeTruthy();
       });
       expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
 
@@ -74,8 +73,9 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('Đăng nhập giáo viên từ AccessGate, bật/tắt & thoát chế độ giáo viên và đăng xuất không có lỗi hook', async () => {
+  it('Đăng nhập giáo viên từ /?giaovien=1, bật/tắt & thoát chế độ giáo viên và đăng xuất không có lỗi hook', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/?giaovien=1');
 
     const { getByPlaceholderText, getByText, getByTestId, container } = render(
       <ErrorBoundary isGlobal label="hệ thống ChemGames Hub">
@@ -105,10 +105,10 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
     });
     expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
 
-    // Thoát chế độ xem thử / Khóa lại về AccessGate
+    // Thoát chế độ xem thử / Khóa lại về màn hình nhập mã phòng
     fireEvent.click(getByTestId('exit-guest-preview-btn'));
     await waitFor(() => {
-      expect(getByTestId('gate-tab-teacher')).toBeTruthy();
+      expect(getByTestId('room-join-form')).toBeTruthy();
     });
     expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
     expect(errorSpy).not.toHaveBeenCalled();

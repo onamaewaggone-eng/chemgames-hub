@@ -203,19 +203,26 @@ function AppShell({
         needPin: Boolean(initialAccess.needPin),
         noticeMessage: initialAccess.noticeMessage ?? '',
         prefillStudentName: initialAccess.prefillStudentName ?? '',
+        roomKeys: initialAccess.roomKeys ?? '',
+        teacherLoginRequested: Boolean(initialAccess.teacherLoginRequested),
       });
     }
     cleanupLegacyAccessStorage();
     const base = resolveAccessState();
     const urlHasTeacher = detectAndNormalizeTeacherUrl();
     const persistedTeacher = readPersistedTeacherMode();
+    const isExplicitJoinRoute =
+      typeof window !== 'undefined' &&
+      (/\/join\/?$/i.test(window.location.pathname || '') ||
+        new URLSearchParams(window.location.search || '').has('k') ||
+        new URLSearchParams(window.location.search || '').has('ten'));
     if (
       !base.isGuestPreview &&
       !base.isScopedStudent &&
       !base.isRoomStudent &&
       !base.legacyLinkBlocked &&
-      !base.joinRequested &&
-      (urlHasTeacher || persistedTeacher)
+      !base.teacherLoginRequested &&
+      (urlHasTeacher || (persistedTeacher && !isExplicitJoinRoute))
     ) {
       writePersistedTeacherMode(true);
       return buildAccessResult({ isTeacher: true, isLocked: false });
@@ -1599,9 +1606,10 @@ function AppShell({
         onUnlock={handleUnlockAccess}
         onJoinRoom={handleJoinRoom}
         isExpired={Boolean(accessState.isExpired)}
-        defaultJoinMode={Boolean(accessState.joinRequested)}
+        teacherLoginMode={Boolean(accessState.teacherLoginRequested)}
         noticeMessage={accessState.noticeMessage || ''}
         prefillStudentName={accessState.prefillStudentName || ''}
+        roomKeys={accessState.roomKeys || ''}
       />
     );
   }
@@ -2119,7 +2127,7 @@ function AppShell({
                       className="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 border border-slate-200 hover:border-red-200 text-slate-700 text-xs font-semibold cursor-pointer flex items-center gap-2 transition"
                     >
                       <LogOut className="w-4 h-4 shrink-0" />
-                      <span>Rời lớp</span>
+                      <span>Thoát phòng</span>
                     </button>
                   </div>
                 </div>
@@ -4268,7 +4276,7 @@ function AppShell({
         open={roomModalOpen && accessState.isTeacher}
         onClose={() => setRoomModalOpen(false)}
         title="Tạo mã lớp"
-        subtitle="Chọn khối lớp, chương, hạn dùng và danh sách học sinh để tạo mã phòng"
+        subtitle="Quản lý lớp học, tạo mã phòng có hạn và gửi tin cho từng học sinh"
         maxWidthClass="max-w-2xl"
         testId="header-room-code-modal"
       >

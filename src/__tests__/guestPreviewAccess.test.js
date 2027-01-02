@@ -84,9 +84,9 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
       renderToStaticMarkup(React.createElement(App))
     ));
 
-    expect(html).toContain('Đăng nhập Giáo viên');
-    expect(html).toContain('type="password"');
-    expect(html).toContain('Đăng nhập hệ thống');
+    expect(html).toContain('data-testid="room-join-form"');
+    expect(html).toContain('data-testid="room-code-input"');
+    expect(html).not.toContain('Đăng nhập Giáo viên');
     expect(html).not.toContain('Trang chủ Hub');
     expect(html).not.toContain('data-testid="exit-guest-preview-btn"');
   });
@@ -166,8 +166,9 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
       },
     );
 
-    expect(lockedHtml).toContain('Đăng nhập Giáo viên');
-    expect(lockedHtml).toContain('type="password"');
+    expect(lockedHtml).toContain('data-testid="room-join-form"');
+    expect(lockedHtml).toContain('data-testid="room-code-input"');
+    expect(lockedHtml).not.toContain('Đăng nhập Giáo viên');
     expect(lockedHtml).not.toContain('Trang chủ Hub');
     expect(lockedHtml).not.toContain('data-testid="exit-guest-preview-btn"');
   });

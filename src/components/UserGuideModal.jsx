@@ -120,14 +120,14 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
 
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <h3 className="font-black text-[#1B263B] text-sm">
-                3. Tạo mã phòng có hạn và mật khẩu học sinh
+                3. Quản lý lớp, tạo mã phòng có hạn và mật khẩu học sinh
               </h3>
               <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  Bấm <b>Tạo mã lớp</b> (hoặc <b>Copy link giao bài</b>) để chọn khối, chương, hạn dùng <i>12 giờ</i> hoặc <i>24 giờ</i> và nhập danh sách học sinh nếu cần cấp mật khẩu 4 số riêng.
+                  Bấm <b>Tạo mã lớp</b>: ở tab <b>Lớp của tôi</b>, thầy tạo lớp, thêm hoặc dán danh sách học sinh (hỗ trợ cả hai cột từ Excel) và tự đặt hoặc cấp ngẫu nhiên mật khẩu 4 đến 12 ký tự.
                 </li>
                 <li>
-                  Link gửi học sinh là <code>/join</code> (không chứa mã phòng hay mật khẩu). Hết hạn hệ thống tự đóng phòng.
+                  Sang tab <b>Giao bài</b>, chọn lớp (hoặc <i>Không cần mật khẩu</i>), chọn khối, chương, hạn <i>12 giờ</i> hoặc <i>24 giờ</i> rồi bấm <b>Tạo mã phòng</b>. Copy tin cho từng em hoặc cả nhóm. Link gửi học sinh không chứa mã phòng hay mật khẩu.
                 </li>
               </ul>
             </div>
@@ -157,7 +157,7 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
               </h3>
               <ul className="space-y-2 text-xs text-slate-700 list-disc pl-5">
                 <li>
-                  <b>Vào phòng bằng mã:</b> Mở link <code>/join</code> thầy gửi, nhập mã phòng 8 ký tự (và họ tên cùng mật khẩu 4 số nếu thầy có cấp). Chú ý giờ hết hạn ở thanh trên cùng.
+                  <b>Vào phòng bằng mã:</b> Mở đúng đường link thầy gửi, nhập mã phòng 8 ký tự (và họ tên cùng mật khẩu thầy cấp nếu phòng có mật khẩu). Chú ý giờ hết hạn ở thanh trên cùng.
                 </li>
                 <li>
                   <b>Đọc cảnh báo lỗi sai đặc trưng:</b> Khi chọn nhầm đáp án hoặc cân bằng/tính toán sai, khung cảnh báo màu cam sẽ chỉ ra đúng bẫy hay nhầm (ví dụ: nhầm `22,4` với `24,79` L/mol, ngược dấu `ΔᵣH°₂₉₈`, quên hệ số `2` của `H₂SO₄`, ngược cực Pin Galvani...).

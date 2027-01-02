@@ -11,9 +11,11 @@ import {
 } from '../utils/maPhongCoHan';
 import {
   cleanName,
-  studentPin,
-  checkStudentPin,
-  buildStudentList,
+  studentToken,
+  buildKeys,
+  checkStudent,
+  duplicateNames,
+  parseStudentList,
 } from '../utils/matKhauHocSinh';
 import { roomNow, syncRoomClock } from '../utils/gioMayChu';
 import {
@@ -107,24 +109,22 @@ describe('PROMPT CHEMGAMES-KHOA-LINK', () => {
       expect(codes.size).toBe(8);
     });
 
-    it('tên có dấu, không dấu, hoa, thường ra cùng mật khẩu; khác mã phòng thì mật khẩu cũ không dùng được', () => {
+    it('tên có dấu, không dấu, hoa, thường ra cùng dấu kiểm tra; khác mã phòng thì không dùng được', () => {
       const roomA = 'TAMF7PX9';
       const roomB = 'K8PL2M4N';
-      const p1 = studentPin({ room: roomA, name: 'Nam Nguyễn' });
-      const p2 = studentPin({ room: 'tamf-7px9', name: 'nam nguyen' });
-      const p3 = studentPin({ room: roomA, name: '  NAM   NGUYỄN ' });
-      expect(p1).toMatch(/^\d{4}$/);
-      expect(p2).toBe(p1);
-      expect(p3).toBe(p1);
-      expect(checkStudentPin({ room: roomA, name: 'nam nguyen', pin: p1 })).toBe(true);
-      expect(checkStudentPin({ room: roomB, name: 'Nam Nguyễn', pin: p1 })).toBe(false);
+      const k1 = studentToken({ room: roomA, name: 'Nam Nguyễn', pass: 'nam2k9' });
+      const k2 = studentToken({ room: 'tamf-7px9', name: 'nam nguyen', pass: 'NAM2K9' });
+      const k3 = studentToken({ room: roomA, name: '  NAM   NGUYỄN ', pass: 'nam 2k9' });
+      expect(k1).toHaveLength(4);
+      expect(k2).toBe(k1);
+      expect(k3).toBe(k1);
+      expect(checkStudent({ room: roomA, name: 'nam nguyen', pass: 'NAM2K9', keys: k1 })).toBe(true);
+      expect(checkStudent({ room: roomB, name: 'Nam Nguyễn', pass: 'nam2k9', keys: k1 })).toBe(false);
       expect(cleanName('Đặng Thị Ánh')).toBe('dang thi anh');
 
-      const list = buildStudentList({ room: roomA, text: 'An Nguyễn\nan nguyen\nBình Trần' });
-      expect(list).toHaveLength(3);
-      expect(list[0].duplicate).toBe(true);
-      expect(list[1].duplicate).toBe(true);
-      expect(list[2].duplicate).toBe(false);
+      const parsed = parseStudentList('An Nguyễn\nan nguyen\nBình Trần');
+      expect(parsed).toHaveLength(3);
+      expect(duplicateNames(parsed)).toEqual([true, true, false]);
     });
 
     it('gioMayChu: roomNow() và syncRoomClock() đồng bộ an toàn khi fetch lỗi hoặc có header Date', async () => {
@@ -274,15 +274,16 @@ describe('PROMPT CHEMGAMES-KHOA-LINK', () => {
       expect(screen.getByTestId('header-create-room-code-btn')).toBeTruthy();
     });
 
-    it('phiên phòng mới lưu trong chemgames_phong_v2 và kiểm tra lại mỗi lần mở trang', () => {
+    it('phiên phòng mới lưu trong chemgames_phong_v3 và kiểm tra lại mỗi lần mở trang', () => {
       const now = Date.UTC(2027, 0, 1, 2, 0, 0);
       const created = createTimedRoomCode({ grade: '10', gameId: 'lewis', hours: 12, needPin: true, now });
-      const pin = studentPin({ room: created.code, name: 'Nam Nguyễn' });
+      const keys = buildKeys({ room: created.code, students: [{ name: 'Nam Nguyễn', pass: 'nam2k9' }] });
       const session = createMemoryStorage();
 
       const res = unlockWithRoomCode(created.formattedCode, session, {
         name: 'Nam Nguyễn',
-        pin,
+        pass: 'nam2k9',
+        keys,
         fromLinkName: true,
         now,
       });
