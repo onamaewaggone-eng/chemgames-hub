@@ -69,16 +69,15 @@ export function resolveChapterIdFromLabel(grade, rawChapter) {
 
 /**
  * Tạo đối tượng phạm vi chuẩn dùng chung toàn ứng dụng.
- * Giáo viên, phòng "Tất cả" hoặc khi thầy đang chiếu đồng bộ câu hỏi: được xem toàn bộ.
+ * Với học sinh: phạm vi chỉ lấy từ mã phòng đã kiểm tra, không bao giờ mở rộng bởi tin đồng bộ hay bộ lọc.
  */
 export function taoPhamVi({
   isTeacher = false,
   grade = 'all',
   chapterIds = [],
-  syncedOverride = false,
 } = {}) {
   const gradeStr = grade === null || grade === undefined || grade === '' ? 'all' : String(grade);
-  const allAllowed = Boolean(isTeacher || syncedOverride || gradeStr === 'all');
+  const allAllowed = Boolean(isTeacher || gradeStr === 'all');
   const gradeNum = allAllowed ? null : Number(gradeStr);
   const cleanChapters = Array.isArray(chapterIds)
     ? Array.from(new Set(chapterIds.map((c) => String(c || '').trim()).filter(Boolean)))
@@ -231,4 +230,84 @@ export function formatPhamViLabel({ grade = 'all', chapterIds = [] } = {}) {
   }
 
   return `Lớp ${gradeNum}, ${parts.join(', ')}`;
+}
+
+/**
+ * Lọc gói tin đồng bộ điều hướng ở máy học sinh theo đúng phạm vi của mã phòng.
+ * Không bao giờ đổi khối lớp hay bộ lọc chương.
+ * Trả về { apply: false } nếu trò hoặc câu nằm ngoài phạm vi phòng (học sinh ở nguyên chỗ đang làm).
+ */
+export function resolveStudentNavSync({
+  navPacket,
+  allowedItems = [],
+  allowedGame = null,
+  allData = [],
+  validGameIds = null,
+} = {}) {
+  if (!navPacket || typeof navPacket !== 'object') return { apply: false };
+  const targetGame = String(navPacket.gameId || '').trim();
+  const targetQId = navPacket.questionId ? String(navPacket.questionId).trim() : '';
+
+  if (targetGame === 'home') {
+    if (allowedGame && allowedGame !== 'home') return { apply: false };
+    return { apply: true, gameId: 'home', questionId: null };
+  }
+
+  if (!targetGame) return { apply: false };
+  if (validGameIds && !validGameIds.has(targetGame)) return { apply: false };
+  if (allowedGame && allowedGame !== 'home' && targetGame !== allowedGame) {
+    return { apply: false };
+  }
+
+  const gameItemsInScope = allowedItems.filter((it) => it && it.gameId === targetGame);
+  if (gameItemsInScope.length === 0) return { apply: false };
+
+  if (targetQId) {
+    const inScopeItem = gameItemsInScope.find((it) => it.id === targetQId);
+    if (inScopeItem) {
+      return { apply: true, gameId: targetGame, questionId: inScopeItem.id };
+    }
+    const existsInAllData = allData.some((it) => it && it.id === targetQId);
+    if (existsInAllData) {
+      return { apply: false };
+    }
+    return { apply: true, gameId: targetGame, questionId: null };
+  }
+
+  return { apply: true, gameId: targetGame, questionId: null };
+}
+
+/**
+ * Kiểm tra bài giáo viên đang mở trên màn hình có nằm trong phạm vi của phòng đang kết nối hay không.
+ */
+export function isTeacherViewInRoomScope({
+  roomGrade = 'all',
+  roomChapterIds = [],
+  roomGameId = 'home',
+  activeGame = 'home',
+  liveQuestionId = null,
+  allData = [],
+} = {}) {
+  if (!activeGame || activeGame === 'home') return true;
+  if (roomGameId && roomGameId !== 'home' && activeGame !== roomGameId) {
+    return false;
+  }
+  const roomScope = taoPhamVi({
+    isTeacher: false,
+    grade: roomGrade,
+    chapterIds: roomChapterIds,
+  });
+  if (roomScope.allAllowed) return true;
+  if (liveQuestionId) {
+    const qObj = allData.find((it) => it && it.id === liveQuestionId);
+    if (qObj) {
+      return duocXemPhamVi(roomScope, { grade: qObj.grade, chapterId: qObj.chapterId });
+    }
+  }
+  return allData.some(
+    (it) =>
+      it &&
+      it.gameId === activeGame &&
+      duocXemPhamVi(roomScope, { grade: it.grade, chapterId: it.chapterId }),
+  );
 }

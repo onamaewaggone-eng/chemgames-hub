@@ -42,6 +42,7 @@ import {
   formatRoomCode,
   formatVietnamExpiryShort,
   readTimedCode,
+  decodeRoomCode,
   ROOM_EXPIRED_MSG,
 } from './utils/accessControl';
 import { roomNow, syncRoomClock } from './utils/gioMayChu';
@@ -55,6 +56,8 @@ import {
   taoPhamVi,
   duocXemPhamVi,
   formatPhamViLabel,
+  resolveStudentNavSync,
+  isTeacherViewInRoomScope,
 } from './utils/phamVi';
 import {
   loadStudentProgress,
@@ -413,7 +416,8 @@ function AppShell({
       ? accessState.roomCode
       : readActiveRoomCode()
   ));
-  const [followTeacherNav, setFollowTeacherNav] = useState(true);
+  // Mặc định TẮT đồng bộ bên giáo viên (chỉ bật khi thầy chủ động bấm); học sinh mặc định nhận đồng bộ trong phạm vi phòng
+  const [followTeacherNav, setFollowTeacherNav] = useState(() => !accessState.isTeacher);
   const [liveSyncStatus, setLiveSyncStatus] = useState(() => {
     const initCode = accessState.isRoomStudent && accessState.roomCode ? accessState.roomCode : readActiveRoomCode();
     const role = accessState.isTeacher ? 'teacher' : 'student';
@@ -562,8 +566,8 @@ function AppShell({
     })
   ), [topicAnalytics, lockedGradeNum, gradeFilter]);
 
-  // Phạm vi hiển thị dùng chung cho toàn ứng dụng (khối + chương được giao; thầy chiếu đồng bộ câu ngoài phạm vi được xem tạm)
-  const isTeacherSyncedOverride = Boolean(isStudentView && syncedQuestionTarget?.questionId);
+  // Phạm vi hiển thị dùng chung cho toàn ứng dụng: với học sinh CHỈ lấy từ mã phòng đã kiểm tra,
+  // không lấy từ gradeFilter, lessonFilter hay tin đồng bộ.
   const phamVi = useMemo(
     () =>
       taoPhamVi({
@@ -573,7 +577,6 @@ function AppShell({
             ? accessState.allowedGrade || 'all'
             : 'all',
         chapterIds: accessState.isRoomStudent ? accessState.roomChapterIds || [] : [],
-        syncedOverride: isTeacherSyncedOverride,
       }),
     [
       accessState.isTeacher,
@@ -582,7 +585,6 @@ function AppShell({
       accessState.isScopedStudent,
       accessState.allowedGrade,
       accessState.roomChapterIds,
-      isTeacherSyncedOverride,
     ],
   );
 
@@ -601,9 +603,13 @@ function AppShell({
     );
   }, [lockedGradeNum, effectiveAllowedGrades, phamVi]);
 
-  // Nếu đang mở URL có ?game= hoặc ?grade= ngoài phạm vi phòng thì khóa về phạm vi phòng (trừ khi thầy đang chiếu đồng bộ)
+  const allowedItemsRef = useRef(allowedItems);
+  allowedItemsRef.current = allowedItems;
+  const accessStateRef = useRef(accessState);
+  accessStateRef.current = accessState;
+
+  // Nếu đang mở URL có ?game= hoặc ?grade= ngoài phạm vi phòng thì khóa về phạm vi phòng
   useEffect(() => {
-    if (isTeacherSyncedOverride) return;
     if (accessState.isRoomStudent) {
       if (accessState.allowedGrade && gradeFilter !== String(accessState.allowedGrade)) {
         setGradeFilter(String(accessState.allowedGrade));
@@ -624,28 +630,20 @@ function AppShell({
     accessState.allowedGame,
     accessState.allowedGrade,
     gradeFilter,
-    isTeacherSyncedOverride,
   ]);
 
   const filteredByGame = useMemo(() => {
     const map = {};
-    const syncedItem =
-      isTeacherSyncedOverride && syncedQuestionTarget?.questionId
-        ? ALL_DATA.find((it) => it.id === syncedQuestionTarget.questionId) || null
-        : null;
     GAMES.forEach(g => {
       const list = sortItemsByCurriculum(
         allowedItems.filter(item => {
           if (item.gameId !== g.id) return false;
-          if (lockedGradeNum !== null && !isTeacherSyncedOverride) return item.grade === lockedGradeNum;
-          if (!isTeacherSyncedOverride && gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
+          if (lockedGradeNum !== null) return item.grade === lockedGradeNum;
+          if (gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
           if (wrongReviewMode && (!activeWrongIdSet || !activeWrongIdSet.has(item.id))) return false;
           return true;
         }),
       );
-      if (syncedItem && syncedItem.gameId === g.id && !list.some((x) => x.id === syncedItem.id)) {
-        list.unshift(syncedItem);
-      }
       map[g.id] = list;
     });
     return map;
@@ -655,8 +653,6 @@ function AppShell({
     lockedGradeNum,
     wrongReviewMode,
     activeWrongIdSet,
-    isTeacherSyncedOverride,
-    syncedQuestionTarget,
   ]);
 
   const handleGradeChange = (g, fromSidebar = false) => {
@@ -1261,9 +1257,23 @@ function AppShell({
     if (!code) return;
     const saved = persistActiveRoomCode(code);
     if (saved) {
-      setActiveLiveRoomCode(saved);
+      setActiveLiveRoomCode((prev) => {
+        if (prev !== saved && accessStateRef.current.isTeacher) {
+          setFollowTeacherNav(false);
+        }
+        return saved;
+      });
     }
   }, []);
+
+  // Khi giáo viên đăng nhập hoặc đổi mã phòng: luôn đưa đồng bộ màn hình về Tắt
+  useEffect(() => {
+    if (accessState.isTeacher) {
+      setFollowTeacherNav(false);
+    } else if (accessState.isRoomStudent) {
+      setFollowTeacherNav(true);
+    }
+  }, [accessState.isTeacher, accessState.isRoomStudent, activeLiveRoomCode]);
 
   const handleCloseLiveRoom = useCallback(() => {
     clearActiveRoomCode();
@@ -1380,20 +1390,23 @@ function AppShell({
       },
       onNavigationSync: (navPacket) => {
         if (disposed || accessState.isTeacher || !followTeacherNavRef.current) return;
-        if (navPacket.gameId && (navPacket.gameId === 'home' || GAMES.some((g) => g.id === navPacket.gameId))) {
-          setActiveGame(navPacket.gameId);
-        }
-        if (lockedGradeNum === null && navPacket.gradeFilter) {
-          setGradeFilter(navPacket.gradeFilter);
-        }
-        if (navPacket.lessonFilter) {
-          setLessonFilter(navPacket.lessonFilter);
-        }
-        if (navPacket.questionId) {
+        const validGameIds = new Set(GAMES.map((g) => g.id));
+        const decision = resolveStudentNavSync({
+          navPacket,
+          allowedItems: allowedItemsRef.current,
+          allowedGame: accessStateRef.current.allowedGame || null,
+          allData: ALL_DATA,
+          validGameIds,
+        });
+        if (!decision.apply) return;
+        setActiveGame(decision.gameId);
+        if (decision.questionId) {
           setSyncedQuestionTarget({
-            questionId: navPacket.questionId,
+            questionId: decision.questionId,
             seq: navPacket.seq || Date.now(),
           });
+        } else {
+          setSyncedQuestionTarget(null);
         }
       },
       onChem3DSync: (pkt) => {
@@ -1465,7 +1478,22 @@ function AppShell({
     };
   }, [accessState.isLocked, accessState.isTeacher, activeLiveRoomCode, lockedGradeNum]);
 
-  // Giáo viên tự động đẩy trạng thái game/chương/câu hiện tại sang máy Học sinh khi bật Đồng bộ màn hình bài tập
+  // Kiểm tra câu/trò giáo viên đang mở có nằm ngoài phạm vi của phòng đang bật đồng bộ hay không
+  const teacherSyncOutOfScope = useMemo(() => {
+    if (!accessState.isTeacher || !followTeacherNav || !activeLiveRoomCode) return false;
+    const decoded = decodeRoomCode(activeLiveRoomCode, roomNow());
+    if (!decoded?.valid) return false;
+    return !isTeacherViewInRoomScope({
+      roomGrade: decoded.grade || 'all',
+      roomChapterIds: decoded.chapterIds || [],
+      roomGameId: decoded.gameId || 'home',
+      activeGame,
+      liveQuestionId,
+      allData: ALL_DATA,
+    });
+  }, [accessState.isTeacher, followTeacherNav, activeLiveRoomCode, activeGame, liveQuestionId]);
+
+  // Giáo viên tự động đẩy trạng thái game/chương/câu hiện tại sang máy Học sinh khi bật Đồng bộ màn hình
   useEffect(() => {
     if (!accessState.isTeacher || !followTeacherNav || !activeLiveRoomCode) return;
     liveSessionRef.current?.sendNavigation({
@@ -2058,7 +2086,7 @@ function AppShell({
                         }`}
                       >
                         <Link2 className="w-3.5 h-3.5 shrink-0" />
-                        <span>Đồng bộ màn hình bài tập</span>
+                        <span>Đồng bộ màn hình: {followTeacherNav ? 'Bật' : 'Tắt'}</span>
                       </button>
                     </div>
                   )}
@@ -2422,7 +2450,7 @@ function AppShell({
                   title="Tự động chuyển bài tập theo màn hình Giáo viên"
                 >
                   <Link2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>Đồng bộ màn hình bài tập</span>
+                  <span>Đồng bộ màn hình: {followTeacherNav ? 'Bật' : 'Tắt'}</span>
                 </button>
               </div>
             )}
@@ -2752,8 +2780,16 @@ function AppShell({
                           title="Tự động đồng bộ màn hình bài tập của Học sinh theo câu/trò chơi bạn đang mở"
                         >
                           <Link2 className="w-3.5 h-3.5 shrink-0" />
-                          <span>Đồng bộ màn hình bài tập</span>
+                          <span>Đồng bộ màn hình: {followTeacherNav ? 'Bật' : 'Tắt'}</span>
                         </button>
+                      )}
+                      {teacherSyncOutOfScope && (
+                        <div
+                          data-testid="teacher-sync-out-of-scope-menu"
+                          className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900"
+                        >
+                          Học sinh không được giao phần này nên không chuyển theo.
+                        </div>
                       )}
                     </div>
                   </div>
@@ -2932,6 +2968,14 @@ function AppShell({
               <header className={`sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 ${isDesktopSidebarAutoHide && !isSidebarButtonHidden ? 'lg:pl-16' : ''}`}>
                 {teacherTitleRow}
                 {teacherActionsRow}
+                {teacherSyncOutOfScope && (
+                  <div
+                    data-testid="teacher-sync-out-of-scope"
+                    className="w-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-900"
+                  >
+                    Học sinh không được giao phần này nên không chuyển theo.
+                  </div>
+                )}
               </header>
             );
           }

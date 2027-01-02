@@ -132,6 +132,9 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
                 <li>
                   Sang tab <b>Giao bài</b>, chọn lớp (hoặc <i>Không cần mật khẩu</i>), chọn khối, chương, hạn <i>12 giờ</i> hoặc <i>24 giờ</i> rồi bấm <b>Tạo mã phòng</b>. Copy tin cho từng em hoặc cả nhóm. Link gửi học sinh không chứa mã phòng hay mật khẩu.
                 </li>
+                <li>
+                  Nút <b>Đồng bộ màn hình</b> mặc định <b>Tắt</b> để học sinh tự làm đúng bài đã giao. Khi thầy bật, máy học sinh chỉ chuyển theo những trò và câu nằm trong phạm vi của mã phòng; nếu thầy mở bài ngoài phạm vi, máy học sinh đứng nguyên và trên máy thầy sẽ hiện thông báo. Tải lại trang hoặc đổi sang phòng khác, đồng bộ tự quay về <b>Tắt</b>.
+                </li>
               </ul>
             </div>
 

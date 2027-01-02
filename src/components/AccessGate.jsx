@@ -357,15 +357,21 @@ export default function AccessGate({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
+                  <label htmlFor="student-join-room-code" className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
                     Mã phòng
                   </label>
                   <input
+                    id="student-join-room-code"
+                    name="student_room_code"
                     ref={codeInputRef}
                     type="text"
                     maxLength={14}
                     autoCapitalize="characters"
                     autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    data-lpignore="true"
+                    data-1p-ignore="true"
                     data-testid="room-code-input"
                     value={roomCodeInput}
                     onChange={(e) => {
@@ -384,13 +390,19 @@ export default function AccessGate({
                 {showPinFields && (
                   <div className="space-y-3 pt-1" data-testid="room-pin-step">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
+                      <label htmlFor="student-join-display-name" className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
                         Họ và tên
                       </label>
                       <input
+                        id="student-join-display-name"
+                        name="student_join_display_name"
                         type="text"
                         maxLength={40}
-                        autoComplete="name"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        data-lpignore="true"
+                        data-1p-ignore="true"
                         data-testid="room-student-name-input"
                         value={studentNameInput}
                         onChange={(e) => {
@@ -403,14 +415,22 @@ export default function AccessGate({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
+                      <label htmlFor="student-join-passcode" className="block text-xs font-extrabold uppercase tracking-wider text-[#1B263B]">
                         Mật khẩu
                       </label>
                       <div className="flex items-center rounded-xl border-2 border-slate-200 focus-within:border-[#E84A27] bg-white overflow-hidden">
                         <input
-                          type={showStudentPass ? 'text' : 'password'}
+                          id="student-join-passcode"
+                          name="student_room_passcode"
+                          type="text"
                           maxLength={PASS_MAX}
                           autoComplete="off"
+                          autoCorrect="off"
+                          autoCapitalize="off"
+                          spellCheck={false}
+                          data-lpignore="true"
+                          data-1p-ignore="true"
+                          data-masked={showStudentPass ? 'false' : 'true'}
                           data-testid="room-student-pin-input"
                           value={studentPassInput}
                           onChange={(e) => {
@@ -418,7 +438,8 @@ export default function AccessGate({
                             setJoinError('');
                           }}
                           placeholder="Nhập mật khẩu thầy gửi"
-                          className="flex-1 px-4 py-2.5 outline-none font-bold text-sm text-[#1B263B] font-mono"
+                          style={!showStudentPass ? { WebkitTextSecurity: 'disc' } : undefined}
+                          className={`flex-1 px-4 py-2.5 outline-none font-bold text-sm text-[#1B263B] font-mono ${!showStudentPass ? 'masked-pass-input' : ''}`}
                         />
                         <button
                           type="button"
