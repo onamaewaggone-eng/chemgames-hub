@@ -143,7 +143,7 @@ describe('PROMPT CHEMGAMES-LOP-12 (Mục 18) – Dữ liệu, mô phỏng, mã p
     const troEntries = Object.entries(TRO_12);
     expect(troEntries).toHaveLength(9);
     expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(218);
-    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(67);
+    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(68);
     expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(30);
     expect(DATA_GRADE_12_TAB).toHaveLength(218);
 

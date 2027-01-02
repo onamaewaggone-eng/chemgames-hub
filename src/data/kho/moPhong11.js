@@ -117,40 +117,68 @@ export function pHTron(a, Ca, Va, Cb, Vb) {
   return (l + r) / 2;
 }
 const MAU_PH = ['#b91c1c', '#dc2626', '#ea580c', '#f59e0b', '#fbbf24', '#facc15', '#a3e635', '#22c55e', '#10b981', '#14b8a6', '#0ea5e9', '#2563eb', '#4338ca', '#6d28d9', '#581c87'];
+// Viên kháng acid: cho tác dụng với HCl dư rồi chuẩn độ phần HCl còn lại
+const VIEN_KA = { id: 'khang', ten: 'Viên kháng acid', nac: 1, Ka: null }, HCL_DAU = 2.5;
+// Tráng lần cuối bằng chất không đúng: burette còn nước làm NaOH loãng đi, bình tam giác còn acid làm dư acid
+export const lechTrang = (bur, binh) => ({ cb: bur === 'nuoc' ? 0.94 : 1, ca: binh === 'acid' ? 1.05 : 1 });
+// Kính lúp quanh mặt cong của burette, mỗi vạch nhỏ 0,1 mL
+function veLup(vb) {
+  const Y = v => 84 + (v - vb) * 110, vach = [];
+  for (let k = Math.ceil((vb - 0.75) * 10); k <= (vb + 0.75) * 10; k++) if (k >= 0 && k <= 250) vach.push(`<path d="M${k % 10 ? k % 5 ? 196 : 184 : 168} ${Y(k / 10).toFixed(1)}H222" stroke="#334155" stroke-width="${k % 10 ? 1.4 : 2.4}"/>${k % 5 ? '' : `<text x="${k % 10 ? 178 : 162}" y="${(Y(k / 10) + 5).toFixed(1)}" text-anchor="end">${so(k / 10, 1)}</text>`}`);
+  return `<svg viewBox="0 0 320 168" class="mp-svg" role="img" aria-label="Kính lúp phóng to vạch burette quanh mặt cong"><clipPath id="lup-cd"><circle cx="160" cy="84" r="78"/></clipPath><g clip-path="url(#lup-cd)"><rect width="320" height="168" fill="#fff"/><path d="M70 72Q160 96 250 72V168H70Z" fill="#bfdbfe"/><path d="M70 72Q160 96 250 72" fill="none" stroke="#1d4ed8" stroke-width="2"/>${vach.join('')}</g><circle cx="160" cy="84" r="79" fill="none" stroke="#475569" stroke-width="5"/></svg>`;
+}
 export function ganChuanDo(el) {
-  const VA = 10, CB = 0.1; let a = ACID_CD[0], Ca, vb, ket, xem = false, giu = 0, veSau = '';
-  const dat = id => { a = ACID_CD.find(x => x.id === id); Ca = Math.round((0.05 + Math.random() * 0.1) / a.nac * 1000) / 1000; vb = 0; ket = null; xem = false; veSau = ''; ve(); };
-  const pH = v => pHTron(a, Ca, VA, CB, v), vtd = () => Ca * VA * a.nac / CB;
+  const CB = 0.1; let a = ACID_CD[0], Ca, VA, vb, ket, xem = false, veSau = '', bur = 'naoh', binh = 'nuoc', lup = false, chay = null, song = true;
+  const khang = () => a === VIEN_KA, thuoc = () => HCL_DAU - Ca * VA; // mmol HCl đã phản ứng với mẫu thuốc
+  const dat = id => { a = id === 'khang' ? VIEN_KA : ACID_CD.find(x => x.id === id); VA = khang() ? 25 : 10; Ca = khang() ? Math.round((0.6 + Math.random() * 1.1) * 100) / 100 / VA : Math.round((0.05 + Math.random() * 0.1) / a.nac * 1000) / 1000; if (khang()) binh = 'nuoc'; vb = 0; ket = null; xem = false; veSau = ''; ve(); };
+  const L = () => lechTrang(bur, binh), pH = v => pHTron(a, Ca * L().ca, VA, CB * L().cb, v), vtd = () => Ca * L().ca * VA * a.nac / (CB * L().cb);
   const mau = p => p < 8.2 ? 'rgba(224,242,254,.75)' : `rgba(236,72,153,${Math.min(0.75, 0.16 + (p - 8.2) * 0.22)})`;
-  const them = d => { if (vb >= 25) return; vb = Math.min(25, Math.round((vb + d) * 100) / 100); ket = null; ve(); };
-  function ve() {
+  const them = d => { if (vb >= 25) return; vb = Math.min(25, Math.round((vb + d) * 100) / 100); ket = null; };
+  function veHinh() {
     const p = pH(vb), X = v => 40 + v / 25 * 270, Y = q => 208 - q / 14 * 190; let d = '';
     for (let v = 0; v <= vb + 1e-9; v += 0.05) d += (d ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(pH(v)).toFixed(1);
-    el.innerHTML = `<div class="mp"><div class="mp-hang">${ACID_CD.map(x => nut('a', x.id, veDong(x.ten), x === a)).join('')}</div>
-<p class="mp-nho">Bình tam giác: ${VA} mL dung dịch ${veDong(a.ten)} chưa biết nồng độ và vài giọt phenolphthalein. Burette: NaOH 0,1 M.</p>
-<div class="mp-cot2"><div class="mp-o">${veBurette(vb, mau(p), `Burette đã dùng ${so(vb)} mL, dung dịch ${p < 8.2 ? 'không màu' : 'màu hồng'}`)}</div>
-<div class="mp-o"><div class="mp-tt">Đường chuẩn độ <span>đã nhỏ ${so(vb)} mL NaOH</span></div><svg viewBox="0 0 320 244" class="mp-svg" role="img" aria-label="Đồ thị pH theo thể tích NaOH">
+    return `<div class="mp-o">${veBurette(vb, mau(p), `Burette${lup ? '' : ` đã dùng ${so(vb)} mL`}, dung dịch ${p < 8.2 ? 'không màu' : 'màu hồng'}`)}${lup ? veLup(vb) + '<p class="mp-nho">Đọc ở đáy mặt cong, lấy đến 0,05 mL.</p>' : ''}</div>
+<div class="mp-o"><div class="mp-tt">Đường chuẩn độ <span>${lup ? 'tự đọc số mL trên burette' : `đã nhỏ ${so(vb)} mL NaOH`}</span></div><svg viewBox="0 0 320 244" class="mp-svg" role="img" aria-label="Đồ thị pH theo thể tích NaOH">
 <rect x="40" y="${Y(10)}" width="270" height="${Y(8.2) - Y(10)}" fill="#fce7f3"/><text x="306" y="${Y(8.35)}" text-anchor="end" fill="#9d174d">vùng đổi màu</text>
 ${[0, 7, 14].map(q => `<path d="M40 ${Y(q)}H310" stroke="#cbd5e1" ${q === 7 ? 'stroke-dasharray="4 4"' : ''}/><text x="34" y="${Y(q) + 4}" text-anchor="end">${q}</text>`).join('')}${[5, 10, 15, 20, 25].map(v => `<text x="${X(v)}" y="222" text-anchor="middle">${v}</text>`).join('')}<text x="40" y="12">pH</text><text x="310" y="240" text-anchor="end">mL NaOH</text>
 <path d="${d}" fill="none" stroke="#c2410c" stroke-width="2.6"/><circle cx="${X(vb)}" cy="${Y(p)}" r="5" fill="#c2410c"/></svg>
-<div class="mp-qk"><div>pH = <b>${xem ? so(p, 2) : '?'}</b></div>${nut('ph', '', xem ? 'Ẩn máy đo pH' : 'Hiện máy đo pH', xem)}</div></div></div>
-<div class="mp-hang">${nut('v', '1', '+ 1 mL')}${nut('v', '0.1', '+ 0,1 mL')}${nut('v', '0.05', '+ 1 giọt (0,05 mL)')}${nut('lai', '', 'Mẫu khác')}</div>
-<div class="mp-hoi"><label>Dừng khi dung dịch vừa hồng nhạt. Nồng độ ${veDong(a.ten)} là <input class="mp-in" inputmode="decimal" data-in value="${veSau}"> M</label> ${nut('kt', '', 'Kiểm tra')}</div>${ket || ''}</div>`;
+<div class="mp-qk"><div>pH = <b>${xem ? so(p, 2) : '?'}</b></div>${nut('ph', '', xem ? 'Ẩn máy đo pH' : 'Hiện máy đo pH', xem)}</div></div>`;
   }
-  const bo = nghe(el, (k, v) => {
+  function ve() {
+    el.innerHTML = `<div class="mp"><div class="mp-hang">${[...ACID_CD, VIEN_KA].map(x => nut('a', x.id, veDong(x.ten), x === a)).join('')}</div>
+<p class="mp-nho">${khang() ? 'Cho 0,25 g bột nghiền từ viên thuốc 1,50 g vào 25 mL dung dịch HCl 0,1 M (dư), đun nhẹ để đuổi CO₂, thêm vài giọt phenolphthalein. Burette: NaOH 0,1 M.' : `Bình tam giác: ${VA} mL dung dịch ${veDong(a.ten)} chưa biết nồng độ và vài giọt phenolphthalein. Burette: NaOH 0,1 M.`}</p>
+<div class="mp-hang"><b>Tráng burette lần cuối bằng:</b>${nut('bur', 'naoh', 'dung dịch NaOH', bur === 'naoh')}${nut('bur', 'nuoc', 'nước cất', bur === 'nuoc')}</div>${khang() ? '' : `<div class="mp-hang"><b>Tráng bình tam giác lần cuối bằng:</b>${nut('binh', 'nuoc', 'nước cất', binh === 'nuoc')}${nut('binh', 'acid', 'dung dịch acid', binh === 'acid')}</div>`}
+<div class="mp-hang"><button type="button" class="mp-nut cd-giu" data-giu>Giữ để NaOH chảy</button>${nut('v', '1', '+ 1 mL')}${nut('v', '0.1', '+ 0,1 mL')}${nut('v', '0.05', '+ 1 giọt (0,05 mL)')}${nut('lup', '', lup ? 'Cất kính lúp' : 'Tự đọc vạch', lup)}${nut('do', '', 'Chuẩn độ lại')}${nut('lai', '', 'Mẫu khác')}</div>
+<div class="mp-cot2" data-hinh>${veHinh()}</div>
+<div class="mp-hoi"><label>Dừng khi dung dịch vừa hồng nhạt. ${khang() ? 'Số mmol HCl đã phản ứng với mẫu thuốc là' : `Nồng độ ${veDong(a.ten)} là`} <input class="mp-in" inputmode="decimal" data-in value="${veSau}"> ${khang() ? 'mmol' : 'M'}</label> ${nut('kt', '', 'Kiểm tra')}</div><div data-ket>${ket || ''}</div></div>`;
+  }
+  // Giữ nút để chảy: chỉ vẽ lại phần hình nên nút không bị thay khi đang giữ
+  const khoa = () => { clearInterval(chay); chay = null; };
+  const mo = () => { if (chay || !song) return; ket = null; el.querySelector('[data-ket]').innerHTML = ''; const f = () => { them(0.1); const h = el.querySelector('[data-hinh]'); if (!h || vb >= 25) khoa(); if (h) h.innerHTML = veHinh(); }; f(); chay = setInterval(f, 90); };
+  const lam = (k, v) => {
     const o = el.querySelector('[data-in]'); if (o) veSau = o.value.replace(/["<>&]/g, '');
-    if (k === 'a') dat(v); if (k === 'lai') dat(a.id); if (k === 'v') them(+v); if (k === 'ph') { xem = !xem; ve(); }
-    if (k === 'kt') {
-      const c = docSo(veSau), t = vtd(), dv = vb - t;
-      if (isNaN(c)) { ket = '<div class="mp-kq mp-sai" role="status">Nhập nồng độ trước đã.</div>'; ve(); return; }
-      const dung = Math.abs(c - Ca) <= Ca * 0.025, theo = CB * vb / VA / a.nac;
-      const ct = `$C = {0,1 × ${so(vb)}//${a.nac === 2 ? '2 × ' : ''}${VA}} = ${so(theo, 4)}$ M`;
-      ket = Math.abs(dv) > t * 0.025 ? kq(false, dv < 0 ? 'Dung dịch chưa đổi màu bền, NaOH còn thiếu. Nhỏ tiếp rồi tính lại.' : `Đã nhỏ quá điểm tương đương nên kết quả lớn hơn thực tế. Bấm "Mẫu khác" và nhỏ từng giọt ở cuối.`) : dung ? kq(true, veDong(`${ct}. Giá trị thật là ${so(Ca, 3)} M.`)) : kq(false, veDong(a.nac === 2 ? 'Nhớ một phân tử H₂SO₄ cần 2 NaOH.' : 'Dùng số mol acid bằng số mol NaOH, rồi chia cho 10 mL.'));
-      ve();
-    }
-  });
-  const e = ev => { if (ev.key === 'Enter' && ev.target.matches('[data-in]')) el.querySelector('[data-k="kt"]').click(); }; el.addEventListener('keydown', e);
-  dat('hcl'); return () => { bo(); el.removeEventListener('keydown', e); el.innerHTML = ''; };
+    if (k === 'a') return dat(v); if (k === 'lai') return dat(a.id);
+    if (k === 'v') them(+v); if (k === 'ph') xem = !xem; if (k === 'lup') lup = !lup;
+    if (k === 'do') { vb = 0; ket = null; }
+    if (k === 'bur' || k === 'binh') { if (k === 'bur') bur = v; else binh = v; vb = 0; ket = null; }
+    if (k === 'kt') ket = cham();
+    ve();
+  };
+  function cham() {
+    const c = docSo(veSau), t = vtd(), dv = vb - t;
+    if (isNaN(c)) return `<div class="mp-kq mp-sai" role="status">${khang() ? 'Nhập số mmol trước đã.' : 'Nhập nồng độ trước đã.'}</div>`;
+    if (Math.abs(dv) > t * 0.025) return kq(false, dv < 0 ? 'Dung dịch chưa đổi màu bền, NaOH còn thiếu. Nhỏ tiếp rồi tính lại.' : `Đã nhỏ quá điểm tương đương nên ${khang() ? 'kết quả nhỏ hơn' : 'kết quả lớn hơn'} thực tế. Bấm "Chuẩn độ lại" và nhỏ từng giọt ở cuối.`);
+    const that = khang() ? thuoc() : Ca, theo = khang() ? HCL_DAU - CB * vb : CB * vb / VA / a.nac, sai = khang() ? 0.045 : that * 0.025;
+    const lech = [bur === 'nuoc' && 'Burette còn nước cất nên NaOH bị loãng, phải dùng nhiều mL hơn.', binh === 'acid' && 'Bình tam giác còn dính acid nên lượng acid nhiều hơn 10 mL đã lấy.'].filter(Boolean);
+    if (lech.length && Math.abs(c - theo) <= sai) return kq(false, `Phép tính đúng theo số mL đọc được, nhưng ${khang() ? 'kết quả nhỏ hơn' : 'kết quả lớn hơn'} giá trị thật. ${lech.join(' ')} Tráng lại cho đúng rồi chuẩn độ lại.`);
+    if (Math.abs(c - that) > sai) return kq(false, veDong(khang() ? 'HCl ban đầu là 25 × 0,1 = 2,5 mmol. Trừ đi phần HCl dư đã phản ứng với NaOH.' : a.nac === 2 ? 'Nhớ một phân tử H₂SO₄ cần 2 NaOH.' : 'Dùng số mol acid bằng số mol NaOH, rồi chia cho 10 mL.'));
+    return kq(true, veDong(khang() ? `n = 2,5 − 0,1 × ${so(vb)} = ${so(theo, 3)} mmol. Cả viên 1,50 g phản ứng được với ${so(theo, 3)} × 1,50 : 0,25 = ${so(theo * 6, 2)} mmol HCl.` : `$C = {0,1 × ${so(vb)}//${a.nac === 2 ? '2 × ' : ''}${VA}} = ${so(theo, 4)}$ M. Giá trị thật là ${so(Ca, 3)} M.`));
+  }
+  const bo = nghe(el, lam), la = e => e.target.closest?.('[data-giu]');
+  const xuong = e => { if (la(e) && !e.button) mo(); }, phim = e => { if (la(e) && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) mo(); } else if (e.key === 'Enter' && e.target.matches('[data-in]')) el.querySelector('[data-k="kt"]').click(); }, chan = e => { if (la(e)) e.preventDefault(); };
+  const W = typeof window === 'undefined' ? null : window, CU = ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur', 'keyup'];
+  el.addEventListener('pointerdown', xuong); el.addEventListener('keydown', phim); el.addEventListener('contextmenu', chan); if (W) CU.forEach(x => W.addEventListener(x, khoa));
+  dat('hcl'); return () => { song = false; khoa(); bo(); el.removeEventListener('pointerdown', xuong); el.removeEventListener('keydown', phim); el.removeEventListener('contextmenu', chan); if (W) CU.forEach(x => W.removeEventListener(x, khoa)); el.innerHTML = ''; };
 }
 export const CHAT_PL = [{ id: 'hcl', ten: 'HCl', acid: true }, { id: 'ch3cooh', ten: 'CH₃COOH', acid: true, K: 1.8e-5 }, { id: 'naoh', ten: 'NaOH' }, { id: 'nh3', ten: 'NH₃', K: 1.74e-5 }];
 export function pHDon(c, C) { const p = pHTron({ nac: 1, Ka: c.K || null }, C, 1, 0, 0); return c.acid ? p : 14 - p; }

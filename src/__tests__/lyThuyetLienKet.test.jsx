@@ -75,7 +75,7 @@ describe('PROMPT CHEMGAMES-LY-THUYET-7-12 (Mục 9b & 10) – Lý thuyết liên
     expect(totalY).toBe(690);
   });
 
-  it('10.2 Toàn bộ 1822 nút trong lienKet.json (gồm 19 nút Hoạt hình mới) đều tìm được đích (timDich !== null)', () => {
+  it('10.2 Toàn bộ 1829 nút trong lienKet.json (gồm 19 nút Hoạt hình mới) đều tìm được đích (timDich !== null)', () => {
     let totalButtons = 0;
     const missing = [];
     for (const [baiId, list] of Object.entries(LIEN_KET)) {
@@ -86,7 +86,7 @@ describe('PROMPT CHEMGAMES-LY-THUYET-7-12 (Mục 9b & 10) – Lý thuyết liên
         }
       });
     }
-    expect(totalButtons).toBe(1822);
+    expect(totalButtons).toBe(1829);
     expect(missing).toEqual([]);
   });
 

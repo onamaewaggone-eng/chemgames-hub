@@ -5,3 +5,4 @@
 @media(max-width:760px){.ir-truc{font-size:19px}.ir-so{font-size:20px}.ir-vung{font-size:19px}.ir-hinh{padding:6px}.ir-chon{grid-template-columns:repeat(2,minmax(0,1fr))}.ir-dc{gap:8px 14px}.ir-dc svg{width:76px;height:114px}}
 .kh-svg{display:block;width:100%;height:auto;margin:auto}.kh-svg text{font-family:inherit;font-size:17px;font-weight:700}
 @media (max-width:640px){.kh-rong{min-width:0}.kh-rong text{font-size:25px}.kh-rong path{stroke-width:3.2}}
+.ph-cho{cursor:pointer}.ph-cho:focus{outline:none}.ph-cho:focus-visible circle,.ph-cho:focus-visible rect{stroke:#ea580c;stroke-width:4}.cd-giu{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

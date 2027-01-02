@@ -4,14 +4,15 @@ import { so, docSo } from './moPhong11.js';
 import { veGalvani, veOngNghiem } from './hinhMinhHoa.js';
 import { ganChuanDoMn } from './phoIRMS.js';
 import { ganProtein, ganXepProtein } from './moPhong12c.js';
+import { ganBinhNaCl, ganLapPhuc, ganSolvayKho } from './moPhong12d.js';
 import { nut, kq, it, tron, nghe, chu, svg, cauHoi, ganLo, ganXepNhom, ganEster, ganThuyPhan, ganChatBeo, ganXaPhong, ganMoVong, ganLoCarb, ganNoiMach, ganDienDi, ganPeptide, ganLoN, ganNoiMono, ganLuuHoa, ganXepPolymer } from './moPhong12.js';
 
 const VIEN = '#526277', KINH = 'rgba(226,236,246,.42)', DO = '#DC2626', TIM = '#7C3AED', CAM = '#C2410C';
 const pt = s => `<div class="mp-pt">${veCongThuc(s, true)}</div>`;
 let dem = 0;
 const doc = (id, ds, ngang) => `<linearGradient id="${id}" x1="0" y1="0" x2="${ngang ? 1 : 0}" y2="${ngang ? 0 : 1}">${ds.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
-const coc = (x, y, w, h, muc, mau, trong = '') => { const d = y + h, c = x + w / 2, r = w / 2, e = Math.max(3, r * 0.09); return `<path d="M${x + 1.5} ${muc}V${d - 9}Q${x + 1.5} ${d - 1.5} ${x + 10} ${d - 1.5}H${x + w - 10}Q${x + w - 1.5} ${d - 1.5} ${x + w - 1.5} ${d - 9}V${muc}Z" fill="${mau}"/>${trong}<ellipse cx="${c}" cy="${muc}" rx="${r - 1.5}" ry="${e}" fill="#fff" fill-opacity=".45" stroke="${VIEN}" stroke-opacity=".4"/><path d="M${x} ${y}V${d - 10}Q${x} ${d} ${x + 10} ${d}H${x + w - 10}Q${x + w} ${d} ${x + w} ${d - 10}V${y}" fill="${KINH}" stroke="${VIEN}" stroke-width="2"/><ellipse cx="${c}" cy="${y}" rx="${r}" ry="${e}" fill="none" stroke="${VIEN}" stroke-width="1.6"/><path d="M${x + 8} ${y + 14}V${d - 18}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>`; };
-const bot = (x, y, n, rong, cao, mau = '#fff') => Array.from({ length: n }, (_, i) => `<circle cx="${(x - rong / 2 + (i * 37 % 100) / 100 * rong).toFixed(1)}" cy="${y - (i * 23 % 60)}" r="${(2 + i % 3 * 0.8).toFixed(1)}" fill="${mau}" stroke="#7b8ba0" stroke-width=".8" class="hm-bot" style="--cao:-${cao}px;animation-delay:${(i * 0.21).toFixed(2)}s"/>`).join('');
+export const coc = (x, y, w, h, muc, mau, trong = '') => { const d = y + h, c = x + w / 2, r = w / 2, e = Math.max(3, r * 0.09); return `<path d="M${x + 1.5} ${muc}V${d - 9}Q${x + 1.5} ${d - 1.5} ${x + 10} ${d - 1.5}H${x + w - 10}Q${x + w - 1.5} ${d - 1.5} ${x + w - 1.5} ${d - 9}V${muc}Z" fill="${mau}"/>${trong}<ellipse cx="${c}" cy="${muc}" rx="${r - 1.5}" ry="${e}" fill="#fff" fill-opacity=".45" stroke="${VIEN}" stroke-opacity=".4"/><path d="M${x} ${y}V${d - 10}Q${x} ${d} ${x + 10} ${d}H${x + w - 10}Q${x + w} ${d} ${x + w} ${d - 10}V${y}" fill="${KINH}" stroke="${VIEN}" stroke-width="2"/><ellipse cx="${c}" cy="${y}" rx="${r}" ry="${e}" fill="none" stroke="${VIEN}" stroke-width="1.6"/><path d="M${x + 8} ${y + 14}V${d - 18}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>`; };
+export const bot = (x, y, n, rong, cao, mau = '#fff') => Array.from({ length: n }, (_, i) => `<circle cx="${(x - rong / 2 + (i * 37 % 100) / 100 * rong).toFixed(1)}" cy="${y - (i * 23 % 60)}" r="${(2 + i % 3 * 0.8).toFixed(1)}" fill="${mau}" stroke="#7b8ba0" stroke-width=".8" class="hm-bot" style="--cao:-${cao}px;animation-delay:${(i * 0.21).toFixed(2)}s"/>`).join('');
 const KL = { Mg: ['#dbe2ea', '#8d9aab'], Al: ['#e5e9ee', '#9aa5b3'], Zn: ['#c3ccd8', '#748399'], Fe: ['#9aa3ae', '#545d69'], Cu: ['#e39a72', '#a34f22'], Ag: ['#f3f5f8', '#a9b2be'], Ni: ['#d7dad2', '#8b9184'], Pb: ['#aab3bf', '#5d6673'], Sn: ['#dde1e6', '#949ca7'], C: ['#4b5563', '#1f2937'], Au: ['#fbd75b', '#b98a08'] };
 const ucln = (a, b) => b ? ucln(b, a % b) : a, bcnn = (a, b) => a * b / ucln(a, b);
 const he = n => n === 1 ? '' : n;
@@ -308,7 +309,15 @@ ${de === null ? `<div class="mp-cot2"><section class="mp-o">${doThi()}</section>
   ve(); return () => { bo(); el.removeEventListener('change', tr); el.innerHTML = ''; };
 }
 export const O_SOLVAY = [['CO₂', 'Nung đá vôi cho CaO và CO₂.'], ['NaHCO₃', 'NaHCO₃ ít tan nên tách ra khỏi dung dịch, NH₄Cl ở lại.'], ['Na₂CO₃', 'Nung NaHCO₃ được soda, CO₂ và nước.'], ['NH₃', 'NH₄Cl tác dụng với Ca(OH)₂ giải phóng NH₃ để dùng lại.']];
-export function ganSolvay(el) {
+export function ganSolvay(el) { // mức 1: bốn ô điền lần lượt; mức 2: chín ô trống, có chất thừa
+  let muc = 1, huy = null;
+  el.innerHTML = '<div class="mp"><div class="mp-hang" data-muc></div><div class="mp" data-than></div></div>';
+  const M = el.querySelector('[data-muc]'), T = el.querySelector('[data-than]');
+  const ve = () => { if (huy) huy(); M.innerHTML = nut('muc', 1, 'Mức 1: điền bốn ô', muc === 1) + nut('muc', 2, 'Mức 2: điền cả sơ đồ', muc === 2); huy = muc === 1 ? ganSolvayDe(T) : ganSolvayKho(T); };
+  const bo = nghe(M, (k, v) => { muc = +v; ve(); });
+  ve(); return () => { bo(); huy(); el.innerHTML = ''; };
+}
+function ganSolvayDe(el) {
   let i = 0, sai = '';
   const DS = ['Cl₂', 'CO₂', 'Na₂CO₃', 'NaHCO₃', 'NaOH', 'NH₃'];
   function hinh() {
@@ -345,10 +354,10 @@ export const PHUC = [
   { ct: '[Pt(NH₃)₂Cl₂]', M: 'Pt', ld: 'vp', pt: ['NH3', 'NH3', 'Cl', 'Cl'], q: 0, ox: 2, gc: 'Hai phối tử NH₃ nằm cạnh nhau: đây là cisplatin, thuốc chữa ung thư.' }, { ct: '[Zn(NH₃)₄]²⁺', M: 'Zn', ld: 'td', pt: Array(4).fill('NH3'), q: 2, ox: 2 }, { ct: '[Co(NH₃)₆]³⁺', M: 'Co', ld: 'bd', pt: Array(6).fill('NH3'), q: 3, ox: 3 },
   { ct: '[Fe(CN)₆]⁴⁻', M: 'Fe', ld: 'bd', pt: Array(6).fill('CN'), q: -4, ox: 2 }, { ct: '[Ag(NH₃)₂]⁺', M: 'Ag', ld: 'dt', pt: ['NH3', 'NH3'], q: 1, ox: 1, gc: 'Phức chất này có trong thuốc thử Tollens.' },
 ];
-const DANG = { td: ['Tứ diện', TD], vp: ['Vuông phẳng', VP], bd: ['Bát diện', BD], dt: ['Đường thẳng', DT] };
+export const DANG = { td: ['Tứ diện', TD], vp: ['Vuông phẳng', VP], bd: ['Bát diện', BD], dt: ['Đường thẳng', DT] };
 export function khoi3D(P, khung) {
   const a = [[0, 0, 0, 0.34, NT_.M, P.M]], b = [], V = DANG[P.ld][1], L = 1.35;
-  P.pt.forEach((t, i) => { const d = V[i], at = t === 'Cl' ? 'Cl' : t === 'H2O' ? 'O' : t === 'NH3' ? 'N' : 'C', k = a.length; a.push([d[0] * L, d[1] * L, d[2] * L, 0.27, NT_[at], at]); b.push([0, k, '#64748b', false, 7]); if (t === 'CN') { a.push([d[0] * 1.95, d[1] * 1.95, d[2] * 1.95, 0.24, NT_.N, 'N']); b.push([k, k + 1, '#64748b', false, 6]); } if (t === 'H2O' || t === 'NH3') { const u = Math.abs(d[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0], e = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], l = Math.hypot(...e), E = e.map(x => x / l), F = [d[1] * E[2] - d[2] * E[1], d[2] * E[0] - d[0] * E[2], d[0] * E[1] - d[1] * E[0]], n = t === 'NH3' ? 3 : 2; for (let j = 0; j < n; j++) { const g = j * 2 * Math.PI / n, h = a.length; a.push([0, 1, 2].map(m => d[m] * (L + 0.17) + 0.31 * (Math.cos(g) * E[m] + Math.sin(g) * F[m])).concat([0.13, NT_.H])); b.push([k, h, '#94a3b8', false, 4]); } } });
+  P.pt.forEach((t, i) => { const d = V[i], at = t === 'Cl' ? 'Cl' : t === 'H2O' || t === 'OH' ? 'O' : t === 'NH3' ? 'N' : 'C', k = a.length; a.push([d[0] * L, d[1] * L, d[2] * L, 0.27, NT_[at], at]); b.push([0, k, '#64748b', false, 7]); if (t === 'CN') { a.push([d[0] * 1.95, d[1] * 1.95, d[2] * 1.95, 0.24, NT_.N, 'N']); b.push([k, k + 1, '#64748b', false, 6]); } if (t === 'H2O' || t === 'NH3' || t === 'OH') { const u = Math.abs(d[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0], e = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], l = Math.hypot(...e), E = e.map(x => x / l), F = [d[1] * E[2] - d[2] * E[1], d[2] * E[0] - d[0] * E[2], d[0] * E[1] - d[1] * E[0]], n = t === 'NH3' ? 3 : t === 'OH' ? 1 : 2; for (let j = 0; j < n; j++) { const g = j * 2 * Math.PI / n, h = a.length; a.push([0, 1, 2].map(m => d[m] * (L + 0.17) + 0.31 * (Math.cos(g) * E[m] + Math.sin(g) * F[m])).concat([0.13, NT_.H])); b.push([k, h, '#94a3b8', false, 4]); } } });
   if (khung) { const id = P.pt.map((_, i) => i), at = a.map((x, i) => i).filter(i => i && a[i][3] === 0.27); id.forEach(i => id.forEach(j => { if (i < j) { const p = V[i], q = V[j], c = p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; if (c > -0.9 && P.ld !== 'dt') b.push([at[i], at[j], TIM, true, 2]); } })); }
   return { atoms: a, bonds: b, ty: P.pt.includes('CN') ? 0.72 : 0.92 };
 }
@@ -414,8 +423,8 @@ export const MO_PHONG_12 = {
   amine_protein: [['Điện di theo pH', ganDienDi], ['Ghép và cắt peptide', ganPeptide], ['Cấu trúc và biến tính', ganProtein], ['Biến tính hay thuỷ phân', ganXepProtein], ['Lọ mất nhãn', ganLoN]],
   polymer: [['Nối monomer', ganNoiMono], ['Lưu hoá cao su', ganLuuHoa], ['Xếp loại vật liệu', ganXepPolymer]],
   pin_dien: [['Lắp pin', ganLapPin], ['Phản ứng có xảy ra không', ganTrucThe]],
-  dien_phan: [['Bình điện phân', ganBinhDP], ['Thứ tự điện phân', ganThuTuDP], ['Nhôm, tinh luyện, mạ', ganUngDungDP]],
+  dien_phan: [['Bình điện phân', ganBinhDP], ['Thứ tự điện phân', ganThuTuDP], ['Nhôm, tinh luyện, mạ', ganUngDungDP], ['Màng ngăn, nóng chảy', ganBinhNaCl]],
   kim_loai: [['Ô mạng tinh thể', ganOMang], ['Kim loại với muối', ganNhungKL], ['Tách kim loại', ganTachKL], ['Ăn mòn', ganAnMon]],
   nhom_ia_iia: [['Màu ngọn lửa', ganNgonLua], ['Kim loại với nước', ganKLNuoc], ['Nước cứng', ganNuocCung], ['CO₂ và nước vôi', ganCO2], ['Solvay', ganSolvay], ['Lọ mất nhãn', ganLoIA]],
-  phuc_chat: [['Hình phức chất', ganPhuc3D], ['Đổi phối tử', ganDoiPT], ['Electron 3d, 4s', ganO3d], ['Chuẩn độ Fe²⁺', ganChuanDoMn], ['Lọ mất nhãn', ganLoCT]],
+  phuc_chat: [['Hình phức chất', ganPhuc3D], ['Đổi phối tử', ganDoiPT], ['Electron 3d, 4s', ganO3d], ['Chuẩn độ Fe²⁺', ganChuanDoMn], ['Lọ mất nhãn', ganLoCT], ['Lắp phức chất', ganLapPhuc]],
 };

@@ -69,7 +69,7 @@ describe('PROMPT CHEMGAMES-LOP-11B (Mục 10) – Dữ liệu đợt 2, Phổ IR
     const troEntries = Object.entries(TRO_11);
     expect(troEntries).toHaveLength(9);
     expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(316);
-    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(51);
+    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(53);
     expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(47);
 
     // Không gộp pho11.json vào Kho kiến thức (chỉ 53 + 19 = 72 bài)
