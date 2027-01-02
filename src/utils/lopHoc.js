@@ -11,6 +11,7 @@ import {
 } from './matKhauHocSinh.js';
 import {
   buildRoomJoinUrl,
+  createTimedRoomCode,
   formatRoomCode,
   formatVietnamExpiry,
 } from './accessControl.js';
@@ -139,9 +140,9 @@ export function saveLastSelectedClassId(classId, storage) {
 }
 
 /**
- * Tải danh sách phòng đang mở: tự xóa phòng hết hạn và phòng tạo từ bản cũ có danh sách (version !== 2).
+ * Tải mọi phòng còn hạn (kể cả phòng đã ẩn) để kiểm tra trùng mã giữa các em / các lớp.
  */
-export function loadActiveRooms(nowMs = roomNow(), storage) {
+export function loadAllUnexpiredRooms(nowMs = roomNow(), storage) {
   const store = getLocalStore(storage);
   if (!store) return [];
   try {
@@ -163,19 +164,109 @@ export function loadActiveRooms(nowMs = roomNow(), storage) {
   }
 }
 
+/**
+ * Tải danh sách phòng đang mở (không gồm phòng đã ẩn): tự xóa phòng hết hạn và phòng bản cũ.
+ */
+export function loadActiveRooms(nowMs = roomNow(), storage) {
+  return loadAllUnexpiredRooms(nowMs, storage).filter((r) => !r.hidden);
+}
+
 export function saveActiveRooms(rooms, nowMs = roomNow(), storage) {
   const store = getLocalStore(storage);
-  const valid = (Array.isArray(rooms) ? rooms : []).filter((r) => {
+  const incoming = (Array.isArray(rooms) ? rooms : []).filter((r) => {
     if (!r || !r.code || Number(r.expiresAt) <= nowMs) return false;
     if (r.needPin && r.version !== 2) return false;
     return true;
   });
+  const incomingCodes = new Set(incoming.map((r) => r.code));
+  const preservedHidden = loadAllUnexpiredRooms(nowMs, storage).filter(
+    (r) => r.hidden && !incomingCodes.has(r.code),
+  );
+  const combined = [...incoming, ...preservedHidden];
   try {
-    store?.setItem(ACTIVE_ROOMS_STORAGE_KEY, JSON.stringify(valid));
+    store?.setItem(ACTIVE_ROOMS_STORAGE_KEY, JSON.stringify(combined));
   } catch {
     /* ignore */
   }
-  return valid;
+  return incoming.filter((r) => !r.hidden);
+}
+
+/**
+ * Ẩn phòng khỏi danh sách hiển thị nhưng vẫn giữ bản ghi (hidden: true) đến khi hết hạn
+ * để tránh tạo trùng mã phòng cho em khác hoặc lớp khác.
+ */
+export function hideActiveRoom(roomCode, nowMs = roomNow(), storage) {
+  const store = getLocalStore(storage);
+  const all = loadAllUnexpiredRooms(nowMs, storage).map((r) =>
+    r.code === roomCode ? { ...r, hidden: true } : r,
+  );
+  try {
+    store?.setItem(ACTIVE_ROOMS_STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
+  return all.filter((r) => !r.hidden);
+}
+
+/**
+ * Tạo mã phòng có hạn không trùng với bất kỳ phòng còn hạn nào của em khác hoặc lớp khác
+ * (kể cả phòng đã ẩn). Trùng thì tăng lượt (0..7); hết cả 8 lượt thì lùi hạn thêm nửa giờ rồi tính lại.
+ */
+export function createUniqueTimedRoomCode({
+  grade = 'all',
+  chapterIds = [],
+  gameId = 'home',
+  hours = 12,
+  needPin = false,
+  ownerKey = '',
+  startTurn = 0,
+  now = roomNow(),
+  existingRooms = null,
+  storage,
+} = {}) {
+  const allRooms = Array.isArray(existingRooms) ? existingRooms : loadAllUnexpiredRooms(now, storage);
+  const otherCodes = new Set(
+    allRooms
+      .filter((r) => {
+        if (!r || !r.code || Number(r.expiresAt) <= now) return false;
+        if (ownerKey && r.ownerKey && r.ownerKey === ownerKey) return false;
+        return true;
+      })
+      .map((r) => r.code),
+  );
+
+  const HALF_HOUR_MS = 30 * 60 * 1000;
+  const maxShiftSteps = Math.max(1, Math.floor((hours * 60) / 30) - 1);
+  const baseTurn = ((Number(startTurn) || 0) % 8 + 8) % 8;
+
+  for (let shift = 0; shift <= maxShiftSteps; shift += 1) {
+    const effectiveNow = now - shift * HALF_HOUR_MS;
+    for (let offset = 0; offset < 8; offset += 1) {
+      const turn = (baseTurn + offset) % 8;
+      const candidate = createTimedRoomCode({
+        grade,
+        chapterIds,
+        gameId,
+        hours,
+        needPin,
+        turn,
+        now: effectiveNow,
+      });
+      if (candidate.expiresAt > now && !otherCodes.has(candidate.code)) {
+        return candidate;
+      }
+    }
+  }
+
+  return createTimedRoomCode({
+    grade,
+    chapterIds,
+    gameId,
+    hours,
+    needPin,
+    turn: baseTurn,
+    now,
+  });
 }
 
 export function readNextRoomTurn(increment = false, storage) {

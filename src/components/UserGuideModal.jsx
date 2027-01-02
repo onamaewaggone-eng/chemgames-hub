@@ -124,6 +124,9 @@ export default function UserGuideModal({ open, onClose, isTeacher = false, initi
               </h3>
               <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
                 <li>
+                  Ở tab <b>1 kèm 1</b>, thầy thêm nhanh từng em (hoặc bấm <b>Lấy từ lớp</b>), hệ thống tự nhớ chương và hạn lần trước để chỉ cần một bấm <b>Tạo mã và copy tin</b> gửi riêng cho từng em. Mỗi em có mã phòng riêng, không trùng nhau dù giao cùng phạm vi và hạn.
+                </li>
+                <li>
                   Bấm <b>Tạo mã lớp</b>: ở tab <b>Lớp của tôi</b>, thầy tạo lớp, thêm hoặc dán danh sách học sinh (hỗ trợ cả hai cột từ Excel) và tự đặt hoặc cấp ngẫu nhiên mật khẩu 4 đến 12 ký tự.
                 </li>
                 <li>

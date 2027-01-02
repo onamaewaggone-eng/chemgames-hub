@@ -108,6 +108,7 @@ describe('Phần 1: Phạm vi khối/chương và link chính cho giáo viên', 
 
   it('1A UI QuanLyLop: chọn chương mặc định Từ đầu đến chương này, đổi sang Chỉ chương này, hiện dòng Học sinh xem được', () => {
     render(<QuanLyLop initialGrade="10" hideGameToggle />);
+    fireEvent.click(screen.getByTestId('room-tab-assign'));
     expect(screen.getByTestId('room-scope-preview').textContent).toContain('Lớp 10, tất cả chương');
 
     fireEvent.click(screen.getByTestId('room-gen-chapter-k10_c4'));

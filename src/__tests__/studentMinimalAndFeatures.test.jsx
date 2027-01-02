@@ -140,6 +140,7 @@ describe('Việc C: Nút "Tạo mã lớp" trên thanh trên cùng cho giáo vi�
     fireEvent.click(headerBtn);
 
     expect(view.getByTestId('header-room-code-modal')).toBeTruthy();
+    fireEvent.click(view.getByTestId('room-tab-assign'));
     expect(view.queryByTestId('room-gen-only-game-toggle')).toBeNull();
 
     // Chọn Lớp 10 + Chương 3 (mặc định "Từ đầu đến chương này") rồi bấm Tạo mã phòng

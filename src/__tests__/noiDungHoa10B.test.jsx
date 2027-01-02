@@ -124,6 +124,7 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
         hideGameToggle: true,
       }),
     );
+    fireEvent.click(homeView.getByTestId('room-tab-assign'));
     const introBtnHome = homeView.getByTestId('room-gen-chapter-k10_c0');
     expect(introBtnHome.disabled).toBe(false);
     fireEvent.click(introBtnHome);
@@ -148,6 +149,7 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
         hideGameToggle: false,
       }),
     );
+    fireEvent.click(lewisView.getByTestId('room-tab-assign'));
     expect(lewisView.getByTestId('room-gen-chapter-k10_c0').disabled).toBe(true);
     // Bỏ chọn "Mở thẳng game này" -> cho chọn lại Mở đầu
     const onlyGameCheckbox = lewisView.container.querySelector('input[type="checkbox"]');
@@ -164,6 +166,7 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
         hideGameToggle: false,
       }),
     );
+    fireEvent.click(drillView.getByTestId('room-tab-assign'));
     expect(drillView.getByTestId('room-gen-chapter-k10_c0').disabled).toBe(false);
     cleanup();
 

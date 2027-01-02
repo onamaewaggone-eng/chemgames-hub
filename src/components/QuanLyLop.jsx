@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Copy, Check, X } from './Icons';
 import { getChaptersByGrade } from '../data/curriculumKNTT';
 import { ALL_DATA } from '../data';
+import { GAMES } from '../data/constants';
 import {
-  createTimedRoomCode,
   formatRoomCode,
   formatVietnamExpiry,
   ROOM_HOURS,
@@ -24,13 +24,21 @@ import {
   loadLastSelectedClassId,
   saveLastSelectedClassId,
   loadActiveRooms,
+  loadAllUnexpiredRooms,
   saveActiveRooms,
+  hideActiveRoom,
   readNextRoomTurn,
+  createUniqueTimedRoomCode,
   validateClassStudents,
   formatClassCopyText,
   buildPersonalRoomMessage,
   buildGroupRoomMessage,
 } from '../utils/lopHoc';
+import {
+  loadLastQuanLyLopTab,
+  saveLastQuanLyLopTab,
+} from '../utils/hocSinh';
+import TabMotKemMot from './TabMotKemMot';
 import { persistActiveRoomCode } from '../utils/liveRoomSync';
 import {
   computeChaptersUpTo,
@@ -60,8 +68,17 @@ export default function QuanLyLop({
   const normalizedInitChapters = Array.isArray(initialChapterIds) ? initialChapterIds.filter(Boolean) : [];
   const initChaptersKey = normalizedInitChapters.join(',');
   const effectiveGameId = hideGameToggle || !gameId || gameId === 'home' ? 'home' : String(gameId);
+  const effectiveGameTitle = useMemo(() => {
+    if (effectiveGameId === 'home') return '';
+    return GAMES.find((g) => g.id === effectiveGameId)?.title || effectiveGameId;
+  }, [effectiveGameId]);
 
-  const [activeTab, setActiveTab] = useState('assign'); // 'assign' | 'classes'
+  const [activeTab, setActiveTab] = useState(() => loadLastQuanLyLopTab()); // 'one_on_one' | 'assign' | 'classes'
+  const handleChangeTab = (nextTab) => {
+    setActiveTab(nextTab);
+    saveLastQuanLyLopTab(nextTab);
+    setConfirmAction(null);
+  };
   const [classes, setClasses] = useState(() => loadClasses());
   const [selectedAssignClassId, setSelectedAssignClassId] = useState(() => {
     const savedClasses = loadClasses();
@@ -293,16 +310,20 @@ export default function QuanLyLop({
     const targetHours = baseOverride ? baseOverride.hours : roomHours;
     const needPin = Boolean(targetClass && targetClass.students.length > 0);
     const now = roomNow();
-    const turn = readNextRoomTurn(incrementTurn);
+    const startTurn = readNextRoomTurn(incrementTurn);
+    const ownerKey = `cls:${targetClass ? targetClass.id : 'none'}`;
+    const allUnexpired = loadAllUnexpiredRooms(now);
 
-    const created = createTimedRoomCode({
+    const created = createUniqueTimedRoomCode({
       grade: targetGrade,
       chapterIds: targetChapters,
       gameId: targetGameId,
       hours: targetHours,
       needPin,
-      turn,
+      ownerKey,
+      startTurn,
       now,
+      existingRooms: allUnexpired,
     });
 
     const studentsSnapshot = needPin
@@ -313,6 +334,7 @@ export default function QuanLyLop({
       version: 2,
       code: created.code,
       formattedCode: created.formattedCode,
+      ownerKey,
       classId: targetClass ? targetClass.id : '',
       className: targetClass ? targetClass.name : '',
       grade: targetGrade,
@@ -320,14 +342,14 @@ export default function QuanLyLop({
       gameId: targetGameId,
       hours: targetHours,
       needPin,
-      turn,
+      turn: created.turn,
       expiresAt: created.expiresAt,
       createdAt: now,
       studentsSnapshot,
     };
 
     const nextRooms = saveActiveRooms(
-      [roomRecord, ...loadActiveRooms(now).filter((r) => r.code !== roomRecord.code)],
+      [roomRecord, ...allUnexpired.filter((r) => !r.hidden && r.code !== roomRecord.code)],
       now,
     );
     setSavedRooms(nextRooms);
@@ -367,10 +389,7 @@ export default function QuanLyLop({
 
   const handleHideRoom = (roomCodeToHide) => {
     const now = roomNow();
-    const nextRooms = saveActiveRooms(
-      loadActiveRooms(now).filter((r) => r.code !== roomCodeToHide),
-      now,
-    );
+    const nextRooms = hideActiveRoom(roomCodeToHide, now);
     setSavedRooms(nextRooms);
     if (activeRoom?.code === roomCodeToHide) {
       setActiveRoom(null);
@@ -510,13 +529,25 @@ export default function QuanLyLop({
       data-testid={testId}
       className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs"
     >
-      {/* Hai tab nằm một hàng kể cả trên điện thoại */}
-      <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+      {/* Ba tab nằm một hàng kể cả trên điện thoại 390 px */}
+      <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button
+          type="button"
+          data-testid="room-tab-one-on-one"
+          onClick={() => handleChangeTab('one_on_one')}
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer whitespace-nowrap truncate ${
+            activeTab === 'one_on_one'
+              ? 'bg-[#1B263B] text-white shadow-xs'
+              : 'text-slate-700 hover:text-[#1B263B]'
+          }`}
+        >
+          1 kèm 1
+        </button>
         <button
           type="button"
           data-testid="room-tab-assign"
-          onClick={() => { setActiveTab('assign'); setConfirmAction(null); }}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+          onClick={() => handleChangeTab('assign')}
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer whitespace-nowrap truncate ${
             activeTab === 'assign'
               ? 'bg-[#1B263B] text-white shadow-xs'
               : 'text-slate-700 hover:text-[#1B263B]'
@@ -527,8 +558,8 @@ export default function QuanLyLop({
         <button
           type="button"
           data-testid="room-tab-classes"
-          onClick={() => { setActiveTab('classes'); setConfirmAction(null); }}
-          className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+          onClick={() => handleChangeTab('classes')}
+          className={`py-2 px-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer whitespace-nowrap truncate ${
             activeTab === 'classes'
               ? 'bg-[#1B263B] text-white shadow-xs'
               : 'text-slate-700 hover:text-[#1B263B]'
@@ -548,6 +579,17 @@ export default function QuanLyLop({
             className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 placeholder-slate-500 outline-none focus:border-[#C93C1B] w-48"
           />
         </div>
+      )}
+
+      {/* ==================== TAB 0: 1 KÈM 1 ==================== */}
+      {activeTab === 'one_on_one' && (
+        <TabMotKemMot
+          classes={classes}
+          savedRooms={savedRooms}
+          onRoomsUpdated={setSavedRooms}
+          onActivateRoomCode={onActivateRoomCode}
+          initialGrade={normalizedInitGrade}
+        />
       )}
 
       {/* ==================== TAB 1: GIAO BÀI ==================== */}
@@ -613,7 +655,7 @@ export default function QuanLyLop({
                 <button
                   type="button"
                   data-testid="go-to-my-classes-btn"
-                  onClick={() => { setActiveTab('classes'); setShowNewClassForm(true); }}
+                  onClick={() => { handleChangeTab('classes'); setShowNewClassForm(true); }}
                   className="text-xs font-bold text-[#C93C1B] hover:underline cursor-pointer"
                 >
                   Chưa có lớp nào, mở Lớp của tôi để tạo lớp
@@ -707,7 +749,7 @@ export default function QuanLyLop({
                     onChange={(e) => setRoomOnlyThisGame(e.target.checked)}
                     className="accent-[#E84A27]"
                   />
-                  <span>Mở thẳng game này ({effectiveGameId})</span>
+                  <span>Mở thẳng trò {effectiveGameTitle}</span>
                 </label>
               )}
             </div>
