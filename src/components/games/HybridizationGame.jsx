@@ -423,6 +423,8 @@ export default function HybridizationGame({
   const itemForHydrate = filteredItems[safeIdx];
   const currentItemId = itemForHydrate?.id || '';
 
+  const hydratedItemIdRef = useRef('');
+
   useEffect(() => {
     if (!currentItemId) return;
     baiLam.setLastPosition(currentItemId, safeIdx);
@@ -451,7 +453,35 @@ export default function HybridizationGame({
     } else {
       resetInputs();
     }
+    hydratedItemIdRef.current = currentItemId;
   }, [currentItemId]);
+
+  useEffect(() => {
+    if (!currentItemId || hydratedItemIdRef.current !== currentItemId) return;
+    const hasDraft =
+      blendS > 0 || blendP > 0 || Boolean(blended) ||
+      Boolean(colAO1 || colAO2 || colBond) || collided ||
+      cntSigma > 0 || cntPi > 0 ||
+      Boolean(aHyb || aGeom || aBonds) || vseprRevealed ||
+      Boolean(feedback);
+    if (!hasDraft && !baiLam.getSaved(currentItemId)) return;
+    const result = feedback && !feedback.incomplete ? (feedback.ok ? 'dung' : 'sai') : null;
+    baiLam.recordState(currentItemId, {
+      blendS, blendP, blended, productTab, molTabUnlocked,
+      colAO1, colAO2, colBond, collided,
+      cntSigma, cntPi, highlightBonds,
+      aHyb, aGeom, aBonds, vseprRevealed,
+      feedback,
+      result,
+    });
+  }, [
+    currentItemId,
+    blendS, blendP, blended, productTab, molTabUnlocked,
+    colAO1, colAO2, colBond, collided,
+    cntSigma, cntPi, highlightBonds,
+    aHyb, aGeom, aBonds, vseprRevealed,
+    feedback,
+  ]);
 
   const dropdownSummary = useMemo(() => {
     if (selectedSubs.size === ALL_SUB_IDS.length) return `Tất cả (${filteredItems.length} bài)`;

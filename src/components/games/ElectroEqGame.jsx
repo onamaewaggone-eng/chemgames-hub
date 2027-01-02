@@ -157,6 +157,8 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
   const item = filteredItems[safeIdx];
   const currentItemId = item?.id || '';
 
+  const hydratedItemIdRef = React.useRef('');
+
   useEffect(() => {
     if (!currentItemId) return;
     baiLam.setLastPosition(currentItemId, safeIdx);
@@ -178,7 +180,35 @@ export default function ElectroEqGame({ items, onScore, soundEnabled, teacherMod
     } else {
       resetLocal();
     }
+    hydratedItemIdRef.current = currentItemId;
   }, [currentItemId]);
+
+  useEffect(() => {
+    if (!currentItemId || hydratedItemIdRef.current !== currentItemId) return;
+    const hasDraft =
+      shiftPick !== null || abQ1 !== null || abQ2 !== null ||
+      Boolean(galAnode || galCathode || galFlow || galEPin) ||
+      Boolean(elCat || elAn) ||
+      Boolean(cxCentral || cxLigand || cxGeom) ||
+      Boolean(feedback);
+    if (!hasDraft && !baiLam.getSaved(currentItemId)) return;
+    const result = feedback && !feedback.incomplete ? (feedback.ok ? 'dung' : 'sai') : null;
+    baiLam.recordState(currentItemId, {
+      shiftPick, abQ1, abQ2,
+      galAnode, galCathode, galFlow, galEPin,
+      elCat, elAn,
+      cxCentral, cxLigand, cxGeom,
+      feedback,
+      result,
+    });
+  }, [
+    currentItemId,
+    shiftPick, abQ1, abQ2,
+    galAnode, galCathode, galFlow, galEPin,
+    elCat, elAn,
+    cxCentral, cxLigand, cxGeom,
+    feedback,
+  ]);
 
   const shuffledLists = useMemo(() => {
     if (!item) return {};

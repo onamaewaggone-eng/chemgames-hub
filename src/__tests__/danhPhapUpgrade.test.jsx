@@ -267,6 +267,7 @@ describe('PROMPT CHEMGAMES-DANH-PHAP – Mục 17: Dữ liệu, công cụ ghép
     ];
 
     for (const item of samples) {
+      sessionStorage.clear();
       const view = render(
         <TeacherSessionContext.Provider value={{ isStudentView: true }}>
           <NomenclatureGame

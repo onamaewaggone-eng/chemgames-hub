@@ -9,12 +9,12 @@ import { StructureView, StructureZoomModal, speakEnglish } from '../shared/Struc
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { DATA_NOMENCLATURE, NOMENCLATURE_GROUPS } from '../../data/nomenclatureData';
 import { sortItemsByCurriculum, getLessonOrder } from '../../data/curriculum';
-import { useReportWorksheetItems, useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView, usePhamVi, useTeacherSessionInfo } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
-import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { useLuuBaiLam, loadBaiLam, saveQuestionState } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
 import { Button, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -793,8 +793,13 @@ function NomenclatureGameInner({
   const modeDropdownRef = useRef(null);
   const topicDropdownRef = useRef(null);
 
+  const teacherSession = useTeacherSessionInfo();
+  const nomRoomCode = teacherSession?.roomCode || 'local';
   const [idx, setIdx] = useState(0);
-  const [activeMode, setActiveMode] = useState('chips');
+  const [activeMode, setActiveMode] = useState(() => {
+    const savedMode = loadBaiLam(nomRoomCode, 'nomenclature_meta').byId?.mode?.activeMode;
+    return PLAY_MODES.some((m) => m.id === savedMode) ? savedMode : 'chips';
+  });
   const [selectedChipIndices, setSelectedChipIndices] = useState([]);
   const [typed, setTyped] = useState('');
   const [showSol, setShowSol] = useState(false);
@@ -802,6 +807,10 @@ function NomenclatureGameInner({
   const [localScore, setLocalScore] = useState(0);
   const [scoredIds, setScoredIds] = useState(() => new Set());
   const [scoredMatchIds, setScoredMatchIds] = useState(() => new Set());
+
+  useEffect(() => {
+    saveQuestionState(nomRoomCode, 'nomenclature_meta', 'mode', { activeMode });
+  }, [nomRoomCode, activeMode]);
 
   const timer = useGameTimer(600);
   const { setRunning: setTimerRunning } = timer;
@@ -836,17 +845,22 @@ function NomenclatureGameInner({
   }, [openDropdown]);
 
   const allTopicsKey = useMemo(() => allTopicIds.join(','), [allTopicIds]);
+  const prevAllTopicsKeyRef = useRef(null);
 
   useEffect(() => {
+    const isInitial = prevAllTopicsKeyRef.current === null;
+    prevAllTopicsKeyRef.current = allTopicsKey;
     setSelectedTopics(prev => {
       const valid = prev.filter(id => allTopicIds.includes(id));
       return valid.length === 0 ? allTopicIds : valid;
     });
-    setIdx(0);
-    setSelectedChipIndices([]);
-    setTyped('');
-    setShowSol(false);
-    setRes(null);
+    if (!isInitial) {
+      setIdx(0);
+      setSelectedChipIndices([]);
+      setTyped('');
+      setShowSol(false);
+      setRes(null);
+    }
   }, [allTopicsKey]);
 
   const effectiveSelectedTopics = useMemo(() => {
@@ -870,13 +884,18 @@ function NomenclatureGameInner({
     }
   }, [hasDrawableInSelection, activeMode]);
 
+  const prevDefaultLessonRef = useRef(null);
   useEffect(() => {
+    const isInitial = prevDefaultLessonRef.current === null;
+    prevDefaultLessonRef.current = defaultLessonForGrade;
     setActiveLessonId(defaultLessonForGrade);
-    setIdx(0);
-    setSelectedChipIndices([]);
-    setTyped('');
-    setShowSol(false);
-    setRes(null);
+    if (!isInitial) {
+      setIdx(0);
+      setSelectedChipIndices([]);
+      setTyped('');
+      setShowSol(false);
+      setRes(null);
+    }
   }, [defaultLessonForGrade]);
 
   const filteredPool = useMemo(() => {
@@ -905,6 +924,7 @@ function NomenclatureGameInner({
     }
   }, [nomPoolKey]);
 
+  const hydratedQIdRef = useRef('');
   useEffect(() => {
     if (!currentQId) return;
     baiLam.setLastPosition(currentQId, safeIdx);
@@ -920,7 +940,22 @@ function NomenclatureGameInner({
       setShowSol(false);
       setRes(null);
     }
+    hydratedQIdRef.current = currentQId;
   }, [currentQId]);
+
+  useEffect(() => {
+    if (!currentQId || hydratedQIdRef.current !== currentQId) return;
+    const hasDraft = selectedChipIndices.length > 0 || Boolean(typed) || showSol || Boolean(res);
+    if (!hasDraft && !baiLam.getSaved(currentQId)) return;
+    const result = res ? (res.ok ? 'dung' : 'sai') : null;
+    baiLam.recordState(currentQId, {
+      selectedChipIndices: [...selectedChipIndices],
+      typed,
+      showSol,
+      res,
+      result,
+    });
+  }, [currentQId, selectedChipIndices, typed, showSol, res]);
 
   if (items.length === 0) return <EmptyFilterState onReset={onResetFilter} />;
 

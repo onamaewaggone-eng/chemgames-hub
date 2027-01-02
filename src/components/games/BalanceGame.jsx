@@ -45,7 +45,7 @@ import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
-import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { useLuuBaiLam, clearQuestionState } from '../../utils/luuBaiLam';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
 /**
@@ -324,6 +324,8 @@ export default function BalanceGame({
   };
 
   const baiLam = useLuuBaiLam('balance', filteredEquations);
+  const hydratedEqIdRef = useRef('');
+  const [redoxRedoSeq, setRedoxRedoSeq] = useState(0);
 
   const safeIdx = filteredEquations.length > 0 ? Math.min(idx, filteredEquations.length - 1) : 0;
   const eq = filteredEquations[safeIdx];
@@ -355,6 +357,7 @@ export default function BalanceGame({
         setShowHint(false);
         setAppliedMeta(null);
       }
+      hydratedEqIdRef.current = eq.id;
     }
     return () => {
       if (pulseTimerRef.current) {
@@ -364,9 +367,27 @@ export default function BalanceGame({
     };
   }, [currentEqId]);
 
+  useEffect(() => {
+    if (!currentEqId || hydratedEqIdRef.current !== currentEqId) return;
+    const expectedLen = eq ? eq.reactants.length + eq.products.length : 0;
+    if (coeffs.length !== expectedLen) return;
+    const hasCustomCoeff = coeffs.some((c) => c === '' || Number(c) !== 1);
+    if (!hasCustomCoeff && !status && !showHint && !appliedMeta && !baiLam.getSaved(currentEqId)) return;
+    const result = status?.type === 'ok' ? 'dung' : status?.type === 'err' ? 'sai' : null;
+    baiLam.recordState(currentEqId, {
+      coeffs: [...coeffs],
+      status,
+      showHint,
+      appliedMeta,
+      result,
+    });
+  }, [currentEqId, coeffs, status, showHint, appliedMeta]);
+
   const handleRedoCurrentEq = () => {
     if (!eq) return;
     baiLam.clearState(eq.id);
+    clearQuestionState(baiLam.roomCode, 'balance_redox_steps', eq.id);
+    setRedoxRedoSeq((s) => s + 1);
     setCoeffs(Array(eq.reactants.length + eq.products.length).fill(1));
     setStatus(null);
     setShowHint(false);
@@ -1317,17 +1338,27 @@ export default function BalanceGame({
 
               {/* DẠNG 6 (ẨN x, y, n) HOẶC BỐ CỤC 2 CỘT SONG SONG TỪ lg (>= 1024px) */}
               {eq.isSymbolic ? (
-                <SymbolicBalanceCard
-                  eq={eq}
-                  teacherMode={teacherMode}
-                  soundEnabled={soundEnabled}
-                  onScore={(pts, ok, meta) => {
-                    if (ok && FEATURES.scoring) setLocalScore((s) => s + pts);
-                    onScore?.(pts, ok, meta);
-                  }}
-                  onNext={() => setIdx((safeIdx + 1) % filteredEquations.length)}
-                  hasNext={filteredEquations.length > 1}
-                />
+                <div className="space-y-3">
+                  <SymbolicBalanceCard
+                    eq={eq}
+                    teacherMode={teacherMode}
+                    soundEnabled={soundEnabled}
+                    onScore={(pts, ok, meta) => {
+                      if (ok && FEATURES.scoring) setLocalScore((s) => s + pts);
+                      if (eq?.id) baiLam.recordState(eq.id, { result: ok ? 'dung' : 'sai' });
+                      onScore?.(pts, ok, meta);
+                    }}
+                    onNext={() => setIdx((safeIdx + 1) % filteredEquations.length)}
+                    hasNext={filteredEquations.length > 1}
+                  />
+                  <ThanhCau
+                    index={safeIdx}
+                    total={filteredEquations.length}
+                    statuses={baiLam.statuses}
+                    onChangeIndex={(nextIdx) => setIdx(nextIdx)}
+                    soundEnabled={soundEnabled}
+                  />
+                </div>
               ) : (() => {
                 const isTwoColRedox = Boolean(eq.isRedox && redoxWorkMode === 'steps');
                 return (
@@ -1387,6 +1418,7 @@ export default function BalanceGame({
                           teacherMode={teacherMode}
                           soundEnabled={soundEnabled}
                           onApplyCoeffs={handleApplyRedoxCoeffs}
+                          redoSeq={redoxRedoSeq}
                         />
                       </div>
                     )}

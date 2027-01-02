@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -13,6 +13,8 @@ import {
 } from '../Icons';
 import { Button, Card, Chip, Tabs } from '../shared/UiKit';
 import { validateOxidationInput } from '../../data/balancingData';
+import { useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { loadBaiLam, saveQuestionState, clearQuestionState } from '../../utils/luuBaiLam';
 import { gcd, playSound } from '../../utils/helpers';
 
 const SUP_OX_TO_PLAIN = {
@@ -160,7 +162,10 @@ export default function RedoxPracticePanel({
   soundEnabled,
   onApplyCoeffs,
   mode = 'steps',
+  redoSeq = 0,
 }) {
+  const teacherSession = useTeacherSessionInfo();
+  const roomCode = teacherSession?.roomCode || 'local';
   const redox = eq?.redoxData;
   const [teacherRevealed, setTeacherRevealed] = useState(false);
 
@@ -178,21 +183,92 @@ export default function RedoxPracticePanel({
   const [selOxidant, setSelOxidant] = useState('');
   const [step2Passed, setStep2Passed] = useState(false);
   const [step2Feedback, setStep2Feedback] = useState(null);
+  const hydratedEqIdRef = useRef('');
+  const lastRedoSeqRef = useRef(redoSeq);
 
   useEffect(() => {
+    const eqId = eq?.id || '';
+    const isRedoTrigger = redoSeq !== lastRedoSeqRef.current;
+    lastRedoSeqRef.current = redoSeq;
     setTeacherRevealed(false);
-    setOxInputs({});
-    setStep1Unlocked(false);
-    setStep1Feedback(null);
-    setOxMul('');
-    setOxE('');
-    setRedMul('');
-    setRedE('');
-    setSelReductant('');
-    setSelOxidant('');
-    setStep2Passed(false);
-    setStep2Feedback(null);
-  }, [eq?.id]);
+
+    if (!eqId) {
+      hydratedEqIdRef.current = '';
+      return;
+    }
+
+    if (isRedoTrigger) {
+      clearQuestionState(roomCode, 'balance_redox_steps', eqId);
+    }
+    const saved = isRedoTrigger ? null : loadBaiLam(roomCode, 'balance_redox_steps').byId?.[eqId] || null;
+    if (saved) {
+      setOxInputs(saved.oxInputs && typeof saved.oxInputs === 'object' ? saved.oxInputs : {});
+      setStep1Unlocked(Boolean(saved.step1Unlocked));
+      setStep1Feedback(saved.step1Feedback ?? null);
+      setOxMul(saved.oxMul ?? '');
+      setOxE(saved.oxE ?? '');
+      setRedMul(saved.redMul ?? '');
+      setRedE(saved.redE ?? '');
+      setSelReductant(saved.selReductant ?? '');
+      setSelOxidant(saved.selOxidant ?? '');
+      setStep2Passed(Boolean(saved.step2Passed));
+      setStep2Feedback(saved.step2Feedback ?? null);
+    } else {
+      setOxInputs({});
+      setStep1Unlocked(false);
+      setStep1Feedback(null);
+      setOxMul('');
+      setOxE('');
+      setRedMul('');
+      setRedE('');
+      setSelReductant('');
+      setSelOxidant('');
+      setStep2Passed(false);
+      setStep2Feedback(null);
+    }
+    hydratedEqIdRef.current = eqId;
+  }, [eq?.id, redoSeq, roomCode]);
+
+  useEffect(() => {
+    const eqId = eq?.id || '';
+    if (!eqId || hydratedEqIdRef.current !== eqId) return;
+    const hasOx = Object.values(oxInputs || {}).some((v) => String(v || '').trim() !== '');
+    const hasAny =
+      hasOx ||
+      step1Unlocked ||
+      Boolean(step1Feedback) ||
+      Boolean(oxMul || oxE || redMul || redE || selReductant || selOxidant) ||
+      step2Passed ||
+      Boolean(step2Feedback);
+    if (!hasAny && !loadBaiLam(roomCode, 'balance_redox_steps').byId?.[eqId]) return;
+    saveQuestionState(roomCode, 'balance_redox_steps', eqId, {
+      oxInputs,
+      step1Unlocked,
+      step1Feedback,
+      oxMul,
+      oxE,
+      redMul,
+      redE,
+      selReductant,
+      selOxidant,
+      step2Passed,
+      step2Feedback,
+    });
+  }, [
+    eq?.id,
+    roomCode,
+    oxInputs,
+    step1Unlocked,
+    step1Feedback,
+    oxMul,
+    oxE,
+    redMul,
+    redE,
+    selReductant,
+    selOxidant,
+    step2Passed,
+    step2Feedback,
+  ]);
 
   // Danh sách toàn bộ ô nhập số oxi hóa của phương trình
   const oxSlots = useMemo(() => {

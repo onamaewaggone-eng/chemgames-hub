@@ -372,6 +372,9 @@ export default function OrbitalGame({
   const activeItem = tab === 'ao' ? curAo : curTrend;
   const activeGlobalIndex = filteredItems.findIndex((it) => it.id === activeItem?.id);
 
+  const hydratedAoIdRef = useRef('');
+  const hydratedTrendIdRef = useRef('');
+
   // Khi chuyển bài hoặc tải lại trang, khôi phục bài làm nếu đã lưu
   useEffect(() => {
     if (!curAo?.id) return;
@@ -381,12 +384,14 @@ export default function OrbitalGame({
       setBoxes(saved.boxes || createEmptyOrbitals());
       setOuterAns(saved.outerAns ?? '');
       setUnpairedAns(saved.unpairedAns ?? '');
+      setOrderMode(saved.orderMode === 'shell' ? 'shell' : 'energy');
       setAoFeedback(saved.aoFeedback ?? null);
       setShowTargetHint(Boolean(saved.showTargetHint));
     } else {
       setBoxes(createEmptyOrbitals());
       setOuterAns('');
       setUnpairedAns('');
+      setOrderMode('energy');
       setAoFeedback(null);
       setShowTargetHint(false);
     }
@@ -395,7 +400,26 @@ export default function OrbitalGame({
     setIonSimRemovedStack([]);
     setIonSimAddedStack([]);
     setLastSimEvent(null);
+    hydratedAoIdRef.current = curAo.id;
   }, [curAo?.id]);
+
+  // Tự lưu bài làm dở và kết quả (kể cả chế độ xếp energy/shell) theo từng câu
+  useEffect(() => {
+    if (!curAo?.id || hydratedAoIdRef.current !== curAo.id) return;
+    const hasBoxes = Object.values(boxes || {}).some((arr) => Array.isArray(arr) && arr.some((v) => v > 0));
+    const hasDraft = hasBoxes || Boolean(outerAns) || Boolean(unpairedAns) || orderMode !== 'energy' || Boolean(aoFeedback) || showTargetHint;
+    if (!hasDraft && !baiLamAo.getSaved(curAo.id)) return;
+    const result = aoFeedback ? (aoFeedback.ok ? 'dung' : 'sai') : null;
+    baiLamAo.recordState(curAo.id, {
+      boxes,
+      outerAns,
+      unpairedAns,
+      orderMode,
+      aoFeedback,
+      showTargetHint,
+      result,
+    });
+  }, [curAo?.id, boxes, outerAns, unpairedAns, orderMode, aoFeedback, showTargetHint]);
 
   useEffect(() => {
     if (!curTrend?.id) return;
@@ -408,7 +432,19 @@ export default function OrbitalGame({
       setSelectedOrder([]);
       setTrendFeedback(null);
     }
+    hydratedTrendIdRef.current = curTrend.id;
   }, [curTrend?.id]);
+
+  useEffect(() => {
+    if (!curTrend?.id || hydratedTrendIdRef.current !== curTrend.id) return;
+    if (selectedOrder.length === 0 && !trendFeedback && !baiLamTrend.getSaved(curTrend.id)) return;
+    const result = trendFeedback ? (trendFeedback.ok ? 'dung' : 'sai') : null;
+    baiLamTrend.recordState(curTrend.id, {
+      selectedOrder: [...selectedOrder],
+      trendFeedback,
+      result,
+    });
+  }, [curTrend?.id, selectedOrder, trendFeedback]);
 
   if (!items || !items.length) return <EmptyFilterState onReset={onResetFilter} />;
 
@@ -425,6 +461,7 @@ export default function OrbitalGame({
     setBoxes(createEmptyOrbitals());
     setOuterAns('');
     setUnpairedAns('');
+    setOrderMode('energy');
     setAoFeedback(null);
     setShowTargetHint(false);
   };
@@ -659,7 +696,9 @@ export default function OrbitalGame({
         title: curAo.title,
         misconception: primaryMisconception || curAo.misconception || '',
       });
-      setAoFeedback({ ok: false, msgs: errors });
+      const errAoFb = { ok: false, msgs: errors };
+      setAoFeedback(errAoFb);
+      baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, orderMode, aoFeedback: errAoFb, showTargetHint, result: 'sai' });
       return;
     }
 
@@ -688,7 +727,7 @@ export default function OrbitalGame({
       };
       setAoFeedback(errFb);
       onScore(0, false, { id: curAo.id, topic: curAo.topicName || curAo.title, title: curAo.title });
-      baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, aoFeedback: errFb, showTargetHint, result: 'sai' });
+      baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, orderMode, aoFeedback: errFb, showTargetHint, result: 'sai' });
       return;
     }
 
@@ -716,7 +755,7 @@ export default function OrbitalGame({
       ],
     };
     setAoFeedback(okFb);
-    baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, aoFeedback: okFb, showTargetHint, result: 'dung' });
+    baiLamAo.recordState(curAo.id, { boxes, outerAns, unpairedAns, orderMode, aoFeedback: okFb, showTargetHint, result: 'dung' });
   };
 
   const loadAoSample = () => {

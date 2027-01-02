@@ -1,8 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Check, CheckCircle2, XCircle, Eye, RotateCcw, ArrowRight } from '../Icons';
 import { REDOX_FOUR_STEP_DATA, verifyRedoxEquationAtomBalance } from '../../data/redoxFourStepData';
 import { playSound } from '../../utils/helpers';
 import { formatPointsSuffix } from '../../config/features';
+import { useTeacherSessionInfo } from '../../utils/worksheetContext';
+import { loadBaiLam, saveQuestionState, clearQuestionState } from '../../utils/luuBaiLam';
 
 /**
  * Hiển thị nguyên tố kèm số oxi hóa đặt NGAY TRÊN ĐẦU ký hiệu nguyên tố (chuẩn SGK GDPT 2018: dấu trước, số sau).
@@ -56,6 +58,9 @@ export default function RedoxFourStepPanel({
   const [step4Ok, setStep4Ok] = useState(false);
   const [step4Msg, setStep4Msg] = useState(null);
 
+  const teacherSession = useTeacherSessionInfo();
+  const roomCode = teacherSession?.roomCode || 'local';
+  const hydratedItemIdRef = useRef('');
   const item = REDOX_FOUR_STEP_DATA[idx] || REDOX_FOUR_STEP_DATA[0];
 
   // Đồng bộ 2 chiều với activeIndex của BalanceGame HUD ("Bài X / 9 · 4 bước KNTT")
@@ -70,15 +75,66 @@ export default function RedoxFourStepPanel({
     }
   }, [activeIndex, idx]);
 
-  // Đổi bài từ bên ngoài (nút "Bài tiếp →" trên HUD) → dọn sạch trạng thái 4 bước, giữ nguyên scoredIds
+  // Đổi bài -> khôi phục trạng thái 4 bước đã lưu (hoặc reset nếu chưa làm)
   useEffect(() => {
-    setStep1Ans({}); setStep1Ok(false); setStep1Msg(null);
-    setReductantAns(''); setOxidantAns(''); setStep2Ok(false); setStep2Msg(null);
-    setOxEAns(''); setRedEAns(''); setOxMultAns(''); setRedMultAns(''); setStep3Ok(false); setStep3Msg(null);
-    setRCoeffs([]); setPCoeffs([]); setStep4Ok(false); setStep4Msg(null);
-  }, [idx]);
+    const id = item?.id || '';
+    if (!id) return;
+    const saved = loadBaiLam(roomCode, 'balance_redox_4step').byId?.[id] || null;
+    if (saved) {
+      setStep1Ans(saved.step1Ans || {});
+      setStep1Ok(Boolean(saved.step1Ok));
+      setStep1Msg(saved.step1Msg ?? null);
+      setReductantAns(saved.reductantAns ?? '');
+      setOxidantAns(saved.oxidantAns ?? '');
+      setStep2Ok(Boolean(saved.step2Ok));
+      setStep2Msg(saved.step2Msg ?? null);
+      setOxEAns(saved.oxEAns ?? '');
+      setRedEAns(saved.redEAns ?? '');
+      setOxMultAns(saved.oxMultAns ?? '');
+      setRedMultAns(saved.redMultAns ?? '');
+      setStep3Ok(Boolean(saved.step3Ok));
+      setStep3Msg(saved.step3Msg ?? null);
+      setRCoeffs(Array.isArray(saved.rCoeffs) ? saved.rCoeffs : []);
+      setPCoeffs(Array.isArray(saved.pCoeffs) ? saved.pCoeffs : []);
+      setStep4Ok(Boolean(saved.step4Ok));
+      setStep4Msg(saved.step4Msg ?? null);
+    } else {
+      setStep1Ans({}); setStep1Ok(false); setStep1Msg(null);
+      setReductantAns(''); setOxidantAns(''); setStep2Ok(false); setStep2Msg(null);
+      setOxEAns(''); setRedEAns(''); setOxMultAns(''); setRedMultAns(''); setStep3Ok(false); setStep3Msg(null);
+      setRCoeffs([]); setPCoeffs([]); setStep4Ok(false); setStep4Msg(null);
+    }
+    hydratedItemIdRef.current = id;
+  }, [item?.id, roomCode]);
+
+  useEffect(() => {
+    const id = item?.id || '';
+    if (!id || hydratedItemIdRef.current !== id) return;
+    const hasAny =
+      Object.keys(step1Ans || {}).length > 0 ||
+      step1Ok || Boolean(step1Msg) ||
+      Boolean(reductantAns || oxidantAns) || step2Ok || Boolean(step2Msg) ||
+      Boolean(oxEAns || redEAns || oxMultAns || redMultAns) || step3Ok || Boolean(step3Msg) ||
+      rCoeffs.length > 0 || pCoeffs.length > 0 || step4Ok || Boolean(step4Msg);
+    if (!hasAny && !loadBaiLam(roomCode, 'balance_redox_4step').byId?.[id]) return;
+    saveQuestionState(roomCode, 'balance_redox_4step', id, {
+      step1Ans, step1Ok, step1Msg,
+      reductantAns, oxidantAns, step2Ok, step2Msg,
+      oxEAns, redEAns, oxMultAns, redMultAns, step3Ok, step3Msg,
+      rCoeffs, pCoeffs, step4Ok, step4Msg,
+    });
+  }, [
+    item?.id, roomCode,
+    step1Ans, step1Ok, step1Msg,
+    reductantAns, oxidantAns, step2Ok, step2Msg,
+    oxEAns, redEAns, oxMultAns, redMultAns, step3Ok, step3Msg,
+    rCoeffs, pCoeffs, step4Ok, step4Msg,
+  ]);
 
   const resetAllSteps = (nextIdx = idx) => {
+    if (nextIdx === idx && item?.id) {
+      clearQuestionState(roomCode, 'balance_redox_4step', item.id);
+    }
     setIdx(nextIdx);
     onIndexChange?.(nextIdx);
     setStep1Ans({});

@@ -252,6 +252,8 @@ function PeriodicTrendGameInner({
     setIdx(isInitial ? baiLam.savedInitialIndex : 0);
   }, [filterKey]);
 
+  const hydratedItemIdRef = React.useRef('');
+
   useEffect(() => {
     if (!currentItemId) return;
     baiLam.setLastPosition(currentItemId, safeIdx);
@@ -269,7 +271,22 @@ function PeriodicTrendGameInner({
     } else {
       resetForItem(item);
     }
+    hydratedItemIdRef.current = currentItemId;
   }, [currentItemId]);
+
+  useEffect(() => {
+    if (!currentItemId || hydratedItemIdRef.current !== currentItemId) return;
+    const hasDraft = Object.keys(placedMap || {}).length > 0 || orderPicked.length > 0 || submitted;
+    if (!hasDraft && !baiLam.getSaved(currentItemId)) return;
+    baiLam.recordState(currentItemId, {
+      placedMap: { ...placedMap },
+      orderPicked: [...orderPicked],
+      submitted,
+      submitOk,
+      trendMisconception,
+      result: submitted ? (submitOk ? 'dung' : 'sai') : null,
+    });
+  }, [currentItemId, placedMap, orderPicked, submitted, submitOk, trendMisconception]);
 
   const handleRedoCurrent = () => {
     if (item?.id) baiLam.clearState(item.id);
