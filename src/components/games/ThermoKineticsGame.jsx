@@ -25,7 +25,8 @@ import KineticsCollisionLabPanel from './KineticsCollisionLabPanel';
 export { CatalystActivationSvg, KineticsCurveSvg };
 import { THERMO_KINETICS_MODES } from '../../data/thermoKineticsData';
 import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
-import { useIsStudentView } from '../../utils/worksheetContext';
+import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
+import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
@@ -241,10 +242,28 @@ export function ThermoKineticsTheoryPanel({
   onStartPractice,
   initialOpenId = null,
 }) {
-  const defaultSubTab = initialOpenId && String(initialOpenId).startsWith('c6_') ? 'ch6' : 'ch5';
+  const phamVi = usePhamVi();
+  const allowCh5 = duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c5' });
+  const allowCh6 = duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c6' });
+  const defaultSubTab =
+    !allowCh5 && allowCh6
+      ? 'ch6'
+      : allowCh5 && !allowCh6
+        ? 'ch5'
+        : initialOpenId && String(initialOpenId).startsWith('c6_')
+          ? 'ch6'
+          : 'ch5';
   const initialCh6Step =
     initialOpenId === 'c6_catalyst' ? 3 : initialOpenId === 'c6_curves' ? 4 : 1;
   const [subTab, setSubTab] = useState(defaultSubTab); // 'ch5' | 'ch6'
+  const effectiveSubTab =
+    subTab === 'ch5' && !allowCh5 && allowCh6
+      ? 'ch6'
+      : subTab === 'ch6' && !allowCh6 && allowCh5
+        ? 'ch5'
+        : subTab;
+
+  if (!allowCh5 && !allowCh6) return null;
 
   return (
     <div className="space-y-4" data-testid="tk-theory-panel">
@@ -256,7 +275,11 @@ export function ThermoKineticsTheoryPanel({
               Hóa học 10 KNTT · Lý thuyết trực quan
             </div>
             <h2 className="text-lg sm:text-xl font-black text-[#1B263B]">
-              Năng lượng Hóa học (Ch. 5) &amp; Tốc độ Phản ứng (Ch. 6)
+              {allowCh5 && allowCh6
+                ? 'Năng lượng Hóa học (Ch. 5) & Tốc độ Phản ứng (Ch. 6)'
+                : allowCh5
+                  ? 'Năng lượng Hóa học (Chương 5)'
+                  : 'Tốc độ Phản ứng (Chương 6)'}
             </h2>
           </div>
           <button
@@ -269,6 +292,7 @@ export function ThermoKineticsTheoryPanel({
           </button>
         </div>
 
+        {allowCh5 && allowCh6 && (
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
           <button
             type="button"
@@ -278,7 +302,7 @@ export function ThermoKineticsTheoryPanel({
               playSound('click', soundEnabled);
             }}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
-              subTab === 'ch5'
+              effectiveSubTab === 'ch5'
                 ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
             }`}
@@ -293,7 +317,7 @@ export function ThermoKineticsTheoryPanel({
               playSound('click', soundEnabled);
             }}
             className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
-              subTab === 'ch6'
+              effectiveSubTab === 'ch6'
                 ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-2xs'
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#C93C1B]'
             }`}
@@ -301,15 +325,16 @@ export function ThermoKineticsTheoryPanel({
             Chương 6: Tốc độ Phản ứng (4 bước)
           </button>
         </div>
+        )}
       </div>
 
       {/* Sub-tab 1 (Mặc định): Chương 5 — 7 bước */}
-      {subTab === 'ch5' && (
+      {allowCh5 && effectiveSubTab === 'ch5' && (
         <EnthalpySevenStepTheory soundEnabled={soundEnabled} onStartPractice={onStartPractice} />
       )}
 
       {/* Sub-tab 2: Chương 6 — 4 bước */}
-      {subTab === 'ch6' && (
+      {allowCh6 && effectiveSubTab === 'ch6' && (
         <KineticsFourStepTheory
           soundEnabled={soundEnabled}
           onStartPractice={onStartPractice}
@@ -351,6 +376,9 @@ function ThermoKineticsGameInner({
   } = useCurriculumFilter(items, { gradeFilter });
 
   const isStudentView = useIsStudentView();
+  const phamVi = usePhamVi();
+  const allowCh5 = duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c5' });
+  const allowCh6 = duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c6' });
   const studentTheoryState = useStudentTheoryState();
   const [sectionTab, setSectionTab] = useState(() => (isStudentView ? 'practice' : initialSectionTab)); // 'enthalpy_lab' | 'kinetics_lab' | 'practice' | 'theory'
   useEffect(() => {
@@ -546,38 +574,52 @@ function ThermoKineticsGameInner({
   const diffMeta = DIFFICULTY_META[item?.difficulty] || DIFFICULTY_META[2];
   const isFinalSubmitted = Boolean(submitState && !submitState.incomplete);
 
+  const studentTheoryTabs = [
+    ...(allowCh5 || allowCh6
+      ? [
+          {
+            id: 'theory',
+            label: 'Lý thuyết trực quan',
+            render: ({ close }) => (
+              <ThermoKineticsTheoryPanel soundEnabled={soundEnabled} onStartPractice={() => close()} />
+            ),
+          },
+        ]
+      : []),
+    ...(allowCh5
+      ? [
+          {
+            id: 'enthalpy_lab',
+            label: 'Sơ đồ Enthalpy',
+            render: () => (
+              <EnthalpyInteractivePanel
+                soundEnabled={soundEnabled}
+                teacherMode={false}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(allowCh6
+      ? [
+          {
+            id: 'kinetics_lab',
+            label: 'Buồng Va chạm',
+            render: () => (
+              <KineticsCollisionLabPanel
+                soundEnabled={soundEnabled}
+                teacherMode={false}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
   const studentTheory = renderStudentTheoryDrawer({
     state: studentTheoryState,
     soundEnabled,
-    tabs: [
-      {
-        id: 'theory',
-        label: 'Lý thuyết trực quan',
-        render: ({ close }) => (
-          <ThermoKineticsTheoryPanel soundEnabled={soundEnabled} onStartPractice={() => close()} />
-        ),
-      },
-      {
-        id: 'enthalpy_lab',
-        label: 'Sơ đồ Enthalpy',
-        render: () => (
-          <EnthalpyInteractivePanel
-            soundEnabled={soundEnabled}
-            teacherMode={false}
-          />
-        ),
-      },
-      {
-        id: 'kinetics_lab',
-        label: 'Buồng Va chạm',
-        render: () => (
-          <KineticsCollisionLabPanel
-            soundEnabled={soundEnabled}
-            teacherMode={false}
-          />
-        ),
-      },
-    ],
+    tabs: studentTheoryTabs,
   });
 
   const studentTkLine = filteredItems.length > 0 && item

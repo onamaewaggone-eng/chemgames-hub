@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { taoPhamVi } from './phamVi';
 
 const WorksheetContext = createContext({
   activeItems: null,
@@ -90,4 +91,11 @@ export function useTeacherSessionInfo() {
 export function useIsStudentView() {
   const ctx = useContext(TeacherSessionContext);
   return Boolean(ctx?.isStudentView);
+}
+
+const DEFAULT_OPEN_PHAM_VI = taoPhamVi({ isTeacher: true });
+
+export function usePhamVi() {
+  const ctx = useContext(TeacherSessionContext);
+  return ctx?.phamVi || DEFAULT_OPEN_PHAM_VI;
 }

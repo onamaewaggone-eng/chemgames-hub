@@ -10,7 +10,8 @@ import HalogenPracticePanel from './HalogenPracticePanel';
 import { DATA_HALOGEN_PRACTICE } from '../../data/halogenPracticeData';
 import { filterVisibleItems } from '../../data';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
-import { useIsStudentView } from '../../utils/worksheetContext';
+import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
+import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
@@ -942,10 +943,13 @@ export default function LabGame({
     }
   };
 
+  const phamVi = usePhamVi();
+  const allowHalogenCh7Theory = showHalogenCh7Tab && duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c7' });
+
   const studentTheory = renderStudentTheoryDrawer({
     state: studentTheoryState,
     soundEnabled,
-    tabs: showHalogenCh7Tab
+    tabs: allowHalogenCh7Theory
       ? [
           {
             id: 'halogen_theory',

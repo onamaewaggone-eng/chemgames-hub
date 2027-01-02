@@ -43,7 +43,7 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
     for (let attempt = 0; attempt < 3; attempt += 1) {
       window.sessionStorage.clear();
       window.localStorage.clear();
-      window.history.replaceState(null, '', '/');
+      window.history.replaceState(null, '', '/join');
 
       const { getByTestId, container, unmount } = render(
         <ErrorBoundary isGlobal label="hệ thống ChemGames Hub">
@@ -51,7 +51,7 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
         </ErrorBoundary>,
       );
 
-      // Trang chủ hiện thẳng ô nhập mã phòng (không còn tab chuyển)
+      // /join hiện thẳng ô nhập mã phòng
       fireEvent.change(getByTestId('room-code-input'), { target: { value: roomCodes[attempt] } });
       fireEvent.click(getByTestId('room-code-submit'));
 
@@ -89,26 +89,15 @@ describe('Lỗi 1: Vào lớp bằng mã 6 ký tự, đăng nhập & thoát ch�
 
     await waitFor(() => {
       expect(getByTestId('header-teacher-menu-btn')).toBeTruthy();
-    });
-    expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
-
-    // Bật chế độ giáo viên -> hiện nút "Thoát chế độ giáo viên" -> bấm thoát
-    fireEvent.click(getByTestId('header-teacher-menu-btn'));
-    fireEvent.click(getByTestId('toggle-teacher-mode-btn'));
-    await waitFor(() => {
       expect(getByTestId('exit-teacher-mode-btn')).toBeTruthy();
     });
-
-    fireEvent.click(getByTestId('exit-teacher-mode-btn'));
-    await waitFor(() => {
-      expect(getByTestId('guest-preview-badge')).toBeTruthy();
-    });
     expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
 
-    // Thoát chế độ xem thử / Khóa lại về màn hình nhập mã phòng
-    fireEvent.click(getByTestId('exit-guest-preview-btn'));
+    // Thoát chế độ giáo viên -> về form đăng nhập ở "/" không lỗi hook
+    fireEvent.click(getByTestId('exit-teacher-mode-btn'));
     await waitFor(() => {
-      expect(getByTestId('room-join-form')).toBeTruthy();
+      expect(getByTestId('teacher-login-form')).toBeTruthy();
+      expect(window.location.pathname).toBe('/');
     });
     expect(container.textContent).not.toContain('Đã xảy ra lỗi khi hiển thị');
     expect(errorSpy).not.toHaveBeenCalled();

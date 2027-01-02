@@ -14,7 +14,8 @@ import {
 } from './OrbitalEnergyAndIonSim';
 import { getElectronConfig, validateOrbitalFill, ELEMENTS_BY_Z, AUFBAU_SUBSHELLS_36 } from '../../utils/chemEngine';
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
-import { useIsStudentView } from '../../utils/worksheetContext';
+import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
+import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 import ChemText from '../shared/ChemText';
@@ -747,25 +748,30 @@ export default function OrbitalGame({
     ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     : [1, 2, 3, 4, 5, 6, 7, 8];
 
+  const phamVi = usePhamVi();
+  const allowCh1Theory = duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c1' });
+
   const studentTheory = renderStudentTheoryDrawer({
     state: studentTheoryState,
     soundEnabled,
-    tabs: [
-      {
-        id: 'ch1_guide',
-        label: 'Lý thuyết & Ví dụ Ch. 1',
-        render: ({ close }) => (
-          <Ch1AtomicGuideAndStepsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
-        ),
-      },
-      {
-        id: 'ch1_traps',
-        label: 'Bẫy hay gặp (4)',
-        render: ({ close }) => (
-          <Ch1AtomicTrapsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
-        ),
-      },
-    ],
+    tabs: allowCh1Theory
+      ? [
+          {
+            id: 'ch1_guide',
+            label: 'Lý thuyết & Ví dụ Ch. 1',
+            render: ({ close }) => (
+              <Ch1AtomicGuideAndStepsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+            ),
+          },
+          {
+            id: 'ch1_traps',
+            label: 'Bẫy hay gặp (4)',
+            render: ({ close }) => (
+              <Ch1AtomicTrapsPanel soundEnabled={soundEnabled} onGoStage={() => close()} />
+            ),
+          },
+        ]
+      : [],
   });
 
   const studentOrbitalLine = tab === 'ao' && curAo

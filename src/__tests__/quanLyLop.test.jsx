@@ -157,14 +157,13 @@ describe('PHẦN 1: Màn hình học sinh, mật khẩu tự gõ và Quản lý 
     })).toContain('https://chemgames-hub.vercel.app/join?ten=Nam%20Nguy%E1%BB%85n&k=');
   });
 
-  it('Trang chủ, /join và trong bài của học sinh KHÔNG có form hay nút giáo viên; /?giaovien=1 và ?teacher=1 hoạt động đúng', async () => {
-    // 1. Trang chủ '/' -> chỉ có ô nhập mã phòng, không có tab/form/nút giáo viên
+  it('Trang chủ "/" hiện form giáo viên; /join chỉ có ô nhập mã; /?giaovien=1 và ?teacher=1 hoạt động đúng', async () => {
+    // 1. Trang chủ '/' -> hiện form đăng nhập giáo viên, không có ô nhập mã, dưới có dòng chữ thường
     window.history.replaceState({}, '', '/');
     const homeView = render(<App />);
-    expect(homeView.getByTestId('room-join-form')).toBeTruthy();
-    expect(homeView.queryByTestId('teacher-login-form')).toBeNull();
-    expect(homeView.queryByTestId('gate-tab-teacher')).toBeNull();
-    expect(homeView.container.textContent).not.toContain('Đăng nhập Giáo viên');
+    expect(homeView.getByTestId('teacher-login-form')).toBeTruthy();
+    expect(homeView.queryByTestId('room-join-form')).toBeNull();
+    expect(homeView.getByTestId('teacher-login-student-note').textContent).toBe('Học sinh vào bằng link thầy gửi');
     homeView.unmount();
 
     // 2. '/join' -> chỉ có ô nhập mã phòng

@@ -52,6 +52,11 @@ import {
   stripTeacherParamFromUrl,
 } from './utils/teacherModePersist';
 import {
+  taoPhamVi,
+  duocXemPhamVi,
+  formatPhamViLabel,
+} from './utils/phamVi';
+import {
   loadStudentProgress,
   saveStudentProgress,
   recordStudentAttempt,
@@ -211,18 +216,20 @@ function AppShell({
     const base = resolveAccessState();
     const urlHasTeacher = detectAndNormalizeTeacherUrl();
     const persistedTeacher = readPersistedTeacherMode();
+    const urlParamsInit =
+      typeof window !== 'undefined' ? new URLSearchParams(window.location.search || '') : null;
     const isExplicitJoinRoute =
       typeof window !== 'undefined' &&
       (/\/join\/?$/i.test(window.location.pathname || '') ||
-        new URLSearchParams(window.location.search || '').has('k') ||
-        new URLSearchParams(window.location.search || '').has('ten'));
+        Boolean(urlParamsInit?.has('k')) ||
+        Boolean(urlParamsInit?.has('ten')));
+    const isExplicitTeacherLoginUrl = Boolean(urlParamsInit?.get('giaovien') === '1');
     if (
       !base.isGuestPreview &&
       !base.isScopedStudent &&
       !base.isRoomStudent &&
       !base.legacyLinkBlocked &&
-      !base.teacherLoginRequested &&
-      (urlHasTeacher || (persistedTeacher && !isExplicitJoinRoute))
+      (urlHasTeacher || (persistedTeacher && !isExplicitJoinRoute && !isExplicitTeacherLoginUrl))
     ) {
       writePersistedTeacherMode(true);
       return buildAccessResult({ isTeacher: true, isLocked: false });
@@ -239,9 +246,10 @@ function AppShell({
       : [7, 8, 9, 10, 11, 12],
   }));
 
-  const scopedGradeNum = accessState.isScopedStudent && accessState.allowedGrade
-    ? Number(accessState.allowedGrade)
-    : null;
+  const scopedGradeNum =
+    (accessState.isScopedStudent || accessState.isRoomStudent) && accessState.allowedGrade
+      ? Number(accessState.allowedGrade)
+      : null;
 
   const lockedGradeNum = scopedGradeNum !== null
     ? scopedGradeNum
@@ -447,6 +455,17 @@ function AppShell({
   );
   const isRoomCodeStudent = Boolean(accessState.roomCode || accessState.isRoomStudent);
 
+  // Khi link cũ bị khóa hoặc mã hết hạn: đưa URL về /join thay vì "/"
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (accessState.isLocked && (accessState.legacyLinkBlocked || accessState.isExpired)) {
+      const path = String(window.location.pathname || '/');
+      if (!/^\/join\/?$/i.test(path) || window.location.search) {
+        window.history.replaceState(null, '', '/join');
+      }
+    }
+  }, [accessState.isLocked, accessState.legacyLinkBlocked, accessState.isExpired]);
+
   const handlePracticeFromKho = useCallback(
     ({ grade, gameId, mode, subTab, lessonId, bai, chuong } = {}) => {
       if (!gameId) return;
@@ -543,46 +562,102 @@ function AppShell({
     })
   ), [topicAnalytics, lockedGradeNum, gradeFilter]);
 
-  // Học liệu hợp lệ theo phân quyền (lockedGrade / allowedGrades / mã lớp 6 ký tự)
+  // Phạm vi hiển thị dùng chung cho toàn ứng dụng (khối + chương được giao; thầy chiếu đồng bộ câu ngoài phạm vi được xem tạm)
+  const isTeacherSyncedOverride = Boolean(isStudentView && syncedQuestionTarget?.questionId);
+  const phamVi = useMemo(
+    () =>
+      taoPhamVi({
+        isTeacher: Boolean(accessState.isTeacher || effectiveTeacherMode),
+        grade:
+          accessState.isRoomStudent || accessState.isScopedStudent
+            ? accessState.allowedGrade || 'all'
+            : 'all',
+        chapterIds: accessState.isRoomStudent ? accessState.roomChapterIds || [] : [],
+        syncedOverride: isTeacherSyncedOverride,
+      }),
+    [
+      accessState.isTeacher,
+      effectiveTeacherMode,
+      accessState.isRoomStudent,
+      accessState.isScopedStudent,
+      accessState.allowedGrade,
+      accessState.roomChapterIds,
+      isTeacherSyncedOverride,
+    ],
+  );
+
+  // Học liệu hợp lệ theo phân quyền (lockedGrade / allowedGrades / mã phòng)
   const allowedItems = useMemo(() => {
-    const roomChapters = Array.isArray(accessState.roomChapterIds) ? accessState.roomChapterIds : [];
     return sortItemsByCurriculum(
-      ALL_DATA.filter(item => {
+      ALL_DATA.filter((item) => {
         const gradeOk =
           lockedGradeNum !== null
             ? item.grade === lockedGradeNum
             : effectiveAllowedGrades.includes(item.grade);
         if (!gradeOk) return false;
-        if (accessState.isRoomStudent && roomChapters.length > 0) {
-          if (!item.chapterId || !roomChapters.includes(item.chapterId)) return false;
-        }
+        if (!duocXemPhamVi(phamVi, { grade: item.grade, chapterId: item.chapterId })) return false;
         return true;
       }),
     );
-  }, [lockedGradeNum, effectiveAllowedGrades, accessState.isRoomStudent, accessState.roomChapterIds]);
+  }, [lockedGradeNum, effectiveAllowedGrades, phamVi]);
 
-  // Nếu đang mở URL có ?game= không thuộc lớp được phép thì tự đưa về home (chỉ khi không khóa học sinh)
+  // Nếu đang mở URL có ?game= hoặc ?grade= ngoài phạm vi phòng thì khóa về phạm vi phòng (trừ khi thầy đang chiếu đồng bộ)
   useEffect(() => {
+    if (isTeacherSyncedOverride) return;
+    if (accessState.isRoomStudent) {
+      if (accessState.allowedGrade && gradeFilter !== String(accessState.allowedGrade)) {
+        setGradeFilter(String(accessState.allowedGrade));
+      }
+      if (accessState.allowedGame && activeGame !== accessState.allowedGame) {
+        setActiveGame(accessState.allowedGame);
+        return;
+      }
+    }
     if (activeGame === 'home' || accessState.isScopedStudent) return;
-    const hasAny = allowedItems.some(item => item.gameId === activeGame);
+    const hasAny = allowedItems.some((item) => item.gameId === activeGame);
     if (!hasAny) setActiveGame('home');
-  }, [activeGame, allowedItems, accessState.isScopedStudent]);
+  }, [
+    activeGame,
+    allowedItems,
+    accessState.isScopedStudent,
+    accessState.isRoomStudent,
+    accessState.allowedGame,
+    accessState.allowedGrade,
+    gradeFilter,
+    isTeacherSyncedOverride,
+  ]);
 
   const filteredByGame = useMemo(() => {
     const map = {};
+    const syncedItem =
+      isTeacherSyncedOverride && syncedQuestionTarget?.questionId
+        ? ALL_DATA.find((it) => it.id === syncedQuestionTarget.questionId) || null
+        : null;
     GAMES.forEach(g => {
-      map[g.id] = sortItemsByCurriculum(
+      const list = sortItemsByCurriculum(
         allowedItems.filter(item => {
           if (item.gameId !== g.id) return false;
-          if (lockedGradeNum !== null) return item.grade === lockedGradeNum;
-          if (gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
+          if (lockedGradeNum !== null && !isTeacherSyncedOverride) return item.grade === lockedGradeNum;
+          if (!isTeacherSyncedOverride && gradeFilter !== 'all' && String(item.grade) !== gradeFilter) return false;
           if (wrongReviewMode && (!activeWrongIdSet || !activeWrongIdSet.has(item.id))) return false;
           return true;
         }),
       );
+      if (syncedItem && syncedItem.gameId === g.id && !list.some((x) => x.id === syncedItem.id)) {
+        list.unshift(syncedItem);
+      }
+      map[g.id] = list;
     });
     return map;
-  }, [allowedItems, gradeFilter, lockedGradeNum, wrongReviewMode, activeWrongIdSet]);
+  }, [
+    allowedItems,
+    gradeFilter,
+    lockedGradeNum,
+    wrongReviewMode,
+    activeWrongIdSet,
+    isTeacherSyncedOverride,
+    syncedQuestionTarget,
+  ]);
 
   const handleGradeChange = (g, fromSidebar = false) => {
     if (lockedGradeNum !== null && g !== String(lockedGradeNum)) return;
@@ -1150,6 +1225,8 @@ function AppShell({
         ? unlockWithCredentials(payload.username, payload.password)
         : unlockWithTeacherCode(payload);
     if (ok) {
+      writePersistedTeacherMode(true);
+      setTeacherMode(true);
       setAccessState(buildAccessResult({ isTeacher: true, isLocked: false }));
       playSound('correct', soundEnabled);
     } else {
@@ -1210,6 +1287,9 @@ function AppShell({
       if (cancelled) return;
       handleCloseLiveRoom();
       clearRoomSessionStorage();
+      if (typeof window !== 'undefined' && window.history?.replaceState) {
+        window.history.replaceState(null, '', '/join');
+      }
       setAccessState(
         buildAccessResult({
           isLocked: true,
@@ -1482,8 +1562,23 @@ function AppShell({
     setRecapOpen(false);
     setWorksheetOpen(false);
     setSharePopoverOpen(false);
-    setAccessState(buildAccessResult({ isTeacher: false, isGuestPreview: true, isLocked: false }));
-    stripTeacherParamFromUrl();
+    setActiveGame('home');
+    setActiveSubTab('');
+    setGradeFilter('all');
+    setLessonFilter('all');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '/');
+    } else {
+      stripTeacherParamFromUrl();
+    }
+    setAccessState(
+      buildAccessResult({
+        isTeacher: false,
+        isLocked: true,
+        teacherLoginRequested: true,
+        joinRequested: false,
+      }),
+    );
     playSound('click', soundEnabled);
   }, [soundEnabled]);
 
@@ -1557,6 +1652,8 @@ function AppShell({
       ),
       isStudentView,
       isRoomCodeStudent,
+      phamVi,
+      roomCode: accessState.roomCode || '',
       pendingKhoTarget,
       onNavigateFromKho: handlePracticeFromKho,
       syncedQuestionTarget,
@@ -1583,6 +1680,8 @@ function AppShell({
       studentSyncedTimerStatus,
       isStudentView,
       isRoomCodeStudent,
+      phamVi,
+      accessState.roomCode,
       pendingKhoTarget,
       handlePracticeFromKho,
       syncedQuestionTarget,
@@ -3172,6 +3271,18 @@ function AppShell({
 
           {activeGame === 'home' && !accessState.isScopedStudent && (
             <div className="space-y-5">
+              {isStudentView && (
+                <div
+                  data-testid="student-home-scope"
+                  className="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-xs text-sm font-bold text-[#1B263B]"
+                >
+                  Phạm vi được giao: {formatPhamViLabel({
+                    grade: accessState.allowedGrade || 'all',
+                    chapterIds: accessState.roomChapterIds || [],
+                  })}
+                </div>
+              )}
+
               {/* Hero Banner (ẩn ở màn hình học sinh tối giản để vào thẳng danh sách bài được giao) */}
               {!isStudentView && (
               <div className="bg-[#1B263B] text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-sm relative overflow-hidden">
@@ -3727,10 +3838,22 @@ function AppShell({
 
                         <div>
                           <div className="text-xs font-semibold text-slate-600">
-                            {gradeProgressMap[g.id]?.earliestChapterLabel || g.levelTag}
+                            {isStudentView
+                              ? (() => {
+                                  const gItems = filteredByGame[g.id] || [];
+                                  const chIds = Array.from(new Set(gItems.map((it) => it.chapterId).filter(Boolean)));
+                                  const gNum = gItems[0]?.grade || (accessState.allowedGrade && accessState.allowedGrade !== 'all' ? Number(accessState.allowedGrade) : null);
+                                  if (gNum && chIds.length > 0) {
+                                    return formatPhamViLabel({ grade: gNum, chapterIds: chIds });
+                                  }
+                                  return gradeProgressMap[g.id]?.earliestChapterLabel || '';
+                                })()
+                              : (gradeProgressMap[g.id]?.earliestChapterLabel || g.levelTag)}
                           </div>
                           <h3 className="font-bold text-base text-[#1B263B] mt-0.5">{displayNum}. {getGameTitle(g)}</h3>
-                          <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{g.desc}</p>
+                          {!isStudentView && (
+                            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{g.desc}</p>
+                          )}
                         </div>
                       </div>
 
@@ -4163,22 +4286,24 @@ function AppShell({
     {/* Mô hình 3D & Thí nghiệm tương tác (z-[38] nằm dưới Bút giảng bài & Laser z-40 để chỉ trực tiếp lên mô hình) */}
     {chem3dOpen && (
       <Suspense fallback={null}>
-        <Chem3DViewerModal
-          open={chem3dOpen}
-          model={active3DModel}
-          libraryMode={chem3dLibraryMode}
-          initialGrade={gradeFilter}
-          isStudentView={isStudentView}
-          elevated={Boolean(khoOpen || isTheoryFullscreen)}
-          externalSyncState={externalChem3DState}
-          onSyncStateChange={handleChem3DSyncChange}
-          onClose={() => {
-            setChem3dOpen(false);
-            if (accessState.isTeacher) {
-              liveSessionRef.current?.sendChem3D({ open: false }, { immediate: true });
-            }
-          }}
-        />
+        <TeacherSessionContext.Provider value={teacherSessionValue}>
+          <Chem3DViewerModal
+            open={chem3dOpen}
+            model={active3DModel}
+            libraryMode={chem3dLibraryMode}
+            initialGrade={gradeFilter}
+            isStudentView={isStudentView}
+            elevated={Boolean(khoOpen || isTheoryFullscreen)}
+            externalSyncState={externalChem3DState}
+            onSyncStateChange={handleChem3DSyncChange}
+            onClose={() => {
+              setChem3dOpen(false);
+              if (accessState.isTeacher) {
+                liveSessionRef.current?.sendChem3D({ open: false }, { immediate: true });
+              }
+            }}
+          />
+        </TeacherSessionContext.Provider>
       </Suspense>
     )}
 

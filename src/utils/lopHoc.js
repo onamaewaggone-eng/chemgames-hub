@@ -14,6 +14,7 @@ import {
   formatRoomCode,
   formatVietnamExpiry,
 } from './accessControl.js';
+import { formatPhamViLabel } from './phamVi.js';
 import { roomNow } from './gioMayChu.js';
 
 export const CLASSES_STORAGE_KEY = 'chemgames_lop_v1';
@@ -220,12 +221,14 @@ export function formatClassCopyText(students = []) {
     .join('\n');
 }
 
-export function buildPersonalRoomMessage({ roomCode, expiresAt, student, origin } = {}) {
+export function buildPersonalRoomMessage({ roomCode, expiresAt, student, grade = 'all', chapterIds = [], origin } = {}) {
   const expStr = formatVietnamExpiry(expiresAt);
   const key = studentToken({ room: roomCode, name: student.name, pass: student.pass });
   const personalUrl = buildRoomJoinUrl({ studentName: student.name, keys: key, origin });
+  const scopeText = formatPhamViLabel({ grade, chapterIds });
   return [
     `Xin chào ${student.name}`,
+    `Phạm vi: ${scopeText}`,
     `Link vào bài: ${personalUrl}`,
     `Mã phòng: ${formatRoomCode(roomCode)}`,
     `Mật khẩu: ${student.pass}`,
@@ -233,13 +236,13 @@ export function buildPersonalRoomMessage({ roomCode, expiresAt, student, origin 
   ].join('\n');
 }
 
-export function buildGroupRoomMessage({ roomCode, expiresAt, grade, needPin, students = [], origin } = {}) {
+export function buildGroupRoomMessage({ roomCode, expiresAt, grade, chapterIds = [], needPin, students = [], origin } = {}) {
   const expStr = formatVietnamExpiry(expiresAt);
-  const gradeText = grade === 'all' ? 'Tất cả khối' : `Lớp ${grade}`;
+  const scopeText = formatPhamViLabel({ grade, chapterIds });
   if (!needPin) {
     const url = buildRoomJoinUrl({ origin });
     return [
-      `Mời các em vào làm bài (${gradeText})`,
+      `Mời các em vào làm bài (${scopeText})`,
       `Link vào phòng: ${url}`,
       `Mã phòng: ${formatRoomCode(roomCode)}`,
       `Hạn dùng: ${expStr}`,
@@ -247,12 +250,12 @@ export function buildGroupRoomMessage({ roomCode, expiresAt, grade, needPin, stu
   }
   const cleanStudents = students.filter((s) => cleanName(s?.name) && !passError(s?.pass));
   if (cleanStudents.length === 1) {
-    return buildPersonalRoomMessage({ roomCode, expiresAt, student: cleanStudents[0], origin });
+    return buildPersonalRoomMessage({ roomCode, expiresAt, student: cleanStudents[0], grade, chapterIds, origin });
   }
   const keys = buildKeys({ room: roomCode, students: cleanStudents });
   const groupUrl = buildRoomJoinUrl({ keys, origin });
   return [
-    `Mời các em vào làm bài (${gradeText})`,
+    `Mời các em vào làm bài (${scopeText})`,
     `Link vào phòng: ${groupUrl}`,
     `Mã phòng: ${formatRoomCode(roomCode)}`,
     'Mật khẩu: thầy gửi riêng cho từng em',

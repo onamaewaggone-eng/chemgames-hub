@@ -329,6 +329,13 @@ export default function AccessGate({
                     <Check className="w-4 h-4" /> Đăng nhập hệ thống
                   </button>
                 </form>
+
+                <p
+                  data-testid="teacher-login-student-note"
+                  className="text-center text-xs text-slate-500 font-semibold pt-1"
+                >
+                  Học sinh vào bằng link thầy gửi
+                </p>
               </>
             ) : (
               <form onSubmit={handleJoinSubmit} className="space-y-3.5" data-testid="room-join-form">

@@ -84,11 +84,18 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
       renderToStaticMarkup(React.createElement(App))
     ));
 
-    expect(html).toContain('data-testid="room-join-form"');
-    expect(html).toContain('data-testid="room-code-input"');
-    expect(html).not.toContain('Đăng nhập Giáo viên');
+    expect(html).toContain('data-testid="teacher-login-form"');
+    expect(html).toContain('Học sinh vào bằng link thầy gửi');
+    expect(html).not.toContain('data-testid="room-join-form"');
     expect(html).not.toContain('Trang chủ Hub');
     expect(html).not.toContain('data-testid="exit-guest-preview-btn"');
+
+    const joinHtml = withSimulatedBrowser({ search: '', pathname: '/join', storage: tabStorage }, () => (
+      renderToStaticMarkup(React.createElement(App))
+    ));
+    expect(joinHtml).toContain('data-testid="room-join-form"');
+    expect(joinHtml).toContain('data-testid="room-code-input"');
+    expect(joinHtml).not.toContain('Đăng nhập Giáo viên');
   });
 
   it('Trường hợp 2: Truy cập với ?guest=1 hoặc ?preview=1 bỏ qua mật khẩu, hiện đủ 16 game, giữ sessionStorage & ẩn quyền Giáo viên', () => {
@@ -158,10 +165,10 @@ describe('Public / Guest Preview Link (?guest=1 & ?preview=...) – Truy cập x
         expect(afterExitState.isGuestPreview).toBe(false);
         expect(afterExitState.isTeacher).toBe(false);
         expect(tabStorage.getItem(STORAGE_GUEST_KEY)).toBeNull();
-        expect(fakeWin.history.replaceState).toHaveBeenCalledWith(null, '', '/');
+        expect(fakeWin.history.replaceState).toHaveBeenCalledWith(null, '', '/join');
         expect(fakeWin.location.search).toBe('');
 
-        expect(resolveAccessState(fakeWin.location.search, tabStorage).isLocked).toBe(true);
+        expect(resolveAccessState(fakeWin.location.search, tabStorage, Date.now(), '', fakeWin.location.pathname).isLocked).toBe(true);
         return renderToStaticMarkup(React.createElement(App));
       },
     );

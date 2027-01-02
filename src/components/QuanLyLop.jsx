@@ -32,6 +32,11 @@ import {
   buildGroupRoomMessage,
 } from '../utils/lopHoc';
 import { persistActiveRoomCode } from '../utils/liveRoomSync';
+import {
+  computeChaptersUpTo,
+  formatPhamViLabel,
+  isSpecialTopicChapterId,
+} from '../utils/phamVi';
 import { FEATURES } from '../config/features';
 
 const GRADE_OPTIONS = ['all', '7', '8', '9', '10', '11', '12'];
@@ -71,6 +76,10 @@ export default function QuanLyLop({
 
   const [roomGrade, setRoomGrade] = useState(normalizedInitGrade);
   const [roomChapters, setRoomChapters] = useState(normalizedInitChapters);
+  const [chapterScopeMode, setChapterScopeMode] = useState('upto'); // 'upto' | 'only'
+  const [anchorChapterId, setAnchorChapterId] = useState(
+    normalizedInitChapters[normalizedInitChapters.length - 1] || '',
+  );
   const [roomOnlyThisGame, setRoomOnlyThisGame] = useState(!hideGameToggle && effectiveGameId !== 'home');
   const [roomHours, setRoomHours] = useState(12);
 
@@ -95,6 +104,8 @@ export default function QuanLyLop({
   useEffect(() => {
     setRoomGrade(normalizedInitGrade);
     setRoomChapters(normalizedInitChapters);
+    setChapterScopeMode('upto');
+    setAnchorChapterId(normalizedInitChapters[normalizedInitChapters.length - 1] || '');
   }, [normalizedInitGrade, initChaptersKey, effectiveGameId]);
 
   useEffect(() => {
@@ -168,11 +179,62 @@ export default function QuanLyLop({
   useEffect(() => {
     if (isIntroBlockedForSelectedGame && roomChapters.includes('k10_c0')) {
       setRoomChapters((prev) => prev.filter((id) => id !== 'k10_c0'));
+    } else if (
+      !isIntroBlockedForSelectedGame &&
+      chapterScopeMode === 'upto' &&
+      anchorChapterId &&
+      !isSpecialTopicChapterId(anchorChapterId) &&
+      roomGrade === '10' &&
+      roomChapters.length > 0 &&
+      !roomChapters.includes('k10_c0')
+    ) {
+      setRoomChapters(computeChaptersUpTo(roomGrade, anchorChapterId, { excludeIntro: false }));
     }
-  }, [isIntroBlockedForSelectedGame, roomChapters]);
+  }, [isIntroBlockedForSelectedGame, chapterScopeMode, anchorChapterId, roomGrade, roomChapters]);
 
-  const toggleRoomChapter = (chId) => {
-    setRoomChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
+  const handleClickChapterPill = (chId) => {
+    if (isSpecialTopicChapterId(chId)) {
+      // Chuyên đề không nằm trong "từ đầu đến": bấm Chuyên đề thì chỉ xem chuyên đề đó
+      if (chapterScopeMode === 'only') {
+        setRoomChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
+      } else {
+        const alreadyOnlyThis = roomChapters.length === 1 && roomChapters[0] === chId;
+        if (alreadyOnlyThis) {
+          setRoomChapters([]);
+          setAnchorChapterId('');
+        } else {
+          setAnchorChapterId(chId);
+          setRoomChapters([chId]);
+        }
+      }
+      return;
+    }
+
+    if (chapterScopeMode === 'only') {
+      setRoomChapters((prev) => {
+        const next = prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId];
+        setAnchorChapterId(next[next.length - 1] || '');
+        return next;
+      });
+      return;
+    }
+
+    // Mặc định "Từ đầu đến chương này"
+    setAnchorChapterId(chId);
+    setRoomChapters(computeChaptersUpTo(roomGrade, chId, { excludeIntro: isIntroBlockedForSelectedGame }));
+  };
+
+  const handleChangeChapterScopeMode = (nextMode) => {
+    setChapterScopeMode(nextMode);
+    const targetAnchor = anchorChapterId || roomChapters[roomChapters.length - 1] || '';
+    if (!targetAnchor) return;
+    if (nextMode === 'only') {
+      setRoomChapters([targetAnchor]);
+    } else if (isSpecialTopicChapterId(targetAnchor)) {
+      setRoomChapters([targetAnchor]);
+    } else {
+      setRoomChapters(computeChaptersUpTo(roomGrade, targetAnchor, { excludeIntro: isIntroBlockedForSelectedGame }));
+    }
   };
 
   const handleChooseAssignClass = (classId) => {
@@ -183,6 +245,8 @@ export default function QuanLyLop({
       if (cls && cls.grade) {
         setRoomGrade(cls.grade);
         setRoomChapters([]);
+        setAnchorChapterId('');
+        setChapterScopeMode('upto');
       }
     }
   };
@@ -609,6 +673,8 @@ export default function QuanLyLop({
                   onClick={() => {
                     setRoomGrade(gId);
                     setRoomChapters([]);
+                    setAnchorChapterId('');
+                    setChapterScopeMode('upto');
                   }}
                   className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition ${
                     roomGrade === gId
@@ -637,45 +703,84 @@ export default function QuanLyLop({
             </div>
 
             {gradeChapters.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-bold text-slate-600 mr-1">Lọc chương:</span>
-                <button
-                  type="button"
-                  data-testid="room-gen-chapter-all"
-                  onClick={() => setRoomChapters([])}
-                  className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
-                    roomChapters.length === 0
-                      ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
-                      : 'bg-slate-50 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  Tất cả chương
-                </button>
-                {gradeChapters.map((ch) => {
-                  const active = roomChapters.includes(ch.id);
-                  const blocked = ch.id === 'k10_c0' && isIntroBlockedForSelectedGame;
-                  return (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-bold text-slate-600 mr-1">Lọc chương:</span>
+                  <button
+                    type="button"
+                    data-testid="room-gen-chapter-all"
+                    onClick={() => {
+                      setRoomChapters([]);
+                      setAnchorChapterId('');
+                      setChapterScopeMode('upto');
+                    }}
+                    className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer ${
+                      roomChapters.length === 0
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    Tất cả chương
+                  </button>
+                  {gradeChapters.map((ch) => {
+                    const active = roomChapters.includes(ch.id);
+                    const blocked = ch.id === 'k10_c0' && isIntroBlockedForSelectedGame;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        data-testid={`room-gen-chapter-${ch.id}`}
+                        disabled={blocked}
+                        title={blocked ? 'Trò chơi này chưa có câu thuộc chương Mở đầu' : ch.label}
+                        onClick={() => {
+                          if (!blocked) handleClickChapterPill(ch.id);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-semibold border ${
+                          blocked
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                            : active
+                              ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold cursor-pointer'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer'
+                        }`}
+                      >
+                        {ch.code}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {roomChapters.length > 0 && !roomChapters.every((id) => isSpecialTopicChapterId(id)) && (
+                  <div
+                    data-testid="room-chapter-scope-mode"
+                    className="flex flex-wrap items-center gap-2 pl-1"
+                  >
+                    <span className="font-semibold text-slate-600">Phạm vi chương:</span>
                     <button
-                      key={ch.id}
                       type="button"
-                      data-testid={`room-gen-chapter-${ch.id}`}
-                      disabled={blocked}
-                      title={blocked ? 'Trò chơi này chưa có câu thuộc chương Mở đầu' : ch.label}
-                      onClick={() => {
-                        if (!blocked) toggleRoomChapter(ch.id);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg font-semibold border ${
-                        blocked
-                          ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
-                          : active
-                            ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold cursor-pointer'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer'
+                      data-testid="room-scope-mode-upto"
+                      onClick={() => handleChangeChapterScopeMode('upto')}
+                      className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition ${
+                        chapterScopeMode === 'upto'
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
-                      {ch.code}
+                      Từ đầu đến chương này
                     </button>
-                  );
-                })}
+                    <button
+                      type="button"
+                      data-testid="room-scope-mode-only"
+                      onClick={() => handleChangeChapterScopeMode('only')}
+                      className={`px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition ${
+                        chapterScopeMode === 'only'
+                          ? 'bg-[#1B263B] text-white border-[#1B263B] font-bold'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      Chỉ chương này
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -698,6 +803,14 @@ export default function QuanLyLop({
                 {h} giờ
               </button>
             ))}
+          </div>
+
+          {/* Dòng tóm tắt phạm vi học sinh xem được */}
+          <div
+            data-testid="room-scope-preview"
+            className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-[#1B263B]"
+          >
+            Học sinh xem được: <span className="font-bold">{formatPhamViLabel({ grade: roomGrade, chapterIds: roomChapters })}</span>
           </div>
 
           {/* Bước 4: Nút Tạo mã phòng */}
@@ -735,6 +848,9 @@ export default function QuanLyLop({
                       {activeRoom.grade === 'all' ? 'Tất cả khối' : `Lớp ${activeRoom.grade}`}
                     </span>
                   </div>
+                  <div data-testid="generated-room-scope" className="text-xs text-amber-200 font-semibold">
+                    Học sinh xem được: {formatPhamViLabel({ grade: activeRoom.grade, chapterIds: activeRoom.chapterIds })}
+                  </div>
                   <div data-testid="generated-room-expiry" className="text-xs text-slate-200 font-semibold">
                     Hết hạn: {formatVietnamExpiry(activeRoom.expiresAt)}
                   </div>
@@ -755,6 +871,7 @@ export default function QuanLyLop({
                         roomCode: activeRoom.code,
                         expiresAt: activeRoom.expiresAt,
                         grade: activeRoom.grade,
+                        chapterIds: activeRoom.chapterIds,
                         needPin: activeRoom.needPin,
                         students: activeRoomStudents,
                       }),
@@ -818,6 +935,8 @@ export default function QuanLyLop({
                                   roomCode: activeRoom.code,
                                   expiresAt: activeRoom.expiresAt,
                                   student: row,
+                                  grade: activeRoom.grade,
+                                  chapterIds: activeRoom.chapterIds,
                                 }),
                                 `stu-${idx}`,
                                 rowKey,

@@ -22,6 +22,7 @@ afterEach(() => {
 
 describe('Việc A: Màn hình học sinh tối giản (isStudentView)', () => {
   it('Vào bằng mã lớp 6 ký tự: chỉ hiện 1 hàng header gọn + nút "⋯", ẩn bộ lọc/Sandbox/Speedrun/đồng hồ/Đáp án mẫu, menu chứa đủ mục và nút Rời lớp', async () => {
+    window.history.replaceState({}, '', '/join');
     const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c1'], gameId: 'mole', guest: true });
     const { getByTestId, queryByTestId, container } = render(<App />);
 
@@ -67,6 +68,7 @@ describe('Việc A: Màn hình học sinh tối giản (isStudentView)', () => {
   });
 
   it('Trò có Lý thuyết & Bẫy hay gặp (BalanceGame): gom vào 1 nút "Lý thuyết" mặc định đóng', async () => {
+    window.history.replaceState({}, '', '/join');
     const code = encodeRoomCode({ grade: '10', chapterIds: ['k10_c4'], gameId: 'balance', guest: true });
     const { getByTestId, queryByTestId } = render(<App />);
 
@@ -140,7 +142,7 @@ describe('Việc C: Nút "Tạo mã lớp" trên thanh trên cùng cho giáo vi�
     expect(view.getByTestId('header-room-code-modal')).toBeTruthy();
     expect(view.queryByTestId('room-gen-only-game-toggle')).toBeNull();
 
-    // Chọn Lớp 10 + Chương 3 rồi bấm Tạo mã phòng
+    // Chọn Lớp 10 + Chương 3 (mặc định "Từ đầu đến chương này") rồi bấm Tạo mã phòng
     fireEvent.click(view.getByTestId('room-gen-grade-10'));
     fireEvent.click(view.getByTestId('room-gen-chapter-k10_c3'));
     fireEvent.click(view.getByTestId('create-room-code-btn'));
@@ -148,14 +150,14 @@ describe('Việc C: Nút "Tạo mã lớp" trên thanh trên cùng cho giáo vi�
     const decodedHome = decodeRoomCode(homeCode);
     expect(decodedHome.valid).toBe(true);
     expect(decodedHome.grade).toBe('10');
-    expect(decodedHome.chapterIds).toEqual(['k10_c3']);
+    expect(decodedHome.chapterIds).toEqual(['k10_c0', 'k10_c1', 'k10_c2', 'k10_c3']);
     expect(decodedHome.gameId).toBe('home');
 
     // Đóng modal và chuyển sang trò Lewis
     fireEvent.keyDown(document, { key: 'Escape' });
     view.unmount();
 
-    // 2. Ở trò Lewis: mở "Tạo mã lớp" -> có ô "Mở thẳng game này (lewis)"
+    // 2. Ở trò Lewis: mở "Tạo mã lớp" -> có ô "Mở thẳng game này (lewis)"; không đưa k10_c0 vì Lewis không có câu Mở đầu
     window.history.replaceState(null, '', '/?grade=10&game=lewis&teacher=1');
     const lewisView = render(<App initialAccess={{ role: 'teacher' }} />);
     fireEvent.click(lewisView.getByTestId('header-create-room-code-btn'));
@@ -166,7 +168,7 @@ describe('Việc C: Nút "Tạo mã lớp" trên thanh trên cùng cho giáo vi�
     const decodedLewis = decodeRoomCode(lewisCode);
     expect(decodedLewis.valid).toBe(true);
     expect(decodedLewis.grade).toBe('10');
-    expect(decodedLewis.chapterIds).toEqual(['k10_c3']);
+    expect(decodedLewis.chapterIds).toEqual(['k10_c1', 'k10_c2', 'k10_c3']);
     expect(decodedLewis.gameId).toBe('lewis');
     lewisView.unmount();
   });

@@ -41,7 +41,8 @@ import {
 import { sortItemsByCurriculum } from '../../data/curriculum';
 import { balanceEquation, validateUserBalance } from '../../utils/chemEngine';
 import { playSound, gcdArray, useGameTimer, getChapterLabel, renderHintSteps } from '../../utils/helpers';
-import { useIsStudentView } from '../../utils/worksheetContext';
+import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
+import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
 
@@ -598,42 +599,47 @@ export default function BalanceGame({
     });
   };
 
+  const phamVi = usePhamVi();
+  const allowCh4RedoxTheory = duocXemPhamVi(phamVi, { grade: 10, chapterId: 'k10_c4' });
+
   const studentTheory = renderStudentTheoryDrawer({
     state: studentTheoryState,
     soundEnabled,
-    tabs: showGrade10RedoxTabs
-      ? [
-          {
-            id: 'lesson15',
-            label: 'Lý thuyết Bài 15',
-            render: ({ close }) => (
-              <RedoxLesson15Panel
-                soundEnabled={soundEnabled}
-                onPracticeSimilar={(item) => {
-                  close();
-                  handlePracticeSimilarFromLesson(item);
-                }}
-              />
-            ),
-          },
-          {
-            id: 'redox_traps',
-            label: 'Bẫy OXH–K (4)',
-            render: ({ close }) => (
-              <Ch4RedoxTrapsPanel
-                soundEnabled={soundEnabled}
-                onGoStage={() => close()}
-              />
-            ),
-          },
-        ]
-      : [
-          {
-            id: 'ox_theory',
-            label: 'Lý thuyết Chương 4',
-            render: () => <RedoxTheoryFourStep soundEnabled={soundEnabled} />,
-          },
-        ],
+    tabs: !allowCh4RedoxTheory
+      ? []
+      : showGrade10RedoxTabs
+        ? [
+            {
+              id: 'lesson15',
+              label: 'Lý thuyết Bài 15',
+              render: ({ close }) => (
+                <RedoxLesson15Panel
+                  soundEnabled={soundEnabled}
+                  onPracticeSimilar={(item) => {
+                    close();
+                    handlePracticeSimilarFromLesson(item);
+                  }}
+                />
+              ),
+            },
+            {
+              id: 'redox_traps',
+              label: 'Bẫy OXH–K (4)',
+              render: ({ close }) => (
+                <Ch4RedoxTrapsPanel
+                  soundEnabled={soundEnabled}
+                  onGoStage={() => close()}
+                />
+              ),
+            },
+          ]
+        : [
+            {
+              id: 'ox_theory',
+              label: 'Lý thuyết Chương 4',
+              render: () => <RedoxTheoryFourStep soundEnabled={soundEnabled} />,
+            },
+          ],
   });
 
   const studentLineText =

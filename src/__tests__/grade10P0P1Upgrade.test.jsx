@@ -48,16 +48,16 @@ describe('Nâng cấp Toàn diện Lớp 10 KNTT (P0 + P1) – ChemGames Hub v5.
     const exitBtn = getByTestId('exit-teacher-mode-btn');
     expect(exitBtn.textContent).toContain('Thoát chế độ giáo viên');
 
-    // Bấm "Thoát chế độ giáo viên": xóa localStorage, tắt quyền GV, bỏ teacher=1 khỏi URL nhưng giữ ?grade=10&game=balance
+    // Bấm "Thoát chế độ giáo viên": xóa localStorage, tắt quyền GV và về form đăng nhập ở "/"
     fireEvent.click(exitBtn);
 
     await waitFor(() => {
       expect(window.localStorage.getItem(TEACHER_MODE_STORAGE_KEY)).toBeNull();
       expect(queryByTestId('header-teacher-mode-pill')).toBeNull();
       expect(queryByTestId('exit-teacher-mode-btn')).toBeNull();
-      expect(window.location.search).not.toContain('teacher=1');
-      expect(window.location.search).toContain('grade=10');
-      expect(window.location.search).toContain('game=balance');
+      expect(getByTestId('teacher-login-form')).toBeTruthy();
+      expect(window.location.pathname).toBe('/');
+      expect(window.location.search).toBe('');
     });
 
     // Helper stripTeacherParamFromUrl trực tiếp

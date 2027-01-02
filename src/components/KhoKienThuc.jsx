@@ -20,6 +20,8 @@ import { taoMuc, timKiem } from '../data/kho/timKiem';
 import { veThe, veDong } from '../data/kho/congThuc';
 import { GAMES, ALL_TAB_GAME_IDS } from '../data';
 import { getGameDisplayShort } from '../data/curriculum';
+import { usePhamVi } from '../utils/worksheetContext';
+import { duocXemPhamVi } from '../utils/phamVi';
 
 // Gộp toàn bộ bài lớp 7 đến 12 đã qua themY(bai, lienKet) để ý mới có trong lý thuyết, tìm kiếm và số đếm
 export const KHO_ALL_DATA = KHO_ALL_DAY_DU;
@@ -463,7 +465,23 @@ function KhoBody({
   onNavMetaChange = null,
   scrollContainerRef = null,
 }) {
-  const normalizedInitial = [7, 8, 9, 10, 11, 12].includes(Number(initialGrade)) ? Number(initialGrade) : 0;
+  const phamVi = usePhamVi();
+  const normalizedInitial = !phamVi.allAllowed
+    ? phamVi.gradeNum
+    : [7, 8, 9, 10, 11, 12].includes(Number(initialGrade))
+      ? Number(initialGrade)
+      : 0;
+  const scopedMuc = useMemo(() => {
+    if (phamVi.allAllowed) return KHO_MUC;
+    const allowedLessons = KHO_ALL_DATA.filter((b) =>
+      duocXemPhamVi(phamVi, { grade: b.lop, chuong: b.chuong }),
+    );
+    return taoMuc(allowedLessons);
+  }, [phamVi]);
+  const visibleGradeOptions = useMemo(() => {
+    if (phamVi.allAllowed) return GRADE_OPTIONS;
+    return GRADE_OPTIONS.filter((opt) => opt.id !== 0 && duocXemPhamVi(phamVi, { grade: opt.id }));
+  }, [phamVi]);
   const [grade, setGrade] = useState(normalizedInitial);
   const [rawQuery, setRawQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -501,11 +519,15 @@ function KhoBody({
     return () => clearTimeout(t);
   }, [rawQuery]);
 
-  const effectiveGrade = lockGrade && normalizedInitial ? normalizedInitial : grade;
+  const effectiveGrade = !phamVi.allAllowed
+    ? phamVi.gradeNum
+    : lockGrade && normalizedInitial
+      ? normalizedInitial
+      : grade;
   const isSearching = debouncedQuery.trim().length > 0;
 
   const searchResults = useMemo(() => {
-    const raw = timKiem(KHO_MUC, debouncedQuery, effectiveGrade);
+    const raw = timKiem(scopedMuc, debouncedQuery, effectiveGrade);
     const bai = [];
     const congThuc = [];
     const baiTap = [];
@@ -517,7 +539,7 @@ function KhoBody({
       else if (r.loai === 'bay') bay.push(r);
     }
     return { bai, congThuc, baiTap, bay, total: raw.length };
-  }, [debouncedQuery, effectiveGrade]);
+  }, [scopedMuc, debouncedQuery, effectiveGrade]);
 
   // Khi đang tìm kiếm, nếu tab hiện tại 0 kết quả thì tự chuyển sang tab đầu tiên có kết quả
   useEffect(() => {
@@ -722,10 +744,10 @@ function KhoBody({
         )}
       </div>
 
-      {/* 2. Hàng chọn lớp (Tất cả và Lớp 7 đến 12) */}
-      {!lockGrade && (
+      {/* 2. Hàng chọn lớp (Tất cả và Lớp 7 đến 12; ẩn hẳn nếu chỉ còn 1 khối trong phạm vi) */}
+      {!lockGrade && visibleGradeOptions.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5" data-testid="kho-grade-filter">
-          {GRADE_OPTIONS.map((opt) => {
+          {visibleGradeOptions.map((opt) => {
             const active = effectiveGrade === opt.id;
             return (
               <button

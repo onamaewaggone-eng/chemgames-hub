@@ -9,7 +9,8 @@ import { StructureView, StructureZoomModal, speakEnglish } from '../shared/Struc
 import { playSound, useGameTimer, getChapterLabel } from '../../utils/helpers';
 import { DATA_NOMENCLATURE, NOMENCLATURE_GROUPS } from '../../data/nomenclatureData';
 import { sortItemsByCurriculum, getLessonOrder } from '../../data/curriculum';
-import { useReportWorksheetItems, useIsStudentView } from '../../utils/worksheetContext';
+import { useReportWorksheetItems, useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
+import { duocXemPhamVi } from '../../utils/phamVi';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import { FEATURES, formatPointsSuffix, formatAlreadyScoredNote } from '../../config/features';
@@ -144,11 +145,15 @@ export function LearnRulesPanel({
   soundEnabled = true,
   allowedGrades = [7, 8, 9, 10, 11, 12],
 }) {
+  const phamVi = usePhamVi();
   const [largeCards, setLargeCards] = useState(false);
 
   const visibleLessonGrades = useMemo(
-    () => LESSON_GRADES.filter(g => allowedGrades.includes(g.grade)),
-    [allowedGrades]
+    () =>
+      LESSON_GRADES.filter(
+        (g) => allowedGrades.includes(g.grade) && duocXemPhamVi(phamVi, { grade: g.grade }),
+      ),
+    [allowedGrades, phamVi],
   );
 
   const itemById = useMemo(() => {
@@ -167,9 +172,10 @@ export function LearnRulesPanel({
   }, [activeLessonId]);
 
   const fallbackGrade = visibleLessonGrades[0]?.grade ?? 8;
-  const selectedGrade = parsedGradeFromId && allowedGrades.includes(parsedGradeFromId)
-    ? parsedGradeFromId
-    : fallbackGrade;
+  const selectedGrade =
+    parsedGradeFromId && visibleLessonGrades.some((g) => g.grade === parsedGradeFromId)
+      ? parsedGradeFromId
+      : fallbackGrade;
 
   const isNewLearnGrade = selectedGrade >= 7 && selectedGrade <= 10;
 
@@ -210,45 +216,49 @@ export function LearnRulesPanel({
 
   return (
     <div className="space-y-4">
-      {/* Hàng 1: Nút chọn Lớp 7–12 (ẩn nút Phóng lớn CTCT ở lớp 7–10) */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" data-testid="nom-learn-grade-tabs">
-          {visibleLessonGrades.map(g => {
-            const isAct = selectedGrade === g.grade;
-            return (
-              <button
-                key={g.grade}
-                type="button"
-                data-testid={`nom-learn-grade-${g.grade}`}
-                onClick={() => handleSelectGradeTab(g.grade)}
-                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-[13px] sm:text-[14px] font-extrabold transition cursor-pointer border ${
-                  isAct
-                    ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
-                    : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                {g.label}
-              </button>
-            );
-          })}
-        </div>
+      {/* Hàng 1: Nút chọn Lớp 7–12 (chỉ còn 1 khối thì bỏ hẳn hàng nút chọn khối) */}
+      {(visibleLessonGrades.length > 1 || !isNewLearnGrade) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {visibleLessonGrades.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5" data-testid="nom-learn-grade-tabs">
+              {visibleLessonGrades.map(g => {
+                const isAct = selectedGrade === g.grade;
+                return (
+                  <button
+                    key={g.grade}
+                    type="button"
+                    data-testid={`nom-learn-grade-${g.grade}`}
+                    onClick={() => handleSelectGradeTab(g.grade)}
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-[13px] sm:text-[14px] font-extrabold transition cursor-pointer border ${
+                      isAct
+                        ? 'bg-[#1B263B] text-white border-[#1B263B] shadow-xs'
+                        : 'bg-slate-50 text-[#1B263B] border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-        {!isNewLearnGrade && (
-          <button
-            type="button"
-            onClick={() => { setLargeCards(v => !v); playSound('click', soundEnabled); }}
-            className={`px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
-              largeCards
-                ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
-                : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
-            }`}
-            title="Chuyển kích thước thẻ CTCT giữa 2 cột gọn và 1 cột phóng lớn"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            {largeCards ? 'Đang phóng lớn (1 cột)' : 'Phóng lớn CTCT (1 cột)'}
-          </button>
-        )}
-      </div>
+          {!isNewLearnGrade && (
+            <button
+              type="button"
+              onClick={() => { setLargeCards(v => !v); playSound('click', soundEnabled); }}
+              className={`px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 transition ${
+                largeCards
+                  ? 'bg-[#C93C1B] text-white border-[#C93C1B]'
+                  : 'bg-white text-[#1B263B] border-slate-300 hover:bg-slate-50'
+              }`}
+              title="Chuyển kích thước thẻ CTCT giữa 2 cột gọn và 1 cột phóng lớn"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              {largeCards ? 'Đang phóng lớn (1 cột)' : 'Phóng lớn CTCT (1 cột)'}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Hàng 2 (chỉ cho Hóa 11, Hóa 12) */}
       {subLessonsOfGrade.length > 1 && (

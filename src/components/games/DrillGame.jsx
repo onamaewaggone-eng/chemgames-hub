@@ -8,7 +8,8 @@ import KhoKienThuc, { KHO_ALL_DATA } from '../KhoKienThuc';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { getChem3DModelById } from '../../data/chem3dCatalog';
 import { playSound, useGameTimer, getChapterLabel, getShuffledOptionsBySeed, renderHintSteps } from '../../utils/helpers';
-import { useIsStudentView, TeacherSessionContext } from '../../utils/worksheetContext';
+import { useIsStudentView, usePhamVi, TeacherSessionContext } from '../../utils/worksheetContext';
+import { duocXemPhamVi } from '../../utils/phamVi';
 import { StudentStickyActionBar, useStudentTheoryState, renderStudentTheoryDrawer } from '../shared/StudentMinimalUI';
 import ChemText from '../shared/ChemText';
 import { Button, OptionButton, FeedbackBanner, HintBox, Tabs } from '../shared/UiKit';
@@ -65,6 +66,7 @@ export function detectDrillMisconception(item, pickedOptIdx) {
 /* ---------- GAME 8: LUYỆN NHANH TRỌNG TÂM 9–12 ---------- */
 export default function DrillGame({ items, onScore, soundEnabled, teacherMode, isTeacher = false, globalStreak, onResetFilter, gradeFilter = 'all', onTheoryViewChange }) {
   const isStudentView = useIsStudentView();
+  const phamVi = usePhamVi();
   const teacherSession = useContext(TeacherSessionContext);
   const {
     filteredItems,
@@ -102,10 +104,12 @@ export default function DrillGame({ items, onScore, soundEnabled, teacherMode, i
   const theoryLessons = useMemo(
     () => (
       !isRoomCodeStudent && activeGradeNum && [7, 8, 9, 10, 11, 12].includes(activeGradeNum)
-        ? KHO_ALL_DATA.filter((b) => b.lop === activeGradeNum)
+        ? KHO_ALL_DATA.filter(
+            (b) => b.lop === activeGradeNum && duocXemPhamVi(phamVi, { grade: b.lop, chuong: b.chuong }),
+          )
         : []
     ),
-    [activeGradeNum, isRoomCodeStudent],
+    [activeGradeNum, isRoomCodeStudent, phamVi],
   );
 
   useEffect(() => {

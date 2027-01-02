@@ -15,7 +15,8 @@ import {
   shouldDefaultShowAxes,
 } from '../utils/chem3dRenderer';
 import { searchChem3DCatalog } from '../utils/chem3dMapper';
-import { useIsStudentView } from '../utils/worksheetContext';
+import { useIsStudentView, usePhamVi } from '../utils/worksheetContext';
+import { duocXemPhamVi } from '../utils/phamVi';
 import ChemText from './shared/ChemText';
 
 const GRADE_PILLS = [
@@ -118,6 +119,26 @@ export default function Chem3DViewerModal({
 }) {
   const ctxStudentView = useIsStudentView();
   const isStudentView = typeof isStudentViewProp === 'boolean' ? isStudentViewProp : ctxStudentView;
+  const phamVi = usePhamVi();
+
+  const scopedCatalog = useMemo(
+    () =>
+      phamVi.allAllowed
+        ? CHEM_3D_CATALOG
+        : CHEM_3D_CATALOG.filter((m) =>
+            duocXemPhamVi(phamVi, { grades: m.grades, chapterId: m.chapterId }),
+          ),
+    [phamVi],
+  );
+
+  const visibleGradePills = useMemo(() => {
+    if (phamVi.allAllowed) return GRADE_PILLS;
+    return GRADE_PILLS.filter((g) => g.id !== 'all' && duocXemPhamVi(phamVi, { grade: Number(g.id) }));
+  }, [phamVi]);
+
+  const effectiveInitialGrade = !phamVi.allAllowed
+    ? String(phamVi.gradeNum)
+    : initialGrade || 'all';
 
   const canvasRef = useRef(null);
   const panelRef = useRef(null);
@@ -133,10 +154,10 @@ export default function Chem3DViewerModal({
   const [showLibrary, setShowLibrary] = useState(Boolean(libraryMode));
   const [mobilePickerOpen, setMobilePickerOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(!inline && (libraryMode || initialIsHyb || isStudentView)));
-  const [gradeTab, setGradeTab] = useState(initialGrade || 'all');
+  const [gradeTab, setGradeTab] = useState(effectiveInitialGrade);
   const [catTab, setCatTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedModelId, setSelectedModelId] = useState(model?.id || CHEM_3D_CATALOG[0].id);
+  const [selectedModelId, setSelectedModelId] = useState(model?.id || scopedCatalog[0]?.id || CHEM_3D_CATALOG[0].id);
 
   const [rotX, setRotX] = useState(initialCam.rotX);
   const [rotY, setRotY] = useState(initialCam.rotY);
@@ -162,7 +183,13 @@ export default function Chem3DViewerModal({
     setShowLibrary(Boolean(libraryMode));
     setMobilePickerOpen(false);
     if (libraryMode) setFullscreen(true);
-  }, [libraryMode, open]);
+    if (!phamVi.allAllowed) {
+      setGradeTab(String(phamVi.gradeNum));
+      if (!model?.id && scopedCatalog.length > 0 && !scopedCatalog.some((m) => m.id === selectedModelId)) {
+        setSelectedModelId(scopedCatalog[0].id);
+      }
+    }
+  }, [libraryMode, open, phamVi, model?.id, scopedCatalog, selectedModelId]);
 
   useEffect(() => {
     if (!open) return;
@@ -224,10 +251,12 @@ export default function Chem3DViewerModal({
   const isHybridView = isHybridStageOrOverlapModel(activeModel);
   const isSim2D = Boolean(activeModel?.renderKind?.startsWith('sim_'));
 
-  const filteredCatalog = useMemo(
-    () => searchChem3DCatalog({ query: searchQuery, grade: gradeTab, category: catTab }),
-    [searchQuery, gradeTab, catTab],
-  );
+  const filteredCatalog = useMemo(() => {
+    const effectiveGradeFilter = !phamVi.allAllowed ? String(phamVi.gradeNum) : gradeTab;
+    const raw = searchChem3DCatalog({ query: searchQuery, grade: effectiveGradeFilter, category: catTab });
+    if (phamVi.allAllowed) return raw;
+    return raw.filter((m) => duocXemPhamVi(phamVi, { grades: m.grades, chapterId: m.chapterId }));
+  }, [searchQuery, gradeTab, catTab, phamVi]);
 
   const emitSync = useCallback(
     (patch = {}, immediate = false) => {
@@ -598,21 +627,23 @@ export default function Chem3DViewerModal({
         className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-[13px] font-semibold text-[#1B263B] focus:outline-none focus:border-[#C93C1B]"
       />
 
-      <div className="flex flex-wrap gap-1">
-        {GRADE_PILLS.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            data-testid={`chem3d-grade-pill-${g.id}`}
-            onClick={() => setGradeTab(g.id)}
-            className={`px-2.5 py-1 rounded-lg text-[13px] font-semibold cursor-pointer ${
-              gradeTab === g.id ? 'bg-[#1B263B] text-white' : 'bg-white border border-slate-200 text-[#475569]'
-            }`}
-          >
-            {g.label}
-          </button>
-        ))}
-      </div>
+      {visibleGradePills.length > 1 && (
+        <div className="flex flex-wrap gap-1" data-testid="chem3d-grade-pills">
+          {visibleGradePills.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              data-testid={`chem3d-grade-pill-${g.id}`}
+              onClick={() => setGradeTab(g.id)}
+              className={`px-2.5 py-1 rounded-lg text-[13px] font-semibold cursor-pointer ${
+                gradeTab === g.id ? 'bg-[#1B263B] text-white' : 'bg-white border border-slate-200 text-[#475569]'
+              }`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-1">
         {CHEM_3D_CATEGORIES.map((c) => (
@@ -655,7 +686,9 @@ export default function Chem3DViewerModal({
                 <span className="truncate">
                   <ChemText text={item.formula} />
                 </span>
-                <span className="shrink-0">Lớp {item.grades?.join(',')}</span>
+                <span className="shrink-0">
+                  {phamVi.allAllowed ? `Lớp ${item.grades?.join(',')}` : `Lớp ${phamVi.gradeNum}`}
+                </span>
               </div>
             </button>
           );
@@ -729,7 +762,7 @@ export default function Chem3DViewerModal({
                     showLibrary ? 'bg-amber-400 text-[#1B263B]' : 'bg-white/15 hover:bg-white/25 text-white'
                   }`}
                 >
-                  Thư viện 3D ({CHEM_3D_CATALOG.length})
+                  Thư viện 3D ({scopedCatalog.length})
                 </button>
 
                 {!isStudentView && (

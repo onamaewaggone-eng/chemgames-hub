@@ -579,6 +579,7 @@ export function resolveAccessState(
   const prefillStudentName = sanitizeDisplayName(params.get('ten') || '');
   const urlKeys = String(params.get('k') || '').trim().toUpperCase();
   const isTeacherLoginUrl = params.get('giaovien') === '1';
+  const isJoinRoute = /^\/join\/?$/i.test(String(rawPath || '').trim()) || params.has('k') || params.has('ten');
 
   // 1. Khóa mọi cách vào bằng link cũ (lock=1, sig, exp, code=, guest=, preview=, key=)
   const hasLegacyParam =
@@ -682,13 +683,22 @@ export function resolveAccessState(
     }
   }
 
-  // 5. Mặc định khóa truy cập: luôn vào thẳng màn hình nhập mã phòng của học sinh
+  // 5. Mặc định: /join (hoặc có ?k=/ten=) hiện màn hình nhập mã phòng của học sinh;
+  // link chính "/" không có tham số hiện form đăng nhập giáo viên.
+  if (isJoinRoute) {
+    return buildAccessResult({
+      isLocked: true,
+      joinRequested: true,
+      teacherLoginRequested: false,
+      prefillStudentName,
+      roomKeys: urlKeys,
+    });
+  }
+
   return buildAccessResult({
     isLocked: true,
-    joinRequested: true,
-    teacherLoginRequested: false,
-    prefillStudentName,
-    roomKeys: urlKeys,
+    joinRequested: false,
+    teacherLoginRequested: true,
   });
 }
 
@@ -838,7 +848,7 @@ export function logoutTeacherAccess(storage = getDefaultStorage()) {
 }
 
 /**
- * Thoát phiên truy cập hiện tại: xóa sessionStorage, dọn query URL và trả về màn hình nhập mã phòng.
+ * Thoát phiên truy cập hiện tại: xóa sessionStorage, đưa về /join và trả về màn hình nhập mã phòng.
  */
 export function exitAccessSession(
   storage = getDefaultStorage(),
@@ -846,10 +856,8 @@ export function exitAccessSession(
 ) {
   logoutTeacherAccess(storage);
   if (win && win.history && typeof win.history.replaceState === 'function') {
-    const rawPath = win.location?.pathname || '/';
-    const cleanPath = rawPath.toLowerCase().endsWith('/join') ? '/' : rawPath;
     const hash = win.location?.hash || '';
-    win.history.replaceState(null, '', `${cleanPath}${hash}`);
+    win.history.replaceState(null, '', `/join${hash}`);
   }
-  return buildAccessResult({ isLocked: true, joinRequested: true });
+  return buildAccessResult({ isLocked: true, joinRequested: true, teacherLoginRequested: false });
 }
