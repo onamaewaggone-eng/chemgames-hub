@@ -11,6 +11,8 @@ import {
 import { DATA_REDOX_REALWORLD, REDOX_REALWORLD_MODES } from '../../data/redoxRealWorldData';
 import { playSound, renderHintSteps } from '../../utils/helpers';
 import { formatPointsSuffix } from '../../config/features';
+import ODapSo from '../shared/ODapSo';
+import { chamDapSo, docDapSo } from '../../utils/dapSo';
 
 function parseNum(raw) {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
@@ -73,14 +75,14 @@ export default function RedoxRealWorldPanel({
       }
       ok = stmts.every((st) => tfChoices[st.id] === st.isTrue);
     } else {
-      const val = parseNum(saInput);
+      const val = docDapSo(saInput);
       if (Number.isNaN(val)) {
         playSound('wrong', soundEnabled);
         setFeedback({ ok: false, incomplete: true, msg: 'Vui lòng nhập một số hợp lệ trước khi nộp bài.' });
         return;
       }
       const tol = q.tolerance ?? 0.05;
-      ok = Math.abs(val - Number(q.answer)) <= tol;
+      ok = chamDapSo(saInput, q.answer, tol);
     }
 
     setShowAnswer(true);
@@ -238,28 +240,29 @@ export default function RedoxRealWorldPanel({
         )}
 
         {q.mode === 'short_answer' && (
-          <div className="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
-            <label className="text-xs sm:text-sm font-bold text-[#1B263B]">Nhập đáp số:</label>
-            <input
-              type="text"
-              inputMode="decimal"
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+            <ODapSo
               value={saInput}
-              onChange={(e) => {
-                setSaInput(e.target.value);
+              onChange={(nextVal) => {
+                setSaInput(nextVal);
                 setFeedback(null);
               }}
-              placeholder={q.placeholder || 'Nhập số...'}
-              className="w-36 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] bg-white text-base font-bold font-mono text-[#1B263B] outline-none"
+              onSubmit={handleCheck}
+              dap={q.answer}
+              donVi={q.unit || ''}
+              trangThai={feedback && !feedback.incomplete ? (feedback.ok ? 'dung' : 'sai') : ''}
+              testId="ch4-rw-sa-input"
             />
-            {q.unit && <span className="text-sm font-bold text-slate-600">{q.unit}</span>}
+            <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
           </div>
         )}
 
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
           <button
             type="button"
+            disabled={q.mode === 'short_answer' && !String(saInput || '').trim()}
             onClick={handleCheck}
-            className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+            className="bg-[#E84A27] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             <Check className="w-4 h-4" /> Nộp bài
           </button>

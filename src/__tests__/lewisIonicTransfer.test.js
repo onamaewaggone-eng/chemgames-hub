@@ -13,6 +13,7 @@ import LewisGame, {
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
 });
 
 describe('Việc 2 — Liên kết ion: chuyển electron tự do, Auto e cho GV, bộ đếm & thông báo sai cụ thể', () => {

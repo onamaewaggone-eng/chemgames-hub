@@ -29,7 +29,9 @@ import { useIsStudentView, usePhamVi } from '../../utils/worksheetContext';
 import { duocXemPhamVi } from '../../utils/phamVi';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
+import ODapSo from '../shared/ODapSo';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { chamDapSo, docDapSo, hienSo } from '../../utils/dapSo';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -138,7 +140,7 @@ export function evaluateThermoKineticsAnswer(item, payload) {
   }
 
   if (item.mode === 'short_answer') {
-    const num = parseShortAnswerNumber(payload);
+    const num = docDapSo(payload);
     if (Number.isNaN(num)) {
       return {
         ok: false,
@@ -147,14 +149,14 @@ export function evaluateThermoKineticsAnswer(item, payload) {
       };
     }
     const tol = typeof item.tolerance === 'number' ? item.tolerance : 0.05;
-    const ok = Math.abs(num - Number(item.answer)) <= tol;
-    const displayAns = `${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}`;
+    const ok = chamDapSo(payload, item.answer, tol);
+    const displayAns = `${hienSo(item.answer)}${item.unit ? ` ${item.unit}` : ''}`;
     if (ok) {
       return { ok: true, msg: `Chính xác. Kết quả đúng là ${displayAns}.` };
     }
     return {
       ok: false,
-      msg: `Chưa đúng (bạn nhập ${String(num).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}). Đáp án chuẩn: ${displayAns}.`,
+      msg: `Chưa đúng (bạn nhập ${hienSo(num)}${item.unit ? ` ${item.unit}` : ''}). Đáp án chuẩn: ${displayAns}.`,
     };
   }
 
@@ -607,10 +609,11 @@ function ThermoKineticsGameInner({
       setTfAnswers(filled);
       setSubmitState({ ok: true, correctCount: 4, totalCount: 4, msg: 'Đã hiện đáp án mẫu 4 ý (Đúng/Sai).' });
     } else if (item.mode === 'short_answer') {
-      setShortInput(String(item.answer).replace('.', ','));
+      const ansText = hienSo(item.answer);
+      setShortInput(ansText);
       setSubmitState({
         ok: true,
-        msg: `Đáp án mẫu (GV): ${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`,
+        msg: `Đáp án mẫu (GV): ${ansText}${item.unit ? ` ${item.unit}` : ''}.`,
       });
     }
     playSound('snap', soundEnabled);
@@ -962,35 +965,31 @@ function ThermoKineticsGameInner({
 
                 {/* -------- DẠNG 3: TRẢ LỜI NGẮN -------- */}
                 {item.mode === 'short_answer' && (
-                  <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center" data-testid="tk-short-area">
-                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
-                      <input
-                        type="text"
-                        inputMode="text"
-                        data-testid="tk-short-input"
-                        value={shortInput}
-                        disabled={isFinalSubmitted}
-                        onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
-                        placeholder={item.placeholder || 'Nhập kết quả số...'}
-                        className="flex-1 min-w-0 px-3.5 py-3 outline-none font-semibold text-base text-[#1B263B]"
-                      />
-                      {item.unit && (
-                        <span className="px-3 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B] whitespace-nowrap shrink-0">
-                          <ChemText text={item.unit} />
-                        </span>
-                      )}
-                    </div>
+                  <div className="space-y-1" data-testid="tk-short-area">
+                    <ODapSo
+                      value={shortInput}
+                      onChange={(nextVal) => { setShortInput(nextVal); setSubmitState(null); }}
+                      onSubmit={handleSubmitShort}
+                      dap={item.answer}
+                      donVi={item.unit ? <ChemText text={item.unit} /> : ''}
+                      trangThai={isFinalSubmitted ? (submitState.ok ? 'dung' : 'sai') : ''}
+                      testId="tk-short-input"
+                    />
+                    <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
                   </div>
                 )}
 
                 {/* Nút hành động */}
-                <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
-                  {!isFinalSubmitted && (
+                <StudentStickyActionBar
+                  isStudentView={isStudentView && (item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted)}
+                  className="flex flex-wrap items-center gap-2 pt-1"
+                >
+                  {(item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted) && (
                     <Button
                       variant="primary"
                       size="md"
                       data-testid="tk-check-btn"
+                      disabled={item.mode === 'short_answer' && !String(shortInput || '').trim()}
                       onClick={
                         item.mode === 'choice'
                           ? handleSubmitChoice

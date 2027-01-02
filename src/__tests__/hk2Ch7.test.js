@@ -254,10 +254,10 @@ describe('Hóa 10 KNTT – Chương 7: Mô phỏng & Bẫy Nhóm Halogen (3 Tr�
 
     fireEvent.click(getByTestId('ch7-ex-tab-2'));
     expect(getByTestId('ch7-ex2-area')).toBeTruthy();
-    fireEvent.change(getByTestId('ch7-ex2a-input'), { target: { value: '0,05' } });
+    fireEvent.change(getByTestId('ch7-ex2a-input').querySelector('input'), { target: { value: '0,05' } });
     fireEvent.click(getByTestId('ch7-ex2a-check'));
     expect(getByTestId('ch7-ex2-area').textContent).toContain('Chính xác.');
-    fireEvent.change(getByTestId('ch7-ex2b-input'), { target: { value: '3,2' } });
+    fireEvent.change(getByTestId('ch7-ex2b-input').querySelector('input'), { target: { value: '3,2' } });
     fireEvent.click(getByTestId('ch7-ex2b-check'));
     expect(getByTestId('ch7-ex2-area').textContent).toContain('3,2 mol');
 

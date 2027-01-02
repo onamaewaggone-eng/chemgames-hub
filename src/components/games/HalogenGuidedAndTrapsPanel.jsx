@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Check, RotateCcw, Eye, CheckCircle2, AlertTriangle, HelpCircle } from '../Icons';
 import { playSound } from '../../utils/helpers';
+import ODapSo from '../shared/ODapSo';
+import { chamDapSo } from '../../utils/dapSo';
 
 function parseNum(raw) {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : Number.NaN;
@@ -72,16 +74,14 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
   };
 
   const checkEx2a = () => {
-    const val = parseNum(ex2aInput);
-    const ok = !Number.isNaN(val) && Math.abs(val - 0.05) <= 0.002;
+    const ok = chamDapSo(ex2aInput, 0.05, 0.002);
     setEx2aStatus(ok ? 'ok' : 'wrong');
     if (ok) setEx2aShowSol(true);
     playSound(ok ? 'correct' : 'wrong', soundEnabled);
   };
 
   const checkEx2b = () => {
-    const val = parseNum(ex2bInput);
-    const ok = !Number.isNaN(val) && Math.abs(val - 3.2) <= 0.05;
+    const ok = chamDapSo(ex2bInput, 3.2, 0.05);
     setEx2bStatus(ok ? 'ok' : 'wrong');
     if (ok) setEx2bShowSol(true);
     playSound(ok ? 'correct' : 'wrong', soundEnabled);
@@ -360,35 +360,38 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                data-testid="ch7-ex2a-input"
+            <div className="space-y-2">
+              <ODapSo
                 value={ex2aInput}
-                onChange={(e) => {
-                  setEx2aInput(e.target.value);
+                onChange={(nextVal) => {
+                  setEx2aInput(nextVal);
                   setEx2aStatus(null);
                 }}
-                placeholder="Nhập n(Cl₂)..."
-                className="w-32 h-10 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] font-mono font-bold text-[#1B263B] outline-none"
+                onSubmit={checkEx2a}
+                dap={0.05}
+                donVi="mol"
+                trangThai={ex2aStatus === 'ok' ? 'dung' : ex2aStatus === 'wrong' ? 'sai' : ''}
+                testId="ch7-ex2a-input"
               />
-              <span className="text-sm font-bold text-slate-600">mol</span>
-              <button
-                type="button"
-                data-testid="ch7-ex2a-check"
-                onClick={checkEx2a}
-                className="bg-[#E84A27] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer"
-              >
-                Kiểm tra
-              </button>
-              <button
-                type="button"
-                onClick={() => setEx2aShowSol((v) => !v)}
-                className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1"
-              >
-                <HelpCircle className="w-3.5 h-3.5" /> {ex2aShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
-              </button>
+              <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="ch7-ex2a-check"
+                  disabled={!String(ex2aInput || '').trim()}
+                  onClick={checkEx2a}
+                  className="bg-[#E84A27] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Kiểm tra
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEx2aShowSol((v) => !v)}
+                  className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" /> {ex2aShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
+                </button>
+              </div>
             </div>
 
             {ex2aStatus === 'ok' && (
@@ -429,35 +432,38 @@ export function HalogenStepsPanel({ soundEnabled = true, onGoStage }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                data-testid="ch7-ex2b-input"
+            <div className="space-y-2">
+              <ODapSo
                 value={ex2bInput}
-                onChange={(e) => {
-                  setEx2bInput(e.target.value);
+                onChange={(nextVal) => {
+                  setEx2bInput(nextVal);
                   setEx2bStatus(null);
                 }}
-                placeholder="Nhập n(HCl)..."
-                className="w-32 h-10 px-3 rounded-xl border-2 border-slate-300 focus:border-[#E84A27] font-mono font-bold text-[#1B263B] outline-none"
+                onSubmit={checkEx2b}
+                dap={3.2}
+                donVi="mol"
+                trangThai={ex2bStatus === 'ok' ? 'dung' : ex2bStatus === 'wrong' ? 'sai' : ''}
+                testId="ch7-ex2b-input"
               />
-              <span className="text-sm font-bold text-slate-600">mol</span>
-              <button
-                type="button"
-                data-testid="ch7-ex2b-check"
-                onClick={checkEx2b}
-                className="bg-[#E84A27] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer"
-              >
-                Kiểm tra
-              </button>
-              <button
-                type="button"
-                onClick={() => setEx2bShowSol((v) => !v)}
-                className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1"
-              >
-                <HelpCircle className="w-3.5 h-3.5" /> {ex2bShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
-              </button>
+              <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="ch7-ex2b-check"
+                  disabled={!String(ex2bInput || '').trim()}
+                  onClick={checkEx2b}
+                  className="bg-[#E84A27] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Kiểm tra
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEx2bShowSol((v) => !v)}
+                  className="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" /> {ex2bShowSol ? 'Ẩn lời giải' : 'Xem lời giải'}
+                </button>
+              </div>
             </div>
 
             {ex2bStatus === 'ok' && (

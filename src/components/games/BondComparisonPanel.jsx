@@ -5,6 +5,8 @@ import {
 } from '../Icons';
 import { playSound, renderHintSteps, getShuffledOptionsBySeed } from '../../utils/helpers';
 import { formatPointsSuffix } from '../../config/features';
+import ODapSo from '../shared/ODapSo';
+import { chamDapSo, docDapSo } from '../../utils/dapSo';
 import { SearchableQuestionSelect } from '../SharedUI';
 import PhaseBreakDiagram from '../shared/PhaseBreakDiagram';
 import InlineChem3DCanvas from '../shared/InlineChem3DCanvas';
@@ -174,14 +176,14 @@ export default function BondComparisonPanel({
       }
       isCorrect = statements.every((st) => tfChoices[st.id] === st.isTrue);
     } else if (currentQ.type === 'short_answer') {
-      const cleaned = shortAnswerInput.trim().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
-      const num = cleaned && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned) ? Number(cleaned) : Number.NaN;
+      const num = docDapSo(shortAnswerInput);
       if (Number.isNaN(num)) {
         playSound('wrong', soundEnabled);
         setFeedback({ ok: false, incomplete: true, msg: 'Hãy nhập một giá trị số hợp lệ trước khi kiểm tra.' });
         return;
       }
-      isCorrect = Math.abs(num - Number(currentQ.answer)) < 0.05;
+      const tol = typeof currentQ.tolerance === 'number' ? currentQ.tolerance : 0.05;
+      isCorrect = chamDapSo(shortAnswerInput, currentQ.answer, tol);
     } else {
       if (mcqChoice === null) {
         playSound('wrong', soundEnabled);
@@ -1665,22 +1667,20 @@ export default function BondComparisonPanel({
 
             {/* DẠNG TRẢ LỜI NGẮN */}
             {currentQ.type === 'short_answer' && (
-              <div className="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                <label className="text-xs sm:text-sm font-bold text-[#1B263B]">Nhập đáp số:</label>
-                <input
-                  type="text"
-                  inputMode="decimal"
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                <ODapSo
                   value={shortAnswerInput}
-                  onChange={(e) => {
-                    setShortAnswerInput(e.target.value);
+                  onChange={(nextVal) => {
+                    setShortAnswerInput(nextVal);
                     setFeedback(null);
                   }}
-                  placeholder="Nhập số..."
-                  className="w-36 h-11 px-3 rounded-xl border-2 border-slate-300 focus:border-[#C93C1B] bg-white text-base font-bold font-mono text-[#1B263B] outline-none"
+                  onSubmit={handleCheckPractice}
+                  dap={currentQ.answer}
+                  donVi={currentQ.unit || ''}
+                  trangThai={feedback && !feedback.incomplete ? (feedback.ok ? 'dung' : 'sai') : ''}
+                  testId="bond-sa-input"
                 />
-                {currentQ.unit && (
-                  <span className="text-sm font-bold text-slate-600">{currentQ.unit}</span>
-                )}
+                <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
               </div>
             )}
 
@@ -1730,8 +1730,9 @@ export default function BondComparisonPanel({
               <button
                 type="button"
                 data-testid="bond-practice-check-btn"
+                disabled={currentQ.type === 'short_answer' && !String(shortAnswerInput || '').trim()}
                 onClick={handleCheckPractice}
-                className="bg-[#C93C1B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer flex items-center gap-2"
+                className="bg-[#C93C1B] text-white font-bold px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 <Check className="w-4 h-4" /> Nộp bài
               </button>

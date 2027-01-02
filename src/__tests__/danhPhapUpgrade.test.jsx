@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, fireEvent } from '@testing-library/react';
 import danhPhapData from '../data/danhPhap/danhPhap.json';
 import {
   ANION,
@@ -28,6 +28,11 @@ import NomenclatureGame, { getShuffledChipsForItem } from '../components/games/N
 function stripTags(html) {
   return String(html || '').replace(/<[^>]+>/g, '');
 }
+
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
 
 describe('PROMPT CHEMGAMES-DANH-PHAP – Mục 17: Dữ liệu, công cụ ghép, trộn thẻ và luyện tập', () => {
   it('17.1 4 phần, 121 chất, id không trùng, mọi id hợp lệ, dựng mọi hàm vẽ sạch ký tự lỗi và đủ số chất 55/22/32', () => {

@@ -110,7 +110,7 @@ describe('Rà soát không lộ đáp án trước khi trả lời & gõ số b�
     const r1 = renderAsStudent(
       <MoleGame items={[{ ...g8InputItem, mode: 'input' }]} gradeFilter="8" soundEnabled={false} onScore={() => {}} />,
     );
-    fireEvent.change(r1.getByTestId('mole-input-field'), { target: { value: commaAns } });
+    fireEvent.change(r1.getByTestId('mole-input-field').querySelector('input'), { target: { value: commaAns } });
     fireEvent.click(r1.getByTestId('mole-input-check-btn'));
     expect(r1.getByTestId('mole-input-feedback').textContent).toContain('Chính xác');
 
@@ -119,7 +119,7 @@ describe('Rà soát không lộ đáp án trước khi trả lời & gõ số b�
     const r2 = renderAsStudent(
       <MoleGame items={[{ ...g8InputItem, mode: 'input' }]} gradeFilter="8" soundEnabled={false} onScore={() => {}} />,
     );
-    fireEvent.change(r2.getByTestId('mole-input-field'), { target: { value: dotAns } });
+    fireEvent.change(r2.getByTestId('mole-input-field').querySelector('input'), { target: { value: dotAns } });
     fireEvent.click(r2.getByTestId('mole-input-check-btn'));
     expect(r2.getByTestId('mole-input-feedback').textContent).toContain('Chính xác');
   });

@@ -1457,6 +1457,7 @@ function LewisGameInner({
   const isTheoryMode = sectionTab === 'theory' || (sectionTab === 'compare' && compareSubTab !== 'practice');
 
   const pendingTheoryJumpRef = useRef(null);
+  const skipNextRestoreForMolRef = useRef(null);
 
   const openExampleFromTheory = useCallback((targetFormula, targetSaltMode = 'ion') => {
     pendingTheoryJumpRef.current = { formula: targetFormula, saltMode: targetSaltMode };
@@ -1511,6 +1512,7 @@ function LewisGameInner({
     }
     const targetMol = filteredItems[foundIdx];
     pendingTheoryJumpRef.current = null;
+    skipNextRestoreForMolRef.current = targetMol?.id || null;
     setMolIdx(foundIdx);
     const supportsSwitch = Boolean((targetMol?.isSalt && !targetMol?.disallowCovalentMetalBridge) || targetMol?.isIonic);
     const nextMode = supportsSwitch ? req.saltMode : saltMode;
@@ -2026,6 +2028,10 @@ function LewisGameInner({
   useEffect(() => {
     if (!currentMolId) return;
     baiLam.setLastPosition(currentMolId, safeMolIdx);
+    if (skipNextRestoreForMolRef.current === currentMolId) {
+      skipNextRestoreForMolRef.current = null;
+      return;
+    }
     const saved = baiLam.getSaved(currentMolId);
     if (saved) {
       setNodes(Array.isArray(saved.nodes) ? saved.nodes : []);
@@ -2053,7 +2059,7 @@ function LewisGameInner({
   }, [currentMolId]);
 
   useEffect(() => {
-    if (!currentMolId || isAnswerShown) return;
+    if (!currentMolId || isSandbox || isAnswerShown) return;
     if (nodes.length === 0 && edges.length === 0 && ionGroups.length === 0 && !feedback) return;
     const prevSaved = baiLam.getSaved(currentMolId);
     const result = feedback && !feedback.incomplete ? (feedback.ok ? 'dung' : 'sai') : (prevSaved?.result || null);

@@ -24,7 +24,9 @@ import {
   formatShortChapterLabel,
 } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
+import ODapSo from '../shared/ODapSo';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { chamDapSo, docDapSo, hienSo } from '../../utils/dapSo';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
 import { FEATURES } from '../../config/features';
 
@@ -125,26 +127,28 @@ export function evaluateGrade11ExerciseAnswer(item, payload) {
 
   // short_answer
   const hasPb = Array.isArray(item.pb) && item.pb.length > 0;
-  const userNum = hasPb
-    ? parseStatementSequenceNumber(payload)
-    : parseShortAnswerNumber(payload);
-
-  if (Number.isNaN(userNum)) {
-    return {
-      ok: false,
-      incomplete: true,
-      msg: hasPb
-        ? 'Vui lòng nhập các số phát biểu theo thứ tự tăng dần (VD: 134 hoặc 1 3 4 hoặc 1,3,4).'
-        : 'Vui lòng nhập một con số hợp lệ (chấp nhận cả dấu phẩy và dấu chấm).',
-    };
-  }
   const expected = Number(item.answer);
   const tol = hasPb
     ? 0
     : typeof item.tolerance === 'number' && Number.isFinite(item.tolerance)
       ? item.tolerance
       : 0.01;
-  const ok = Math.abs(userNum - expected) <= tol + 1e-9;
+  const userNum = hasPb
+    ? (Number.isFinite(docDapSo(payload)) ? docDapSo(payload) : parseStatementSequenceNumber(payload))
+    : docDapSo(payload);
+
+  if (Number.isNaN(userNum)) {
+    return {
+      ok: false,
+      incomplete: true,
+      msg: hasPb
+        ? 'Vui lòng nhập các số phát biểu theo thứ tự tăng dần (VD: 134).'
+        : 'Vui lòng nhập một con số hợp lệ (chấp nhận cả dấu phẩy và dấu chấm).',
+    };
+  }
+  const ok = hasPb
+    ? (chamDapSo(payload, expected, 0) || Math.abs(userNum - expected) <= 1e-9)
+    : chamDapSo(payload, expected, tol);
   const disp = hasPb
     ? String(expected)
     : `${so(expected, 4)}${item.rawUnit ? ` ${item.rawUnit}` : ''}`;
@@ -405,7 +409,7 @@ export default function Grade11ExerciseView({
       setSubmitState({ ok: true, correctCount: 4, totalCount: 4, msg: 'Đã hiện đáp án mẫu 4 ý (Đúng/Sai).' });
     } else if (item.mode === 'short_answer') {
       const hasPb = Array.isArray(item.pb) && item.pb.length > 0;
-      const ansText = hasPb ? String(item.answer) : so(item.answer, 4);
+      const ansText = hienSo(item.answer);
       setShortInput(ansText);
       setSubmitState({
         ok: true,
@@ -623,39 +627,31 @@ export default function Grade11ExerciseView({
 
             {/* Dạng Trả lời ngắn */}
             {item.mode === 'short_answer' && (
-              <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center" data-testid="hoctab-short-area">
-                <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
-                  <input
-                    type="text"
-                    inputMode={hasPb ? 'text' : 'decimal'}
-                    data-testid="hoctab-short-input"
-                    value={shortInput}
-                    disabled={isFinalSubmitted}
-                    onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
-                    placeholder={
-                      hasPb
-                        ? 'Nhập các số tăng dần (VD: 134, 1 3 4 hoặc 1,3,4)...'
-                        : 'Nhập kết quả (VD: 2,5 hoặc 2.5)...'
-                    }
-                    className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
-                  />
-                  {!hasPb && (item.rawUnit || item.unit) && (
-                    <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B]">
-                      <VeDongSpan text={item.rawUnit || item.unit} />
-                    </span>
-                  )}
-                </div>
+              <div className="space-y-1" data-testid="hoctab-short-area">
+                <ODapSo
+                  value={shortInput}
+                  onChange={(nextVal) => { setShortInput(nextVal); setSubmitState(null); }}
+                  onSubmit={handleSubmitShort}
+                  dap={item.answer}
+                  donVi={!hasPb && (item.rawUnit || item.unit) ? <VeDongSpan text={item.rawUnit || item.unit} /> : ''}
+                  trangThai={isFinalSubmitted ? (submitState.ok ? 'dung' : 'sai') : ''}
+                  testId="hoctab-short-input"
+                />
+                <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
               </div>
             )}
 
             {/* Thanh nút hành động */}
-            <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
-              {!isFinalSubmitted && (
+            <StudentStickyActionBar
+              isStudentView={isStudentView && (item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted)}
+              className="flex flex-wrap items-center gap-2 pt-1"
+            >
+              {(item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted) && (
                 <Button
                   variant="primary"
                   size="md"
                   data-testid="hoctab-check-btn"
+                  disabled={item.mode === 'short_answer' && !String(shortInput || '').trim()}
                   onClick={
                     item.mode === 'choice'
                       ? handleSubmitChoice

@@ -274,6 +274,7 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
         expect(getByTestId('mole-choice-feedback').textContent).toContain(correctText);
         expect(getByTestId('mole-solution-box').textContent).toContain(item.coreExplanation);
         cleanup();
+        sessionStorage.clear();
 
         // Chọn đúng
         const view2 = render(
@@ -292,7 +293,7 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
         expect(view2.getByTestId('mole-choice-feedback').textContent).toContain('✓ Đúng');
         expect(view2.getByTestId('mole-solution-box').textContent).toContain(item.coreExplanation);
       } else {
-        const input = getByTestId('mole-input-field');
+        const input = getByTestId('mole-input-field').querySelector('input');
         const checkBtn = getByTestId('mole-input-check-btn');
 
         // 1. Nhập sai
@@ -341,11 +342,11 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
       expect(container.textContent).toContain(item.stepByStepHint[0]);
 
       if (item.mode === 'short_answer') {
-        const input = getByTestId('tk-short-input');
+        const getTkInput = () => getByTestId('tk-short-input').querySelector('input');
 
         // 1. Nhập sai (riêng tk_c5_39 có tolerance = 0 nên 54 phải sai)
         const wrongVal = id === 'tk_c5_39' ? '54' : '99999';
-        fireEvent.change(input, { target: { value: wrongVal } });
+        fireEvent.change(getTkInput(), { target: { value: wrongVal } });
         fireEvent.click(getByTestId('tk-check-btn'));
         expect(container.textContent).toContain('Chưa đúng');
         expect(container.textContent).toContain(item.coreExplanation);
@@ -353,14 +354,14 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
         // 2. Làm lại -> nhập đúng bằng dấu phẩy
         fireEvent.click(getByTestId('tk-reset-btn'));
         const commaVal = Number.isInteger(item.answer) ? String(item.answer) : String(item.answer).replace('.', ',');
-        fireEvent.change(getByTestId('tk-short-input'), { target: { value: commaVal } });
+        fireEvent.change(getTkInput(), { target: { value: commaVal } });
         fireEvent.click(getByTestId('tk-check-btn'));
         expect(container.textContent).toContain('Chính xác');
         expect(container.textContent).toContain(item.coreExplanation);
 
         // 3. Làm lại -> nhập đúng bằng dấu chấm
         fireEvent.click(getByTestId('tk-reset-btn'));
-        fireEvent.change(getByTestId('tk-short-input'), { target: { value: String(item.answer) } });
+        fireEvent.change(getTkInput(), { target: { value: String(item.answer) } });
         fireEvent.click(getByTestId('tk-check-btn'));
         expect(container.textContent).toContain('Chính xác');
       } else {
@@ -458,17 +459,19 @@ describe('Prompt B (nhánh noi-dung-hoa-10-b): Chương Mở đầu k10_c0 & 27 
       expect(getByTestId('ch7-hint-box').textContent).toContain(hal53.stepByStepHint[0]);
 
       // Nhập sai
-      fireEvent.change(getByTestId('ch7-sa-input'), { target: { value: '999' } });
+      const getHalInput = () => getByTestId('ch7-sa-input').querySelector('input');
+      fireEvent.change(getHalInput(), { target: { value: '999' } });
       fireEvent.click(getByTestId('ch7-submit-btn'));
       expect(getByTestId('ch7-feedback').textContent).toContain('✗ Chưa chính xác');
       expect(getByTestId('ch7-answer-box').textContent).toContain(hal53.coreExplanation);
 
       // Nhập đúng bằng dấu chấm và dấu phẩy
-      fireEvent.change(getByTestId('ch7-sa-input'), { target: { value: '114' } });
+      fireEvent.change(getHalInput(), { target: { value: '114' } });
       fireEvent.click(getByTestId('ch7-submit-btn'));
       expect(getByTestId('ch7-feedback').textContent).toContain('✓ Chính xác');
 
-      fireEvent.change(getByTestId('ch7-sa-input'), { target: { value: '114,0' } });
+      fireEvent.click(getByTestId('ch7-reset-btn'));
+      fireEvent.change(getHalInput(), { target: { value: '114,0' } });
       fireEvent.click(getByTestId('ch7-submit-btn'));
       expect(getByTestId('ch7-feedback').textContent).toContain('✓ Chính xác');
       cleanup();

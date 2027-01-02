@@ -9,7 +9,9 @@ import { useReportWorksheetItems, useIsStudentView, TeacherSessionContext } from
 import SandboxModeBar from '../../shared/SandboxModeBar';
 import { StudentStickyActionBar } from '../../shared/StudentMinimalUI';
 import ThanhCau from '../../shared/ThanhCau';
+import ODapSo from '../../shared/ODapSo';
 import { useLuuBaiLam } from '../../../utils/luuBaiLam';
+import { chamDapSo, docDapSo, hienSo } from '../../../utils/dapSo';
 import ModalShell from '../../shared/ModalShell';
 import ChatDuPanel from './ChatDuPanel';
 import ChemText from '../../shared/ChemText';
@@ -771,7 +773,7 @@ export default function MoleGame({
       });
       return;
     }
-    const val = parseNumericInput(typedAnswer);
+    const val = docDapSo(typedAnswer);
     if (Number.isNaN(val)) {
       playSound('wrong', soundEnabled);
       setInputFeedback({
@@ -783,7 +785,7 @@ export default function MoleGame({
     }
 
     const tol = item.tolerance ?? 0.05;
-    if (Math.abs(val - item.answer) <= tol) {
+    if (chamDapSo(typedAnswer, item.answer, tol)) {
       playSound('correct', soundEnabled);
       const already = awardPoints(20);
       setShowSolutionBox(true);
@@ -827,17 +829,17 @@ export default function MoleGame({
     const step = (item.steps || [])[sIdx];
     if (!step) return;
     const raw = stepInputs[sIdx] ?? '';
-    const val = parseNumericInput(raw);
+    const val = docDapSo(raw);
     if (Number.isNaN(val)) {
       playSound('wrong', soundEnabled);
       setStepStates((prev) => ({
         ...prev,
-        [sIdx]: { ok: false, msg: 'Nhập giá trị số hợp lệ cho bước này (ví dụ: 0,2 hoặc 24.5).' },
+        [sIdx]: { ok: false, msg: 'Nhập giá trị số hợp lệ cho bước này (ví dụ: 0,2 hoặc 24,5).' },
       }));
       return;
     }
     const tol = step.tolerance ?? item.tolerance ?? 0.05;
-    if (Math.abs(val - step.expected) <= tol) {
+    if (chamDapSo(raw, step.expected, tol)) {
       playSound('correct', soundEnabled);
       const nextStates = {
         ...stepStates,
@@ -846,21 +848,41 @@ export default function MoleGame({
       setStepStates(nextStates);
 
       const allSolved = (item.steps || []).every((_, i) => Boolean(nextStates[i]?.ok));
+      const nextShowSol = showSolutionBox || allSolved || sIdx === (item.steps || []).length - 1;
       if (allSolved || sIdx === (item.steps || []).length - 1) {
         awardPoints(25);
         setShowSolutionBox(true);
       }
+      baiLam.recordState(item.id, {
+        stepInputs: { ...stepInputs },
+        stepStates: nextStates,
+        revealedHints,
+        revealedValues,
+        showSolutionBox: nextShowSol,
+        showHintBox,
+        result: allSolved ? 'dung' : undefined,
+      });
     } else {
       playSound('wrong', soundEnabled);
       const misconception = detectMoleMisconception(item, val, step.expected, `${step.label || ''} ${step.formula || ''}`);
       onScore(0, false, { id: item.id, topic: item.topicName || item.title, title: item.title, misconception });
-      setStepStates((prev) => ({
-        ...prev,
+      const nextStates = {
+        ...stepStates,
         [sIdx]: {
           ok: false,
           msg: misconception || 'Chưa khớp bước này – bấm "Gợi ý bước" để xem công thức nhé.',
         },
-      }));
+      };
+      setStepStates(nextStates);
+      baiLam.recordState(item.id, {
+        stepInputs: { ...stepInputs },
+        stepStates: nextStates,
+        revealedHints,
+        revealedValues,
+        showSolutionBox,
+        showHintBox,
+        result: 'sai',
+      });
     }
   };
 
@@ -874,7 +896,7 @@ export default function MoleGame({
     if (!step) return;
     setRevealedHints((prev) => ({ ...prev, [sIdx]: true }));
     setRevealedValues((prev) => ({ ...prev, [sIdx]: true }));
-    setStepInputs((prev) => ({ ...prev, [sIdx]: formatNumberVN(step.expected) }));
+    setStepInputs((prev) => ({ ...prev, [sIdx]: hienSo(step.expected) }));
     playSound('snap', soundEnabled);
   };
 
@@ -1344,41 +1366,35 @@ export default function MoleGame({
         {/* CHẾ ĐỘ 2: ĐIỀN ĐÁP SỐ */}
         {effectiveMode === 'input' && (
           <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  data-testid="mole-input-field"
-                  value={typedAnswer}
-                  onChange={(e) => setTypedAnswer(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleCheckInput(); }}
-                  placeholder="Nhập số (VD: 12,5 hoặc 12.5)..."
-                  className="flex-1 min-w-0 px-3.5 py-3 outline-none font-semibold text-base text-[#1B263B]"
-                />
-                {item.unit && (
-                  <span className="px-3.5 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B] whitespace-nowrap shrink-0">
-                    <ChemText text={item.unit} />
-                  </span>
-                )}
-              </div>
-
-              <StudentStickyActionBar isStudentView={isStudentView} className="shrink-0">
-                <Button
-                  variant={inputFeedback && !inputFeedback.incomplete ? 'secondary' : 'primary'}
-                  size="md"
-                  data-testid="mole-input-check-btn"
-                  onClick={handleCheckInput}
-                  leftIcon={<Check className="w-4 h-4" />}
-                  className="w-full sm:w-auto shrink-0"
-                >
-                  Kiểm tra
-                </Button>
-              </StudentStickyActionBar>
+            <div className="space-y-1">
+              <ODapSo
+                value={typedAnswer}
+                onChange={(nextVal) => { setTypedAnswer(nextVal); setInputFeedback(null); }}
+                onSubmit={handleCheckInput}
+                dap={item.answer}
+                donVi={item.unit ? <ChemText text={item.unit} /> : ''}
+                trangThai={inputFeedback && !inputFeedback.incomplete ? (inputFeedback.ok ? 'dung' : 'sai') : ''}
+                testId="mole-input-field"
+              />
+              <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
             </div>
 
+            <StudentStickyActionBar isStudentView={isStudentView && !(inputFeedback && !inputFeedback.incomplete && inputFeedback.ok)} className="shrink-0">
+              <Button
+                variant={inputFeedback && !inputFeedback.incomplete ? 'secondary' : 'primary'}
+                size="md"
+                data-testid="mole-input-check-btn"
+                disabled={!String(typedAnswer || '').trim()}
+                onClick={handleCheckInput}
+                leftIcon={<Check className="w-4 h-4" />}
+                className="w-full sm:w-auto shrink-0"
+              >
+                Kiểm tra
+              </Button>
+            </StudentStickyActionBar>
+
             <div className="text-[13px] text-[#475569]">
-              Hệ thống tự động quy đổi dấu phẩy (<code>,</code>) sang dấu chấm (<code>.</code>) và chấp nhận sai số làm tròn ±{formatNumberVN(item.tolerance ?? 0.05)}{item.unit ? ` ${item.unit}` : ''}.
+              Chấp nhận sai số làm tròn ±{formatNumberVN(item.tolerance ?? 0.05)}{item.unit ? ` ${item.unit}` : ''}.
             </div>
 
             {inputFeedback && (
@@ -1454,27 +1470,30 @@ export default function MoleGame({
                     </div>
                   )}
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <div className="flex-1 flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden focus-within:border-[#1B263B]">
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={stepInputs[sIdx] ?? ''}
-                        onChange={(e) => setStepInputs((prev) => ({ ...prev, [sIdx]: e.target.value }))}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleCheckStep(sIdx); }}
-                        placeholder="Nhập giá trị bước này..."
-                        className="flex-1 px-3.5 py-2 outline-none font-bold text-sm text-[#1B263B]"
-                      />
-                      {Boolean(step.unit) && (
-                        <span className="px-3 py-2 bg-slate-100 border-l border-slate-200 text-xs font-extrabold text-slate-700 shrink-0">
-                          <ChemText text={step.unit} />
-                        </span>
-                      )}
-                    </div>
+                  <div className="space-y-2">
+                    <ODapSo
+                      value={stepInputs[sIdx] ?? ''}
+                      onChange={(nextVal) => {
+                        setStepInputs((prev) => ({ ...prev, [sIdx]: nextVal }));
+                        setStepStates((prev) => {
+                          if (!prev[sIdx]) return prev;
+                          const next = { ...prev };
+                          delete next[sIdx];
+                          return next;
+                        });
+                      }}
+                      onSubmit={() => handleCheckStep(sIdx)}
+                      dap={step.expected}
+                      donVi={step.unit ? <ChemText text={step.unit} /> : ''}
+                      trangThai={st ? (st.ok ? 'dung' : 'sai') : ''}
+                      testId={`mole-step-input-${sIdx}`}
+                    />
+                    <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
                     <button
                       type="button"
+                      disabled={!String(stepInputs[sIdx] ?? '').trim()}
                       onClick={() => handleCheckStep(sIdx)}
-                      className="bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition shrink-0"
+                      className="bg-[#1B263B] hover:bg-[#C93C1B] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition shrink-0"
                     >
                       <Check className="w-3.5 h-3.5" /> Kiểm tra bước
                     </button>

@@ -7,7 +7,10 @@ import { DATA_LEWIS } from '../data/lewisData';
 import { resolveTugOfWarProfile, isIonicCompoundFormula, formatFormulaUnicode } from '../data/lewisPolarityData';
 import { TeacherSessionContext } from '../utils/worksheetContext';
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
 
 describe('Phần 1: Bố cục & chuẩn hóa kiến thức trò Lewis & Electron', () => {
   it('1.1 Bộ 3 nút công thức rút gọn có title & aria-label đầy đủ, nằm cùng hàng Tùy chọn vẽ ở cả KNTT và Sandbox', () => {

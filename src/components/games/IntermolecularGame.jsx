@@ -43,7 +43,9 @@ import { playSound, useGameTimer, getChapterLabel, renderHintSteps } from '../..
 import { useIsStudentView } from '../../utils/worksheetContext';
 import { useStudentTheoryState, renderStudentTheoryDrawer, StudentStickyActionBar, formatShortChapterLabel } from '../shared/StudentMinimalUI';
 import ThanhCau from '../shared/ThanhCau';
+import ODapSo from '../shared/ODapSo';
 import { useLuuBaiLam } from '../../utils/luuBaiLam';
+import { chamDapSo, docDapSo, hienSo } from '../../utils/dapSo';
 import ChemText from '../shared/ChemText';
 import KhungToanManHinh, { NutToanManHinh } from '../shared/KhungToanManHinh';
 import { Button, OptionButton, FeedbackBanner, HintBox } from '../shared/UiKit';
@@ -170,17 +172,18 @@ export function evaluateIntermolecularAnswer(item, payload) {
   }
 
   // short_answer
-  const userNum = parseShortAnswerNumber(payload);
+  const userNum = docDapSo(payload);
   if (Number.isNaN(userNum)) {
-    return { ok: false, incomplete: true, msg: 'Vui lòng nhập một con số hợp lệ (VD: 3, -88, 5).' };
+    return { ok: false, incomplete: true, msg: 'Vui lòng nhập một con số hợp lệ.' };
   }
   const expected = Number(item.answer);
-  const ok = Math.abs(userNum - expected) < 0.01;
+  const tol = typeof item.tolerance === 'number' ? item.tolerance : 0.01;
+  const ok = chamDapSo(payload, expected, tol);
   return {
     ok,
     msg: ok
-      ? `Chính xác. Đáp số là ${String(expected).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`
-      : item.misconception || `Chưa đúng (bạn nhập ${String(userNum).replace('.', ',')}). Hãy kiểm tra lại gợi ý từng bước.`,
+      ? `Chính xác. Đáp số là ${hienSo(expected)}${item.unit ? ` ${item.unit}` : ''}.`
+      : item.misconception || `Chưa đúng (bạn nhập ${hienSo(userNum)}). Hãy kiểm tra lại gợi ý từng bước.`,
   };
 }
 
@@ -1371,10 +1374,11 @@ export default function IntermolecularGame({
       setTfAnswers(filled);
       setSubmitState({ ok: true, correctCount: 4, totalCount: 4, msg: 'Đã hiện đáp án mẫu 4 ý (Đúng/Sai).' });
     } else if (item.mode === 'short_answer') {
-      setShortInput(String(item.answer).replace('.', ','));
+      const ansText = hienSo(item.answer);
+      setShortInput(ansText);
       setSubmitState({
         ok: true,
-        msg: `Đáp án mẫu (GV): ${String(item.answer).replace('.', ',')}${item.unit ? ` ${item.unit}` : ''}.`,
+        msg: `Đáp án mẫu (GV): ${ansText}${item.unit ? ` ${item.unit}` : ''}.`,
       });
     }
     playSound('snap', soundEnabled);
@@ -1827,35 +1831,31 @@ export default function IntermolecularGame({
 
                 {/* -------- DẠNG 4: TRẢ LỜI NGẮN -------- */}
                 {item.mode === 'short_answer' && (
-                  <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center" data-testid="inter-short-area">
-                    <div className="flex-1 flex items-center rounded-xl border-2 border-slate-300 focus-within:border-[#C93C1B] bg-white overflow-hidden">
-                      <input
-                        type="text"
-                        inputMode="text"
-                        data-testid="inter-short-input"
-                        value={shortInput}
-                        disabled={isFinalSubmitted}
-                        onChange={(e) => { setShortInput(e.target.value); setSubmitState(null); }}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitShort(); }}
-                        placeholder="Nhập kết quả (VD: 3 hoặc -88)..."
-                        className="flex-1 px-4 py-3 outline-none font-semibold text-base text-[#1B263B]"
-                      />
-                      {item.unit && (
-                        <span className="px-4 py-3 bg-slate-100 border-l border-slate-200 font-semibold text-sm text-[#1B263B]">
-                          <ChemText text={item.unit} />
-                        </span>
-                      )}
-                    </div>
+                  <div className="space-y-1" data-testid="inter-short-area">
+                    <ODapSo
+                      value={shortInput}
+                      onChange={(nextVal) => { setShortInput(nextVal); setSubmitState(null); }}
+                      onSubmit={handleSubmitShort}
+                      dap={item.answer}
+                      donVi={item.unit ? <ChemText text={item.unit} /> : ''}
+                      trangThai={isFinalSubmitted ? (submitState.ok ? 'dung' : 'sai') : ''}
+                      testId="inter-short-input"
+                    />
+                    <p className="text-xs text-slate-500">Dùng dấu phẩy cho số thập phân, ví dụ 1,5</p>
                   </div>
                 )}
 
                 {/* Thanh nút hành động chung */}
-                <StudentStickyActionBar isStudentView={isStudentView && !isFinalSubmitted} className="flex flex-wrap items-center gap-2 pt-1">
-                  {!isFinalSubmitted && (
+                <StudentStickyActionBar
+                  isStudentView={isStudentView && (item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted)}
+                  className="flex flex-wrap items-center gap-2 pt-1"
+                >
+                  {(item.mode === 'short_answer' ? !(isFinalSubmitted && submitState?.ok) : !isFinalSubmitted) && (
                     <Button
                       variant="primary"
                       size="md"
                       data-testid="inter-check-btn"
+                      disabled={item.mode === 'short_answer' && !String(shortInput || '').trim()}
                       onClick={
                         item.mode === 'order'
                           ? handleSubmitOrder
