@@ -196,7 +196,43 @@ export default function IsomerGame({
     baseHeight: canvasBase.h,
     svgRef: svgElRef,
     wheelTargetRef: canvasRef,
+    cuonTrang: true,
+    clampNodes: nodes,
   });
+
+  // Cảm ứng: nếu chạm bắt đầu trên nguyên tử thì chặn cuộn trang khi kéo nguyên tử
+  const touchOnAtomRef = useRef(false);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return undefined;
+    const onTouchStart = (e) => {
+      touchOnAtomRef.current = Boolean(e.target?.closest?.('[data-atom-node="true"]'));
+    };
+    const onTouchMove = (e) => {
+      if (touchOnAtomRef.current) {
+        e.preventDefault();
+      }
+    };
+    const onTouchEnd = () => {
+      touchOnAtomRef.current = false;
+    };
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [activeTab]);
+
+  // Đổi câu hoặc đổi tab thì khung vẽ trở về nhìn thấy đủ hình
+  useEffect(() => {
+    zoomPan.fitView();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chIdx, activeTab, localGrade, localLesson]);
 
   // Đồng bộ filter khối & bài học từ App (Sidebar / URL)
   useEffect(() => {
@@ -478,6 +514,7 @@ export default function IsomerGame({
   };
 
   const handleNodePointerDown = (e, node) => {
+    if (e.isPrimary === false) return;
     if (e.button === 1 || zoomPan.spacePressed) {
       e.stopPropagation();
       panDragRef.current = {
@@ -535,6 +572,7 @@ export default function IsomerGame({
   };
 
   const handleEdgePointerDown = (e, edge) => {
+    if (e.isPrimary === false) return;
     e.stopPropagation();
     if (e.button === 2) return;
     setPlacePos(null);
@@ -1135,9 +1173,9 @@ export default function IsomerGame({
 
       <TeacherPanel enabled={teacherMode} items={activeList} currentIndex={chIdx % activeList.length} onSelectIndex={resetChallenge} currentItem={ch} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-12 gap-4">
         {/* Cột công cụ bên trái */}
-        <div className="lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
+        <div className="md:col-span-4 lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
           <div>
             <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Nguyên tử (Bấm / Kéo)</div>
             <div className={`grid ${atomPalette.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5`}>
@@ -1273,7 +1311,7 @@ export default function IsomerGame({
         </div>
 
         {/* Cột bảng vẽ chính */}
-        <div className="lg:col-span-9 space-y-3">
+        <div className="md:col-span-8 lg:col-span-9 space-y-3">
           <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2 justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <span
@@ -1391,6 +1429,7 @@ export default function IsomerGame({
               window.__chemDragType = null;
             }}
             onPointerMove={(e) => {
+              if (e.isPrimary === false) return;
               if (panDragRef.current) {
                 const dx = e.clientX - panDragRef.current.lastX;
                 const dy = e.clientY - panDragRef.current.lastY;
@@ -1424,12 +1463,18 @@ export default function IsomerGame({
                 setDraggingNode((d) => (d ? { ...d, moved: true } : null));
               }
             }}
-            onPointerUp={() => {
+            onPointerUp={(e) => {
+              if (e.isPrimary === false) return;
               panDragRef.current = null;
               if (draggingNode?.moved) {
                 pushHistory(draggingNode.origNodes, draggingNode.origEdges);
               }
               setDraggingNode(null);
+            }}
+            onPointerCancel={() => {
+              panDragRef.current = null;
+              setDraggingNode(null);
+              touchOnAtomRef.current = false;
             }}
             onPointerLeave={() => {
               panDragRef.current = null;
@@ -1439,17 +1484,23 @@ export default function IsomerGame({
               setDraggingNode(null);
             }}
             onPointerDown={(e) => {
+              if (e.isPrimary === false) return;
               if (e.button === 2) return;
               setSelected(null);
               setPendingFrom(null);
               const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
-              panDragRef.current = {
-                startX: e.clientX,
-                startY: e.clientY,
-                lastX: e.clientX,
-                lastY: e.clientY,
-                moved: isImmediatePan,
-              };
+              const allowBgPan = e.pointerType !== 'touch' || zoomPan.zoomPercent > 100;
+              if (allowBgPan) {
+                panDragRef.current = {
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  lastX: e.clientX,
+                  lastY: e.clientY,
+                  moved: isImmediatePan,
+                };
+              } else {
+                panDragRef.current = null;
+              }
               if (!isImmediatePan && canvasRef.current) {
                 const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
                 setPlacePos({
@@ -1458,8 +1509,13 @@ export default function IsomerGame({
                 });
               }
             }}
-            style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)', backgroundSize: '20px 20px' }}
-            className="w-full h-[395px] sm:h-[420px] bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none touch-none overflow-hidden"
+            style={{
+              backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)',
+              backgroundSize: '20px 20px',
+              height: 'clamp(300px, calc(100dvh - 190px), 420px)',
+              touchAction: zoomPan.zoomPercent > 100 ? 'none' : 'pan-y',
+            }}
+            className="w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none overflow-hidden"
           >
             <div className="absolute top-2.5 left-3 right-3 text-xs font-semibold text-slate-500 pointer-events-none flex flex-wrap justify-between gap-2">
               <span data-testid="isomer-canvas-prompt">{promptText}</span>
@@ -1473,6 +1529,7 @@ export default function IsomerGame({
             <div className="absolute bottom-2.5 right-2.5 z-10">
               <SvgZoomControls
                 testId="isomer-zoom-controls"
+                hideWheelHint
                 zoomPercent={zoomPan.zoomPercent}
                 onZoomOut={zoomPan.zoomOut}
                 onReset100={zoomPan.reset100}
@@ -1517,6 +1574,7 @@ export default function IsomerGame({
                   return (
                     <g
                       key={n.id}
+                      data-atom-node="true"
                       data-testid="skeletal-c-vertex"
                       data-collinear={collinear ? 'true' : 'false'}
                       onPointerDown={(e) => handleNodePointerDown(e, n)}
@@ -1555,6 +1613,7 @@ export default function IsomerGame({
                 return (
                   <g
                     key={n.id}
+                    data-atom-node="true"
                     onPointerDown={(e) => handleNodePointerDown(e, n)}
                     onContextMenu={(e) => {
                       e.preventDefault();
@@ -1675,7 +1734,7 @@ export default function IsomerGame({
             </button>
           </div>
 
-          <StudentStickyActionBar isStudentView={isStudentView} className="flex flex-wrap items-center gap-2">
+          <StudentStickyActionBar isStudentView={isStudentView} className="md:static md:z-auto md:bg-transparent md:border-0 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleSubmit}

@@ -9,6 +9,57 @@ export function clampZoom(z, min = MIN_SVG_ZOOM, max = MAX_SVG_ZOOM) {
 }
 
 /**
+ * Giữ khung nhìn (panX, panY) luôn nằm trong hình chữ nhật nhỏ nhất bao quanh khung gốc
+ * (0, 0, baseWidth, baseHeight) và mọi nguyên tử cộng lề padding (mặc định 68).
+ * Nếu khung nhìn lớn hơn vùng bao thì đặt giữa.
+ */
+export function clampPanToBounds({
+  panX = 0,
+  panY = 0,
+  zoom = 1,
+  baseWidth = 600,
+  baseHeight = 420,
+  nodes = null,
+  padding = 68,
+}) {
+  const bw = Math.max(1, Number(baseWidth) || 600);
+  const bh = Math.max(1, Number(baseHeight) || 420);
+  const z = Math.max(0.1, Number(zoom) || 1);
+
+  let minX = 0;
+  let minY = 0;
+  let maxX = bw;
+  let maxY = bh;
+
+  if (Array.isArray(nodes)) {
+    for (const n of nodes) {
+      if (n && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+        if (n.x - padding < minX) minX = n.x - padding;
+        if (n.x + padding > maxX) maxX = n.x + padding;
+        if (n.y - padding < minY) minY = n.y - padding;
+        if (n.y + padding > maxY) maxY = n.y + padding;
+      }
+    }
+  }
+
+  const viewW = bw / z;
+  const viewH = bh / z;
+  const regionW = maxX - minX;
+  const regionH = maxY - minY;
+
+  const clampedX =
+    viewW >= regionW
+      ? minX + (regionW - viewW) / 2
+      : Math.max(minX, Math.min(maxX - viewW, panX));
+  const clampedY =
+    viewH >= regionH
+      ? minY + (regionH - viewH) / 2
+      : Math.max(minY, Math.min(maxY - viewH, panY));
+
+  return { panX: clampedX, panY: clampedY };
+}
+
+/**
  * Quy đổi tọa độ con trỏ màn hình (clientX, clientY) sang tọa độ thực trên hệ trục SVG
  * thông qua ma trận nghịch đảo getScreenCTM().inverse() (chuẩn vector khi đang Zoom / Pan).
  */
@@ -57,6 +108,8 @@ export function useSvgZoomPan({
   maxZoom = MAX_SVG_ZOOM,
   svgRef: externalSvgRef,
   wheelTargetRef: externalWheelRef,
+  cuonTrang = false,
+  clampNodes = null,
 } = {}) {
   const internalSvgRef = useRef(null);
   const svgRef = externalSvgRef || internalSvgRef;
@@ -69,6 +122,28 @@ export function useSvgZoomPan({
 
   const sizeRef = useRef({ baseWidth, baseHeight });
   sizeRef.current = { baseWidth, baseHeight };
+
+  const clampNodesRef = useRef(clampNodes);
+  clampNodesRef.current = clampNodes;
+
+  const applyClampIfNeeded = useCallback(
+    (nextState, explicitNodes = undefined) => {
+      if (!cuonTrang) return nextState;
+      const { baseWidth: bw, baseHeight: bh } = sizeRef.current;
+      const targetNodes = explicitNodes !== undefined ? explicitNodes : clampNodesRef.current;
+      const clamped = clampPanToBounds({
+        panX: nextState.panX,
+        panY: nextState.panY,
+        zoom: nextState.zoom,
+        baseWidth: bw,
+        baseHeight: bh,
+        nodes: targetNodes,
+        padding: 68,
+      });
+      return { zoom: nextState.zoom, panX: clamped.panX, panY: clamped.panY };
+    },
+    [cuonTrang],
+  );
 
   // Theo dõi phím Space để hỗ trợ Space + Kéo (Pan) trên các bảng vẽ tương tác mà không bị cuộn trang
   useEffect(() => {
@@ -102,6 +177,14 @@ export function useSvgZoomPan({
     if (!el) return;
 
     const handleWheel = (e) => {
+      if (cuonTrang) {
+        // Khi bật cuonTrang: lăn chuột thường để trang tự cuộn; Ctrl/Cmd + cuộn chỉ chặn phóng to trình duyệt, không đổi tỉ lệ
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+        }
+        return;
+      }
+
       e.preventDefault();
       e.stopPropagation();
 
@@ -174,7 +257,19 @@ export function useSvgZoomPan({
 
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [wheelRef, svgRef, minZoom, maxZoom]);
+  }, [wheelRef, svgRef, minZoom, maxZoom, cuonTrang]);
+
+  // Khi bật cuonTrang, giữ khung nhìn luôn trong vùng hợp lệ sau khi đổi cỡ khung hoặc kéo nguyên tử
+  useEffect(() => {
+    if (!cuonTrang) return;
+    setViewState((cur) => {
+      const next = applyClampIfNeeded(cur, clampNodes);
+      if (Math.abs(next.panX - cur.panX) < 0.01 && Math.abs(next.panY - cur.panY) < 0.01) {
+        return cur;
+      }
+      return next;
+    });
+  }, [cuonTrang, baseWidth, baseHeight, clampNodes, applyClampIfNeeded]);
 
   const zoomAroundCenter = useCallback(
     (targetZoom) => {
@@ -187,14 +282,14 @@ export function useSvgZoomPan({
         const nextH = bh / nextZoom;
         const cx = cur.panX + curW / 2;
         const cy = cur.panY + curH / 2;
-        return {
+        return applyClampIfNeeded({
           zoom: nextZoom,
           panX: cx - nextW / 2,
           panY: cy - nextH / 2,
-        };
+        });
       });
     },
-    [minZoom, maxZoom],
+    [minZoom, maxZoom, applyClampIfNeeded],
   );
 
   const zoomIn = useCallback(() => {
@@ -212,19 +307,19 @@ export function useSvgZoomPan({
       const curH = bh / cur.zoom;
       const cx = cur.panX + curW / 2;
       const cy = cur.panY + curH / 2;
-      return {
+      return applyClampIfNeeded({
         zoom: 1,
         panX: cx - bw / 2,
         panY: cy - bh / 2,
-      };
+      });
     });
-  }, []);
+  }, [applyClampIfNeeded]);
 
   const fitView = useCallback(
     (nodesList = null, padding = 68) => {
       const { baseWidth: bw, baseHeight: bh } = sizeRef.current;
       if (!Array.isArray(nodesList) || nodesList.length === 0) {
-        setViewState({ zoom: 1, panX: 0, panY: 0 });
+        setViewState(applyClampIfNeeded({ zoom: 1, panX: 0, panY: 0 }, nodesList));
         return;
       }
       const xs = nodesList.map((n) => n.x);
@@ -240,13 +335,18 @@ export function useSvgZoomPan({
       const viewH = bh / fitZ;
       const cx = (minX + maxX) / 2;
       const cy = (minY + maxY) / 2;
-      setViewState({
-        zoom: fitZ,
-        panX: cx - viewW / 2,
-        panY: cy - viewH / 2,
-      });
+      setViewState(
+        applyClampIfNeeded(
+          {
+            zoom: fitZ,
+            panX: cx - viewW / 2,
+            panY: cy - viewH / 2,
+          },
+          nodesList,
+        ),
+      );
     },
-    [minZoom, maxZoom],
+    [minZoom, maxZoom, applyClampIfNeeded],
   );
 
   const panByClientDelta = useCallback(
@@ -259,14 +359,14 @@ export function useSvgZoomPan({
       setViewState((cur) => {
         const viewW = bw / cur.zoom;
         const viewH = bh / cur.zoom;
-        return {
+        return applyClampIfNeeded({
           ...cur,
           panX: cur.panX - (dxPx / Math.max(1, rW)) * viewW,
           panY: cur.panY - (dyPx / Math.max(1, rH)) * viewH,
-        };
+        });
       });
     },
-    [svgRef],
+    [svgRef, applyClampIfNeeded],
   );
 
   const toWorldPoint = useCallback(
@@ -310,6 +410,7 @@ export function SvgZoomControls({
   onFitView,
   minPercent = 50,
   maxPercent = 250,
+  hideWheelHint = false,
   className = '',
   testId = 'svg-zoom-controls',
 }) {
@@ -325,7 +426,7 @@ export function SvgZoomControls({
         data-testid={`${testId}-out`}
         onClick={onZoomOut}
         disabled={zoomPercent <= minPercent}
-        title="Thu nhỏ -25% (hoặc giữ Ctrl + cuộn chuột)"
+        title={hideWheelHint ? 'Thu nhỏ -25%' : 'Thu nhỏ -25% (hoặc giữ Ctrl + cuộn chuột)'}
         className="w-6 h-6 rounded-lg hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center cursor-pointer"
       >
         <Minus className="w-3.5 h-3.5" />
@@ -344,7 +445,7 @@ export function SvgZoomControls({
         data-testid={`${testId}-in`}
         onClick={onZoomIn}
         disabled={zoomPercent >= maxPercent}
-        title="Phóng to +25% (hoặc giữ Ctrl + cuộn chuột)"
+        title={hideWheelHint ? 'Phóng to +25%' : 'Phóng to +25% (hoặc giữ Ctrl + cuộn chuột)'}
         className="w-6 h-6 rounded-lg hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center cursor-pointer"
       >
         <Plus className="w-3.5 h-3.5" />

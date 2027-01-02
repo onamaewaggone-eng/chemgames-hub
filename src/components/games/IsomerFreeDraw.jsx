@@ -81,7 +81,42 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
     baseHeight: canvasBase.h,
     svgRef,
     wheelTargetRef: wrapRef,
+    cuonTrang: true,
+    clampNodes: nodes,
   });
+
+  // Cảm ứng: nếu chạm bắt đầu trên nguyên tử thì chặn cuộn trang khi kéo nguyên tử
+  const touchOnAtomRef = useRef(false);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return undefined;
+    const onTouchStart = (e) => {
+      touchOnAtomRef.current = Boolean(e.target?.closest?.('[data-atom-node="true"]'));
+    };
+    const onTouchMove = (e) => {
+      if (touchOnAtomRef.current) {
+        e.preventDefault();
+      }
+    };
+    const onTouchEnd = () => {
+      touchOnAtomRef.current = false;
+    };
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, []);
+
+  useEffect(() => {
+    zoomPan.fitView();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawMode]);
 
   useEffect(() => {
     setDrawMode(resolveDefaultMode());
@@ -312,15 +347,21 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
 
   // --- UNIFIED SVG POINTER HANDLERS ---
   const handleCanvasPointerDown = (e) => {
+    if (e.isPrimary === false) return;
     if (e.button === 2) return;
     const isImmediatePan = e.button === 1 || zoomPan.spacePressed;
-    panDragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      moved: isImmediatePan,
-    };
+    const allowBgPan = e.pointerType !== 'touch' || zoomPan.zoomPercent > 100;
+    if (allowBgPan) {
+      panDragRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        moved: isImmediatePan,
+      };
+    } else {
+      panDragRef.current = null;
+    }
     if (isExpanded) {
       setSelected(null);
       setPendingFrom(null);
@@ -332,6 +373,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
   };
 
   const handleNodePointerDown = (e, node) => {
+    if (e.isPrimary === false) return;
     if (e.button === 1 || zoomPan.spacePressed) {
       e.stopPropagation();
       panDragRef.current = {
@@ -412,6 +454,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
   };
 
   const handleEdgePointerDown = (e, edge) => {
+    if (e.isPrimary === false) return;
     e.stopPropagation();
     if (e.button === 2) return;
 
@@ -437,6 +480,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
   };
 
   const handleCanvasPointerMove = (e) => {
+    if (e.isPrimary === false) return;
     if (panDragRef.current) {
       const dx = e.clientX - panDragRef.current.lastX;
       const dy = e.clientY - panDragRef.current.lastY;
@@ -503,6 +547,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
   };
 
   const handleCanvasPointerUp = (e) => {
+    if (e && e.isPrimary === false) return;
     if (panDragRef.current) {
       const wasPan = panDragRef.current.moved;
       panDragRef.current = null;
@@ -687,8 +732,8 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
       </div>
 
       {/* Thanh công cụ & Bảng vẽ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
+      <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-12 gap-4">
+        <div className="md:col-span-4 lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
           {isExpanded ? (
             <>
               <div>
@@ -880,7 +925,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
         </div>
 
         {/* Khu vực bảng vẽ */}
-        <div className="lg:col-span-9 space-y-2.5">
+        <div className="md:col-span-8 lg:col-span-9 space-y-2.5">
           <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-[#1B263B] border border-slate-200">
@@ -937,16 +982,28 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
             }}
             onPointerMove={handleCanvasPointerMove}
             onPointerUp={handleCanvasPointerUp}
+            onPointerCancel={() => {
+              panDragRef.current = null;
+              setDraggingNode(null);
+              setChemDrag(null);
+              touchOnAtomRef.current = false;
+            }}
             onPointerLeave={() => {
               panDragRef.current = null;
               handleCanvasPointerUp();
             }}
-            style={{ backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)', backgroundSize: '20px 20px' }}
-            className="w-full h-[400px] sm:h-[435px] bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none touch-none overflow-hidden"
+            style={{
+              backgroundImage: 'radial-gradient(#cbd5e1 1.2px, transparent 1.2px)',
+              backgroundSize: '20px 20px',
+              height: 'clamp(300px, calc(100dvh - 190px), 420px)',
+              touchAction: zoomPan.zoomPercent > 100 ? 'none' : 'pan-y',
+            }}
+            className="w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 relative select-none overflow-hidden"
           >
             <div className="absolute bottom-2.5 right-2.5 z-10">
               <SvgZoomControls
                 testId="sandbox-zoom-controls"
+                hideWheelHint
                 zoomPercent={zoomPan.zoomPercent}
                 onZoomOut={zoomPan.zoomOut}
                 onReset100={zoomPan.reset100}
@@ -1024,6 +1081,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
                   return (
                     <g
                       key={n.id}
+                      data-atom-node="true"
                       data-testid="skeletal-c-vertex"
                       data-collinear={collinear ? 'true' : 'false'}
                       onPointerDown={(e) => handleNodePointerDown(e, n)}
@@ -1062,6 +1120,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
                 return (
                   <g
                     key={n.id}
+                    data-atom-node="true"
                     onPointerDown={(e) => handleNodePointerDown(e, n)}
                     onContextMenu={(e) => {
                       e.preventDefault();
