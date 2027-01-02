@@ -142,14 +142,14 @@ describe('PROMPT CHEMGAMES-LOP-12 (Mục 18) – Dữ liệu, mô phỏng, mã p
 
     const troEntries = Object.entries(TRO_12);
     expect(troEntries).toHaveLength(9);
-    expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(210);
-    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(66);
+    expect(troEntries.reduce((s, [, v]) => s + v.baiTap.length, 0)).toBe(218);
+    expect(troEntries.reduce((s, [, v]) => s + v.quyTrinh.length, 0)).toBe(67);
     expect(troEntries.reduce((s, [, v]) => s + v.bay.length, 0)).toBe(30);
-    expect(DATA_GRADE_12_TAB).toHaveLength(210);
+    expect(DATA_GRADE_12_TAB).toHaveLength(218);
 
     // Không trùng id giữa câu mới lớp 12 với câu cũ
     const new12Ids = new Set(DATA_GRADE_12_TAB.map((q) => q.id));
-    expect(new12Ids.size).toBe(210);
+    expect(new12Ids.size).toBe(218);
     const otherIds = new Set(
       ALL_DATA.filter((it) => !new12Ids.has(it.id)).map((it) => it.id),
     );

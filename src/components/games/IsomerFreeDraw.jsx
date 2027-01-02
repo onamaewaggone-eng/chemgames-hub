@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   AlertTriangle, Hexagon, MousePointer2, Plus, RotateCcw, Sparkles, Trash2,
 } from '../Icons';
-import { playSound, getBondOrder, countBondStats, findClosestAtomPair } from '../../utils/helpers';
+import { playSound, getBondOrder, findClosestAtomPair } from '../../utils/helpers';
 import { useSvgZoomPan, SvgZoomControls } from '../shared/ZoomableSvg';
 import {
   ORGANIC_ATOM_META,
@@ -12,11 +12,12 @@ import {
   validateOrganicBondQuota,
   summarizeMoleculeStats,
   getCondensedAtomLabel,
-  findNextZigZagPosition,
   createBenzeneRingTemplate,
   isCollinearSingleCarbon,
   autoLayoutMolecule,
+  demLienKetPhanTu,
 } from './isomerUtils';
+import { noiThem, noiHai, doiBac, ganVong, viTriKeo } from './bangVeZigzag';
 
 const CHEMDRAW_ELEMENTS = ['C', 'O', 'N', 'Cl', 'Br'];
 const EXPANDED_ELEMENTS = [
@@ -283,67 +284,32 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
     setMsg(null);
   };
 
-  const autoGrowFromVertex = (originNode) => {
-    const bounds = getBounds();
-    pushHistory(nodes, edges);
-    if (chemTool === 'benzene') {
-      const tpl = createBenzeneRingTemplate(originNode.x, originNode.y, originNode, nodes, edges, bounds);
-      setNodes((p) => [...p, ...tpl.newNodes]);
-      setEdges((p) => [...p, ...tpl.newEdges]);
-      playSound('snap', soundEnabled);
-      setMsg(null);
+  // Áp kết quả của một thao tác trong bangVeZigzag.js
+  const apDung = (kq) => {
+    if (kq.loi) {
+      playSound('wrong', soundEnabled);
+      setMsg({ ok: false, text: kq.loi });
       return;
     }
-
-    const activeEl = CHEMDRAW_ELEMENTS.includes(chemTool) ? chemTool : 'C';
-    const nextPos = findNextZigZagPosition(originNode, nodes, edges, bounds, 68);
-    const uid = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const newNode = {
-      id: `sb_${uid}`,
-      el: activeEl,
-      x: nextPos.x,
-      y: nextPos.y,
-    };
-    const newEdge = {
-      id: `se_${uid}`,
-      from: originNode.id,
-      to: newNode.id,
-      type: 'single',
-    };
-    setNodes((p) => [...p, newNode]);
-    setEdges((p) => [...p, newEdge]);
-    playSound('snap', soundEnabled);
+    pushHistory(nodes, edges);
+    setNodes(kq.nodes);
+    setEdges(kq.edges);
     setMsg(null);
-  };
-
-  const connectVertices = (fromNode, toNode) => {
-    if (!fromNode || !toNode || fromNode.id === toNode.id) return;
-    const existing = edges.find(
-      (e) => (e.from === fromNode.id && e.to === toNode.id) || (e.to === fromNode.id && e.from === toNode.id),
+    playSound('snap', soundEnabled);
+    const le = 30;
+    const raNgoai = kq.nodes.some(
+      (n) =>
+        n.x < zoomPan.panX + le || n.x > zoomPan.panX + zoomPan.viewW - le ||
+        n.y < zoomPan.panY + le || n.y > zoomPan.panY + zoomPan.viewH - le,
     );
-    pushHistory(nodes, edges);
-    if (existing) {
-      const order = ['single', 'double', 'triple'];
-      const nextType = order[(order.indexOf(existing.type) + 1) % order.length];
-      setEdges((p) => p.map((e) => (e.id === existing.id ? { ...e, type: nextType } : e)));
-    } else {
-      setEdges((p) => [
-        ...p,
-        { id: `se_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, from: fromNode.id, to: toNode.id, type: 'single' },
-      ]);
-    }
-    playSound('snap', soundEnabled);
-    setMsg(null);
+    if (raNgoai) zoomPan.fitView(kq.nodes);
   };
 
-  const cycleEdgeOrder = (edge) => {
-    const order = ['single', 'double', 'triple'];
-    const nextType = order[(order.indexOf(edge.type) + 1) % order.length];
-    pushHistory(nodes, edges);
-    setEdges((p) => p.map((e) => (e.id === edge.id ? { ...e, type: nextType } : e)));
-    playSound('snap', soundEnabled);
-    setMsg(null);
-  };
+  const hinh = { nodes, edges };
+  const elDangChon = CHEMDRAW_ELEMENTS.includes(chemTool) ? chemTool : 'C';
+  const autoGrowFromVertex = (goc) => apDung(chemTool === 'benzene' ? ganVong(hinh, goc) : noiThem(hinh, goc, elDangChon));
+  const connectVertices = (a, b) => a && b && a.id !== b.id && apDung(noiHai(hinh, a, b));
+  const cycleEdgeOrder = (edge) => apDung(doiBac(hinh, edge.id));
 
   // --- UNIFIED SVG POINTER HANDLERS ---
   const handleCanvasPointerDown = (e) => {
@@ -572,13 +538,15 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
 
     if (snapshot.moved && snapshot.targetNode) {
       connectVertices(snapshot.startNode, snapshot.targetNode);
+    } else if (snapshot.moved && e && chemTool !== 'benzene') {
+      apDung(noiThem(hinh, snapshot.startNode, elDangChon, 'single', { viTri: viTriKeo(snapshot.startNode, snapshot.curX, snapshot.curY) }));
     } else if (!snapshot.moved) {
       autoGrowFromVertex(snapshot.startNode);
     }
   };
 
   const stats = summarizeMoleculeStats(nodes, edges, isExpanded);
-  const bondStats = countBondStats(edges);
+  const bondStats = demLienKetPhanTu(nodes, edges, !isExpanded);
   const kFormatted = Number.isInteger(stats.k) ? stats.k : stats.k.toFixed(1);
 
   const renderEdge = (edge) => {
@@ -1163,7 +1131,7 @@ export default function IsomerFreeDraw({ gradeFilter, lockedGrade, soundEnabled 
           <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
             {isExpanded
               ? 'Cách vẽ Lớp 9: Bấm khoảng trống chọn điểm đặt rồi bấm C/H/O/Cl; chọn Đơn (—), Đôi (=), Ba (≡) và bấm 2 nguyên tử để nối; bấm "Làm đẹp hình" để tự căn đều.'
-              : 'Mẹo ChemDraw: Chạm trống = đặt đỉnh/vòng benzen · Chạm đỉnh = mọc zig-zag 120° · Kéo A → B = nối vòng · Chọn "Kéo đỉnh" (hoặc giữ Shift + kéo) để nắn đỉnh · Bấm "Làm đẹp hình" để căn chuẩn 120°/180° (đỉnh C nối đơn thẳng >160° tự hiện chấm tròn).'}
+              : 'Mẹo ChemDraw: Chạm trống = đặt đỉnh/vòng benzen · Chạm đỉnh = mọc zig-zag 120° · Kéo A → B = nối vòng · Kéo ra chỗ trống = nối theo hướng đó · Chọn "Kéo đỉnh" (hoặc giữ Shift + kéo) để nắn đỉnh · Bấm "Làm đẹp hình" để căn chuẩn 120°/180° (đỉnh C nối đơn thẳng >160° tự hiện chấm tròn).'}
           </p>
 
           {msg && (

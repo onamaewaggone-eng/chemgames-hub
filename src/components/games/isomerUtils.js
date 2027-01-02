@@ -1,4 +1,4 @@
-import { getBondOrder } from '../../utils/helpers';
+import { getBondOrder, countBondStats } from '../../utils/helpers';
 
 export const ORGANIC_ATOM_META = {
   H: { valence: 1, hex: '#475569', fill: '#F8FAFC', bg: 'bg-slate-50', border: 'border-slate-300', text: 'text-slate-700' },
@@ -113,6 +113,20 @@ export function findBenzeneRingInfo(nodes, edges) {
   return { rings, aromaticEdgeIds, aromaticNodeIds };
 }
 
+// Rút nhãn dài thành khoá ngắn 53 bit. Không rút thì nhãn dài gấp nhiều lần sau mỗi vòng, từ 12 nguyên tử là tràn chuỗi.
+function rutNhan(t) {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+
 function wlSignatureFromGraph(nodes, edges, aromaticEdgeIds) {
   if (!nodes.length) return 'empty';
   let labels = {};
@@ -133,7 +147,7 @@ function wlSignatureFromGraph(nodes, edges, aromaticEdgeIds) {
         })
         .sort()
         .join(',');
-      next[n.id] = `${labels[n.id]}(${neigh})`;
+      next[n.id] = rutNhan(`${labels[n.id]}(${neigh})`);
     });
     labels = next;
   }
@@ -485,6 +499,27 @@ export function formatFormulaFromCounts(counts) {
   return parts.join('');
 }
 
+// Đếm σ, π của cả phân tử. tuDienH: cộng thêm các liên kết với H tự điền (lớp 11, 12); lớp 9 đã vẽ H nên không cộng
+export function demLienKetPhanTu(nodes, edges, tuDienH) {
+  const { sigma, pi } = countBondStats(edges);
+  const h = tuDienH ? nodes.reduce((s, n) => s + Math.max(0, getOrganicValence(n.el) - getBondSum(n.id, edges)), 0) : 0;
+  return { sigma: sigma + h, pi };
+}
+
+const TEN_NHOM = [
+  ['ester', 'ester'],
+  ['carboxylic-acid', 'carboxylic acid'],
+  ['phenol', 'phenol'],
+  ['alcohol', 'alcohol'],
+  ['ether', 'ether'],
+];
+// Nhóm chức đang có trong hình, để nhắc học sinh khi vẽ sai nhóm
+export function nhomDangCo(nodes, edges) {
+  const ds = TEN_NHOM.filter(([k]) => hasRequiredFunctionalGroup(k, nodes, edges)).map(([, ten]) => ten);
+  if (!ds.includes('ester') && !ds.includes('carboxylic acid') && hasRequiredFunctionalGroup('carbonyl', nodes, edges)) ds.push('nhóm C=O');
+  return ds;
+}
+
 export function summarizeMoleculeStats(nodes, edges, isExpandedMode) {
   const counts = { C: 0, H: 0, O: 0, N: 0, Cl: 0, Br: 0 };
   const overValenceNodes = [];
@@ -553,144 +588,58 @@ export function getCondensedAtomLabel(node, edges, { isExpanded = false, isSkele
   return `${node.el}H${toSubscriptNumber(remH)}`;
 }
 
-function pointSegmentDist(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const l2 = dx * dx + dy * dy;
-  if (l2 === 0) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+// Khoảng cách từ điểm tới nguyên tử gần nhất, bỏ qua nguyên tử đang nối
+function khoangTrong(x, y, nodes, ignoreNodeId) {
+  return nodes.reduce((m, n) => (n.id === ignoreNodeId ? m : Math.min(m, Math.hypot(n.x - x, n.y - y))), Infinity);
 }
 
-function scoreCandidatePosition(x, y, nodes, edges, ignoreNodeId, bounds) {
-  const padX = 34;
-  const padY = 44;
-  const inBounds = x >= padX && x <= bounds.w - padX && y >= padY && y <= bounds.h - 34;
-  let minDist = Infinity;
-  nodes.forEach((n) => {
-    if (n.id === ignoreNodeId) return;
-    const d = Math.hypot(n.x - x, n.y - y);
-    if (d < minDist) minDist = d;
-  });
-  edges.forEach((e) => {
-    if (e.from === ignoreNodeId || e.to === ignoreNodeId) return;
-    const a = nodes.find((n) => n.id === e.from);
-    const b = nodes.find((n) => n.id === e.to);
-    if (a && b) {
-      const d = pointSegmentDist(x, y, a.x, a.y, b.x, b.y);
-      if (d < minDist) minDist = d;
-    }
-  });
-  const penalty = inBounds ? 0 : -1000;
-  return penalty + Math.min(minDist, 140);
-}
-
-export function findNextZigZagPosition(originNode, nodes, edges, bounds = { w: 580, h: 410 }, bondLength = 68) {
-  const incidentEdges = edges.filter((e) => e.from === originNode.id || e.to === originNode.id);
-  const neighbors = incidentEdges
-    .map((e) => ({
-      edge: e,
-      node: nodes.find((n) => n.id === (e.from === originNode.id ? e.to : e.from)),
-    }))
+/**
+ * Chỗ đặt nguyên tử tiếp theo của mạch zigzag: góc 120°, thẳng hàng khi có liên kết ba (hoặc hai liên kết đôi liền nhau).
+ * Không kẹp vào khung vì kẹp làm méo góc; nơi gọi tự thu nhỏ khung nhìn khi hình ra ngoài.
+ */
+export function findNextZigZagPosition(originNode, nodes, edges, bounds = { w: 580, h: 410 }, bondLength = 68, bondType = 'single') {
+  const neighbors = edges
+    .filter((e) => e.from === originNode.id || e.to === originNode.id)
+    .map((e) => ({ edge: e, node: nodes.find((n) => n.id === (e.from === originNode.id ? e.to : e.from)) }))
     .filter((x) => x.node);
-
-  const clampPt = (px, py) => ({
-    x: Math.round(Math.max(32, Math.min(bounds.w - 32, px))),
-    y: Math.round(Math.max(44, Math.min(bounds.h - 32, py))),
+  const diem = (ang) => ({
+    x: Math.round(originNode.x + Math.cos(ang) * bondLength),
+    y: Math.round(originNode.y + Math.sin(ang) * bondLength),
   });
+  const trong = (p) => khoangTrong(p.x, p.y, nodes, originNode.id);
+  // Hướng đầu tiên trong danh sách không đè nguyên tử khác; đè hết thì lấy hướng thoáng nhất
+  const chon = (gocs) => {
+    const ds = gocs.map(diem);
+    return ds.find((p) => trong(p) > bondLength * 0.7) || ds.reduce((a, b) => (trong(b) > trong(a) ? b : a));
+  };
+  const R = Math.PI / 180;
 
-  if (neighbors.length === 0) {
-    const candidates = [-Math.PI / 6, Math.PI / 6, -5 * Math.PI / 6, 5 * Math.PI / 6, -Math.PI / 2, Math.PI / 2];
-    let best = null;
-    let bestScore = -Infinity;
-    candidates.forEach((ang, idx) => {
-      const cx = originNode.x + Math.cos(ang) * bondLength;
-      const cy = originNode.y + Math.sin(ang) * bondLength;
-      const sc = scoreCandidatePosition(cx, cy, nodes, edges, originNode.id, bounds) - idx * 0.5;
-      if (sc > bestScore) {
-        bestScore = sc;
-        best = clampPt(cx, cy);
-      }
-    });
-    return best;
-  }
+  if (neighbors.length === 0) return chon([-30, 30, -150, 150, -90, 90].map((d) => d * R));
 
   if (neighbors.length === 1) {
     const prev = neighbors[0].node;
     const incEdge = neighbors[0].edge;
-    const forwardAngle = Math.atan2(originNode.y - prev.y, originNode.x - prev.x);
+    const toi = Math.atan2(originNode.y - prev.y, originNode.x - prev.x);
+    const thang = incEdge.type === 'triple' || bondType === 'triple' || (incEdge.type === 'double' && bondType === 'double');
+    if (thang) return chon([toi]);
 
-    // Liên kết ba C≡C luôn ưu tiên thẳng hàng 180°
-    if (incEdge.type === 'triple') {
-      const linearPt = clampPt(
-        originNode.x + Math.cos(forwardAngle) * bondLength,
-        originNode.y + Math.sin(forwardAngle) * bondLength,
-      );
-      return linearPt;
-    }
-
-    // Tìm bước rẽ trước đó để giữ mạch zig-zag lên-xuống tự nhiên
-    const prevNeighbors = edges
+    // Rẽ ngược với lần rẽ trước để mạch lên xuống đều
+    const gp = edges
       .filter((e) => (e.from === prev.id || e.to === prev.id) && e.id !== incEdge.id)
       .map((e) => nodes.find((n) => n.id === (e.from === prev.id ? e.to : e.from)))
-      .filter(Boolean);
-
-    let preferredSign = -1;
-    if (prevNeighbors.length > 0) {
-      const gp = prevNeighbors[0];
-      const v1x = prev.x - gp.x;
-      const v1y = prev.y - gp.y;
-      const v2x = originNode.x - prev.x;
-      const v2y = originNode.y - prev.y;
-      const cross = v1x * v2y - v1y * v2x;
-      preferredSign = cross >= 0 ? -1 : 1;
-    } else if (originNode.y < bounds.h * 0.45) {
-      preferredSign = 1;
-    }
-
-    const candidates = [
-      forwardAngle + preferredSign * (Math.PI / 3),
-      forwardAngle - preferredSign * (Math.PI / 3),
-      forwardAngle + preferredSign * (2 * Math.PI / 3),
-      forwardAngle - preferredSign * (2 * Math.PI / 3),
-      forwardAngle,
-    ];
-
-    let best = null;
-    let bestScore = -Infinity;
-    candidates.forEach((ang, idx) => {
-      const cx = originNode.x + Math.cos(ang) * bondLength;
-      const cy = originNode.y + Math.sin(ang) * bondLength;
-      const sc = scoreCandidatePosition(cx, cy, nodes, edges, originNode.id, bounds) - idx * 3;
-      if (sc > bestScore) {
-        bestScore = sc;
-        best = clampPt(cx, cy);
-      }
-    });
-    return best;
+      .filter(Boolean)[0];
+    const cross = gp ? (prev.x - gp.x) * (originNode.y - prev.y) - (prev.y - gp.y) * (originNode.x - prev.x) : 0;
+    const re = gp ? (cross >= 0 ? -1 : 1) : originNode.y < bounds.h * 0.45 || originNode.y < prev.y ? 1 : -1;
+    return chon([re * 60, -re * 60, re * 120, -re * 120, 0].map((d) => toi + d * R));
   }
 
-  // Nguyên tử đã có >= 2 láng giềng -> ưu tiên góc thoáng nhất (xa các láng giềng nhất)
-  const nbAngles = neighbors.map((nb) => Math.atan2(nb.node.y - originNode.y, nb.node.x - originNode.x));
-  let best = null;
-  let bestScore = -Infinity;
-  for (let step = 0; step < 12; step++) {
-    const ang = (step * Math.PI) / 6;
-    const cx = originNode.x + Math.cos(ang) * bondLength;
-    const cy = originNode.y + Math.sin(ang) * bondLength;
-    let minAngDiff = Math.PI;
-    nbAngles.forEach((na) => {
-      const d = Math.abs(Math.atan2(Math.sin(ang - na), Math.cos(ang - na)));
-      if (d < minAngDiff) minAngDiff = d;
-    });
-    const geomScore = scoreCandidatePosition(cx, cy, nodes, edges, originNode.id, bounds);
-    const sc = geomScore + minAngDiff * 55;
-    if (sc > bestScore) {
-      bestScore = sc;
-      best = clampPt(cx, cy);
-    }
-  }
-  return best;
+  // Đã có từ hai liên kết: lấy hướng cách xa các liên kết cũ nhất
+  const cu = neighbors.map((nb) => Math.atan2(nb.node.y - originNode.y, nb.node.x - originNode.x));
+  const gocs = Array.from({ length: 24 }, (_, i) => cu[0] + i * 15 * R)
+    .map((ang) => [ang, Math.min(...cu.map((c) => Math.abs(Math.atan2(Math.sin(ang - c), Math.cos(ang - c)))))])
+    .filter(([, lech]) => lech > 29 * R)
+    .sort((a, b) => (Math.abs(b[1] - a[1]) > 0.02 ? b[1] - a[1] : trong(diem(b[0])) - trong(diem(a[0]))));
+  return chon(gocs.length ? gocs.map(([ang]) => ang) : [cu[0] + Math.PI]);
 }
 
 export function createBenzeneRingTemplate(anchorX, anchorY, anchorNode = null, existingNodes = [], existingEdges = [], bounds = { w: 580, h: 410 }) {
@@ -708,8 +657,10 @@ export function createBenzeneRingTemplate(anchorX, anchorY, anchorNode = null, e
     centerY = anchorNode.y + Math.sin(attachAngle) * (66 + radius);
   }
 
-  centerX = Math.max(radius + 32, Math.min(bounds.w - radius - 32, centerX));
-  centerY = Math.max(radius + 44, Math.min(bounds.h - radius - 32, centerY));
+  if (!anchorNode) {
+    centerX = Math.max(radius + 32, Math.min(bounds.w - radius - 32, centerX));
+    centerY = Math.max(radius + 44, Math.min(bounds.h - radius - 32, centerY));
+  }
 
   const startAngle = anchorNode ? attachAngle + Math.PI : -Math.PI / 2;
   const newNodes = Array.from({ length: 6 }).map((_, idx) => {

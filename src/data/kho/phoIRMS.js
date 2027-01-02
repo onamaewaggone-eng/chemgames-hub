@@ -83,7 +83,28 @@ export function veDoThi() {
   return `<svg class="ir-svg" viewBox="0 0 640 296" role="img" aria-label="Hiệu suất tổng hợp ammonia theo áp suất và nhiệt độ">${[0, 10, 20, 30, 40, 50, 60].map(h => `<line x1="60" x2="530" y1="${y(h)}" y2="${y(h)}" stroke="#e2e8f0"/><text x="52" y="${y(h) + 5}" text-anchor="end" class="ir-truc">${h}</text>`).join('')}${HS_NH3.p.map(p => `<line x1="${x(p)}" x2="${x(p)}" y1="40" y2="244" stroke="#e2e8f0"/><text x="${x(p)}" y="262" text-anchor="middle" class="ir-truc">${p}</text>`).join('')}${HS_NH3.duong.map(([t, h, m]) => `<path d="${h.map((v, i) => (i ? 'L' : 'M') + x(HS_NH3.p[i]) + ' ' + y(v)).join('')}" fill="none" stroke="${m}" stroke-width="2.500"/>${h.map((v, i) => `<circle cx="${x(HS_NH3.p[i])}" cy="${y(v)}" r="4" fill="${m}"/>`).join('')}<text x="540" y="${y(h[3]) + 5}" class="ir-so" style="fill:${m}">${t}</text>`).join('')}<text x="295" y="286" text-anchor="middle" class="ir-truc">Áp suất (bar)</text><text x="16" y="142" text-anchor="middle" class="ir-truc" transform="rotate(-90 16 142)">Hiệu suất (%)</text></svg>`;
 }
 /* Hinh va phat bieu cua mot cau: q.hinh = [loai, khoa, kieu ghi], q.pb = cac phat bieu danh so */
-export function veHinh(h) { if (!h) return ''; const [l, k, t] = h; return `<div class="ir-hinh">${l === 'ir' ? veIR(typeof k === 'string' ? CHAT[k].ir : k, { [t || 'so']: true }) : l === 'ms' ? veMS(CHAT[k].ms) : l === 'dc' ? veDungCu(k) : veDoThi()}</div>`; }
+// Công thức khung phân tử. k: { a: [[nguyên tố, x, y]], b: [[i, j, bậc]] }, toạ độ tính theo độ dài liên kết. H tự tính.
+export function veKhung(k) {
+  const U = 44, VAL = { C: 4, N: 3, O: 2 }, MAU = { O: '#DC2626', N: '#2563EB' }, A = k.a.map(([e, x, y]) => ({ e, x: x * U, y: y * U }));
+  const ke = A.map((_, i) => k.b.filter(b => b[0] === i || b[1] === i).map(([p, q, o]) => [p === i ? q : p, o])), f = n => n.toFixed(1);
+  const net = k.b.map(([i, j, o]) => {
+    const p = A[i], q = A[j], L = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / L, uy = (q.y - p.y) / L, cp = p.e === 'C' ? 0 : 12, cq = q.e === 'C' ? 0 : 12;
+    const ben = [...ke[i], ...ke[j]].reduce((s, [n]) => s + Math.sign(Math.round((A[n].x - p.x) * -uy + (A[n].y - p.y) * ux)), 0), cuoi = ke[i].length === 1 || ke[j].length === 1;
+    const ve = (d, c) => `<path d="M${f(p.x - uy * d + ux * Math.max(c, cp))} ${f(p.y + ux * d + uy * Math.max(c, cp))}L${f(q.x - uy * d - ux * Math.max(c, cq))} ${f(q.y + ux * d - uy * Math.max(c, cq))}"/>`;
+    return o === 1 ? ve(0, 0) : o === 3 ? ve(0, 0) + ve(5, 0) + ve(-5, 0) : cuoi ? ve(3, 0) + ve(-3, 0) : ve(0, 0) + ve(ben >= 0 ? 6 : -6, 6);
+  }).join('');
+  const chu = A.map((a, i) => {
+    if (a.e === 'C') return '';
+    const h = VAL[a.e] - ke[i].reduce((s, x) => s + x[1], 0), H = h ? 'H' + (h > 1 ? '₀₁₂₃'[h] : '') : '', trai = H && ke[i].length === 1 && A[ke[i][0][0]].x > a.x + 2;
+    const phai = ke[i].some(([n]) => A[n].x > a.x + 2), dy = ke[i].reduce((t, [n]) => t + A[n].y - a.y, 0), dat = (t, neo, dx, d) => `<text x="${f(a.x)}" y="${f(a.y)}" dx="${dx}em" dy="${d}em" text-anchor="${neo}" fill="${MAU[a.e]}">${t}</text>`;
+    // NH nằm giữa mạch: H viết trên hoặc dưới N để không đè lên liên kết
+    if (H && !trai && phai && ke[i].length > 1) return dat(a.e, 'middle', 0, .35) + dat(H, 'middle', 0, dy > 0 ? -.6 : 1.3);
+    return trai ? dat(H + a.e, 'end', .36, .35) : H ? dat(a.e + H, 'start', -.38, .35) : dat(a.e, 'middle', 0, .35);
+  }).join('');
+  const X = A.map(a => a.x), Y = A.map(a => a.y), le = Math.max(...X) - Math.min(...X) > 340 ? 50 : 34, x0 = Math.min(...X) - le, y0 = Math.min(...Y) - 20, w = Math.max(...X) + le - x0, h = Math.max(...Y) + 20 - y0;
+  return `<svg class="kh-svg${w > 400 ? ' kh-rong' : ''}" viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" style="max-width:${Math.round(w * 1.25)}px" role="img" aria-label="Công thức khung phân tử"><g fill="none" stroke="#1B263B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${net}</g>${chu}</svg>`;
+}
+export function veHinh(h) { if (!h) return ''; const [l, k, t] = h; return `<div class="ir-hinh">${l === 'ir' ? veIR(typeof k === 'string' ? CHAT[k].ir : k, { [t || 'so']: true }) : l === 'ms' ? veMS(CHAT[k].ms) : l === 'dc' ? veDungCu(k) : l === 'khung' ? veKhung(k) : veDoThi()}</div>`; }
 export const veDe = q => `<p>${veDong(q.de)}</p>${q.pb ? `<ol class="ir-pb">${q.pb.map((x, i) => `<li><b>(${i + 1})</b> ${veDong(x)}</li>`).join('')}</ol>` : ''}${(q.hinh ? Array.isArray(q.hinh[0]) ? q.hinh : [q.hinh] : []).map(veHinh).join('')}`;
 // Chuyen cau pho cu (id ir_11_..., truong peaks: wn, depth, width) sang cau hoi moi. Khong hien ten, nhan peak truoc khi nop.
 export const chuyenPhoCu = c => ({ id: c.id, bai: c.lesson || (c.grade === 12 ? '' : 'k11_b12'), chuong: c.chapterId, muc: 2, kieu: 'tn', de: `Chất X có peak ion phân tử [M⁺] ở m/z = ${c.ms} và có phổ IR như hình. X là chất nào?`, hinh: ['ir', c.peaks.map(p => [p.wn, p.depth, p.width, p.width > 100 ? 1 : 0, 1]), 'so'], ds: c.options, dap: c.options.indexOf(c.name), giai: c.coreExplanation, bay: '' });

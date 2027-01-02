@@ -26,7 +26,6 @@ import QuickCustomQuestionBar from '../shared/QuickCustomQuestionBar';
 import {
   playSound,
   getBondOrder,
-  countBondStats,
   findClosestAtomPair,
   useGameTimer,
   getChapterLabel,
@@ -54,7 +53,13 @@ import {
   createBenzeneRingTemplate,
   isCollinearSingleCarbon,
   autoLayoutMolecule,
+  demLienKetPhanTu,
+  formatFormulaFromCounts,
+  nhomDangCo,
 } from './isomerUtils';
+import {
+  NHOM_NHANH, timChoNoi, noiThem, viTriKeo, doiBac, noiHai, ganNhom, ganVong, datDau, soSanhCongThuc,
+} from './bangVeZigzag';
 
 const MODE_TABS = [
   { id: 'find', label: 'Tìm đồng phân', Icon: Layers },
@@ -154,6 +159,8 @@ export default function IsomerGame({
   const [pendingFrom, setPendingFrom] = useState(null);
   const [selected, setSelected] = useState(null);
   const [draggingNode, setDraggingNode] = useState(null);
+  const [keoNoi, setKeoNoi] = useState(null); // lớp 11, 12: đang kéo từ một nguyên tử để nối
+  const [elCuoi, setElCuoi] = useState('C'); // nguyên tố vừa dùng, kéo ra chỗ trống sẽ đặt nguyên tố này
   const [placePos, setPlacePos] = useState(null);
   const [dragToolPreview, setDragToolPreview] = useState(null);
   const [found, setFound] = useState([]);
@@ -485,7 +492,62 @@ export default function IsomerGame({
     playSound('click', soundEnabled);
   };
 
+  // Lớp 11, 12: áp kết quả của một thao tác trong bangVeZigzag.js, mỗi thao tác là một bước hoàn tác
+  const apDung = (kq) => {
+    setPendingFrom(null);
+    setPlacePos(null);
+    if (kq.loi) {
+      playSound('wrong', soundEnabled);
+      setMsg({ ok: false, text: kq.loi });
+      return false;
+    }
+    pushHistory(nodes, edges);
+    setNodes(kq.nodes);
+    setEdges(kq.edges);
+    if (kq.chon) setSelected({ kind: 'node', id: kq.chon });
+    if (['single', 'double', 'triple'].includes(tool)) setTool('select');
+    setMsg(null);
+    playSound('snap', soundEnabled);
+    const le = 30;
+    const raNgoai = kq.nodes.some(
+      (n) =>
+        n.x < zoomPan.panX + le || n.x > zoomPan.panX + zoomPan.viewW - le ||
+        n.y < zoomPan.panY + le || n.y > zoomPan.panY + zoomPan.viewH - le,
+    );
+    if (raNgoai) zoomPan.fitView(kq.nodes);
+    return true;
+  };
+
+  const hinh = { nodes, edges };
+  const bacDangChon = ['single', 'double', 'triple'].includes(tool) ? tool : 'single';
+  const giuaKhung = () => ({ x: zoomPan.panX + zoomPan.viewW / 2, y: zoomPan.panY + zoomPan.viewH / 2 });
+
+  // Bấm C, O, N: nối ngay vào nguyên tử đang chọn. Khung trống hoặc vừa chạm chỗ trống thì đặt tại đó
+  const themNguyenTo = (el) => {
+    setElCuoi(el);
+    const p = placePos || (nodes.length === 0 ? giuaKhung() : null);
+    if (p) return apDung(datDau(hinh, el, p.x, p.y));
+    const goc = timChoNoi(hinh, selected);
+    if (!goc) return apDung({ loi: 'Các nguyên tử đã đủ liên kết. Chạm vào chỗ trống để đặt nguyên tử mới.' });
+    return apDung(noiThem(hinh, goc, el, bacDangChon, { khoa: lockValence }));
+  };
+
+  const themNhom = (id) => {
+    let s = hinh;
+    let goc = placePos ? null : timChoNoi(hinh, selected);
+    if (!goc) {
+      const p = placePos || giuaKhung();
+      s = datDau(hinh, 'C', p.x, p.y);
+      goc = s.nodes[s.nodes.length - 1];
+    }
+    apDung(ganNhom(s, goc, id));
+  };
+
   const addAtom = (el, xOverride, yOverride) => {
+    if (!isExpandedMode && xOverride === undefined) {
+      themNguyenTo(el);
+      return;
+    }
     playSound('click', soundEnabled);
     const vcx = zoomPan.panX + zoomPan.viewW / 2;
     const vcy = zoomPan.panY + zoomPan.viewH / 2;
@@ -502,6 +564,11 @@ export default function IsomerGame({
   };
 
   const addQuickBenzeneRing = () => {
+    const goc = placePos || !nodes.length ? null : timChoNoi(hinh, selected);
+    if (goc) {
+      apDung(ganVong(hinh, goc));
+      return;
+    }
     const vcx = zoomPan.panX + zoomPan.viewW / 2;
     const vcy = zoomPan.panY + zoomPan.viewH / 2;
     const cx = placePos?.x ?? Math.round(vcx);
@@ -516,7 +583,7 @@ export default function IsomerGame({
     playSound('snap', soundEnabled);
   };
 
-  const stats = countBondStats(edges);
+  const stats = demLienKetPhanTu(nodes, edges, !isExpandedMode);
 
   const upsertEdge = (fromId, toId, type) => {
     const ex = edges.find((ed) => (ed.from === fromId && ed.to === toId) || (ed.to === fromId && ed.from === toId));
@@ -611,6 +678,10 @@ export default function IsomerGame({
 
     setSelected({ kind: 'node', id: node.id });
     const worldPt = zoomPan.toWorldPoint(e.clientX, e.clientY);
+    if (!isExpandedMode && tool !== 'move' && !e.shiftKey) {
+      setKeoNoi({ goc: node, x0: worldPt.x, y0: worldPt.y, x: node.x, y: node.y, dich: null, daKeo: false });
+      return;
+    }
     setDraggingNode({
       id: node.id,
       offsetX: worldPt.x - node.x,
@@ -636,12 +707,13 @@ export default function IsomerGame({
       upsertEdge(edge.from, edge.to, tool);
       return;
     }
+    if (!isExpandedMode && tool === 'select') apDung(doiBac(hinh, edge.id, { khoa: lockValence }));
     setSelected({ kind: 'edge', id: edge.id });
   };
 
   const handleEdgeDoubleClick = (e, edge) => {
     e.stopPropagation();
-    if (tool === 'eraser') return;
+    if (tool === 'eraser' || !isExpandedMode) return;
     const n1 = nodes.find((n) => n.id === edge.from);
     const n2 = nodes.find((n) => n.id === edge.to);
     const otherEdges = edges.filter((ed) => ed.id !== edge.id);
@@ -669,6 +741,16 @@ export default function IsomerGame({
     setSelected({ kind: 'edge', id: edge.id });
     playSound('snap', soundEnabled);
     setMsg(null);
+  };
+
+  const handleUndo = () => {
+    if (!history.length) return;
+    const last = history[history.length - 1];
+    setNodes(last.nodes);
+    setEdges(last.edges);
+    setHistory((h) => h.slice(0, -1));
+    setSelected(null);
+    setPendingFrom(null);
   };
 
   const handleSubmit = () => {
@@ -743,7 +825,7 @@ export default function IsomerGame({
         ok: false,
         text: isExpandedMode
           ? `CTCT khai triển hiện có ${cC} C, ${hC} H${reqO || oC ? `, ${oC} O` : ''}${reqN || nC ? `, ${nC} N` : ''}${reqCl || clC ? `, ${clC} Cl` : ''}${reqBr || brC ? `, ${brC} Br` : ''} – cần đặt đủ ${ch.C} C, ${ch.H} H${reqO ? `, ${reqO} O` : ''}${reqN ? `, ${reqN} N` : ''}${reqCl ? `, ${reqCl} Cl` : ''}${reqBr ? `, ${reqBr} Br` : ''} cho ${ch.formula}!`
-          : `Công thức hiện tại là C${cC}H${hC}${oC ? `O${oC}` : ''}${nC ? `N${nC}` : ''}${clC ? `Cl${clC}` : ''}${brC ? `Br${brC}` : ''}, chưa khớp ${ch.formula}!`,
+          : `Hình đang là ${formatFormulaFromCounts({ C: cC, H: hC, O: oC, N: nC, Cl: clC, Br: brC })}, chưa đúng ${getPureMolecularFormula(ch)}. ${soSanhCongThuc({ C: cC, H: hC, O: oC, N: nC, Cl: clC, Br: brC }, ch)}`,
       });
     }
 
@@ -762,24 +844,30 @@ export default function IsomerGame({
 
     if (ch.requireGroup && !hasRequiredFunctionalGroup(ch.requireGroup, nodes, edges)) {
       playSound('wrong', soundEnabled);
-      return setMsg({ ok: false, text: getFunctionalGroupErrorMessage(ch.requireGroup) });
+      const dangCo = isExpandedMode ? [] : nhomDangCo(nodes, edges);
+      return setMsg({
+        ok: false,
+        text: `${getFunctionalGroupErrorMessage(ch.requireGroup)}${dangCo.length ? ` Hình của em đang có: ${dangCo.join(', ')}.` : ''}`,
+      });
     }
 
     const sig = computeCanonicalSignature(nodes, edges);
 
-    // Tab 2: Chấm khớp chính xác chất mục tiêu theo tên
-    if (activeTab === 'draw-name') {
-      if (ch.exactMatch && ch.sample) {
-        const sampleGraph = ch.sample();
-        const targetSig = computeCanonicalSignature(sampleGraph.nodes, sampleGraph.edges);
-        if (sig !== targetSig) {
-          playSound('wrong', soundEnabled);
-          return setMsg({
-            ok: false,
-            text: diagnoseStructureMismatch(nodes, edges, sampleGraph.nodes, sampleGraph.edges),
-          });
-        }
+    // Câu hỏi đích danh một chất thì phải khớp đúng chất đó, ở cả hai tab
+    if (ch.exactMatch && ch.sample) {
+      const sampleGraph = ch.sample();
+      const targetSig = computeCanonicalSignature(sampleGraph.nodes, sampleGraph.edges);
+      if (sig !== targetSig) {
+        playSound('wrong', soundEnabled);
+        return setMsg({
+          ok: false,
+          text: diagnoseStructureMismatch(nodes, edges, sampleGraph.nodes, sampleGraph.edges),
+        });
       }
+    }
+
+    // Tab 2: Vẽ theo tên
+    if (activeTab === 'draw-name') {
       playSound('correct', soundEnabled);
       if (!scoredNamedIds.has(ch.id)) {
         setScoredNamedIds((prev) => new Set(prev).add(ch.id));
@@ -814,6 +902,39 @@ export default function IsomerGame({
           : `Đã lưu đồng phân #${nf.length}/${ch.target}!`,
     });
   };
+
+  // Phím tắt lớp 11, 12. Không chạy khi đang gõ chữ, đang mở hộp thoại, hoặc khi Bút giảng bài đã nhận phím đó
+  const phimRef = useRef(null);
+  phimRef.current = (e) => {
+    if (activeTab === 'sandbox' || isExpandedMode || !ch || e.defaultPrevented || e.repeat) return;
+    const dang = document.activeElement;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(dang?.tagName) || dang?.isContentEditable) return;
+    if (document.querySelector('dialog[open], [role="dialog"]')) return;
+    const k = String(e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k === 'z') {
+      e.preventDefault();
+      handleUndo();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = { c: 'C', o: 'O', n: 'N' }[k];
+    if (el && (el === 'C' || (ch[el] || 0) > 0)) {
+      e.preventDefault();
+      themNguyenTo(el);
+    } else if (['1', '2', '3'].includes(k)) {
+      e.preventDefault();
+      setPendingFrom(null);
+      setTool(['single', 'double', 'triple'][Number(k) - 1]);
+    } else if (k === 'enter' && (!['BUTTON', 'A', 'SUMMARY'].includes(dang?.tagName) || dang.closest('[data-cong-cu-ve]'))) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  };
+  useEffect(() => {
+    const f = (e) => phimRef.current?.(e);
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, []);
 
   const renderEdge = (edge) => {
     const n1 = nodes.find((n) => n.id === edge.from);
@@ -1099,6 +1220,10 @@ export default function IsomerGame({
         ...((ch.Br || 0) > 0 ? [{ el: 'Br', sub: 'Hóa trị I' }] : []),
       ];
 
+  const nhomDuocDung = isExpandedMode
+    ? []
+    : NHOM_NHANH.filter((x) => ['O', 'N'].every((el) => x.can.filter((y) => y === el).length <= (ch[el] || 0)));
+
   const cPlaced = nodes.filter((n) => n.el === 'C').length;
   const hPlaced = isExpandedMode
     ? nodes.filter((n) => n.el === 'H').length
@@ -1222,12 +1347,13 @@ export default function IsomerGame({
 
       <TeacherPanel enabled={teacherMode} items={activeList} currentIndex={chIdx % activeList.length} onSelectIndex={resetChallenge} currentItem={ch} />
 
+      {/* Lớp 11, 12 trên điện thoại: bảng vẽ ở trên, công cụ ngay dưới, rồi tới nút nộp */}
       <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-12 gap-4">
         {/* Cột công cụ bên trái */}
-        <div className="md:col-span-4 lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit">
+        <div data-cong-cu-ve="" className={`${isExpandedMode ? '' : 'order-2 md:order-none'} min-w-0 md:col-span-4 lg:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3 h-fit`}>
           <div>
-            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Nguyên tử (Bấm / Kéo)</div>
-            <div className={`grid ${atomPalette.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5`}>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">{isExpandedMode ? 'Nguyên tử (Bấm / Kéo)' : 'Bấm để nối thêm nguyên tử'}</div>
+            <div className={`grid ${atomPalette.length === 1 ? 'grid-cols-1' : isExpandedMode ? 'grid-cols-2' : 'grid-cols-3 md:grid-cols-2'} gap-1.5`}>
               {atomPalette.map(({ el, sub }) => {
                 const m = ORGANIC_ATOM_META[el] || ORGANIC_ATOM_META.C;
                 return (
@@ -1255,16 +1381,35 @@ export default function IsomerGame({
                 <button
                   type="button"
                   onClick={addQuickBenzeneRing}
-                  className="col-span-2 bg-orange-50 border-2 border-orange-200 text-[#E84A27] hover:bg-orange-100 rounded-xl py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer"
+                  className="col-span-full bg-orange-50 border-2 border-orange-200 text-[#E84A27] hover:bg-orange-100 rounded-xl py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer"
                 >
-                  <Hexagon className="w-3.5 h-3.5" /> + Đặt nhanh vòng benzen
+                  <Hexagon className="w-3.5 h-3.5" /> + Đặt nhanh vòng benzene
                 </button>
               )}
             </div>
           </div>
 
+          {nhomDuocDung.length > 0 && (
+            <div>
+              <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Gắn nhanh nhóm</div>
+              <div className="flex flex-wrap gap-1.5">
+                {nhomDuocDung.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    data-testid={`isomer-nhom-${x.id}`}
+                    onClick={() => themNhom(x.id)}
+                    className="flex-1 min-w-[56px] bg-white border-2 border-slate-200 text-[#1B263B] hover:border-[#1B263B] rounded-xl py-2 px-2 text-xs font-extrabold cursor-pointer"
+                  >
+                    {x.nhan}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
-            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Liên kết (Kéo 2 NT / Bấm chọn)</div>
+            <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">{isExpandedMode ? 'Liên kết (Kéo 2 NT / Bấm chọn)' : 'Chọn liên kết rồi bấm nguyên tử'}</div>
             <div className="grid grid-cols-3 gap-1.5">
               {BOND_TOOLS.map((t) => (
                 <button
@@ -1296,7 +1441,7 @@ export default function IsomerGame({
 
           <div>
             <div className="text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Thao tác</div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className={`grid ${isExpandedMode ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`}>
               <button
                 type="button"
                 onClick={() => {
@@ -1308,8 +1453,24 @@ export default function IsomerGame({
                 }`}
               >
                 <MousePointer2 className="w-4 h-4" />
-                <span className="text-[10px] font-bold mt-0.5">Chọn / Kéo</span>
+                <span className="text-[10px] font-bold mt-0.5">{isExpandedMode ? 'Chọn / Kéo' : 'Chọn / Nối'}</span>
               </button>
+              {!isExpandedMode && (
+                <button
+                  type="button"
+                  data-testid="isomer-move-btn"
+                  onClick={() => {
+                    setTool('move');
+                    setPendingFrom(null);
+                  }}
+                  className={`rounded-xl py-2 px-2 border-2 flex flex-col items-center justify-center cursor-pointer ${
+                    tool === 'move' ? 'bg-[#E84A27] text-white border-[#E84A27]' : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  <PenTool className="w-4 h-4" />
+                  <span className="text-[10px] font-bold mt-0.5">Kéo đỉnh</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1360,8 +1521,8 @@ export default function IsomerGame({
         </div>
 
         {/* Cột bảng vẽ chính */}
-        <div className="md:col-span-8 lg:col-span-9 space-y-3">
-          <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2 justify-between">
+        <div className={isExpandedMode ? 'md:col-span-8 lg:col-span-9 space-y-3' : 'contents md:block md:col-span-8 lg:col-span-9 md:space-y-3'}>
+          <div className="min-w-0 bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2 justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${
@@ -1495,6 +1656,14 @@ export default function IsomerGame({
                 }
                 return;
               }
+              if (keoNoi) {
+                const q = zoomPan.toWorldPoint(e.clientX, e.clientY);
+                const daKeo = keoNoi.daKeo || Math.hypot(q.x - keoNoi.x0, q.y - keoNoi.y0) > 14;
+                const dich = nodes.find((n) => n.id !== keoNoi.goc.id && Math.hypot(n.x - q.x, n.y - q.y) < 30) || null;
+                const p = dich || viTriKeo(keoNoi.goc, q.x, q.y);
+                setKeoNoi({ ...keoNoi, daKeo, dich, x: p.x, y: p.y });
+                return;
+              }
               if (!draggingNode || !canvasRef.current) return;
               const pt = zoomPan.toWorldPoint(e.clientX, e.clientY);
               setNodes((p) =>
@@ -1515,6 +1684,18 @@ export default function IsomerGame({
             onPointerUp={(e) => {
               if (e.isPrimary === false) return;
               panDragRef.current = null;
+              if (keoNoi) {
+                setKeoNoi(null);
+                if (keoNoi.daKeo) {
+                  const chon = { khoa: lockValence };
+                  apDung(
+                    keoNoi.dich
+                      ? noiHai(hinh, keoNoi.goc, keoNoi.dich, 'single', chon)
+                      : noiThem(hinh, keoNoi.goc, elCuoi, 'single', { ...chon, viTri: { x: keoNoi.x, y: keoNoi.y } }),
+                  );
+                }
+                return;
+              }
               if (draggingNode?.moved) {
                 pushHistory(draggingNode.origNodes, draggingNode.origEdges);
               }
@@ -1522,11 +1703,13 @@ export default function IsomerGame({
             }}
             onPointerCancel={() => {
               panDragRef.current = null;
+              setKeoNoi(null);
               setDraggingNode(null);
               touchOnAtomRef.current = false;
             }}
             onPointerLeave={() => {
               panDragRef.current = null;
+              setKeoNoi(null);
               if (draggingNode?.moved) {
                 pushHistory(draggingNode.origNodes, draggingNode.origEdges);
               }
@@ -1609,6 +1792,16 @@ export default function IsomerGame({
                 </g>
               )}
 
+              {keoNoi?.daKeo && (
+                <g className="pointer-events-none">
+                  <line x1={keoNoi.goc.x} y1={keoNoi.goc.y} x2={keoNoi.x} y2={keoNoi.y} stroke="#E84A27" strokeWidth={3} strokeDasharray="6 4" />
+                  <circle cx={keoNoi.x} cy={keoNoi.y} r={18} fill={keoNoi.dich ? 'none' : '#FFF7ED'} stroke="#E84A27" strokeWidth={2.2} />
+                  {!keoNoi.dich && (
+                    <text x={keoNoi.x} y={keoNoi.y + 5} textAnchor="middle" fontSize="14" fontWeight="800" fill="#E84A27">{elCuoi}</text>
+                  )}
+                </g>
+              )}
+
               {edges.map(renderEdge)}
 
               {nodes.map((n) => {
@@ -1639,7 +1832,7 @@ export default function IsomerGame({
                       <circle
                         cx={n.x}
                         cy={n.y}
-                        r={remVal < 0 ? 7 : isPending || isSel ? 6 : collinear ? 4.8 : 1.8}
+                        r={remVal < 0 ? 7 : isPending || isSel ? 8 : collinear ? 4.8 : 1.8}
                         fill={remVal < 0 ? '#DC2626' : isPending ? '#F59E0B' : isSel ? '#E84A27' : '#1B263B'}
                         stroke={remVal < 0 ? '#FEE2E2' : collinear ? '#FFFFFF' : 'none'}
                         strokeWidth={remVal < 0 ? 2.5 : collinear ? 1.6 : 0}
@@ -1705,18 +1898,11 @@ export default function IsomerGame({
           </div>
 
           {/* Công cụ chỉnh hình đặt ngay dưới bảng vẽ */}
+          <div className={isExpandedMode ? 'space-y-3' : 'order-3 md:order-none min-w-0 space-y-3'}>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (!history.length) return;
-                const last = history[history.length - 1];
-                setNodes(last.nodes);
-                setEdges(last.edges);
-                setHistory((h) => h.slice(0, -1));
-                setSelected(null);
-                setPendingFrom(null);
-              }}
+              onClick={handleUndo}
               disabled={!history.length}
               className="bg-white disabled:opacity-40 text-slate-700 font-semibold px-3 py-2 rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm"
             >
@@ -1838,13 +2024,16 @@ export default function IsomerGame({
               {ch.stepByStepHint && renderHintSteps(locGoiYChoHocSinh(ch, ch.stepByStepHint, { laGiaoVien: !isStudentView }))}
             </div>
           )}
+          </div>
         </div>
       </div>
 
       <QuickGuideCard
         steps={[
           '3 chế độ học tập: "Tìm đồng phân" (vẽ đủ đồng phân theo CTPT), "Yêu cầu vẽ CTCT" (vẽ đúng tên IUPAC kèm phát âm TTS và phân tích lỗi), và "Vẽ tự do".',
-          'Vẽ & chỉnh liên kết kiểu Lewis: chọn Đơn (—), Đôi (=), Ba (≡) rồi bấm 2 nguyên tử; dùng "Chọn / Kéo" (hoặc giữ Shift + kéo) để nắn đỉnh và "Làm đẹp hình" để tự sắp lại chuẩn góc 120°/180°.',
+          isExpandedMode
+            ? 'Vẽ & chỉnh liên kết kiểu Lewis: chọn Đơn (—), Đôi (=), Ba (≡) rồi bấm 2 nguyên tử; dùng "Chọn / Kéo" (hoặc giữ Shift + kéo) để nắn đỉnh và "Làm đẹp hình" để tự sắp lại chuẩn góc 120°/180°.'
+            : 'Chạm một nguyên tử rồi bấm C, O, N hoặc một nhóm để nối tiếp. Muốn liên kết đôi: chọn Đôi (=) trước rồi bấm nguyên tử. Kéo từ nguyên tử ra chỗ trống để nối theo hướng khác, kéo sang nguyên tử khác để khép vòng, chạm vào liên kết để đổi đơn, đôi, ba. Trên máy tính có phím C, O, N, 1, 2, 3, Delete, Ctrl+Z, Enter.',
           'Phân hóa theo khối lớp: Lớp 9 (CTCT khai triển) đặt đủ C, H, O, Cl; Lớp 11–12 hỗ trợ chuyển qua lại CTCT thu gọn (CH₃, CH₂...) và Khung phân tử Zig-zag (tự chấm tròn ở đỉnh C thẳng >160°).',
           'Khi chấm "Yêu cầu vẽ CTCT", hệ thống tự chẩn đoán chi tiết: sai mạch chính, sai vị trí nhánh hay sai vị trí liên kết bội / nhóm chức.',
         ]}
